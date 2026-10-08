@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, openSecret, prepareUoaEntitlementRead, PreparedUoaReadExpired } from '@nessie/runtime'
 import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError, type OutboundChange,
@@ -126,6 +127,10 @@ export const moveManagedLinearTask = async (
 
     // Provider latency holds only this canonical task and source, never the project or ordering pool.
     // Release these fences before the task -> project -> source reconciliation phase.
+    const localPin = (link: object) => {
+      const { source: _source, ...ticket } = link as { source?: unknown }
+      return JSON.stringify(ticket)
+    }
     const effect = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
       await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
@@ -147,6 +152,9 @@ export const moveManagedLinearTask = async (
         'Choose an available Linear workflow column for this ticket.'))
 
       await assertLive(tx, source, link)
+      const attemptId = randomUUID()
+      const claimed = await tx.taskExternalLink.update({ where: { id: link.id },
+        data: { managedWriteAttemptId: attemptId } })
       const change: OutboundChange = input.change ?? { stateId }
       const controller = new AbortController()
       const deadline = setTimeout(() => controller.abort(), 15_000)
@@ -187,7 +195,7 @@ export const moveManagedLinearTask = async (
           throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
             'Linear returned different ticket details. Sync the source before another change.'))
         }
-        return { echo, stateId }
+        return { echo, stateId, attemptId, localPin: localPin({ ...claimed, task: link.task }) }
       } finally { clearTimeout(deadline) }
     }, { timeout: 30_000 })
     const readOwner = createLinearSourceAuthorityReader(prisma, first.sourceId)
@@ -211,6 +219,11 @@ export const moveManagedLinearTask = async (
             include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
           if (link.task.projectId !== first.task.projectId || link.task.boardId !== first.task.boardId
             || link.task.parentTaskId !== first.task.parentTaskId) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+          if (link.managedWriteAttemptId !== effect.attemptId
+            || localPin(link) !== effect.localPin) {
+            throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_SUPERSEDED',
+              'This ticket changed after Linear accepted the update. Sync it before another change.'))
+          }
           const aggregate = await tx.board.findUnique({ where: { id: config.aggregateBoardId },
             select: { projectId: true } })
           const projects = [...new Set([actorInput.projectId, target.board.projectId, first.source.projectId,
