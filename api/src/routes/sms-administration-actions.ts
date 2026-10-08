@@ -38,7 +38,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     })
   })
   app.post('/api/sms/applications/:id/refresh', async (request, reply) => {
-    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     if (!actor || !params) return reply
     return operation(reply, async (sms) => ({ id: (await refreshSmsApplicationStatus(sms, actor, params.id)).id }))
   })
@@ -123,7 +123,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       : configureSmsNumberRouting(sms, actor, { ...body, numberId: params.id }))
   })
   for (const action of ['resume', 'reconcile'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
-    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
     if (!actor || !params) return reply
     return operation(reply, async (sms) => {
       const persisted = await sms.prisma.smsOperation.findFirst({ where: {
