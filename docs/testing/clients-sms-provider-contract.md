@@ -148,15 +148,19 @@ is an internal commercial rule, never customer-facing copy or API fields.** The
 Nessie customer price is Twilio's monthly number cost plus **EUR 3 per number**;
 individual SMS charges are Twilio's corresponding cost **multiplied by 1.15**.
 The fixed EUR 3 does not apply to messages, and the 15% does not apply to rental.
-Provider cost and markup stay on the server; the browser receives final quotes.
+Provider cost and markup stay private; the browser receives final quotes.
+UOA owns customer tariff/rating authority under the existing
+[customer billing standard](../standards/customer-billing.md). The production
+integration must obtain UOA-authored quotes rather than calculate customer money
+in Nessie. Twilio provider-cost retrieval is a separate server-only operation.
 Final sample quotes vary by country: GB 5.50/month and 0.046/domestic outbound
 segment, CZ 8.50 and 0.069, DE 7.50 and 0.092, all EUR. These are illustrative
 customer prices, not authenticated Twilio prices. The UK fixture's internal
 sample provider costs are 2.50/month and 0.04/segment.
 This UI change contains only the notice and sample quote; tariff administration
 and collection of recurring payments are deferred. The production handoff must
-preserve the agreed formula and explicitly convert non-EUR provider costs using
-the billing system's verified currency policy before adding the EUR 3. Missing
+preserve the agreed formula in UOA and explicitly convert non-EUR provider costs
+using UOA's verified currency policy before adding the EUR 3. Missing
 FX data cannot silently become a 1:1 conversion. Taxes, rounding and settlement
 policy must remain explicit; no refund or proration terms have been agreed.
 

@@ -74,14 +74,21 @@ and their actual currency. Provider cost and the internal commercial formula in
 the provider contract never appear in browser payloads, translations, markup,
 help copy or customer error details. Number prices vary by numbering country;
 SMS prices vary by destination/carrier and applicable direction/type. Provider
-credentials and pricing calculations remain server-side. Currency conversion
-must use an established verified policy, never an assumed 1:1 rate.
+credentials remain server-side. Customer rating, tariff and currency policy
+belong to UOA under [customer billing](../standards/customer-billing.md).
+Nessie must not create another pricing/billing authority or locally derive
+customer money from provider cost. A final quote needs a verified UOA contract;
+an absent contract is an explicit integration dependency, never a local fallback
+or an invented endpoint. Currency conversion must use UOA's established policy.
 
 For now the UI contains the individual-monthly-charge notice and sample final
 quotes. The user deferred tariff administration and payment collection; do not
 invent a new subscription/billing workflow. Implement verified provider price
 retrieval and the agreed internal final-quote calculation as part of the real
-adapter, preserving decimal precision and quote changes requiring confirmation.
+adapter, with the final calculation owned by UOA, preserving decimal precision
+and quote changes requiring confirmation. The current recurring-add-on protocol
+does not by itself establish a country-specific SMS quote contract; verify the
+upstream capability before using it. Do not modify the vendored protocol locally.
 
 A generic mobile-number QR/hosted identity API is not verified. The current QR is
 explicitly a mock. Offer a live handoff only when the provider adapter can return
