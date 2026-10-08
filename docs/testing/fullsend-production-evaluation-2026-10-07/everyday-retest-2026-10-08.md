@@ -174,9 +174,9 @@ on the first paragraph opened the Sources panel with references 12, 13 and 18,
 matching that paragraph. Evidence is `deepwater-report-live-citation-sources.png`.
 The older card's query link still landed in My Docs without selecting the
 document; the visible tree entry worked. This routing observation was sent to
-the Docs owner. A comparison table remains literal pipes because the downloaded
-upstream Markdown puts it directly after a list item without a separating blank
-line. These limits remain separate from the successful source-panel check.
+the Docs owner. A comparison table remains literal pipes; the downloaded upstream Markdown
+puts it directly after a list item without a separating blank line. Its format
+needs a separate check before assigning the remaining rendering fault. These limits remain separate from the successful source-panel check.
 
 ## Data Parrot OAuth failed twice
 
@@ -186,8 +186,9 @@ the Data Parrot app offer in conversation
 “No sign-in required”, but Connect opened an OAuth sign-in. The user completed
 login and received FastMCP's “Invalid or expired authorization transaction”
 page on `api-v3.dataparrot.ai`. A fresh Reconnect attempt reproduced the same
-provider page. This is not successful authentication or verified read-only
-scope consent, and further blind login retries were stopped.
+provider page. At this point the popup did not prove successful authentication or verified
+read-only scope consent, and further blind login retries were stopped. The
+bounded callback inspection below subsequently confirmed token exchange.
 
 Nessie request `2d8e7805-7fa9-45bc-963e-1041fa4be311` remains failed with
 `CONNECTION_FAILED`, instance `1f3bfedf-e6a5-480f-9526-a1a0bb2fb95f`, last
@@ -218,6 +219,53 @@ earlier sign-in prerequisite are archived as
 `dataparrot-hubspot-signin-prerequisite.png`. Connecting this separate service
 would also sync CRM data into Data Parrot; it is not merely retrying Nessie's
 already successful token exchange.
+
+## Sentry read-only review and correction
+
+Ordinary request in conversation `b060ea3c-82ec-4fbe-8d06-4603759aa4bc`
+completed as `ce9863a2-4a0a-4dd4-b450-f54e61c1f45c` at 10:38:52 UTC.
+Seven catalogue calls discovered Sentry and paged its operations, followed by
+`mcp_find_organizations`, `mcp_find_projects` and `mcp_search_issues` for
+KiloMayo's 25 recommended unresolved issues over 30 days. All ten tool calls
+succeeded. Ten ledger records name wire model `deepseek-v4-flash`; the separate
+embedding event is not a chat-model call. No issue update, Seer analysis or
+nested execution ran.
+
+The final reply contained named Sentry issue links and a prioritized list.
+Its initial retained tool excerpt independently confirms POS-76V's 238 users
+and 8,138 events. Output previews are truncated, so this archive does not
+independently certify every other final count. The reply overreached by
+asserting checkout impact and suggesting corruption/deployment causes from an
+issue list alone. Streamed drafting text did not remain in the final reply.
+
+An ordinary correction asked for three linked checks, observed facts, labelled
+guesses and no changes. Run `97645f64-9e72-4f9c-b20f-ffa2463a6d71` completed
+and separated observed facts, next checks and hypotheses. This demonstrates
+same-conversation correction; it does not prove durable learning. The answer
+still appended reasoning and a fourth watch item, so brevity adherence is
+partial. Evidence: `sentry-readonly-oct8.json`,
+`sentry-readonly-priorities.png` and `sentry-corrected-priorities.png` in the
+external evidence directory.
+
+## Remaining tool scope audit
+
+The static inventory's 240 original NOT_RUN rows comprised 108 ordinary-agent
+role/grant candidates, 127 blocked by missing role or explicit grant, four
+workflow-only operations and one noncallable grant. Two stale rows are now
+reconciled using exact receipts: `memory_save` (`af0af5fb`) and `memory_search`
+(`99b25708`, `7a2e9dd3`). This leaves 238 NOT_RUN rows, not 238 demonstrated
+product failures. Runtime prerequisites still constrain the ordinary candidates.
+No trial researcher has a hosted mailbox, specialist roster or client endpoint
+access; FullSend has no Facebook/Instagram endpoint. DeepWater's eight live
+agent operations require explicit grants absent from these researchers; the
+completed manual research case is separate. Do not force unavailable plumbing
+through an ordinary employee prompt or label it passed.
+
+Remaining practical tranches are saved/corrected/exported documents and sheets;
+data displays and tracked work; assignment continuity and authorised
+coordination; and preference review/correction/forget with spontaneous recall.
+Linear authentication and Data Parrot's HubSpot consent remain prerequisites.
+Sentry's successful read case does not authorize its write or Seer operations.
 
 ## Durable evidence
 

@@ -177,8 +177,11 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   because its account lacks a linked HubSpot account. This is a recorded blocker,
   not successful connector acceptance or a read-only deal review.
 - [ ] Recover a rejected Linear credential through an accurate sign-in flow.
-- [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
-  error review; custom-app discovery currently saved legacy SSE and failed.
+- [x] Connect Sentry through its official HTTP endpoint and finish a read-only
+  error review. Run `ce9863a2` discovered its paginated operations and read
+  organisations, projects and unresolved issues; ten verified Flash calls and
+  no writes. The reply overstated causal conclusions; correction `97645f64`
+  labelled hypotheses, but concise-answer quality remains partial.
 - [ ] Finish a strictly read-only HubSpot deal review with real source records;
   first attempt returned no data and exhausted its execution allowance. A fresh
   Data Parrot setup and one Reconnect both failed at the provider's OAuth

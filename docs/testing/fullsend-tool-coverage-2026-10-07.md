@@ -307,8 +307,8 @@ the old descriptor is not an omitted conversational tool.
 | `kb_publish_request` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L312) | NOT_RUN | OWNED_WRITE |
 | `kb_search` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L9) | PASS — correction run `00a9ab80`, receipt `0936018c`, found the saved Willow report subsequently read by exact page id | TEAM_READ |
 | `kb_space_create` | knowledge | PA, Operator, Live human | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L117) | NOT_RUN | OWNED_WRITE |
-| `memory_save` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L47) | NOT_RUN | OWNED_WRITE |
-| `memory_search` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L20) | NOT_RUN | TEAM_READ |
+| `memory_save` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L47) | PASS — run `fc139748`, receipt `af0af5fb`, exact user-owned Thought `b628baa9` persisted; review UI remains separate | OWNED_WRITE |
+| `memory_search` | knowledge | Default | [builtin-memory-tools.ts](../../packages/runtime/src/builtin-memory-tools.ts#L20) | PASS — run `3f2451df`, receipts `99b25708` and `7a2e9dd3`, exact saved preference recalled; spontaneous recall failed separately | TEAM_READ |
 | `project_create` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L88) | NOT_RUN | OWNED_WRITE |
 | `project_list` | projects | PA, Operator | [builtin-team-structure-tools.ts](../../packages/runtime/src/builtin-team-structure-tools.ts#L27) | NOT_RUN | TEAM_READ |
 | `project_operator` | projects | Grant; non-callable | [builtin-project-operator-tools.ts](../../packages/runtime/src/builtin-project-operator-tools.ts#L24) | NOT_RUN | GRANT_ONLY |
