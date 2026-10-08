@@ -14,7 +14,7 @@ test('one provider issue has one canonical route; All never supplies a home or p
   assert.deepEqual(linearIssueDestination(routes, null), { projectId: uuid(10), boardId: uuid(2), archived: false })
   assert.equal(linearIssueRouteMatches({ config: routes, externalProjectId: 'linear-project',
     projectId: uuid(11), boardId: uuid(3) }), true)
-  for (const [projectId, boardId] of [[uuid(10), uuid(1)], [uuid(10), uuid(3)], [uuid(11), uuid(2)]]) {
+  for (const [projectId, boardId] of [[uuid(10), uuid(1)], [uuid(10), uuid(3)], [uuid(11), uuid(2)]] as const) {
     assert.equal(linearIssueRouteMatches({ config: routes, externalProjectId: 'linear-project', projectId, boardId }), false)
   }
 })
