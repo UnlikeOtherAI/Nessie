@@ -16,6 +16,9 @@ Recheck each row when implementing the corresponding provider adapter.
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
 | International sending | Twilio geo permissions are account-wide, Console-only mutations. Nessie's per-number allowed destinations are a separate product restriction and cannot override Twilio. | [SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions) |
 | Segment estimate | Encoding and concatenation affect segment count; Smart Encoding can change the result. Billing is per segment, not per conversation message. | [SMS character limits](https://www.twilio.com/docs/glossary/what-sms-character-limit) |
+| Opt-out configuration | Standard opt-out handling is provider-enforced. Advanced keywords and language/country overrides are configured on a Messaging Service in Console. | [Advanced Opt-Out](https://www.twilio.com/docs/messaging/tutorials/advanced-opt-out) |
+| Foreign inbound | International and roaming delivery depends on carriers. An inbound message does not establish an outbound route or permission. | [SMS troubleshooting](https://www.twilio.com/docs/messaging/guides/debugging-common-issues) |
+| Release | Removing an IncomingPhoneNumber releases the number. The warning precedes the operation; Nessie's outbound pause is a different action. | [IncomingPhoneNumber resource](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
 
 ## External verification and QR handoff
 
@@ -61,9 +64,38 @@ The preview enables `VITE_SMS_UI_REVIEW=1` only in development. The HTTP mock
 server binds loopback and never forwards any request to Twilio or a real API.
 Normal production builds omit the navigation entries and refuse the review pages.
 
-The implementation is still under verification. Results and the remaining
-journey coverage belong in [the evaluation](clients-sms-ui-evaluation.md).
-Review copy remains English until UI approval, following the UI design skill's
-review-before-translation sequence. All locale catalogues use that one review
-catalogue; the two navigation doorways are translated. This is not a translated
-or production-ready Twilio integration.
+Run `pnpm --filter @nessie/admin test:e2e:clients-sms` against that preview.
+Set `CHROMIUM_PATH` to the headless Chrome executable when Playwright has no
+downloaded browser. Screenshots and `results.json` go to
+`~/.nessie/testing/clients-sms-admin`, outside the disposable checkout;
+`SMS_SHOTS_DIR` can override that directory.
+
+The interface has all seven locale catalogues to satisfy the repository's
+translation gate. Country requirement labels in the mock provider responses
+remain English. Results and remaining journey coverage belong in
+[the evaluation](clients-sms-ui-evaluation.md). This is a UI review, not a
+production-ready Twilio integration.
+
+## Settings disposition in this review
+
+Number details, team allocation, agent responsibility, outbound pause, release,
+country application/evidence and per-number destination restrictions are
+interactive. Smart Encoding and queue validity are interactive service settings
+with their affected numbers named. The selected number is an explicit sender;
+sender-selection features cannot silently replace it.
+
+Routing callbacks are Nessie-managed and their readiness is shown read-only.
+Geo permissions and Advanced Opt-Out identify the required Console operation.
+Messaging registration is a separate readiness state, not inferred from bundle
+approval. Service membership is displayed; changing pools and account/subaccount
+topology awaits the provider adapter decision. No account balance is invented.
+
+Budgets/rate limits, consent storage, message redaction, document retention,
+provider funding and account restrictions need their real backend contracts
+before editable controls are added. MMS, link tracking, toll-free/A2P sender
+onboarding, short codes, alphanumeric senders, porting and existing-number
+attachment are separate extensions, not substitutes for SMS-capable mobile
+inventory. Voice, emergency calling, Verify and Flex are outside this SMS UI.
+Operator credentials and webhook signature validation never become ordinary
+number settings. These dispositions apply to every row of evaluation section 6;
+they do not claim live provider verification.
