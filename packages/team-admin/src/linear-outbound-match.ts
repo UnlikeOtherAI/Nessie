@@ -8,7 +8,7 @@ export const linearOutboundMatches = (item: NormalisedItem, change: OutboundChan
   if (change.description !== undefined && item.description !== change.description) return false
   if (change.assigneeExternalUserId !== undefined
     && (item.assignee?.externalUserId ?? null) !== change.assigneeExternalUserId) return false
-  if (change.priority !== undefined && item.priority !== change.priority) return false
+  if (change.priority !== undefined && item.priority !== (change.priority ?? 'none')) return false
   if (change.dueDate !== undefined && item.dueDate !== change.dueDate) return false
   if (change.labelIds !== undefined && JSON.stringify(item.labels.map(row => row.id).sort())
     !== JSON.stringify([...change.labelIds].sort())) return false
