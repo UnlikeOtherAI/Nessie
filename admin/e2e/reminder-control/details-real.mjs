@@ -20,6 +20,12 @@ const chooseSection = async (page, label) => {
   await page.locator('button.tabbar-trigger[aria-label="Details sections"]').click()
   await page.locator('[role="listbox"][aria-label="Details sections"] .tabbar-option', { hasText: label }).click()
 }
+// Desktop Details owns an overlay Back; phone Details uses the route Back.
+const closeDetails = async (page) => {
+  const overlayBack = page.getByRole('button', { name: 'Close Details', exact: true })
+  const routeBack = page.getByRole('button', { name: 'Back to conversation', exact: true })
+  await overlayBack.or(routeBack).click()
+}
 const openDetails = async (page) => {
   const button = page.getByRole('button', { name: 'Details', exact: true })
   const more = page.getByRole('button', { name: 'More page actions', exact: true }).last()
@@ -72,14 +78,14 @@ try {
     assert.equal(await page.evaluate(() => history.length), historyLength)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await page.getByText(reminder.note, { exact: true }).waitFor()
-    await page.getByRole('button', { name: 'Back to conversation', exact: true }).click()
+    await closeDetails(page)
     await page.waitForURL(origin)
     await openDetails(page)
     await page.getByText(reminder.note, { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await page.getByText(reminder.note, { exact: true }).waitFor({ state: 'detached' })
     assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })).status, 'cancelled')
-    await page.getByRole('button', { name: 'Back to conversation', exact: true }).click()
+    await closeDetails(page)
     await page.waitForURL(origin)
     // The ordinary channel doorway remains its General thread's Details.
     await page.goto(`${ADMIN_URL}/channels/${channel.id}`, { waitUntil: 'domcontentloaded' })

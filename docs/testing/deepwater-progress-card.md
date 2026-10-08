@@ -56,7 +56,8 @@ watch imports the summary through real storage, authority and native Markdown
 projection. Only Ledger's status/report replies and identity signer are doubled;
 no paid research or model intent is simulated. At 1280 and 390 px it follows the
 production card into the saved summary, returns, reloads the card and document,
-preserves the link after final failure, and finishes summary-only through one
+preserves the link after final failure or cancellation, completes all five full-mode
+stages into a separate persisted final report, and finishes summary-only through one
 normal report import with four visible stages. This proves local wiring and
 stored bytes. The shared reader and editor preserve native HTML tables through
 one table schema; unsupported HTML and executable attributes remain outside
@@ -64,3 +65,7 @@ the parser’s schema. Standalone group summaries and reports belong in the requ
 My Docs within the research team; the card is the doorway, and another viewer
 still needs ordinary private-document access. Project-bound groups retain
 Project Documents. Live upstream planning and acquisition remain separate acceptance.
+
+For a bounded terminal-success follow-up, set `RESEARCH_STAGES_SCENARIO=full-success`
+with the same command. The default journey retains every early-summary, failure,
+cancellation and summary-only assertion and also runs full completion.

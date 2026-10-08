@@ -52,6 +52,8 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const current = page.locator('[data-phone-navigation-layer="current"]')
     const thread = `${ADMIN_URL}/channels/${channel.id}/threads/${channel.defaultThreadId}`
+    // A bounded follow-up can execute the newly added terminal-success journey alone.
+    if (process.env.RESEARCH_STAGES_SCENARIO !== 'full-success') {
     const full = await openRun(`Heat pumps full ${width}`)
     await ledger.update(full, ['active', 'pending', 'pending', 'pending', 'pending'])
     await page.goto(thread, { waitUntil: 'domcontentloaded' })
@@ -122,9 +124,38 @@ try {
     await page.reload({ waitUntil: 'domcontentloaded' })
     await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.screenshot({ path: resolve(shots, `production-summary-only-document-${width}.png`) })
+    }
+    const finished = await openRun(`Heat pumps completed full ${width}`)
+    await ledger.update(finished, ['completed', 'completed', 'completed', 'completed', 'active'])
+    await page.goto(thread, { waitUntil: 'domcontentloaded' })
+    const finishedCard = current.getByTestId('research-card').filter({ hasText: finished.topic }).first()
+    const summaryLink = finishedCard.getByRole('link', { name: 'Open summary', exact: true })
+    await summaryLink.waitFor()
+    const savedSummaryHref = await summaryLink.getAttribute('href')
+    await ledger.update(finished, ['completed', 'completed', 'completed', 'completed', 'completed'],
+      { terminal: 'complete' })
+    await finishedCard.getByText('Finished', { exact: true }).waitFor()
+    assert.equal(await finishedCard.locator('[data-stage][data-state="completed"]').count(), 5)
+    assert.equal(await finishedCard.locator('[aria-current="step"]').count(), 0)
+    const finalLink = finishedCard.getByRole('link', { name: 'Open the full report in Documents', exact: true })
+    await finalLink.waitFor()
+    const finalHref = await finalLink.getAttribute('href')
+    assert.notEqual(finalHref, savedSummaryHref, 'full report is separately persisted from the early summary')
+    await finishedCard.screenshot({ path: resolve(shots, `production-full-completed-${width}.png`) })
+    await finalLink.click()
+    await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    assert.equal(await page.getByText('Preview unavailable').count(), 0)
+    await page.screenshot({ path: resolve(shots, `production-full-document-${width}.png`) })
+    await page.goBack({ waitUntil: 'domcontentloaded' })
+    await finalLink.waitFor()
+    assert.equal(await summaryLink.getAttribute('href'), savedSummaryHref)
+    assert.equal(await finalLink.getAttribute('href'), finalHref)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
     assert.deepEqual(errors, [])
     await context.close()
-    console.log(`research-stages-real: production stages, overlap, saved summary/reload/failure/cancel and summary-only passed at ${width}px`)
+    console.log(`research-stages-real: production stages, overlap, saved summary/reload/failure/cancel summary-only and separately saved full completion passed at ${width}px`)
   }
 } catch (error) {
   journeyError = error
