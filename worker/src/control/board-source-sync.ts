@@ -130,9 +130,12 @@ export const finishActivity = async (
   }
   if (!deps.publishTaskActivity) return
   for (const taskId of touched) {
+    const task = await deps.prisma.task.findFirst({ where: { id: taskId, organizationId: source.organizationId,
+      externalLink: { sourceId: source.id } }, select: { projectId: true } })
+    if (!task?.projectId) continue
     await deps.publishTaskActivity({
       organizationId: source.organizationId,
-      projectId: source.projectId,
+      projectId: task.projectId,
       taskId,
     })
   }
