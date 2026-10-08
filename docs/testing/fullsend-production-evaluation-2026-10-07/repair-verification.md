@@ -32,11 +32,18 @@ Ledger PR [#60](https://github.com/UnlikeOtherAI/ledger/pull/60) merged at
 `e1d34826cea8da9d9aec6bfaa7035dc935a2ebf3` after all required checks passed.
 Normal Deploy `37706915704` succeeded. Root verified running API/admin
 containers, database readiness and the deployed research-contract source hash.
-Water PR [#203](https://github.com/UnlikeOtherAI/water/pull/203) is not merged:
-CI `37707372460` passed shards 2–4, while shard 1 reported an uncaught database
-termination after all 861 assertions passed. A demonstrated reader-process
-teardown ordering gap is being repaired; attribution is not established solely
-by Vitest naming the report-sharing test.
+Water PR [#203](https://github.com/UnlikeOtherAI/water/pull/203) merged at
+`f36afe86e8558d5d625dfdfc8e1451ee9fa66813` after full CI `37708639417`
+passed all four shards. The earlier run reported an uncaught database termination
+despite passing assertions. A demonstrated reader-process teardown ordering gap
+was repaired and its five lifecycle tests passed on Minis; the original error's
+cause remains unproven. Normal Deploy `37709067417` is running.
+
+Final backend source gates on Minis passed: Nessie worker 101/101, API 30/30,
+runtime 99/99 and 96 build/lint/typecheck tasks; Ledger 31/31 and static gates;
+Water stage checks 74/74 plus the five lifecycle checks and static gates. Each
+focused suite had zero skips. Root integrated the final native-document test
+assertion. These source checks do not replace live stage/early-summary proof.
 
 ### First post-deployment results
 
@@ -193,9 +200,26 @@ monthly formulas `$B$2*C8` and `$B$2*C12`, annual formulas `D8*12` and
 `D12*12`, and matching cached totals 150/1800 and 390/4680. All seven plan
 rows retain formulas. This proves export preservation, not native Excel
 recalculation. The agent's tool receipts show its six/eight/six input exercise.
-The rendered spreadsheet has clipped labels and notes. A natural readability
-correction and future-preference request was submitted; its outcome and durable
-cross-conversation recall remain unverified.
+The rendered spreadsheet had clipped labels and notes. Readability correction
+`9dc04be0-28d6-424f-b188-afcea6c3abab` initially showed an unconfirmed send;
+the existing same-message retry delivered it and started run
+`012590d5-d194-4509-a4aa-3cf08ab415ca`. It made 22 structure and 11 format
+calls, then exhausted its shared execution allowance before verification or
+preference persistence. Reopening showed worse clipping: the model used column
+sizes 12, 34, 44 and 62 as if they were Excel character widths, while the tool
+applies pixels. Root clarified the existing size parameter's pixel unit and
+span support; no tool behavior changed. This is a failed correction, awaiting
+deployment and a new ordinary-prompt retest.
+
+The Advanced Working context option was changed to Agent managed for Market
+Scout and the UI confirmed All changes saved. Continuation message
+`5243e771-213b-466c-a950-934469fcb738` then failed as run
+`ff3cbf01-5fab-41a7-af73-3a85321bd90a`, before tools, with `Duplicate block
+id or inconsistent context scope`. Its run row still shows the initial Standard
+value; that does not alone prove the saved setting was ignored. Source diagnosis
+is assigned separately, preserving scope validation and protected assignments.
+No successful managed continuation, preference save or cross-conversation recall
+is claimed from this attempt.
 
 Reminder testing also identified an existing local-mode isolation gap:
 `Team.projectId` is not unique, local `createTeamForUser` can bind two teams
