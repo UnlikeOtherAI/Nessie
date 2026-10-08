@@ -46,7 +46,8 @@ export const cleanupTicketCommentPublications = async (
   prisma: PrismaClient, fileService: FileService, now = new Date(),
 ): Promise<number> => {
   const rows = await prisma.ticketCommentPublication.findMany({
-    where: { state: { in: ['staging', 'staged', 'uploading', 'discarded'] }, OR: [
+    where: { state: { in: ['staging', 'staged', 'uploading', 'discarded'] },
+      NOT: { state: 'discarded', files: { equals: [] } }, OR: [
       { expiresAt: { lte: now } }, { approval: { status: { in: ['rejected', 'expired'] } } },
       { approval: { run: { OR: [{ cancelRequestedAt: { not: null } }, { status: 'cancelled' }] } } },
     ] }, take: 50, orderBy: { expiresAt: 'asc' },

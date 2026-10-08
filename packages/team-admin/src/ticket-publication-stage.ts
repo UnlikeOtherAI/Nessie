@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { assertUploadScreenshot } from '@nessie/board-sources'
-import { Prisma, type PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { resolvePrivateTicketWorkAuthority, type EncryptionKeyRingInput, type FileService } from '@nessie/runtime'
 import {
   FrozenTicketCommentPublicationSchema, TICKET_PUBLICATION_FILE_MAX,
@@ -37,7 +37,7 @@ export const prepareTicketCommentPublication = async (
   await prisma.ticketCommentPublication.create({ data: {
     id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId, projectId: authority.projectId,
     ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId,
-    taskId: input.ticketId, expiresAt,
+    taskId: input.ticketId, sourceId: destination.link.sourceId, expiresAt,
   } })
   const attribution = { ...authority, actorId: authority.agentId, actorType: 'agent' as const,
     userId: null, runId: input.runId, taskId: input.ticketId }
@@ -92,7 +92,7 @@ export const prepareTicketCommentPublication = async (
   } catch (error) {
     for (const file of inventory) await deps.fileService.delete(file.attachmentId, authority.organizationId,
       attribution, { projectId: authority.projectId, teamId: authority.teamId })
-    await prisma.ticketCommentPublication.update({ where: { id: publicationId }, data: { state: 'discarded', files: Prisma.JsonNull } })
+    await prisma.ticketCommentPublication.update({ where: { id: publicationId }, data: { state: 'discarded', files: [] } })
     throw error
   }
 }
