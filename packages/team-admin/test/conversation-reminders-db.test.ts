@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 
 import {
   cancelPendingConversationReminder,
@@ -84,6 +85,9 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   await prisma.runBasisScope.create({ data: {
     runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: author.id,
   } })
+  assert.equal(await canUserReadRunDerivedRecord(prisma, {
+    organizationId: org.id, runId: run.id, uoaIdentity: undefined, userId: author.id,
+  }), true)
   assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }),
     { reminders: [], nextCursor: null })
   assert.equal(await cancelPendingConversationReminder(prisma,
