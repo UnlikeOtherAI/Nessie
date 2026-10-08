@@ -220,12 +220,13 @@ export const registerApiRoutes = (
   const commsMeta = resolveCommsMetaRuntime(process.env, {
     warn: (message) => app.log.warn(message),
   })
+  const smsBillingRecovery = createUoaSmsRuntime()
   const commsSms = overrides.smsRuntime !== undefined ? overrides.smsRuntime : resolveCommsSmsRuntime({
     prisma: deps.prisma, env: process.env,
-    attachNumberBilling: createUoaSmsRuntime()?.attachNumber,
-    endNumberBilling: createUoaSmsRuntime()?.endNumber,
-    cancelNumberPayment: createUoaSmsRuntime()
-      ? (resourceId) => createUoaSmsRuntime()!.cancelNumber(resourceId, 'acquisition_unavailable')
+    attachNumberBilling: smsBillingRecovery?.attachNumber,
+    endNumberBilling: smsBillingRecovery?.endNumber,
+    cancelNumberPayment: smsBillingRecovery
+      ? (resourceId) => smsBillingRecovery.cancelNumber(resourceId, 'acquisition_unavailable')
       : undefined,
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
