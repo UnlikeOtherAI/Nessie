@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError, type OutboundChange } from '@nessie/board-sources'
 import { BoardColumnStateBindingsSchema, linearIssueRouteMatches, managedColumnTargetState,
   parseLinearBoardConfig } from '@nessie/schemas'
@@ -97,6 +98,13 @@ export const moveManagedLinearTask = async (
             || JSON.stringify(source.linearBoardConfig) !== JSON.stringify(first.source.linearBoardConfig)) {
             throw new MovePoolChanged()
           }
+          if (source.connectionId !== context.connectionId || source.provider !== context.provider
+            || source.projectId !== first.source.projectId || source.boardId !== first.source.boardId
+            || source.containerKey !== first.source.containerKey
+            || JSON.stringify(source.container) !== JSON.stringify(first.source.container)) {
+            throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
+              'The saved Linear connection or destination changed. Sync the source before retrying.'))
+          }
           const column = await tx.boardColumn.findFirst({ where: { id: input.columnId,
             boardId: target.board.id, board: { managedSourceId: source.id, archivedAt: null } } })
           const mapping = parseStateMapping(source.stateMapping)
@@ -113,6 +121,19 @@ export const moveManagedLinearTask = async (
               throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
             }
             await readLinearSourceAuthority(prisma, source.id)
+            const connection = await tx.boardSourceConnection.findUnique({ where: { id: context.connectionId },
+              include: { credential: true } })
+            if (!connection || connection.status !== 'active' || !connection.credential
+              || connection.organizationId !== input.organizationId || connection.organizationId !== context.organizationId
+              || connection.provider !== context.provider || connection.ownerUserId !== context.ownerUserId
+              || connection.externalAccountId !== context.externalAccountId
+              || connection.externalTenantId !== context.externalTenantId
+              || connection.credential.expiresAt && connection.credential.expiresAt.getTime() <= Date.now()
+              || openSecret(deps.encryptionSecret, connection.credential.accessTokenCiphertext,
+                AT_REST_SECRET_PURPOSE.boardSourceCredential) !== context.credential.accessToken) {
+              throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
+                'This Linear connection changed or needs authorization. Reconnect it in Sources before retrying.'))
+            }
             if (source.healthState === 'paused' || source.board?.archivedAt || link.task.board?.archivedAt) {
               throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
             }
