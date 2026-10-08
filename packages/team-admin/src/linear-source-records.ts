@@ -17,7 +17,8 @@ export const projectManagedSourceRecords = async (
     id: { in: sourceIds } },
   include: { connection: { select: { ownerUserId: true, externalTenantId: true } } } })
   const names = await personNames(sources.map(source => source.connection.ownerUserId))
-  const visible: BoardSourceRecord[] = records.filter(record => !record.managedBoards && record.id !== board?.managedSourceId)
+  const visible: BoardSourceRecord[] = records.filter(record =>
+    !record.managedBoards && record.id !== board?.managedSourceId)
   for (const source of sources) {
     const config = parseLinearBoardConfig(source.linearBoardConfig)
     if (await resolveProjectAccess(prisma, viewer, source.projectId) !== 'full') continue
