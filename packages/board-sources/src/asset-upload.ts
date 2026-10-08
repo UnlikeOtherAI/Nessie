@@ -123,7 +123,8 @@ export const sourceUploadAsset = async (
   try {
     const url = privateAssetUploadUrl(input.url, input.allowedHosts)
     const headers = new Headers(privateAssetUploadHeaders(
-      Object.entries(input.headers).map(([key, value]) => ({ key, value })), input.asset.mime, input.asset.bytes.byteLength,
+      Object.entries(input.headers).map(([key, value]) => ({ key, value })),
+      input.asset.mime, input.asset.bytes.byteLength,
     ))
     headers.set('accept-encoding', 'identity')
 
