@@ -60,6 +60,7 @@ const withMessages = async (t: test.TestContext, options: { failPublish?: boolea
   const attachment = (uploaderId = seed.senderId, executorCommandId: string | null = null) =>
     prisma.attachment.create({ data: {
       organizationId: seed.organizationId, uploaderId, executorCommandId,
+      ...(executorCommandId ? { contentDigest: `sha256:${'a'.repeat(64)}`, contentByteLength: 1 } : {}),
       kind: 'text', mime: 'text/plain', filename: 'recovery.txt', sizeBytes: 1n, storageKey: randomUUID(),
     } })
   return { prisma, seed, published, send, messages, wakes, attachment }
