@@ -15,9 +15,15 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const org = await prisma.organization.create({ data: { name: `reminders-${randomUUID()}` } })
   const [author, peer, outsider] = await Promise.all(['Author', 'Peer', 'Outsider'].map((name) =>
     prisma.user.create({ data: { displayName: name, email: `reminders-${randomUUID()}@test.local` } })))
+  await prisma.organizationMember.createMany({ data: [author, peer].map(({ id: userId }) => ({
+    organizationId: org.id, userId, role: 'member',
+  })) })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Reminders' } })
   const [team, otherTeam] = await Promise.all(['A', 'B'].map((name) =>
     prisma.team.create({ data: { projectId: project.id, name } })))
+  await prisma.teamMember.createMany({ data: [author, peer].map(({ id: userId }) => ({
+    teamId: team.id, userId, role: 'member',
+  })) })
   const room = await prisma.channel.create({ data: {
     organizationId: org.id, projectId: project.id, teamId: team.id,
     slug: `reminders-${randomUUID()}`, label: 'Reminders', type: 'standard', visibility: 'public',
@@ -44,8 +50,10 @@ dbTest('conversation reminders stay in their team, author and originating run', 
     await prisma.thread.deleteMany({ where: { id: { in: [thread.id, privateThread.id] } } })
     await prisma.channel.deleteMany({ where: { id: { in: [room.id, dm.id] } } })
     await prisma.agent.delete({ where: { id: agent.id } })
+    await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
     await prisma.team.deleteMany({ where: { id: { in: [team.id, otherTeam.id] } } })
     await prisma.project.delete({ where: { id: project.id } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.deleteMany({ where: { id: { in: [author.id, peer.id, outsider.id] } } })
     await prisma.$disconnect()
