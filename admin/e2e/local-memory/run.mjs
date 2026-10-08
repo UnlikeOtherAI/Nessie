@@ -19,7 +19,11 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html`)
-    await page.getByRole('heading', { name: 'Saved preferences' }).waitFor()
+    await page.getByRole('heading', { name: 'Saved preferences' }).waitFor().catch(async error => {
+      await page.screenshot({ fullPage: true, path: resolve(evidence, `failed-${width}.png`) })
+      console.log(JSON.stringify({ errors, body: await page.locator('body').innerText() }))
+      throw error
+    })
     await page.getByRole('button', { name: /At most three decisions/ }).click()
     await page.getByTestId('memory-detail').waitFor()
     await page.screenshot({ fullPage: true, path: resolve(evidence, `saved-${width}.png`) })
