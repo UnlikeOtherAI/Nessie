@@ -257,7 +257,9 @@ export const searchTasksForUser = async (
       })
     ),
   }
-  const page = searchMode.mode === 'semantic'
+  // Managed board membership and its canonical access predicate must be applied before paging.
+  // The general hybrid index has no board-membership filter.
+  const page = searchMode.mode === 'semantic' && canonical === undefined
     ? await searchProjectTasksHybrid(
         prisma,
         {
