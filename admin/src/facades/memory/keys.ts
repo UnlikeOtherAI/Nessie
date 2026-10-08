@@ -10,6 +10,6 @@ export const memoryKeys = {
   /** Everything about one agent's memories; invalidated after an edit or a forget. */
   agent: (agentId: string) => ['memory', 'agent', agentId] as const,
   settings: (agentId: string) => ['memory', 'agent', agentId, 'settings'] as const,
-  list: (agentId: string, scope: string, query: string) => ['memory', 'agent', agentId, 'list', scope, query] as const,
+  list: (agentId: string, scope: string, query: string, store = 'remember') => ['memory', 'agent', agentId, 'list', scope, query, store] as const,
   detail: (agentId: string, revisionId: string) => ['memory', 'agent', agentId, 'detail', revisionId] as const,
 }

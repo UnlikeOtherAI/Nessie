@@ -762,7 +762,9 @@ forgotten beside its documents (Documents | Memories) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Maintenance fences bind the
-original external UOA team; the focused server gate is `test:remember-protocol`
+original external UOA team; explicit local personal preferences remain reviewable
+when the service is disconnected and use the focused `test:local-memory` gate.
+The service protocol gate is `test:remember-protocol`
 with exported `DATABASE_URL` and the hosted test ring. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read
