@@ -7,6 +7,7 @@ import { BILLING_SMS_PATHS, billingSmsNumberV1JsonSchema, billingSmsReservationV
   type BillingSmsGrantV1, type BillingSmsStandingHoldV1, type BillingSmsFinalQuoteV1,
   type BillingSmsNumberV1, type BillingSmsReservationV1 } from '@unlikeotherai/billing-statement-protocol'
 import type { SmsDispatchBinding } from './sms-prepaid.js'
+import { SmsDomainError } from './sms-domain.js'
 const invalidUoaBillingResponse = (_description: string): never => { throw new Error('Invalid SMS billing recovery response') }
 
 const ajv = new Ajv2020.default({ allErrors: true, strict: true })
@@ -31,6 +32,13 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
       signal: AbortSignal.timeout(30000),
       headers: { 'X-UOA-App-Key': appKey, 'Content-Type': 'application/json', Accept: 'application/json',
         'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) }, { maxRedirects: 0 })
+    if (response.status === 402) {
+      const value = await response.json() as Record<string, unknown> | null
+      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
+        && value.code === 'BILLING_SMS_INSUFFICIENT_CREDITS' && value.reason === 'insufficient_prepaid_credits'
+        && value.can_dispatch === false) throw new SmsDomainError('BILLING_SMS_INSUFFICIENT_CREDITS', 402)
+      return invalidUoaBillingResponse('an invalid SMS prepaid refusal')
+    }
     if (!response.ok) throw new Error('SMS billing recovery unavailable')
     return response.json()
   }

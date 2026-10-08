@@ -24,7 +24,9 @@ export const recoverSmsPrepaidRetirement = async (prisma: PrismaClient, operatio
     retireHold: z.boolean() }).parse(operation.input)
   const machine = createUoaSmsRuntime()
   if (!machine) throw new Error('SMS retirement authority unavailable')
-  if (binding.grantId) await machine.revokeGrant(binding.grantId)
+  const consent = z.object({ delegateId: z.string().nullable() }).parse(operation.input)
+  // UOA uses the consent operation UUID as the grant ID and tombstones missing grants.
+  if (consent.delegateId) await machine.revokeGrant(binding.grantId ?? operation.id)
   if (binding.retireHold) await machine.retireStanding(binding.resourceId, binding.allocationId)
   await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'retired' } })
 }

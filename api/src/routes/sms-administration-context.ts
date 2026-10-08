@@ -6,6 +6,7 @@ import { createSmsActor } from '../services/comms/sms-authority.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime | null) => ({
   deps, sms,
@@ -26,6 +27,9 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     if (!sms) return sendApiError(reply, 503, 'SMS_NOT_CONFIGURED', 'SMS provider is not configured')
     try { return createApiResponse(await run(sms)) } catch (error) {
       if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
+      if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS') {
+        return sendApiError(reply, 402, error.code, error.message)
+      }
       return sendApiError(reply, 503, 'SMS_OPERATION_UNAVAILABLE', 'Phone number operation unavailable')
     }
   },

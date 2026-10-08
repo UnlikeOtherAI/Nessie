@@ -16,7 +16,7 @@ import type { ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createUoaSmsRuntime, smsDestinationCountry } from '@nessie/team-admin'
-import { createUoaBillingClient } from '../uoa-billing-client.js'
+import { createUoaBillingClient, UoaBillingError } from '../uoa-billing-client.js'
 import { createUoaSmsBilling } from '../uoa-sms-billing.js'
 
 import {
@@ -180,7 +180,12 @@ export const sendHumanCommsReply = async (
     smsInput.prepaid = { ...machine, reserve: async (binding) => {
       if (binding.teamId !== endpoint.teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
       const country = await smsDestinationCountry(deps.sms!.provider, binding.to)
-      await billing.reserve(binding, country)
+      try { await billing.reserve(binding, country) } catch (error) {
+        if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS') {
+          throw new SmsDomainError(error.code, 402)
+        }
+        throw error
+      }
     } }
     try { return await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput)) }
     catch (error) {

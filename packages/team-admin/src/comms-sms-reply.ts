@@ -110,6 +110,8 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
       organizationId: input.organizationId, key: input.idempotencyKey,
     } }, data: { state: 'reserved' } })
   } catch (error) {
+    await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
+      key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
     await fail('PREPAID_UNAVAILABLE')
     throw error
   }
@@ -150,7 +152,14 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     await prepaid.release(binding, null)
     throw new SmsDomainError('REPLY_UNAVAILABLE')
   }
-  const financialClaim = await prepaid.claim(binding)
+  const financialClaim = await prepaid.claim(binding).catch(async (error: unknown) => {
+    await prisma.smsOperation.update({ where: { organizationId_key: {
+      organizationId: input.organizationId, key: input.idempotencyKey,
+    } }, data: { state: 'uncertain' } })
+    await prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId: input.idempotencyKey,
+      deliveryState: 'delivery_unknown', deliveryErrorCode: 'PREPAID_CLAIM_UNKNOWN' }))
+    throw error
+  })
   if (financialClaim.state !== 'dispatching' || !financialClaim.dispatch_token) {
     await fail('PREPAID_DISPATCH_UNAVAILABLE')
     throw new SmsDomainError('PREPAID_DISPATCH_UNAVAILABLE')

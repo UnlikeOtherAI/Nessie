@@ -58,9 +58,15 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       const machine = createUoaSmsRuntime()
       if (!acquisition || !machine) return { incoming: 'unavailable', outgoing: 'unavailable', reservedCredits: null }
       const hold = await machine.standingStatus(acquisition.id, selected.allocation.id).catch(() => null)
-      const prepaid = await deps.prisma.smsOperation.findFirst({ where: { numberId: selected.params.id,
+      const operations = await deps.prisma.smsOperation.findMany({ where: { numberId: selected.params.id,
         kind: 'prepaid', state: 'active' }, orderBy: { createdAt: 'desc' } })
-      const captured = prepaid ? z.object({ grantId: z.string().nullable(), allocationId: z.string() }).parse(prepaid.input) : null
+      const delegates = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
+        endpointId: selected.allocation.endpointId } })
+      const schema = z.object({ grantId: z.string().nullable(), allocationId: z.string(),
+        delegateId: z.string().nullable(), delegateRevision: z.string().nullable() })
+      const captured = operations.map((item) => schema.parse(item.input)).find((value) => value.grantId
+        && value.allocationId === selected.allocation.id && delegates.some((delegate) =>
+          delegate.id === value.delegateId && delegate.updatedAt.toISOString() === value.delegateRevision))
       const grant = captured?.grantId && captured.allocationId === selected.allocation.id
         ? await machine.readGrant(captured.grantId).catch(() => null) : null
       return { incoming: hold?.state ?? 'unavailable', outgoing: grant?.state ?? 'unavailable',
