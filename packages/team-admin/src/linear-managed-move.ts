@@ -86,7 +86,8 @@ export const moveManagedLinearTask = async (
           await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
             WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
           await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
-          const source = await tx.boardSource.findUniqueOrThrow({ where: { id: first.sourceId }, include: sourceInclude })
+          const source = await tx.boardSource.findUniqueOrThrow({
+            where: { id: first.sourceId }, include: sourceInclude })
           const currentPool = await pool(tx)
           const fingerprint = (rows: typeof snapshot) => rows.map(row =>
             `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
@@ -127,15 +128,18 @@ export const moveManagedLinearTask = async (
             try {
               const bound = { ...context, signal: controller.signal }
               const echo = await adapter.applyChange(bound, source.container as Record<string, unknown>,
-                { externalId: link.externalId, externalKey: link.externalKey }, { stateId }, { beforeEffect: async () => {
-                  const description = await adapter.describeContainer(bound, source.container as Record<string, unknown>)
+                { externalId: link.externalId, externalKey: link.externalKey }, { stateId },
+                { beforeEffect: async () => {
+                  const description = await adapter.describeContainer(bound,
+                    source.container as Record<string, unknown>)
                   const targetState = description.states.find(row => row.id === stateId)
                   const knownState = mapping.find(row => row.externalStateId === stateId)
                   if (!targetState || targetState.suggestedCategory !== knownState?.category) {
                     throw new ManagedMoveRefusal(rejected('LINEAR_WORKFLOW_CHANGED',
                       'Linear changed its workflow. Sync the source before moving this ticket.'))
                   }
-                  const [fresh] = await adapter.fetchItems(bound, source.container as Record<string, unknown>, [link.externalId])
+                  const [fresh] = await adapter.fetchItems(bound,
+                    source.container as Record<string, unknown>, [link.externalId])
                   if (!fresh || fresh.externalId !== link.externalId || fresh.externalProjectId === undefined
                     || fresh.externalProjectId !== link.remoteProjectId || fresh.providerArchived === true) {
                     throw new ManagedMoveRefusal(rejected('LINEAR_ROUTE_CHANGED',
