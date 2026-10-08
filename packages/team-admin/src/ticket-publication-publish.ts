@@ -13,6 +13,7 @@ import { beginTicketPublicationPost, finishTicketPublicationPost, recordTicketPu
 import { readFrozenPublicationFile } from './ticket-publication-files.js'
 import { claimTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
+import { publishTicketPublicationStatus, type TicketPublicationRealtime } from './ticket-publication-realtime.js'
 import { createTaskComment } from './task-comments.js'
 import type { TaskActor } from './task-access.js'
 
@@ -22,6 +23,7 @@ export const publishApprovedTicketComment = async (
   deps: { files: FileService; encryptionSecret: EncryptionKeyRingInput;
     currentBasis: () => { basis: { scopeType: string; scopeId: string }[];
       privateSources: { sourceChannelId: string; sourceAuthorUserId: string | null }[] };
+    realtime?: TicketPublicationRealtime;
     resolveAdapter?: (provider: 'linear') => BoardSourceAdapter;
     loadConnection?: typeof loadBoardSourceConnectionContext },
 ) => {
@@ -73,15 +75,20 @@ export const publishApprovedTicketComment = async (
     }, body, { beforeEffect })
     await finishTicketPublicationPost(prisma, receipt, { kind: 'confirmed', comment: echo, expectedBody: body })
     confirmed = true
+    await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
     const localBody = rewriteTicketPublicationBody(draft.body, draft.files, file => inlineAttachmentPath(file.attachmentId))
     const result = await createTaskComment(prisma, actor, { taskId: draft.ticketId, body: localBody,
       awaitsAnswer: draft.awaitsAnswer, attachmentIds: draft.files.map(file => file.attachmentId) },
     { publicationReceipt: receipt, writeBack: { createComment: async () => ({ ok: true, comment: echo }) } })
     if ('error' in result) throw ticketPublicationRefused()
+    await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
     return result
   } catch {
     if (posting && !confirmed) {
-      try { await finishTicketPublicationPost(prisma, receipt, { kind: 'unknown' }) } catch { /* Preserve prior evidence. */ }
+      try {
+        await finishTicketPublicationPost(prisma, receipt, { kind: 'unknown' })
+        await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
+      } catch { /* Preserve prior evidence. */ }
     }
     else if (!posting) await discardTicketCommentPublication(prisma, deps.files, {
       organizationId: draft.organizationId, teamId: draft.teamId, publicationId: draft.publicationId,

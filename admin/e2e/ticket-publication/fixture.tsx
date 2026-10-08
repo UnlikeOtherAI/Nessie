@@ -7,7 +7,8 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { approvalKeys } from '../../src/facades/approvals/keys'
+import { invalidateApprovalRealtime } from '../../src/facades/approvals/realtime'
+import { WsServerMessageSchema } from '@nessie/schemas'
 import '../../src/styles.css'
 
 const id = '80000000-0000-4000-8000-000000000001'
@@ -47,8 +48,11 @@ declare global {
 }
 window.__ticketPublication = { posts, setMode: async next => {
   mode = next
-  // Unknown status must arrive through the real card's poll after draft access closes.
-  if (next !== 'unknown') await queryClient.invalidateQueries({ queryKey: approvalKeys.all })
+  // The same production consumer receives the content-free committed-state notification.
+  invalidateApprovalRealtime(queryClient, WsServerMessageSchema.parse({ type: 'event',
+    event: 'approval.resolved', ts: new Date().toISOString(),
+    data: { approvalId: id, taskId: '80000000-0000-4000-8000-000000000004', agentId,
+      outcome: 'approved', resolvedAt: new Date().toISOString() } }))
 } }
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(
