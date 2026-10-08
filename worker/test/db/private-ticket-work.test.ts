@@ -3,10 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun,
-  cancelTicketWorkReminder } from '@nessie/team-admin'
+  cancelTicketWorkReminder, moveProjectTaskToColumn } from '@nessie/team-admin'
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority,
   canUserReadRunDerivedRecord } from '@nessie/runtime'
-import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
+import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool, runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketLabelsReadTool } from '../../src/run/pa-tools/ticket-labels.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
 import { resolveKnowledgeAccessViewers } from '../../src/run/pa-tools/knowledge-page-gate.js'
@@ -126,6 +126,19 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
     name: 'Unrelated board', position: 1 } })
   const boardRead = await runTicketBoardReadTool(context, {})
   assert.ok(!boardRead.outputPreview.includes(otherBoard.id))
+  const siblingColumn = await prisma.boardColumn.create({ data: { boardId: otherBoard.id,
+    name: 'Sibling progress', category: 'in_progress', position: 0 } })
+  await assert.rejects(runTicketMoveTool(context, { ticketId: task.id, columnId: siblingColumn.id }))
+  let providerCalls = 0
+  const siblingMove = await moveProjectTaskToColumn(prisma, { taskId: task.id,
+    organizationId: s.organizationId, columnId: siblingColumn.id, actorId: null, agentId: s.agentId,
+    unattended: true, origin: { kind: 'agent', runId: run.id, agentId: s.agentId } },
+  { apply: async () => { providerCalls++; return null } })
+  assert.deepEqual(siblingMove, { error: 'COLUMN_NOT_FOUND' })
+  assert.equal(providerCalls, 0)
+  assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: task.id } })).boardId, null)
+  assert.match((await runTicketMoveTool(context, { ticketId: task.id, columnId: s.columns.inProgress })).outputPreview,
+    /Moved ticket/)
   await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
   const ownLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
     projectId: s.projectId, boardId: s.boardId, name: 'Assigned-board label', normalizedName: 'assigned-board label' } })

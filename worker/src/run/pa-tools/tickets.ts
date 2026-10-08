@@ -425,6 +425,10 @@ export const runTicketMoveTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = MoveInput.parse(input)
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork && !await context.prisma.boardColumn.findFirst({
+    where: { id: args.columnId, boardId: privateWork.boardId }, select: { id: true },
+  })) throw new Error('Column is outside this private ticket work board.')
   const member = await resolveTicketMember(context)
   await projectTicketFor(context, member, args.ticketId)
   const moved = await moveProjectTaskToColumn(
