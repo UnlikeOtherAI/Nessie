@@ -43,6 +43,11 @@ test('the exact authenticated Set goal source survives a same-run crash replay',
   assert.equal(await load(fixture({ run: {
     goalOwnerId: 'bound-goal', continuationOfRunId: 'owner-run', delegationRootRunId: 'owner-run',
   } }), { ...payload, interactive: false }), false)
+  assert.equal(await load(fixture({ run: {
+    goalOwnerId: 'bound-goal', delegationRootRunId: 'owner-run',
+  } }), { ...payload, interactive: false, actorContext: {
+    ...payload.actorContext, actor: { ...payload.actorContext.actor, actorType: 'agent' },
+  } }), false)
 })
 
 test('ordinary human turn and untrusted marker cannot gain explicit Goal admission', async () => {
