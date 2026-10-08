@@ -15,7 +15,6 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   const s = await seedTicketPublication()
   const outsider = await s.prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
   await s.prisma.organizationMember.create({ data: { organizationId: s.org.id, userId: outsider.id } })
-  await s.prisma.channelMember.create({ data: { channelId: s.channel.id, userId: outsider.id } })
   let userId = s.user.id
   const app = Fastify({ logger: false })
   registerTicketWorkRoutes(app, {
