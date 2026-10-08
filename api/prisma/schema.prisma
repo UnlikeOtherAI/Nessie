@@ -7977,6 +7977,8 @@ model SpreadsheetHead {
   /// Per-sheet filter models keyed by sheet index, maintained by the write door.
   filters              Json      @default("{}")
   lastOpAt             DateTime? @map("last_op_at")
+  /// Original saving admission bound to headSeq; claims only, never a credential.
+  inferenceOrigin      Json?     @map("inference_origin")
   createdAt            DateTime  @default(now()) @map("created_at")
   updatedAt            DateTime  @updatedAt @map("updated_at")
 

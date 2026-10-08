@@ -440,10 +440,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 channelLiveness.markSent()
                 void composer.sendMessageSubmit(event)
               }}
-              onSubmitText={(text, agentMentions) => {
+              onSubmitText={(text, agentMentions, options) => {
                 feedScroll.pinToBottom()
                 channelLiveness.markSent()
-                void composer.sendText(text, agentMentions)
+                void composer.sendText(text, agentMentions, options)
               }}
               secretCapture={composer.secretCapture}
             />

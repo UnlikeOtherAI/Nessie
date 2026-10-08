@@ -29,7 +29,15 @@ to improve an inventory total.
 
 The root evidence reconciliation in `20ae9939d` and `1423ca504` moved two memory and three sheet
 rows from `NOT_RUN` to their individually supported `PASS` or `PARTIAL`
-statuses, leaving 235 static `NOT_RUN` rows. That reconciliation belongs in
+statuses, initially leaving 235 static `NOT_RUN` rows. A later exact-team
+receipt audit found six additional attempted operations and updated each row
+with its individual outcome, leaving 229 `NOT_RUN` rows. The audit found 42
+distinct recorded operation names since 7 October, including the gateway and
+connected operations; that count is not 42 successful feature acceptances.
+A later native-template trial also exercised conversation creation and listing;
+those rows now record the duplicate-work and title-provenance failures, leaving
+227 static `NOT_RUN` rows.
+That reconciliation belongs in
 the [per-operation ledger](fullsend-tool-coverage-2026-10-07.md); this summary
 does not promote any other row. FullSend has no configured mailboxes, client
 endpoints or specialist rosters for the corresponding cases. Hotel's actual

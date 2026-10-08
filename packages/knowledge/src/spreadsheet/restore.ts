@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import { Prisma } from '@prisma/client'
+import { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
 import type { LedgerAttribution } from '@nessie/runtime'
 
 import {
@@ -153,6 +154,13 @@ export const restoreSpreadsheetVersion = async (
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
     const next = Number(head.headSeq) + 1
+    const page = await tx.knowledgePage.findFirstOrThrow({
+      where: { id: input.pageId, organizationId: input.organizationId },
+      select: { organizationId: true, teamId: true },
+    })
+    const origin = captureSpreadsheetInferenceOrigin({
+      attribution: input.attribution, actor: input.actor, page, seq: next,
+    })
     // An empty-diff batch: a client cannot transform its model into the
     // restored one, so `structuralKind: 'restore'` is the instruction to
     // re-bootstrap rather than a payload to apply.
@@ -180,6 +188,7 @@ export const restoreSpreadsheetVersion = async (
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(next),
+        inferenceOrigin: origin ? origin as Prisma.InputJsonValue : Prisma.DbNull,
         hotSnapshot: bytes,
         hotSnapshotSeq: BigInt(next),
         engineVersion: engineVersion(),

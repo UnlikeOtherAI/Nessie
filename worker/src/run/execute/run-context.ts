@@ -56,6 +56,9 @@ export const loadRunContext = async (
               projectId: true,
               teamId: true,
               visibility: true,
+              type: true,
+              deletedAt: true,
+              archivedAt: true,
               systemChannelType: true,
               dmKey: true,
               // The team the run acts in (`resolveRunTeamId`): its project's.
@@ -114,7 +117,8 @@ export const loadRunContext = async (
       select: { id: true, mailboxId: true },
     }),
     // The same for the sole reader, which only a room its key names can have.
-    soleReaderCandidateOf(run.thread.channel)
+    (soleReaderCandidateOf(run.thread.channel)
+      || (run.thread.channel.visibility === 'private' && run.thread.channel.dmKey))
       ? prisma.channelMember.findMany({
         where: { channelId: run.thread.channel.id },
         select: { userId: true },
@@ -144,6 +148,7 @@ export const loadRunContext = async (
     soleReaderUserId,
     channel: {
       ...run.thread.channel,
+      memberUserIds: members.map((member) => member.userId),
       // A home or direct message is in its team's channel root.
       owningTeamId,
     },

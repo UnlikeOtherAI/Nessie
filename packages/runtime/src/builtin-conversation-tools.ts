@@ -58,11 +58,9 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'List the conversations you can see with one agent.',
     label: 'List Agent Conversations',
     description:
-      'List the conversations with one agent that you can see, newest activity first, '
-      + 'each with where it lives, whether it is running and its thread id. This is the '
-      + 'answer to "what is X working on?" and it is how a conversation NAME becomes the '
-      + 'thread id conversation_reference takes — call it rather than guessing an id. '
-      + 'It shows only what the person you are acting for may read.',
+      'List permitted conversations with an agent, newest activity first, with status and ids. '
+      + 'Private rows omit titles and room names; read a conversation for its contents. '
+      + 'Search covers public conversations only. Use returned ids rather than guessing.',
     parameters: {
       type: 'object',
       properties: {
@@ -71,7 +69,10 @@ export const CONVERSATION_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           description: 'The agent whose conversations to list, by name or agentId. Omit for your own conversations.',
         },
         cursor: { type: 'string', description: 'The nextCursor returned by the previous page.' },
-        query: { type: 'string', description: 'Optional words from the conversation title or earlier messages.' },
+        query: {
+          type: 'string',
+          description: 'Search public conversation titles or messages. Omit to list private conversations too.',
+        },
       },
       required: [],
     },

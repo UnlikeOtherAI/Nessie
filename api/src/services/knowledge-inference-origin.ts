@@ -110,6 +110,10 @@ export const requireApiKnowledgeInferenceOrigin = async (
   event: KnowledgeVersionIndexedEvent,
   systemComponent: string,
 ): Promise<KnowledgeInferenceOrigin> => {
+  if (event.inferenceOrigin === null) {
+    throw new KnowledgeInferenceOriginError(originInput(event, systemComponent))
+  }
+  if (event.inferenceOrigin) return event.inferenceOrigin
   const actorContext = getKnowledgeInferenceActorContext()
   return actorContext
     ? originFromRequest(actorContext, event, systemComponent)

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import type { AgentTodoRecord, AgentTodoTemplateRecord } from '@nessie/schemas'
+import { sharedAgentDmKey, type AgentTodoRecord, type AgentTodoTemplateRecord } from '@nessie/schemas'
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify'
 
 import {
@@ -97,6 +97,73 @@ dbTest('a bound channel member can list an agent templates and instances', async
       )
     } finally {
       await closeApps(ownerApp, memberApp)
+    }
+  })
+})
+
+dbTest('a one-person agent home keeps its templates and to-dos private from peers and owners', async () => {
+  await withDatabase(async (prisma, seed) => {
+    const home = await prisma.channel.create({ data: {
+      organizationId: seed.organizationId, projectId: seed.projectId,
+      teamId: seed.teamId, label: 'Member home', slug: `home-${randomUUID()}`,
+      type: 'dm', visibility: 'private',
+      dmKey: sharedAgentDmKey({ agentId: seed.agentId,
+        organizationId: seed.organizationId, teamId: seed.teamId, userId: seed.memberId }),
+      members: { create: { userId: seed.memberId } },
+      agentBindings: { create: { agentId: seed.agentId } },
+    } })
+    const member = createAgentTodoRouteApp(prisma, seed, 'member')
+    const owner = createAgentTodoRouteApp(prisma, seed, 'owner')
+    const peer = createAgentTodoRouteApp(prisma, seed, 'peer')
+    const prefix = `/api/agents/${seed.agentId}`
+    try {
+      const shared = responseData<AgentTodoTemplateRecord>(await owner.inject({
+        method: 'POST', url: `${prefix}/todo-templates`, payload: activeTemplatePayload,
+      }))
+      const privateTemplateResponse = await member.inject({ method: 'POST',
+        url: `${prefix}/todo-templates`, payload: { ...activeTemplatePayload,
+          name: 'My reusable work', visibility: 'private' } })
+      assert.equal(privateTemplateResponse.statusCode, 201)
+      const privateTemplate = responseData<AgentTodoTemplateRecord>(privateTemplateResponse)
+      assert.equal(privateTemplate.visibility, 'private')
+      const privateTodoResponse = await member.inject({ method: 'POST',
+        url: `${prefix}/todos`, payload: { templateId: shared.id, visibility: 'private' } })
+      assert.equal(privateTodoResponse.statusCode, 201)
+      const privateTodo = responseData<AgentTodoRecord>(privateTodoResponse)
+      assert.equal(privateTodo.visibility, 'private')
+      for (const other of [owner, peer]) {
+        const list = responseData<AgentTodoTemplateRecord[]>(await other.inject({
+          method: 'GET', url: `${prefix}/todo-templates` }))
+        assert.deepEqual(list.map((item) => item.id), [shared.id])
+        assert.equal((await other.inject({ method: 'GET',
+          url: `${prefix}/todo-templates/${privateTemplate.id}` })).statusCode, 404)
+        assert.equal((await other.inject({ method: 'GET',
+          url: `${prefix}/todos/${privateTodo.id}` })).statusCode, 404)
+        assert.equal((await other.inject({ method: 'GET',
+          url: `/api/todos/${privateTodo.id}` })).statusCode, 404)
+      }
+      const ownTemplates = responseData<AgentTodoTemplateRecord[]>(await member.inject({
+        method: 'GET', url: `${prefix}/todo-templates` }))
+      assert.deepEqual(new Set(ownTemplates.map((item) => item.id)),
+        new Set([privateTemplate.id, shared.id]))
+      assert.equal((await prisma.agentTodo.findUniqueOrThrow({ where: { id: privateTodo.id } })).principalUserId,
+        seed.memberId)
+      assert.equal((await prisma.agentTodoTemplate.findUniqueOrThrow({ where: { id: shared.id } })).principalUserId,
+        null)
+      const privateRequest = { method: 'POST' as const, url: `${prefix}/todos`,
+        payload: { templateId: shared.id, visibility: 'private' } }
+      await prisma.channel.update({ where: { id: home.id }, data: { archivedAt: new Date() } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
+      await prisma.channel.update({ where: { id: home.id },
+        data: { archivedAt: null, type: 'standard' } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
+      await prisma.channel.update({ where: { id: home.id }, data: { type: 'dm' } })
+      await prisma.agentBinding.create({ data: { agentId: seed.otherAgentId,
+        channelId: home.id } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
+    } finally {
+      await closeApps(member, owner, peer)
+      await prisma.channel.delete({ where: { id: home.id } })
     }
   })
 })
