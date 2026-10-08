@@ -43,3 +43,20 @@ Automatic polling schema refresh, exact-state provider movement, the user-facing
 At `f18a66352`, targeted lint, 16 prerequisite build tasks, team-admin typecheck and 14 managed database tests, 44 provider tests, API typecheck and worker build passed. The polling fixture authentication correction at `749215b30` then passed lint and all five focused worker database tests without skips. Incremental polling refreshes new/renamed/retired exact workflow columns even when no issues changed and refuses provider access after owner revocation. Managed manual-state mapping changes are refused; absent provider project metadata remains unknown rather than becoming an unprojected issue. Canceled/duplicate workflow terminality is distinct from actual provider archival, preserving visible exact terminal columns.
 
 Exact-state effects and rendered setup/move acceptance remain pending; this checkpoint does not claim production configuration.
+
+## Exact-state and canonical activity checkpoint
+
+The existing write-back factory now supplies managed column effects to API and worker callers. Moves retain canonical task/home ownership even through cross-project All. Exact state IDs select the provider mutation independently of lifecycle category, including duplicate names and release states sharing `done`. The canonical task/project/source lock order surrounds live caller, source owner, route and workflow checks. A final connection check refuses a repointed destination, revoked connection or rotated captured credential before the effect. The provider window is bounded below the database transaction timeout; an accepted provider effect followed by local failure requires reconciliation rather than claiming remote rollback or blindly retrying.
+
+Managed mapped title/detail/deadline/label and provider-human assignment edits share that effect path. Field edits retain placement order and local worker ownership; source reconciliation retains existing home/All placements instead of deleting and recreating them. Generic category-only source writes are refused. Inbound comment insertion/edit/removal now locks and validates the current canonical task route and owner, preserves actual Nessie comment authorship, and dispatches work in the canonical project. Worker activity notifications also use the current canonical project rather than the source's original anchor.
+
+At committed `54e9697b7` on Minis, targeted lint and 17 prerequisite build tasks passed; team-admin/API typechecks and worker build passed. These exact commands passed 100 tests with no skips against the isolated database:
+
+- `node --test --test-concurrency=1 --import tsx packages/team-admin/test/linear-managed-move-db.test.ts packages/team-admin/test/source-comment-actor-db.test.ts packages/team-admin/test/board-source-apply-activity.test.ts`: 20/20.
+- `pnpm --filter @nessie/board-source-linear test`: 45/45.
+- `pnpm --filter @nessie/board-sources test`: 29/29.
+- `node --test --test-concurrency=1 --import tsx worker/test/board-source-managed-schema.test.ts worker/test/board-source-sync-activity.test.ts`: 6/6.
+
+Regressions cover every configured workflow state, terminal columns, same-category exact transitions, foreign/retired/archived/readonly targets, unread or changed fresh provider projects, cross-project All access, immediate actor revocation, and connection repoint/revoke/rotation races. The canonical inbound/staging lock barriers remain documented in the prerequisite gate above. No real provider mutation was performed by this validation.
+
+Managed setup UI, disabled pointer/keyboard targets, rendered acceptance and live seven-project configuration remain deferred to the CTO follow-up. This checkpoint does not claim those surfaces or production activation. The existing legacy-source Dev/Main ticket does not require managed routing migration to start private CTO work; activation still requires deployed private-home admission, live grants, a successful fresh assignment and an actual work/run record. No compiler or preview remains running for this slice.
