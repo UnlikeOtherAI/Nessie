@@ -1,3 +1,6 @@
+import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot }
+  from './linear-source-authority-snapshot.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
 import type { ContainerDescription } from '@nessie/board-sources'
@@ -17,7 +20,7 @@ class SourcePoolChanged extends Error {}
 
 /**
  * Existing connection/source only. The caller verifies the live UOA subject before provider discovery;
- * refreshAuthority repeats live source-owner/team standing after locks, without a persisted profile copy.
+ * Fresh authority is prepared outside broad locks, then canonical local/binding checks run under locks.
  */
 export const putLinearBoardConfiguration = async (
   prisma: PrismaClient,
@@ -30,7 +33,16 @@ export const putLinearBoardConfiguration = async (
     where: { sourceId: input.sourceId, organizationId: input.viewer.organizationId },
     select: { taskId: true, task: { select: { projectId: true, parentTaskId: true } } }, orderBy: { taskId: 'asc' },
   })
+  const readOwner = createLinearSourceAuthorityReader(prisma, input.sourceId, true)
   for (let attempt = 0; attempt < 5; attempt += 1) {
+    const requested = await input.refreshAuthority()
+    const prepared = await readOwner()
+    if (!prepared || !requested.liveUserIds.has(input.viewer.userId)
+      || requested.viewer.userId !== input.viewer.userId || requested.viewer.teamId !== input.viewer.teamId
+      || requested.viewer.organizationId !== input.viewer.organizationId
+      || requested.viewer.isOrganizationAdmin !== prepared.viewer.isOrganizationAdmin) {
+      throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+    }
     const pool = await snapshot(prisma)
     const ids = new Set(pool.map(row => row.taskId))
     try {
@@ -69,7 +81,8 @@ export const putLinearBoardConfiguration = async (
         if (livePool.some(row => !ids.has(row.taskId)) || fingerprint(livePool) !== fingerprint(pool)) {
           throw new SourcePoolChanged()
         }
-        const { viewer, liveUserIds } = await input.refreshAuthority()
+        await assertLinearSourceAuthoritySnapshot(tx, currentSource, prepared)
+        const { viewer, liveUserIds } = prepared
         if (!liveUserIds.has(input.viewer.userId) || viewer.userId !== input.viewer.userId
           || viewer.teamId !== input.viewer.teamId || viewer.organizationId !== input.viewer.organizationId) {
           throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
@@ -164,7 +177,8 @@ export const putLinearBoardConfiguration = async (
         return config
       }, { timeout: 30_000 })
     } catch (error) {
-      if (!(error instanceof SourcePoolChanged)) throw error
+      if (!(error instanceof SourcePoolChanged) && !(error instanceof PreparedUoaReadExpired)
+        && !(error instanceof Error && error.message === 'LINEAR_SOURCE_CHANGED_RETRY')) throw error
     }
   }
   throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
