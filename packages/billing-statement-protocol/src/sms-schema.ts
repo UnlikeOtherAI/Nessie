@@ -31,6 +31,8 @@ const binding = {
   dispatch_id: id, request_fingerprint: fingerprint, number_id: id, allocation_id: id,
   account_sid: account, from: phone, to: phone, quote_id: id,
   max_segments: { type: 'integer', minimum: 1, maximum: 100 },
+  grant_id: nullableId,
+  delegate_id: nullableId,
 } as const;
 export const billingSmsReserveRequestV1JsonSchema = billingSubjectActionBodySchema(binding, Object.keys(binding));
 const read = { product: id, dispatch_id: id } as const;
@@ -85,4 +87,19 @@ export const billingSmsInboundReceiptV1JsonSchema = exact({
   message_sid: message, state: { enum: ['pending', 'funded', 'uncollected', 'reconciliation'] },
   consumed_credits: { anyOf: [decimal, { type: 'null' }] },
   uncollected_credits: { anyOf: [decimal, { type: 'null' }] },
+});
+
+const grantBinding = {
+  number_id: id, allocation_id: id, delegate_id: id,
+  max_segments: { type: 'integer', minimum: 1, maximum: 100 },
+} as const;
+export const billingSmsGrantRequestV1JsonSchema = billingSubjectActionBodySchema(
+  { ...grantBinding, idempotency_key: id }, [...Object.keys(grantBinding), 'idempotency_key'],
+);
+export const billingSmsGrantReadRequestV1JsonSchema = exact({ product: id, grant_id: id });
+export const billingSmsGrantQuoteRequestV1JsonSchema = exact({
+  product: id, grant_id: id, country: scope.country, destination: phone,
+});
+export const billingSmsGrantV1JsonSchema = exact({
+  id, ...grantBinding, state: { enum: ['active', 'revoked'] },
 });

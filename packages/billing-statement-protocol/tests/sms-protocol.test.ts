@@ -30,7 +30,7 @@ describe('SMS commercial protocol', () => {
       user_id: 'user-synthetic', dispatch_id: 'dispatch-synthetic', request_fingerprint: 'a'.repeat(64),
       number_id: 'number-synthetic', allocation_id: 'allocation-synthetic',
       account_sid: `AC${'a'.repeat(32)}`, from: '+420777000001', to: '+420777000000',
-      quote_id: quote.id, max_segments: 2 };
+      quote_id: quote.id, max_segments: 2, grant_id: null, delegate_id: null };
     expect(validate(request)).toBe(true);
     expect(validate({ ...request, max_segments: 0 })).toBe(false);
     expect(validate({ ...request, allocation_id: '' })).toBe(false);

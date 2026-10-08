@@ -17,6 +17,10 @@ export const BILLING_SMS_PATHS = {
   standingStatus: '/billing/v1/sms/inbound/holds/read',
   standingRetire: '/billing/v1/sms/inbound/holds/retire',
   inboundReceipt: '/billing/v1/sms/inbound/receipts',
+  grant: '/billing/v1/sms/grants',
+  grantRead: '/billing/v1/sms/grants/read',
+  grantRevoke: '/billing/v1/sms/grants/revoke',
+  grantQuote: '/billing/v1/sms/grants/quotes',
 } as const;
 
 export type BillingSmsDirection = 'monthly' | 'inbound' | 'outbound';
@@ -60,6 +64,21 @@ export type BillingSmsDispatchBindingV1 = {
 export type BillingSmsReserveRequestV1 = BillingSubjectRequest & BillingSmsDispatchBindingV1 & {
   quote_id: string;
   max_segments: number;
+  grant_id: string | null;
+  delegate_id: string | null;
+};
+
+export type BillingSmsGrantRequestV1 = BillingSubjectRequest & {
+  number_id: string; allocation_id: string; delegate_id: string;
+  max_segments: number; idempotency_key: string;
+};
+export type BillingSmsGrantReadRequestV1 = { product: string; grant_id: string };
+export type BillingSmsGrantQuoteRequestV1 = BillingSmsGrantReadRequestV1 & {
+  country: string; destination: string;
+};
+export type BillingSmsGrantV1 = {
+  id: string; number_id: string; allocation_id: string; delegate_id: string;
+  max_segments: number; state: 'active' | 'revoked';
 };
 
 /** Explicit team consent reserves existing credits before inbound traffic is funded. */
