@@ -22,7 +22,8 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     page.setDefaultTimeout(30_000)
-    const card = page.getByTestId('todo-progress-card')
+    const current = page.locator('[data-phone-navigation-layer="current"]')
+    const card = current.getByTestId('todo-progress-card')
     try {
       await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}/threads/${fixture.ids.thread}`,
         { timeout: 120_000, waitUntil: 'domcontentloaded' })
@@ -65,7 +66,7 @@ try {
       fixture.set(progressTodo(['completed', 'running', 'pending', 'pending', 'pending'], 4))
       await page.goto(`${ADMIN_URL}/admin/agents/${fixture.todoAgentId}/todos/${fixture.todoId}?tab=todos`,
         { waitUntil: 'domcontentloaded', timeout: 120_000 })
-      const detail = page.getByTestId('agent-todo-detail')
+      const detail = current.getByTestId('agent-todo-detail')
       const detailRunning = detail.getByRole('img', { name: 'Running', exact: true }).locator('svg')
       await detailRunning.waitFor()
       const detailAnimation = await detailRunning.evaluate(svg => getComputedStyle(svg).animationName)

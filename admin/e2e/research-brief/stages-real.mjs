@@ -50,11 +50,12 @@ try {
     page.on('pageerror', (error) => errors.push(error.message))
     page.setDefaultTimeout(60_000)
     page.setDefaultNavigationTimeout(120_000)
+    const current = page.locator('[data-phone-navigation-layer="current"]')
     const thread = `${ADMIN_URL}/channels/${channel.id}/threads/${channel.defaultThreadId}`
     const full = await openRun(`Heat pumps full ${width}`)
     await ledger.update(full, ['active', 'pending', 'pending', 'pending', 'pending'])
     await page.goto(thread, { waitUntil: 'domcontentloaded' })
-    const card = page.getByTestId('research-card').filter({ hasText: full.topic }).first()
+    const card = current.getByTestId('research-card').filter({ hasText: full.topic }).first()
     await card.locator('[data-stage="setup"][data-state="active"]').waitFor()
     await card.screenshot({ path: resolve(shots, `production-setup-${width}.png`) })
     await ledger.update(full, ['completed', 'completed', 'active', 'active', 'pending'])
@@ -67,8 +68,8 @@ try {
     const summaryHref = await card.getByRole('link', { name: 'Open summary', exact: true }).getAttribute('href')
     const openSummary = async (label) => {
       await card.getByRole('link', { name: 'Open summary', exact: true }).click()
-      await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
-      const prose = page.locator('.kb-prose').first()
+      await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+      const prose = current.locator('.kb-prose').first()
       await prose.locator('h1').filter({ hasText: 'Heat pumps in Victorian terraces' }).waitFor()
       assert.equal(await prose.locator('strong').innerText(), 'Check insulation first.')
       assert.equal(await prose.locator('a').getAttribute('href'), 'https://example.com/trial')
@@ -93,14 +94,14 @@ try {
     await ledger.update(cancelled, ['completed', 'completed', 'completed', 'completed', 'active'])
     await ledger.update(cancelled, ['completed', 'completed', 'completed', 'completed', 'stopped'],
       { terminal: 'cancelled' })
-    const cancelledCard = page.getByTestId('research-card').filter({ hasText: cancelled.topic }).first()
+    const cancelledCard = current.getByTestId('research-card').filter({ hasText: cancelled.topic }).first()
     await cancelledCard.getByText('Cancelled', { exact: true }).waitFor()
     assert.equal(await cancelledCard.locator('[aria-current="step"]').count(), 0)
     await cancelledCard.screenshot({ path: resolve(shots, `production-cancelled-${width}.png`) })
     console.log('cancelled summary doorway',
       await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).getAttribute('href'))
     await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).click()
-    await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.goBack({ waitUntil: 'domcontentloaded' })
     await openSummary('production-existing-summary-reopened')
 
@@ -108,7 +109,7 @@ try {
     const before = ledger.calls.length
     await ledger.update(summary, ['completed', 'completed', 'completed', 'completed', 'skipped'],
       { tier: 'summary', terminal: 'complete' })
-    const summaryCard = page.getByTestId('research-card').filter({ hasText: summary.topic }).first()
+    const summaryCard = current.getByTestId('research-card').filter({ hasText: summary.topic }).first()
     await summaryCard.getByText('Finished', { exact: true }).waitFor()
     assert.equal(await summaryCard.locator('[data-stage]').count(), 4)
     assert.equal(await summaryCard.locator('[data-stage="final_report"]').count(), 0)
@@ -117,9 +118,9 @@ try {
     assert.equal(ledger.calls.slice(before).some((call) => call.args.kind === 'summary'), false)
     await summaryCard.screenshot({ path: resolve(shots, `production-summary-only-${width}.png`) })
     await summaryCard.getByRole('link', { name: 'Open summary', exact: true }).click()
-    await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+    await current.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.screenshot({ path: resolve(shots, `production-summary-only-document-${width}.png`) })
     assert.deepEqual(errors, [])
     await context.close()
