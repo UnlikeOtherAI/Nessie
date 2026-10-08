@@ -85,7 +85,7 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
       organizationId, teamId: team.id, principalUserId: userId,
       templateId: otherTeamTemplate.id, templateVersion: otherTeamTemplate.version,
       title: 'Cross-team copy', status: 'open', threadId: thread.id,
-      steps: { create: [{ key: 'step', title: 'Search', sequence: 0 }] },
+      steps: { create: [{ key: 'step', title: 'Search', instructions: 'Cross-team copy', sequence: 0 }] },
     } }), /agent_todo_template_scope_mismatch/)
     const nextRun = await prisma.run.create({ data: { agentId: agent.id,
       threadId: thread.id, status: 'running' } })
