@@ -22,6 +22,7 @@
     }
   },
   "scripts": {
+    "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-*.test.ts\"",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/builtin-sheet-tools.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",

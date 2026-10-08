@@ -42,7 +42,7 @@ export const authorizeManagedTaskMove = async (
       isOrganizationAdmin: isAdminRole(live.kind === 'uoa' ? live.organizationRole : member!.role) }
     if (!await canModifyProject(tx, viewer, input.projectId)
       || !await canModifyProject(tx, viewer, input.displayProjectId)
-      || !await findAccessibleTask(tx, viewer, input.taskId)) return null
+      || !await findAccessibleTask(tx as PrismaClient, viewer, input.taskId)) return null
     return viewer
   }
   if (!input.agentId || input.origin?.kind !== 'agent' || input.origin.agentId !== input.agentId
@@ -62,5 +62,5 @@ export const authorizeManagedTaskMove = async (
     }, deps) : null
     return authority?.boardId === input.boardId ? viewer : null
   }
-  return await findAccessibleTask(tx, viewer, input.taskId) ? viewer : null
+  return await findAccessibleTask(tx as PrismaClient, viewer, input.taskId) ? viewer : null
 }
