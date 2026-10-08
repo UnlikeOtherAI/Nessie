@@ -16,7 +16,7 @@ export const useSmsPrepaid = (teamId: string, numberId: string) => {
   const api = useApiClient()
   const context = useTeamContentContext()
   return useQuery({
-    queryKey: [...smsKeys.all, 'prepaid', context.generation, teamId, numberId],
+    queryKey: smsKeys.prepaid(context.generation, teamId, numberId),
     queryFn: async () => PrepaidStatus.parse(await api.get('/api/sms/teams/'
       + encodeURIComponent(teamId) + '/numbers/' + encodeURIComponent(numberId) + '/prepaid')),
     retry: false,
