@@ -30,8 +30,16 @@ try {
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
   await dialog.getByLabel(/^Available mobile number/).selectOption('+447700900124')
   await dialog.getByLabel(/^Number name/).fill('Paid browser support')
+  await dialog.getByRole('button', { name: 'Add a business address', exact: true }).click()
+  const address = dialog.getByRole('group', { name: 'Add a business address', exact: true })
+  for (const [label, value] of [['Business name', 'Fixture company'], ['Street address', '1 Synthetic Road'],
+    ['City', 'London'], ['Region / state', 'London'], ['Postcode', 'SW1A 1AA'], ['Country code (two letters)', 'GB']]) {
+    await address.getByLabel(label, { exact: true }).fill(value)
+  }
+  await address.getByRole('button', { name: 'Save address', exact: true }).click()
+  await address.waitFor({ state: 'hidden' })
   await dialog.getByRole('checkbox').check()
-  await dialog.getByRole('button', { name: 'Add number', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Continue to payment', exact: true }).click()
   await dialog.getByRole('heading', { name: 'Pay for this number', exact: true }).waitFor()
   const operationId = new URL(page.url()).searchParams.get('operation')
   assert.ok(operationId)
@@ -42,7 +50,7 @@ try {
   assert.deepEqual(await evidence(), { purchases: 0, payments: 1 })
   assert.equal((await fetch(origin + '/api/__sms_fixture/paid', { method: 'POST', headers })).status, 200)
   await dialog.getByRole('button', { name: /already paid/i }).click()
-  await dialog.getByRole('button', { name: 'Continue setup', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Finish adding number', exact: true }).click()
   await page.getByRole('heading', { name: 'Paid browser support', exact: true }).waitFor()
   assert.deepEqual(await evidence(), { purchases: 1, payments: 1 })
   const numberId = new URL(page.url()).pathname.split('/').at(-1)
