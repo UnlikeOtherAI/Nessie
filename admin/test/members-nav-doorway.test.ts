@@ -46,18 +46,18 @@ test('a local session keeps People to the owner or an organisation administrator
 })
 
 test('the Organisation group renders whenever one of its items does', () => {
-  // A plain member on an SSO session sees "Organisation · People" and nothing
-  // else from the group.
+  // Members reach their selected team's numbers without organisation management.
   const member = viewer({ isUoaSession: true })
   assert.equal(isAdminNavGroupVisible(organisationGroup(), member), true)
   assert.deepEqual(
     organisationGroup().items
       .filter((item) => isAdminNavItemVisible(item, member))
       .map((item) => item.label),
-    ['People'],
+    ['People', 'Teams'],
   )
-  // A plain member of a local install sees no group at all.
-  assert.equal(isAdminNavGroupVisible(organisationGroup(), viewer()), false)
+  assert.equal(isAdminNavGroupVisible(organisationGroup(), viewer()), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/teams'), viewer()), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/phone-numbers'), viewer()), false)
 })
 
 test('the UOA session flag widens only People', () => {
@@ -98,7 +98,7 @@ test('the organisation items carry the gates the audience of each page needs', (
       .filter((item) => isAdminNavItemVisible(item, admin))
       .map((item) => item.label),
     [
-      'Overview', 'People', 'Teams', 'Organisation', 'AI models', 'Company connections', 'Keys',
+      'Overview', 'People', 'Teams', 'Phone numbers', 'Organisation', 'AI models', 'Company connections', 'Keys',
       'Usage and limits', 'Credits and billing', 'Security',
     ],
   )
@@ -108,7 +108,7 @@ test('the organisation items carry the gates the audience of each page needs', (
       .filter((item) => isAdminNavItemVisible(item, owner))
       .map((item) => item.label),
     [
-      'Overview', 'People', 'Teams', 'Organisation', 'AI models', 'Company connections', 'Keys',
+      'Overview', 'People', 'Teams', 'Phone numbers', 'Organisation', 'AI models', 'Company connections', 'Keys',
       'Usage and limits', 'Credits and billing', 'Security',
     ],
   )

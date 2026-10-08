@@ -78,7 +78,7 @@ test('Admin lists the groups the reader may see, under the ids they were always 
     ['Agents', 'Clients', 'Personal', 'Organisation', 'Advanced'],
   )
   // A member opens Admin and sees what is everyone's.
-  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['agents', 'clients', 'personal'])
+  assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['agents', 'clients', 'personal', 'organisation'])
 })
 
 test('a page is a link with its name and its mark from the library', () => {
