@@ -1965,6 +1965,8 @@ model Board {
   /// BoardFilter (packages/schemas/src/boards.ts) — strict and closed:
   /// { sources: 'all' | 'native' | uuid[]; field?: { fieldId, optionIds[] } }.
   filter         Json       @default("{}")
+  /// Provider-owned columns, with canonical homes or an explicitly authorized aggregate view.
+  managedSourceId String? @map("managed_source_id") @db.Uuid
 
   createdByUserId String?  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
@@ -1977,6 +1979,7 @@ model Board {
   placements       TaskBoardPlacement[]
   tasks            Task[]
   sources          BoardSource[]
+  managedSource BoardSource? @relation("SourceManagedBoards", fields: [managedSourceId], references: [id], onDelete: SetNull)
   resourceShares   ResourceShare[]
   sharePublication BoardSharePublication?
   labels           TaskLabel[]
@@ -2200,6 +2203,7 @@ model BoardColumn {
   /// BoardColumnStateBinding[] — [{ sourceId, externalStateId }]. The external
   /// states this column shows and writes back to; empty when unbound.
   stateBindings  Json           @default("[]") @map("state_bindings")
+  sourceStateRetired Boolean    @default(false) @map("source_state_retired")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
 
@@ -2223,10 +2227,13 @@ model TaskBoardPlacement {
   boardId   String   @map("board_id") @db.Uuid
   columnId  String   @map("column_id") @db.Uuid
   position  Int      @default(0)
+  /// Source-managed membership; ordinary local pins never broaden a task's home.
+  sourceId String? @map("source_id") @db.Uuid
   updatedAt DateTime @updatedAt @map("updated_at")
 
   task   Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
   board  Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  source BoardSource? @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   // COMPOSITE, on (columnId, boardId): the storage layer, not the one writer,
   // is what guarantees a placement's column belongs to the placement's board.
   // Cascade rather than the SetNull default for the reason spelled out on
@@ -2236,6 +2243,7 @@ model TaskBoardPlacement {
 
   @@id([taskId, boardId])
   @@index([columnId, position])
+  @@index([sourceId, boardId])
   @@map("task_board_placements")
 }
 
@@ -2336,6 +2344,8 @@ model BoardSource {
   /// BoardSourceFieldMapping[] — external field → a native task field or a
   /// `field:<taskFieldDefinitionId>`.
   fieldMappings  Json                 @default("[]") @map("field_mappings")
+  /// LinearBoardConfig — canonical destinations plus an authorized aggregate view.
+  linearBoardConfig Json?             @map("linear_board_config")
   /// Done and archived items older than this are not imported on a first sync.
   syncWindowDays Int                  @default(30) @map("sync_window_days")
 
@@ -2382,6 +2392,8 @@ model BoardSource {
   labels       TaskLabel[]
   comments     TaskComment[]
   assets       TaskExternalAsset[]
+  managedBoards Board[] @relation("SourceManagedBoards")
+  placements TaskBoardPlacement[]
 
   @@unique([projectId, provider, containerKey])
   @@index([nextRunAt, claimedAt])
@@ -2403,6 +2415,9 @@ model TaskExternalLink {
 
   remoteStateId            String? @map("remote_state_id")
   remoteStateName          String? @map("remote_state_name")
+  remoteProjectId          String? @map("remote_project_id")
+  /// Older mirrors learn their provider project during the safe backfill.
+  remoteProjectKnown       Boolean @default(false) @map("remote_project_known")
   /// What the card shows for an assignee no identity link resolves — the
   /// provider's own data about the provider's own user, never a Nessie person.
   remoteAssigneeExternalId String? @map("remote_assignee_external_id")
