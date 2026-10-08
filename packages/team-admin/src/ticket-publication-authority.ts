@@ -56,7 +56,9 @@ export const assertLiveTicketPublication = async (
     || authority.projectId !== draft.projectId || authority.boardId !== draft.boardId
     || authority.triggerId !== draft.triggerId) throw ticketPublicationRefused()
   assertTicketPublicationBasis(authority, draft.basis, draft.privateSources)
-  if (ticketPublicationBasisHash(draft.basis, draft.privateSources) !== draft.basisHash) throw ticketPublicationRefused()
+  if (ticketPublicationBasisHash(draft.basis, draft.privateSources) !== draft.basisHash) {
+    throw ticketPublicationRefused()
+  }
   const destination = await loadTicketPublicationDestination(prisma, authority)
   if (destination.destinationHash !== draft.destinationHash || destination.link.sourceId !== draft.sourceId
     || destination.link.externalId !== draft.externalIssueId
