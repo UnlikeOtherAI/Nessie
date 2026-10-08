@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+// Real approval/card/image components with deterministic HTTP bytes. No backend or provider mutation.
+const screenshots = resolve(REPO_ROOT, 'tmp', 'publication-ui')
+const admin = await startAdmin({ reuseExisting: false })
+const browser = await launchBrowser()
+try {
+  await mkdir(screenshots, { recursive: true })
+  // Seeded content, rendered by the same browser, makes the screenshot preview visible at both widths.
+  const seed = await browser.newPage({ viewport: { width: 640, height: 320 } })
+  await seed.setContent(`<main style="font:20px system-ui;background:#f5f7fb;padding:32px;height:256px">
+    <p style="font-size:14px;color:#566176">Seeded verification screenshot</p>
+    <h1 style="font-size:28px">Login confirmed</h1>
+    <p>The test account can reach its project.</p>
+    <p style="color:#16734a">✓ Signed in</p></main>`)
+  const png = await seed.screenshot({ type: 'png' })
+  await seed.close()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
+    const page = await context.newPage()
+    page.setDefaultNavigationTimeout(180_000)
+    page.setDefaultTimeout(30_000)
+    const errors = []
+    const leaked = []
+    page.on('pageerror', error => errors.push(String(error)))
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname
+      if (/^\/api\/(?:executors|executor-commands|runs|attachments)(?:\/|$)/.test(path)
+        || (path.startsWith('/api/') && /unapproved|private-run/.test(path))) leaked.push(request.url())
+    })
+    let release
+    const waiting = new Promise(resolve => { release = resolve })
+    await page.route('**/api/approvals/*/ticket-comment/files/*', async route => {
+      await waiting
+      await route.fulfill({ status: 200, contentType: 'image/png', body: png })
+    })
+    await page.goto(`${ADMIN_URL}/e2e/ticket-publication/index.html`, { waitUntil: 'domcontentloaded' })
+    await page.getByTestId('ticket-publication-preview').waitFor({ timeout: 180_000 })
+    const approve = page.getByTestId('approval-gate-open-confirm')
+    assert.equal(await approve.isDisabled(), true, 'approval waits until exact screenshot bytes render')
+    release()
+    await page.waitForFunction(() => document.querySelector('[data-testid="approval-gate-open-confirm"]')?.disabled === false)
+    assert.match(await page.getByTestId('ticket-publication-body').innerText(), /The login error is fixed/)
+    assert.match(await page.getByTestId('ticket-publication-preview').innerText(), /KM-1/)
+    assert.equal(await page.locator('[data-testid="ticket-publication-preview"] img').count(), 1)
+    assert.equal(await page.locator('[data-testid="ticket-publication-preview"] img')
+      .evaluate(image => image.naturalWidth), 640)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
+    await page.screenshot({ path: resolve(screenshots, `approved-draft-${width}.png`) })
+    assert.equal((await page.evaluate(() => window.__ticketPublication.posts)).length, 0)
+    await page.evaluate(() => window.__ticketPublication.setMode('closed'))
+    await page.getByTestId('ticket-publication-preview').waitFor({ state: 'detached' })
+    assert.equal(await approve.isDisabled(), true)
+    assert.equal(await page.getByText('The login error is fixed.', { exact: false }).count(), 0)
+    await page.screenshot({ path: resolve(screenshots, `closed-draft-${width}.png`) })
+    await page.evaluate(() => window.__ticketPublication.setMode('unknown'))
+    await page.getByText('Could not confirm whether the comment was posted. Check Linear before retrying.').waitFor()
+    assert.equal(await page.getByText('Needs your approval', { exact: false }).count(), 0)
+    assert.equal(await page.getByText('Action approved', { exact: false }).count(), 1)
+    assert.equal(await page.getByTestId('ticket-publication-preview').count(), 0)
+    assert.equal(await page.getByTestId('approval-gate-open-confirm').count(), 0)
+    assert.deepEqual(leaked, [])
+    assert.deepEqual(errors, [])
+    await page.screenshot({ path: resolve(screenshots, `unconfirmed-${width}.png`) })
+    await page.evaluate(() => window.__ticketPublication.setMode('posted'))
+    await page.getByText('The comment was posted to Linear.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('ticket-publication-preview').count(), 0)
+    assert.equal(await page.getByTestId('approval-gate-open-confirm').count(), 0)
+    await page.screenshot({ path: resolve(screenshots, `posted-${width}.png`) })
+    await page.evaluate(() => window.__ticketPublication.setMode('pending'))
+    await page.waitForFunction(() => document.querySelector('[data-testid="approval-gate-open-confirm"]')?.disabled === false)
+    await page.getByTestId('approval-gate-open-confirm').click()
+    const confirmation = page.getByRole('dialog')
+    await confirmation.getByRole('button', { name: 'Approve action', exact: true }).click()
+    await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
+    assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
+    await context.close()
+    console.log(`${width}: exact preview, loaded screenshot gate, closed draft, private verification status passed`)
+  }
+} finally { await browser.close(); await stopProcess(admin) }

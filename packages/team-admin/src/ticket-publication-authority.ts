@@ -1,6 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectOwningTeamId } from '@nessie/db'
 import { resolvePrivateTicketWorkAuthority, type PrivateTicketWorkAuthority } from '@nessie/runtime'
-import type { FrozenTicketCommentPublication } from '@nessie/schemas'
+import { linearIssueDestination, linearIssueRouteMatches, parseLinearBoardConfig,
+  type FrozenTicketCommentPublication } from '@nessie/schemas'
 
 import { assertTicketPublicationBasis, ticketPublicationBasisHash, ticketPublicationHash,
   ticketPublicationRefused } from './ticket-publication-content.js'
@@ -8,17 +10,38 @@ import { assertTicketPublicationBasis, ticketPublicationBasisHash, ticketPublica
 /** Pin the canonical source/home board, never an optional display placement. */
 export const loadTicketPublicationDestination = async (
   prisma: PrismaClient | Prisma.TransactionClient, authority: PrivateTicketWorkAuthority,
+  options: { confirmedReplay?: true } = {},
 ) => {
   const link = await prisma.taskExternalLink.findFirst({
     where: { taskId: authority.taskId, task: { organizationId: authority.organizationId,
-      projectId: authority.projectId, boardId: authority.boardId, archivedAt: null } },
-    include: { source: { include: { connection: true } }, task: { select: { title: true } } },
+      projectId: authority.projectId, ...(!options.confirmedReplay ? { archivedAt: null } : {}) } },
+    include: { source: { include: { connection: true } }, task: { select: { title: true, boardId: true } } },
   })
   if (!link || link.source.organizationId !== authority.organizationId
-    || link.source.projectId !== authority.projectId || link.source.boardId !== authority.boardId
-    || link.source.provider !== 'linear' || link.source.writeMode !== 'read_write'
-    || link.source.healthState !== 'active' || link.source.connection.organizationId !== authority.organizationId
-    || link.source.connection.provider !== 'linear' || link.source.connection.status !== 'active') {
+    || link.source.provider !== 'linear' || link.source.connection.organizationId !== authority.organizationId
+    || link.source.connection.provider !== 'linear'
+    || (!options.confirmedReplay && (link.source.writeMode !== 'read_write'
+      || link.source.healthState !== 'active' || link.source.connection.status !== 'active'))) {
+    throw ticketPublicationRefused()
+  }
+  const config = parseLinearBoardConfig(link.source.linearBoardConfig)
+  if (link.source.linearBoardConfig !== null && !config) throw ticketPublicationRefused()
+  if (config) {
+    const route = linearIssueDestination(config, link.remoteProjectId)
+    const matches = options.confirmedReplay
+      ? route?.projectId === authority.projectId && route.boardId === authority.boardId
+      : linearIssueRouteMatches({ config, externalProjectId: link.remoteProjectId,
+        projectId: authority.projectId, boardId: authority.boardId })
+    if (!link.remoteProjectKnown || !matches
+      || await projectOwningTeamId(prisma, link.source.projectId) !== authority.teamId
+      || !await prisma.project.count({ where: {
+        id: link.source.projectId, organizationId: authority.organizationId } })) throw ticketPublicationRefused()
+  } else if (link.source.projectId !== authority.projectId || link.source.boardId !== authority.boardId) {
+    throw ticketPublicationRefused()
+  }
+  if (link.task.boardId ? link.task.boardId !== authority.boardId
+    : !await prisma.board.count({ where: {
+      id: authority.boardId, projectId: authority.projectId, isDefault: true } })) {
     throw ticketPublicationRefused()
   }
   const connection = link.source.connection
@@ -28,10 +51,10 @@ export const loadTicketPublicationDestination = async (
     container: link.source.container, containerKey: link.source.containerKey,
     connectionId: connection.id, ownerUserId: connection.ownerUserId,
     provider: connection.provider, externalAccountId: connection.externalAccountId,
-    externalTenantId: connection.externalTenantId, grantedScopes: connection.grantedScopes,
-    writeMode: link.source.writeMode,
+    externalTenantId: connection.externalTenantId,
+    ...(config ? { remoteProjectId: link.remoteProjectId } : {}),
   })
-  return { link, destinationHash }
+  return { link, destinationHash, managedRoute: config ? { config, externalProjectId: link.remoteProjectId } : null }
 }
 
 /** Used for preview, approval, consumption and each external effect. */

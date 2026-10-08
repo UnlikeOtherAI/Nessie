@@ -7,16 +7,19 @@ import {
   projectOwningTeamId,
   publishTaskActivity,
   updateTaskComment,
+  publishApprovedTicketComment,
   type TaskActor,
   type TaskCommentWriteBack,
 } from '@nessie/team-admin'
-import { TASK_COMMENT_MAX_CHARS, type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
+import { TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
+  type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
 import { agentTaskActorFor, resolveTicketMember, type TicketMember } from './ticket-member.js'
 import { ticketDisplayViewer } from './ticket-display.js'
+import { fileServiceFor } from '../file-service.js'
 import {
   assertProjectWriteDestination,
   IdSchema,
@@ -176,6 +179,7 @@ const AddInput = z.object({
   // Structural, never read from the words: the agent says its comment asks
   // the people on the ticket something (docs/standards/ticket-work.md).
   awaitsAnswer: z.boolean().optional(),
+  attachmentIds: z.array(z.string().uuid()).max(TICKET_PUBLICATION_FILE_MAX).optional(),
 })
 
 export const runTicketCommentAddTool = async (
@@ -191,10 +195,21 @@ export const runTicketCommentAddTool = async (
     projectId: ticket.projectId!,
     taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
   })
-  const created = await createTaskComment(
+  const receipt = context.ticketPublicationReceipt
+  const created = receipt
+    ? await publishApprovedTicketComment(context.prisma, receipt, ticketActorFor(context, member), {
+        files: fileServiceFor(context.prisma),
+        realtime: context.realtimeTransport ?? undefined,
+        encryptionSecret: context.boardSourceEncryptionSecret!,
+        currentBasis: () => ({ basis: [...(context.consumedSources?.list() ?? []),
+          ...(context.consumedSources?.organizationWideReads() ?? [])],
+          privateSources: context.consumedSources?.privateConversationSources() ?? [] }),
+      })
+    : await createTaskComment(
     context.prisma,
     ticketActorFor(context, member),
-    { taskId: ticket.id, body: args.body, ...(args.awaitsAnswer ? { awaitsAnswer: true } : {}) },
+    { taskId: ticket.id, body: args.body, attachmentIds: args.attachmentIds,
+      ...(args.awaitsAnswer ? { awaitsAnswer: true } : {}) },
     { writeBack: commentWriteBackFor(context) },
   )
   if ('error' in created) return refuse(created)

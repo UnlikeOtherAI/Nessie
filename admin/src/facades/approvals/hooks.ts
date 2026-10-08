@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import type { ApprovalRequestRecord, EmailDraftPreview } from '@nessie/schemas'
+import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 
 import { approvalKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -61,6 +62,22 @@ export const usePendingApprovalCount = (enabled = true) => {
     enabled,
     queryKey: approvalKeys.pendingCount,
     queryFn: () => apiClient.get('/api/approvals/pending/count'),
+  })
+}
+
+/** An exact owner-only draft; no previous card's private body survives an identity change. */
+export const useTicketPublicationDraft = (approvalId: string | undefined, enabled: boolean) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled: Boolean(approvalId && enabled),
+    queryKey: approvalKeys.ticketPublication(approvalId),
+    queryFn: async () => TicketCommentPublicationPreviewSchema.parse(
+      await apiClient.get(`/api/approvals/${approvalId}/ticket-comment`),
+    ),
+    placeholderData: undefined,
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
   })
 }
 

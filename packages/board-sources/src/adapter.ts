@@ -337,6 +337,7 @@ export interface BoardSourceAdapter {
     container: Record<string, unknown>,
     item: { externalId: string; externalKey: string },
     body: string,
+    options?: { beforeEffect?: () => Promise<void> },
   ): Promise<NormalisedComment>
 
   /** Edit a comment upstream and return the provider's echo. */

@@ -13,7 +13,7 @@
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice.test.ts test/cfo-blueprint.test.ts",
-    "test": "node --test --experimental-test-isolation=none --import tsx \"test/**/*.test.ts\"",
+    "test": "node --test --test-concurrency=2 --import tsx \"test/**/*.test.ts\"",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/global-agent-catalogue.test.ts test/agent-model-replacement-card.test.ts test/agent-model-funding-db.test.ts",
     "test:checklists": "node --test --test-concurrency=1 --import tsx test/task-checklists.test.ts test/board-lifecycle.test.ts",
@@ -23,7 +23,7 @@
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/task-event-origin-db.test.ts",
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/linear-managed-columns.test.ts test/board-source-publication-lock-db.test.ts test/source-comment-actor-db.test.ts test/linear-route-lifecycle-db.test.ts",
-    "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts"
+    "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",

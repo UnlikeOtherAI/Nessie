@@ -2,6 +2,9 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FileService } from '@nessie/runtime'
 import { z } from 'zod'
 
+import { publishTicketPublicationStatus, type TicketPublicationRealtime } from './ticket-publication-realtime.js'
+import { reconcilePostedTicketPublications } from './ticket-publication-reconcile.js'
+
 const InventorySchema = z.array(z.object({ attachmentId: z.string().uuid() }).passthrough()).max(6)
 
 /** Never delete originals or copies after a comment may have reached its readers. */
@@ -50,8 +53,19 @@ export const discardTicketCommentPublication = async (
 
 /** Bounded reap also covers preparation interrupted before an approval was created. */
 export const cleanupTicketCommentPublications = async (
-  prisma: PrismaClient, fileService: FileService, now = new Date(),
+  prisma: PrismaClient, fileService: FileService, now = new Date(), realtime?: TicketPublicationRealtime,
 ): Promise<number> => {
+  await reconcilePostedTicketPublications(prisma, fileService, realtime)
+  // A crash after claiming the remote post has no safe automatic retry. Keep
+  // every approved byte and expose only the fixed owner-only verification status.
+  const interrupted = await prisma.ticketCommentPublication.findMany({ where: { state: 'posting', OR: [
+    { expiresAt: { lte: now } }, { approval: { run: { cancelRequestedAt: { not: null } } } },
+  ] }, take: 25, select: { id: true } })
+  for (const row of interrupted) {
+    const changed = await prisma.ticketCommentPublication.updateMany({ where: { id: row.id, state: 'posting' },
+      data: { state: 'unknown' } })
+    if (changed.count === 1) await publishTicketPublicationStatus(prisma, row.id, realtime)
+  }
   const rows = await prisma.ticketCommentPublication.findMany({
     where: { state: { in: ['staging', 'staged', 'uploading', 'discarded'] },
       NOT: { state: 'discarded', files: { equals: [] } }, OR: [
@@ -63,6 +77,9 @@ export const cleanupTicketCommentPublications = async (
   let cleaned = 0
   for (const row of rows) if (await discardTicketCommentPublication(prisma, fileService, {
     organizationId: row.organizationId, teamId: row.teamId, publicationId: row.id,
-  })) cleaned += 1
+  })) {
+    cleaned += 1
+    await publishTicketPublicationStatus(prisma, row.id, realtime)
+  }
   return cleaned
 }

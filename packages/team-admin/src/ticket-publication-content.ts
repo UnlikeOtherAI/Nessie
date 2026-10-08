@@ -20,6 +20,18 @@ export const ticketPublicationBasisHash = (basis: Basis, sources: Sources): stri
     .localeCompare(`${b.sourceChannelId}:${b.sourceAuthorUserId}`)),
 })
 
+/** A continuation may restore fewer implied scopes, but cannot add any unreviewed source. */
+export const assertTicketPublicationInvocationBasis = (
+  draft: FrozenTicketCommentPublication, basis: Basis, sources: Sources,
+): void => {
+  const approved = new Set(draft.basis.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+  const authors = new Set(draft.privateSources.map(source => `${source.sourceChannelId}:${source.sourceAuthorUserId}`))
+  if (basis.some(scope => !approved.has(`${scope.scopeType}:${scope.scopeId}`))
+    || sources.some(source => !authors.has(`${source.sourceChannelId}:${source.sourceAuthorUserId}`))) {
+    throw ticketPublicationRefused()
+  }
+}
+
 /** An owner's exact approval cannot export another person's private conversation or agent. */
 export const assertTicketPublicationBasis = (
   authority: PrivateTicketWorkAuthority, basis: Basis, sources: Sources,

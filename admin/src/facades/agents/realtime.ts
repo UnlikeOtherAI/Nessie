@@ -7,7 +7,7 @@ import { outcomeJobKeys } from '../outcome-jobs/keys'
 import { agentCardKeys } from '../agent-cards/keys'
 import { appConnectionRequestKeys } from '../app-connection-requests/keys'
 import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/realtime'
-import { approvalKeys } from '../approvals/keys'
+import { invalidateApprovalRealtime } from '../approvals/realtime'
 import { channelKeys } from '../channels/keys'
 import { dashboardKeys } from '../dashboards/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
@@ -91,6 +91,7 @@ export const useAgentRealtime = (input: {
   }, [queryClient])
 
   const handleServerMessage = useCallback((message: WsServerMessage) => {
+    invalidateApprovalRealtime(queryClient, message)
     if (message.type === 'subscribed') {
       // Reconnect re-reads OAuth results that arrived while this socket was away.
       void queryClient.invalidateQueries({ queryKey: appConnectionRequestKeys.all })
@@ -311,13 +312,6 @@ export const useAgentRealtime = (input: {
       return
     }
 
-    if (message.event === 'approval.needed' || message.event === 'approval.resolved') {
-      // Both the sidebar badge and an in-thread card are entitlement-scoped
-      // reads. WS carries ids only, so cache invalidation preserves that
-      // server decision instead of projecting approval content into a room.
-      void queryClient.invalidateQueries({ queryKey: approvalKeys.all })
-      return
-    }
 
     // A message changed in place, or its disclosure grant changed. Both are
     // content-free events: refetching the open thread applies the current
