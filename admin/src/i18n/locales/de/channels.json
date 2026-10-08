@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "To-do-Details sind nicht verfügbar.",
     "loading": "To-do wird geladen…",
-    "stepsFinished_one": "{{complete}}/{{count}} Schritt erledigt",
-    "stepsFinished_few": "{{complete}}/{{count}} Schritte erledigt",
-    "stepsFinished_many": "{{complete}}/{{count}} Schritte erledigt",
-    "stepsFinished_other": "{{complete}}/{{count}} Schritte erledigt",
-    "stepsFinished": "{{complete}}/{{count}} Schritte erledigt",
+    "stepsCompleted_one": "{{complete}}/{{count}} Schritt abgeschlossen",
+    "stepsCompleted_few": "{{complete}}/{{count}} Schritte abgeschlossen",
+    "stepsCompleted_many": "{{complete}}/{{count}} Schritte abgeschlossen",
+    "stepsCompleted_other": "{{complete}}/{{count}} Schritte abgeschlossen",
+    "stepsCompleted": "{{complete}}/{{count}} Schritte abgeschlossen",
     "stepsLabel": "Schritte von {{title}}",
     "moreStepsLabel": "Weitere Schritte von {{title}}",
     "progressOf": "{{done}} von {{total}}",
@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} hat diese Client-ID und dieses Geheimnis nicht akzeptiert.",
         "oauth_redirect_mismatch": "Die Weiterleitungs-URI in deiner {{app}}-App stimmt nicht überein. Kopiere die untenstehende hinein und versuche es erneut.",
         "oauth_access_denied": "Die Verbindung wurde in {{app}} abgebrochen.",
-        "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt."
+        "oauth_no_organisation": "In {{app}} wurde keine Organisation ausgewählt.",
+        "oauth_probe_failed": "Die Anmeldung ist abgeschlossen, aber {{app}} konnte die Verbindung nicht prüfen. Prüfen Sie die Kontoeinrichtung und Berechtigungen beim Anbieter und versuchen Sie es erneut."
       }
     },
     "restrictedWithheld": "Diese Antwort basiert auf Quellen, auf die du keinen Zugriff hast, und wird daher nicht angezeigt.",

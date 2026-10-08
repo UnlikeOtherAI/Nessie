@@ -1,11 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
 import {
   canWriteSpace,
-  readableKnowledgePageVersionsWhere,
   type KnowledgeProvider,
   type SpaceViewer,
 } from '@nessie/knowledge'
-import { resolveDisclosureViewer, type DisclosureViewerAuthority } from '@nessie/runtime'
+import type { DisclosureViewerAuthority } from '@nessie/runtime'
 import {
   DocumentStreamErrorReasonSchema,
   parseRunId,
@@ -13,12 +12,12 @@ import {
   type DocumentStreamDetailResponse,
   type DocumentStreamStatus,
   type DocumentStreamSummary,
-  type DocumentStreamTarget,
   type SseEvent,
   type StreamDocumentTargetEvent,
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { canUserReadRunBasis } from './run-disclosure.js'
+import { resolveTargetNames, toTarget, type TargetNames } from './document-stream-targets.js'
 
 // Read + retarget surface for live document composition (`kb_document_compose`).
 // The popup bootstraps here on mount, reconnect and late join; the address bar
@@ -83,11 +82,6 @@ type SessionRow = {
   versionNumber: number | null
 }
 
-type TargetNames = {
-  pageTitles: Map<string, string>
-  spaceNames: Map<string, string>
-}
-
 export type DocumentStreamKnowledgeAccess = {
   buildViewer: (actorContext: AuthorizedActionContext) => Promise<SpaceViewer>
   provider: Pick<KnowledgeProvider, 'getPage' | 'getSpace' | 'movePage'>
@@ -115,67 +109,6 @@ export type DocumentStreamRetargetOutcome =
 
 // The user's last click beats the model's earlier argument, so the override
 // pair — never a mix of the two — is the effective target once it is set.
-const effectiveTarget = (row: SessionRow): { parentPageId: string | null; spaceId: string | null } =>
-  row.overrideSpaceId
-    ? { parentPageId: row.overrideParentPageId, spaceId: row.overrideSpaceId }
-    : { parentPageId: row.parentPageId, spaceId: row.spaceId }
-
-const resolveTargetNames = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  userId: string,
-  rows: SessionRow[],
-  authority?: DisclosureViewerAuthority,
-): Promise<TargetNames> => {
-  const targets = rows.map(effectiveTarget)
-  const spaceIds = [...new Set(targets.map((target) => target.spaceId).filter(
-    (id): id is string => id !== null,
-  ))]
-  const pageIds = [...new Set(targets.map((target) => target.parentPageId).filter(
-    (id): id is string => id !== null,
-  ))]
-
-  const disclosureViewer = await resolveDisclosureViewer(
-    prisma,
-    organizationId,
-    userId,
-    authority ?? { teamId: null },
-  )
-  const [spaces, pages] = await Promise.all([
-    spaceIds.length > 0
-      ? prisma.knowledgeSpace.findMany({
-          where: { id: { in: spaceIds }, organizationId },
-          select: { id: true, name: true },
-        })
-      : Promise.resolve([]),
-    pageIds.length > 0
-      ? prisma.knowledgePage.findMany({
-          where: {
-            id: { in: pageIds },
-            organizationId,
-            ...readableKnowledgePageVersionsWhere(disclosureViewer),
-          },
-          select: { id: true, title: true },
-        })
-      : Promise.resolve([]),
-  ])
-
-  return {
-    pageTitles: new Map(pages.map((page) => [page.id, page.title])),
-    spaceNames: new Map(spaces.map((space) => [space.id, space.name])),
-  }
-}
-
-const toTarget = (row: SessionRow, names: TargetNames): DocumentStreamTarget => {
-  const target = effectiveTarget(row)
-  return {
-    parentPageId: target.parentPageId,
-    parentTitle: target.parentPageId ? names.pageTitles.get(target.parentPageId) ?? null : null,
-    spaceId: target.spaceId,
-    spaceName: target.spaceId ? names.spaceNames.get(target.spaceId) ?? null : null,
-  }
-}
-
 const toSummary = (row: SessionRow, names: TargetNames): DocumentStreamSummary => {
   // `error_reason` is a free-text column so the worker's classification can grow
   // without a migration; anything outside the shared enum is reported as absent
@@ -427,13 +360,15 @@ export const retargetDocumentStream = async (
   }
 
   const parentPageId = input.parentPageId ?? null
-  let parentTitle: string | null = null
+  const authority = {
+    teamId: ctx.actorContext.tenant.teamId ?? null,
+    uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
+  }
   if (parentPageId) {
-    const parent = await ctx.knowledge.provider.getPage(input.organizationId, parentPageId)
-    if (!parent || parent.spaceId !== space.id) {
-      return { kind: 'parent_not_found' }
-    }
-    parentTitle = parent.title
+    const names = await resolveTargetNames(prisma, input.organizationId, input.userId, [{
+      overrideParentPageId: null, overrideSpaceId: null, parentPageId, spaceId: space.id,
+    }], authority)
+    if (names.pageSpaces.get(parentPageId) !== space.id) return { kind: 'parent_not_found' }
   }
 
   if (session.status === 'saved') {
@@ -466,7 +401,11 @@ export const retargetDocumentStream = async (
         uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
       },
     })
-    return summary ? { kind: 'ok', moved: true, session: summary } : { kind: 'not_found' }
+    if (!summary) return { kind: 'not_found' }
+    if (summary.target.spaceId !== space.id || summary.target.parentPageId !== parentPageId) {
+      return { kind: 'space_forbidden' }
+    }
+    return { kind: 'ok', moved: true, session: summary }
   }
 
   if (session.status !== 'streaming' && session.status !== 'saving') {
@@ -481,19 +420,17 @@ export const retargetDocumentStream = async (
       uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
     },
   })
-  if (!summary) {
-    return { kind: 'not_found' }
+  if (!summary) return { kind: 'not_found' }
+  if (summary.target.spaceId !== space.id || summary.target.parentPageId !== parentPageId) {
+    return { kind: 'space_forbidden' }
   }
 
-  // Durable publish: a second client watching the same document (phone beside
-  // desktop) must learn the new target even if it reconnects across the event.
+  // Thread readers need not share the actor's destination entitlement. Notify
+  // content-free; every client hydrates its own currently authorized target.
   const targetEvent: StreamDocumentTargetEvent = {
+    restricted: true,
     runId: parseRunId(session.runId),
     sessionId: session.id,
-    spaceId: space.id,
-    ...(space.name ? { spaceName: space.name } : {}),
-    ...(parentPageId ? { parentPageId } : {}),
-    ...(parentTitle ? { parentTitle } : {}),
   }
   await ctx.publishSse(session.threadId, 'stream.document.target', targetEvent)
 

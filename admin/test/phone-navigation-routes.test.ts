@@ -666,3 +666,14 @@ test('a screen pushed from another section pops back to where it came from', () 
     { mode: 'replace', to: '/channels' },
   )
 })
+
+test('thread Details use the same registry with exact cold Back and one replacing section screen', () => {
+  const origin = '/channels/c1/threads/t1'
+  const details = `${origin}/info`
+  assert.equal(getPhoneNavigationScreen(details)?.depth, 3)
+  assert.equal(getPhoneNavigationScreen(`${details}/members/add`)?.depth, 4)
+  assert.deepEqual(getPhoneNavigationBackTarget(details), { label: 'Back to conversation', pathname: origin })
+  assert.deepEqual(getPhoneNavigationBackTarget(`${details}/members/add`),
+    { label: 'Back to People', pathname: `${details}/members` })
+  assert.equal(getPhoneNavigationDirection(details, `${details}/members`), null)
+})

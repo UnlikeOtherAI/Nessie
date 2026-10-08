@@ -41,6 +41,54 @@ databaseTest('a durable needs-client request keeps its waiting run parked', asyn
   assert.equal(persisted.continuationRunId, null)
 })
 
+databaseTest('OAuth probe settlement waits for its callback and keeps its specific failure', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  const catalog = await prisma.mcpCatalogEntry.create({ data: {
+    organizationId: seed.organization.id, name: `probe-${request.id}`, label: 'Probe app', description: '',
+    protocol: 'http', authMethod: 'oauth2', authConfig: { method: 'oauth2' },
+    defaultTransportConfig: { transport: 'http', url: 'https://example.com/mcp' }, createdBy: seed.user.id,
+  } })
+  const instance = await prisma.mcpServerInstance.create({ data: {
+    catalogEntryId: catalog.id, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.user.id,
+    installedBy: seed.user.id, lifecycleState: 'error', transportConfig: {},
+  } })
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
+    status: 'connecting', failureCode: null, connectionBackend: 'mcp', mcpInstanceId: instance.id,
+  } })
+  await settleAppConnectionRequest(prisma, request.id)
+  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).status,
+    'connecting', 'a sweep settled the failed probe before its OAuth callback')
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
+    status: 'failed', failureCode: 'oauth_probe_failed',
+  } })
+  await settleAppConnectionRequest(prisma, request.id)
+  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).failureCode,
+    'oauth_probe_failed')
+})
+
+databaseTest('a failed non-OAuth probe still settles as a generic connection failure', async (t) => {
+  const prisma = prismaForRaces()
+  const { seed, request } = await seedRequest(prisma)
+  t.after(async () => { await cleanupWaitingCard(prisma, seed); await prisma.$disconnect() })
+  const catalog = await prisma.mcpCatalogEntry.create({ data: {
+    organizationId: seed.organization.id, name: `probe-${request.id}`, label: 'Probe app', description: '',
+    protocol: 'http', authMethod: 'none', authConfig: { method: 'none' },
+    defaultTransportConfig: { transport: 'http', url: 'https://example.com/mcp' }, createdBy: seed.user.id,
+  } })
+  const instance = await prisma.mcpServerInstance.create({ data: {
+    catalogEntryId: catalog.id, organizationId: seed.organization.id, scopeType: 'user', scopeId: seed.user.id,
+    installedBy: seed.user.id, lifecycleState: 'error', transportConfig: {},
+  } })
+  await prisma.agentAppConnectionRequest.update({ where: { id: request.id }, data: {
+    status: 'connecting', failureCode: null, connectionBackend: 'mcp', mcpInstanceId: instance.id,
+  } })
+  await settleAppConnectionRequest(prisma, request.id)
+  assert.equal((await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: request.id } })).failureCode,
+    'CONNECTION_FAILED')
+})
+
 databaseTest('racing failed callbacks resume one parked request and consume one checkpoint', async (t) => {
   const prisma = prismaForRaces()
   const { seed, request } = await seedRequest(prisma)

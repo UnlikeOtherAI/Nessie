@@ -34,6 +34,7 @@ const makeRow = () => ({
   },
   agentId,
   candidateCatalogEntryIds: [appId],
+  connectAttemptRevision: 0,
   consentSnapshot: {
     agent: { id: agentId, name: 'Personal Assistant' },
     candidates: [{
@@ -72,12 +73,14 @@ const makePrisma = (claimWins: boolean, catalogStillVisible = true) => {
     agentAppConnectionRequest: {
       findFirst: async ({ where }: { where: { requestedByUserId: string } }) =>
         where.requestedByUserId === userId ? row : null,
+      findUniqueOrThrow: async () => row,
       updateMany: async ({ data }: { data: Record<string, unknown> }) => {
         updates.push(data)
         if ('selectedCatalogEntryId' in data) {
           if (!claimWins) return { count: 0 }
           row.selectedCatalogEntryId = appId
           row.status = 'connecting'
+          row.connectAttemptRevision += 1
           return { count: 1 }
         }
         return { count: 1 }
@@ -85,6 +88,7 @@ const makePrisma = (claimWins: boolean, catalogStillVisible = true) => {
     },
     mcpCatalogEntry: {
       findFirst: async () => catalogStillVisible ? { id: appId } : null,
+      findMany: async () => catalogStillVisible ? [{ id: appId, authMethod: 'oauth2' }] : [],
     },
     toolGrant: { findMany: async () => [] },
   }
@@ -98,6 +102,7 @@ const makePrisma = (claimWins: boolean, catalogStillVisible = true) => {
 test('begin claims one candidate before returning its immediate-only OAuth URL', async () => {
   const state = makePrisma(true)
   let connectCalls = 0
+  let boundRevision: number | undefined
 
   const result = await beginAppConnectionRequest(
     state.prisma,
@@ -105,8 +110,9 @@ test('begin claims one candidate before returning its immediate-only OAuth URL',
     requestId,
     appId,
     {} as AppConnectContext,
-    (async () => {
+    (async (context: AppConnectContext) => {
       connectCalls += 1
+      boundRevision = context.oauth.requestBinding?.attemptRevision
       return {
         app: {} as never,
         outcome: {
@@ -123,10 +129,12 @@ test('begin claims one candidate before returning its immediate-only OAuth URL',
     status: 'authorize',
   })
   assert.equal(connectCalls, 1)
+  assert.equal(boundRevision, 1)
   assert.equal(state.row.selectedCatalogEntryId, appId)
   assert.equal(state.row.status, 'connecting')
   assert.deepEqual(state.updates, [
-    { scopeId: userId, scopeType: 'user', selectedCatalogEntryId: appId, status: 'connecting' },
+    { scopeId: userId, scopeType: 'user', selectedCatalogEntryId: appId,
+      status: 'connecting', connectAttemptRevision: { increment: 1 } },
     { connectionBackend: 'mcp', mcpInstanceId: connectionId, status: 'connecting' },
   ])
 })

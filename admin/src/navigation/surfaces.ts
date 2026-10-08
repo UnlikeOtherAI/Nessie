@@ -131,6 +131,32 @@ export const SURFACES: Surface[] = [
     type: 'flow',
   },
   {
+    // Thread Details retain their exact conversation through tabs, reload and cold Back.
+    depth: 4,
+    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to People',
+      pathname: `/channels/${match[1]}/threads/${match[2]}/info/members` }),
+    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info\/members\/add$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
+    depth: 3,
+    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
+    intent: { state: ['section', 'tab'] },
+    keyScope: () => 'channel',
+    parentOf: (match) => ({ label: 'Back to conversation',
+      pathname: `/channels/${match[1]}/threads/${match[2]}` }),
+    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info(?:\/members)?$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    splitInline: true,
+    type: 'nested',
+  },
+  {
     // Adding people is a screen over Details › People, and Back returns there.
     depth: 3,
     identityOf: (match) => `channel:${match[1]}`,

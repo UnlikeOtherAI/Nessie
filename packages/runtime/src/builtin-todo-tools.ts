@@ -92,13 +92,15 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         status: {
           type: 'string',
           enum: ['pending', 'running', 'completed', 'failed', 'skipped'],
-          description: 'New structural status for the step.',
+          description: 'Use running while executing, pending while waiting for inputs, '
+            + 'failed for an unsuccessful attempt, and completed only when done. Explain blockers in an allowed note.',
         },
         note: { type: 'string', description: 'Optional outcome note for the step.' },
         progress: {
           type: 'object',
           description:
-            'Optional counts for the step so far, e.g. {"done":37,"total":61,"failed":3,"unit":"invoices"}. '
+            'Counts within this step, never checklist-wide completion, '
+            + 'e.g. {"done":37,"total":61,"failed":3,"unit":"invoices"}. '
             + 'done and failed are each at most total; unit is a word or two for what is counted.',
           properties: {
             done: { type: 'integer', minimum: 0 },

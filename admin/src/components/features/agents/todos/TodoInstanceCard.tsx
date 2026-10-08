@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import type { AgentRecord } from '../../../../lib/api-client'
+import { TodoStepMark } from './TodoStepMark'
 import { Pill } from '../../../primitives/Pill'
 import {
   formatTodoTimestamp,
@@ -103,7 +104,8 @@ export const TodoInstanceCard = ({
               {index + 1}
             </span>
             <div className="min-w-0 break-words px-2 py-2">
-              <div className="break-words text-sm font-medium text-[color:var(--tx)]">
+              <div className="flex items-center gap-2 break-words text-sm font-medium text-[color:var(--tx)]">
+                <TodoStepMark status={step.status} />
                 {step.title}
               </div>
               <div className="whitespace-pre-wrap break-words text-xs leading-5 text-[color:var(--tx2)]">
