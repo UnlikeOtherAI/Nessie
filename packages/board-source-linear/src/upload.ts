@@ -58,7 +58,7 @@ export const uploadLinearAsset = async (
   }
   let headers: Record<string, string>
   try {
-    headers = privateAssetUploadHeaders(upload.headers, frozen.mime)
+    headers = privateAssetUploadHeaders(upload.headers, frozen.mime, frozen.bytes.byteLength)
   } catch {
     throw refused()
   }

@@ -7,14 +7,42 @@ import { SOURCE_FETCH_TIMEOUT_MS, SOURCE_RESPONSE_LIMIT_BYTES } from './http.js'
 
 const refused = () => new SourceRejectedError('ASSET_UPLOAD_REFUSED', 'The screenshot could not be uploaded.')
 
+// Linear's documented upload metadata/content fields and the observed Google
+// range field. New provider fields need a reviewed contract, not a namespace.
+const UPLOAD_HEADERS = new Set([
+  'content-type', 'cache-control', 'content-disposition', 'x-amz-meta-original-filename',
+  'x-goog-content-length-range', 'x-amz-acl', 'x-goog-acl',
+])
+const SIGNED_QUERY_FIELDS = new Set([
+  'googleaccessid', 'expires', 'signature',
+  'x-goog-algorithm', 'x-goog-credential', 'x-goog-date', 'x-goog-expires', 'x-goog-signedheaders', 'x-goog-signature',
+  'x-amz-algorithm', 'x-amz-credential', 'x-amz-date', 'x-amz-expires', 'x-amz-signedheaders', 'x-amz-signature',
+  'x-amz-security-token',
+])
+
 const assertPrivateAcl = (key: string, value: string): void => {
-  if (key.startsWith('x-amz-grant-') || key.startsWith('x-goog-grant-')) throw refused()
-  if (['x-amz-acl', 'x-goog-acl'].includes(key)
-    && !['private', 'bucket-owner-full-control'].includes(value)) throw refused()
+  if (key === 'x-goog-acl' && value !== 'private') throw refused()
+  if (key === 'x-amz-acl' && !['private', 'bucket-owner-full-control'].includes(value)) throw refused()
 }
 
-/** Signed query fields can carry an ACL too; never repair a signed unsafe plan. */
+const assertSignedQueryField = (name: string, value: string): void => {
+  if (!SIGNED_QUERY_FIELDS.has(name) || !value || value.length > 4096 || /[\x00-\x1f\x7f]/.test(value)) throw refused()
+  if (name.endsWith('-algorithm') && value !== (name.startsWith('x-amz-') ? 'AWS4-HMAC-SHA256' : 'GOOG4-RSA-SHA256')
+    && !(name.startsWith('x-goog-') && value === 'GOOG4-HMAC-SHA256')) throw refused()
+  if (name.endsWith('-date') && !/^\d{8}T\d{6}Z$/.test(value)) throw refused()
+  if (name.endsWith('-expires') && (!/^\d{1,6}$/.test(value) || Number(value) < 1 || Number(value) > 604800)) throw refused()
+  if (name === 'expires' && (!/^\d{1,16}$/.test(value) || !Number.isSafeInteger(Number(value)))) throw refused()
+  if (name.endsWith('-signedheaders')) {
+    const names = value.split(';')
+    if (!names.includes('host') || names.some((key) => key !== 'host' && !UPLOAD_HEADERS.has(key))
+      || new Set(names).size !== names.length) throw refused()
+  }
+  if (name.endsWith('-signature') && !/^[a-f0-9]{64,1024}$/i.test(value)) throw refused()
+}
+
+/** Query admission includes signing fields only, never storage operations. */
 export const privateAssetUploadUrl = (rawUrl: string, allowedHosts: readonly string[]): URL => {
+  if (typeof rawUrl !== 'string' || rawUrl.length > 16_384) throw refused()
   let url: URL
   try { url = new URL(rawUrl) } catch { throw refused() }
   if (url.protocol !== 'https:' || url.username || url.password || url.hash
@@ -23,10 +51,12 @@ export const privateAssetUploadUrl = (rawUrl: string, allowedHosts: readonly str
     throw new SourceRejectedError('ASSET_UPLOAD_HOST_UNSUPPORTED',
       `The provider returned an unsupported upload host: ${url.hostname}.`)
   }
+  const seen = new Set<string>()
   for (const [key, value] of url.searchParams) {
     const name = key.toLowerCase()
-    assertPrivateAcl(name, value)
-    if (['acl', 'defaultobjectacl', 'predefinedacl'].includes(name)) throw refused()
+    if (seen.has(name) || seen.size >= 16) throw refused()
+    seen.add(name)
+    assertSignedQueryField(name, value)
   }
   return url
 }
@@ -44,6 +74,7 @@ export const assertUploadScreenshot = (asset: UploadAssetInput): void => {
 export const privateAssetUploadHeaders = (
   entries: readonly { key: string; value: string }[],
   mime: string,
+  size: number,
 ): Record<string, string> => {
   if (!Array.isArray(entries) || entries.length > 32) throw refused()
   const headers: Record<string, string> = {}
@@ -53,9 +84,14 @@ export const privateAssetUploadHeaders = (
       || !/^[a-z0-9-]+$/i.test(header.key) || /[\r\n]/.test(header.value)
       || header.value.length > 4096) throw refused()
     const key = header.key.toLowerCase()
-    if (seen.has(key) || !(key.startsWith('x-amz-') || key.startsWith('x-goog-')
-      || ['content-type', 'cache-control', 'content-disposition'].includes(key))) throw refused()
+    if (seen.has(key) || !UPLOAD_HEADERS.has(key)) throw refused()
     assertPrivateAcl(key, header.value)
+    if (key === 'x-goog-content-length-range') {
+      if (!/^\d{1,16},\d{1,16}$/.test(header.value)) throw refused()
+      const [min, max] = header.value.split(',').map(Number)
+      if (min === undefined || max === undefined || !Number.isSafeInteger(min) || !Number.isSafeInteger(max)
+        || size < min || size > max) throw refused()
+    }
     seen.add(key)
     headers[header.key] = header.value
   }
@@ -87,7 +123,7 @@ export const sourceUploadAsset = async (
   try {
     const url = privateAssetUploadUrl(input.url, input.allowedHosts)
     const headers = new Headers(privateAssetUploadHeaders(
-      Object.entries(input.headers).map(([key, value]) => ({ key, value })), input.asset.mime,
+      Object.entries(input.headers).map(([key, value]) => ({ key, value })), input.asset.mime, input.asset.bytes.byteLength,
     ))
     headers.set('accept-encoding', 'identity')
 
