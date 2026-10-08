@@ -160,8 +160,8 @@ The backend-integrated application now persists a separate contact email when
 Save draft is used on the review screen. An interrupted submission displays its
 saved operation instead of editable fields or another Submit button. An
 uncertain outcome offers Check status; a safely resumable saved step offers
-Continue. The durable mock runner covers reload and recovery at both widths;
-these new assertions await execution. Actual API recovery remains a separate
+Continue. The durable mock runner passed reload and recovery at both widths
+at `79a8e5e1e`. Actual API recovery remains a separate
 provider-adapter/database assertion, not something the mock can establish.
 
 Opus inspected all 65 `document-final` screenshots and found no blockers.
@@ -171,7 +171,7 @@ Cancel address from Cancel document, clarify the existing-document selector,
 make sample consent an explicit agreement, and explain a changed price. The
 footer has a divider and unavailable/expired prices omit a dangling sample label.
 Refresh prices was already enabled after its request settles; the runner now
-asserts that explicitly. These follow-ups await their rendered run. A renewal
+asserts that explicitly. These follow-ups passed the `79a8e5e1e` rendered run. A renewal
 owner, provider turnaround time and broader country availability remain unknown;
 the UI does not invent them. Country-address picker and shared agent-picker
 layout changes were not required to resolve a blocker and remain outside this
@@ -190,3 +190,18 @@ both doorways. The `dc43cf224` admin lint, seven-locale translation check and al
 11 typecheck tasks passed; that browser run stopped at a country-change timing
 race. The runner now waits for the selected-country URL and requirements before
 advancing and captures the actual business selector after opening it.
+
+At `79a8e5e1e`, all 18 mock browser groups passed on Minis, with zero browser
+runtime errors and zero provider requests. The evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/submission-settled`. It includes
+contact persistence, the shared application summary, changed-price explanation,
+explicit consent, optional evidence files, expired approvals and submission
+recovery. The separate focused email/Meta regression passed at 390 and 1280 px;
+its four result groups and screenshots are in `integrated-providers/providers`.
+This does not turn the broader legacy suites or unexecuted acceptance cases green.
+
+At `fa5ef0f12`, the focused `--recovery-only` group passed at both widths and
+also proved that uncertain routing retains Continue setup. Its evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/routing-recovery`. Focused ESLint
+for the recovery component and runner passed at integration revision `d07794d3b`.
+The actual API browser evaluation remains a separate, unexecuted gate.
