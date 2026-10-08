@@ -58,3 +58,62 @@ dbTest('routed comments dispatch only canonical project work and refuse a revoke
     /LINEAR_OWNER_ACCESS_REVOKED/)
   assert.equal(await s.prisma.taskComment.count({ where: { taskId: s.task.id, externalId: 'after-revocation' } }), 0)
 })
+
+
+dbTest('activity authority transport finishes before canonical project locks and rechecks current local standing', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const { withSourceActivityTask } = await import('../src/board-source-activity-authority.js')
+  const { createLinearSourceAuthorityReader } = await import('../src/linear-source-authority-snapshot.js')
+  let enter!: () => void
+  let resume!: () => void
+  const entered = new Promise<void>(resolve => { enter = resolve })
+  const resumed = new Promise<void>(resolve => { resume = resolve })
+  t.after(() => resume())
+  const reader = createLinearSourceAuthorityReader(s.prisma, s.source.id)
+  const pending = withSourceActivityTask(s.prisma, s.source, s.task.id, async () => 'applied', async () => {
+    enter(); await resumed; return reader()
+  })
+  await entered
+  let timer: ReturnType<typeof setTimeout> | undefined
+  try {
+    await Promise.race([s.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+      await tx.project.update({ where: { id: s.project.id }, data: { name: 'Unrelated project update' } })
+    }), new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Project blocked')), 2_000) })])
+  } finally { clearTimeout(timer); resume() }
+  assert.equal(await pending, 'applied')
+  await s.prisma.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
+  await assert.rejects(withSourceActivityTask(s.prisma, s.source, s.task.id, async () => 'forbidden', reader),
+    /LINEAR_OWNER_ACCESS_REVOKED/)
+})
+
+dbTest('one activity operation reuses only its bounded roster, refreshes standing, and releases delayed proofs', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const { createLinearSourceAuthorityReader } = await import('../src/linear-source-authority-snapshot.js')
+  const { withSourceActivityTask } = await import('../src/board-source-activity-authority.js')
+  let rosterReads = 0
+  const observed = s.prisma.$extends({ query: { teamMember: { async findMany({ args, query }) {
+    if (!args.where?.userId) rosterReads += 1
+    return query(args)
+  } } } }) as unknown as typeof s.prisma
+  const reader = createLinearSourceAuthorityReader(observed, s.source.id)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  await reader(); await reader(); await reader()
+  assert.equal(rosterReads, 1)
+  t.mock.timers.tick(1_001)
+  await reader()
+  assert.equal(rosterReads, 2)
+  let checks = 0
+  const delayed = async () => {
+    checks += 1
+    const proof = await reader()
+    if (checks === 1) t.mock.timers.tick(1_001)
+    return proof
+  }
+  assert.equal(await withSourceActivityTask(observed, s.source, s.task.id, async () => 'after-refresh', delayed),
+    'after-refresh')
+  assert.equal(checks, 2, 'expired proof releases the transaction and refreshes outside locks')
+})
