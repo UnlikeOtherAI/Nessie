@@ -60,6 +60,8 @@ try {
     await page.screenshot({ path: resolve(screenshots, `closed-draft-${width}.png`) })
     await page.evaluate(() => window.__ticketPublication.setMode('unknown'))
     await page.getByText('Could not confirm whether the comment was posted. Check Linear before retrying.').waitFor()
+    assert.equal(await page.getByText('Needs your approval', { exact: false }).count(), 0)
+    assert.equal(await page.getByText('Action approved', { exact: false }).count(), 1)
     assert.equal(await page.getByTestId('ticket-publication-preview').count(), 0)
     assert.equal(await page.getByTestId('approval-gate-open-confirm').count(), 0)
     assert.deepEqual(leaked, [])
