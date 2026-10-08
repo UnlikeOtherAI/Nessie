@@ -50,17 +50,20 @@ test('a local session keeps People to the owner or an organisation administrator
   assert.equal(isAdminNavItemVisible(peopleItem(), viewer({ canManageOrganization: true })), true)
 })
 
-test('the People group renders whenever the member can open its roster', () => {
-  // A plain member on an SSO session sees the roster under the People category.
+test('the People group renders whenever one of its items does', () => {
+  // A plain member on an SSO session sees the roster and their team under the People category.
   const member = viewer({ isUoaSession: true })
   assert.equal(isAdminNavGroupVisible(peopleGroup(), member), true)
   assert.deepEqual(
     peopleGroup().items
       .filter((item) => isAdminNavItemVisible(item, member))
       .map((item) => item.label),
-    ['People'],
+    ['People', 'Teams'],
   )
-  assert.equal(isAdminNavGroupVisible(peopleGroup(), viewer()), false)
+  // Teams is everyone's, so the group shows on a local session too; the numbers stay an owner's or admin's.
+  assert.equal(isAdminNavGroupVisible(peopleGroup(), viewer()), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/teams'), viewer()), true)
+  assert.equal(isAdminNavItemVisible(navItem('/admin/phone-numbers'), viewer()), false)
 })
 
 test('the UOA session flag widens only People', () => {

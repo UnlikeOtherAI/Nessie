@@ -96,10 +96,15 @@ export const setCommsEndpointAgentAccess = async (
     /** `null` removes the agent. */
     mode: CommsAgentMode | null
     actorUserId: string
+    /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
+    authorize?: (tx: Prisma.TransactionClient, endpoint: { id: string; teamId: string }) => Promise<boolean>
+    replaceResponder?: boolean
+    beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
   try {
     return await prisma.$transaction(async (tx) => {
+      await input.beforeEndpointLock?.(tx)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
       const endpoint = await tx.commsEndpoint.findFirst({
         where: { id: input.endpointId, organizationId: input.organizationId },
@@ -109,6 +114,24 @@ export const setCommsEndpointAgentAccess = async (
         },
       })
       if (!endpoint) throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+      if (input.authorize && !await input.authorize(tx, endpoint)) {
+        throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+      }
+      if (endpoint.provider === 'sms' && input.replaceResponder) {
+        const prior = await tx.commsEndpointAgentAccess.findMany({ where: {
+          endpointId: endpoint.id, ...(input.mode === null ? {} : { agentId: { not: input.agentId } }),
+        } })
+        for (const row of prior) {
+          await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
+          await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
+          await recordAccessChange(tx, { organizationId: input.organizationId, endpointId: endpoint.id,
+            actorUserId: input.actorUserId, agentId: row.agentId, from: row.mode, to: null })
+        }
+        if (input.mode === null) {
+          await advanceCommsEndpointFences(tx, endpoint.id)
+          return { agentId: input.agentId, mode: null }
+        }
+      }
       const key = { endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId } }
       const existing = await tx.commsEndpointAgentAccess.findUnique({ where: key, select: { mode: true } })
       const change = {
@@ -123,7 +146,7 @@ export const setCommsEndpointAgentAccess = async (
         await recordAccessChange(tx, change)
         return { agentId: input.agentId, mode: null }
       }
-      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
+      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms')
         || endpoint.status === 'disconnected') {
         throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'Agents cannot be added to this channel')
       }
@@ -132,14 +155,28 @@ export const setCommsEndpointAgentAccess = async (
         select: {
           organizationId: true, systemManaged: true, deletedAt: true,
           visibility: true, agentKind: true, executionMode: true,
+          teamId: true,
         },
       })
       if (!eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
+      if (endpoint.provider === 'sms' && agent?.teamId !== endpoint.teamId) {
+        throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
+      }
       if (isCommsResponderMode(input.mode)) {
         const holder = await responderHolder(tx, endpoint.id, input.agentId)
-        if (holder) throw responderExists(holder.agent.name)
+        if (holder && !(endpoint.provider === 'sms' && input.replaceResponder)) throw responderExists(holder.agent.name)
+        if (holder) {
+          const prior = await tx.commsEndpointAgentAccess.findMany({ where: {
+            endpointId: endpoint.id, agentId: { not: input.agentId }, mode: { in: [...COMMS_RESPONDER_MODES] },
+          } })
+          for (const row of prior) {
+            await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
+            await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
+            await recordAccessChange(tx, { ...change, agentId: row.agentId, from: row.mode, to: null })
+          }
+        }
       }
       const room = await ensureCommsEndpointRoom(tx, endpoint)
       await tx.commsEndpointAgentAccess.upsert({
@@ -208,7 +245,8 @@ export const listCommsEndpointAgentCandidates = async (
     where: { id: input.endpointId, organizationId: input.organizationId },
     select: { provider: true, status: true },
   })
-  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
+  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' &&
+    endpoint.provider !== 'sms')
     || endpoint.status === 'disconnected') return { agents: [] }
   const agents = await prisma.agent.findMany({
     where: {

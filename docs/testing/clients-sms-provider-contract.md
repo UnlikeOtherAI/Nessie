@@ -1,18 +1,22 @@
 # SMS Admin review: provider contract
 
 Checked against official Twilio documentation on 2026-10-08. This is the
-source ledger for the mock UI, not a claim that a live integration exists.
-Recheck each row when implementing the corresponding provider adapter.
+source ledger for the reviewed UI and implemented provider boundary. Adapter
+coverage and verification are recorded in the
+[production boundary](clients-sms-production-provider.md); neither ledger claims
+a live purchase, legal submission or SMS send.
 
 | UI step or setting | Verified provider behaviour | Source |
 | --- | --- | --- |
-| Choose business and country | Regulatory requirements are selected by number country, number type and end-user type. The end user is the business actually using the number. | [Regulatory API workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis), [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users) |
+| Choose country, then business | Regulatory requirements are selected by number country, number type and end-user type. The end user is the business actually using the number. | [Regulatory API workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis), [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users) |
 | UK mobile business application | Worldwide business address allowed. Collect business name, registration authority/number, website, representative name, reachable non-CPaaS mobile and work email, classification and applicable reseller declaration. The business row does not require document uploads in the published guideline. | [UK guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/gb/regulatory) |
 | Czech mobile business application | Registered business address may be worldwide. Business-register evidence, registration number, representative identity, authority and address are required. | [Czech guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/cz/regulatory) |
 | German mobile business application | German address matching the accepted German business evidence is required. UK registration alone is insufficient. | [German guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/de/regulatory) |
-| Dynamic form / document reuse | Regulations and document-type metadata determine required attributes and evidence. Supporting documents may be assigned to multiple bundles; that does not transfer country approval. | [Regulatory APIs](https://www.twilio.com/docs/phone-numbers/regulatory/api), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents) |
-| Submission / status | Bundle evaluation and provider review are separate. Status callbacks and bundle reads report provider status; an application submit button cannot approve it. | [Bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles) |
+| Dynamic form / document reuse | Regulations and document-type metadata determine required attributes and evidence. Supporting documents are metadata containers; an image is additionally required by some regulations. No documented generic file-required flag was found, so the form permits a file and provider evaluation determines acceptance. Supporting documents may be assigned to multiple bundles; that does not transfer country approval. | [Regulatory APIs](https://www.twilio.com/docs/phone-numbers/regulatory/api), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents) |
+| Submission / status | Bundle creation requires a contact email for status updates. The review step confirms a business-provided address, independent of SSO identity. Bundle evaluation and provider review are separate. Status callbacks and bundle reads report provider status; an application submit button cannot approve it. | [Bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles) |
 | Number selection | Search the Mobile resource with SMS capability. Inventory, regulatory eligibility and purchase are separate. No substitution of local, toll-free or alphanumeric senders. | [Available mobile numbers](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource) |
+| Address at acquisition | Inventory may require an address of type `any`, `local` or `foreign`. An applicable bundle does not replace a separately required Address resource; bind the validated AddressSid when provisioning. | [Mobile address requirements](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource), [Provision with address and bundle](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
+| Monthly number cost | Twilio exposes monthly phone-number prices; retaining a number incurs a recurring charge independently of messaging usage. Nessie's customer tariff is a separate commercial price, not an unmarked pass-through of the provider price. | [Phone-number Pricing API](https://www.twilio.com/docs/phone-numbers/pricing), [Managing unused resources](https://www.twilio.com/docs/usage/manage-unused-resources) |
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
 | International sending | Twilio geo permissions are account-wide, Console-only mutations. Nessie's per-number allowed destinations are a separate product restriction and cannot override Twilio. | [SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions) |
 | Segment estimate | Encoding and concatenation affect segment count; Smart Encoding can change the result. Billing is per segment, not per conversation message. | [SMS character limits](https://www.twilio.com/docs/glossary/what-sms-character-limit) |
@@ -48,9 +52,9 @@ bundle approval and messaging readiness remain distinct states.
 
 ## Product decisions, not Twilio claims
 
-Business inventory at organisation scope; team allocation; agent assignment;
+Legal business references at organisation scope, managed through number applications; team allocation; agent assignment;
 automatic-reply permission; per-number destination restrictions; paused sending;
-mock prices; sample numbers; and the demo's PDF/JPEG/PNG, 10 MB upload limit are
+mock prices; and sample numbers are
 Nessie review decisions. None is presented as a Twilio entitlement or live limit.
 Uploads in this UI review retain only synthetic file metadata in mock memory.
 
@@ -59,14 +63,15 @@ Uploads in this UI review retain only synthetic file metadata in mock memory.
 Use `pnpm --filter @nessie/admin dev:sms-review` with this worktree's
 `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`. `SMS_REVIEW_ORIGIN` may name its LAN
 Admin URL so a phone can scan the mock QR. The real Admin routes are
-`/admin/businesses`, `/admin/phone-numbers`, and each team's Phone numbers tab.
+`/admin/phone-numbers` (Numbers and Applications), and each team's Phone numbers tab.
 The Admin itself needs a secure browser context: open it on `localhost` or HTTPS,
 not plain HTTP on a LAN IP. For a remote Minis preview, forward the Admin port
-with SSH and open `http://localhost:<admin-port>/admin/businesses`. The separate
+with SSH and open `http://localhost:<admin-port>/admin/phone-numbers`. The separate
 mock handoff is a simple page that may use the LAN URL for cross-device scanning.
 The preview enables `VITE_SMS_UI_REVIEW=1` only in development. The HTTP mock
 server binds loopback and never forwards any request to Twilio or a real API.
-Normal production builds omit the navigation entries and refuse the review pages.
+Normal production builds omit the review harness. The real Phone numbers routes
+and navigation use the server's configuration and permission gates.
 
 Run `pnpm --filter @nessie/admin test:e2e:clients-sms` against that preview.
 Run `pnpm --filter @nessie/admin test:e2e:clients-sms-providers` for the existing
@@ -79,8 +84,8 @@ downloaded browser. Screenshots and `results.json` go to
 The interface has all seven locale catalogues to satisfy the repository's
 translation gate. Country requirement labels in the mock provider responses
 remain English. Results and remaining journey coverage belong in
-[the evaluation](clients-sms-ui-evaluation.md). This is a UI review, not a
-production-ready Twilio integration.
+[the evaluation](clients-sms-ui-evaluation.md). Mock screenshots are UI evidence;
+the separate actual-API browser fixture proves the production route integration.
 
 New applications reuse only details actually saved on the business. The user
 supplies the representative phone, registration authority and classification;
@@ -99,8 +104,9 @@ sender-selection features cannot silently replace it.
 Routing callbacks are Nessie-managed and their readiness is shown read-only.
 Geo permissions and Advanced Opt-Out identify the required Console operation.
 Messaging registration is a separate readiness state, not inferred from bundle
-approval. Service membership is displayed; changing pools and account/subaccount
-topology awaits the provider adapter decision. No account balance is invented.
+approval. The backend establishes the selected number's service membership and
+resumable routing; arbitrary pool and account/subaccount administration remain
+outside this surface. No account balance is invented.
 
 Budgets/rate limits, consent storage, message redaction, document retention,
 provider funding and account restrictions need their real backend contracts
@@ -111,3 +117,86 @@ inventory. Voice, emergency calling, Verify and Flex are outside this SMS UI.
 Operator credentials and webhook signature validation never become ordinary
 number settings. These dispositions apply to every row of evaluation section 6;
 they do not claim live provider verification.
+
+## Country-first acquisition and application-owned evidence
+
+Phone numbers is the only organisation navigation entry. Add number asks for
+the number country before the business. A matching approved application offers
+reuse and opens number selection directly. A single saved business is selected
+automatically; multiple businesses can be chosen; a new business is entered once
+inside the dynamic application. Existing pending/draft applications are resumed.
+Business selection identifies the legal end user, not a new Twilio account.
+
+Documents are uploaded and attached at the relevant application requirement.
+Compatible saved evidence from that same business remains selectable, as allowed
+by Twilio supporting-document reuse; there is no separate document library page.
+The registered-country field distinguishes the legal entity from the number
+country. For German mobile applications, a German address and matching evidence
+are required before submission; starting a draft is not eligibility or approval.
+
+Source recheck: [regulation and bundle workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis),
+[supporting-document assignments](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents),
+[bundle approval states](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles),
+and [German mobile business requirements](https://www.twilio.com/en-us/guidelines/de/regulatory).
+Only necessary steps appear: no identity-check tab when it is not required,
+and no application wizard tabs when adding a number using existing approval.
+
+## Number acquisition modal
+
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Monthly charge notice and pricing lookup
+
+The wizard states only that each number is charged separately every month, with
+SMS usage additional. It displays final customer prices. **The calculation below
+is an internal commercial rule, never customer-facing copy or API fields.** The
+Nessie customer price is Twilio's monthly number cost plus **EUR 3 per number**;
+individual SMS charges are Twilio's corresponding cost **multiplied by 1.15**.
+The fixed EUR 3 does not apply to messages, and the 15% does not apply to rental.
+Provider cost and markup stay private; the browser receives final quotes.
+UOA owns customer tariff/rating authority under the existing
+[customer billing standard](../standards/customer-billing.md). The production
+integration must obtain UOA-authored quotes rather than calculate customer money
+in Nessie. Twilio provider-cost retrieval is a separate server-only operation.
+Final sample quotes vary by country: GB 5.50/month and 0.046/domestic outbound
+segment, CZ 8.50 and 0.069, DE 7.50 and 0.092, all EUR. These are illustrative
+customer prices, not authenticated Twilio prices. The mock returns only these
+final quotes and does not retrieve or calculate provider costs.
+This UI change contains only the notice and sample quote; tariff administration
+and collection of recurring payments are deferred. The production handoff must
+preserve the agreed formula in UOA and explicitly convert non-EUR provider costs
+using UOA's verified currency policy before adding the EUR 3. Missing
+FX data cannot silently become a 1:1 conversion. Taxes, rounding and settlement
+policy must remain explicit; no refund or proration terms have been agreed.
+
+Twilio's authenticated `GET /v1/PhoneNumbers/Countries/{Country}` on
+`pricing.twilio.com` returns account-specific monthly prices by number type.
+Select the `mobile` record, use `current_price` for the account's current cost
+and `price_unit` for currency; `base_price` is the retail monthly price.
+Missing/null pricing or no mobile record means no verified mobile quote, not
+zero cost or permission to substitute another number type. Inventory and
+eligibility still need separate checks. Fetch from the server so credentials
+never reach the browser; keep any future Nessie customer tariff distinct from
+this provider cost. No authenticated lookup has been executed in this UI review.
+
+Messaging usage has its own authenticated
+`GET /v1/Messaging/Countries/{IsoCountry}` resource with inbound rates and
+outbound rates by carrier/type. A number's monthly price does not include SMS.
+The displayed domestic example is not an international flat rate. Production
+quotes must use the destination's actual pricing and number type, plus the
+private commercial rule. Only SMS-capable mobile-number inventory is offered;
+an absent mobile quote or stock never falls back to local/landline inventory.
+Sources: [phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing)
+and [messaging pricing](https://www.twilio.com/docs/messaging/api/pricing).
+
+Provider response fixtures must follow the wire contract, not the UI DTO.
+Twilio's official [OpenAPI Mobile examples](https://github.com/twilio/twilio-oai/blob/main/spec/json/twilio_api_v2010.json)
+use lowercase `capabilities.sms`; prose calling the capability SMS is not a
+JSON-key specification. The `address_requirements` value must survive inventory
+validation. Paginated regulatory/document metadata must be completed or reported
+unavailable, never mistaken for an absent requirement.
+
+The live evidence upload cap is 5,000,000 bytes, matching the documented 5 MB
+Supporting Documents limit. The browser and server both enforce it. Source:
+[Supporting Documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents),
+checked again on 8 October 2026.

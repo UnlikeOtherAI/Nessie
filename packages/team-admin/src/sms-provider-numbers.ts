@@ -1,0 +1,97 @@
+import { z } from 'zod'
+import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest,
+  parseSmsMutation } from './sms-provider-request.js'
+import type { SmsProviderContext } from './sms-provider-request.js'
+
+const inventory = z.object({ available_phone_numbers: z.array(z.object({
+  phone_number: SmsE164, iso_country: SmsCountryCode,
+  address_requirements: z.enum(['none', 'any', 'local', 'foreign']),
+  capabilities: z.object({ sms: z.boolean() }),
+})) })
+const acquired = z.object({ sid: smsSid('PN'), account_sid: smsSid('AC'), phone_number: SmsE164 })
+const accountPath = (context: SmsProviderContext) =>
+  `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}`
+
+/** Country discovery establishes offered types only; inventory and approval are separate reads. */
+export const smsMobileCountries = async (context: SmsProviderContext) => {
+  const response = z.object({ countries: z.array(z.object({ country_code: SmsCountryCode, country: z.string(),
+    subresource_uris: z.object({ mobile: z.string().optional() }) })), next_page_uri: z.string().nullable() })
+    .parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/AvailablePhoneNumbers.json?PageSize=1000`))
+  if (response.next_page_uri) throw new SmsProviderError('COUNTRIES_INCOMPLETE')
+  return response.countries.filter((country) => country.subresource_uris.mobile)
+    .map((country) => ({ country: country.country_code, name: country.country }))
+}
+
+/** Only this resource can establish mobile inventory; never fall back to Local. */
+export const smsMobileInventory = async (context: SmsProviderContext, country: string) => {
+  SmsCountryCode.parse(country)
+  const result = inventory.parse(await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/AvailablePhoneNumbers/${country}/Mobile.json?SmsEnabled=true&PageSize=30`))
+  return result.available_phone_numbers.filter((item) => item.iso_country === country && item.capabilities.sms)
+    .map((item) => ({ number: item.phone_number, country, mobile: true as const, sms: true as const,
+      addressRequirements: item.address_requirements, available: item.address_requirements === 'none' }))
+}
+
+/** Called only after a durable claim. A timeout must be reconciled, never purchased again. */
+export const smsAcquireNumber = async (context: SmsProviderContext, input: {
+  number: string; operationId: string; bundleSid: string | null; addressSid?: string | null; inboundUrl: string
+}) => {
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers.json`, {
+    method: 'POST', fields: {
+      PhoneNumber: SmsE164.parse(input.number), FriendlyName: `Nessie ${input.operationId}`,
+      SmsUrl: z.string().url().parse(input.inboundUrl), SmsMethod: 'POST',
+      ...(input.bundleSid ? { BundleSid: smsSid('BU').parse(input.bundleSid) } : {}),
+      ...(input.addressSid ? { AddressSid: smsSid('AD').parse(input.addressSid) } : {}),
+    },
+  }))
+  if (result.account_sid !== context.config.accountSid || result.phone_number !== input.number) {
+    throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  }
+  return { sid: result.sid, accountSid: result.account_sid, number: result.phone_number }
+}
+
+export const smsFindOwnedNumber = async (context: SmsProviderContext, number: string) => {
+  const result = z.object({ incoming_phone_numbers: z.array(acquired.extend({ friendly_name: z.string() })) })
+    .parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers.json?`
+      + new URLSearchParams({ PhoneNumber: SmsE164.parse(number), PageSize: '30' })))
+  return result.incoming_phone_numbers
+}
+
+export const smsReleaseNumber = async (context: SmsProviderContext, sid: string): Promise<void> => {
+  await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`,
+    { method: 'DELETE', expectedStatus: 204 })
+}
+
+export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: string) => {
+  try {
+    const result = acquired.parse(await smsProviderRequest(context, 'api',
+      `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
+    if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError(
+      'RECEIPT_MISMATCH')
+    return result
+  } catch (error) {
+    if (error instanceof SmsProviderError && error.code === 'TWILIO_20404') return null
+    throw error
+  }
+}
+
+export const smsConfigureNumber = async (context: SmsProviderContext, sid: string,
+  inboundUrl: string): Promise<void> => {
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
+    method: 'POST', fields: { SmsUrl: z.string().url().parse(inboundUrl), SmsMethod: 'POST' },
+  }))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH', true)
+}
+
+export const smsReadNumberRouting = async (context: SmsProviderContext, sid: string) => {
+  const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string() }).parse(
+    await smsProviderRequest(context, 'api',
+      `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH')
+  return result
+}
