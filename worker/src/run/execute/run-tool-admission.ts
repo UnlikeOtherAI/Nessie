@@ -51,8 +51,10 @@ export const isProjectDelegatedRun = (run: {
   purpose?: string | null
   /** The project of the work record a `ticket.work` run serves; null when none matched. */
   ticketWorkProjectId?: string | null
+  privateTicketWorkAuthority?: boolean
 }): boolean => {
   if (run.purpose === TICKET_WORK_PURPOSE) {
+    if (run.privateTicketWorkAuthority && run.ticketWorkProjectId) return true
     return run.agentKind === 'shared'
       && run.channelProjectId !== null
       && run.ticketWorkProjectId === run.channelProjectId

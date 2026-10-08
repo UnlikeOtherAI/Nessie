@@ -2,7 +2,7 @@ import { resumeOrdinaryRootPause } from './goal-budget.js'
 import { inheritRunContextFields } from './run-continuation-context.js'
 import { admitGoalResume } from './goal-resume.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { resolvePrivateTicketWorkAuthority, canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
   AuthorizedActionContextSchema,
@@ -121,6 +121,8 @@ export const resumeSuspendedRun = async (
     select: {
       goalOwnerKind: true, goalOwnerId: true, goalRevision: true, goalBudgetRootRunId: true,
       agentId: true,
+      ticketWorkId: true,
+      triggerId: true,
       contextStrategy: true,
       contextPolicyRevision: true,
       delegationRootRunId: true,
@@ -156,6 +158,17 @@ export const resumeSuspendedRun = async (
   })
   if (!run || !run.triggerMessageId || run.triggerMessageId !== input.triggerMessageId) {
     throw new ResumeRollback('invalid_resume_state')
+  }
+  if (run.ticketWorkId) {
+    const agent = await tx.agent.findUnique({ where: { id: run.agentId }, select: { visibility: true } })
+    if (agent?.visibility === 'private') {
+      const work = await tx.agentTicketWork.findUnique({ where: { id: run.ticketWorkId },
+        select: { organizationId: true, taskId: true } })
+      if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
+        organizationId: work.organizationId, agentId: run.agentId, runId: input.runId,
+        threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: work.taskId, mode: 'resume',
+      })) throw new ResumeRollback('invalid_resume_state')
+    }
   }
   let goalBinding
   try {

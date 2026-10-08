@@ -25,6 +25,7 @@ import type {
 } from './ticket-work-seam.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { lockThreadRunSlot } from '../run/thread-serialization.js'
+import { privateTicketWorkTarget } from './private-ticket-work-admission.js'
 
 /**
  * The ticket work seam as the worker wires it (docs/standards/ticket-work.md):
@@ -123,7 +124,7 @@ const startTicketWork = async (
   if (inColumns(columnId, endColumnIds(trigger.config, columns))) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
-  const channelId = await assertTargetChannel(tx, trigger)
+  const channelId = await privateTicketWorkTarget(tx, trigger, task.id) ?? await assertTargetChannel(tx, trigger)
   const live = await tx.agentTicketWork.count({
     where: { taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
   })
@@ -258,17 +259,24 @@ const wakeTicketWork = async (
   // Only the end wake reaches a record that has ended.
   if (!work || (!live && !input.machineLess)) return { outcome: 'refused', reason: 'no_longer_applies' }
   // Every lock before any write, in the one order ticket work takes them:
-  // the ticket (only a move's wake needs it), then the thread's run slot,
+  // the ticket, then the thread's run slot,
   // then the policy rows the wake reads, shared — so a suspension or an end
   // waits for a resume that read its policy live (T5) — then the record: the
   // order a pickup, a reminder's claim and a quiet wake's claim take them too,
   // so no two of them can wait on each other.
-  if (input.resumes || input.machineLess) await lockTicketForWork(tx, input.task.id)
+  await lockTicketForWork(tx, input.task.id)
+  const privateAgent = await tx.agent.findUnique({ where: { id: work.agentId }, select: { visibility: true } })
+  if (privateAgent?.visibility === 'private') {
+    const current = await tx.agentTicketWork.findUnique({ where: { id: work.id }, select: { status: true } })
+    if (!current || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(current.status)) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
+  }
   await lockThreadRunSlot(tx, { agentId: work.agentId, threadId: work.threadId })
   if (live) await lockTicketWorkPoliciesInTransaction(tx, { policyId: work.policyId, triggerId: work.triggerId })
   const settled = await settleMoveAgainstColumn(tx, { ...input, work, live })
   if (settled) return settled
-  await assertTargetChannel(tx, trigger)
+  if (!await privateTicketWorkTarget(tx, trigger, work.taskId)) await assertTargetChannel(tx, trigger)
   // A description change is told as a diff against what this agent last saw.
   const detailSeen = event.eventType === 'detail_edited' ? await loadDetailSeen(tx, work) : undefined
   const told = await describeWakeEvent(tx, {

@@ -1,4 +1,5 @@
 import { GenericWorkerAssignmentSchema, privateAgentHomeKey, type RunExecuteJobPayload } from '@nessie/schemas'
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { admitDelegationRun } from '../delegation/admission.js'
@@ -43,6 +44,21 @@ export const assertPrivateAgentExecutionPlacement = async (
   prisma: PrismaClient, context: RunContext, payload: RunExecuteJobPayload,
 ): Promise<void> => {
   if (context.agent.visibility !== 'private') return
+  const lineage = await prisma.run.findUnique({
+    where: { id: context.run.id },
+    select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } },
+  })
+  if (lineage?.ticketWorkId) {
+    const authority = lineage.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
+      organizationId: context.channel.organizationId, agentId: context.agent.id,
+      runId: context.run.id, threadId: context.run.threadId,
+      ticketWorkId: lineage.ticketWorkId, taskId: lineage.ticketWork.taskId, mode: 'read',
+    })
+    if (!authority) throw new PrivateAgentPlacementError()
+    assertPrivateAgentRunPlacement(context)
+    return
+  }
+  if (payload.actorContext.actionContext.purpose === 'ticket.work') throw new PrivateAgentPlacementError()
   const invocationId = context.run.delegationInvocationId
   const assignment = invocationId
     ? await prisma.agentDelegation.findUnique({ where: { id: invocationId } }) : null

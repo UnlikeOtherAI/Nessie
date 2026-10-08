@@ -1,4 +1,5 @@
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { boardColumnDisplayName } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -8,6 +9,7 @@ import {
   listBoards,
   listTaskFieldDefinitions,
   listProjectTasks,
+  getProjectTask,
   createBoardSourceWriteBack,
   moveProjectTaskToColumn,
   setProjectTaskIteration,
@@ -85,10 +87,12 @@ export const runTicketListTool = async (
   const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
   const member = await resolveTicketMember(context)
   await projectFor(context, member, args.projectId)
-  const tickets = await listProjectTasks(context.prisma, member.organizationId, {
-    projectId: args.projectId,
-    status: args.status,
-  })
+  const privateWork = await privateTicketAuthorityFor(context)
+  const ownTicket = privateWork
+    ? await getProjectTask(context.prisma, privateWork.taskId, member.organizationId) : null
+  const tickets = privateWork
+    ? (ownTicket && (!args.status || ownTicket.status === args.status) ? [ownTicket] : [])
+    : await listProjectTasks(context.prisma, member.organizationId, { projectId: args.projectId, status: args.status })
   const readableTickets = await Promise.all(tickets.map(async (ticket) => ({
     readable: await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null),
     ticket,
