@@ -430,7 +430,10 @@ export const loadBoardTicketWork = async (
  */
 export const loadTicketWorkThreadGate = async (
   prisma: PrismaClient,
-  input: { threadId: string; organizationId: string; teamId: string; userId: string; isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity },
+  input: {
+    threadId: string; organizationId: string; teamId: string; userId: string
+    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
+  },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
     where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId) },
