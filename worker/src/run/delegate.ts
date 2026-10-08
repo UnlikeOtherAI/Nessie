@@ -171,7 +171,7 @@ export const runDelegate = async (
       effectSignal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
-        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId, effectSignal),
       }
       if (toolName === TOOL_CATALOG_NAME) {
         if (toolArgs.action === 'open' && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
