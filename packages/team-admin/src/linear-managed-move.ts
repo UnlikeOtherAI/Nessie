@@ -83,13 +83,13 @@ export const moveManagedLinearTask = async (
     }, select: { taskId: true, position: true, task: { select: { projectId: true, parentTaskId: true } } },
     orderBy: [{ position: 'asc' }, { task: { updatedAt: 'desc' } }, { taskId: 'asc' }] })
     const assertSource = (source: typeof first.source) => {
-    if (source.connectionId !== context.connectionId || source.provider !== context.provider
-      || source.projectId !== first.source.projectId || source.boardId !== first.source.boardId
-      || source.containerKey !== first.source.containerKey
-      || JSON.stringify(source.container) !== JSON.stringify(first.source.container)) {
-      throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
-        'The saved Linear connection or destination changed. Sync the source before retrying.'))
-    }
+      if (source.connectionId !== context.connectionId || source.provider !== context.provider
+        || source.projectId !== first.source.projectId || source.boardId !== first.source.boardId
+        || source.containerKey !== first.source.containerKey
+        || JSON.stringify(source.container) !== JSON.stringify(first.source.container)) {
+        throw new ManagedMoveRefusal(rejected('LINEAR_CONNECTION_CHANGED',
+          'The saved Linear connection or destination changed. Sync the source before retrying.'))
+      }
 
       if (JSON.stringify(source.linearBoardConfig) !== JSON.stringify(first.source.linearBoardConfig)
         || JSON.stringify(source.stateMapping) !== JSON.stringify(first.source.stateMapping)
