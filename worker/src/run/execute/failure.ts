@@ -1,3 +1,4 @@
+import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
 import { resolveRunSubscriptionBinding } from './subscription-binding.js'
 import type { Prisma } from '@prisma/client'
@@ -110,6 +111,7 @@ export const handleRunExecutionFailure = async (
   let terminalMessageId = fallbackMessageId
   let terminalContent =
     input.terminalMessage ?? userMessageForFailureReason(failureReason, {
+      rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
       model: context.agent.model ?? undefined,
       provider: context.agent.provider ?? undefined,
     })

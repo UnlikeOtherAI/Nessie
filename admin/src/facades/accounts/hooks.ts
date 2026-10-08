@@ -37,7 +37,8 @@ export const useAccessCheckCapability = () => {
     queryFn: () => client.get('/api/accounts/access-check-capability', z.object({ allowed: z.boolean() })),
     placeholderData: undefined,
     staleTime: 0,
-    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     retry: false,
   })
 }

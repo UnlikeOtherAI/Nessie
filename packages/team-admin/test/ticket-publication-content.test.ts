@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import type { PrivateTicketWorkAuthority } from '@nessie/runtime'
+import { publicationMarkdownEquivalent, type PrivateTicketWorkAuthority } from '@nessie/runtime'
 import { FrozenTicketCommentPublicationSchema, type TicketPublicationFile } from '@nessie/schemas'
 import { assertTicketPublicationBasis, rewriteTicketPublicationBody,
   ticketPublicationBasisHash } from '../src/ticket-publication-content.js'
@@ -59,4 +59,15 @@ test('frozen contract refuses duplicates, too many bytes and extra authority cla
   const huge = Array.from({ length: 3 }, (_, n) => ({ ...file, originalId: id(n + 30),
     attachmentId: id(n + 40), sizeBytes: 4 * 1024 * 1024 }))
   assert.equal(FrozenTicketCommentPublicationSchema.safeParse({ ...draft, files: huge }).success, false)
+})
+
+test('provider Markdown formatting may normalize without changing approved text, structure or destinations', () => {
+  assert.equal(publicationMarkdownEquivalent('**Fixed**\n\n- Login', '__Fixed__\n\n* Login'), true)
+  assert.equal(publicationMarkdownEquivalent('![Login](https://uploads.linear.app/approved.png)',
+    '![Login][proof]\n\n[proof]: https://uploads.linear.app/approved.png'), true)
+  for (const changed of ['Changed', '**Fixed**\n\n- Logout', '<b>Fixed</b>',
+    '**Fixed**\n\n* Login\n\n![Extra](https://example.test/private.png)']) {
+    assert.equal(publicationMarkdownEquivalent('**Fixed**\n\n- Login', changed), false)
+  }
+  assert.equal(publicationMarkdownEquivalent('[Login](https://approved.test)', '[Login](https://other.test)'), false)
 })
