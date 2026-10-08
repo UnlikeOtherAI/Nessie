@@ -6,6 +6,7 @@ import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resu
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
+import { resolveKnowledgeAccessViewers } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import { ticketEpicLines } from '../../src/run/pa-tools/ticket-hierarchy-lines.js'
 import { resolveTicketMember } from '../../src/run/pa-tools/ticket-member.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
@@ -73,6 +74,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   context.channel.projectId = home.id
   context.run.id = run.id
   context.actorContext.tenant.projectId = s.projectId
+  const knowledge = await resolveKnowledgeAccessViewers(context)
+  assert.deepEqual([...knowledge.viewer.projectIds], [s.projectId])
+  assert.deepEqual([...knowledge.viewer.visibleAgentIds], [s.agentId])
+  assert.equal(knowledge.disclosureViewer.kind, 'agent')
   assert.match((await runTicketListTool(context, {})).outputPreview, /Tickets \(1\)/)
   assert.match((await runTicketReadTool(context, { ticketId: task.id })).outputPreview, /Project-owned ticket details/)
   const epicType = await prisma.taskType.create({ data: { organizationId: s.organizationId,
