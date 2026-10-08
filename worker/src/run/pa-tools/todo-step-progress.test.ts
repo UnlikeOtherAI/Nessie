@@ -90,7 +90,7 @@ dbTest('todo_step_update records bounded counts and refuses private measurements
     await assert.rejects(update({ ...context, run: { ...context.run, id: otherRun.id } }, {
       progress: null, status: 'completed',
     }), /not actively owned/)
-    assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+    assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
 
     // Clearing is structural too; it carries no private words and retains the existing ownership fence.
     const cleared = JSON.parse((await update(restricted, { progress: null, status: 'completed' })).outputPreview)
