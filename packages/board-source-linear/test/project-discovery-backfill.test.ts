@@ -81,6 +81,9 @@ test('existing sources rescue old open issues once, retaining team scope and ter
 test('Linear project identity is independent of workflow status; canceled and duplicate remain terminal', () => {
   assert.equal(normaliseLinearIssue({ ...issue, project: { id: 'project' } }).externalProjectId, 'project')
   assert.equal(normaliseLinearIssue(issue).externalProjectId, null)
+  const { project: _project, ...unreadProject } = issue
+  assert.equal(normaliseLinearIssue(unreadProject).externalProjectId, undefined,
+    'an absent provider field cannot authorize the unprojected fallback')
   for (const type of ['canceled', 'duplicate']) {
     assert.equal(normaliseLinearIssue({ ...issue, state: { id: type, name: type, type } }).archived, true)
   }
