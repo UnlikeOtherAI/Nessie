@@ -198,9 +198,12 @@ test('agent_conversations_list prints one line per conversation', async () => {
     thread: { findMany: (args: unknown) => Promise<unknown> }
     channel: { findMany: (args: unknown) => Promise<unknown> }
   }
-  prisma.channel.findMany = async () => [{
-    id: DESTINATION_CHANNEL_ID, visibility: 'public', type: 'standard', systemChannelType: null,
-  }]
+  prisma.channel.findMany = async (args: unknown) => {
+    const requested = args as { where?: { id?: { in?: string[] } } }
+    return (requested.where?.id?.in ?? []).map((id) => ({
+      id, visibility: 'public', type: 'standard', systemChannelType: null,
+    }))
+  }
   // A conversation is listed once something has been said in it, so this one
   // has an answer to the last-activity aggregate and nothing else.
   prisma.$queryRaw = async (query) =>
@@ -238,6 +241,10 @@ test('agent_conversations_list prints one line per conversation', async () => {
 
 test('a disappeared channel cannot turn a scoped conversation title into a public line', async () => {
   const fixture = makeFixture()
+  const prisma = fixture.context.prisma as unknown as {
+    channel: { findMany: (args: unknown) => Promise<unknown> }
+  }
+  prisma.channel.findMany = async () => []
   await assert.rejects(
     recordStructuralConversationDirectoryRead(fixture.context, [DESTINATION_CHANNEL_ID]),
     /Conversation access changed/,
