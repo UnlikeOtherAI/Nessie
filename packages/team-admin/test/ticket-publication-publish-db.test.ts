@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
@@ -55,7 +55,8 @@ const seedApproved = async () => {
   const adapter = { ...createLinearAdapter({}), fetchItems: async () => [item],
     uploadAsset: async (_ctx: unknown, asset: { bytes: Uint8Array; beforeEffect?: () => Promise<void> }) => {
       await asset.beforeEffect?.()
-      assert.deepEqual(Buffer.from(asset.bytes), png)
+      assert.equal(asset.bytes.byteLength, draft.files[0]!.sizeBytes)
+      assert.equal(createHash('sha256').update(asset.bytes).digest('hex'), draft.files[0]!.sha256)
       calls.push('upload')
       return { assetUrl }
     },
