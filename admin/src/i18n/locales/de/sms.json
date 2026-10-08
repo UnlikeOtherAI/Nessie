@@ -129,7 +129,7 @@
   "restartVerification": "Neuen Prüfungslink anfordern",
   "checkStatus": "Status prüfen",
   "applicationDetails": "Unternehmensdaten und Dokumente",
-  "dynamicRequirements": "Anforderungen für das Nummernland und den Unternehmenstyp. Prüfen Sie die vorausgefüllten Angaben.",
+  "dynamicRequirements": "Geben Sie die erforderlichen Unternehmensdaten und Dokumente für das Land der Rufnummer an.",
   "selectDocument": "Gespeichertes Dokument verwenden oder unten eines hochladen",
   "selectAnswer": "Antwort auswählen",
   "saveDraft": "Entwurf speichern",

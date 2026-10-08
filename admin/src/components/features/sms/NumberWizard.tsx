@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../shared/Dialog'
@@ -12,7 +12,7 @@ import { SmsError, SmsQuery } from './SmsPage'
 import { NumberBusinessChoice } from './NumberBusinessChoice'
 import { ApplicationStep } from './ApplicationStep'
 import { NumberPurchase } from './NumberPurchase'
-import { WizardActions } from './WizardActions'
+import { WizardActions, WizardFooter } from './WizardActions'
 
 const steps = ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber'] as const
 
@@ -21,6 +21,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const directory = useSmsDirectory()
   const options = useSmsCountries()
   const action = useSmsAction()
+  const [footer, setFooter] = useState<HTMLDivElement | null>(null)
   const [params, setParams] = useSearchParams()
   const [country, setCountry] = useTabParam('country', ['', ...(options.data?.map((row) => row.country) ?? [])], '',
     { clears: ['business', 'application', 'step'] })
@@ -51,9 +52,11 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     })
   }
   useEffect(() => { focus.current?.focus(); focus.current?.scrollIntoView({ block: 'nearest' }) }, [step])
-  return <Dialog open onClose={onClose} size="lg" title={t('addNumber')} dismissDisabled={action.isPending}>
+  return <Dialog open onClose={onClose} size="lg" title={t('addNumber')} dismissDisabled={action.isPending}
+    footer={<div ref={setFooter} />}>
+    <WizardFooter.Provider value={footer}>
     <div className="grid gap-5" data-sms-wizard-step={step}>
-      <p className="text-sm text-[color:var(--tx2)]" ref={focus} tabIndex={-1} aria-live="polite">
+      <p className="text-sm text-[color:var(--tx2)] outline-none" ref={focus} tabIndex={-1} aria-live="polite">
         {t('mobileSms')}{country ? ' · ' + t(`countries.${country}`) : ''}
       </p>
       <SmsQuery query={options}>{() => <SmsQuery query={directory}>{() => <>
@@ -83,10 +86,12 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
             onBack={step === 'requirements' ? previousBusiness : () => setStep(step === 'verification'
               || application.verification.state === 'not-required' ? 'requirements' : 'verification')} />
           {application.status === 'approved' && <div hidden={step !== 'chooseNumber'}>
-            <NumberPurchase key={application.id} application={application} onBack={previousBusiness} />
+            <NumberPurchase key={application.id} application={application} onBack={previousBusiness}
+              active={step === 'chooseNumber'} />
           </div>}
         </>}
       </>}</SmsQuery>}</SmsQuery>
     </div>
+    </WizardFooter.Provider>
   </Dialog>
 }

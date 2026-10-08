@@ -5,7 +5,7 @@ const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
 })
 export const requirements = (country) => {
   const common = [field('businessName', 'Legal business name'),
-    { ...field('businessCountry', 'Business registered country', '', 'select'), options: [
+    { ...field('businessCountry', 'Country of incorporation', '', 'select'), options: [
       { value: 'GB', label: 'United Kingdom' }, { value: 'CZ', label: 'Czechia' }, { value: 'DE', label: 'Germany' },
       { value: 'FR', label: 'France' }, { value: 'IE', label: 'Ireland' }, { value: 'US', label: 'United States' },
       { value: 'CA', label: 'Canada' }, { value: 'AU', label: 'Australia' },
@@ -13,7 +13,7 @@ export const requirements = (country) => {
     field('registrationNumber', 'Business registration number'), field('representative', 'Authorised representative')]
   if (country === 'GB') return [...common,
     field('registrationAuthority', 'Registration authority'), field('website', 'Business website'),
-    field('representativePhone', 'Representative’s mobile number', 'A reachable mobile number, not a CPaaS number.'),
+    field('representativePhone', 'Representative’s mobile number', 'A mobile phone that can receive texts, not a virtual number.'),
     field('email', 'Representative’s work email', '', 'email'),
     { ...field('classification', 'Business classification', '', 'select'), options: [
       { value: 'direct', label: 'Direct customer' }, { value: 'reseller', label: 'ISV / reseller / partner' },
@@ -29,6 +29,8 @@ export const requirements = (country) => {
       'document', ['power-of-attorney', 'director-evidence']),
   ]
   if (country === 'DE') return [...common,
+    field('localBusinessAddress', 'Local business address in Germany',
+      'Enter the German business address shown on your official evidence. PO boxes are not accepted.'),
     { ...field('businessAddressCountry', 'Business address country', 'A German business address is required.', 'select'),
       options: [{ value: 'DE', label: 'Germany' }] },
     field('email', 'Representative’s email', '', 'email'),

@@ -129,7 +129,7 @@
   "restartVerification": "Get a new verification link",
   "checkStatus": "Check status",
   "applicationDetails": "Business details and documents",
-  "dynamicRequirements": "Requirements for this number country and business type. Review the prefilled details before continuing.",
+  "dynamicRequirements": "Provide the required business details and documents for this number country.",
   "selectDocument": "Use a saved document, or upload one below",
   "selectAnswer": "Choose an answer",
   "saveDraft": "Save draft",

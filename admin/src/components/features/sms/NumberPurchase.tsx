@@ -1,5 +1,5 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -10,7 +10,9 @@ import type { SmsApplication } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 
-export const NumberPurchase = ({ application, onBack }: { application: SmsApplication; onBack?: () => void }) => {
+export const NumberPurchase = ({ application, onBack, active = true }: {
+  application: SmsApplication; onBack?: () => void; active?: boolean
+}) => {
   const { t } = useTranslation('sms')
   const navigate = useNavigate()
   const inventory = useSmsInventory(application.id, application.status === 'approved')
@@ -20,9 +22,10 @@ export const NumberPurchase = ({ application, onBack }: { application: SmsApplic
   const [accepted, setAccepted] = useState(false)
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const action = useSmsAction()
+  const formId = useId()
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
   return <Section title={t('chooseNumber')} description={t('inventoryExplanation')}>
-    <SmsQuery query={inventory}>{() => <form className="grid gap-5" onSubmit={(event) => {
+    <SmsQuery query={inventory}>{() => <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()
       action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
         number, name, description, quoteId: inventory.data?.quoteId, idempotencyKey,
@@ -44,9 +47,9 @@ export const NumberPurchase = ({ application, onBack }: { application: SmsApplic
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
         onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <WizardActions onBack={onBack} busy={action.isPending}>
+      <WizardActions onBack={onBack} busy={action.isPending} active={active}>
         <button className="admin-button admin-button-primary" disabled={!number || !accepted || action.isPending}
-          type="submit">{t('addSampleNumber')}</button>
+          type="submit" form={formId}>{t('addSampleNumber')}</button>
       </WizardActions>
     </form>}</SmsQuery>
   </Section>

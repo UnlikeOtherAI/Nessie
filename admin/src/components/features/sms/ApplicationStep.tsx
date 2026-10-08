@@ -21,6 +21,8 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack}
       onSaved={() => onStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
     : <Section title={t('submittedDetails')}>
+      <div><SmsStatus status={application.status} /></div>
+      <p>{t(application.status === 'approved' ? 'approvalReady' : 'pendingExplanation')}</p>
       <dl className="grid gap-3">{application.requirements.filter((requirement) => !requirement.when
         || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>
         <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{requirement.label}</dt>

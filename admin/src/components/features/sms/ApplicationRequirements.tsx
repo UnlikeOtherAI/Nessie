@@ -1,5 +1,5 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -18,8 +18,9 @@ export const ApplicationRequirements = ({ application, business, onSaved, onBack
   const [fields, setFields] = useState(application.fields)
   const [documents, setDocuments] = useState(application.documentIds)
   const action = useSmsAction()
+  const formId = useId()
   return <Section title={t('applicationDetails')} description={t('dynamicRequirements')}>
-    <form className="grid gap-5" onSubmit={(event) => {
+    <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()
       action.mutate({ path: 'applications/' + application.id + '/save', body: {
         fields, documentIds: documents, revision: application.revision,
@@ -57,7 +58,7 @@ export const ApplicationRequirements = ({ application, business, onSaved, onBack
           onClick={() => action.mutate({ path: 'applications/' + application.id + '/draft', body: {
             fields, documentIds: documents, revision: application.revision,
           } })}>{t('saveDraft')}</button>
-        <button type="submit" className="admin-button admin-button-primary" disabled={action.isPending}>
+        <button type="submit" form={formId} className="admin-button admin-button-primary" disabled={action.isPending}>
           {t(onBack ? 'next' : 'continue')}
         </button>
       </WizardActions>
