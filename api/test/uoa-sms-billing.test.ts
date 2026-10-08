@@ -85,11 +85,14 @@ test('number payment rejects another number, resource, organisation or unauthori
 
 test('phone number checkout destinations cannot redirect a payer to another authority', async () => {
   for (const checkout_url of ['http://checkout.stripe.com/pay', 'https://evil.example/pay',
-    'https://checkout.stripe.com@evil.example/pay', 'https://checkout.stripe.com:444/pay',
-    'https://checkout.stripe.com/pay#redirect']) {
+    'https://checkout.stripe.com@evil.example/pay', 'https://checkout.stripe.com:444/pay']) {
     const { billing } = setup(() => ({ ...number(), state: 'payment_required',
       acquisition_authorized: false, checkout_url }))
     await assert.rejects(billing.beginNumber('resource-1', 'quote-1', '+447700900123'),
       { code: 'UOA_BILLING_RESPONSE_INVALID' })
   }
+  const checkout_url = 'https://checkout.stripe.com/c/pay#fidkd-provider-authored'
+  const { billing } = setup(() => ({ ...number(), state: 'payment_required', acquisition_authorized: false,
+    checkout_url }))
+  assert.equal((await billing.beginNumber('resource-1', 'quote-1', '+447700900123')).checkout_url, checkout_url)
 })

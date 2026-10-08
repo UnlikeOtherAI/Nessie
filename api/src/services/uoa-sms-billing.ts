@@ -4,11 +4,16 @@ import {
   BILLING_SMS_PATHS,
   billingSmsFinalQuoteV1JsonSchema,
   billingSmsNumberV1JsonSchema,
+  billingSmsReservationV1JsonSchema,
+  billingSmsStandingHoldV1JsonSchema, billingSmsGrantV1JsonSchema,
   type BillingSmsFinalQuoteV1,
   type BillingSmsNumberV1,
   type BillingSmsQuoteRequestV1,
+  type BillingSmsReservationV1,
+  type BillingSmsStandingHoldV1, type BillingSmsGrantV1,
 } from '@unlikeotherai/billing-statement-protocol'
 import type { SmsQuoteAuthority } from '@nessie/team-admin'
+import type { SmsDispatchBinding } from '@nessie/team-admin'
 import { createUoaBillingSubjectBody, invalidUoaBillingResponse,
   type UoaBillingClient } from './uoa-billing-client.js'
 
@@ -16,6 +21,9 @@ const ajv = new Ajv2020.default({ allErrors: true, strict: true })
 addFormats.default(ajv)
 const validateQuote = ajv.compile<BillingSmsFinalQuoteV1>(billingSmsFinalQuoteV1JsonSchema)
 const validateNumber = ajv.compile<BillingSmsNumberV1>(billingSmsNumberV1JsonSchema)
+const validateReservation = ajv.compile<BillingSmsReservationV1>(billingSmsReservationV1JsonSchema)
+const validateHold = ajv.compile<BillingSmsStandingHoldV1>(billingSmsStandingHoldV1JsonSchema)
+const validateGrant = ajv.compile<BillingSmsGrantV1>(billingSmsGrantV1JsonSchema)
 
 /** UOA fetches and rates provider prices. Nessie supplies scope, never costs or markup. */
 export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationId: string) => {
@@ -78,7 +86,7 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     if (value.checkout_url) {
       const url = new URL(value.checkout_url)
       if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com' || url.port
-        || url.username || url.password || url.hash) {
+        || url.username || url.password) {
         return invalidUoaBillingResponse('an invalid phone number checkout destination')
       }
     }
@@ -91,5 +99,35 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       readNumber(BILLING_SMS_PATHS.numberBegin, resourceId,
         { quote_id: quoteId, phone_number: phoneNumber }, phoneNumber, quoteId),
     numberStatus: (resourceId: string) => readNumber(BILLING_SMS_PATHS.numberStatus, resourceId, {}),
+    subject: client.subject,
+    standingHold: async (resourceId: string, allocationId: string, reserveCredits: string, key: string) => {
+      const value = await client.post(BILLING_SMS_PATHS.standingHold, { ...subject, number_id: resourceId,
+        allocation_id: allocationId, reserve_credits: reserveCredits, idempotency_key: key })
+      if (!validateHold(value) || value.number_id !== resourceId || value.allocation_id !== allocationId
+        || value.state !== 'active') return invalidUoaBillingResponse('an invalid incoming SMS hold')
+      return value
+    },
+    grant: async (resourceId: string, allocationId: string, delegateId: string, key: string) => {
+      const value = await client.post(BILLING_SMS_PATHS.grant, { ...subject, number_id: resourceId,
+        allocation_id: allocationId, delegate_id: delegateId, max_segments: 48, idempotency_key: key })
+      if (!validateGrant(value) || value.number_id !== resourceId || value.allocation_id !== allocationId
+        || value.delegate_id !== delegateId || value.max_segments !== 48 || value.state !== 'active') {
+        return invalidUoaBillingResponse('an invalid SMS agent authority')
+      }
+      return value
+    },
+    reserve: async (binding: SmsDispatchBinding, country: string) => {
+      const rated = await quote(country, 'outbound', binding.to)
+      const value = await client.post(BILLING_SMS_PATHS.reserve, { ...subject,
+        dispatch_id: binding.dispatchId, request_fingerprint: binding.fingerprint,
+        number_id: binding.resourceId, allocation_id: binding.allocationId, account_sid: binding.accountSid,
+        from: binding.from, to: binding.to, max_segments: binding.maxSegments, quote_id: rated.id,
+        grant_id: null, delegate_id: null,
+      })
+      if (!validateReservation(value) || value.dispatch_id !== binding.dispatchId || value.state !== 'reserved'
+        || value.dispatch_token !== null || value.message_sid !== null) {
+        return invalidUoaBillingResponse('an invalid SMS prepaid reservation')
+      }
+    },
   }
 }
