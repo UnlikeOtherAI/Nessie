@@ -55,10 +55,11 @@ export const openResearchStageSeed = () => {
     })
     // Watch runs the actual summary importer and terminal delivery, including their live authority checks.
     if (status.summary_ready || terminal !== 'running') {
-      const run = await readDeepWaterBriefRun(ledger.prisma, { organizationId: brief.organizationId, runId: brief.runId })
+      const target = { organizationId: brief.organizationId, runId: brief.runId }
+      const run = await readDeepWaterBriefRun(ledger.prisma, target)
       assert.ok(run)
       await watchDeepWaterRun(deps, run)
-      const saved = await readDeepWaterBriefRun(ledger.prisma, { organizationId: brief.organizationId, runId: brief.runId })
+      const saved = await readDeepWaterBriefRun(ledger.prisma, target)
       for (const pageId of [saved?.scopeState?.summary?.pageId, saved?.knowledgePageId]) {
         if (pageId) pageIds.add(pageId)
       }
