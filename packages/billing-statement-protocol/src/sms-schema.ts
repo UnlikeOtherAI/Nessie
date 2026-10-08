@@ -58,9 +58,9 @@ export const billingSmsNumberAttachRequestV1JsonSchema = exact({
   product: id, resource_id: id, account_sid: account,
   phone_number_sid: { type: 'string', pattern: '^PN[a-fA-F0-9]{32}$' },
 });
-export const billingSmsNumberEndRequestV1JsonSchema = billingSubjectActionBodySchema(
-  { resource_id: id, reason: { enum: ['released', 'acquisition_unavailable'] } }, ['resource_id', 'reason'],
-);
+export const billingSmsNumberEndRequestV1JsonSchema = exact({
+  product: id, resource_id: id, reason: { enum: ['released', 'acquisition_unavailable'] },
+});
 export const billingSmsNumberV1JsonSchema = exact({
   resource_id: id, organisation_id: id, phone_number: phone,
   state: { enum: ['payment_required', 'payment_pending', 'paid', 'active', 'ending', 'ended',
@@ -68,4 +68,21 @@ export const billingSmsNumberV1JsonSchema = exact({
   quote: billingSmsFinalQuoteV1JsonSchema, acquisition_authorized: { type: 'boolean' },
   checkout_url: { anyOf: [{ type: 'string', format: 'uri' }, { type: 'null' }] },
   disabled_reason: nullableId,
+});
+
+const standing = { product: id, number_id: id, allocation_id: id } as const;
+export const billingSmsStandingReadRequestV1JsonSchema = exact(standing);
+export const billingSmsStandingHoldRequestV1JsonSchema = billingSubjectActionBodySchema(
+  { number_id: id, allocation_id: id, reserve_credits: decimal, idempotency_key: id },
+  ['number_id', 'allocation_id', 'reserve_credits', 'idempotency_key'],
+);
+export const billingSmsInboundReceiptRequestV1JsonSchema = exact({ ...standing, message_sid: message });
+export const billingSmsStandingHoldV1JsonSchema = exact({
+  id, number_id: id, allocation_id: id, state: { enum: ['active', 'retired', 'reconciliation'] },
+  reserved_credits: decimal,
+});
+export const billingSmsInboundReceiptV1JsonSchema = exact({
+  message_sid: message, state: { enum: ['pending', 'funded', 'uncollected', 'reconciliation'] },
+  consumed_credits: { anyOf: [decimal, { type: 'null' }] },
+  uncollected_credits: { anyOf: [decimal, { type: 'null' }] },
 });
