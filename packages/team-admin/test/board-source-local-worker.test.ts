@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { type NormalisedItem, itemFingerprint } from '@nessie/board-sources'
+import { type NormalisedItem } from '@nessie/board-sources'
 
 import { applyInboundItem, type BoardSourceApplyContext } from '../src/board-source-apply.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -268,8 +268,8 @@ runDatabaseTest('assignment failure rolls back local marker, event and work tear
   const work = await startWork(prisma, s, taskId)
   const refused = await assignProjectTask(prisma, {
     taskId, organizationId: s.organizationId, actorContext: actor(s), assigneeUserId: s.userId,
-  }, { apply: async () => ({ error: 'SOURCE_READ_ONLY' }) })
-  assert.deepEqual(refused, { error: 'SOURCE_READ_ONLY' })
+  }, { apply: async () => ({ error: 'SOURCE_READ_ONLY', provider: 'linear', detail: 'Read-only source' }) })
+  assert.deepEqual(refused, { error: 'SOURCE_READ_ONLY', provider: 'linear', detail: 'Read-only source' })
   assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeAgentId, s.agentId)
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'active')
 })
@@ -281,7 +281,7 @@ runDatabaseTest('explicit source removal is scoped and idempotently archives tic
   const { taskId } = await mirror(prisma, s)
   await assignWorker(prisma, s, taskId)
   const work = await startWork(prisma, s, taskId)
-  const source = { id: s.sourceId, organizationId: s.organizationId, projectId: s.projectId }
+  const source = { id: s.sourceId, organizationId: s.organizationId, projectId: s.projectId, connectionId: s.connectionId }
   assert.equal((await removeInboundItems(prisma, { ...source, organizationId: randomUUID() }, ['linear-issue-1'])).size, 0)
   assert.equal((await removeInboundItems(prisma, source, ['not-this-ticket'])).size, 0)
   assert.equal((await removeInboundItems(prisma, source, ['linear-issue-1'])).size, 1)
