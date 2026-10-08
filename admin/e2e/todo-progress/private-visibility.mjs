@@ -22,6 +22,7 @@ try {
     try {
       await page.goto(`${ADMIN_URL}/channels/${fixture.ids.channel}/threads/${fixture.ids.thread}`,
         { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      if (width < 600) await page.getByRole('button', { name: 'Channel sections' }).click()
       await page.getByTestId('channel-tab-to-dos').click()
       const panel = page.getByTestId('channel-todos-panel')
       await panel.getByText('Only you', { exact: true }).waitFor()
