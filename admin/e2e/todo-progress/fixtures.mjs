@@ -49,6 +49,7 @@ export const installTodoProgressFixture = async (context, { privateHome = false 
     // The phone stack mounts the agent's owning page beneath its detail.
     if (path === '/api/tools' || path === '/api/mcp/tools' || path === '/api/agents/models') return json([])
     if (path === '/api/inference/model-tiers') return json(EffectiveModelTiersSchema.parse({ enabled: false, tiers: [] }))
+    if (path === `/api/agents/${todoAgentId}/communications`) return json({ items: [] })
     if (path === `/api/agents/${todoAgentId}/mailbox`) return json(null)
     if (path === `/api/agents/${todoAgentId}/todos`) return json([record])
     if (path === `/api/agents/${todoAgentId}/todo-templates`) return json([])
