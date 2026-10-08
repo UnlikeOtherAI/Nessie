@@ -40,7 +40,7 @@ export const useSmsNumberPayment = (operationId: string, active = true) => {
       const result = SmsActionResultSchema.parse(await api.post(path + '/payment-status', {}))
       assertCurrentTeamContent(context)
       cache.setQueryData(queryKey, result)
-      if (!result.checkoutUrl || result.paymentState !== 'payment_required') return result
+      if (result.state !== 'awaiting_payment' || !result.checkoutUrl || result.paymentState !== 'payment_required') return result
       // The server pins the provider's HTTPS checkout host before this response.
       const opened = await openExternalAuthorizationUrl(result.checkoutUrl, { requireMobileAcknowledgement: true })
       assertCurrentTeamContent(context)

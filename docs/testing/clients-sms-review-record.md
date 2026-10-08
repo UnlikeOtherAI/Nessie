@@ -267,3 +267,40 @@ all 11 tasks and the team-admin build passed all 16 tasks. The served fixture
 closed successfully through its stdin cleanup command, and the mock preview
 was restored on the same ports. Backend unit/database checks are recorded in
 the [production boundary ledger](clients-sms-production-provider.md).
+
+## UOA pricing and prepaid extension — 8 October 2026
+
+This extension supersedes the earlier payment-collection deferral. The full
+mock Admin browser suite passed on Minis at `71b8f6620`, including the original
+application and assignment journeys, regional final prices, payment return and
+team prepaid controls. Evidence is in
+`C:/Users/ondre/.nessie/testing/sms-prepaid-consumer`. These browser fixtures do
+not prove UOA settlement or a live Stripe/Twilio transaction.
+
+At `30f26826a`, the focused `--billing-only` browser run passed all four groups
+at 390 and 1280 px. It covered frozen number/price display, unpaid and processing
+returns, explicit paid continuation, missing billing initiation, cancellation
+surviving reload, and choosing again only after confirmed cancellation. Incoming
+funding survived reload; a lost response reused its request key and increased
+the reservation once. A typed insufficient-credit refusal preserved the entered
+amount and exposed the existing Manage credits doorway. Artifacts and
+`results.json` are in
+`C:/Users/ondre/.nessie/testing/sms-prepaid-billing-final`.
+
+At that revision, focused ESLint, all seven locale checks, the raw UI-string
+gate and Admin typecheck passed on Minis. The six composer reply-failure unit
+tests subsequently passed at `bf1f3dd10`, including the distinction between a
+verified prepaid refusal and an uncertain generic failure: only the former
+restores an editable draft with a fresh send key.
+
+The first Opus screenshot review identified hidden accepted number/price,
+confusing paid/processing headings, mobile pricing below the initial viewport,
+and unclear team funding context. The changes show the accepted number and
+monthly price before payment, use separate state headings, place prices directly
+after the number selector, and explain prepaid team funding. The consent remains
+in the scrollable form with reachable footer actions. Text prices remain visible
+because they are an explicit customer requirement; a suggestion to omit them was
+not adopted. No number-hold or guaranteed-refund wording was added without
+provider evidence. Cancellation must complete before a different number is
+selected. Final rendered review and producer financial tests remain separate
+delivery gates; the passes above do not claim those gates completed.

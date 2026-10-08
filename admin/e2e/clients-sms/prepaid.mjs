@@ -17,6 +17,11 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await page.getByText('Credits set aside: 10', { exact: true }).waitFor()
     await page.reload()
     await page.getByText('Credits set aside: 10', { exact: true }).waitFor()
+    const recovery = page.waitForRequest((request) => request.method() === 'POST'
+      && request.url().endsWith('/prepaid/reconcile'))
+    await page.getByRole('button', { name: 'Check status', exact: true }).click()
+    assert.deepEqual((await recovery).postDataJSON(), {})
+    await page.getByRole('button', { name: 'Check status', exact: true }).waitFor({ state: 'visible' })
     let loseResponse = true
     const keys = []
     await page.route('**/api/sms/teams/*/numbers/*/prepaid', async (route) => {
