@@ -52,8 +52,9 @@ test('attempt cancellation aborts an in-flight frame request without calling it 
       controller.abort()
     })
   } })
-  await assert.rejects(api.submitFrame(request(), controller.signal), (error: unknown) => error instanceof LocalInferenceApiError
-    && error.code === 'LOCAL_INFERENCE_API_CANCELLED')
+  await assert.rejects(api.submitFrame(request(), controller.signal), (error: unknown) => (
+    error instanceof LocalInferenceApiError
+    && error.code === 'LOCAL_INFERENCE_API_CANCELLED'))
 })
 
 test('safe failure summaries omit unrecognized codes and all exception messages', () => {

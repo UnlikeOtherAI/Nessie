@@ -20,12 +20,14 @@ export type LocalInferenceFailure = {
 export const localInferenceFailure = (error: unknown): LocalInferenceFailure => {
   if (error instanceof OllamaChatError) return { category: 'ollama', code: error.code }
   const api = error instanceof LocalInferenceFrameDeliveryError ? error.failure : error
-  const transportCode = api instanceof LocalInferenceApiError ? localInferenceTransportCode({ code: api.transportCode }) : undefined
+  const transportCode = api instanceof LocalInferenceApiError
+    ? localInferenceTransportCode({ code: api.transportCode }) : undefined
   if (api instanceof LocalInferenceApiError) return {
     category: 'relay',
     code: api.code === 'LOCAL_INFERENCE_API_CANCELLED' ? 'cancelled' : 'local_inference_delivery_failed',
     ...(API_CODES.has(api.code) ? { apiCode: api.code } : {}),
-    ...(api.status && Number.isInteger(api.status) && api.status >= 100 && api.status <= 599 ? { status: api.status } : {}),
+    ...(api.status && Number.isInteger(api.status) && api.status >= 100 && api.status <= 599
+      ? { status: api.status } : {}),
     ...(transportCode ? { transportCode } : {}),
   }
   if (error instanceof LocalInferenceReceiptError) return { category: 'receipt', code: 'local_inference_receipt_failed' }
