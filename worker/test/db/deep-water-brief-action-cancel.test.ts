@@ -11,7 +11,8 @@ import {
 import { DeepWaterResearchLaunchRequestSchema, type DeepWaterBriefActionJobPayload } from '@nessie/schemas'
 
 import { withActionFixture, type ActionFixture } from './deep-water-brief-action-fixture.js'
-import { researchId } from './deep-water-watch-fixture.js'
+import { launchedBrief, researchId } from './deep-water-watch-fixture.js'
+import { watchDeepWaterRun } from '../../src/control/deepwater-watch.js'
 
 /**
  * A cancel in the worker (Water plan nessie.md §7.3, amendments N8.5, N9.6,
@@ -85,6 +86,77 @@ withActionFixture('a person cancels their own brief as themselves, and it is the
   assert.equal(fixture.attributions[0]?.systemComponent, 'deep-water.brief')
   assert.deepEqual(fixture.ledger.calls[0]?.args, { id: rs })
   assert.deepEqual(await cancelAudits(fixture), [], 'a requester cancelling their own brief is not an owner\'s act')
+})
+
+withActionFixture('discard of an already failed brief delivers its failure immediately and once', async (fixture) => {
+  const { run, rs } = await fixture.openBrief()
+  const cancel = await fixture.begin(run, { kind: 'cancel' })
+  // Ledger has already ended the job before Discard arrives; cancellation
+  // returns that terminal answer rather than changing its reason or status.
+  fixture.ledger.answer('research_cancel', { id: rs, status: 'failed', title: null, error_code: 'billing_configuration' })
+  await fixture.perform(cancel)
+  const after = await fixture.read(run.id)
+  assert.equal(after.status, 'failed', 'no watch or delayed reconciliation is needed')
+  assert.equal(after.failureCode, 'billing_configuration')
+  assert.ok(after.completedAt)
+  assert.ok(after.deliveredAt)
+  assert.equal(after.scopeState?.pendingAction, null)
+  assert.equal(after.launchedAt, null, 'a pre-launch failure never announces a launch')
+  assert.equal(after.cardMessageId, null, 'the private brief is not posted in the shared origin room')
+  assert.equal(viewOf(after).viewer.canCancel, false)
+  const notices = await fixture.prisma.message.findMany({ where: { threadId: fixture.ids.assistantThread } })
+  assert.equal(notices.length, 1, 'the canonical delivery addresses the requester privately')
+  assert.equal(after.resultMessageId, notices[0]?.id)
+  assert.equal(await fixture.prisma.userAlert.count({ where: { messageId: after.resultMessageId ?? '' } }), 1)
+  assert.ok(fixture.realtime.published.some((event) => event.event === 'integration.run.updated'))
+
+  await fixture.perform(cancel)
+  assert.equal(fixture.ledger.calls.length, 1, 'a redelivered action makes no second Ledger call')
+  assert.equal(await fixture.prisma.message.count({ where: { threadId: fixture.ids.assistantThread } }), 1)
+  assert.equal((await fixture.read(run.id)).deliveredAt?.toISOString(), after.deliveredAt?.toISOString())
+})
+
+withActionFixture('a completed cancel answer retries verified summary capture before delivering the final report once', async (fixture) => {
+  const { run, rs } = await fixture.openBrief()
+  await fixture.attach(run.id, { id: rs, status: 'running', errorCode: null, title: 'Completed research',
+    brief: launchedBrief(), turn: null })
+  const renewed = { ...fixture.identity, tokenVersion: fixture.identity.tokenVersion + 1 }
+  const cancel = await fixture.begin(await fixture.read(run.id), { kind: 'cancel' }, {
+    userId: fixture.ids.requester, role: 'requester', identity: renewed,
+  })
+  const terminal = { id: rs, status: 'complete', output_tier: 'full', summary_ready: true,
+    stages: ['setup', 'search', 'research', 'summary', 'final_report'].map((id) => ({ id, state: 'completed' })),
+    stages_at: '2026-10-08T00:00:03Z' }
+  fixture.ledger.answer('research_cancel', terminal)
+  fixture.ledger.answer('research_report', { error: 'not_ready', status_code: 409 }, false)
+  await fixture.perform(cancel)
+  const held = await fixture.read(run.id)
+  assert.equal(held.status, 'running')
+  assert.equal(held.deliveredAt, null)
+  assert.equal(held.scopeState?.summary, null)
+  assert.equal(fixture.ledger.calls.at(-1)?.args.kind, 'summary')
+  assert.deepEqual(fixture.attributions.at(-1)?.uoaIdentity, renewed, 'capture uses the committed renewed identity')
+  await fixture.perform(cancel)
+  assert.equal(fixture.ledger.calls.filter((call) => call.toolName === 'research_cancel').length, 1)
+
+  fixture.ledger.answer('research_status', terminal)
+  fixture.ledger.answer('research_report', (args) => ({
+    report_markdown: args.kind === 'summary' ? '# Saved summary' : '# Full report', references: [], depth: 'standard',
+    started_at: '2026-10-08T00:00:00Z', completed_at: '2026-10-08T00:00:03Z',
+    truncated: false, title: 'Completed research', report_kind: args.kind === 'summary' ? 'summary' : 'full',
+  }))
+  await watchDeepWaterRun(fixture.deps, await fixture.read(run.id))
+  const delivered = await fixture.read(run.id)
+  assert.equal(delivered.status, 'completed')
+  assert.ok(delivered.deliveredAt)
+  assert.ok(delivered.scopeState?.summary?.pageId)
+  assert.ok(delivered.knowledgePageId)
+  assert.notEqual(delivered.scopeState?.summary?.pageId, delivered.knowledgePageId)
+  assert.equal(await fixture.prisma.knowledgePage.count({ where: { organizationId: fixture.ids.organization } }), 2)
+  await fixture.perform(cancel)
+  await watchDeepWaterRun(fixture.deps, await fixture.read(run.id))
+  assert.equal((await fixture.read(run.id)).resultMessageId, delivered.resultMessageId)
+  assert.equal(await fixture.prisma.message.count({ where: { id: delivered.resultMessageId ?? '' } }), 1)
 })
 
 withActionFixture('an owner cancels someone else\'s research with their own identity, audited once Ledger agrees', async (fixture) => {

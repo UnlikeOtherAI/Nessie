@@ -12,12 +12,14 @@ import type { KnowledgeNavigation } from './useKnowledgeNavigation'
 export const useKnowledgeDocumentRoute = (
   navigation: KnowledgeNavigation,
   pages: KnowledgePageRecord[],
+  refreshPages: () => Promise<unknown>,
 ) => {
   const location = useLocation()
   const navigate = useNavigate()
   const live = useRef({ location, navigate, navigation, pages })
   live.current = { location, navigate, navigation, pages }
   const restored = useRef<string | null>(null)
+  const refreshed = useRef<string | null>(null)
 
   const write = useCallback((path: string[], spaceId?: string, replace = false) => {
     const current = live.current
@@ -46,8 +48,24 @@ export const useKnowledgeDocumentRoute = (
     const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
     if (!routePath) return
     const last = routePath.at(-1)
+    const selectedSpace = navigation.selectedSpaceId
+    if (!last || !selectedSpace) return
+    const routeSpace = /\/spaces\/([^/]+)/.exec(location.pathname)?.[1]
+    if (routeSpace && routeSpace !== selectedSpace) return
     const target = pages.find((page) => page.id === last)
-    if (!target || target.spaceId !== navigation.selectedSpaceId) return
+    if (!target) {
+      // A newly saved page can be absent from a still-fresh visited directory.
+      // Re-read that entitled list once per arrival; refusal keeps it closed.
+      const arrival = `${location.key}:${selectedSpace}`
+      if (refreshed.current !== arrival) {
+        refreshed.current = arrival
+        void refreshPages().catch(() => {
+          // The existing query error state owns a failed or refused read.
+        })
+      }
+      return
+    }
+    if (target.spaceId !== selectedSpace) return
     // Resolve current parents from entitled data: a saved link survives a move.
     const byId = new Map(pages.map((page) => [page.id, page]))
     const path: string[] = []
@@ -66,7 +84,7 @@ export const useKnowledgeDocumentRoute = (
     if (target.kind === 'folder') navigation.browseTo(path)
     else navigation.openPagePath(path)
     if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
-  }, [location.pathname, location.search, navigation, pages, write])
+  }, [location.key, location.pathname, location.search, navigation, pages, refreshPages, write])
 
   // Browser Back to the space is a real close, even though the provider lives on.
   useEffect(() => {

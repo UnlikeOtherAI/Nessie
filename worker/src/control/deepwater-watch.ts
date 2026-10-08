@@ -263,7 +263,17 @@ const readResearch = async (
     runId: run.id,
     status: parsed.data,
   }))
-  if (applied.applied && parsed.data.summaryReady && needsDeepWaterSummary(applied.run)) {
+  await finishDeepWaterStatusProjection(deps, run, applied, parsed.data.summaryReady)
+}
+
+/** A status answer owes the same verified summary and terminal delivery whether read by a watch or an action. */
+export const finishDeepWaterStatusProjection = async (
+  deps: DeepWaterWatchDeps,
+  run: DeepWaterBriefRun,
+  applied: DeepWaterProjectionOutcome,
+  summaryReady: boolean,
+): Promise<void> => {
+  if (applied.applied && summaryReady && needsDeepWaterSummary(applied.run)) {
     const summary = await saveDeepWaterSummary(deps, applied.run)
     if (summary === 'identity') return blockOnIdentity(deps, applied.run)
     if (summary === 'blocked') return

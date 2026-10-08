@@ -3,6 +3,9 @@
 The existing research chat card, Knowledge research row and brief dialog own
 research progress. The requested stages are Setup, Search, Research, Compile
 summary and Compile final report. A summary-only request has four stages.
+The production surfaces now share `ResearchRunOutcome` and `ResearchProgress`
+for these rows; the existing Start bar's output choice is stored with the brief
+draft and sent through the existing launch contract.
 Setup describes actual preparation and planning before source acquisition; it
 requires upstream evidence like every other stage. Saved
 summaries remain reachable while the final report is compiled and after its
@@ -28,9 +31,36 @@ summary remains available.
 
 The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
-It covers the shared stages, existing brief/outcome rendering, source-restricted
+It covers the shared stages, production outcome rows and summary links through
+later failure/cancellation, summary-only completion, existing brief/outcome
+rendering, delayed initial reads superseded by terminal realtime updates, safe native HTML table parsing and edit/reopen fidelity, source-restricted
 document sessions, delayed previous-thread reads, and zero-watermark edit
 snapshot recovery, and direct public composition without snapshot reads. The
 browser also exercises the real document controller and popup over fixture REST:
 two active edits followed by authoritative Saved bytes at desktop and phone
 widths. This does not prove production persistence or live provider execution.
+The stored summary-only choice and uncertain Start key are covered by
+`deep-water-brief-sent-action.test.ts` and the existing
+`test:e2e:research-brief` fixture, which changes the actual Start selector,
+retains that choice after a failed planner reply, loses a Start answer, reloads and compares the entire replayed request body on
+desktop and phone. Browser verification of the production wiring is required
+before delivery. The original preview screenshots remain
+layout evidence, not production wiring acceptance.
+
+## Production wiring fixture
+
+`pnpm --filter @nessie/admin test:e2e:research-stages-real` starts its own real
+API, embedded worker and admin on the worktree's ports with an isolated migrated
+database. The existing seed projects producer status facts and the canonical
+watch imports the summary through real storage, authority and native Markdown
+projection. Only Ledger's status/report replies and identity signer are doubled;
+no paid research or model intent is simulated. At 1280 and 390 px it follows the
+production card into the saved summary, returns, reloads the card and document,
+preserves the link after final failure, and finishes summary-only through one
+normal report import with four visible stages. This proves local wiring and
+stored bytes. The shared reader and editor preserve native HTML tables through
+one table schema; unsupported HTML and executable attributes remain outside
+the parser’s schema. Standalone group summaries and reports belong in the requester’s
+My Docs within the research team; the card is the doorway, and another viewer
+still needs ordinary private-document access. Project-bound groups retain
+Project Documents. Live upstream planning and acquisition remain separate acceptance.

@@ -2,17 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
-import {
-  KnowledgeSpaceResponseSchema,
-  type KnowledgeSpaceResponse,
-} from '@nessie/schemas'
+import { page, pageId, projectId, space, spaceId } from './knowledge-page-deep-link-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
-
-const organizationId = '00000000-0000-4000-8000-000000000001'
-const projectId = '00000000-0000-4000-8000-000000000002'
-const spaceId = '00000000-0000-4000-8000-000000000003'
-const pageId = '00000000-0000-4000-8000-000000000004'
+import { useTrackLocationKey } from '../src/navigation/redirect.js'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -33,57 +26,12 @@ const {
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 
-const space: KnowledgeSpaceResponse = KnowledgeSpaceResponseSchema.parse({
-  canManageAccess: false,
-  canWrite: true,
-  createdAt: '2026-09-01T12:00:00.000Z',
-  createdBy: '00000000-0000-4000-8000-000000000005',
-  deletedAt: null,
-  description: null,
-  id: spaceId,
-  memberAgentIds: [],
-  memberUserIds: [],
-  metadata: null,
-  name: 'Project documents',
-  organizationId,
-  ownerAgentId: null,
-  policyChainTrace: ['decision:ALLOWED'],
-  projectId,
-  sensitivityTier: 'normal',
-  sourceRef: `kb://first-party/spaces/${spaceId}`,
-  updatedAt: '2026-09-01T12:00:00.000Z',
-  visibility: 'private',
-  visibilityReason: 'private visibility',
-  writeRestricted: false,
-})
-
-const page = {
-  childPageIds: [],
-  createdAt: '2026-09-01T12:00:00.000Z',
-  id: pageId,
-  kind: 'document',
-  labels: [],
-  latestVersion: null,
-  metadata: null,
-  parentPageId: null,
-  policyChainTrace: ['decision:ALLOWED'],
-  position: 0,
-  publishedVersion: null,
-  publishedVersionId: null,
-  sourceRef: `kb://first-party/pages/${pageId}`,
-  spaceId,
-  status: 'draft',
-  summary: null,
-  title: 'Linked document',
-  updatedAt: '2026-09-01T12:00:00.000Z',
-  visibilityReason: 'space visibility',
-}
-
 // The `?pageId=` link with no `spaceId`: the owning space is resolved from the
 // page record first, which is the branch that used to re-POST without bound.
 const openers = new Set<unknown>()
 
 const Probe = ({ tick }: { tick: number }) => {
+  useTrackLocationKey()
   const { openPageDeepLink, openPageId } = useKnowledge()
   useKnowledgePageDeepLink()
   openers.add(openPageDeepLink)

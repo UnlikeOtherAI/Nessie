@@ -10,6 +10,7 @@ import { agentKeys } from '../agents/keys'
 // to-do facade can invalidate the precise collection after a checklist write.
 export const agentTodoKeys = {
   all: agentKeys.all,
+  cards: ['agents', 'todos'] as const,
   card: (todoId?: string) => ['agents', 'todos', todoId] as const,
   instances: (agentId?: string) => ['agents', agentId, 'todos'] as const,
   instance: (agentId: string, todoId?: string) => ['agents', agentId, 'todos', 'detail', todoId] as const,
