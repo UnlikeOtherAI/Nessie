@@ -292,7 +292,8 @@ export const createSmsApi = () => {
   }
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
-      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear(); prepaid.clear(); fundingKeys.clear(); fault = null
+      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
+      prepaid.clear(); fundingKeys.clear(); fault = null
       requiresPayment = scenario === 'payment'
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')

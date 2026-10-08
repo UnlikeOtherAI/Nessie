@@ -8,6 +8,8 @@ import { useSmsAction } from '../../../facades/sms/hooks'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery } from './SmsPage'
+import { isSmsCreditRefusal } from '../../../facades/sms/errors'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 
 export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
@@ -44,7 +46,8 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
             onChange={(event) => { setCredits(event.target.value); setSaved(false) }} />
         </FormField>
         {number.agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
-        <SmsError error={billingActionErrorMessage(action.error) ?? undefined} />
+        {isSmsCreditRefusal(action.error) ? <BillingRecoveryNotice />
+          : <SmsError error={billingActionErrorMessage(action.error) ?? undefined} />}
         {saved && <p role="status">{t('prepaid.saved')}</p>}
         <div><button type="submit" className="admin-button admin-button-primary"
           disabled={!valid || action.isPending}>{t('prepaid.reserve')}</button></div>
