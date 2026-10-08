@@ -27,7 +27,7 @@ const errors = []
 const providerRequests = []
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
 let completed = false
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
 context.on('request', (request) => {
   if (new URL(request.url()).hostname.endsWith('twilio.com')) providerRequests.push(request.method())
 })
@@ -37,11 +37,16 @@ page.setDefaultNavigationTimeout(90000)
 page.on('pageerror', (error) => errors.push(String(error)))
 const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' })
 const flowShot = async (name) => {
-  await shot(name + '-desktop')
-  await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No phone overflow')
   await shot(name + '-phone')
-  await page.setViewportSize({ width: 1280, height: 900 })
+  const desktop = await context.newPage()
+  desktop.on('pageerror', (error) => errors.push(String(error)))
+  await desktop.setViewportSize({ width: 1280, height: 900 })
+  await desktop.goto(page.url())
+  await desktop.getByRole('heading', { level: 1 }).waitFor()
+  await desktop.getByText('Loading…', { exact: true }).waitFor({ state: 'hidden' })
+  await desktop.screenshot({ path: join(artifacts, name + '-desktop.png'), fullPage: true, animations: 'disabled' })
+  await desktop.close()
 }
 const open = async (path, heading) => {
   await page.goto(origin + path)
@@ -87,6 +92,9 @@ try {
   assert.equal(await page.getByLabel(/^Will numbers be assigned to end customers/).count(), 0)
   assert.equal(await page.locator('input[type=file]').count(), 0)
   assert.equal(await page.getByRole('tab', { name: /Identity check/ }).count(), 0)
+  const ukSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await ukSaved
   await flowShot('04-business-details')
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
@@ -118,10 +126,10 @@ try {
     await upload
     await page.getByRole('option', { name: name + ' · Ready', exact: true }).waitFor({ state: 'attached' })
   }
-  await flowShot('06-application-documents')
   const saved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
   await page.getByRole('button', { name: 'Save draft', exact: true }).click()
   await saved
+  await flowShot('06-application-documents')
   const firstApplicationPath = new URL(page.url()).pathname
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company Ltd')
@@ -164,11 +172,12 @@ try {
   await page.getByRole('button', { name: 'Yes, use this business', exact: true }).click()
   await page.getByRole('heading', { name: 'Add number', level: 1, exact: true }).waitFor()
   assert.equal(await page.getByRole('tablist', { name: 'Number setup steps', exact: true }).count(), 0)
+  await page.setViewportSize({ width: 1280, height: 900 })
   await page.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
   await page.getByLabel(/^Number name/).fill('Partnerships')
   await page.getByLabel('Description', { exact: true }).fill('Partner enquiries')
   await page.getByRole('checkbox').check()
-  await flowShot('04-approved-purchase')
+  await shot('04-approved-purchase')
   await page.getByRole('button', { name: 'Add sample number', exact: true }).click()
   await page.getByRole('heading', { name: 'Partnerships', exact: true }).waitFor()
   const purchasedNumberPath = new URL(page.url()).pathname

@@ -220,7 +220,7 @@
   "teamNumber": "Telefonní číslo týmu",
   "help": {
     "numbers": "Organizace vlastní čísla a přiděluje je týmům. Týmy vybírají odpovědného agenta. Schválení, přidělení a připravenost zpráv jsou samostatné kroky.",
-    "wizard": "Vyberte zemi mobilního čísla pro SMS. Další kroky určí její požadavky.",
+    "wizard": "Žádost obsahuje údaje firmy, dokumenty a stav schvalování pro jednu zemi. Schválenou žádost lze použít pro další číslo stejné firmy. Po přidání čísla tým přiřadí agenta.",
     "team": "Zobrazují se pouze čísla a agenti vybraného týmu. Automatické odpovědi jsou volitelné; konverzaci může převzít člen týmu."
   },
   "replyUnavailable": "Z tohoto SMS čísla nelze odesílat. Historii si můžete přečíst a přidávat interní poznámky.",

@@ -1,10 +1,10 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
+import { useTabParam } from '../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError, SmsStatus } from './SmsPage'
@@ -20,9 +20,11 @@ export const NumberBusinessChoice = ({ country, businesses, applications }: {
     && active.some((business) => business.id === row.businessId))
   const unfinished = applications.find((row) => row.country === country && row.status === 'draft'
     && businesses.some((business) => business.id === row.businessId && !business.name))
-  const [businessId, setBusinessId] = useState(() => approved.length === 1 ? approved[0]?.businessId ?? ''
-    : active.length === 1 ? active[0]?.id ?? '' : active.length ? '' : unfinished?.businessId ?? 'new')
-  const [choosing, setChoosing] = useState(!businessId)
+  const defaultBusiness = approved.length === 1 ? approved[0]?.businessId ?? ''
+    : active.length === 1 ? active[0]?.id ?? '' : active.length ? '' : unfinished?.businessId ?? 'new'
+  const choices = ['', 'new', ...businesses.map((row) => row.id)]
+  const [businessId, setBusinessId, namedBusiness] = useTabParam('business', choices, defaultBusiness)
+  const choosing = namedBusiness !== null || !businessId
   const business = businesses.find((row) => row.id === businessId)
   const matching = applications.filter((row) => row.country === country && row.businessId === businessId)
   const application = matching.find((row) => row.status === 'approved') ?? matching[0]
@@ -35,6 +37,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications }: {
     } else action.mutate({ path: 'applications', body: { country, businessId: isNew ? undefined : businessId,
       newBusiness: isNew } }, { onSuccess: (result) => void navigate('/admin/phone-numbers/applications/' + result.id) })
   }
+  if (namedBusiness !== null && !choices.includes(namedBusiness)) return <p>{t('notFound')}</p>
   return <Section title={t(isNew ? 'newBusinessDetails' : choosing ? 'chooseBusiness' : 'useBusiness')}>
     {choosing && <FormField label={t('legalBusiness')}><Select value={businessId}
       onChange={(event) => setBusinessId(event.target.value)}>
@@ -55,7 +58,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications }: {
         onClick={start}>{t(application?.status === 'approved' ? 'useThisBusiness' : pending ? 'openApplication'
           : application ? 'continueApplication' : 'continue')}</button>
       {!choosing && active.length > 0 && <button type="button" className="admin-button admin-button-secondary"
-        onClick={() => { setChoosing(true); setBusinessId(active.length === 1 ? 'new' : '') }}>
+        onClick={() => setBusinessId(active.length === 1 ? 'new' : '')}>
         {t('differentBusiness')}
       </button>}
     </div>
