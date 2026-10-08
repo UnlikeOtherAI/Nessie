@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Prima assegna il numero a un team nella scheda Dettagli, poi configura la messaggistica.",
   "newEvidenceFor": "Aggiungi un nuovo documento: {{document}}",
   "documentFile": "File del documento",
   "documentFileUnknown": "Aggiungi un PDF, JPEG o PNG, se disponibile. La verifica di Twilio confermerà se è necessario un file.",
