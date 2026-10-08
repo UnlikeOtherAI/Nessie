@@ -5,6 +5,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { Pool } from 'pg'
 import { computeFingerprint } from '@nessie/memory'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
 import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
 import { cleanLocalMemory, seedLocalMemory, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
 
@@ -19,7 +20,7 @@ const fixture = async (body: (f: LocalMemoryFixture, deps: {
   const app = Fastify({ logger: false })
   let actor = f.actor()
   registerAgentMemoryRoutes(app, { memories: { client: null, connection: null, pool, prisma },
-    isAgentAccessibleToActor: async () => true, requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
+    isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId), requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
   try {
     await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
       call: (method, suffix, payload) => app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
@@ -65,7 +66,9 @@ dbTest('both-entitled sibling team, other requester and revoked original source 
   const id = `local.${old.id}`
   for (const [team, user] of [[f.b.id, f.user.id], [f.a.id, f.other.id]]) {
     d.select(team, user)
-    assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+    const listed = await d.call('GET', '?store=local')
+    if (team === f.b.id) assert.equal(listed.statusCode, 404, 'canonical Agent access rejects a sibling-team agent')
+    else assert.deepEqual(listed.json().data.records, [])
     assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
     assert.equal((await d.call('POST', `/${id}/revisions`, { markdown: 'foreign', requestId: randomUUID() })).statusCode, 404)
     assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 404)
