@@ -111,12 +111,15 @@ try {
   }
   throw error
 } finally {
-  await browser?.close()
-  for (const pageId of ledger?.pageIds ?? []) {
-    await call(`/api/knowledge-base/pages/${pageId}`, { method: 'DELETE', token: seed.token })
+  try {
+    await browser?.close()
+    for (const pageId of ledger?.pageIds ?? []) {
+      await call(`/api/knowledge-base/pages/${pageId}`, { method: 'DELETE', token: seed.token })
+    }
+    if (ledger && written.organizationId) await ledger.cleanup(written)
+  } finally {
+    await ledger?.close()
+    await stopProcess(admin)
+    await stopProcess(api)
   }
-  if (ledger && written.organizationId) await ledger.cleanup(written)
-  await ledger?.close()
-  await stopProcess(admin)
-  await stopProcess(api)
 }
