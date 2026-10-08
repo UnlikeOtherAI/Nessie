@@ -32,6 +32,11 @@ try {
       assert.equal(await visibility.inputValue(), 'private')
       assert.deepEqual(await visibility.locator('option').allTextContents(), ['Only you', 'Shared with team'])
       await page.screenshot({ path: resolve(shots, `private-create-${width}.png`), fullPage: true })
+      await page.goto(`${ADMIN_URL}/admin/agents/${fixture.todoAgentId}/todos/${fixture.todoId}?tab=todos`,
+        { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      const detail = page.getByTestId('agent-todo-detail')
+      await detail.getByText('Only you', { exact: true }).waitFor()
+      await page.screenshot({ path: resolve(shots, `private-detail-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])
       console.log(`Private to-do visibility ${width}px passed`)

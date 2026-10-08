@@ -67,6 +67,8 @@ export const TodoInstanceCard = ({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
         <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{todo.title}</h3>
         <Pill size="sm" tone={todoStatusTone(todo.status)}>{t(`todos.status.${todo.status}`)}</Pill>
+        <Pill size="sm" tone="muted">{t(todo.visibility === 'private'
+          ? 'todos.visibility.private' : 'todos.visibility.team')}</Pill>
         <span className="text-xs text-[color:var(--tx3)]">
           {t('todos.instances.progress', { done: doneCount, total: todo.steps.length, date: formatTodoTimestamp(todo.createdAt) })}
         </span>
