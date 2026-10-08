@@ -161,7 +161,7 @@ export const TeamOverridesPage = ({ host, team }: { host?: SettingsTabHostProps;
       subtitle={t('team.overrides.description')}
       title={t('team.overrides.title')}
     >
-      <div className="grid gap-6">
+      <div className="settings-content-stack">
         <Group title={t('team.overrides.modelsGroup')}>
           <Setting
             target={models}

@@ -69,7 +69,7 @@ const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
       {/* Focus Mode reads its own provider (not `me.user.preferences`) and
           stays mounted across a user switch, so it lives outside the
           preferences form's `key={me.user.id}` remount boundary below. */}
-      <div className="grid gap-4">
+      <div className="settings-content-stack">
         <SettingsGroup title={t('notifications.focusMode')}>
           <SettingsRow layout="compact-action" description={focusModeEnabled
             ? t('notifications.focusEnabledDescription')
@@ -119,7 +119,7 @@ const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
   // button sits under the groups it saves.
   if (frame === 'section') {
     return (
-      <div className="grid gap-4" data-testid="profile-notifications">
+      <div className="settings-content-stack" data-testid="profile-notifications">
         {content}
         <div className="flex justify-end">
           <button className="admin-button admin-button-primary" disabled={updatePreferences.isPending}
