@@ -100,3 +100,12 @@ number country from incorporation and a legal entity from Clients contacts.
 Mock qualifiers remain so sample approval and prices cannot be mistaken for live
 provider facts. Fixed step totals, review times and new billing controls are not
 added. All review output remains alongside the screenshots on Minis.
+
+The final review passed the four country-price screenshots at both widths.
+Its initial Germany/source concern came from an outdated review checkout;
+after updating that checkout, the reviewer confirmed both concerns resolved.
+The Germany option-count assertion was an ad-hoc headless check, not part of
+the durable full runner. This is stated here rather than claiming the runner
+contains that assertion. The final evidence and source-confirmation reports
+are in `pricing/opus-review.txt` and `pricing/opus-source-confirmation.txt`.
+Markdown structure and navigation-surface gates passed at `8b06f3a25`.
