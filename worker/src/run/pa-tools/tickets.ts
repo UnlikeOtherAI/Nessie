@@ -58,12 +58,7 @@ import {
   ticketProjectIdFor,
 } from './ticket-context.js'
 
-/**
- * The write-back collaborator, built from the same registry the API uses so the
- * assistant reaches a provider exactly as a person's click does — and gets the
- * same refusal (personal-assistant-tools.md: a tool that does what a person
- * does by clicking calls the function that person's button calls).
- */
+/** The assistant reuses the API's provider write-back collaborator and refusals. */
 const writeBackFor = (context: BuiltinToolRuntimeContext) =>
   context.boardSourceEncryptionSecret
     ? createBoardSourceWriteBack({
