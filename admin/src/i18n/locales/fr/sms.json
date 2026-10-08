@@ -243,5 +243,5 @@
   "next": "Suivant",
   "done": "Terminé",
   "applicationSubmitted": "Demande envoyée",
-  "individualNumberCharge": "Chaque numéro est facturé séparément : coût mensuel du numéro chez Twilio + 3 € par mois. Les SMS sont facturés en supplément, au tarif Twilio + 15 %."
+  "individualNumberCharge": "Chaque numéro de téléphone est facturé séparément chaque mois. Les SMS sont facturés en supplément."
 }

@@ -336,7 +336,7 @@ remain mocked. Test number acquisition separately from messaging activation.
 | --- | --- | --- |
 | BUY-01 | Search/filter available numbers; select an SMS-capable mobile | Country, actual type, capability and recurring cost are clear; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
-| BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
+| BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Each number is charged monthly and usage is additional; only final customer prices appear, never provider cost or internal markup. Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
 | BUY-05 | Double-click Buy; time out before/after provider acceptance; reload | One acquisition operation; uncertain state says Checking purchase; reconcile existing purchase before offering retry |
 | BUY-06 | Inject insufficient funds, provider suspension, permission denial or rejected regulatory assignment | Meaningful reason and next action; no false number ownership; application and selected evidence retained |

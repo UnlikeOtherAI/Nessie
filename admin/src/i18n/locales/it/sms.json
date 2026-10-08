@@ -243,5 +243,5 @@
   "next": "Avanti",
   "done": "Fine",
   "applicationSubmitted": "Richiesta inviata",
-  "individualNumberCharge": "Ogni numero viene addebitato separatamente: costo mensile del numero Twilio + 3 € al mese. Gli SMS si pagano a parte, alla tariffa Twilio + 15%."
+  "individualNumberCharge": "Ogni numero di telefono viene addebitato separatamente ogni mese. Gli SMS comportano costi aggiuntivi."
 }
