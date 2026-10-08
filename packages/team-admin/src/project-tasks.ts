@@ -4,6 +4,7 @@ import {
   type AuthorizedActionContext,
   type TaskEmbedOrigin,
   type TaskEventOrigin,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from './access-checks.js'
 import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
@@ -39,6 +40,7 @@ import {
 } from './task-hierarchy.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { dropStalePlacements } from './project-task-move.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 import {
   boardTaskPoolWhere,
   resolveProjectTaskDetailPlacement,
@@ -321,7 +323,9 @@ export const createProjectTask = async (
   return mapProjectTaskWithCount(prisma, task)
 }
 
-export type ProjectTaskTransitionError = { error: 'NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
+export type ProjectTaskTransitionError = {
+  error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED'; from?: TaskStatus
+}
 
 export const transitionProjectTask = async (
   prisma: PrismaClient,
@@ -343,9 +347,13 @@ export const transitionProjectTask = async (
     select: {
       id: true, status: true, projectId: true, boardId: true, archivedAt: true,
       assigneeUserId: true, assigneeAgentId: true,
+      externalLink: { select: { source: { select: { linearBoardConfig: true } } } },
     },
   })
   if (!existing) return { error: 'NOT_FOUND' }
+  if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
+    return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
+  }
   if (!isProjectTaskTransitionValid(existing.status, input.status)) return { error: 'INVALID_TRANSITION', from: existing.status }
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
@@ -361,6 +369,14 @@ export const transitionProjectTask = async (
       })
     : null
   const task = await prisma.$transaction(async (tx) => {
+    if (existing.externalLink) {
+      await lockTicketForWork(tx, input.taskId)
+      const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
+        select: { source: { select: { linearBoardConfig: true } } } })
+      if (parseLinearBoardConfig(source?.source.linearBoardConfig)) {
+        return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' as const }
+      }
+    }
     const fromColumnId = await resolveHomeColumnId(tx, existing)
     const { count } = await tx.task.updateMany({
       where: { id: input.taskId, organizationId: input.organizationId, status: existing.status },
@@ -390,6 +406,7 @@ export const transitionProjectTask = async (
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
+  if (task && 'error' in task) return task
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'INVALID_TRANSITION', from: existing.status }
 }
 

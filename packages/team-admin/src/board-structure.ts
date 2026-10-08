@@ -17,6 +17,7 @@ import {
 
 import { endStandingPoliciesForScopeInTransaction } from './standing-policy-fences.js'
 import { seedBoardTaskTypes } from './task-types.js'
+import { withEditableBoardColumns } from './board-column-authority.js'
 
 /**
  * Boards and their columns — the shared implementation behind the API routes,
@@ -86,7 +87,7 @@ export const seedDefaultBoard = async (
 // ─── Reads ────────────────────────────────────────────────────────────────
 
 const boardInclude = {
-  columns: { orderBy: { position: 'asc' } },
+  columns: { orderBy: { position: 'asc' }, include: { _count: { select: { placements: true } } } },
 } satisfies Prisma.BoardInclude
 
 type BoardWithColumns = Prisma.BoardGetPayload<{ include: typeof boardInclude }>
@@ -110,6 +111,7 @@ export const mapBoardColumn = (column: {
   category: ColumnCategory
   position: number
   stateBindings: unknown
+  sourceStateRetired?: boolean
 }): BoardColumnRecord => ({
   id: parseBoardColumnId(column.id),
   boardId: parseBoardId(column.boardId),
@@ -119,6 +121,7 @@ export const mapBoardColumn = (column: {
   category: column.category,
   position: column.position,
   stateBindings: parseStateBindings(column.stateBindings),
+  ...(column.sourceStateRetired ? { sourceStateRetired: true } : {}),
 })
 
 export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
@@ -132,7 +135,9 @@ export const mapBoard = (board: BoardWithColumns): BoardRecord => ({
   archivedAt: board.archivedAt?.toISOString() ?? null,
   position: board.position,
   filter: parseFilter(board.filter),
-  columns: board.columns.map(mapBoardColumn),
+  managedSourceId: board.managedSourceId ?? null,
+  columns: board.columns.filter(column => !board.managedSourceId || !column.sourceStateRetired
+    || parseStateBindings(column.stateBindings).length > 0 || (column._count?.placements ?? 0) > 0).map(mapBoardColumn),
 })
 
 /**
@@ -198,7 +203,7 @@ export type BoardMutationError =
   | { error: 'BOARD_NOT_FOUND' | 'BOARD_ARCHIVED' | 'BOARD_TARGET_INVALID' }
   | { error: 'BOARD_LAST' }
   | { error: 'BOARD_DEFAULT_REPLACEMENT_REQUIRED' }
-  | { error: 'COLUMN_NOT_FOUND' }
+  | { error: 'COLUMN_NOT_FOUND' | 'COLUMN_MANAGED' }
   | { error: 'SOURCE_STATE_UNKNOWN'; detail: string }
 
 const isError = <T>(value: T | BoardMutationError): value is BoardMutationError =>
@@ -352,16 +357,16 @@ export const createBoardColumn = async (
     position?: number
     stateBindings?: BoardColumnStateBinding[]
   },
-): Promise<BoardColumnRecord> => {
+): Promise<BoardColumnRecord | BoardMutationError> => withEditableBoardColumns(prisma, board.id, async tx => {
   const position =
     input.position ??
     ((
-      await prisma.boardColumn.aggregate({
+      await tx.boardColumn.aggregate({
         where: { boardId: board.id },
         _max: { position: true },
       })
     )._max.position ?? -1) + 1
-  const column = await prisma.boardColumn.create({
+  const column = await tx.boardColumn.create({
     data: {
       boardId: board.id,
       organizationId: board.organizationId,
@@ -374,7 +379,7 @@ export const createBoardColumn = async (
     },
   })
   return mapBoardColumn(column)
-}
+})
 
 export const updateBoardColumn = async (
   prisma: PrismaClient,
@@ -387,13 +392,13 @@ export const updateBoardColumn = async (
     position?: number
     stateBindings?: BoardColumnStateBinding[]
   },
-): Promise<BoardColumnRecord | BoardMutationError> => {
-  const existing = await prisma.boardColumn.findFirst({
+): Promise<BoardColumnRecord | BoardMutationError> => withEditableBoardColumns(prisma, boardId, async tx => {
+  const existing = await tx.boardColumn.findFirst({
     where: { id: columnId, boardId },
     select: { id: true, category: true },
   })
-  if (!existing) return { error: 'COLUMN_NOT_FOUND' }
-  const column = await prisma.$transaction(async (tx) => {
+  if (!existing) return { error: 'COLUMN_NOT_FOUND' as const }
+  const column = await (async () => {
     const updated = await tx.boardColumn.update({
       where: { id: columnId },
       data: {
@@ -415,9 +420,9 @@ export const updateBoardColumn = async (
       await tx.taskBoardPlacement.deleteMany({ where: { columnId } })
     }
     return updated
-  })
+  })()
   return mapBoardColumn(column)
-}
+})
 
 export const deleteBoardColumn = async (
   prisma: PrismaClient,
@@ -425,17 +430,17 @@ export const deleteBoardColumn = async (
   columnId: string,
   /** Who deleted it, named on the machine access it ends. */
   actorUserId?: string,
-): Promise<{ ok: true } | BoardMutationError> => {
-  const count = await prisma.$transaction(async (tx) => {
+): Promise<{ ok: true } | BoardMutationError> => withEditableBoardColumns(prisma, boardId, async tx => {
+  const count = await (async () => {
     const result = await tx.boardColumn.deleteMany({ where: { id: columnId, boardId } })
     // A start-work column gone: the machine access that pinned it ends.
     if (result.count > 0) {
       await endStandingPoliciesForScopeInTransaction(tx, { actor: { userId: actorUserId ?? null }, columnId })
     }
     return result.count
-  })
-  if (count === 0) return { error: 'COLUMN_NOT_FOUND' }
-  return { ok: true }
-}
+  })()
+  if (count === 0) return { error: 'COLUMN_NOT_FOUND' as const }
+  return { ok: true as const }
+})
 
 export const isBoardMutationError = isError

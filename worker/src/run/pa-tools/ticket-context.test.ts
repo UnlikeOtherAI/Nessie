@@ -54,7 +54,10 @@ const checklistContext = (visibleAgents: Set<string>) => {
       ...contextWithBinding(1),
       consumedSources,
       prisma: {
-        agent: { count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)) },
+        agent: {
+          findUnique: async () => ({ visibility: 'shared' }),
+          count: async ({ where }: { where: { id: string } }) => Number(visibleAgents.has(where.id)),
+        },
         organization: { findUnique: async () => ({ externalOrgId: null }) },
         organizationMember: {
           findFirst: async () => ({ id: 'membership-1' }),

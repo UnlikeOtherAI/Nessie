@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { PrismaClient } from '@prisma/client'
+import { clearBoardSourceAdapters, registerBoardSourceAdapter, type BoardSourceAdapter } from '@nessie/board-sources'
+import { sealSecret } from '@nessie/runtime'
+import { LinearBoardConfigSchema } from '@nessie/schemas'
+import { registerLinearBoardRoutes } from '../src/routes/board-sources/linear-boards.js'
+import type { RouteDeps } from '../src/routes/types.js'
+import { searchTasksForUser } from '../src/services/tasks.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const keyRing = { activeVersion: 'test', keys: { test: 'synthetic-encryption-secret' } } as const
+
+dbTest('managed setup reuses the saved connection and gates discovery and route writes by its live owner', async t => {
+  const savedEnv = { UOA_DOMAIN: process.env.UOA_DOMAIN, UOA_CONFIG_URL: process.env.UOA_CONFIG_URL }
+  delete process.env.UOA_DOMAIN; delete process.env.UOA_CONFIG_URL
+  t.after(() => {
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
+  const db = new PrismaClient()
+  const owner = await db.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Native fixture' } })
+  const org = await db.organization.create({ data: { name: 'Synthetic native setup' } })
+  const project = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
+  const team = await db.team.create({ data: { name: 'Selected team', projectId: project.id } })
+  await db.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  await db.organizationMember.create({ data: { organizationId: org.id, userId: owner.id } })
+  await db.teamMember.create({ data: { teamId: team.id, userId: owner.id } })
+  await db.projectMember.create({ data: { projectId: project.id, userId: owner.id } })
+  const connection = await db.boardSourceConnection.create({ data: { organizationId: org.id,
+    ownerUserId: owner.id, provider: 'linear', externalAccountId: randomUUID(), authMethod: 'api_key',
+    credential: { create: { accessTokenCiphertext: sealSecret(keyRing, 'synthetic-key', 'board-source.credential') } },
+  } })
+  const source = await db.boardSource.create({ data: { organizationId: org.id, projectId: project.id,
+    connectionId: connection.id, provider: 'linear', name: 'Saved source', container: { teamId: 'KM' },
+    containerKey: 'KM', createdByUserId: owner.id } })
+  const app = Fastify()
+  t.after(async () => {
+    await app.close(); clearBoardSourceAdapters()
+    await db.organization.delete({ where: { id: org.id } })
+    await db.user.delete({ where: { id: owner.id } }); await db.$disconnect()
+  })
+  let reads = 0
+  registerBoardSourceAdapter('linear', () => ({ provider: 'linear', auth: { apiKey: {
+    form: { createUrl: 'https://example.test', createLabel: 'Key', fields: [] },
+  } }, describeContainer: async () => {
+    reads += 1
+    return { projects: [{ id: 'active-project', name: 'Active', state: 'started', archived: false }],
+      states: [{ id: 'ready', name: 'Ready', suggestedCategory: 'todo' }], fields: [], members: [] }
+  } }) as unknown as BoardSourceAdapter)
+  let actorId = owner.id
+  let selectedTeam = team.id
+  let actorType = 'user'
+  registerLinearBoardRoutes(app, { prisma: db, encryptionKeyRing: keyRing,
+    requireActorContext: () => ({ actor: { actorId, actorType, roles: ['owner'] },
+      tenant: { organizationId: org.id, teamId: selectedTeam }, actionContext: {} }),
+    isProjectAccessibleToActor: async () => true,
+  } as unknown as RouteDeps)
+  const url = `/api/projects/${project.id}/sources/${source.id}/linear-boards`
+  const body = { aggregate: { projectId: project.id, boardId: null, name: 'All' },
+    fallback: { projectId: project.id, boardId: null, name: 'General' }, projectIds: null, projectRoutes: [] }
+  for (const method of ['GET', 'PUT'] as const) {
+    actorId = randomUUID()
+    const denied = await app.inject({ method, url, ...(method === 'PUT' ? { payload: body } : {}) })
+    assert.equal(denied.statusCode, 403, denied.body)
+  }
+  assert.equal(reads, 0, 'another org admin cannot decrypt or discover through the owner connection')
+  actorId = owner.id; selectedTeam = randomUUID()
+  assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
+  assert.equal(reads, 0, 'the selected-team boundary precedes provider discovery')
+  selectedTeam = team.id; actorType = 'agent'
+  assert.equal((await app.inject({ method: 'GET', url })).statusCode, 403)
+  actorType = 'user'
+  const discovered = await app.inject({ method: 'GET', url })
+  assert.equal(discovered.statusCode, 200, discovered.body)
+  assert.equal(discovered.json().data.projects[0].id, 'active-project')
+  assert.equal(discovered.body.includes('synthetic-key'), false)
+  const configured = await app.inject({ method: 'PUT', url, payload: body })
+  assert.equal(configured.statusCode, 200, configured.body)
+  assert.equal(await db.boardSourceConnection.count({ where: { organizationId: org.id } }), 1)
+  assert.equal(await db.boardColumn.count({ where: { board: { managedSourceId: source.id } } }), 2)
+  const config = LinearBoardConfigSchema.parse(configured.json().data)
+  const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
+    boardId: config.fallback.boardId, title: 'Shared search managed mirror' } })
+  await db.taskExternalLink.create({ data: { organizationId: org.id, taskId: task.id, sourceId: source.id,
+    externalId: 'KM-1', externalKey: 'KM-1', externalUrl: 'https://linear.app/example/issue/KM-1',
+    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'ready' } })
+  for (const boardId of [config.aggregateBoardId, config.fallback.boardId]) {
+    const column = await db.boardColumn.findFirstOrThrow({ where: { boardId } })
+    await db.taskBoardPlacement.create({ data: { taskId: task.id, boardId, columnId: column.id,
+      sourceId: source.id } })
+  }
+  await db.task.create({ data: { organizationId: org.id, projectId: project.id,
+    title: 'Shared search native task outside the projection' } })
+  const search = await searchTasksForUser(db, org.id, { boardId: config.aggregateBoardId,
+    projectId: project.id, text: 'Shared search', limit: 10 }, [project.id], 'synthetic-cursor-secret',
+  owner.id, undefined, team.id, { mode: 'semantic', embeddingModel: null, queryEmbedding: null })
+  assert.deepEqual(search.data.map(row => row.id), [task.id], 'semantic mode cannot bypass managed membership')
+  await db.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: owner.id } }, data: { deactivatedAt: new Date() } })
+  const priorReads = reads
+  const revoked = await app.inject({ method: 'GET', url })
+  assert.equal(revoked.statusCode, 403, revoked.body)
+  assert.equal(reads, priorReads, 'revocation stops the saved credential before provider access')
+  await db.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: owner.id } }, data: { deactivatedAt: null } })
+  await db.organization.update({ where: { id: org.id }, data: { externalOrgId: randomUUID() } })
+  const missingUoaIdentity = await app.inject({ method: 'GET', url })
+  assert.equal(missingUoaIdentity.statusCode, 403, missingUoaIdentity.body)
+  assert.equal(reads, priorReads, 'a bound UOA organization cannot fall back to native membership')
+})

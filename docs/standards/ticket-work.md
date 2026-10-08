@@ -210,3 +210,9 @@ restriction from the first turn. Research can happen in a separately authorized
 conversation before machine work; it is not an unrestricted phase within an
 already machine-bound ticket run. Exact owner-approved publication is a separate
 capability and does not grant web access or delegation.
+
+Private work thread metadata is readable only by its owner while they can still
+read both the historical work project and the ticket’s current canonical project
+in the selected team. This applies after work ends and when the ticket moves or
+is renamed. The request’s live UOA authority is used on hosted installations;
+private-home membership alone does not preserve revoked project access.

@@ -48,7 +48,7 @@
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/deepwater-artifact-routes.test.ts test/thread-document-stream-routes.test.ts test/document-stream-targets-db.test.ts",
     "test:ticket-publication": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/ticket-publication-preview-db.test.ts",
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/ticket-work-contracts-postgres.test.ts test/private-agent-lifecycle.test.ts",
-    "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-person-names.test.ts test/ticket-actor-routes.test.ts test/ticket-work-view-routes.test.ts test/mcp-task-activity.test.ts test/task-comments-routes.test.ts test/task-attachments-routes.test.ts",
+    "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-person-names.test.ts test/ticket-actor-routes.test.ts test/ticket-work-view-routes.test.ts test/ticket-work-private-thread-routes.test.ts test/mcp-task-activity.test.ts test/task-comments-routes.test.ts test/task-attachments-routes.test.ts",
     "test:local-memory": "node --test --test-concurrency=1 --import tsx test/agent-local-memories-db.test.ts test/agent-memories-forget-db.test.ts"
   },
   "dependencies": {

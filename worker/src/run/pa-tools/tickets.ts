@@ -1,3 +1,4 @@
+import { throwTicketTransitionError } from './ticket-transition-errors.js'
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
 import { assertPrivateTicketMoveColumn, privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { boardColumnDisplayName } from '@nessie/schemas'
@@ -473,10 +474,7 @@ export const runTicketTransitionTool = async (
     actorId: member.userId,
     ...ticketEventAuthorFor(context),
   })
-  if ('error' in changed) {
-    if (changed.error === 'NOT_FOUND') throw new Error('Ticket not found.')
-    throw new Error(`Cannot transition this ticket from ${changed.from ?? 'its current status'} to ${args.status}.`)
-  }
+  if ('error' in changed) return throwTicketTransitionError(changed, args.status)
   return result(
     'ticket_transition',
     `ticketId=${args.ticketId} status=${args.status}`,
