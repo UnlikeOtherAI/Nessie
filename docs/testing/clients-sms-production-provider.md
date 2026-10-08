@@ -67,3 +67,15 @@ unscoped inbound callbacks are refused. Allocation routing configuration must
 establish that URL before readiness can become active.
 
 Initial Minis Turbo gate at11682b547: FAIL before test execution (unclosed provider configuration function). Dependency build closure passed; zero assertions or domain coverage. The source error is corrected in the subsequent checkpoint; rerun evidence is pending.
+
+Minis focused adapter gate at89399a1cb: PASS,8 tests,0 skipped. All499
+migrations applied to the dedicated `sms_sol_20261008` database and Prisma
+client generation succeeded. This gate contains provider assertions only;
+domain transaction and rendered user-flow evidence remain pending.
+
+Delivery receipts retain terminal provider failure against older success statuses.
+Successful settlement retains the exact captured inbound attribution so a late
+failure restores those obligations only, preserving later explicit human states.
+Retired allocations may record STOP but cannot re-enable a current sender through
+late START. Release reconciliation rechecks the locked operation/revision before
+applying a provider read, so a stale read cannot revive a released number.
