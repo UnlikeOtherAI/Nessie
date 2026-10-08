@@ -1,4 +1,6 @@
-import { createMailFixtures, ids } from '../connected-mail/fixtures.mjs'
+import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+
+const { ids } = createMailFixtures()
 
 export const spaceId = '00000000-0000-4000-8000-000000000091'
 export const folderId = '00000000-0000-4000-8000-000000000092'
@@ -94,7 +96,8 @@ export const installDocumentFixtures = async (context) => {
     if (found) return json(found)
     if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
     if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
-      teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
+      organizationId: ids.organization, avatarEmoji: null, avatarAttachmentId: null,
+      memberCount: 1, teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
     if (path === `/api/projects/${projectId}/boards`) return json([])
     if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
