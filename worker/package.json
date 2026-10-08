@@ -28,6 +28,7 @@
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-store-memory-admission.test.ts test/db/memory-learned-recall.test.ts",
     "test:unit": "node --test --test-concurrency=4 --import tsx \"test/*.test.ts\" \"src/**/*.test.ts\"",
     "test:credit-budget": "node --test --test-concurrency=1 --import tsx src/control/run-credit-budget.test.ts",
+    "test:provider-admission": "node --test --test-concurrency=1 --import tsx src/run/error-classification.test.ts src/run/inference-retry.test.ts",
     "test:task-sets": "node --test --test-concurrency=1 --import tsx \"src/task-sets/*.test.ts\"",
     "test:db": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/*.test.ts\"",
     "test:load": "tsx test-harness/load.ts",
