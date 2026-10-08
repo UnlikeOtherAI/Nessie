@@ -4,7 +4,9 @@
     "viewsLabel": "Viste dello store degli agenti",
     "browse": "Sfoglia",
     "yours": "I tuoi",
-    "publishAgent": "Pubblica un agente",
+    "publishAgent": "Pubblica il tuo agente",
+    "builtInTitle": "Inclusi in Nessie",
+    "builtInDescription": "Pronti all’uso in ogni team. Aprine uno per vedere cosa fa.",
     "search": "Cerca agenti",
     "searchPlaceholder": "Cerca agenti…",
     "clearSearch": "Cancella ricerca",
@@ -281,14 +283,15 @@
   },
   "picker": {
     "title": "Quale agente?",
+    "emptyTitle": "Non hai ancora un agente tuo",
     "search": "Cerca tra i tuoi agenti",
-    "empty": "Non hai agenti che puoi pubblicare.",
+    "empty": "Gli agenti forniti con Nessie non possono essere pubblicati. Crea prima un tuo agente, poi pubblicalo qui per il tuo team, la tua organizzazione o per tutti.",
     "noMatch": "Nessun agente corrisponde a «{{query}}».",
     "loadError": "Impossibile caricare i tuoi agenti."
   },
   "publish": {
     "title": "Pubblica {{name}}",
-    "titleFallback": "Pubblica un agente",
+    "titleFallback": "Pubblica il tuo agente",
     "back": "Torna all’agente",
     "step1": "Passaggio 1 di 2 · Scegli cosa condividere",
     "step2": "Passaggio 2 di 2 · Leggi cosa verrà pubblicato",

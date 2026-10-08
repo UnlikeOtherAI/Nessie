@@ -4,13 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { teamScopedPath } from '../../../lib/admin-scope'
-import { Card } from '../../../components/shared/Card'
 import { OrganizationWideMarker } from '../../../components/shared/OrganizationWideMarker'
 import { FormActions, FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 import { TeamAvatarPanel } from './TeamAvatarPanel'
 import { TeamCallProvider } from './TeamCallProvider'
 import { useRenameTeam } from '../../../facades/projects/hooks'
@@ -118,11 +117,12 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
 
   return (
     <SettingsPanel eyebrow={t('team.teams')} host={host} title={t('profile.title')}>
-      <div className="grid gap-4">
-        <Card as="section">
-          <SectionLabel>{t('team.name')}</SectionLabel>
-          <form className="mt-4 grid gap-3" onSubmit={save}>
+      <div className="settings-content-stack">
+        <SettingsGroup title={t('team.name')}>
+          <SettingsRow title={t('team.teamName')}>
+          <form className="grid w-full max-w-2xl gap-3" onSubmit={save}>
             <FormField
+              className="[&>label]:sr-only"
               help={renameHelp(externallyManaged, renamable, t)}
               label={t('team.teamName')}
             >
@@ -138,6 +138,7 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
             </FormField>
             {address ? (
               <FormField
+                className="[&>label]:sr-only"
                 help={
                   t('team.addressHelp', {
                     slug: slug.trim() || '…',
@@ -171,7 +172,8 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
               </FormActions>
             ) : null}
           </form>
-        </Card>
+          </SettingsRow>
+        </SettingsGroup>
 
         {/*
           UnlikeOtherAI hosts the team picture; Nessie stores none of its
@@ -185,28 +187,21 @@ export const TeamProfilePage = ({ host, team }: { host?: SettingsTabHostProps; t
         {team ? <TeamCallProvider team={team} /> : null}
 
         {team?.organizationWide ? (
-          <Card as="section">
-            <div className="flex flex-wrap items-center gap-2">
-              <SectionLabel>{t('members.local.people')}</SectionLabel>
-              <OrganizationWideMarker />
-            </div>
-            <p className="mt-2 text-sm text-[color:var(--tx2)]">
-              {t('team.organizationWidePeople')}
-            </p>
-          </Card>
+          <SettingsGroup title={t('members.local.people')}>
+            <SettingsRow title={t('members.local.people')}>
+              <div className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
+                {t('team.organizationWidePeople')} <OrganizationWideMarker />
+              </div>
+            </SettingsRow>
+          </SettingsGroup>
         ) : team ? (
-          <Card as="section">
-            <SectionLabel>{t('members.local.people')}</SectionLabel>
-            <p className="mt-2 text-sm text-[color:var(--tx2)]">
-              {t('team.peopleDescription')}
-            </p>
-            <Link
-              className="mt-3 inline-block text-sm text-[color:var(--lnk)] hover:underline"
-              to={teamScopedPath('/admin/people', team.id)}
-            >
-              {t('team.openPeople')}
-            </Link>
-          </Card>
+          <SettingsGroup title={t('members.local.people')}>
+            <SettingsRow description={t('team.peopleDescription')} title={t('members.local.people')}>
+              <Link className="admin-button admin-button-secondary" to={teamScopedPath('/admin/people', team.id)}>
+                {t('team.openPeople')}
+              </Link>
+            </SettingsRow>
+          </SettingsGroup>
         ) : null}
       </div>
     </SettingsPanel>

@@ -1,3 +1,4 @@
+import { sampleQuote } from './quotes.mjs'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
@@ -10,7 +11,7 @@ const requireRevision = (row, body) => {
 const validateApplication = (application, business) => {
   const issues = application.requirements.filter((requirement) => (!requirement.when
     || application.fields[requirement.when.key] === requirement.when.equals) && requirement.required && (requirement.type === 'document'
-    ? !business.documents.some((document) => document.kind === requirement.key && document.status === 'ready'
+    ? !business.documents.some((document) => requirement.documentTypes.some((type) => type.value === document.kind) && document.status === 'ready'
       && application.documentIds.includes(document.id)) : requirement.type === 'select'
       ? !requirement.options.some((option) => option.value === application.fields[requirement.key])
       : !application.fields[requirement.key]?.trim()))
@@ -45,6 +46,7 @@ export const createSmsApi = () => {
     const [, , resource, id, operation] = parts
     if (resource === 'teams') {
       if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
+      if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex · client assistant', visibility: 'team' }] }
       if (method === 'GET') return { businesses: [], applications: [], teams: [],
         numbers: state.numbers.filter((row) => row.teamId === teamId && row.status !== 'released')
           .map((row) => ({ ...row, canManage: ['owner', 'admin'].includes(role) })) }
@@ -57,11 +59,15 @@ export const createSmsApi = () => {
       }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
-      number.automaticReplies = Boolean(body.agentId && body.automaticReplies)
+      number.automaticReplies = Boolean(body.agentId && body.mode === 'auto')
       number.revision += 1
       return { id: number.id }
     }
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
+    if (resource === 'status') return { configured: true, quotation: 'available',
+      hostedIdentity: 'unavailable', geoPermissionManagement: 'console' }
+    if (resource === 'countries') return id
+      ? eligibility(undefined, []).find((row) => row.country === id) : eligibility(undefined, [])
     if (resource === 'directory') {
       for (const application of state.applications) {
         if (application.verification.state === 'waiting' && Date.parse(application.verification.expiresAt) < Date.now()) {
@@ -73,61 +79,91 @@ export const createSmsApi = () => {
       return { ...state, numbers: state.numbers.map((row) => ({ ...row,
         agentId: null, agentName: null, automaticReplies: false })) }
     }
-    if (resource === 'businesses') {
-      if (operation === 'eligibility') return eligibility(businessById(id), state.applications)
-      if (id === 'new') {
-        if (!body.name?.trim() || !body.registration?.trim()) throw error('Business name and registration number are required.')
-        const business = { ...body, id: randomUUID(), revision: 1, documents: [], archived: false }
-        state.businesses.push(business)
-        return { id: business.id }
+    if (resource === 'operations') {
+      const number = state.numbers.find((row) => row.operation?.id === id)
+      if (number) {
+        if (operation === 'resume') { number.operation = null; number.routingReady = true }
+        number.revision += 1
+        return { id: number.id }
       }
-      const business = businessById(id)
-      requireRevision(business, body)
-      if (operation === 'documents') {
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 10 * 1024 * 1024) {
-          throw error('Choose a PDF, JPEG or PNG under the demo’s 10 MB limit.')
-        }
-        business.documents.push({ id: randomUUID(), name: body.name, kind: body.kind,
-          status: 'ready', uploadedAt: new Date().toISOString(), reason: null })
-      } else {
-        for (const field of ['name', 'country', 'registration', 'address', 'city', 'postalCode', 'website', 'representative', 'email']) {
-          if (typeof body[field] !== 'string') throw error('Invalid business details.')
-          business[field] = body[field]
-        }
-      }
-      business.revision += 1
-      return { id: business.id }
+      const application = state.applications.find((row) => row.operation?.id === id)
+      if (!application) throw error('Operation unavailable.', 404)
+      if (operation === 'reconcile') application.operation.state = 'pending'
+      else if (operation === 'resume' && application.operation.state === 'pending') {
+        application.operation = null
+        application.status = 'pending'
+      } else throw error('Check the operation before continuing.', 409)
+      application.revision += 1
+      return { id: application.id }
     }
     if (resource === 'applications') {
       if (!id) {
-        const business = businessById(body.businessId)
+        const country = eligibility(undefined, []).find((row) => row.country === body.country)
+        if (!country || ['unknown', 'unavailable'].includes(country.state)) throw error('This country is not available.')
+        const business = body.newBusiness ? { id: randomUUID(), revision: 1, name: '', country: '', registration: '',
+          address: '', city: '', postalCode: '', website: '', representative: '', email: '',
+          documents: [], addresses: [], archived: false, provisional: true } : businessById(body.businessId)
         const choice = eligibility(business, state.applications).find((row) => row.country === body.country)
-        if (!choice || ['unknown', 'unavailable', 'missing'].includes(choice.state)) throw error('This country is not available.')
         if (choice.applicationId) return { id: choice.applicationId }
+        if (body.newBusiness) state.businesses.push(business)
         const application = makeApplication(randomUUID(), business, body.country)
         state.applications.push(application)
         return { id: application.id }
       }
       const application = applicationById(id)
       const business = businessById(application.businessId)
+      if (operation === 'addresses') {
+        const address = { id: randomUUID(), customerName: body.customerName, street: body.street,
+          city: body.city, region: body.region, postalCode: body.postalCode, country: body.country,
+          state: 'ready', operationId: null }
+        business.addresses.push(address)
+        return { id: address.id, state: address.state }
+      }
+      if (operation === 'documents') {
+        requireRevision(application, body)
+        if (!['draft', 'rejected'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!application.requirements.some((row) => row.documentTypes.some((type) => type.value === body.kind) && row.type === 'document')) {
+          throw error('This document is not required by the application.')
+        }
+        if ((body.type && !['application/pdf', 'image/jpeg', 'image/png'].includes(body.type)) || body.size > 5_000_000) {
+          throw error('Choose a PDF, JPEG or PNG under the demo’s 5 MB limit.')
+        }
+        const document = { id: randomUUID(), name: body.name, kind: body.kind, hasFile: Boolean(body.type),
+          status: 'ready', attributes: body.attributes ?? {}, uploadedAt: new Date().toISOString(), reason: null }
+        application.documentIds = application.documentIds.filter((documentId) =>
+          !business.documents.some((row) => row.id === documentId && row.kind === body.kind))
+        business.documents.push(document)
+        application.documentIds.push(document.id)
+        application.revision += 1; business.revision += 1
+        return { id: document.id }
+      }
       if (operation === 'inventory') {
         if (application.status !== 'approved') throw error('Approval required.', 409)
-        return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
-          country: application.country, mobile: true, sms: true }]
+        // Final customer quotes vary by number country. These are illustrative, not live rates.
+        const quote = {
+          GB: { number: '+44 7700 900789', monthly: '5.50', segment: '0.046' },
+          CZ: { number: '+420 730 000 789', monthly: '8.50', segment: '0.069' },
+          DE: { number: '+49 151 0000 0789', monthly: '7.50', segment: '0.092' },
+        }[application.country]
+        if (!quote) throw error('No mobile number quote is available for this country.', 409)
+        return { numbers: [{ number: quote.number,
+          country: application.country, mobile: true, sms: true, addressRequirements: 'none' }]
           .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
-          monthlyPrice: 2.5, segmentPrice: 0.04,
-          currency: 'GBP', quoteId: 'sample-quote-' + id }
+          monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
+          messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment)], quotation: 'available' }
       }
       if (operation === 'purchase') {
         if (purchases.has(body.idempotencyKey)) return { id: purchases.get(body.idempotencyKey) }
         if (application.status !== 'approved') throw error('Approval required.', 409)
         const inventory = await handle({ path: path.replace('/purchase', '/inventory'), method: 'GET', teamId, role, origin })
-        if (!inventory.numbers.some((row) => row.number === body.number) || inventory.quoteId !== body.quoteId) {
+        if (!inventory.numbers.some((row) => row.number === body.number)
+          || inventory.monthlyQuote.id !== body.quoteId) {
           throw error('The number or quote is no longer available. Refresh the inventory.', 409)
         }
         if (state.numbers.some((row) => row.number === body.number)) throw error('This number has already been added.', 409)
         if (!body.name?.trim() || !body.idempotencyKey) throw error('A name and purchase reference are required.')
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
+          monthlyQuote: inventory.monthlyQuote,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
           automaticReplies: false, status: 'setup', serviceNumbers: [body.number], serviceName: body.name + ' messages' })
         state.numbers.push(number)
@@ -149,17 +185,25 @@ export const createSmsApi = () => {
         application.verification = { ...application.verification, state: 'waiting', url, expiresAt,
           qrImage: await QRCode.toDataURL(url, { margin: 4, width: 240 }) }
       } else if (operation === 'save' || operation === 'draft') {
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) {
+        if (!['draft', 'rejected'].includes(application.status)) {
           throw error('This application is already submitted.', 409)
         }
         const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)
+        if (body.contactEmail !== undefined) application.contactEmail = body.contactEmail
+        if (business.provisional) Object.assign(business, { name: body.fields.businessName ?? '',
+          country: body.fields.businessCountry ?? '', registration: body.fields.registrationNumber ?? '',
+          address: body.fields.businessAddress ?? '', representative: body.fields.representative ?? '',
+          website: body.fields.website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!['draft', 'rejected'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!body.contactEmail || !body.idempotencyKey) throw error('An application contact and submission reference are required.')
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
         application.status = 'pending'
+        application.contactEmail = body.contactEmail
+        business.provisional = false
         application.submittedAt = new Date().toISOString()
         application.history.push({ at: application.submittedAt, status: 'pending', detail: 'Submitted for sample provider review.' })
       } else throw error('Unsupported operation.', 404)
@@ -188,7 +232,9 @@ export const createSmsApi = () => {
         }
       } else if (operation === 'destinations') {
         const destination = number.destinations.find((row) => row.country === body.country)
-        if (!destination || destination.providerState !== 'ready') throw error('Twilio restriction prevents enabling this destination.')
+        if (!destination || (body.enabled && destination.providerState !== 'ready')) {
+          throw error('Twilio restriction prevents enabling this destination.')
+        }
         destination.enabled = body.enabled
       } else if (operation === 'pause') number.status = body.paused ? 'paused' : number.teamId ? 'active' : 'setup'
       else if (operation === 'release') {
@@ -200,7 +246,36 @@ export const createSmsApi = () => {
     throw error('Unknown mock route.', 404)
   }
   return { handle, calls, get state() { return state },
-    reset: () => { state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null },
+    reset: (scenario) => {
+      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null
+      if (scenario === 'legal') {
+        const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
+        application.requirements.find((row) => row.key === 'registration').documentTypes[0].fields = [
+          { key: 'address_sids', label: 'Evidence address', hint: '', required: true, type: 'address' },
+        ]
+        application.requirements.find((row) => row.key === 'identity').documentTypes[0].fields = [
+          { key: 'document_number', label: 'Identity document number', hint: '', required: true, type: 'text' },
+        ]
+      }
+      if (scenario === 'submission') {
+        const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
+        application.status = 'draft'
+        application.contactEmail = 'review@example.com'
+        application.operation = { id: randomUUID(), kind: 'submission', state: 'uncertain' }
+      }
+      if (scenario === 'routing') {
+        const number = state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
+        number.status = 'setup'
+        number.routingReady = false
+        number.operation = { id: randomUUID(), kind: 'routing', state: 'uncertain' }
+      }
+      if (scenario === 'empty' || scenario === 'single') {
+        state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === '5cc81f55-3405-45e7-8685-112fe460ffff')
+        const belongs = (row) => state.businesses.some((business) => business.id === row.businessId)
+        state.applications = state.applications.filter(belongs)
+        state.numbers = state.numbers.filter(belongs)
+      }
+    },
     verificationEvent: (id, status) => {
       const application = applicationById(id)
       for (const [token, inquiry] of inquiries) if (inquiry.applicationId === id) inquiries.delete(token)
@@ -214,7 +289,7 @@ export const createSmsApi = () => {
       application.issues = status === 'rejected' ? [{ key: 'identity', message: 'Sample review: replace the illegible identity document.' }] : []
       if (status === 'rejected') {
         const document = businessById(application.businessId).documents.find((row) =>
-          row.kind === 'identity' && application.documentIds.includes(row.id))
+          row.kind === 'government-id' && application.documentIds.includes(row.id))
         if (document) { document.status = 'rejected'; document.reason = 'Sample review: evidence is illegible.' }
       }
       application.history.push({ at: new Date().toISOString(), status, detail: 'Simulated provider status update.' })

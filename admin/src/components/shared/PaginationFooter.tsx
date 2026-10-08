@@ -3,6 +3,9 @@ import { useTranslation } from 'react-i18next'
 
 import { Select } from './FormControls'
 
+/** The size lists open at; the largest at which one page needs no pager. */
+const DEFAULT_VISIBLE_PAGE_SIZE = 25
+
 export type PaginationFooterProps = {
   canNext: boolean
   canPrevious: boolean
@@ -10,11 +13,6 @@ export type PaginationFooterProps = {
   className?: string
   /** Stack the position readout below the controls when a sidebar is narrow. */
   compact?: boolean
-  /**
-   * A small, non-actionable list may omit its pager. Paged lists normally keep
-   * it visible so people can see the selected page size before it grows.
-   */
-  hideWhenSinglePage?: boolean
   /** The result range, for example “26–50 of 134”. */
   label: string
   onPageChange: (page: number) => void
@@ -29,8 +27,9 @@ export type PaginationFooterProps = {
 /**
  * The one closing control for a paged list.
  *
- * Every pager states the current page and page count, keeps the range label,
- * and gives the same Items per page selector. The component owns this contract
+ * It renders only when there is something to page. When it does, it states the
+ * current page and page count, keeps the range label, and gives the same Items
+ * per page selector. The component owns this contract
  * so a list cannot quietly regress to a bare Previous / Next pair.
  */
 export const PaginationFooter = ({
@@ -38,7 +37,6 @@ export const PaginationFooter = ({
   canPrevious,
   className,
   compact = false,
-  hideWhenSinglePage = false,
   label,
   onPageChange,
   onPageSizeChange,
@@ -47,7 +45,11 @@ export const PaginationFooter = ({
   pageSize,
 }: PaginationFooterProps) => {
   const { t } = useTranslation('common')
-  if (hideWhenSinglePage && pageCount <= 1 && page === 0 && !canPrevious && !canNext) return null
+  // Nothing to page: every row is already on screen, so the strip would be two
+  // dead buttons and "Page 1 of 1". It stays for a single page only while the
+  // size is above the default, so a person who widened it can narrow it again.
+  const singlePage = pageCount <= 1 && page === 0 && !canPrevious && !canNext
+  if (singlePage && pageSize <= DEFAULT_VISIBLE_PAGE_SIZE) return null
 
   return (
     <div

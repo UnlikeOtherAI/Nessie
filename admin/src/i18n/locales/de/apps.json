@@ -328,8 +328,8 @@
     "connectedEmpty": "Keine der hier verbundenen Apps ist gesperrt."
   },
   "page": {
-    "integrations": "Integrationen",
-    "allApps": "Alle Apps",
+    "integrations": "Von Nessie verifiziert",
+    "allApps": "Öffentlicher Store",
     "eyebrow": "Agenten"
   },
   "manage": {
@@ -366,6 +366,8 @@
     "reviewCapabilities": "Neue Funktionen prüfen"
   },
   "integrations": {
+    "verified": "Von Nessie verifiziert",
+    "verifiedLead": "Von Nessie entwickelt und gepflegt. Alles andere, was veröffentlicht wurde, finden Sie im Öffentlichen Store.",
     "groups": {
       "mail": "E-Mail und Kalender",
       "chat": "Chat",

@@ -1,7 +1,5 @@
 import { lazy } from 'react'
 
-export const SmsBusinessesPage = lazy(() => import('./pages/admin/SmsBusinessesPage').then((m) => ({ default: m.SmsBusinessesPage })))
-export const SmsBusinessPage = lazy(() => import('./pages/admin/SmsBusinessesPage').then((m) => ({ default: m.SmsBusinessPage })))
 export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').then((m) => ({ default: m.SmsNumbersPage })))
 export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))
 export const SmsAddNumberPage = lazy(() => import('./pages/admin/SmsAddNumberPage').then((m) => ({ default: m.SmsAddNumberPage })))

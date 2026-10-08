@@ -4,7 +4,9 @@
     "viewsLabel": "Zobrazení obchodu s agenty",
     "browse": "Procházet",
     "yours": "Vaše",
-    "publishAgent": "Publikovat agenta",
+    "publishAgent": "Publikovat svého agenta",
+    "builtInTitle": "Součást Nessie",
+    "builtInDescription": "Připravení k použití v každém týmu. Otevřete agenta a podívejte se, co umí.",
     "search": "Hledat agenty",
     "searchPlaceholder": "Hledat agenty…",
     "clearSearch": "Vymazat hledání",
@@ -295,14 +297,15 @@
   },
   "picker": {
     "title": "Který agent?",
+    "emptyTitle": "Zatím nemáte žádného vlastního agenta",
     "search": "Hledat ve vašich agentech",
-    "empty": "Nemáte žádné agenty, které byste mohli publikovat.",
+    "empty": "Agenty, kteří jsou součástí Nessie, publikovat nelze. Nejdřív si vytvořte vlastního agenta a pak ho tady publikujte pro svůj tým, organizaci nebo pro všechny.",
     "noMatch": "Hledání „{{query}}“ neodpovídá žádný agent.",
     "loadError": "Vaše agenty se nepodařilo načíst."
   },
   "publish": {
     "title": "Publikovat agenta {{name}}",
-    "titleFallback": "Publikovat agenta",
+    "titleFallback": "Publikovat svého agenta",
     "back": "Zpět k agentovi",
     "step1": "Krok 1 ze 2 · Vyberte, co sdílet",
     "step2": "Krok 2 ze 2 · Přečtěte si, co bude publikováno",

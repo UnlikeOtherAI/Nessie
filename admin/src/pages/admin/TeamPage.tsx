@@ -10,11 +10,11 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { TeamOverridesPage } from '../settings/team/TeamOverridesPage'
 import { TeamProfilePage } from '../settings/team/TeamProfilePage'
 import { TeamNumbersPanel } from '../../components/features/sms/TeamNumbers'
-import { smsReviewEnabled } from '../../lib/sms-review'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 
 type TeamTab = 'general' | 'overrides' | 'phoneNumbers'
 
-const TEAM_TABS: readonly TeamTab[] = smsReviewEnabled ? ['general', 'overrides', 'phoneNumbers'] : ['general', 'overrides']
+const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides', 'phoneNumbers']
 
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address
@@ -32,18 +32,20 @@ export const TeamPage = () => {
   const { teamId } = useParams<{ teamId: string }>()
   const navigate = useNavigate()
   const canManage = useIsOrganizationAdmin()
+  const { me } = useAuthSession()
   const teams = useTeams()
-  const [tab, setTab] = useTabParam('tab', TEAM_TABS, 'general')
+  const visibleTabs = canManage ? TEAM_TABS : ['phoneNumbers'] as const
+  const [tab, setTab] = useTabParam('tab', visibleTabs, canManage ? 'general' : 'phoneNumbers')
   const team = teams.data?.find((row) => row.id === teamId)
 
   const host: SettingsTabHostProps = {
     backLabel: shellT('navigation.parents.backTeams'),
     eyebrow: operationsT('adminPages.teams'),
     onBack: () => void navigate('/admin/teams'),
-    tabs: team && canManage ? (
+    tabs: team ? (
       <TabBar
         ariaLabel={operationsT('adminPages.teamSections')}
-        items={TEAM_TABS.map((value) => ({
+        items={visibleTabs.map((value) => ({
           label: value === 'phoneNumbers' ? smsT('phoneNumbers')
             : operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
         }))}
@@ -54,7 +56,7 @@ export const TeamPage = () => {
     title: team?.name ?? operationsT('adminPages.team'),
   }
 
-  if (!canManage) {
+  if (!canManage && me?.context.teamId !== teamId) {
     return (
       <SettingsPanel eyebrow={operationsT('adminPages.teams')} host={host} title={operationsT('adminPages.team')}>
         <p className="text-sm text-[color:var(--tx2)]">

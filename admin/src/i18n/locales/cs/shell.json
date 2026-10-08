@@ -155,12 +155,29 @@
     "fullRefresh": "Úplně obnovit",
     "failedWorkflowRuns": "Neúspěšné běhy pracovních postupů: {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Osobní",
+        "team": "Tým",
+        "organisation": "Organizace",
+        "teamOrOrganisation": "Tým · organizace"
+      },
       "groups": {
         "agents": "Agenti",
-        "organisation": "Organizace",
+        "computers": "Počítače",
+        "billing": "Využití + fakturace",
+        "security": "Zabezpečení",
+        "keys": "Přístupové klíče",
+        "connections": "Aplikace a propojení",
+        "preferences": "Profil",
+        "people": "Lidé",
+        "models": "Modely AI",
+        "clients": "Nástroje pro klienty",
         "advanced": "Pokročilé",
-        "personal": "Osobní",
-        "clients": "Klienti"
+        "appearance": "Vzhled"
+      },
+      "agentsHome": {
+        "storeDescription": "Procházejte a přidávejte agenty, které může váš tým používat.",
+        "automationsDescription": "Spravujte plány, spouštěče, dávkové úlohy a pracovní postupy."
       },
       "items": {
         "agents": "Agenti",
@@ -174,8 +191,7 @@
         "organisation": "Organizace",
         "models": "Modely AI",
         "companyConnections": "Firemní propojení",
-        "keys": "Klíče",
-        "usage": "Využití a limity",
+        "keys": "Přístupové klíče",
         "billing": "Kredity a fakturace",
         "security": "Zabezpečení",
         "toolRegistry": "Registr nástrojů",
@@ -191,8 +207,33 @@
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
         "customerRecords": "Záznamy zákazníků",
-        "ourBusinesses": "Naše firmy",
+        "operationsUsage": "Provozní využití",
         "phoneNumbers": "Telefonní čísla"
+      },
+      "scopeLabel": "Rozsah",
+      "moreInSection": "Další v této oblasti",
+      "doorways": {
+        "billingTitle": "Fakturace a provoz",
+        "billingDescription": "Vyberte osobní využití, organizační kredity a fakturaci nebo provozní využití.",
+        "connectionsTitle": "Aplikace a připojení",
+        "connectionsDescription": "Spravujte dostupné aplikace, osobní účty a firemní připojení.",
+        "preferencesTitle": "Profil a komunikace",
+        "preferencesDescription": "Upravte svůj profil a předvolby komunikace.",
+        "peopleTitle": "Lidé a organizace",
+        "peopleDescription": "Spravujte lidi a strukturu organizace.",
+        "clientsTitle": "Nástroje pro klienty",
+        "clientsDescription": "Spravujte připojené kanály, uložené odpovědi a záznamy klientů.",
+        "advancedTitle": "Pokročilé nástroje",
+        "advancedDescription": "Otevřete správu nastavení a provozu systému."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Vyberte, které novinky vám má Nessie posílat.",
+        "status": "Nastavte dostupnost, kterou uvidí ostatní."
+      },
+      "openDestination": "Otevřít tuto stránku",
+      "preferenceRows": {
+        "notifications": "Předvolby oznámení",
+        "status": "Možnosti stavové zprávy"
       }
     }
   },
@@ -352,7 +393,7 @@
       "usage": "Využití",
       "security": "Zabezpečení",
       "google": "Google",
-      "hubspot": "Synchronizace HubSpotu"
+      "hubspot": "HubSpot · pouze superuživatelé"
     }
   },
   "accounts": {

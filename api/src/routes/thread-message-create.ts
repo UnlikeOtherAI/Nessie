@@ -104,6 +104,13 @@ export const registerCreateThreadMessageRoute = (
     // asked live on every post, because what they write steers the agent's
     // work (docs/standards/ticket-work.md → "The work thread").
     const workThread = await findTicketWorkThread(prisma, thread.id)
+    if (body.explicitGoalIntent && (actorContext.actor.actorType !== 'user'
+      || thread.agentId === null || body.rootMessageId || workThread
+      || !body.content?.trim() || body.alsoSendToChannel || body.requiresConfirmation)) {
+      sendApiError(reply, 400, 'GOAL_INTENT_UNAVAILABLE',
+        'Set goal requires a signed-in person posting to an agent conversation.')
+      return reply
+    }
     if (workThread && !(await canPostInTicketWorkThread(prisma, {
       thread: workThread,
       userId: actorContext.actor.actorId,
@@ -151,6 +158,7 @@ export const registerCreateThreadMessageRoute = (
       authorship: PERSON_MESSAGE_AUTHORSHIP,
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
+      ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
@@ -192,6 +200,23 @@ export const registerCreateThreadMessageRoute = (
       return reply
     }
     if (result.kind === 'replayed') {
+      // A transport retry keeps the original immutable intent. Reusing its
+      // idempotency key with different intent cannot retrofit a Goal request
+      // onto an already queued ordinary message, or discard one.
+      if (result.message.threadId !== thread.id || result.message.role !== 'user'
+        || result.message.userId !== actorContext.actor.actorId) {
+        sendApiError(reply, 409, 'MESSAGE_SEND_CONFLICT', 'This send key belongs to another message.')
+        return reply
+      }
+      const originalMetadata = result.message.metadata
+      const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata)
+        && (originalMetadata as Record<string, unknown>).explicitGoalIntent === true
+      if (originalGoalIntent !== (body.explicitGoalIntent === true)) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
+          'This send already exists with a different Set goal choice. Check the conversation before sending again.')
+        return reply
+      }
       // The first attempt already created this message, linked its attachments,
       // alerted, pushed and dispatched. Replaying those would double every one
       // of them, so the retry only gets the message back.

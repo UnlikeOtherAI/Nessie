@@ -39,6 +39,7 @@ export type SessionMutationGuard = (
 ) => SessionMutationOutcome
 
 export type SessionMutationCoordinator = {
+  invalidate: () => Promise<void>
   refresh: AccessTokenRefreshCoordinator
   reconcile: SessionReconcileCoordinator
   run: (mutation: () => Promise<SessionPayload>) => Promise<SessionPayload>
@@ -57,6 +58,7 @@ const ambientBlockedError = (): Error =>
   new Error('The ambient refresh is blocked behind a terminal fence or logout.')
 
 const fencedError = (): Error => new Error('The session was fenced over a foreign session.')
+const supersededError = (): Error => new Error('The session changed in another tab.')
 
 /**
  * Serialize every mutation of the renewable session — startup restoration,
@@ -134,6 +136,7 @@ export const createSessionMutationCoordinator = (input: {
   // apply a session. A second terminate() returns the same completion.
   let terminating = false
   let fenced = false
+  let invalidated = false
   let fenceCompletion: Promise<void> | null = null
   let termination: Promise<void> | null = null
   let terminalPayload: SessionPayload | null = null
@@ -229,6 +232,7 @@ export const createSessionMutationCoordinator = (input: {
     payload: SessionPayload,
     guard: SessionMutationGuard,
   ): Promise<SessionPayload> => {
+    if (invalidated) throw supersededError()
     // Termination outranks classification: a payload decoded after logout
     // began is handed to the terminal finalizer as the winning session —
     // never foreign-revoked, never applied.
@@ -245,6 +249,7 @@ export const createSessionMutationCoordinator = (input: {
       // but reject the recovery: this is a preservation, never a switch.
       // Nothing is cleared, revoked, or fenced.
       await input.beforeApply?.(payload)
+      if (invalidated) throw supersededError()
       if (fenced) throw fencedError()
       if (terminating) {
         terminalPayload = payload
@@ -264,14 +269,17 @@ export const createSessionMutationCoordinator = (input: {
   const enqueue = (
     mutation: () => Promise<SessionPayload | null>,
   ): Promise<SessionPayload | null> => {
+    if (invalidated) return Promise.reject(supersededError())
     if (terminating) return Promise.reject(terminatedError())
     if (fenced) return Promise.reject(fencedError())
     const execute = async (): Promise<SessionPayload | null> => {
+      if (invalidated) throw supersededError()
       // Fences hold at every point a late mutation could commit: never apply
       // a session after logout or a foreign-session fence has begun.
       if (terminating) throw terminatedError()
       if (fenced) throw fencedError()
       const payload = await mutation()
+      if (invalidated) throw supersededError()
       if (fenced) throw fencedError()
       if (terminating) {
         // The response arrived after logout started; hand the winning session
@@ -284,6 +292,7 @@ export const createSessionMutationCoordinator = (input: {
         return null
       }
       await input.beforeApply?.(payload)
+      if (invalidated) throw supersededError()
       if (fenced) throw fencedError()
       if (terminating) {
         terminalPayload = payload
@@ -330,6 +339,7 @@ export const createSessionMutationCoordinator = (input: {
   // previous render, an in-flight 401 retry) must still be refused the
   // moment the gate is set.
   const reconcile = (): Promise<SessionPayload | null> => {
+    if (invalidated) return Promise.reject(supersededError())
     if (input.isAmbientRefreshBlocked?.() === true) {
       return Promise.reject(ambientBlockedError())
     }
@@ -343,6 +353,7 @@ export const createSessionMutationCoordinator = (input: {
   }
 
   const refresh = (): Promise<string | null> => {
+    if (invalidated) return Promise.reject(supersededError())
     if (input.isAmbientRefreshBlocked?.() === true) {
       return Promise.reject(ambientBlockedError())
     }
@@ -371,6 +382,7 @@ export const createSessionMutationCoordinator = (input: {
         direct = await mutation()
       } catch (error: unknown) {
         if (error instanceof SessionMutationLoss) {
+          if (invalidated) throw supersededError()
           // The mutation likely committed but its response was lost (opaque
           // transport/body failure): the refresh cookie may already have
           // rotated to the new family. Exactly one refresh winner decides —
@@ -465,7 +477,10 @@ export const createSessionMutationCoordinator = (input: {
     return ending
   }
 
-  return { reconcile, refresh, run, runGuarded, terminate }
+  return {
+    invalidate: () => { invalidated = true; return queue ?? Promise.resolve() },
+    reconcile, refresh, run, runGuarded, terminate,
+  }
 }
 
 export const createAccessTokenRefreshCoordinator = (input: {

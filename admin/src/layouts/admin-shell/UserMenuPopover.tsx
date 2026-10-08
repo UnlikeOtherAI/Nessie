@@ -95,7 +95,7 @@ export const UserMenuPopover = ({
         <span>{t('language')}</span>
         <select
           aria-label={t('language')}
-          className="max-w-[150px] rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1 text-xs text-[color:var(--tx)]"
+          className="admin-input admin-input-compact max-w-[150px]"
           onChange={(event) => setLanguage(event.target.value as typeof language)}
           value={language}
         >

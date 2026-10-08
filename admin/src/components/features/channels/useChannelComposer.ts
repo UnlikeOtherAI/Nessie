@@ -40,6 +40,7 @@ import {
   useSecretCapture,
 } from './useSecretCapture'
 import { useChannelComposerInvites } from './useChannelComposerInvites'
+import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 
 interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
@@ -89,7 +90,8 @@ export const useChannelComposer = ({
   const message = draft.draft.text
   const setDraft = draft.setDraft
   const clearDraft = draft.clear
-  const [optimisticMessages, setOptimisticMessages] = useState<OptimisticMessage[]>([])
+  const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
+    activeChannel?.id, activeThreadId, threadMessages, currentUserId)
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
@@ -173,24 +175,7 @@ export const useChannelComposer = ({
         : { ...current, attachments: storable })
   }, [draftRevision, draftValue.attachments, setDraft, stagedAttachments])
 
-  // Remove optimistic bubbles once matching persisted messages arrive.
   useEffect(() => {
-    if (optimisticMessages.length === 0) return
-    const persistedContents = new Set(
-      threadMessages
-        .filter((m) => m.role === 'user' && m.userId === currentUserId)
-        .map((m) => m.content),
-    )
-    if ([...optimisticMessages].some((o) => persistedContents.has(o.content))) {
-      setOptimisticMessages((current) =>
-        current.filter((o) => !persistedContents.has(o.content) || o.status === 'failed'),
-      )
-    }
-  }, [threadMessages, optimisticMessages, currentUserId])
-
-  // Reset optimistic state when switching channels.
-  useEffect(() => {
-    setOptimisticMessages([])
     setSendError(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
@@ -201,7 +186,7 @@ export const useChannelComposer = ({
       rawText: string,
       agentMentions: AgentMention[] = [],
       extraAttachments: StagedAttachment[] = [],
-      options: { ownsSendLock?: boolean; preserveDraftText?: boolean } = {},
+      options: { ownsSendLock?: boolean; preserveDraftText?: boolean; explicitGoalIntent?: true } = {},
     ) => {
       if (sendInFlightRef.current && !options.ownsSendLock) return
       const text = rawText.trim()
@@ -262,6 +247,7 @@ export const useChannelComposer = ({
         content: attemptText,
         extras: getSendExtras?.() ?? {},
         ...(creditBudgetIntent ? { creditBudgetIntent } : {}),
+        ...(options.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
           ? { requiresConfirmation: true as const } : {}),
       }
@@ -307,6 +293,7 @@ export const useChannelComposer = ({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
           ...(sendAttempt.creditBudgetIntent ? { creditBudgetIntent: sendAttempt.creditBudgetIntent } : {}),
+          ...(sendAttempt.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
           ...(sendAttempt.agentMentions.length > 0 ? { agentMentions: sendAttempt.agentMentions } : {}),
           ...(attemptAttachmentIds.length > 0 ? { attachmentIds: attemptAttachmentIds } : {}),
           ...sendAttempt.extras,
@@ -371,10 +358,9 @@ export const useChannelComposer = ({
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
-      setPendingInviteMessageIds, creditCap, canSetCreditCap, t],
+      setPendingInviteMessageIds, setOptimisticMessages, creditCap, canSetCreditCap, t],
   )
 
-  // A held draft goes back into the editor, so Cancel leaves it where it was.
   const restoreDraft = useCallback((text: string) => {
     setMessage(text)
     mentionRef.current?.setText(text)
@@ -391,7 +377,8 @@ export const useChannelComposer = ({
   // A draft the delivery path would refuse anyway (too long, carrying a
   // secret, empty) goes straight there, so its own dialog comes first.
   const sendText = useCallback(
-    async (rawText: string, agentMentions: AgentMention[] = []) => {
+    async (rawText: string, agentMentions: AgentMention[] = [],
+      options: { explicitGoalIntent?: true } = {}) => {
       if (draft.draft.sendAttempt) {
         await deliverText(draft.draft.text, draft.draft.sendAttempt.agentMentions)
         return
@@ -405,7 +392,7 @@ export const useChannelComposer = ({
           return
         }
       }
-      await deliverText(rawText, agentMentions)
+      await deliverText(rawText, agentMentions, [], options)
     },
     [clearToSend, deliverText, draft.draft, t],
   )

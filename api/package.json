@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/mcp-managed-board-writes-db.test.ts",
+    "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-api.test.ts test/sms-bound-team-access.test.ts test/attachment-unlinked-access.test.ts test/agent-avatar.test.ts test/custom-theme*.test.ts test/agent-todo-create-routes.test.ts test/organization-wide-team-reach-postgres.test.ts test/attachment-signed-download.test.ts test/uploads-authorization.test.ts",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-sign-in-progress.test.ts test/browser-sign-in-card.test.ts test/agent-card-browser-field.test.ts test/browser-direct-routes.test.ts test/browser-cloud-viewer-races.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
@@ -14,6 +15,7 @@
     "lint": "eslint src --max-warnings 0",
     "test:agent-suggestions": "node --test --import tsx test/agent-conversation-suggestions.test.ts",
     "test:remember-protocol": "node --test --test-concurrency=1 --import tsx test/remember-maintenance-protocol.test.ts test/agent-memories-routes.test.ts test/agent-memories-team-boundary-db.test.ts test/agent-memories-forget-db.test.ts",
+    "test:todo-lifecycle": "node --test --test-concurrency=1 --import tsx test/agent-todo-step-progress.test.ts test/agent-todo-routes-authorization.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-research-*.test.ts\" test/team-boundary-homes-db.test.ts",
     "test:finance-core": "node --test --test-concurrency=1 --import tsx test/agent-card-choice-press.test.ts test/agent-card-chat-answer.test.ts test/agent-card-waiting-expiry.test.ts test/agent-card-browser-field.test.ts test/run-pause.test.ts test/app-connection-continuation.test.ts test/app-connection-announce.test.ts test/app-connection-request-actions.test.ts test/app-connection-request-presenter.test.ts test/at-rest-secret-rotation.test.ts test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",

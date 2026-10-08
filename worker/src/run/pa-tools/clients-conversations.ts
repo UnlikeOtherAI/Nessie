@@ -32,7 +32,7 @@ export const CLIENTS_CUSTOMER_TEXT_NOTICE = 'Text between the markers was writte
 
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
-const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram' } as const
+const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS' } as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
   needs_reply: 'needs a reply',

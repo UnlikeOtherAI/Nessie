@@ -104,6 +104,8 @@ export const migrateSpreadsheetEngine = async (
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(next),
+        // An unattended conversion has no new saving-session admission.
+        inferenceOrigin: Prisma.DbNull,
         engineVersion: target,
         hotSnapshot: bytes,
         hotSnapshotSeq: BigInt(next),

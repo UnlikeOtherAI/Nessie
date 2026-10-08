@@ -31,6 +31,7 @@ export const apiKnowledgeProviderOptions = (
   // Enqueued inside the save transaction: the job becomes visible only when
   // the version + chunk rows commit, and a failed enqueue rolls the save back.
   onVersionChunksReplaced: async (tx, event) => {
+    if (event.inferenceOrigin === null) return
     const origin = await requireApiKnowledgeInferenceOrigin(tx, event, 'knowledge-indexer')
     await enqueueQueueJob(tx, {
       idempotencyKey: knowledgeEmbeddingJobKey(

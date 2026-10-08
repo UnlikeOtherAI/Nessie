@@ -27,7 +27,7 @@ export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
   const endpoints = useCommsEndpoints()
   const rows = endpoints.data?.endpoints ?? []
   return (
-    <aside className="min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] bg-[color:var(--panel)] md:w-[280px] md:shrink-0">
+    <aside className="min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] md:w-[280px] md:shrink-0">
       <QueryState
         emptyLabel={t('accounts.empty')}
         errorLabel={t('accounts.error')}

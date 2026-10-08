@@ -4,7 +4,9 @@
     "viewsLabel": "Agent Store views",
     "browse": "Browse",
     "yours": "Yours",
-    "publishAgent": "Publish an agent",
+    "publishAgent": "Publish your agent",
+    "builtInTitle": "Included with Nessie",
+    "builtInDescription": "Ready to use in every team. Open one to see what it does.",
     "search": "Search agents",
     "searchPlaceholder": "Search agents…",
     "clearSearch": "Clear search",
@@ -281,14 +283,15 @@
   },
   "picker": {
     "title": "Which agent?",
+    "emptyTitle": "You have no agent of your own yet",
     "search": "Search your agents",
-    "empty": "You have no agents you can publish.",
+    "empty": "The agents that come with Nessie cannot be published. Create your own agent first, then publish it here for your team, your organisation or everyone.",
     "noMatch": "No agent matches “{{query}}”.",
     "loadError": "Your agents could not be loaded."
   },
   "publish": {
     "title": "Publish {{name}}",
-    "titleFallback": "Publish an agent",
+    "titleFallback": "Publish your agent",
     "back": "Back to agent",
     "step1": "Step 1 of 2 · Choose what to share",
     "step2": "Step 2 of 2 · Read what will be published",

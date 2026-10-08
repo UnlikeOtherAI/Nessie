@@ -1,0 +1,171 @@
+import type { PrismaClient } from '@prisma/client'
+import { buildViewerThreadWhere, type PrismaLike } from './agent-conversation-access.js'
+import { DEFAULT_CONVERSATION_TITLE } from './agent-conversation-records.js'
+import { isAgentVisibleForConversations, resolveDefaultRoom, resolveNamedRoom } from './agent-conversation-rooms.js'
+import { canModifyChannel } from './resource-authority.js'
+import { boundTypedConversationTitle, deriveConversationTitle } from './conversation-title.js'
+
+export type StartAgentConversationOutcome =
+  | { kind: 'created'; thread: { id: string; channelId: string; title: string } }
+  /**
+   * The unnamed conversation this person already has here, still empty. A
+   * bare start is answered with it instead of stacking a second empty thread,
+   * and the caller says so rather than going quiet: the reader lands in it,
+   * its row blinks and a notice explains (`useAgentConversationStart`). The
+   * list shows an empty conversation only to the person standing in it, so
+   * that row is on screen by the time it blinks.
+   */
+  | { kind: 'reused'; thread: { id: string; channelId: string; title: string } }
+  | { kind: 'agent_not_found' }
+  /** No channel the caller may post in has this agent. An answer, not a fallback. */
+  | { kind: 'no_room' }
+  /** The named channel: not visible, archived, or the agent is not bound to it. */
+  | { kind: 'channel_not_allowed' }
+
+/** Open a thread in an entitled room; the caller writes the opener and claims its run. */
+export const startAgentConversation = async (
+  prisma: PrismaLike,
+  input: {
+    agentId: string
+    channelId?: string | undefined
+    /**
+     * Used only to derive a title when none was given; never written as a
+     * message. The design doc leaves it off this signature, but the title rule
+     * lives here and both doors would otherwise re-implement it.
+     */
+    message?: string | undefined
+    organizationId: string
+    startedByUserId: string
+    /** The selected team: only its rooms can hold the conversation. */
+    teamId: string
+    title?: string | undefined
+  },
+): Promise<StartAgentConversationOutcome> => {
+  const agent = await prisma.agent.findFirst({
+    where: {
+      id: input.agentId,
+      OR: [{ organizationId: input.organizationId }, { organizationId: null }],
+    },
+    select: { id: true },
+  })
+  if (!agent) return { kind: 'agent_not_found' }
+
+  const channelId = input.channelId
+    ? await resolveNamedRoom(prisma, { ...input, channelId: input.channelId })
+    : await resolveDefaultRoom(prisma, input)
+  if (!channelId) {
+    // A POST must never confirm what a GET would 404. The tenant lookup above
+    // is not visibility: for an agent this person cannot see, `no_room` and
+    // `channel_not_allowed` both say "that agent exists", which is exactly the
+    // thing `listAgentConversationsForUser` refuses to say. Visible is the
+    // list's own question, so a person with a DM with the assistant keeps the
+    // room-shaped answer for a room-shaped mistake.
+    const visible = await isAgentVisibleForConversations(prisma, {
+      agentId: input.agentId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.startedByUserId,
+    })
+
+    if (!visible) return { kind: 'agent_not_found' }
+    return input.channelId ? { kind: 'channel_not_allowed' } : { kind: 'no_room' }
+  }
+
+  // `null`, never the sentinel: an unnamed conversation is one the first
+  // message may still name, and a person who typed "New conversation" is not.
+  const title = deriveConversationTitle({ message: input.message, title: input.title })
+
+  // One empty conversation at a time. A start that brings neither an opener nor
+  // a name is the "New conversation" button and nothing else — and pressing it
+  // while a conversation this person opened here is *still* empty asks for the
+  // conversation they already have, not a second empty thread beside the
+  // first. `messages: { none: {} }` is the same structural fact the list leaves
+  // a conversation out by (`lastActivityAt`, `MAX(messages.created_at)`), so
+  // the button and the list can never disagree about which are empty.
+  //
+  // A start that carries a job (`agent_conversation_start`, worker) or a typed
+  // title never reuses anything: the opener belongs in its own context, and a
+  // name is a decision this would quietly drop.
+  if (!input.message && title === null) {
+    const empty = await prisma.thread.findFirst({
+      where: {
+        agentId: input.agentId,
+        channelId,
+        messages: { none: {} },
+        startedByUserId: input.startedByUserId,
+        title: null,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: { id: true, channelId: true },
+    })
+    if (empty) return { kind: 'reused', thread: { ...empty, title: DEFAULT_CONVERSATION_TITLE } }
+  }
+
+  const thread = await prisma.thread.create({
+    data: {
+      agentId: input.agentId,
+      channelId,
+      startedByUserId: input.startedByUserId,
+      title,
+    },
+    select: { id: true, channelId: true },
+  })
+  // The outcome carries the *displayed* name, the same projection the record
+  // makes, so a caller announcing what it just opened need not know the marker.
+  return { kind: 'created', thread: { ...thread, title: title ?? DEFAULT_CONVERSATION_TITLE } }
+}
+
+export type RenameThreadOutcome =
+  | { kind: 'renamed'; threadId: string }
+  | { kind: 'not_found' }
+  | { kind: 'forbidden' }
+  /** The room's own thread carries the room's name; there is nothing to rename. */
+  | { kind: 'title_fixed' }
+
+/**
+ * Rename a conversation.
+ *
+ * Whoever started it, or anyone who can manage the room it lives in. A General
+ * thread is refused in words rather than silently ignored: its name is the
+ * channel's, and renaming a channel is a different door with a different
+ * authority (`updateChannel`).
+ */
+export const renameThreadForUser = async (
+  prisma: PrismaClient,
+  input: {
+    organizationId: string
+    teamId: string
+    threadId: string
+    title: string
+    userId: string
+    /** See `ChannelModifier.isOrganizationAdmin`. */
+    isOrganizationAdmin?: boolean
+  },
+): Promise<RenameThreadOutcome> => {
+  const thread = await prisma.thread.findFirst({
+    where: {
+      id: input.threadId,
+      ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId),
+    },
+    select: { id: true, agentId: true, channelId: true, startedByUserId: true },
+  })
+  if (!thread) return { kind: 'not_found' }
+  if (thread.agentId === null) return { kind: 'title_fixed' }
+
+  if (thread.startedByUserId !== input.userId) {
+    const manage = await canModifyChannel(prisma, {
+      channelId: thread.channelId,
+      isOrganizationAdmin: input.isOrganizationAdmin,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+    })
+    if (!manage) return { kind: 'forbidden' }
+  }
+
+  await prisma.thread.update({
+    where: { id: thread.id },
+    data: { title: boundTypedConversationTitle(input.title.trim()) },
+  })
+  return { kind: 'renamed', threadId: thread.id }
+}

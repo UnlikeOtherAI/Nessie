@@ -155,12 +155,29 @@
     "fullRefresh": "Full refresh",
     "failedWorkflowRuns": "Failed workflow runs: {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Personal",
+        "team": "Team",
+        "organisation": "Organisation",
+        "teamOrOrganisation": "Team · organisation"
+      },
       "groups": {
         "agents": "Agents",
-        "organisation": "Organisation",
+        "computers": "Computers",
+        "billing": "Usage + Billing",
+        "security": "Security",
+        "keys": "Access keys",
+        "connections": "Apps and connections",
+        "preferences": "Profile",
+        "people": "People",
+        "models": "AI models",
+        "clients": "Client tools",
         "advanced": "Advanced",
-        "personal": "Personal",
-        "clients": "Clients"
+        "appearance": "Appearance"
+      },
+      "agentsHome": {
+        "storeDescription": "Browse and add agents your team can use.",
+        "automationsDescription": "Manage schedules, triggers, batch jobs, and workflows."
       },
       "items": {
         "agents": "Agents",
@@ -174,8 +191,7 @@
         "organisation": "Organisation",
         "models": "AI models",
         "companyConnections": "Company connections",
-        "keys": "Keys",
-        "usage": "Usage and limits",
+        "keys": "Access keys",
         "billing": "Credits and billing",
         "security": "Security",
         "toolRegistry": "Tool registry",
@@ -191,8 +207,33 @@
         "clientChannels": "Channels",
         "savedReplies": "Saved replies",
         "customerRecords": "Customer records",
-        "ourBusinesses": "Our businesses",
+        "operationsUsage": "Operations usage",
         "phoneNumbers": "Phone numbers"
+      },
+      "scopeLabel": "Scope",
+      "moreInSection": "More in this area",
+      "doorways": {
+        "billingTitle": "Billing and operations",
+        "billingDescription": "Choose personal usage, organisation credits and billing, or operational usage.",
+        "connectionsTitle": "Apps and connections",
+        "connectionsDescription": "Manage available apps, personal accounts, and company connections.",
+        "preferencesTitle": "Profile and communication",
+        "preferencesDescription": "Update your profile and communication preferences.",
+        "peopleTitle": "People and organisation",
+        "peopleDescription": "Manage people and organisation structure.",
+        "clientsTitle": "Client tools",
+        "clientsDescription": "Manage connected channels, saved replies, and customer records.",
+        "advancedTitle": "Advanced tools",
+        "advancedDescription": "Open administrative configuration and system operations."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Choose which updates Nessie sends you.",
+        "status": "Set the availability shown to other people."
+      },
+      "openDestination": "Open this page",
+      "preferenceRows": {
+        "notifications": "Notification preferences",
+        "status": "Status message options"
       }
     }
   },
@@ -352,7 +393,7 @@
       "usage": "Usage",
       "security": "Security",
       "google": "Google",
-      "hubspot": "HubSpot sync"
+      "hubspot": "HubSpot · superusers only"
     }
   },
   "accounts": {

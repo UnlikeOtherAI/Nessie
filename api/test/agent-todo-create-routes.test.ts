@@ -63,6 +63,13 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     agentBinding: { findMany: async () => [] },
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.deepEqual(query, { where: { attachmentId: avatarAttachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     agentCoreDocumentMigration: { findUnique: async () => null },
     channelMember: { findMany: async () => [] },
     knowledgeSpace: {

@@ -1,4 +1,4 @@
-import { agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
+import { agentTodoInventoryWhere, agentTodoScopeWhere, type AgentTodoScope } from './agent-todo-scope.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentTodoTemplateRecordSchema,
@@ -34,14 +34,17 @@ type AgentTodoIdentity = AgentTodoScope & {
 }
 
 type AgentTodoReadInput = AgentTodoIdentity & {
+  visiblePrincipalUserId?: string | null
   visibility?: AgentVisibilityScope & { teamId: string }
 }
 
 type AgentTodoStartInput = AgentTodoIdentity & {
   runId: string
   threadId: string
+  includeSharedWithPrivate?: boolean
+  visiblePrincipalUserId?: string | null
 } & (
-    | { templateId: string; todoId?: never; title?: never; steps?: never }
+    | { templateId: string; todoId?: never; title?: string; steps?: never }
     | { templateId?: never; todoId: string; title?: never; steps?: never }
     | {
         templateId?: never
@@ -92,7 +95,8 @@ const withTransaction = async <T>(
 
 const refuseIfRunAlreadyHasTodo = async (
   tx: Prisma.TransactionClient,
-  input: AgentTodoIdentity & { runId: string },
+  input: AgentTodoIdentity & { runId: string; includeSharedWithPrivate?: boolean;
+    visiblePrincipalUserId?: string | null },
 ): Promise<void> => {
   const activeForRun = await tx.agentTodo.findFirst({
     select: { title: true },
@@ -101,7 +105,7 @@ const refuseIfRunAlreadyHasTodo = async (
       activeRunId: input.runId,
       agentId: input.agentId,
       organizationId: input.organizationId,
-      ...agentTodoScopeWhere(input),
+      ...agentTodoInventoryWhere(input),
       status: { in: ['open', 'running'] },
     },
   })
@@ -122,7 +126,7 @@ export const listAgentTodos = async (
     where: {
       agentId: input.agentId,
       organizationId: input.organizationId,
-      ...agentTodoScopeWhere(input),
+      ...agentTodoInventoryWhere(input),
       ...(input.status ? { status: input.status } : {}),
     },
   })
@@ -151,6 +155,8 @@ export const createAgentTodoFromTemplate = async (
   input: AgentTodoIdentity & {
     createdByUserId: string | null
     templateId: string
+    title?: string
+    allowSharedTemplate?: boolean
   },
 ): Promise<AgentTodoRecord> =>
   withTransaction(prisma, async (tx) => {
@@ -159,7 +165,9 @@ export const createAgentTodoFromTemplate = async (
         agentId: input.agentId,
         id: input.templateId,
         organizationId: input.organizationId,
-        ...agentTodoScopeWhere(input),
+        ...(input.allowSharedTemplate && input.principalUserId
+          ? agentTodoInventoryWhere({ ...input, includeSharedWithPrivate: true })
+          : agentTodoScopeWhere(input)),
       },
     })
     if (!template || template.status !== 'active') {
@@ -179,7 +187,9 @@ export const createAgentTodoFromTemplate = async (
         teamId: input.teamId,
         templateId: template.id,
         templateVersion: template.version,
-        title: template.name,
+        title: input.title === undefined
+          ? template.name
+          : AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
         steps: {
           create: steps.map((step, sequence) => ({
             instructions: step.instructions,
@@ -340,6 +350,8 @@ export const startAgentTodoForRun = async (
         principalUserId: input.principalUserId ?? null,
         teamId: input.teamId,
         templateId: input.templateId,
+        title: input.title,
+        allowSharedTemplate: input.includeSharedWithPrivate,
       })).id
     } else if (input.todoId !== undefined) {
       todoId = input.todoId

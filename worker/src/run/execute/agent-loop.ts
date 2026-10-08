@@ -29,6 +29,8 @@ import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
+import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
+import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
 import { reviewProposedToolAction } from './auto-review.js'
 import { createExecutorToolExecution } from './executor-tool-execution.js'
 import { fileServiceFor } from '../file-service.js'
@@ -69,6 +71,14 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  if (input.explicitGoalIntent) {
+    // The person's button selected this one existing operation. It does not
+    // grant the agent a tool its policy withheld or expand the schema budget.
+    if (!input.resolvedToolIds.has('create_goal') || !catalog.hasOperation('create_goal')
+      || !catalog.execute({ action: 'load', operationIds: ['create_goal'] }).success) {
+      throw new ExplicitGoalIntentAdmissionError()
+    }
+  }
   const describeTool = createToolProgressDescriber({ catalog, mcpEntries: input.mcpToolset.entries })
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
@@ -366,6 +376,9 @@ export const runExecutionAgentLoop = async (
   // `builtinMetaNames` is left out because the gateway only rewrites the
   // run's own view of its tool list. The claim is
   // decided on the name dispatch resolves, so `default.<tool>` is claimed too.
+  const dispatch = input.explicitGoalIntent
+    ? gateExplicitGoalDispatch(deps.prisma, context.run.id, mainDispatch, normalizeToolName)
+    : mainDispatch
   const effects = createToolEffectLedger(deps.prisma, {
     isExternalDispatch: (name) => localPrograms.calls.has(name) || externalDispatchPredicate({
       executorToolset: input.executorToolset,
@@ -373,7 +386,7 @@ export const runExecutionAgentLoop = async (
     })(name),
     normalizeToolName,
     runId: context.run.id,
-  }, mainDispatch)
+  }, dispatch)
 
   const recoveredMessages = input.recoverDurableView ? await workingContext.restore() : null
   const retainedEffects = retainRunToolEvidence(deps, context, effects)

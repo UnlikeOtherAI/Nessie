@@ -1,0 +1,47 @@
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { PrismaClient } from '@prisma/client'
+import { isAdminRole } from '@nessie/schemas'
+import { readUoaOrganizationRoleContext, uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
+import type { UoaRosterDeps } from './uoa-org-request.js'
+import { withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
+import { readUoaOrganizationTeam } from './uoa-org-team-read.js'
+import { NESSIE_UOA_ROLE_GRANTS, NESSIE_ORGANIZATION_MANAGE_CAPABILITY } from './organization-administration-authority.js'
+export class SelectedTeamManagementError extends Error {
+  constructor(readonly code: 'TEAM_REQUIRED' | 'NOT_FOUND', readonly status: number) { super(code) }
+}
+
+
+export const resolveSelectedTeamManagement = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, rosterDeps: UoaRosterDeps = {},
+) => {
+    const organizationId = actor.tenant.organizationId
+    const teamId = actor.tenant.teamId
+    if (!teamId) throw new SelectedTeamManagementError('TEAM_REQUIRED', 400)
+    const organization = await prisma.organization.findUniqueOrThrow({ where: { id: organizationId },
+      select: { externalOrgId: true } })
+    const team = await prisma.team.findFirst({ where: { id: teamId,
+      ...(organization.externalOrgId ? { externalOrgId: organization.externalOrgId, externalTeamId: { not: null } }
+        : { project: { organizationId } }),
+    }, select: { externalTeamId: true } })
+    if (!team) throw new SelectedTeamManagementError('NOT_FOUND', 404)
+    if (organization.externalOrgId) {
+      await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
+        externalTeamId: team.externalTeamId! }, withUoaOrgRosterSubjectAssertion(
+        organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
+      const context = await readUoaOrganizationRoleContext(organization.externalOrgId,
+        actor.actionContext.uoaIdentity, rosterDeps)
+      const org = uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'org', context.role, NESSIE_ORGANIZATION_MANAGE_CAPABILITY)
+      const teamAdmin = !!team.externalTeamId && uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'team',
+        context.teamRoles[team.externalTeamId], 'teams.manage')
+      return { teamId, canManageOrganization: org, canManageTeam: org || teamAdmin,
+        isTeamMember: !!team.externalTeamId && !!context.teamRoles[team.externalTeamId] }
+    }
+    const [orgRole, teamRole] = await Promise.all([
+      prisma.organizationMember.findFirst({ where: { organizationId, userId: actor.actor.actorId,
+        deactivatedAt: null }, select: { role: true } }),
+      prisma.teamMember.findFirst({ where: { teamId, userId: actor.actor.actorId }, select: { role: true } }),
+    ])
+    const org = isAdminRole(orgRole?.role)
+    return { teamId, canManageOrganization: org, canManageTeam: org || isAdminRole(teamRole?.role),
+      isTeamMember: teamRole !== null }
+  }

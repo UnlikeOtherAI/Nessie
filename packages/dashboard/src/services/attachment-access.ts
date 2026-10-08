@@ -7,6 +7,7 @@ import {
   channelInTeamWhere,
   isAgentVisibleToUser,
   isTaskAccessibleToUser,
+  resolveOrganizationAdministrationAccess,
 } from '@nessie/team-admin'
 
 import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
@@ -269,6 +270,23 @@ export const canAccessAttachment = async (
   if (attachment.organizationId !== input.organizationId) return false
   if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
     input.organizationId, input.userId, input.teamId)) return false
+  // Legal submission evidence follows fresh org-management authority before uploader or asset shortcuts.
+  const legalDocument = await prisma.smsDocument.findFirst({
+    where: { attachmentId: attachment.id }, select: { business: { select: { organizationId: true } } },
+  })
+  if (legalDocument) {
+    if (legalDocument.business.organizationId !== input.organizationId) return false
+    const organization = await prisma.organization.findUnique({
+      where: { id: input.organizationId }, select: { externalOrgId: true },
+    })
+    if (!organization) return false
+    const membership = !organization.externalOrgId ? await prisma.organizationMember.findUnique({
+      where: { organizationId_userId: { organizationId: input.organizationId, userId: input.userId } },
+      select: { role: true, deactivatedAt: true },
+    }) : null
+    return (await resolveOrganizationAdministrationAccess({ organization, uoaIdentity: input.uoaIdentity,
+      localRole: membership?.deactivatedAt === null ? membership.role : null })).status === 'allowed'
+  }
   // Before every other arm, and answering alone: an executor command's image
   // is never re-linked, and its uploader must not read it past the run's own
   // disclosure.

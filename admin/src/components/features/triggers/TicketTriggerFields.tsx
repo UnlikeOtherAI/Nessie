@@ -7,6 +7,7 @@ import { useProjectBoards } from '../../../facades/boards/hooks'
 import { PROVIDER_LABEL, useProjectSources } from '../../../facades/board-sources/hooks'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Switch } from '../../primitives/Switch'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { projectBoardColumnName, projectBoardName } from '../projects/board-name-presentation'
 import { fieldLabelClass, type TriggerFormState } from './trigger-config'
 import { TriggerFieldError, TriggerFieldSection } from './TriggerFieldParts'
@@ -133,7 +134,7 @@ export const TicketTriggerFields = ({
           <FieldError field="typeIds" message={errors.typeIds} />
         </Section>
       ) : null}
-      <Checkbox
+      <SwitchRow
         checked={ticket.onAssignment}
         label={t('ticket.onAssignment')}
         disabled={privateHome}
@@ -189,7 +190,7 @@ export const TicketTriggerFields = ({
             />
           ))}
         </div>
-        <Checkbox
+        <SwitchRow
           checked={ticket.includeSourceEvents}
           description={t('ticket.sourceEventsDescription')}
           label={t('ticket.sourceEvents')}

@@ -201,22 +201,43 @@ export const resolveNamedRoom = async (
   throw new Error(`I can't find a channel called "${needle}" that you can see.`)
 }
 
+const readConversationDirectoryChannels = async (
+  context: BuiltinToolRuntimeContext,
+  channelIds: string[],
+): Promise<Array<{ id: string; visibility: string }>> => {
+  if (!channelIds.length) return []
+  const channels = await context.prisma.channel.findMany({
+    where: { id: { in: [...new Set(channelIds)] } },
+    select: { id: true, visibility: true, type: true, systemChannelType: true },
+  })
+  if (channels.length !== new Set(channelIds).size) {
+    throw new Error('Conversation access changed; try again.')
+  }
+  return channels.map((channel) => ({ ...channel,
+    visibility: channel.type === 'dm' || channel.systemChannelType ? 'private' : channel.visibility,
+  }))
+}
+
 /** Conversation titles are user-authored text, so listing them carries their source too. */
 export const recordConversationDirectoryRead = async (
   context: BuiltinToolRuntimeContext,
   channelIds: string[],
 ): Promise<void> => {
   const sink = requireConsumedSources(context)
-  if (!channelIds.length) return
-  const channels = await context.prisma.channel.findMany({
-    where: { id: { in: [...new Set(channelIds)] } },
-    select: { id: true, visibility: true, type: true, systemChannelType: true },
-  })
-  const sources = channels.map((channel) => ({ ...channel,
-    visibility: channel.type === 'dm' || channel.systemChannelType ? 'private' : channel.visibility,
-  }))
+  const sources = await readConversationDirectoryChannels(context, channelIds)
   recordMessageChannelRead(context, sources)
   for (const channel of sources) if (channel.visibility !== 'public') {
     sink.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: null })
   }
+}
+
+/** An ID/status-only directory read carries channel scope without untraceable title text. */
+export const recordStructuralConversationDirectoryRead = async (
+  context: BuiltinToolRuntimeContext,
+  channelIds: string[],
+): Promise<Set<string>> => {
+  requireConsumedSources(context)
+  const sources = await readConversationDirectoryChannels(context, channelIds)
+  recordMessageChannelRead(context, sources)
+  return new Set(sources.filter((source) => source.visibility !== 'public').map((source) => source.id))
 }

@@ -64,6 +64,7 @@ export const useSendMessage = (threadId?: string) => {
       attachmentIds?: string[]
       agentMentions?: AgentMention[]
       creditBudgetIntent?: { limitCredits: string }
+      explicitGoalIntent?: true
       // Idempotency key for this unsent draft: a retried send resolves to the
       // message the first attempt created instead of posting a second one.
       clientMessageId?: string

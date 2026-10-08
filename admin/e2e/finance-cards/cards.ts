@@ -282,6 +282,7 @@ export const runningTodo: AgentTodoRecord = {
   title: 'VAT catch-up 2023–25',
   triggerId: null,
   updatedAt: '2026-10-05T12:45:00.000Z',
+  visibility: 'team',
 }
 
 export const completedTodo: AgentTodoRecord = {

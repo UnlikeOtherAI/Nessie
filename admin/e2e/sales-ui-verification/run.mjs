@@ -52,7 +52,7 @@ try {
   assert.equal(await page.getByTestId('google-scope-grant').getAttribute('href'), '/settings/google')
   await page.goto(`${ADMIN_URL}/e2e/sales-ui-verification/index.html?view=calendar`)
   await page.getByRole('button', { name: 'Grant all permissions' }).waitFor()
-  for (const checkbox of await page.getByRole('checkbox').all()) await checkbox.uncheck()
+  for (const toggle of await page.getByRole('switch').all()) await toggle.uncheck()
   await page.getByLabel('See when you are free').check()
   await page.getByLabel('Manage calendar events').check()
   await page.getByLabel('Create Google Meet links').check()

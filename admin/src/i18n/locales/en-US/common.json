@@ -96,7 +96,8 @@
     "remove": "Remove",
     "fileHint": "PNG or JPG. Square images work best.",
     "removeBody": "This photo will be removed.",
-    "removeTitle": "Remove photo?"
+    "removeTitle": "Remove photo?",
+    "currentPhoto": "Current photo"
   },
   "close": "Close",
   "closeNamed": "Close {{name}}",

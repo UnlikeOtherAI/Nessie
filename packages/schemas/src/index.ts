@@ -229,3 +229,4 @@ export * from './goal-policy.js'
 
 export * from './ticket-comment-publication.js'
 export * from './managed-board-target.js'
+export * from './sms.js'

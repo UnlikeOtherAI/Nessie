@@ -42,7 +42,7 @@ export const TaskSetDocumentPicker = ({
               {spaces.items.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
             </Select>
           </FormField>
-          <PaginationFooter {...spaces} hideWhenSinglePage />
+          <PaginationFooter {...spaces} />
         </>}
       </QueryState>
       {spaceId ? <QueryState errorLabel={t('documentPicker.loadError')} loadingLabel={t('documentPicker.loadingDocuments')} query={pages}>

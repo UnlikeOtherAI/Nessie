@@ -20,7 +20,8 @@
     "session": "Session",
     "sessionId": "ID de session",
     "issued": "Émise le",
-    "autoRedirect": "Redirection automatique"
+    "autoRedirect": "Redirection automatique",
+    "detailsGroup": "Détails du compte"
   },
   "avatar": {
     "saveFailed": "Impossible d’enregistrer la photo",
@@ -107,7 +108,8 @@
     "unmuteFailed": "Impossible d’afficher {{name}}.",
     "budgetPushDescription": "Un budget atteint son seuil d’alerte ou arrête le travail pendant cette période.",
     "mutedLoadFailed": "Impossible de charger les conversations masquées.",
-    "mutedLoading": "Chargement des conversations masquées…"
+    "mutedLoading": "Chargement des conversations masquées…",
+    "schedule": "Planning"
   },
   "appearance": {
     "title": "Apparence",
@@ -122,14 +124,19 @@
       "classicHint": "Les conversations avec un agent s’affichent dans une colonne à côté du chat, et les documents s’ouvrent en colonnes ou en liste.",
       "treeHint": "Les conversations s’affichent sous chaque agent dans le menu de gauche, et les documents s’ouvrent sous forme d’arborescence. Le chat n’a pas de colonne de conversations.",
       "saved": "Enregistré.",
-      "saveFailed": "Impossible d’enregistrer ce choix. Réessayez."
+      "saveFailed": "Impossible d’enregistrer ce choix. Réessayez.",
+      "group": "Navigation"
     },
     "theme": {
       "title": "Thème",
       "description": "Choisissez la palette de couleurs de l’administration pour votre compte.",
       "legend": "Thème de l’administration",
       "organisation": "Organisation",
-      "organisationDescription": "Les couleurs de votre organisation."
+      "organisationDescription": "Les couleurs de votre organisation.",
+      "group": "Style visuel",
+      "choose": "Thème",
+      "chooseDescription": "Choisissez les couleurs utilisées dans l’application.",
+      "defaultTheme": "Thème par défaut"
     },
     "themes": {
       "nessie": {
@@ -187,7 +194,8 @@
     },
     "textSize": {
       "title": "Taille du texte",
-      "description": "Définit la taille du texte sur toutes les pages. Enregistrée dans votre compte."
+      "description": "Définit la taille du texte sur toutes les pages. Enregistrée dans votre compte.",
+      "group": "Texte"
     },
     "textSizes": {
       "small": {
@@ -207,7 +215,8 @@
       "title": "Icône de l’application",
       "description": "Définit l’icône Nessie sur l’écran d’accueil de ce téléphone.",
       "dark": "Sombre",
-      "light": "Claire"
+      "light": "Claire",
+      "group": "Écran d’accueil"
     },
     "custom": {
       "upload": "Importer un thème personnalisé",
@@ -321,9 +330,9 @@
     "saveFailed": "Impossible d’enregistrer le statut.",
     "deleting": "Suppression…",
     "deleteStatus": "Supprimer le statut",
-    "setActive": "Activer",
-    "currentlyVisible": "Actuellement visible",
-    "notCurrentlyVisible": "Pas actuellement visible",
+    "setActive": "Actif",
+    "currentlyVisible": "Actif maintenant",
+    "notCurrentlyVisible": "Inactif",
     "scheduleCount": "Plannings : {{count}}",
     "contactRuleCount": "Règles de contact : {{count}}",
     "statusDetail": "Détails du statut",
@@ -581,7 +590,7 @@
     "status": "État",
     "saved": "Secret enregistré.",
     "saveSecurely": "Enregistrer en toute sécurité",
-    "title": "Secret",
+    "title": "Clés d’accès",
     "reference": "Référence",
     "secretReference": "Référence du secret",
     "scope": "Portée",
@@ -1064,6 +1073,7 @@
     "you": "(Vous)",
     "deactivated": "Désactivé",
     "roleFor": "Rôle de {{value}}",
+    "moreActionsFor": "Autres actions pour {{value}}",
     "reactivate": "Réactiver",
     "deactivate": "Désactiver",
     "noTeam": "Aucune équipe",

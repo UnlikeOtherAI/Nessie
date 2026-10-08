@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { runSendMessageTool } from './message-delivery.js'
+import { postAgentArtifactMessage, runSendMessageTool } from './message-delivery.js'
 
 const AGENT_ID = '00000000-0000-4000-8000-000000000001'
 const ATTACHMENT_ID = '00000000-0000-4000-8000-000000000002'
@@ -27,7 +27,8 @@ type AttachmentUpdate = {
 
 const makeHarness = (linkedCount: number) => {
   const attachmentUpdates: AttachmentUpdate[] = []
-  const published: unknown[] = []
+  const published: Array<{ data: Record<string, unknown> }> = []
+  const messages: Array<{ data: Record<string, unknown> }> = []
   const channel = {
     id: CHANNEL_ID,
     label: 'Design',
@@ -43,7 +44,10 @@ const makeHarness = (linkedCount: number) => {
       },
     },
     message: {
-      create: async () => ({ id: MESSAGE_ID, createdAt: new Date(), threadId: THREAD_ID }),
+      create: async (input: { data: Record<string, unknown> }) => {
+        messages.push(input)
+        return { id: MESSAGE_ID, createdAt: new Date(), threadId: THREAD_ID }
+      },
     },
   }
   const prisma = {
@@ -83,14 +87,14 @@ const makeHarness = (linkedCount: number) => {
     prisma,
     realtimeTransport: {
       publishWs: async (_scopes: unknown, event: unknown) => {
-        published.push(event)
+        published.push(event as typeof published[number])
       },
     },
     run: { id: RUN_ID, messageId: MESSAGE_ID, threadId: THREAD_ID },
     toolCallId: null,
   } as unknown as BuiltinToolRuntimeContext
 
-  return { attachmentUpdates, context, published }
+  return { attachmentUpdates, context, messages, published }
 }
 
 test('send_message links the acting user\'s pending image upload to its new message', async () => {
@@ -130,4 +134,31 @@ test('send_message refuses a foreign or already-linked attachment instead of cla
 
   assert.equal(attachmentUpdates.length, 1)
   assert.equal(published.length, 0, 'a rejected attachment claim is not announced')
+})
+
+
+test('agent artifact output preserves its real author without becoming a new human turn or memory', async () => {
+  const { context, messages, published } = makeHarness(1)
+  context.agentKind = 'shared'
+  context.run.principalUserId = USER_ID
+  context.memoryCaptureConfig = new Proxy({}, {
+    get: () => assert.fail('artifact output must not enter user-authored memory capture'),
+  }) as NonNullable<BuiltinToolRuntimeContext['memoryCaptureConfig']>
+  await postAgentArtifactMessage(context, { attachmentIds: [ATTACHMENT_ID], content: 'Exported workbook.' })
+  assert.equal(messages[0]?.data.role, 'assistant')
+  assert.equal(messages[0]?.data.agentId, AGENT_ID)
+  assert.equal(messages[0]?.data.userId, undefined)
+  assert.equal(messages[0]?.data.onBehalfOfUserId, undefined)
+  assert.equal(published[0]?.data.role, 'assistant')
+  assert.equal(published[0]?.data.agentId, AGENT_ID)
+})
+
+test('only a PA artifact retains its existing structural presence principal', async () => {
+  const { context, messages } = makeHarness(1)
+  context.run.principalUserId = USER_ID
+  await postAgentArtifactMessage(context, { attachmentIds: [ATTACHMENT_ID], content: 'Exported workbook.' })
+  assert.equal(messages[0]?.data.role, 'assistant')
+  assert.equal(messages[0]?.data.agentId, AGENT_ID)
+  assert.equal(messages[0]?.data.onBehalfOfUserId, USER_ID)
+  assert.equal(messages[0]?.data.userId, undefined)
 })

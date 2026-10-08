@@ -388,7 +388,7 @@ export const AgentCardBlocks = ({
           ) : block.input === 'select' ? (
             <select
               {...common}
-              className="agent-card-control"
+              className="agent-card-control admin-select"
               onChange={(event) => onValueChange(block.key, event.target.value)}
               value={String(value ?? '')}
             >

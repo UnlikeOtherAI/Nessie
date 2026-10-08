@@ -1,9 +1,9 @@
 import { hasPersonalAgentTodoScope, type AgentTodoRecord, type AgentTodoStepStatus } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 
 import type { AgentRecord } from '../../../../lib/api-client'
 import { TodoStepMark } from './TodoStepMark'
+import { TodoThreadLink } from './TodoThreadLink'
 import { Pill } from '../../../primitives/Pill'
 import {
   formatTodoTimestamp,
@@ -67,17 +67,12 @@ export const TodoInstanceCard = ({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
         <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{todo.title}</h3>
         <Pill size="sm" tone={todoStatusTone(todo.status)}>{t(`todos.status.${todo.status}`)}</Pill>
+        <Pill size="sm" tone="muted">{t(todo.visibility === 'private'
+          ? 'todos.visibility.private' : 'todos.visibility.team')}</Pill>
         <span className="text-xs text-[color:var(--tx3)]">
           {t('todos.instances.progress', { done: doneCount, total: todo.steps.length, date: formatTodoTimestamp(todo.createdAt) })}
         </span>
-        {todo.threadId ? (
-          <Link
-            className="text-xs text-[color:var(--thinking)] underline"
-            to={`/threads?threadId=${encodeURIComponent(todo.threadId)}`}
-          >
-            {t('todos.instances.openThread')}
-          </Link>
-        ) : null}
+        <TodoThreadLink threadId={todo.threadId} />
         {isCancellable ? (
           <div className="ml-auto flex shrink-0 gap-2">
             {!todo.activeRunId ? (

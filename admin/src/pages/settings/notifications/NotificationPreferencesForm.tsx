@@ -4,11 +4,12 @@ import type { PushQuietHours, UserPreferences } from '@nessie/schemas'
 import { useIsOrganizationAdmin, type useUpdatePreferences } from '../../../facades/auth/hooks'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { Switch } from '../../../components/primitives/Switch'
 import { FeedbackBanner, type SettingsFeedback } from '../FeedbackBanner'
 import { BrowserNotificationsSection } from './BrowserNotificationsSection'
 import { PushPreferenceCard } from './notification-preference-controls'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
+import { FieldLabel } from '../../../components/primitives/FieldLabel'
 
 const DEFAULT_QUIET_START = '22:00'
 const DEFAULT_QUIET_END = '07:00'
@@ -188,7 +189,7 @@ export const NotificationPreferencesForm = ({
 
   return (
     <form
-      className="grid gap-4"
+      className="settings-content-stack"
       id="notification-preferences-form"
       onSubmit={savePreferences}
     >
@@ -222,51 +223,47 @@ export const NotificationPreferencesForm = ({
         setPushPublishedKnowledge={setPushPublishedKnowledge}
       />
 
-      <section className="admin-card p-4">
-        <SectionLabel>{t('notifications.quietHours')}</SectionLabel>
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div>
-            <div className="font-semibold text-[color:var(--tx)]">{t('notifications.quietHours')}</div>
-            <div className="mt-1 text-sm text-[color:var(--tx2)]">
-              {quietHoursEnabled ? t('common.enabled') : t('common.disabled')}
-            </div>
-          </div>
+      <SettingsGroup title={t('notifications.quietHours')}>
+        <SettingsRow description={quietHoursEnabled ? t('common.enabled') : t('common.disabled')} title={t('notifications.quietHours')}>
           <Switch
             checked={quietHoursEnabled}
             disabled={updatePreferences.isPending}
             label={t('notifications.toggleQuietHours')}
             onChange={setQuietHoursEnabled}
           />
-        </div>
-
-        <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+        </SettingsRow>
+        <SettingsRow title={t('notifications.schedule')}>
+          <div className="grid w-full gap-3 md:grid-cols-3">
+          <FieldLabel className="grid gap-1" htmlFor="notification-quiet-start">
             {t('notifications.start')}
             <input
               className="admin-input"
               disabled={!quietHoursEnabled || updatePreferences.isPending}
+              id="notification-quiet-start"
               onChange={(event) => setQuietStart(event.target.value)}
               required={quietHoursEnabled}
               type="time"
               value={quietStart}
             />
-          </label>
-          <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+          </FieldLabel>
+          <FieldLabel className="grid gap-1" htmlFor="notification-quiet-end">
             {t('notifications.end')}
             <input
               className="admin-input"
               disabled={!quietHoursEnabled || updatePreferences.isPending}
+              id="notification-quiet-end"
               onChange={(event) => setQuietEnd(event.target.value)}
               required={quietHoursEnabled}
               type="time"
               value={quietEnd}
             />
-          </label>
-          <label className="grid gap-1 text-sm text-[color:var(--tx2)]">
+          </FieldLabel>
+          <FieldLabel className="grid gap-1" htmlFor="notification-quiet-timezone">
             {t('notifications.timezone')}
             <select
               className="admin-input"
               disabled={!quietHoursEnabled || updatePreferences.isPending}
+              id="notification-quiet-timezone"
               onChange={(event) => setQuietTimezone(event.target.value)}
               required={quietHoursEnabled}
               value={quietTimezone}
@@ -277,9 +274,10 @@ export const NotificationPreferencesForm = ({
                 </option>
               ))}
             </select>
-          </label>
-        </div>
-      </section>
+          </FieldLabel>
+          </div>
+        </SettingsRow>
+      </SettingsGroup>
 
       <BrowserNotificationsSection />
 

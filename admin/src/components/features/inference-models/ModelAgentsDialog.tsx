@@ -73,7 +73,7 @@ export const ModelAgentsDialog = ({
       open={model !== null}
       title={model ? t('models.agentsOnTitle', { model: model.displayName }) : t('models.agents')}
     >
-      <div className="grid gap-3 p-4">
+      <div className="grid gap-3">
         <QueryState
           emptyLabel={t('models.noVisibleAgents')}
           errorLabel={t('models.agentsLoadFailed')}

@@ -1,5 +1,5 @@
 import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { hasPersonalAgentTodoScope, type AuthorizedActionContext } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AgentTodoScheduledConfigError,
@@ -45,8 +45,17 @@ export const resolveAgentTodoKickoffPrompt = async (
   const scope = resolveRunAgentTodoScope(context, input.actorContext)
   if (!scope) throw new Error('Private to-dos require their author’s own agent conversation.')
   if (todoKickoff) {
+    const saved = scope.principalUserId && !hasPersonalAgentTodoScope(context.agent)
+      ? await prisma.agentTodo.findFirst({
+          where: { id: todoKickoff.todoId, agentId: context.agent.id,
+            organizationId: context.channel.organizationId, teamId: scope.teamId,
+            OR: [{ principalUserId: null }, { principalUserId: scope.principalUserId }] },
+          select: { principalUserId: true },
+        }) : null
+    const targetScope = saved?.principalUserId === null
+      ? { ...scope, principalUserId: null } : scope
     await claimAgentTodoForRun(prisma, {
-      ...scope,
+      ...targetScope,
       agentId: context.agent.id,
       organizationId: context.channel.organizationId,
       runId: context.run.id,

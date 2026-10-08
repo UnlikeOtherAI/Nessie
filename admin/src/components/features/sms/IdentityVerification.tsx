@@ -4,6 +4,7 @@ import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsApplication } from '../../../facades/sms/contracts'
 import { SmsError, SmsStatus } from './SmsPage'
+import { smsReviewEnabled } from '../../../lib/sms-review'
 
 /** The backend supplies an opaque, short-lived handoff. No credentials or identity bytes enter the form. */
 export const IdentityVerification = ({ application }: { application: SmsApplication }) => {
@@ -14,7 +15,8 @@ export const IdentityVerification = ({ application }: { application: SmsApplicat
   const active = verification.state === 'waiting' && verification.url
   return <Section title={t('verifyIdentity')} description={t('verificationExplanation')}>
     <div><SmsStatus status={verification.state} /></div>
-    {!['not-required', 'verified'].includes(verification.state) && <p className="text-sm">{t('verification.mock')}</p>}
+    {smsReviewEnabled && !['not-required', 'verified'].includes(verification.state)
+      && <p className="text-sm">{t('verification.mock')}</p>}
     {verification.state === 'expired' ? <p>{t('verification.expired')}</p> : <p className="text-sm">{verification.detail}</p>}
     {['required', 'waiting'].includes(verification.state) && <ol className="grid list-decimal gap-3 pl-5 text-sm">
       <li>{t('verification.prepare')}</li>
