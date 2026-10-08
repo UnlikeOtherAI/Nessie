@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, sharedAgentDmKey } from '@nessie/schemas'
-import { createAgentTodoTemplate, listAgentTodos, publishAgentTodoUpdated } from '@nessie/team-admin'
+import { agentTodoKickoffMetadata, createAgentTodoTemplate, listAgentTodos,
+  publishAgentTodoUpdated } from '@nessie/team-admin'
 import { runTodoStartTool, runTodoStepUpdateTool, runTodoTemplateProposeTool } from './todos.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { resolveAgentTodoKickoffPrompt } from '../execute/todo-kickoff.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -88,6 +90,17 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
     }), /Restricted information cannot be saved/)
     await runTodoStepUpdateTool(thirdContext, { todoId: legacy.id,
       stepKey: 'step', status: 'running' })
+    await prisma.run.update({ where: { id: thirdRun.id }, data: { status: 'completed' } })
+    const fourthRun = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: thread.id, status: 'running' } })
+    await resolveAgentTodoKickoffPrompt(prisma, { ...context.runContext,
+      run: { id: fourthRun.id, threadId: thread.id },
+    } as Parameters<typeof resolveAgentTodoKickoffPrompt>[1], {
+      actorContext: context.actorContext,
+      messageId: randomUUID(), metadata: agentTodoKickoffMetadata(legacy.id), prompt: 'Continue.',
+    })
+    assert.equal((await prisma.agentTodo.findUniqueOrThrow({ where: { id: legacy.id } })).activeRunId,
+      fourthRun.id)
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: { in: [userId, otherId] } } })
