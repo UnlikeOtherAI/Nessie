@@ -193,7 +193,13 @@ export const makeFixture = (options: FixtureOptions = {}) => {
     },
     channel: {
       // Home DMs the caller belongs to; none in this fixture.
-      findMany: async () => [],
+      findMany: async (args?: { where?: { id?: { in?: string[] } } }) =>
+        (args?.where?.id?.in ?? []).map((id) => ({
+          id,
+          systemChannelType: null,
+          type: 'standard',
+          visibility: id === ORIGIN_CHANNEL_ID ? 'private' : 'public',
+        })),
       // Both room resolvers — this file's and `startAgentConversation`'s.
       findFirst: async () => ({ id: DESTINATION_CHANNEL_ID, label: 'research' }),
       findUniqueOrThrow: async () => destination,
