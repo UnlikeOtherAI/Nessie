@@ -143,7 +143,8 @@
     "test:e2e:document-recovery": "node e2e/document-recovery/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
     "dev:sms-review": "node e2e/clients-sms/preview.mjs",
-    "test:e2e:clients-sms": "node e2e/clients-sms/run.mjs"
+    "test:e2e:clients-sms": "node e2e/clients-sms/run.mjs",
+    "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
