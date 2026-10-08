@@ -303,7 +303,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     isPersonalAssistantConversation,
     onOpenTool: openToolScreen,
     selfBrowser,
-    threadId: messageSurface.replyThread.activeThreadId ?? null,
+    threadId: activeThreadId ?? null,
   })
   if (!me) {
     return null

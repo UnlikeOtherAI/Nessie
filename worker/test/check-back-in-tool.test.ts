@@ -55,3 +55,17 @@ test('the dispatcher coerces "15" to 15 and leaves what is not a whole number al
   )
   assert.deepEqual(coerceJsonEncodedToolArguments('check_back_in', { minutes: '15.5', note: 'CI' }).minutes, '15.5')
 })
+
+test('conversation check-back controls are distinct tools, with exact-ID cancellation', () => {
+  const list = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'list_check_back_ins')
+  const cancel = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'cancel_check_back_in')
+  assert.equal(list?.safe, true)
+  const cursor = (list?.parameters.properties as Record<string, Record<string, unknown>> | undefined)?.['cursor']
+  assert.equal(cursor?.['type'], 'string')
+  assert.deepEqual(list?.parameters.required ?? [], [])
+  assert.equal(cancel?.safe, false)
+  assert.deepEqual(cancel?.parameters.required, ['reminderId'])
+  assert.ok(Object.hasOwn(REMINDER_TOOL_RUNNERS, 'list_check_back_ins'))
+  assert.ok(Object.hasOwn(REMINDER_TOOL_RUNNERS, 'cancel_check_back_in'))
+  assert.doesNotMatch(list?.description ?? '', /AgentTrigger/)
+})

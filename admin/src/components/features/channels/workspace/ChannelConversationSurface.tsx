@@ -12,7 +12,6 @@ import type {
 import { CallBanner } from '../../../shared/CallBanner'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { ChannelComposer } from '../ChannelComposer'
-import { ChannelHeader } from '../ChannelHeader'
 import { channelRoomControls } from '../channel-room-controls'
 import {
   ChannelMessageFeed,
@@ -44,12 +43,13 @@ import type { useChannelMessageSearch } from './useChannelMessageSearch'
 import type { useExecutorRunLauncher } from './useExecutorRunLauncher'
 import type { useReplyThread } from '../useReplyThread'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
+import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 /** Whose conversations, held in which DM, with which one on screen. */
 type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord; channelId: string }
 
-interface ChannelConversationSurfaceProps {
+export interface ChannelConversationSurfaceProps {
   /** An owning editor supplies its own contextual bar over the same conversation. */
   header?: ReactNode
   sessionHome?: AgentSessionHomeProps | null
@@ -175,29 +175,22 @@ interface ChannelConversationSurfaceProps {
  * selection state stay in `ChannelsPage`, while the root page can stay small
  * enough to make the phone navigation boundary obvious.
  */
-export const ChannelConversationSurface = ({
+export const ChannelConversationSurface = (props: ChannelConversationSurfaceProps) => {
+  const {
   header,
   activeCall,
   activeChannel,
   activeThreadId,
-  conversation,
   agentMap,
   agentTabAvailable,
   agentsTabAvailable,
   boundAgents,
-  callEligible,
-  callStarting,
-  voiceCallActive,
-  voiceCallSupported,
   channelLiveness,
   channelUsers,
   chatDrop,
-  chatToolAgents,
-  selfBrowser,
   composePlaceholder,
   composer,
   conversationAgent,
-  conversationRename,
   conversationsColumn,
   conversationsTab,
   documentSessions,
@@ -214,30 +207,22 @@ export const ChannelConversationSurface = ({
   todosTabAvailable,
   personalAssistantPresences,
   sessionHome,
-  joinPending,
   mentionEntities,
   messageActions,
   me,
-  onCallButton,
-  onOpenChatTool,
   onCreateAgent,
-  onJoin,
-  onOpenDetails,
-  onOpenMembers,
   onSelectMessageAgent,
   onSelectMessageUser,
-  onToggleSearch,
   pendingMessages,
   renderContent,
   replyThread,
   search,
   shareRestricted,
   setActiveTab,
-  titleFavorite,
   token,
   visibleActiveTab,
   workThread,
-}: ChannelConversationSurfaceProps) => {
+  } = props
   const { t } = useTranslation('channels')
   const {
     addReaction,
@@ -267,34 +252,7 @@ export const ChannelConversationSurface = ({
       onClickCapture={replyThread.closeThreadFromConversation}
       {...chatDrop.dropHandlers}
     >
-      {header ?? <ChannelHeader
-        activeCall={Boolean(activeCall)}
-        activeChannel={activeChannel} hideConversations={activeChannel?.type === 'dm'}
-        boundAgents={boundAgents}
-        callEligible={callEligible}
-        callMeetingUri={activeCall?.meetingUri}
-        callStarting={callStarting}
-        voiceCallActive={voiceCallActive}
-        voiceCallSupported={voiceCallSupported}
-        channelUsers={channelUsers}
-        conversation={conversation}
-        externalAgentIdentity={externalAgentIdentity}
-        isExternalAgentConversation={isExternalAgentConversation}
-        isPersonalAssistantConversation={isPersonalAssistantConversation}
-        personalAssistantPresenceCount={personalAssistantPresences.length}
-        joinPending={joinPending}
-        searchOpen={search.searchOpen}
-        titleFavorite={titleFavorite}
-        chatToolAgents={chatToolAgents}
-        selfBrowser={selfBrowser}
-        conversationRename={conversationRename}
-        onCallButton={onCallButton}
-        onOpenChatTool={onOpenChatTool}
-        onJoin={onJoin}
-        onOpenDetails={onOpenDetails}
-        onOpenMembers={onOpenMembers}
-        onToggleSearch={onToggleSearch}
-      />}
+      {header ?? <ConversationSurfaceHeader surface={props} />}
 
 
       {search.searchOpen ? (
