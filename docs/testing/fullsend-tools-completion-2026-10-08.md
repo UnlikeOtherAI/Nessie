@@ -13,6 +13,44 @@ production connection was changed during this source audit.
 
 ## Completion disposition
 
+### Availability is not execution
+
+The static registry has 265 current definitions: 260 conversational built-ins,
+four workflow-only operations and one non-callable capability grant. The ledger
+has a 266th row for the discovery gateway. In the five actual trial agents'
+configuration, the initial 240 `NOT_RUN` definition rows divided into 127
+blocked by role or explicit grant, four workflow-only, one non-callable grant,
+and 108 baseline conversational candidates. This is a source and admission
+predicate audit, **not** a model-discoverability or successful-execution count.
+An operation can be eligible in source yet remain unseen by the model or fail
+fresh selected-team, requester, private-author or destination checks at call
+time. Conversely, a blocked operation should not be forced into a trial just
+to improve an inventory total.
+
+The root evidence reconciliation at 14:23 UTC moved two memory and three sheet
+rows from `NOT_RUN` to their individually supported `PASS` or `PARTIAL`
+statuses, leaving 235 static `NOT_RUN` rows. That reconciliation belongs in
+the [per-operation ledger](fullsend-tool-coverage-2026-10-07.md); this summary
+does not promote any other row. FullSend has no configured mailboxes, client
+endpoints or specialist rosters for the corresponding cases. Hotel's actual
+to-dos do not prove all task families; Market's selected managed context does
+not enable unrelated agents or background learning. Connected apps and
+computer operations remain conditional on the particular healthy account,
+owner grant and live admission described below. These are trial prerequisites,
+not evidence that unavailable tools are broken or that their execution passed.
+
+One live FullSend form tab changed its visible team to KiloMayo at an unchanged
+FullSend conversation URL and then could not load that team's messages. The
+production refresh requests observed nearby cannot be tied to that tab, so
+the cause is unproven. A source-consistent cross-tab path exists: admin tabs
+share the origin's refresh-cookie family, while each tab retains its own
+in-memory `me`; an ordinary UOA refresh deliberately adopts a successor's
+verified active team. Another tab's team rotation could therefore surface on
+the next refresh. A separate two-tab, same-account/slot fixture must establish
+the exact transition and a safe selected-team recovery before this is marked
+fixed. Neither a stale local team preference nor a failed FullSend read grants
+authority to override the fresh UOA team proof.
+
 | Area | Current evidence | What closes it |
 | --- | --- | --- |
 | Static built-ins | 266 ledger rows, including the gateway; most remain `NOT_RUN`. `executor_standing_policy_prepare` is a retained legacy descriptor, intentionally unregistered under current ticket-work policy. | Record exact run/tool receipt, persisted readback and appropriate role for each **applicable** ordinary case. Do not manufacture external writes, computer access or internal workflow calls to satisfy an inventory count. |
