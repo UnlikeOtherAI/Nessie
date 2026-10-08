@@ -20,6 +20,7 @@ import type { SpreadsheetSelection } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { runSendMessageTool } from './message-delivery.js'
+import { resolveEffectiveUserId } from './access.js'
 import {
   defaultSpreadsheetSpaceId,
   openSpreadsheetPage,
@@ -308,6 +309,9 @@ const importSpreadsheet = async (
 
 // -------------------------------------------------------------------- export
 
+/** The export exists, but its requested message destination refused delivery. */
+export class SheetExportDeliveryError extends Error {}
+
 export const runSheetExportTool = async (
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
@@ -342,9 +346,18 @@ export const runSheetExportTool = async (
       teamId: opened.page.teamId ?? null,
       spaceId: opened.page.spaceId,
     },
-    uploaderId: null,
+    // Use the same admitted requester as send_message's pending-upload claim,
+    // never an owner supplied in the model's export arguments.
+    uploaderId: resolveEffectiveUserId(context),
   })
 
+  const saved = {
+    attachmentId: stored.attachment.id,
+    filename: file.filename,
+    mime: file.mime,
+    bytes: file.bytes.byteLength,
+    downloadUrl: `/api/attachments/${stored.attachment.id}`,
+  }
   const postTo = asRecord(args.postTo)
   const channelId = str(postTo.channelId)
   const threadId = str(postTo.threadId)
@@ -363,37 +376,24 @@ export const runSheetExportTool = async (
       return {
         inputSummary: summarize(args, 'sheet_export'),
         outputPreview: JSON.stringify({
-          attachmentId: stored.attachment.id,
-          filename: file.filename,
+          ...saved,
           posted: true,
           detail: posted.outputPreview,
         }),
         toolName: 'sheet_export',
       }
     } catch (error) {
-      return {
-        inputSummary: summarize(args, 'sheet_export'),
-        outputPreview: JSON.stringify({
-          attachmentId: stored.attachment.id,
-          filename: file.filename,
-          posted: false,
-          error: error instanceof Error ? error.message : String(error),
-          hint: 'The file is stored; attach it to your own reply with this attachmentId.',
-        }),
-        toolName: 'sheet_export',
-      }
+      throw new SheetExportDeliveryError(JSON.stringify({
+        ...saved,
+        posted: false,
+        error: error instanceof Error ? error.message : String(error),
+      }))
     }
   }
 
   return {
     inputSummary: summarize(args, 'sheet_export'),
-    outputPreview: JSON.stringify({
-      attachmentId: stored.attachment.id,
-      filename: file.filename,
-      mime: file.mime,
-      bytes: file.bytes.byteLength,
-      downloadUrl: `/api/attachments/${stored.attachment.id}`,
-    }),
+    outputPreview: JSON.stringify(saved),
     toolName: 'sheet_export',
   }
 }
