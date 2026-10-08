@@ -19,22 +19,23 @@ export const readLinearSourceAuthority = async (
   if (input.userId && input.userId !== userId) throw new Error('CONNECTION_NOT_OWNED')
   const teamId = await projectOwningTeamId(prisma, source.projectId)
   if (!teamId) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
-  const standing = async (personId: string, owner: boolean) => {
+  const standing = async () => {
     const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: source.organizationId,
-      userId: personId, ...(owner && input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }) })
+      userId, ...(input.uoaIdentity ? { uoaIdentity: input.uoaIdentity } : { allowStoredIdentity: true }) })
     if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
     if (decision.status === 'denied') return null
     const live = decision.entitlements
-    if (live.kind === 'uoa') return live.teamIds.includes(teamId) ? { isOrganizationAdmin: isAdminRole(live.organizationRole) }
-      : null
+    if (live.kind === 'uoa') {
+      return live.teamIds.includes(teamId) ? { isOrganizationAdmin: isAdminRole(live.organizationRole) } : null
+    }
     // An unbound install is its own identity authority. A bound UOA failure never reaches this arm.
     const member = await prisma.organizationMember.findUnique({ where: {
-      organizationId_userId: { organizationId: source.organizationId, userId: personId },
+      organizationId_userId: { organizationId: source.organizationId, userId },
     }, select: { role: true } })
-    const joined = await prisma.teamMember.count({ where: { teamId, userId: personId } })
+    const joined = await prisma.teamMember.count({ where: { teamId, userId } })
     return member && joined ? { isOrganizationAdmin: isAdminRole(member.role) } : null
   }
-  const owner = await standing(userId, true)
+  const owner = await standing()
   if (!owner) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   const viewer: ProjectViewer = { ...owner, userId, teamId, organizationId: source.organizationId }
   const config = parseLinearBoardConfig(source.linearBoardConfig)
