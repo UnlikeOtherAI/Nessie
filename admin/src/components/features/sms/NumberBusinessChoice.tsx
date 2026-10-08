@@ -20,8 +20,8 @@ export const NumberBusinessChoice = ({ country, businesses, applications }: {
     && active.some((business) => business.id === row.businessId))
   const unfinished = applications.find((row) => row.country === country && row.status === 'draft'
     && businesses.some((business) => business.id === row.businessId && !business.name))
-  const [businessId, setBusinessId] = useState(() => approved.length === 1 ? approved[0].businessId
-    : active.length === 1 ? active[0].id : active.length ? '' : unfinished?.businessId ?? 'new')
+  const [businessId, setBusinessId] = useState(() => approved.length === 1 ? approved[0]?.businessId ?? ''
+    : active.length === 1 ? active[0]?.id ?? '' : active.length ? '' : unfinished?.businessId ?? 'new')
   const [choosing, setChoosing] = useState(!businessId)
   const business = businesses.find((row) => row.id === businessId)
   const matching = applications.filter((row) => row.country === country && row.businessId === businessId)
