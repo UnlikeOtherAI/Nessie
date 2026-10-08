@@ -36,7 +36,8 @@ export const registerTicketPublicationStage = async (
     const destination = await loadTicketPublicationDestination(tx, authority)
     const publicationId = randomUUID()
     await tx.ticketCommentPublication.create({ data: {
-      id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId, projectId: authority.projectId,
+      id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId,
+      projectId: authority.projectId,
       ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId,
       taskId: input.ticketId, sourceId: destination.link.sourceId, expiresAt: new Date(Date.now() + 30 * 60 * 1000),
     } })
@@ -61,9 +62,12 @@ export const prepareTicketCommentPublication = async (
   try {
     for (const originalId of ids) {
       await assertPublicationOriginal(prisma, authority, originalId, deps.encryptionSecret)
-      if (!await deps.canOwnerReadOriginal(originalId, authority.ownerUserId, authority.teamId)) throw ticketPublicationRefused()
+      if (!await deps.canOwnerReadOriginal(originalId, authority.ownerUserId, authority.teamId)) {
+        throw ticketPublicationRefused()
+      }
       const live = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' })
-      if (!live || (await loadTicketPublicationDestination(prisma, live)).destinationHash !== destination.destinationHash) {
+      if (!live
+        || (await loadTicketPublicationDestination(prisma, live)).destinationHash !== destination.destinationHash) {
         throw ticketPublicationRefused()
       }
       const copy = await deps.fileService.copy(originalId, {
@@ -97,7 +101,8 @@ export const prepareTicketCommentPublication = async (
       threadId: authority.threadId, triggerId: authority.triggerId, runId: input.runId, ticketWorkId: authority.workId,
       sourceId: destination.link.sourceId, connectionId: destination.link.source.connectionId,
       provider: 'linear', externalIssueId: destination.link.externalId,
-      destinationHash: destination.destinationHash, basisHash: ticketPublicationBasisHash(input.basis, input.privateSources),
+      destinationHash: destination.destinationHash,
+      basisHash: ticketPublicationBasisHash(input.basis, input.privateSources),
       basis: input.basis, privateSources: input.privateSources, files: copied,
     })
     rewriteTicketPublicationBody(draft.body, copied, (file) => `/approved-screenshot/${file.attachmentId}`)
