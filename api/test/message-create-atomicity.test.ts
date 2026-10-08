@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { createThreadMessage } from '../src/services/message-create.js'
+import { MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT } from './message-send-authority-fixture.js'
 
 /**
  * Everything a send writes commits together.
@@ -31,6 +32,10 @@ const makePrisma = () => {
     agent: null,
   })
   const tx = {
+    channel: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, MESSAGE_CHANNEL_ID)
+      return { systemChannelType: null }
+    } },
     message: {
       create: async (input: { data: { metadata?: unknown } }) => {
         inTransaction.push(input)
@@ -40,7 +45,7 @@ const makePrisma = () => {
         deletedAt: null,
         id: 'root-1',
         rootMessageId: null,
-        threadId: 'thread-1',
+        threadId: MESSAGE_THREAD_ID,
       }),
     },
     // A first message names its conversation inside this same transaction. The
@@ -79,7 +84,7 @@ const makePrisma = () => {
             },
             principalUserId: null,
           }],
-          id: 'channel-1',
+          id: MESSAGE_CHANNEL_ID,
           adminOnlyPosting: false,
           mandatoryAnnouncements: false,
           members: [{ user: { id: 'user-1', displayName: 'User One' } }],
@@ -108,10 +113,11 @@ test('a reply, its agent mentions and its channel copy are written in one transa
   const { inTransaction, prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     alsoSendToChannel: true,
     content: '@Bound please take this',
     rootMessageId: 'root-1',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -137,8 +143,9 @@ test('a top-level post with no agent mention still writes its mentions once', as
   const { inTransaction, prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     content: 'nothing to see here',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 

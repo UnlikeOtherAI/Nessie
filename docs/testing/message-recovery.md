@@ -33,6 +33,12 @@ The gate includes `message-wake-recovery.test.ts`: real Fastify routes and
 Postgres transactions with injected publication and queue failures; successful
 and concurrent same-key replay; completed-job replay; and reply broadcast
 isolation. Existing message idempotency, attachment ownership, waiting-card
-and delegated-system-DM tests remain in the gate. These tests establish source
+and delegated-system-DM tests remain in the gate. Direct message service fixtures
+also retain their authorizing sender/team capture, canonical transactional queue
+lookup and scoped wake cleanup: atomicity, mentions, agent conversations and
+executor conversation/lease resumption. A real transaction rejects a missing
+agent-wake authorizer and rolls back its message and attachment links. All three
+production callers (typed send, conversation opening and voice hand-off) supply
+the request's capture; voice retains its distinct authorship marker behavior. These tests establish source
 recovery behavior; they do not identify the cause of an unrelated live transport
 failure whose retry succeeded.

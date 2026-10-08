@@ -92,6 +92,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
     actionContext: { requestId: randomUUID() },
   })
   const cleanup = async () => {
+    await prisma.queueJob.deleteMany({ where: { topic: 'orchestrate.decide',
+      payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: organizationId } } })
     const messages = await prisma.message.findMany({ where: { threadId: thread.id }, select: { id: true } })
     await prisma.queueJob.deleteMany({
       where: { idempotencyKey: { in: messages.map((message) => `run:${message.id}:${agentId}`) } },
@@ -167,6 +169,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
   const world = await seed(prisma)
   try {
     const composed = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'Deploy it', threadId: world.threadId, userId: world.userId,
     })
     assert.equal(composed.kind, 'created')
@@ -174,6 +177,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
     assert.equal((root?.metadata as Record<string, unknown>).authorship, 'person')
 
     const reply = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       alsoSendToChannel: true, authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'and tell the team',
       rootMessageId: root!.id, threadId: world.threadId, userId: world.userId,
     })
@@ -186,6 +190,7 @@ runDatabaseTest('only a composer send is stamped as the person’s own message',
     // The voice hand-off calls the same service without the marker: the text
     // is the voice model's tool call, not something the person typed.
     const handedOff = await createThreadMessage(prisma, {
+      actorContext: world.actor,
       content: 'Remind me tomorrow', threadId: world.threadId, userId: world.userId,
     })
     assert.equal(handedOff.kind, 'created')
