@@ -374,6 +374,7 @@ dbTest('the database rejects an AgentTodo whose organization differs from its ag
 
 dbTest('the database rejects an AgentTodo using a template from another agent', async () => {
   await withDatabase(async (prisma, value) => {
+    const candidateId = randomUUID()
     const template = await prisma.agentTodoTemplate.create({
       data: {
         agentId: value.agentId,
@@ -390,6 +391,7 @@ dbTest('the database rejects an AgentTodo using a template from another agent', 
         prisma.agentTodo.create({
           data: {
             agentId: value.otherAgentId,
+            id: candidateId,
             organizationId: value.organizationId,
             teamId: value.teamId,
             templateId: template.id,
@@ -397,9 +399,11 @@ dbTest('the database rejects an AgentTodo using a template from another agent', 
             title: 'Wrong-agent template instance',
           },
         }),
-      isForeignKeyViolation,
-      'the composite agent/template FK must reject another agent\'s template',
+      (error: unknown) => error instanceof Error
+        && error.message.includes('agent_todo_template_scope_mismatch'),
+      'a template from another agent must be refused by the scope guard',
     )
+    assert.equal(await prisma.agentTodo.findUnique({ where: { id: candidateId } }), null)
   })
 })
 
