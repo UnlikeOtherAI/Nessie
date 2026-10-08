@@ -142,6 +142,7 @@ test('prepared canonical reads bind subject, org, team and epoch and remap local
   const receipt = await prepareUoaEntitlementRead(prisma(), input, transport)
   const consume = { ...transport, preparedUoaRead: receipt }
   await assert.rejects(prepareUoaEntitlementRead(prisma(), input, consume), /CANNOT_BE_RENEWED/)
+  await assert.rejects(prepareUoaEntitlementRead(prisma(), input, Object.create(consume)), /CANNOT_BE_RENEWED/)
   assert.equal((await resolveLiveEntitlements(prisma({ teamIds: ['remapped-team'] }), input, consume)).kind, 'uoa')
   for (const changed of [
     { ...input, organizationId: 'other-local-org' }, { ...input, userId: 'other-user' },
