@@ -89,7 +89,7 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(submit.statusCode, 200, submit.body)
     assert.equal(submit.json().data.state, 'uncertain')
     const recovered = await fixture.app.inject({ method: 'POST',
-      url: `/api/sms/operations/${submit.json().data.operationId}/reconcile`, headers })
+      url: `/api/sms/operations/${submit.json().data.operationId}/reconcile`, headers, payload: {} })
     assert.equal(recovered.statusCode, 200, recovered.body)
     assert.equal(recovered.json().data.state, 'succeeded')
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
