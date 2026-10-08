@@ -112,6 +112,7 @@ export const mapTriggerRecord = (
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
     targetChannelId: string | null
     targetThreadId: string | null
+    scopeProjectId?: string | null
     type: AgentTriggerType
     updatedAt: Date
     workflowInstallationId: string | null
@@ -132,6 +133,7 @@ export const mapTriggerRecord = (
   ...(audience.includeWebhookApiKey
     ? { webhookApiKey: extractWebhookApiKey(trigger.config) }
     : {}),
+  scopeProjectId: trigger.scopeProjectId ?? undefined,
   targetChannelId: trigger.targetChannelId ? parseChannelId(trigger.targetChannelId) : undefined,
   targetThreadId: trigger.targetThreadId ? parseThreadId(trigger.targetThreadId) : undefined,
   lastFiredAt: toTimestamp(trigger.lastFiredAt),

@@ -236,6 +236,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         deps.authSecret,
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
+        selectedTeamIdOf(actorContext.tenant),
         {
           embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
           mode,

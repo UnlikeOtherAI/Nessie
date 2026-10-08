@@ -289,7 +289,9 @@
     "addAgentToPublicChannel": "Ajoutez d’abord cet agent à un canal public du projet",
     "documentChannelHint": "Seuls les canaux publics du projet sont proposés : l’agent examine chaque modification dans un fil ici. Toute personne qui peut lire le canal doit donc aussi pouvoir lire les documents surveillés.",
     "ticketChannelHint": "Seuls les canaux publics du projet sont proposés : chaque ticket a son propre fil de travail ici et toute personne qui peut lire un ticket doit aussi pouvoir l’ouvrir.",
-    "internalEventChannelHint": "Seuls les canaux de projet publics sont listés : l’agent y ouvre un fil pour chaque {{subject}}, et toute personne qui peut lire le canal peut l’ouvrir."
+    "internalEventChannelHint": "Seuls les canaux de projet publics sont listés : l’agent y ouvre un fil pour chaque {{subject}}, et toute personne qui peut lire le canal peut l’ouvrir.",
+    "privateHomeUnavailable": "L’espace privé de l’agent est indisponible",
+    "privateTicketHomeHint": "Le travail se déroule dans votre espace privé de l’agent. Les lecteurs du ticket voient la progression déléguée, pas cette conversation."
   },
   "errors": {
     "nameRequired": "Le nom du déclencheur est obligatoire.",
@@ -758,7 +760,10 @@
     },
     "onAssignment": "Démarrer lorsqu’un ticket est attribué à cet agent",
     "typesTitle": "Types de tickets",
-    "typesHint": "Sans sélection, tous les types de tickets sont inclus."
+    "typesHint": "Sans sélection, tous les types de tickets sont inclus.",
+    "workProject": "Projet de travail",
+    "chooseWorkProject": "Choisir un projet de travail",
+    "privateAssignmentHint": "Le travail commence uniquement lorsqu’une personne affecte explicitement cet agent à un ticket."
   },
   "document": {
     "space": "Espace",

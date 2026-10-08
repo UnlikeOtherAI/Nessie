@@ -1,3 +1,5 @@
+import { projectTicketComments, projectTicketAttachments } from '@nessie/team-admin'
+import { ticketDisplayViewer } from '../../services/ticket-display-viewer.js'
 import { Readable } from 'node:stream'
 
 import { z } from 'zod'
@@ -144,7 +146,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         ...(input.limit ? { limit: input.limit as number } : {}),
       })
       if ('error' in result) return describeWriteFailure(result)
-      return result
+      return { ...result, comments: await projectTicketComments(context.prisma, result.comments,
+        ticketDisplayViewer(context.prisma, context.actorContext)) }
     },
   },
   {
@@ -248,7 +251,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { taskId: task.id },
       )
       if ('error' in result) return describeWriteFailure(result)
-      return result
+      return { ...result, attachments: await projectTicketAttachments(context.prisma, result.attachments,
+        ticketDisplayViewer(context.prisma, context.actorContext)) }
     },
   },
   {
@@ -350,7 +354,9 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         { taskId: task.id },
       )
       if ('error' in listed) return describeWriteFailure(listed)
-      const attachment = listed.attachments.find((candidate) => candidate.id === input.attachmentId)
+      const visibleFiles = await projectTicketAttachments(context.prisma, listed.attachments,
+        ticketDisplayViewer(context.prisma, context.actorContext))
+      const attachment = visibleFiles.find((candidate) => candidate.id === input.attachmentId)
       if (!attachment) return describeWriteFailure({ error: 'ATTACHMENT_NOT_ON_TASK' })
       if (attachment.kind === 'link') {
         return { attachment, note: 'This file is kept by an external system; `downloadPath` is its link.' }

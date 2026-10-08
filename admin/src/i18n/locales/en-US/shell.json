@@ -189,7 +189,9 @@
         "sessionDebug": "Session debug",
         "clientChannels": "Channels",
         "savedReplies": "Saved replies",
-        "customerRecords": "Customer records"
+        "customerRecords": "Customer records",
+        "ourBusinesses": "Our businesses",
+        "phoneNumbers": "Phone numbers"
       }
     }
   },

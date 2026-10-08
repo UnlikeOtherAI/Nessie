@@ -1,4 +1,5 @@
 export type AgentTriggerRecord = {
+  scopeProjectId?: string
   id: string
   agentId?: string
   workflowInstallationId?: string

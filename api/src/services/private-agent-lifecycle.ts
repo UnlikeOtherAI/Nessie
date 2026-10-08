@@ -1,4 +1,6 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { closeTicketWorkSessionsInTransaction, endTicketWork, enqueueTicketWorkSweep } from '@nessie/executor-manage'
+import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 
 /**
@@ -61,6 +63,23 @@ export const pausePrivateAgentsForDeactivatedOwner = async (
       status: 'paused',
     },
   })
+
+  const work = await tx.agentTicketWork.findMany({
+    where: { agentId: { in: agents.map(agent => agent.id) }, organizationId: input.organizationId,
+      status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
+    select: { id: true, taskId: true, triggerId: true, agentId: true,
+      executorId: true, policyId: true, sessionIds: true },
+    orderBy: { taskId: 'asc' },
+  })
+  for (const record of work) {
+    await tx.$queryRaw(Prisma.sql`SELECT "id" FROM "tasks" WHERE "id" = ${record.taskId}::uuid FOR NO KEY UPDATE`)
+    await closeTicketWorkSessionsInTransaction(tx, [record], 'ticket_left_flow', input.actorUserId)
+    await endTicketWork(tx, { work: record, status: 'cancelled', reason: 'left_flow', by: input.actorUserId })
+    await tx.run.updateMany({ where: { ticketWorkId: record.id,
+      status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },
+      data: { cancelRequestedAt: new Date() } })
+  }
+  if (work.length) await enqueueTicketWorkSweep(tx)
 
   // Membership deactivation removes the private agent's only audience. There
   // is therefore no honest user_alert recipient: widening the notification to

@@ -61,6 +61,8 @@ export const TaskRecordSchema = z.object({
   assigneeUserId: UserIdSchema.nullable(),
   assigneeAgentId: AgentIdSchema.nullable(),
   assigneeName: z.string().nullable(),
+  /** The public assignee is the owner of a private worker, rather than the worker's identity. */
+  assigneeDelegated: z.boolean().optional(),
   ownerUserId: UserIdSchema.nullable(),
   ownerName: z.string().nullable(),
   createdByUserId: UserIdSchema.nullable(),

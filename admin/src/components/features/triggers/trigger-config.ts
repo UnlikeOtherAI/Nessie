@@ -144,11 +144,15 @@ export const pinTriggerTarget = (form: TriggerFormState, pin?: TriggerTargetPin)
  */
 export const triggerTargetChannels = (
   channels: readonly ChannelRecord[],
-  agent: Pick<AgentRecord, 'channelIds'> | undefined,
+  agent: Pick<AgentRecord, 'channelIds'> & Partial<Pick<AgentRecord, 'visibility'>> | undefined,
   type: AgentTriggerRecord['type'],
   options: { projectWork?: boolean } = {},
 ): ChannelRecord[] => {
   const bound = new Set(agent?.channelIds ?? [])
+  if (type === 'ticket_changed' && agent?.visibility === 'private') {
+    return channels.filter(channel => bound.has(channel.id) && channel.type === 'dm'
+      && channel.visibility === 'private' && channel.isGroupDm !== true)
+  }
   const projectWork = type === 'ticket_changed' || type === 'document_changed' || options.projectWork === true
   return channels.filter((channel) => bound.has(channel.id) && (!projectWork || isTicketTargetChannel(channel)))
 }
@@ -288,7 +292,8 @@ export const getEditState = (
       typeof config.until === 'string' ? toDatetimeLocalValue(config.until) : '',
     eventNames: toEventNamesValue(config),
     eventFilter: toEventFilterValue(config),
-    ticket: trigger.type === 'ticket_changed' ? ticketStateFromConfig(config) : getDefaultTicketState(),
+    ticket: trigger.type === 'ticket_changed'
+      ? { ...ticketStateFromConfig(config), projectId: trigger.scopeProjectId ?? undefined } : getDefaultTicketState(),
     document: trigger.type === 'document_changed' ? documentStateFromConfig(config) : getDefaultDocumentState(),
     internalEvent: trigger.type === 'event' ? internalEventStateFromConfig(config) : getDefaultInternalEventState(),
   }

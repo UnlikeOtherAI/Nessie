@@ -5,6 +5,8 @@ import type { TaskPriority } from '../../../../facades/tasks/hooks'
 // a dialog is dismissed, so it is what the draft has to hold.
 export type TaskDraft = {
   assignee: AssigneeValue
+  /** Only a deliberate picker action may change a projected private assignment. */
+  assigneeTouched?: boolean
   columnId: string | null
   detail: string
   due: string
@@ -23,3 +25,15 @@ export type TaskDraft = {
 }
 
 export type PatchTaskDraft = (patch: Partial<TaskDraft>) => void
+
+/** Old restored drafts cannot turn a private presentation into an implicit handoff. */
+export const displayedTaskAssignee = (
+  delegated: boolean, baseline: AssigneeValue, draft: Pick<TaskDraft, 'assignee' | 'assigneeTouched'>,
+): AssigneeValue => delegated && draft.assigneeTouched !== true ? baseline : draft.assignee
+
+/** Choosing a human explicitly can hand off work even when that human is its displayed delegate owner. */
+export const taskAssignmentWasEdited = (
+  task: { assigneeDelegated?: boolean; assigneeUserId: string | null; assigneeAgentId: string | null },
+  touched: boolean | undefined, next: { assigneeUserId: string | null; assigneeAgentId: string | null },
+): boolean => task.assigneeDelegated ? touched === true
+  : task.assigneeUserId !== next.assigneeUserId || task.assigneeAgentId !== next.assigneeAgentId

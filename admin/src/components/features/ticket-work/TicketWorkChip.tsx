@@ -7,10 +7,13 @@ import type { TicketWorkChipRecord, TicketWorkHistoryEntry, TicketWorkSkipNotice
 import { useCancelTicketWorkReminder, useTaskTicketWork } from '../../../facades/ticket-work/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { DelegatedTicketIdentity } from '../../shared/DelegatedTicketIdentity'
+import { UserAvatar } from '../../shared/UserAvatar'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import {
   refusedReentryOf,
   TICKET_WORK_STATUS_DOT,
+  ticketWorkStatusLabel,
   ticketSkipSentence,
   ticketWorkHeadline,
   ticketWorkHistoryLine,
@@ -154,7 +157,10 @@ const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
       <ol className="mt-1.5 grid gap-1 border-l border-[color:var(--sep)] pl-3">
         {history.map((entry) => (
           <li className="break-words" data-work-event={entry.eventType} key={entry.id}>
-            {ticketWorkHistoryLine(entry)}
+            {entry.delegatedOwner || entry.byDelegatedOwner ? (
+              <DelegatedTicketIdentity owner={(entry.delegatedOwner ?? entry.byDelegatedOwner)!}
+                label={ticketWorkHistoryLine(entry, true)}>{ticketWorkHistoryLine(entry)}</DelegatedTicketIdentity>
+            ) : ticketWorkHistoryLine(entry)}
           </li>
         ))}
       </ol>
@@ -162,18 +168,35 @@ const WorkHistory = ({ history }: { history: TicketWorkHistoryEntry[] }) => {
   )
 }
 
+const DelegatedWorkAvatar = ({ owner }: { owner: import('@nessie/schemas').DelegatedTicketOwner }) => {
+  const { token } = useAuthSession()
+  const { t: commonT } = useTranslation('common')
+  return <UserAvatar userId={owner.userId} displayName={owner.name ?? commonT('delegatedTicket.formerMember')}
+    size={24} token={token} />
+}
+
 export const TicketWorkChip = ({ taskId }: { taskId: string }) => {
   const { t } = useTranslation('triggers')
   const { data } = useTaskTicketWork(taskId)
   const records = data?.records ?? []
+  const delegated = data?.delegated ?? []
   const lastSkip = data?.lastSkip ?? null
   const history = data?.history ?? []
   const canCancelReminder = data?.viewerCanEditBoard === true
   // A refused move back is said on the parked work's own row, not twice.
   const skipOnRow = records.some((record) => refusedReentryOf(record, lastSkip) !== null)
-  if (records.length === 0 && !lastSkip && history.length === 0) return null
+  if (records.length === 0 && delegated.length === 0 && !lastSkip && history.length === 0) return null
   return (
     <section aria-label={t('ticket.workUi.ariaLabel')} className="grid gap-2">
+      {delegated.map((record, index) => (
+        <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[color:var(--sep)] px-3 py-2"
+          data-testid="delegated-ticket-work" key={`${record.owner.userId}:${index}`}>
+          <DelegatedWorkAvatar owner={record.owner} />
+          <div className="min-w-0 break-words text-sm">
+            <DelegatedTicketIdentity owner={record.owner} /> · {ticketWorkStatusLabel(record.status)}
+          </div>
+        </div>
+      ))}
       {records.map((record) => (
         <WorkRow
           canCancelReminder={canCancelReminder}

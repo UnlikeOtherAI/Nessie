@@ -1,3 +1,5 @@
+import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
+import { assertPrivateTicketMoveColumn, privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { boardColumnDisplayName } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -7,6 +9,7 @@ import {
   listBoards,
   listTaskFieldDefinitions,
   listProjectTasks,
+  getProjectTask,
   createBoardSourceWriteBack,
   moveProjectTaskToColumn,
   setProjectTaskIteration,
@@ -51,7 +54,6 @@ import {
   projectTicketFor,
   recordProjectRead,
   result,
-  ticketLine,
   ticketProjectIdFor,
 } from './ticket-context.js'
 
@@ -85,10 +87,12 @@ export const runTicketListTool = async (
   const args = { ...parsed, projectId: ticketProjectIdFor(context, parsed.projectId) }
   const member = await resolveTicketMember(context)
   await projectFor(context, member, args.projectId)
-  const tickets = await listProjectTasks(context.prisma, member.organizationId, {
-    projectId: args.projectId,
-    status: args.status,
-  })
+  const privateWork = await privateTicketAuthorityFor(context)
+  const ownTicket = privateWork
+    ? await getProjectTask(context.prisma, privateWork.taskId, member.organizationId) : null
+  const tickets = privateWork
+    ? (ownTicket && (!args.status || ownTicket.status === args.status) ? [ownTicket] : [])
+    : await listProjectTasks(context.prisma, member.organizationId, { projectId: args.projectId, status: args.status })
   const readableTickets = await Promise.all(tickets.map(async (ticket) => ({
     readable: await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null),
     ticket,
@@ -98,7 +102,7 @@ export const runTicketListTool = async (
     .filter(({ readable }) => readable)
     .map(({ ticket }) => ticket)
   const output = visibleTickets.length
-    ? `Tickets (${visibleTickets.length})\n${visibleTickets.map(ticketLine).join('\n')}`
+    ? `Tickets (${visibleTickets.length})\n${(await ticketLinesFor(context, member, visibleTickets)).join('\n')}`
     : 'No tickets in this project.'
   // Presenting is a second, visible act: the model reads the same list either
   // way, and a card appears only because it asked for one.
@@ -127,7 +131,7 @@ export const runTicketReadTool = async (
     'ticket_read',
     `ticketId=${ticketId}`,
     [
-      ticketLine(ticket),
+      await ticketLineFor(context, member, ticket),
       // A type is its board's, like a label: ticket_board_read lists that board's.
       ticketTypeLine(ticket),
       ...(await ticketEpicLines(context, member, ticket)),
@@ -158,10 +162,10 @@ export const runTicketBoardReadTool = async (
   const projectId = ticketProjectIdFor(context, BoardInput.parse(input).projectId)
   const member = await resolveTicketMember(context)
   await projectFor(context, member, projectId)
-  const boards = await withBoardTypes(context.prisma, await listBoards(context.prisma, {
-    id: projectId,
-    organizationId: member.organizationId,
-  }))
+  const privateWork = await privateTicketAuthorityFor(context)
+  const availableBoards = await listBoards(context.prisma, { id: projectId, organizationId: member.organizationId })
+  const boards = await withBoardTypes(context.prisma,
+    privateWork ? availableBoards.filter(board => board.id === privateWork.boardId) : availableBoards)
   recordProjectRead(context, member, projectId)
   const output = boards.length
     ? boards
@@ -255,7 +259,7 @@ export const runTicketCreateTool = async (
   return result(
     'ticket_create',
     `projectId=${args.projectId} title="${args.title}"`,
-    `Created ticket\n${ticketLine(created)}`,
+    `Created ticket\n${await ticketLineFor(context, member, created)}`,
   )
 }
 
@@ -335,7 +339,7 @@ export const runTicketUpdateTool = async (
     }
     throw new Error('Ticket not found.')
   }
-  return result('ticket_update', `ticketId=${ticketId}`, `Updated ticket\n${ticketLine(updated)}`)
+  return result('ticket_update', `ticketId=${ticketId}`, `Updated ticket\n${await ticketLineFor(context, member, updated)}`)
 }
 
 const FieldsInput = z.object({ projectId: IdSchema })
@@ -406,7 +410,7 @@ export const runTicketAssignTool = async (
   return result(
     'ticket_assign',
     `ticketId=${args.ticketId}`,
-    `Assigned ticket\n${ticketLine(assigned)}`,
+    `Assigned ticket\n${await ticketLineFor(context, member, assigned)}`,
   )
 }
 
@@ -421,6 +425,7 @@ export const runTicketMoveTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = MoveInput.parse(input)
+  await assertPrivateTicketMoveColumn(context, args.columnId)
   const member = await resolveTicketMember(context)
   await projectTicketFor(context, member, args.ticketId)
   const moved = await moveProjectTaskToColumn(
@@ -446,11 +451,9 @@ export const runTicketMoveTool = async (
     }
     throw new Error('Ticket not found.')
   }
-  return result(
-    'ticket_move',
+  return result('ticket_move',
     `ticketId=${args.ticketId} columnId=${args.columnId}`,
-    // An epic and its tickets share a board, so a ticket moved to another one left its epic.
-    `Moved ticket\n${ticketLine(moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
+    `Moved ticket\n${await ticketLineFor(context, member, moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
   )
 }
 
@@ -477,7 +480,7 @@ export const runTicketTransitionTool = async (
   return result(
     'ticket_transition',
     `ticketId=${args.ticketId} status=${args.status}`,
-    `Changed ticket status\n${ticketLine(changed)}`,
+    `Changed ticket status\n${await ticketLineFor(context, member, changed)}`,
   )
 }
 
@@ -504,7 +507,7 @@ export const runTicketIterationSetTool = async (
   return result(
     'ticket_iteration_set',
     `ticketId=${args.ticketId}`,
-    `Updated ticket iteration\n${ticketLine(updated)}`,
+    `Updated ticket iteration\n${await ticketLineFor(context, member, updated)}`,
   )
 }
 

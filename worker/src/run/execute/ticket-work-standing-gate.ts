@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { resolvePrivateTicketWorkAuthority, BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
@@ -26,7 +26,7 @@ import type { RunContext } from './types.js'
  * machine again this turn.
  */
 
-export type TicketWorkScope = { standing: boolean; taskId: string }
+export type TicketWorkScope = { standing: boolean; taskId: string; privateAuthority?: boolean }
 
 /** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
@@ -65,12 +65,18 @@ export const prepareTicketWorkRun = async (
     threadId: context.run.threadId,
   })
   if (!ticketWork) return null
+  const privateAuthority = context.agent.visibility === 'private'
+  if (privateAuthority && !await resolvePrivateTicketWorkAuthority(prisma, {
+    organizationId: context.channel.organizationId, agentId: context.agent.id,
+    runId: context.run.id, threadId: context.run.threadId, ticketWorkId: ticketWork.workId,
+    taskId: ticketWork.taskId, mode: 'read',
+  })) throw new Error('Private ticket work authority is no longer live.')
   context.ticketWorkMachine = await bindTicketWorkMachine(prisma, {
     job: payload, runId: context.run.id, workId: ticketWork.workId,
   })
   context.ticketWorkScope = {
     standing: context.ticketWorkMachine.bound || ticketWork.heldSessions,
-    taskId: ticketWork.taskId,
+    taskId: ticketWork.taskId, privateAuthority,
   }
   if (ticketWork.heldSessions) context.consumedSources.addHostOutputScope(launchConversationScope(context.channel.id))
   return ticketWork

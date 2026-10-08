@@ -91,7 +91,7 @@ export const resolvePrivateTicketWorkAuthority = async (
   const work = run ? await prisma.agentTicketWork.findFirst({
     where: { id: input.ticketWorkId, organizationId: input.organizationId, agentId: input.agentId,
       taskId: input.taskId, threadId: input.threadId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
-      task: { archivedAt: null, assigneeAgentId: input.agentId },
+      task: { organizationId: input.organizationId, archivedAt: null, assigneeAgentId: input.agentId },
       trigger: { agentId: input.agentId, type: 'ticket_changed', enabled: true, status: 'active' } },
     select: { projectId: true, triggerId: true,
       task: { select: { projectId: true, boardId: true } },
@@ -99,11 +99,15 @@ export const resolvePrivateTicketWorkAuthority = async (
       trigger: { select: { scopeBoardId: true, scopeProjectId: true, targetChannelId: true } } },
   }) : null
   if (!work?.trigger || !work.triggerId || run?.triggerId !== work.triggerId
-    || !work.task.boardId || work.task.projectId !== work.projectId
-    || work.trigger.scopeBoardId !== work.task.boardId || work.trigger.scopeProjectId !== work.projectId
+    || !work.trigger.scopeBoardId || work.task.projectId !== work.projectId
+    || work.trigger.scopeProjectId !== work.projectId
     || work.trigger.targetChannelId !== work.thread.channelId) return null
+  // Task.boardId null is the canonical default home, never a secondary pin.
+  const home = await prisma.board.findFirst({ where: { projectId: work.projectId,
+    ...(work.task.boardId ? { id: work.task.boardId } : { isDefault: true }) }, select: { id: true } })
+  if (home?.id !== work.trigger.scopeBoardId) return null
   const authority = await resolvePrivateTicketBoardAuthority(prisma, {
-    organizationId: input.organizationId, agentId: input.agentId, boardId: work.task.boardId,
+    organizationId: input.organizationId, agentId: input.agentId, boardId: home.id,
     targetChannelId: work.thread.channelId,
   }, deps)
   return authority?.projectId === work.projectId ? { ...authority, taskId: input.taskId,

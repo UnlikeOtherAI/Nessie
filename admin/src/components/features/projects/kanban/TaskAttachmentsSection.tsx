@@ -18,6 +18,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { canViewAttachment, useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { AgentAvatar } from '../../../shared/AgentAvatar'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
+import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { iconForFilename } from '../../../shared/file-icons'
 import { actorKindWord, useActorNames } from '../../../shared/ActorName'
@@ -162,6 +163,11 @@ export const TaskAttachmentsSection = ({ canEdit, externalLink, taskId }: {
   }
 
   const remover = (removal: NonNullable<TaskAttachmentRecord['removed']>) => {
+    if (removal.delegatedOwner) return <span className="inline-flex items-center gap-1.5">
+      <UserAvatar displayName={removal.delegatedOwner.name ?? t('attachments.someone')} size={16}
+        token={token} userId={removal.delegatedOwner.userId} />
+      <DelegatedTicketIdentity owner={removal.delegatedOwner} interactive={false} />
+    </span>
     if (removal.byUserId) {
       const actor = resolveActor('user', removal.byUserId)
       return (

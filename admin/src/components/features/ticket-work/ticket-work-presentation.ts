@@ -1,3 +1,4 @@
+import { delegatedTicketName, delegatedTicketAccessibleName } from '../../shared/delegated-ticket-presentation'
 import {
   TICKET_WORK_LIVE_STATUSES,
   TicketTriggerBindingRefusalPayloadSchema,
@@ -170,10 +171,15 @@ const historyPhrase = (entry: TicketWorkHistoryEntry): string => {
 }
 
 /** One row of the chip's history. */
-export const ticketWorkHistoryLine = (entry: TicketWorkHistoryEntry): string => ui('history.line', {
+export const ticketWorkHistoryLine = (entry: TicketWorkHistoryEntry, accessible = false): string => ui('history.line', {
   time: day(entry.at),
-  what: `${entry.agentName} ${historyPhrase(entry)}`,
-  by: entry.byName ? ui('history.by', { name: entry.byName }) : '',
+  what: `${entry.delegatedOwner
+    ? (accessible ? delegatedTicketAccessibleName : delegatedTicketName)(entry.delegatedOwner)
+    : entry.agentName} ${historyPhrase(entry)}`,
+  by: entry.byName ? ui('history.by', {
+    name: entry.byDelegatedOwner
+      ? (accessible ? delegatedTicketAccessibleName : delegatedTicketName)(entry.byDelegatedOwner) : entry.byName,
+  }) : '',
 })
 
 /** "Last woken 14:32 by a comment · wake 3 of 30" */

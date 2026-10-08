@@ -22,6 +22,8 @@ export type TicketInstructionSection = 'general'
 
 export type TicketTriggerFormState = {
   boardId: string
+  /** Draft-only project choice; the server derives authority from boardId. */
+  projectId?: string
   pickupColumnIds: string[]
   assignOnPickup: boolean
   followKinds: TicketFollowKind[]

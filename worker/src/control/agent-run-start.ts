@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import {
   GoalMetadataSchema,
+  TICKET_WORK_PURPOSE,
   parseAgentId,
   parseChannelId,
   parseOrganizationId,
@@ -109,12 +110,20 @@ export const startAgentRun = async (
   },
 ): Promise<{ runId: string; taskId: string }> => {
   const goalWork = input.actorContext.actionContext.ticketWorkId
-    ? await tx.agentTicketWork.findUnique({ where: { id: input.actorContext.actionContext.ticketWorkId },
+    ? await tx.agentTicketWork.findFirst({ where: { id: input.actorContext.actionContext.ticketWorkId,
+        agentId: input.agentId, threadId: input.threadId, organizationId: input.organizationId,
+        triggerId: input.triggerId },
         select: { id: true, goalRevision: true, goalMetadata: true } }) : null
+  const ticketWorkRun = input.actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
+  if (ticketWorkRun && (!goalWork || input.actorContext.actor.actorType !== 'agent'
+    || input.actorContext.actor.actorId !== input.agentId || input.actorContext.actionContext.effectiveUserId)) {
+    throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
+  }
   const goal = goalWork?.goalMetadata ? GoalMetadataSchema.parse(goalWork.goalMetadata) : null
   const run = await tx.run.create({
     data: {
       agentId: input.agentId,
+      ...(ticketWorkRun && goalWork ? { ticketWorkId: goalWork.id } : {}),
       ...(goal && goalWork ? { goalOwnerKind: 'ticket_work', goalOwnerId: goalWork.id,
         goalRevision: goalWork.goalRevision, goalBudgetRootRunId: goal.budgetRootRunId } : {}),
       ...(input.principalUserId ? { principalUserId: input.principalUserId } : {}),
