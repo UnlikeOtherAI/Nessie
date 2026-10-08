@@ -268,6 +268,17 @@ housekeeping bounds is replay cost and index staleness, never history.
 - **Search is stale between versions**, bounded by those two triggers. The
   pane's find and `sheet_find` read the live model, so a person never sees the
   stale projection; retrieval can.
+- The write door stores the saving request's scoped inference origin on the
+  spreadsheet head in the same transaction as its new sequence. The snapshot
+  reads that origin and the workbook under one page lock, then gives it to the
+  shared version-indexing hook. Background compaction therefore uses the
+  author who saved those bytes, even when another person or a worker takes the
+  snapshot later. A write without admitted UOA identity clears the preceding
+  origin; missing or legacy origins do not authorize a paid embed. An import
+  carries its staged author's origin to the parsed head only after checking
+  the actor, while an unattended engine migration clears it. Indexing still
+  checks the saved page's current team and the normal admission/revocation
+  path before calling a provider; the stored claim is never a credential.
 - `worker/src/control/spreadsheet-sweeps.ts` runs three bounded passes under one
   `withSweepLock` tick every 60 s, each isolating its errors per page:
   **idle compaction** (enqueues `spreadsheet.compact`, keyed by head seq, not by

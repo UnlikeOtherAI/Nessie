@@ -5,6 +5,7 @@ import {
   type SpreadsheetBatchSummary,
 } from '@nessie/schemas'
 import type { SpreadsheetEngineModel } from '@nessie/spreadsheet'
+import type { LedgerAttribution } from '@nessie/runtime'
 
 import { batchRejected, spreadsheetNotFound, structuralConflict, tooLarge } from './errors.js'
 import { applyDiffs, isEmptyDiffPayload, type SpreadsheetWorkbook } from './engine.js'
@@ -17,6 +18,7 @@ import {
   sheetNamesOf,
 } from './head.js'
 import { remapFiltersForBatch } from './filter-model.js'
+import { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
 import {
   toAppliedBatch,
   type SpreadsheetBatchRow,
@@ -61,6 +63,7 @@ export type CommitBatchInput = {
   pageId: string
   clientOpId: string
   actor: SpreadsheetWriteActor
+  attribution?: LedgerAttribution
   source: SpreadsheetBatchSource
 }
 
@@ -256,10 +259,20 @@ export const commitSpreadsheetBatch = async (
     })
 
     const snapshotBytes = hotSnapshotDue(head, seq) ? workbook.model.toBytes() : null
+    const page = await tx.knowledgePage.update({
+      where: { id: input.pageId },
+      data: { revision: { increment: 1 } },
+      select: { organizationId: true, projectId: true, teamId: true },
+    })
+    const origin = captureSpreadsheetInferenceOrigin({
+      attribution: input.attribution, actor: input.actor, page, seq,
+    })
     await tx.spreadsheetHead.update({
       where: { pageId: input.pageId },
       data: {
         headSeq: BigInt(seq),
+        // A write without admission clears the old writer's authority too.
+        inferenceOrigin: origin ? origin as Prisma.InputJsonValue : Prisma.DbNull,
         sheetNames,
         filters: remapFiltersForBatch(head.filters, effective) as Prisma.InputJsonValue,
         batchesSinceSnapshot: { increment: 1 },
@@ -268,12 +281,6 @@ export const commitSpreadsheetBatch = async (
           ? { hotSnapshot: Buffer.from(snapshotBytes), hotSnapshotSeq: BigInt(seq) }
           : {}),
       },
-    })
-
-    const page = await tx.knowledgePage.update({
-      where: { id: input.pageId },
-      data: { revision: { increment: 1 } },
-      select: { projectId: true, teamId: true },
     })
 
     if (deps.writeAudit) {

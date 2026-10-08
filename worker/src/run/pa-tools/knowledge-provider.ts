@@ -70,7 +70,7 @@ export const createWorkerKnowledgeProvider = (
       return opened?.stream ?? null
     },
     onVersionChunksReplaced: async (tx, event) => {
-      const origin = buildOrigin(context)
+      const origin = event.inferenceOrigin ?? buildOrigin(context)
       if (!origin) {
         throw new Error(
           'KNOWLEDGE_INFERENCE_ORIGIN_REQUIRED: '

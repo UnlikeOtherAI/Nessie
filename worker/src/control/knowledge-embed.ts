@@ -171,6 +171,9 @@ export const executeKnowledgeEmbedJob = async (
   if (!page) {
     return
   }
+  if (page.teamId !== origin.teamId) {
+    throw new Error('Knowledge embedding origin does not match the saved page team')
+  }
 
   await copySameHashEmbeddings(
     deps.prisma,

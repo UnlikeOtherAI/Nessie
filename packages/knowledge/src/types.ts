@@ -1,5 +1,6 @@
 import type {
   KnowledgeIndexingState,
+  KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
 
@@ -352,6 +353,8 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
+  inferenceOrigin?: KnowledgeInferenceOrigin
   organizationId: string
   pageId: string
   attachmentId: string

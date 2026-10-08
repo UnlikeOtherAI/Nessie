@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 
 import type { MarkdownAttachmentReader } from './markdown-projection.js'
 
@@ -11,6 +12,7 @@ import type { MarkdownAttachmentReader } from './markdown-projection.js'
  */
 
 export type KnowledgeVersionIndexedEvent = {
+  inferenceOrigin?: KnowledgeInferenceOrigin
   organizationId: string
   pageId: string
   versionId: string

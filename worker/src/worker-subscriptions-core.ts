@@ -1,9 +1,7 @@
+import { registerContentIndexingSubscriptions } from './worker-subscriptions-content-indexing.js'
 import { GOAL_DISPATCH_TOPIC } from '@nessie/team-admin'
 import { dispatchGoalContinuation } from './run/outcome-jobs/goal-dispatch.js'
-import { enqueueQueueJob, withSweepLock } from '@nessie/db'
 import {
-  AttachmentThumbnailJobPayloadSchema,
-  ATTACHMENT_THUMBNAIL_TOPIC,
   AttentionDispatchJobPayloadSchema,
   AUTOMATIC_MEMBERSHIP_PROVISION_TOPIC,
   AUTOMATIC_MEMBERSHIP_RECONCILE_TOPIC,
@@ -15,26 +13,10 @@ import {
   BudgetAlertDispatchJobPayloadSchema,
   CallRingCancelJobPayloadSchema,
   CallRingDispatchJobPayloadSchema,
-  COMMS_CONTACT_JUDGE_TOPIC,
-  COMMS_CONTACT_NAME_EMBED_TOPIC,
-  CommsContactJudgeJobPayloadSchema,
-  CommsContactNameEmbedJobPayloadSchema,
-  CONVERSATION_TITLE_TOPIC,
-  ConversationTitleJobPayloadSchema,
   DEEPSIGNAL_INSIGHT_FANOUT_TOPIC,
   DeepSignalInsightFanoutJobPayloadSchema,
   ExecutionEnvironmentAllocateJobPayloadSchema,
   ExecutionEnvironmentTerminateJobPayloadSchema,
-  KNOWLEDGE_EMBED_TOPIC,
-  KNOWLEDGE_EXTRACT_TOPIC,
-  KNOWLEDGE_TRANSFER_TOPIC,
-  KnowledgeTransferJobPayloadSchema,
-  KnowledgeEmbedJobPayloadSchema,
-  KnowledgeExtractJobPayloadSchema,
-  MESSAGE_EMBED_TOPIC,
-  MessageEmbedJobPayloadSchema,
-  TASK_EMBED_TOPIC,
-  TaskEmbedJobPayloadSchema,
   OrchestrateDecideJobPayloadSchema,
   PushDispatchJobPayloadSchema,
   AnnouncementReminderJobPayloadSchema,
@@ -59,18 +41,9 @@ import { refreshDashboardDataSource } from './control/dashboard-refresh.js'
 import { runDeepSignalInsightFanout } from './control/deepsignal-insight.js'
 import { MEMORY_CONSOLIDATION_TOPIC } from './run/memory-consolidation.js'
 import { allocateExecutionEnvironmentInstance, terminateExecutionEnvironmentInstance } from './control/execution.js'
-import { executeAttachmentThumbnailJob } from './control/attachment-thumbnail.js'
 import { executeAutomaticMembershipProvisionJob } from './control/automatic-membership/provision.js'
 import { executeAutomaticMembershipReconcileJob } from './control/automatic-membership/reconcile.js'
 import { executeAutomaticMembershipRevalidateJob } from './control/automatic-membership/revalidate.js'
-import { executeKnowledgeEmbedJob } from './control/knowledge-embed.js'
-import { executeKnowledgeExtractJob } from './control/knowledge-extract.js'
-import { executeKnowledgeTransferJob } from './control/knowledge-transfer.js'
-import { executeMessageEmbedJob } from './control/message-embed.js'
-import { executeConversationTitleJob } from './control/conversation-title.js'
-import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
-import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
-import { executeTaskEmbedJob } from './control/task-embed.js'
 import { handlePushDispatch } from './control/push-dispatch.js'
 import { handleAnnouncementReminders } from './control/announcement-reminders.js'
 import { handleBudgetAlertDispatch } from './control/budget-alert-dispatch.js'
@@ -90,32 +63,6 @@ import { executeOrchestrateDecideJob } from './run/orchestrate.js'
 import { executeExecutorCommandJob, subscribeExecutorCommandLanes } from './control/executor-commands.js'
 import { handleCallRingDispatch, handleCallRingCancel } from './control/call-ring-dispatch.js'
 import { handleCallRingTimeout } from './control/call-lifecycle.js'
-import {
-  SPREADSHEET_COMPACT_TOPIC,
-  SpreadsheetCompactJobPayloadSchema,
-  executeSpreadsheetCompactJob,
-} from './control/spreadsheet-compact.js'
-import {
-  SPREADSHEET_IMPORT_TOPIC,
-  SpreadsheetImportJobPayloadSchema,
-  executeSpreadsheetImportJob,
-} from './control/spreadsheet-import.js'
-import {
-  SPREADSHEET_ENGINE_MIGRATE_TOPIC,
-  SPREADSHEET_SWEEP_INTERVAL_MS,
-  SPREADSHEET_SWEEP_LOCK,
-  SpreadsheetEngineMigrateJobPayloadSchema,
-  executeSpreadsheetEngineMigrateJob,
-  pruneSpreadsheetOpBatches,
-  sweepIdleSpreadsheets,
-  sweepStaleSpreadsheetEngines,
-} from './control/spreadsheet-sweeps.js'
-import {
-  createNativeKnowledgeProvider,
-  createSpreadsheetModelCache,
-  knowledgeEmbeddingJobKey,
-  resolvePersistedKnowledgeOrigin,
-} from '@nessie/knowledge'
 import type { WorkerCoreSubscriptionDeps } from './worker-runtime-types.js'
 import { registerTaskSetWorker } from './task-sets/register.js'
 export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps): boolean => {
@@ -299,7 +246,6 @@ subscribe(
   },
   { signal: abortSignal },
 )
-
 subscribe(
   'attention.dispatch',
   async (job) => {
@@ -379,7 +325,6 @@ subscribe(
   },
   { signal: abortSignal },
 )
-
 subscribe(
   'workflow.run.failure-dispatch',
   async (job) => {
@@ -395,7 +340,6 @@ subscribe(
   },
   { signal: abortSignal },
 )
-
 subscribe(
   MEMORY_CONSOLIDATION_TOPIC,
   async (job) => {
@@ -416,201 +360,9 @@ subscribe(
   { signal: abortSignal },
 )
 
-// One model cache for this process, shared by both spreadsheet jobs: closure
-// state of this registration, never module scope. A busy page compacted twice
-// in a minute is loaded once.
-const spreadsheetCache = createSpreadsheetModelCache()
-const spreadsheetProvider = createNativeKnowledgeProvider(prisma, {
-  readMarkdownAttachment: async (attachmentId, organizationId) =>
-    (await fileService.openStream(attachmentId, organizationId))?.stream ?? null,
-  // The same indexing seam the api wires, so a version this process writes is
-  // embedded like every other one. Without it a compacted or imported
-  // spreadsheet would be chunked and then never searchable — the chunks land,
-  // the embeddings never do, and nothing says so.
-  //
-  // Enqueued inside the save transaction: the job becomes visible only when
-  // the version and its chunk rows commit. A version whose page has no team
-  // has no resolvable origin and is skipped rather than failing the save —
-  // exactly what the markdown backfill does with the same case.
-  onVersionChunksReplaced: async (tx, event) => {
-    const origin = await resolvePersistedKnowledgeOrigin(tx, {
-      organizationId: event.organizationId,
-      pageId: event.pageId,
-      systemComponent: 'spreadsheet-indexer',
-      versionId: event.versionId,
-    })
-    if (!origin) return
-    await enqueueQueueJob(tx, {
-      idempotencyKey: knowledgeEmbeddingJobKey(
-        event.pageId,
-        event.versionId,
-        modelClient?.embeddingModel ?? 'unresolved',
-      ),
-      payload: { ...event, origin },
-      topic: KNOWLEDGE_EMBED_TOPIC,
-    })
-  },
-})
-const spreadsheetDeps = {
-  prisma,
-  fileService,
-  cache: spreadsheetCache,
-  realtime: realtimeTransport,
-  createPage: spreadsheetProvider.createPage,
-  addFileVersion: spreadsheetProvider.addFileVersion,
-}
-
-subscribe(
-  SPREADSHEET_IMPORT_TOPIC,
-  async (job) => {
-    await executeSpreadsheetImportJob(
-      spreadsheetDeps,
-      SpreadsheetImportJobPayloadSchema.parse(job.payload),
-    )
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  SPREADSHEET_COMPACT_TOPIC,
-  async (job) => {
-    await executeSpreadsheetCompactJob(
-      spreadsheetDeps,
-      SpreadsheetCompactJobPayloadSchema.parse(job.payload),
-    )
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  SPREADSHEET_ENGINE_MIGRATE_TOPIC,
-  async (job) => {
-    await executeSpreadsheetEngineMigrateJob(
-      spreadsheetDeps,
-      SpreadsheetEngineMigrateJobPayloadSchema.parse(job.payload),
-    )
-  },
-  { signal: abortSignal },
-)
-
-// The spreadsheet sweeps live here rather than in `worker-sweeps.ts` because
-// this is where the spreadsheet deps are: the model cache, the file service
-// and the knowledge provider are closure state of *this* registration, and a
-// second copy of them in the sweep module would be a second cache.
-//
-// One indivisible bounded pass per tick, so the primitive is `withSweepLock`
-// (horizontal-scaling invariant 2). The three sweeps are awaited in sequence
-// and each one catches its own failure, so a database error in the prune does
-// not stop the engine migration behind it.
-let spreadsheetSweepInFlight = false
-const spreadsheetSweepInterval = setInterval(() => {
-  if (spreadsheetSweepInFlight || abortSignal.aborted) return
-  spreadsheetSweepInFlight = true
-  void withSweepLock(pool, SPREADSHEET_SWEEP_LOCK, async () => {
-    for (const [label, run] of [
-      ['idle-compact', () => sweepIdleSpreadsheets(prisma)],
-      ['prune', () => pruneSpreadsheetOpBatches(prisma)],
-      ['engine-migrate', () => sweepStaleSpreadsheetEngines(prisma)],
-    ] as const) {
-      try {
-        await run()
-      } catch (error) {
-        console.error(`[worker.spreadsheet-sweeps] ${label} failed`, error)
-      }
-    }
-  })
-    .catch((error: unknown) => {
-      console.error('[worker.spreadsheet-sweeps] failed', error)
-    })
-    .finally(() => {
-      spreadsheetSweepInFlight = false
-    })
-}, SPREADSHEET_SWEEP_INTERVAL_MS)
-abortSignal.addEventListener('abort', () => clearInterval(spreadsheetSweepInterval), { once: true })
-subscribe(
-  KNOWLEDGE_EMBED_TOPIC,
-  async (job) => {
-    const payload = KnowledgeEmbedJobPayloadSchema.parse(job.payload)
-    await executeKnowledgeEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  KNOWLEDGE_EXTRACT_TOPIC,
-  async (job) => {
-    const payload = KnowledgeExtractJobPayloadSchema.parse(job.payload)
-    await executeKnowledgeExtractJob({ fileService, modelClient, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-// Subscribed before anything enqueues it, so the consumer side is deployed
-// first: a job on a topic no replica has claimed sits in the queue, but a
-// payload shape a running replica cannot parse fails the job.
-subscribe(
-  KNOWLEDGE_TRANSFER_TOPIC,
-  async (job) => {
-    const payload = KnowledgeTransferJobPayloadSchema.parse(job.payload)
-    await executeKnowledgeTransferJob({ fileService, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  MESSAGE_EMBED_TOPIC,
-  async (job) => {
-    const payload = MessageEmbedJobPayloadSchema.parse(job.payload)
-    await executeMessageEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-// A conversation's short title, enqueued with the first message that named it.
-subscribe(
-  CONVERSATION_TITLE_TOPIC,
-  async (job) => {
-    const payload = ConversationTitleJobPayloadSchema.parse(job.payload)
-    await executeConversationTitleJob(
-      { ledgerSigningConfigured, modelClient, prisma, realtime: realtimeTransport },
-      payload,
-    )
-  },
-  { signal: abortSignal },
-)
-// A contact identity's sender name, then the model-judged shortlist it opens
-// (docs/plans/2026-09-28-comms/contact-identities/suggestions.md §6).
-subscribe(
-  COMMS_CONTACT_NAME_EMBED_TOPIC,
-  async (job) => {
-    const payload = CommsContactNameEmbedJobPayloadSchema.parse(job.payload)
-    await executeCommsContactNameEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  COMMS_CONTACT_JUDGE_TOPIC,
-  async (job) => {
-    const payload = CommsContactJudgeJobPayloadSchema.parse(job.payload)
-    await executeCommsContactJudgeJob({ ledgerIdentity, ledgerSigningConfigured, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  TASK_EMBED_TOPIC,
-  async (job) => {
-    const payload = TaskEmbedJobPayloadSchema.parse(job.payload)
-    await executeTaskEmbedJob({ ledgerSigningConfigured, modelClient, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-subscribe(
-  ATTACHMENT_THUMBNAIL_TOPIC,
-  async (job) => {
-    const payload = AttachmentThumbnailJobPayloadSchema.parse(job.payload)
-    await executeAttachmentThumbnailJob({ fileService, prisma }, payload)
-  },
-  { signal: abortSignal },
-)
-// Automatic team access after sign-in
-// (docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md).
-// The instance flag reaches every handler and the sweep, so switching it off
-// stops provisioning on rules that already exist — the routes alone cannot,
-// because they 404 when it is off and take the emergency stop with them.
+registerContentIndexingSubscriptions(deps, ledgerSigningConfigured)
+// Automatic team access: the same enablement flag reaches handlers and sweeps.
+// docs/plans/2026-09-04-automatic-team-membership-by-verified-domain.md
 const automaticMembershipEnabled = config.automaticMembership.enabled
 subscribe(
   AUTOMATIC_MEMBERSHIP_PROVISION_TOPIC,
