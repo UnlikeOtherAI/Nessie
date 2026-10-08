@@ -660,14 +660,13 @@ pointing at the older completed instance. Terminal cleanup releases unfinished
 work to `open`; a later run must claim it before writing its progress.
 
 
-Model-authored private standalone checklist titles/steps, step notes and a
-step's progress `unit` use the same intrinsic owner/home source predicate as
-personal templates. This prevents foreign-source text from becoming an
-owner-stamped fact on a later run. Existing same-principal template/to-do
-claims, status updates and progress counts (`done`, `total`, `failed` — a
-structural fact, not words) without a note or unit remain available after
-other reads. The step-update schema has no title/instruction editing or other
-free-text write surface.
+Model-authored private standalone checklist titles/steps, step notes and
+non-null progress measurements use the same intrinsic owner/home source
+predicate as personal templates. This prevents foreign-source text or numbers
+from becoming an owner-stamped fact on a later run. Existing same-principal
+template/to-do claims, status-only updates and explicit measurement clearing
+remain available after other reads. The step-update schema has no
+title/instruction editing or other free-text write surface.
 
 When a private home run is offered any checklist write tool, automatic thought
 recall admits only that same intrinsic owner/home lineage, including its

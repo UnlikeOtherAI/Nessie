@@ -91,7 +91,7 @@ const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
   return scope
 }
 
-const assertPrivateTodoTextSources = (
+const assertTodoPayloadSources = (
   context: BuiltinToolRuntimeContext,
   scope: ReturnType<typeof todoScopeForTool>,
 ): void => {
@@ -99,7 +99,7 @@ const assertPrivateTodoTextSources = (
   if (scope.principalUserId) {
     throw new Error('Private checklist text can use only your own checklist and home conversation material.')
   }
-  throw new Error('This checklist would save restricted material to a shared team record.')
+  throw new Error('This checklist is shared with the team. Information from this private conversation cannot be saved here.')
 }
 
 const PROPOSAL_RESTRICTED_MESSAGE =
@@ -212,7 +212,7 @@ export const runTodoStartTool = async (
   const args = parseTodoStartInput(input)
   const scope = todoScopeForTool(context)
   if (args.steps !== undefined || (args.templateId !== undefined && args.title !== undefined)) {
-    assertPrivateTodoTextSources(context, scope)
+    assertTodoPayloadSources(context, scope)
   }
   const identity = {
     ...scope,
@@ -259,9 +259,10 @@ export const runTodoStepUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStepUpdateInput(input)
   const scope = todoScopeForTool(context)
-  // A count is a structural fact about the work, so it is recorded whatever
-  // the run has read; what is counted (`unit`) is words, refused with the note.
-  if (args.note !== undefined || args.progress?.unit !== undefined) assertPrivateTodoTextSources(context, scope)
+  // Status is structural; even numeric measurements can disclose a source.
+  if (args.note !== undefined || (args.progress !== undefined && args.progress !== null)) {
+    assertTodoPayloadSources(context, scope)
+  }
   const todo = await updateAgentTodoStep(context.prisma, {
     ...scope,
     actor: { id: context.agentId, type: 'agent' },
