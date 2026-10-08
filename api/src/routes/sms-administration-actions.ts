@@ -10,6 +10,7 @@ import {
 } from '@nessie/team-admin'
 import { parseInput } from '../lib/api.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 const Id = z.object({ id: z.string().uuid() }).strict()
 const Revision = z.object({ revision: z.number().int().nonnegative() })
@@ -28,17 +29,21 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       if (action === 'continue') return purchaseSmsNumber(sms, actor,
         persisted.input as Parameters<typeof purchaseSmsNumber>[2])
       const billing = await actor.billing()
-      const machine = createUoaSmsRuntime()
-      if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-      const proof = await machine.numberStatus(persisted.id)
-      if (!proof) {
+      const payment = await billing.numberStatus(persisted.id).catch(async (error: unknown) => {
+        if (!(error instanceof UoaBillingError) || error.statusCode !== 404) throw error
+        const machine = createUoaSmsRuntime()
+        if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        const proof = await machine.numberStatus(persisted.id)
+        if (proof) throw error // Human visibility refusal is never bypassed with machine data.
+        return null
+      })
+      if (!payment) {
         if (persisted.state !== 'awaiting_payment') throw new SmsDomainError('RECONCILIATION_REQUIRED')
         const frozen = z.object({ number: z.string() }).parse(persisted.input)
         // This only permits replay of the same frozen begin; it never proves cancellation.
         return { id: persisted.numberId, operationId: persisted.id, state: 'payment_not_started',
           checkoutUrl: null, phoneNumber: frozen.number }
       }
-      const payment = await billing.numberStatus(persisted.id)
       return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
         paymentState: payment.state, checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number,
         paymentQuote: payment.paymentQuote }
