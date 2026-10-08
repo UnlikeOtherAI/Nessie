@@ -153,7 +153,14 @@ reopen, not the sourced-research/report requirement.
 
 The note retained the model's unsupported “not repaired” wording rather than
 unknown repair status. A natural correction requests changing that wording
-in the existing note/checklist while preserving both identities. Result pending.
+in the existing note/checklist while preserving both identities. Run
+`3a4888a4-f7b7-4c74-9341-1cd7f596a25e` completed at 14:29:01 UTC with ten
+Flash main receipts and one Flash follow-up review. Session
+`16a2c049-e4a2-4b19-b7fe-293e29091db0` saved version 2 of the same page,
+1,436 characters. Reopening through the card rendered Version 2 and unknown
+repair status in all three relevant sections. Screenshot:
+`handover-live-corrected-note-v2-18bb.png`. This passes in-place correction and
+reopen, not future spontaneous retention of this particular correction.
 Screenshots `handover-live-saved-document-18bb.png` and
 `handover-live-document-reopened-18bb.png` are in the external archive.
 
@@ -161,3 +168,45 @@ The printer conversation received a separate spreadsheet deliverable request:
 quotes and decision summary tabs, pounds, monthly per-person costs for twelve,
 Beech's service still unknown, saved in Documents plus an Excel attachment here.
 This is distinct from the exhausted coffee work; no prior allowance is reset.
+
+
+The printer export run `4385acb3-dfbf-4073-9a8d-665834336bf6` completed with
+fifteen Flash main receipts and one Flash follow-up review. Workbook
+`b330f0e1-2393-43fb-8b60-7d70257e287b` has Quotes and Decision Summary tabs.
+Two unquoted-pound formatting attempts returned actionable preflight errors;
+the model corrected the format and read back £60.00/£78.00 and £5.00/£6.50,
+with Beech's unknown servicing total intact. One export attempt supplied both
+thread and channel and returned truthful posted:false; the corrected attempt
+posted 8,153-byte attachment `9a34a111-6f56-4c04-ba42-88969d51669a` here.
+The attachment appeared under the requester rather than Market Scout. That
+incorrect human authorship triggered run `ba63292d-c80a-49d7-9bc7-63887388342d`,
+which failed with retained context source revoked/untraceable. This is partial
+delivery, not end-to-end success. Download-event capture timed out and no local
+file was found; XLSX contents have not been independently inspected. A separate
+scoped repair owns artifact-message authorship and wake behavior.
+
+## Explicit goal production failure
+
+The actual Set goal composer doorway sent a bakery supplier comparison request
+in fresh conversation `7bb86255-b565-43bd-86d4-8cc342ba95e7`: three published UK
+cake-box suppliers, prices/dimensions/minimum order/delivery, sourced saved
+recommendation and downloadable spreadsheet, completion only after both reopen.
+No supplier contact, accounts or orders were requested. Run
+`c190977b-eba0-4a18-9d07-c8ba65e52ff3` ran 14:34:10–14:36:43 UTC. It researched
+but stopped with the shared execution allowance notice. No saved Goal card or
+finished artifacts appeared. Read-only Run inspection confirms null goal owner,
+revision and kind, Standard context revision 15 and a captured finite root
+allowance. This is failed explicit-goal activation/delivery acceptance; root
+cause is being investigated. No allowance was reset, enlarged or resumed.
+
+## Cross-tab selected team repair
+
+A separate tab could retain FullSend labels after another tab changed the shared
+bearer to KiloMayo. The repaired mounted-tab path treats changed-token storage
+notification only as invalidation, fences stale content and in-flight session
+mutations, and adopts replacement team data only after /auth/me verification.
+Sol source `933b6c43e` passed Minis client-core 106/106, static 22/22 and final
+lint 11/11. Headless two-tab, late old-team response, reload and phone flows
+passed. Source is integrated into the follow-on branch, not yet released.
+A newly opened tab truthfully following the browser-wide current team is not
+this bug; private resource URLs do not grant or choose another team.
