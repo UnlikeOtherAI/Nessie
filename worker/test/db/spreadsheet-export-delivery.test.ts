@@ -136,11 +136,18 @@ runDatabaseTest('export ownership never lets send_message claim a foreign or alr
   await assert.rejects(send, /Each attachment must be one of your own still-unlinked uploads/)
   assert.equal(await fixture.prisma.message.count({ where: { threadId: context.run.threadId } }), before)
   await fixture.prisma.attachment.update({
-    where: { id: answer.attachmentId }, data: { uploaderId: fixture.userId, executorCommandId: randomUUID() },
+    where: { id: answer.attachmentId },
+    data: {
+      uploaderId: fixture.userId, executorCommandId: randomUUID(),
+      contentDigest: 'a'.repeat(64), contentByteLength: 1,
+    },
   })
   await assert.rejects(send, /Each attachment must be one of your own still-unlinked uploads/)
   assert.equal(await fixture.prisma.message.count({ where: { threadId: context.run.threadId } }), before)
-  await fixture.prisma.attachment.update({ where: { id: answer.attachmentId }, data: { executorCommandId: null } })
+  await fixture.prisma.attachment.update({
+    where: { id: answer.attachmentId },
+    data: { executorCommandId: null, contentDigest: null, contentByteLength: null },
+  })
   await send()
   await assert.rejects(send, /Each attachment must be one of your own still-unlinked uploads/)
   assert.equal(await fixture.prisma.message.count({ where: { threadId: context.run.threadId } }), before + 1)
