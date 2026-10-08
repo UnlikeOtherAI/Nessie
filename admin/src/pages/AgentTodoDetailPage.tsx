@@ -84,7 +84,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
     steps: AgentTodoTemplateStepInput[]
     visibility: 'private' | 'team'
   }) => {
-    if (!canManageTemplates) throw new Error(t('todos.ownerOnly'))
+    if (!(template && editorMode === 'template-edit' ? canManageTemplate : canManageTemplates)) {
+      throw new Error(t('todos.ownerOnly'))
+    }
     if (template && editorMode === 'template-edit') {
       await updateTemplate.mutateAsync({
         name: value.name,
