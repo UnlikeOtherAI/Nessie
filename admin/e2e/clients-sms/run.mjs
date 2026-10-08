@@ -363,7 +363,7 @@ try {
   assert.equal(await page.getByText('UnlikeOtherAI Ltd', { exact: true }).count(), 0)
   await control({ role: 'admin' })
   await open('/admin/phone-numbers', 'Phone numbers')
-  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
+  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).first().waitFor()
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
