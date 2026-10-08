@@ -283,9 +283,8 @@ export const dispatchLocalInference = async (input: {
   try {
     for (;;) {
       input.signal?.throwIfAborted()
-      const { state, attempt: row } = await input.deps.prisma.$transaction(tx => inspectLocalInferenceAttemptLifecycle(tx, {
-        attemptId: request.attemptId,
-      }))
+      const { state, attempt: row } = await input.deps.prisma.$transaction(tx =>
+        inspectLocalInferenceAttemptLifecycle(tx, { attemptId: request.attemptId }))
       // A receipt accepted before expiry remains recoverable after the run or
       // host generation ends. This path never dispatches another request.
       if (state === 'completed' && row?.encryptedResult) {
