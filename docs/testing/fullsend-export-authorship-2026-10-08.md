@@ -35,8 +35,16 @@ lineage, no raw-human author promotion, no ordinary wake, assistant realtime
 identity, and an unchanged positive explicit delegated-message wake. Existing
 wrong-owner, linked, executor-owned, restricted, sibling-team and no-person
 negatives remain. Unit cases also exclude user-memory capture and shared-agent
-PA misattribution. Run through Turbo with the dedicated database exported,
-then the required worker build/lint/typecheck. Verification is pending on Minis.
+PA misattribution. On Minis with the dedicated migrated
+`nessie_document_result_links_test` database, that selector passed 14/14 with
+zero skips at `4e576f3a4`. The knowledge package's forced full test task passed
+209/209 with zero skips at `ed42c2ed6`, including the head-origin and staged
+import case. The earlier `4e576f3a4` build/lint/typecheck graph passed 108/108
+tasks. The final `ed42c2ed6` static graph passed 108/108 tasks (knowledge,
+worker and API build, lint and typecheck). The new API origin refusal test is
+included in the package's normal CI test glob; a separate local API suite was
+not run. The branch still requires the integrated PR's required checks and a
+production acceptance retest after deployment.
 
 The spreadsheet indexing follow-on captures the admitted writer's scoped UOA
 identity with the exact workbook head sequence. A later compaction supplies
