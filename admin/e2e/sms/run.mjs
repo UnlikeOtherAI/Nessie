@@ -59,7 +59,7 @@ try {
     await page.getByRole('combobox', { name: 'Who answers new texts?', exact: true }).selectOption('Scout')
     await page.getByRole('button', { name: 'Activate SMS channel' }).click()
     await page.getByRole('button', { name: 'Pause all texts from this number' }).click()
-    await page.getByText('Sending paused', { exact: true }).waitFor()
+    await page.locator('.admin-page-body').getByText('Sending paused', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Resume sending' }).click()
     await page.getByRole('button', { name: 'Open SMS inbox' }).click()
     assert.equal(await page.getByRole('textbox', { name: 'SMS reply' }).isDisabled(), true)
