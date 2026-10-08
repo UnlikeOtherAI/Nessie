@@ -1,0 +1,119 @@
+import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
+
+const { ids } = createMailFixtures()
+
+export const spaceId = '00000000-0000-4000-8000-000000000091'
+export const folderId = '00000000-0000-4000-8000-000000000092'
+export const nestedId = '00000000-0000-4000-8000-000000000093'
+export const reportId = '00000000-0000-4000-8000-000000000094'
+export const plainId = '00000000-0000-4000-8000-000000000095'
+export const otherSpaceId = '00000000-0000-4000-8000-000000000096'
+export const otherPageId = '00000000-0000-4000-8000-000000000097'
+export const agentSpaceId = '00000000-0000-4000-8000-000000000098'
+export const agentPageId = '00000000-0000-4000-8000-000000000099'
+export const agentId = '00000000-0000-4000-8000-000000000100'
+export const htmlId = '00000000-0000-4000-8000-000000000101'
+export const projectId = ids.project
+const stamp = '2026-10-08T12:00:00.000Z'
+export const markdown = `# Laundry options
+
+## Key takeaways
+
+**Outsourcing** reduces equipment needs. [12][18]
+
+- Hotels retain control in-house. [18]
+- Seasonal demand changes the comparison. [12]
+
+| Option | Space |
+| --- | --- |
+| In-house | Equipment room |
+| Outsourced | Linen storage |
+
+\`Literal [99]\` is code.
+
+## References
+
+[12] Laundry operations guide — https://example.com/laundry
+[18] Hotel linen study — https://example.org/hotel
+`
+const page = (id, title, kind, parentPageId, metadata = {}) => ({
+  id, spaceId, title, kind, parentPageId, metadata, position: 0, status: 'draft',
+  labels: [], summary: null, createdAt: stamp, updatedAt: stamp,
+  latestVersion: kind === 'folder' ? null : { id, body: markdown, createdAt: stamp, authorType: 'user' },
+  publishedVersion: null, publishedVersionId: null,
+  sourceRef: `knowledge:${id}`, visibilityReason: 'owner', policyChainTrace: [],
+})
+const pages = [
+  page(folderId, 'Hotel operations', 'folder', null),
+  page(nestedId, 'Laundry', 'folder', folderId),
+  page(reportId, 'In-house vs outsourced hotel laundry', 'document', nestedId,
+    { deepWaterReport: { runId: reportId, reportFileId: reportId } }),
+  page(plainId, 'Markdown notes', 'document', nestedId),
+  { ...page(htmlId, 'Rich text notes', 'document', nestedId), latestVersion: {
+    id: htmlId, body: '<h2>Rich text section</h2><p><strong>Legacy</strong> document.</p>',
+    createdAt: stamp, authorType: 'user',
+  } },
+]
+const otherPage = { ...page(otherPageId, 'Other space notes', 'document', null), spaceId: otherSpaceId }
+const agentPage = { ...page(agentPageId, 'Agent notes', 'document', null), spaceId: agentSpaceId }
+const space = {
+  id: spaceId, spaceId, name: 'My Documents', canRead: true, canWrite: true, canManageAccess: true,
+  visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: ids.project,
+  metadata: { personal: true }, createdAt: stamp, updatedAt: stamp,
+  memberAgentIds: [], memberUserIds: [], description: null,
+  organizationId: ids.organization, teamId: ids.team, sensitivityTier: 'normal',
+  createdBy: ids.user, deletedAt: null, projectName: 'Hotel operations',
+  ownerUserId: ids.user, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [],
+}
+const otherSpace = { ...space, id: otherSpaceId, spaceId: otherSpaceId, name: 'Shared Documents', metadata: {} }
+const agentSpace = { ...space, id: agentSpaceId, spaceId: agentSpaceId, name: 'Researcher — Documents',
+  ownerAgentId: agentId, metadata: { agentDocuments: true } }
+const spaces = [space, otherSpace, agentSpace]
+for (const entry of spaces) KnowledgeSpaceResponseSchema.parse(entry)
+const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
+export const installDocumentFixtures = async (context) => {
+  const shell = createMailFixtures()
+  await context.addInitScript(() => {
+    localStorage.setItem('nessie.admin.token', 'document-reader-fixture')
+    class QuietWebSocket extends EventTarget {
+      static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3
+      readyState = 1
+      close() { this.readyState = 3; this.dispatchEvent(new Event('close')) }
+      send() {}
+    }
+    window.WebSocket = QuietWebSocket
+  })
+  await context.route('**/api/**', async (route, request) => {
+    const path = new URL(request.url()).pathname
+    const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
+    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
+    if (path === '/api/knowledge-base/root') return json({
+      myDocuments: space, projects: [], shared: [otherSpace], agentHomes: [agentSpace],
+      agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
+    })
+    if (path === '/api/knowledge-base/spaces') {
+      const listed = new URL(request.url()).searchParams.has('projectId') ? [space] : spaces
+      return json(listed, { ...meta, total: listed.length })
+    }
+    if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
+    const foundSpace = spaces.find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
+    if (foundSpace) return json(foundSpace)
+    if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(pages)
+    if (path === `/api/knowledge-base/spaces/${otherSpaceId}/pages`) return json([otherPage])
+    if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`) return json([agentPage])
+    if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
+    const found = [...pages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    if (found) return json(found)
+    if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
+    if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
+      organizationId: ids.organization, avatarEmoji: null, avatarAttachmentId: null,
+      memberCount: 1, teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
+    if (path === `/api/projects/${projectId}/boards`) return json([])
+    if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
+    return shell.respond(route, request)
+  })
+  return shell
+}

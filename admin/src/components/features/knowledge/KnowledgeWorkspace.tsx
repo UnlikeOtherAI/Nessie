@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
+import { ownsKnowledgeDocumentStage } from '../../../navigation/knowledge-document-path'
 import { useKnowledgePage, useKnowledgeVersions } from '../../../facades/knowledge/hooks'
 import { useProjects } from '../../../facades/projects/hooks'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -52,6 +54,7 @@ export const KnowledgeWorkspace = ({
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
+  const { pathname } = useLocation()
   const { token } = useAuthSession()
   // Where the Finder opens is decided once, here, and handed to the Finder and
   // to the document beside it. Both read the view from the address with this
@@ -126,7 +129,9 @@ export const KnowledgeWorkspace = ({
   // reading pane beside the hierarchy, while Columns and List cover their
   // browser with the same document surface.
   const editorOpen = Boolean(editor) && canWrite
-  const documentOpen = Boolean(current) && (stacked || !editorOpen)
+  // A seeded Knowledge directory shares selection with the live space, but
+  // must not claim its document before that space's folder stages mount.
+  const documentOpen = ownsKnowledgeDocumentStage(pathname) && Boolean(current) && (stacked || !editorOpen)
   const browserVisible = stacked || !editorOpen
   // On split layouts the Finder renders the document inline, so its nested
   // stage is inactive. The dialog must render at the workspace level there.

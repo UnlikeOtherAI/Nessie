@@ -348,5 +348,15 @@
     "startAgain": "Relancer",
     "resultElsewhere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans la conversation où elle a été demandée.",
     "resultHere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans cette conversation."
+  },
+  "reader": {
+    "sources": "Sources",
+    "hint": "Survolez un paragraphe pour voir ses sources. Cliquez pour les épingler.",
+    "tapHint": "Touchez un paragraphe ou une référence pour voir ses sources.",
+    "unpin": "Détacher les sources",
+    "sourceNumber": "Source {{number}}",
+    "unavailable": "Les détails de cette source ne figurent pas dans le rapport.",
+    "table": "Tableau du rapport",
+    "close": "Fermer"
   }
 }
