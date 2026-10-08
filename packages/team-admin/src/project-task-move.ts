@@ -165,6 +165,7 @@ export const moveProjectTaskToColumn = async (
           projectId: true,
           organizationId: true,
           isDefault: true,
+          managedSourceId: true,
           columns: { select: { id: true, category: true, position: true } },
         },
       },
@@ -191,6 +192,7 @@ export const moveProjectTaskToColumn = async (
     return writeBack?.moveToManagedColumn ? writeBack.moveToManagedColumn(input)
       : { error: 'SOURCE_UNAVAILABLE', detail: 'Reconnect the saved source before moving this managed ticket.' }
   }
+  if (column.board.managedSourceId) return { error: 'COLUMN_NOT_FOUND' }
   if (column.board.projectId !== existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
 
   const target = CATEGORY_TO_STATUS[column.category]
@@ -262,6 +264,9 @@ export const moveProjectTaskToColumn = async (
     // board moves with it. So a board change is decided on the resolved home
     // board, under the ticket's row lock, never on the raw ids — which differ
     // for exactly that ticket.
+    const destination = await tx.board.findUnique({ where: { id: column.board.id },
+      select: { managedSourceId: true } })
+    if (!destination || destination.managedSourceId) return { error: 'COLUMN_NOT_FOUND' as const }
     const leaving = await lockTaskHomeBoard(tx, existing.id)
     const changesBoard = leaving.home?.id !== column.board.id
     const materializesBoard = leaving.boardId !== column.board.id
@@ -360,7 +365,7 @@ export const moveProjectTaskToColumn = async (
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))
-  if (moved && 'error' in moved) return moved
+  if (moved && 'error' in moved && moved.error) return moved
   if (!moved) return { error: 'INVALID_TRANSITION', from: existing.status }
   return { ...mapProjectTask(moved.row), leftEpicId: moved.leftEpicId }
 }

@@ -17,6 +17,8 @@ const refusal = (reply: FastifyReply, error: unknown) => {
     LINEAR_OWNER_ACCESS_REVOKED: [403, 'The connection owner needs access to every destination project.'],
     LINEAR_DESTINATION_FORBIDDEN: [403, 'Choose destination projects you can manage in this team.'],
     LINEAR_DESTINATION_CHANGED: [409, 'A destination changed. Refresh the setup and choose it again.'],
+    LINEAR_DESTINATION_NATIVE_DEFAULT: [409,
+      'Keep the default board for native tickets; choose a non-default board or create one.'],
     LINEAR_DESTINATION_HAS_NATIVE_TICKETS: [409, 'Choose an empty board or create a managed board.'],
     LINEAR_PROJECT_NOT_ACTIVE: [409, 'That Linear project is no longer active. Refresh the project list.'],
     LINEAR_PUBLICATION_PENDING: [409, 'Finish or discard pending ticket publications before changing routes.'],

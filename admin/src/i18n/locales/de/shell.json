@@ -7,6 +7,7 @@
     "openNessie": "Nessie öffnen",
     "tryAgain": "Erneut versuchen",
     "signIn": "Anmelden",
+    "signInToOpen": "Melden Sie sich an, um dieses Team in Nessie zu öffnen.",
     "openFailed": "Dieses Team konnte nicht geöffnet werden. Versuche es in einem Moment erneut."
   },
   "navigation": {
