@@ -1,4 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
+import type { LiveEntitlements } from './uoa-live-entitlements.js'
+import { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 
 import {
@@ -15,10 +17,13 @@ export const canUserReadRunBasis = async (
     organizationId: string
     runId: string
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
 ): Promise<boolean> => {
+  if (input.liveEntitlements
+    && !liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId)) return false
   const basis = await prisma.runBasisScope.findMany({
     where: { runId: input.runId },
     select: { scopeType: true, scopeId: true },
@@ -40,6 +45,7 @@ export const canUserReadRunBasis = async (
     channelId: run.thread.channelId,
     messageId: null,
     organizationId: input.organizationId,
+    liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
@@ -55,10 +61,13 @@ export const canUserReadRunDerivedRecord = async (
     organizationId: string
     runId: string | null
     /** Current request/run assertion; explicit undefined for a no-IdP read. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
 ): Promise<boolean> => {
+  if (input.liveEntitlements
+    && !liveEntitlementsMatchReader(input.liveEntitlements, input.organizationId, input.userId)) return false
   if (!input.runId) return true
 
   const run = await prisma.run.findFirst({
@@ -99,6 +108,7 @@ export const canUserReadRunDerivedRecord = async (
     disclosureSources: trigger.disclosureSources,
     messageId: trigger.id,
     organizationId: input.organizationId,
+    liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   }))) return false
@@ -106,6 +116,7 @@ export const canUserReadRunDerivedRecord = async (
   return canUserReadRunBasis(prisma, {
     organizationId: input.organizationId,
     runId: run.id,
+    liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })

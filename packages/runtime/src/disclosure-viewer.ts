@@ -40,13 +40,15 @@ export type DisclosureViewerAuthority = {
   uoaIdentity?: UoaSessionIdentity
 }
 
-const entitlementMatches = (
+export const liveEntitlementsMatchReader = (
   entitlements: LiveEntitlements,
   organizationId: string,
   userId: string,
+  teamId?: string | null,
 ): boolean => entitlements.kind !== 'denied'
   && entitlements.organizationId === organizationId
   && entitlements.userId === userId
+  && (!teamId || entitlements.kind !== 'uoa' || entitlements.teamIds.includes(teamId))
 
 /**
  * An agent has only its product bindings and configured hierarchy, inside the
@@ -158,7 +160,7 @@ export const resolveDisclosureViewer = async (
       : { kind: 'autonomous' }
   }
   const entitlements = authority.liveEntitlements
-    ? entitlementMatches(authority.liveEntitlements, organizationId, userId)
+    ? liveEntitlementsMatchReader(authority.liveEntitlements, organizationId, userId, authority.teamId)
       ? authority.liveEntitlements
       : { kind: 'denied' } as const
     : await resolveLiveEntitlements(prisma, {
