@@ -877,6 +877,16 @@ and profile and team names are still mirrored locally. The binding keys (`Organi
 makes asking UOA possible. That rule, and the outstanding gaps against it, are
 in the plan linked above.
 
+Clients inbox visibility now admits a UOA-bound selected team only by its exact
+`externalOrgId`/`externalTeamId` binding and this request's freshly admitted UOA
+team role. Its legacy project anchor and local organisation-wide/member rows
+cannot authorize history. SMS team administration uses the shared live selected
+team hierarchy/role resolver and requires actual membership; writes also require
+team management. An org administrator outside that team can manage number assets
+in the org home but gains no team history or responsible-agent management there.
+Pre-existing local membership/hierarchy copies remain the migration gap above;
+these Clients/SMS paths no longer use them as bound authority.
+
 The first identity-read migration slice is deliberately narrower than that
 target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live
 ACTIVE UOA organisation roster through the current actor's subject assertion,
