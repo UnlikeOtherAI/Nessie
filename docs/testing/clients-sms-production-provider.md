@@ -13,12 +13,13 @@ enforced across callbacks and concurrent mutations.
 The final Minis gate passed focused ESLint, dedicated-database migrations and
 Prisma generation, 24 domain/provider tests and 39 authenticated API tests with
 zero skips, API/worker typecheck (36 tasks), and worker build (32 tasks).
-The real API browser run at integration revision `6bcea671a` passed six groups
+The real API browser run at integration revision `10afb4456` passed six groups
 at 390/1280 widths, including address/file/contact submission and reload,
 number settings, responsible-agent assignment and member restrictions, with
-zero page errors or live provider requests. The later legal-address summary
-projection is covered by the final API gate; its final rendered evidence is
-recorded by the integration owner in the journey evaluation.
+zero page errors or live provider requests. Legal-address summary, submitted
+Back read-only behavior and member controls were verified; the final ten
+screenshots had no visual-review blockers. Fixture cleanup completed through
+its stdin close command and the original mock preview was restored.
 
 Customer purchase/send quotation and rating remain unavailable until a supported
 UOA SMS quote contract exists. No customer money or FX policy is calculated
