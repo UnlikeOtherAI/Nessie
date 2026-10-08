@@ -426,7 +426,7 @@ dbTest('todo_template_propose refuses a run that consumed a scoped source', asyn
         name: 'Do not launder',
         steps: [{ instructions: 'This stays out.', title: 'Stay out' }],
       }),
-      /drew on restricted material/,
+      /source restrictions prevent saving this template/,
     )
     assert.equal(await prisma.agentTodoTemplate.count({ where: { proposedByRunId: runId } }), 0)
   })
