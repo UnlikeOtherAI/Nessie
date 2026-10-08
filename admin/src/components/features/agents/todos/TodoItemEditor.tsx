@@ -12,7 +12,7 @@ import { EMPTY_FORM_ERRORS, toFormErrors } from '../../../../facades/forms/form-
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { FormField } from '../../../shared/FormField'
-import { Input, Textarea } from '../../../shared/FormControls'
+import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { Switch } from '../../../primitives/Switch'
 
 type TodoItemEditorProps = {
@@ -20,15 +20,20 @@ type TodoItemEditorProps = {
   initialName?: string
   initialSteps?: AgentTodoTemplateStepInput[]
   onCancel: () => void
-  onSaveTodo: (input: { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: string }) => Promise<void>
+  onSaveTodo: (input: { title: string; steps: AgentTodoTemplateStepInput[];
+    templateId?: string; visibility: 'private' | 'team' }) => Promise<void>
   onSaveTemplate: (input: {
     name: string
     description: string | null
     steps: AgentTodoTemplateStepInput[]
+    visibility: 'private' | 'team'
   }) => Promise<void>
   open: boolean
   saving: boolean
   allowTemplateCreation?: boolean
+  allowPrivate?: boolean
+  allowTeamTemplate?: boolean
+  initialVisibility?: 'private' | 'team'
   template?: AgentTodoTemplateRecord
   templateMode?: boolean
   templateModeLocked?: boolean
@@ -53,6 +58,9 @@ export const TodoItemEditor = ({
   open,
   saving,
   allowTemplateCreation = true,
+  allowPrivate = false,
+  allowTeamTemplate = true,
+  initialVisibility = 'team',
   template,
   templateMode = false,
   templateModeLocked = false,
@@ -61,6 +69,7 @@ export const TodoItemEditor = ({
   const [name, setName] = useState(initialName ?? template?.name ?? '')
   const [description, setDescription] = useState(initialDescription ?? template?.description ?? '')
   const [saveAsTemplate, setSaveAsTemplate] = useState(templateMode || Boolean(template))
+  const [visibility, setVisibility] = useState<'private' | 'team'>(initialVisibility)
   const [steps, setSteps] = useState<EditableStep[]>(() => toEditable(
     initialSteps ?? template?.steps.map(({ key, title, instructions }) => ({ key, title, instructions })),
   ))
@@ -89,9 +98,10 @@ export const TodoItemEditor = ({
     const stepsInput = steps.map(({ step }) => step)
     try {
       if (saveAsTemplate) {
-        await onSaveTemplate({ name: name.trim(), description: description.trim() || null, steps: stepsInput })
+        await onSaveTemplate({ name: name.trim(), description: description.trim() || null,
+          steps: stepsInput, visibility })
       } else {
-        await onSaveTodo({ title: name.trim(), steps: stepsInput })
+        await onSaveTodo({ title: name.trim(), steps: stepsInput, visibility })
       }
       onCancel()
     } catch (error) {
@@ -128,12 +138,25 @@ export const TodoItemEditor = ({
               checked={saveAsTemplate}
               disabled={saving || templateModeLocked || Boolean(template) || !allowTemplateCreation}
               label={t('todos.editor.saveAsTemplate')}
-              onChange={setSaveAsTemplate}
+              onChange={(next) => {
+                setSaveAsTemplate(next)
+                if (next && !allowTeamTemplate && allowPrivate) setVisibility('private')
+              }}
             />
           </div>
         </div>
         {!allowTemplateCreation && !saveAsTemplate ? (
           <p className="text-xs text-[color:var(--tx3)]">{t('todos.ownerOnly')}</p>
+        ) : null}
+        {!template && allowPrivate && (!saveAsTemplate || allowTeamTemplate) ? (
+          <FormField label={t('todos.visibility.label')}>
+            <Select disabled={saving} onChange={(event) => setVisibility(
+              event.target.value === 'private' ? 'private' : 'team')}
+            value={visibility}>
+              <option value="private">{t('todos.visibility.private')}</option>
+              <option value="team">{t('todos.visibility.team')}</option>
+            </Select>
+          </FormField>
         ) : null}
         <FormField
           error={formErrors.fieldErrors.name ?? formErrors.fieldErrors.title}

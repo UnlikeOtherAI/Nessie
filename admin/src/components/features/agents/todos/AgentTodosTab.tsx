@@ -26,12 +26,15 @@ const rowStatus = (item: AgentTodoListItem, t: TFunction<'agents'>) => item.kind
   ? t(`todos.status.${item.todo.status}`)
   : t(`todos.templateStatus.${item.template.status}`)
 
-export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
+export const AgentTodosTab = ({ agent, privateHome = false }: {
+  agent: AgentRecord
+  privateHome?: boolean
+}) => {
   const { t } = useTranslation('agents')
   const navigate = useNavigate()
   const location = useLocation()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent)
+  const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent) || privateHome
   const list = useAgentTodoItems(agent.id, agent.todosEnabled)
   const createTodo = useCreateAgentTodo()
   const createTemplate = useCreateAgentTodoTemplate()
@@ -46,6 +49,9 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-medium">{rowName(item)}</span>
             {item.kind === 'template' ? <Pill size="sm" tone="info">{t('todos.table.templatePill')}</Pill> : null}
+            <Pill size="sm" tone="muted">{t(item.kind === 'template'
+              ? `todos.visibility.${item.template.visibility}`
+              : `todos.visibility.${item.todo.visibility}`)}</Pill>
           </span>
           <span className="block text-xs text-[color:var(--tx3)] sm:hidden">
             {rowStatus(item, t)} · {rowProgress(item, t)} · {formatTodoTimestamp(rowUpdatedAt(item))}
@@ -82,13 +88,15 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
     void navigate(`${target}${location.search}`, { state: { returnTo: `${location.pathname}${location.search}` } })
   }
 
-  const saveTodo = async (input: { title: string; steps: AgentTodoTemplateStepInput[] }) => {
+  const saveTodo = async (input: { title: string; steps: AgentTodoTemplateStepInput[];
+    visibility: 'private' | 'team' }) => {
     await createTodo.mutateAsync({ agentId: agent.id, ...input })
   }
   const saveTemplate = async (input: {
     name: string
     description: string | null
     steps: AgentTodoTemplateStepInput[]
+    visibility: 'private' | 'team'
   }) => {
     if (!canManageTemplates) throw new Error(t('todos.ownerOnly'))
     await createTemplate.mutateAsync({ agentId: agent.id, ...input, status: 'active' })
@@ -170,6 +178,9 @@ export const AgentTodosTab = ({ agent }: { agent: AgentRecord }) => {
           saving={createTodo.isPending || createTemplate.isPending}
           templateMode={false}
           allowTemplateCreation={canManageTemplates}
+          allowPrivate={privateHome || hasPersonalAgentTodoScope(agent)}
+          allowTeamTemplate={isOrganizationAdmin && !hasPersonalAgentTodoScope(agent)}
+          initialVisibility={privateHome || hasPersonalAgentTodoScope(agent) ? 'private' : 'team'}
         />
       ) : null}
     </section>

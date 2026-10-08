@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import { NO_SELECTED_TEAM_ID } from '@nessie/db'
 
-import { parseSystemHomeKey } from '@nessie/schemas'
+import { parseSystemHomeKey, privateAgentHomeKey, sharedAgentDmKey } from '@nessie/schemas'
 
 import { getGlobalAgentBlueprint } from './global-agent-blueprints.js'
 
@@ -22,6 +22,43 @@ export const agentTodoScopeWhere = (scope: AgentTodoScope) => ({
     agent: { is: { agentKind: { not: 'personal_assistant' as const }, systemSlug: null } },
   } : {}),
 }) satisfies Prisma.AgentTodoWhereInput
+
+/** List the caller's private rows beside shared rows; never include another principal. */
+export const agentTodoInventoryWhere = (
+  scope: AgentTodoScope & { visiblePrincipalUserId?: string | null;
+    includeSharedWithPrivate?: boolean },
+) => (scope.visiblePrincipalUserId && !scope.principalUserId)
+  || (scope.includeSharedWithPrivate && scope.principalUserId)
+  ? {
+      teamId: scope.teamId || NO_SELECTED_TEAM_ID,
+      OR: [
+        { principalUserId: null },
+        { principalUserId: scope.visiblePrincipalUserId ?? scope.principalUserId },
+      ],
+    }
+  : agentTodoScopeWhere(scope)
+
+/** Exact one-person ordinary-agent home, never an arbitrary private room. */
+export const isOrdinaryAgentTodoHome = (input: {
+  agentId: string
+  agentVisibility?: 'private' | 'team' | null
+  ownerUserId?: string | null
+  organizationId: string
+  principalUserId: string
+  teamId: string
+  channelVisibility: string
+  dmKey?: string | null
+}): boolean => {
+  if (input.channelVisibility !== 'private') return false
+  const expected = input.agentVisibility === 'private'
+    ? input.ownerUserId === input.principalUserId
+      ? privateAgentHomeKey({ agentId: input.agentId,
+        organizationId: input.organizationId, ownerUserId: input.principalUserId }) : null
+    : sharedAgentDmKey({ agentId: input.agentId,
+        organizationId: input.organizationId, teamId: input.teamId,
+        userId: input.principalUserId })
+  return expected !== null && input.dmKey === expected
+}
 
 /**
  * Exact private home — the principal's own home with this agent, in whichever

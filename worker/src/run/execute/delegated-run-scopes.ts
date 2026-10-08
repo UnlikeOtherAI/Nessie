@@ -1,5 +1,6 @@
 import {
   hasPersonalAgentTodoScope,
+  isOrdinaryAgentTodoHome,
   isPersonalAgentTodoHome,
   type AgentTodoScope,
 } from '@nessie/team-admin'
@@ -19,9 +20,21 @@ export const resolveRunAgentTodoScope = (
   actorContext: AuthorizedActionContext | undefined,
 ): AgentTodoScope | null => {
   const teamId = context.channel.owningTeamId ?? selectedTeamIdOf(actorContext?.tenant)
-  if (!hasPersonalAgentTodoScope(context.agent)) return { principalUserId: null, teamId }
   const principalUserId = actorContext?.actionContext.effectiveUserId
     ?? (actorContext?.actor.actorType === 'user' ? actorContext.actor.actorId : null)
+  if (!hasPersonalAgentTodoScope(context.agent)) {
+    if (principalUserId && isOrdinaryAgentTodoHome({
+      agentId: context.agent.id,
+      agentVisibility: context.agent.visibility,
+      ownerUserId: context.agent.ownerUserId,
+      organizationId: context.channel.organizationId,
+      principalUserId,
+      teamId,
+      channelVisibility: context.channel.visibility,
+      dmKey: context.channel.dmKey,
+    })) return { principalUserId, teamId }
+    return { principalUserId: null, teamId }
+  }
   if (!principalUserId || !isPersonalAgentTodoHome({
     agentKind: context.agent.agentKind,
     systemSlug: context.agent.systemSlug,
