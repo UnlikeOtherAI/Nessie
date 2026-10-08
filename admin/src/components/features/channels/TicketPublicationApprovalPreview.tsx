@@ -8,7 +8,9 @@ import { MessageMarkdown } from './MessageMarkdown'
 const renderPlainText = (text: string) => text
 
 type FileState = (id: string, ready: boolean) => void
-const Screenshot = ({ id, path, name, onFileState }: { id: string; path: string; name: string; onFileState?: FileState }) => {
+const Screenshot = ({ id, path, name, onFileState }: {
+  id: string; path: string; name: string; onFileState?: FileState
+}) => {
   const token = useOptionalAuthSession()?.token ?? null
   const { status, url } = useAuthedImage(path, token)
   const { t } = useTranslation('channels')
@@ -27,7 +29,8 @@ export const TicketPublicationApprovalPreview = ({ draft, onFileState }: {
   const { t } = useTranslation('channels')
   const renderImage = useCallback(({ src, alt }: { src?: string; alt?: string }) => {
     const file = draft.files.find((candidate) => candidate.previewPath === src)
-    return file ? <Screenshot id={file.id} name={alt || file.filename} onFileState={onFileState} path={file.previewPath} /> : null
+    return file ? <Screenshot id={file.id} name={alt || file.filename}
+      onFileState={onFileState} path={file.previewPath} /> : null
   }, [draft.files, onFileState])
   return (
     <section className="mt-3 rounded border border-[color:var(--warning-border)] bg-[color:var(--panel)] p-3 text-xs"
@@ -38,7 +41,9 @@ export const TicketPublicationApprovalPreview = ({ draft, onFileState }: {
         {draft.destination.externalKey ? ` · ${draft.destination.ticketTitle}` : ''}
       </p>
       <div className="mt-3 text-sm" data-testid="ticket-publication-body">
-        <MessageMarkdown allowRemoteImages={false} renderInlineText={renderPlainText} renderImage={renderImage}>{draft.body}</MessageMarkdown>
+        <MessageMarkdown allowRemoteImages={false} renderInlineText={renderPlainText} renderImage={renderImage}>
+          {draft.body}
+        </MessageMarkdown>
       </div>
       <div className="mt-2 grid gap-2">
         {draft.files.filter((file) => !file.inline).map((file) => (
