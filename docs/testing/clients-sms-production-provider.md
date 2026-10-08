@@ -261,3 +261,5 @@ Bound Clients visibility uses exact externalOrgId/externalTeamId and freshly adm
 Refresh and persisted-operation recovery are parameterless mutation routes: the existing admission guard admits their empty JSON body while retaining actor, origin and provider authorization. Other SMS mutations still require their declared non-empty body.
 
 For browser fixture serving, set NESSIE_ADMIN_ORIGIN to the exact loopback admin port as well as both normal port variables; serving fails before seeding if that explicit origin is absent or mismatched. Send close followed by a newline on fixture stdin for graceful scoped cleanup on Windows SSH; SIGINT/SIGTERM use the same cleanup.
+
+Document input/output address_sids contains only same-business local address UUID references. The directory resolves stored provider AD SIDs into those public references; provider mutation attributes retain their original AD SIDs internally. The actual API test checks public address resolution and unchanged durable provider attributes. Webhook query bindings are explicitly narrowed to strings after strict query validation.
