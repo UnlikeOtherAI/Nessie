@@ -290,7 +290,7 @@ export const KnowledgeProvider = ({
   const validOpenPageId = openPageId && validPath.at(-1) === openPageId ? openPageId : undefined
 
   const mutations = useKnowledgeMutations({
-    navigation,
+    navigation: { ...navigation, ...documentRoute },
     pagesById,
     projectId,
     sessionProjectId: me?.context.projectId,

@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { folderId, installDocumentFixtures, nestedId, plainId, reportId, spaceId } from './fixtures.mjs'
+
+const artifacts = process.env.NESSIE_DOCUMENT_READER_ARTIFACTS_DIR ?? resolve('e2e/screenshots/document-reader')
+await mkdir(artifacts, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
+  browser = await launchBrowser()
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const fixture = await installDocumentFixtures(context)
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    page.setDefaultTimeout(30_000)
+    const base = `/knowledge-base/spaces/${spaceId}`
+    const path = `${base}/items/${folderId}/${nestedId}`
+    const current = page.locator('[data-phone-navigation-layer="current"]')
+    try {
+      await page.goto(`${ADMIN_URL}${base}?view=tree`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      await current.locator(`[data-finder-row="${folderId}"]`).first().click()
+      await page.waitForURL(`**/items/${folderId}?*`)
+      await current.locator(`[data-finder-row="${nestedId}"]`).first().click()
+      await current.locator(`[data-finder-row="${reportId}"]`).first().click()
+      await page.waitForURL(`**${path}/${reportId}?*`)
+      const reader = current.getByTestId('research-report-reader')
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await reader.getByRole('cell', { name: 'Equipment room' }).waitFor()
+      assert.equal(await reader.getByRole('button', { name: 'Source 99' }).count(), 0)
+      await reader.getByRole('button', { name: 'Source 12', exact: true }).first().click()
+      const sources = width < 1024 ? page.getByRole('dialog', { name: 'Sources' }) : reader.getByRole('complementary', { name: 'Sources' })
+      await sources.getByRole('link', { name: 'https://example.com/laundry', exact: true }).waitFor()
+      await page.screenshot({ path: resolve(artifacts, `report-sources-${width}.png`), fullPage: true })
+      if (width < 1024) await sources.getByRole('button', { name: 'Close', exact: true }).click()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.goBack()
+      await page.waitForURL(`**${path}?*`)
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.goForward()
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.goto(`${ADMIN_URL}${path}/${plainId}?view=tree`)
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await current.getByRole('cell', { name: 'Equipment room' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.screenshot({ path: resolve(artifacts, `markdown-${width}.png`), fullPage: true })
+      await page.goto(`${ADMIN_URL}${base}?pageId=${reportId}&view=tree`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.waitForURL(`**${path}/${reportId}?*`)
+      assert.deepEqual(errors, [])
+      console.log(`Document reader ${width}px passed: hierarchy, reload, Back/Forward, Markdown, citations, legacy link.`)
+    } catch (error) {
+      await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
+      console.error({ errors, unhandled: fixture.unhandled, url: page.url() })
+      throw error
+    } finally { await context.close() }
+  }
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}
