@@ -39,7 +39,8 @@ export const SmsNumbersPage = () => {
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
           { key: 'country', header: t('numberCountry'), render: (row) => <div>{t(`countries.${row.country}`)}
             <p className="text-xs text-[color:var(--tx2)]">{t('mobileSms')}</p>
-            <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name}</p></div> },
+            <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name
+              || t('businessDetailsNeeded')}</p></div> },
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
         ]} />}</SmsQuery>}
   </SmsPage>

@@ -119,8 +119,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'users' },
       },
       { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
-      { path: '/admin/businesses', label: 'Our businesses', leading: { icon: 'organisation' },
-        visibleTo: (viewer) => smsReviewEnabled && ownerOrAdmin(viewer) },
       { path: '/admin/phone-numbers', label: 'Phone numbers', leading: { icon: 'phone' },
         visibleTo: (viewer) => smsReviewEnabled && ownerOrAdmin(viewer) },
       {
@@ -243,7 +241,6 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/overview': 'overview',
   '/admin/people': 'people',
   '/admin/teams': 'teams',
-  '/admin/businesses': 'ourBusinesses',
   '/admin/phone-numbers': 'phoneNumbers',
   '/admin/organisation': 'organisation',
   '/admin/models': 'models',
