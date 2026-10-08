@@ -220,6 +220,9 @@ Submission evidence is read only at the requested revision, which is checked
 again when claiming, preventing a concurrent draft from changing its snapshot.
 Release requires Twilio's documented 204 completion response; any unexpected
 successful HTTP status remains uncertain until an account-scoped absence read.
+Routing/settings claims and reconciliation preserve an explicit paused state;
+only the separately authorized unpause action may restore sending. Actual API
+tests cover domestic activation followed by pause and settings modification.
 
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
