@@ -88,8 +88,20 @@ const startTicketWork = async (
   // ticket moved out again before this job ran starts nothing.
   const columnId = await lockTicketColumn(tx, task.id)
   const current = await tx.task.findUnique({
-    where: { id: task.id }, select: { assigneeAgentId: true, typeId: true },
+    where: { id: task.id }, select: {
+      assigneeAgentId: true, typeId: true,
+      externalLink: { select: { localAgentAssignment: true, remoteAssigneeExternalId: true } },
+    },
   })
+  if (event.eventType === 'assigned') {
+    const row = await tx.taskEvent.findUnique({ where: { id: event.id }, select: { payload: true } })
+    const payload = row?.payload as { sourceLocalAssignment?: boolean; sourceAssigneeExternalId?: string | null } | null
+    if (payload?.sourceLocalAssignment === true
+      && (!current?.externalLink?.localAgentAssignment
+        || current.externalLink.remoteAssigneeExternalId !== payload.sourceAssigneeExternalId)) {
+      return { outcome: 'refused', reason: 'no_longer_applies' }
+    }
+  }
   const assigned = trigger.config.onAssignment && current?.assigneeAgentId === trigger.agentId
     && (event.eventType === 'assigned' || event.eventType === 'created')
   // A delayed assignment must never start the former assignee, even when

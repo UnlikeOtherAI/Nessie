@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import { taskInTeamWhere } from '@nessie/db'
 import { parseUserId, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 
@@ -96,7 +96,7 @@ export const assignProjectTask = async (
 
   // Agent work belongs to Nessie. Only a human assignment changes the
   // provider's assignee; clearing local work restores its current projection.
-  if (writeBack && link && !agentId && !clearLocalWorker && (!link || !agentId || link.localAgentAssignment)) {
+  if (writeBack && link && !agentId && !clearLocalWorker) {
     const person = userId
       ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
       : null
@@ -116,7 +116,7 @@ export const assignProjectTask = async (
     if (outcome && 'error' in outcome) return outcome
   }
 
-  let nextStatus = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
+  let nextStatus: TaskStatus | undefined = assigned && existing.status === 'inbox' ? 'assigned' : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
   const task = await prisma.$transaction(async (tx) => {
     await lockTicketForWork(tx, input.taskId)
     if (clearLocalWorker && link) {
@@ -162,6 +162,9 @@ export const assignProjectTask = async (
         }),
         assigneeUserId: userId,
         assigneeAgentId: nextAgentId,
+        ...(link && agentId ? {
+          sourceLocalAssignment: true, sourceAssigneeExternalId: link.remoteAssigneeExternalId,
+        } : {}),
       },
       scope: { organizationId: input.organizationId, projectId: existing.projectId },
     })
