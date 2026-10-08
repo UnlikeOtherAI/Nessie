@@ -2,7 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { linearIssueDestination, parseLinearBoardConfig } from '@nessie/schemas'
 import type { NormalisedItem } from '@nessie/board-sources'
 import type { LinearSourceAuthoritySnapshot } from './linear-source-authority-snapshot.js'
-import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
 import { lockTaskRows } from './task-hierarchy.js'
 
@@ -26,8 +26,8 @@ export const withLockedInboundItem = async <T>(
 ): Promise<T> => {
   const startedAt = Date.now()
   for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
-    const authority = await prepare()
     try {
+      const authority = await prepare()
       return await prisma.$transaction(async tx => {
         await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.id}), hashtext(${item.externalId}))`
@@ -65,5 +65,5 @@ export const withLockedInboundItem = async <T>(
       if (!await waitForLinearSourceRetry(prisma, input.id, error, startedAt)) throw error
     }
   }
-  throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+  throw new LinearSourceContentionError()
 }

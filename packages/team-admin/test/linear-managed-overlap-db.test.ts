@@ -3,6 +3,8 @@ import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceAdapter } from '@nessie/board-sources'
+import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { createLinearSourceAuthorityReader } from '../src/linear-source-authority-snapshot.js'
 import { fixture, secret } from './linear-managed-move-fixture.js'
 import { createBoardSourceWriteBack } from '../src/board-source-writeback.js'
 import { moveProjectTaskToColumn } from '../src/project-task-move.js'
@@ -216,3 +218,22 @@ dbTest('two normal moves complete through source contention while unrelated proj
   assert.deepEqual(s.effects, ['started'])
   assert.equal(effects, 1)
 })
+
+for (const failure of [new Error('LINEAR_SOURCE_CHANGED_RETRY'), new PreparedUoaReadExpired()]) {
+  dbTest(`retryable preparation failure releases no locks and refreshes: ${failure.constructor.name}`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    const reader = createLinearSourceAuthorityReader(s.prisma, s.source.id)
+    let reads = 0
+    const prepare = async () => {
+      reads += 1
+      if (reads === 1) throw failure
+      return reader()
+    }
+    const outcome = await applyInboundItem(s.prisma, await sourceContext(s),
+      { ...s.fresh(), stateId: 'started', stateName: 'In Progress' }, prepare)
+    assert.equal(outcome.applied, 'updated')
+    assert.equal(reads, 2)
+    assert.deepEqual(s.effects, [])
+  })
+}
