@@ -1,3 +1,4 @@
+import { applyDeepWaterExecutionStatus } from './deepwater-execution-state.js'
 import { Prisma } from '@prisma/client'
 import {
   DEEP_WATER_REAPED_FAILURE_CODES,
@@ -395,7 +396,8 @@ export const applyDeepWaterStatusRead = async (
 
   const step = statusStepForLedger(run.status, input.status.status, input.status.errorCode, false)
   const finishedByStatus = pendingActionFinishedByStatus(state, step.status, step.ledgerTerminal)
-  const nextState = finishedByStatus ? { ...state, pendingAction: null } : state
+  const execution = applyDeepWaterExecutionStatus(state, input.status)
+  const nextState = finishedByStatus ? { ...execution.state, pendingAction: null } : execution.state
   const written = await writeProjection(tx, {
     run,
     now,
@@ -404,7 +406,7 @@ export const applyDeepWaterStatusRead = async (
     status: step.status,
     awaitingProof: step.awaitingProof,
     title: input.status.title ?? run.title,
-    contentChanged: finishedByStatus,
+    contentChanged: finishedByStatus || execution.changed,
   })
   return {
     applied: true,
