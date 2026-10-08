@@ -33,6 +33,10 @@ this output correction does not add or change stable instructions.
 The focused non-DB gate is `test:document-links` through Turbo for
 `@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
 the worker must then be rebuilt.
+Successful document composition settles its final filename and authorized target
+in the same claim-fenced update as the saved page/version. Partial streaming
+metadata can only update a streaming session; completion remains content-free
+and the existing authorized detail read hydrates the final state.
 Machine-reach facts define executors as connected computers with command and
 local-app tools, so an agent never has to infer that meaning from the name.
 
