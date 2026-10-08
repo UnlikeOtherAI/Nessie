@@ -117,6 +117,44 @@ if (process.argv.includes('--serve')) {
     throw new Error('Set NESSIE_ADMIN_ORIGIN to the fixture loopback admin port before seeding')
   }
   const fixture = await createSmsApiFixture()
+  if (process.env.SMS_PAID_BROWSER_FIXTURE === '1') {
+    const quote = { id: 'fixture-monthly', organizationId: fixture.organization.id, country: 'GB',
+      numberType: 'mobile' as const, direction: 'monthly' as const, amount: '5.50', currency: 'EUR',
+      expiresAt: new Date(Date.now() + 3600000).toISOString(), carrier: null, mcc: null, mnc: null,
+      rateBasis: 'monthly_mobile' as const }
+    let paid = false
+    const payments = new Map<string, string>()
+    fixture.setBilling({ authority: { quote: async () => [quote], verify: async (input) => {
+      if (input.quoteId !== quote.id || input.organizationId !== quote.organizationId) {
+        throw new Error('Synthetic quote binding mismatch')
+      }
+      return quote
+    } }, beginNumber: async (resourceId, quoteId, phoneNumber) => {
+      if (quoteId !== quote.id || (payments.has(resourceId) && payments.get(resourceId) !== phoneNumber)) {
+        throw new Error('Synthetic payment binding mismatch')
+      }
+      payments.set(resourceId, phoneNumber)
+      return { resource_id: resourceId, phone_number: phoneNumber, state: paid ? 'paid' : 'payment_required',
+        acquisition_authorized: paid, checkout_url: paid ? null : 'https://checkout.stripe.com/c/pay/cs_test_synthetic',
+        paymentQuote: quote }
+    }, numberStatus: async (resourceId) => {
+      const phoneNumber = payments.get(resourceId)
+      if (!phoneNumber) throw new Error('Synthetic payment missing')
+      return { resource_id: resourceId, phone_number: phoneNumber, state: paid ? 'paid' : 'payment_required',
+        acquisition_authorized: paid, checkout_url: paid ? null : 'https://checkout.stripe.com/c/pay/cs_test_synthetic',
+        paymentQuote: quote }
+    } })
+    fixture.app.post('/__sms_fixture/paid', async (request, reply) => {
+      if (request.headers.authorization !== `Bearer ${fixture.ownerToken}`) return reply.code(403).send()
+      paid = true
+      return { paid }
+    })
+    fixture.app.get('/__sms_fixture/evidence', async (request, reply) => {
+      if (request.headers.authorization !== `Bearer ${fixture.ownerToken}`) return reply.code(403).send()
+      return { purchases: fixture.transport.requests.filter((row) => row.method === 'POST'
+        && row.path.endsWith('/IncomingPhoneNumbers.json')).length, payments: payments.size }
+    })
+  }
   await fixture.app.listen({ host: '127.0.0.1', port })
   const artifactRoot = join(homedir(), '.nessie', 'testing', 'sms-production-sol')
   await mkdir(artifactRoot, { recursive: true })
