@@ -121,7 +121,8 @@ try {
 
   await open('/admin/phone-numbers/uk-sales?tab=destinations')
   assert.equal(await page.getByLabel('Allow sending to Germany').isDisabled(), true)
-  await page.getByLabel('Allow sending to Czechia').uncheck()
+  await page.getByLabel('Allow sending to Czechia').click()
+  await page.locator('input[aria-label="Allow sending to Czechia"]:not(:checked)').waitFor()
   await page.reload()
   assert.equal(await page.getByLabel('Allow sending to Czechia').isChecked(), false)
   await shot('08-destinations')
