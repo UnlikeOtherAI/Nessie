@@ -276,6 +276,7 @@
   "selectAddress": "Seleccionar una dirección comercial verificada",
   "addBusinessAddress": "Añadir dirección comercial",
   "saveAddress": "Guardar dirección",
+  "operationReady": "La configuración se interrumpió. Continúa desde el último paso guardado.",
   "operationPending": "El proveedor aún no ha confirmado el resultado. Comprueba el estado antes de volver a intentarlo.",
   "operationFailed": "El proveedor no pudo completar esta acción. Comprueba el resultado antes de continuar.",
   "continueSetup": "Continuar configuración",

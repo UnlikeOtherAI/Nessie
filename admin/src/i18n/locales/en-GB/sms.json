@@ -276,6 +276,7 @@
   "selectAddress": "Select a verified business address",
   "addBusinessAddress": "Add a business address",
   "saveAddress": "Save address",
+  "operationReady": "Setup was interrupted. Continue from the last saved step.",
   "operationPending": "The provider has not confirmed the result yet. Check its status before trying again.",
   "operationFailed": "The provider could not complete this action. Check the result before continuing.",
   "continueSetup": "Continue setup",

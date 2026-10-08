@@ -276,6 +276,7 @@
   "selectAddress": "Seleziona un indirizzo aziendale verificato",
   "addBusinessAddress": "Aggiungi indirizzo aziendale",
   "saveAddress": "Salva indirizzo",
+  "operationReady": "La configurazione è stata interrotta. Riprendi dal passaggio salvato.",
   "operationPending": "Il fornitore non ha ancora confermato il risultato. Controlla lo stato prima di riprovare.",
   "operationFailed": "Il fornitore non ha completato questa azione. Controlla il risultato prima di continuare.",
   "continueSetup": "Continua configurazione",
