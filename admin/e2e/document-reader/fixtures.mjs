@@ -77,6 +77,7 @@ export const installDocumentFixtures = async (context) => {
     const path = new URL(request.url()).pathname
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
+    if (path === '/api/themes') return json([])
     if (path === '/api/knowledge-base/root') return json({
       myDocuments: space, projects: [], shared: [], agentHomes: [],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,

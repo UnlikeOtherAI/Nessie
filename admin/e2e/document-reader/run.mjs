@@ -21,7 +21,9 @@ try {
     const fixture = await installDocumentFixtures(context)
     const page = await context.newPage()
     const errors = []
+    const consoleErrors = []
     page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.setDefaultTimeout(30_000)
     const base = `/knowledge-base/spaces/${spaceId}`
     const path = `${base}/items/${folderId}/${nestedId}`
@@ -93,7 +95,7 @@ try {
       console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
-      console.error({ errors, unhandled: fixture.unhandled, url: page.url() })
+      console.error({ errors, consoleErrors, unhandled: fixture.unhandled, url: page.url() })
       throw error
     } finally { await context.close() }
   }
