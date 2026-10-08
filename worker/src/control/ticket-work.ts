@@ -124,7 +124,8 @@ const startTicketWork = async (
   if (inColumns(columnId, endColumnIds(trigger.config, columns))) {
     return { outcome: 'refused', reason: 'no_longer_applies' }
   }
-  const channelId = await privateTicketWorkTarget(tx, trigger, task.id) ?? await assertTargetChannel(tx, trigger)
+  const privateChannelId = await privateTicketWorkTarget(tx, trigger, task.id)
+  const channelId = privateChannelId ?? await assertTargetChannel(tx, trigger)
   const live = await tx.agentTicketWork.count({
     where: { taskId: task.id, status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
   })
@@ -139,7 +140,8 @@ const startTicketWork = async (
     taskId: task.id,
     agentId: trigger.agentId,
     channelId,
-    title: ticketWorkThreadTitle(ticket),
+    // The home thread list does not carry the ticket's disclosure basis.
+    title: privateChannelId ? 'Private ticket work' : ticketWorkThreadTitle(ticket),
   })
   const work = await tx.agentTicketWork.create({
     data: {
