@@ -11,6 +11,16 @@ import {
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('conversation reminders stay in their team, author and originating run', async (t) => {
+  // The package test script shares one process, and UOA tests configure it at
+  // import time. This fixture is an unbound local organization, as in the
+  // other local-identity DB fixtures in this package.
+  const uoa = { config: process.env.UOA_CONFIG_URL, domain: process.env.UOA_DOMAIN }
+  delete process.env.UOA_CONFIG_URL
+  delete process.env.UOA_DOMAIN
+  t.after(() => {
+    if (uoa.config !== undefined) process.env.UOA_CONFIG_URL = uoa.config
+    if (uoa.domain !== undefined) process.env.UOA_DOMAIN = uoa.domain
+  })
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `reminders-${randomUUID()}` } })
   const [author, peer, outsider] = await Promise.all(['Author', 'Peer', 'Outsider'].map((name) =>
@@ -71,8 +81,13 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const unknown = await prisma.agentReminder.create({ data: {
     agentId: agent.id, threadId: thread.id, dueAt, note: 'unknown author',
   } })
+  await prisma.runBasisScope.create({ data: {
+    runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: author.id,
+  } })
   const scope = { organizationId: org.id, teamId: team.id, threadId: thread.id, userId: author.id }
   assert.deepEqual((await listPendingConversationReminders(prisma, scope))?.reminders.map((row) => row.id), [current.id])
+  assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }),
+    { reminders: [], nextCursor: null })
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, teamId: otherTeam.id }), null)
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, userId: outsider.id }), null)
   assert.equal(await cancelPendingConversationReminder(prisma, { ...scope, reminderId: unknown.id }), 'not_found')
@@ -116,12 +131,10 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   assert.equal(secondPage?.reminders.length, 2)
   assert.equal(secondPage.nextCursor, null)
 
-  // A later restriction on the originating run withdraws the notes too.
-  // Another package's UOA-mode fixture may share this test process, so use
-  // a basis the author never holds rather than assuming local identity mode.
-  await prisma.runBasisScope.create({ data: {
-    runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: outsider.id,
-  } })
+  // Changing the same run's audience withdraws its already-saved notes.
+  await prisma.runBasisScope.updateMany({
+    where: { runId: run.id }, data: { scopeId: outsider.id },
+  })
   assert.deepEqual(await listPendingConversationReminders(prisma, scope),
     { reminders: [], nextCursor: firstPage.nextCursor })
   assert.equal(await cancelPendingConversationReminder(prisma,
