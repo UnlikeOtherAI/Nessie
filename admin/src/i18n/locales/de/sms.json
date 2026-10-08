@@ -348,6 +348,11 @@
       "retired": "Die Finanzierung eingehender SMS für diese Zuweisung wurde beendet.",
       "reconciliation": "Eingehende Gebühren werden geprüft. Das Guthaben bleibt bis zur Bestätigung reserviert.",
       "unavailable": "Die Finanzierung eingehender SMS ist nicht bestätigt. Prüfen Sie den Status, bevor Sie weiteres Guthaben reservieren."
+    },
+    "insufficient": "Es ist nicht genug Prepaid-Guthaben verfügbar, um diesen Betrag zu reservieren.",
+    "recovery": {
+      "pending": "Gebühren für eingehende SMS werden geprüft. Ihre empfangenen Nachrichten bleiben verfügbar.",
+      "uncollected": "Einige Gebühren für eingehende SMS müssen von der Abrechnung geprüft werden. Ihre empfangenen Nachrichten bleiben verfügbar."
     }
   }
 }

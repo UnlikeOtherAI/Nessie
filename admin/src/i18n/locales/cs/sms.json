@@ -348,6 +348,11 @@
       "retired": "Financování příchozích zpráv pro toto přiřazení skončilo.",
       "reconciliation": "Ověřujeme poplatky za příchozí zprávy. Kredity zůstávají vyhrazené do potvrzení poplatků.",
       "unavailable": "Financování příchozích zpráv nebylo potvrzeno. Před vyhrazením dalších kreditů zkontrolujte stav."
+    },
+    "insufficient": "Pro vyhrazení této částky není k dispozici dostatek předplacených kreditů.",
+    "recovery": {
+      "pending": "Ověřujeme poplatky za příchozí zprávy. Přijaté zprávy zůstávají dostupné.",
+      "uncollected": "Některé poplatky za příchozí zprávy vyžadují kontrolu fakturace. Přijaté zprávy zůstávají dostupné."
     }
   }
 }

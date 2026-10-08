@@ -348,6 +348,11 @@
       "retired": "Le financement des SMS entrants est terminé pour cette attribution.",
       "reconciliation": "Les frais entrants sont en cours de vérification. Les crédits restent réservés jusqu’à leur confirmation.",
       "unavailable": "Le financement des SMS entrants n’a pas été confirmé. Vérifiez le statut avant de réserver davantage de crédits."
+    },
+    "insufficient": "Le crédit prépayé disponible est insuffisant pour réserver ce montant.",
+    "recovery": {
+      "pending": "Les frais des SMS entrants sont en cours de vérification. Vos messages reçus restent disponibles.",
+      "uncollected": "Certains frais des SMS entrants nécessitent une vérification de facturation. Vos messages reçus restent disponibles."
     }
   }
 }

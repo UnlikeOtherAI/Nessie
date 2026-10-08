@@ -348,6 +348,11 @@
       "retired": "La financiación de mensajes entrantes para esta asignación ha finalizado.",
       "reconciliation": "Se están comprobando los cargos entrantes. Los créditos permanecen reservados hasta confirmar los cargos.",
       "unavailable": "No se ha confirmado la financiación de mensajes entrantes. Comprueba el estado antes de reservar más créditos."
+    },
+    "insufficient": "No hay suficientes créditos prepago disponibles para reservar esta cantidad.",
+    "recovery": {
+      "pending": "Se están comprobando los cargos de mensajes entrantes. Tus mensajes recibidos siguen disponibles.",
+      "uncollected": "Algunos cargos de mensajes entrantes requieren revisión de facturación. Tus mensajes recibidos siguen disponibles."
     }
   }
 }
