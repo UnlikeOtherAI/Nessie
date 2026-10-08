@@ -102,6 +102,8 @@ export const resolveFrozenTicketPublicationApproval = async (
   if (!authority) throw ticketPublicationRefused()
   const frozen = await loadTicketPublicationApproval(prisma, { approvalId: proof.approvalId,
     organizationId: authority.organizationId, teamId: authority.teamId, ownerUserId: authority.ownerUserId })
+  if (frozen.approval.expiresAt <= new Date() || frozen.row.expiresAt <= new Date()
+    || frozen.row.state !== 'staged') throw ticketPublicationRefused()
   const draft = FrozenTicketCommentPublicationSchema.parse(frozen.draft)
   if (stored.success ? hashJsonValue(stored.data) !== hashJsonValue(draft) : !requestMatchesDraft(args, draft)) {
     throw ticketPublicationRefused()
