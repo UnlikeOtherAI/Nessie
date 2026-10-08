@@ -40,6 +40,9 @@ and £1,200 overdue. Cedar's agreed date applies only to £1,500. Follow-ups
 remain marked DRAFT, NOT SENT; the dispute and outstanding decisions stay open.
 No external communication tool was called. This is supplied-data document
 creation/editing proof, not the sourced-report or durable to-do acceptance case.
+Market's saved `todosEnabled` setting was false. The initial response therefore
+does not test whether the model chooses an available to-do tool; it does test
+whether it saves useful working material through the available document tools.
 
 The initial saved-document preview remained “Still writing” at 497 characters
 despite the completed run and complete canonical document. Hiding it offered
@@ -74,6 +77,50 @@ upstream authority was actually revoked or temporarily unavailable. The two
 Packaging Scouts from the earlier duplicate-creation incident still exist;
 no third agent was created and neither existing agent was deleted.
 
+The existing Packaging Scout `7a35daf0-b84f-4447-9a92-8ff8a22e81fe` was then
+opened through Shared agents → Open conversation. The unchanged first packaging
+business request from the checklist was sent in conversation
+`fd7e846d-62d9-4e51-8ad2-f8fa7cb11677`. Run
+`5e702869-b9fd-4ec1-bcca-36628757046f` failed before tools with HTTP 503 and
+“No usable upstream key configured for deepseek”. An ordinary “Please try
+again.” also failed. Read-only Ledger inspection found the existing enabled,
+decryptable provider credential exhausted with “Credit expired”. FullSend's
+Nessie credits are separate. Further paid attempts were stopped pending the
+provider account renewal; no replacement key or billing bypass was introduced.
+The member-facing overload/try-again copy is misleading for this condition.
+
+## Actual model audit
+
+Bounded production receipts since 7 October contain 345 FullSend V4 Flash
+request records: 295 main records labelled V4 Flash, 32 main records labelled
+`deepseek-flash` whose wire request was V4 Flash, and 18 worker records with
+that same alias/request pairing. All five saved trial researcher configurations
+select V4 Flash. No FullSend V4 Pro request was found. The one authorized
+DeepWater job used Muse Spark internally, not Pro.
+
+The unrelated Pro entries visible in Ledger belong to the SalesNerd API token:
+2,839 successful direct Pro calls, 39 client errors and seven upstream errors;
+its DeepWater Pro calls comprise 93 successes, eight upstream errors and two
+policy refusals. These counts describe the bounded inspection, not subsequent
+traffic or Nessie test spending.
+
+## Completed DeepWater downloads
+
+The existing finished research card for Ledger `rs_20ffe96c78c725b0` downloaded
+both artifacts without starting another paid research job. The Markdown report
+contains 40,916 bytes, 13 headings and 19 references. The source CSV contains
+3,217 bytes and 19 rows with `title`, `url`, `accessed_at` headers; its 19 unique
+URLs exactly match the report references. Both downloaded files and the proof
+manifest are archived outside the disposable worktree.
+
+| File | SHA-256 |
+| --- | --- |
+| `in-house-vs-outsourced-hotel-laundry.md` | `a13c9157c6b62d7faf3fdf5f569313a7393ec749bcfcb6e9f7900ecd2e4239a2` |
+| `in-house-vs-outsourced-hotel-laundry.csv` | `dc7f51630c3dac525ef2d9a0cf5810b4eafd15f26f57c34a58256b90881af831` |
+
+This closes downloaded-content verification, not the separate report-reader
+formatting, requested brevity or new progress-stage acceptance cases.
+
 ## Durable evidence
 
 Sanitized run receipts are retained in the root's owned
@@ -82,5 +129,8 @@ Screenshots are outside the disposable worktree, under the task's
 `fullsend-evidence` artifact directory:
 `finance-document-preview-before-release.png`, `finance-canonical-document.png`,
 `finance-updated-canonical-v2.png`, and `sentry-http-reconnect-cancelled.png`.
+Additional evidence is `deepseek-credit-expired.png`,
+`packaging-business-oct8.json` and `deepwater-download-proof.json`, alongside the
+downloaded Markdown and CSV files.
 No credential contents are evidence. These results do not close remaining
 production retests or justify marking unexecuted tools passed.
