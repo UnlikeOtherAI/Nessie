@@ -114,6 +114,14 @@ The rules below are the standing implementation contract.
   An idle response releases its local slot before the host forgets the poll
   token. If shared coordinator contention prevents that release, the next poll
   retries the same token; a live process never strands its own reservation.
+  New polls share an owner-private FIFO of waiting host intents, so an idle
+  host cannot repeatedly take the slot ahead of another team waiting to poll.
+  An intent reserves no physical slot or server admission. It expires after
+  five seconds without a fresh request, or when its process dies; a stopped or
+  hung pump therefore cannot monopolize future polling. Existing never-started
+  poll tokens are reconciled before new turns, using the same request ID.
+  Reserved, running and uncertain physical slots never expire through this
+  scheduling queue, and all intent metadata uses the native privacy checks.
   A mutation lock released between filesystem shape and Windows DACL checks is
   typed path absence, so recovery retries without reconnecting its host. Native
   I/O errors and unsafe access remain failures; live owners and replacement
