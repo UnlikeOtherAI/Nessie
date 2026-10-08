@@ -548,6 +548,8 @@ when one changes, the same turn updates it, not this section.
   not byte-stable, so identity is the canonical projection and never the bytes;
   and an engine bump is a data migration, because two uncatchable Rust aborts
   make imports and large exports worker work. Agent resize sizes are pixels.
+  Explicit number-format mutation and export delivery use the same shared
+  spreadsheet boundaries; their focused proof is in the spreadsheet standard.
   Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
   before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a

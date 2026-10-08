@@ -3,7 +3,7 @@ import test from 'node:test'
 import { buildFakePrisma, buildPageRow, buildSpaceRow, makeContext } from './knowledge-fixture.js'
 import { runKbListTool, runKbPageReadTool, runKbSearchTool } from './knowledge.js'
 
-const page = buildPageRow({ title: 'Plan [draft] \\ next', body: '<p>Retained content.</p>' })
+const page = buildPageRow({ title: 'Plan [draft] \\ next', body: '<p>Retained content.</p>', taskId: 'task-1' })
 const space = buildSpaceRow({ name: 'Docs [private]', ownerAgentId: 'agent-1', visibility: 'private' })
 const pageLink = '[Plan \\[draft\\] \\\\ next](/knowledge-base/spaces/space-1?pageId=page-1)'
 const spaceLink = '[Docs \\[private\\]](/knowledge-base/spaces/space-1)'

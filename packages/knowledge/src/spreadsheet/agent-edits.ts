@@ -6,6 +6,7 @@ import {
   type SpreadsheetSelection,
 } from '@nessie/schemas'
 import {
+  assertSupportedNumberFormatLiterals,
   runPaused,
   summaryOf,
   type SpreadsheetCellStyle,
@@ -284,6 +285,8 @@ export const formatSpreadsheetRange = async (
   },
 ): Promise<{ sheet: string; range: string; cells: number; outcome: ReturnType<typeof outcomeOf> }> => {
   const style = input.style ?? {}
+  // Refuse before an optional formatting clear or any durable batch.
+  if (style.numberFormat !== undefined) assertSupportedNumberFormatLiterals(style.numberFormat)
   const edits = styleEditsOf(style)
   const needsObjectStyle = style.fontSize !== undefined || style.borders !== undefined
   if (!input.clear && edits.length === 0 && !needsObjectStyle) {
