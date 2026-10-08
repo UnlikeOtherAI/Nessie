@@ -114,7 +114,7 @@ try {
         current.getByRole('link', { name: 'Open saved report', exact: true }).click()])
       savedReport.setDefaultTimeout(30_000)
       await savedReport.getByTestId('research-report-reader').getByRole('heading', { name: 'Key takeaways' }).waitFor()
-      await savedReport.waitForURL(`**${path}/${reportId}`)
+      await savedReport.waitForURL(url => url.pathname === `${path}/${reportId}`)
       await savedReport.reload({ waitUntil: 'domcontentloaded' })
       await savedReport.getByTestId('research-report-reader').getByRole('cell', { name: 'Equipment room' }).waitFor()
       await savedReport.screenshot({ path: resolve(artifacts, `saved-query-link-${width}.png`), fullPage: true })
