@@ -28,7 +28,9 @@ export type SmsDomainDeps = {
   /** Explicit verified rules only; an empty regulations response is never approval. */
   noBundleRequired: (country: string) => Promise<boolean>
   /** Independent source-backed sender registration/account entitlement evidence. Absence remains unverified. */
-  verifySenderReadiness?: (input: { numberId: string; country: string; providerSid: string; serviceSid: string }) => Promise<boolean>
+  verifySenderReadiness?: (input: {
+    numberId: string; country: string; providerSid: string; serviceSid: string
+  }) => Promise<boolean>
   now?: () => Date
 }
 
