@@ -105,3 +105,12 @@ test('the retired conversation surfaces are gone, and nothing renders them', () 
   assert.match(page, /onOpenDetails=\{details\.openDetails\}/)
   assert.match(page, /onOpenMembers=\{details\.openMembers\}/)
 })
+
+test('thread Details sections keep their exact origin and existing URL state', () => {
+  assert.equal(detailsPath('c1', 'general', '?tab=files', 't1'), '/channels/c1/threads/t1/info?tab=files')
+  assert.equal(detailsPath('c1', 'people', '?tab=files&section=agents', 't1'),
+    '/channels/c1/threads/t1/info/members?tab=files')
+  assert.equal(detailsPath('c1', 'notifications', '', 't1'),
+    '/channels/c1/threads/t1/info?section=notifications')
+  assert.equal(detailsSectionFromLocation('/channels/c1/threads/t1/info/members', '?section=agents'), 'people')
+})
