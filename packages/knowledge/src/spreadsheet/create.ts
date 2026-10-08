@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import { createEmptyWorkbook, engineVersion, type SpreadsheetWorkbook } from './engine.js'
 import type { SpreadsheetServiceDeps } from './deps.js'
 import type { KnowledgePageRecord } from '../types.js'
+import type { captureSpreadsheetInferenceOrigin } from './inference-origin.js'
 
 /**
  * Creating a spreadsheet page: the `KnowledgePage` row through the provider's
@@ -30,7 +31,10 @@ export type CreateSpreadsheetPageInput = {
  */
 export const writeSpreadsheetHead = async (
   tx: Prisma.TransactionClient,
-  input: { pageId: string; organizationId: string; workbook: SpreadsheetWorkbook },
+  input: {
+    pageId: string; organizationId: string; workbook: SpreadsheetWorkbook
+    inferenceOrigin?: ReturnType<typeof captureSpreadsheetInferenceOrigin>
+  },
 ): Promise<void> => {
   await tx.spreadsheetHead.create({
     data: {
@@ -42,6 +46,8 @@ export const writeSpreadsheetHead = async (
       hotSnapshotSeq: BigInt(0),
       sheetNames: input.workbook.model.sheets().map((sheet) => sheet.name),
       filters: {},
+      inferenceOrigin: input.inferenceOrigin
+        ? input.inferenceOrigin as Prisma.InputJsonValue : Prisma.DbNull,
     },
   })
 }

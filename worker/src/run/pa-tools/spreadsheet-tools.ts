@@ -19,7 +19,7 @@ import type { SpreadsheetSelection } from '@nessie/schemas'
 
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { runSendMessageTool } from './message-delivery.js'
+import { postAgentArtifactMessage } from './message-delivery.js'
 import { resolveEffectiveUserId } from './access.js'
 import {
   defaultSpreadsheetSpaceId,
@@ -362,12 +362,12 @@ export const runSheetExportTool = async (
   const channelId = str(postTo.channelId)
   const threadId = str(postTo.threadId)
   if (channelId || threadId) {
-    // Delegated to the one message door rather than writing a second one: it
+    // Agent output through the one message door rather than a new human turn: it
     // resolves the destination, refuses a single-member assistant DM and stamps
     // the run's disclosure basis on the post. A run with nobody to act as
     // cannot use it, and is told so with the attachment id in hand.
     try {
-      const posted = await runSendMessageTool(context, {
+      const posted = await postAgentArtifactMessage(context, {
         attachmentIds: [stored.attachment.id],
         content: `Export of “${opened.page.title}” as ${format.toUpperCase()}.`,
         ...(channelId ? { channelId } : {}),

@@ -58,6 +58,14 @@ but cannot post as an invented person. Requested `postTo` delivery reuses the
 canonical message doorway, including selected-team visibility, source disclosure
 and the transactional claim of that requester's own still-unlinked upload. It
 does not admit another person's, an already-linked, or an executor-owned file.
+Upload ownership and message authorship are different facts: the export post is
+an assistant message attributed to the actual producing agent, with its original
+run/source lineage retained. An effective requester does not become its author,
+nor a shared agent's PA presence principal. Only an actual Personal Assistant's
+existing verified presence principal may populate `onBehalfOfUserId`.
+Generated artifact output creates no new human wake, ticket steer, mention alert
+or user-authored memory capture. Explicit delegated `send_message` retains its
+existing human-message behavior through the same delivery implementation.
 
 A refused requested post is a correctable failed tool result, even though the
 export was saved. Its exact cause, attachment ID and download path remain in the
@@ -260,6 +268,20 @@ housekeeping bounds is replay cost and index staleness, never history.
 - **Search is stale between versions**, bounded by those two triggers. The
   pane's find and `sheet_find` read the live model, so a person never sees the
   stale projection; retrieval can.
+- The write door stores the saving request's scoped inference origin on the
+  spreadsheet head in the same transaction as its new sequence. The snapshot
+  reads that origin and the workbook under one page lock, then gives it to the
+  shared version-indexing hook. Background compaction therefore uses the
+  author who saved those bytes, even when another person or a worker takes the
+  snapshot later. A write without admitted UOA identity clears the preceding
+  origin; missing or legacy origins do not authorize automatic paid embedding.
+  The shared indexing hook receives explicit null for such a snapshot, so a
+  later saver cannot be substituted as the writer. An import
+  carries its staged author's origin to the parsed head only after checking
+  the actor and refusing a page edited before parsing. An unattended engine
+  migration clears it. Indexing still
+  checks the saved page's current team and the normal admission/revocation
+  path before calling a provider; the stored claim is never a credential.
 - `worker/src/control/spreadsheet-sweeps.ts` runs three bounded passes under one
   `withSweepLock` tick every 60 s, each isolating its errors per page:
   **idle compaction** (enqueues `spreadsheet.compact`, keyed by head seq, not by
