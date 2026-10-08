@@ -20,7 +20,8 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
       const publication = await loadTicketPublicationApproval(deps.prisma, { approvalId,
         organizationId: actor.tenant.organizationId, teamId, ownerUserId: actor.actor.actorId })
       if (!['pending', 'approved'].includes(publication.approval.status)
-        || publication.approval.expiresAt <= new Date() || publication.row.state === 'discarded') return null
+        || publication.approval.expiresAt <= new Date() || publication.row.expiresAt <= new Date()
+        || publication.row.state === 'discarded') return null
       await assertLiveTicketPublication(deps.prisma, publication.draft, { mode: 'resume' })
       return { ...publication, actor, approvalId, teamId }
     } catch { return null }
