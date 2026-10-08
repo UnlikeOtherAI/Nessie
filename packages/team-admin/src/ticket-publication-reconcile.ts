@@ -7,6 +7,7 @@ import { rewriteTicketPublicationBody, ticketPublicationRefused } from './ticket
 import { readFrozenPublicationFile } from './ticket-publication-files.js'
 import { linkApprovedTicketPublication } from './ticket-publication-link.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
+import { publishTicketPublicationStatus, type TicketPublicationRealtime } from './ticket-publication-realtime.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { taskEventBy } from './task-access.js'
 import { recordAttachmentsAdded } from './task-attachments.js'
@@ -62,13 +63,17 @@ export const reconcilePostedTicketPublication = async (
 }
 
 /** Existing approval maintenance owns this bounded retry; failures retain evidence and never repost. */
-export const reconcilePostedTicketPublications = async (prisma: PrismaClient, files: FileService): Promise<number> => {
+export const reconcilePostedTicketPublications = async (prisma: PrismaClient, files: FileService,
+  realtime?: TicketPublicationRealtime): Promise<number> => {
   const rows = await prisma.ticketCommentPublication.findMany({ where: { state: 'posted' },
     take: 25, orderBy: { updatedAt: 'asc' }, select: { id: true, organizationId: true, teamId: true } })
   let settled = 0
   for (const row of rows) {
     try {
-      if (await reconcilePostedTicketPublication(prisma, files, { ...row, publicationId: row.id })) settled += 1
+      if (await reconcilePostedTicketPublication(prisma, files, { ...row, publicationId: row.id })) {
+        settled += 1
+        await publishTicketPublicationStatus(prisma, row.id, realtime)
+      }
     } catch {
       // No provider text or private draft is logged. A retry can only write the same confirmed local result.
       await prisma.ticketCommentPublication.updateMany({ where: { id: row.id, organizationId: row.organizationId,
