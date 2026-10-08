@@ -44,15 +44,14 @@ type EmptyStateProps = {
 export const EmptyState = ({ action, children, className, title }: EmptyStateProps) => (
   <div
     className={[
-      'rounded-xl border border-dashed border-[color:var(--sep)]',
-      'bg-[color:var(--overlay-weak)] p-5 text-sm leading-6 text-[color:var(--tx3)]',
+      'admin-empty-state text-sm leading-6 text-[color:var(--tx3)]',
       className ?? '',
     ]
       .filter(Boolean)
       .join(' ')}
   >
     {title ? (
-      <div className="font-semibold text-[color:var(--tx2)]">{title}</div>
+      <div className="font-semibold text-[color:var(--tx)]">{title}</div>
     ) : null}
     <div className={title ? 'mt-1' : ''}>{children}</div>
     {action ? <div className="mt-3">{action}</div> : null}

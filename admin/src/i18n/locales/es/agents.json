@@ -703,7 +703,8 @@
   },
   "table": {
     "label": "Tabla de agentes",
-    "agentColumn": "Agente"
+    "agentColumn": "Agente",
+    "ownerColumn": "Propietario"
   },
   "members": {
     "noAgents": "No hay agentes",

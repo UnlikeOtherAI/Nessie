@@ -129,7 +129,13 @@
     "installWith": "Instalovat pomocí",
     "title": "Terminál — instalace Nessie Computer"
   },
+  "steps": {
+    "number": "Krok {{number}}",
+    "install": "Nainstalujte Nessie Computer",
+    "connect": "Připojte ho k Nessie"
+  },
   "download": {
+    "soon": "Již brzy",
     "comingSoon": "{{label}} — již brzy",
     "thisComputer": "Tento počítač",
     "mac": {

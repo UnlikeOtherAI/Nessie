@@ -118,7 +118,7 @@ export const WorkflowSamplePicker = ({
       <div className="flex items-center justify-between gap-2">
         <span className={fieldLabelClass}>{t('sampleData')}</span>
         <select
-          className="rounded border border-[var(--line)] bg-[var(--surface-inverse)] px-1.5 py-0.5 text-[11px] text-[var(--ink)]"
+          className="admin-select rounded border border-[var(--line)] bg-[var(--surface-inverse)] px-1.5 py-0.5 text-[11px] text-[var(--ink)]"
           onChange={(event) => setSelectedStepId(event.target.value)}
           value={effectiveStepId}
         >

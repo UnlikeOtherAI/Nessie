@@ -153,12 +153,29 @@
     "fullRefresh": "Actualiser complètement",
     "failedWorkflowRuns": "Exécutions de flux de travail en échec : {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Personnel",
+        "team": "Équipe",
+        "organisation": "Organisation",
+        "teamOrOrganisation": "Équipe · organisation"
+      },
       "groups": {
         "agents": "Agents",
-        "organisation": "Organisation",
+        "computers": "Ordinateurs",
+        "billing": "Utilisation + facturation",
+        "security": "Sécurité",
+        "keys": "Clés d’accès",
+        "connections": "Applications et connexions",
+        "preferences": "Profil",
+        "people": "Personnes",
+        "models": "Modèles d’IA",
+        "clients": "Outils client",
         "advanced": "Avancé",
-        "personal": "Personnel",
-        "clients": "Clients"
+        "appearance": "Apparence"
+      },
+      "agentsHome": {
+        "storeDescription": "Parcourez et ajoutez des agents que votre équipe peut utiliser.",
+        "automationsDescription": "Gérez les horaires, les déclencheurs, les tâches par lots et les workflows."
       },
       "items": {
         "agents": "Agents",
@@ -172,8 +189,7 @@
         "organisation": "Organisation",
         "models": "Modèles d’IA",
         "companyConnections": "Connexions de l’entreprise",
-        "keys": "Clés",
-        "usage": "Utilisation et limites",
+        "keys": "Clés d’accès",
         "billing": "Crédits et facturation",
         "security": "Sécurité",
         "toolRegistry": "Registre des outils",
@@ -189,7 +205,33 @@
         "clientChannels": "Canaux",
         "savedReplies": "Réponses enregistrées",
         "customerRecords": "Fiches clients",
+        "operationsUsage": "Utilisation opérationnelle",
         "phoneNumbers": "Numéros de téléphone"
+      },
+      "scopeLabel": "Portée",
+      "moreInSection": "Autres options dans cette section",
+      "doorways": {
+        "billingTitle": "Facturation et opérations",
+        "billingDescription": "Choisissez l’usage personnel, les crédits et la facturation de l’organisation ou l’usage opérationnel.",
+        "connectionsTitle": "Applications et connexions",
+        "connectionsDescription": "Gérez les applications disponibles, les comptes personnels et les connexions d’entreprise.",
+        "preferencesTitle": "Profil et communication",
+        "preferencesDescription": "Mettez à jour votre profil et vos préférences de communication.",
+        "peopleTitle": "Personnes et organisation",
+        "peopleDescription": "Gérez les personnes et la structure de l’organisation.",
+        "clientsTitle": "Outils client",
+        "clientsDescription": "Gérez les canaux connectés, les réponses enregistrées et les fiches client.",
+        "advancedTitle": "Outils avancés",
+        "advancedDescription": "Ouvrez la configuration administrative et les opérations système."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Choisissez les mises à jour envoyées par Nessie.",
+        "status": "Définissez la disponibilité visible par les autres."
+      },
+      "openDestination": "Ouvrir cette page",
+      "preferenceRows": {
+        "notifications": "Préférences de notification",
+        "status": "Options du message de statut"
       }
     }
   },
@@ -349,7 +391,7 @@
       "usage": "Utilisation",
       "security": "Sécurité",
       "google": "Google",
-      "hubspot": "Synchronisation HubSpot"
+      "hubspot": "HubSpot · superutilisateurs uniquement"
     }
   },
   "accounts": {

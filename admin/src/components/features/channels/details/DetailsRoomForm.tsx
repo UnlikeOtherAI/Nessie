@@ -9,7 +9,7 @@ import { ChoiceGroup } from '../../../shared/ChoiceGroup'
 import { FormActions, FormError, FormSuccess } from '../../../shared/FormActions'
 import { Input, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
-import { DetailsSwitchRow } from './DetailsSwitchRow'
+import { SwitchRow } from '../../../shared/SwitchRow'
 
 type RoomVisibility = 'public' | 'protected'
 
@@ -175,14 +175,14 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
             {t('overhaul.announcementManagePermission')}
           </p>
         ) : null}
-        <DetailsSwitchRow
+        <SwitchRow
           checked={draft.adminOnlyPosting}
           description={t('overhaul.adminsCanPost')}
           disabled={!canConfigureAnnouncements || pending}
           label={t('overhaul.readOnlyMembers')}
           onChange={(value) => set('adminOnlyPosting', value)}
         />
-        <DetailsSwitchRow
+        <SwitchRow
           checked={draft.mandatoryAnnouncements}
           description={t('overhaul.announcementAlertDetail')}
           disabled={!canConfigureAnnouncements || pending}

@@ -140,7 +140,6 @@ export const DocumentTargetBar = ({
                 canNext={spacesQuery.canNext}
                 canPrevious={spacesQuery.canPrevious}
                 className="mx-2"
-                hideWhenSinglePage
                 label={spacesQuery.label}
                 onPageChange={spacesQuery.onPageChange}
                 onPageSizeChange={spacesQuery.onPageSizeChange}

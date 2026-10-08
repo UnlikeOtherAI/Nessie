@@ -62,7 +62,7 @@ export const RowList = ({
         finder ? 'finder-rows' : 'divide-y divide-[color:var(--sep)]',
         finder || insideCard
           ? ''
-          : 'overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]',
+          : 'record-list-frame',
         className ?? '',
       ]
         .filter(Boolean)

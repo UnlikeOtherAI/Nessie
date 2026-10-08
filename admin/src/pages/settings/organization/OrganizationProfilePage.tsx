@@ -1,13 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization, useUpdateOrganization } from '../../../facades/organization/hooks'
-import { Card } from '../../../components/shared/Card'
-import { FormActions, FormSuccess } from '../../../components/shared/FormActions'
+import { FormSuccess } from '../../../components/shared/FormActions'
 import { FormField } from '../../../components/shared/FormField'
 import { Input } from '../../../components/shared/FormControls'
 import { LogoPanel } from './LogoPanel'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
 import { SettingsPanel, type SettingsTabHostProps } from '../../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsRows'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 
 /**
@@ -58,41 +57,39 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
 
   return (
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
-      <div className="grid gap-4">
-        <Card as="section">
-          <SectionLabel>{t('organization.name')}</SectionLabel>
-          <form className="mt-4 grid gap-3" onSubmit={saveName}>
-            <FormField
-              error={nameError}
-              help={
-                organization?.nameManagedExternally
-                  ? t('organization.managedNameHelp')
-                  : undefined
-              }
-              label={t('organization.organisationName')}
-            >
-              <Input
-                disabled={isLoading || updateOrganization.isPending}
-                onChange={(event) => {
-                  setName(event.target.value)
-                  setSaved(false)
-                }}
-                placeholder={t('organization.organisationName')}
-                value={name}
-              />
-            </FormField>
-            <FormSuccess>{saved ? t('organization.nameSaved') : undefined}</FormSuccess>
-            <FormActions>
-              <button
-                className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-60"
-                disabled={!canSave}
-                type="submit"
+      <div className="settings-content-stack">
+        <SettingsGroup title={t('organization.name')}>
+          <SettingsRow title={t('organization.organisationName')}>
+            <form className="grid w-full max-w-2xl gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start" onSubmit={saveName}>
+              <FormField
+                className="min-w-0 [&>label]:sr-only"
+                error={nameError}
+                help={organization?.nameManagedExternally ? t('organization.managedNameHelp') : undefined}
+                label={t('organization.organisationName')}
               >
-                {updateOrganization.isPending ? t('common.saving') : t('organization.saveName')}
-              </button>
-            </FormActions>
-          </form>
-        </Card>
+                <Input
+                  disabled={isLoading || updateOrganization.isPending}
+                  onChange={(event) => {
+                    setName(event.target.value)
+                    setSaved(false)
+                  }}
+                  placeholder={t('organization.organisationName')}
+                  value={name}
+                />
+              </FormField>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  className="admin-button admin-button-primary disabled:cursor-not-allowed disabled:opacity-60"
+                  disabled={!canSave}
+                  type="submit"
+                >
+                  {updateOrganization.isPending ? t('common.saving') : t('organization.saveName')}
+                </button>
+                <FormSuccess>{saved ? t('organization.nameSaved') : undefined}</FormSuccess>
+              </div>
+            </form>
+          </SettingsRow>
+        </SettingsGroup>
 
         <LogoPanel />
       </div>

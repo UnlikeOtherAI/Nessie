@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -8,7 +7,7 @@ import { InboxCard } from '../../components/features/comms/dashboard/InboxCard'
 import { LifecycleSection } from '../../components/features/comms/dashboard/LifecycleSection'
 import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { Icon } from '../../components/primitives/icons'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
@@ -22,7 +21,7 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const UpdatedLines = ({ now, updatedAt }: { now: number; updatedAt: number }) => {
   const { t, i18n } = useTranslation('comms')
   return (
-    <div className="flex flex-col text-xs leading-tight text-[color:var(--tx3)] sm:items-end">
+    <div className="flex flex-col text-xs leading-tight text-[color:var(--tx3)]">
       <span>
         {t('dashboard.lastUpdated', {
           time: updatedAt ? formatRelativeTime(new Date(Math.min(updatedAt, now)).toISOString(), i18n.language) : '—',
@@ -78,58 +77,40 @@ export const CommsDashboardPage = () => {
     return next
   }, { replace: true })
 
-  const teamSelect = (measuring: boolean): ReactNode => teams.length > 1 ? (
+  const teamSelect = teams.length > 1 ? (
     <select
-      aria-hidden={measuring || undefined}
       aria-label={t('dashboard.teamLabel')}
-      className="admin-input admin-page-custom-action w-auto"
+      className="admin-input w-auto"
       onChange={(event) => update({
         team: event.target.value, inboxPage: null, memberTeam: null, memberPage: null, suggestionPage: null,
       })}
-      tabIndex={measuring ? -1 : undefined}
       value={teamId}
     >
       <option value="">{t('dashboard.allTeams')}</option>
       {teams.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
     </select>
   ) : null
-  const refreshAction: PageHeaderAction = {
-    disabled: fetching,
-    id: 'refresh',
-    label: fetching ? t('dashboard.refreshing') : t('dashboard.refresh'),
-    onSelect: () => void refresh(),
-    icon: 'refresh',
-    collapse: 'never',
-    priority: 30,
-  }
-  const actions: PageHeaderAction[] = single ? [refreshAction] : [
-    ...(teams.length > 1 ? [{
-      id: 'team', kind: 'custom' as const, label: t('dashboard.teamLabel'), collapse: 'never' as const,
-      priority: 10, render: teamSelect,
-    }] : []),
-    {
-      id: 'updated', kind: 'custom', label: t('dashboard.updatedLabel'), collapse: 'never', priority: 20,
-      render: () => <UpdatedLines now={now} updatedAt={updatedAt} />,
-    },
-    refreshAction,
-  ]
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
-      <ScreenHeader
-        actions={actions}
-        subtitleContent={single ? (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <UpdatedLines now={now} updatedAt={updatedAt} />
-            {teamSelect(false)}
-          </div>
-        ) : undefined}
-        title={t('dashboard.title')}
-      />
+      <ScreenHeader title={t('dashboard.title')} />
       <div className="comms-dashboard-surface admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
         {/* The cards restack on the page's own width, not the window's: the
             pinned Clients menu takes a third of a 1024px window. */}
         <div className="@container grid w-full gap-4">
+          {/* Which team, how fresh, and reading it again all act on the cards
+              below, so they sit above them rather than in the header. */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <UpdatedLines now={now} updatedAt={updatedAt} />
+            <div className="flex flex-wrap items-center gap-2">
+              {teamSelect}
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                disabled={fetching} onClick={() => void refresh()} type="button">
+                <Icon name="refresh" size="sm" />
+                {fetching ? t('dashboard.refreshing') : t('dashboard.refresh')}
+              </button>
+            </div>
+          </div>
           <LifecycleSection
             canConfigureCrm={canConfigureCrm}
             lifecycle={lifecycle}

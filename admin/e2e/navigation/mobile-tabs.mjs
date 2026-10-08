@@ -138,7 +138,7 @@ try {
         await menu.getByRole('menuitem', { name: copy.admin, exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/admin')
         await selected(copy.more)
-        await page.getByRole('link', { name: 'Keys', exact: true }).click()
+        await page.getByRole('link', { name: 'Access keys', exact: true }).click()
         await page.waitForURL((url) => url.pathname === '/admin/keys')
         await selected(copy.more)
         await more.click()

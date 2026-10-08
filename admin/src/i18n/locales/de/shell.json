@@ -153,12 +153,29 @@
     "fullRefresh": "Vollständig neu laden",
     "failedWorkflowRuns": "Fehlgeschlagene Workflow-Ausführungen: {{total}}",
     "adminNavigation": {
+      "scopes": {
+        "personal": "Persönlich",
+        "team": "Team",
+        "organisation": "Organisation",
+        "teamOrOrganisation": "Team · Organisation"
+      },
       "groups": {
         "agents": "Agenten",
-        "organisation": "Organisation",
+        "computers": "Computer",
+        "billing": "Nutzung + Abrechnung",
+        "security": "Sicherheit",
+        "keys": "Zugriffsschlüssel",
+        "connections": "Apps und Verbindungen",
+        "preferences": "Profil",
+        "people": "Personen",
+        "models": "KI-Modelle",
+        "clients": "Kundenwerkzeuge",
         "advanced": "Erweitert",
-        "personal": "Persönlich",
-        "clients": "Klienten"
+        "appearance": "Erscheinungsbild"
+      },
+      "agentsHome": {
+        "storeDescription": "Durchsuchen und fügen Sie Agents hinzu, die Ihr Team verwenden kann.",
+        "automationsDescription": "Verwalten Sie Zeitpläne, Auslöser, Stapelaufträge und Workflows."
       },
       "items": {
         "agents": "Agenten",
@@ -172,8 +189,7 @@
         "organisation": "Organisation",
         "models": "KI-Modelle",
         "companyConnections": "Unternehmensverbindungen",
-        "keys": "Schlüssel",
-        "usage": "Nutzung und Limits",
+        "keys": "Zugriffsschlüssel",
         "billing": "Guthaben und Abrechnung",
         "security": "Sicherheit",
         "toolRegistry": "Tool-Register",
@@ -189,7 +205,33 @@
         "clientChannels": "Kanäle",
         "savedReplies": "Gespeicherte Antworten",
         "customerRecords": "Kundendaten",
+        "operationsUsage": "Operative Nutzung",
         "phoneNumbers": "Telefonnummern"
+      },
+      "scopeLabel": "Bereich",
+      "moreInSection": "Weitere in diesem Bereich",
+      "doorways": {
+        "billingTitle": "Abrechnung und Betrieb",
+        "billingDescription": "Wählen Sie persönliche Nutzung, Organisationsguthaben und Abrechnung oder Betriebsnutzung.",
+        "connectionsTitle": "Apps und Verbindungen",
+        "connectionsDescription": "Verwalten Sie verfügbare Apps, persönliche Konten und Unternehmensverbindungen.",
+        "preferencesTitle": "Profil und Kommunikation",
+        "preferencesDescription": "Aktualisieren Sie Ihr Profil und Ihre Kommunikationseinstellungen.",
+        "peopleTitle": "Personen und Organisation",
+        "peopleDescription": "Verwalten Sie Personen und die Organisationsstruktur.",
+        "clientsTitle": "Kundentools",
+        "clientsDescription": "Verwalten Sie verbundene Kanäle, gespeicherte Antworten und Kundendatensätze.",
+        "advancedTitle": "Erweiterte Werkzeuge",
+        "advancedDescription": "Öffnen Sie administrative Konfiguration und Systembetrieb."
+      },
+      "preferenceDescriptions": {
+        "notifications": "Wählen Sie, welche Neuigkeiten Nessie sendet.",
+        "status": "Legen Sie fest, welche Verfügbarkeit andere sehen."
+      },
+      "openDestination": "Diese Seite öffnen",
+      "preferenceRows": {
+        "notifications": "Benachrichtigungseinstellungen",
+        "status": "Statusnachrichtenoptionen"
       }
     }
   },
@@ -349,7 +391,7 @@
       "usage": "Nutzung",
       "security": "Sicherheit",
       "google": "Google",
-      "hubspot": "HubSpot-Synchronisierung"
+      "hubspot": "HubSpot · nur für Superadmins"
     }
   },
   "accounts": {

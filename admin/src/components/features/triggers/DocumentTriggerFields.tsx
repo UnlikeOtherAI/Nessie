@@ -6,6 +6,7 @@ import { useKnowledgePages, useKnowledgeSpaces } from '../../../facades/knowledg
 import { Checkbox } from '../../primitives/Checkbox'
 import { LabelPill } from '../../primitives/LabelPill'
 import { ChoiceGroup } from '../../shared/ChoiceGroup'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { TokenInput } from '../../shared/TokenInput'
 import { useDisplayedKnowledgeSpace } from '../knowledge/KnowledgeProvider'
 import {
@@ -198,7 +199,7 @@ export const DocumentTriggerFields = ({ errors, form, projectId, setForm }: Docu
         />
         <p className="text-xs text-[color:var(--tx3)]">{t(`document.fireOnHint.${state.fireOn}`)}</p>
         <TriggerFieldError field="fireOn" message={errors.fireOn} />
-        <Checkbox
+        <SwitchRow
           checked={state.includeAgentEdits}
           description={t('document.includeAgentEditsHelp')}
           label={t('document.includeAgentEdits')}

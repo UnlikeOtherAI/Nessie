@@ -144,7 +144,7 @@ export const WorkflowNodeInspector = ({
           {offersSource ? <div className="grid gap-1.5">
             <label className={settingsLabelClass} htmlFor={sourceId}>{sourceLabel}</label>
             <select
-              className={settingsInputClass}
+              className={`${settingsInputClass} admin-select`}
               id={sourceId}
               onChange={(event) => onSourceChange(event.target.value)}
               value={node.sourceId}

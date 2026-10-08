@@ -88,7 +88,7 @@ export const WorkflowPreviewCard = ({
         size="full"
         title={template.data.name}
       >
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-3">
           <div className="min-h-0 flex-1 rounded-[var(--radius-md)] border border-[color:var(--line)]">
             <WorkflowTemplatePreviewCanvas template={template.data} />
           </div>

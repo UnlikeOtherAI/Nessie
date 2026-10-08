@@ -108,7 +108,7 @@ export const AgentEmailSection = ({
             <label className="flex items-center gap-2 text-sm" htmlFor="mailbox-local-part">
               <input
                 autoComplete="off"
-                className="w-48 rounded-md border border-[var(--border)] bg-[var(--surface-1)] px-2 py-1.5 text-sm"
+                className="admin-input max-w-48"
                 id="mailbox-local-part"
                 onChange={(event) => setLocalPart(event.target.value)}
                 placeholder={t('email.addressPlaceholder')}
