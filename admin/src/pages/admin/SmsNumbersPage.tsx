@@ -24,7 +24,7 @@ export const SmsNumbersPage = () => {
       ? <DataTable label={t('phoneNumbers')} expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.numbers.filter((row) => row.status !== 'released') ?? []} empty={t('noNumbers')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/' + row.id)} columns={[
-          { key: 'number', header: t('number'), render: (row) => <div className="font-medium">{row.name}
+          { key: 'number', header: t('number'), render: (row) => <div className="font-medium"><span>{row.name}</span>
             <p className="font-normal text-xs text-[color:var(--tx2)]">{row.number} · {t('countries.' + row.country)}</p></div> },
           { key: 'business', header: t('business'), render: (row) => row.businessName },
           { key: 'team', header: t('team'), render: (row) => row.teamName ?? t('unassigned') },
