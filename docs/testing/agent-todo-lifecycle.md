@@ -51,6 +51,22 @@ creates reusable templates spontaneously. Those require separate real-provider
 conversation evidence. One active checklist and the absence of agent-authored
 step-text editing remain intentional contracts.
 
+Step updates distinguish measured progress from checklist completion. Omitting
+`progress` preserves the saved measurement; explicit `progress: null` clears it
+without changing the step's status or note beyond the other supplied fields.
+API and worker share the same bounded count validation. Clearing retains the
+selected-team/private-home, live-run ownership and human terminal-status fences.
+The worker lifecycle gate includes count preservation and explicit clearing;
+the API `test:todo-lifecycle` gate covers the authorized write/read round-trip.
+No renderer infers whether a measurement was erroneous or silently removes it.
+
+The instance's Open thread link resolves the current entitled conversation and
+uses its canonical channel/thread path. Missing, refused or previous-thread
+placeholder reads expose no destination. Run `test:e2e:todo-doorway` on the
+owned admin port for desktop/phone exact arrival, reload, Back and refusal.
+Its HTTP/socket fixture renders the production shell and shared navigation;
+it does not prove a live model corrects previously recorded measurements.
+
 The conversation card counts only `completed` steps as completed. Failed and
 skipped steps retain their distinct marks. Pending notes remain visible outside
 the fold so waiting for input is not hidden. The same accessible step mark is

@@ -186,6 +186,18 @@ export const AgentTodoStepProgressSchema = z.object({
 }).strict()
 export type AgentTodoStepProgress = z.infer<typeof AgentTodoStepProgressSchema>
 
+/** Omission preserves measured counts; null explicitly clears them. */
+export const AgentTodoStepProgressUpdateSchema = AgentTodoStepProgressSchema
+  .nullable().optional().superRefine((progress, issue) => {
+    if (!progress || progress.total === undefined) return
+    if (progress.done > progress.total || (progress.failed ?? 0) > progress.total) {
+      issue.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `progress counts more than its total: done and failed must each be at most ${progress.total}.`,
+      })
+    }
+  })
+
 export const AgentTodoStepRecordSchema = z.object({
   id: z.string().uuid(),
   todoId: z.string().uuid(),
