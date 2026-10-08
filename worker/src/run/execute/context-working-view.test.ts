@@ -34,8 +34,9 @@ test('standard compaction keeps historical notes before the request and working 
   const original = manifest([block('older', user('history '.repeat(1500))),
     block('recent', user('recent history')), current, tool])
   const result = await compactWorkingContext(original, 400, async () => 'Historical state.')
-  assert(result.findIndex(item => item.messages.some(message => message.content?.includes('Historical state.')))
-    < result.findIndex(item => item.id === current.id))
+  const noteIndex = result.findIndex(item => item.messages.some(message => message.content?.includes('Historical state.')))
+  assert(noteIndex >= 0, 'the historical span receives a retained compaction note')
+  assert(noteIndex < result.findIndex(item => item.id === current.id))
   assert(result.findIndex(item => item.id === current.id) < result.findIndex(item => item.id === tool.id))
   assert.deepEqual(result.find(item => item.id === tool.id), tool)
   assert.deepEqual(result.filter(item => item.retention === 'protected'), [current])
@@ -58,4 +59,16 @@ test('managed edits retain groups around requests/amendments and put newly deriv
   assert.equal(result.protectedHash, original.protectedHash)
   assert.deepEqual(trimWorkingContext(original, 500), [...history.messages, ...current.messages,
     ...progress.messages, ...amendment.messages])
+})
+
+test('an exact editable-block span retains its historical boundary after editing', () => {
+  const history = block('history', user('old evidence'))
+  const current = block('current', user('CURRENT'), true)
+  const excerpt = block('view:2:0', user('old'))
+  const original = manifest([history, current])
+  const candidate = createContextManifest({ ...original, revision: 2, blocks: [current, excerpt] })
+  const result = orderManagedContextEdit(original, { expectedRevision: 1, blocks: [
+    { type: 'span', sourceId: `block:${history.id}`, start: 0, end: 3 },
+  ] }, candidate)
+  assert.deepEqual(result.blocks, [excerpt, current])
 })
