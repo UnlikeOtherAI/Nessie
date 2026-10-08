@@ -46,6 +46,11 @@ This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
 
+Readiness and completion describe the requested work, including its required
+inputs, preparation and approvals. Saving its plan does not finish that work.
+This replaces the shared status-reporting sentence; it does not add a second
+workflow prompt or turn incomplete business tasks into completed planning steps.
+
 The shared prompt also carries one line against repeated low-value tool calls:
 before a similar call, the agent weighs whether it can add anything the earlier
 ones did not, and otherwise changes approach or answers with what it has and

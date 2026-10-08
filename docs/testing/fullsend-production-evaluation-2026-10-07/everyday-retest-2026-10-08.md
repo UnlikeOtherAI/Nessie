@@ -1,8 +1,10 @@
 # Everyday production retest — 8 October
 
-[Checklist](checklist.md). These observations precede the pending integrated
-release. Production API, worker, admin and web were independently verified on
-`a7e8ada74730ab18f089667d34b3739ecfd2824b` at 07:31 UTC.
+[Checklist](checklist.md). Initial observations used production revision
+`a7e8ada74730ab18f089667d34b3739ecfd2824b`, independently verified at 07:31 UTC.
+PR #1158 subsequently deployed `23e6600ee`; independent container inspection
+confirmed healthy API/admin/web and running worker on that image tag, with
+identical-tree OCI revision `3b1759bdd`. Cases below identify later attempts.
 
 ## Finance: fictional cash meeting
 
@@ -101,6 +103,38 @@ and `success=false`. A context operation then became unconfirmed, followed by
 was delivered. This proves renewed provider access and spontaneous delegation,
 not successful worker completion or completed research. No budget or unknown
 usage guard was reset to retry it; the post-deployment outcome remains open.
+
+## Onboarding correction after deployment
+
+Hotel conversation `f83eda29-7d62-4b2c-aeb4-18ec668cdaa6` had already recovered
+the earlier history failure: the repeated ordinary correction at 00:05 produced
+an open-items document and an answered input card. The 09:14 recheck supplied
+the same Alex/09:30 information already present; run
+`e886edae-5cf4-4031-a8b3-1e3d32b88326` correctly recognised it as unchanged.
+This is not evidence of learning a new fact.
+
+After reloading the deployed admin, the next ordinary correction changed
+Alex's induction to 10:15 on 12 October and supplied shifts of 07:00–15:00 for
+all six fictional starters. It explicitly left names and sizes unknown, asked
+for the same tracker, unfinished actions left open, and only changed facts plus
+a link. Run `2d69f65f-bc9f-4ed5-94cf-af9b0a9cf62d` completed with V4 Flash main
+calls, Standard context and no Goal. After one page-read attempt before loading
+the catalogue, it read and edited the existing page. Opening the original valid
+chat link independently showed the saved correction and dated progress log;
+the document preview now correctly displayed Saved.
+
+Quality remains partial. The model called induction ready while its own saved
+checklist still had induction content and attendance/buddy preparation unfinished.
+The reply repeated unchanged blockers despite the request for changes only, and
+its new link again included the invalid `link=` label. No to-do operation or
+external communication ran. Root replaced the shared status instruction with
+an explicit readiness condition: required inputs, preparation and approvals
+must be confirmed. That replacement adds 85 UTF-8 bytes (13 whitespace-delimited
+words) to the shared anchor; it is a pending prompt repair, not a live pass.
+
+Screenshots `onboarding-correction-ready-contradiction.png` and
+`onboarding-corrected-saved-document.png`, plus `hotel-correction-oct8.json`,
+retain the observed failure and correct persisted facts separately.
 
 ## Actual model audit
 

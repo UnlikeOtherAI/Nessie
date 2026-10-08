@@ -15,7 +15,10 @@ Desktop CI `37753336679`). This includes context identity, atomic message/wake
 persistence, reminder controls, research delivery and typed live-authority
 recovery. The original 19 API fixture failures were repaired without weakening
 the authorizer guard; the full canonical CI suite passed. The normal deployment
-is in progress. Remaining acceptance and follow-on changes continue separately.
+completed successfully (`37755496942`). Independent inspection confirmed API,
+admin and web healthy and worker running on image tag `23e6600ee`, with the
+verified identical-tree image revision `3b1759bdd`. Remaining acceptance and
+follow-on changes continue separately.
 Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
