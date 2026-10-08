@@ -87,3 +87,7 @@ signed-in account's teams in one list.
   old-team read or session mutation cannot republish after this fence. Tabs
   using the same refresh-cookie slot therefore follow its verified successor
   team, while every server read still applies the selected-team predicate.
+  A newly opened tab starts from the browser's current shared session; an
+  existing deep link does not silently switch teams from a resource ID. If
+  that session selects another team, the person must explicitly switch back
+  before the original team's private resource becomes available.
