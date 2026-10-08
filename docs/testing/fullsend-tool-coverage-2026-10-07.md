@@ -285,7 +285,7 @@ the old descriptor is not an omitted conversational tool.
 | `executor_private_assignment_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L169) | NOT_RUN | MACHINE_REVIEW |
 | `executor_revoke` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L54) | NOT_RUN | MACHINE_REVIEW |
 | `executor_workspace_promotion_prepare` | executors | PA | [builtin-executor-tools.ts](../../packages/runtime/src/builtin-executor-tools.ts#L193) | NOT_RUN | MACHINE_REVIEW |
-| `attachment_list` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L30) | NOT_RUN | TEAM_READ |
+| `attachment_list` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L30) | PARTIAL: receipt `07cf3774` in run `ba63292d` found printer XLSX `9a34a111` (8,153 bytes); enclosing unintended follow-up failed; download not verified | TEAM_READ |
 | `attachment_read` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L49) | NOT_RUN | TEAM_READ |
 | `attachment_upload` | files | Default | [builtin-attachment-tools.ts](../../packages/runtime/src/builtin-attachment-tools.ts#L4) | NOT_RUN | OWNED_WRITE |
 | `file_glob` | files | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L184) | NOT_RUN | TEAM_READ |
@@ -297,7 +297,7 @@ the old descriptor is not an omitted conversational tool.
 | `kb_comment_resolve` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L69) | NOT_RUN | OWNED_WRITE |
 | `kb_comments_list` | knowledge | Default | [builtin-kb-comment-tools.ts](../../packages/runtime/src/builtin-kb-comment-tools.ts#L7) | NOT_RUN | TEAM_READ |
 | `kb_document_compose` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L191) | PARTIAL — Willow run `6c7ddb89`, receipt `c7806f2c`, published page/version persisted; direct link 404, Documents preview unavailable | OWNED_WRITE |
-| `kb_document_edit` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L239) | NOT_RUN | OWNED_WRITE |
+| `kb_document_edit` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L239) | PASS: receipt `b94608d8` in run `3a4888a4` edited the same handover page to published version 2; native reopen verified all three corrections | OWNED_WRITE |
 | `kb_draft_write` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L130) | NOT_RUN | OWNED_WRITE |
 | `kb_file` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L284) | NOT_RUN | TEAM_READ |
 | `kb_list` | knowledge | Default | [builtin-kb-tools.ts](../../packages/runtime/src/builtin-kb-tools.ts#L99) | PASS — Willow run `6c7ddb89`, receipt `9f27b41e`, reachable private agent Documents space | TEAM_READ |
@@ -355,23 +355,23 @@ the old descriptor is not an omitted conversational tool.
 | `social_comment_reply` | social | Shared, Approval | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L60) | NOT_RUN | EXTERNAL_REVIEW |
 | `social_comments_list` | social | Shared | [builtin-social-tools.ts](../../packages/runtime/src/builtin-social-tools.ts#L38) | NOT_RUN | PRIVATE_READ |
 | `sheet_create` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L345) | PASS_SETUP: receipt a6561f7c in run 6f3ed664 created page 57628822 after one missing-space refusal; formulas/fictional data verified in UI and exported XLSX | OWNED_WRITE |
-| `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | NOT_RUN | TEAM_READ |
+| `sheet_describe` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L40) | PARTIAL: receipt `bf05ba92` read printer workbook head 22 and both tabs; native tabs independently reopened; indexing/export remain partial | TEAM_READ |
 | `sheet_export` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L384) | PARTIAL — run `9439dc66`, XLSX stored (9563 bytes), post failed ownership check; final download link malformed; reopen pending | TEAM_READ |
 | `sheet_filter` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L279) | NOT_RUN | OWNED_WRITE |
-| `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | NOT_RUN | TEAM_READ |
+| `sheet_find` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L91) | PARTIAL: receipt `f046a3bf` in run `6aee419a` returned zero #VALUE! matches across 221 scanned cells; no independent exhaustive search comparison | TEAM_READ |
 | `sheet_format_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L195) | PARTIAL — run `9439dc66`, 12 persisted formatting-operation receipts; rendered workbook/readability not yet verified | OWNED_WRITE |
 | `sheet_read_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L53) | PASS_SETUP: receipt acea905c in run 6f3ed664 read Quotes A1:D9; values/formulas independently reconciled | TEAM_READ |
 | `sheet_replace` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L124) | NOT_RUN | OWNED_WRITE |
 | `sheet_structure` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L233) | PARTIAL — run `9439dc66`, resize/freeze operation receipts; rendered workbook not yet verified | OWNED_WRITE |
 | `sheet_tabs` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L320) | NOT_RUN | TEAM_READ |
 | `sheet_versions` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L413) | NOT_RUN | TEAM_READ |
-| `sheet_write_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L154) | NOT_RUN | OWNED_WRITE |
+| `sheet_write_range` | spreadsheets | Default | [builtin-sheet-tools.ts](../../packages/runtime/src/builtin-sheet-tools.ts#L154) | PARTIAL: nine successful write receipts and one refused call; receipt `770306de` wrote/read back E2=18; earlier returned #VALUE! cells and final workbook acceptance remains partial | OWNED_WRITE |
 | `people_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L146) | NOT_RUN | TEAM_READ |
 | `team_search` | team | Default | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L99) | NOT_RUN | TEAM_READ |
 | `update_preferences` | team | PA | [builtin-tools.ts](../../packages/runtime/src/builtin-tools.ts#L214) | NOT_RUN | OWNED_WRITE |
 | `todo_start` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L36) | PARTIAL: spontaneous onboarding plan `95bb040c` in run `6f4b35fc`; card and To-dos detail survive reload; actual workstream readiness still needs tracking | OWNED_WRITE |
 | `todo_step_update` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L77) | PARTIAL: four planning steps completed and persisted in `95bb040c`; pending-to-ready workstream correction remains open | OWNED_WRITE |
-| `todo_template_propose` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L5) | NOT_RUN | OWNED_WRITE |
+| `todo_template_propose` | todos | Default | [builtin-todo-tools.ts](../../packages/runtime/src/builtin-todo-tools.ts#L5) | FAILED: runs `f1e84208` and fresh `e023aa1c` refused restricted-source publication; no native template saved; clean conversation alone does not recover | OWNED_WRITE |
 | `change_detect` | web | Workflow only | [workflow-tools.ts](../../packages/runtime/src/workflow-tools.ts#L86) | NOT_RUN | RUNTIME_ONLY |
 | `deep_water_run_update` | web | Explicit grant | [builtin-integration-tools.ts](../../packages/runtime/src/builtin-integration-tools.ts#L6) | NOT_RUN | OWNED_WRITE |
 | `http_fetch` | web | Default | [builtin-tools-sandboxed.ts](../../packages/runtime/src/builtin-tools-sandboxed.ts#L83) | NOT_RUN | TEAM_READ |
