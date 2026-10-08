@@ -16,6 +16,8 @@ import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.
 import { drainPendingThreadMessages } from '@nessie/db'
 import { startAutoContinuation } from '../../src/run/execute/continuation.js'
 import { persistRunCheckpoint } from '../../src/run/execute/checkpoint.js'
+import { assertPrivateAgentExecutionPlacement } from '../../src/run/execute/private-agent-placement.js'
+import type { RunContext } from '../../src/run/execute/types.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
@@ -69,6 +71,26 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.equal(thread.channelId, channel.id)
   assert.equal(thread.title, 'Private ticket work')
   assert.equal(run.principalUserId, null)
+  const kickoffJob = await prisma.queueJob.findFirstOrThrow({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
+  })
+  const kickoffPayload = RunExecuteJobPayloadSchema.parse(kickoffJob.payload)
+  const executionContext = { run,
+    agent: await prisma.agent.findUniqueOrThrow({ where: { id: s.agentId } }),
+    channel: await prisma.channel.findUniqueOrThrow({ where: { id: channel.id } }),
+  } as unknown as RunContext
+  await assertPrivateAgentExecutionPlacement(prisma, executionContext, kickoffPayload)
+  const actor = kickoffPayload.actorContext
+  for (const altered of [
+    { ...actor, actionContext: { ...actor.actionContext, purpose: 'conversation' } },
+    { ...actor, actionContext: { ...actor.actionContext, ticketWorkId: randomUUID() } },
+    { ...actor, actor: { ...actor.actor, actorId: s.editorId, actorType: 'user' } },
+    { ...actor, actionContext: { ...actor.actionContext, effectiveUserId: s.editorId } },
+  ]) {
+    await assert.rejects(assertPrivateAgentExecutionPlacement(prisma, executionContext,
+      { ...kickoffPayload, actorContext: altered } as typeof kickoffPayload), /Private agents/)
+  }
+
   const basis = await prisma.messageBasisScope.findMany({ where: { messageId: run.triggerMessageId! } })
   assert.ok(basis.some(row => row.scopeType === 'project' && row.scopeId === s.projectId))
   assert.ok(basis.some(row => row.scopeType === 'agent' && row.scopeId === s.agentId))
