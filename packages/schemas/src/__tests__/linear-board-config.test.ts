@@ -43,3 +43,16 @@ test('ambiguous destinations and missing selected routes are rejected at the sha
     { ...routes, projectRoutes: [{ ...routes.projectRoutes[0], boardId: routes.aggregateBoardId }] },
   ]) assert.equal(LinearBoardConfigSchema.safeParse(invalid).success, false)
 })
+
+
+test('managed move targets require one current exact state from the ticket source', async () => {
+  const { managedColumnTargetState } = await import('../managed-board-target.js')
+  const link = { sourceId: 'source', validStateIds: ['todo', 'review'] }
+  const binding = { sourceId: 'source', externalStateId: 'todo' }
+  assert.equal(managedColumnTargetState(link, { stateBindings: [binding] }, 'source'), 'todo')
+  assert.equal(managedColumnTargetState(link, { stateBindings: [binding], sourceStateRetired: true }, 'source'), null)
+  assert.equal(managedColumnTargetState(link, { stateBindings: [{ ...binding, externalStateId: 'foreign' }] }, 'source'), null)
+  assert.equal(managedColumnTargetState(link, { stateBindings: [binding] }, 'other-source'), null)
+  assert.equal(managedColumnTargetState(null, { stateBindings: [binding] }, 'source'), null)
+  assert.equal(managedColumnTargetState(link, { stateBindings: [binding, binding] }, 'source'), null)
+})

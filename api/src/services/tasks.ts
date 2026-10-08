@@ -25,6 +25,7 @@ import {
   transitionProjectTask,
   updateProjectTask,
   withBoardEpics,
+  canModifyProject, linearReadableProjectIds,
   type CreateProjectTaskInput,
   type ProjectTaskUpdateFields,
   type ProjectTaskRecord,
@@ -47,6 +48,7 @@ type TaskViewer = {
   teamId: string
   userId: string
   uoaIdentity: UoaSessionIdentity | undefined
+  isOrganizationAdmin?: boolean
 }
 
 /** The person a request reads tickets as. */
@@ -126,15 +128,30 @@ export const listBoardTasksForUser = async (
   options: Parameters<typeof listBoardTasks>[2],
   viewer: TaskViewer,
 ) => {
-  const { tasks, truncated } = await listBoardTasks(prisma, board, options)
+  const projectViewer = { ...viewer, isOrganizationAdmin: viewer.isOrganizationAdmin ?? false }
+  const canonical = board.managedSourceId ? await linearReadableProjectIds(prisma, board.id, projectViewer) : undefined
+  const editable = canonical ? await Promise.all(canonical.map(async projectId => ({ projectId,
+    edit: await canModifyProject(prisma, projectViewer, projectId) }))) : undefined
+  const { tasks, truncated } = await listBoardTasks(prisma, board, { ...options,
+    ...(canonical ? { accessibleProjectIds: canonical } : {}) })
+  for (const task of tasks) {
+    if (editable) task.viewerCanEdit = editable.some(row => row.projectId === task.projectId && row.edit)
+  }
   const isReadable = taskReadableBy(prisma, viewer)
   const readable = await Promise.all(tasks.map(isReadable))
-  const { tasks: cards, epics } = await withBoardEpics(
-    prisma,
-    board,
-    tasks.filter((_, index) => readable[index]),
-    { isReadable },
-  )
+  const visible = tasks.filter((_, index) => readable[index])
+  const homes = new Map<string, typeof visible>()
+  for (const task of visible) {
+    const home = task.boardId ?? board.id
+    homes.set(home, [...(homes.get(home) ?? []), task])
+  }
+  const groups = await Promise.all([...homes].map(async ([homeId, cards]) => {
+    const home = homeId === board.id ? board : await loadEpicBoard(prisma, homeId)
+    return home ? withBoardEpics(prisma, home, cards, { isReadable }) : { tasks: [], epics: [] }
+  }))
+  const projected = new Map(groups.flatMap(group => group.tasks).map(task => [task.id, task]))
+  const cards = visible.flatMap(task => projected.has(task.id) ? [projected.get(task.id)!] : [])
+  const epics = groups.flatMap(group => group.epics)
   return { tasks: await projectTicketActors(prisma, cards, {
     organizationId: viewer.organizationId, teamId: viewer.teamId, viewerUserId: viewer.userId,
     personNames: ticketPersonNames(prisma, viewer),
@@ -223,8 +240,10 @@ export const searchTasksForUser = async (
     queryEmbedding: number[] | null
   } = { embeddingModel: null, mode: 'fulltext', queryEmbedding: null },
 ) => {
+  const canonical = filters.boardId ? await linearReadableProjectIds(prisma, filters.boardId, {
+    organizationId, userId, teamId, isOrganizationAdmin: accessibleProjectIds === 'all' }) : undefined
   const options = {
-    ...(accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
+    ...(canonical ? { projectIds: canonical } : accessibleProjectIds === 'all' ? {} : { projectIds: accessibleProjectIds }),
     continuation: { secret: cursorSecret, userId },
     isReadable: async (task: ProjectTaskRecord) => (
       await runIsSearchSafe(prisma, task.runId)

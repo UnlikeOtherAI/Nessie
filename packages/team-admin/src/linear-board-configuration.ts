@@ -76,8 +76,16 @@ export const putLinearBoardConfiguration = async (
         const freshProjects = new Map((input.description.projects ?? []).map(row => [row.id, row]))
         const distinct = new Set(input.body.projectRoutes.map(row => row.externalProjectId))
         if (distinct.size !== input.body.projectRoutes.length) throw new Error('LINEAR_ROUTE_INVALID')
+        const claimedBoards = new Set<string>()
         const boardFor = async (requested: PutLinearBoardConfigBody['fallback'], retainedBoardId?: string) => {
-          const boardId = requested.boardId ?? retainedBoardId
+          let boardId = requested.boardId ?? retainedBoardId
+          if (!boardId) {
+            const spare = await tx.board.findFirst({ where: { projectId: requested.projectId,
+              organizationId: input.viewer.organizationId, isDefault: true, managedSourceId: null, archivedAt: null,
+              id: { notIn: [...claimedBoards] } }, select: { id: true } })
+            if (spare && !await tx.task.count({ where: { projectId: requested.projectId,
+              OR: [{ boardId: spare.id }, { boardId: null }] } })) boardId = spare.id
+          }
           if (boardId) {
             const board = await tx.board.findFirst({ where: { id: boardId, projectId: requested.projectId,
               organizationId: input.viewer.organizationId, archivedAt: null },
@@ -96,6 +104,7 @@ export const putLinearBoardConfiguration = async (
             await tx.board.update({ where: { id: board.id }, data: {
               managedSourceId: source.id, name: requested.name, systemNameKey: null,
             } })
+            claimedBoards.add(board.id)
             return board.id
           }
           const position = await tx.board.count({ where: { projectId: requested.projectId } })
@@ -103,6 +112,7 @@ export const putLinearBoardConfiguration = async (
             projectId: requested.projectId, name: requested.name, managedSourceId: source.id,
             createdByUserId: input.viewer.userId, position } })
           await seedBoardTaskTypes(tx, created)
+          claimedBoards.add(created.id)
           return created.id
         }
         const aggregateBoardId = await boardFor(input.body.aggregate,
