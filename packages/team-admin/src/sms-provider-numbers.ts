@@ -61,7 +61,7 @@ export const smsFindOwnedNumber = async (context: SmsProviderContext, number: st
 export const smsReleaseNumber = async (context: SmsProviderContext, sid: string): Promise<void> => {
   await smsProviderRequest(context, 'api',
     `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`,
-    { method: 'DELETE' })
+    { method: 'DELETE', expectedStatus: 204 })
 }
 
 export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: string) => {
