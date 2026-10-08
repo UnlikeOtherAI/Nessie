@@ -1,0 +1,152 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import type { ContainerDescription } from '@nessie/board-sources'
+import type { LinearBoardConfig } from '@nessie/schemas'
+import { linearManagedStateMapping, reconcileLinearBoardColumns } from '../src/linear-board-columns.js'
+import { readLinearBoardProjection } from '../src/linear-board-projection.js'
+import { linearSourceFieldMappings, rehomeLinearTaskFields } from '../src/linear-source-fields.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const workflow = (): ContainerDescription => ({ states: [
+  { id: 'backlog', name: 'Backlog', suggestedCategory: 'todo' },
+  { id: 'todo', name: 'Todo', suggestedCategory: 'todo' },
+  ...['started', 'review', 'main', 'demo', 'insiders'].map((id) =>
+    ({ id, name: id === 'started' || id === 'review' ? 'In progress' : id, suggestedCategory: 'in_progress' as const })),
+  { id: 'stable', name: 'Stable Release', suggestedCategory: 'done' },
+  { id: 'canceled', name: 'Canceled', suggestedCategory: 'archived' },
+  { id: 'duplicate', name: 'Duplicate', suggestedCategory: 'archived' },
+], fields: [], members: [] })
+
+test('automatic workflow mapping preserves exact state IDs, defaults and terminal lifecycle independently of names', () => {
+  const rows = linearManagedStateMapping(workflow(), [])
+  assert.equal(rows.length, 10)
+  assert.equal(rows.filter((row) => row.externalStateName === 'In progress').length, 2)
+  assert.equal(rows.filter((row) => row.isDefaultForCategory).length, 3)
+  assert.equal(rows.find((row) => row.externalStateId === 'duplicate')?.category, 'archived')
+  assert.throws(() => linearManagedStateMapping({ ...workflow(), states: [...workflow().states,
+    workflow().states[0]!] }, []), /WORKFLOW_INVALID/)
+})
+
+const fixture = async (db: PrismaClient) => {
+  const person = await db.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Local test owner' } })
+  const org = await db.organization.create({ data: { name: 'Synthetic managed boards' } })
+  const general = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
+  const team = await db.team.create({ data: { projectId: general.id, name: 'Synthetic team' } })
+  await db.project.update({ where: { id: general.id }, data: { teamId: team.id } })
+  const dev = await db.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Dev' } })
+  const connection = await db.boardSourceConnection.create({ data: { organizationId: org.id,
+    ownerUserId: person.id, provider: 'linear', externalAccountId: randomUUID() } })
+  const source = await db.boardSource.create({ data: { organizationId: org.id, projectId: general.id,
+    connectionId: connection.id, provider: 'linear', name: 'Synthetic source', container: { teamId: 'KM' },
+    containerKey: 'KM', createdByUserId: person.id } })
+  const board = (projectId: string, name: string) => db.board.create({ data: {
+    organizationId: org.id, projectId, name, managedSourceId: source.id, position: 0,
+  } })
+  const all = await board(general.id, 'All')
+  const fallback = await board(general.id, 'General')
+  const engineering = await board(dev.id, 'Engineering')
+  const config: LinearBoardConfig = { aggregateBoardId: all.id,
+    fallback: { projectId: general.id, boardId: fallback.id }, projectIds: null,
+    projectRoutes: [{ projectId: dev.id, boardId: engineering.id, externalProjectId: 'engineering',
+      externalProjectName: 'Engineering', archived: false }] }
+  await db.boardSource.update({ where: { id: source.id }, data: { linearBoardConfig: config } })
+  return { org, person, general, dev, all, fallback, engineering, source, config }
+}
+
+dbTest('managed columns update idempotently, retain retired history and expose only current authorized source placements',
+  async (t) => {
+    const db = new PrismaClient()
+    const s = await fixture(db)
+    t.after(async () => {
+      await db.organization.delete({ where: { id: s.org.id } })
+      await db.user.delete({ where: { id: s.person.id } }); await db.$disconnect()
+    })
+    const refresh = (description: ContainerDescription) => db.$transaction(async (tx) => {
+      const source = await tx.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+      return reconcileLinearBoardColumns(tx, { ...source,
+        stateMapping: source.stateMapping as ReturnType<typeof linearManagedStateMapping> }, s.config, description)
+    })
+    await refresh(workflow())
+    const columns = await db.boardColumn.findMany({ where: { boardId: s.all.id }, orderBy: { position: 'asc' } })
+    assert.deepEqual(columns.map((column) => column.name), workflow().states.map((state) => state.name))
+    const ids = columns.map((column) => column.id)
+    await refresh(workflow())
+    assert.deepEqual((await db.boardColumn.findMany({ where: { boardId: s.all.id }, orderBy: { position: 'asc' } }))
+      .map((column) => column.id), ids)
+    const changed = workflow()
+    changed.states = [{ ...changed.states[1]!, name: 'Ready' }, changed.states[0]!,
+      ...changed.states.slice(2, -1), { id: 'new-state', name: 'Ready', suggestedCategory: 'todo' }]
+    await refresh(changed)
+    const updated = await db.boardColumn.findMany({ where: { boardId: s.all.id }, orderBy: { position: 'asc' } })
+    assert.equal(updated[0]!.id, columns[1]!.id)
+    assert.equal(updated[0]!.name, 'Ready')
+    assert.equal(updated.find((column) => column.id === columns[9]!.id)?.sourceStateRetired, true)
+    assert.equal(updated.filter((column) => column.name === 'Ready').length, 2)
+
+    const homeColumn = await db.boardColumn.findFirstOrThrow({ where: { boardId: s.engineering.id,
+      stateBindings: { array_contains: [{ sourceId: s.source.id, externalStateId: 'todo' }] } } })
+    const task = await db.task.create({ data: { organizationId: s.org.id, projectId: s.dev.id,
+      boardId: s.engineering.id, title: 'One mirror', status: 'inbox' } })
+    await db.taskExternalLink.create({ data: { organizationId: s.org.id, taskId: task.id, sourceId: s.source.id,
+      externalId: 'KM-1', externalKey: 'KM-1', externalUrl: 'https://linear.app/example/issue/KM-1',
+      remoteProjectId: 'engineering', remoteProjectKnown: true, remoteStateId: 'todo' } })
+    for (const [boardId, columnId] of [[s.engineering.id, homeColumn.id], [s.all.id, columns[1]!.id]]) {
+      await db.taskBoardPlacement.create({ data: { taskId: task.id, boardId: boardId!, columnId: columnId!,
+        sourceId: s.source.id } })
+    }
+    const read = async (projectIds?: string[]) => {
+      const projection = await readLinearBoardProjection(db, s.all.id, projectIds)
+      return db.task.findMany({ where: projection!.where })
+    }
+    assert.equal((await read()).length, 0, 'All without canonical entitlement fails closed')
+    assert.equal((await read([s.general.id])).length, 0, 'All alone never reveals Dev')
+    assert.deepEqual((await read([s.dev.id])).map((row) => row.id), [task.id])
+    await db.taskBoardPlacement.update({ where: { taskId_boardId: { taskId: task.id, boardId: s.all.id } },
+      data: { sourceId: null } })
+    assert.equal((await read([s.dev.id])).length, 0, 'an ordinary local pin never supplies source membership')
+    await assert.rejects(db.taskBoardPlacement.create({ data: { taskId: task.id, boardId: s.fallback.id,
+      columnId: (await db.boardColumn.findFirstOrThrow({ where: { boardId: s.fallback.id } })).id,
+      sourceId: s.source.id } }), /Source placement does not match/)
+    const foreign = await db.team.create({ data: { name: 'Another team' } })
+    await db.project.update({ where: { id: s.dev.id }, data: { teamId: foreign.id } })
+    assert.equal((await read([s.dev.id])).length, 0, 'a formerly authorized route cannot cross the selected team')
+    await db.team.delete({ where: { id: foreign.id } })
+  })
+
+dbTest('routing resolves custom fields in the canonical destination and retains exact values in history', async (t) => {
+  const db = new PrismaClient()
+  const s = await fixture(db)
+  t.after(async () => {
+    await db.organization.delete({ where: { id: s.org.id } })
+    await db.user.delete({ where: { id: s.person.id } }); await db.$disconnect()
+  })
+  const field = await db.taskFieldDefinition.create({ data: { organizationId: s.org.id,
+    projectId: s.general.id, name: 'Estimate', type: 'number', position: 0 } })
+  const task = await db.task.create({ data: { organizationId: s.org.id, projectId: s.general.id,
+    boardId: s.fallback.id, title: 'Retained identity', fieldValues: { [field.id]: 5, legacy: 'Retained in history' } } })
+  const mappings = await db.$transaction(async tx => {
+    const rows = await linearSourceFieldMappings(tx, { organizationId: s.org.id, sourceProjectId: s.general.id,
+      projectId: s.dev.id, mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })
+    await rehomeLinearTaskFields(tx, { taskId: task.id, sourceId: s.source.id, organizationId: s.org.id,
+      fromProjectId: s.general.id, projectId: s.dev.id })
+    return rows
+  })
+  const destinationId = mappings[0]!.target.slice('field:'.length)
+  assert.notEqual(destinationId, field.id)
+  assert.equal((await db.taskFieldDefinition.findUniqueOrThrow({ where: { id: destinationId } })).projectId, s.dev.id)
+  assert.deepEqual((await db.task.findUniqueOrThrow({ where: { id: task.id } })).fieldValues, { [destinationId]: 5 })
+  const event = await db.taskEvent.findFirstOrThrow({ where: { taskId: task.id, eventType: 'fields_rehomed' } })
+  assert.deepEqual((event.payload as { previousValues: unknown }).previousValues,
+    { [field.id]: 5, legacy: 'Retained in history' })
+  await assert.rejects(db.$transaction(tx => linearSourceFieldMappings(tx, { organizationId: s.org.id,
+    sourceProjectId: s.dev.id, projectId: s.general.id,
+    mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })),
+  /LINEAR_FIELD_TARGET_INVALID/)
+  await db.taskFieldDefinition.update({ where: { id: destinationId }, data: { type: 'text' } })
+  await assert.rejects(db.$transaction(tx => linearSourceFieldMappings(tx, { organizationId: s.org.id,
+    sourceProjectId: s.general.id, projectId: s.dev.id,
+    mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })),
+  /LINEAR_FIELD_TARGET_CONFLICT/)
+})

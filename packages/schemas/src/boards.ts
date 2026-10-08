@@ -81,6 +81,7 @@ export const BoardColumnRecordSchema = z.object({
   category: ColumnCategorySchema,
   position: z.number().int(),
   stateBindings: BoardColumnStateBindingsSchema,
+  sourceStateRetired: z.boolean().optional(),
 })
 export type BoardColumnRecord = z.infer<typeof BoardColumnRecordSchema>
 
@@ -91,6 +92,7 @@ export type BoardColumnRecord = z.infer<typeof BoardColumnRecordSchema>
  * crop and attachment lifecycle a project avatar carries.
  */
 export const BoardRecordSchema = z.object({
+  managedSourceId: z.string().uuid().nullable().optional(),
   id: BoardIdSchema,
   projectId: ProjectIdSchema,
   name: NonEmptyStringSchema,
