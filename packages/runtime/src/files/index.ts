@@ -119,7 +119,7 @@ export type StoreFileInput = {
   // its organisation lock just before the row is written, so a cap across
   // several concurrent uploads holds exactly. Throwing refuses the upload and
   // discards its objects.
-  admit?: (tx: AdmissionPrismaClient) => Promise<void>
+  admit?: (tx: AdmissionPrismaClient, attachmentId: string) => Promise<void>
   width?: number | null
   height?: number | null
   abortSignal?: AbortSignal
@@ -363,9 +363,11 @@ export const createFileService = (deps: {
         scope,
         bytesWritten + thumbnailBytes,
         async (tx) => {
-          await input.admit?.(tx)
+          const attachmentId = randomUUID()
+          await input.admit?.(tx, attachmentId)
           const attachment = await tx.attachment.create({
             data: {
+              id: attachmentId,
               organizationId: input.organizationId,
               uploaderId: input.uploaderId,
               messageId: input.messageId ?? null,

@@ -1,0 +1,62 @@
+import { createHash } from 'node:crypto'
+import {
+  canonicalExecutorJson, inlineAttachmentIds, inlineAttachmentPath,
+  type FrozenTicketCommentPublication, type TicketPublicationFile,
+} from '@nessie/schemas'
+import type { PrivateTicketWorkAuthority } from '@nessie/runtime'
+
+export const ticketPublicationHash = (value: unknown): string =>
+  createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
+
+export const ticketPublicationRefused = (): Error =>
+  new Error('This exact ticket draft can no longer be published. Prepare a new draft for its owner to review.')
+
+type Basis = FrozenTicketCommentPublication['basis']
+type Sources = FrozenTicketCommentPublication['privateSources']
+
+export const ticketPublicationBasisHash = (basis: Basis, sources: Sources): string => ticketPublicationHash({
+  basis: [...basis].sort((a, b) => `${a.scopeType}:${a.scopeId}`.localeCompare(`${b.scopeType}:${b.scopeId}`)),
+  privateSources: [...sources].sort((a, b) => `${a.sourceChannelId}:${a.sourceAuthorUserId}`
+    .localeCompare(`${b.sourceChannelId}:${b.sourceAuthorUserId}`)),
+})
+
+/** An owner's exact approval cannot export another person's private conversation or agent. */
+export const assertTicketPublicationBasis = (
+  authority: PrivateTicketWorkAuthority, basis: Basis, sources: Sources,
+): void => {
+  if (sources.some((source) => source.sourceAuthorUserId !== authority.ownerUserId)) {
+    throw ticketPublicationRefused()
+  }
+  const ownerChannels = new Set(sources.map((source) => source.sourceChannelId))
+  const permitted = new Map([
+    ['organization', authority.organizationId], ['team', authority.teamId], ['project', authority.projectId],
+    ['agent', authority.agentId], ['user', authority.ownerUserId],
+  ])
+  if (basis.some((scope) => scope.scopeType === 'channel'
+    ? scope.scopeId !== authority.channelId && !ownerChannels.has(scope.scopeId)
+    : permitted.get(scope.scopeType) !== scope.scopeId)) throw ticketPublicationRefused()
+}
+
+/** Only exact approved attachment paths may be substituted into the outgoing Markdown. */
+export const rewriteTicketPublicationBody = (
+  body: string, files: readonly TicketPublicationFile[], target: (file: TicketPublicationFile) => string,
+): string => {
+  const originals = new Set(files.map((file) => file.originalId))
+  const referenced = inlineAttachmentIds(body)
+  if (referenced.some((id) => !originals.has(id))) throw ticketPublicationRefused()
+  let rewritten = body
+  for (const file of files) rewritten = rewritten.split(`](${inlineAttachmentPath(file.originalId)})`).join(`](${target(file)})`)
+  // Bare paths, absolute private URLs, thumbnails, encoded paths and private
+  // executor URLs must never escape just because the inline parser ignored them.
+  const withoutApproved = files.reduce((text, file) => text.split(target(file)).join(''), rewritten)
+  if (/\/api\/(?:attachments|executors|runs|threads)|(?:%2f|%252f)api(?:%2f|%252f)/i.test(withoutApproved)) {
+    throw ticketPublicationRefused()
+  }
+  // No additional screenshot can be supplied through raw HTML or a remote
+  // Markdown image. The approved image set is the only image publication.
+  if (/<(?:img|video|iframe|object|embed)\b/i.test(body)) throw ticketPublicationRefused()
+  for (const image of body.matchAll(/!\[[^\]]*\]\(\s*<?([^\s)<>]+)>?/g)) {
+    if (!files.some((file) => image[1] === inlineAttachmentPath(file.originalId))) throw ticketPublicationRefused()
+  }
+  return rewritten
+}
