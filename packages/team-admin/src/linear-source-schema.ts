@@ -33,6 +33,9 @@ export const refreshLinearSourceSchema = async (
       managedSourceId: sourceId, archivedAt: null }, include: { columns: { orderBy: [{ position: 'asc' }, { id: 'asc' }] } } })
     if (boards.length !== ids.length) return false
     return boards.every(board => {
+      const destination = board.id === config.fallback.boardId ? config.fallback
+        : config.projectRoutes.find(route => route.boardId === board.id)
+      if (destination && destination.projectId !== board.projectId) return false
       if (board.columns.length < mapping.length) return false
       return mapping.every((state, position) => {
         const column = board.columns[position]
