@@ -11,6 +11,13 @@ import { RunDrainedError } from '../../src/run/loop-resume.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
 
+// The pipeline wires a model client, but every request in this file stays local.
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-lifecycle-fixture'
+process.env['OPENAI_API_KEY'] = 'unavailable-lifecycle-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
+
 const keyRing = { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } }
 
 const fixture = async (t: TestContext) => {
