@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 import Fastify from 'fastify'
@@ -63,7 +63,8 @@ dbTest('owner preview freezes body, destination and copied image without exposin
   assert.equal(image.statusCode, 200, image.body)
   assert.equal(image.headers['cache-control'], 'private, no-store')
   assert.equal(image.headers['content-type'], 'image/png')
-  assert.deepEqual(image.rawPayload, png)
+  assert.equal(image.rawPayload.length, s.draft.files[0]!.sizeBytes)
+  assert.equal(createHash('sha256').update(image.rawPayload).digest('hex'), s.draft.files[0]!.sha256)
 })
 
 dbTest('another person including an organization admin cannot preview the private draft or copied bytes', async t => {
