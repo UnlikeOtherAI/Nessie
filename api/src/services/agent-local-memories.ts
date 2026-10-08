@@ -1,7 +1,8 @@
 import { computeFingerprint } from '@nessie/memory'
 import { z } from 'zod'
 import { Prisma } from '@prisma/client'
-import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, type PersonalThoughtScope,
+import { resolveExplicitPersonalThoughtAuthority, personalThoughtWhere, findExplicitPersonalThoughtCandidates,
+  type PersonalThoughtScope,
   type ExplicitPersonalThought } from '@nessie/runtime'
 import { isSelectedTeam } from '@nessie/db'
 import type { AgentMemoryDetail, AgentMemoryItem, AgentMemoryList, AuthorizedActionContext } from '@nessie/schemas'
@@ -54,9 +55,7 @@ export const listLocalMemories = async (deps: AgentMemoriesDeps, actor: Authoriz
   const scope = await scopeOf(deps, actor, agentId)
   if (input.scope !== 'personal') return { card: null, nextOffset: null, records: [], retrieval: 'list', scope: input.scope }
   const offset = input.offset ?? 0
-  const rows = await deps.prisma.thought.findMany({ where: { ...personalThoughtWhere(scope),
-    ...(input.query ? { content: { contains: input.query, mode: 'insensitive' } } : {}) },
-  include: { disclosureSources: true }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], skip: offset, take: 25 })
+  const rows = await findExplicitPersonalThoughtCandidates(deps.prisma, scope, { offset, query: input.query })
   const records: AgentMemoryItem[] = []
   for (const row of rows) if (await resolveExplicitPersonalThoughtAuthority(deps.prisma, scope, row)) records.push(itemOf(row))
   return { card: null, nextOffset: rows.length === 25 ? offset + 25 : null, records, retrieval: 'list', scope: input.scope }
@@ -76,7 +75,9 @@ export const readLocalMemory = async (deps: AgentMemoriesDeps, actor: Authorized
 export const changeLocalMemory = async (deps: AgentMemoriesDeps, actor: AuthorizedActionContext,
   agentId: string, revisionId: string, input: { markdown: string; requestId: string } | null) => {
   const { thought, scope } = await loadLocalMemory(deps, actor, agentId, revisionId)
-  if (linkedMemoryRevision(thought)) throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
+  if (linkedMemoryRevision(thought)) {
+    throw new AgentMemoryError(409, 'MEMORY_LINKED', 'Change the linked memory through the memory service.')
+  }
   if (input?.markdown === thought.content) throw new AgentMemoryError(400, 'MEMORY_UNCHANGED', 'Nothing was changed.')
   return deps.prisma.$transaction(async tx => {
     if (!await resolveExplicitPersonalThoughtAuthority(tx, scope, thought)) throw notFound()

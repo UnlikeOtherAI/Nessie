@@ -1,10 +1,10 @@
-import type { Prisma, PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { z } from 'zod'
 import { originalHumanAuthorId } from './private-conversation-lineage.js'
 
 /** Current source authority for explicitly saved personal preferences, shared by review and recall. */
-export type PersonalThoughtReader = Pick<PrismaClient, 'thought' | 'run' | 'message' | 'channel'>
+export type PersonalThoughtReader = Pick<PrismaClient, 'thought' | 'run' | 'message' | 'channel' | '$queryRaw'>
 export type PersonalThoughtScope = {
   organizationId: string
   teamId: string
@@ -31,6 +31,26 @@ export const personalThoughtWhere = (scope: PersonalThoughtScope): Prisma.Though
 })
 
 export type ExplicitPersonalThought = Prisma.ThoughtGetPayload<{ include: { disclosureSources: true } }>
+
+/** Saving-agent lineage is checked before pagination, then current source authority is rechecked on loaded rows. */
+export const findExplicitPersonalThoughtCandidates = async (db: PersonalThoughtReader, scope: PersonalThoughtScope,
+  input: { offset?: number; query?: string } = {}): Promise<ExplicitPersonalThought[]> => {
+  const rows = await db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT t.id FROM thoughts t
+    WHERE t.organization_id = ${scope.organizationId}::uuid AND t.team_id = ${scope.teamId}::uuid
+      AND t.audience_type = 'user' AND t.audience_id = ${scope.userId}::uuid
+      AND t.owner_type = 'user' AND t.owner_id = ${scope.userId} AND t.user_id = ${scope.userId}::uuid
+      AND t.memory_category = 'preference' AND t.deleted_at IS NULL
+      AND t.metadata->>'memory_origin' = 'agent_memory_save'
+      AND t.metadata->>'requested_by_user_id' = ${scope.userId}
+      AND EXISTS (SELECT 1 FROM runs r WHERE r.id::text = t.metadata->>'source_run_id'
+        AND r.agent_id = ${scope.agentId}::uuid)
+      ${input.query ? Prisma.sql`AND position(lower(${input.query}) in lower(t.content)) > 0` : Prisma.empty}
+    ORDER BY t.created_at DESC, t.id ASC LIMIT 25 OFFSET ${input.offset ?? 0}
+  `)
+  return db.thought.findMany({ where: { ...personalThoughtWhere(scope), id: { in: rows.map(row => row.id) } },
+    include: { disclosureSources: true }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] })
+}
 
 /** IDs and a personal audience alone grant nothing; every original source still has to be readable. */
 export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThoughtReader,

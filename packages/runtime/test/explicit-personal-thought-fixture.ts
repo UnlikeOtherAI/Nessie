@@ -56,3 +56,14 @@ export const cleanLocalMemory = async (prisma: PrismaClient, fixture: LocalMemor
   await prisma.organization.delete({ where: { id: fixture.org.id } })
   await prisma.user.deleteMany({ where: { id: { in: fixture.people.map(person => person.id) } } })
 }
+
+/** Newer same-person records belonging to a different saving agent must not consume this agent's page. */
+export const seedOtherAgentPreferences = async (prisma: PrismaClient, f: LocalMemoryFixture, count = 30) => {
+  const agent = await prisma.agent.create({ data: { name: 'Other notes', organizationId: f.org.id, teamId: f.a.id } })
+  const run = await prisma.run.create({ data: { agentId: agent.id, threadId: f.thread.id, status: 'completed' } })
+  const rows = []
+  for (let index = 0; index < count; index++) rows.push(await f.save(`Other agent preference ${index}`, {
+    source_run_id: run.id,
+  }))
+  return rows
+}
