@@ -8,7 +8,8 @@ import { assetIsPrivateLinear, TicketPublicationAssetsSchema } from './ticket-pu
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
 
-export const ConfirmedTicketPublicationEchoSchema = z.object({ externalId: z.string().min(1).max(1024), issueExternalId: z.string().min(1),
+export const ConfirmedTicketPublicationEchoSchema = z.object({
+  externalId: z.string().min(1).max(1024), issueExternalId: z.string().min(1),
   body: z.string(), createdAt: z.string().datetime(), updatedAt: z.string().datetime(),
   author: z.null(), publicationRunId: z.string().uuid() }).strict()
 

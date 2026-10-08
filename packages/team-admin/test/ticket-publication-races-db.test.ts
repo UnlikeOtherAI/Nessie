@@ -41,7 +41,8 @@ dbTest('cleanup claims before reading the final copy inventory, including a conc
     organizationId: s.org.id, teamId: s.team.id, publicationId,
   }), true)
   assert.equal(appended, true)
-  assert.deepEqual((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: publicationId } })).files, [])
+  const discarded = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: publicationId } })
+  assert.deepEqual(discarded.files, [])
   assert.equal(await s.prisma.attachment.count({ where: { organizationId: s.org.id } }), 1)
   const usage = await s.prisma.storageUsageEvent.aggregate({ where: { organizationId: s.org.id, uploaderId: null },
     _sum: { deltaBytes: true } })

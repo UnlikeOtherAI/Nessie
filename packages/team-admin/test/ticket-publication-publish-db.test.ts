@@ -70,7 +70,9 @@ const seedApproved = async () => {
         createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
     } }
   const deps = { files: s.files, encryptionSecret: 'fixture',
-    realtime: { publishWs: async (scopes: unknown, input: { event: string; data: unknown; idempotencyKey?: string }) => { signals.push({ scopes, input }) } }, currentBasis: () => ({
+    realtime: { publishWs: async (scopes: unknown,
+      input: { event: string; data: unknown; idempotencyKey?: string }) => { signals.push({ scopes, input }) } },
+    currentBasis: () => ({
     basis: s.input.basis, privateSources: s.input.privateSources }), resolveAdapter: () => adapter,
     loadConnection: async () => ({ connectionId: s.connection.id, organizationId: s.org.id,
       ownerUserId: s.user.id, provider: 'linear' as const, externalAccountId: s.connection.externalAccountId,
@@ -119,7 +121,8 @@ dbTest('lost comment response preserves copies and cannot blindly post again', a
   const s = await seedApproved()
   t.after(s.cleanup)
   s.adapter.createComment = async () => { s.calls.push('comment'); throw new Error('synthetic ambiguous response') }
-  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps), /Check Linear before retrying/)
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps),
+    /Check Linear before retrying/)
   const row = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
   assert.equal(row.state, 'unknown')
   assert.equal(s.signals.length, 1)
@@ -176,9 +179,12 @@ dbTest('confirmed Linear post recovers its exact local comment after a failed tr
   assert.equal(comment.body.includes(s.original.attachment.id), false)
   assert.equal(await s.prisma.taskComment.count({ where: { taskId: s.task.id } }), 1)
   assert.equal(await s.prisma.taskEvent.count({ where: { taskId: s.task.id, eventType: 'comment_added' } }), 1)
-  assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
+  assert.equal(await hasUnsettledTicketPublications(s.prisma, {
+    organizationId: s.org.id, taskIds: [s.task.id] }), false)
   assert.equal((await s.prisma.attachment.findUniqueOrThrow({ where: { id: s.original.attachment.id } })).taskId, null)
-  assert.equal((await s.prisma.attachment.findUniqueOrThrow({ where: { id: s.draft.files[0]!.attachmentId } })).taskCommentId, comment.id)
+  const linkedCopy = await s.prisma.attachment.findUniqueOrThrow({
+    where: { id: s.draft.files[0]!.attachmentId } })
+  assert.equal(linkedCopy.taskCommentId, comment.id)
 })
 
 dbTest('confirmed local reconciliation refuses another issue or modified provider receipt and retains its evidence', async t => {
@@ -192,7 +198,8 @@ dbTest('confirmed local reconciliation refuses another issue or modified provide
   const input = { publicationId: row.id, organizationId: s.org.id, teamId: s.team.id }
   await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: randomUUID() } })
   await assert.rejects(reconcilePostedTicketPublication(s.prisma, s.files, input))
-  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: s.draft.externalIssueId } })
+  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id },
+    data: { externalId: s.draft.externalIssueId } })
   const echo = row.providerComment as Record<string, string | null>
   await s.prisma.ticketCommentPublication.update({ where: { id: row.id }, data: { providerComment: { ...echo, body: 'Unapproved content' } } })
   await assert.rejects(reconcilePostedTicketPublication(s.prisma, s.files, input))
@@ -217,7 +224,8 @@ dbTest('closed destination permissions after a confirmed post do not block its i
     assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, { publicationId: s.draft.publicationId,
       organizationId: s.org.id, teamId: s.team.id }), true)
     assert.deepEqual(s.calls, ['upload', 'comment'])
-    assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, {
+      organizationId: s.org.id, taskIds: [s.task.id] }), false)
     if (change === 'archive') assert.ok((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).archivedAt)
     else if (change === 'read_only') assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).writeMode, 'read_only')
     else assert.equal((await s.prisma.boardSourceConnection.findUniqueOrThrow({ where: { id: s.connection.id } })).status, 'revoked')
@@ -242,7 +250,8 @@ dbTest('removing a confirmed publication destination settles without recreating 
   assert.equal(copy.taskId, null)
   assert.equal(copy.taskCommentId, null)
   assert.equal(copy.uploaderId, null)
-  assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
+  assert.equal(await hasUnsettledTicketPublications(s.prisma, {
+    organizationId: s.org.id, taskIds: [s.task.id] }), false)
   assert.deepEqual(s.calls, ['upload', 'comment'])
 })
 

@@ -21,7 +21,8 @@ import type { RunContext } from './types.js'
 
 const Requested = z.object({
   ticketId: z.string().uuid(), body: z.string().trim().min(1).max(TASK_COMMENT_MAX_CHARS),
-  awaitsAnswer: z.boolean().optional(), attachmentIds: z.array(z.string().uuid()).max(TICKET_PUBLICATION_FILE_MAX).optional(),
+  awaitsAnswer: z.boolean().optional(),
+  attachmentIds: z.array(z.string().uuid()).max(TICKET_PUBLICATION_FILE_MAX).optional(),
 }).strict()
 
 export const privateTicketPublicationAuthority = async (
@@ -97,7 +98,8 @@ export const resolveFrozenTicketPublicationApproval = async (
   if (!proof?.approvalId || !proof.approvalProof) return null
   const stored = FrozenTicketCommentPublicationSchema.safeParse(input)
   const args = stored.success ? { ticketId: stored.data.ticketId, body: stored.data.body,
-    awaitsAnswer: stored.data.awaitsAnswer, attachmentIds: stored.data.files.map(file => file.originalId) } : Requested.parse(input)
+    awaitsAnswer: stored.data.awaitsAnswer, attachmentIds: stored.data.files.map(file => file.originalId),
+  } : Requested.parse(input)
   const authority = await privateTicketPublicationAuthority(prisma, context, actorContext, args.ticketId)
   if (!authority) throw ticketPublicationRefused()
   const frozen = await loadTicketPublicationApproval(prisma, { approvalId: proof.approvalId,

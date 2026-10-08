@@ -7,7 +7,9 @@ import { assertConsumedTicketPublication, type TicketPublicationReceipt } from '
 import { ticketPublicationRefused } from './ticket-publication-content.js'
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
 
-export const TicketPublicationAssetsSchema = z.array(z.object({ attachmentId: z.string().uuid(), assetUrl: z.string().url() }).strict()).max(6)
+export const TicketPublicationAssetsSchema = z.array(z.object({
+  attachmentId: z.string().uuid(), assetUrl: z.string().url(),
+}).strict()).max(6)
 export type TicketPublicationAsset = z.infer<typeof TicketPublicationAssetsSchema>[number]
 
 export const assetIsPrivateLinear = (value: string): boolean => {
