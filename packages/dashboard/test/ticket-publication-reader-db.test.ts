@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { canReadRunExecutorImages } from '../src/services/attachment-access.js'
+import { canReadRunExecutorImages } from '../src/index.js'
 import { seedTicketPublication } from '../../team-admin/test/ticket-publication-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
