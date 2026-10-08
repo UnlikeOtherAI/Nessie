@@ -35,3 +35,11 @@ Minis tested committed source only, with the isolated `nessie_linear_boards_sol`
 At `3997f8a58`, targeted ESLint, API typecheck and worker build passed. The final route fixture correction at `485a35c5f` passed targeted ESLint and `node --test --test-concurrency=1 --import tsx api/test/linear-board-setup-routes-db.test.ts api/test/board-source-sources-routes.test.ts packages/team-admin/test/board-column-emoji.test.ts`: 11/11, zero skips. Owner-only discovery/configuration, selected-team denial, immediate native revocation, bound-UOA missing-identity refusal, connection reuse, and managed semantic-search membership are covered.
 
 Automatic polling schema refresh, exact-state provider movement, the user-facing setup and disabled move targets, and rendered acceptance are still required before delivery. No managed setup or routing change has been applied in production.
+
+## Polling and lifecycle checkpoint
+
+`18521a2fb` passed targeted lint, build/typecheck and 12 managed database tests on Minis. Default-home materialization preserves live local work; a real ownership change or excluded route ends the old work and restores the valid provider-human assignment. Exact terminal state placements remain readable without granting work.
+
+At `f18a66352`, targeted lint, 16 prerequisite build tasks, team-admin typecheck and 14 managed database tests, 44 provider tests, API typecheck and worker build passed. The polling fixture authentication correction at `749215b30` then passed lint and all five focused worker database tests without skips. Incremental polling refreshes new/renamed/retired exact workflow columns even when no issues changed and refuses provider access after owner revocation. Managed manual-state mapping changes are refused; absent provider project metadata remains unknown rather than becoming an unprojected issue. Canceled/duplicate workflow terminality is distinct from actual provider archival, preserving visible exact terminal columns.
+
+Exact-state effects and rendered setup/move acceptance remain pending; this checkpoint does not claim production configuration.
