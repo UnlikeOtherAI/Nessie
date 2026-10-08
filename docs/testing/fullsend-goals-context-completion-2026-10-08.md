@@ -45,7 +45,25 @@ pnpm exec turbo run test:context-state --filter=@nessie/worker --concurrency=2
 pnpm exec turbo run build lint typecheck --filter=@nessie/worker --filter=@nessie/team-admin --concurrency=2
 ```
 
-Final counts, revision and durable log paths are recorded after the finite gate.
+Verified on Windows Minis with the isolated database and zero skipped tests:
+
+| Gate | Tested revision | Result | Log under the Windows checkout `.evidence/` |
+| --- | --- | --- | --- |
+| `test:goal-first-use` | `40304c70a` | 10/10 | `goals-first-use.log` |
+| `test:goals` | `40304c70a` | schemas 5/5; team-admin 19/19; worker 113/113 | `goals-context-goals.log` |
+| `test:generic-workers` | `40304c70a` | worker 111/111 | `goals-context-workers.log` |
+| `test:context-state` | `c9efd16797cd161e14b29aba0bbff2173b426f6c` | worker 62/62; Turbo 32/32 | `goals-context-context.log` |
+| Worker/team-admin build, lint and typecheck | `c9efd1679` | Turbo 96/96 | `goals-context-static.log` |
+
+The only source differences after the first three passes are the Standard
+compaction fixture's input budget: it now deliberately crosses the canonical
+compaction threshold. The managed rewrite retains its independent budget.
+The final context gate proves both strategies; runtime and prompt text did not
+change in this acceptance tranche. Earlier fixture/resource failures remain in
+`goals-context-40304-infra.log` and
+`goals-context-40304-context-diagnostic.log` as diagnostic history, not passing
+proof. No test process or server remains active; the disposable database need
+not stay alive after evidence is archived.
 The context gate includes main's causal span ordering/source-retention changes
 and the physical-scope group namespace repair; neither may be dropped when
 integrating this evidence tranche. No frontend changed, so existing browser
