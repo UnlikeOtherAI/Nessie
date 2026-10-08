@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, GoalMetadataSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, GoalMetadataSchema, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 import { createAgentRecord } from '../src/agent-create.js'
 import { createConversationGoal, getGoal, updateGoal } from '../src/goal-service.js'
 import { loadArchivedGoalRevision, loadGoalAssignment, loadInheritedArchivedGoalRevision,
@@ -169,15 +169,23 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
     const ticketThread = await prisma.thread.create({ data: { channelId: agent.homeChannelId } })
     const ticketSource = await prisma.message.create({ data: { threadId: ticketThread.id, userId: user.id,
       role: 'user', content: 'Run this assigned ticket as a goal.' } })
+    const ticketBoard = await prisma.board.create({ data: { organizationId: organization.id,
+      projectId: project.id, name: 'Goal tickets', position: 0 } })
+    const ticketTrigger = await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'ticket_changed',
+      targetChannelId: agent.homeChannelId, scopeProjectId: project.id, scopeBoardId: ticketBoard.id,
+      enabled: true, status: 'active', config: { boardId: ticketBoard.id, onAssignment: true } } })
     const ticketTask = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
-      title: 'Eclipse ticket', detail: 'Explain eclipses', purpose: 'Explain eclipses', status: 'inbox' } })
+      boardId: ticketBoard.id, assigneeAgentId: agent.id, title: 'Eclipse ticket', detail: 'Explain eclipses',
+      purpose: 'Explain eclipses', status: 'inbox' } })
     const work = await prisma.agentTicketWork.create({ data: { organizationId: organization.id,
-      agentId: agent.id, taskId: ticketTask.id, projectId: project.id, threadId: ticketThread.id, status: 'active' } })
+      agentId: agent.id, taskId: ticketTask.id, projectId: project.id, triggerId: ticketTrigger.id,
+      threadId: ticketThread.id, status: 'active' } })
     const ticketRoot = await prisma.run.create({ data: { agentId: agent.id, threadId: ticketThread.id,
-      triggerMessageId: ticketSource.id, status: 'running', goalBudgetState: initialGoalBudget() } })
+      ticketWorkId: work.id, triggerId: ticketTrigger.id, triggerMessageId: ticketSource.id,
+      status: 'running', goalBudgetState: initialGoalBudget() } })
     const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
       tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
-        ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
+        purpose: TICKET_WORK_PURPOSE, ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
     await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${ticketRoot.id}`,
       payload: { actorContext: ticketActor, agentId: agent.id, runId: ticketRoot.id, taskId: ticketTask.id,
         threadId: ticketThread.id, messageId: ticketSource.id, interactive: false } } })
