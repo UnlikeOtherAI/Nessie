@@ -195,6 +195,7 @@ export const prepareRunExecution = async (
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
+        privateTicketWork: context.ticketWorkScope?.privateAuthority === true,
         clientsChannels,
         clientsReply,
         internalEvent,
