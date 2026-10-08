@@ -28,7 +28,14 @@ or the quality of a live model's reasoning.
 
 ## Reproduction and verification
 
-Run sequentially on the dedicated migrated `nessie_managed_context_test` database
+For first-use fixture diagnosis, `turbo run test:goal-first-use --filter=@nessie/worker --concurrency=2`
+uses the same dependency-build and exported-database contract. Its resolved-wait
+cases persist fresh answer evidence before retrying completion; they do not
+re-dispatch an identical recorded tool effect. Continuations preserve original
+request/criteria IDs and exact frozen instruction bytes under the canonical
+`assignment-instructions` namespace.
+
+Run the final suites sequentially on the dedicated migrated `nessie_managed_context_test` database
 with `DATABASE_URL` exported and UTC, through Turbo:
 
 ```sh
