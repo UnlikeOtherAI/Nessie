@@ -3,7 +3,7 @@ import {
   canonicalExecutorJson, inlineAttachmentIds, inlineAttachmentPath,
   type FrozenTicketCommentPublication, type TicketPublicationFile,
 } from '@nessie/schemas'
-import type { PrivateTicketWorkAuthority } from '@nessie/runtime'
+import { inspectPublicationMarkdown, type PrivateTicketWorkAuthority } from '@nessie/runtime'
 
 export const ticketPublicationHash = (value: unknown): string =>
   createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
@@ -42,21 +42,25 @@ export const rewriteTicketPublicationBody = (
   body: string, files: readonly TicketPublicationFile[], target: (file: TicketPublicationFile) => string,
 ): string => {
   const originals = new Set(files.map((file) => file.originalId))
+  const paths = new Set(files.map((file) => inlineAttachmentPath(file.originalId)))
+  const markdown = inspectPublicationMarkdown(body)
+  if (markdown.hasHtml || markdown.images.some((src) => !paths.has(src))) throw ticketPublicationRefused()
+  if (markdown.links.some((href) => /\/api\/(?:attachments|executors|runs|threads)/i.test(href)
+    && !paths.has(href))) throw ticketPublicationRefused()
+  if ([...paths].some((path) => body.includes(path)
+    && !markdown.images.includes(path) && !markdown.links.includes(path))) throw ticketPublicationRefused()
   const referenced = inlineAttachmentIds(body)
   if (referenced.some((id) => !originals.has(id))) throw ticketPublicationRefused()
   let rewritten = body
-  for (const file of files) rewritten = rewritten.split(`](${inlineAttachmentPath(file.originalId)})`).join(`](${target(file)})`)
+  for (const file of files) rewritten = rewritten.split(inlineAttachmentPath(file.originalId)).join(target(file))
   // Bare paths, absolute private URLs, thumbnails, encoded paths and private
   // executor URLs must never escape just because the inline parser ignored them.
   const withoutApproved = files.reduce((text, file) => text.split(target(file)).join(''), rewritten)
   if (/\/api\/(?:attachments|executors|runs|threads)|(?:%2f|%252f)api(?:%2f|%252f)/i.test(withoutApproved)) {
     throw ticketPublicationRefused()
   }
-  // No additional screenshot can be supplied through raw HTML or a remote
-  // Markdown image. The approved image set is the only image publication.
-  if (/<(?:img|video|iframe|object|embed)\b/i.test(body)) throw ticketPublicationRefused()
-  for (const image of body.matchAll(/!\[[^\]]*\]\(\s*<?([^\s)<>]+)>?/g)) {
-    if (!files.some((file) => image[1] === inlineAttachmentPath(file.originalId))) throw ticketPublicationRefused()
-  }
+  const finalMarkdown = inspectPublicationMarkdown(rewritten)
+  const destinations = new Set(files.map(target))
+  if (finalMarkdown.images.some((src) => !destinations.has(src))) throw ticketPublicationRefused()
   return rewritten
 }
