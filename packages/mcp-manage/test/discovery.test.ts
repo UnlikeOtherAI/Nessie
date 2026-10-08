@@ -156,6 +156,43 @@ test('GET 401 cannot relabel a legacy SSE endpoint whose HTTP POST is unsupporte
   assert.equal(result.attempts[0]?.outcome, 'not_mcp')
 })
 
+test('an OAuth HTTP endpoint stays HTTP when its legacy SSE GET returns 405', async () => {
+  const endpoint = `${BASE}/mcp`
+  const metadata = `${BASE}/.well-known/oauth-protected-resource/mcp`
+  const methods: string[] = []
+  const result = await discoverMcpEndpoint(endpoint, {
+    managerFactory: () => ({
+      open: async () => { throw new Error('MCP handshake closed without a status') },
+      closeAll: async () => undefined,
+    }) as unknown as McpClientManager,
+    fetchImpl: (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input)
+      if (url === endpoint) {
+        methods.push(init?.method ?? 'GET')
+        return new Response('', { status: init?.method === 'POST' ? 401 : 405,
+          headers: init?.method === 'POST'
+            ? { 'www-authenticate': `Bearer resource_metadata="${metadata}"` }
+            : undefined })
+      }
+      if (url === metadata) return Response.json({
+        resource: endpoint, authorization_servers: [BASE],
+      })
+      if (url === `${BASE}/.well-known/oauth-authorization-server`) {
+        return Response.json({ authorization_endpoint: `${BASE}/authorize`,
+          token_endpoint: `${BASE}/token`, registration_endpoint: `${BASE}/register` })
+      }
+      return new Response('', { status: 404 })
+    }) as typeof fetch,
+    probeTimeoutMs: 2_000,
+  })
+  assert.equal(result.proposal?.url, endpoint)
+  assert.equal(result.proposal?.transport, 'http')
+  assert.equal(result.proposal?.authMethod, 'oauth2')
+  assert.equal(result.attempts[0]?.outcome, 'auth_required')
+  assert.ok(methods.includes('POST'))
+  assert.ok(methods.includes('GET'))
+})
+
 test('discoverMcpEndpoint blocks private addresses via the SSRF guard', async () => {
   const result = await discoverMcpEndpoint('https://192.168.1.10/mcp', {
     managerFactory: () => fakeManager(() => ({ tools: [] })),
