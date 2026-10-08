@@ -433,3 +433,28 @@ or same-owner private templates as copy sources. Cross-team and other-owner
 copies remain refused. These migrations replace guard functions only: they do
 not rewrite existing checklist data or guess legacy owners. Final migrated
 suite and browser results are reported separately from that failed first run.
+
+### Final focused results
+
+On Minis, both additive migrations deployed successfully and the exact
+`26650218c` checklist gate passed 63/63 worker plus 8/8 API tests, zero skipped.
+It covers private owner/admin ACLs, source restrictions, completion association,
+cross-team template-copy refusal and immutable team ownership. Subsequent
+changes corrected browser fixtures and a finance-card fixture's required
+visibility field, not this runtime behavior.
+
+The headless private-checklist journey passed at 1280 and 390 pixels on
+`531b1bb06`; root also inspected the phone create form and desktop detail.
+The form defaults to Only you, the detail names its private visibility, and
+controls remain usable. Four screenshots are archived under
+`fullsend-evidence/final-private-checklists` outside disposable worktrees.
+
+The broad local finance run is excluded: its harness configured an encryption
+ring without the required active version, failing configuration before dispatch.
+After correcting that environment and stale channel re-read mocks, canonical
+Turbo focused reruns at `88faed9fa` passed policy admission 13/13 and conversation
+operations 16/16, zero skipped. The explicit disappeared-channel regression
+still refuses access; no product guard was weakened to satisfy the fixture.
+Full integrated static/regression checks and production promotion remain the
+required CI/deployment gate, reported in the final PR rather than inferred from
+these focused results.
