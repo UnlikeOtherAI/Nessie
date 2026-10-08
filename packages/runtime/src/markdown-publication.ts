@@ -22,3 +22,10 @@ export const inspectPublicationMarkdown = (body: string): {
   visit(markdown.parse(body, {}))
   return { images, links, hasHtml }
 }
+
+/** Formatting syntax may change, but the approved text, links and images must render identically. */
+export const publicationMarkdownEquivalent = (expected: string, actual: string): boolean => {
+  if (expected === actual) return true
+  if (inspectPublicationMarkdown(expected).hasHtml || inspectPublicationMarkdown(actual).hasHtml) return false
+  return markdown.render(expected) === markdown.render(actual)
+}

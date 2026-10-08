@@ -1,11 +1,13 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { NormalisedComment } from '@nessie/board-sources'
 import { z } from 'zod'
+import { publicationMarkdownEquivalent } from '@nessie/runtime'
 
 import { loadTicketPublicationApproval } from './ticket-publication-approval.js'
 import { assertConsumedTicketPublication, type TicketPublicationReceipt } from './ticket-publication-receipt.js'
 import { ticketPublicationRefused } from './ticket-publication-content.js'
 import { ticketPublicationProviderBody } from './ticket-publication-render.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 
 export const TicketPublicationAssetsSchema = z.array(z.object({
   attachmentId: z.string().uuid(), assetUrl: z.string().url(),
@@ -63,11 +65,21 @@ export const beginTicketPublicationPost = async (
 }
 
 /** No credentials, signed URLs or upstream error text enter durable attempt evidence. */
+type PublicationPostResult = { kind: 'confirmed'; comment: NormalisedComment; expectedBody: string } | { kind: 'unknown' }
+
 export const finishTicketPublicationPost = async (
-  prisma: PrismaClient, receipt: TicketPublicationReceipt,
-  result: { kind: 'confirmed'; comment: NormalisedComment; expectedBody: string } | { kind: 'unknown' },
+  prisma: PrismaClient, receipt: TicketPublicationReceipt, result: PublicationPostResult,
+): Promise<void> => prisma.$transaction(async tx => {
+  // Serialize expiry/late-receipt settlement with the same canonical route migration lock.
+  await lockTicketForWork(tx, receipt.taskId)
+  await finishPublicationPost(tx, receipt, result)
+}, { timeout: 15_000 })
+
+const finishPublicationPost = async (
+  prisma: Prisma.TransactionClient, receipt: TicketPublicationReceipt, result: PublicationPostResult,
 ): Promise<void> => {
   const { row, draft } = await loadTicketPublicationApproval(prisma, receipt)
+  await prisma.$queryRaw`SELECT id FROM projects WHERE id = ${draft.projectId}::uuid FOR UPDATE`
   const approval = row.approval
   if (!approval || approval.status !== 'approved' || !approval.proofConsumedAt
     || approval.continuationToken !== receipt.proof || approval.resolverId !== draft.ownerUserId
@@ -80,7 +92,7 @@ export const finishTicketPublicationPost = async (
     agentId: draft.agentId, threadId: draft.threadId, ticketWorkId: draft.ticketWorkId,
     triggerId: draft.triggerId, principalUserId: null } })) throw ticketPublicationRefused()
   if (result.kind === 'confirmed' && (result.comment.issueExternalId !== draft.externalIssueId
-    || result.comment.body !== result.expectedBody)) throw ticketPublicationRefused()
+    || !publicationMarkdownEquivalent(result.expectedBody, result.comment.body))) throw ticketPublicationRefused()
   const assets = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
   if (result.kind === 'confirmed' && (result.expectedBody !== ticketPublicationProviderBody(draft, assets)
     || !result.comment.externalId || !Number.isFinite(Date.parse(result.comment.createdAt))
@@ -91,11 +103,15 @@ export const finishTicketPublicationPost = async (
     // Minimal immutable provider receipt: no upstream URLs, profiles, headers or credentials.
     author: null, publicationRunId: receipt.runId,
   } : null
+  // Once the uncertain attempt's routing fence expired, late evidence can
+  // settle delivery only. It must not reopen the original route or file ACL.
+  const lateSettled = result.kind === 'confirmed' && row.state === 'unknown' && row.expiresAt <= new Date()
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: row.id, organizationId: receipt.organizationId, teamId: receipt.teamId,
-    approvalId: receipt.approvalId, state: { in: result.kind === 'confirmed' ? ['posting', 'unknown'] : ['posting'] },
+    approvalId: receipt.approvalId, state: row.state,
+    AND: [{ state: { in: result.kind === 'confirmed' ? ['posting', 'unknown'] : ['posting'] } }],
   }, data: result.kind === 'confirmed'
-    ? { state: 'posted', providerComment: confirmed as unknown as Prisma.InputJsonValue }
+    ? { state: lateSettled ? 'completed' : 'posted', providerComment: confirmed as unknown as Prisma.InputJsonValue }
     : { state: 'unknown' } })
   if (changed.count !== 1) throw ticketPublicationRefused()
 }

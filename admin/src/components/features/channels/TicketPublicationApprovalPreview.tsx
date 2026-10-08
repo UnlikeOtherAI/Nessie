@@ -4,6 +4,7 @@ import type { TicketCommentPublicationPreview } from '@nessie/schemas'
 import { useAuthedImage } from '../../shared/AuthedAttachmentImage'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { MessageMarkdown } from './MessageMarkdown'
+import { PROVIDER_LABEL } from '../../../facades/board-sources/hooks'
 
 const renderPlainText = (text: string) => text
 
@@ -37,7 +38,7 @@ export const TicketPublicationApprovalPreview = ({ draft, onFileState }: {
       data-testid="ticket-publication-preview">
       <p className="font-semibold text-[color:var(--tx)]">{t('child.approvalGate.ticketCommentToPublish')}</p>
       <p className="mt-1 break-words text-[color:var(--tx2)]">
-        Linear · {draft.destination.externalKey ?? draft.destination.ticketTitle}
+        {PROVIDER_LABEL[draft.destination.provider]} · {draft.destination.externalKey ?? draft.destination.ticketTitle}
         {draft.destination.externalKey ? ` · ${draft.destination.ticketTitle}` : ''}
       </p>
       <div className="mt-3 text-sm" data-testid="ticket-publication-body">
