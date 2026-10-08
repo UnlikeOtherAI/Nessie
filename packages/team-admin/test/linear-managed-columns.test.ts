@@ -191,4 +191,63 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
   assert.deepEqual((await db.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).linearBoardConfig, first)
   assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
   await db.team.delete({ where: { id: other.id } })
+
+  const native = await db.board.create({ data: { organizationId: s.org.id, projectId: s.general.id,
+    name: 'Native default', isDefault: true, position: 4 } })
+  const ticket = await db.task.create({ data: { organizationId: s.org.id, projectId: s.general.id,
+    boardId: null, title: 'Native default-home ticket' } })
+  await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
+    aggregate: { ...body.aggregate, boardId: native.id } } }), /DESTINATION_HAS_NATIVE_TICKETS/)
+  assert.equal((await db.board.findUniqueOrThrow({ where: { id: native.id } })).managedSourceId, null)
+  assert.equal((await db.task.findUniqueOrThrow({ where: { id: ticket.id } })).boardId, null)
 })
+
+dbTest('configuration checks the previous aggregate project and retries changed canonical ownership before any write',
+  async t => {
+    const db = new PrismaClient()
+    const s = await fixture(db)
+    t.after(async () => {
+      await db.organization.delete({ where: { id: s.org.id } })
+      await db.user.delete({ where: { id: s.person.id } }); await db.$disconnect()
+    })
+    const protectedProject = await db.project.create({ data: { organizationId: s.org.id, teamId: s.team.id,
+      name: 'Protected destination', visibility: 'protected' } })
+    const protectedBoard = await db.board.create({ data: { organizationId: s.org.id,
+      projectId: protectedProject.id, name: 'Protected home', position: 0 } })
+    for (const projectId of [s.general.id, s.dev.id]) {
+      await db.projectMember.create({ data: { projectId, userId: s.person.id } })
+    }
+    const viewer = { organizationId: s.org.id, teamId: s.team.id, userId: s.person.id, isOrganizationAdmin: false }
+    const body = { aggregate: { projectId: s.general.id, boardId: null, name: 'All' },
+      fallback: { projectId: s.general.id, boardId: null, name: 'General' }, projectIds: null,
+      projectRoutes: [{ projectId: s.dev.id, boardId: s.engineering.id,
+        name: 'Engineering', externalProjectId: 'engineering' }] }
+    const input = { sourceId: s.source.id, viewer, body, description: { ...workflow(),
+      projects: [{ id: 'engineering', name: 'Engineering', state: 'started', archived: false }] },
+    refreshAuthority: async () => ({ viewer, liveUserIds: new Set([s.person.id]) }) }
+    await db.board.update({ where: { id: s.all.id }, data: { projectId: protectedProject.id } })
+    await assert.rejects(putLinearBoardConfiguration(db, input), /DESTINATION_FORBIDDEN/)
+    assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
+    await db.board.update({ where: { id: s.all.id }, data: { projectId: s.general.id } })
+
+    const task = await db.task.create({ data: { organizationId: s.org.id, projectId: s.dev.id,
+      boardId: s.engineering.id, title: 'Canonical ownership changes during discovery' } })
+    await db.taskExternalLink.create({ data: { organizationId: s.org.id, taskId: task.id, sourceId: s.source.id,
+      externalId: 'race', externalKey: 'KM-2', externalUrl: 'https://linear.app/example/issue/KM-2' } })
+    let changed = false
+    const reader = db.$extends({ query: { taskExternalLink: { async findMany({ args, query }) {
+      const rows = await query(args)
+      if (!changed && args.select?.task) {
+        changed = true
+        await db.task.update({ where: { id: task.id }, data: {
+          projectId: protectedProject.id, boardId: protectedBoard.id,
+        } })
+      }
+      return rows
+    } } } })
+    await assert.rejects(putLinearBoardConfiguration(reader as unknown as PrismaClient, input), /DESTINATION_FORBIDDEN/)
+    assert.equal(changed, true)
+    assert.equal((await db.task.findUniqueOrThrow({ where: { id: task.id } })).projectId, protectedProject.id)
+    const stored = await db.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+    assert.deepEqual(stored.linearBoardConfig, s.config)
+  })
