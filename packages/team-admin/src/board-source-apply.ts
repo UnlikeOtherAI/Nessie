@@ -131,6 +131,7 @@ export const applyInboundItemInTransaction = async (
   currentSource: LockedBoardSource | null,
   existing: LockedSourceLink | null,
   preparedAuthority?: LinearSourceAuthoritySnapshot,
+  confirmedOutbound = false,
 ): Promise<ApplyOutcome> => {
   if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
     return { applied: 'paused' }
@@ -172,7 +173,7 @@ export const applyInboundItemInTransaction = async (
     existing = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: existing.id },
       include: { task: { include: { board: { select: { archivedAt: true } } } } } })
   }
-  const echo = existing && fingerprint === existing.outboundFingerprint
+  const echo = confirmedOutbound || existing && fingerprint === existing.outboundFingerprint
   const unchanged = existing && fingerprint === existing.inboundFingerprint
   const previousColumn = config && existing ? await tx.taskBoardPlacement.findUnique({ where: {
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null

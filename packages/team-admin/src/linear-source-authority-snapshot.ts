@@ -45,7 +45,12 @@ export const createLinearSourceAuthorityReader = (prisma: PrismaClient, sourceId
       roster.at = Date.now()
     }
     const preparedUoaRead = await prepareUoaEntitlementRead(prisma, { organizationId: before.organizationId,
-      userId: before.connection.ownerUserId, allowStoredIdentity: true })
+      userId: before.connection.ownerUserId, allowStoredIdentity: true }).catch(cause => {
+      if (cause instanceof Error && cause.message === 'UOA_AUTHORIZATION_DENIED') {
+        throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+      }
+      throw cause
+    })
     const authority = await readLinearSourceAuthority(prisma, sourceId,
       { liveUserIds: roster.users }, { preparedUoaRead })
     const after = await prisma.boardSource.findUniqueOrThrow({ where: { id: sourceId }, include })
