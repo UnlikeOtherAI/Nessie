@@ -1,4 +1,5 @@
-import { AgentConversationRecordSchema, AgentRecordSchema } from '@nessie/schemas'
+import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
+  AgentStatusResponseSchema, AgentStorePublicationSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -41,6 +42,16 @@ export const installTodoProgressFixture = async (context) => {
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
+    if (path === '/api/settings/scoped') return json({ settings: [] })
+    if (path === `/api/agents/${todoAgentId}/status`) return json(AgentStatusResponseSchema.parse({
+      agentId: todoAgentId, status: 'idle', since: record.updatedAt,
+      activeSubAgents: [], lastActivityAt: record.updatedAt,
+    }))
+    if (path === `/api/agents/${todoAgentId}/docs`) return json(AgentDocumentsResponseSchema.parse({ space: null }))
+    if (path === `/api/agents/${todoAgentId}/store`) return json(AgentStorePublicationSchema.parse({
+      publishable: true, notPublishableReason: null, audiences: ['team'],
+      listing: null, openVersion: null, origin: null,
+    }))
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
