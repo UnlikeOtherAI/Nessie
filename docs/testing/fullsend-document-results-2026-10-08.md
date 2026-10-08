@@ -29,10 +29,14 @@ live model will now always choose a correct final href.
 A compose can save successfully after streamed metadata remains NULL. The final
 claim-fenced save now records the actual filename and authorized destination
 pair, including the person's override. Partial target updates only apply while
-streaming and announce metadata only after that write succeeds, so a delayed
-lookup cannot overwrite or announce a stale target after saving. No reader,
-disclosure or executor authority is widened. `test:document-recovery` includes
-real database NULL-target, override and delayed-update regressions.
+streaming and announce only the supplied title after that write succeeds.
+Unvalidated destination IDs/names are deferred until the authorized save.
+REST hydration uses the canonical selected-team/current-viewer space predicate
+for legacy persisted targets too, and admits a parent only in that space with
+version disclosure. No reader, disclosure or executor authority is widened.
+`test:document-recovery` includes real database NULL-target, override,
+delayed-update and guessed private/sibling target regressions on the worker,
+and legacy-target/revocation/list/detail checks on the API.
 
 ## GBP formatting fidelity
 

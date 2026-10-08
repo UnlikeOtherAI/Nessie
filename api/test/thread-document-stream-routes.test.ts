@@ -65,12 +65,13 @@ const makeApp = (viewerUserId: string) => {
       },
     },
     knowledgeSpace: {
-      findMany: async () => {
+      findMany: async (args: { where: { AND: unknown[] } }) => {
         targetNameReads += 1
-        return [{ id: SPACE_ID, name: 'Private strategy' }]
+        assert.ok(args.where.AND.length > 1, 'target names require the canonical space predicate')
+        return viewerUserId === INSIDER_ID ? [{ id: SPACE_ID, name: 'Private strategy' }] : []
       },
     },
-    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}` }) },
+    organizationMember: { findFirst: async () => ({ id: `membership-${viewerUserId}`, role: 'member' }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     // The viewer's team holds the target space's project.
     project: { findMany: async () => [{ id: '00000000-0000-4000-8000-000000000011' }] },

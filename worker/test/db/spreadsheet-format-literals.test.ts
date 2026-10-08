@@ -8,10 +8,12 @@ import { runDatabaseTest } from './support.js'
 runDatabaseTest('a refused bare GBP format cannot clear saved formatting or advance the durable workbook', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-gbp-format')
   t.after(fixture.cleanup)
-  const call = async (tool: string, args: Record<string, unknown>) => {
+  const call = async (tool: string, args: Record<string, unknown>, refusal = false) => {
     const result = await executeBuiltinTool(tool, args, { ...fixture.context, toolCallId: randomUUID() })
     assert.equal(result.success, true, result.output)
-    return answerOf(result)
+    const answer = answerOf(result)
+    if (!refusal) assert.equal(answer.error, undefined, JSON.stringify(answer))
+    return answer
   }
   const { pageId } = await call('sheet_create', { spaceId: fixture.spaceId, title: 'Quotes' })
   await call('sheet_write_range', { pageId, range: 'A1', rows: [[90, '=A1*1.36', 'Not stated']] })
@@ -20,7 +22,7 @@ runDatabaseTest('a refused bare GBP format cannot clear saved formatting or adva
   const versions = await fixture.prisma.knowledgePageVersion.count({ where: { pageId: String(pageId) } })
   const refused = await call('sheet_format_range', {
     pageId, range: 'A1:C1', clear: true, style: { bold: false, numberFormat: '£#,##0.00' },
-  })
+  }, true)
   assert.equal(refused.code, 'SPREADSHEET_BATCH_REJECTED')
   assert.equal(refused.error,
     'Unsupported unquoted £ in number format. Quote the currency symbol, for example "£"#,##0.00.')
