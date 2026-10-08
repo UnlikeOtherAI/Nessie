@@ -144,6 +144,7 @@
   "applicationDetails": "Application details",
   "dynamicRequirements": "Requirements for this number country and business type. Review the prefilled details before continuing.",
   "selectDocument": "Select existing evidence",
+  "selectAnswer": "Choose an answer",
   "addDocumentsInBusiness": "Missing evidence can be added below and then selected in this application.",
   "saveDraft": "Save draft",
   "approvalBeforePurchase": "This application must be approved before a number can be added.",

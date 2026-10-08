@@ -144,6 +144,7 @@
   "applicationDetails": "Detalles de la solicitud",
   "dynamicRequirements": "Requisitos para el país del número y el tipo de empresa. Revisa los datos rellenados antes de continuar.",
   "selectDocument": "Selecciona documentos existentes",
+  "selectAnswer": "Elige una respuesta",
   "addDocumentsInBusiness": "Puedes añadir abajo los documentos que faltan y seleccionarlos después en esta solicitud.",
   "saveDraft": "Guardar borrador",
   "approvalBeforePurchase": "Esta solicitud debe estar aprobada antes de añadir un número.",

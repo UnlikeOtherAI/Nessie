@@ -13,8 +13,8 @@ export const makeApplication = (id, business, country, status = 'draft') => ({
   id, revision: 1, businessId: business.id, country, status,
   fields: { businessName: business.name, businessAddress: business.address + ', ' + business.city + ', ' + business.country,
     registrationNumber: business.registration, representative: business.representative, email: business.email,
-    website: business.website, registrationAuthority: 'Companies House', representativePhone: '+447700900900',
-    classification: 'ISV / reseller', assignToCustomers: 'Yes', representativeAddress: 'Sample address, London, GB' },
+    website: business.website, registrationAuthority: '', representativePhone: '',
+    classification: '', assignToCustomers: '', representativeAddress: '' },
   documentIds: business.documents.filter((row) => row.status === 'ready').map((row) => row.id), requirements: requirements(country),
   issues: [], submittedAt: status === 'draft' ? null : now, updatedAt: now, validUntil: null,
   numberId: null, verification: verification(), history: [{ at: now, status, detail: 'Sample application created.' }],
@@ -50,6 +50,10 @@ export const createState = () => {
   const approved = makeApplication('approved-uk', uk, 'GB', 'approved')
   const pending = makeApplication('pending-cz', cz, 'CZ', 'reviewing')
   const identity = makeApplication('identity-demo', uk, 'CZ')
+  approved.fields = { ...approved.fields, registrationAuthority: 'Companies House',
+    representativePhone: '+447700900900', classification: 'reseller', assignToCustomers: 'yes' }
+  identity.fields.representativeAddress = 'Sample address, London, GB'
+  pending.fields.representativeAddress = 'Ukázková 12, Praha, CZ'
   identity.verification = { ...verification(), state: 'required', mode: 'hosted', provider: 'Simulated provider',
     detail: 'Handoff UX example only. A Twilio QR or hosted-link capability must be confirmed for the chosen programme.' }
   return { businesses: [uk, cz], applications: [approved, pending, identity], numbers: [

@@ -76,6 +76,12 @@ remain English. Results and remaining journey coverage belong in
 [the evaluation](clients-sms-ui-evaluation.md). This is a UI review, not a
 production-ready Twilio integration.
 
+New applications reuse only details actually saved on the business. The user
+supplies the representative phone, registration authority and classification;
+the mock does not fabricate those answers. UK classification is a choice, and
+the end-customer assignment question appears only for ISV/reseller/partner.
+Both visibility and accepted choices come from the requirement metadata.
+
 ## Settings disposition in this review
 
 Number details, team allocation, agent responsibility, outbound pause, release,

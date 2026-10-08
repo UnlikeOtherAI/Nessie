@@ -25,7 +25,8 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
       {application.issues.length > 0 && <div role="alert" className="grid gap-2 text-[color:var(--danger-text)]">
         {application.issues.map((issue) => <p key={issue.key}>{issue.message}</p>)}
       </div>}
-      {application.requirements.map((requirement) => <FormField key={requirement.key}
+      {application.requirements.filter((requirement) => !requirement.when
+        || fields[requirement.when.key] === requirement.when.equals).map((requirement) => <FormField key={requirement.key}
         label={requirement.label} help={requirement.hint} required={requirement.required}
         error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
         {requirement.type === 'document' ? <Select required={requirement.required}
@@ -38,6 +39,11 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
             <option key={document.id} value={document.id} disabled={document.status !== 'ready'}>
               {document.name} · {t(`status.${document.status}`)}
             </option>)}
+        </Select> : requirement.type === 'select' ? <Select required={requirement.required}
+          value={fields[requirement.key] ?? ''}
+          onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })}>
+          <option value="">{t('selectAnswer')}</option>
+          {requirement.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </Select> : <Input required={requirement.required} type={requirement.type} value={fields[requirement.key] ?? ''}
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
       </FormField>)}
