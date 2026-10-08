@@ -376,6 +376,46 @@ External evidence: `everyday-checklist-workbook-oct8.json`,
 `coffee-workbook-live-value-errors.png`, `coffee-workbook-corrected-summary.png`,
 `coffee-workbook-corrected-quotes.png`.
 
+## Maintenance form: spontaneous collection and resumed brief
+
+In thread `91be7171-3ab7-4122-8202-d3807849eaec`, the ordinary request was:
+“Help me prepare an internal planning record for a pretend hotel maintenance
+visit. I need to give you the site contact’s name, visit date, and number of
+rooms to inspect. All three are required before you can make the plan. Make
+it easy for me to enter those details here, then save a short visit brief once
+I’ve supplied them. Don’t contact anyone or book anything.”
+
+Run `c23a43a8-14ec-4ff5-8227-01b7275edbb5` spontaneously posted required-field
+form `7f856968-99d9-4525-96bb-02eea8ce0272` and waited. Empty submission
+displayed Required beside all three fields. Fictional Riley Trial,
+2026-10-12 and six rooms were accepted; Answered and those values survived
+reload. Continuation `f074fb2b-6597-4397-93c7-2a4509216549` saved published
+brief `a25338a2-2a8c-4263-97d1-515c0e1131f2` in the agent's Documents.
+Direct navigation to the returned link reopened the native version-1 reader
+with the correct table, scope and unresolved room-list/checklist/owner inputs.
+The two runs used six and five actual DeepSeek V4 Flash chat calls respectively.
+No external contact or booking was requested or performed.
+
+The first compose call occurred before loading its operation and failed; the
+agent recovered. Its failed, superseded zero-character stream retained a
+Not saved chip. The retry saved 1,030 characters, but its persisted stream
+session `c0fdbac6-b0b8-48f3-837f-72334b5e8f04` had null title/space metadata.
+Before reload its preview stayed Writing document with Untitled.md despite
+the successful page save. Reload removed the transient chips. The canonical
+document is sound; stream completion presentation needs repair. Clicking the
+message link did not navigate in this attempt; directly opening its observed
+URL did. Do not treat this as proof of the pending navigation repair.
+
+During date entry the tab unexpectedly switched from FullSend to KiloMayo
+without a team-selection action. Normal Switch team recovery restored the
+test. The source-consistent cross-tab refresh investigation is recorded in
+the tool-completion report; causation is not established. Native date input
+worked after recovery, so the failed automation fill is not a date-field bug.
+
+External screenshots: `maintenance-form-required-fields.png`,
+`maintenance-form-answered.png`, `maintenance-brief-reopened.png`.
+This is a form/follow-up acceptance pass, not memory-improvement evidence.
+
 ## Durable evidence
 
 Sanitized run receipts are retained in the root's owned

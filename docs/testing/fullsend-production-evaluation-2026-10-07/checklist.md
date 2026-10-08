@@ -155,9 +155,12 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   clip several headings; researched-data and formatting quality remain open.
 - [x] Render a data-entry form, reject an empty submission, save fictional
   values and recover its answered state after reload (`1fb8a4de`).
-- [ ] Give field-specific validation guidance and complete the agent's
-  follow-up after form submission; the current generic error and DeepSeek
-  history rejection remain defects.
+- [x] Give field-specific validation guidance and complete the agent's
+  follow-up after form submission: the 8 October maintenance trial marked
+  each empty field Required, persisted the answered form after reload and
+  saved a brief with the supplied details. The native document reopened.
+  Earlier generic-error/history failures remain recorded; the successful
+  retry's incomplete stream metadata is a separate presentation defect.
 - [x] Render secure secret capture; save a synthetic trial value through it.
 - [x] Verify saved secret metadata and absence of the value from chat/receipts.
 - [x] Create, display and update durable to-dos; the corrected opening case
