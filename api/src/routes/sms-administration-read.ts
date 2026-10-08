@@ -6,7 +6,6 @@ import {
   resolveSelectedTeamManagement,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { visibleCommsTeamIds } from '../services/comms/access.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 
@@ -50,11 +49,14 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     const actor = deps.requireActorContext(request, reply)
     const params = parseInput(z.object({ teamId: z.string().uuid() }), request.params, reply, 'params')
     if (!actor || !params || !deps.requireUserActor(actor, reply)) return reply
-    if (!(await visibleCommsTeamIds(deps.prisma, actor)).includes(params.teamId)) {
+    if (actor.tenant.teamId !== params.teamId) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Team unavailable')
     }
     return operation(reply, async (runtime) => {
       const permissions = await resolveSelectedTeamManagement(deps.prisma, actor)
+      if (!permissions.isTeamMember || permissions.teamId !== params.teamId) {
+        throw new SmsDomainError('NOT_FOUND', 404)
+      }
       const directory = await readSmsDirectory(runtime, await createSmsActor(deps, actor),
         await teamNames(request, reply, params.teamId), params.teamId)
       return { ...directory, numbers: directory.numbers.map((number) => ({ ...number,
