@@ -353,7 +353,19 @@ preserving the quotes and unknown Dune delivery. Run
 ranges; the server also returned `#VALUE!` before edits. This rules out claiming
 a witnessed browser/server calculation difference. Its initial rewrite of the
 numeric inputs and arithmetic (sequence 25) still returned display errors.
-The correction is in progress; no successful repair is claimed yet.
+It then diagnosed the format with a separate synthetic workbook and changed
+both original money ranges to `#,##0.00` at sequences 27/28. Nineteen actual
+Flash calls were recorded. The member reply ended with an execution-allowance
+exhaustion notice, without final verification, despite the run's transport
+status being `completed`. Do not equate that status with completed work.
+
+Independent reopening of head 28 confirmed both native tabs now display the
+original quotes and expected summary totals/per-person costs correctly, with
+Dune still “Not stated”. This is successful same-conversation correction of
+display, not spontaneous durable learning. Notes and headings still extend
+beyond the visible area, and usable Excel delivery remains open. A canonical
+format-validation repair is being investigated separately; no production
+workbook was manually edited during this verification.
 
 The native Export → Download action closed its dialog, but the integrated
 browser download wait timed out without a returned file path. This attempt
@@ -361,7 +373,8 @@ does not establish either a downloaded XLSX or a server export failure.
 
 External evidence: `everyday-checklist-workbook-oct8.json`,
 `checklist-blocked-counted-finished.png`, `coffee-workbook-broken-delivery.png`,
-`coffee-workbook-live-value-errors.png`.
+`coffee-workbook-live-value-errors.png`, `coffee-workbook-corrected-summary.png`,
+`coffee-workbook-corrected-quotes.png`.
 
 ## Durable evidence
 
