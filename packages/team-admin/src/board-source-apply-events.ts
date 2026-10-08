@@ -40,7 +40,7 @@ export const recordInboundItemEvents = async (
     /** Null when the sync just created the ticket. */
     previous: InboundTaskState | null
     next: InboundTaskState
-    remoteStateId: string
+    remoteStateId: string | null
   },
 ): Promise<void> => {
   const authorship = sourceEventAuthorship(input.source.id)
