@@ -294,7 +294,7 @@ dbTest('provider success then local apply failure leaves ordinary polling able t
 
 
 for (const intervening of ['outbound', 'inbound'] as const) {
-  dbTest(`a newer ${intervening} change between phases supersedes the captured echo even with equal timestamps`, async t => {
+  dbTest(`newer ${intervening} between phases supersedes an echo with equal timestamps`, async t => {
     const s = await fixture()
     t.after(s.cleanup)
     const entered = barrier()
@@ -329,7 +329,7 @@ for (const intervening of ['outbound', 'inbound'] as const) {
   })
 }
 
-dbTest('credential revocation after an accepted effect refuses local reconciliation without suppressing recovery', async t => {
+dbTest('post-effect credential revocation refuses apply and preserves recovery', async t => {
   const s = await fixture()
   t.after(s.cleanup)
   const before = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
@@ -341,4 +341,37 @@ dbTest('credential revocation after an accepted effect refuses local reconciliat
   const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
   assert.equal(link.remoteStateId, 'todo')
   assert.equal(link.outboundFingerprint, before.outboundFingerprint)
+})
+
+
+dbTest('delayed project lock expires prepared standing, releases locks and refreshes without another effect', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const held = barrier()
+  const resume = barrier()
+  t.after(resume.release)
+  const holder = s.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+    held.release(); await resume.promise
+  }, { timeout: 10_000 })
+  await held.promise
+  let pools = 0
+  const entered = barrier()
+  const observed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+    const result = await query(args)
+    pools += 1
+    entered.release()
+    return result
+  } } } }) as unknown as PrismaClient
+  const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+    resolveAdapter: () => s.adapter as BoardSourceAdapter })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  const pending = moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
+  await entered.promise
+  await new Promise(resolve => setTimeout(resolve, 1_100))
+  resume.release(); await holder
+  assert.equal('error' in await pending, false)
+  assert.ok(pools >= 3, 'expired first snapshot releases its transaction before renewed standing and a new pool')
+  assert.deepEqual(s.effects, ['started'])
 })

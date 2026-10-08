@@ -60,7 +60,7 @@ dbTest('routed comments dispatch only canonical project work and refuse a revoke
 })
 
 
-dbTest('activity authority transport finishes before canonical project locks and rechecks current local standing', async t => {
+dbTest('activity reads finish outside project locks and recheck local standing', async t => {
   const s = await managedFixture()
   t.after(s.cleanup)
   const { withSourceActivityTask } = await import('../src/board-source-activity-authority.js')
@@ -89,7 +89,7 @@ dbTest('activity authority transport finishes before canonical project locks and
     /LINEAR_OWNER_ACCESS_REVOKED/)
 })
 
-dbTest('one activity operation reuses only its bounded roster, refreshes standing, and releases delayed proofs', async t => {
+dbTest('activity reuses its bounded roster and refreshes expired standing', async t => {
   const s = await managedFixture()
   t.after(s.cleanup)
   const { createLinearSourceAuthorityReader } = await import('../src/linear-source-authority-snapshot.js')
