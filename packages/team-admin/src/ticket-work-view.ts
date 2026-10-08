@@ -24,8 +24,10 @@ import {
   type TicketWorkSkipNotice,
   type TicketWorkStatus,
   type TicketWorkThreadGate,
+  type UoaSessionIdentity,
 } from '@nessie/schemas'
 
+import { canReadPrivateTicketWorkThread } from './ticket-work-thread-read.js'
 import { readTicketActorDisplay, type TicketPersonNames } from './ticket-actor-display.js'
 import { buildViewerThreadWhere } from './agent-conversations.js'
 import { canMemberEditProjectBoards } from './resource-authority.js'
@@ -428,7 +430,10 @@ export const loadBoardTicketWork = async (
  */
 export const loadTicketWorkThreadGate = async (
   prisma: PrismaClient,
-  input: { threadId: string; organizationId: string; teamId: string; userId: string; isOrganizationAdmin?: boolean },
+  input: {
+    threadId: string; organizationId: string; teamId: string; userId: string
+    isOrganizationAdmin?: boolean; uoaIdentity?: UoaSessionIdentity
+  },
 ): Promise<TicketWorkThreadGate | null | undefined> => {
   const visible = await prisma.thread.findFirst({
     where: { id: input.threadId, ...buildViewerThreadWhere(input.userId, input.organizationId, input.teamId) },
@@ -437,6 +442,11 @@ export const loadTicketWorkThreadGate = async (
   if (!visible) return undefined
   const work = await findTicketWorkThread(prisma, input.threadId)
   if (!work || work.organizationId !== input.organizationId) return null
+  const task = await prisma.task.findUnique({
+    where: { id: work.taskId },
+    select: { organizationId: true, projectId: true, externalLink: { select: { externalKey: true } }, title: true },
+  })
+  if (!await canReadPrivateTicketWorkThread(prisma, { ...input, work, task })) return undefined
   // The record a message would wake — the live one, else the newest — as the
   // dispatcher picks it (`ticketWorkThreadMessageOutcome`).
   const trigger = { select: { config: true, enabled: true, status: true } } as const
@@ -449,10 +459,6 @@ export const loadTicketWorkThreadGate = async (
     select: { status: true, trigger },
   })
   const config = TicketChangedStoredConfigSchema.safeParse(record?.trigger?.config)
-  const task = await prisma.task.findUnique({
-    where: { id: work.taskId },
-    select: { externalLink: { select: { externalKey: true } }, title: true },
-  })
   return {
     taskId: parseTaskId(work.taskId),
     projectId: work.projectId,

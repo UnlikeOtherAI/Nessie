@@ -124,6 +124,7 @@ const makeHarness = (
       // The run's team: its one project and the test agent's home.
       project: { findMany: async () => [{ id: 'project-1' }] },
       agent: {
+        findUnique: async () => ({ visibility: 'shared' }),
         findMany: async (args?: { where?: { teamId?: string; AND?: unknown } }) => (
           args?.where?.teamId !== undefined && !args.where.AND ? [{ id: 'agent-1' }] : []
         ),
