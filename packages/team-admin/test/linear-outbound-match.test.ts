@@ -13,6 +13,7 @@ test('fresh absolute field comparisons cover supported writes and refuse unread 
   const changes: OutboundChange[] = [{ stateId: 'review' }, { title: 'Accepted' }, { description: null },
     { priority: 'high' }, { dueDate: '2026-10-08' }, { assigneeExternalUserId: 'person' },
     { labelIds: ['a', 'b'] }, { fields: { estimate: 3 } }]
+  assert.equal(linearOutboundMatches({ ...item, priority: 'none' }, { priority: null }), true)
   for (const change of changes) assert.equal(linearOutboundMatches(item, change), true)
   for (const change of [{ title: 'Different' }, { stateId: 'demo' }, { description: 'Changed' },
     { priority: null }, { dueDate: null }, { assigneeExternalUserId: null }, { labelIds: ['a'] },
