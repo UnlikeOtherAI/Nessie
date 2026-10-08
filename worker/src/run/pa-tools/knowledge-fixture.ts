@@ -149,6 +149,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
       findMany: async () => options.page?.versions ?? [],
     },
     attachment: { findUnique: async () => options.attachment ?? null },
+    knowledgePageShare: { groupBy: async () => [] },
     knowledgeSpace: {
       count: async () => (options.space ? 1 : 0),
       findFirst: async () => options.space ?? null,

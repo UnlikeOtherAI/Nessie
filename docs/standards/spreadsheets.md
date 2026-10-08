@@ -302,6 +302,20 @@ spreadsheets down with it.
 - The marketing site (`web-nginx.conf`) serves no workbook and keeps the strict
   `script-src 'self'`.
 
+## GBP number-format literals
+
+The pinned engines parse bare `£#,##0.00` as an invalid display format even
+when the underlying numeric input or formula is valid. Explicit `num_fmt`
+mutations share a bounded GBP literal guard: bare unquoted/unescaped `£` is
+refused before style mutation, with quoting guidance. Quoted `"£"#,##0.00`,
+escaped `\£#,##0.00` and bracketed currency forms remain unchanged. Quoted
+labels, doubled quotes, outside-string escapes and spacing tokens retain the
+pinned parser's meaning. Formatting actions validate before an optional clear
+or any durable batch; no value, formula or existing journal is normalized.
+This is a demonstrated currency-literal guard, not comprehensive number-format
+validation, an engine upgrade or a repair of historical imported workbooks.
+The paired raw-binding regression lives in `packages/spreadsheet/test/number-format.test.ts`.
+
 ## Engine pinning, and an upgrade is a data migration
 
 `SPREADSHEET_ENGINE_VERSION` pins one exact version across the API, the worker
