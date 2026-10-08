@@ -17,7 +17,13 @@ try {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`${ADMIN_URL}/e2e/reminder-control/index.html`)
-  await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor()
+  try {
+    await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor()
+  } catch (error) {
+    console.error('Reminder fixture page errors:', errors)
+    console.error('Reminder fixture body:', (await page.locator('body').innerText()).slice(0, 1000))
+    throw error
+  }
   await page.getByRole('button', { name: 'Follow-up reminders' }).click()
   await page.getByText('Check the report').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'pending-desktop.png') })
