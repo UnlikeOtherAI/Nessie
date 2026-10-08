@@ -69,6 +69,12 @@ try {
     await openDetails(page)
     await page.waitForURL(`${origin}/info`)
     await page.getByText(reminder.note, { exact: true }).waitFor()
+    // Content appears before the shared transition has finished entering the viewport.
+    await page.waitForFunction(() => {
+      const details = document.querySelector('[data-testid="conversation-details"]')
+      const bounds = details?.getBoundingClientRect()
+      return bounds && bounds.left >= 0 && bounds.right <= innerWidth + 1
+    })
     await page.screenshot({ path: resolve(shots, `thread-details-${width}.png`) })
     const historyLength = await page.evaluate(() => history.length)
     await chooseSection(page, 'People')

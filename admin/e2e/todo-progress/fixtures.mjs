@@ -1,3 +1,4 @@
+import { AgentRecordSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -6,9 +7,9 @@ export const installTodoProgressFixture = async (context) => {
   const shell = createMailFixtures()
   let record = progressTodo(['completed', 'running', 'pending', 'pending', 'pending'], 4)
   let reads = 0
-  const agent = { id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle',
+  const agent = AgentRecordSchema.parse({ id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle', visibility: 'team', teamId: shell.ids.team,
     channelIds: [shell.ids.channel], todosEnabled: true, ownerUserId: shell.ids.user,
-    createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt }
+    createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt })
   const conversation = { id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
     titleIsDefault: false, isGeneral: true, startedByUserId: shell.ids.user,
     channel: { id: shell.ids.channel, label: shell.channel.label, type: 'standard',
