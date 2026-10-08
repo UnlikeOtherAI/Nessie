@@ -8289,8 +8289,7 @@ select.admin-input.admin-input-compact {
    the same chevron at the same place for all of them. */
 select.admin-input:not([multiple]),
 select.admin-input.admin-input-compact:not([multiple]),
-select.admin-select,
-button.admin-input.admin-select {
+select.admin-select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 34px;
@@ -8715,11 +8714,6 @@ select.admin-input:disabled {
   }
 }
 
-/* A menu trigger drawn as the dropdown it stands in for. */
-button.admin-input.admin-select {
-  min-width: 8.5rem;
-}
-
 /* Section headings read the same on Your settings as in Admin. */
 .settings-page .admin-section-heading {
   color: var(--tx);
@@ -8728,4 +8722,12 @@ button.admin-input.admin-select {
   letter-spacing: normal;
   line-height: 1.4;
   text-transform: none;
+}
+
+/* The row's overflow menu button, at the compact control height so it lines
+   up with a compact dropdown beside it. */
+.settings-row-icon-action.settings-row-icon-action-compact {
+  width: var(--control-height-compact);
+  height: var(--control-height-compact);
+  background: var(--panel);
 }

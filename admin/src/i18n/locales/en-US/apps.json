@@ -328,8 +328,8 @@
     "connectedEmpty": "None of the apps connected here is locked."
   },
   "page": {
-    "integrations": "Integrations",
-    "allApps": "All apps",
+    "integrations": "Verified",
+    "allApps": "Store",
     "eyebrow": "Agents"
   },
   "manage": {
@@ -366,6 +366,8 @@
     "reviewCapabilities": "Review new capabilities"
   },
   "integrations": {
+    "verified": "Verified by Nessie",
+    "verifiedLead": "Built and maintained by Nessie. Everything else people have published is in the Store.",
     "groups": {
       "mail": "Mail and calendar",
       "chat": "Chat",
