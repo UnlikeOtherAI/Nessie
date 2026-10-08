@@ -304,3 +304,39 @@ not adopted. No number-hold or guaranteed-refund wording was added without
 provider evidence. Cancellation must complete before a different number is
 selected. Final rendered review and producer financial tests remain separate
 delivery gates; the passes above do not claim those gates completed.
+
+### Integrated Admin and payment verification
+
+At `d833a9791`, after integrating the current shared Admin design, all 20 mock
+browser groups passed at 390 and 1280 px with no browser errors or provider
+requests. The immutable run evidence is
+`C:/Users/ondre/.nessie/testing/sms-prepaid-admin-integrated/results.json`.
+Admin typecheck, package-local Admin lint, all seven locale catalogues and the
+raw UI-string gate also passed on Minis.
+
+The visual review of 19 billing screenshots caught a payment recovery button
+clipped by the new shared footer layout and unclear pending-cancellation copy.
+At `2d234d78a`, the footer wraps within the dialog and all seven locales explain
+that payment or required refund confirmation must precede a replacement request.
+The four focused billing groups passed again; their durable evaluation checks
+the already-paid action's viewport bounds. Evidence is
+`C:/Users/ondre/.nessie/testing/sms-prepaid-footer-final`. Opus reviewed all eight
+changed payment screenshots and reported both blockers resolved with no new
+blockers. Optional cosmetic changes were not required; no automatic refund or
+timing guarantee was added.
+
+The actual-API paid browser at `e6fdcfa08` passed on Minis, using the real session,
+CSRF, database, routing and number adapter with synthetic billing/provider
+transports. It proved zero acquisitions before payment, one acquisition after
+explicit paid continuation, one payment resource throughout reload, and durable
+organisation-to-team assignment. Browser errors and external requests were
+empty. Evidence is `C:/Users/ondre/.nessie/testing/sms-paid-actual-sol/results.json`.
+The dedicated servers, synthetic records and authentication metadata were cleaned.
+This browser run does not prove agent financial delegation or UOA settlement;
+those have separate API and producer database tests.
+
+Consumer verification passed 45 SMS tests and 18 API tests at `486a26237`, plus
+the session-renewal API case at `8c723df0e`. API and worker typechecks passed.
+The six API line-length issues found by CI were corrected at `0bbb24d1d` and both
+API and team-admin package-local lint passed. Producer financial verification
+and final CI remain separate delivery gates.
