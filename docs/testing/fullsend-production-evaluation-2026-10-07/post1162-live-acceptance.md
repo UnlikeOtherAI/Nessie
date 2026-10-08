@@ -363,7 +363,8 @@ Merge resolution retained the complete Goal admission implementation and all
 root live receipts, plus both focused test selectors. Production remains on
 `18bb2f355` until the one follow-on PR passes its required checks and deployment.
 The private conversation-directory repair and ordinary-agent private checklist
-disclosure review remain in progress; no privacy guard has been relaxed.
+ownership changes are now integrated. Final acceptance remains gated by the
+checks below; no privacy guard has been relaxed.
 
 ### Model audit during integration
 
@@ -399,3 +400,27 @@ for the specified learning signer/admission key files. No ceiling, identity
 record, credential, pairing or learning setting was changed by this audit.
 These are remaining external/architecture prerequisites, not successful tool
 acceptance or permission to run the destructive cutover.
+
+### Final integrated review
+
+The ordinary-agent home path now requires the exact one-person DM, current
+member and sole-agent bindings, non-archived/non-deleted state and canonical
+selected-team membership. Its new checklists and templates belong only to the
+requester. Existing shared records retain their saved ownership; restricted
+text and measurements cannot be written into them from a private conversation.
+The existing To-dos surface exposes Only you and Shared with team. Built-in
+private agents never offer a team visibility choice. Group, forged and stale
+homes fail closed. No existing record was assigned a guessed private owner.
+
+Root reviewed the integrated code, exact-conversation desktop screenshot and
+phone return-to-detail screenshot. The directory context-evidence gate passed
+9/9 real-database cases with zero skips at `37a016e75`. That combined local
+gate found one test-only missing `title` type; `4206c1387` corrects it without
+changing runtime behavior. Remaining final gate, browser and release outcomes
+are recorded in the follow-on PR and final delivery report. These source and
+fixture checks do not turn blocked or unrun live tool cases into passes.
+
+The user's final direction is to finish the current work and wrap up. No new
+scenario, provider run or feature tranche is being added. Evidence screenshots
+for the Goal and exact checklist doorway are archived outside the worktrees
+under `fullsend-evidence/final-goal` and `fullsend-evidence/final-doorway`.
