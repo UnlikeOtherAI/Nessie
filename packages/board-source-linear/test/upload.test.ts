@@ -14,7 +14,12 @@ const screenshot = () => ({ filename: 'screen.png', mime: 'image/png', bytes: Ui
 const file = () => ({
   uploadUrl: 'https://uploads.linear.app/workspace/image?signature=private-signature',
   assetUrl: 'https://uploads.linear.app/workspace/image',
-  headers: [{ key: 'x-amz-meta-original-filename', value: 'screen.png' }],
+  headers: [
+    { key: 'x-amz-meta-original-filename', value: 'screen.png' },
+    { key: 'x-goog-content-length-range', value: '0,4194304' },
+    { key: 'Cache-Control', value: 'public, max-age=31536000' },
+    { key: 'Content-Disposition', value: 'inline; filename="screen.png"' },
+  ],
 })
 
 const harness = (upload = file()) => {
@@ -41,6 +46,9 @@ test('Linear advertises upload and requests private storage before a credential-
   assert.deepEqual(h.puts[0]?.asset.bytes, screenshot().bytes)
   assert.equal(h.puts[0]?.headers['authorization'], undefined)
   assert.equal(h.puts[0]?.headers['x-amz-meta-original-filename'], 'screen.png')
+  assert.equal(h.puts[0]?.headers['x-goog-content-length-range'], '0,4194304')
+  assert.equal(h.puts[0]?.headers['Cache-Control'], 'public, max-age=31536000')
+  assert.equal(h.puts[0]?.headers['Content-Disposition'], 'inline; filename="screen.png"')
   assert.ok(!JSON.stringify(h.puts).includes(ctx.credential.accessToken))
 })
 
