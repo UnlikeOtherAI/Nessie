@@ -1,5 +1,13 @@
 import { lazy } from 'react'
 
+export const SmsBusinessesPage = lazy(() => import('./pages/admin/SmsBusinessesPage').then((m) => ({ default: m.SmsBusinessesPage })))
+export const SmsBusinessPage = lazy(() => import('./pages/admin/SmsBusinessesPage').then((m) => ({ default: m.SmsBusinessPage })))
+export const SmsNumbersPage = lazy(() => import('./pages/admin/SmsNumbersPage').then((m) => ({ default: m.SmsNumbersPage })))
+export const SmsNumberPage = lazy(() => import('./pages/admin/SmsNumberPage').then((m) => ({ default: m.SmsNumberPage })))
+export const SmsAddNumberPage = lazy(() => import('./pages/admin/SmsAddNumberPage').then((m) => ({ default: m.SmsAddNumberPage })))
+export const SmsApplicationPage = lazy(() => import('./pages/admin/SmsApplicationPage').then((m) => ({ default: m.SmsApplicationPage })))
+export const SmsTeamNumberPage = lazy(() => import('./components/features/sms/TeamNumbers').then((m) => ({ default: m.SmsTeamNumberPage })))
+
 // Every route component the router mounts behind `React.lazy`, kept beside the
 // router rather than in it: the table of routes is what a person reads that
 // file for, and a hundred and twenty import lines above it is not part of that

@@ -5,5 +5,5 @@ import { z } from 'zod'
  * it. A module of its own so the conversation and contact records can both
  * read it without importing each other.
  */
-export const CommsEndpointProviderSchema = z.enum(['email', 'whatsapp', 'instagram', 'facebook'])
+export const CommsEndpointProviderSchema = z.enum(['email', 'whatsapp', 'instagram', 'facebook', 'sms'])
 export type CommsEndpointProvider = z.infer<typeof CommsEndpointProviderSchema>

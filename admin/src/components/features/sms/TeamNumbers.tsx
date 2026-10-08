@@ -1,0 +1,85 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { DataTable } from '../../shared/DataTable'
+import { Section } from '../../shared/PageBody'
+import { RecipientBar } from '../../shared/RecipientBar'
+import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useAgents } from '../../../facades/agents/hooks'
+import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
+import type { SmsNumber } from '../../../facades/sms/contracts'
+import { SmsError, SmsPage, SmsQuery, SmsStatus } from './SmsPage'
+
+const TeamNumberList = ({ teamId }: { teamId: string }) => {
+  const { t } = useTranslation('sms')
+  const directory = useSmsDirectory(teamId)
+  const navigate = useNavigate()
+  return <SmsQuery query={directory}>{() => <>
+    <p className="text-sm text-[color:var(--tx2)]">{t('teamAssignmentExplanation')}</p>
+    <DataTable label={t('phoneNumbers')} expandable={false} rows={directory.data?.numbers ?? []}
+      rowKey={(row) => row.id} empty={t('noTeamNumbers')}
+      onRowClick={(row) => void navigate('/admin/teams/' + teamId + '/phone-numbers/' + row.id)} columns={[
+        { key: 'name', header: t('number'), render: (row) => <div>{row.name}
+          <p className="text-xs text-[color:var(--tx2)]">{row.number}</p></div> },
+        { key: 'agent', header: t('responsibleAgent'), render: (row) => row.agentName ?? t('unassigned') },
+        { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
+      ]} />
+  </>}</SmsQuery>
+}
+
+export const TeamNumbersPanel = ({ teamId, host }: { teamId: string; host: SettingsTabHostProps }) => {
+  const { t } = useTranslation('sms')
+  const { me } = useAuthSession()
+  return <SettingsPanel title={t('phoneNumbers')} host={host}>
+    {me?.context.teamId === teamId ? <TeamNumberList teamId={teamId} /> : <p>{t('selectTeamFirst')}</p>}
+  </SettingsPanel>
+}
+
+const AgentAssignment = ({ number }: { number: SmsNumber }) => {
+  const { t } = useTranslation('sms')
+  const { token } = useAuthSession()
+  const agents = useAgents()
+  const [agentId, setAgentId] = useState(number.agentId)
+  const [automaticReplies, setAutomaticReplies] = useState(number.automaticReplies)
+  const action = useSmsAction()
+  return <Section title={t('responsibleAgent')} description={t('agentExplanation')}>
+    <SmsQuery query={agents}>{() => <RecipientBar agents={agents.data ?? []} users={[]} token={token}
+      recipients={agentId ? [{ kind: 'agent', id: agentId }] : []}
+      onChange={(recipients) => setAgentId(recipients.at(-1)?.id ?? null)} label={t('responsibleAgent')}
+      placeholder={t('chooseAgent')} autoFocus={false} closeAfterSelection disabled={!number.canManage} />}</SmsQuery>
+    <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={automaticReplies}
+      disabled={!agentId || !number.canManage} onChange={(event) => setAutomaticReplies(event.target.checked)} />
+      {t('automaticReplies')}</label>
+    <p className="text-sm text-[color:var(--tx2)]">{t('automaticRepliesExplanation')}</p>
+    <SmsError error={action.error} />
+    <div><button type="button" className="admin-button admin-button-primary"
+      disabled={action.isPending || !number.canManage}
+      onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
+        body: { agentId, automaticReplies: Boolean(agentId) && automaticReplies, revision: number.revision } })}>
+      {t('saveAssignment')}
+    </button></div>
+  </Section>
+}
+
+const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: string }) => {
+  const { t } = useTranslation('sms')
+  const directory = useSmsDirectory(teamId)
+  const number = directory.data?.numbers.find((row) => row.id === numberId)
+  return <SmsQuery query={directory} empty={!number}>{() => number && <>
+    <Section title={number.name} description={number.description}>
+      <p>{number.number} · {t('countries.' + number.country)}</p><div><SmsStatus status={number.status} /></div>
+    </Section>
+    <AgentAssignment key={number.id} number={number} />
+  </>}</SmsQuery>
+}
+
+export const SmsTeamNumberPage = () => {
+  const { t } = useTranslation('sms')
+  const { teamId = '', numberId = '' } = useParams()
+  const { me } = useAuthSession()
+  return <SmsPage title={t('teamNumber')} back={'/admin/teams/' + teamId + '?tab=phoneNumbers'} help="help.team">
+    {me?.context.teamId === teamId ? <SelectedTeamNumber teamId={teamId} numberId={numberId} />
+      : <p>{t('selectTeamFirst')}</p>}
+  </SmsPage>
+}
