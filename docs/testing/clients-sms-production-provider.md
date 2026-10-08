@@ -233,6 +233,11 @@ covers wrong-project canonical admission, absent live roles, org-wide local-copy
 refusal and mismatched org bindings. This is a targeted admission correction,
 not the broader pre-existing identity-copy migration.
 
+The 06c26b7b4 Minis gate passed lint and migrations/generation, then stopped
+at the selected-team resolver's incorrect subject-assertion import during the
+cold API closure (31 successful tasks). The import is corrected; API tests and
+worker build have not passed yet. Final-head verification uses the warmed closure.
+
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
 in the shared org-authority refactor, corrected next. API tests and worker build

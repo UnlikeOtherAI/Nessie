@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { isAdminRole } from '@nessie/schemas'
 import { readUoaOrganizationRoleContext, uoaRoleHoldsCapability } from './uoa-role-capabilities.js'
 import type { UoaRosterDeps } from './uoa-org-request.js'
-import { withUoaOrgRosterSubjectAssertion } from './uoa-org-request.js'
+import { withUoaOrgRosterSubjectAssertion } from './uoa-org-members.js'
 import { readUoaOrganizationTeam } from './uoa-org-team-read.js'
 import { NESSIE_UOA_ROLE_GRANTS, NESSIE_ORGANIZATION_MANAGE_CAPABILITY } from './organization-administration-authority.js'
 export class SelectedTeamManagementError extends Error {
