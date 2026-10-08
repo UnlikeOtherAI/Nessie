@@ -46,6 +46,9 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
       call('spawn_subtask', { task: 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.',
         capabilityIds: ['scheduling'], expectedOutput: 'Exact persisted reminder and scoped receipt' }),
       ...answer('The helper is preparing the reminder.')])
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })).goalOwnerId, null)
+    assert.equal(await prisma.outcomeJob.count({ where: { organizationId: scope.organizationId } }), 0,
+      'an ordinary useful worker request never creates an implicit Goal owner')
     await sweepAgentDelegations(prisma)
     const assignment = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: seeded.runId } })
     assert(assignment.targetRunId)
