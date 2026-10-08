@@ -735,6 +735,7 @@
       "ticketAwaitsAnswer": "Tento komentář žádá o odpověď.",
       "publicationUnknown": "Nepodařilo se ověřit, zda byl komentář zveřejněn. Před dalším pokusem zkontrolujte Linear.",
       "publicationPosted": "Komentář byl zveřejněn v Linearu.",
+      "publicationNotCopied": "Komentář byl zveřejněn v Linearu. K tomuto úkolu v Nessie nebyl přidán. Najdete jej v Linearu.",
       "screenshotLoading": "Načítání snímku obrazovky…",
       "screenshotUnavailable": "Snímek obrazovky není dostupný. Komentář nelze schválit.",
       "ticketDraftLoading": "Načítání přesného komentáře…",

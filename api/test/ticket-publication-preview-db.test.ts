@@ -99,31 +99,37 @@ dbTest('preview closes when work or destination changes and cannot expose an una
 })
 
 
-dbTest('the owner retains only fixed unknown publication status after work closes the private draft', async t => {
-  const s = await setup()
-  t.after(s.cleanup)
-  const app = s.appFor()
-  t.after(() => app.close())
-  await s.prisma.approvalRequest.update({ where: { id: s.approval.id }, data: { status: 'approved',
-    resolverId: s.user.id, proofConsumedAt: new Date(), context: { publicationPreview: true } } })
-  await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId }, data: { state: 'unknown' } })
-  await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
-  const actor = { actor: { actorId: s.user.id, actorType: 'user', roles: ['member'] },
-    tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'closed-publication-status' } } as AuthorizedActionContext
-  const status = await getApprovalRequest(s.prisma, s.approval.id, actor)
-  assert.equal(status?.context?.['publicationUnconfirmed'], true)
-  assert.equal(status?.status, 'approved')
-  for (const privateId of [s.original.attachment.id, s.draft.files[0]!.attachmentId, s.thread.id, s.work.id]) {
-    assert.equal(JSON.stringify(status?.context).includes(privateId), false)
-  }
-  for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
-    const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
-    assert.equal(response.statusCode, 404)
-    assert.equal(response.body.includes('login error'), false)
-  }
-  assert.equal(await getApprovalRequest(s.prisma, s.approval.id, { ...actor,
-    actor: { ...actor.actor, actorId: randomUUID(), roles: ['owner'] } }), null)
-})
+for (const state of ['unknown', 'completed'] as const) {
+  dbTest(`the owner retains only fixed ${state} publication status after work closes the private draft`, async t => {
+    const s = await setup()
+    t.after(s.cleanup)
+    const app = s.appFor()
+    t.after(() => app.close())
+    await s.prisma.approvalRequest.update({ where: { id: s.approval.id }, data: { status: 'approved',
+      resolverId: s.user.id, proofConsumedAt: new Date(), context: { publicationPreview: true } } })
+    await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId }, data: { state, commentId: null, expiresAt: new Date(0) } })
+    await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
+    const actor = { actor: { actorId: s.user.id, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: s.org.id, teamId: s.team.id }, actionContext: { requestId: 'closed-publication-status' } } as AuthorizedActionContext
+    const status = await getApprovalRequest(s.prisma, s.approval.id, actor)
+    if (state === 'unknown') assert.equal(status?.context?.['publicationUnconfirmed'], true)
+    else {
+      assert.equal(status?.context?.['publicationPosted'], true)
+      assert.equal(status?.context?.['publicationNotCopied'], true)
+    }
+    assert.equal(status?.status, 'approved')
+    for (const privateId of [s.original.attachment.id, s.draft.files[0]!.attachmentId, s.thread.id, s.work.id]) {
+      assert.equal(JSON.stringify(status?.context).includes(privateId), false)
+    }
+    for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
+      const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
+      assert.equal(response.statusCode, 404)
+      assert.equal(response.body.includes('login error'), false)
+    }
+    assert.equal(await getApprovalRequest(s.prisma, s.approval.id, { ...actor,
+      actor: { ...actor.actor, actorId: randomUUID(), roles: ['owner'] } }), null)
+  })
+}
 
 dbTest('publication expiration closes its draft and copied bytes even while approval metadata remains pending', async t => {
   const s = await setup()
