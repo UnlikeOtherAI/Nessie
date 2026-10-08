@@ -558,6 +558,8 @@ export const listAgentConversationRecordsForUser = async (
      * (`buildConversationSearchWhere`). Blank is no filter.
      */
     search?: string | undefined
+    /** Agent tool search cannot expose matches from untraceable private titles. */
+    publicSearchOnly?: boolean | undefined
     /** The selected team: rooms of another team are not listed. */
     teamId: string
     /** The caller's live UOA assertion, when the request carried one. */
@@ -589,6 +591,9 @@ export const listAgentConversationRecordsForUser = async (
         buildAgentConversationWhere(input),
         ...(input.channelId ? [{ channelId: input.channelId }] : []),
         ...(search ? [buildConversationSearchWhere(search)] : []),
+        ...(search && input.publicSearchOnly ? [{ channel: {
+          systemChannelType: null, type: 'standard' as const, visibility: 'public' as const,
+        } }] : []),
       ],
     },
     orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
