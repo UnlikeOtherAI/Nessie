@@ -71,10 +71,12 @@ runDatabaseTest('Goal completion requires every criterion and resolved input and
     call('update_goal', { action: 'complete', revision: 1, evidence }),
     call('update_goal', { action: 'complete', revision: 1, evidence }),
   ], async (_body, index) => {
-    if (index >= 7) {
-      const receipts = await h.prisma.toolCall.findMany({ where: { runId: started.runId, toolName: 'update_goal' },
-        select: { success: true, outputPreview: true }, orderBy: { startedAt: 'asc' } })
-      assert.fail(`Goal must settle after the final verified completion: ${JSON.stringify(receipts)}`)
+    if (index >= 4) {
+      const receipt = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId,
+        toolName: 'update_goal' }, orderBy: { startedAt: 'desc' } })
+      if (index === 4) assert.match(receipt.outputPreview ?? '', /comparison/)
+      else if (index < 7) assert.match(receipt.outputPreview ?? '', /remains unresolved/)
+      else assert.fail(`Final completion did not settle: ${receipt.outputPreview}`)
     }
     if (index === 3) {
       const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
@@ -141,7 +143,7 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState,
     root.goalBudgetState, 'human Resume changes no spending or outstanding liability')
   const wake = await h.prisma.queueJob.findFirstOrThrow({ where: { topic: 'goal.dispatch',
-    payload: { path: ['owner', 'id'], equals: ownerId } }, orderBy: { createdAt: 'desc' } })
+    payload: { path: ['owner', 'id'], equals: ownerId } }, orderBy: { enqueuedAt: 'desc' } })
   const resumedId = await dispatchGoalContinuation(h.prisma, wake.payload)
   assert(resumedId)
   assert.equal(await dispatchGoalContinuation(h.prisma, wake.payload), null, 'the wake cannot claim twice')
