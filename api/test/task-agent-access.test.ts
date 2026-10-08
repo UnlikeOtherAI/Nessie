@@ -104,6 +104,7 @@ dbTest('a member cannot assign another member’s private agent to a task', asyn
       data: {
         createdByUserId: fixture.memberId,
         organizationId: fixture.organizationId,
+        projectId: fixture.projectId,
         title: 'Existing task',
       },
       select: { id: true },
@@ -145,6 +146,7 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
       data: {
         createdByUserId: fixture.ownerId,
         organizationId: fixture.organizationId,
+        projectId: fixture.projectId,
         title: 'Owner can reassign an unbound team agent',
       },
       select: { id: true },
@@ -157,5 +159,23 @@ dbTest('an owner can assign an unbound team agent offered by their picker', asyn
     })
     assert.ok(!('error' in assigned))
     assert.equal(assigned.assigneeAgentId, teamAgent.id)
+  })
+})
+
+// An orphan has neither a canonical project nor a product-specific selected-team binding.
+dbTest('an unscoped task is unavailable to selected-team assignment', async () => {
+  await withDb(async (prisma, fixture) => {
+    const task = await prisma.task.create({ data: {
+      organizationId: fixture.organizationId, createdByUserId: fixture.ownerId, title: 'Unscoped task',
+    } })
+    const agent = await createAgentRecord(prisma, {
+      name: 'Selected-team agent', organizationId: fixture.organizationId, teamId: fixture.teamId,
+      ownerUserId: fixture.ownerId, role: 'assistant',
+    })
+    const assigned = await assignTask(prisma, {
+      actorContext: actorFor(fixture.organizationId, fixture.ownerId, 'owner', fixture.teamId),
+      assigneeAgentId: agent.id, organizationId: fixture.organizationId, taskId: task.id,
+    })
+    assert.deepEqual(assigned, { error: 'NOT_FOUND' })
   })
 })

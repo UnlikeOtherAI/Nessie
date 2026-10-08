@@ -200,7 +200,7 @@ dbTest('a shared agent comments as itself for the person who asked, and reading 
     await prisma.team.create({ data: { id: teamId, name: 'Ticket activity team', projectId } })
     await prisma.agent.create({
       // Lent ticket_label_create, as the gate requires (else it is the operator arm's).
-      data: { id: agentId, name: 'Builder', organizationId, toolPolicy: { ticket_label_create: true } },
+      data: { id: agentId, name: 'Builder', organizationId, teamId, toolPolicy: { ticket_label_create: true } },
     })
     await prisma.channel.create({
       data: {
@@ -286,7 +286,7 @@ dbTest('board labels and file removal through the ticket tools', async () => {
     await prisma.team.create({ data: { id: teamId, name: 'Ticket labels team', projectId } })
     await prisma.agent.create({
       // Lent ticket_label_create, as the gate requires (else it is the operator arm's).
-      data: { id: agentId, name: 'Builder', organizationId, toolPolicy: { ticket_label_create: true } },
+      data: { id: agentId, name: 'Builder', organizationId, teamId, toolPolicy: { ticket_label_create: true } },
     })
     await prisma.channel.create({
       data: {
