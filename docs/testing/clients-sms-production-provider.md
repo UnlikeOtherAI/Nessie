@@ -127,3 +127,5 @@ fixture's missing required test-principal displayName before dispatch. API/worke
 checks and build did not run after the failure. The fixture is corrected in the
 next checkpoint. Sender registration/account entitlement readiness is independent
 of bundle approval and callback routing; absent verification remains read-only.
+
+Public DTOs now live in @nessie/schemas (sms.ts). They expose exact final decimal quotes, same-business structured legal addresses, document type attribute metadata, and explicit operation recovery state. Provider costs remain private. Numeric mock rental/budget fields are absent from the production contract.

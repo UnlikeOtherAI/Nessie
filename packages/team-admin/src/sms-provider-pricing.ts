@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { SmsFinalQuoteSchema } from '@nessie/schemas'
+export { SmsFinalQuoteSchema } from '@nessie/schemas'
 import { SmsCountryCode, SmsProviderError, smsProviderRequest } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
@@ -22,13 +24,6 @@ export type SmsProviderCost = {
   direction: 'monthly' | 'inbound' | 'outbound'
   carrier: string | null; mcc: string | null; mnc: string | null
 }
-export const SmsFinalQuoteSchema = z.object({
-  id: z.string().min(1), amount: Decimal, currency: z.string().regex(/^[A-Z]{3}$/),
-  expiresAt: z.string().datetime(),
-  organizationId: z.string().uuid(), country: SmsCountryCode, numberType: z.literal('mobile'),
-  direction: z.enum(['monthly', 'inbound', 'outbound']),
-  carrier: z.string().nullable(), mcc: z.string().nullable(), mnc: z.string().nullable(),
-}).strict()
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
 /** UOA owns rating and FX. Absence of its supported SMS quotation contract fails closed. */
