@@ -218,6 +218,8 @@ and invalid-field feedback as scoped application issues; no arbitrary provider
 response or private commercial data is forwarded.
 Submission evidence is read only at the requested revision, which is checked
 again when claiming, preventing a concurrent draft from changing its snapshot.
+Release requires Twilio's documented 204 completion response; any unexpected
+successful HTTP status remains uncertain until an account-scoped absence read.
 
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import

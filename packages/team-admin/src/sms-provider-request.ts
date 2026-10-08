@@ -27,7 +27,8 @@ export const smsProviderRequest = async (
   context: SmsProviderContext,
   host: SmsProviderHost,
   path: string,
-  input: { method?: 'GET' | 'POST' | 'DELETE'; fields?: Record<string, string>; multipart?: FormData } = {},
+  input: { method?: 'GET' | 'POST' | 'DELETE'; fields?: Record<string, string>; multipart?: FormData;
+    expectedStatus?: number } = {},
 ): Promise<unknown> => {
   const method = input.method ?? 'GET'
   let response: Response
@@ -47,6 +48,9 @@ export const smsProviderRequest = async (
     })
   } catch {
     throw new SmsProviderError('TRANSPORT_UNAVAILABLE', method !== 'GET')
+  }
+  if (response.ok && input.expectedStatus !== undefined && response.status !== input.expectedStatus) {
+    throw new SmsProviderError('INVALID_RESPONSE', method !== 'GET')
   }
   if (response.status === 204) return null
   let body: unknown
