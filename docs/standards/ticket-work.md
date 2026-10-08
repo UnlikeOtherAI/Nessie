@@ -133,3 +133,11 @@ An unchanged provider assignee preserves local work through polling, item edits
 and identity reprojection. An actual provider handoff, unassignment, archive or
 verified deletion ends the old work under the ticket lock. Source events never
 supply new human execution authority.
+
+The focused database regression gate is `pnpm exec turbo run
+test:ticket-source-work --filter=@nessie/team-admin
+--filter=@nessie/board-source-linear --filter=@nessie/api
+--filter=@nessie/worker --concurrency=1`, with an isolated migrated
+`DATABASE_URL` and the deterministic CI encryption ring. It checks source
+assignment, polling, write-back refusals, provider removal, live access,
+transaction rollback and the existing execution authority/race contracts.
