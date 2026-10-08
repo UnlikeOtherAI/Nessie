@@ -424,3 +424,12 @@ The user's final direction is to finish the current work and wrap up. No new
 scenario, provider run or feature tranche is being added. Evidence screenshots
 for the Goal and exact checklist doorway are archived outside the worktrees
 under `fullsend-evidence/final-goal` and `fullsend-evidence/final-doorway`.
+
+The first private-checklist database run passed 56/57 cases and exposed the
+existing trigger's built-in-only principal rule. The repair adds migrations
+that admit ordinary private checklists, verify exact live home structure, keep
+team/agent/organisation/principal immutable, and permit only same-team shared
+or same-owner private templates as copy sources. Cross-team and other-owner
+copies remain refused. These migrations replace guard functions only: they do
+not rewrite existing checklist data or guess legacy owners. Final migrated
+suite and browser results are reported separately from that failed first run.
