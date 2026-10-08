@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
+import { verifyRegionalPrices } from './pricing.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -73,6 +74,8 @@ const chooseTab = async (label, name) => {
   }
 }
 try {
+  await verifyRegionalPrices({ page, origin, artifacts, control })
+  pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await open('/admin/phone-numbers', 'Phone numbers')
   assert.equal(await page.getByRole('link', { name: 'Our businesses', exact: true }).count(), 0)
   await shot('01-numbers-home')
@@ -194,6 +197,8 @@ try {
   await page.getByLabel(/^Business address country/).selectOption('DE')
   await page.getByRole('button', { name: 'Save draft', exact: true }).click()
   await page.getByRole('combobox', { name: 'German business evidence', exact: true }).waitFor()
+  assert.equal(await page.getByRole('combobox', { name: 'German business evidence', exact: true })
+    .locator('option').count(), 1, 'UK registration evidence is not compatible with the German requirement')
   await flowShot('08-german-evidence-required')
   await flowShot('08-german-document-controls', 'Upload German business evidence')
   assert.equal(await page.getByRole('tab', { name: /Choose number/ }).count(), 0)
