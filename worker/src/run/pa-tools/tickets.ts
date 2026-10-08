@@ -437,6 +437,7 @@ export const runTicketMoveTool = async (
       position: args.position,
       organizationId: member.organizationId,
       actorId: member.userId,
+      actorContext: member.actorContext,
       ...ticketEventAuthorFor(context),
     },
     writeBackFor(context),
