@@ -309,6 +309,21 @@ verification. The model also wrongly copied overall `1 of 5` progress onto two
 individual steps; the schema clarification above addresses that misuse without
 client-side text heuristics.
 
+An additional ordinary status update at 12:10 UTC said the fictional engineer
+had started reviewing maintenance but had not finished, while the room list
+was still missing and the other checks were unchanged. Run
+`c9af16c3-2546-4528-9ff9-eca40f059073` completed with seven actual V4 Flash
+calls. Independent stored state is one completed, maintenance running, and
+three pending; the pending room-readiness explanation remains intact. The
+existing production chat card renders a Running indicator on maintenance:
+its SVG's computed animation is `spin`, duration `1s`, infinite iterations.
+The waiting rows remain stationary and arrivals retain a tick. This proves
+natural running-status recording and the existing chat indicator, not the
+pending shared detail-view repair. The overall card still showed Running
+after the run completed although its database record was open with no active
+run; terminal refresh remains a separate fix. Per-step `1 of 5` counts remain
+incorrect model-written data. Evidence: `handover-live-running-step.png`.
+
 ## Spreadsheet creation passed; delivery failed
 
 Fresh Market conversation `8852a772-b263-4338-b1f4-2605a08530d5` supplied five
