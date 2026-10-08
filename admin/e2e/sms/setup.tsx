@@ -113,7 +113,8 @@ export const Setup = ({ scenario, business, go }: DesignProps) => {
         In Nessie, only authorised administrators and the verification provider can access these documents.</p>
       <label className="flex items-start gap-3 text-sm"><input checked={confirmed} className="mt-1" type="checkbox"
         onChange={(event) => setConfirmed(event.target.checked)} />I am authorised to register this business for messaging.</label>
-      <button className="admin-button admin-button-primary min-h-11 justify-self-start" disabled={!confirmed || !filename} type="submit">
+      <button className="admin-button admin-button-primary min-h-11 justify-self-start"
+        disabled={!confirmed || !filename} type="submit">
         Submit for verification</button>
     </form>
   )
@@ -129,8 +130,10 @@ export const Setup = ({ scenario, business, go }: DesignProps) => {
         <li><span>✓</span><div><strong>Business information</strong><p>Submitted for this legal business</p></div></li>
         <li><span>{scenario === 'action' ? '!' : '2'}</span><div><strong>Provider review</strong>
           <p>{scenario === 'action' ? 'A replacement document is needed' : 'Waiting for a decision'}</p></div></li>
-        <li><span>3</span><div><strong>Number and messaging setup</strong><p>Number purchase, sender registration and allowed destinations</p></div></li>
-        <li><span>4</span><div><strong>Turn on the channel</strong><p>Choose who answers and confirm spending limits</p></div></li>
+        <li><span>3</span><div><strong>Number and messaging setup</strong>
+          <p>Number purchase, sender registration and allowed destinations</p></div></li>
+        <li><span>4</span><div><strong>Turn on the channel</strong>
+          <p>Choose who answers and confirm spending limits</p></div></li>
       </ol>
       <div className="sms-actions"><Action onClick={() => go(scenario === 'action' ? 'requirements' : 'channels')}>
         {scenario === 'action' ? 'Update information' : 'Back to channels'}</Action></div>
