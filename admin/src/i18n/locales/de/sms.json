@@ -242,5 +242,6 @@
   "back": "Zurück",
   "next": "Weiter",
   "done": "Fertig",
-  "applicationSubmitted": "Antrag eingereicht"
+  "applicationSubmitted": "Antrag eingereicht",
+  "individualNumberCharge": "Jede Telefonnummer wird monatlich separat berechnet. Die SMS-Nutzung wird zusätzlich berechnet."
 }

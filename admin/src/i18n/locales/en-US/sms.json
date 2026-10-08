@@ -242,5 +242,6 @@
   "back": "Back",
   "next": "Next",
   "done": "Done",
-  "applicationSubmitted": "Application submitted"
+  "applicationSubmitted": "Application submitted",
+  "individualNumberCharge": "Each phone number is charged separately every month. SMS usage is additional."
 }

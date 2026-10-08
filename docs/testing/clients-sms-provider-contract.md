@@ -13,6 +13,7 @@ Recheck each row when implementing the corresponding provider adapter.
 | Dynamic form / document reuse | Regulations and document-type metadata determine required attributes and evidence. Supporting documents may be assigned to multiple bundles; that does not transfer country approval. | [Regulatory APIs](https://www.twilio.com/docs/phone-numbers/regulatory/api), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents) |
 | Submission / status | Bundle evaluation and provider review are separate. Status callbacks and bundle reads report provider status; an application submit button cannot approve it. | [Bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles) |
 | Number selection | Search the Mobile resource with SMS capability. Inventory, regulatory eligibility and purchase are separate. No substitution of local, toll-free or alphanumeric senders. | [Available mobile numbers](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource) |
+| Monthly number cost | Twilio exposes monthly phone-number prices; retaining a number incurs a recurring charge independently of messaging usage. Nessie's customer tariff is a separate commercial price, not an unmarked pass-through of the provider price. | [Phone-number Pricing API](https://www.twilio.com/docs/phone-numbers/pricing), [Managing unused resources](https://www.twilio.com/docs/usage/manage-unused-resources) |
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
 | International sending | Twilio geo permissions are account-wide, Console-only mutations. Nessie's per-number allowed destinations are a separate product restriction and cannot override Twilio. | [SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions) |
 | Segment estimate | Encoding and concatenation affect segment count; Smart Encoding can change the result. Billing is per segment, not per conversation message. | [SMS character limits](https://www.twilio.com/docs/glossary/what-sms-character-limit) |
@@ -138,3 +139,25 @@ and no application wizard tabs when adding a number using existing approval.
 ## Number acquisition modal
 
 Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Monthly charge notice and pricing lookup
+
+The wizard states that each number is charged separately every month, with SMS
+usage additional. The current scope is this notice and pricing-API research;
+customer tariff configuration, markup and recurring billing are deferred.
+
+Twilio's authenticated `GET /v1/PhoneNumbers/Countries/{Country}` on
+`pricing.twilio.com` returns account-specific monthly prices by number type.
+Select the `mobile` record, use `current_price` for the account's current cost
+and `price_unit` for currency; `base_price` is the retail monthly price.
+Missing/null pricing or no mobile record means no verified mobile quote, not
+zero cost or permission to substitute another number type. Inventory and
+eligibility still need separate checks. Fetch from the server so credentials
+never reach the browser; keep any future Nessie customer tariff distinct from
+this provider cost. No authenticated lookup has been executed in this UI review.
+
+Messaging usage has its own authenticated
+`GET /v1/Messaging/Countries/{IsoCountry}` resource with inbound rates and
+outbound rates by carrier/type. A number's monthly price does not include SMS.
+Sources: [phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing)
+and [messaging pricing](https://www.twilio.com/docs/messaging/api/pricing).
