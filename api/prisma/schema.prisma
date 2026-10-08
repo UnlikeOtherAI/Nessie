@@ -8638,6 +8638,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  smsDocuments SmsDocument[]
   id                 String   @id @default(uuid()) @db.Uuid
   organizationId     String   @map("organization_id") @db.Uuid
   uploaderId         String?  @map("uploader_id") @db.Uuid
@@ -11879,11 +11880,13 @@ model SmsDocument {
   contentType String @map("content_type")
   byteSize Int @map("byte_size")
   digest String
-  storageKey String @map("storage_key")
+  attachmentId String @map("attachment_id") @db.Uuid
   attributes Json
   status String @default("ready")
   uploadedAt DateTime @default(now()) @map("uploaded_at")
   business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
+  @@index([attachmentId])
   @@index([businessId, kind])
   @@map("sms_documents")
 }

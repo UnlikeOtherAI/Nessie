@@ -1,0 +1,74 @@
+import { z } from 'zod'
+import { SmsBusinessSchema, SmsApplicationSchema, SmsNumberSchema } from '@nessie/schemas'
+import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { requireSmsAdmin } from './sms-domain.js'
+import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
+import { SmsRegulationSchema } from './sms-provider-regulatory.js'
+
+const strings = z.record(z.string())
+const verification = { state: 'unavailable', mode: 'manual', url: null, qrImage: null, expiresAt: null,
+  provider: 'Twilio', detail: 'Hosted identity verification is unavailable' }
+
+/** Product rows are explicitly projected; provider credentials, private prices and blob keys cannot escape. */
+export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
+  teams: { id: string; name: string }[], teamId?: string) => {
+  if (!teamId) await requireSmsAdmin(deps.prisma, actor)
+  const numbers = await deps.prisma.smsNumber.findMany({ where: { organizationId: actor.organizationId,
+    ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
+  }, include: { business: true, allocations: { where: { endedAt: null }, include: {
+    endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
+  } }, operations: { where: { state: { in: ['dispatching', 'uncertain'] } }, orderBy: { createdAt: 'desc' }, take: 1 } } })
+  const projectedNumbers = numbers.map((number) => {
+    const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
+    const business = strings.parse(number.business.details)
+    return SmsNumberSchema.parse({
+      id: number.id, revision: number.revision, number: number.number, name: number.name, description: number.description,
+      country: number.country, businessId: number.businessId, businessName: business.name ?? business.business_name ?? '',
+      applicationId: number.applicationId, teamId: allocation?.endpoint.teamId ?? null,
+      teamName: teams.find((team) => team.id === allocation?.endpoint.teamId)?.name ?? null,
+      agentId: agent?.id ?? null, agentName: agent?.name ?? null,
+      automaticReplies: allocation?.endpoint.agentAccess[0]?.mode === 'auto',
+      status: number.status, monthlyQuote: null, routingReady: number.routingReady,
+      registrationReady: number.registrationReady, serviceName: number.serviceSid ? number.name : '',
+      serviceNumbers: number.serviceSid ? [number.number] : [], smartEncoding: number.smartEncoding,
+      validityPeriod: number.validityPeriod, destinations: number.destinations.map((country) => ({
+        country, name: country, enabled: true, providerState: 'unknown', twoWay: 'carrier',
+      })), canManage: !teamId, operation: number.operations[0] ? {
+        id: number.operations[0].id, kind: number.operations[0].kind, state: number.operations[0].state,
+      } : null,
+    })
+  })
+  // Team administration sees only allocated numbers, never org legal evidence or applications.
+  if (teamId) return { businesses: [], numbers: projectedNumbers, applications: [], teams }
+  const businesses = await deps.prisma.smsBusiness.findMany({ where: { organizationId: actor.organizationId },
+    include: { documents: true, addresses: true, applications: { include: { numbers: { select: { id: true } } } } } })
+  const projectedBusinesses = businesses.map((business) => {
+    const details = strings.parse(business.details)
+    return SmsBusinessSchema.parse({ id: business.id, revision: business.revision,
+      name: details.name ?? details.business_name ?? '', country: details.country ?? '',
+      registration: details.registration ?? details.business_registration_number ?? '',
+      address: details.address ?? '', city: details.city ?? '', postalCode: details.postalCode ?? details.postal_code ?? '',
+      website: details.website ?? '', representative: details.representative ?? '', email: details.email ?? '',
+      archived: business.archived, documents: business.documents.map((document) => ({
+        id: document.id, name: document.name, kind: document.kind, status: document.status,
+        uploadedAt: document.uploadedAt.toISOString(), reason: null, attributes: document.attributes,
+      })), addresses: business.addresses.map((address) => ({
+        ...strings.parse(address.details), id: address.id, state: address.state, operationId: address.operationId,
+      })),
+    })
+  })
+  const applications = businesses.flatMap((business) => business.applications.map((application) => {
+    const requirements = application.regulationSid ? smsRegulatoryRequirements(SmsRegulationSchema.parse({
+      sid: application.regulationSid, iso_country: application.country, number_type: 'mobile',
+      end_user_type: 'business', requirements: application.requirements,
+    })).requirements : []
+    return SmsApplicationSchema.parse({
+      id: application.id, revision: application.revision, businessId: application.businessId, country: application.country,
+      status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
+      issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
+      updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,
+      numberId: application.numbers[0]?.id ?? null, verification, history: [],
+    })
+  }))
+  return { businesses: projectedBusinesses, numbers: projectedNumbers, applications, teams }
+}

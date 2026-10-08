@@ -37,8 +37,24 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
 }
 const Save = z.object({ applicationId: z.string().uuid(), revision: z.number().int().nonnegative(),
   fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).max(30) }).strict()
-export const saveSmsApplicationDraft = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Save>) => {
+export const saveSmsApplicationDraft = async (
+  deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Save>, validateFields = false,
+) => {
   const input = Save.parse(raw)
+  await requireSmsAdmin(deps.prisma, actor)
+  const observed = await ownSmsApplication(deps.prisma, actor, input.applicationId)
+  if (observed.regulationSid) {
+    const regulation = (await smsRegulations(deps.provider, observed.country))
+      .find((entry) => entry.sid === observed.regulationSid)
+    if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
+    const fields = smsRegulatoryRequirements(regulation).requirements.filter((entry) => entry.type !== 'document')
+    if (Object.keys(input.fields).some((key) => !fields.some((field) => field.key === key))) {
+      throw new SmsDomainError('APPLICATION_FIELD_UNAVAILABLE', 400)
+    }
+    if (validateFields && fields.some((field) => field.required && !input.fields[field.key]?.trim())) {
+      throw new SmsDomainError('APPLICATION_FIELDS_REQUIRED', 400)
+    }
+  }
   return deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${input.applicationId}`}))`
@@ -51,6 +67,9 @@ export const saveSmsApplicationDraft = async (deps: SmsDomainDeps, actor: SmsAct
     if (docs.length !== new Set(input.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
     const updated = await tx.smsApplication.update({ where: { id: application.id }, data: {
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
+    } })
+    if (validateFields) await tx.smsBusiness.update({ where: { id: application.businessId }, data: {
+      details: input.fields, revision: { increment: 1 },
     } })
     await smsAudit(tx, actor, 'application.save', application.id)
     return updated

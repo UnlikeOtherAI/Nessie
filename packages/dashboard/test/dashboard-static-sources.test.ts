@@ -209,6 +209,7 @@ test('an authorized document attachment keeps its actual original bytes and sour
       },
     },
     knowledgePageVersion: { findFirst: async () => null },
+    smsDocument: { findFirst: async () => null },
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(prisma),
   }
   const context = {
