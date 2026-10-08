@@ -50,6 +50,12 @@ export const billingSmsReservationV1JsonSchema = exact({
   consumed_credits: { anyOf: [decimal, { type: 'null' }] },
   message_sid: { anyOf: [message, { type: 'null' }] },
 });
+export const billingSmsDispatchCancellationV1JsonSchema = exact({
+  dispatch_id: id, state: { const: 'released' }, can_dispatch: { const: false },
+});
+export const billingSmsReleaseResultV1JsonSchema = {
+  anyOf: [billingSmsReservationV1JsonSchema, billingSmsDispatchCancellationV1JsonSchema],
+} as const;
 export const billingSmsNumberBeginRequestV1JsonSchema = billingSubjectActionBodySchema(
   { resource_id: id, quote_id: id, phone_number: phone }, ['resource_id', 'quote_id', 'phone_number'],
 );
@@ -93,11 +99,19 @@ export const billingSmsStandingHoldRequestV1JsonSchema = billingSubjectActionBod
   { number_id: id, allocation_id: id, reserve_credits: decimal, idempotency_key: id },
   ['number_id', 'allocation_id', 'reserve_credits', 'idempotency_key'],
 );
-export const billingSmsInboundReceiptRequestV1JsonSchema = exact({ ...standing, message_sid: message });
+export const billingSmsInboundReceiptRequestV1JsonSchema = exact({
+  ...standing, message_sid: message, organisation_id: id, team_id: id,
+});
 export const billingSmsStandingHoldV1JsonSchema = exact({
   id, number_id: id, allocation_id: id, state: { enum: ['active', 'retired', 'reconciliation'] },
   reserved_credits: decimal,
 });
+export const billingSmsStandingRetirementV1JsonSchema = exact({
+  number_id: id, allocation_id: id, state: { const: 'retired' }, can_fund: { const: false },
+});
+export const billingSmsStandingRetireResultV1JsonSchema = {
+  anyOf: [billingSmsStandingHoldV1JsonSchema, billingSmsStandingRetirementV1JsonSchema],
+} as const;
 export const billingSmsInboundReceiptV1JsonSchema = exact({
   message_sid: message, state: { enum: ['pending', 'funded', 'uncollected', 'reconciliation'] },
   consumed_credits: { anyOf: [decimal, { type: 'null' }] },
@@ -118,3 +132,7 @@ export const billingSmsGrantQuoteRequestV1JsonSchema = exact({
 export const billingSmsGrantV1JsonSchema = exact({
   id, ...grantBinding, state: { enum: ['active', 'revoked'] },
 });
+export const billingSmsGrantRevocationV1JsonSchema = exact({ grant_id: id, state: { const: 'revoked' } });
+export const billingSmsGrantRevokeResultV1JsonSchema = {
+  anyOf: [billingSmsGrantV1JsonSchema, billingSmsGrantRevocationV1JsonSchema],
+} as const;
