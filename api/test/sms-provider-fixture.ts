@@ -141,7 +141,8 @@ export const smsProviderFixture = () => {
             phone_number: number?.phone_number }
           memberships.push(row); return respond('membership', row)
         }
-        if (!serviceMatch[2]) return json({ phone_numbers: memberships.filter((row) => row.service_sid === serviceMatch[1]),
+        if (!serviceMatch[2]) return json({
+          phone_numbers: memberships.filter((row) => row.service_sid === serviceMatch[1]),
           meta: { next_page_url: null } })
         const row = memberships.find((item) => item.service_sid === serviceMatch[1] && item.sid === serviceMatch[2])
         return row ? json(row) : json({ code: 20404 }, 404)

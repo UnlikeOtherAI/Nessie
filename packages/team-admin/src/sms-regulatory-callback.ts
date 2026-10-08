@@ -15,7 +15,8 @@ export const applySmsRegulatoryCallback = async (deps: SmsDomainDeps, fields: Re
   if (bundle.regulation_sid !== application.regulationSid) throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
   const status = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'reviewing',
     'twilio-rejected': 'rejected', 'twilio-approved': 'approved', 'provisionally-approved': 'provisional' } as const
-  const expired = bundle.valid_until !== null && Date.parse(bundle.valid_until) <= (deps.now?.() ?? new Date()).getTime()
+  const expired = bundle.valid_until !== null
+    && Date.parse(bundle.valid_until) <= (deps.now?.() ?? new Date()).getTime()
   await deps.prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${application.id}`}))`
     const current = await tx.smsApplication.findUniqueOrThrow({ where: { id: application.id } })
