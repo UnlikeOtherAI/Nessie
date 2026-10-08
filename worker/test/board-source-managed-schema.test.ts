@@ -4,7 +4,7 @@ import { clearBoardSourceAdapters, registerBoardSourceAdapter,
   type BoardSourceAdapter, type ConnectionContext, type SyncCheckpoint } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
 import { managedFixture } from '../../packages/team-admin/test/linear-route-lifecycle-fixture.js'
-import { executeBoardSourceSync } from '../src/control/board-source-sync.js'
+import { executeBoardSourceSync, finishActivity } from '../src/control/board-source-sync.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const keyRing = { activeVersion: 'test', keys: { test: 'synthetic-encryption-secret' } } as const
@@ -50,3 +50,20 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
       { applied: 0, outcome: 'failed' })
     assert.equal(reads, 2, 'revocation denies credential refresh, schema discovery and polling before network access')
   })
+
+dbTest('activity notifications use each routed canonical project rather than the captured source anchor', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const project = await s.prisma.project.create({ data: { organizationId: s.org.id,
+    teamId: s.team.id, name: 'Routed destination' } })
+  const board = await s.prisma.board.create({ data: { organizationId: s.org.id,
+    projectId: project.id, name: 'Home', position: 0, managedSourceId: s.source.id } })
+  await s.mutate({ ...s.config, fallback: { projectId: project.id, boardId: board.id } })
+  const published: Array<{ projectId: string; taskId: string }> = []
+  await finishActivity({ prisma: s.prisma, encryptionSecret: keyRing, publicApiUrl: null,
+    enqueueHealthAlert: async () => {}, publishTaskActivity: async input => { published.push(input) } },
+  { id: s.source.id, organizationId: s.org.id, projectId: s.project.id,
+    provider: 'linear', identityByExternalUserId: new Map() },
+  { fetchAsset: async () => { throw new Error('Unused asset fetch') } }, {} as ConnectionContext, new Set([s.task.id]))
+  assert.deepEqual(published.map(row => [row.projectId, row.taskId]), [[project.id, s.task.id]])
+})

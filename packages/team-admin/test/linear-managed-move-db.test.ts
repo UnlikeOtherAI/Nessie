@@ -87,6 +87,14 @@ dbTest('every distinct workflow ID moves exactly, including same-category releas
 dbTest('retired, foreign and archived targets refuse before effects; readonly and fresh route failures keep state', async t => {
   const s = await fixture()
   t.after(s.cleanup)
+  const foreign = await s.prisma.board.create({ data: { organizationId: s.org.id,
+    projectId: s.project.id, name: 'Native board', position: 9 } })
+  const foreignColumn = await s.prisma.boardColumn.create({ data: { boardId: foreign.id,
+    organizationId: s.org.id, name: 'Forged managed target', category: 'done', position: 0,
+    stateBindings: [{ sourceId: s.source.id, externalStateId: 'stable' }] } })
+  assert.ok('error' in await moveProjectTaskToColumn(s.prisma, { taskId: s.task.id,
+    organizationId: s.org.id, actorId: s.user.id, actorContext: s.actorContext,
+    columnId: foreignColumn.id }, s.writeBack))
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'Stable' } })
   await s.prisma.boardColumn.update({ where: { id: column.id }, data: { sourceStateRetired: true } })
   assert.ok('error' in await s.move('stable'))
@@ -105,6 +113,29 @@ dbTest('retired, foreign and archived targets refuse before effects; readonly an
   assert.ok('error' in await s.move('stable'))
   assert.deepEqual(s.effects, [])
   assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId, 'todo')
+})
+
+dbTest('a cross-project All move keeps the canonical home and denies lost destination or selected-team access', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const project = await s.prisma.project.create({ data: { organizationId: s.org.id,
+    teamId: s.team.id, name: 'Aggregate only' } })
+  await s.prisma.projectMember.create({ data: { projectId: project.id, userId: s.user.id, role: 'member' } })
+  await s.prisma.board.update({ where: { id: s.all.id }, data: { projectId: project.id } })
+  assert.equal('error' in await s.move('started', s.all.id), false)
+  const task = await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })
+  assert.equal(task.projectId, s.project.id)
+  assert.equal(task.boardId, s.board.id)
+  assert.equal(task.assigneeAgentId, s.agent.id, 'same-home synchronization keeps the actual worker')
+  await s.prisma.projectMember.delete({ where: { projectId_userId: { projectId: project.id, userId: s.user.id } } })
+  assert.ok('error' in await s.move('review', s.all.id))
+  await s.prisma.projectMember.create({ data: { projectId: project.id, userId: s.user.id, role: 'member' } })
+  const wrongTeam = AuthorizedActionContextSchema.parse({ ...s.actorContext,
+    tenant: { ...s.actorContext.tenant, teamId: s.org.id } })
+  const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.all.id, name: 'In Review' } })
+  assert.ok('error' in await moveProjectTaskToColumn(s.prisma, { taskId: s.task.id, organizationId: s.org.id,
+    actorId: s.user.id, actorContext: wrongTeam, columnId: column.id }, s.writeBack))
+  assert.deepEqual(s.effects, ['started'])
 })
 
 dbTest('authority revoked immediately before mutation refuses without a provider effect or local move', async t => {

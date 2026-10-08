@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { applyInboundComments } from '../src/board-source-apply-activity.js'
 import { seedTicketPublication } from './ticket-publication-db-fixture.js'
+import { managedFixture } from './linear-route-lifecycle-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -24,4 +25,32 @@ dbTest('newer provider service-account echoes preserve the real Nessie agent and
     assert.equal(edited.authorUserId, kind === 'user' ? s.user.id : null)
     assert.equal(edited.body, 'Edited upstream')
   }
+})
+
+dbTest('routed comments dispatch only canonical project work and refuse a revoked routed owner', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const project = await s.prisma.project.create({ data: { organizationId: s.org.id,
+    teamId: s.team.id, name: 'Routed sales' } })
+  await s.prisma.projectMember.create({ data: { projectId: project.id, userId: s.user.id, role: 'member' } })
+  const board = await s.prisma.board.create({ data: { organizationId: s.org.id, projectId: project.id,
+    name: 'Routed home', position: 0, managedSourceId: s.source.id } })
+  await s.mutate({ ...s.config, fallback: { projectId: project.id, boardId: board.id } })
+  await s.prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false } })
+  await s.prisma.agentTrigger.create({ data: { agentId: s.agent.id, type: 'ticket_changed', enabled: true,
+    scopeProjectId: project.id, scopeBoardId: board.id, config: { boardId: board.id, onComments: true } } })
+  const link = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })
+  const source = { id: s.source.id, organizationId: s.org.id, projectId: s.project.id,
+    provider: 'linear', identityByExternalUserId: new Map() }
+  const comment = { externalId: 'routed-comment', issueExternalId: link.externalId, author: null,
+    body: 'Provider update', createdAt: '2026-10-08T00:00:00Z', updatedAt: '2026-10-08T00:00:00Z' }
+  assert.deepEqual([...await applyInboundComments(s.prisma, source, [comment])], [s.task.id])
+  const event = await s.prisma.taskEvent.findFirstOrThrow({ where: { taskId: s.task.id,
+    eventType: 'comment_added' }, orderBy: { createdAt: 'desc' } })
+  assert.ok(await s.prisma.queueJob.findUnique({ where: {
+    idempotencyKey: `trigger.ticket.dispatch:${event.id}` } }), 'canonical project trigger receives the event')
+  await s.prisma.projectMember.delete({ where: { projectId_userId: { projectId: project.id, userId: s.user.id } } })
+  await assert.rejects(applyInboundComments(s.prisma, source, [{ ...comment, externalId: 'after-revocation' }]),
+    /LINEAR_OWNER_ACCESS_REVOKED/)
+  assert.equal(await s.prisma.taskComment.count({ where: { taskId: s.task.id, externalId: 'after-revocation' } }), 0)
 })
