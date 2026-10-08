@@ -11,6 +11,7 @@ import { smsFindEndUser, smsFindDocument, smsFindBundle, smsListBundleItems,
 import { smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 import { smsReadAddress } from './sms-provider-addresses.js'
 import { randomUUID } from 'node:crypto'
+import { SmsEvaluationFailure, smsEvaluationIssues } from './sms-evaluation-issues.js'
 
 const Input = z.object({ applicationId: z.string().uuid(), revision: z.number().int().nonnegative(),
   idempotencyKey: z.string().uuid(), contactEmail: z.string().email() }).strict()
@@ -67,7 +68,8 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   const state: SubmissionState = { request: input, organizationId: actor.organizationId,
     accountSid: deps.provider.config.accountSid,
     regulationSid: regulation.sid, fields, documents: documents.map((row) => Document.parse(row)),
-    endUserSid: null, bundleSid: null, documentSids: {}, assigned: [], evaluated: false, submitted: false, flight: null }
+    endUserSid: null, bundleSid: null, documentSids: {}, assigned: [], evaluated: false, submitted: false,
+    flight: null }
   const operation = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${application.id}`}))`
@@ -97,7 +99,8 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   return resumeSmsApplicationSubmission(deps, actor, files, operation.id)
 }
 
-const submissionStep = (deps: SmsDomainDeps, files: FileService, operationId: string, state: SubmissionState): Step | null => {
+const submissionStep = (deps: SmsDomainDeps, files: FileService,
+  operationId: string, state: SubmissionState): Step | null => {
   const name = `Nessie ${operationId}`
   if (!state.endUserSid) return { name: 'end-user',
     execute: async () => ({ endUserSid: await smsCreateEndUser(deps.provider, { name, attributes: state.fields }) }),
@@ -153,12 +156,13 @@ const submissionStep = (deps: SmsDomainDeps, files: FileService, operationId: st
     .some((row) => row.object_sid === itemSid) ? { assigned: [...state.assigned, itemSid] } : null }
   if (!state.evaluated) return { name: 'evaluation', execute: async () => {
     const result = await smsEvaluateBundle(deps.provider, state.bundleSid!)
-    if (result.status !== 'compliant') throw new SmsDomainError('APPLICATION_NONCOMPLIANT')
+    if (result.status !== 'compliant') throw new SmsEvaluationFailure(smsEvaluationIssues(result.results))
     return { evaluated: true }
   }, recover: async () => {
     const latest = (await smsListBundleEvaluations(deps.provider, state.bundleSid!))
       .filter((row) => row.regulation_sid === state.regulationSid)
       .sort((a, b) => Date.parse(b.date_created) - Date.parse(a.date_created))[0]
+    if (latest?.status === 'noncompliant') throw new SmsEvaluationFailure(smsEvaluationIssues(latest.results))
     return latest?.status === 'compliant' ? { evaluated: true } : null
   } }
   if (!state.submitted) return { name: 'submit', execute: async () => {
@@ -191,7 +195,8 @@ export const resumeSmsApplicationSubmission = async (deps: SmsDomainDeps, actor:
       if (operation.state === 'succeeded') return { operation, state, execute: false, recover: false }
       const current = await ownSmsApplication(tx, actor, operation.applicationId)
       if (stableStringify(current.fields) !== stableStringify(state.fields)
-        || stableStringify([...current.documentIds].sort()) !== stableStringify(state.documents.map((row) => row.id).sort())
+        || stableStringify([...current.documentIds].sort()) !== stableStringify(
+          state.documents.map((row) => row.id).sort())
         || current.contactEmail !== state.request.contactEmail) throw new SmsDomainError('APPLICATION_CHANGED')
       const step = submissionStep(deps, files, operation.id, state)
       if (!step) {
@@ -223,9 +228,18 @@ export const resumeSmsApplicationSubmission = async (deps: SmsDomainDeps, actor:
       if (!patch) return action(operationId, claimed.operation.applicationId!, claimed.operation.state)
     } catch (error) {
       const uncertain = !(error instanceof SmsDomainError) && (!(error instanceof SmsProviderError) || error.uncertain)
-      await deps.prisma.smsOperation.updateMany({ where: { id: operationId, state: 'dispatching',
-        updatedAt: claimed.operation.updatedAt }, data: { state: uncertain ? 'uncertain' : 'failed',
-          errorCode: error instanceof SmsProviderError ? error.code : 'SUBMISSION_UNAVAILABLE' } })
+      await deps.prisma.$transaction(async (tx) => {
+        const updated = await tx.smsOperation.updateMany({ where: { id: operationId,
+          state: claimed.operation.state, updatedAt: claimed.operation.updatedAt },
+          data: { state: uncertain ? 'uncertain' : 'failed',
+            errorCode: error instanceof SmsProviderError || error instanceof SmsDomainError
+              ? error.code : 'SUBMISSION_UNAVAILABLE' } })
+        if (updated.count && error instanceof SmsEvaluationFailure) await tx.smsApplication.update({
+          where: { id: claimed.operation.applicationId! }, data: {
+            issues: error.issues, revision: { increment: 1 },
+          },
+        })
+      })
       return action(operationId, claimed.operation.applicationId!, uncertain ? 'uncertain' : 'failed')
     }
     await deps.prisma.$transaction(async (tx) => {

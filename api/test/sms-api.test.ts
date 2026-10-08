@@ -79,6 +79,27 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
       && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
     assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
+    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers })).json().data)
+    assert.equal(directory.applications.find((row) => row.id === id)?.operation, null,
+      'A successful recovered submission hides its obsolete uncertain state')
+    const cz = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+      payload: { country: 'CZ', businessId: application.businessId } })
+    assert.equal(cz.statusCode, 200, cz.body)
+    const czId = cz.json().data.id
+    const continuation = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/save`, headers,
+      payload: { revision: 0, fields: { business_name: 'Legal example' }, documentIds: [document.json().data.id] } })
+    assert.equal(continuation.statusCode, 200, continuation.body)
+    fixture.transport.controls.compliant = false
+    const noncompliant = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/submit`, headers,
+      payload: { revision: 1, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
+    assert.equal(noncompliant.statusCode, 200, noncompliant.body)
+    assert.equal(noncompliant.json().data.state, 'failed')
+    const rejected = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.deepEqual(rejected.issues, [
+      { key: 'address', message: 'Provide accepted evidence for the registered business address.' },
+      { key: 'address_sids', message: 'Choose the accepted business address.' },
+    ])
+    assert.equal(rejected.status, 'draft', 'A failed evaluation must not submit or approve the bundle')
   } finally { await fixture.close() }
 })
 

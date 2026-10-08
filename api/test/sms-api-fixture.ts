@@ -6,6 +6,7 @@ import { createServerContext } from '../src/lib/server-context.js'
 import { buildApp } from '../src/index.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
+import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 
 /** Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only. */
 export const createSmsApiFixture = async () => {
@@ -47,10 +48,13 @@ export const createSmsApiFixture = async () => {
     providerType: 'local-bootstrap', roles: [role] })
   const ownerSession = await session(owner.id, 'owner'), memberSession = await session(member.id, 'member')
   context.config.storage.localPath = join(homedir(), '.nessie', 'testing', 'sms-production-sol', 'files')
-  const smsRuntime = { prisma, provider: transport.provider, quoteAuthority: null,
-    noBundleRequired: async () => false, publicInboundUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/inbound',
-    publicStatusUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/status',
-    publicRegulatoryUrl: 'https://sms-api.example.test/api/comms/webhooks/sms/regulatory' }
+  const config = transport.provider.config
+  const smsRuntime = resolveCommsSmsRuntime({ prisma, provider: transport.provider, warn: () => {}, env: {
+    TWILIO_ACCOUNT_SID: config.accountSid, TWILIO_API_KEY_SID: config.apiKeySid,
+    TWILIO_API_KEY_SECRET: config.apiKeySecret, TWILIO_AUTH_TOKEN: config.webhookAuthToken,
+    NESSIE_SMS_PUBLIC_ORIGIN: 'https://sms-api.example.test',
+  } })
+  if (!smsRuntime) throw new Error('Fixture runtime configuration refused')
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
   const built = await buildApp({ serverContext: context, smsRuntime })

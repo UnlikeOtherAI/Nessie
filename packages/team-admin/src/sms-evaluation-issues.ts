@@ -1,0 +1,18 @@
+import { z } from 'zod'
+import { SmsDomainError } from './sms-domain.js'
+
+const Result = z.object({ passed: z.boolean(), requirement_name: z.string().optional(),
+  object_type: z.string().optional(), failure_reason: z.string().max(2000).nullable().optional(),
+  invalid: z.array(z.object({ object_field: z.string(), failure_reason: z.string().max(2000) })).optional() })
+/** Only documented failed requirements/fields become scoped legal correction feedback. */
+export const smsEvaluationIssues = (results: unknown[]) => results.flatMap((raw) => {
+  const result = Result.parse(raw)
+  if (result.passed) return []
+  const fields = (result.invalid ?? []).map((entry) => ({ key: entry.object_field, message: entry.failure_reason }))
+  if (result.failure_reason) fields.unshift({ key: result.requirement_name ?? result.object_type ?? 'evidence',
+    message: result.failure_reason })
+  return fields
+})
+export class SmsEvaluationFailure extends SmsDomainError {
+  constructor(readonly issues: { key: string; message: string }[]) { super('APPLICATION_NONCOMPLIANT') }
+}
