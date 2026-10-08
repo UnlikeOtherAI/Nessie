@@ -20,7 +20,11 @@ try {
     const errors = []
     const leaked = []
     page.on('pageerror', error => errors.push(String(error)))
-    page.on('request', request => { if (/executors|unapproved|private-run/.test(request.url())) leaked.push(request.url()) })
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname
+      if (/^\/api\/(?:executors|executor-commands|runs|attachments)(?:\/|$)/.test(path)
+        || (path.startsWith('/api/') && /unapproved|private-run/.test(path))) leaked.push(request.url())
+    })
     let release
     const waiting = new Promise(resolve => { release = resolve })
     await page.route('**/api/approvals/*/ticket-comment/files/*', async route => {
