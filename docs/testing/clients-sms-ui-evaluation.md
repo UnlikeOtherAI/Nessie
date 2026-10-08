@@ -334,7 +334,7 @@ remain mocked. Test number acquisition separately from messaging activation.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| BUY-01 | Search/filter available numbers; select an SMS-capable mobile | Country, actual type, capability and recurring cost are clear; result is not described as reserved before it is |
+| BUY-01 | Search/filter available numbers; select an SMS-capable mobile; vary required address between none/any/local/foreign | Country, actual type, capability and recurring cost are clear; required address is collected or a compatible saved address is used before purchase. Bundle approval alone cannot bypass AddressSid requirements; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
 | BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Each number is charged monthly and usage is additional; only final customer prices appear, never provider cost or internal markup. Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
@@ -467,7 +467,7 @@ Start with an active number with conversation history, pending work and renewal.
 | LIFE-03 | Replace expiring evidence and follow review/update | Existing approval/history remains traceable; show exactly which numbers need action and actual service impact |
 | LIFE-04 | Release a purchased number; cancel confirmation, then confirm | Number and loss of use/ongoing rental implications are clear; release occurs once; sending/agent binding stop without deleting prior conversations |
 | LIFE-05 | Release times out or provider already released it | Reconcile before retry; no false Active state or second release operation |
-| LIFE-06 | Receive late events after release/reallocation | Preserve historical team attribution; do not expose past messages to a later team or newly acquired number owner |
+| LIFE-06 | Receive a previously seen callback and a delayed first callback after release/reallocation | Preserve historical team attribution using immutable provider routing/ownership evidence; resolving the current allocation when the callback arrives is insufficient. Do not expose past messages to a later team or newly acquired number owner |
 | LIFE-07 | Archive business after dependencies are cleared | Archive succeeds under retention policy; historical business attribution is retained without making its files globally available |
 
 ### J15 — Scope, permissions and failure recovery everywhere

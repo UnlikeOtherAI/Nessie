@@ -13,6 +13,7 @@ Recheck each row when implementing the corresponding provider adapter.
 | Dynamic form / document reuse | Regulations and document-type metadata determine required attributes and evidence. Supporting documents may be assigned to multiple bundles; that does not transfer country approval. | [Regulatory APIs](https://www.twilio.com/docs/phone-numbers/regulatory/api), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents) |
 | Submission / status | Bundle evaluation and provider review are separate. Status callbacks and bundle reads report provider status; an application submit button cannot approve it. | [Bundles and statuses](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles) |
 | Number selection | Search the Mobile resource with SMS capability. Inventory, regulatory eligibility and purchase are separate. No substitution of local, toll-free or alphanumeric senders. | [Available mobile numbers](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource) |
+| Address at acquisition | Inventory may require an address of type `any`, `local` or `foreign`. An applicable bundle does not replace a separately required Address resource; bind the validated AddressSid when provisioning. | [Mobile address requirements](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource), [Provision with address and bundle](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource) |
 | Monthly number cost | Twilio exposes monthly phone-number prices; retaining a number incurs a recurring charge independently of messaging usage. Nessie's customer tariff is a separate commercial price, not an unmarked pass-through of the provider price. | [Phone-number Pricing API](https://www.twilio.com/docs/phone-numbers/pricing), [Managing unused resources](https://www.twilio.com/docs/usage/manage-unused-resources) |
 | Messaging settings | Smart Encoding and queue validity belong to a Messaging Service. Validity is 1–36,000 seconds. Inbound routing and delivery callbacks can be service- or sender-owned. Nessie owns these routing URLs. | [Service resource](https://www.twilio.com/docs/messaging/api/service-resource), [Messaging Services](https://www.twilio.com/docs/messaging/services) |
 | International sending | Twilio geo permissions are account-wide, Console-only mutations. Nessie's per-number allowed destinations are a separate product restriction and cannot override Twilio. | [SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions) |
@@ -155,8 +156,8 @@ integration must obtain UOA-authored quotes rather than calculate customer money
 in Nessie. Twilio provider-cost retrieval is a separate server-only operation.
 Final sample quotes vary by country: GB 5.50/month and 0.046/domestic outbound
 segment, CZ 8.50 and 0.069, DE 7.50 and 0.092, all EUR. These are illustrative
-customer prices, not authenticated Twilio prices. The UK fixture's internal
-sample provider costs are 2.50/month and 0.04/segment.
+customer prices, not authenticated Twilio prices. The mock returns only these
+final quotes and does not retrieve or calculate provider costs.
 This UI change contains only the notice and sample quote; tariff administration
 and collection of recurring payments are deferred. The production handoff must
 preserve the agreed formula in UOA and explicitly convert non-EUR provider costs
@@ -183,3 +184,10 @@ private commercial rule. Only SMS-capable mobile-number inventory is offered;
 an absent mobile quote or stock never falls back to local/landline inventory.
 Sources: [phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing)
 and [messaging pricing](https://www.twilio.com/docs/messaging/api/pricing).
+
+Provider response fixtures must follow the wire contract, not the UI DTO.
+Twilio's official [OpenAPI Mobile examples](https://github.com/twilio/twilio-oai/blob/main/spec/json/twilio_api_v2010.json)
+use lowercase `capabilities.sms`; prose calling the capability SMS is not a
+JSON-key specification. The `address_requirements` value must survive inventory
+validation. Paginated regulatory/document metadata must be completed or reported
+unavailable, never mistaken for an absent requirement.
