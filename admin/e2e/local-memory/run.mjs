@@ -56,6 +56,5 @@ try {
   }
   console.log(`Saved preferences disconnected/correct/forget desktop+phone proof passed: ${evidence}`)
 } finally {
-  await browser?.close()
-  await stopProcess(admin)
+  try { await browser?.close() } finally { await stopProcess(admin) }
 }
