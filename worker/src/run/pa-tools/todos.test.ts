@@ -287,6 +287,41 @@ dbTest('todo_start copies an active template verbatim and protects its instance 
       title,
     })), templateSteps)
 
+    const datedRunId = await createRun(prisma, fixture)
+    const datedTitle = 'Informe semanal — 11 Oct 2026'
+    const dated = checklist(await runTodoStartTool(
+      contextFor(prisma, fixture, datedRunId),
+      { templateId: template.id, title: datedTitle },
+    ))
+    assert.equal(dated.title, datedTitle)
+    assert.deepEqual(dated.steps.map(({ instructions, key, title }) => ({
+      instructions,
+      key,
+      title,
+    })), templateSteps)
+    const storedTemplate = await prisma.agentTodoTemplate.findUniqueOrThrow({ where: { id: template.id } })
+    const storedDated = await prisma.agentTodo.findUniqueOrThrow({ where: { id: dated.id } })
+    assert.equal(storedTemplate.name, 'Informe semanal')
+    assert.equal(storedDated.templateId, template.id)
+    assert.equal(storedDated.templateVersion, template.version)
+
+    const plainRunId = await createRun(prisma, fixture)
+    const plain = checklist(await runTodoStartTool(contextFor(prisma, fixture, plainRunId), {
+      title: 'One-off rehearsal',
+      steps: [{ instructions: 'Prepare the note.', key: 'prepare', title: 'Prepare' }],
+    }))
+    assert.equal(plain.title, 'One-off rehearsal')
+    assert.equal((await prisma.agentTodo.findUniqueOrThrow({ where: { id: plain.id } })).templateId, null)
+
+    const renameRunId = await createRun(prisma, fixture)
+    await assert.rejects(
+      () => runTodoStartTool(contextFor(prisma, fixture, renameRunId), {
+        todoId: dated.id,
+        title: 'Unauthorized rename',
+      }),
+      /Use templateId \(optional title\), todoId alone, or title with steps/,
+    )
+
     const secondRunId = await createRun(prisma, fixture)
     await assert.rejects(
       () => runTodoStartTool(contextFor(prisma, fixture, secondRunId), { todoId: returned.id }),

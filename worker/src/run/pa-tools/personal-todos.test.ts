@@ -104,9 +104,14 @@ dbTest('private agent tools persist progress and reusable templates only for the
     assert.ok(foreignSources.list().some((source) => source.scopeType === 'user' && source.scopeId === userId))
     const nextThread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Own reuse' } })
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: nextThread.id, status: 'running' } })
-    await runTodoStartTool({ ...foreignContext,
+    const nextContext = { ...foreignContext,
       run: { ...context.run, id: nextRun.id, threadId: nextThread.id },
-    }, { templateId: template.id })
+    }
+    await assert.rejects(runTodoStartTool(nextContext, {
+      templateId: template.id, title: 'Restricted copied title',
+    }), /Private checklist text/)
+    assert.equal(await prisma.agentTodo.count({ where: { agentId: agent.id } }), countBefore)
+    await runTodoStartTool(nextContext, { templateId: template.id })
     const other = { ...context, actorContext: { ...context.actorContext,
       actor: { actorType: 'user', actorId: randomUUID() } } } as BuiltinToolRuntimeContext
     await assert.rejects(runTodoTemplateProposeTool(other, {

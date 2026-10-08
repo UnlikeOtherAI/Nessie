@@ -36,7 +36,6 @@ const TodoStartInputSchema = z.object({
 }).strict().superRefine((value, issue) => {
   const fromTemplate = value.templateId !== undefined
     && value.todoId === undefined
-    && value.title === undefined
     && value.steps === undefined
   const existing = value.templateId === undefined
     && value.todoId !== undefined
@@ -210,7 +209,9 @@ export const runTodoStartTool = async (
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStartInput(input)
   const scope = todoScopeForTool(context)
-  if (args.steps !== undefined) assertPrivateTodoTextSources(context, scope)
+  if (args.steps !== undefined || (args.templateId !== undefined && args.title !== undefined)) {
+    assertPrivateTodoTextSources(context, scope)
+  }
   const identity = {
     ...scope,
     agentId: context.agentId,
@@ -219,7 +220,11 @@ export const runTodoStartTool = async (
     threadId: context.run.threadId,
   }
   const todo = args.templateId !== undefined
-    ? await startAgentTodoForRun(context.prisma, { ...identity, templateId: args.templateId })
+    ? await startAgentTodoForRun(context.prisma, {
+        ...identity,
+        templateId: args.templateId,
+        title: args.title,
+      })
     : args.todoId !== undefined
       ? await startAgentTodoForRun(context.prisma, { ...identity, todoId: args.todoId })
       : await startAgentTodoForRun(context.prisma, {
