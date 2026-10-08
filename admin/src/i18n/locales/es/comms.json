@@ -369,7 +369,8 @@
     "customer": {
       "facebook": "Cliente de Facebook",
       "instagram": "Cliente de Instagram"
-    }
+    },
+    "sms": "SMS"
   },
   "sort": {
     "label": "Ordenar conversaciones",
