@@ -338,3 +338,29 @@ and no `firedAt`. Closing Details returned to the same conversation. This is
 live desktop doorway/reload/cancellation proof; it does not prove reminder
 delivery because the synthetic reminder was cancelled before its due time.
 Screenshot: durable evidence `reminder-details-live-18bb.png`.
+
+## Follow-on integration verification
+
+The integration branch now includes the export/indexing, explicit Goal and
+checklist/document-receipt repairs. These results are local Minis checks, not
+production acceptance of the follow-on code:
+
+- Export delivery: 14/14 real-database tests at `4e576f3a4`. Knowledge: a fresh
+  forced 209/209 suite at `ed42c2ed6`; its final build/lint/typecheck dependency
+  graph passed 108/108 tasks. See the export authorship verification note.
+- Explicit Goal: worker first-use 12/12 and API context-integration 218/218 at
+  `e10930e4a`. Final UI lint/typecheck passed 80/80 tasks at `1f87377bd`, after
+  correcting one missing React callback dependency. The headless 1280/390
+  fixture rerun at that revision passed typed Set goal submission and controls.
+  It renders real components in a fixture, not the live production shell.
+- Checklist and legacy document receipts: worker lifecycle 55/55 and context
+  evidence 8/8 at `1418bfee0`, zero skips. The exact-conversation doorway fixture
+  passed at 1280/390 on `beff80817`, including reload, Back and missing-thread
+  refusal. Earlier malformed database URL and PowerShell stderr-wrapper runs
+  are invalid and excluded. Final combined static/CI checks remain pending.
+
+Merge resolution retained the complete Goal admission implementation and all
+root live receipts, plus both focused test selectors. Production remains on
+`18bb2f355` until the one follow-on PR passes its required checks and deployment.
+The private conversation-directory repair and ordinary-agent private checklist
+disclosure review remain in progress; no privacy guard has been relaxed.
