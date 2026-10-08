@@ -93,6 +93,17 @@ test('stored unresolved attempts restore only text and finished attachment metad
   assert.equal(invalidCapAfterReload?.sendAttempt?.creditBudgetIntentInvalid, true)
 })
 
+test('a Set goal choice remains attached to the exact uncertain send after reload', () => {
+  const selected = { ...attemptDraft, sendAttempt: { ...attemptDraft.sendAttempt, explicitGoalIntent: true as const } }
+  const restored = reviveComposerDraft(selected)
+  assert.equal(restored?.sendAttempt?.explicitGoalIntent, true)
+  assert.equal(settleComposerSendAttempt(restored!, 'message-key-1', new TypeError('offline'))
+    .sendAttempt?.explicitGoalIntent, true)
+  assert.equal(reviveComposerDraft({ ...selected, sendAttempt: {
+    ...selected.sendAttempt, explicitGoalIntent: 'true',
+  } })?.sendAttempt?.explicitGoalIntent, undefined)
+})
+
 test('the composer keeps its draft until acknowledgement and locks every edit path for retry', () => {
   const hook = readSource('../src/components/features/channels/useChannelComposer.ts')
   const composer = readSource('../src/components/features/channels/ChannelComposer.tsx')
