@@ -50,7 +50,7 @@ const TodoStartInputSchema = z.object({
     issue.addIssue({
       code: z.ZodIssueCode.custom,
       message:
-        'Start exactly one to-do: provide templateId, todoId, or both title and steps.',
+        'Use templateId (optional title), todoId alone, or title with steps.',
     })
   }
 })
@@ -60,7 +60,7 @@ const parseTodoStartInput = (input: Record<string, unknown>) => {
   if (parsed.success) return parsed.data
   throw new Error(
     parsed.error.issues[0]?.message
-      ?? 'Start exactly one to-do: provide templateId, todoId, or both title and steps.',
+      ?? 'Use templateId (optional title), todoId alone, or title with steps.',
   )
 }
 
