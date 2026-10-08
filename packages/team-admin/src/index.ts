@@ -450,6 +450,7 @@ export * from './ticket-publication-route-fence.js'
 
 export * from './linear-board-configuration.js'
 export * from './linear-source-authority.js'
+export * from './linear-source-schema.js'
 export * from './linear-board-projection.js'
 export * from './linear-board-reader.js'
 export * from './linear-source-records.js'

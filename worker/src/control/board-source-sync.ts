@@ -17,6 +17,7 @@ import {
 import {
   BOARD_SOURCE_BACKOFF_CEILING_MS,
   BOARD_SOURCE_CLAIM_TIMEOUT_MS,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
 import { AT_REST_SECRET_PURPOSE, type FileService, sealSecret } from '@nessie/runtime'
 import {
@@ -38,6 +39,8 @@ import {
   loadIdentityLinks,
   parseFieldMappings,
   parseStateMapping,
+  refreshLinearSourceSchema,
+  readLinearSourceAuthority,
 } from '@nessie/team-admin'
 
 import { claimHealthTransition, clearHealth } from './board-source-health.js'
@@ -187,6 +190,13 @@ export const executeBoardSourceSync = async (
     return { applied: 0, outcome: 'paused' }
   }
 
+  if (parseLinearBoardConfig(source.linearBoardConfig)) {
+    try { await readLinearSourceAuthority(prisma, source.id) }
+    catch (cause) {
+      await handleSyncFailure(deps, source, cause)
+      return { applied: 0, outcome: 'failed' }
+    }
+  }
   const context = await loadBoardSourceConnectionContext(
     prisma,
     source.connectionId,
@@ -257,6 +267,10 @@ export const executeBoardSourceSync = async (
   let labelsRefreshed = false
 
   try {
+    if (parseLinearBoardConfig(source.linearBoardConfig)) {
+      // The provider owns exact workflow IDs/names/order even when no issue changed on this poll.
+      await refreshLinearSourceSchema(prisma, source.id, await adapter.describeContainer(context, container))
+    }
     // Every initial sync re-describes, so labels nobody has used on an issue
     // yet — and their colours — are there to choose from on the first day.
     if (initialSync) {
@@ -345,7 +359,7 @@ export const executeBoardSourceSync = async (
     await notifyBoardWatchers(prisma, events, { delivery: 'sweep' })
     return { applied, outcome: 'completed' }
   } catch (cause) {
-    await handleSyncFailure(deps, source, cause, adapter)
+    await handleSyncFailure(deps, source, cause)
     return { applied, outcome: 'failed' }
   }
 }
@@ -435,7 +449,6 @@ const handleSyncFailure = async (
   deps: BoardSourceSyncDeps,
   source: { id: string; consecutiveFailures: number },
   cause: unknown,
-  adapter: { incrementalPollingIntervalMs?: number },
 ): Promise<void> => {
   const { prisma } = deps
 
@@ -490,27 +503,30 @@ const handleSyncFailure = async (
   }
 
   const failures = source.consecutiveFailures + 1
+  const authorizationCode = cause instanceof Error && [
+    'LINEAR_OWNER_ACCESS_REVOKED', 'UOA_AUTHORIZATION_UNAVAILABLE',
+  ].includes(cause.message) ? cause.message : null
   const exhausted = backoffMs(failures) >= BOARD_SOURCE_BACKOFF_CEILING_MS
   await prisma.boardSource.update({
     where: { id: source.id },
     data: {
       consecutiveFailures: failures,
-      lastErrorCode: 'SOURCE_HTTP_ERROR',
+      lastErrorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR',
       claimedAt: null,
       nextRunAt: new Date(Date.now() + backoffMs(failures)),
     },
   })
   // Only once the backoff is spent does a failing source become a thing a
   // person is told about; before that it is a hiccup that fixed itself.
-  if (exhausted) {
+  if (exhausted || authorizationCode === 'LINEAR_OWNER_ACCESS_REVOKED') {
     await failSource(
       deps,
       source.id,
-      { state: 'error', reason: 'SYNC_FAILED', errorCode: 'SOURCE_HTTP_ERROR' },
+      { state: 'error', reason: authorizationCode ?? 'SYNC_FAILED',
+        errorCode: authorizationCode ?? 'SOURCE_HTTP_ERROR' },
       { resetClaim: false, keepSchedule: true },
     )
   }
-  void adapter
 }
 
 const failSource = async (
