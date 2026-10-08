@@ -213,6 +213,10 @@ export const runTicketCommentAddTool = async (
     { writeBack: commentWriteBackFor(context) },
   )
   if ('error' in created) return refuse(created)
+  if ('publishedOnly' in created) return result(
+    'ticket_comment_add', `ticketId=${args.ticketId}`,
+    'The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.',
+  )
   const { comment, projectId, propagated } = created
   await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id, projectId })
   const link = ticket.externalLink

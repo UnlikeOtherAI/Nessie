@@ -23,12 +23,13 @@ const client = {
   get: async (path: string) => {
     if (path === `/api/approvals/${id}`) return {
       id, action: 'tool.invoke', toolName: 'ticket_comment_add', agentId,
-      status: ['unknown', 'posted'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
-      context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown', publicationPosted: mode === 'posted',
+      status: ['unknown', 'posted', 'not-copied'].includes(mode) ? 'approved' : 'pending', requiredApproverUserId: 'owner',
+      context: { publicationPreview: true, publicationUnconfirmed: mode === 'unknown', publicationPosted: ['posted', 'not-copied'].includes(mode),
+        publicationNotCopied: mode === 'not-copied',
         headline: 'Post the login fix update', audience: 'People who can read KM-1 will see the comment and screenshot.' },
     }
     if (path === `/api/approvals/${id}/ticket-comment`) {
-      if (['closed', 'unknown', 'posted'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
+      if (['closed', 'unknown', 'posted', 'not-copied'].includes(mode)) throw new ApiClientError('Not found', 'NOT_FOUND', 404)
       return { approvalId: id, body: `The login error is fixed.\n\n![Login confirmation](${previewPath})`,
         awaitsAnswer: true, destination: { ticketTitle: 'Login fails', externalKey: 'KM-1', provider: 'linear' },
         expiresAt: '2099-10-08T14:00:00.000Z', state: 'pending', files: [{ id: fileId,

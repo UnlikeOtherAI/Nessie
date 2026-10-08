@@ -216,3 +216,13 @@ read both the historical work project and the ticket’s current canonical proje
 in the selected team. This applies after work ends and when the ticket moves or
 is renamed. The request’s live UOA authority is used on hosted installations;
 private-home membership alone does not preserve revoked project access.
+
+An uncertain ticket publication is never automatically sent again. After its
+existing deadline, it stops blocking route changes but retains the approved
+private copies and immutable delivery evidence. A late confirmed provider receipt
+settles delivery only: it cannot create a Nessie comment, link those files,
+reopen private access or reinstate the old route. The owner sees that the comment
+was posted to Linear but was not added to the Nessie ticket. The original files
+and accounted evidence copies remain private; this settlement adds no disclosure
+authority. A timely confirmed post still uses the existing bounded local-copy
+reconciliation without another provider post.

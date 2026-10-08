@@ -248,7 +248,10 @@ export const ApprovalGate = ({
         </p>
       ) : null}
       {isTicketPublication && context?.['publicationPosted'] === true && !ticketDraft.isSuccess ? (
-        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.publicationPosted')}</p>
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">
+          {t(context?.['publicationNotCopied'] === true
+            ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
+        </p>
       ) : null}
       {isTicketPublication && ticketDraft.isSuccess
         ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
