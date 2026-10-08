@@ -112,7 +112,8 @@ file is the rule**.
   provider account may need setup or permission review. Upstream MCP error
   strings stay private because they can contain endpoint or credential data.
   The OAuth state binds a card callback to its request and attempt revision;
-  a later retry cannot be settled by an earlier callback. A `connecting`
+  a later retry cannot be settled or have its credential replaced by an earlier
+  callback; credential replacement locks and verifies that exact attempt. A `connecting`
   OAuth request waits for that callback's probe result instead of having a
   background sweep replace it with a generic connection failure.
 - **Credential recovery stops only dependent work.** Actual tool calls record

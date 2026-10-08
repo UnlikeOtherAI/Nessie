@@ -29,7 +29,7 @@ import {
   type OAuthStateStore,
   type SecretStore,
 } from './mcp-oauth.js'
-import { connectingOAuthRequestWhere } from './mcp-oauth-request-binding.js'
+import { assertCurrentOAuthRequest, connectingOAuthRequestWhere } from './mcp-oauth-request-binding.js'
 
 /**
  * Adapter for the token exchange HTTP call. Lets tests inject a fake instead
@@ -260,7 +260,6 @@ export const completeOAuth = async (
       'This first-party connector no longer accepts per-user OAuth credentials.',
     )
   }
-
   if (record.transportUrl) {
     const currentCatalog = await getCatalogEntry(
       input.prisma, record.organizationId, instance.catalogEntryId,
@@ -394,6 +393,7 @@ export const completeOAuth = async (
   }
   if (record.transportUrl) {
     await input.prisma.$transaction(async (tx) => {
+      await assertCurrentOAuthRequest(tx, record)
       // Lock without changing lifecycle: a shared connection can remain
       // active while one member reconnects. Reseed updates this same row.
       await tx.$queryRaw`SELECT id FROM mcp_server_instances
@@ -418,10 +418,14 @@ export const completeOAuth = async (
       }
       await persistCredential(tx, liveInstance)
     })
+  } else if (record.requestBinding) {
+    await input.prisma.$transaction(async (tx) => {
+      await assertCurrentOAuthRequest(tx, record)
+      await persistCredential(tx, instance)
+    })
   } else {
     await persistCredential(input.prisma, instance)
   }
-
   const catalog = await getCatalogEntry(input.prisma, record.organizationId, instance.catalogEntryId)
   if (firstPartyProviderOf(catalog?.defaultTransportConfig) === 'xero') {
     const listed = await listXeroConnections({ accessToken: tokens.accessToken, http: input.xeroHttp })
