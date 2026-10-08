@@ -12,6 +12,49 @@ const sessionPayload = (token: string): SessionPayload => ({
   token,
 })
 
+test('an external tab invalidates pending and queued mutations before either can apply', async () => {
+  let releaseMutation: ((payload: SessionPayload) => void) | undefined
+  const heldMutation = new Promise<SessionPayload>((resolve) => { releaseMutation = resolve })
+  const applied: string[] = []
+  const coordinator = createSessionMutationCoordinator({
+    applySession: (payload) => { applied.push(payload.token) },
+    clearSession: () => assert.fail('an external change does not terminate the session'),
+    refresh: async () => sessionPayload('queued-renewal'),
+  })
+  const first = coordinator.run(() => heldMutation)
+  const queued = coordinator.run(async () => sessionPayload('queued-switch'))
+  const firstRejected = assert.rejects(first, /changed in another tab/)
+  const queuedRejected = assert.rejects(queued, /changed in another tab/)
+  const drained = coordinator.invalidate()
+  releaseMutation?.(sessionPayload('old-team'))
+  await firstRejected
+  await queuedRejected
+  await assert.rejects(coordinator.refresh(), /changed in another tab/)
+  await drained
+  assert.deepEqual(applied, [])
+})
+
+test('invalidation drains an already-started cache reset before the new session may apply', async () => {
+  let enterBoundary: (() => void) | undefined
+  const entered = new Promise<void>((resolve) => { enterBoundary = resolve })
+  let releaseBoundary: (() => void) | undefined
+  const heldBoundary = new Promise<void>((resolve) => { releaseBoundary = resolve })
+  let applied = false
+  const coordinator = createSessionMutationCoordinator({
+    beforeApply: async () => { enterBoundary?.(); await heldBoundary },
+    applySession: () => { applied = true },
+    clearSession: () => assert.fail('no logout'),
+    refresh: async () => sessionPayload('old-team'),
+  })
+  const pending = coordinator.reconcile()
+  await entered
+  const drained = coordinator.invalidate()
+  releaseBoundary?.()
+  await assert.rejects(pending, /changed in another tab/)
+  await drained
+  assert.equal(applied, false)
+})
+
 test('access-token refresh coordinator is single-flight', async () => {
   let resolveRefresh: ((payload: SessionPayload) => void) | undefined
   let refreshCalls = 0
