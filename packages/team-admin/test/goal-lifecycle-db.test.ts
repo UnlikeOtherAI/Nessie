@@ -185,7 +185,8 @@ databaseTest('goal revisions retain original bytes, reject stale evidence and ke
       status: 'running', goalBudgetState: initialGoalBudget() } })
     const ticketActor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'agent', actorId: agent.id },
       tenant: { organizationId: organization.id, teamId: team.id }, actionContext: { requestId: randomUUID(),
-        purpose: TICKET_WORK_PURPOSE, ticketWorkId: work.id, threadId: ticketThread.id, correlationId: ticketRoot.id } })
+        purpose: TICKET_WORK_PURPOSE, ticketWorkId: work.id,
+        threadId: ticketThread.id, correlationId: ticketRoot.id } })
     await prisma.queueJob.create({ data: { topic: 'run.execute', idempotencyKey: `goal-fixture:${ticketRoot.id}`,
       payload: { actorContext: ticketActor, agentId: agent.id, runId: ticketRoot.id, taskId: ticketTask.id,
         threadId: ticketThread.id, messageId: ticketSource.id, interactive: false } } })
