@@ -376,7 +376,8 @@ export const runSheetExportTool = async (
       return {
         inputSummary: summarize(args, 'sheet_export'),
         outputPreview: JSON.stringify({
-          ...saved,
+          attachmentId: saved.attachmentId,
+          filename: saved.filename,
           posted: true,
           detail: posted.outputPreview,
         }),
@@ -384,7 +385,9 @@ export const runSheetExportTool = async (
       }
     } catch (error) {
       throw new SheetExportDeliveryError(JSON.stringify({
-        ...saved,
+        attachmentId: saved.attachmentId,
+        filename: saved.filename,
+        downloadUrl: saved.downloadUrl,
         posted: false,
         error: error instanceof Error ? error.message : String(error),
       }))
