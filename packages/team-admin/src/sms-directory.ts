@@ -4,6 +4,7 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { requireSmsAdmin } from './sms-domain.js'
 import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
 import { SmsRegulationSchema } from './sms-provider-regulatory.js'
+import { smsReadMessagingService, smsListServiceNumbers } from './sms-provider-messaging.js'
 
 const strings = z.record(z.string())
 const verification = { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null,
@@ -19,9 +20,21 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
   } }, operations: { where: { state: { in: ['dispatching', 'uncertain', 'failed'] } },
     orderBy: { createdAt: 'desc' }, take: 1 } } })
-  const projectedNumbers = numbers.map((number) => {
+  const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)
+    let serviceName = '', serviceNumbers: string[] = []
+    if (number.serviceSid && number.accountSid === deps.provider.config.accountSid) {
+      const service = await smsReadMessagingService(deps.provider, number.serviceSid)
+      const members = await smsListServiceNumbers(deps.provider, number.serviceSid)
+      serviceName = service.friendly_name
+      // Cross-team membership details stay private in a selected-team projection.
+      const visible = teamId ? numbers : await deps.prisma.smsNumber.findMany({ where: {
+        organizationId: actor.organizationId, serviceSid: number.serviceSid,
+      } })
+      serviceNumbers = members.filter((member) => visible.some((entry) => entry.providerSid === member.sid))
+        .map((member) => member.phone_number)
+    }
     return SmsNumberSchema.parse({
       id: number.id, revision: number.revision, number: number.number, name: number.name,
         description: number.description,
@@ -31,15 +44,15 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       agentId: teamId ? agent?.id ?? null : null, agentName: teamId ? agent?.name ?? null : null,
       automaticReplies: Boolean(teamId) && allocation?.endpoint.agentAccess[0]?.mode === 'auto',
       status: number.status, monthlyQuote: null, routingReady: number.routingReady,
-      registrationReady: number.registrationReady, serviceName: number.serviceSid ? number.name : '',
-      serviceNumbers: number.serviceSid ? [number.number] : [], smartEncoding: number.smartEncoding,
+      registrationReady: number.registrationReady, serviceName,
+      serviceNumbers, smartEncoding: number.smartEncoding,
       validityPeriod: number.validityPeriod, destinations: number.destinations.map((country) => ({
         country, name: country, enabled: true, providerState: 'unknown', twoWay: 'carrier',
       })), canManage: !teamId, operation: number.operations[0] ? {
         id: number.operations[0].id, kind: number.operations[0].kind, state: number.operations[0].state,
       } : null,
     })
-  })
+  }))
   // Team administration sees only allocated numbers, never org legal evidence or applications.
   if (teamId) return { businesses: [], numbers: projectedNumbers, applications: [], teams }
   const businesses = await deps.prisma.smsBusiness.findMany({ where: { organizationId: actor.organizationId },

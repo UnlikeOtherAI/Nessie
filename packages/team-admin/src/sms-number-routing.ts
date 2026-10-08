@@ -5,7 +5,7 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { smsConfigureNumber, smsReadNumberRouting } from './sms-provider-numbers.js'
 import { smsCreateMessagingService, smsFindMessagingService, smsAddServiceNumber, smsReadServiceMembership,
-  smsUpdateService, smsReadMessagingService } from './sms-provider-messaging.js'
+  smsUpdateService, smsReadMessagingService, smsListServiceNumbers } from './sms-provider-messaging.js'
 import { requireSmsAcquisitionApproval } from './sms-number-acquisition.js'
 
 const Input = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(),
@@ -28,6 +28,12 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   const number = await ownSmsNumber(deps.prisma, actor, input.numberId)
   if (number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('NUMBER_PROVIDER_MISMATCH')
   await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
+  if (input.settings && number.serviceSid) {
+    const members = await smsListServiceNumbers(deps.provider, number.serviceSid)
+    if (members.length !== 1 || members[0]!.sid !== number.providerSid) {
+      throw new SmsDomainError('SHARED_SERVICE_SETTINGS_UNSUPPORTED')
+    }
+  }
   const claim = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await lockSmsNumber(tx, input.numberId)
@@ -121,6 +127,12 @@ export const resumeSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActo
   const service = await smsReadMessagingService(deps.provider, serviceSid)
   if (!service.use_inbound_webhook_on_number || service.smart_encoding !== number.smartEncoding
     || service.validity_period !== number.validityPeriod) {
+    if (Input.parse(operation.input).settings) {
+      const members = await smsListServiceNumbers(deps.provider, serviceSid)
+      if (members.length !== 1 || members[0]!.sid !== number.providerSid) {
+        throw new SmsDomainError('SHARED_SERVICE_SETTINGS_UNSUPPORTED')
+      }
+    }
     await continueRouting(deps, actor, number.id, number.revision, allocation.id)
     await smsUpdateService(deps.provider, serviceSid, { smartEncoding: number.smartEncoding,
       validityPeriod: number.validityPeriod })
