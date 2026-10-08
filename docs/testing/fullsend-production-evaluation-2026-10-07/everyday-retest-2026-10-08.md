@@ -334,11 +334,34 @@ Docs → Latest listed the workbook, but opening it then produced root and space
 page reads with HTTP 403 (request IDs `req-2y2d`, `req-2y2h`, `req-2y65`,
 `req-2y66`) while the UI still identified FullSend. A single retry cleared the
 root error but had not yet opened the sheet. This is a separate authority/read
-observation, not proof of the confirmed document-route race. Excel contents and
-visual readability have not been independently reopened yet.
+observation, not proof of the confirmed document-route race. A later ordinary
+Latest → workbook attempt opened the native spreadsheet on the same deployed
+revision. This recovery does not establish the cause of the earlier 403s.
+
+The reopened workbook fails display acceptance: even Quote comparison B5,
+whose input bar is plain `90`, renders `#VALUE!`. Decision summary B6 and C6
+link to `'Quote comparison'!F5` and H5 and also show the error. Both currency
+ranges were styled with unquoted `£#,##0.00` (journal sequences 6 and 16).
+The exact baseline is head 24, hot snapshot 0, saved snapshot 24, engine 0.8.3,
+last operation 10:53:00.232 UTC. Its snapshot and ordered journal were captured
+read-only for a bounded reproduction. The earlier numeric tool read preceded
+formatting and therefore cannot establish the final displayed result.
+
+A separate ordinary correction asked the agent to repair the display while
+preserving the quotes and unknown Dune delivery. Run
+`6aee419a-526c-40b3-a385-3862c1b36c72` first read the saved raw and displayed
+ranges; the server also returned `#VALUE!` before edits. This rules out claiming
+a witnessed browser/server calculation difference. Its initial rewrite of the
+numeric inputs and arithmetic (sequence 25) still returned display errors.
+The correction is in progress; no successful repair is claimed yet.
+
+The native Export → Download action closed its dialog, but the integrated
+browser download wait timed out without a returned file path. This attempt
+does not establish either a downloaded XLSX or a server export failure.
 
 External evidence: `everyday-checklist-workbook-oct8.json`,
-`checklist-blocked-counted-finished.png`, `coffee-workbook-broken-delivery.png`.
+`checklist-blocked-counted-finished.png`, `coffee-workbook-broken-delivery.png`,
+`coffee-workbook-live-value-errors.png`.
 
 ## Durable evidence
 
