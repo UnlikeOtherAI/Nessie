@@ -9,10 +9,11 @@ import type { CommsSmsRuntime } from './comms/sms-runtime.js'
 
 export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime | null) => ({
   deps, sms,
-  admit: async (request: FastifyRequest, reply: FastifyReply, mutation = false): Promise<SmsActor | null> => {
+  admit: async (request: FastifyRequest, reply: FastifyReply, mutation = false,
+    emptyBody = false): Promise<SmsActor | null> => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return null
-    if (mutation && !requireMailMutationRequest(request, reply, deps)) return null
+    if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody })) return null
     const actor = await createSmsActor(deps, context)
     const access = await actor.authorizeAdministration()
     if (access === 'allowed') return actor
