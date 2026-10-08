@@ -17,7 +17,7 @@ export const BusinessDocuments = ({ business }: { business: SmsBusiness }) => {
   return <Section title={t('documents')} description={t('documentPrivacy')}>
     <DataTable label={t('documents')} expandable={false} rows={business.documents} rowKey={(row) => row.id}
       empty={t('noDocuments')} columns={[
-        { key: 'name', header: t('document'), render: (row) => <div>{row.name}
+        { key: 'name', header: t('document'), render: (row) => <div><span>{row.name}</span>
           <p className="text-xs text-[color:var(--tx2)]">{t('documentKinds.' + row.kind)}</p></div> },
         { key: 'status', header: t('statusLabel'), render: (row) => <div><SmsStatus status={row.status} />
           {row.reason && <p className="mt-1 text-xs">{row.reason}</p>}</div> },

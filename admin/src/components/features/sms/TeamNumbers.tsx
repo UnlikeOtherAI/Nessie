@@ -20,7 +20,7 @@ const TeamNumberList = ({ teamId }: { teamId: string }) => {
     <DataTable label={t('phoneNumbers')} expandable={false} rows={directory.data?.numbers ?? []}
       rowKey={(row) => row.id} empty={t('noTeamNumbers')}
       onRowClick={(row) => void navigate('/admin/teams/' + teamId + '/phone-numbers/' + row.id)} columns={[
-        { key: 'name', header: t('number'), render: (row) => <div>{row.name}
+        { key: 'name', header: t('number'), render: (row) => <div><span>{row.name}</span>
           <p className="text-xs text-[color:var(--tx2)]">{row.number}</p></div> },
         { key: 'agent', header: t('responsibleAgent'), render: (row) => row.agentName ?? t('unassigned') },
         { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },

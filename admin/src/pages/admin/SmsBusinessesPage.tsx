@@ -25,7 +25,7 @@ export const SmsBusinessesPage = () => {
       <DataTable expandable={false} label={t('businesses')} rows={directory.data?.businesses ?? []}
         rowKey={(row) => row.id} empty={t('noBusinesses')} onRowClick={(row) => void navigate('/admin/businesses/' + row.id)}
         columns={[
-          { key: 'name', header: t('legalBusiness'), render: (row) => <div className="font-medium">{row.name}
+          { key: 'name', header: t('legalBusiness'), render: (row) => <div className="font-medium"><span>{row.name}</span>
             <p className="font-normal text-xs text-[color:var(--tx2)]">{row.registration}</p></div> },
           { key: 'country', header: t('fields.country'), render: (row) => t('countries.' + row.country) },
           { key: 'documents', header: t('documents'), render: (row) => t('documentCount', {
