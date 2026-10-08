@@ -1,0 +1,78 @@
+import { z } from 'zod'
+import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest } from './sms-provider-request.js'
+import type { SmsProviderContext } from './sms-provider-request.js'
+
+const root = '/v2/RegulatoryCompliance'
+const attributes = z.record(z.unknown())
+const Regulation = z.object({
+  sid: smsSid('RN'), iso_country: SmsCountryCode, number_type: z.literal('mobile'),
+  end_user_type: z.literal('business'), requirements: attributes,
+})
+const Bundle = z.object({
+  sid: smsSid('BU'), account_sid: smsSid('AC'), regulation_sid: smsSid('RN'),
+  status: z.enum(['draft', 'pending-review', 'in-review', 'twilio-rejected',
+    'twilio-approved', 'provisionally-approved']),
+  valid_until: z.string().nullable(),
+})
+export type SmsRegulation = z.infer<typeof Regulation>
+export type SmsProviderBundle = z.infer<typeof Bundle>
+
+export const smsRegulations = async (context: SmsProviderContext, country: string): Promise<SmsRegulation[]> => {
+  const query = new URLSearchParams({ IsoCountry: SmsCountryCode.parse(country), NumberType: 'mobile',
+    EndUserType: 'business', IncludeConstraints: 'true', PageSize: '50' })
+  const response = z.object({ results: z.array(Regulation), meta: z.object({ next_page_url: z.string().nullable() }) })
+    .parse(await smsProviderRequest(context, 'numbers', `${root}/Regulations?${query}`))
+  // More than one page is ambiguous; do not infer that a missing regulation means no bundle.
+  if (response.meta.next_page_url) throw new SmsProviderError('REGULATIONS_INCOMPLETE')
+  return response.results
+}
+
+export const smsCreateEndUser = async (context: SmsProviderContext, input: {
+  name: string; attributes: Record<string, unknown>
+}): Promise<string> => z.object({ sid: smsSid('IT') }).parse(await smsProviderRequest(context, 'numbers', `${root}/EndUsers`, {
+  method: 'POST', fields: { FriendlyName: input.name, Type: 'business', Attributes: JSON.stringify(input.attributes) },
+})).sid
+
+export const smsDocumentTypes = async (context: SmsProviderContext) =>
+  z.object({ supporting_document_types: z.array(attributes) }).parse(
+    await smsProviderRequest(context, 'numbers', `${root}/SupportingDocumentTypes?PageSize=100`),
+  ).supporting_document_types
+
+export const smsCreateDocument = async (context: SmsProviderContext, input: {
+  name: string; type: string; attributes: Record<string, unknown>; file: Blob; fileName: string
+}): Promise<string> => {
+  const form = new FormData()
+  form.set('FriendlyName', input.name)
+  form.set('Type', input.type)
+  form.set('Attributes', JSON.stringify(input.attributes))
+  form.set('File', input.file, input.fileName)
+  return z.object({ sid: smsSid('RD') }).parse(await smsProviderRequest(context, 'numbers-upload',
+    `${root}/SupportingDocuments`, { method: 'POST', multipart: form })).sid
+}
+
+export const smsCreateBundle = async (context: SmsProviderContext, input: {
+  name: string; email: string; regulationSid: string; statusCallback: string
+}): Promise<SmsProviderBundle> => Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles`, {
+  method: 'POST', fields: { FriendlyName: input.name, Email: z.string().email().parse(input.email),
+    RegulationSid: smsSid('RN').parse(input.regulationSid), StatusCallback: z.string().url().parse(input.statusCallback) },
+}))
+
+export const smsAssignBundleItem = async (context: SmsProviderContext, bundleSid: string, itemSid: string): Promise<void> => {
+  await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}/ItemAssignments`, {
+    method: 'POST', fields: { ObjectSid: z.union([smsSid('IT'), smsSid('RD')]).parse(itemSid) },
+  })
+}
+
+export const smsEvaluateBundle = async (context: SmsProviderContext, bundleSid: string) =>
+  z.object({ status: z.enum(['compliant', 'noncompliant']), results: z.array(attributes) }).parse(
+    await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}/Evaluations`,
+      { method: 'POST' }),
+  )
+
+export const smsReadBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> =>
+  Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`))
+
+export const smsSubmitBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> =>
+  Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`, {
+    method: 'POST', fields: { Status: 'pending-review' },
+  }))
