@@ -123,7 +123,7 @@ export const setCommsEndpointAgentAccess = async (
         await recordAccessChange(tx, change)
         return { agentId: input.agentId, mode: null }
       }
-      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
+      if ((endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms')
         || endpoint.status === 'disconnected') {
         throw new CommsEndpointAgentError('AGENT_ACCESS_UNAVAILABLE', 'Agents cannot be added to this channel')
       }
@@ -208,7 +208,7 @@ export const listCommsEndpointAgentCandidates = async (
     where: { id: input.endpointId, organizationId: input.organizationId },
     select: { provider: true, status: true },
   })
-  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram')
+  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms')
     || endpoint.status === 'disconnected') return { agents: [] }
   const agents = await prisma.agent.findMany({
     where: {

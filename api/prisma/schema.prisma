@@ -1433,6 +1433,9 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  smsBusinesses SmsBusiness[]
+  smsNumbers SmsNumber[]
+  smsOperations SmsOperation[]
   hubspotSyncConnections HubspotSyncConnection[]
   conversationSuggestions AgentConversationSuggestions[]
   commsEndpoints CommsEndpoint[]
@@ -11649,6 +11652,7 @@ model AgentConversationSuggestions {
 // A shared endpoint is deliberately enrolled; a personal connection cannot
 // become visible merely because its owner opens Comms.
 enum CommsEndpointProvider {
+  sms
   email
   whatsapp
   instagram
@@ -11753,6 +11757,7 @@ enum CommsCrmProvider {
 /// deployment — and the CHECK `comms_endpoints_one_credential_link_chk`, which
 /// allows `mailboxConnectionId` or `metaPageConnectionId`, never both.
 model CommsEndpoint {
+  smsAllocations SmsAllocation[]
   id                  String              @id @default(uuid()) @db.Uuid
   organizationId      String              @map("organization_id") @db.Uuid
   teamId              String              @map("team_id") @db.Uuid
@@ -11804,6 +11809,174 @@ model CommsEndpoint {
   @@index([organizationId, teamId, status])
   @@index([metaPageConnectionId])
   @@map("comms_endpoints")
+}
+
+/// Scoped legal submission evidence, never an SSO identity/profile authority.
+model SmsBusiness {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  revision Int @default(0)
+  details Json
+  archived Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  applications SmsApplication[]
+  documents SmsDocument[]
+  numbers SmsNumber[]
+  addresses SmsAddress[]
+  @@index([organizationId, archived])
+  @@map("sms_businesses")
+}
+
+/// Scoped legal submission data, not a duplicate UOA human profile.
+model SmsAddress {
+  id String @id @default(uuid()) @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  accountSid String @map("account_sid")
+  providerSid String? @unique @map("provider_sid")
+  operationId String @unique @map("operation_id") @db.Uuid
+  details Json
+  country String @db.Char(2)
+  state String @default("dispatching")
+  createdAt DateTime @default(now()) @map("created_at")
+  business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@index([businessId, country, state])
+  @@map("sms_addresses")
+}
+
+model SmsApplication {
+  id String @id @default(uuid()) @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  country String @db.Char(2)
+  revision Int @default(0)
+  status String @default("draft")
+  regulationSid String? @map("regulation_sid")
+  bundleSid String? @unique @map("bundle_sid")
+  endUserSid String? @map("end_user_sid")
+  requirements Json
+  fields Json
+  documentIds String[] @default([]) @map("document_ids") @db.Uuid
+  issues Json
+  submittedAt DateTime? @map("submitted_at")
+  validUntil DateTime? @map("valid_until")
+  checkedAt DateTime? @map("checked_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  numbers SmsNumber[]
+  operations SmsOperation[]
+  @@unique([businessId, country])
+  @@map("sms_applications")
+}
+
+model SmsDocument {
+  id String @id @default(uuid()) @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  providerSid String? @unique @map("provider_sid")
+  kind String
+  name String
+  contentType String @map("content_type")
+  byteSize Int @map("byte_size")
+  digest String
+  storageKey String @map("storage_key")
+  attributes Json
+  status String @default("ready")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+  business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@index([businessId, kind])
+  @@map("sms_documents")
+}
+
+model SmsNumber {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  businessId String @map("business_id") @db.Uuid
+  applicationId String @map("application_id") @db.Uuid
+  accountSid String @map("account_sid")
+  providerSid String? @unique @map("provider_sid")
+  number String
+  country String @db.Char(2)
+  revision Int @default(0)
+  name String
+  description String @default("")
+  status String @default("setup")
+  serviceSid String? @unique @map("service_sid")
+  routingReady Boolean @default(false) @map("routing_ready")
+  registrationReady Boolean @default(false) @map("registration_ready")
+  smartEncoding Boolean @default(false) @map("smart_encoding")
+  validityPeriod Int @default(36000) @map("validity_period")
+  destinations String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  application SmsApplication @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  allocations SmsAllocation[]
+  operations SmsOperation[]
+  optOuts SmsOptOut[]
+  @@index([organizationId, status])
+  @@map("sms_numbers")
+}
+
+/// Reallocation creates a NEW Clients endpoint. Old endpoint/history never moves teams.
+model SmsAllocation {
+  id String @id @default(uuid()) @db.Uuid
+  numberId String @map("number_id") @db.Uuid
+  endpointId String @unique @map("endpoint_id") @db.Uuid
+  startedAt DateTime @default(now()) @map("started_at")
+  endedAt DateTime? @map("ended_at")
+  number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
+  endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Restrict)
+  receipts SmsReceipt[]
+  @@index([numberId, endedAt])
+  @@map("sms_allocations")
+}
+
+/// Every mutation is claimed before its provider call. Uncertain calls are read/reconciled, never repeated.
+model SmsOperation {
+  id String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  applicationId String? @map("application_id") @db.Uuid
+  numberId String? @map("number_id") @db.Uuid
+  actorUserId String @map("actor_user_id") @db.Uuid
+  key String @db.Uuid
+  kind String
+  state String @default("pending")
+  input Json
+  errorCode String? @map("error_code")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  application SmsApplication? @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  number SmsNumber? @relation(fields: [numberId], references: [id], onDelete: Restrict)
+  @@unique([organizationId, key])
+  @@index([state, updatedAt])
+  @@map("sms_operations")
+}
+
+/// Capture ownership before enqueue; dedupe survives every allocation change.
+model SmsReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  accountSid String @map("account_sid")
+  messageSid String @map("message_sid")
+  kind String
+  allocationId String? @map("allocation_id") @db.Uuid
+  fields Json
+  receivedAt DateTime @default(now()) @map("received_at")
+  processedAt DateTime? @map("processed_at")
+  allocation SmsAllocation? @relation(fields: [allocationId], references: [id], onDelete: Restrict)
+  @@unique([accountSid, messageSid, kind])
+  @@map("sms_receipts")
+}
+
+model SmsOptOut {
+  numberId String @map("number_id") @db.Uuid
+  address String
+  optedOut Boolean @default(true) @map("opted_out")
+  number SmsNumber @relation(fields: [numberId], references: [id], onDelete: Restrict)
+  @@id([numberId, address])
+  @@map("sms_opt_outs")
 }
 
 enum CommsEndpointGrantRole {
@@ -11914,6 +12087,8 @@ model CommsMessage {
   sendActionId       String?           @map("send_action_id") @db.Uuid
   replyToMessageId   String?           @map("reply_to_message_id") @db.Uuid
   replyClaimId       String?           @map("reply_claim_id") @db.Uuid
+  /// Durable receipt attribution after the transient send claim is released.
+  replySettlementId  String?           @map("reply_settlement_id") @db.Uuid
   kind               CommsMessageKind
   body               String
   authorUserId       String?           @map("author_user_id") @db.Uuid
@@ -11923,6 +12098,7 @@ model CommsMessage {
   occurredAt         DateTime          @map("occurred_at")
   importedAt         DateTime?         @map("imported_at")
   deliveryState      CommsDeliveryState? @map("delivery_state")
+  providerDeliveryStatus String?       @map("provider_delivery_status")
   /// A `MetaErrorCode` for a failed send.
   deliveryErrorCode  String?           @map("delivery_error_code")
   /// Set in the transaction that admits the provider call.
@@ -11942,6 +12118,7 @@ model CommsMessage {
   @@unique([streamId, providerMessageId])
   @@index([conversationId, occurredAt])
   @@index([replyClaimId])
+  @@index([replySettlementId])
   @@map("comms_messages")
 }
 

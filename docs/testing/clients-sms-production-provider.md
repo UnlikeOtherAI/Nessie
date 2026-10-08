@@ -1,0 +1,105 @@
+# SMS production provider boundary
+
+Implementation source ledger, checked 2026-10-08 against official Twilio docs.
+This records adapter coverage, not a live purchase, legal submission or SMS send.
+
+The injected transport in `packages/team-admin/src/sms-provider-request.ts`
+uses fixed Twilio origins, HTTP Basic API-key authentication, bounded timeouts
+and refused redirects. Error bodies never become customer messages. A timeout,
+5xx or unreadable mutation response is uncertain and cannot justify repetition.
+Reads are separately retryable. API-key secrets do not authenticate webhooks.
+
+| Boundary | Official contract |
+| --- | --- |
+| Monthly cost input | [Phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing): select exactly one mobile `current_price`; nullable country response is unavailable. |
+| Message cost input | [Messaging pricing](https://www.twilio.com/docs/messaging/api/pricing): preserve separate destination/carrier/MCC/MNC/type and inbound/outbound rates. |
+| Mobile inventory | [Mobile resource](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource): query Mobile with `SmsEnabled=true`; refuse other-country or unsupported entries. |
+| Exact acquisition, routing and release | [Incoming numbers](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource): exact PhoneNumber, optional BundleSid, number-owned SmsUrl; DELETE releases. |
+| Dynamic regulatory requirements | [Regulations](https://www.twilio.com/docs/phone-numbers/regulatory/api/regulations): country/mobile/business with constraints; never infer no-bundle eligibility from an empty or incomplete list. |
+| Legal end user | [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users): business attributes are provider submission evidence, not SSO human profiles. |
+| Document metadata and bytes | [Document types](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-document-types), [Supporting documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents): multipart File uploads use the distinct `numbers-upload.twilio.com` origin. |
+| Application | [Bundles](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles), [Item assignments](https://www.twilio.com/docs/phone-numbers/regulatory/api/item-assignments), [Evaluations](https://www.twilio.com/docs/phone-numbers/regulatory/api/evaluations): evaluation and pending-review submission do not approve. |
+| Service membership/settings | [Services](https://www.twilio.com/docs/messaging/api/service-resource), [Service phone numbers](https://www.twilio.com/docs/messaging/api/phonenumber-resource): explicit From remains fixed; service settings affect its named members. |
+| Text send and reconciliation | [Messages](https://www.twilio.com/docs/messaging/api/message-resource): persisted send status and MessageSid, explicit From plus service, configured status callback. |
+| Callback authentication | [Security](https://www.twilio.com/docs/usage/security): HMAC-SHA1 with account Auth Token, exact configured public URL and alphabetically sorted original form fields. |
+
+## Customer quotation authority
+
+Twilio prices are private provider inputs, preserved as decimal strings. They
+are never browser quotes. [Customer billing](../standards/customer-billing.md)
+assigns customer rating, tariffs and currency policy to UOA. The adapter's
+`SmsQuoteAuthority` is injected; its output is a strict final-price projection.
+Nessie contains no commercial formula, FX conversion, local tariff or billing
+state. Until a supported UOA SMS quotation and verification contract exists,
+the production boundary refuses with `QUOTE_AUTHORITY_UNAVAILABLE` before
+fetching costs. The mock review's illustrative final prices remain synthetic.
+
+Generic mobile hosted identity/QR, Console geo-permission mutations and
+Advanced Opt-Out configuration are not invented by this adapter. Supported
+entitlement and routing readiness must be established independently.
+
+## Verification
+
+`packages/team-admin/test/sms-provider.test.ts` injects transport into real
+production adapter functions. It covers exact cost precision, missing/null and
+ambiguous mobile prices, carrier rates, absent quotation authority, mobile-only
+inventory, uncertain mutations, sanitized errors and exact-URL/all-fields
+callback authentication. No real financial, document or messaging operation is
+authorized or executed by these fixtures. Domain integration and rendered
+journeys require their own recorded evidence before delivery is complete.
+
+## Lifecycle and address boundary
+
+The Mobile response uses documented lowercase `capabilities.sms` and exposes
+`address_requirements` separately from bundle approval. Structured address creation,
+read and uncertain-operation reconciliation follow the [Address API](https://www.twilio.com/docs/usage/api/address).
+Addresses belong to the same legal business as acquisition, with `none/any/local/foreign`
+checked independently. Automatic address correction is disabled; validation errors
+require an explicit corrected submission. An AddressSid is not supporting-document
+approval and never replaces regulatory evaluation.
+
+Acquisition and release persist their dispatch claim before provider effects.
+Malformed successful responses are uncertain. Failed acquisition does not retain a
+live E164 reservation; release reconciliation reads the exact persisted NumberSid.
+Callback intake requires an immutable allocation id for inbound events, including
+delayed first deliveries, and the persisted send key for status callbacks. Static
+unscoped inbound callbacks are refused. Allocation routing configuration must
+establish that URL before readiness can become active.
+
+Initial Minis Turbo gate at11682b547: FAIL before test execution (unclosed provider configuration function). Dependency build closure passed; zero assertions or domain coverage. The source error is corrected in the subsequent checkpoint; rerun evidence is pending.
+
+Minis focused adapter gate at89399a1cb: PASS,8 tests,0 skipped. All499
+migrations applied to the dedicated `sms_sol_20261008` database and Prisma
+client generation succeeded. This gate contains provider assertions only;
+domain transaction and rendered user-flow evidence remain pending.
+
+Delivery receipts retain terminal provider failure against older success statuses.
+Successful settlement retains the exact captured inbound attribution so a late
+failure restores those obligations only, preserving later explicit human states.
+Retired allocations may record STOP but cannot re-enable a current sender through
+late START. Release reconciliation rechecks the locked operation/revision before
+applying a provider read, so a stale read cannot revive a released number.
+
+Provider status settlement is shared by HTTP send completion and webhook processing,
+including callbacks that arrive before the HTTP response. Terminal provider status
+is durable. Unsupported nonempty regulatory constraints fail explicitly rather
+than generating an incomplete form. Focused database fixtures use real transactions,
+immutable receipt attribution, and overlap barriers for release/reconciliation;
+no fixture performs a live provider action.
+
+Application draft/status services resume the business/country application,
+retain provider metadata, gate document reuse by the same legal business, and
+refresh exact account/regulation bundle status without treating provisional
+approval as purchase permission. User-facing API and document-byte integration
+are still pending at this checkpoint.
+
+The production API now has SMS configuration/status, current mobile inventory,
+regulatory requirement, application draft/status and signed callback routes.
+`TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`,
+`TWILIO_AUTH_TOKEN` and exact HTTPS `NESSIE_SMS_PUBLIC_ORIGIN` are required.
+The account Auth Token signs callbacks; API-key secret never substitutes for it.
+Partial configuration disables provider routes honestly. Quote authority absence
+is localized to monetary actions; inventory and legal management remain usable.
+The worker consumes persisted receipt jobs with the existing Clients wake path.
+Deployment configuration and UI reachability documentation will be updated with
+final wired evidence; this checkpoint is not complete delivery.

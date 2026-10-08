@@ -1,0 +1,138 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { claimCommsReply } from './comms-reply-admission.js'
+import type { CommsReplyClaimInput } from './comms-reply-admission.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
+import { recoverCommsReply } from './comms-reply-recovery.js'
+import { commsAgentRoleAuthorized, findAgentChannelRole } from './comms-channel-responder.js'
+import { SmsDomainError } from './sms-domain.js'
+import { SmsProviderError } from './sms-provider-request.js'
+import type { SmsProviderContext } from './sms-provider-request.js'
+import { smsSendText } from './sms-provider-messaging.js'
+import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
+
+export type CommsSmsReplyInput = Omit<CommsReplyClaimInput, 'endpointId'> & {
+  authorize: () => Promise<boolean>
+}
+export type CommsSmsReplyDeps = {
+  provider: SmsProviderContext
+  publicStatusUrl: string
+  /** Verified destination selection/permission, independent of inbound delivery or phone prefix guesses. */
+  authorizeDestination: (input: { numberId: string; address: string; countries: string[] }) => Promise<boolean>
+}
+
+const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsReplyInput, endpointId: string,
+  conversation: { assignedUserId: string | null; automationPausedAt: Date | null }): Promise<boolean> => {
+  if (input.author.kind === 'person') {
+    const grant = await tx.commsEndpointGrant.findUnique({
+      where: { endpointId_userId: { endpointId, userId: input.author.userId } }, select: { role: true },
+    })
+    return conversation.assignedUserId === input.author.userId && grant !== null
+  }
+  if (conversation.assignedUserId || conversation.automationPausedAt) return false
+  const role = await findAgentChannelRole(tx, { endpointId, agentId: input.author.agentId })
+  return role !== null && await commsAgentRoleAuthorized(tx, {
+    endpointId, grantedByUserId: role.grantorUserId, organizationId: input.organizationId,
+  })
+}
+
+/** Exact same Clients claim, fences, takeover, limits and grantor freshness as other providers. */
+export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsReplyInput, deps: CommsSmsReplyDeps) => {
+  const previous = await prisma.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } })
+  if (previous) {
+    if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId || previous.body !== input.body) {
+      throw new SmsDomainError('SEND_KEY_REUSED')
+    }
+    if (!await input.authorize()) throw new SmsDomainError('REPLY_UNAVAILABLE')
+    return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey) }
+  }
+  if ([...input.body].length > 1600 || input.body.length === 0) throw new SmsDomainError('MESSAGE_TOO_LONG')
+  const stream = await prisma.commsStream.findFirst({ where: {
+    id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
+    endpoint: { organizationId: input.organizationId, provider: 'sms' },
+  }, include: { endpoint: { include: { smsAllocations: { include: { number: true } } } } } })
+  const allocation = stream?.endpoint.smsAllocations[0]
+  if (!stream || !allocation || allocation.endedAt || stream.endpoint.status !== 'active') {
+    throw new SmsDomainError('REPLY_UNAVAILABLE')
+  }
+  const number = allocation.number
+  if (number.status !== 'active' || !number.routingReady || !number.registrationReady || !number.serviceSid
+    || number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('REPLY_UNAVAILABLE')
+  const claim = await claimCommsReply(prisma, { ...input, endpointId: stream.endpointId,
+    // The caller cannot remove the agent's existing limits.
+    ...(input.author.kind === 'agent' ? { limits: { perHour: 8, perDay: 30 } } : {}),
+  })
+  if (claim === 'changed') throw new SmsDomainError('CONVERSATION_CHANGED')
+  if (claim === 'limit') throw new SmsDomainError('REPLY_LIMIT_REACHED')
+  const fail = (code: string) => prisma.$transaction((tx) => settleCommsReply(tx, {
+    clientRequestId: input.idempotencyKey, deliveryState: 'failed', deliveryErrorCode: code,
+  }))
+  try {
+    if (!await input.authorize() || !await deps.authorizeDestination({
+      numberId: number.id, address: stream.customerAddress, countries: number.destinations,
+    })) {
+      await fail('REPLY_UNAVAILABLE')
+      throw new SmsDomainError('REPLY_UNAVAILABLE')
+    }
+  } catch (error) {
+    await fail('REPLY_UNAVAILABLE')
+    throw error
+  }
+  const admitted = await prisma.$transaction(async (tx) => {
+    // Number first, then endpoint/stream/conversation: every allocation mutation uses this same order.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-number:${number.id}`}))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.endpointId}))`
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
+    await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${input.conversationId}::uuid FOR UPDATE`
+    const [currentNumber, currentAllocation, currentStream, conversation, message, optOut] = await Promise.all([
+      tx.smsNumber.findUnique({ where: { id: number.id } }),
+      tx.smsAllocation.findUnique({ where: { id: allocation.id }, include: { endpoint: true } }),
+      tx.commsStream.findUnique({ where: { id: stream.id } }),
+      tx.commsConversation.findFirst({ where: { id: input.conversationId, organizationId: input.organizationId,
+        sendFenceRevision: input.expectedSendFenceRevision } }),
+      tx.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } }),
+      tx.smsOptOut.findUnique({ where: { numberId_address: { numberId: number.id, address: stream.customerAddress } } }),
+    ])
+    if (!currentNumber || currentNumber.status !== 'active' || currentNumber.revision !== number.revision
+      || !currentNumber.routingReady || !currentNumber.registrationReady
+      || currentAllocation?.endedAt !== null || currentAllocation.endpoint.status !== 'active'
+      || currentStream?.sendClaimId !== input.idempotencyKey
+      || currentStream.sendClaimFenceRevision !== input.expectedSendFenceRevision
+      || !conversation || message?.deliveryState !== 'pending' || optOut?.optedOut
+      || !await authorStillSends(tx, input, stream.endpointId, conversation)) {
+      await settleCommsReply(tx, { clientRequestId: input.idempotencyKey, deliveryState: 'failed' })
+      return false
+    }
+    await tx.commsMessage.update({ where: { clientRequestId: input.idempotencyKey }, data: {
+      deliveryState: 'dispatching', dispatchedAt: new Date(),
+    } })
+    return true
+  })
+  if (!admitted) throw new SmsDomainError('REPLY_UNAVAILABLE')
+  let response
+  try {
+    response = await smsSendText(deps.provider, { from: number.number, to: stream.customerAddress,
+      text: input.body, serviceSid: number.serviceSid,
+      statusCallback: deps.publicStatusUrl + '?send=' + encodeURIComponent(input.idempotencyKey),
+    })
+  } catch (error) {
+    const uncertain = !(error instanceof SmsProviderError) || error.uncertain
+    await prisma.$transaction(async (tx) => {
+      await settleCommsReply(tx, { clientRequestId: input.idempotencyKey,
+        deliveryState: uncertain ? 'delivery_unknown' : 'failed',
+        deliveryErrorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE' })
+      if (error instanceof SmsProviderError && error.code === 'TWILIO_21610') {
+        await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: number.id, address: stream.customerAddress } },
+          create: { numberId: number.id, address: stream.customerAddress, optedOut: true }, update: { optedOut: true } })
+      }
+    })
+    throw new SmsDomainError(uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_REJECTED')
+  }
+  await prisma.$transaction((tx) => settleSmsProviderStatus(tx, { clientRequestId: input.idempotencyKey,
+    accountSid: response.account_sid, messageSid: response.sid, status: response.status,
+    errorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
+  }))
+  const message = await prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey },
+    select: { id: true, deliveryState: true },
+  })
+  return { messageId: message.id, deliveryState: message.deliveryState }
+}
