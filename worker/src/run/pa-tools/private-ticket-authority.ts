@@ -23,3 +23,12 @@ export const privateTicketAuthorityFor = async (
   if (!authority) throw new Error('Private ticket work authority is no longer live.')
   return authority
 }
+
+export const assertPrivateTicketMoveColumn = async (
+  context: BuiltinToolRuntimeContext, columnId: string,
+): Promise<void> => {
+  const authority = await privateTicketAuthorityFor(context)
+  if (authority && !await context.prisma.boardColumn.findFirst({
+    where: { id: columnId, boardId: authority.boardId }, select: { id: true },
+  })) throw new Error('Column is outside this private ticket work board.')
+}

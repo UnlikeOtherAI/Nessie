@@ -1,5 +1,5 @@
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
-import { privateTicketAuthorityFor } from './private-ticket-authority.js'
+import { assertPrivateTicketMoveColumn, privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { boardColumnDisplayName } from '@nessie/schemas'
 import {
   archiveProjectDoneTasks,
@@ -425,10 +425,7 @@ export const runTicketMoveTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = MoveInput.parse(input)
-  const privateWork = await privateTicketAuthorityFor(context)
-  if (privateWork && !await context.prisma.boardColumn.findFirst({
-    where: { id: args.columnId, boardId: privateWork.boardId }, select: { id: true },
-  })) throw new Error('Column is outside this private ticket work board.')
+  await assertPrivateTicketMoveColumn(context, args.columnId)
   const member = await resolveTicketMember(context)
   await projectTicketFor(context, member, args.ticketId)
   const moved = await moveProjectTaskToColumn(
