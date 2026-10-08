@@ -180,7 +180,7 @@ export const deliverCreatedMessage = async (
   input: DeliverCreatedMessageInput,
 ): Promise<void> => {
   const { actorContext, log, result, thread } = input
-  const { buildChannelRealtimeScopes, messageMemoryCaptureConfig, prisma, realtimeHub } = deps
+  const { buildChannelRealtimeScopes, messageMemoryCaptureConfig, realtimeHub } = deps
   const sourceAuthorUserId = thread.channel.visibility && thread.channel.visibility !== 'public'
     ? originalHumanAuthorId(result.message)
     : null
