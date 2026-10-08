@@ -21,7 +21,8 @@
     "test:agent-store": "node --test --test-concurrency=1 --import tsx \"test/agent-store-*.test.ts\"",
     "test:goals": "node --test --experimental-test-isolation=none --test-concurrency=1 --import tsx test/goal-*.test.ts",
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/board-source-apply.test.ts test/board-source-writeback.test.ts test/board-source-identity.test.ts test/board-source-local-worker.test.ts test/task-event-origin-db.test.ts",
-    "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts"
+    "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
+    "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts"
   },
   "dependencies": {
     "@nessie/agent-mail": "workspace:*",

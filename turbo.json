@@ -233,6 +233,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:ticket-publication": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:ticket-source-work": {
       "dependsOn": ["^build"],
       "cache": false,
