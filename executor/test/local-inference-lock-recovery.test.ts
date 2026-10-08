@@ -1,38 +1,19 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { lstat, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { promisify } from 'node:util'
 import test from 'node:test'
 
 import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js'
-import { assertStateSecurityHelperResponse, type StateSecurityHelper } from '../src/state-security.js'
+import { assertStateSecurityHelperResponse } from '../src/state-security.js'
+import {
+  nativeInferenceSecurityHelper as nativeHelper, verifyInferenceTestState as verify,
+} from './fixtures/local-inference-security.js'
 
 const execute = promisify(execFile)
-const nativeHelper = process.env.NESSIE_TEST_NATIVE_SECURITY_HELPER
-
-/** Windows focused runs supply their built helper; portable runs stage its wire verdict. */
-const verify: StateSecurityHelper = async (command, path) => {
-  if (nativeHelper) {
-    let answer: string
-    try { answer = (await execute(nativeHelper, [command, path], { encoding: 'utf8' })).stdout }
-    catch (error) {
-      const failed = error as NodeJS.ErrnoException & { stdout?: string }
-      if (!failed.stdout) throw error
-      answer = failed.stdout
-    }
-    return assertStateSecurityHelperResponse(answer, path)
-  }
-  if (command === 'secure-directory') await mkdir(path, { recursive: true, mode: 0o700 })
-  try { await lstat(path) }
-  catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
-    assertStateSecurityHelperResponse(JSON.stringify({ code: 'EXECUTOR_STATE_SECURITY_NOT_FOUND' }), path)
-  }
-}
-
 const gate = () => {
   let release!: () => void
   const promise = new Promise<void>((resolve) => { release = resolve })
