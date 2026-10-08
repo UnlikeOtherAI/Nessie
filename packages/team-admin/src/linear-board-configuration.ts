@@ -86,14 +86,7 @@ export const putLinearBoardConfiguration = async (
         if (distinct.size !== input.body.projectRoutes.length) throw new Error('LINEAR_ROUTE_INVALID')
         const claimedBoards = new Set<string>()
         const boardFor = async (requested: PutLinearBoardConfigBody['fallback'], retainedBoardId?: string) => {
-          let boardId = requested.boardId ?? retainedBoardId
-          if (!boardId) {
-            const spare = await tx.board.findFirst({ where: { projectId: requested.projectId,
-              organizationId: input.viewer.organizationId, isDefault: true, managedSourceId: null, archivedAt: null,
-              id: { notIn: [...claimedBoards] } }, select: { id: true } })
-            if (spare && !await tx.task.count({ where: { projectId: requested.projectId,
-              OR: [{ boardId: spare.id }, { boardId: null }] } })) boardId = spare.id
-          }
+          const boardId = requested.boardId ?? retainedBoardId
           if (boardId) {
             const board = await tx.board.findFirst({ where: { id: boardId, projectId: requested.projectId,
               organizationId: input.viewer.organizationId, archivedAt: null },
@@ -109,6 +102,7 @@ export const putLinearBoardConfiguration = async (
             ] } })) {
               throw new Error('LINEAR_DESTINATION_HAS_NATIVE_TICKETS')
             }
+            if (!board.managedSourceId && board.isDefault) throw new Error('LINEAR_DESTINATION_NATIVE_DEFAULT')
             await tx.board.update({ where: { id: board.id }, data: {
               managedSourceId: source.id, name: requested.name, systemNameKey: null,
             } })
