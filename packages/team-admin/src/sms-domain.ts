@@ -40,6 +40,9 @@ export type SmsDomainDeps = {
   quoteAuthority: SmsQuoteAuthority | null
   attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
   endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
+  cancelNumberPayment?: (resourceId: string) => Promise<{
+    state: 'ending' | 'ended' | 'refund_required' | 'recovery_required'
+  }>
   /** Per-request dependency injection seam; production uses the signed API billing client. */
   billingForActor?: (actor: AuthorizedActionContext) => Promise<SmsNumberBilling>
   publicInboundUrl: string

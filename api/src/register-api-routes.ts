@@ -224,6 +224,9 @@ export const registerApiRoutes = (
     prisma: deps.prisma, env: process.env,
     attachNumberBilling: createUoaSmsRuntime()?.attachNumber,
     endNumberBilling: createUoaSmsRuntime()?.endNumber,
+    cancelNumberPayment: createUoaSmsRuntime()
+      ? (resourceId) => createUoaSmsRuntime()!.cancelNumber(resourceId, 'acquisition_unavailable')
+      : undefined,
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
