@@ -56,16 +56,34 @@ try {
   })
   const a = await context.newPage()
   const b = await context.newPage()
+  const pageErrors = []
+  b.on('pageerror', (error) => { pageErrors.push(error.message) })
   a.setDefaultNavigationTimeout(120_000)
   b.setDefaultNavigationTimeout(120_000)
   await a.goto(`${ADMIN_URL}/e2e/session-team-recovery/index.html?tab=a`)
   await b.goto(`${ADMIN_URL}/e2e/session-team-recovery/index.html?tab=b`)
   await a.getByTestId('team-name').getByText(source).waitFor()
   await b.getByTestId('team-name').getByText(source).waitFor()
+  await b.evaluate(() => {
+    window.__teamStorageEvents = 0
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'nessie.admin.token') window.__teamStorageEvents += 1
+    })
+  })
   await a.getByRole('button', { name: 'Switch to KiloMayo' }).click()
   await a.getByTestId('team-name').getByText(successor).waitFor()
   releaseOldRead()
-  await b.getByTestId('team-name').getByText(successor).waitFor({ timeout: 5000 })
+  try {
+    await b.getByTestId('team-name').getByText(successor).waitFor({ timeout: 5000 })
+  } catch (error) {
+    const state = await b.evaluate((successorToken) => ({
+      events: window.__teamStorageEvents,
+      tokenUpdated: localStorage.getItem('nessie.admin.token') === successorToken,
+      text: document.body.innerText,
+    }), jwt(successor))
+    console.error(JSON.stringify({ state, pageErrors }))
+    throw error
+  }
   await b.getByTestId('team-data').getByText(successor).waitFor()
   assert.equal(await b.getByTestId('session-state').innerText(), 'authenticated')
   await b.screenshot({ path: resolve(shots, 'second-tab-reconciled.png'), fullPage: true })
