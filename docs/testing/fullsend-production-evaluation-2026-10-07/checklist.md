@@ -131,7 +131,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   laundry chart probe rendered text bars and a correct cost-per-room table.
   Rich chart widgets and researched values remain separate cases.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
-- [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
+- [x] Create an Excel spreadsheet in Documents with researched values/formulas;
+  Market's three-tab CedarDesk workbook reopens and exports with seven monthly
+  and annual formulas. Its readability correction failed and remains open.
 - [x] Export/reopen a supplied-data spreadsheet and independently reconcile
   formulas and totals in its XLSX and native Excel. Default narrow columns
   clip several headings; researched-data and formatting quality remain open.
@@ -323,9 +325,16 @@ formatted rendering, concise output and downloads still need verification.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
 - [ ] Test the same preference on a different task without repeating the correction.
-- [ ] Repeat in a fresh conversation and identify the actual saved memory used.
+- [x] Explicitly retrieve a preference in a fresh conversation and identify
+  the actual saved memory used: Market run `3f2451df` called `memory_search`
+  and recalled Thought `b628baa9`, then corrected its answer.
+- [ ] Apply that preference spontaneously in a fresh conversation; initial
+  Market run `9aef5ce1` ignored the three-decision limit and had no recall rows.
 - [ ] Repeat across a verified compaction boundary; retain source and scope.
-- [ ] Inspect where saved facts/preferences are visible and editable to the user.
+- [x] Inspect the memory-review doorway; Market's Memories tab says the service
+  is disconnected and does not expose the successfully saved local Thought.
+- [ ] Make the saved preference reachable for review and correction from its
+  owning memory surface; the observed doorway is not a usability pass.
 - [ ] Correct an outdated saved fact and prove later answers use its replacement.
 - [ ] Remove a synthetic saved preference and verify it is no longer recalled.
 - [ ] Verify private feedback stays inside its intended person/agent/team scope.
