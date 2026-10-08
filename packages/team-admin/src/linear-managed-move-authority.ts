@@ -3,7 +3,8 @@ import { projectOwningTeamId } from '@nessie/db'
 import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 import { findAccessibleTask, type AgentTaskActor } from './task-access.js'
-import { resolveProjectAccess, type ProjectViewer } from './project-structure.js'
+import type { ProjectViewer } from './project-structure.js'
+import { canModifyProject } from './resource-authority.js'
 
 export type ManagedTaskMoveActor = {
   actorId: string | null; agentId?: string | null; unattended?: boolean;
@@ -37,8 +38,8 @@ export const authorizeManagedTaskMove = async (
     }
     const viewer: ProjectViewer = { organizationId: input.organizationId, teamId, userId: input.actorId,
       isOrganizationAdmin: isAdminRole(live.kind === 'uoa' ? live.organizationRole : member!.role) }
-    if (await resolveProjectAccess(tx, viewer, input.projectId) !== 'full'
-      || await resolveProjectAccess(tx, viewer, input.displayProjectId) !== 'full'
+    if (!await canModifyProject(tx, viewer, input.projectId)
+      || !await canModifyProject(tx, viewer, input.displayProjectId)
       || !await findAccessibleTask(prisma, viewer, input.taskId)) return null
     return viewer
   }
@@ -53,10 +54,10 @@ export const authorizeManagedTaskMove = async (
   if (agent.visibility === 'private') {
     const run = await tx.run.findUnique({ where: { id: input.origin.runId },
       select: { threadId: true, ticketWorkId: true } })
-    const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
+    const authority = run?.ticketWorkId ? await resolvePrivateTicketWorkAuthority(prisma, {
       organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
       threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
-    })
+    }) : null
     return authority?.boardId === input.boardId ? viewer : null
   }
   return await findAccessibleTask(prisma, viewer, input.taskId) ? viewer : null
