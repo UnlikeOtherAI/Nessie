@@ -12,14 +12,16 @@ import type { SmsAdministrationContext } from './sms-administration-context.js'
 
 export const registerSmsAdministrationReads = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps, sms } = context
-  const teamNames = async (request: Parameters<typeof deps.requireActorContext>[0], reply: FastifyReply) => {
+  const teamNames = async (request: Parameters<typeof deps.requireActorContext>[0],
+    reply: FastifyReply, selectedTeamId?: string) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return []
     const org = await deps.prisma.organization.findUniqueOrThrow({ where: { id: actor.tenant.organizationId },
       select: { externalOrgId: true } })
     const refs = await deps.prisma.team.findMany({ where: org.externalOrgId ? {
+      ...(selectedTeamId ? { id: selectedTeamId } : {}),
       externalOrgId: org.externalOrgId, externalTeamId: { not: null },
-    } : { project: { organizationId: actor.tenant.organizationId } },
+    } : { ...(selectedTeamId ? { id: selectedTeamId } : {}), project: { organizationId: actor.tenant.organizationId } },
     select: { id: true, name: true, externalTeamId: true } })
     const result: { id: string; name: string }[] = []
     for (const team of refs) {
@@ -54,28 +56,41 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     return operation(reply, async (runtime) => {
       const permissions = await resolveSelectedTeamManagement(deps.prisma, actor)
       const directory = await readSmsDirectory(runtime, await createSmsActor(deps, actor),
-        (await teamNames(request, reply)).filter((team) => team.id === params.teamId), params.teamId)
+        await teamNames(request, reply, params.teamId), params.teamId)
       return { ...directory, numbers: directory.numbers.map((number) => ({ ...number,
         canManage: permissions.canManageTeam && permissions.isTeamMember && permissions.teamId === params.teamId,
       })) }
     })
   })
+  const countrySource = (country: string) => `https://www.twilio.com/guidelines/${country.toLowerCase()}/regulatory`
   app.get('/api/sms/countries', async (request, reply) => {
     if (!await admit(request, reply)) return reply
+    return operation(reply, async (runtime) => (await smsMobileCountries(runtime.provider)).map((country) => ({
+      ...country, state: 'unknown', reason: 'Select the country to verify current business requirements',
+      source: countrySource(country.country), checkedAt: new Date().toISOString(), applicationId: null,
+        requirements: [],
+    })))
+  })
+  app.get('/api/sms/countries/:country', async (request, reply) => {
+    if (!await admit(request, reply)) return reply
+    const params = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/) }).strict(), request.params, reply, 'params')
+    if (!params) return reply
     return operation(reply, async (runtime) => {
-      const result = []
-      for (const country of await smsMobileCountries(runtime.provider)) {
-        let requirements: ReturnType<typeof smsRegulatoryRequirements>['requirements'] = []
-        let state = 'unknown'
-        try {
-          const regulations = await smsRegulations(runtime.provider, country.country)
-          if (regulations.length === 1) { requirements = smsRegulatoryRequirements(regulations[0]!).requirements; state = 'application' }
-          else if (!regulations.length && await runtime.noBundleRequired(country.country)) state = 'ready'
-        } catch { state = 'unavailable' }
-        result.push({ ...country, state, reason: '', source: 'Twilio', checkedAt: new Date().toISOString(),
-          applicationId: null, requirements })
-      }
-      return result
+      const country = (await smsMobileCountries(runtime.provider)).find((item) => item.country === params.country)
+      if (!country) throw new SmsDomainError('NOT_FOUND', 404)
+      let requirements: ReturnType<typeof smsRegulatoryRequirements>['requirements'] = []
+      let state = 'unknown'
+      try {
+        const regulations = await smsRegulations(runtime.provider, country.country)
+        if (regulations.length === 1) {
+          requirements = smsRegulatoryRequirements(regulations[0]!).requirements
+          state = 'application'
+        } else if (!regulations.length && await runtime.noBundleRequired(country.country)) state = 'ready'
+      } catch { state = 'unavailable' }
+      return { ...country, state, reason: state === 'application' ? 'Complete the current business requirements'
+        : state === 'ready' ? 'No regulatory bundle required under a verified provider rule'
+          : 'Current requirements could not be established', source: countrySource(country.country),
+      checkedAt: new Date().toISOString(), applicationId: null, requirements }
     })
   })
   app.get('/api/sms/applications/:id/inventory', async (request, reply) => {
@@ -91,7 +106,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
       if (runtime.quoteAuthority) {
         try { quotes = await smsCustomerQuotes({ provider: runtime.provider, authority: runtime.quoteAuthority,
-          organizationId: actor.organizationId, country: application.country }) } catch { /* Honest quotation unavailable. */ }
+          organizationId: actor.organizationId, country: application.country })
+        } catch { /* Honest quotation unavailable. */ }
       }
       return { numbers, monthlyQuote: quotes.find((quote) => quote.direction === 'monthly') ?? null,
         messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'), quotation: quotes.length ? 'available' : 'unavailable' }

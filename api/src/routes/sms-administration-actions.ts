@@ -51,7 +51,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   app.post('/api/sms/applications/:id/addresses', async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(z.object({ idempotencyKey: z.string().uuid(), customerName: z.string(), street: z.string(),
-      city: z.string(), region: z.string(), postalCode: z.string(), country: z.string() }).strict(), request.body, reply)
+      city: z.string(), region: z.string(), postalCode: z.string(), country: z.string() }).strict(),
+        request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, async (sms) => {
       const application = await sms.prisma.smsApplication.findFirst({ where: {
@@ -59,7 +60,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       } })
       if (!application) throw new SmsDomainError('NOT_FOUND', 404)
       const { idempotencyKey, ...details } = body
-      const address = await createSmsLegalAddress(sms, actor, { businessId: application.businessId, idempotencyKey, details })
+      const address = await createSmsLegalAddress(sms, actor, { businessId: application.businessId,
+        idempotencyKey, details })
       return { id: address.id, operationId: address.operationId, state: address.state }
     })
   })
@@ -76,13 +78,15 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     const body = parseInput(Revision.extend({ name: z.string(), description: z.string(),
       teamId: z.string().uuid().nullable() }).strict(), request.body, reply)
     if (!actor || !params || !body) return reply
-    return operation(reply, async (sms) => ({ id: (await allocateSmsNumber(sms, actor, { ...body, numberId: params.id })).id }))
+    return operation(reply, async (sms) => ({ id: (await allocateSmsNumber(sms, actor, { ...body,
+      numberId: params.id })).id }))
   })
   app.post('/api/sms/numbers/:id/pause', async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(Revision.extend({ paused: z.boolean() }).strict(), request.body, reply)
     if (!actor || !params || !body) return reply
-    return operation(reply, async (sms) => ({ id: (await pauseSmsNumber(sms, actor, { ...body, numberId: params.id })).id }))
+    return operation(reply, async (sms) => ({ id: (await pauseSmsNumber(sms, actor, { ...body,
+      numberId: params.id })).id }))
   })
   for (const action of ['release', 'routing'] as const) app.post(`/api/sms/numbers/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
@@ -103,7 +107,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
       if (persisted.kind === 'routing') return action === 'resume' ? resumeSmsNumberRouting(sms, actor, persisted.id)
         : reconcileSmsNumberRouting(sms, actor, persisted.id)
       if (action === 'resume') throw new SmsDomainError('RESUME_UNAVAILABLE')
-      if (persisted.kind === 'purchase') return { state: await reconcileSmsAcquisition(sms, actor, persisted.id) }
+      if (persisted.kind === 'acquire') return { state: await reconcileSmsAcquisition(sms, actor, persisted.id) }
       if (persisted.kind === 'release') return { state: await reconcileSmsRelease(sms, actor, persisted.id) }
       if (persisted.kind === 'address') {
         const address = await sms.prisma.smsAddress.findUniqueOrThrow({ where: { operationId: persisted.id } })

@@ -99,10 +99,12 @@ export const setCommsEndpointAgentAccess = async (
     /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
     authorize?: (tx: Prisma.TransactionClient, endpoint: { id: string; teamId: string }) => Promise<boolean>
     replaceResponder?: boolean
+    beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
   try {
     return await prisma.$transaction(async (tx) => {
+      await input.beforeEndpointLock?.(tx)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
       const endpoint = await tx.commsEndpoint.findFirst({
         where: { id: input.endpointId, organizationId: input.organizationId },
@@ -114,6 +116,21 @@ export const setCommsEndpointAgentAccess = async (
       if (!endpoint) throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
       if (input.authorize && !await input.authorize(tx, endpoint)) {
         throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+      }
+      if (endpoint.provider === 'sms' && input.replaceResponder) {
+        const prior = await tx.commsEndpointAgentAccess.findMany({ where: {
+          endpointId: endpoint.id, ...(input.mode === null ? {} : { agentId: { not: input.agentId } }),
+        } })
+        for (const row of prior) {
+          await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
+          await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
+          await recordAccessChange(tx, { organizationId: input.organizationId, endpointId: endpoint.id,
+            actorUserId: input.actorUserId, agentId: row.agentId, from: row.mode, to: null })
+        }
+        if (input.mode === null) {
+          await advanceCommsEndpointFences(tx, endpoint.id)
+          return { agentId: input.agentId, mode: null }
+        }
       }
       const key = { endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId } }
       const existing = await tx.commsEndpointAgentAccess.findUnique({ where: key, select: { mode: true } })

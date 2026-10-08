@@ -28,7 +28,8 @@ export const resolveSelectedTeamManagement = async (
       const org = uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'org', context.role, NESSIE_ORGANIZATION_MANAGE_CAPABILITY)
       const teamAdmin = !!team.externalTeamId && uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'team',
         context.teamRoles[team.externalTeamId], 'teams.manage')
-      return { teamId, canManageOrganization: org, canManageTeam: org || teamAdmin, isTeamMember: !!team.externalTeamId && !!context.teamRoles[team.externalTeamId] }
+      return { teamId, canManageOrganization: org, canManageTeam: org || teamAdmin,
+        isTeamMember: !!team.externalTeamId && !!context.teamRoles[team.externalTeamId] }
     }
     const [orgRole, teamRole] = await Promise.all([
       prisma.organizationMember.findFirst({ where: { organizationId, userId: actor.actor.actorId,
@@ -36,6 +37,7 @@ export const resolveSelectedTeamManagement = async (
       prisma.teamMember.findFirst({ where: { teamId, userId: actor.actor.actorId }, select: { role: true } }),
     ])
     const org = isAdminRole(orgRole?.role)
-    return { teamId, canManageOrganization: org, canManageTeam: org || isAdminRole(teamRole?.role), isTeamMember: teamRole !== null }
+    return { teamId, canManageOrganization: org, canManageTeam: org || isAdminRole(teamRole?.role),
+      isTeamMember: teamRole !== null }
   }
 

@@ -139,3 +139,25 @@ Legal evidence is stored through FileService as an Attachment reference. Its gen
 Official source checked 2026-10-08: https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-resource documents country discovery and subresource_uris. This establishes offered Mobile types only, never stock or approval. https://www.twilio.com/docs/phone-numbers/regulatory/api/item-assignments documents account_sid/bundle_sid/object_sid and BV receipts. https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles documents callback AccountSID/BundleSID/Status; application callbacks still require authoritative reads before state transitions.
 
 Verification at a249acb77 on Minis: focused ESLint passed; Turbo test:sms passed 23 tests, zero skips, with dedicated migrated sms_sol_20261008 PostgreSQL. API/worker typecheck and worker build remain pending at this checkpoint; newer route/evidence work has not yet passed its gate.
+
+The actual API evaluation seam is `api/test/sms-api-fixture.ts --serve`, with
+explicit fixture API/admin ports and the dedicated migrated test database. It
+uses buildApp, registered sessions, normal authorization, durable services and
+PostgreSQL; only fixed-host Twilio transport is injected. Ephemeral browser auth
+metadata and uploaded bytes live under ~/.nessie/testing/sms-production-sol,
+outside the checkout. It never sends real provider requests. The API test:sms
+Turbo task exercises configured-but-unquoted management, live local permission
+revocation, draft/save validation and exact signed webhook form fields.
+
+Initial country discovery returns offered Mobile countries without worldwide
+regulation reads. `/api/sms/countries/:country` verifies selected-country live
+requirements and returns the shared eligibility DTO. Unknown remains unknown.
+Org directory excludes responsible-agent details; selected-team reads resolve
+only that team's name. SMS responsible-agent replacement/clear is one shared
+role-writer transaction under number then endpoint locks, advances the number
+revision and rejects stale revisions, including on_request assignments.
+
+The a249 worker closure failed before build: installed private @deep/agent lacks
+managed-context exports expected by existing worker code; the owned SMS label
+mapping is corrected in this checkpoint. This remains under installation
+investigation. No fake exports or unrelated context changes are introduced.
