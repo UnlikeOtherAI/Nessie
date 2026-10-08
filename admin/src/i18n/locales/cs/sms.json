@@ -235,5 +235,6 @@
     "numbers": "The organisation owns the inventory and allocates a number to a team. Teams choose the responsible agent. Approval, allocation and messaging readiness are separate steps.",
     "wizard": "Choose the business, then the number country. Use a matching approved application or submit a new one with the required evidence. Numbers are selected only when the relevant approval is ready.",
     "team": "Only the selected team’s numbers and agents appear here. Automatic replies are optional; a team member can take over a conversation in Clients."
-  }
+  },
+  "segmentEstimate": "{{segments}} estimated SMS segments · {{encoding}} · before Smart Encoding; final charges may differ."
 }

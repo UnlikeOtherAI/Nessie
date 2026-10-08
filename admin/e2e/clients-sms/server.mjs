@@ -66,7 +66,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         me.user.superAdmin = false
         return me
       }
-      if (path === '/api/auth/refresh' || path === '/api/auth/context') {
+      if (path === '/api/auth/refresh' || path === '/api/auth/switch-context') {
         if (body.teamId) {
           if (!sms.state.teams.some((row) => row.id === body.teamId)) throw new Error('Unknown team.')
           session.teamId = body.teamId
