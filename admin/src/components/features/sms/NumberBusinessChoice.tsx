@@ -33,7 +33,10 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
     && (row.businessId === businessId || (businessId === 'new' && row.id === applicationId)))
   const application = matching.find((row) => row.status === 'approved') ?? matching[0]
   const isNew = businessId === 'new' || Boolean(business && !business.name)
-  const pending = application && ['pending', 'reviewing'].includes(application.status)
+  const pending = application && ['pending', 'reviewing', 'provisional', 'expired'].includes(application.status)
+  const explanation = application?.status === 'expired' ? 'approvalExpired'
+    : application?.status === 'approved' ? 'reuseApproval' : pending ? 'resumePending'
+      : application ? 'resumeDraft' : 'businessNeedsApplication'
   const start = () => {
     if (application) {
       const step = application.status === 'approved' ? 'chooseNumber' : pending ? 'review' : 'requirements'
@@ -55,8 +58,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
       : business && <>
         <p className="font-medium">{business.name}</p>
         {application && <div><SmsStatus status={application.status} /></div>}
-        <p>{t(application?.status === 'approved' ? 'reuseApproval' : pending ? 'resumePending'
-          : application ? 'resumeDraft' : 'businessNeedsApplication', { country: smsCountryName(country, i18n.resolvedLanguage) })}</p>
+        <p>{t(explanation, { country: smsCountryName(country, i18n.resolvedLanguage) })}</p>
       </>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     {!choosing && active.length > 0 && <div><button type="button" className="admin-button admin-button-secondary"

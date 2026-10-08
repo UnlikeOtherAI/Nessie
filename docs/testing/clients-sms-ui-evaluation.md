@@ -706,3 +706,8 @@ Bundle creation. It starts from the business contact explicitly provided in the
 application, never the SSO profile, and is editable before submission. The
 submission carries a stable request key so a retry of the same reviewed data
 does not create another application at the provider.
+
+Expired approvals remain read-only. The UI explicitly identifies the unsupported
+renewal step and offers a provider status refresh; it never calls an expired
+approval pending or presents a form the API cannot save. Automated renewal and
+bundle replacement remain outside the currently verified provider capability.

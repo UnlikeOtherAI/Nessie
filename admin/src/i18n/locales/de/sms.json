@@ -1,4 +1,5 @@
 {
+  "approvalExpired": "Diese Genehmigung ist abgelaufen. Eine Verlängerung wird in Nessie noch nicht unterstützt. Prüfen Sie nach der Verlängerung bei Twilio hier den Status, bevor Sie eine weitere Nummer hinzufügen.",
   "applicationContactEmail": "Kontakt-E-Mail für den Antrag",
   "applicationContactEmailHelp": "Twilio sendet Statusmeldungen zu diesem Antrag an diese Adresse.",
   "business": "Unternehmen",
