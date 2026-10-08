@@ -307,5 +307,24 @@
     "none": "Keine Adresse erforderlich.",
     "local": "Eine Adresse im Land der Nummer ist erforderlich.",
     "foreign": "Eine Adresse außerhalb des Landes der Nummer ist erforderlich."
+  },
+  "prepaidMessages": "SMS werden mit vorausbezahltem Guthaben des zugewiesenen Teams bezahlt. Laden Sie vor dem Senden Guthaben auf. Längere Texte können aus mehreren kostenpflichtigen SMS-Segmenten bestehen.",
+  "payment": {
+    "title": "Diese Nummer bezahlen",
+    "next": "Weiter zur Zahlung",
+    "pay": "Sichere Zahlung öffnen",
+    "continue": "Nummer fertig hinzufügen",
+    "acquired": "Die Nummer wurde hinzugefügt. Sie können sie jetzt einem Team zuweisen.",
+    "states": {
+      "payment_required": "Bezahlen Sie die monatliche Gebühr, um diese Nummer hinzuzufügen. Die sichere Zahlungsseite zeigt den Endbetrag vor Ihrer Bestätigung.",
+      "payment_pending": "Ihre Zahlung wird verarbeitet. Prüfen Sie den Status in Kürze erneut; eine weitere Zahlung ist nicht nötig.",
+      "paid": "Zahlung bestätigt. Fahren Sie fort, um die gewählte Nummer hinzuzufügen.",
+      "active": "Die monatliche Zahlung ist aktiv. Die Einrichtung der Nummer wird bestätigt.",
+      "ending": "Die Kündigung wird verarbeitet.",
+      "ended": "Die monatliche Zahlung wurde beendet.",
+      "recovery_required": "Für diese Nummer ist Hilfe bei der Abrechnung nötig. Prüfen Sie den Status, bevor Sie erneut bezahlen.",
+      "refund_required": "Die gewählte Nummer konnte nicht hinzugefügt werden. Vor einem weiteren Versuch muss die Kündigung oder Rückerstattung bestätigt werden.",
+      "unavailable": "Der Zahlungsstatus ist nicht verfügbar. Prüfen Sie ihn erneut, bevor Sie fortfahren."
+    }
   }
 }

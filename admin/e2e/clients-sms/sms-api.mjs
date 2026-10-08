@@ -24,6 +24,12 @@ export const createSmsApi = () => {
   const inquiries = new Map()
   const calls = []
   let fault = null
+  let requiresPayment = false
+  const payments = new Map()
+  const paymentResult = (number) => ({ id: number.id, operationId: number.operation.id,
+    state: number.operation.state, paymentState: payments.get(number.operation.id),
+    checkoutUrl: payments.get(number.operation.id) === 'payment_required'
+      ? 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture' : null })
   const numberById = (id) => {
     const number = state.numbers.find((row) => row.id === id)
     if (!number) throw error('Number unavailable.', 404)
@@ -82,6 +88,15 @@ export const createSmsApi = () => {
     if (resource === 'operations') {
       const number = state.numbers.find((row) => row.operation?.id === id)
       if (number) {
+        if (payments.has(id)) {
+          if (operation === 'payment-status') return paymentResult(number)
+          if (operation === 'continue') {
+            if (payments.get(id) !== 'paid') throw error('Payment has not been confirmed.', 409)
+            number.operation.state = 'succeeded'
+            payments.set(id, 'active')
+            return paymentResult(number)
+          }
+        }
         if (operation === 'resume') { number.operation = null; number.routingReady = true }
         number.revision += 1
         return { id: number.id }
@@ -153,7 +168,11 @@ export const createSmsApi = () => {
           messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment)], quotation: 'available' }
       }
       if (operation === 'purchase') {
-        if (purchases.has(body.idempotencyKey)) return { id: purchases.get(body.idempotencyKey) }
+        if (purchases.has(body.idempotencyKey)) {
+          const existing = numberById(purchases.get(body.idempotencyKey))
+          return existing.operation && payments.has(existing.operation.id)
+            ? paymentResult(existing) : { id: existing.id }
+        }
         if (application.status !== 'approved') throw error('Approval required.', 409)
         const inventory = await handle({ path: path.replace('/purchase', '/inventory'), method: 'GET', teamId, role, origin })
         if (!inventory.numbers.some((row) => row.number === body.number)
@@ -168,6 +187,11 @@ export const createSmsApi = () => {
           automaticReplies: false, status: 'setup', serviceNumbers: [body.number], serviceName: body.name + ' messages' })
         state.numbers.push(number)
         purchases.set(body.idempotencyKey, number.id)
+        if (requiresPayment) {
+          number.operation = { id: randomUUID(), kind: 'acquire', state: 'awaiting_payment' }
+          payments.set(number.operation.id, 'payment_required')
+          return paymentResult(number)
+        }
         return { id: number.id }
       }
       if (operation === 'refresh') {
@@ -247,7 +271,8 @@ export const createSmsApi = () => {
   }
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
-      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null
+      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear(); fault = null
+      requiresPayment = scenario === 'payment'
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
         application.requirements.find((row) => row.key === 'registration').documentTypes[0].fields = [
@@ -283,6 +308,10 @@ export const createSmsApi = () => {
       application.revision += 1
     },
     failNext: (message) => { fault = message },
+    paymentEvent: (id, status) => {
+      if (!payments.has(id)) throw error('Payment unavailable.', 404)
+      payments.set(id, status)
+    },
     providerEvent: (id, status) => {
       const application = applicationById(id)
       application.status = status; application.revision += 1

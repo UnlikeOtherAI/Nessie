@@ -24,7 +24,8 @@ export const NumberSettings = ({ number, teams }: {
   const [releaseKey] = useState(() => crypto.randomUUID())
   const [routingKey] = useState(() => crypto.randomUUID())
   const busy = action.isPending || Boolean(number.operation
-    && ['pending', 'dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
+    && ['pending', 'dispatching', 'uncertain', 'reserved', 'awaiting_payment',
+      'acquisition_billing_pending', 'released_billing_pending'].includes(number.operation.state))
   const save = () => action.mutate({ path: 'numbers/' + number.id + '/settings', body: {
     name, description, teamId: teamId || null, revision: number.revision,
   } }, { onSuccess: () => setConfirm(null) })

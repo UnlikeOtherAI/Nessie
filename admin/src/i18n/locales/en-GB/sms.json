@@ -307,5 +307,24 @@
     "none": "No address is required.",
     "local": "An address in the number’s country is required.",
     "foreign": "An address outside the number’s country is required."
+  },
+  "prepaidMessages": "Texts use prepaid credits from the assigned team. Add credit before sending. Longer texts may use several charged SMS segments.",
+  "payment": {
+    "title": "Pay for this number",
+    "next": "Continue to payment",
+    "pay": "Open secure payment",
+    "continue": "Finish adding number",
+    "acquired": "The number has been added. You can now assign it to a team.",
+    "states": {
+      "payment_required": "Pay the monthly charge to add this number. The secure payment page shows the final amount before you confirm.",
+      "payment_pending": "Your payment is being processed. Check again shortly; this does not require another payment.",
+      "paid": "Payment confirmed. Continue to add the selected number.",
+      "active": "The monthly payment is active. Number setup is being confirmed.",
+      "ending": "Cancellation is being processed.",
+      "ended": "The monthly payment has ended.",
+      "recovery_required": "This number needs billing assistance. Check its status before making another payment.",
+      "refund_required": "The selected number could not be added. Cancellation or refund needs to be confirmed before you try again.",
+      "unavailable": "Payment status is unavailable. Check again before continuing."
+    }
   }
 }

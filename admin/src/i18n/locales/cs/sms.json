@@ -307,5 +307,24 @@
     "none": "Adresa není vyžadována.",
     "local": "Je vyžadována adresa v zemi čísla.",
     "foreign": "Je vyžadována adresa mimo zemi čísla."
+  },
+  "prepaidMessages": "SMS se hradí z předplacených kreditů přiděleného týmu. Před odesíláním doplňte kredit. Delší zprávy mohou mít několik zpoplatněných SMS částí.",
+  "payment": {
+    "title": "Platba za číslo",
+    "next": "Pokračovat k platbě",
+    "pay": "Otevřít zabezpečenou platbu",
+    "continue": "Dokončit přidání čísla",
+    "acquired": "Číslo bylo přidáno. Nyní ho můžete přidělit týmu.",
+    "states": {
+      "payment_required": "Pro přidání čísla uhraďte měsíční poplatek. Na zabezpečené platební stránce uvidíte konečnou částku před potvrzením.",
+      "payment_pending": "Platba se zpracovává. Za chvíli zkontrolujte stav; další platba není potřeba.",
+      "paid": "Platba byla potvrzena. Pokračujte a přidejte vybrané číslo.",
+      "active": "Měsíční platba je aktivní. Čekáme na potvrzení nastavení čísla.",
+      "ending": "Zrušení se zpracovává.",
+      "ended": "Měsíční platba byla ukončena.",
+      "recovery_required": "U tohoto čísla je potřeba vyřešit fakturaci. Před další platbou zkontrolujte stav.",
+      "refund_required": "Vybrané číslo se nepodařilo přidat. Před dalším pokusem musí být potvrzeno zrušení nebo vrácení platby.",
+      "unavailable": "Stav platby není dostupný. Před pokračováním ho znovu zkontrolujte."
+    }
   }
 }

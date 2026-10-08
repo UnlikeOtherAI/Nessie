@@ -60,6 +60,7 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
       disabled={!agentId || !number.canManage} onChange={(event) => setAutomaticReplies(event.target.checked)} />
       {t('automaticReplies')}</label>
     <p className="text-sm text-[color:var(--tx2)]">{t('automaticRepliesExplanation')}</p>
+    <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
