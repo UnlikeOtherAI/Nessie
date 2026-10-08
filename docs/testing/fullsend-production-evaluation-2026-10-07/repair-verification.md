@@ -37,7 +37,10 @@ Water PR [#203](https://github.com/UnlikeOtherAI/water/pull/203) merged at
 passed all four shards. The earlier run reported an uncaught database termination
 despite passing assertions. A demonstrated reader-process teardown ordering gap
 was repaired and its five lifecycle tests passed on Minis; the original error's
-cause remains unproven. Normal Deploy `37709067417` is running.
+cause remains unproven. Normal Deploy `37709067417` succeeded. Root verified
+the public API health response, running container and deployed stage-source hash.
+The deployed checkout has no Git metadata and its image uses a local tag; an
+independent image revision-label check was unavailable.
 
 Final backend source gates on Minis passed: Nessie worker 101/101, API 30/30,
 runtime 99/99 and 96 build/lint/typecheck tasks; Ledger 31/31 and static gates;
@@ -215,11 +218,32 @@ The Advanced Working context option was changed to Agent managed for Market
 Scout and the UI confirmed All changes saved. Continuation message
 `5243e771-213b-466c-a950-934469fcb738` then failed as run
 `ff3cbf01-5fab-41a7-af73-3a85321bd90a`, before tools, with `Duplicate block
-id or inconsistent context scope`. Its run row still shows the initial Standard
-value; that does not alone prove the saved setting was ignored. Source diagnosis
-is assigned separately, preserving scope validation and protected assignments.
-No successful managed continuation, preference save or cross-conversation recall
-is claimed from this attempt.
+id or inconsistent context scope`. The Standard value correctly inherits the
+existing work root's frozen settings. Production metadata shows eight new group
+IDs collide with carried parent blocks; this is not a saved-setting hydration
+failure. Sol is testing a physical-context namespace repair while retaining
+inherited IDs, protected assignments and the original root budget. No successful
+continuation is claimed from this attempt.
+
+A separate preference request in conversation
+`cd32f18f-7afd-4845-becf-dbd285c15583` completed as
+`fc139748-358f-4323-a809-c3c1b96c071d` with Agent-managed context. It saved
+Thought `b628baa9-0ce9-438c-8bd1-11c5a10459d8`, user audience within the selected
+FullSend team: five comparison rows, three decisions, readable sheets and
+preserved uncertainty. The Memories page nevertheless reports the memory
+service disconnected and its agent switch off, and does not expose this local
+Thought. The visibility/review requirement remains open.
+
+Fresh conversation `0a5493d8-c53c-41cf-98a3-66afa8b09a6f` asked for a fictional
+coffee-supplier meeting comparison without restating that preference. Run
+`9aef5ce1-aefe-4aea-8480-2c18065b57ab` completed with Agent-managed context
+and no tools, but supplied four decisions. There were no recall rows for the
+saved Thought. It also misstated the per-person difference between GBP90 and
+GBP110 for 18 people as GBP2.61 (correct: about GBP1.11), and contradicted itself
+about which quotes were complete. This fails spontaneous cross-conversation
+preference application and factual consistency. A natural correction asking it
+to check its saved preference and arithmetic is pending; saving alone is not
+a learning pass.
 
 Reminder testing also identified an existing local-mode isolation gap:
 `Team.projectId` is not unique, local `createTeamForUser` can bind two teams
