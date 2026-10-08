@@ -56,6 +56,10 @@ dbTest('unrelated fresh owner-home turn recalls explicit preference while learni
   assert.equal(receipt.outputAudienceId, f.user.id)
   assert.equal(receipt.queryText, 'An unrelated arithmetic question')
   assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: f.agent.id } })).memoryEnabled, false)
+  const context = buildMemoryContext(result.memories)!
+  console.log(JSON.stringify({ fixture: 'representative-explicit-personal-context', records: 1,
+    utf8Bytes: Buffer.byteLength(context), utf16Units: context.length,
+    estimatedTokens: estimateMessagesTokens([{ role: 'user', content: context }]) }))
 }))
 
 dbTest('keyed preference recall excludes background, foreign/sibling-team, delegated, shared and protected-write runs', () => fixture(async (f, prisma, pool) => {
