@@ -168,6 +168,7 @@ export const registerTicketWorkRoutes = (app: FastifyInstance, deps: RouteDeps):
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
       // The message route's own gate reads this request's verified role too.
       isOrganizationAdmin: isAdminActor(actorContext),
     })
