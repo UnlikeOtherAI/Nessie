@@ -1,0 +1,114 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
+import {
+  isKnowledgeAncestorPath,
+  knowledgeDocumentPath,
+  readKnowledgeDocumentPath,
+} from '../../../navigation/knowledge-document-path'
+import type { KnowledgeNavigation } from './useKnowledgeNavigation'
+
+/** The Finder and the router share one drill path, including its open document. */
+export const useKnowledgeDocumentRoute = (
+  navigation: KnowledgeNavigation,
+  pages: KnowledgePageRecord[],
+) => {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const live = useRef({ location, navigate, navigation, pages })
+  live.current = { location, navigate, navigation, pages }
+  const restored = useRef<string | null>(null)
+
+  const write = useCallback((path: string[], spaceId?: string, replace = false) => {
+    const current = live.current
+    const space = spaceId ?? current.navigation.selectedSpaceId
+    if (!space) return
+    // Agent detail embeds keep their own tab; the full Docs surface owns URLs.
+    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) return
+    const ownerPath = current.location.pathname.startsWith('/knowledge-base/agents/')
+      && current.navigation.selectedSpaceId !== space ? '/knowledge-base' : current.location.pathname
+    const pathname = knowledgeDocumentPath(ownerPath, space, path)
+    const search = new URLSearchParams(current.location.search)
+    for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
+    const query = search.toString()
+    if (pathname === current.location.pathname && (query ? `?${query}` : '') === current.location.search) return
+    const currentPath = readKnowledgeDocumentPath(current.location.pathname)
+    // Finder's staged panes share a registry screen, so route Back cannot infer
+    // a folder parent. Closing to an ancestor replaces this detail's entry.
+    // A cold document link also has no known predecessor to pop safely.
+    const backToAncestor = currentPath && space === current.navigation.selectedSpaceId
+      && isKnowledgeAncestorPath(currentPath, path)
+    void current.navigate({ pathname, search: query }, { replace: replace || Boolean(backToAncestor) })
+  }, [])
+
+  useEffect(() => {
+    const legacyFolder = new URLSearchParams(location.search).get('folder')
+    const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
+    if (!routePath) return
+    const last = routePath.at(-1)
+    const target = pages.find((page) => page.id === last)
+    if (!target || target.spaceId !== navigation.selectedSpaceId) return
+    // Resolve current parents from entitled data: a saved link survives a move.
+    const byId = new Map(pages.map((page) => [page.id, page]))
+    const path: string[] = []
+    const visited = new Set<string>()
+    let page: KnowledgePageRecord | undefined = target
+    while (page && !visited.has(page.id)) {
+      visited.add(page.id)
+      path.unshift(page.id)
+      page = page.parentPageId ? byId.get(page.parentPageId) : undefined
+    }
+    // A move updates the entitled listing without changing the address first.
+    // Include the resolved ancestry so that move corrects the saved URL too.
+    const restorationKey = `${location.pathname}:${legacyFolder ?? ''}:${path.join('/')}`
+    if (restored.current === restorationKey) return
+    restored.current = restorationKey
+    if (target.kind === 'folder') navigation.browseTo(path)
+    else navigation.openPagePath(path)
+    if (legacyFolder || path.join('/') !== routePath.join('/')) write(path, target.spaceId, true)
+  }, [location.pathname, location.search, navigation, pages, write])
+
+  // Browser Back to the space is a real close, even though the provider lives on.
+  useEffect(() => {
+    if (readKnowledgeDocumentPath(location.pathname) || new URLSearchParams(location.search).has('folder')) return
+    if (restored.current !== null) live.current.navigation.browseTo([])
+    restored.current = null
+  }, [location.pathname, location.search])
+
+  const browseTo = useCallback((path: string[]) => {
+    live.current.navigation.browseTo(path)
+    write(path)
+  }, [write])
+  const selectSpace = useCallback((spaceId: string) => {
+    live.current.navigation.selectSpace(spaceId)
+    write([], spaceId)
+  }, [write])
+  const openPagePath = useCallback((path: string[]) => {
+    live.current.navigation.openPagePath(path)
+    write(path)
+  }, [write])
+  const openPageDeepLink = useCallback((input: { pageId: string; spaceId: string; replace?: boolean }) => {
+    const current = live.current
+    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) {
+      current.navigation.openPageDeepLink(input)
+      return
+    }
+    // Restore the entitled ancestry before opening the reader. Opening just
+    // the leaf first would let its later folder stages cover it on phones.
+    if (current.navigation.selectedSpaceId !== input.spaceId || current.navigation.activeProductView) {
+      current.navigation.selectSpace(input.spaceId)
+    }
+    write([input.pageId], input.spaceId, input.replace ?? false)
+  }, [write])
+  const openRootPage = useCallback((id: string) => openPagePath([id]), [openPagePath])
+  const drillTo = useCallback((depth: number, id: string) => {
+    openPagePath([...live.current.navigation.readPagePath().slice(0, depth + 1), id])
+  }, [openPagePath])
+  const popTo = useCallback((depth: number) => {
+    const path = live.current.navigation.readPagePath().slice(0, depth)
+    const target = live.current.pages.find((page) => page.id === path.at(-1))
+    if (target && target.kind !== 'folder') openPagePath(path)
+    else browseTo(path)
+  }, [browseTo, openPagePath])
+  return { browseTo, drillTo, openPageDeepLink, openPagePath, openRootPage, popTo, selectSpace }
+}

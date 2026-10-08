@@ -78,7 +78,7 @@ test('archiving a page uses the existing endpoint and returns to its parent', ()
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(hooks, /apiClient\.delete<KnowledgePageRecord>/)
   assert.match(mutations, /const nextPath = pageIndex >= 0 \? currentPath\.slice\(0, pageIndex\) : \[\]/)
-  assert.match(mutations, /setOpenPageId\(nextPath\.at\(-1\)\)/)
+  assert.match(mutations, /browseTo\(nextPath\)/)
 })
 
 test('the document preview shows a clickable breadcrumb trail from its space', () => {
@@ -91,7 +91,7 @@ test('the document preview shows a clickable breadcrumb trail from its space', (
 test('saving follows a parent changed in the editor location picker', () => {
   const mutations = read('useKnowledgeMutations.ts')
   assert.match(mutations, /const parentPageId = input\.parentPageId \?\? null/)
-  assert.match(mutations, /setPagePath\(\[\.\.\.parentPath, created\.id\]\)/)
+  assert.match(mutations, /openPagePath\(\[\.\.\.parentPath, created\.id\]\)/)
 })
 
 test('new documents can be published in the create flow while drafts stay unpublished', () => {

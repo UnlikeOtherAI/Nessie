@@ -205,3 +205,16 @@ the screen it goes to that conversation, which opens the brief itself.
   wire, a signed progress event posted to the real receiver moving the room's
   card live. It cannot open a new brief: readiness stops at `unavailable`
   without a Ledger key and UOA signer.
+
+- **Reports in Documents are readers.** A page carrying the structured
+  `deepWaterReport` provenance marker opens `ResearchReportReader`: formatted
+  Markdown, numbered citations, paragraph hover/pin and a sources panel on
+  desktop, or the shared source sheet on a phone. References use the report's
+  own explicit numbers, including gaps; array positions never imply citation
+  identity. The reader uses the already-authorized document body and its embedded
+  reference list, so sharing the document does not require access to a private
+  research run. Missing source details are stated, never invented. Code examples
+  do not create sources and remote images are not fetched while reading.
+  Ordinary Markdown documents render headings, emphasis, lists, code and GFM
+  tables; existing HTML pages retain the rich-text notes reader. Editing a stored
+  Markdown document preserves its source format.

@@ -5432,6 +5432,25 @@ button.reaction-pill-active:focus-visible {
   white-space: pre-wrap;
 }
 
+/* The unlayered button font reset otherwise inherits sup's zero line height. */
+.admin-report-citation {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+  min-width: 1.5rem;
+  line-height: 1.5;
+}
+
+.admin-report-citation:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .admin-report-citation { min-height: 44px; min-width: 44px; }
+}
+
 .admin-message-markdown h1,
 .admin-message-markdown h2,
 .admin-message-markdown h3,

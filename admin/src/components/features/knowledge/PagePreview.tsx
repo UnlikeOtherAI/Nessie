@@ -10,7 +10,8 @@ import { AgentDraftBadge } from './AgentDraftBadge'
 import { BacklinksPanel } from './backlinks/BacklinksPanel'
 import { CommentsSection } from './comments/CommentsSection'
 import { KnowledgePane } from './KnowledgePane'
-import { PageNotesLayer } from './notes/PageNotesLayer'
+import { DocumentBody } from './DocumentBody'
+import { isDeepWaterReport } from '../../../lib/research-report'
 import { isAgentDraft, pageStatusPillTone } from './page-status'
 import { ReviewPanel } from './ReviewPanel'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
@@ -132,7 +133,7 @@ export const PagePreview = ({
       title={page.title}
     >
       <>
-        <div className="kb-reader mx-auto my-8 w-full max-w-3xl rounded-xl px-8 py-8 shadow-sm">
+        <div className={`kb-reader mx-auto my-8 w-full rounded-xl px-4 py-8 sm:px-8 ${isDeepWaterReport(page.metadata) ? 'max-w-6xl' : 'max-w-3xl'}`}>
         <nav aria-label={t('pageBreadcrumbs')} className="mb-5 flex flex-wrap items-center gap-1 text-xs text-[color:var(--tx3)]">
           <button className="hover:text-[color:var(--tx)]" onClick={onBrowseRoot} type="button">
             {spaceName}
@@ -186,12 +187,7 @@ export const PagePreview = ({
           >
             {() =>
               page.latestVersion?.body ? (
-                <PageNotesLayer
-                  body={page.latestVersion.body}
-                  canWrite={canWrite}
-                  pageId={page.id}
-                  versionId={page.latestVersion.id}
-                />
+                <DocumentBody canWrite={canWrite} page={page} />
               ) : (
                 <p className="text-sm text-[color:var(--tx3)]">
                   {canWrite ? t('noContentEditable') : t('noContent')}

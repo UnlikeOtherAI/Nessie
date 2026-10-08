@@ -376,5 +376,15 @@
       "summary": "Compilazione del riepilogo",
       "final_report": "Compilazione del rapporto finale"
     }
+  },
+  "reader": {
+    "sources": "Fonti",
+    "hint": "Passa il mouse su un paragrafo per vedere le fonti. Fai clic per fissarle.",
+    "tapHint": "Tocca un paragrafo o un riferimento per vedere le fonti.",
+    "unpin": "Sblocca fonti",
+    "sourceNumber": "Fonte {{number}}",
+    "unavailable": "I dettagli della fonte non sono inclusi nel rapporto.",
+    "table": "Tabella del rapporto",
+    "close": "Chiudi"
   }
 }
