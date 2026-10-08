@@ -120,7 +120,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 - [ ] Create Packaging Scout through conversation and open its own chat.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
-- [ ] Create Market Scout through conversation and open its own chat.
+- [ ] Create Market Scout through conversation and open its own chat. Saved
+  with V4 Flash and a private home; its promised two-tool restriction conflicts
+  with the Access page showing 357 tools. Investigate before research.
 - [ ] Research useful supplier/service/product comparisons with checkable sources.
 - [x] Display supplied comparison data correctly in the conversation; the
   laundry chart probe rendered text bars and a correct cost-per-room table.
@@ -137,7 +139,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   history rejection remain defects.
 - [x] Render secure secret capture; save a synthetic trial value through it.
 - [x] Verify saved secret metadata and absence of the value from chat/receipts.
-- [ ] Create, display and update durable to-dos; verify done/pending states.
+- [x] Create, display and update durable to-dos; the corrected opening case
+  persisted one completed linen-volume step and eleven pending steps, verified
+  in the reopened To-dos UI. Spontaneous creation on the initial request failed.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;

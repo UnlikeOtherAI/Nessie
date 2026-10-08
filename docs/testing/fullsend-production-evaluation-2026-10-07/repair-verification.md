@@ -98,7 +98,7 @@ uses the existing safe Markdown projection; unsupported `report-visual` fences
 remain an explicit rich-figure gap. Download controls are visible, but their
 bytes have not been checked. No new paid DeepWater run was started.
 
-### Earlier parallel repair and app checks
+### Everyday work and agent creation follow-ups
 
 The unchanged opening-dependencies request was rerun in fresh conversation
 `22ebccc0-6f06-41e1-8b5f-c292110ca126`, message
@@ -112,6 +112,33 @@ guidance. Root revised that existing pointer to distinguish real deliverables
 from planning steps and require useful tracking before replying. No permissions
 or deterministic intent matching changed. The same request needs a fresh
 post-deployment retest; no behavioral pass is claimed for the prompt edit.
+
+The natural correction in the same opening conversation created a real to-do
+`59cda92c-eb34-4687-bdf7-76d6770e3c8b` and tracker document
+`16d80fa4-f7d8-409d-87b9-ed161383c101`; all twelve steps initially remained
+pending. Supplying only the fictional linen volume, 120 kg/day, in message
+`faa6941f-11d8-4ec3-8367-c264d5214af4` completed run
+`cb87ab44-eb53-475e-83f7-8dba1a7daf3f`. The saved to-do and its reopened UI
+both show exactly one completed step, Linen volume known, and eleven pending.
+The laundry booking stays pending with a note that its information dependency
+is resolved. No contact or booking tool ran. This verifies useful persistent
+progress and same-conversation feedback adaptation, while the initial failure
+to create tracking spontaneously remains a failed case. It is not a durable
+memory or cross-conversation learning pass. The live document preview still
+reproduced the overlapping-text defect awaiting deployment.
+
+The fresh Cedar Desk setup request in conversation
+`3aa545d8-5de8-4b9f-b2b8-adfc5d023ce2` produced a proposal, which was accepted
+once. Market Scout `e8a6d415-87e5-4be6-9e5c-4ea506ca6404` was saved with a
+private home and DeepSeek V4 Flash, confirmed on its agent page. Creation is
+only a partial pass: the proposal and completion promise web search/fetch only,
+but its Access surface shows 357 enabled tools including mailbox and connector
+categories. No research has been requested from this new agent while that
+mismatch is investigated. Avatar generation separately failed with an image
+provider invalid-key response. Repeated setup narration and duplicate proposal
+text remain communication-quality defects.
+
+### Earlier parallel repair and app checks
 
 Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
 reviewed worker accounting/history, conversation UI and MCP connection fixes.
