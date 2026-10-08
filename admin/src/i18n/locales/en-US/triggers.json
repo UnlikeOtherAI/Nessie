@@ -289,7 +289,9 @@
     "addAgentToPublicChannel": "Add this agent to a public project channel first",
     "documentChannelHint": "Only public project channels are listed: the agent reviews each change in a thread here, so everyone who can read the channel has to be able to read the documents it watches.",
     "ticketChannelHint": "Only public project channels are listed: every ticket gets its own work thread here, and everyone who can read a ticket has to be able to open it.",
-    "internalEventChannelHint": "Only public project channels are listed: the agent opens a thread here for every {{subject}}, and everyone who can read the channel can open it."
+    "internalEventChannelHint": "Only public project channels are listed: the agent opens a thread here for every {{subject}}, and everyone who can read the channel can open it.",
+    "privateHomeUnavailable": "Private agent home is unavailable",
+    "privateTicketHomeHint": "Work runs in your private agent home. Ticket readers see delegated progress, not this conversation."
   },
   "errors": {
     "nameRequired": "Trigger name is required.",
@@ -758,7 +760,10 @@
     },
     "onAssignment": "Start when a ticket is assigned to this agent",
     "typesTitle": "Ticket types",
-    "typesHint": "Leave all unchecked to include every ticket type."
+    "typesHint": "Leave all unchecked to include every ticket type.",
+    "workProject": "Work project",
+    "chooseWorkProject": "Choose a work project",
+    "privateAssignmentHint": "Work starts only when a person explicitly assigns this agent to a ticket."
   },
   "document": {
     "space": "Space",
