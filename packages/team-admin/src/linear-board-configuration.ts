@@ -22,7 +22,7 @@ class SourcePoolChanged extends Error {}
 export const putLinearBoardConfiguration = async (
   prisma: PrismaClient,
   input: { sourceId: string; viewer: ProjectViewer; body: PutLinearBoardConfigBody; description: ContainerDescription;
-    refreshAuthority: () => Promise<ReadonlySet<string>> },
+    refreshAuthority: () => Promise<{ viewer: ProjectViewer; liveUserIds: ReadonlySet<string> }> },
 ) => {
   const snapshot = async (db: PrismaClient | Prisma.TransactionClient) => db.taskExternalLink.findMany({
     where: { sourceId: input.sourceId, organizationId: input.viewer.organizationId },
@@ -33,7 +33,8 @@ export const putLinearBoardConfiguration = async (
     const ids = new Set(pool.map(row => row.taskId))
     try {
       return await prisma.$transaction(async tx => {
-        await lockTaskRows(tx, pool.flatMap(row => [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])]))
+        await lockTaskRows(tx, pool.flatMap(row =>
+          [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])]))
         const source = await tx.boardSource.findFirst({ where: { id: input.sourceId,
           organizationId: input.viewer.organizationId, provider: 'linear' }, include: { connection: true } })
         if (!source) throw new Error('SOURCE_NOT_FOUND')
@@ -46,16 +47,20 @@ export const putLinearBoardConfiguration = async (
         await tx.$queryRaw(Prisma.sql`SELECT id FROM projects WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
         await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${source.id}::uuid FOR UPDATE`
         const currentSource = await tx.boardSource.findUnique({ where: { id: source.id } })
-        if (!currentSource || JSON.stringify(currentSource.linearBoardConfig) !== JSON.stringify(source.linearBoardConfig)) {
+        if (!currentSource
+          || JSON.stringify(currentSource.linearBoardConfig) !== JSON.stringify(source.linearBoardConfig)) {
           throw new SourcePoolChanged()
         }
         const livePool = await snapshot(tx)
         if (livePool.some(row => !ids.has(row.taskId))) throw new SourcePoolChanged()
-        const liveUserIds = await input.refreshAuthority()
-        if (!liveUserIds.has(input.viewer.userId)) throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+        const { viewer, liveUserIds } = await input.refreshAuthority()
+        if (!liveUserIds.has(input.viewer.userId) || viewer.userId !== input.viewer.userId
+          || viewer.teamId !== input.viewer.teamId || viewer.organizationId !== input.viewer.organizationId) {
+          throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+        }
         for (const projectId of projects) {
           if (await projectOwningTeamId(tx, projectId) !== input.viewer.teamId
-            || !await canModifyProject(tx, input.viewer, projectId)) throw new Error('LINEAR_DESTINATION_FORBIDDEN')
+            || !await canModifyProject(tx, viewer, projectId)) throw new Error('LINEAR_DESTINATION_FORBIDDEN')
         }
         if (await hasUnsettledTicketPublications(tx, { organizationId: input.viewer.organizationId,
           sourceId: source.id })) throw new Error('LINEAR_PUBLICATION_PENDING')
@@ -66,7 +71,8 @@ export const putLinearBoardConfiguration = async (
           const boardId = requested.boardId ?? retainedBoardId
           if (boardId) {
             const board = await tx.board.findFirst({ where: { id: boardId, projectId: requested.projectId,
-              organizationId: input.viewer.organizationId, archivedAt: null }, select: { id: true, managedSourceId: true } })
+              organizationId: input.viewer.organizationId, archivedAt: null },
+            select: { id: true, managedSourceId: true } })
             if (!board || board.managedSourceId && board.managedSourceId !== source.id) {
               throw new Error('LINEAR_DESTINATION_CHANGED')
             }
