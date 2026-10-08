@@ -1,9 +1,10 @@
 import { isAdminActor, privateAgentHomeKey, sharedAgentDmKey,
   type AuthorizedActionContext } from '@nessie/schemas'
 import { agentTodoScopeWhere, getGlobalAgentBlueprint, hasPersonalAgentTodoScope,
+  isOrdinaryAgentTodoHome,
   publishAgentTodoUpdated, AGENT_TODO_ERROR_CODES } from '@nessie/team-admin'
 import type { FastifyReply } from 'fastify'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
@@ -106,16 +107,24 @@ export const privateTodoCreationScope = async (
         teamId: agent.teamId, userId,
       })
   if (!dmKey) return null
-  const home = await deps.prisma.channel.findUnique({
-    where: { dmKey },
+  const home = await deps.prisma.channel.findFirst({
+    where: { dmKey, organizationId: agent.organizationId,
+      ...channelInTeamWhere(agent.teamId) },
     select: { organizationId: true, teamId: true, visibility: true,
+      type: true, deletedAt: true, archivedAt: true,
       members: { select: { userId: true } },
       agentBindings: { select: { agentId: true } } },
   })
-  if (!home || home.organizationId !== agent.organizationId || home.teamId !== agent.teamId
-    || home.visibility !== 'private' || home.members.length !== 1
-    || home.members[0]?.userId !== userId
-    || !home.agentBindings.some((binding) => binding.agentId === agent.agentId)) return null
+  if (!home || home.organizationId !== agent.organizationId
+    || !isOrdinaryAgentTodoHome({
+      agentId: agent.agentId, agentVisibility: agent.visibility,
+      ownerUserId: agent.ownerUserId, organizationId: agent.organizationId,
+      principalUserId: userId, teamId: agent.teamId,
+      channelVisibility: home.visibility, channelType: home.type,
+      channelDeletedAt: home.deletedAt, channelArchivedAt: home.archivedAt,
+      dmKey, memberUserIds: home.members.map((member) => member.userId),
+      boundAgentIds: home.agentBindings.map((binding) => binding.agentId),
+    })) return null
   return { ...agent, principalUserId: userId }
 }
 

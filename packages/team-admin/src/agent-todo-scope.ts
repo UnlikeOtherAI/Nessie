@@ -47,9 +47,19 @@ export const isOrdinaryAgentTodoHome = (input: {
   principalUserId: string
   teamId: string
   channelVisibility: string
+  channelType: string
+  channelDeletedAt?: Date | null
+  channelArchivedAt?: Date | null
+  memberUserIds: readonly string[]
+  boundAgentIds: readonly string[]
   dmKey?: string | null
 }): boolean => {
-  if (input.channelVisibility !== 'private') return false
+  if (input.channelVisibility !== 'private' || input.channelType !== 'dm'
+    || input.channelDeletedAt || input.channelArchivedAt
+    || input.memberUserIds.length !== 1
+    || input.memberUserIds[0] !== input.principalUserId
+    || input.boundAgentIds.length !== 1
+    || input.boundAgentIds[0] !== input.agentId) return false
   const expected = input.agentVisibility === 'private'
     ? input.ownerUserId === input.principalUserId
       ? privateAgentHomeKey({ agentId: input.agentId,

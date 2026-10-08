@@ -1,6 +1,7 @@
 import { agentTodoScopeWhere, isOrdinaryAgentTodoHome,
   isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   parseAgentId,
   parseChannelId,
@@ -80,9 +81,12 @@ export const startAgentTodoRun = async (
 
     if (input.principalUserId) {
       const home = await tx.channel.findFirst({
-        where: { id: input.channelId, organizationId: input.organizationId },
+        where: { id: input.channelId, organizationId: input.organizationId,
+          ...channelInTeamWhere(input.teamId) },
         select: { dmKey: true, systemChannelType: true, visibility: true,
-          members: { select: { userId: true } } },
+          type: true, deletedAt: true, archivedAt: true,
+          members: { select: { userId: true } },
+          agentBindings: { select: { agentId: true } } },
       })
       const agent = await tx.agent.findUnique({
         where: { id: input.agentId }, select: { agentKind: true, systemSlug: true,
@@ -96,7 +100,11 @@ export const startAgentTodoRun = async (
             agentId: input.agentId, agentVisibility: agent.visibility,
             ownerUserId: agent.ownerUserId, organizationId: input.organizationId,
             principalUserId: input.principalUserId, teamId: input.teamId,
-            channelVisibility: home.visibility, dmKey: home.dmKey,
+            channelVisibility: home.visibility, channelType: home.type,
+            channelDeletedAt: home.deletedAt, channelArchivedAt: home.archivedAt,
+            memberUserIds: home.members.map((member) => member.userId),
+            boundAgentIds: home.agentBindings.map((binding) => binding.agentId),
+            dmKey: home.dmKey,
           }))
       if (input.principalUserId !== input.actorContext.actor.actorId || !validHome) {
         return { kind: 'channel_not_found' }

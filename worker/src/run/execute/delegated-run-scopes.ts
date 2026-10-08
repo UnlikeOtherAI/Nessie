@@ -16,7 +16,7 @@ import type { RunContext } from './types.js'
  * another team is never listed or started here.
  */
 export const resolveRunAgentTodoScope = (
-  context: Pick<RunContext, 'agent' | 'channel'>,
+  context: Pick<RunContext, 'agent' | 'channel' | 'boundAgentIds'>,
   actorContext: AuthorizedActionContext | undefined,
 ): AgentTodoScope | null => {
   const teamId = context.channel.owningTeamId ?? selectedTeamIdOf(actorContext?.tenant)
@@ -31,6 +31,11 @@ export const resolveRunAgentTodoScope = (
       principalUserId,
       teamId,
       channelVisibility: context.channel.visibility,
+      channelType: context.channel.type ?? '',
+      channelDeletedAt: context.channel.deletedAt,
+      channelArchivedAt: context.channel.archivedAt,
+      memberUserIds: context.channel.memberUserIds ?? [],
+      boundAgentIds: context.boundAgentIds ?? [],
       dmKey: context.channel.dmKey,
     })) return { principalUserId, teamId }
     return { principalUserId: null, teamId }

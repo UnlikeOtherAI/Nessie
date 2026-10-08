@@ -150,6 +150,17 @@ dbTest('a one-person agent home keeps its templates and to-dos private from peer
         seed.memberId)
       assert.equal((await prisma.agentTodoTemplate.findUniqueOrThrow({ where: { id: shared.id } })).principalUserId,
         null)
+      const privateRequest = { method: 'POST' as const, url: `${prefix}/todos`,
+        payload: { templateId: shared.id, visibility: 'private' } }
+      await prisma.channel.update({ where: { id: home.id }, data: { archivedAt: new Date() } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
+      await prisma.channel.update({ where: { id: home.id },
+        data: { archivedAt: null, type: 'standard' } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
+      await prisma.channel.update({ where: { id: home.id }, data: { type: 'dm' } })
+      await prisma.agentBinding.create({ data: { agentId: seed.otherAgentId,
+        channelId: home.id } })
+      assert.equal((await member.inject(privateRequest)).statusCode, 409)
     } finally {
       await closeApps(member, owner, peer)
       await prisma.channel.delete({ where: { id: home.id } })
