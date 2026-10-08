@@ -13,6 +13,7 @@ export type LinearGraphQl = <T>(
   accessToken: string,
   query: string,
   variables?: Record<string, unknown>,
+  options?: { signal?: AbortSignal },
 ) => Promise<T>
 
 /** Where the initial comment walk starts when the lane has no clock of its own yet. */

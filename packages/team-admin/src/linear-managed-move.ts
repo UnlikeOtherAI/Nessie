@@ -1,0 +1,193 @@
+import { Prisma, type PrismaClient } from '@prisma/client'
+import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError } from '@nessie/board-sources'
+import { BoardColumnStateBindingsSchema, linearIssueRouteMatches, managedColumnTargetState,
+  parseLinearBoardConfig } from '@nessie/schemas'
+import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task-move.js'
+import type { WriteBackDeps, BoardSourceWriteBackError } from './board-source-writeback.js'
+import { authorizeManagedTaskMove, type ManagedTaskMoveActor } from './linear-managed-move-authority.js'
+import { linearReadableProjectIds } from './linear-board-reader.js'
+import { readLinearSourceAuthority } from './linear-source-authority.js'
+import { lockTaskRows } from './task-hierarchy.js'
+import { isBoardSourceCredentialError, loadBoardSourceConnectionContext } from './board-source-credential.js'
+import { externalTenantKeyFor, loadIdentityLinks } from './board-source-identity.js'
+import { applyInboundItemInTransaction, mappedFieldKeys, parseFieldMappings, parseStateMapping } from './board-source-apply.js'
+import { projectTaskInclude } from './project-task-records.js'
+import { mapProjectTaskWithCount } from './task-attachments.js'
+import { resolveHomeColumnId, recordColumnEntered } from './task-column-events.js'
+import { taskEventAuthorship } from './task-access.js'
+import { recordTaskEvent } from './task-event-dispatch.js'
+
+export type ManagedTaskMoveInput = ManagedTaskMoveActor & {
+  taskId: string; organizationId: string; columnId: string; position?: number
+}
+class MovePoolChanged extends Error {}
+class ManagedMoveRefusal extends Error {
+  constructor(readonly result: ProjectTaskMoveError) { super('Managed move refused') }
+}
+const sourceInclude = { board: { select: { archivedAt: true } } } as const
+const taskInclude = { board: { select: { archivedAt: true } } } as const
+const rejected = (code: string, detail: string): BoardSourceWriteBackError => ({ error: 'SOURCE_REJECTED', code, detail })
+
+/** The existing write-back factory supplies this managed branch; the same adapter applies the exact state. */
+export const moveManagedLinearTask = async (
+  deps: WriteBackDeps, input: ManagedTaskMoveInput,
+): Promise<ProjectTaskMoveResult | ProjectTaskMoveError> => {
+  const { prisma } = deps
+  let accepted = false
+  try {
+    const first = await prisma.taskExternalLink.findUnique({ where: { taskId: input.taskId },
+      include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
+    if (!first || first.organizationId !== input.organizationId || first.source.provider !== 'linear') {
+      return { error: 'NOT_FOUND' }
+    }
+    const config = parseLinearBoardConfig(first.source.linearBoardConfig)
+    if (!config || !first.remoteProjectKnown || !linearIssueRouteMatches({ config,
+      externalProjectId: first.remoteProjectId, projectId: first.task.projectId, boardId: first.task.boardId })) {
+      return rejected('LINEAR_ROUTE_CHANGED', 'Sync this ticket before moving it; its Linear project route is not current.')
+    }
+    const target = await prisma.boardColumn.findFirst({ where: { id: input.columnId,
+      organizationId: input.organizationId, board: { managedSourceId: first.sourceId, archivedAt: null } },
+    include: { board: true } })
+    if (!target || target.board.id !== first.task.boardId && target.board.id !== config.aggregateBoardId) {
+      return { error: 'COLUMN_NOT_FOUND' }
+    }
+    const actorInput = { ...input, projectId: first.task.projectId!, boardId: first.task.boardId!,
+      displayProjectId: target.board.projectId, displayBoardId: target.board.id }
+    const actor = await authorizeManagedTaskMove(prisma, prisma, actorInput)
+    if (!actor) return { error: 'NOT_FOUND' }
+    await readLinearSourceAuthority(prisma, first.sourceId)
+    const context = await loadBoardSourceConnectionContext(prisma, first.source.connectionId, deps.encryptionSecret)
+    if (isBoardSourceCredentialError(context)) {
+      return { error: 'SOURCE_UNAVAILABLE', detail: 'The saved Linear connection needs to be reconnected in Sources.' }
+    }
+    const adapter = (deps.resolveAdapter ?? resolveBoardSourceAdapter)('linear')
+    const readable = actor.userId === null ? [actorInput.projectId]
+      : await linearReadableProjectIds(prisma, target.board.id, actor) ?? []
+    const pool = (db: PrismaClient | Prisma.TransactionClient) => db.taskBoardPlacement.findMany({ where: {
+      boardId: target.board.id, columnId: target.id, sourceId: first.sourceId,
+      task: { projectId: { in: readable } },
+    }, select: { taskId: true, position: true, task: { select: { projectId: true, parentTaskId: true } } },
+    orderBy: [{ position: 'asc' }, { task: { updatedAt: 'desc' } }, { taskId: 'asc' }] })
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const snapshot = await pool(prisma)
+      try {
+        return await prisma.$transaction(async tx => {
+          await lockTaskRows(tx, [input.taskId, ...(first.task.parentTaskId ? [first.task.parentTaskId] : []),
+            ...snapshot.flatMap(row => [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])])])
+          const link = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
+            include: { task: { include: taskInclude } } })
+          if (!link || link.task.projectId !== first.task.projectId || link.task.boardId !== first.task.boardId
+            || link.task.parentTaskId !== first.task.parentTaskId) throw new MovePoolChanged()
+          const aggregate = await tx.board.findUnique({ where: { id: config.aggregateBoardId },
+            select: { projectId: true } })
+          const projects = [...new Set([actorInput.projectId, target.board.projectId, first.source.projectId,
+            ...(aggregate ? [aggregate.projectId] : []), ...snapshot.flatMap(row => row.task.projectId
+              ? [row.task.projectId] : [])])].sort()
+          await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
+            WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
+          await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
+          const source = await tx.boardSource.findUniqueOrThrow({ where: { id: first.sourceId }, include: sourceInclude })
+          const currentPool = await pool(tx)
+          const fingerprint = (rows: typeof snapshot) => rows.map(row =>
+            `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
+          if (fingerprint(currentPool) !== fingerprint(snapshot)
+            || JSON.stringify(source.linearBoardConfig) !== JSON.stringify(first.source.linearBoardConfig)) {
+            throw new MovePoolChanged()
+          }
+          const column = await tx.boardColumn.findFirst({ where: { id: input.columnId,
+            boardId: target.board.id, board: { managedSourceId: source.id, archivedAt: null } } })
+          const mapping = parseStateMapping(source.stateMapping)
+          const validStateIds = link.task.archivedAt ? [] : mapping.filter(row => !row.retired && row.category !== null)
+            .map(row => row.externalStateId)
+          const stateId = column && managedColumnTargetState({ sourceId: link.sourceId, validStateIds },
+            { ...column, stateBindings: BoardColumnStateBindingsSchema.parse(column.stateBindings) }, source.id)
+          if (!stateId) throw new ManagedMoveRefusal(rejected('INVALID_MANAGED_STATE',
+            'Choose an available Linear workflow column for this ticket.'))
+          const assertLive = async () => {
+            if (!link.remoteProjectKnown || !linearIssueRouteMatches({ config, externalProjectId: link.remoteProjectId,
+              projectId: link.task.projectId, boardId: link.task.boardId })
+              || !await authorizeManagedTaskMove(prisma, tx, actorInput)) {
+              throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+            }
+            await readLinearSourceAuthority(prisma, source.id)
+            if (source.healthState === 'paused' || source.board?.archivedAt || link.task.board?.archivedAt) {
+              throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+            }
+          }
+          await assertLive()
+          const fromColumnId = await resolveHomeColumnId(tx, link.task)
+          const beforeStatus = link.task.status
+          const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
+          const scope = { organizationId: input.organizationId, projectId: actorInput.projectId }
+          if (link.remoteStateId !== stateId) {
+            if (source.writeMode === 'read_only') throw new ManagedMoveRefusal({ error: 'SOURCE_READ_ONLY',
+              provider: 'linear', detail: 'Enable read and write in Sources to move this Linear ticket.' })
+            const controller = new AbortController()
+            const deadline = setTimeout(() => controller.abort(), 15_000)
+            try {
+              const bound = { ...context, signal: controller.signal }
+              const echo = await adapter.applyChange(bound, source.container as Record<string, unknown>,
+                { externalId: link.externalId, externalKey: link.externalKey }, { stateId }, { beforeEffect: async () => {
+                  const description = await adapter.describeContainer(bound, source.container as Record<string, unknown>)
+                  const targetState = description.states.find(row => row.id === stateId)
+                  const knownState = mapping.find(row => row.externalStateId === stateId)
+                  if (!targetState || targetState.suggestedCategory !== knownState?.category) {
+                    throw new ManagedMoveRefusal(rejected('LINEAR_WORKFLOW_CHANGED',
+                      'Linear changed its workflow. Sync the source before moving this ticket.'))
+                  }
+                  const [fresh] = await adapter.fetchItems(bound, source.container as Record<string, unknown>, [link.externalId])
+                  if (!fresh || fresh.externalId !== link.externalId || fresh.externalProjectId === undefined
+                    || fresh.externalProjectId !== link.remoteProjectId || fresh.providerArchived === true) {
+                    throw new ManagedMoveRefusal(rejected('LINEAR_ROUTE_CHANGED',
+                      'The Linear ticket changed project or was archived. Sync it before moving it.'))
+                  }
+                  await assertLive()
+                } })
+              accepted = true
+              if (echo.externalId !== link.externalId || echo.externalProjectId !== link.remoteProjectId
+                || echo.stateId !== stateId || echo.providerArchived === true) {
+                throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
+                  'Linear accepted a change but returned different ticket details. Sync the source before another move.'))
+              }
+              await tx.taskExternalLink.update({ where: { id: link.id }, data: {
+                outboundFingerprint: itemFingerprint(echo, mappedFieldKeys(parseFieldMappings(source.fieldMappings))),
+                lastOutboundAt: new Date() } })
+              const current = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: link.id },
+                include: { task: { include: taskInclude } } })
+              const outcome = await applyInboundItemInTransaction(prisma, tx, { ...source,
+                stateMapping: mapping, fieldMappings: parseFieldMappings(source.fieldMappings),
+                identityByExternalUserId: await loadIdentityLinks(prisma, { organizationId: source.organizationId,
+                  provider: 'linear', externalTenantKey: externalTenantKeyFor(source) }) }, echo, source, current)
+              if (!('taskId' in outcome) || outcome.taskId !== input.taskId) {
+                throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
+                  'Linear accepted the move but Nessie needs to sync the ticket before another change.'))
+              }
+            } finally { clearTimeout(deadline) }
+          }
+          const task = await tx.task.findUniqueOrThrow({ where: { id: input.taskId }, include: projectTaskInclude })
+          if (beforeStatus !== task.status) await recordTaskEvent(tx, { taskId: input.taskId, scope,
+            eventType: 'status_changed', payload: { ...authorship, from: beforeStatus, to: task.status,
+              boardId: task.boardId, remoteStateId: stateId } })
+          const toColumnId = await resolveHomeColumnId(tx, task)
+          await recordColumnEntered(tx, { taskId: input.taskId, scope, authorship, fromColumnId, toColumnId })
+          const ordered = currentPool.filter(row => row.taskId !== input.taskId).map(row => row.taskId)
+          ordered.splice(Math.min(Math.max(input.position ?? 0, 0), ordered.length), 0, input.taskId)
+          for (const [position, taskId] of ordered.entries()) {
+            await tx.taskBoardPlacement.update({ where: { taskId_boardId: { taskId, boardId: target.board.id } },
+              data: { position } })
+          }
+          return { ...await mapProjectTaskWithCount(tx, task), leftEpicId: null }
+        }, { timeout: 30_000 })
+      } catch (cause) {
+        if (!(cause instanceof MovePoolChanged)) throw cause
+      }
+    }
+    return { error: 'GROUP_CHANGED' }
+  } catch (cause) {
+    if (cause instanceof ManagedMoveRefusal) return cause.result
+    if (cause instanceof SourceRejectedError) return rejected(cause.code, 'Linear refused this workflow move.')
+    return { error: 'SOURCE_UNAVAILABLE', detail: accepted
+      ? 'Linear accepted the move, but Nessie could not finish updating it. Sync the source before another move.'
+      : 'Linear could not confirm this move. Sync the source before trying again.' }
+  }
+}

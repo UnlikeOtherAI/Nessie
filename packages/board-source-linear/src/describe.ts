@@ -30,7 +30,7 @@ export const describeLinearTeam = async (
     const { team } = await gql<{ team: Team | null }>(ctx.credential.accessToken, TEAM_DESCRIPTION_QUERY, {
       teamId: String(container.teamId ?? ''), ...(statesAfter ? { statesAfter } : {}),
       ...(projectsAfter ? { projectsAfter } : {}),
-    })
+    }, { signal: ctx.signal })
     if (!team) throw new SourceContainerGoneError('That Linear team is no longer reachable')
     first ??= team
     if (!statesDone) for (const state of team.states.nodes) states.set(state.id, state)
@@ -44,7 +44,8 @@ export const describeLinearTeam = async (
     if (!statesDone) { statesAfter = next(team.states); statesDone = !statesAfter }
     if (!projectsDone) { projectsAfter = next(team.projects); projectsDone = !projectsAfter }
   } while (statesAfter || projectsAfter)
-  const workspace = await gql<{ issueLabels: Page<LinearLabel> }>(ctx.credential.accessToken, WORKSPACE_LABELS_QUERY)
+  const workspace = await gql<{ issueLabels: Page<LinearLabel> }>(ctx.credential.accessToken,
+    WORKSPACE_LABELS_QUERY, undefined, { signal: ctx.signal })
   for (const label of workspace.issueLabels.nodes) labels.set(label.id, normaliseLinearLabel(label))
   return {
     states: [...states.values()].sort((a, b) => a.position - b.position || a.id.localeCompare(b.id))
