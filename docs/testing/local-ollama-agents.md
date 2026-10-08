@@ -15,6 +15,10 @@ remain inactive until Save, and replay idempotently. Forged signatures, wrong
 hosts and expired challenges fail; browser preparation still requires a session.
 The native Windows suite verifies that private writes retain the account SID
 as owner and refuse broad DACLs when normalizing an elevated creator's owner.
+`executor/test/local-inference-poll-reservation.test.ts` holds a Windows
+coordinator mutation while a second host receives an idle response. It proves
+the busy release retains its request token, retries it and frees shared capacity
+without restarting either host or discarding an uncertain generation.
 
 The 2026-09-21 shared-resource checks add real independent-process coordinator
 competition and restart recovery (`executor/test/local-inference-coordinator.test.ts`),

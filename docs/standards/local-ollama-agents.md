@@ -97,6 +97,9 @@ The rules below are the standing implementation contract.
 - Poll tokens are written before dispatch and stored uniquely on the attempt.
   A transport recovering a never-started poll asks for that same attempt and
   admission; it cannot choose the next row because a response was interrupted.
+  An idle response releases its local slot before the host forgets the poll
+  token. If shared coordinator contention prevents that release, the next poll
+  retries the same token; a live process never strands its own reservation.
   A paused replay returns its fence only for settlement, never for invocation.
   Completed encrypted receipts replay independently before new work is polled.
 - A completed pinned result may be recovered after its generation deadline or
