@@ -5,6 +5,7 @@ import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { page, pageId, projectId, space, spaceId } from './knowledge-page-deep-link-fixture'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
+import { useTrackLocationKey } from '../src/navigation/redirect.js'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -30,6 +31,7 @@ const {
 const openers = new Set<unknown>()
 
 const Probe = ({ tick }: { tick: number }) => {
+  useTrackLocationKey()
   const { openPageDeepLink, openPageId } = useKnowledge()
   useKnowledgePageDeepLink()
   openers.add(openPageDeepLink)
