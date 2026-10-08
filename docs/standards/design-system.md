@@ -614,9 +614,12 @@ rules.
   child destinations are one group of those rows, never a button per row.
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
-  dropdown that changes it. What is done rarely to a record (deactivate, hand
-  over ownership) goes behind the row's one `ContextMenu` button, not beside
-  the value as more buttons.
+  dropdown that changes it. The control is one menu trigger drawn as
+  the dropdown: the roles, then under a rule what is done rarely (deactivate,
+  hand over ownership). Never a second button or a second menu beside it.
+- **A picture a person can replace** — their photo, a team's image, the
+  company logo — is a `SettingsMediaRow`: the picture at 56px, what it is and
+  which files it takes beside it, the actions at the row's end.
 - **A dialog's panel owns its 24px padding.** The body passed to `Dialog`
   carries layout classes only.
   A modal that lays itself out (the document stream, the thought process,
