@@ -10,10 +10,11 @@ export const reportReferences = (markdown: string): Map<number, ReportReference>
   const result = new Map<number, ReportReference>()
   let fence: { char: string; length: number } | null = null
   for (const line of markdown.split(/\r?\n/)) {
-    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line)
     if (marker) {
-      if (!fence) fence = { char: marker[0]!, length: marker.length }
-      else if (marker[0] === fence.char && marker.length >= fence.length) fence = null
+      const sequence = marker[1]!
+      if (!fence) fence = { char: sequence[0]!, length: sequence.length }
+      else if (sequence[0] === fence.char && sequence.length >= fence.length && !marker[2]!.trim()) fence = null
       continue
     }
     if (fence || /^(?: {4}|\t)/.test(line)) continue

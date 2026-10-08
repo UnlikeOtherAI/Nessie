@@ -5,6 +5,12 @@ export const folderId = '00000000-0000-4000-8000-000000000092'
 export const nestedId = '00000000-0000-4000-8000-000000000093'
 export const reportId = '00000000-0000-4000-8000-000000000094'
 export const plainId = '00000000-0000-4000-8000-000000000095'
+export const otherSpaceId = '00000000-0000-4000-8000-000000000096'
+export const otherPageId = '00000000-0000-4000-8000-000000000097'
+export const agentSpaceId = '00000000-0000-4000-8000-000000000098'
+export const agentPageId = '00000000-0000-4000-8000-000000000099'
+export const agentId = '00000000-0000-4000-8000-000000000100'
+export const projectId = ids.project
 const stamp = '2026-10-08T12:00:00.000Z'
 export const markdown = `# Laundry options
 
@@ -41,11 +47,17 @@ const pages = [
     { deepWaterReport: { runId: reportId, reportFileId: reportId } }),
   page(plainId, 'Markdown notes', 'document', nestedId),
 ]
+const otherPage = { ...page(otherPageId, 'Other space notes', 'document', null), spaceId: otherSpaceId }
+const agentPage = { ...page(agentPageId, 'Agent notes', 'document', null), spaceId: agentSpaceId }
 const space = {
   id: spaceId, spaceId, name: 'My Documents', canRead: true, canWrite: true, canManageAccess: true,
   visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: ids.project,
   metadata: { personal: true }, createdAt: stamp, updatedAt: stamp,
 }
+const otherSpace = { ...space, id: otherSpaceId, spaceId: otherSpaceId, name: 'Shared Documents', metadata: {} }
+const agentSpace = { ...space, id: agentSpaceId, spaceId: agentSpaceId, name: 'Researcher — Documents',
+  ownerAgentId: agentId, metadata: { agentDocuments: true } }
+const spaces = [space, otherSpace, agentSpace]
 const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
 export const installDocumentFixtures = async (context) => {
   const shell = createMailFixtures()
@@ -67,14 +79,24 @@ export const installDocumentFixtures = async (context) => {
       myDocuments: space, projects: [], shared: [], agentHomes: [],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
     })
-    if (path === '/api/knowledge-base/spaces') return json([space], { ...meta, total: 1 })
+    if (path === '/api/knowledge-base/spaces') {
+      const listed = new URL(request.url()).searchParams.has('projectId') ? [space] : spaces
+      return json(listed, { ...meta, total: listed.length })
+    }
     if (path === '/api/knowledge-base/my-docs') return json({ spaceId })
-    if (path === `/api/knowledge-base/spaces/${spaceId}`) return json(space)
+    const foundSpace = spaces.find((entry) => path === `/api/knowledge-base/spaces/${entry.id}`)
+    if (foundSpace) return json(foundSpace)
     if (path === `/api/knowledge-base/spaces/${spaceId}/pages`) return json(pages)
+    if (path === `/api/knowledge-base/spaces/${otherSpaceId}/pages`) return json([otherPage])
+    if (path === `/api/knowledge-base/spaces/${agentSpaceId}/pages`) return json([agentPage])
     if (path === '/api/knowledge-base/storage-usage') return json({ usedBytes: '1000', limitBytes: null })
-    const found = pages.find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
+    const found = [...pages, otherPage, agentPage].find((entry) => path === `/api/knowledge-base/pages/${entry.id}`)
     if (found) return json(found)
     if (path.startsWith('/api/knowledge-base/') && /annotations|attachments|backlinks|triggers/.test(path)) return json([])
+    if (path === '/api/projects') return json([{ id: projectId, name: 'Hotel operations',
+      teamId: ids.team, viewerCanManage: true, visibility: 'public', createdAt: stamp, updatedAt: stamp }], meta)
+    if (path === `/api/projects/${projectId}/boards`) return json([])
+    if (path === `/api/agents/${agentId}/docs`) return json({ space: { ...agentSpace, canRead: true } })
     return shell.respond(route, request)
   })
   return shell

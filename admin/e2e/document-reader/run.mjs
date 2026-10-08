@@ -4,7 +4,10 @@ import { resolve } from 'node:path'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { folderId, installDocumentFixtures, nestedId, plainId, reportId, spaceId } from './fixtures.mjs'
+import {
+  agentId, agentPageId, folderId, installDocumentFixtures, nestedId,
+  otherPageId, otherSpaceId, plainId, projectId, reportId, spaceId,
+} from './fixtures.mjs'
 
 const artifacts = process.env.NESSIE_DOCUMENT_READER_ARTIFACTS_DIR ?? resolve('e2e/screenshots/document-reader')
 await mkdir(artifacts, { recursive: true })
@@ -64,6 +67,28 @@ try {
       await page.goto(`${ADMIN_URL}${base}?folder=${nestedId}&view=tree`)
       await page.waitForURL(`**${path}?*`)
       await current.locator(`[data-finder-row="${reportId}"]`).first().waitFor()
+      const projectPath = `/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}/${reportId}`
+      await page.goto(`${ADMIN_URL}${projectPath}`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(new URL(page.url()).pathname, projectPath)
+      const agentPath = `/knowledge-base/agents/${agentId}/items/${agentPageId}`
+      await page.goto(`${ADMIN_URL}${agentPath}`)
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(new URL(page.url()).pathname, agentPath)
+      const otherPath = `/knowledge-base/spaces/${otherSpaceId}/items/${otherPageId}`
+      await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}/${reportId}`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.goto(`${ADMIN_URL}${otherPath}`)
+      await current.getByRole('heading', { name: 'Other space notes', exact: true }).waitFor()
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.getByRole('heading', { name: 'Other space notes', exact: true }).waitFor()
+      assert.equal(new URL(page.url()).pathname, otherPath)
       assert.deepEqual(errors, [])
       console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
     } catch (error) {
