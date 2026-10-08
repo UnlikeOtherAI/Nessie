@@ -9,6 +9,7 @@ import { reconcileLinearTaskPlacements, rehomeLinearTask } from '../src/linear-t
 import { lockTicketColumn, lockTicketForWork, ticketInWorkFlow } from '../src/ticket-work-lock.js'
 import { resolveProjectTaskDetailPlacement } from '../src/board-placement.js'
 import { refreshLinearSourceSchema } from '../src/linear-source-schema.js'
+import { LinearSourceContentionError } from '../src/linear-source-retry.js'
 import { putBoardSourceMappings } from '../src/board-source-structure.js'
 import { parseStateMapping } from '../src/board-source-apply.js'
 
@@ -51,7 +52,7 @@ dbTest('polling refreshes exact states idempotently without rewinding history or
     }
     return row
   } } } }) as unknown as PrismaClient
-  await assert.rejects(refreshLinearSourceSchema(racing, s.source.id, description), /SOURCE_CHANGED_RETRY/)
+  await assert.rejects(refreshLinearSourceSchema(racing, s.source.id, description), LinearSourceContentionError)
   assert.equal(changed, true)
   assert.deepEqual((await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id },
     orderBy: { position: 'asc' } })).map(column => column.id), after.map(column => column.id))
