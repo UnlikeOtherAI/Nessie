@@ -3,6 +3,7 @@ import test from 'node:test'
 import { applyInboundComments } from '../src/board-source-apply-activity.js'
 import { seedTicketPublication } from './ticket-publication-db-fixture.js'
 import { managedFixture } from './linear-route-lifecycle-fixture.js'
+import { reconcileLinearBoardColumns } from '../src/linear-board-columns.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -35,7 +36,10 @@ dbTest('routed comments dispatch only canonical project work and refuse a revoke
   await s.prisma.projectMember.create({ data: { projectId: project.id, userId: s.user.id, role: 'member' } })
   const board = await s.prisma.board.create({ data: { organizationId: s.org.id, projectId: project.id,
     name: 'Routed home', position: 0, managedSourceId: s.source.id } })
-  await s.mutate({ ...s.config, fallback: { projectId: project.id, boardId: board.id } })
+  const config = { ...s.config, fallback: { projectId: project.id, boardId: board.id } }
+  await s.prisma.$transaction(tx => reconcileLinearBoardColumns(tx, { ...s.source, stateMapping: [] }, config,
+    { states: [{ id: 'todo', name: 'Todo', suggestedCategory: 'todo' }], fields: [], members: [] }))
+  await s.mutate(config)
   await s.prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false } })
   await s.prisma.agentTrigger.create({ data: { agentId: s.agent.id, type: 'ticket_changed', enabled: true,
     scopeProjectId: project.id, scopeBoardId: board.id, config: { boardId: board.id, onComments: true } } })

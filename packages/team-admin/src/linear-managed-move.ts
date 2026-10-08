@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError } from '@nessie/board-sources'
+import { itemFingerprint, resolveBoardSourceAdapter, SourceRejectedError, type OutboundChange } from '@nessie/board-sources'
 import { BoardColumnStateBindingsSchema, linearIssueRouteMatches, managedColumnTargetState,
   parseLinearBoardConfig } from '@nessie/schemas'
 import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task-move.js'
@@ -19,6 +19,8 @@ import { recordTaskEvent } from './task-event-dispatch.js'
 
 export type ManagedTaskMoveInput = ManagedTaskMoveActor & {
   taskId: string; organizationId: string; columnId: string; position?: number
+  /** Mapped field edits use the same canonical effect fence without changing workflow or display order. */
+  change?: Omit<OutboundChange, 'stateId'>
 }
 class MovePoolChanged extends Error {}
 class ManagedMoveRefusal extends Error {
@@ -120,7 +122,7 @@ export const moveManagedLinearTask = async (
           const beforeStatus = link.task.status
           const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
           const scope = { organizationId: input.organizationId, projectId: actorInput.projectId }
-          if (link.remoteStateId !== stateId) {
+          if (link.remoteStateId !== stateId || Object.keys(input.change ?? {}).length > 0) {
             if (source.writeMode === 'read_only') throw new ManagedMoveRefusal({ error: 'SOURCE_READ_ONLY',
               provider: 'linear', detail: 'Enable read and write in Sources to move this Linear ticket.' })
             const controller = new AbortController()
@@ -128,7 +130,7 @@ export const moveManagedLinearTask = async (
             try {
               const bound = { ...context, signal: controller.signal }
               const echo = await adapter.applyChange(bound, source.container as Record<string, unknown>,
-                { externalId: link.externalId, externalKey: link.externalKey }, { stateId },
+                { externalId: link.externalId, externalKey: link.externalKey }, input.change ?? { stateId },
                 { beforeEffect: async () => {
                   const description = await adapter.describeContainer(bound,
                     source.container as Record<string, unknown>)
@@ -141,7 +143,8 @@ export const moveManagedLinearTask = async (
                   const [fresh] = await adapter.fetchItems(bound,
                     source.container as Record<string, unknown>, [link.externalId])
                   if (!fresh || fresh.externalId !== link.externalId || fresh.externalProjectId === undefined
-                    || fresh.externalProjectId !== link.remoteProjectId || fresh.providerArchived === true) {
+                    || fresh.externalProjectId !== link.remoteProjectId || fresh.providerArchived === true
+                    || input.change && fresh.stateId !== link.remoteStateId) {
                     throw new ManagedMoveRefusal(rejected('LINEAR_ROUTE_CHANGED',
                       'The Linear ticket changed project or was archived. Sync it before moving it.'))
                   }
@@ -174,11 +177,13 @@ export const moveManagedLinearTask = async (
               boardId: task.boardId, remoteStateId: stateId } })
           const toColumnId = await resolveHomeColumnId(tx, task)
           await recordColumnEntered(tx, { taskId: input.taskId, scope, authorship, fromColumnId, toColumnId })
-          const ordered = currentPool.filter(row => row.taskId !== input.taskId).map(row => row.taskId)
-          ordered.splice(Math.min(Math.max(input.position ?? 0, 0), ordered.length), 0, input.taskId)
-          for (const [position, taskId] of ordered.entries()) {
-            await tx.taskBoardPlacement.update({ where: { taskId_boardId: { taskId, boardId: target.board.id } },
-              data: { position } })
+          if (!input.change) {
+            const ordered = currentPool.filter(row => row.taskId !== input.taskId).map(row => row.taskId)
+            ordered.splice(Math.min(Math.max(input.position ?? 0, 0), ordered.length), 0, input.taskId)
+            for (const [position, taskId] of ordered.entries()) {
+              await tx.taskBoardPlacement.update({ where: { taskId_boardId: { taskId, boardId: target.board.id } },
+                data: { position } })
+            }
           }
           return { ...await mapProjectTaskWithCount(tx, task), leftEpicId: null }
         }, { timeout: 30_000 })
