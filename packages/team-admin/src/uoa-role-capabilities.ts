@@ -43,6 +43,26 @@ export const uoaRoleHoldsCapability = (
 ): boolean =>
   role === UOA_OWNER_ROLE || grants[scope]?.[role ?? '']?.includes(capability) === true
 
+/** Platform authority comes only from UOA's live ADMIN-domain role check. */
+export const readUoaSystemAdminCapability = async (
+  organizationId: string,
+  identity: UoaSessionIdentity | undefined,
+  deps: Omit<UoaRosterDeps, 'subjectAssertion'> = {},
+): Promise<boolean> => {
+  const assertionIdentity = requireOrgSessionIdentity(organizationId, identity)
+  try {
+    const payload = await readUoaOrgMe(delegatedSettings(), assertionIdentity, {
+      fetchImpl: deps.fetchImpl,
+      resolveHost: deps.resolveHost,
+    })
+    // Missing, malformed and historical payloads never become authority.
+    const body = asRecord(payload)
+    return asRecord(body?.org)?.org_id === organizationId && body?.system_admin === true
+  } catch (error) {
+    throw toRosterError(error)
+  }
+}
+
 /**
  * Read the caller's current ORGANISATION role from UOA through the subject
  * assertion path. The response must name precisely the organisation the

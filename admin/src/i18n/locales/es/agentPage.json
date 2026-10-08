@@ -41,7 +41,9 @@
     "openResearch": "Investigación abierta",
     "readDescription": "Las herramientas y aplicaciones conectadas que este agente puede utilizar. Sólo alguien que lo gestiona puede cambiarlos.",
     "researchGrant": "La investigación se concede en la página del servicio de investigación.",
-    "toolsAndApps": "Herramientas y aplicaciones"
+    "toolsAndApps": "Herramientas y aplicaciones",
+    "accountGrant": "Conecta o vuelve a conectar tus cuentas para que el agente pueda usarlas cuando se lo pidas.",
+    "openAccounts": "Abrir cuentas conectadas"
   },
   "activity": {
     "conversations": "Conversaciones",

@@ -6,7 +6,8 @@
     "addressUnavailable": "No se puede abrir esta dirección con tu sesión actual.",
     "openNessie": "Abrir Nessie",
     "tryAgain": "Reintentar",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "openFailed": "No se ha podido abrir este equipo. Vuelve a intentarlo en un momento."
   },
   "navigation": {
     "comms": "Clientes",

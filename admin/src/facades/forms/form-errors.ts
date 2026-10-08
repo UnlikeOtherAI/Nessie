@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ApiClientError } from '@nessie/client-core'
+import { ApiClientError, AuthSessionApiError } from '@nessie/client-core'
 import i18n from '../../i18n/i18n'
 import enGBCommon from '../../i18n/locales/en-GB/common.json'
 
@@ -38,13 +38,22 @@ const formCopy = (key: FormMessageKey): string =>
     ? i18n.t(`forms.${key}`, { ns: 'common' })
     : enGBCommon.forms[key]
 
-const refusalCopy = (error: ApiClientError, fallback: string): string => {
+const refusalCopy = (error: ApiClientError | AuthSessionApiError, fallback: string): string => {
   if (error.status === 401) return formCopy('signInAgain')
   if (error.status === 403) return formCopy('forbidden')
+  if (error.status === 503 && error.code === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+    return formCopy('accessUnavailable')
+  }
+  if (error.status === 502 || error.status === 503 || error.status === 504) {
+    return formCopy('serviceUnavailable')
+  }
   return fallback
 }
 
 export const toFormErrors = (error: unknown): FormErrors => {
+  if (error instanceof AuthSessionApiError) {
+    return { fieldErrors: {}, formError: refusalCopy(error, formCopy('actionFailed')) }
+  }
   if (!(error instanceof ApiClientError)) {
     return {
       fieldErrors: {},
@@ -77,7 +86,8 @@ export const toFormErrors = (error: unknown): FormErrors => {
  * stable status where possible and the caller's localized action fallback.
  */
 export const formErrorMessage = (error: unknown, fallback: string): string => {
-  return error instanceof ApiClientError ? refusalCopy(error, fallback) : fallback
+  return error instanceof ApiClientError || error instanceof AuthSessionApiError
+    ? refusalCopy(error, fallback) : fallback
 }
 
 export type FormSubmitResult<TInput, TOutput> = FormErrors & {

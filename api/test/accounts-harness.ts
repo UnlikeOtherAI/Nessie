@@ -266,7 +266,9 @@ export const createAccountsHarness = async (prisma: PrismaClient): Promise<Accou
 
   const app = Fastify()
   registerAccountRoutes(app, deps)
-  registerAccessCheckRoutes(app, deps)
+  // These suites exercise diagnostic behaviour after platform authorization;
+  // the distinct live-UOA gate is pinned by access-check-authorization.test.ts.
+  registerAccessCheckRoutes(app, deps, async () => true)
   await app.ready()
 
   return {

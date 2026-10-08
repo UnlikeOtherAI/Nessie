@@ -95,12 +95,22 @@ export const teamSwitchDestination = ({
     }
     // Already at the team's own address: the URL is right, so routing is.
     if (currentHostServesApp) return { kind: 'in-app', path: TEAM_LANDING_PATH }
+    // The portal can be the fallback for a failed host/team read. The
+    // authoritative address lookup now says this host opens the picked team;
+    // reload it so the gate resolves again and verifies the session here.
+    return { kind: 'document', href: new URL(TEAM_LANDING_PATH, team.origin).href }
   }
   // The product's own origin serves every team, including the ones with no
   // address, so there is nothing to leave for.
   if (currentHostServesApp && !currentHostIsTenant) {
     return { kind: 'in-app', path: TEAM_LANDING_PATH }
   }
+
+  // Browser storage belongs to an origin: a successful switch here cannot
+  // prove which account/team the canonical origin would restore. A portal
+  // must have a verified team address before leaving, rather than silently
+  // opening another team's already-stored session there.
+  if (!currentHostServesApp && !inNativeShell) return { kind: 'none' }
 
   const canonical = parseHost(canonicalOrigin)
   if (canonical && canonical.host !== currentHost) {

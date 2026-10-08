@@ -6,7 +6,8 @@
     "addressUnavailable": "Tuto adresu nelze otevřít s vaším současným přihlášením.",
     "openNessie": "Otevřít Nessie",
     "tryAgain": "Zkusit znovu",
-    "signIn": "Přihlásit se"
+    "signIn": "Přihlásit se",
+    "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu."
   },
   "navigation": {
     "comms": "Klienti",
