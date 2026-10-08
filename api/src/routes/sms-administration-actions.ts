@@ -145,4 +145,3 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
     })
   })
 }
-
