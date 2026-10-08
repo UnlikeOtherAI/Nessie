@@ -14,6 +14,7 @@ import {
   pauseCommsConversationAutomation,
   sendCommsMetaReply,
   type AgentClientChannel,
+  sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError, smsAgentGrantAuthorized,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -124,7 +125,8 @@ const roleStillAuthorized = async (
   channel: AgentClientChannel,
 ): Promise<boolean> => {
   const role = await findAgentChannelRole(context.prisma, { endpointId: channel.endpointId, agentId: context.agentId })
-  return role !== null && commsAgentRoleAuthorized(context.prisma, {
+  const authorize = channel.provider === 'sms' ? smsAgentGrantAuthorized : commsAgentRoleAuthorized
+  return role !== null && authorize(context.prisma, {
     endpointId: channel.endpointId,
     grantedByUserId: role.grantorUserId,
     organizationId: context.channel.organizationId,
@@ -151,7 +153,7 @@ const tokenStillCurrent = async (
 const refusalSentence = async (
   context: BuiltinToolRuntimeContext,
   target: AgentConversation,
-  error: CommsMetaReplyError,
+  error: CommsMetaReplyError | SmsDomainError,
 ): Promise<string> => {
   switch (error.code) {
     case 'CONVERSATION_CHANGED':
@@ -200,10 +202,8 @@ export const runClientsReplyTool = async (
     where: { clientRequestId: idempotencyKey }, select: { id: true },
   })
   if (!replayed && !await tokenStillCurrent(context, target, token)) throw new Error(CLIENTS_CHANGED)
-  const client = metaClientFor(context)
-  if (!client) throw new Error('Facebook and Instagram are not configured on this deployment, so nothing can be sent.')
   try {
-    const sent = await sendCommsMetaReply(context.prisma, {
+    const replyInput = {
       organizationId: context.channel.organizationId,
       conversationId: token.c,
       streamId: token.s,
@@ -212,16 +212,24 @@ export const runClientsReplyTool = async (
       expectedRevision: token.r,
       expectedSendFenceRevision: token.f,
       inReplyToMessageId: token.m,
-      author: { kind: 'agent', agentId: context.agentId },
+      author: { kind: 'agent' as const, agentId: context.agentId },
       authorize: () => roleStillAuthorized(context, target.channel),
       // Every agent-written send is bounded, whatever the role: counted in the claim.
       limits: {
         perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
         perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay,
       },
-    }, {
+    }
+    const sms = context.commsSmsRuntime !== undefined ? context.commsSmsRuntime
+      : resolveCommsSmsRuntime({ prisma: context.prisma, env: process.env, warn: () => undefined })
+    const client = target.channel.provider === 'sms' ? null : metaClientFor(context)
+    if (target.channel.provider === 'sms' ? !sms : !client) throw new Error(
+      'This messaging provider is not configured on this deployment, so nothing can be sent.')
+    const sent = target.channel.provider === 'sms'
+      ? await sendCommsSmsReply(context.prisma, replyInput, smsReplyDependencies(sms!, replyInput))
+      : await sendCommsMetaReply(context.prisma, replyInput, {
       encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
-      client,
+      client: client!,
       // An agent never uses the 7-day window.
       humanAgentTag: false,
     })
@@ -231,7 +239,7 @@ export const runClientsReplyTool = async (
         : 'The message may or may not have been delivered. Do not send it again.',
     }
   } catch (error) {
-    if (!(error instanceof CommsMetaReplyError)) throw error
+    if (!(error instanceof CommsMetaReplyError) && !(error instanceof SmsDomainError)) throw error
     if (error.code === 'REPLY_LIMIT_REACHED' && isCustomersWake(context)) {
       await pauseCommsConversationAutomation(context.prisma, {
         organizationId: context.channel.organizationId,

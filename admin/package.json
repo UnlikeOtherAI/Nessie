@@ -151,6 +151,7 @@
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
     "dev:sms-review": "node e2e/clients-sms/preview.mjs",
     "test:e2e:clients-sms": "node e2e/clients-sms/run.mjs",
+    "test:e2e:clients-sms-production": "node e2e/clients-sms/production.mjs",
     "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs"
   },
   "dependencies": {

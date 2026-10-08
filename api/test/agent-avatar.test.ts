@@ -111,6 +111,7 @@ const makeApp = (attachments: AttachmentRow[], selectedTeamId = teamId) => {
     knowledgePageVersion: {
       findFirst: async () => null,
     },
+    smsDocument: { findFirst: async () => null },
     // A not-yet-published upload is readable only by its uploader, so the
     // published-asset lookups all miss for these fixtures.
     user: { count: async () => 0, findUnique: async () => ({ displayName: 'QA member' }) },

@@ -26,22 +26,14 @@ export const visibleCommsTeamIds = async (
   })
   if (!org) return []
   if (org.externalOrgId) {
-    // Admission fetched these from UOA for this request. A missing live result
-    // cannot fall back to durable TeamMember copies of a UOA team. An
-    // organisation-wide team is Nessie's own: its members are the
-    // `TeamMember` rows every organisation member is projected into
-    // (docs/standards/team-model.md), so those rows admit there.
+    // Admission fetched these from UOA for this request. Stable bindings plus
+    // these live roles are the authority; project anchors and durable local
+    // membership copies cannot admit a bound team or synthetic org-wide team.
     const externalTeamIds = Object.keys(actor.actionContext.uoaTeamRoles ?? {})
     const team = await prisma.team.findFirst({
       where: {
         id: teamId,
-        project: { organizationId },
-        OR: [
-          ...(externalTeamIds.length > 0
-            ? [{ externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds } }]
-            : []),
-          { organizationWide: true, members: { some: { userId: actor.actor.actorId } } },
-        ],
+        externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds },
       },
       select: { id: true },
     })
@@ -199,6 +191,9 @@ export const loadCommsConversationAccess = async (
         include: {
           mailboxConnection: { select: { status: true } },
           metaPageConnection: { select: { status: true } },
+          smsAllocations: { where: { endedAt: null }, select: { number: {
+            select: { status: true, routingReady: true, registrationReady: true },
+          } } },
           grants: { where: { userId: actor.actor.actorId } },
         },
       } } } } },
@@ -218,8 +213,11 @@ export const loadCommsConversationAccess = async (
     && conversation.streams.some(({ stream: { endpoint } }) => endpoint.status === 'active'
       && (endpoint.provider === 'email'
         ? endpoint.mailboxConnection?.status === 'active'
-        : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
-          && endpoint.metaPageConnection?.status === 'active'))
+        : endpoint.provider === 'sms'
+          ? endpoint.smsAllocations[0]?.number.status === 'active'
+            && endpoint.smsAllocations[0].number.routingReady && endpoint.smsAllocations[0].number.registrationReady
+          : (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')
+            && endpoint.metaPageConnection?.status === 'active'))
   const permissions = {
     canRead: true,
     canNote: canHandle,

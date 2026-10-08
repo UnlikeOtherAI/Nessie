@@ -116,6 +116,14 @@ const makeApp = (
   const prisma = {
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
+    smsDocument: {
+      findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
+        assert.ok(attachments.some((attachment) => attachment.id === query.where.attachmentId))
+        assert.deepEqual(query, { where: { attachmentId: query.where.attachmentId },
+          select: { business: { select: { organizationId: true } } } })
+        return null
+      },
+    },
     attachment: {
       findMany: async ({ where }: { where: { messageId: string; organizationId: string } }) =>
         attachments.filter((attachment) =>

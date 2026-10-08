@@ -17,7 +17,7 @@ export const startReview = async () => {
     const health = await fetch('http://127.0.0.1:' + ports.api + '/health')
     const html = await (await fetch('http://127.0.0.1:' + ports.admin + '/')).text()
     if (!health.ok || !html.includes('@vite/client')) throw new Error('SMS Admin preview did not start correctly.')
-    console.log('SMS Admin review: http://localhost:' + ports.admin + '/admin/businesses')
+    console.log('SMS Admin review: http://localhost:' + ports.admin + '/admin/phone-numbers')
     return { vite, mock, close: async () => { await vite.close(); mock.server.close() } }
   } catch (error) { mock.server.close(); throw error }
 }
