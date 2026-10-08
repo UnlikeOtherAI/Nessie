@@ -205,3 +205,15 @@ also proved that uncertain routing retains Continue setup. Its evidence is in
 `C:/Users/ondre/.nessie/testing/sms-country-first/routing-recovery`. Focused ESLint
 for the recovery component and runner passed at integration revision `d07794d3b`.
 The actual API browser evaluation remains a separate, unexecuted gate.
+
+The focused Opus follow-up examined 20 changed screenshots and found no blockers.
+Adopted: recovery headings distinguish unconfirmed from interrupted submission,
+Continue is the primary recovery action, routing copy explains that continuation
+checks existing configuration first, and file guidance sits with the file input.
+The routing fixture now shows Setup instead of an inconsistent Active status.
+These follow-ups require their focused rerender. Continue setup remains available
+without a prior manual status check because the backend performs that check itself
+and does not repeat an uncertain create. Further sample wording, address country
+picker and fixture expiry refinements were nonblocking and were not adopted in
+this backend integration. Sample data remains explicitly marked throughout the
+preview; still images do not establish behavior, which has separate assertions.

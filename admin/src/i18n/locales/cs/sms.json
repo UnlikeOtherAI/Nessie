@@ -1,4 +1,8 @@
 {
+  "applicationSubmissionUnconfirmed": "Odeslání není potvrzeno",
+  "applicationSubmissionInterrupted": "Odesílání bylo přerušeno",
+  "operationSubmissionReady": "Odesílání žádosti bylo přerušeno. Pokračujte od posledního uloženého kroku.",
+  "operationRoutingRecovery": "Nastavení čísla není dokončeno. Pokračování nejprve ověří stávající nastavení a poté je dokončí.",
   "cancelAddress": "Zrušit adresu",
   "quoteChanged": "Cena se změnila. Zkontrolujte novou cenu a znovu ji potvrďte.",
   "messagingNotReady": "Nejprve na kartě Podrobnosti přiřaďte číslo týmu a zvolte Nastavit zprávy.",

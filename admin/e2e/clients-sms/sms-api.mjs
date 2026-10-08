@@ -265,6 +265,7 @@ export const createSmsApi = () => {
       }
       if (scenario === 'routing') {
         const number = state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
+        number.status = 'setup'
         number.routingReady = false
         number.operation = { id: randomUUID(), kind: 'routing', state: 'uncertain' }
       }

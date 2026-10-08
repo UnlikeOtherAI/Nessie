@@ -33,7 +33,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const reviewTitle = application.status === 'expired' ? 'status.expired' : editable ? 'reviewApplication'
     : application.status === 'approved' ? 'approvalReady' : 'applicationSubmitted'
   if (application.operation && ['pending', 'dispatching', 'uncertain'].includes(application.operation.state)) {
-    return <Section title={t('applicationSubmissionInProgress')}>
+    const title = application.operation.state === 'uncertain' ? 'applicationSubmissionUnconfirmed'
+      : application.operation.state === 'pending' ? 'applicationSubmissionInterrupted' : 'applicationSubmissionInProgress'
+    return <Section title={t(title)}>
       <SmsOperation operation={application.operation} />
       <WizardActions onBack={onBack}>{onDone && <button type="button" className="admin-button admin-button-secondary"
         onClick={onDone}>{t('done')}</button>}</WizardActions>
