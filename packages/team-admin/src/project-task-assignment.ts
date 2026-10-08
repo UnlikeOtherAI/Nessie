@@ -66,9 +66,10 @@ export const assignProjectTask = async (
   },
   writeBack?: BoardSourceWriteBack,
 ): Promise<ProjectTaskRecord | ProjectTaskAssignError | BoardSourceWriteBackError> => {
-  if (!input.actorContext.tenant.teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
+  const teamId = input.actorContext.tenant.teamId
+  if (!teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
   const existing = await prisma.task.findFirst({
-    where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(input.actorContext.tenant.teamId)] },
+    where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(teamId)] },
     select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true, archivedAt: true },
   })
   if (!existing || existing.archivedAt) return { error: 'NOT_FOUND' }
@@ -133,6 +134,10 @@ export const assignProjectTask = async (
         select: { id: true },
       })) userId = null
       nextAgentId = identity?.agentId ?? null
+      if (nextAgentId && !await tx.agent.findFirst({
+        where: { id: nextAgentId, organizationId: input.organizationId, deletedAt: null },
+        select: { id: true },
+      })) nextAgentId = null
       assigned = Boolean(userId || nextAgentId)
       nextStatus = assigned && existing.status === 'inbox' ? 'assigned'
         : !assigned && existing.status === 'assigned' ? 'inbox' : undefined
@@ -141,6 +146,8 @@ export const assignProjectTask = async (
     const { count } = await tx.task.updateMany({
       where: {
         id: input.taskId, organizationId: input.organizationId, status: existing.status,
+        archivedAt: null, projectId: existing.projectId,
+        AND: [taskInTeamWhere(teamId)],
         assigneeUserId: existing.assigneeUserId, assigneeAgentId: existing.assigneeAgentId,
         ...(link && (agentId || clearLocalWorker) ? { externalLink: {
           id: link.id, remoteAssigneeExternalId: link.remoteAssigneeExternalId,

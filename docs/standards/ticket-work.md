@@ -134,6 +134,20 @@ and identity reprojection. An actual provider handoff, unassignment, archive or
 verified deletion ends the old work under the ticket lock. Source events never
 supply new human execution authority.
 
+The final assignment update repeats the selected team, pinned project and
+nonarchived ticket predicates after locking, as well as the previous assignment
+and provider ownership snapshot. A concurrent move or archive cannot redirect
+the assignment or its event to stale scope. Canonical agent access excludes
+deleted agents for administrators too; clearing a worker never restores a
+deleted or cross-organisation historical agent mapping.
+
+A signed explicit removal is reconciled with a successful current provider read
+before deletion: a restored issue wins over a delayed remove delivery. Read
+failure, ordinary poll absence or an unsigned event supplies no deletion
+authority. Local assignment events retain their original provider owner
+snapshot; a delayed event cannot restart work after its worker was cleared or
+the provider handed the ticket off.
+
 The focused database regression gate is `pnpm exec turbo run
 test:ticket-source-work --filter=@nessie/team-admin
 --filter=@nessie/board-source-linear --filter=@nessie/api
