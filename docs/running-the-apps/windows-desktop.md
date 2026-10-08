@@ -166,6 +166,12 @@ shell, then restart the tray. The command refuses another account's file,
 a broad DACL, directories and symlinks; it does not grant access to a new user.
 This repair command is machine-only; normal writes apply it automatically.
 
+The helper reports proven Windows file/path absence as
+`EXECUTOR_STATE_SECURITY_NOT_FOUND`; the runtime maps that result to `ENOENT`,
+the same contract as its filesystem shape check. This lets a released shared
+coordinator mutex race a DACL read without fencing an inference host. Other I/O
+failures and private-access refusals remain failures, and no live mutex expires.
+
 ### Releases, and how they are signed
 
 `.github/workflows/desktop-windows.yml` builds every Windows artifact on a
