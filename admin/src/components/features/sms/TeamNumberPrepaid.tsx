@@ -26,7 +26,9 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
         && <p role="status">{t(`prepaid.recovery.${status.data.incomingRecovery}`)}</p>}
       {status.data?.reservedCredits != null && <p>{t('prepaid.reserved', { credits: status.data.reservedCredits })}</p>}
       <div><button type="button" className="admin-button admin-button-secondary"
-        disabled={status.isFetching || action.isPending} onClick={() => { void status.refetch() }}>
+        disabled={status.isFetching || action.isPending} onClick={() => action.mutate({
+          path: 'teams/' + number.teamId + '/numbers/' + number.id + '/prepaid/reconcile',
+        })}>
         {t('checkStatus')}</button></div>
       {number.agentId && <p>{t(status.data?.outgoing === 'active'
         ? 'prepaid.agentActive' : 'prepaid.agentUnavailable')}</p>}

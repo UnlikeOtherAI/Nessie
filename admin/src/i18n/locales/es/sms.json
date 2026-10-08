@@ -333,7 +333,8 @@
     "teamAfterPurchase": "Después de añadir el número elegirás el equipo que pagará los mensajes. Los mensajes usan los créditos prepago de ese equipo.",
     "cancel": "Cancelar solicitud de número",
     "cancelConfirm": "¿Cancelar esta solicitud de número? Podrás elegir otro número cuando se confirmen la cancelación y cualquier reembolso necesario.",
-    "cancelledTitle": "Solicitud de número cancelada"
+    "cancelledTitle": "Solicitud de número cancelada",
+    "cancellingTitle": "Cancelando tu solicitud"
   },
   "prepaid": {
     "agentConsent": "Al guardar, autorizas a este agente a usar los créditos prepago del equipo para enviar mensajes desde este número.",
