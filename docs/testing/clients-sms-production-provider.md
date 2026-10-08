@@ -255,3 +255,5 @@ that boundary must establish destination/carrier scope without phone-prefix
 guesses. No default admission is supplied while its supported authority is absent.
 
 The authenticated API fixture issues both access and live refresh sessions through the production issuers. The webhook prototype-field case verifies the original signed field and rejects tampering before receipt persistence; arbitrary JSON object keys are not used as a persistence contract.
+
+Bound Clients visibility uses exact externalOrgId/externalTeamId and freshly admitted UOA team roles. SMS selected-team reads require live membership and writes additionally require management; local Project, org-wide and membership copies do not authorize these paths. Org asset administration grants no team history or responsible-agent access. Other pre-existing hierarchy/profile copies remain the documented migration gap. Recovery requests use the normal JSON mutation contract, including an empty object where no action parameters are required.
