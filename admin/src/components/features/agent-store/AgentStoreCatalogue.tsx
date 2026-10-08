@@ -9,6 +9,7 @@ import { Skeleton } from '../../primitives/Skeleton'
 import { CATALOGUE_GRID_CLASS, useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
 import { AgentListingCard } from './AgentListingCard'
+import { AgentStoreBuiltIn } from './AgentStoreBuiltIn'
 import { AgentStoreShelf } from './AgentStoreShelf'
 import { AgentStoreToolbar } from './AgentStoreToolbar'
 import {
@@ -167,6 +168,9 @@ export const AgentStoreCatalogue = ({ onPublishAgent }: AgentStoreCatalogueProps
             />
           ))
         )}
+        {/* What already comes with Nessie, under what people published. A
+            search is for a published listing, so it does not show here. */}
+        {searching || isPending ? null : <AgentStoreBuiltIn />}
       </div>
     </div>
   )

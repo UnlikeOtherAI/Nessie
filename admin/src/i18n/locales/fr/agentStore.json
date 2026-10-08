@@ -4,7 +4,9 @@
     "viewsLabel": "Vues de la boutique d’agents",
     "browse": "Parcourir",
     "yours": "Les vôtres",
-    "publishAgent": "Publier un agent",
+    "publishAgent": "Publier votre agent",
+    "builtInTitle": "Inclus avec Nessie",
+    "builtInDescription": "Prêts à l’emploi dans chaque équipe. Ouvrez-en un pour voir ce qu’il fait.",
     "search": "Rechercher des agents",
     "searchPlaceholder": "Rechercher des agents…",
     "clearSearch": "Effacer la recherche",
@@ -281,14 +283,15 @@
   },
   "picker": {
     "title": "Quel agent ?",
+    "emptyTitle": "Vous n’avez pas encore d’agent à vous",
     "search": "Rechercher parmi vos agents",
-    "empty": "Vous n’avez aucun agent que vous puissiez publier.",
+    "empty": "Les agents fournis avec Nessie ne peuvent pas être publiés. Créez d’abord votre propre agent, puis publiez-le ici pour votre équipe, votre organisation ou tout le monde.",
     "noMatch": "Aucun agent ne correspond à « {{query}} ».",
     "loadError": "Impossible de charger vos agents."
   },
   "publish": {
     "title": "Publier {{name}}",
-    "titleFallback": "Publier un agent",
+    "titleFallback": "Publier votre agent",
     "back": "Retour à l’agent",
     "step1": "Étape 1 sur 2 · Choisir ce qui sera partagé",
     "step2": "Étape 2 sur 2 · Relire ce qui sera publié",

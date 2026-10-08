@@ -4,7 +4,9 @@
     "viewsLabel": "Ansichten des Agenten-Stores",
     "browse": "Durchsuchen",
     "yours": "Deine",
-    "publishAgent": "Agenten veröffentlichen",
+    "publishAgent": "Eigenen Agenten veröffentlichen",
+    "builtInTitle": "In Nessie enthalten",
+    "builtInDescription": "In jedem Team sofort einsetzbar. Öffnen Sie einen Agenten, um zu sehen, was er kann.",
     "search": "Agenten suchen",
     "searchPlaceholder": "Agenten suchen…",
     "clearSearch": "Suche löschen",
@@ -281,14 +283,15 @@
   },
   "picker": {
     "title": "Welcher Agent?",
+    "emptyTitle": "Sie haben noch keinen eigenen Agenten",
     "search": "Deine Agenten durchsuchen",
-    "empty": "Du hast keine Agenten, die du veröffentlichen kannst.",
+    "empty": "Die mit Nessie gelieferten Agenten können nicht veröffentlicht werden. Erstellen Sie zuerst einen eigenen Agenten und veröffentlichen Sie ihn dann hier für Ihr Team, Ihre Organisation oder alle.",
     "noMatch": "Kein Agent passt zu „{{query}}“.",
     "loadError": "Deine Agenten konnten nicht geladen werden."
   },
   "publish": {
     "title": "{{name}} veröffentlichen",
-    "titleFallback": "Agenten veröffentlichen",
+    "titleFallback": "Eigenen Agenten veröffentlichen",
     "back": "Zurück zum Agenten",
     "step1": "Schritt 1 von 2 · Auswählen, was geteilt wird",
     "step2": "Schritt 2 von 2 · Lesen, was veröffentlicht wird",

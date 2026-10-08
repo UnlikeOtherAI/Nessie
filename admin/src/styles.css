@@ -8714,8 +8714,10 @@ select.admin-input:disabled {
   }
 }
 
-/* Section headings read the same on Your settings as in Admin. */
-.settings-page .admin-section-heading {
+/* Section headings read the same on Your settings as in Admin, and in an
+   Admin body that builds its own column. */
+.settings-page .admin-section-heading,
+.admin-content-page-stack .admin-section-heading {
   color: var(--tx);
   font-size: 1rem;
   font-weight: var(--font-weight-semibold);
@@ -8730,4 +8732,11 @@ select.admin-input:disabled {
   width: var(--control-height-compact);
   height: var(--control-height-compact);
   background: var(--panel);
+}
+
+/* A sticky bar pins to its scroller's content box, so inside the Admin body's
+   24px top padding it stopped that far down and the rows scrolled through the
+   gap above it. Pulled up by the same amount, it pins at the body's edge. */
+.admin-page-body.admin-content-page-body .catalogue-toolbar {
+  top: -24px;
 }

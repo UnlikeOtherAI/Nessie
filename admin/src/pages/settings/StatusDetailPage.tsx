@@ -3,16 +3,16 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useNavigate, useParams } from 'react-router-dom'
-import { useActivateStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
+import { useActivateStatus, useClearActiveStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
 import { Icon } from '../../components/primitives/icons'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
-import { Input } from '../../components/shared/FormControls'
+import { Input, Select } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { Pill } from '../../components/primitives/Pill'
+import { Switch } from '../../components/primitives/Switch'
 import { StatusEmojiPicker } from './statuses/StatusEmojiPicker'
 import { StatusScheduleForm } from './statuses/StatusScheduleForm'
 import { groupStatusSchedules } from './statuses/status-presentation'
@@ -20,10 +20,9 @@ import { groupStatusSchedules } from './statuses/status-presentation'
 /**
  * One status: what it is called and the schedules that turn it on.
  *
- * Reached by opening a row in the Status table. "Set active" and Delete sit
- * in a group of their own under the editor — the header keeps only a page's
- * way to add something — so what changes the world still sits apart from
- * what edits a draft.
+ * Reached by opening a row in the Status table. Whether it is active leads
+ * the page as a switch; its picture, words and automatic end are one line
+ * under it; Delete sits in a group of its own at the bottom.
  *
  * A status can also store a response agent, its instructions and contact
  * rules. Nothing reads them yet — inbound messages are not routed by them —
@@ -43,6 +42,7 @@ export const StatusDetailPage = () => {
   const updateStatus = useUpdateStatus()
   const deleteStatus = useDeleteStatus()
   const activateStatus = useActivateStatus()
+  const clearActiveStatus = useClearActiveStatus()
   const createSchedule = useCreateStatusSchedule()
   const deleteSchedule = useDeleteStatusSchedule()
 
@@ -114,30 +114,37 @@ export const StatusDetailPage = () => {
       backLabel={t('statuses.back')}
       eyebrow={t('statuses.title')}
       onBack={backToList}
-      subtitle={
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill height="control" tone={status.activeNow ? 'success' : 'muted'} uppercase={false}>
-            {status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
-          </Pill>
-          <p className="text-sm text-[color:var(--tx3)]">
-            {t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
-          </p>
-        </div>
-      }
+      subtitle={t('statuses.scheduleCount', { count: groupStatusSchedules(status.schedules).length })}
       title={status.label}
     >
-      <div className="grid gap-7">
-        <form className="grid gap-5" onSubmit={save}>
-          <div className="grid gap-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:items-center">
-            <StatusEmojiPicker className="h-10 w-11 justify-center [&>span:first-child]:text-2xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
-            <Input className="text-base font-semibold" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm text-[color:var(--tx2)]">
-            <label htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
-            <select className="admin-input min-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
+      <div className="grid gap-8">
+        {/* Whether people see this status right now leads the page, as the
+            switch that changes it. */}
+        <SettingsGroup title={t('statuses.status')}>
+          <SettingsRow
+            layout="compact-action"
+            title={status.activeNow ? t('statuses.currentlyVisible') : t('statuses.notCurrentlyVisible')}
+          >
+            <Switch
+              checked={status.activeNow}
+              disabled={activateStatus.isPending || clearActiveStatus.isPending}
+              label={t('statuses.setActive')}
+              onChange={(next) => (next ? activateStatus.mutate(status.id) : clearActiveStatus.mutate())}
+            />
+          </SettingsRow>
+        </SettingsGroup>
+
+        <form className="grid gap-4" onSubmit={save}>
+          {/* The three things a status is: its picture, its words, and when
+              it goes away by itself — one line. */}
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusEmojiPicker className="h-9 w-11 justify-center [&>span:first-child]:text-xl [&>svg]:hidden" label={t('statuses.statusIcon')} onChange={setEmoji} value={emoji} />
+            <Input className="min-w-40 flex-1" onChange={(event) => setLabel(event.target.value)} placeholder={t('statuses.statusLabelPlaceholder')} value={label} />
+            <label className="text-sm text-[color:var(--tx2)]" htmlFor="status-clear-after">{t('statuses.clearAutomatically')}</label>
+            <Select className="max-w-44" id="status-clear-after" onChange={(event) => setClearAfterMinutes(event.target.value === '' ? null : Number(event.target.value))} value={clearAfterMinutes ?? ''}>
               <option value="">{t('statuses.clearNever')}</option>
               {[15, 30, 60, 120, 240, 480, 1440].map((minutes) => <option key={minutes} value={minutes}>{t(`statuses.duration${minutes}`)}</option>)}
-            </select>
+            </Select>
           </div>
           <FormError>{saveError}</FormError>
           <FormActions><button className="admin-button admin-button-primary" type="submit">{t('statuses.saveStatus')}</button></FormActions>
@@ -149,15 +156,7 @@ export const StatusDetailPage = () => {
           selectedStatus={status}
         />
 
-        <SettingsGroup title={t('statuses.status')}>
-          {status.activeNow ? null : (
-            <SettingsRow layout="compact-action" title={t('statuses.notCurrentlyVisible')}>
-              <button className="admin-button admin-button-secondary admin-button-compact"
-                onClick={() => activateStatus.mutate(status.id)} type="button">
-                {t('statuses.setActive')}
-              </button>
-            </SettingsRow>
-          )}
+        <SettingsGroup title={t('statuses.deleteStatus')}>
           <SettingsRow layout="compact-action" title={status.label}>
             <button className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
               onClick={() => setConfirmingDelete(true)} type="button">

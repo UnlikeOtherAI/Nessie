@@ -34,7 +34,7 @@ export const CatalogueToolbar = ({
 }: CatalogueToolbarProps) => (
   <div
     className={[
-      `sticky top-0 ${layerClass} -mx-4 border-b border-[color:var(--line)]`,
+      `catalogue-toolbar sticky top-0 ${layerClass} -mx-4 border-b border-[color:var(--line)]`,
       'bg-[color:var(--main)] px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8',
     ].join(' ')}
     data-testid={testId}

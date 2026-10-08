@@ -239,7 +239,7 @@ export const ModelsHome = ({
         subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
         tabs={(
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">{scopeStrip}</div>
+            <div className="min-w-0 flex-1">{scopeStrip}</div>
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
         )}
