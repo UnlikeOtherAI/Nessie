@@ -55,6 +55,9 @@ const space = {
   id: spaceId, spaceId, name: 'My Documents', canRead: true, canWrite: true, canManageAccess: true,
   visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: ids.project,
   metadata: { personal: true }, createdAt: stamp, updatedAt: stamp,
+  memberAgentIds: [], memberUserIds: [], description: null,
+  organizationId: ids.organization, teamId: ids.team, sensitivityTier: 'internal',
+  ownerUserId: ids.user, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [],
 }
 const otherSpace = { ...space, id: otherSpaceId, spaceId: otherSpaceId, name: 'Shared Documents', metadata: {} }
 const agentSpace = { ...space, id: agentSpaceId, spaceId: agentSpaceId, name: 'Researcher — Documents',
@@ -77,7 +80,8 @@ export const installDocumentFixtures = async (context) => {
     const path = new URL(request.url()).pathname
     const json = (data, paging) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ data, ...(paging ? { meta: paging } : {}) }) })
-    if (path === '/api/themes') return json([])
+    if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
+      effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/knowledge-base/root') return json({
       myDocuments: space, projects: [], shared: [], agentHomes: [],
       agentHomesTruncated: false, sharedTruncated: false, sharedWithMeCount: 0,
