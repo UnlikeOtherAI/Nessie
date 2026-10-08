@@ -1,5 +1,5 @@
 import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
-  AgentStatusResponseSchema, AgentStorePublicationSchema } from '@nessie/schemas'
+  AgentStatusResponseSchema, AgentStorePublicationSchema, EffectiveModelTiersSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -42,6 +42,16 @@ export const installTodoProgressFixture = async (context) => {
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
+    // The phone stack mounts the agent's owning page beneath its detail.
+    if (path === '/api/tools' || path === '/api/mcp/tools' || path === '/api/agents/models') return json([])
+    if (path === '/api/inference/model-tiers') return json(EffectiveModelTiersSchema.parse({ enabled: false, tiers: [] }))
+    if (path === `/api/agents/${todoAgentId}/mailbox`) return json(null)
+    if (path === `/api/agents/${todoAgentId}/todos`) return json([record])
+    if (path === `/api/agents/${todoAgentId}/todo-templates`) return json([])
+    if (path === `/api/agents/${todoAgentId}/todo-items`) return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ kind: 'todo', todo: record }],
+        meta: { total: 1, hasMore: false, nextCursor: null, prevCursor: null } }),
+    })
     if (path === '/api/settings/scoped') return json({ settings: [] })
     if (path === `/api/agents/${todoAgentId}/status`) return json(AgentStatusResponseSchema.parse({
       agentId: todoAgentId, status: 'idle', since: record.updatedAt,

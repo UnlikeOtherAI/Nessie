@@ -20,6 +20,8 @@ try {
     const fixture = await installTodoProgressFixture(context)
     const page = await context.newPage()
     const errors = []
+    const consoleErrors = []
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
     page.on('pageerror', error => errors.push(String(error)))
     page.setDefaultTimeout(30_000)
     const current = page.locator('[data-phone-navigation-layer="current"]')
@@ -86,10 +88,11 @@ try {
         { exact: true }).waitFor()
       await page.screenshot({ path: resolve(shots, `detail-waiting-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
+      assert.deepEqual(consoleErrors, [])
       assert.deepEqual(fixture.unhandled, [])
       evidence.push({ width, animation, detailAnimation, reducedMotion: 'none', reads: fixture.reads(), errors })
     } catch (error) {
-      console.error(width, page.url(), await page.locator('body').innerText(), { errors, unhandled: fixture.unhandled })
+      console.error(width, page.url(), await page.locator('body').innerText(), { errors, consoleErrors, unhandled: fixture.unhandled })
       await page.screenshot({ path: resolve(shots, `failed-${width}.png`), fullPage: true })
       throw error
     } finally { await context.close() }
