@@ -323,12 +323,8 @@ test('an unrestricted document stream keeps its existing wire bytes and durable 
     },
     {
       data: {
-        parentPageId: undefined,
-        parentTitle: undefined,
         runId: RUN_ID,
         sessionId: SESSION_ID,
-        spaceId: SPACE_ID,
-        spaceName: 'Private plans',
         title: 'Release notes',
       },
       ephemeral: false,

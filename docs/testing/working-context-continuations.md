@@ -39,3 +39,20 @@ IDs, retained evidence, source checks, model pins and spending remain unchanged.
 The database fixture establishes controller integrity, not live model quality or
 production deployment. Live continuation acceptance must also respect any
 already-exhausted root allowance.
+
+## Parallel evidence reads in one run
+
+`context_view` calls from one model tool batch use the same run context controller.
+Evidence reads can register exact span sources in its durable working view. The
+controller processes those tool calls in order so each one derives its revision
+from the preceding committed view; an inspect or edit in the batch sees that
+updated state. The existing database revision compare-and-swap and executor
+lease remain authoritative across separate controllers and resumed executors.
+A call whose bounded signal expires while queued is rejected before it can
+mutate the view; its unknown allowance remains subject to reconciliation.
+
+The `test:context-evidence` database gate includes parallel evidence reads
+through actual root tool reservations, both persisted spans, a concurrent
+inspect/edit, and fresh-controller restore. A pass shows local serialization
+and confirmed tool allowance settlement; it does not reconcile a previously
+unknown production receipt or prove a live model continuation.

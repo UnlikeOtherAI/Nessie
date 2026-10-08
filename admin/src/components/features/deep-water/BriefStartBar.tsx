@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DeepWaterBriefView } from '@nessie/schemas'
 import { Switch } from '../../primitives/Switch'
+import { Select } from '../../shared/FormControls'
 import { ResearchCancelFailure } from './ResearchRunOutcome'
 import { cancelFailureCopy } from './deep-water-text'
 
@@ -32,6 +33,8 @@ export type StartBarProps = {
   error: string | null
   onCancel: (() => void) | null
   onPublishChange: (publish: boolean) => void
+  onOutputTierChange: (outputTier: 'full' | 'summary') => void
+  outputTier: 'full' | 'summary'
   onStart: () => void
   publish: boolean
   starting: boolean
@@ -48,6 +51,8 @@ export const BriefStartBar = ({
   onStart,
   publish,
   starting,
+  onOutputTierChange,
+  outputTier,
 }: StartBarProps) => {
   const { t } = useTranslation('deepWater')
   const [confirmingCancel, setConfirmingCancel] = useState(false)
@@ -67,6 +72,16 @@ export const BriefStartBar = ({
       ].join(' ')}
       data-testid="research-brief-start"
     >
+      {offerStart ? (
+        <label className="flex flex-col gap-1 text-sm">
+          <span>{t('startBar.output')}</span>
+          <Select disabled={starting} onChange={(event) => onOutputTierChange(event.target.value as 'full' | 'summary')}
+            value={outputTier}>
+            <option value="full">{t('startBar.fullReport')}</option>
+            <option value="summary">{t('startBar.summaryOnly')}</option>
+          </Select>
+        </label>
+      ) : null}
       {offerStart ? (
         <div className="flex items-start gap-3">
           <Switch checked={publish} label={t('startBar.publish')} onChange={onPublishChange} />

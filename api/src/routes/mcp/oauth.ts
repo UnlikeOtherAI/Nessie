@@ -5,8 +5,10 @@ import { createHash } from 'node:crypto'
 import {
   canStartOAuthForInstance,
   completeOAuth,
+  connectingOAuthRequestWhere,
   createPgOAuthStateStore,
   getInstance,
+  oauthRequestWhere,
   startOAuth,
   type OAuthStateRecord,
 } from '@nessie/mcp-manage'
@@ -190,13 +192,13 @@ export const buildOAuthCallbackPage = (
       adminOrigin,
     )
     : null
-  const heading = outcome.ok ? 'Connected ✓' : 'Sign-in didn’t finish'
+  const heading = outcome.ok ? 'Sign-in finished ✓' : 'Sign-in didn’t finish'
   const body = outcome.ok
-    ? 'Your account is linked. You can close this tab and return to Nessie.'
+    ? 'Return to Nessie to check whether this app is ready.'
     : 'Nothing was connected. You can close this tab and try again in Nessie.'
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>${outcome.ok ? 'Connected' : 'Sign-in didn’t finish'}</title>
+<head><meta charset="utf-8"><title>${outcome.ok ? 'Sign-in finished' : 'Sign-in didn’t finish'}</title>
 <style>${CALLBACK_PAGE_STYLE}</style></head>
 <body><div class="card">
   <h1>${heading}</h1>
@@ -353,11 +355,11 @@ export const registerMcpOAuthRoutes = (
         const state = await stateStore.take(query.state)
         if (state) {
           const requests = await prisma.agentAppConnectionRequest.findMany({
-            where: { mcpInstanceId: state.instanceId, requestedByUserId: state.actorId, status: 'connecting' },
+            where: connectingOAuthRequestWhere(state),
             select: { id: true },
           })
           await prisma.agentAppConnectionRequest.updateMany({
-            where: { id: { in: requests.map((row) => row.id) } },
+            where: connectingOAuthRequestWhere(state),
             data: { status: 'failed', failureCode },
           })
           for (const row of requests) {
@@ -423,10 +425,11 @@ export const registerMcpOAuthRoutes = (
         code: query.code,
         callbackUrl,
       })
-      await prisma.agentAppConnectionRequest.updateMany({ where: { mcpInstanceId: completed.instanceId,
-        requestedByUserId: consumed.record?.actorId, status: 'connecting' }, data: { status: 'awaiting_grant' } })
+      if (consumed.record) await prisma.agentAppConnectionRequest.updateMany({
+        where: connectingOAuthRequestWhere(consumed.record), data: { status: 'awaiting_grant' },
+      })
       const requests = await prisma.agentAppConnectionRequest.findMany({
-        where: { mcpInstanceId: completed.instanceId, requestedByUserId: consumed.record?.actorId },
+        where: consumed.record ? oauthRequestWhere(consumed.record) : { mcpInstanceId: completed.instanceId },
         select: { id: true },
       })
       for (const row of requests) {
@@ -443,7 +446,7 @@ export const registerMcpOAuthRoutes = (
     } catch (error) {
       if (consumed.record && ctx.realtimeHub) {
         const requests = await prisma.agentAppConnectionRequest.findMany({ where: {
-          mcpInstanceId: consumed.record.instanceId, requestedByUserId: consumed.record.actorId,
+          ...oauthRequestWhere(consumed.record),
         }, select: { id: true } })
         for (const row of requests) await announceAppConnectionRequest({ prisma, realtimeHub: ctx.realtimeHub }, row.id)
       }

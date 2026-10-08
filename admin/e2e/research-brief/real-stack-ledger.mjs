@@ -189,5 +189,5 @@ export const openDeepWaterSeed = () => {
     await pool.end()
   }
 
-  return { cleanup, close, enableTeam, launchBrief, openBrief, prisma }
+  return { cleanup, close, deps, enableTeam, launchBrief, openBrief, prisma }
 }

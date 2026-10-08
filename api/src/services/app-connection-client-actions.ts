@@ -12,7 +12,7 @@ const refuse: () => never = () => {
 export const submitAppConnectionClient = async (prisma: PrismaClient, context: AppConnectContext,
   requestId: string, client: { clientId: string; clientSecret: string },
 ) => {
-  const instanceId = await prisma.$transaction(async (tx) => {
+  const attempt = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`app-connect:${context.actorContext.actor.actorId}:${requestId}`}, 0))`
     const card = await getAppConnectionRequestPresenter(tx as unknown as PrismaClient, context.actorContext, requestId)
     if (!card || new Date(card.expiresAt) <= new Date()
@@ -25,10 +25,15 @@ export const submitAppConnectionClient = async (prisma: PrismaClient, context: A
     await tx.mcpServerInstance.update({ where: { id: instance.id }, data: {
       transportConfig: { ...(instance.transportConfig as Record<string, string>), oauthClientRef },
     } })
-    await tx.agentAppConnectionRequest.update({ where: { id: requestId }, data: { status: 'connecting', failureCode: null } })
-    return instance.id
+    const attempt = await tx.agentAppConnectionRequest.update({ where: { id: requestId },
+      data: { status: 'connecting', failureCode: null, connectAttemptRevision: { increment: 1 } },
+      select: { connectAttemptRevision: true },
+    })
+    return { instanceId: instance.id, attemptRevision: attempt.connectAttemptRevision }
   })
-  const outcome = await reconnectAppConnection(context, instanceId)
+  const outcome = await reconnectAppConnection({ ...context,
+    oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: attempt.attemptRevision } },
+  }, attempt.instanceId)
   if (outcome.status === 'authorize') return { status: outcome.status, authorizationUrl: outcome.authorizationUrl }
   return { status: outcome.status }
 }

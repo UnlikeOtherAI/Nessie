@@ -2,6 +2,7 @@ export type ConversationRouteStep = 'add-members' | 'conversation' | 'info' | 'm
 
 export type ConversationRoute = {
   channelId: string
+  threadId?: string
   step: ConversationRouteStep
 }
 
@@ -22,13 +23,16 @@ export const getConversationRoute = (pathname: string): ConversationRoute | null
   const [, channelId, remainder = ''] = match
   if (!channelId) return null
 
-  if (remainder === 'info') return { channelId, step: 'info' }
-  if (remainder === 'info/members') return { channelId, step: 'members' }
-  if (remainder === 'info/members/add') return { channelId, step: 'add-members' }
+  const thread = /^threads\/([^/]+)(?:\/(.*))?$/.exec(remainder)
+  const detail = thread?.[2] ?? remainder
+  const origin = { channelId, ...(thread ? { threadId: thread[1] } : {}) }
+  if (detail === 'info') return { ...origin, step: 'info' }
+  if (detail === 'info/members') return { ...origin, step: 'members' }
+  if (detail === 'info/members/add') return { ...origin, step: 'add-members' }
 
   // Reply-thread routes still sit over a conversation, so the phone Back
   // affordance returns to the Channels root rather than opening Details.
-  return { channelId, step: 'conversation' }
+  return { ...origin, step: 'conversation' }
 }
 
 /** True on any of the three Details routes. */
@@ -36,7 +40,7 @@ export const isConversationDetailsRoute = (route: ConversationRoute | null): boo
   route !== null && route.step !== 'conversation'
 
 export const conversationParentPath = (route: ConversationRoute): string => {
-  const channelPath = `/channels/${route.channelId}`
+  const channelPath = `/channels/${route.channelId}${route.threadId ? `/threads/${route.threadId}` : ''}`
 
   switch (route.step) {
     case 'add-members':

@@ -10,6 +10,7 @@ import {
   CONNECT_AUTHORIZATION_TIMEOUT_MS,
   CONNECT_STILL_WAITING_MS,
   connectMarkerKey,
+  authorizationLinkIsFresh,
   connectReducer,
   initialConnectState,
   parseAppConnectResponse,
@@ -67,6 +68,8 @@ export type AppConnectFlow = {
   reconnect: (connectionId: string) => void
   /** Abandon the flow and put the panel away. */
   dismiss: () => void
+  /** Resume the same pending OAuth state before a user-clicked link opens it. */
+  followAuthorizationLink: () => boolean
   /** "Didn't open? Open it again" — re-issues the same authorization URL. */
   reopenAuthorization: () => void
   /** Run the last connect again after an error. */
@@ -457,6 +460,22 @@ export const useAppConnectFlow = (input: {
     else void beginReconnect(attempt.connectionId)
   }, [begin, beginReconnect])
 
+  const followAuthorizationLink = useCallback((): boolean => {
+    const { authorizationUrl, connectionId, error, phase } = state
+    if (phase !== 'error' || error?.code !== 'AUTH_CANCELLED'
+      || !authorizationUrl || !connectionId) return false
+    const now = Date.now()
+    if (!authorizationLinkIsFresh(startedAtRef.current, now)) {
+      dispatch({ code: 'AUTH_EXPIRED', detail: null, type: 'failed' })
+      return false
+    }
+    const elapsed = now - startedAtRef.current
+    handleRef.current = null
+    rememberMarker(connectionId, authorizationUrl, startedAtRef.current)
+    dispatch({ authorizationUrl, connectionId, type: 'resume', waitedMs: elapsed })
+    return true
+  }, [rememberMarker, state])
+
   const reopenAuthorization = useCallback(() => {
     const url = state.authorizationUrl
     if (!url) return
@@ -476,5 +495,5 @@ export const useAppConnectFlow = (input: {
     [beginReconnect],
   )
 
-  return { connect, reconnect, dismiss, reopenAuthorization, retry, state }
+  return { connect, reconnect, dismiss, followAuthorizationLink, reopenAuthorization, retry, state }
 }
