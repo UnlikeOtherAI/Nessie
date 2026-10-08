@@ -101,8 +101,9 @@ The account Auth Token signs callbacks; API-key secret never substitutes for it.
 Partial configuration disables provider routes honestly. Quote authority absence
 is localized to monetary actions; inventory and legal management remain usable.
 The worker consumes persisted receipt jobs with the existing Clients wake path.
-Deployment configuration and UI reachability documentation will be updated with
-final wired evidence; this checkpoint is not complete delivery.
+The [deployment configuration](../deployment/configuration.md#clients-sms-runtime)
+documents these keys and the existing shared Compose env_file for API and worker.
+Rendered real-API verification remains a delivery gate.
 
 Minis gate at8fab1b699: PASS, team-admin typecheck and11 SMS adapter/regulatory
 assertions,0 skipped;500 migrations applied to dedicated database. Later domain
