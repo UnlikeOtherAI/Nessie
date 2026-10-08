@@ -117,7 +117,9 @@ export const startAutoContinuation = async (
     if (prior.ticketWorkId) {
       const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
       if (agent?.visibility === 'private') {
-        const work = await tx.agentTicketWork.findUnique({ where: { id: prior.ticketWorkId }, select: { taskId: true } })
+        const work = await tx.agentTicketWork.findUnique({
+          where: { id: prior.ticketWorkId }, select: { taskId: true },
+        })
         if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
           organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
           threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',

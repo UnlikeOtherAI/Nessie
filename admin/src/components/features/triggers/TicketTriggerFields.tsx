@@ -45,7 +45,9 @@ const Section = TriggerFieldSection
 const startColumnsOf = (board: { columns: { category: string; id: string }[] } | undefined): string[] =>
   (board?.columns ?? []).filter((column) => column.category === 'in_progress').map((column) => column.id)
 
-export const TicketTriggerFields = ({ errors, form, projectId: channelProjectId, privateHome = false, setForm }: TicketTriggerFieldsProps) => {
+export const TicketTriggerFields = ({
+  errors, form, projectId: channelProjectId, privateHome = false, setForm,
+}: TicketTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
   const ticket = form.ticket ?? getDefaultTicketState()
   const { data: projects = [] } = useProjects(privateHome)
@@ -92,7 +94,8 @@ export const TicketTriggerFields = ({ errors, form, projectId: channelProjectId,
         <div className="grid gap-1.5 md:col-span-2">
           <label className={fieldLabelClass} htmlFor="ticket-trigger-project">{t('ticket.workProject')}</label>
           <select className="admin-input" id="ticket-trigger-project" value={ticket.projectId ?? ''}
-            onChange={event => patch({ projectId: event.target.value, boardId: '', typeIds: [], endOnColumnIds: [], pickupColumnIds: [] })}>
+            onChange={event => patch({ projectId: event.target.value, boardId: '',
+              typeIds: [], endOnColumnIds: [], pickupColumnIds: [] })}>
             <option value="">{t('ticket.chooseWorkProject')}</option>
             {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
           </select>
@@ -108,7 +111,8 @@ export const TicketTriggerFields = ({ errors, form, projectId: channelProjectId,
             boardId: event.target.value,
             typeIds: [],
             endOnColumnIds: [],
-            pickupColumnIds: privateHome ? [] : startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
+            pickupColumnIds: privateHome ? []
+              : startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
           })}
           value={ticket.boardId}
         >
