@@ -102,6 +102,7 @@ try {
     await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).click()
     await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.goBack({ waitUntil: 'domcontentloaded' })
+    await openSummary('production-existing-summary-reopened')
 
     const summary = await openRun(`Heat pumps summary only ${width}`)
     const before = ledger.calls.length

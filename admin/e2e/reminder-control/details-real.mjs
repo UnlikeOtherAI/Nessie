@@ -22,8 +22,10 @@ const chooseSection = async (page, label) => {
 }
 const openDetails = async (page) => {
   const button = page.getByRole('button', { name: 'Details', exact: true })
+  const more = page.getByRole('button', { name: 'More page actions', exact: true }).last()
+  await button.or(more).first().waitFor()
   if (await button.isVisible()) return button.click()
-  await page.getByRole('button', { name: 'More page actions', exact: true }).last().click()
+  await more.click()
   await page.getByRole('menuitem', { name: 'Details', exact: true }).click()
 }
 try {
