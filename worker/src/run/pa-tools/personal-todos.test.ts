@@ -75,14 +75,14 @@ dbTest('private agent tools persist progress and reusable templates only for the
       sink.add(restricted)
       await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
         name: 'Refused export', steps: [{ title: 'No write', instructions: 'Restricted.' }],
-      }), /restricted material/)
+      }), /source restrictions prevent saving this template/)
     }
     for (const author of [null, randomUUID()]) {
       const sink = createConsumedSourceSink()
       sink.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: author })
       await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
         name: 'Refused lineage', steps: [{ title: 'No write', instructions: 'Restricted.' }],
-      }), /restricted material/)
+      }), /source restrictions prevent saving this template/)
     }
     const foreignSources = createConsumedSourceSink()
     foreignSources.add({ scopeType: 'project', scopeId: project.id })
@@ -104,9 +104,14 @@ dbTest('private agent tools persist progress and reusable templates only for the
     assert.ok(foreignSources.list().some((source) => source.scopeType === 'user' && source.scopeId === userId))
     const nextThread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Own reuse' } })
     const nextRun = await prisma.run.create({ data: { agentId: agent.id, threadId: nextThread.id, status: 'running' } })
-    await runTodoStartTool({ ...foreignContext,
+    const nextContext = { ...foreignContext,
       run: { ...context.run, id: nextRun.id, threadId: nextThread.id },
-    }, { templateId: template.id })
+    }
+    await assert.rejects(runTodoStartTool(nextContext, {
+      templateId: template.id, title: 'Restricted copied title',
+    }), /Private checklist text/)
+    assert.equal(await prisma.agentTodo.count({ where: { agentId: agent.id } }), countBefore)
+    await runTodoStartTool(nextContext, { templateId: template.id })
     const other = { ...context, actorContext: { ...context.actorContext,
       actor: { actorType: 'user', actorId: randomUUID() } } } as BuiltinToolRuntimeContext
     await assert.rejects(runTodoTemplateProposeTool(other, {

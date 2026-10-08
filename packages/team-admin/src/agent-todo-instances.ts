@@ -41,7 +41,7 @@ type AgentTodoStartInput = AgentTodoIdentity & {
   runId: string
   threadId: string
 } & (
-    | { templateId: string; todoId?: never; title?: never; steps?: never }
+    | { templateId: string; todoId?: never; title?: string; steps?: never }
     | { templateId?: never; todoId: string; title?: never; steps?: never }
     | {
         templateId?: never
@@ -151,6 +151,7 @@ export const createAgentTodoFromTemplate = async (
   input: AgentTodoIdentity & {
     createdByUserId: string | null
     templateId: string
+    title?: string
   },
 ): Promise<AgentTodoRecord> =>
   withTransaction(prisma, async (tx) => {
@@ -179,7 +180,9 @@ export const createAgentTodoFromTemplate = async (
         teamId: input.teamId,
         templateId: template.id,
         templateVersion: template.version,
-        title: template.name,
+        title: input.title === undefined
+          ? template.name
+          : AgentTodoTemplateRecordSchema.shape.name.parse(input.title),
         steps: {
           create: steps.map((step, sequence) => ({
             instructions: step.instructions,
@@ -340,6 +343,7 @@ export const startAgentTodoForRun = async (
         principalUserId: input.principalUserId ?? null,
         teamId: input.teamId,
         templateId: input.templateId,
+        title: input.title,
       })).id
     } else if (input.todoId !== undefined) {
       todoId = input.todoId

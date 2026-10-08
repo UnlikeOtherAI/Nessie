@@ -8,6 +8,7 @@ import {
   AgentTodoListResponseSchema,
   AgentTodoStatusSchema,
   AgentTodoStepStatusSchema,
+  AgentTodoStepProgressUpdateSchema,
   AgentTodoTemplateRecordSchema,
   AgentTodoTemplateStatusSchema,
   AgentTodoTemplateStepKeySchema,
@@ -107,6 +108,7 @@ export const RunAgentTodoBodySchema = z.object({
 
 export const UpdateAgentTodoStepBodySchema = z.object({
   note: z.string().max(AGENT_TODO_STEP_NOTE_MAX).nullable().optional(),
+  progress: AgentTodoStepProgressUpdateSchema,
   status: AgentTodoStepStatusSchema,
 }).strict()
 
