@@ -18,6 +18,9 @@ export const setSmsDestinationPermission = async (deps: SmsDomainDeps, actor: Sm
     await lockSmsNumber(tx, input.numberId)
     const number = await ownSmsNumber(tx, actor, input.numberId)
     if (number.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
+    if (input.enabled && (number.accountSid !== observed.accountSid || number.serviceSid !== observed.serviceSid)) {
+      throw new SmsDomainError('NUMBER_CHANGED')
+    }
     if (input.enabled && ['released', 'suspended', 'unacquired'].includes(number.status)) {
       throw new SmsDomainError('NUMBER_UNAVAILABLE')
     }
