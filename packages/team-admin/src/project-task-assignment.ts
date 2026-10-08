@@ -158,7 +158,7 @@ export const assignProjectTask = async (
       eventType: assigned ? 'assigned' : 'unassigned',
       payload: {
         ...taskEventAuthorship({ ...input, userId: input.actorContext.actor.actorId,
-          ...(clearLocalWorker && link ? { origin: { kind: 'source', boardSourceId: link.sourceId } as const } : {}),
+          ...(clearLocalWorker && link ? { origin: { kind: 'system' } as const } : {}),
         }),
         assigneeUserId: userId,
         assigneeAgentId: nextAgentId,

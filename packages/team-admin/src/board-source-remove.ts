@@ -42,7 +42,7 @@ export const removeInboundItems = async (
         inboundFingerprint: null, outboundFingerprint: null,
       } })
       await recordInboundItemEvents(tx, {
-        source, taskId: link.taskId, boardId: previous.boardId, previous, next, remoteStateId: link.remoteStateId ?? '',
+        source, taskId: link.taskId, boardId: previous.boardId, previous, next, remoteStateId: link.remoteStateId,
       })
       touched.add(link.taskId)
     }
