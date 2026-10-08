@@ -143,6 +143,18 @@ Avatar generation separately failed with an image
 provider invalid-key response. Repeated setup narration and duplicate proposal
 text remain communication-quality defects.
 
+Market Scout's first bounded public comparison ran in conversation
+`05749758-cde8-4220-9970-d8ae496cd808`, run
+`5739984a-0b30-41eb-b284-2c61297775a4`. All twelve stored main requests name
+DeepSeek V4 Flash with Medium effort. It completed six searches and seven
+fetches, rendered a comparison table with official source links, and performed
+no contact, sign-up or outside-write action. Its initial answer was longer than
+requested and contradicted itself about Front SCIM availability. The
+[official Front pricing page](https://front.com/pricing) lists SCIM on
+Professional, agreeing with the table but not the later advice. A natural
+five-row/three-decision correction was submitted as
+`824b717b-c781-4df7-92ff-38e20ffa2751`; outcome verification remains pending.
+
 ### Earlier parallel repair and app checks
 
 Integration branch `codex/fullsend-parallel-worker-acceptance` contains the
