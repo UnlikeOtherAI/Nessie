@@ -411,6 +411,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       columnId: body.columnId,
       actorId: actorContext.actor.actorId,
       position: body.position,
+      actorContext,
       origin: taskEventOriginFor(request),
     }, deps.encryptionKeyRing)
 

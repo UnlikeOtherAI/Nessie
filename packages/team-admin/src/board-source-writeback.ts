@@ -9,6 +9,8 @@ import {
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
 import type { ColumnCategory } from '@nessie/schemas'
+import { moveManagedLinearTask, type ManagedTaskMoveInput } from './linear-managed-move.js'
+import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task-move.js'
 
 import {
   applyInboundItem,
@@ -56,6 +58,7 @@ export const isWriteBackError = <T>(
  * gets exactly the refusal a person's drag gets.
  */
 export type BoardSourceWriteBack = {
+  moveToManagedColumn?: (input: ManagedTaskMoveInput) => Promise<ProjectTaskMoveResult | ProjectTaskMoveError>
   /**
    * Ask the provider to change one item and apply its echo. Returns null when
    * the task is not mirrored, so a native task costs nothing.
@@ -84,6 +87,7 @@ export type WriteBackDeps = {
 }
 
 export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWriteBack => ({
+  moveToManagedColumn: input => moveManagedLinearTask(deps, input),
   apply: async ({ taskId, change, category, boundStateId }) => {
     const { prisma } = deps
     const link = await prisma.taskExternalLink.findUnique({

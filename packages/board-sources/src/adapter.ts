@@ -37,6 +37,8 @@ export type ConnectionContext = {
   externalAccountId: string
   externalTenantId: string
   credential: CredentialBundle
+  /** A caller's bounded effect window; adapters still use the shared egress envelope. */
+  signal?: AbortSignal
 }
 
 /** Already reviewed screenshot bytes; publication authority stays with the caller. */
@@ -306,6 +308,7 @@ export interface BoardSourceAdapter {
     container: Record<string, unknown>,
     item: { externalId: string; externalKey: string },
     change: OutboundChange,
+    options?: { beforeEffect?: () => Promise<void> },
   ): Promise<NormalisedItem>
 
   // ─── Optional capabilities ────────────────────────────────────────────────
