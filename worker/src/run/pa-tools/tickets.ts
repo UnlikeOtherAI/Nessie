@@ -451,8 +451,7 @@ export const runTicketMoveTool = async (
     }
     throw new Error('Ticket not found.')
   }
-  return result(
-    'ticket_move',
+  return result('ticket_move',
     `ticketId=${args.ticketId} columnId=${args.columnId}`,
     `Moved ticket\n${ticketLine(moved)}${moved.leftEpicId ? `\nIt left its epic (ticketId=${moved.leftEpicId}), which stays on its own board.` : ''}`,
   )
