@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { createThreadMessage } from '../src/services/message-create.js'
+import { MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT } from './message-send-authority-fixture.js'
 
 const ordinaryChannelPolicy = { adminOnlyPosting: false, mandatoryAnnouncements: false }
 
@@ -20,10 +21,14 @@ const makePrisma = () => {
     { id: 'agent-secret', name: 'Secret', ownerUserId: 'user-2', visibility: 'private' },
   ]
   const prisma = {
+    channel: { findUnique: async ({ where }: { where: { id: string } }) => {
+      assert.equal(where.id, MESSAGE_CHANNEL_ID)
+      return { systemChannelType: null }
+    } },
     thread: {
       findUnique: async () => ({
         channel: {
-          id: 'channel-1',
+          id: MESSAGE_CHANNEL_ID,
           ...ordinaryChannelPolicy,
           agentBindings: [
             {
@@ -99,8 +104,9 @@ test('createThreadMessage dispatches only bound agents and lists non-members as 
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     content: '@Scout and @Bound please help',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -124,8 +130,9 @@ test('createThreadMessage returns no pending invites when no unbound agent is me
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     content: 'just talking to @Bound here',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -145,7 +152,7 @@ test('a structured mention selects one bound agent when an unbound agent has the
   }
   fake.thread.findUnique = async () => ({
     channel: {
-      id: 'channel-1',
+      id: MESSAGE_CHANNEL_ID,
       ...ordinaryChannelPolicy,
       agentBindings: [{
         agent: {
@@ -168,9 +175,10 @@ test('a structured mention selects one bound agent when an unbound agent has the
   const mention = { agentId: selectedId, type: 'agent' as const }
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     agentMentions: [mention],
     content: '@Web summary are you there?',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -193,8 +201,9 @@ test('createThreadMessage does not expose a non-owner private agent as a pending
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     content: '@Secret please help',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -212,7 +221,7 @@ test('a PA mention is validated by its binding ids and stored as structured meta
   }
   fake.thread.findUnique = async () => ({
     channel: {
-      id: 'channel-1',
+      id: MESSAGE_CHANNEL_ID,
       ...ordinaryChannelPolicy,
       agentBindings: [{
         agent: {
@@ -232,9 +241,10 @@ test('a PA mention is validated by its binding ids and stored as structured meta
 
   const mention = { agentId, principalUserId, type: 'agent' as const }
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     agentMentions: [mention],
     content: '@Owner – PA please help',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
@@ -263,13 +273,14 @@ test('a stale PA mention is rejected before a message is written', async () => {
   const { prisma } = makePrisma()
 
   const result = await createThreadMessage(prisma, {
+    actorContext: MESSAGE_SENDER_CONTEXT,
     agentMentions: [{
       agentId: '00000000-0000-4000-8000-000000000003',
       principalUserId: '00000000-0000-4000-8000-000000000004',
       type: 'agent',
     }],
     content: '@PA please help',
-    threadId: 'thread-1',
+    threadId: MESSAGE_THREAD_ID,
     userId: 'user-1',
   })
 
