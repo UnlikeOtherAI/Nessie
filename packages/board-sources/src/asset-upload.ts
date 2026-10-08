@@ -16,6 +16,35 @@ export const assertUploadScreenshot = (asset: UploadAssetInput): void => {
     || Array.from(asset.filename).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) throw refused()
 }
 
+/** Preserve signed fields verbatim; refuse plans that widen storage ACLs. */
+export const privateAssetUploadHeaders = (
+  entries: readonly { key: string; value: string }[],
+  mime: string,
+): Record<string, string> => {
+  if (!Array.isArray(entries) || entries.length > 32) throw refused()
+  const headers: Record<string, string> = {}
+  const seen = new Set<string>()
+  for (const header of entries) {
+    if (typeof header.key !== 'string' || typeof header.value !== 'string'
+      || !/^[a-z0-9-]+$/i.test(header.key) || /[\r\n]/.test(header.value)
+      || header.value.length > 4096) throw refused()
+    const key = header.key.toLowerCase()
+    if (seen.has(key) || !(key.startsWith('x-amz-') || key.startsWith('x-goog-')
+      || ['content-type', 'cache-control', 'content-disposition'].includes(key))) throw refused()
+    if (key.startsWith('x-amz-grant-') || key.startsWith('x-goog-grant-')) throw refused()
+    if (['x-amz-acl', 'x-goog-acl'].includes(key)
+      && !['private', 'bucket-owner-full-control'].includes(header.value)) throw refused()
+    seen.add(key)
+    headers[header.key] = header.value
+  }
+  if (!seen.has('content-type')) headers['Content-Type'] = mime
+  if (!seen.has('cache-control')) headers['Cache-Control'] = 'private, max-age=31536000'
+  try {
+    if (new Headers(headers).get('content-type') !== mime) throw refused()
+  } catch { throw refused() }
+  return headers
+}
+
 export type SourceAssetUploadInput = {
   url: string
   allowedHosts: readonly string[]
@@ -37,16 +66,9 @@ export const sourceUploadAsset = async (
     const url = new URL(input.url)
     if (url.protocol !== 'https:' || url.username || url.password || url.hash
       || (url.port && url.port !== '443') || !input.allowedHosts.includes(url.hostname)) throw refused()
-    const headers = new Headers(input.headers)
-    for (const key of headers.keys()) {
-      if (['authorization', 'proxy-authorization', 'cookie', 'host', 'content-length', 'transfer-encoding']
-        .includes(key)) {
-        throw refused()
-      }
-    }
-    if (headers.get('content-type') !== input.asset.mime) throw refused()
-    const acl = headers.get('x-amz-acl')
-    if (acl && !['private', 'bucket-owner-full-control'].includes(acl)) throw refused()
+    const headers = new Headers(privateAssetUploadHeaders(
+      Object.entries(input.headers).map(([key, value]) => ({ key, value })), input.asset.mime,
+    ))
     headers.set('accept-encoding', 'identity')
 
     const controller = new AbortController()

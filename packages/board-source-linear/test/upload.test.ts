@@ -117,6 +117,10 @@ test('returned credential headers, conflicting MIME and duplicate headers never 
     [{ key: 'Cookie', value: 'private' }], [{ key: 'Host', value: 'evil.test' }],
     [{ key: 'content-type', value: 'text/html' }],
     [{ key: 'x-amz-acl', value: 'public-read' }],
+    [{ key: 'X-Goog-Acl', value: 'public-read' }],
+    [{ key: 'x-goog-acl', value: 'authenticated-read' }],
+    [{ key: 'x-amz-grant-read', value: 'uri="http://acs.amazonaws.com/groups/global/AllUsers"' }],
+    [{ key: 'x-amz-grant-full-control', value: 'id="another-principal"' }],
     [{ key: 'x-amz-meta-a', value: 'first' }, { key: 'X-Amz-Meta-A', value: 'second' }],
     [{ key: 'x-amz-meta-a', value: 'bad\r\nheader' }],
   ]) {

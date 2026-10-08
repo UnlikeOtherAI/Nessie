@@ -1,5 +1,5 @@
 import {
-  assertUploadScreenshot, sourceUploadAsset, SourceRejectedError,
+  assertUploadScreenshot, privateAssetUploadHeaders, sourceUploadAsset, SourceRejectedError,
   type ConnectionContext, type SourceAssetUploadInput, type UploadAssetInput,
 } from '@nessie/board-sources'
 
@@ -60,25 +60,9 @@ export const uploadLinearAsset = async (
     if (error instanceof SourceRejectedError && error.code === 'LINEAR_UPLOAD_HOST_UNSUPPORTED') throw error
     throw refused()
   }
-  const headers: Record<string, string> = {}
+  let headers: Record<string, string>
   try {
-    if (!Array.isArray(upload.headers) || upload.headers.length > 32) throw refused()
-    const seen = new Set<string>()
-    for (const header of upload.headers) {
-      if (typeof header.key !== 'string' || typeof header.value !== 'string'
-        || !/^[a-z0-9-]+$/i.test(header.key) || /[\r\n]/.test(header.value)
-        || header.value.length > 4096) throw refused()
-      const key = header.key.toLowerCase()
-      if (seen.has(key) || !(key.startsWith('x-amz-') || key.startsWith('x-goog-')
-        || ['content-type', 'cache-control', 'content-disposition'].includes(key))) throw refused()
-      seen.add(key)
-      headers[header.key] = header.value
-    }
-    if (!seen.has('content-type')) headers['Content-Type'] = frozen.mime
-    if (!seen.has('cache-control')) headers['Cache-Control'] = 'private, max-age=31536000'
-    if (new Headers(headers).get('content-type') !== frozen.mime) throw refused()
-    const acl = new Headers(headers).get('x-amz-acl')
-    if (acl && !['private', 'bucket-owner-full-control'].includes(acl)) throw refused()
+    headers = privateAssetUploadHeaders(upload.headers, frozen.mime)
   } catch {
     throw refused()
   }
