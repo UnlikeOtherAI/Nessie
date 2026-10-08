@@ -39,7 +39,7 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     let quotation = 'unavailable'
     try {
-      const billing = (await createSmsActor(deps, actor)).billing
+      const billing = sms?.billingForActor ? () => sms.billingForActor!(actor) : (await createSmsActor(deps, actor)).billing
       if (billing) { await billing(); quotation = 'available' }
     } catch { /* Unavailable authority. */ }
     return createApiResponse({ configured: sms !== null, quotation,

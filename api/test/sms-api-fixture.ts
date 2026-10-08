@@ -9,6 +9,7 @@ import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { smsProviderFixture } from './sms-provider-fixture.js'
 import { createFileService, getStorage } from '@nessie/runtime'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
+import type { SmsNumberBilling } from '@nessie/team-admin'
 
 /** Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only. */
 export const createSmsApiFixture = async () => {
@@ -41,6 +42,9 @@ export const createSmsApiFixture = async () => {
     applicationId: application.id, accountSid: transport.provider.config.accountSid,
     providerSid: 'PN' + randomUUID().replaceAll('-', ''), number: '+447700900123', country: 'GB',
     name: 'Customer support', status: 'setup' } })
+  await prisma.smsOperation.create({ data: { organizationId: organization.id, actorUserId: owner.id,
+    numberId: number.id, applicationId: application.id, key: randomUUID(), kind: 'acquire',
+    state: 'succeeded', input: {} } })
   const endpoint = await prisma.commsEndpoint.create({ data: { organizationId: organization.id, teamId: team.id,
     provider: 'sms', externalAccountId: randomUUID(), label: number.name, address: number.number, status: 'read_only' } })
   const allocation = await prisma.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id,
@@ -60,7 +64,7 @@ export const createSmsApiFixture = async () => {
     TWILIO_ACCOUNT_SID: config.accountSid, TWILIO_API_KEY_SID: config.apiKeySid,
     TWILIO_API_KEY_SECRET: config.apiKeySecret, TWILIO_AUTH_TOKEN: config.webhookAuthToken,
     NESSIE_SMS_PUBLIC_ORIGIN: 'https://sms-api.example.test',
-  } })
+  }, attachNumberBilling: async () => {}, endNumberBilling: async () => {} })
   if (!smsRuntime) throw new Error('Fixture runtime configuration refused')
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
@@ -68,7 +72,8 @@ export const createSmsApiFixture = async () => {
   const close = async () => {
     await built.app.close()
     const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
-    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.map((row) => `sms-receipt:${row.id}`) } } })
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: receipts.flatMap((row) =>
+      [`sms-receipt:${row.id}`, `sms-inbound-financial:${row.id}`]) } } })
     await prisma.smsReceipt.deleteMany({ where: { accountSid: transport.provider.config.accountSid } })
     await prisma.smsOperation.deleteMany({ where: { organizationId: organization.id } })
     await prisma.smsAllocation.deleteMany({ where: { number: { organizationId: organization.id } } })
@@ -90,7 +95,14 @@ export const createSmsApiFixture = async () => {
   }
   return { ...built, context, prisma, organization, project, team, owner, member, application, number,
     allocation, transport,
-    ownerToken: ownerSession.token, memberToken: memberSession.token, agents, close }
+    ownerToken: ownerSession.token, memberToken: memberSession.token, agents, close,
+    setBilling: (billing: SmsNumberBilling) => { smsRuntime.billingForActor = async (actor) => {
+      if (actor.tenant.organizationId !== organization.id || actor.actor.actorId !== owner.id) {
+        throw new Error('Fixture actor mismatch')
+      }
+      return billing
+    } },
+  }
 }
 
 if (process.argv.includes('--serve')) {
