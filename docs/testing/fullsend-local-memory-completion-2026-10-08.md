@@ -86,8 +86,11 @@ after verification, and its resource lane was released. Ports were 5834/5835.
 
 The own Mac and Minis worktrees contain the same eight final screenshots under
 `.evidence/memory-screenshots/`: `saved`, `correction`, `forget-confirm`, and
-`forgotten`, each at `1280` and `390`. These and the logs must be archived outside
-the disposable worktrees before cleanup. The first empty browser proof diagnosed
+`forgotten`, each at `1280` and `390`. The root verified all eight screenshots
+and the gate logs are also archived outside the disposable worktrees under
+the task artifact directory `fullsend-evidence/local-memory/` (screenshots in
+`screenshots/`). Preserve that archive during worktree cleanup.
+The first empty browser proof diagnosed
 missing compiled `client-core` in the fresh checkout; the canonical admin
 dependency closure was built before the passing rendered run. Earlier API
 fixture assertions were corrected to reflect canonical Agent denial after
