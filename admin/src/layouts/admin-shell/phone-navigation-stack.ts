@@ -350,4 +350,10 @@ export const currentPhoneNavigationEntry = <Payload>(
 
 export const committedPhoneNavigationRoute = <Payload>(
   stack: PhoneNavigationStack<Payload>,
-): CommittedRoute => toCommittedRoute(currentPhoneNavigationEntry(stack))
+): CommittedRoute => {
+  // A retained stage keeps the address it was pushed from. Route commits
+  // compare the live route beneath it, including item-path updates in place.
+  const route = stack.entries[routeIndexOf(stack)]
+  if (!route) throw new Error('phone navigation stack has no committed route')
+  return toCommittedRoute(route)
+}
