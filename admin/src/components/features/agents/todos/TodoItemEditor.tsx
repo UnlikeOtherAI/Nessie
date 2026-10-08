@@ -32,6 +32,7 @@ type TodoItemEditorProps = {
   saving: boolean
   allowTemplateCreation?: boolean
   allowPrivate?: boolean
+  allowTeamTodo?: boolean
   allowTeamTemplate?: boolean
   initialVisibility?: 'private' | 'team'
   template?: AgentTodoTemplateRecord
@@ -59,6 +60,7 @@ export const TodoItemEditor = ({
   saving,
   allowTemplateCreation = true,
   allowPrivate = false,
+  allowTeamTodo = true,
   allowTeamTemplate = true,
   initialVisibility = 'team',
   template,
@@ -148,7 +150,7 @@ export const TodoItemEditor = ({
         {!allowTemplateCreation && !saveAsTemplate ? (
           <p className="text-xs text-[color:var(--tx3)]">{t('todos.ownerOnly')}</p>
         ) : null}
-        {!template && allowPrivate && (!saveAsTemplate || allowTeamTemplate) ? (
+        {!template && allowPrivate && (saveAsTemplate ? allowTeamTemplate : allowTeamTodo) ? (
           <FormField label={t('todos.visibility.label')}>
             <Select disabled={saving} onChange={(event) => setVisibility(
               event.target.value === 'private' ? 'private' : 'team')}
