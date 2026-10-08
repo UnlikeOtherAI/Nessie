@@ -221,7 +221,8 @@ export const moveManagedLinearTask = async (
             'Linear returned different ticket details. Sync the source before another change.'))
         }
         await tx.taskExternalLink.update({ where: { id: link.id }, data: {
-          managedWriteOutcome: { attemptId: claim.attemptId, fingerprint: itemFingerprint(echo,
+          managedWriteOutcome: { attemptId: claim.attemptId, providerUpdatedAt: new Date(echo.updatedAt).toISOString(),
+            fingerprint: itemFingerprint(echo,
             mappedFieldKeys(parseFieldMappings(source.fieldMappings))), sourcePin: managedSourcePin(source),
           baselinePin: claim.localPin, reconciledPin: null, projectId: actorInput.projectId,
           boardId: actorInput.boardId, beforeStatus: link.task.status,
@@ -257,7 +258,8 @@ export const moveManagedLinearTask = async (
           if (link.task.projectId !== first.task.projectId || link.task.boardId !== first.task.boardId
             || link.task.parentTaskId !== first.task.parentTaskId) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
           const evidence = readManagedOutcome(link, link.source)
-          const reconciled = evidence?.fingerprint === itemFingerprint(effect.echo,
+          const reconciled = evidence?.providerUpdatedAt === new Date(effect.echo.updatedAt).toISOString()
+            && evidence.fingerprint === itemFingerprint(effect.echo,
             mappedFieldKeys(parseFieldMappings(link.source.fieldMappings)))
             && evidence.reconciledPin === managedLocalPin(link)
           if (link.managedWriteAttemptId !== effect.attemptId

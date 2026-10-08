@@ -154,7 +154,8 @@ export const applyInboundItemInTransaction = async (
     throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
   }
   const evidence = config && existing ? readManagedOutcome(existing, currentSource) : null
-  const ownEcho = evidence?.fingerprint === fingerprint && existing
+  const ownEcho = evidence?.providerUpdatedAt === new Date(item.updatedAt).toISOString()
+    && evidence.fingerprint === fingerprint && existing
     && managedLocalPin(existing) === (evidence.reconciledPin ?? evidence.baselinePin)
   if (ownEcho && evidence.reconciledPin && existing) return { applied: 'echo', taskId: existing.taskId }
   if (existing?.managedWriteOutcome && !ownEcho && !confirmedOutbound) {

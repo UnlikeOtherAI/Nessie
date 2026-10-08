@@ -73,7 +73,7 @@ for (const order of ['webhook-first', 'move-first'] as const) {
   })
 }
 
-for (const intervening of ['remote-aba', 'local-edit'] as const) {
+for (const intervening of ['remote-aba', 'remote-same-state-new-revision', 'local-edit'] as const) {
   dbTest(`an own echo cannot bless an intervening ${intervening}`, async t => {
     const s = await fixture()
     t.after(s.cleanup)
@@ -85,6 +85,9 @@ for (const intervening of ['remote-aba', 'local-edit'] as const) {
       if (intervening === 'remote-aba') {
         await applyInboundItem(s.prisma, context, { ...s.fresh(), stateId: 'review', stateName: 'In Review' })
         await applyInboundItem(s.prisma, context, s.fresh()) // same fingerprint and provider timestamp as A
+      } else if (intervening === 'remote-same-state-new-revision') {
+        await applyInboundItem(s.prisma, context, { ...s.fresh(),
+          updatedAt: new Date(Date.parse(s.fresh().updatedAt) + 1_000).toISOString() })
       } else await s.prisma.task.update({ where: { id: s.task.id }, data: { title: 'New local edit' } })
     } finally { resume.release() }
     const result = await pending
