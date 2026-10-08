@@ -6,8 +6,8 @@ import { lockTaskRows } from './task-hierarchy.js'
 class SourceItemChanged extends Error {}
 const sourceInclude = { board: { select: { archivedAt: true } } } as const
 const linkInclude = { task: { include: { board: { select: { archivedAt: true } } } } } as const
-type Source = Prisma.BoardSourceGetPayload<{ include: typeof sourceInclude }>
-type Link = Prisma.TaskExternalLinkGetPayload<{ include: typeof linkInclude }>
+export type LockedBoardSource = Prisma.BoardSourceGetPayload<{ include: typeof sourceInclude }>
+export type LockedSourceLink = Prisma.TaskExternalLinkGetPayload<{ include: typeof linkInclude }>
 
 /**
  * Same issue advisory lock as removal, then canonical task rows, then sorted projects.
@@ -17,7 +17,7 @@ export const withLockedInboundItem = async <T>(
   prisma: PrismaClient,
   input: { id: string; organizationId: string; projectId: string },
   item: NormalisedItem,
-  write: (tx: Prisma.TransactionClient, current: Source | null, existing: Link | null) => Promise<T>,
+  write: (tx: Prisma.TransactionClient, current: LockedBoardSource | null, existing: LockedSourceLink | null) => Promise<T>,
 ): Promise<T> => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     try {

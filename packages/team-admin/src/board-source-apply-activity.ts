@@ -205,7 +205,8 @@ export const applyInboundComments = async (
 
   const existingRows = await prisma.taskComment.findMany({
     where: { sourceId: source.id, externalId: { in: mirrored.map((comment) => comment.externalId) } },
-    select: { id: true, externalId: true, body: true, externalUpdatedAt: true, deletedAt: true },
+    select: { id: true, externalId: true, body: true, externalUpdatedAt: true, deletedAt: true,
+      authorUserId: true, authorAgentId: true },
   })
   const existing = new Map(existingRows.map((row) => [row.externalId as string, row]))
   const stored = await loadStoredAssetUrls(prisma, source.id, [...new Set(taskByIssue.values())])
@@ -271,7 +272,8 @@ export const applyInboundComments = async (
     await prisma.taskComment.update({
       where: { id: row.id },
       data: {
-        ...author,
+        // Provider service-account echoes cannot replace the original Nessie audit actor.
+        ...(row.authorUserId || row.authorAgentId ? {} : author),
         body,
         externalUrl: comment.url ?? null,
         externalUpdatedAt: updatedAt,

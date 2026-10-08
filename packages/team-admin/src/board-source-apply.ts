@@ -1,4 +1,4 @@
-import type { PrismaClient, TaskStatus } from '@prisma/client'
+import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
   type NormalisedItem,
   itemFingerprint,
@@ -10,12 +10,18 @@ import {
   type BoardSourceStateMapping,
   BoardSourceStateMappingsSchema,
   type ColumnCategory,
+  linearIssueDestination, parseLinearBoardConfig,
 } from '@nessie/schemas'
 
 import { applyFieldMappings } from './board-source-fields.js'
 import { loadStoredAssetUrls, rewriteProviderUrls } from './board-source-apply-activity.js'
 import { recordInboundItemEvents } from './board-source-apply-events.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
+import { withLockedInboundItem, type LockedBoardSource, type LockedSourceLink } from './board-source-item-lock.js'
+import { readLinearSourceAuthority } from './linear-source-authority.js'
+import { canModifyProject } from './resource-authority.js'
+import { linearSourceFieldMappings } from './linear-source-fields.js'
+import { reconcileLinearTaskPlacements, rehomeLinearTask } from './linear-task-route.js'
 import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { syncTaskSourceLabels } from './board-source-labels.js'
 export * from './board-source-labels.js'
@@ -60,6 +66,7 @@ export type ApplyOutcome =
   | { applied: 'unchanged'; taskId: string }
   | { applied: 'unmapped_state'; stateName: string }
   | { applied: 'paused' }
+  | { applied: 'filtered' }
 
 export const parseStateMapping = (value: unknown): BoardSourceStateMapping[] => {
   const parsed = BoardSourceStateMappingsSchema.safeParse(value)
@@ -108,260 +115,268 @@ export const applyInboundItem = async (
   source: BoardSourceApplyContext,
   item: NormalisedItem,
 ): Promise<ApplyOutcome> => {
-  const fingerprint = itemFingerprint(item, mappedFieldKeys(source.fieldMappings))
+  return withLockedInboundItem(prisma, source, item, (tx, current, existing) =>
+    applyInboundItemInTransaction(prisma, tx, source, item, current, existing))
+}
 
-  return prisma.$transaction(async (tx): Promise<ApplyOutcome> => {
-    // Removal and apply take the same project lock. Re-read after acquiring it:
-    // a job's captured source is not authority to recreate a deleted board.
-    await tx.$executeRaw`SELECT id FROM projects WHERE id = ${source.projectId}::uuid FOR UPDATE`
-    const currentSource = await tx.boardSource.findUnique({
-      where: { id: source.id },
-      select: { boardId: true, healthState: true, board: { select: { archivedAt: true } } },
-    })
-    if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
-      return { applied: 'paused' }
+/** Shared provider echo writer. Caller holds this issue's task and sorted project locks. */
+export const applyInboundItemInTransaction = async (
+  prisma: PrismaClient,
+  tx: Prisma.TransactionClient,
+  captured: BoardSourceApplyContext,
+  item: NormalisedItem,
+  currentSource: LockedBoardSource | null,
+  existing: LockedSourceLink | null,
+): Promise<ApplyOutcome> => {
+  if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
+    return { applied: 'paused' }
+  }
+  const config = parseLinearBoardConfig(currentSource.linearBoardConfig)
+  const fingerprint = itemFingerprint(item, mappedFieldKeys(config
+    ? parseFieldMappings(currentSource.fieldMappings) : captured.fieldMappings))
+  const route = config ? linearIssueDestination(config, item.externalProjectId ?? null) : null
+  if (config && item.externalProjectId === undefined) throw new Error('LINEAR_PROJECT_UNREADABLE')
+  const authority = config ? await readLinearSourceAuthority(prisma, currentSource.id) : null
+  if (authority && ((route && !await canModifyProject(tx, authority.viewer, route.projectId))
+    || (existing?.task.projectId && !await canModifyProject(tx, authority.viewer, existing.task.projectId)))) {
+    throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+  }
+  const source = { ...captured, projectId: route?.projectId ?? captured.projectId,
+    stateMapping: config ? parseStateMapping(currentSource.stateMapping) : captured.stateMapping,
+    fieldMappings: config ? await linearSourceFieldMappings(tx, { organizationId: captured.organizationId,
+      sourceProjectId: captured.projectId, projectId: route?.projectId ?? captured.projectId,
+      mappings: parseFieldMappings(currentSource.fieldMappings) }) : captured.fieldMappings }
+  const linked = item.assignee ? source.identityByExternalUserId.get(item.assignee.externalUserId) ?? null : null
+  const identity = linked && (linked.userId || linked.agentId)
+    && (!authority || linked.userId && authority.liveUserIds.has(linked.userId)) ? linked : null
+  if (config && !route) {
+    if (existing) {
+      await tx.taskBoardPlacement.deleteMany({ where: { taskId: existing.taskId, sourceId: source.id } })
+      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+      await tx.task.update({ where: { id: existing.taskId }, data: {
+        assigneeAgentId: null, assigneeUserId: identity?.userId ?? null } })
+      await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
+        remoteProjectKnown: true, remoteProjectId: item.externalProjectId ?? null, localAgentAssignment: false } })
     }
-    // The whole apply is one read-then-insert: the link lookup below decides
-    // whether a task is created, and `Task` carries no constraint on
-    // (sourceId, externalId) to catch a second one. A provider retry that two
-    // workers both pick up would otherwise create two tasks, and the loser's is
-    // an orphan nobody can reach. So appliers of the same external item
-    // serialise here and the second sees the first's link — the two-int
-    // `pg_advisory_xact_lock` idiom `deepsignal-digest.ts` uses per thread.
-    await tx.$executeRaw`
-      SELECT pg_advisory_xact_lock(
-        hashtext(${source.id}),
-        hashtext(${item.externalId})
-      )
-    `
+    return { applied: 'filtered' }
+  }
+  if (config && existing) {
+    await rehomeLinearTask(tx, { taskId: existing.taskId, config, sourceId: source.id,
+      organizationId: source.organizationId, externalProjectId: item.externalProjectId ?? null,
+      providerUserId: identity?.userId ?? null })
+    existing = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: existing.id },
+      include: { task: { include: { board: { select: { archivedAt: true } } } } } })
+  }
+  const echo = existing && fingerprint === existing.outboundFingerprint
+  const unchanged = existing && fingerprint === existing.inboundFingerprint
+  const previousColumn = config && existing ? await tx.taskBoardPlacement.findUnique({ where: {
+    taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
+  if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
-    let existing = await tx.taskExternalLink.findUnique({
-      where: { sourceId_externalId: { sourceId: source.id, externalId: item.externalId } },
-      select: {
-        id: true,
-        taskId: true,
-        inboundFingerprint: true,
-        outboundFingerprint: true,
-        remoteAssigneeExternalId: true,
-        localAgentAssignment: true,
-        task: { select: { board: { select: { archivedAt: true } } } },
+  // Our own write coming back, or nothing we can see having changed. Either
+  // way the item is current: advance the clock and write no event.
+  if (
+    !config && existing
+    && (fingerprint === existing.outboundFingerprint
+      || fingerprint === existing.inboundFingerprint)
+  ) {
+    await tx.taskExternalLink.update({
+      where: { id: existing.id },
+      data: {
+        externalUpdatedAt: new Date(item.updatedAt),
+        lastInboundAt: new Date(),
+        remoteStateId: item.stateId,
+        remoteStateName: item.stateName,
+        ...(item.externalProjectId !== undefined ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
+        remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
       },
     })
-
-    if (existing) {
-      await lockTicketForWork(tx, existing.taskId)
-      existing = await tx.taskExternalLink.findUnique({
-        where: { id: existing.id },
-        select: {
-          id: true, taskId: true, inboundFingerprint: true, outboundFingerprint: true,
-          remoteAssigneeExternalId: true, localAgentAssignment: true,
-          task: { select: { board: { select: { archivedAt: true } } } },
-        },
-      })
-    }
-
-    if (existing?.task.board?.archivedAt) return { applied: 'paused' }
-
-    // Our own write coming back, or nothing we can see having changed. Either
-    // way the item is current: advance the clock and write no event.
-    if (
-      existing
-      && (fingerprint === existing.outboundFingerprint
-        || fingerprint === existing.inboundFingerprint)
-    ) {
-      await tx.taskExternalLink.update({
-        where: { id: existing.id },
-        data: {
-          externalUpdatedAt: new Date(item.updatedAt),
-          lastInboundAt: new Date(),
-          remoteStateId: item.stateId,
-          remoteStateName: item.stateName,
-          remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
-        },
-      })
-      return {
-        applied: fingerprint === existing.outboundFingerprint ? 'echo' : 'unchanged',
-        taskId: existing.taskId,
-      }
-    }
-
-    // A link row that names nobody — a person left them unmapped, or an email
-    // match found no account — is the same as no link at all here: the card
-    // must still show who the provider says is on it.
-    const linked = item.assignee
-      ? source.identityByExternalUserId.get(item.assignee.externalUserId) ?? null
-      : null
-    const identity = linked?.userId || linked?.agentId ? linked : null
-
-    const stateRow = source.stateMapping.find(
-      (entry) => entry.externalStateId === item.stateId,
-    )
-    const category = item.archived ? 'archived' : stateRow?.category ?? null
-    if (category === null) {
-      // Unknown status mapping cannot preserve revoked local work after a
-      // real provider handoff. Its status stays put, but its worker ends now.
-      if (existing?.localAgentAssignment
-        && existing.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)) {
-        const previous = await tx.task.findUniqueOrThrow({
-          where: { id: existing.taskId },
-          select: { status: true, archivedAt: true, assigneeUserId: true,
-            assigneeAgentId: true, boardId: true, detail: true },
-        })
-        const next = { ...previous,
-          assigneeUserId: identity?.userId ?? null, assigneeAgentId: identity?.agentId ?? null }
-        await tx.task.update({ where: { id: existing.taskId }, data: {
-          assigneeUserId: next.assigneeUserId, assigneeAgentId: next.assigneeAgentId,
-        } })
-        await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
-          localAgentAssignment: false, remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
-          remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
-        } })
-        await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
-        await recordInboundItemEvents(tx, {
-          source, taskId: existing.taskId, boardId: previous.boardId, previous, next, remoteStateId: item.stateId,
-        })
-      }
-      // Nothing guesses what an unmapped state means. The source says so, and a
-      // person maps it — docs/standards/capability-health-alerts.md.
-      return { applied: 'unmapped_state', stateName: item.stateName || item.stateId }
-    }
-
-    const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
-    let status = statusForItem(category, identity !== null)
-
-    const base = {
-      title: item.title,
-      detail: item.description,
-      status,
-      assigneeUserId: identity?.userId ?? null,
-      assigneeAgentId: identity?.agentId ?? null,
-      archivedAt: item.archived ? new Date() : null,
-      ...taskData,
-    }
-    // A provider image already stored here keeps its Nessie path: without this
-    // every changed item would flip the description back to the provider URL,
-    // which only the connection's owner can open.
-    if (existing && base.detail) {
-      const stored = await loadStoredAssetUrls(tx, source.id, [existing.taskId])
-      base.detail = rewriteProviderUrls(base.detail, stored.get(existing.taskId) ?? [])
-    }
-
-    const changes: ApplyChange[] = []
-    let id = existing?.taskId
-    // New imports use the source's stable home; existing tickets keep the
-    // board a person moved them to, and their labels live there.
-    let boardId: string | null = currentSource.boardId
-    let localAgentAssignment = false
-    if (id) {
-      await lockTicketForWork(tx, id)
-      const previous = await tx.task.findUnique({
-        where: { id },
-        select: {
-          status: true,
-          archivedAt: true,
-          assigneeUserId: true,
-          assigneeAgentId: true,
-          boardId: true,
-          detail: true,
-          priority: true,
-        },
-      })
-      boardId = previous?.boardId ?? null
-      localAgentAssignment = Boolean(existing?.localAgentAssignment && previous?.assigneeAgentId
-        && !item.archived && existing.remoteAssigneeExternalId === (item.assignee?.externalUserId ?? null))
-      if (localAgentAssignment && previous) {
-        base.assigneeUserId = null
-        base.assigneeAgentId = previous.assigneeAgentId
-        status = statusForItem(category, true)
-        base.status = status
-      }
-      await tx.task.update({ where: { id }, data: base })
-      if (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
-        || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId) {
-        await applyTicketWorkAssignment(tx, {
-          taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
-            ? null : base.assigneeAgentId,
-          by: `source:${source.id}`,
-        })
-      }
-      // A queued ticket's new priority re-sorts the machine queue it waits in.
-      if (base.priority !== undefined && previous && previous.priority !== base.priority) {
-        await renumberTicketWorkQueuesForTaskInTransaction(tx, id)
-      }
-      if (previous) {
-        await recordInboundItemEvents(tx, {
-          source, taskId: id, boardId, previous, next: base, remoteStateId: item.stateId,
-        })
-      }
-      if (
-        previous &&
-        (previous.assigneeUserId !== base.assigneeUserId ||
-          previous.assigneeAgentId !== base.assigneeAgentId)
-      ) {
-        changes.push('assignee')
-      }
-      if (previous && previous.status !== status) changes.push('status')
-    } else {
-      const created = await tx.task.create({
-        data: {
-          organizationId: source.organizationId,
-          projectId: source.projectId,
-          boardId,
-          priority: 'medium',
-          ...base,
-        },
-        select: { id: true },
-      })
-      id = created.id
-      await recordInboundItemEvents(tx, {
-        source, taskId: id, boardId, previous: null, next: base, remoteStateId: item.stateId,
-      })
-    }
-
-    if (Object.keys(fieldValues).length > 0) {
-      const merge = JSON.stringify(fieldValues)
-      await tx.$executeRaw`
-        UPDATE "tasks"
-           SET "field_values" = "field_values" || ${merge}::jsonb
-         WHERE "id" = ${id}::uuid
-      `
-    }
-
-    if (labels) {
-      await syncTaskSourceLabels(tx, source, { id: id as string, boardId }, item.labels, {
-        recordEvent: Boolean(existing),
-      })
-    }
-
-    const linkData = {
-      organizationId: source.organizationId,
-      sourceId: source.id,
-      externalId: item.externalId,
-      externalKey: item.externalKey,
-      externalUrl: item.url,
-      remoteStateId: item.stateId,
-      remoteStateName: item.stateName,
-      remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
-      // What the card shows when no identity link resolves. Provider data about
-      // a provider user — never promoted into a Nessie person.
-      remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
-      externalUpdatedAt: new Date(item.updatedAt),
-      localAgentAssignment,
-      remoteDeletedAt: item.archived ? new Date() : null,
-      inboundFingerprint: fingerprint,
-      lastInboundAt: new Date(),
-    }
-    await tx.taskExternalLink.upsert({
-      where: { sourceId_externalId: { sourceId: source.id, externalId: item.externalId } },
-      create: { taskId: id as string, ...linkData },
-      update: linkData,
-    })
-
     return {
-      applied: existing ? 'updated' : 'created',
-      taskId: id as string,
-      fingerprint,
-      changes,
+      applied: fingerprint === existing.outboundFingerprint ? 'echo' : 'unchanged',
+      taskId: existing.taskId,
     }
+  }
+
+  const stateRow = source.stateMapping.find(
+    (entry) => entry.externalStateId === item.stateId,
+  )
+  const category = item.archived ? 'archived' : stateRow?.category ?? null
+  if (category === null) {
+    // Unknown status mapping cannot preserve revoked local work after a
+    // real provider handoff. Its status stays put, but its worker ends now.
+    if (existing?.localAgentAssignment
+      && existing.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)) {
+      const previous = await tx.task.findUniqueOrThrow({
+        where: { id: existing.taskId },
+        select: { status: true, archivedAt: true, assigneeUserId: true,
+          assigneeAgentId: true, boardId: true, detail: true },
+      })
+      const next = { ...previous,
+        assigneeUserId: identity?.userId ?? null, assigneeAgentId: identity?.agentId ?? null }
+      await tx.task.update({ where: { id: existing.taskId }, data: {
+        assigneeUserId: next.assigneeUserId, assigneeAgentId: next.assigneeAgentId,
+      } })
+      await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
+        localAgentAssignment: false, remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
+        remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
+      } })
+      await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+      await recordInboundItemEvents(tx, {
+        source, taskId: existing.taskId, boardId: previous.boardId, previous, next, remoteStateId: item.stateId,
+      })
+    }
+    // Nothing guesses what an unmapped state means. The source says so, and a
+    // person maps it — docs/standards/capability-health-alerts.md.
+    return { applied: 'unmapped_state', stateName: item.stateName || item.stateId }
+  }
+
+  const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
+  let status = statusForItem(category, identity !== null)
+
+  const base = {
+    title: item.title,
+    detail: item.description,
+    status,
+    assigneeUserId: identity?.userId ?? null,
+    assigneeAgentId: identity?.agentId ?? null,
+    archivedAt: item.archived ? new Date() : null,
+    ...taskData,
+  }
+  // A provider image already stored here keeps its Nessie path: without this
+  // every changed item would flip the description back to the provider URL,
+  // which only the connection's owner can open.
+  if (existing && base.detail) {
+    const stored = await loadStoredAssetUrls(tx, source.id, [existing.taskId])
+    base.detail = rewriteProviderUrls(base.detail, stored.get(existing.taskId) ?? [])
+  }
+
+  const changes: ApplyChange[] = []
+  let id = existing?.taskId
+  // New imports use the source's stable home; existing tickets keep the
+  // board a person moved them to, and their labels live there.
+  let boardId: string | null = route?.boardId ?? currentSource.boardId
+  let localAgentAssignment = false
+  if (id) {
+    await lockTicketForWork(tx, id)
+    const previous = await tx.task.findUnique({
+      where: { id },
+      select: {
+        status: true,
+        archivedAt: true,
+        assigneeUserId: true,
+        assigneeAgentId: true,
+        boardId: true,
+        detail: true,
+        priority: true,
+      },
+    })
+    boardId = previous?.boardId ?? null
+    localAgentAssignment = Boolean(existing?.localAgentAssignment && previous?.assigneeAgentId
+      && !item.archived && !route?.archived && existing.remoteAssigneeExternalId === (item.assignee?.externalUserId ?? null))
+    if (localAgentAssignment && previous) {
+      base.assigneeUserId = null
+      base.assigneeAgentId = previous.assigneeAgentId
+      status = statusForItem(category, true)
+      base.status = status
+    }
+    await tx.task.update({ where: { id }, data: base })
+    if (item.archived || existing?.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)
+      || previous?.assigneeAgentId !== base.assigneeAgentId || previous?.assigneeUserId !== base.assigneeUserId) {
+      await applyTicketWorkAssignment(tx, {
+        taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
+          ? null : base.assigneeAgentId,
+        by: `source:${source.id}`,
+      })
+    }
+    // A queued ticket's new priority re-sorts the machine queue it waits in.
+    if (base.priority !== undefined && previous && previous.priority !== base.priority) {
+      await renumberTicketWorkQueuesForTaskInTransaction(tx, id)
+    }
+    if (previous && !config) {
+      await recordInboundItemEvents(tx, {
+        source, taskId: id, boardId, previous, next: base, remoteStateId: item.stateId,
+      })
+    }
+    if (
+      previous &&
+      (previous.assigneeUserId !== base.assigneeUserId ||
+        previous.assigneeAgentId !== base.assigneeAgentId)
+    ) {
+      changes.push('assignee')
+    }
+    if (previous && previous.status !== status) changes.push('status')
+  } else {
+    const created = await tx.task.create({
+      data: {
+        organizationId: source.organizationId,
+        projectId: source.projectId,
+        boardId,
+        priority: 'medium',
+        ...base,
+      },
+      select: { id: true },
+    })
+    id = created.id
+    if (!config) await recordInboundItemEvents(tx, {
+      source, taskId: id, boardId, previous: null, next: base, remoteStateId: item.stateId,
+    })
+  }
+
+  if (Object.keys(fieldValues).length > 0) {
+    const merge = JSON.stringify(fieldValues)
+    await tx.$executeRaw`
+      UPDATE "tasks"
+         SET "field_values" = "field_values" || ${merge}::jsonb
+       WHERE "id" = ${id}::uuid
+    `
+  }
+
+  if (labels) {
+    await syncTaskSourceLabels(tx, source, { id: id as string, boardId }, item.labels, {
+      recordEvent: Boolean(existing),
+    })
+  }
+
+  const linkData = {
+    organizationId: source.organizationId,
+    sourceId: source.id,
+    externalId: item.externalId,
+    externalKey: item.externalKey,
+    externalUrl: item.url,
+    remoteStateId: item.stateId,
+    remoteStateName: item.stateName,
+    ...(item.externalProjectId !== undefined ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
+    remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
+    // What the card shows when no identity link resolves. Provider data about
+    // a provider user — never promoted into a Nessie person.
+    remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
+    externalUpdatedAt: new Date(item.updatedAt),
+    localAgentAssignment,
+    remoteDeletedAt: item.archived ? new Date() : null,
+    inboundFingerprint: fingerprint,
+    lastInboundAt: new Date(),
+  }
+  await tx.taskExternalLink.upsert({
+    where: { sourceId_externalId: { sourceId: source.id, externalId: item.externalId } },
+    create: { taskId: id as string, ...linkData },
+    update: linkData,
   })
+
+  if (config) {
+    await reconcileLinearTaskPlacements(tx, { taskId: id as string, sourceId: source.id, config,
+      externalProjectId: item.externalProjectId ?? null, stateId: item.stateId })
+    if (!echo && !unchanged) await recordInboundItemEvents(tx, {
+      source, taskId: id as string, boardId, previous: existing?.task ?? null, next: base,
+      remoteStateId: item.stateId, fromColumnId: previousColumn?.columnId ?? null,
+      toColumnId: (await tx.taskBoardPlacement.findUnique({ where: {
+        taskId_boardId: { taskId: id as string, boardId: boardId! } }, select: { columnId: true } }))?.columnId ?? null,
+    })
+  }
+  if (echo || unchanged) return { applied: echo ? 'echo' : 'unchanged', taskId: id as string }
+  return {
+    applied: existing ? 'updated' : 'created',
+    taskId: id as string,
+    fingerprint,
+    changes,
+  }
 }
