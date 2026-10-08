@@ -36,6 +36,7 @@ export const uploadLinearAsset = async (
   asset: UploadAssetInput,
   put: (input: SourceAssetUploadInput) => Promise<void> = sourceUploadAsset,
 ): Promise<{ assetUrl: string }> => {
+  if (ctx.provider !== 'linear') throw refused()
   assertUploadScreenshot(asset)
   // Freeze before requesting the signed target, not just before its PUT.
   const frozen = { ...asset, bytes: Uint8Array.from(asset.bytes) }
@@ -78,6 +79,8 @@ export const uploadLinearAsset = async (
     if (!seen.has('content-type')) headers['Content-Type'] = frozen.mime
     if (!seen.has('cache-control')) headers['Cache-Control'] = 'private, max-age=31536000'
     if (new Headers(headers).get('content-type') !== frozen.mime) throw refused()
+    const acl = new Headers(headers).get('x-amz-acl')
+    if (acl && !['private', 'bucket-owner-full-control'].includes(acl)) throw refused()
   } catch {
     throw refused()
   }

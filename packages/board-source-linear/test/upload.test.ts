@@ -72,6 +72,15 @@ test('revocation between requesting the target and uploading prevents the PUT', 
   assert.equal(h.puts.length, 0)
 })
 
+test('initial revocation or a mismatched connection provider never requests storage', async () => {
+  const h = harness()
+  await assert.rejects(uploadLinearAsset(h.gql, ctx, {
+    ...screenshot(), beforeEffect: async () => { throw new Error('work revoked') },
+  }, h.put), /work revoked/)
+  await assert.rejects(uploadLinearAsset(h.gql, { ...ctx, provider: 'github' }, screenshot(), h.put))
+  assert.equal(h.calls.length, 0)
+})
+
 test('invalid screenshot type, size or filename never requests a signed URL', async () => {
   const h = harness()
   for (const asset of [
@@ -107,6 +116,7 @@ test('returned credential headers, conflicting MIME and duplicate headers never 
     [{ key: 'Authorization', value: ctx.credential.accessToken }],
     [{ key: 'Cookie', value: 'private' }], [{ key: 'Host', value: 'evil.test' }],
     [{ key: 'content-type', value: 'text/html' }],
+    [{ key: 'x-amz-acl', value: 'public-read' }],
     [{ key: 'x-amz-meta-a', value: 'first' }, { key: 'X-Amz-Meta-A', value: 'second' }],
     [{ key: 'x-amz-meta-a', value: 'bad\r\nheader' }],
   ]) {
