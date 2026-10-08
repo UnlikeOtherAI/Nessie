@@ -13,6 +13,9 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   delete process.env.UOA_DOMAIN
   delete process.env.UOA_CONFIG_URL
   const s = await seedTicketPublication()
+  const outsider = await s.prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  await s.prisma.organizationMember.create({ data: { organizationId: s.org.id, userId: outsider.id } })
+  await s.prisma.channelMember.create({ data: { channelId: s.channel.id, userId: outsider.id } })
   let userId = s.user.id
   const app = Fastify({ logger: false })
   registerTicketWorkRoutes(app, {
@@ -47,11 +50,18 @@ dbTest('private ended-work metadata requires both historical and current ticket 
     assert.equal((await read()).statusCode, 200, 'authorized ended history remains readable after a move')
     await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId } })
     assert.equal((await read()).statusCode, 404, 'current scope cannot replace historical work scope')
-    userId = randomUUID()
+    await s.prisma.projectMember.create({ data: { projectId: s.project.id, userId } })
+    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: randomUUID() } })
+    assert.equal((await read()).statusCode, 404, 'hosted authority cannot fall back to local memberships without request proof')
+    await s.prisma.organization.update({ where: { id: s.org.id }, data: { externalOrgId: null } })
+    userId = outsider.id
     assert.equal((await read()).statusCode, 404, 'non-owner cannot read private history')
   } finally {
     await app.close()
     await s.cleanup()
+    const { PrismaClient } = await import('@prisma/client')
+    const cleanup = new PrismaClient()
+    try { await cleanup.user.delete({ where: { id: outsider.id } }) } finally { await cleanup.$disconnect() }
     if (saved.domain === undefined) delete process.env.UOA_DOMAIN
     else process.env.UOA_DOMAIN = saved.domain
     if (saved.config === undefined) delete process.env.UOA_CONFIG_URL
