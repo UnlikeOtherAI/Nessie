@@ -278,8 +278,10 @@ test('the shared main prompt guides proportionate completion without a token rul
   assert.doesNotMatch(system, /output-token cap/)
 })
 
-test('every agent is told to report only what its tool calls returned, once', () => {
+test('every agent receives the tool-confirmed readiness rule once', () => {
   const system = systemContent(buildModelPrompt([], makeContext('Aria'), 'hi', null))
-  const rule = 'Report only what your tool calls returned. Never say you started, ran or finished something you did not.'
+  const rule = 'Report only what your tool calls confirmed. '
+    + 'Mark work ready or complete only when its required inputs, preparation and approvals are confirmed; '
+    + 'saving a plan alone does not finish the work.'
   assert.equal(system.split(rule).length - 1, 1)
 })
