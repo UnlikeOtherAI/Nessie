@@ -67,3 +67,4 @@ export const smsConfigureNumber = async (context: SmsProviderContext, sid: strin
   await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
     method: 'POST', fields: { SmsUrl: z.string().url().parse(inboundUrl), SmsMethod: 'POST' },
   })
+}
