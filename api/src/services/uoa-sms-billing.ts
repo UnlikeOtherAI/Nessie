@@ -63,7 +63,7 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     },
   }
   const readNumber = async (path: string, resourceId: string, body: Record<string, unknown>,
-    expectedPhone?: string) => {
+    expectedPhone?: string, expectedQuoteId?: string) => {
     const value = await client.post(path, { ...subject, resource_id: resourceId, ...body })
     if (!validateNumber(value) || value.resource_id !== resourceId
       || value.organisation_id !== client.subject.organizationId
@@ -71,6 +71,7 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       || value.quote.scope.direction !== 'monthly' || value.quote.rate_basis !== 'monthly_mobile'
       || value.quote.scope.destination !== null
       || (expectedPhone && value.phone_number !== expectedPhone)
+      || (expectedQuoteId && value.quote.id !== expectedQuoteId)
       || (value.acquisition_authorized && !['paid', 'active'].includes(value.state))) {
       return invalidUoaBillingResponse('an invalid phone number payment')
     }
@@ -88,7 +89,7 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     authority, quote,
     beginNumber: (resourceId: string, quoteId: string, phoneNumber: string): Promise<BillingSmsNumberV1> =>
       readNumber(BILLING_SMS_PATHS.numberBegin, resourceId,
-        { quote_id: quoteId, phone_number: phoneNumber }, phoneNumber),
+        { quote_id: quoteId, phone_number: phoneNumber }, phoneNumber, quoteId),
     numberStatus: (resourceId: string) => readNumber(BILLING_SMS_PATHS.numberStatus, resourceId, {}),
   }
 }
