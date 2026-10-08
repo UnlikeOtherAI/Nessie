@@ -231,11 +231,20 @@ SCENARIOS.push(
     teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
     check: async ({ page }) => {
       await tile(page, 'Design').click()
-      await page.getByRole('alert').getByText('This team could not be opened. Try again in a moment.').waitFor()
+      await page.getByRole('alert').getByText('Sign in to open this team in Nessie.').waitFor()
       assert.equal(page.url(), `${ORIGIN}/`)
       assert.equal(await page.locator(SHELL).count(), 0)
       assert.equal(await tile(page, 'Design').isEnabled(), true)
-    },
+      await page.screenshot({ path: resolve(OUTPUT, `no-address-${page.viewportSize().width}.png`) })
+      await signIn(page).click()
+      await page.waitForURL(`${ADMIN_URL}/login?intent=add-account`)
+      assert.equal(new URL(page.url()).searchParams.has('return'), false,
+        'an unhosted team must not loop back to the portal after sign-in')
+      await page.getByRole('button', { name: 'Sign in with UnlikeOtherAI' }).waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0,
+        'canonical stored session cannot silently open a different team')
+      await page.screenshot({ path: resolve(OUTPUT, `canonical-sign-in-${page.viewportSize().width}.png`) })
+    }, leaves: true,
   },
 )
 

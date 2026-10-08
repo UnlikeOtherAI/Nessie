@@ -7,6 +7,7 @@
     "openNessie": "Apri Nessie",
     "tryAgain": "Riprova",
     "signIn": "Accedi",
+    "signInToOpen": "Accedi per aprire questo team in Nessie.",
     "openFailed": "Non è stato possibile aprire questo team. Riprova tra poco."
   },
   "navigation": {

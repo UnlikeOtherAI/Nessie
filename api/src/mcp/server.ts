@@ -1,3 +1,4 @@
+import { UoaRosterIdentityError } from '@nessie/team-admin'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
 import { McpScopeError } from './scopes.js'
@@ -81,6 +82,10 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
         } catch (error) {
           if (error instanceof McpScopeError) {
             return toolResult({ error: error.message, scope: error.required }, true)
+          }
+          if (error instanceof UoaRosterIdentityError) {
+            return toolResult({ code: 'UOA_SESSION_REQUIRED',
+              error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
           }
           // Anything else is a real fault. Log it server-side and hand the
           // agent a bounded message: an upstream error string can carry
