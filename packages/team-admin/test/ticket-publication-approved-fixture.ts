@@ -1,21 +1,15 @@
 import assert from 'node:assert/strict'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
-import type { PrismaClient } from '@prisma/client'
 import type { NormalisedItem } from '@nessie/board-sources'
 import { createLinearAdapter } from '../../board-source-linear/src/adapter.js'
 import { bindTicketPublicationApproval } from '../src/ticket-publication-approval.js'
-import { discardTicketCommentPublication } from '../src/ticket-publication-cleanup.js'
 import { ticketPublicationHash } from '../src/ticket-publication-content.js'
-import { publishApprovedTicketComment } from '../src/ticket-publication-publish.js'
-import { reconcilePostedTicketPublication } from '../src/ticket-publication-reconcile.js'
-import { hasUnsettledTicketPublications } from '../src/ticket-publication-route-fence.js'
-import { assertLiveTicketPublication } from '../src/ticket-publication-authority.js'
 import { prepareTicketCommentPublication } from '../src/ticket-publication-stage.js'
 import { seedTicketPublication } from './ticket-publication-db-fixture.js'
 
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
-const manageSource = async (s: Awaited<ReturnType<typeof seedTicketPublication>>) => {
+export const manageSource = async (s: Awaited<ReturnType<typeof seedTicketPublication>>) => {
   const anchor = await s.prisma.project.create({ data: {
     organizationId: s.org.id, teamId: s.team.id, name: 'KiloMayo' } })
   const aggregate = await s.prisma.board.create({ data: {
