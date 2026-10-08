@@ -40,12 +40,14 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
       threadId: thread.id, status: 'running' } })
     const sources = createConsumedSourceSink()
     sources.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: userId })
-    const context = { agentId: agent.id, agentKind: 'shared', channel, prisma,
+    const context = { agentId: agent.id, agentKind: 'shared',
+      channel: { ...channel, memberUserIds: [userId] }, prisma,
       actorContext: { actor: { actorType: 'user', actorId: userId },
         tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
         actionContext: { requestId: randomUUID() } },
       run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
-      runContext: { agent, channel }, consumedSources: sources,
+      runContext: { agent, channel: { ...channel, memberUserIds: [userId] },
+        boundAgentIds: [agent.id] }, consumedSources: sources,
       realtimeTransport: { publishWs: async () => undefined },
     } as unknown as BuiltinToolRuntimeContext
     const proposed = JSON.parse((await runTodoTemplateProposeTool(context, {

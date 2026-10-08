@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { sharedAgentDmKey, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveRunAgentTodoScope } from './delegated-run-scopes.js'
 import { privateTodoRecallScopeForTools } from './agent-todo-disclosure.js'
 import type { RunContext } from './types.js'
@@ -37,4 +37,26 @@ for (const slug of [null, 'agent-designer', 'dashboard-designer', 'delivery-mana
 test('ordinary agents retain their shared inventory without inventing a principal', () => {
   assert.deepEqual(resolveRunAgentTodoScope({ agent: { agentKind: 'shared' }, channel: { owningTeamId: 'team' } } as RunContext,
     actor('alice')), { principalUserId: null, teamId: 'team' })
+})
+
+test('ordinary private scope needs a live one-person DM with only its bound agent', () => {
+  const base = { agent: { id: 'hotel', agentKind: 'shared', visibility: 'team' },
+    boundAgentIds: ['hotel'],
+    channel: { organizationId: 'org', owningTeamId: 'team', visibility: 'private',
+      type: 'dm', memberUserIds: ['alice'], deletedAt: null, archivedAt: null,
+      dmKey: sharedAgentDmKey({ agentId: 'hotel', organizationId: 'org',
+        teamId: 'team', userId: 'alice' }) } } as RunContext
+  assert.deepEqual(resolveRunAgentTodoScope(base, actor('alice')),
+    { principalUserId: 'alice', teamId: 'team' })
+  for (const change of [
+    { channel: { ...base.channel, memberUserIds: ['alice', 'bob'] } },
+    { channel: { ...base.channel, type: 'standard' } },
+    { channel: { ...base.channel, deletedAt: new Date() } },
+    { channel: { ...base.channel, archivedAt: new Date() } },
+    { boundAgentIds: ['hotel', 'other'] },
+    { channel: { ...base.channel, memberUserIds: undefined } },
+  ]) {
+    assert.deepEqual(resolveRunAgentTodoScope({ ...base, ...change }, actor('alice')),
+      { principalUserId: null, teamId: 'team' })
+  }
 })
