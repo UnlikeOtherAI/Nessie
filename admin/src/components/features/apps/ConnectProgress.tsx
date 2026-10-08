@@ -29,7 +29,7 @@ type ConnectProgressProps = {
   /** Opens the app-owned key dialog for the connection the flow just created. */
   onAddSecret?: (connectionId: string) => void
   onDismiss?: () => void
-  onFollowAuthorization?: () => boolean
+  onFollowAuthorization: () => boolean
   onReopenAuthorization: () => void
   onRetry: () => void
   /** The sign-in provider's name where it differs from the app's. */
