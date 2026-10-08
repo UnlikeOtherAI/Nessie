@@ -375,3 +375,27 @@ Maxis Gemma agent had three Gemma main calls; neither is evidence that a trial
 researcher silently switched model. This proves actual main calls for three
 researchers, not all five saved researcher records, and does not reconcile
 provider invoices.
+
+### Final testing constraint and external blocker audit
+
+The user subsequently prohibited Muse for all remaining work. No new live
+scenarios are being started while the final release is prepared. A read-only
+check found no running/pending FullSend runs and no pending/processing title
+jobs for this turn's four trial conversations. Any later live acceptance must
+verify its main, review and utility routes before dispatch; selecting Flash on
+the researcher alone does not exclude a shared-model title call.
+
+A fresh read-only Remember audit still found ten migration ledger rows through
+`v1/010_admin_service_principals.sql` and no `RN_LEARNING_*` environment names
+in the running API. Main `8c055bc1` contains the migration-runner and isolation
+repairs, but the reviewed deployment ceiling remains 010. Migration 012 affects
+human keys, refresh state, memberships, invitations and unmapped collections;
+production impact was not established because the runtime role could not read
+the required aggregate under RLS. Its production-readiness guide requires a
+protected backup and verified restore, DBA impact review on the restore,
+restricted-role/two-replica and revocation-race acceptance, reviewed rollout,
+UOA mappings and host-only credentials. Production Compose also lacks mounts
+for the specified learning signer/admission key files. No ceiling, identity
+record, credential, pairing or learning setting was changed by this audit.
+These are remaining external/architecture prerequisites, not successful tool
+acceptance or permission to run the destructive cutover.
