@@ -432,6 +432,14 @@ dbTest('busy provider source refuses different-ticket activity without a project
       new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('Activity held broad locks')), 2_000) }),
     ])
     clearTimeout(timer)
+    // Source fencing must permit unrelated new mirror FK key-share locks too.
+    const { applyInboundItem, parseFieldMappings, parseStateMapping } = await import('../src/board-source-apply.js')
+    const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+    await Promise.race([applyInboundItem(s.prisma, { ...source, stateMapping: parseStateMapping(source.stateMapping),
+      fieldMappings: parseFieldMappings(source.fieldMappings), identityByExternalUserId: new Map() },
+    { ...s.fresh(), externalId: 'new-independent-issue', externalKey: 'KM-3' }),
+    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('New mirror FK blocked')), 2_000) })])
+    clearTimeout(timer)
     await Promise.race([s.prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
       await tx.project.update({ where: { id: s.project.id }, data: { name: 'No indirect convoy' } })
