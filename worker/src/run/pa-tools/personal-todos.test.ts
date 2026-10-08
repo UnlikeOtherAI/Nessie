@@ -75,14 +75,14 @@ dbTest('private agent tools persist progress and reusable templates only for the
       sink.add(restricted)
       await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
         name: 'Refused export', steps: [{ title: 'No write', instructions: 'Restricted.' }],
-      }), /restricted material/)
+      }), /source restrictions prevent saving this template/)
     }
     for (const author of [null, randomUUID()]) {
       const sink = createConsumedSourceSink()
       sink.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: author })
       await assert.rejects(runTodoTemplateProposeTool({ ...context, consumedSources: sink }, {
         name: 'Refused lineage', steps: [{ title: 'No write', instructions: 'Restricted.' }],
-      }), /restricted material/)
+      }), /source restrictions prevent saving this template/)
     }
     const foreignSources = createConsumedSourceSink()
     foreignSources.add({ scopeType: 'project', scopeId: project.id })
