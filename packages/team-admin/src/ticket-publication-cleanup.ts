@@ -52,6 +52,11 @@ export const discardTicketCommentPublication = async (
 export const cleanupTicketCommentPublications = async (
   prisma: PrismaClient, fileService: FileService, now = new Date(),
 ): Promise<number> => {
+  // A crash after claiming the remote post has no safe automatic retry. Keep
+  // every approved byte and expose only the fixed owner-only verification status.
+  await prisma.ticketCommentPublication.updateMany({ where: { state: 'posting', OR: [
+    { expiresAt: { lte: now } }, { approval: { run: { cancelRequestedAt: { not: null } } } },
+  ] }, data: { state: 'unknown' } })
   const rows = await prisma.ticketCommentPublication.findMany({
     where: { state: { in: ['staging', 'staged', 'uploading', 'discarded'] },
       NOT: { state: 'discarded', files: { equals: [] } }, OR: [

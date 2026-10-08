@@ -62,6 +62,7 @@ export const TicketCommentPublicationPreviewSchema = z.object({
   state: z.enum(['pending', 'approved', 'rejected', 'unknown', 'completed']),
   files: z.array(z.object({
     id: z.string().uuid(), filename: z.string(), mime: z.string(), sizeBytes: z.number().int(), previewPath: z.string(),
+    inline: z.boolean(),
   }).strict()),
 }).strict()
 export type TicketCommentPublicationPreview = z.infer<typeof TicketCommentPublicationPreviewSchema>

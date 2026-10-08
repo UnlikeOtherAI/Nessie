@@ -23,6 +23,8 @@ const MessageCodeBlock = ({ children, node, ...props }: ComponentProps<'pre'> & 
 }
 
 interface MessageMarkdownProps {
+  /** A contained preview can resolve only its own reviewed image inventory. */
+  renderImage?: (image: { src?: string; alt?: string }) => ReactNode
   /**
    * Remote images are loaded by default (a channel message is written by people
    * and agents in the room). Pass `false` where the markdown is model-authored
@@ -78,13 +80,16 @@ export const MessageMarkdown = ({
   allowRemoteImages = true,
   children,
   resolveAttachmentImages = false,
+  renderImage,
   renderInlineText,
   streaming = false,
 }: MessageMarkdownProps) => {
   const { t } = useTranslation('channels')
   const components = useMemo<Components>(
     () => ({
-      ...(resolveAttachmentImages
+      ...(renderImage
+        ? { img: ({ src, alt }) => renderImage({ src, alt }) }
+        : resolveAttachmentImages
         ? {
             img: ({ node: _node, ...props }) => {
               if (isInlineAttachmentSrc(props.src)) {
@@ -163,7 +168,7 @@ export const MessageMarkdown = ({
         <th {...props}>{renderTextChildren(cellChildren, renderInlineText)}</th>
       ),
     }),
-    [allowRemoteImages, renderInlineText, resolveAttachmentImages, t],
+    [allowRemoteImages, renderImage, renderInlineText, resolveAttachmentImages, t],
   )
 
   return (

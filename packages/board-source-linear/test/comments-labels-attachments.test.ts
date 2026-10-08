@@ -362,3 +362,18 @@ test('an explicit Issue remove carries removal authority, other resources and re
   assert.equal(delivery({ type: 'Issue', action: 'update', data: { id: 'issue-1' } }).removedItemExternalIds, undefined)
   assert.equal(delivery({ type: 'Comment', action: 'remove', data: { id: 'comment-1', issueId: 'issue-1' } }).removedItemExternalIds, undefined)
 })
+
+
+test('comment publication rechecks its exact destination immediately before the provider mutation', async () => {
+  const { gql, calls } = scripted([{ commentCreate: { success: true, comment: comment() } }])
+  const adapter = createLinearAdapter({ graphQl: gql })
+  let checked = false
+  await adapter.createComment!(ctx, { teamId: 'team-1' }, { externalId: 'issue-1', externalKey: 'ENG-42' },
+    'The login error is fixed.', { beforeEffect: async () => { checked = true; assert.equal(calls.length, 0) } })
+  assert.equal(checked, true)
+  assert.equal(calls.length, 1)
+  await assert.rejects(adapter.createComment!(ctx, { teamId: 'team-1' },
+    { externalId: 'issue-1', externalKey: 'ENG-42' }, 'The login error is fixed.',
+    { beforeEffect: async () => { throw new Error('Destination changed') } }), /Destination changed/)
+  assert.equal(calls.length, 1, 'a failed authority recheck must send no mutation')
+})

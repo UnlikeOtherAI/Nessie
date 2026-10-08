@@ -490,7 +490,9 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       item: { externalId: string; externalKey: string },
       body: string,
+      options?: { beforeEffect?: () => Promise<void> },
     ): Promise<NormalisedComment> => {
+      await options?.beforeEffect?.()
       const data = await gql<{
         commentCreate: { success: boolean; comment: LinearComment | null }
       }>(ctx.credential.accessToken, COMMENT_CREATE_MUTATION, {
