@@ -70,7 +70,7 @@ const walk = (start: BriefDraft, briefs: Progress[]): BriefDraft =>
   briefs.reduce((current, brief) => settleSentAction(current, brief) ?? current, start)
 
 test('a sent reply leaves the draft, and a failed planner turn gives its words back for Send again', () => {
-  const sent = draftAfterSend(draft({ message: `${WORDS}  ` }), reply())
+  const sent = draftAfterSend(draft({ message: `${WORDS}  `, outputTier: 'summary' }), reply())
   assert.equal(sent.message, '', 'the words left the box')
   assert.deepEqual(sent.sent, reply())
 
@@ -83,6 +83,7 @@ test('a sent reply leaves the draft, and a failed planner turn gives its words b
   assert.equal(after.message, WORDS, 'the words are back in the box')
   assert.equal(after.unanswered, WORDS, 'Send again sends them')
   assert.equal(after.sent, null)
+  assert.equal(after.outputTier, 'summary', 'planner failure retains the chosen output')
 })
 
 test('a reply whose edits were applied before the planner failed gives back only its words', () => {
