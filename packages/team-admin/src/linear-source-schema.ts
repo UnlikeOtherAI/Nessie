@@ -53,7 +53,7 @@ export const refreshLinearSourceSchema = async (
     const skipped = await prisma.$transaction(async tx => {
       // Source-only lock: this branch never waits for a task/project lock or writes tickets.
       // A concurrent owner decision is refused; a changed workflow uses the normal lock order.
-      await tx.$queryRaw(Prisma.sql`SELECT id FROM board_sources WHERE id = ${sourceId}::uuid FOR UPDATE`)
+      await tx.$queryRaw(Prisma.sql`SELECT id FROM board_sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`)
       const current = await tx.boardSource.findUniqueOrThrow({ where: { id: sourceId } })
       if (current.connectionId !== source.connectionId || current.projectId !== source.projectId
         || current.organizationId !== source.organizationId) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')

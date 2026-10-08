@@ -133,7 +133,7 @@ export const moveManagedLinearTask = async (
     // A durable attempt claim must survive a later uncertain provider result/transaction rollback.
     const claim = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
-      await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
+      await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR NO KEY UPDATE`
       const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId: input.taskId },
         include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
       assertSource(link.source)
@@ -148,7 +148,7 @@ export const moveManagedLinearTask = async (
     }, { timeout: 30_000 })
     const effect = await prisma.$transaction(async tx => {
       await lockTaskRows(tx, [input.taskId])
-      await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR UPDATE`
+      await tx.$queryRaw`SELECT id FROM board_sources WHERE id = ${first.sourceId}::uuid FOR NO KEY UPDATE`
       const link = await tx.taskExternalLink.findUniqueOrThrow({ where: { taskId: input.taskId },
         include: { source: { include: sourceInclude }, task: { include: taskInclude } } })
       const source = link.source
