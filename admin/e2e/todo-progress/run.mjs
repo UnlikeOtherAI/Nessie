@@ -89,7 +89,7 @@ try {
       assert.deepEqual(fixture.unhandled, [])
       evidence.push({ width, animation, detailAnimation, reducedMotion: 'none', reads: fixture.reads(), errors })
     } catch (error) {
-      console.error(width, page.url(), await page.locator('body').innerText(), fixture.unhandled)
+      console.error(width, page.url(), await page.locator('body').innerText(), { errors, unhandled: fixture.unhandled })
       await page.screenshot({ path: resolve(shots, `failed-${width}.png`), fullPage: true })
       throw error
     } finally { await context.close() }

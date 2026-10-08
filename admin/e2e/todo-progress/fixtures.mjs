@@ -1,4 +1,4 @@
-import { AgentRecordSchema } from '@nessie/schemas'
+import { AgentConversationRecordSchema, AgentRecordSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -10,12 +10,12 @@ export const installTodoProgressFixture = async (context) => {
   const agent = AgentRecordSchema.parse({ id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle', visibility: 'team', teamId: shell.ids.team,
     channelIds: [shell.ids.channel], todosEnabled: true, ownerUserId: shell.ids.user,
     createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt })
-  const conversation = { id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
+  const conversation = AgentConversationRecordSchema.parse({ id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
     titleIsDefault: false, isGeneral: true, startedByUserId: shell.ids.user,
     channel: { id: shell.ids.channel, label: shell.channel.label, type: 'standard',
       systemChannelType: null, projectName: shell.channel.projectName },
     lastActivityAt: record.updatedAt, lastMessagePreview: null, unreadCount: 0,
-    activeRun: null, lastRunOutcome: 'completed', createdAt: record.createdAt }
+    activeRun: null, lastRunOutcome: 'completed', createdAt: record.createdAt })
 
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'todo-progress-fixture')
@@ -46,6 +46,8 @@ export const installTodoProgressFixture = async (context) => {
     if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
     if (path === `/api/agents/${todoAgentId}`) return json(agent)
     if (path === `/api/agents/${todoAgentId}/triggers`) return json([])
+    if (path === `/api/agents/${todoAgentId}/conversations`) return json([conversation])
+    if (path === '/api/executor-leases') return json([])
     if (path === `/api/channels/${shell.ids.channel}`) return json(shell.channel)
     if (path === `/api/threads/${shell.ids.thread}/conversation`) return json(conversation)
     if (path === `/api/threads/${shell.ids.thread}/reminders`) return json({ reminders: [], nextCursor: null })
