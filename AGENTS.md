@@ -102,6 +102,10 @@ before changing their data, publishers, actions or layout.
 - Generated-document recovery uses `test:document-recovery` through Turbo and the headless `@nessie/admin` `test:e2e:document-recovery` journey; see [document recovery](docs/testing/document-recovery.md).
 - **The full testing standard** — why only the Turbo path is valid, the local worker-before-api ordering, the cross-platform isolated test runner and bounded `TURBO_CONCURRENCY` build limit, process/memory limits, the shared-database discipline (no global mutations, counts, or poller assumptions), Prisma-fake obligations, the mock-LLM harness, and the local SMTP/IMAP wire smoke: read [docs/standards/testing.md](docs/standards/testing.md) before writing or debugging any test.
 
+Durable composer sends, transactional agent wakes and same-key retry follow
+[message recovery](docs/testing/message-recovery.md); run `test:context-integration`
+through Turbo with `DATABASE_URL` exported.
+
 One-off UOA debug login, recipient session ownership, and family logout follow
 [debug login](docs/standards/debug-login.md). Run focused server checks through
 `DATABASE_URL=… pnpm exec turbo run test:debug-login --filter=@nessie/api`.
