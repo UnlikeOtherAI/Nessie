@@ -50,7 +50,7 @@ export const NavigationStylePanel = () => {
       ) : (
         // Always mounted, so a screen reader hears the words arrive.
         <p
-          className="mt-3 min-h-5 text-sm text-[color:var(--success-text)]"
+          className="mt-3 text-sm text-[color:var(--success-text)] empty:mt-0"
           data-testid="navigation-style-saved"
           role="status"
         >
