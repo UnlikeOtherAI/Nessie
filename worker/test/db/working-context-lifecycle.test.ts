@@ -106,6 +106,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
 
         const next = await seedRun(prisma, scope, 'Continue the admitted task.')
         runIds.push(next.runId)
+        await prisma.message.update({ where: { id: next.messageId }, data: { threadId: parent.threadId } })
         await prisma.run.update({ where: { id: next.runId }, data: {
           threadId: seeded.threadId, triggerMessageId: seeded.messageId, continuationOfRunId: seeded.runId,
           goalOwnerKind: goal.owner.kind, goalOwnerId: goal.owner.id, goalRevision: 1,
@@ -213,7 +214,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           assert.equal(view.manifest.strategy, strategy)
           assert.equal(view.manifest.policyRevision, policyRevision)
           assert.equal(view.manifest.blocks.length, new Set(view.manifest.blocks.map(block => block.id)).size)
-          assert(view.manifest.blocks.every(block => hashJsonValue(block.scope) === hashJsonValue(view.manifest.scope)))
+          for (const block of view.manifest.blocks) assert.deepEqual(block.scope, view.manifest.scope)
           assert.equal(view.manifest.scope.work, next.runId)
           assert.equal(view.manifest.scope.team, parentView.manifest.scope.team)
           assert.equal(view.manifest.scope.principal, parentView.manifest.scope.principal)
@@ -237,6 +238,8 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           await assert.rejects(reserveRootInference(prisma, { rootRunId: parent.runId,
             invocationId: 'must-not-reset-budget', inputTokens: 1, maxOutputTokens: 1 }),
           error => error instanceof GoalBudgetError && error.code === 'GOAL_BUDGET_EXHAUSTED')
+          assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState,
+            budget)
           await prisma.message.update({ where: { id: parent.messageId }, data: { deletedAt: new Date() } })
           await assert.rejects(resumed.prepare(messages), /revoked|unavailable/i)
         })
