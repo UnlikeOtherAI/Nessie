@@ -91,7 +91,7 @@ dbTest('a migration that wins the task lock invalidates stage admission before i
     assert.equal(await hasUnsettledTicketPublications(tx, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
     beginStage()
     await release
-    await tx.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled' } })
+    await tx.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
   })
   await ready
   let candidateRead!: () => void
