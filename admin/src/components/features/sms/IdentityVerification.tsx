@@ -14,12 +14,12 @@ export const IdentityVerification = ({ application }: { application: SmsApplicat
   return <Section title={t('verifyIdentity')} description={t('verificationExplanation')}>
     <div><SmsStatus status={verification.state} /></div>
     <p className="text-sm">{verification.detail}</p>
-    <ol className="grid list-decimal gap-3 pl-5 text-sm">
+    {['required', 'waiting', 'expired', 'failed'].includes(verification.state) && <ol className="grid list-decimal gap-3 pl-5 text-sm">
       <li>{t('verification.prepare')}</li>
       <li>{t('verification.open')}</li>
       <li>{t('verification.complete')}</li>
       <li>{t('verification.return')}</li>
-    </ol>
+    </ol>}
     {active && <div className="flex flex-wrap items-start gap-6">
       {verification.qrImage && <img src={verification.qrImage} width={200} height={200}
         alt={t('verification.qrAlt')} className="shrink-0" />}

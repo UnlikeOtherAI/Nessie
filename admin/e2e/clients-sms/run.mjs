@@ -128,7 +128,7 @@ try {
   await shot('08-destinations')
   pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
 
-  await open('/comms')
+  await open('/comms/inbox')
   await page.getByText('Delivery time', { exact: true }).first().click()
   await page.waitForURL('**/' + smsConversationId + '*')
   await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()

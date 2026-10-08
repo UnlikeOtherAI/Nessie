@@ -36,31 +36,41 @@ export const createClientsFixture = (smsApi) => {
     const url = new URL(request.url())
     const path = url.pathname
     const number = smsApi.state.numbers.find((row) => row.id === 'uk-sales')
-    const accessible = selectedTeam === teamId && number?.teamId === teamId && number.status !== 'released'
+    const accessible = selectedTeam === teamId
+    const canSend = accessible && number?.teamId === teamId && number.status === 'active'
+    const refuse = () => route.fulfill({ status: 404, contentType: 'application/json',
+      body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Conversation unavailable.' } }) })
     if (path.includes(smsConversationId)) {
-      if (!accessible) return route.fulfill({ status: 404, contentType: 'application/json',
-        body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Conversation unavailable.' } }) })
-      if (request.method() === 'POST' && path.endsWith('/replies') && number.status !== 'active') {
+      if (!accessible) return refuse()
+      if (request.method() === 'POST' && (path.endsWith('/replies') || path.endsWith('/automation/resume')) && !canSend) {
         return route.fulfill({ status: 409, contentType: 'application/json',
           body: JSON.stringify({ error: { code: 'PAUSED', message: 'Sending is paused for this number.' } }) })
       }
-      const translated = { ...request,
-        url: () => request.url().replace(smsConversationId, sms.ids.conversation),
-        postData: () => request.postData()?.replaceAll(smsStreamId, sms.ids.stream),
+      const resume = path.endsWith('/automation/resume')
+      const translated = { ...request, method: () => resume ? 'PATCH' : request.method(),
+        url: () => request.url().replace(smsConversationId, sms.ids.conversation).replace('/automation/resume', ''),
+        postData: () => resume ? JSON.stringify({ assignedUserId: null }) : request.postData()?.replaceAll(smsStreamId, sms.ids.stream),
       }
       const answer = await capture(sms, translated)
       const response = replace(JSON.parse(answer.body))
       if (response.data?.conversation) {
-        response.data.conversation = withAutomation(response.data.conversation, number)
-        response.data.conversation.permissions.canReply = number.status === 'active'
+        response.data.conversation = withAutomation(response.data.conversation, { ...number, automaticReplies: canSend && number.automaticReplies })
+        response.data.conversation.permissions.canReply = canSend
         response.data.conversation.streams[0].replyLimit = null
       }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
+    }
+    if (!accessible && path.startsWith('/api/comms/')) {
+      if (!['/api/comms/endpoints', '/api/comms/conversations', '/api/comms/conversations/counts'].includes(path)) return refuse()
     }
     const answer = await capture(base, request)
     if (request.method() === 'GET' && ['/api/comms/endpoints', '/api/comms/conversations'].includes(path)) {
       const response = JSON.parse(answer.body)
       const extra = replace(JSON.parse((await capture(sms, request)).body).data)
+      if (!accessible) {
+        if (path.endsWith('/endpoints')) { response.data.endpoints = []; response.data.availableMailboxes = [] }
+        else response.data.conversations = []
+      }
       if (path.endsWith('/endpoints')) {
         for (const allocated of smsApi.state.numbers.filter((row) => row.teamId === selectedTeam && row.status !== 'released')) {
           response.data.endpoints.push({ ...extra.endpoints[0],
@@ -70,7 +80,18 @@ export const createClientsFixture = (smsApi) => {
             canSync: false, canManage: false, canReply: allocated.status === 'active', mailboxConnectionId: null,
           })
         }
-      } else if (accessible) response.data.conversations.push(withAutomation(extra.conversations[0], number))
+      } else if (accessible) {
+        const conversation = extra.conversations.find((row) => row.id === smsConversationId)
+        response.data.conversations.push(withAutomation(conversation, { ...number, automaticReplies: canSend && number.automaticReplies }))
+        const endpoint = url.searchParams.get('endpointId')
+        if (endpoint) response.data.conversations = response.data.conversations.filter((row) => row.endpointId === endpoint)
+      }
+      return route.fulfill({ ...answer, body: JSON.stringify(response) })
+    }
+    if (path === '/api/comms/conversations/counts') {
+      const response = JSON.parse(answer.body)
+      response.data = accessible ? { ...response.data, all: response.data.all + 1, unassigned: response.data.unassigned + 1 }
+        : { all: 0, mine: 0, assigned: 0, unassigned: 0 }
       return route.fulfill({ ...answer, body: JSON.stringify(response) })
     }
     return route.fulfill(answer)
