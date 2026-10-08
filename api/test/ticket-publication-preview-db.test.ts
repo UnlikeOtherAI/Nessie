@@ -122,3 +122,19 @@ dbTest('the owner retains only fixed unknown publication status after work close
   assert.equal(await getApprovalRequest(s.prisma, s.approval.id, { ...actor,
     actor: { ...actor.actor, actorId: randomUUID(), roles: ['owner'] } }), null)
 })
+
+dbTest('publication expiration closes its draft and copied bytes even while approval metadata remains pending', async t => {
+  const s = await setup()
+  t.after(s.cleanup)
+  const app = s.appFor()
+  t.after(() => app.close())
+  await s.prisma.ticketCommentPublication.update({ where: { id: s.draft.publicationId },
+    data: { expiresAt: new Date(Date.now() - 1_000) } })
+  for (const suffix of ['', `/files/${s.draft.files[0]!.attachmentId}`]) {
+    const response = await app.inject({ method: 'GET', url: `/api/approvals/${s.approval.id}/ticket-comment${suffix}` })
+    assert.equal(response.statusCode, 404)
+    assert.equal(response.headers['cache-control'], 'private, no-store')
+    assert.equal(response.body.includes('login error'), false)
+  }
+  assert.equal((await s.prisma.approvalRequest.findUniqueOrThrow({ where: { id: s.approval.id } })).status, 'pending')
+})
