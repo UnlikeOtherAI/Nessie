@@ -6,8 +6,6 @@ import {
 import type { LinearGraphQl } from './lanes.js'
 import { LINEAR_ASSET_HOSTS } from './normalise.js'
 
-// Exact Linear storage endpoints only. A provider response cannot nominate an
-// arbitrary storage bucket or widen this to every Amazon/Linear subdomain.
 // The documented private storage host. Additional signed-upload hosts require
 // hostname-only evidence from this source's live fileUpload response.
 export const LINEAR_UPLOAD_HOSTS = LINEAR_ASSET_HOSTS
@@ -50,7 +48,7 @@ export const uploadLinearAsset = async (
     upload = result.fileUpload.uploadFile
     const target = new URL(upload.uploadUrl)
     const url = new URL(upload.assetUrl)
-    if (target.protocol !== 'https:' || target.username || target.password || target.hash
+    if (target.protocol !== 'https:' || target.username || target.password || target.hash || target.hostname.length > 253
       || (target.port && target.port !== '443')
       || url.protocol !== 'https:' || url.username || url.password || url.port || url.hash || url.search
       || !(LINEAR_ASSET_HOSTS as readonly string[]).includes(url.hostname) || url.pathname === '/') throw refused()

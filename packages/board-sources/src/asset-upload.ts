@@ -12,7 +12,8 @@ export const assertUploadScreenshot = (asset: UploadAssetInput): void => {
   if (asset.bytes.byteLength === 0 || asset.bytes.byteLength > EXECUTOR_RESULT_IMAGE_MAX_BYTES
     || sniffExecutorImageMimeType(asset.bytes) !== asset.mime
     || !asset.filename.trim() || asset.filename.length > 255
-    || /[\x00-\x1f\x7f/\\]/.test(asset.filename)) throw refused()
+    || /[/\\]/.test(asset.filename)
+    || Array.from(asset.filename).some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) throw refused()
 }
 
 export type SourceAssetUploadInput = {
@@ -38,7 +39,8 @@ export const sourceUploadAsset = async (
       || (url.port && url.port !== '443') || !input.allowedHosts.includes(url.hostname)) throw refused()
     const headers = new Headers(input.headers)
     for (const key of headers.keys()) {
-      if (['authorization', 'proxy-authorization', 'cookie', 'host', 'content-length', 'transfer-encoding'].includes(key)) {
+      if (['authorization', 'proxy-authorization', 'cookie', 'host', 'content-length', 'transfer-encoding']
+        .includes(key)) {
         throw refused()
       }
     }
@@ -48,9 +50,14 @@ export const sourceUploadAsset = async (
     headers.set('accept-encoding', 'identity')
 
     const controller = new AbortController()
+    let cancelResponse: (() => Promise<void>) | undefined
     let timeout: ReturnType<typeof setTimeout> | undefined
     const deadline = new Promise<never>((_resolve, reject) => {
-      timeout = setTimeout(() => { controller.abort(); reject(refused()) }, SOURCE_FETCH_TIMEOUT_MS)
+      timeout = setTimeout(() => {
+        controller.abort()
+        void cancelResponse?.().catch(() => undefined)
+        reject(refused())
+      }, SOURCE_FETCH_TIMEOUT_MS)
     })
     try {
       // Copy the exact bounded bytes before the first await. Mutating the caller's
@@ -65,6 +72,7 @@ export const sourceUploadAsset = async (
           throw refused()
         }
         const reader = response.body?.getReader()
+        if (reader) cancelResponse = () => reader.cancel()
         let size = 0
         if (reader) {
           for (;;) {
