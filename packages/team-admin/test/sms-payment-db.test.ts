@@ -24,7 +24,7 @@ test('unpaid exact acquisition survives reload, paid expired terms dispatch once
       assert.equal(quoteId, input.quoteId); assert.equal(phoneNumber, input.number)
       payment.resource_id = resourceId
       return payment
-    }, numberStatus: async () => payment, endNumber: async () => payment })
+    }, numberStatus: async () => payment })
     f.deps.attachNumberBilling = async (binding) => { attached++; assert.equal(binding.resourceId, payment.resource_id) }
     f.deps.provider.fetchImpl = async (_url, init) => {
       if (init?.method === 'POST') {
