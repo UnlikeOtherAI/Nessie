@@ -13,6 +13,10 @@ export const BILLING_SMS_PATHS = {
   numberStatus: '/billing/v1/sms/numbers/status',
   numberAttach: '/billing/v1/sms/numbers/attach',
   numberEnd: '/billing/v1/sms/numbers/end',
+  standingHold: '/billing/v1/sms/inbound/holds',
+  standingStatus: '/billing/v1/sms/inbound/holds/read',
+  standingRetire: '/billing/v1/sms/inbound/holds/retire',
+  inboundReceipt: '/billing/v1/sms/inbound/receipts',
 } as const;
 
 export type BillingSmsDirection = 'monthly' | 'inbound' | 'outbound';
@@ -58,6 +62,32 @@ export type BillingSmsReserveRequestV1 = BillingSubjectRequest & BillingSmsDispa
   max_segments: number;
 };
 
+/** Explicit team consent reserves existing credits before inbound traffic is funded. */
+export type BillingSmsStandingHoldRequestV1 = BillingSubjectRequest & {
+  number_id: string;
+  allocation_id: string;
+  reserve_credits: string;
+  idempotency_key: string;
+};
+export type BillingSmsStandingReadRequestV1 = {
+  product: string; number_id: string; allocation_id: string;
+};
+export type BillingSmsInboundReceiptRequestV1 = BillingSmsStandingReadRequestV1 & { message_sid: string };
+export type BillingSmsStandingHoldV1 = {
+  id: string;
+  number_id: string;
+  allocation_id: string;
+  state: 'active' | 'retired' | 'reconciliation';
+  reserved_credits: string;
+};
+/** An uncovered charge is recorded as uncollected liability; it is never prepaid usage. */
+export type BillingSmsInboundReceiptV1 = {
+  message_sid: string;
+  state: 'pending' | 'funded' | 'uncollected' | 'reconciliation';
+  consumed_credits: string | null;
+  uncollected_credits: string | null;
+};
+
 export type BillingSmsReservationReadRequestV1 = { product: string; dispatch_id: string };
 export type BillingSmsClaimRequestV1 = BillingSmsReservationReadRequestV1 & {
   request_fingerprint: string;
@@ -91,7 +121,9 @@ export type BillingSmsNumberAttachRequestV1 = {
   account_sid: string;
   phone_number_sid: string;
 };
-export type BillingSmsNumberEndRequestV1 = BillingSmsNumberStatusRequestV1 & {
+export type BillingSmsNumberEndRequestV1 = {
+  product: string;
+  resource_id: string;
   reason: 'released' | 'acquisition_unavailable';
 };
 
