@@ -91,18 +91,21 @@ export const createDocumentTargetAnnouncer = (input: TargetAnnouncerInput) => {
           })
           parentTitle = parent?.title
         }
-        await settleDocumentSession(input.prisma, {
+        const settled = await settleDocumentSession(input.prisma, {
           claimToken: call.claimToken,
           data: {
             parentPageId: fields.parentPageId ?? null,
             spaceId: spaceId ?? null,
             title: title ?? null,
           },
+          from: ['streaming'],
           sessionId,
           settle: 'record the compose target on',
         })
+        if (settled !== 'applied') return
       } catch (error) {
         console.warn('[worker] document stream meta resolve failed', error)
+        return
       }
 
       if (input.disclosure.isRestricted()) return

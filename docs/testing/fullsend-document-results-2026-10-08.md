@@ -24,6 +24,16 @@ No agent/system prompt, tool description, application link parser or sheet-link
 format was changed. This fixes tool output and ownership; it does not claim a
 live model will now always choose a correct final href.
 
+## Final document target settlement
+
+A compose can save successfully after streamed metadata remains NULL. The final
+claim-fenced save now records the actual filename and authorized destination
+pair, including the person's override. Partial target updates only apply while
+streaming and announce metadata only after that write succeeds, so a delayed
+lookup cannot overwrite or announce a stale target after saving. No reader,
+disclosure or executor authority is widened. `test:document-recovery` includes
+real database NULL-target, override and delayed-update regressions.
+
 ## Context size
 
 For a synthetic ASCII resource named `Linen costs`, the UTF-8 output deltas
