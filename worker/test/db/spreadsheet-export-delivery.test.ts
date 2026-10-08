@@ -167,7 +167,8 @@ runDatabaseTest('a selected-team export cannot post into a sibling team even for
   const answer = exportAnswer(result)
   assert.match(answer.error ?? '', /Thread not found or not visible/)
   assert.equal(await fixture.prisma.message.count({ where: { threadId: thread.id } }), 0)
-  assert.equal((await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: answer.attachmentId } })).messageId, null)
+  const pending = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: answer.attachmentId } })
+  assert.equal(pending.messageId, null)
 })
 
 runDatabaseTest('a restricted source refuses export before storing an attachment', async (t) => {
