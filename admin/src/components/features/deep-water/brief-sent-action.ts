@@ -45,6 +45,7 @@ export type SentBriefAction = {
 export type HeldBriefActionIds = { reply: HeldActionId | null; start: HeldActionId | null }
 
 export type BriefDraft = {
+  outputTier: DeepWaterResearchRunView['outputTier']
   edits: BriefEdits
   held: HeldBriefActionIds
   message: string
@@ -56,12 +57,14 @@ export type BriefDraft = {
 export const NO_HELD_ACTION_IDS: HeldBriefActionIds = { reply: null, start: null }
 
 export const EMPTY_BRIEF_DRAFT: BriefDraft = {
+  outputTier: 'full',
   edits: NO_EDITS, held: NO_HELD_ACTION_IDS, message: '', sent: null, unanswered: null,
 }
 
 export const isBriefDraftEmpty = (draft: BriefDraft): boolean =>
   draft.message.trim() === '' && !hasLocalEdits(draft.edits) && draft.sent === null && draft.unanswered === null
   && draft.held.reply === null && draft.held.start === null
+  && draft.outputTier === 'full'
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -84,6 +87,7 @@ const reviveHeld = (stored: unknown): HeldBriefActionIds =>
 export const reviveBriefDraft = (stored: unknown): BriefDraft | null => {
   if (!isRecord(stored)) return null
   return {
+    outputTier: stored.outputTier === 'summary' ? 'summary' : 'full',
     edits: reviveBriefEdits(stored.edits),
     held: reviveHeld(stored.held),
     message: typeof stored.message === 'string' ? stored.message : '',
@@ -114,6 +118,7 @@ export const answerShowsInFlight = (
  * held until the brief says how it ended.
  */
 export const draftAfterSend = (draft: BriefDraft, sent: SentBriefAction): BriefDraft => ({
+  outputTier: draft.outputTier,
   edits: subtractEdits(draft.edits, sent.edits),
   held: draft.held,
   message: sent.typed && draft.message.trim() === sent.message ? '' : draft.message,
