@@ -57,7 +57,8 @@ export const rehomeLinearTaskFields = async (
   const values = task.fieldValues && typeof task.fieldValues === 'object' && !Array.isArray(task.fieldValues)
     ? task.fieldValues : {}
   const definitions = await tx.taskFieldDefinition.findMany({ where: {
-    organizationId: input.organizationId, projectId: input.fromProjectId, id: { in: Object.keys(values).filter(isUuid) },
+    organizationId: input.organizationId, projectId: input.fromProjectId,
+    id: { in: Object.keys(values).filter(isUuid) },
   } })
   const settled: Record<string, Prisma.InputJsonValue | null> = {}
   for (const definition of definitions) {
