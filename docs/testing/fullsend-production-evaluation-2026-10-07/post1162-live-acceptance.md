@@ -364,3 +364,14 @@ root live receipts, plus both focused test selectors. Production remains on
 `18bb2f355` until the one follow-on PR passes its required checks and deployment.
 The private conversation-directory repair and ordinary-agent private checklist
 disclosure review remain in progress; no privacy guard has been relaxed.
+
+### Model audit during integration
+
+A read-only FullSend ledger audit since 7 October found 583 V4 Flash main
+inferences: Hotel 388, Market 156 and Packaging 39. It also found 58 Flash
+completion reviews and two Flash utility calls. No V4 Pro row occurred in that
+window. Designer setup used Muse (140 main calls), and the separately named
+Maxis Gemma agent had three Gemma main calls; neither is evidence that a trial
+researcher silently switched model. This proves actual main calls for three
+researchers, not all five saved researcher records, and does not reconcile
+provider invoices.
