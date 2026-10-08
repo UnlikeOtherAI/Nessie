@@ -229,7 +229,7 @@ SCENARIOS.push(
   {
     name: 'portal-no-address', path: '/',
     teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
-    check: async ({ page }) => {
+    check: async ({ page, world }) => {
       await tile(page, 'Design').click()
       await page.getByRole('alert').getByText('Sign in to open this team in Nessie.').waitFor()
       assert.equal(page.url(), `${ORIGIN}/`)
@@ -243,6 +243,8 @@ SCENARIOS.push(
       await page.getByRole('button', { name: 'Sign in with UnlikeOtherAI' }).waitFor()
       assert.equal(await page.locator(SHELL).count(), 0,
         'canonical stored session cannot silently open a different team')
+      assert.ok(world.canonicalTeamIds.length > 0, 'the canonical origin restored its own stored session')
+      assert.ok(world.canonicalTeamIds.every((id) => id !== SWITCHED_LOCAL_TEAM))
       await page.screenshot({ path: resolve(OUTPUT, `canonical-sign-in-${page.viewportSize().width}.png`) })
     }, leaves: true,
   },
@@ -252,7 +254,7 @@ const json = (route, data, status = 200) => route.fulfill({ json: { data }, stat
 
 const openWorld = (scenario) => {
   const teams = scenario.teams?.map((team) => ({ ...team })) ?? []
-  const world = { addressAsks: [], switches: [], teamAsks: [] }
+  const world = { addressAsks: [], switches: [], teamAsks: [], canonicalTeamIds: [] }
   let switched = false
   world.switchAsked = new Promise((asked) => { world.markSwitchAsked = asked })
   const released = new Promise((release) => { world.releaseSwitch = release })
@@ -274,6 +276,16 @@ const openWorld = (scenario) => {
     const request = route.request()
     const url = new URL(request.url())
     const path = url.pathname
+    if (scenario.name === 'portal-no-address' && path === '/api/auth/providers') {
+      return json(route, [{ providerId: 'uoa', type: 'uoa', label: 'UnlikeOtherAI',
+        enabled: true, autoRedirect: false }])
+    }
+    if (scenario.name === 'portal-no-address' && url.origin === ADMIN_URL && path === '/api/auth/me') {
+      world.canonicalTeamIds.push(account.context.teamId)
+      return json(route, { ...account,
+        auth: { autoRedirectToSso: false, providerId: 'uoa', providerType: 'uoa' },
+        uoaTeams: [{ ...GENERAL, active: true }, DESIGN] })
+    }
     if (path === '/api/hosts/resolve') {
       if (scenario.publicHostHang) return
       if (scenario.publicHostFailure) return route.fulfill({ status: 503,
