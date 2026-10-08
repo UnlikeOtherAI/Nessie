@@ -201,6 +201,7 @@ export const applyInboundItemInTransaction = async (
   const stateRow = source.stateMapping.find(
     (entry) => entry.externalStateId === item.stateId,
   )
+  const providerArchived = config ? item.providerArchived ?? item.archived : item.archived
   const category = item.archived ? 'archived' : stateRow?.category ?? null
   if (category === null) {
     // Unknown status mapping cannot preserve revoked local work after a
@@ -240,7 +241,7 @@ export const applyInboundItemInTransaction = async (
     status,
     assigneeUserId: identity?.userId ?? null,
     assigneeAgentId: identity?.agentId ?? null,
-    archivedAt: item.archived ? new Date() : null,
+    archivedAt: providerArchived ? new Date() : null,
     ...taskData,
   }
   // A provider image already stored here keeps its Nessie path: without this
@@ -355,7 +356,7 @@ export const applyInboundItemInTransaction = async (
     remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
     externalUpdatedAt: new Date(item.updatedAt),
     localAgentAssignment,
-    remoteDeletedAt: item.archived ? new Date() : null,
+    remoteDeletedAt: providerArchived ? new Date() : null,
     inboundFingerprint: fingerprint,
     lastInboundAt: new Date(),
   }

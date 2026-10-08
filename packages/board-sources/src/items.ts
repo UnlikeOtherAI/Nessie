@@ -39,6 +39,8 @@ export type NormalisedItem = {
   updatedAt: string
   /** Deleted, trashed or cancelled upstream. */
   archived: boolean
+  /** Actual provider archival, independently of a canceled/duplicate lifecycle, when read. */
+  providerArchived?: boolean
   /**
    * The item's comments, when this call read them. `undefined` means "not read
    * on this call, leave what is stored" — never "there are none".
@@ -149,6 +151,7 @@ export const itemFingerprint = (
     mapped,
     item.archived,
     item.externalProjectId ?? null,
+    ...(item.providerArchived !== undefined ? [item.providerArchived] : []),
   ])
   return createHash('sha256').update(canonical).digest('hex')
 }
