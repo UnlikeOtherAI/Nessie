@@ -8,6 +8,7 @@
  * functions live here and `api/src/services/*` re-exports them.
  */
 export * from './access-checks.js'
+export * from './ticket-actor-display.js'
 export * from './agent-avatar-generation.js'
 export * from './agent-avatar-style.js'
 export * from './agent-bindings.js'
@@ -433,3 +434,5 @@ export * from './goal-resume.js'
 export * from './run-resume-core.js'
 
 export * from './run-continuation-context.js'
+
+export * from './ticket-comment-display.js'

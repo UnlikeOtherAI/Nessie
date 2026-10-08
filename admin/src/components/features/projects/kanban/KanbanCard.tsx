@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { faComment, faGripVertical, faPaperclip } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import type { TicketWorkCardRecord } from '@nessie/schemas'
+import type { TicketWorkCardRecord, DelegatedTicketCard } from '@nessie/schemas'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
 import { TicketWorkCardDot } from '../../ticket-work/TicketWorkCardDot'
 import { Pill } from '../../../primitives/Pill'
@@ -33,7 +33,7 @@ type KanbanCardProps = {
   onPulseEnd?: () => void
   view?: BoardView
   /** An agent's live (or limit-stopped) work on this ticket, as the board read says it. */
-  work?: TicketWorkCardRecord | null
+  work?: TicketWorkCardRecord | DelegatedTicketCard | null
 }
 
 const MAX_EXCERPT_CHARS = 180

@@ -21,13 +21,15 @@ type AssigneePickerProps = {
   onChange: (value: AssigneeValue) => void
   id?: string
   placeholder?: string
+  /** Resting attribution only; never changes an option's identity or selection. */
+  selectedLabel?: string
 }
 
 const sameValue = (a: AssigneeValue, b: AssigneeOption) => a?.id === b.id && a?.kind === b.kind
 
 // A searchable assignee combobox: type to filter people and agents, arrow keys
 // to move, Enter to pick, Escape to close. Selecting "Unassigned" clears it.
-export const AssigneePicker = ({ options, value, onChange, id, placeholder }: AssigneePickerProps) => {
+export const AssigneePicker = ({ options, value, onChange, id, placeholder, selectedLabel }: AssigneePickerProps) => {
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -77,7 +79,7 @@ export const AssigneePicker = ({ options, value, onChange, id, placeholder }: As
   }
 
   return (
-    <div className="relative">
+    <div className="relative min-w-0 flex-1">
       <button
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -89,7 +91,7 @@ export const AssigneePicker = ({ options, value, onChange, id, placeholder }: As
       >
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <span className={selected ? 'truncate text-[color:var(--tx)]' : 'truncate text-[color:var(--tx3)]'}>
-            {selected ? selected.name : placeholder ?? t('assignee.unassigned')}
+            {selectedLabel ?? (selected ? selected.name : placeholder ?? t('assignee.unassigned'))}
           </span>
           {selected?.kind === 'agent' && selected.agentVisibility ? (
             <AgentVisibilityPill visibility={selected.agentVisibility} />

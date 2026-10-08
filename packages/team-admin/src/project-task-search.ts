@@ -6,6 +6,7 @@ import {
 import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 
 import { boardTaskPoolWhere } from './board-placement.js'
+import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { mapProjectTask, projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import { isUuid } from './task-access.js'
 import {
@@ -238,13 +239,13 @@ export const searchProjectTasks = async (
         project: { channelRoot: false },
         ...(filters.status ? { status: filters.status } : {}),
         ...(filters.priority ? { priority: filters.priority } : {}),
-        ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
         ...(filters.assigneeAgentId ? { assigneeAgentId: filters.assigneeAgentId } : {}),
         ...(filters.unassigned
           ? { assigneeUserId: null, assigneeAgentId: null, NOT: { externalLink: UNMAPPED_LINK } }
           : {}),
         ...(filters.includeArchived ? {} : { archivedAt: null }),
         AND: [
+          ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
           ...(board ? [{ projectId: board.projectId }, boardTaskPoolWhere(board)] : []),
           ...(filters.projectId ? [{ projectId: filters.projectId }] : []),
           ...(options.projectIds ? [{ projectId: { in: options.projectIds } }] : []),

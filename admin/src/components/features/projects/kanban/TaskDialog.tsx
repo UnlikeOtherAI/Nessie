@@ -32,7 +32,7 @@ import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import { taskHierarchyRefusal, type TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { taskAssignmentError } from './task-assignment-errors'
-import type { TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, taskAssignmentWasEdited, type TaskDraft } from './task-dialog-draft'
 import { fromDateInputValue, toDateInputValue } from './task-meta'
 import { changedFieldValues, fieldValuesPatch, sameIds } from './task-edit-patch'
 import { TabBar } from '../../../primitives/TabBar'
@@ -148,7 +148,8 @@ export const TaskDialog = ({
     { initial: baseline },
   )
   const {
-    assignee,
+    assignee: storedAssignee,
+    assigneeTouched,
     columnId = taskColumnId ?? null,
     detail,
     due,
@@ -165,6 +166,8 @@ export const TaskDialog = ({
     purpose,
     title,
   } = taskDraft.draft
+  const assignee = displayedTaskAssignee(task?.assigneeDelegated === true, baseline.assignee,
+    { assignee: storedAssignee, assigneeTouched })
   const setDraft = taskDraft.setDraft
   const patchDraft = useCallback(
     (patch: Partial<TaskDraft>) => setDraft((current) => ({ ...current, ...patch })),
@@ -252,10 +255,7 @@ export const TaskDialog = ({
           ...(draftParentId === baseline.parentTaskId ? {} : { parentTaskId: draftParentId }),
         }
         await updateTask.mutateAsync(update)
-        const changed =
-          (task.assigneeUserId ?? null) !== assigneeUserId ||
-          (task.assigneeAgentId ?? null) !== assigneeAgentId
-        if (changed) {
+        if (taskAssignmentWasEdited(task, assigneeTouched, { assigneeUserId, assigneeAgentId })) {
           await assignTask.mutateAsync({ id: task.id, assigneeUserId, assigneeAgentId })
         }
         if (columnId && columnId !== taskColumnId) {
