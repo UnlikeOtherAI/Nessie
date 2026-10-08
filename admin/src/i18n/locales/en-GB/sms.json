@@ -320,7 +320,7 @@
       "payment_pending": "Your payment is being processed. Check again shortly; this does not require another payment.",
       "paid": "Payment confirmed. Continue to add the selected number.",
       "active": "The monthly payment is active. Number setup is being confirmed.",
-      "ending": "Cancellation is being processed.",
+      "ending": "Cancellation is being processed. Any payment or required refund is still being checked.",
       "ended": "The monthly payment has ended.",
       "recovery_required": "This number needs billing assistance. Check its status before making another payment.",
       "refund_required": "The selected number could not be added. Cancellation or refund needs to be confirmed before you try again.",
@@ -334,7 +334,8 @@
     "cancel": "Cancel number request",
     "cancelConfirm": "Cancel this number request? You can choose another number once cancellation and any required refund have been confirmed.",
     "cancelledTitle": "Number request cancelled",
-    "cancellingTitle": "Cancelling your request"
+    "cancellingTitle": "Cancelling your request",
+    "cancelExplanation": "Cancelling stops this number from being added. Any payment or required refund must be confirmed before you can choose another number."
   },
   "prepaid": {
     "agentConsent": "Saving authorises this agent to use the team's prepaid credits for outgoing texts from this number.",
