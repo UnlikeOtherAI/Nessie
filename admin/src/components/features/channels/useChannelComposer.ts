@@ -358,7 +358,7 @@ export const useChannelComposer = ({
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
-      setPendingInviteMessageIds, creditCap, canSetCreditCap, t],
+      setPendingInviteMessageIds, setOptimisticMessages, creditCap, canSetCreditCap, t],
   )
 
   const restoreDraft = useCallback((text: string) => {
