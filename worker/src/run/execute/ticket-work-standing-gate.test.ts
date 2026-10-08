@@ -154,6 +154,6 @@ test('a record that ever held a coding session is stamped with host output at se
   const payload = { actorContext: actor(), messageId: 'kickoff' } as unknown as RunExecuteJobPayload
   const facts = await prepareTicketWorkRun(prisma as never, { context: run, payload })
   assert.equal(facts?.heldSessions, true)
-  assert.deepEqual(run.ticketWorkScope, { standing: true, taskId: TASK })
+  assert.deepEqual(run.ticketWorkScope, { standing: true, taskId: TASK, privateAuthority: false })
   assert.deepEqual(run.consumedSources.hostOutputScopes(), [{ scopeId: CHANNEL, scopeType: 'channel' }])
 })
