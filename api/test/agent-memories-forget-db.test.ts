@@ -419,23 +419,29 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
 })
 
 
+
+const linkedPersonal = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub: Stub, recordThoughtId?: string) => {
+  const run = await prisma.run.create({ data: { agentId: f.agentId, threadId: f.threadId,
+    status: 'completed', triggerMessageId: f.messageId } })
+  const thought = await prisma.thought.create({ data: {
+    content: 'At most three decisions.', contentHash: createHash('sha256').update('at most three decisions.').digest('hex'), organizationId: f.organizationId, projectId: f.a.project.id,
+    teamId: f.a.team.id, channelId: f.a.room.id, threadId: f.threadId, memoryCategory: 'preference',
+    ownerType: 'user', ownerId: f.ana, userId: f.ana, audienceType: 'user', audienceId: f.ana,
+    visibility: 'private', metadata: { memory_origin: 'agent_memory_save', requested_by_user_id: f.ana,
+    source_message_id: f.messageId, source_channel_id: f.a.room.id, source_thread_id: f.threadId,
+    source_run_id: run.id, remember_agent_id: f.agentId, remember_asker_id: f.ana, remember_admission: 'admitted' },
+  } })
+  const memory = stub.add(revisionOf({ cohort: { agentId: f.agentId, organizationId: EXT_ORG,
+    scope: 'personal', subject: subjectOf(f.ana), teamId: f.a.externalTeamId },
+  markdown: thought.content, recordId: `nessie-thought:${recordThoughtId ?? thought.id}`, scopeKeys: [`channel:${f.a.room.id}`] }))
+  await pool.query(`UPDATE thoughts SET metadata = metadata || $2::jsonb WHERE id = $1`,
+    [thought.id, JSON.stringify({ remember_revision_id: memory.revisionId })])
+  return { thought, memory }
+}
+
 dbTest('linked local Forget finishes a remote outage through its tombstone, never through foreign or revoked authority', async () => {
   await withMemories(async ({ app, f, forget, outage, pool, prisma, stub }) => {
-    const run = await prisma.run.create({ data: { agentId: f.agentId, threadId: f.threadId,
-      status: 'completed', triggerMessageId: f.messageId } })
-    const thought = await prisma.thought.create({ data: {
-      content: 'At most three decisions.', contentHash: createHash('sha256').update('at most three decisions.').digest('hex'), organizationId: f.organizationId, projectId: f.a.project.id,
-      teamId: f.a.team.id, channelId: f.a.room.id, threadId: f.threadId, memoryCategory: 'preference',
-      ownerType: 'user', ownerId: f.ana, userId: f.ana, audienceType: 'user', audienceId: f.ana,
-      visibility: 'private', metadata: { memory_origin: 'agent_memory_save', requested_by_user_id: f.ana,
-        source_message_id: f.messageId, source_channel_id: f.a.room.id, source_thread_id: f.threadId,
-        source_run_id: run.id, remember_agent_id: f.agentId, remember_asker_id: f.ana, remember_admission: 'admitted' },
-    } })
-    const memory = stub.add(revisionOf({ cohort: { agentId: f.agentId, organizationId: EXT_ORG,
-      scope: 'personal', subject: subjectOf(f.ana), teamId: f.a.externalTeamId },
-    markdown: thought.content, recordId: `nessie-thought:${thought.id}`, scopeKeys: [`channel:${f.a.room.id}`] }))
-    await pool.query(`UPDATE thoughts SET metadata = metadata || $2::jsonb WHERE id = $1`,
-      [thought.id, JSON.stringify({ remember_revision_id: memory.revisionId })])
+    const { thought, memory } = await linkedPersonal(prisma, pool, f, stub)
     const localId = `local.${thought.id}`
     outage.forget = true
     assert.equal((await forget(f.ana, localId)).statusCode, 503)
@@ -451,5 +457,15 @@ dbTest('linked local Forget finishes a remote outage through its tombstone, neve
     const finished = await forget(f.ana, localId)
     assert.equal(finished.statusCode, 200, finished.body)
     assert.equal(stub.forgotten.has(memory.recordId), true)
+  })
+})
+
+
+dbTest('a linked personal alias cannot forget a different materialised Thought record', async () => {
+  await withMemories(async ({ f, forget, pool, prisma, stub }) => {
+    const { thought, memory } = await linkedPersonal(prisma, pool, f, stub, randomUUID())
+    assert.equal((await forget(f.ana, `local.${thought.id}`)).statusCode, 404)
+    assert.equal(stub.forgotten.has(memory.recordId), false)
+    assert.equal((await thoughtRow(pool, thought.id))?.deleted_at, null)
   })
 })
