@@ -11,7 +11,7 @@ import { SmsError, SmsStatus } from './SmsPage'
 import { ApplicationRequirements } from './ApplicationRequirements'
 import { IdentityVerification } from './IdentityVerification'
 import { WizardActions } from './WizardActions'
-import { smsDocumentMatches } from '../../../facades/sms/documents'
+import { ApplicationSummary } from './ApplicationSummary'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsOperation } from './SmsOperation'
 
@@ -45,13 +45,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     : <Section title={t('submittedDetails')}>
       <div><SmsStatus status={application.status} /></div>
       <p>{t(statusExplanation)}</p>
-      <dl className="grid gap-3">{application.requirements.filter((requirement) => !requirement.when
-        || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>
-        <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{requirement.label}</dt>
-          <dd>{requirement.type === 'document' ? business.documents.find((document) =>
-            smsDocumentMatches(requirement, document.kind) && application.documentIds.includes(document.id))?.name
-            : requirement.options.find((option) => option.value === application.fields[requirement.key])?.label
-              ?? application.fields[requirement.key]}</dd></div>)}</dl>
+      <ApplicationSummary application={application} business={business} />
       <WizardActions onBack={onBack}><button type="button" className="admin-button admin-button-primary"
         onClick={() => onStep(application.status === 'approved' ? 'chooseNumber' : 'review')}>
         {t(onBack ? 'next' : application.status === 'approved' ? 'chooseNumber' : 'checkStatus')}
@@ -68,6 +62,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     {editable && <>
       <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <p>{t('newApproval')}</p>
+      <ApplicationSummary application={{ ...application, contactEmail: null }} business={business} />
       <form id={formId} onSubmit={(event) => {
         event.preventDefault()
         const signature = JSON.stringify([application.id, application.revision, contactEmail.trim()])
@@ -84,7 +79,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
         </FormField>
       </form>
     </>}
-    {application.verification.state !== 'not-required' && <div><SmsStatus status={application.verification.state} /></div>}
+    {application.verification.state !== 'not-required' && application.status !== 'expired' && <div>
+      <span className="mr-2 text-sm">{t('verificationTitle')}:</span><SmsStatus status={application.verification.state} />
+    </div>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     {!editable && <p role="status">{t(statusExplanation)}</p>}
     <ol className="grid gap-4">{application.history.map((event, index) => <li key={index}

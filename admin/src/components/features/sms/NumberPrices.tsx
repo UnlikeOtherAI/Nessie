@@ -12,7 +12,7 @@ export const NumberPrices = ({ monthly, messages, expired, onRefresh, busy }: {
   const locale = i18n.resolvedLanguage
   return <div className="grid gap-3" aria-live="polite">
     <p className="font-medium">{t('individualNumberCharge')}</p>
-    {smsReviewEnabled && <p className="text-xs text-[color:var(--tx2)]">{t('sampleData')}</p>}
+    {smsReviewEnabled && monthly && !expired && <p className="text-xs text-[color:var(--tx2)]">{t('sampleData')}</p>}
     {monthly && !expired ? <>
       <p className="font-medium">{t('monthlyFinalPrice', {
         currency: monthly.currency, price: smsPriceAmount(monthly.amount, locale),
@@ -23,7 +23,7 @@ export const NumberPrices = ({ monthly, messages, expired, onRefresh, busy }: {
       })}{quote.carrier ? ' · ' + quote.carrier : ''}</p>)}
       <p className="text-sm text-[color:var(--tx2)]">{t('regionalMessageRates')}</p>
       <p className="text-xs text-[color:var(--tx2)]">{t('quoteValidUntil', {
-        time: new Date(monthly.expiresAt).toLocaleString(locale),
+        time: new Date(monthly.expiresAt).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }),
       })}</p>
     </> : <p role="status">{t(expired ? 'quoteExpired' : 'pricingUnavailable')}</p>}
     <div><button className="admin-button admin-button-secondary" type="button" disabled={busy}

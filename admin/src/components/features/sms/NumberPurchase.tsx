@@ -25,6 +25,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const [description, setDescription] = useState('')
   const [addressId, setAddressId] = useState('')
   const [consent, setConsent] = useState('')
+  const [confirmedPrices, setConfirmedPrices] = useState('')
   const [clock, setClock] = useState(Date.now)
   const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const action = useSmsAction()
@@ -34,6 +35,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const selected = inventory.data?.numbers.find((row) => row.number === number)
   const expired = Boolean(monthly && [monthly, ...messages].some((quote) => Date.parse(quote.expiresAt) <= clock))
   const signature = JSON.stringify({ monthly, messages, number, addressId })
+  const priceSignature = JSON.stringify({ monthly, messages })
+  const priceChanged = Boolean(confirmedPrices && confirmedPrices !== priceSignature)
   const accepted = consent === signature
   const addressRequired = selected && selected.addressRequirements !== 'none'
   const addressReady = !addressRequired || business.addresses.some((row) => row.id === addressId && row.state === 'ready'
@@ -75,12 +78,17 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <WizardActions onBack={onBack} busy={action.isPending} active={active}
         beforeActions={monthly && !expired && inventory.data?.quotation === 'available'
-          && <label className="flex min-h-11 items-center gap-3 pb-3 text-sm">
+          && <div className="border-t border-[color:var(--sep)] pt-3">
+            {priceChanged && <p role="status" className="pb-3 text-sm">{t('quoteChanged')}</p>}
+            <label className="flex min-h-11 items-center gap-3 pb-3 text-sm">
             <input type="checkbox" checked={accepted} disabled={!canPurchase || action.isPending}
-              onChange={(event) => setConsent(event.target.checked ? signature : '')} />
+              onChange={(event) => {
+                setConsent(event.target.checked ? signature : '')
+                if (event.target.checked) setConfirmedPrices(priceSignature)
+              }} />
             {t(smsReviewEnabled ? 'samplePriceConsent' : 'priceConsent', {
               currency: monthly.currency, price: smsPriceAmount(monthly.amount, i18n.resolvedLanguage),
-            })}</label>}>
+            })}</label></div>}>
         <button className="admin-button admin-button-primary" disabled={!canPurchase || !accepted || action.isPending}
           type="submit" form={formId}>{t(smsReviewEnabled ? 'addSampleNumber' : 'addNumber')}</button>
       </WizardActions>
