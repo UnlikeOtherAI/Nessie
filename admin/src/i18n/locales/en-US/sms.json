@@ -325,6 +325,14 @@
       "recovery_required": "This number needs billing assistance. Check its status before making another payment.",
       "refund_required": "The selected number could not be added. Cancellation or refund needs to be confirmed before you try again.",
       "unavailable": "Payment status is unavailable. Check again before continuing."
-    }
+    },
+    "paidTitle": "Payment received",
+    "pendingTitle": "Confirming your payment",
+    "completeTitle": "Number added",
+    "alreadyPaid": "I've already paid",
+    "teamAfterPurchase": "You'll choose the team that pays for texts after adding the number. Texts use that team's prepaid credits."
+  },
+  "prepaid": {
+    "agentConsent": "Saving authorizes this agent to use the team's prepaid credits for outgoing texts from this number."
   }
 }

@@ -325,6 +325,14 @@
       "recovery_required": "Für diese Nummer ist Hilfe bei der Abrechnung nötig. Prüfen Sie den Status, bevor Sie erneut bezahlen.",
       "refund_required": "Die gewählte Nummer konnte nicht hinzugefügt werden. Vor einem weiteren Versuch muss die Kündigung oder Rückerstattung bestätigt werden.",
       "unavailable": "Der Zahlungsstatus ist nicht verfügbar. Prüfen Sie ihn erneut, bevor Sie fortfahren."
-    }
+    },
+    "paidTitle": "Zahlung erhalten",
+    "pendingTitle": "Ihre Zahlung wird bestätigt",
+    "completeTitle": "Nummer hinzugefügt",
+    "alreadyPaid": "Ich habe bereits bezahlt",
+    "teamAfterPurchase": "Nach dem Hinzufügen der Nummer wählen Sie das Team, das die SMS bezahlt. SMS werden mit dem Prepaid-Guthaben dieses Teams bezahlt."
+  },
+  "prepaid": {
+    "agentConsent": "Mit dem Speichern erlauben Sie diesem Agenten, das Prepaid-Guthaben des Teams für ausgehende SMS von dieser Nummer zu verwenden."
   }
 }

@@ -61,11 +61,13 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
       {t('automaticReplies')}</label>
     <p className="text-sm text-[color:var(--tx2)]">{t('automaticRepliesExplanation')}</p>
     <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
+    {agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
-        body: { agentId, mode: agentId && automaticReplies ? 'auto' : 'on_request', revision: number.revision } })}>
+        body: { agentId, mode: agentId && automaticReplies ? 'auto' : 'on_request', revision: number.revision,
+          prepaidConsent: Boolean(agentId) } })}>
       {t('saveAssignment')}
     </button></div>
   </Section>

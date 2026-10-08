@@ -325,6 +325,14 @@
       "recovery_required": "Ce numéro nécessite une assistance pour la facturation. Vérifiez son statut avant de payer à nouveau.",
       "refund_required": "Le numéro choisi n’a pas pu être ajouté. L’annulation ou le remboursement doit être confirmé avant une nouvelle tentative.",
       "unavailable": "Le statut du paiement est indisponible. Vérifiez à nouveau avant de continuer."
-    }
+    },
+    "paidTitle": "Paiement reçu",
+    "pendingTitle": "Confirmation de votre paiement",
+    "completeTitle": "Numéro ajouté",
+    "alreadyPaid": "J’ai déjà payé",
+    "teamAfterPurchase": "Après avoir ajouté le numéro, vous choisirez l’équipe qui paiera les SMS. Les SMS utilisent les crédits prépayés de cette équipe."
+  },
+  "prepaid": {
+    "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro."
   }
 }

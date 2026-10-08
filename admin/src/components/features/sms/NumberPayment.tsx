@@ -4,11 +4,12 @@ import { useSmsNumberPayment } from '../../../facades/sms/payment'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
+import { smsPriceAmount } from '../../../facades/sms/display'
 
 export const NumberPayment = ({ operationId, active = true, onDone }: {
   operationId: string; active?: boolean; onDone?: (numberId: string) => void
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const { query, refresh, openPayment, complete } = useSmsNumberPayment(operationId, active)
   const result = query.data
   const busy = openPayment.isPending || complete.isPending
@@ -16,15 +17,23 @@ export const NumberPayment = ({ operationId, active = true, onDone }: {
   const canPay = result?.paymentState === 'payment_required' && Boolean(result.checkoutUrl)
   const canContinue = result?.state === 'awaiting_payment' && result.paymentState === 'paid'
   const error = billingActionErrorMessage(openPayment.error ?? complete.error)
-  return <Section title={t('payment.title')}>
+  const title = acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
+    : result?.paymentState === 'payment_pending' ? 'payment.pendingTitle' : 'payment.title'
+  return <Section title={t(title)}>
     <SmsQuery query={query}>{() => <>
+      {result?.phoneNumber && <p className="font-medium">{result.phoneNumber}</p>}
+      {result?.paymentQuote && <p className="font-medium">{t('monthlyFinalPrice', {
+        currency: result.paymentQuote.currency,
+        price: smsPriceAmount(result.paymentQuote.amount, i18n.resolvedLanguage),
+      })}</p>}
       <p role="status">{t(acquired ? 'payment.acquired'
         : `payment.states.${result?.paymentState ?? 'unavailable'}`)}</p>
-      <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
+      <p className="text-sm text-[color:var(--tx2)]">{t('payment.teamAfterPurchase')}</p>
       <SmsError error={error ?? undefined} />
       <WizardActions busy={busy} active={active}>
-        <button type="button" className="admin-button admin-button-secondary"
-          disabled={busy || query.isFetching} onClick={refresh}>{t('checkStatus')}</button>
+        {!canContinue && !acquired && <button type="button" className="admin-button admin-button-secondary"
+          disabled={busy || query.isFetching} onClick={refresh}>
+          {t(canPay ? 'payment.alreadyPaid' : 'checkStatus')}</button>}
         {canPay && <button type="button" className="admin-button admin-button-primary" disabled={busy}
           onClick={() => openPayment.mutate()}>{t('payment.pay')}</button>}
         {canContinue && <button type="button" className="admin-button admin-button-primary" disabled={busy}

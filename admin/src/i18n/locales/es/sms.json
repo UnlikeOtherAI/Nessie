@@ -325,6 +325,14 @@
       "recovery_required": "Este número necesita asistencia de facturación. Comprueba su estado antes de volver a pagar.",
       "refund_required": "No se ha podido añadir el número elegido. Debe confirmarse la cancelación o el reembolso antes de volver a intentarlo.",
       "unavailable": "El estado del pago no está disponible. Compruébalo de nuevo antes de continuar."
-    }
+    },
+    "paidTitle": "Pago recibido",
+    "pendingTitle": "Confirmando tu pago",
+    "completeTitle": "Número añadido",
+    "alreadyPaid": "Ya he pagado",
+    "teamAfterPurchase": "Después de añadir el número elegirás el equipo que pagará los mensajes. Los mensajes usan los créditos prepago de ese equipo."
+  },
+  "prepaid": {
+    "agentConsent": "Al guardar, autorizas a este agente a usar los créditos prepago del equipo para enviar mensajes desde este número."
   }
 }

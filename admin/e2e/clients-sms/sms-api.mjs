@@ -27,6 +27,7 @@ export const createSmsApi = () => {
   let requiresPayment = false
   const payments = new Map()
   const paymentResult = (number) => ({ id: number.id, operationId: number.operation.id,
+    phoneNumber: number.number, paymentQuote: sampleQuote(number.country, 'monthly', '5.50'),
     state: number.operation.state, paymentState: payments.get(number.operation.id),
     checkoutUrl: payments.get(number.operation.id) === 'payment_required'
       ? 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture' : null })

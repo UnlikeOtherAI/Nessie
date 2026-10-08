@@ -15,6 +15,7 @@ export const useSmsNumberPayment = (operationId: string, active = true) => {
   const cache = useQueryClient()
   const context = useTeamContentContext()
   const attempts = useRef(0)
+  useEffect(() => { attempts.current = 0 }, [context.generation, operationId])
   const path = '/api/sms/operations/' + encodeURIComponent(operationId)
   const queryKey = [...smsKeys.all, 'payment', context.generation, operationId] as const
   const query = useQuery({ queryKey, enabled: active, retry: false, refetchOnWindowFocus: false,

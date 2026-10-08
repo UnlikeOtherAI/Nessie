@@ -325,6 +325,14 @@
       "recovery_required": "U tohoto čísla je potřeba vyřešit fakturaci. Před další platbou zkontrolujte stav.",
       "refund_required": "Vybrané číslo se nepodařilo přidat. Před dalším pokusem musí být potvrzeno zrušení nebo vrácení platby.",
       "unavailable": "Stav platby není dostupný. Před pokračováním ho znovu zkontrolujte."
-    }
+    },
+    "paidTitle": "Platba přijata",
+    "pendingTitle": "Potvrzujeme vaši platbu",
+    "completeTitle": "Číslo přidáno",
+    "alreadyPaid": "Už jsem zaplatil/a",
+    "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu."
+  },
+  "prepaid": {
+    "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla."
   }
 }
