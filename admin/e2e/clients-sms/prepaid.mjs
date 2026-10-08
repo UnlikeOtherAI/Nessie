@@ -40,6 +40,7 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     assert.equal(keys[0], keys[1], 'Lost response reuses exact funding request')
     assert.equal(await credits.inputValue(), '')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await reserve.scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-${width}.png`), fullPage: true })
     await page.unroute('**/api/sms/teams/*/numbers/*/prepaid')
   }

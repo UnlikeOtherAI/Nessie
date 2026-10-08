@@ -348,6 +348,11 @@
       "retired": "Incoming text funding has ended for this assignment.",
       "reconciliation": "Incoming charges are being checked. Credits remain set aside until the charges are confirmed.",
       "unavailable": "Incoming text funding has not been confirmed. Check the status before setting more credit aside."
+    },
+    "insufficient": "There are not enough available prepaid credits to set this amount aside.",
+    "recovery": {
+      "pending": "Incoming text charges are being checked. Your received messages remain available.",
+      "uncollected": "Some incoming text charges need billing review. Your received messages remain available."
     }
   }
 }

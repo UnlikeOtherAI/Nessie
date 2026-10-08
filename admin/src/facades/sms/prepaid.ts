@@ -8,6 +8,7 @@ const PrepaidStatus = z.object({
   incoming: z.enum(['active', 'retired', 'reconciliation', 'unavailable']),
   outgoing: z.enum(['active', 'revoked', 'unavailable']),
   reservedCredits: z.string().nullable(),
+  incomingRecovery: z.enum(['clear', 'pending', 'uncollected']).optional(),
 })
 
 /** Read current UOA authority; never persist or calculate a second credit balance. */

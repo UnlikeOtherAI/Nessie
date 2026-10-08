@@ -348,6 +348,11 @@
       "retired": "Il finanziamento dei messaggi in entrata per questa assegnazione è terminato.",
       "reconciliation": "Gli addebiti in entrata sono in verifica. I crediti restano riservati fino alla conferma.",
       "unavailable": "Il finanziamento dei messaggi in entrata non è stato confermato. Controlla lo stato prima di riservare altri crediti."
+    },
+    "insufficient": "Non ci sono abbastanza crediti prepagati disponibili per riservare questo importo.",
+    "recovery": {
+      "pending": "Gli addebiti dei messaggi in entrata sono in verifica. I messaggi ricevuti restano disponibili.",
+      "uncollected": "Alcuni addebiti dei messaggi in entrata richiedono una verifica della fatturazione. I messaggi ricevuti restano disponibili."
     }
   }
 }

@@ -22,6 +22,8 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
   return <Section title={t('prepaid.title')} description={t('prepaid.explanation', { team: number.teamName })}>
     <SmsQuery query={status}>{() => <>
       <p>{t(`prepaid.incoming.${status.data!.incoming}`)}</p>
+      {status.data?.incomingRecovery && status.data.incomingRecovery !== 'clear'
+        && <p role="status">{t(`prepaid.recovery.${status.data.incomingRecovery}`)}</p>}
       {status.data?.reservedCredits != null && <p>{t('prepaid.reserved', { credits: status.data.reservedCredits })}</p>}
       <div><button type="button" className="admin-button admin-button-secondary"
         disabled={status.isFetching || action.isPending} onClick={() => { void status.refetch() }}>
@@ -37,7 +39,7 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
         setSaved(false)
         action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/prepaid',
           body: { revision: number.revision, idempotencyKey: key, reserveCredits: credits,
-            authorizeAgent: Boolean(number.agentId) } }, { onSuccess: () => {
+            authorizeAgent: false } }, { onSuccess: () => {
           setCredits(''); setAttempt(undefined); setSaved(true)
         } })
       }}>
@@ -45,8 +47,7 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
           <Input inputMode="decimal" value={credits} maxLength={80} disabled={action.isPending}
             onChange={(event) => { setCredits(event.target.value); setSaved(false) }} />
         </FormField>
-        {number.agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
-        {isSmsCreditRefusal(action.error) ? <BillingRecoveryNotice />
+        {isSmsCreditRefusal(action.error) ? <BillingRecoveryNotice message={t('prepaid.insufficient')} />
           : <SmsError error={billingActionErrorMessage(action.error) ?? undefined} />}
         {saved && <p role="status">{t('prepaid.saved')}</p>}
         <div><button type="submit" className="admin-button admin-button-primary"
