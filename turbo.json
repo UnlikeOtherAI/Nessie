@@ -265,6 +265,12 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:linear-managed": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL"]
+    },
     "test:ticket-publication": {
       "dependsOn": ["^build"],
       "cache": false,
