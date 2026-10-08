@@ -42,6 +42,8 @@ const fixture = async (db: PrismaClient) => {
   const general = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
   const team = await db.team.create({ data: { projectId: general.id, name: 'Synthetic team' } })
   await db.project.update({ where: { id: general.id }, data: { teamId: team.id } })
+  await db.organizationMember.create({ data: { organizationId: org.id, userId: person.id } })
+  await db.teamMember.create({ data: { teamId: team.id, userId: person.id } })
   const dev = await db.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Dev' } })
   const connection = await db.boardSourceConnection.create({ data: { organizationId: org.id,
     ownerUserId: person.id, provider: 'linear', externalAccountId: randomUUID() } })
@@ -220,6 +222,8 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
     await db.organization.delete({ where: { id: s.org.id } })
     await db.user.delete({ where: { id: s.person.id } }); await db.$disconnect()
   })
+  await db.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: s.org.id, userId: s.person.id } }, data: { role: 'admin' } })
   const viewer = { organizationId: s.org.id, teamId: s.team.id, userId: s.person.id, isOrganizationAdmin: true }
   const description = { ...workflow(), projects: [{ id: 'engineering', name: 'Engineering renamed',
     state: 'started', archived: false }] }
@@ -302,7 +306,7 @@ dbTest('configuration checks the previous aggregate project and retries changed 
       projects: [{ id: 'engineering', name: 'Engineering', state: 'started', archived: false }] },
     refreshAuthority: async () => ({ viewer, liveUserIds: new Set([s.person.id]) }) }
     await db.board.update({ where: { id: s.all.id }, data: { projectId: protectedProject.id } })
-    await assert.rejects(putLinearBoardConfiguration(db, input), /DESTINATION_FORBIDDEN/)
+    await assert.rejects(putLinearBoardConfiguration(db, input), /OWNER_ACCESS_REVOKED/)
     assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
     await db.board.update({ where: { id: s.all.id }, data: { projectId: s.general.id } })
 
