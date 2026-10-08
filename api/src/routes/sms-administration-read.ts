@@ -39,7 +39,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     let quotation = 'unavailable'
     try {
-      const billing = sms?.billingForActor ? () => sms.billingForActor!(actor) : (await createSmsActor(deps, actor)).billing
+      const billing = sms?.billingForActor ? () => sms.billingForActor!(actor)
+        : (await createSmsActor(deps, actor)).billing
       if (billing) { await billing(); quotation = 'available' }
     } catch { /* Unavailable authority. */ }
     return createApiResponse({ configured: sms !== null, quotation,
@@ -112,7 +113,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       const numbers = await smsMobileInventory(runtime.provider, application.country)
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
       if (actor.billing) {
-        try { quotes = await smsCustomerQuotes({ provider: runtime.provider, authority: (await actor.billing()).authority,
+        try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
+          authority: (await actor.billing()).authority,
           organizationId: actor.organizationId, country: application.country })
         } catch { /* Honest quotation unavailable. */ }
       }
