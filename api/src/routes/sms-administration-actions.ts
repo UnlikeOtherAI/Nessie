@@ -29,7 +29,8 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
         persisted.input as Parameters<typeof purchaseSmsNumber>[2])
       const payment = await (await actor.billing()).numberStatus(persisted.id)
       return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
-        paymentState: payment.state, checkoutUrl: payment.checkout_url }
+        paymentState: payment.state, checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number,
+        paymentQuote: payment.paymentQuote }
     })
   })
   app.post('/api/sms/applications', async (request, reply) => {

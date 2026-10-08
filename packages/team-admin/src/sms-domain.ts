@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
+import type { SmsFinalQuote } from './sms-provider-pricing.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export class SmsDomainError extends Error {
@@ -26,6 +27,7 @@ export type SmsNumberPayment = {
   state: 'payment_required' | 'payment_pending' | 'paid' | 'active' | 'ending' | 'ended'
     | 'recovery_required' | 'refund_required'
   checkout_url: string | null
+  paymentQuote?: SmsFinalQuote
 }
 export type SmsNumberBilling = {
   authority: SmsQuoteAuthority

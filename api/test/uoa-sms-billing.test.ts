@@ -66,7 +66,10 @@ test('exact paid number terms remain valid after display expiry, without rating 
   const value = number()
   value.quote.expires_at = '2000-01-01T00:00:00.000Z'
   const { billing } = setup(() => value)
-  assert.deepEqual(await billing.beginNumber('resource-1', 'quote-1', '+447700900123'), value)
+  const result = await billing.beginNumber('resource-1', 'quote-1', '+447700900123')
+  assert.equal(result.resource_id, value.resource_id)
+  assert.equal(result.paymentQuote.id, value.quote.id)
+  assert.equal(result.paymentQuote.expiresAt, value.quote.expires_at)
 })
 
 test('number payment rejects another number, resource, organisation or unauthorized state', async () => {
