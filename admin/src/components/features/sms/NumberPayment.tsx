@@ -42,7 +42,7 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
         : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
           ? 'payment.states.refund_required' : 'operationPending'
         : `payment.states.${result?.paymentState ?? 'unavailable'}`)}</p>
-      <p className="text-sm text-[color:var(--tx2)]">{t('payment.teamAfterPurchase')}</p>
+      {!cancelled && !cancelling && <p className="text-sm text-[color:var(--tx2)]">{t('payment.teamAfterPurchase')}</p>}
       <SmsError error={error ?? undefined} />
       <WizardActions busy={busy} active={active}>
         {!canContinue && !acquired && !cancelled && !cancelling && <button type="button" className="admin-button admin-button-secondary"
