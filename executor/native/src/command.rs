@@ -29,6 +29,8 @@ pub enum Command {
     VerifyOwnerOnly(String),
     /// Prove an individual private file has not overridden its directory DACL.
     VerifyOwnerOnlyFile(String),
+    /// Preserve a private file's DACL and make its owner the current account.
+    SecureOwnerOnlyFile(String),
     WorkspaceApply,
     WorkspacePreflight,
 }
@@ -98,6 +100,9 @@ pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
         [command, path] if command == "verify-owner-only-file" => {
             Ok(Command::VerifyOwnerOnlyFile(state_path(path)?))
         }
+        [command, path] if command == "secure-owner-only-file" => {
+            Ok(Command::SecureOwnerOnlyFile(state_path(path)?))
+        }
         _ => Err(NativeError::new("EXECUTOR_NATIVE_USAGE")),
     }
 }
@@ -148,6 +153,10 @@ mod tests {
             parse(&["secure-directory", r"\\?\C:\Nessie\executors\one"]),
             Ok(Command::SecureDirectory(r"\\?\C:\Nessie\executors\one".to_owned())),
         );
+        assert_eq!(
+            parse(&["secure-owner-only-file", "/home/person/private.json"]),
+            Ok(Command::SecureOwnerOnlyFile("/home/person/private.json".to_owned())),
+        );
         assert_eq!(parse(&["secure-directory", "C:/Nessie/executors/one"]).is_ok(), true);
         assert_eq!(
             parse(&["secure-service-directory", r"C:\ProgramData\Nessie Executor"]),
@@ -160,6 +169,7 @@ mod tests {
         assert_eq!(parse(&["secure-directory"]), Err("EXECUTOR_NATIVE_USAGE"));
         assert_eq!(parse(&["secure-directory", ""]), Err("EXECUTOR_NATIVE_USAGE"));
         assert_eq!(parse(&["secure-directory", "executors/one"]), Err("EXECUTOR_NATIVE_USAGE"));
+        assert_eq!(parse(&["secure-owner-only-file", "private.json"]), Err("EXECUTOR_NATIVE_USAGE"));
         assert_eq!(parse(&["verify-owner-only", r"..\executors"]), Err("EXECUTOR_NATIVE_USAGE"));
         assert_eq!(parse(&["secure-directory", "C:"]), Err("EXECUTOR_NATIVE_USAGE"));
         assert_eq!(parse(&["secure-directory", "/state\0/one"]), Err("EXECUTOR_NATIVE_USAGE"));

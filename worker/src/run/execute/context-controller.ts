@@ -13,8 +13,9 @@ import {
 import type { ProviderMessage, ToolSchemaDescriptor } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { z } from 'zod'
-import { estimateMessagesTokens, groupMessages, trimConversationToFit } from '../context-management.js'
-import { runContextCompaction } from '../context-compaction.js'
+import { estimateMessagesTokens, groupMessages } from '../context-management.js'
+import { compactWorkingContext, initialContextBlocks, orderManagedContextEdit,
+  trimWorkingContext } from './context-working-view.js'
 import { goalAttachedInstructionContext, goalContextBlocks, inheritProtectedRunContext, readRunGoalAssignment, runContextScope } from './context-assignment.js'
 import { currentContextSourceReceipt, authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
@@ -43,7 +44,8 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
     + 'the probe may be empty. There is no archive total or promise of more entries. '
     + 'Inspect pages use offset and sourceOffset, at most 16 entries; follow nextOffset/nextSourceOffset. '
     + (managed ? 'Edit the broad working view: retain complete interaction groups in the chosen order, write bounded '
-      + 'notes or exact spans. Protected instructions, the original request and amendments cannot be edited. '
+      + 'notes or exact spans. Retained groups stay on their original side of protected requests and amendments; '
+      + 'new notes describe the current invocation. Protected instructions, requests and amendments cannot be edited. '
       + 'Omitted groups remain recoverable as evidence. Read the current revision before editing.' : ''),
   inputSchema: { type: 'object', properties: {
     action: { type: 'string', enum: managed ? ['inspect', 'evidence', 'evidence_directory', 'edit'] : ['inspect', 'evidence', 'evidence_directory'] },
@@ -204,8 +206,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const incoming = await admitGroups(messages, true)
       sources.push(...incoming.sourceReceipts)
       const inheritedBlocks = (inherited?.blocks ?? []).filter(block => !goals.some(next => next.id === block.id))
-      const blocks = [...incoming.blocks.filter(block => block.retention === 'protected'), ...inheritedBlocks,
-        ...goals, ...incoming.blocks.filter(block => block.retention !== 'protected')]
+      const blocks = initialContextBlocks(incoming.blocks, [...inheritedBlocks, ...goals])
       await save({ version: 1, ...(goal ? { goalRevision: goal.revision } : {}),
         manifest: createContextManifest({ revision: 1, strategy, scope, blocks,
         policyRevision: context.run.contextPolicyRevision ?? `${strategy}:1` }), sourceReceipts: sources,
@@ -302,7 +303,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       if (!evidence || typeof evidence !== 'object' || !('messages' in evidence)
         || hashJsonValue(evidence.messages) !== block.hash) throw new ContextDurabilityError('Evicted group evidence does not resolve')
     }
-    return applyManagedContextEdit({
+    const candidate = applyManagedContextEdit({
     manifest: view!.manifest, edit, admittedTexts: await textSourcesForEdit(edit),
     invocationSources: distinctSources([...view!.manifest.blocks.flatMap(block => block.sources),
       ...(view!.spanSources ?? []).filter(span => span.format === 'json' || view!.manifest.blocks.some(block =>
@@ -311,6 +312,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     archivedBlockIds: new Set(view!.manifest.blocks.filter(block => block.evidenceRef).map(block => block.id)),
     maxNoteBytes: policy.maxNoteBytes, maxBlocks: policy.maxBlocks,
   })
+    return orderManagedContextEdit(view!.manifest, edit, candidate)
   }
   const maintain = async (messages: ProviderMessage[], targetTokens: number,
     generateNote: (prompt: string) => Promise<string | null>,
@@ -338,10 +340,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       const proposalBudget = targetTokens - estimateMessagesTokens(protectedBlocks.flatMap(block => block.messages))
         - estimateMessagesTokens([instruction])
       if (proposalBudget <= 0) throw new ContextDurabilityError('Context edit metadata exceeds the proposal allowance')
-      const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block =>
-        block.messages)
-      const proposalMessages = [...protectedBlocks.flatMap(block => block.messages),
-        ...trimConversationToFit(working, proposalBudget), instruction]
+      const proposalMessages = [...trimWorkingContext(state.manifest, proposalBudget), instruction]
         .map(message => coverProviderInputComponent(structuredClone(message), 'managed_view'))
       const edit = EditSchema.parse(JSON.parse(await generateEdit(proposalMessages)))
       const candidate = await editedView(edit)
@@ -351,21 +350,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
       lastProjection = { hash: messageHash(result), length: result.length }
       return result
     }
-    const working = state.manifest.blocks.filter(block => block.retention !== 'protected').flatMap(block =>
-      block.messages)
-    const compacted = await runContextCompaction({ messages: working, targetTokens: allowance, generateNote })
-    const nextMessages = compacted ?? trimConversationToFit(working, allowance)
-    const sources = distinctSources(state.manifest.blocks.filter(block => block.retention !== 'archived')
-      .flatMap(block => block.sources))
-    const blocks: ContextBlock[] = []
-    for (const [index, group] of groupMessages(nextMessages).entries()) {
-      blocks.push(admitContextBlock({ id: `compact:${state.manifest.revision + 1}:${index}`, scope,
-        kind: 'working', retention: 'editable', trust: 'derived', sources,
-        messages: group.map(message => message.role === 'system' ? { role: 'user',
-          content: message.content } : message) }))
-    }
+    const blocks = await compactWorkingContext(state.manifest, allowance, generateNote)
     await save({ ...state, manifest: createContextManifest({ ...state.manifest,
-      revision: state.manifest.revision + 1, blocks: [...protectedBlocks, ...blocks] }) })
+      revision: state.manifest.revision + 1, blocks }) })
     const result = projected(view!.manifest).map(message => coverProviderInputComponent(structuredClone(message),
       'managed_view'))
     lastProjection = { hash: messageHash(result), length: result.length }

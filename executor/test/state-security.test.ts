@@ -6,14 +6,30 @@ import test from 'node:test'
 
 import {
   assertOwnerOnlyStatePath,
+  assertStateSecurityHelperResponse,
   ensureOwnerOnlyStateDirectory,
   packagedNativeHelperPath,
+  secureOwnerOnlyStateFile,
   spawnPackagedStateSecurityHelper,
   type StateSecurityCommand,
 } from '../src/state-security.js'
 import { WINDOWS_SYMLINK_SKIP } from './windows-prerequisites.js'
 
 type HelperCall = { command: StateSecurityCommand; path: string }
+
+test('native missing-path answers become ENOENT; other security failures remain refusals', () => {
+  const path = join(tmpdir(), 'released-mutation.lock')
+  assert.throws(() => assertStateSecurityHelperResponse(JSON.stringify({
+    code: 'EXECUTOR_STATE_SECURITY_NOT_FOUND', status: 'failed',
+  }), path), (error: unknown) => (error as NodeJS.ErrnoException).code === 'ENOENT')
+  for (const code of ['EXECUTOR_STATE_SECURITY_IO_FAILURE', 'EXECUTOR_STATE_SECURITY_REJECTED']) {
+    assert.throws(() => assertStateSecurityHelperResponse(JSON.stringify({ code, status: 'failed' }), path),
+      (error: unknown) => (error as NodeJS.ErrnoException).code !== 'ENOENT'
+        && (error as Error).message.includes(code))
+  }
+  assert.throws(() => assertStateSecurityHelperResponse('malformed', path), /could not read/)
+})
+
 
 /**
  * A stand-in for the packaged Win32 helper. The point of injecting it is that
@@ -46,6 +62,20 @@ const withDirectory = async (body: (directory: string) => Promise<void>): Promis
     await rm(directory, { force: true, recursive: true })
   }
 }
+
+test('Windows private writes normalize the account owner before publication and propagate a refusal', async () => {
+  await withDirectory(async (directory) => {
+    const file = join(directory, 'private.new')
+    await writeFile(file, '{}', { mode: 0o600 })
+    const calls: HelperCall[] = []
+    await secureOwnerOnlyStateFile(file, { platform: 'win32', helper: recordingHelper(calls) })
+    assert.deepEqual(calls, [{ command: 'secure-owner-only-file', path: file }])
+    await assert.rejects(secureOwnerOnlyStateFile(file, {
+      platform: 'win32', helper: recordingHelper([], 'Private file DACL refused'),
+    }), /Private file DACL refused/)
+  })
+})
+
 
 test('POSIX proves privacy from ownership and mode bits, and never calls the helper', { skip: POSIX_MODE_BITS }, async () => {
   await withDirectory(async (directory) => {

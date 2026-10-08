@@ -27,7 +27,8 @@ export type StateSecurityPlatform = NodeJS.Platform
 export type StateEntryKind = 'directory' | 'file'
 
 /** What the helper was asked to do and what it answered. */
-export type StateSecurityCommand = 'secure-directory' | 'verify-owner-only' | 'verify-owner-only-file'
+export type StateSecurityCommand =
+  'secure-directory' | 'secure-owner-only-file' | 'verify-owner-only' | 'verify-owner-only-file'
 
 export type StateSecurityHelper = (command: StateSecurityCommand, path: string) => Promise<void>
 
@@ -75,6 +76,11 @@ export const spawnPackagedStateSecurityHelper: StateSecurityHelper = async (comm
       settle(output)
     })
   })
+  assertStateSecurityHelperResponse(answer, path)
+}
+
+/** Native path absence has the same typed filesystem contract as Node lstat. */
+export const assertStateSecurityHelperResponse = (answer: string, path: string): void => {
   let parsed: { code?: unknown; status?: unknown }
   try {
     parsed = JSON.parse(answer) as { code?: unknown; status?: unknown }
@@ -83,6 +89,9 @@ export const spawnPackagedStateSecurityHelper: StateSecurityHelper = async (comm
   }
   if (parsed.status === 'secured' || parsed.status === 'verified') return
   const code = typeof parsed.code === 'string' ? parsed.code : 'EXECUTOR_STATE_SECURITY_REJECTED'
+  if (code === 'EXECUTOR_STATE_SECURITY_NOT_FOUND') {
+    throw Object.assign(new Error(`Executor state path ${path} no longer exists.`), { code: 'ENOENT' })
+  }
   throw new Error(`Executor state path ${path} is not owner-only (${code}).`)
 }
 
@@ -114,6 +123,13 @@ const assertWindowsShape = async (path: string, expectedKind: StateEntryKind): P
   if (current.isSymbolicLink() || !shaped) {
     throw new Error(`Executor state path ${path} must be an ordinary ${expectedKind}.`)
   }
+}
+
+/** Keep Windows private writes owned by the same account across elevation. */
+export const secureOwnerOnlyStateFile = async (path: string, deps: StateSecurityDeps = {}): Promise<void> => {
+  if (platformOf(deps) !== 'win32') return assertPosixOwnerOnly(path, 'file')
+  await assertWindowsShape(path, 'file')
+  await runHelper(deps, 'secure-owner-only-file', path)
 }
 
 /**

@@ -1,4 +1,3 @@
-import { redactDetectedSecrets } from '@nessie/schemas'
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
 import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
@@ -39,6 +38,7 @@ import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
 import { createStreamRedactor } from './stream-redaction.js'
 import { dispatchLocalInference } from './local-inference-dispatch.js'
+import { redactInferenceFailure } from './inference-failure-redaction.js'
 import type { RunLocalInferenceBinding } from './local-inference-binding.js'
 import {
   coverGeneratedUtilityInput,
@@ -198,6 +198,7 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
     admittedOutputCapacity?: InferenceOutputCapacity,
+    deadlineAt?: Date,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -223,6 +224,7 @@ export const createRunInference = (
       }
       const result = await dispatchLocalInference({
         binding: options.local.binding, context, deps,
+        ...(deadlineAt ? { deadlineAt } : {}),
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         // The host's thinking frames feed the same durable thought log as a
         // cloud provider's reasoning deltas; a silent utility call asks for
@@ -398,6 +400,7 @@ export const createRunInference = (
         : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
+      args[10] = new Date(Date.now() + reservation.maxActiveMs)
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
       args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
     }
@@ -438,16 +441,9 @@ export const createRunInference = (
         rootRunId, invocationId: reservationId, status: 'unknown',
       })
       if (error instanceof Error) {
-        error.message = redactDetectedSecrets(error.message).slice(0, 2_000)
+        const invocation = redactInferenceFailure(error, utilityOptions?.utilityPurpose)
         if (rootRunId && reserved) Object.assign(error, { rootInferenceUsageUnknown: true })
-        const failure = error as Error & { invocation?: InvocationRecord }
-        if (failure.invocation) {
-          const invocation = { ...failure.invocation, metadata: { ...failure.invocation.metadata,
-            ...(typeof failure.invocation.metadata?.errorMessage === 'string'
-              ? { errorMessage: redactDetectedSecrets(failure.invocation.metadata.errorMessage).slice(0, 2_000) } : {}),
-            ...(utilityOptions?.utilityPurpose ? { utilityPurpose: utilityOptions.utilityPurpose } : {}),
-          } }
-          failure.invocation = invocation
+        if (invocation) {
           await persistInvocationLedgerEvents(deps.prisma, { actorContext: payload.actorContext,
             agentId: context.agent.id, runId: context.run.id, invocations: [invocation] })
         }

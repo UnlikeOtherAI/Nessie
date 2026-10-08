@@ -8,6 +8,24 @@ host is only a bounded inference processor.
 
 ## Safety checks currently exercised
 
+`DATABASE_URL=… pnpm exec turbo run test:context-integration --filter=@nessie/api`
+includes real-database machine-consent coverage through the global authentication
+hook: same-owner Desktop and executor signatures succeed without browser tokens,
+remain inactive until Save, and replay idempotently. Forged signatures, wrong
+hosts and expired challenges fail; browser preparation still requires a session.
+The native Windows suite verifies that private writes retain the account SID
+as owner and refuse broad DACLs when normalizing an elevated creator's owner.
+`executor/test/local-inference-poll-reservation.test.ts` holds a Windows
+coordinator mutation while a second host receives an idle response. It proves
+the busy release retains its request token, retries it and frees shared capacity
+without restarting either host or discarding an uncertain generation.
+`executor/test/local-inference-lock-recovery.test.ts` releases a second host's
+mutex after shape validation but before its native DACL read. It also retains
+live and replaced locks and propagates I/O and unsafe-DACL refusals. Set
+`NESSIE_TEST_NATIVE_SECURITY_HELPER` to the built Windows helper for the focused
+run to use real private DACLs and the native missing-path wire result. The native
+Windows suite independently distinguishes file/path absence from access denial.
+
 The 2026-09-21 shared-resource checks add real independent-process coordinator
 competition and restart recovery (`executor/test/local-inference-coordinator.test.ts`),
 lost-poll replay and same-host capacity greater than one
@@ -84,6 +102,20 @@ choose the identity or model being confirmed.
 
 ## Transport retention and recovery
 
+`api/test/local-inference-run-lifecycle-db.test.ts` exercises real signed polling,
+acceptance, frame and result routes against a dedicated migrated database. It
+holds a terminal run write on a second Prisma client and observes the poll's
+database lock wait before committing; no request or physical admission may escape.
+The cases also cover cancelled and parked runs, expired leases, settlement-only
+poll replay, physical capacity retained after server fencing, and exact completed
+receipt replay after run termination. The focused API `test:context-integration`
+gate includes these cases and the existing control/frame/result/replay regressions.
+`worker/test/db/local-inference-dispatch-lifecycle.test.ts` verifies the admitted
+deadline in the encrypted request, immediate timeout/cancellation of queued work,
+genuine drain recovery and no request creation for an inactive run. It is included
+in the worker's `test:generic-workers` gate. Both gates run through Turbo with an
+exported dedicated `DATABASE_URL`; a skipped database suite is not evidence.
+
 Each attempt is bound to a canonical request digest, its selected model digest,
 and a deterministic invocation id. Retrying the same logical request reuses
 that receipt rather than starting another Ollama call or creating another tool
@@ -95,6 +127,13 @@ that never reconnect. A `response.error`
 frame is an error delivery, never an empty successful answer. Live local text
 uses the ordinary SSE redactor and emits its held tail exactly once after the
 receipt completes.
+
+`api/test/local-inference-frame-replay.test.ts` fills the eight-frame window,
+replays the committed eighth frame after a lost acknowledgement, and verifies
+that replay consumes no additional credit. Changed bytes at the same sequence
+remain fenced, a ninth new frame waits for acknowledgement, and an inactive
+attempt cannot accept replay. These route fixtures use fresh signed envelopes
+while retaining the exact attempt, dispatch fence, frame sequence and digest.
 
 The agent list, agent detail header and addressed-agent conversation drawer
 consume the server-derived availability projection only when the record has a
