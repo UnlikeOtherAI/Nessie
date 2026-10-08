@@ -16,8 +16,19 @@ try {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.goto(`${ADMIN_URL}/e2e/reminder-control/index.html`)
-  await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor()
+  const response = await page.goto(`${ADMIN_URL}/e2e/reminder-control/index.html`)
+  try {
+    await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor()
+  } catch (error) {
+    console.error('Reminder fixture page errors:', errors)
+    console.error('Reminder fixture response:', response?.status(), page.url())
+    console.error('Reminder fixture HTML:', (await page.content()).slice(0, 1000))
+    console.error('Reminder fixture Vite error:', await page.locator('vite-error-overlay').evaluate(
+      (overlay) => overlay.shadowRoot?.textContent?.slice(0, 1500) ?? '',
+    ))
+    console.error('Reminder fixture body:', (await page.locator('body').innerText()).slice(0, 1000))
+    throw error
+  }
   await page.getByRole('button', { name: 'Follow-up reminders' }).click()
   await page.getByText('Check the report').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'pending-desktop.png') })
@@ -25,6 +36,13 @@ try {
   await page.getByText('Check the report').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'pending-phone.png') })
   await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('alert').getByText('This reminder could not be cancelled. It may have already started.').waitFor()
+  assert.equal(await page.getByText('Check the report').count(), 1)
+  await page.screenshot({ fullPage: true, path: resolve(evidence, 'cancel-failed-phone.png') })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.screenshot({ fullPage: true, path: resolve(evidence, 'cancel-failed-desktop.png') })
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('alert').waitFor({ state: 'detached' })
   await page.waitForFunction(() => window.__reminderFixture.pending() === false)
   await page.getByText('Check the report').waitFor({ state: 'detached' })
   await page.getByRole('button', { name: 'Follow-up reminders' }).waitFor({ state: 'detached' })

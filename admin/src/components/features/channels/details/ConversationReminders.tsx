@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCancelConversationReminder, useConversationReminders } from '../../../../facades/threads/reminders'
 
@@ -6,6 +7,7 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
   const { t } = useTranslation('channels')
   const query = useConversationReminders(threadId)
   const cancel = useCancelConversationReminder(threadId)
+  const [failedReminderId, setFailedReminderId] = useState<string | null>(null)
   const reminders = query.data?.pages.flatMap((page) => page.reminders) ?? []
   if (query.isPending || (reminders.length === 0 && !query.isError && !query.hasNextPage)) return null
   return (
@@ -20,11 +22,21 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
                 <time className="text-xs text-[color:var(--tx3)]" dateTime={reminder.dueAt.toISOString()}>
                   {t('reminders.due', { time: reminder.dueAt.toLocaleString() })}
                 </time>
+                {failedReminderId === reminder.id ? (
+                  <p className="mt-1 text-sm text-[color:var(--danger)]" role="alert">
+                    {t('reminders.cancelFailed')}
+                  </p>
+                ) : null}
               </div>
               <button
                 className="min-h-11 rounded-md px-3 text-sm text-[color:var(--tx)] hover:bg-[color:var(--overlay-weak)]"
                 disabled={cancel.isPending}
-                onClick={() => cancel.mutate(reminder.id)}
+                onClick={() => {
+                  setFailedReminderId(null)
+                  cancel.mutate(reminder.id, {
+                    onError: () => setFailedReminderId(reminder.id),
+                  })
+                }}
                 type="button"
               >{t('reminders.cancel')}</button>
             </li>
@@ -35,7 +47,6 @@ export const ConversationReminders = ({ threadId }: { threadId: string }) => {
         disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()} type="button">
         {t('reminders.more')}
       </button> : null}
-      {cancel.isError ? <p className="text-sm text-[color:var(--danger)]">{t('reminders.cancelFailed')}</p> : null}
     </section>
   )
 }
