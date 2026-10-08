@@ -25,7 +25,8 @@ export const linkApprovedTicketPublication = async (
     || input.taskId !== draft.ticketId || receipt.taskId !== draft.ticketId
     || receipt.agentId !== draft.agentId || receipt.threadId !== draft.threadId
     || receipt.ticketWorkId !== draft.ticketWorkId || receipt.basisHash !== draft.basisHash
-    || input.body !== rewriteTicketPublicationBody(draft.body, draft.files, file => inlineAttachmentPath(file.attachmentId))) {
+    || input.body !== rewriteTicketPublicationBody(draft.body, draft.files,
+      file => inlineAttachmentPath(file.attachmentId))) {
     throw ticketPublicationRefused()
   }
   const provider = row.providerComment as { externalId?: unknown } | null

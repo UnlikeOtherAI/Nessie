@@ -24,7 +24,8 @@ export const loadTicketPublicationDestination = async (
     throw ticketPublicationRefused()
   }
   if (link.task.boardId ? link.task.boardId !== authority.boardId
-    : !await prisma.board.count({ where: { id: authority.boardId, projectId: authority.projectId, isDefault: true } })) {
+    : !await prisma.board.count({ where: {
+      id: authority.boardId, projectId: authority.projectId, isDefault: true } })) {
     throw ticketPublicationRefused()
   }
   const connection = link.source.connection

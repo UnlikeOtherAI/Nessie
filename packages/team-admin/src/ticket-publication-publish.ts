@@ -48,7 +48,8 @@ export const publishApprovedTicketComment = async (
       const liveOwner = await resolveLiveEntitlementDecision(prisma, { organizationId: draft.organizationId,
         userId: connection.ownerUserId, allowStoredIdentity: true })
       if (liveOwner.status !== 'allowed'
-        || !liveEntitlementsMatchReader(liveOwner.entitlements, draft.organizationId, connection.ownerUserId, draft.teamId)
+        || !liveEntitlementsMatchReader(liveOwner.entitlements,
+          draft.organizationId, connection.ownerUserId, draft.teamId)
         || connection.organizationId !== draft.organizationId
         || connection.connectionId !== draft.connectionId || connection.provider !== 'linear') throw ticketPublicationRefused()
       const items = await adapter.fetchItems(connection as ConnectionContext,
@@ -76,7 +77,8 @@ export const publishApprovedTicketComment = async (
     await finishTicketPublicationPost(prisma, receipt, { kind: 'confirmed', comment: echo, expectedBody: body })
     confirmed = true
     await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
-    const localBody = rewriteTicketPublicationBody(draft.body, draft.files, file => inlineAttachmentPath(file.attachmentId))
+    const localBody = rewriteTicketPublicationBody(draft.body, draft.files,
+      file => inlineAttachmentPath(file.attachmentId))
     const result = await createTaskComment(prisma, actor, { taskId: draft.ticketId, body: localBody,
       awaitsAnswer: draft.awaitsAnswer, attachmentIds: draft.files.map(file => file.attachmentId) },
     { publicationReceipt: receipt, writeBack: { createComment: async () => ({ ok: true, comment: echo }) } })

@@ -33,7 +33,8 @@ dbTest('staging creates immutable accounted private copies; cleanup removes only
   assert.equal(copy.executorCommandId, null)
   assert.notEqual(copy.storageKey, original.attachment.storageKey)
   assert.ok((await readFrozenPublicationFile(s.files, s.org.id, file)).length > 0)
-  const stored = await s.prisma.storageUsageEvent.aggregate({ where: { attachmentId: copy.id }, _sum: { deltaBytes: true } })
+  const stored = await s.prisma.storageUsageEvent.aggregate({
+    where: { attachmentId: copy.id }, _sum: { deltaBytes: true } })
   assert.ok((stored._sum.deltaBytes ?? 0n) >= copy.sizeBytes)
   assert.equal(await discardTicketCommentPublication(s.prisma, s.files, {
     publicationId: draft.publicationId, organizationId: s.org.id, teamId: randomUUID(),
@@ -43,7 +44,8 @@ dbTest('staging creates immutable accounted private copies; cleanup removes only
   }), true)
   assert.equal(await s.prisma.attachment.count({ where: { id: copy.id } }), 0)
   assert.equal(await s.prisma.attachment.count({ where: { id: original.attachment.id } }), 1)
-  const net = await s.prisma.storageUsageEvent.aggregate({ where: { attachmentId: copy.id }, _sum: { deltaBytes: true } })
+  const net = await s.prisma.storageUsageEvent.aggregate({
+    where: { attachmentId: copy.id }, _sum: { deltaBytes: true } })
   assert.equal(net._sum.deltaBytes, 0n)
 })
 
@@ -57,7 +59,8 @@ dbTest('frozen destination and live assignment reject source rebound, revoked ow
   await assert.rejects(assertLiveTicketPublication(s.prisma, draft))
   await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: draft.externalIssueId } })
   await s.prisma.organizationMember.update({
-    where: { organizationId_userId: { organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() },
+    where: { organizationId_userId: { organizationId: s.org.id, userId: s.user.id } },
+    data: { deactivatedAt: new Date() },
   })
   await assert.rejects(assertLiveTicketPublication(s.prisma, draft))
   await s.prisma.organizationMember.update({
