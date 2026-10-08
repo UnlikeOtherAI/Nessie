@@ -149,3 +149,70 @@ dbTest('exhausted source contention is a bounded transient refusal with no locks
   assert.deepEqual(s.effects, [])
   assert.equal((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).healthState, 'active')
 })
+
+dbTest('two normal moves complete through source contention while unrelated project work remains writable', async t => {
+  const s = await fixture()
+  t.after(s.cleanup)
+  const task = await s.prisma.task.create({ data: { organizationId: s.org.id, projectId: s.project.id,
+    boardId: s.board.id, title: 'Second issue', status: 'inbox' } })
+  await s.prisma.taskExternalLink.create({ data: { taskId: task.id, organizationId: s.org.id,
+    sourceId: s.source.id, externalId: 'second', externalKey: 'KM-2', externalUrl: 'https://linear.app/second',
+    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'todo' } })
+  const todo = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'Todo' } })
+  await s.prisma.taskBoardPlacement.create({ data: { taskId: task.id, sourceId: s.source.id,
+    boardId: s.board.id, columnId: todo.id, position: 1 } })
+  const firstEntered = barrier()
+  const firstResume = barrier()
+  const contended = barrier()
+  let first = true
+  const observed = s.prisma.$extends({ query: {
+    taskBoardPlacement: { async findMany({ args, query }) {
+      if (first) { first = false; firstEntered.release(); await firstResume.promise }
+      return query(args)
+    } }, async $queryRaw({ args, query }) {
+      try { return await query(args) } catch (cause) {
+        if (JSON.stringify(args).includes('NOWAIT')) contended.release()
+        throw cause
+      }
+    },
+  } }) as unknown as PrismaClient
+  const firstWrite = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
+    resolveAdapter: () => s.adapter as BoardSourceAdapter })
+  const started = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  const move = (prisma: PrismaClient, taskId: string, writeBack: typeof s.writeBack) =>
+    moveProjectTaskToColumn(prisma, { taskId, organizationId: s.org.id, actorId: s.user.id,
+      actorContext: s.actorContext, columnId: started.id, origin: { kind: 'session' } }, writeBack)
+  const a = move(observed, s.task.id, firstWrite)
+  await firstEntered.promise
+  const secondEntered = barrier()
+  const secondResume = barrier()
+  t.after(firstResume.release)
+  t.after(secondResume.release)
+  let secondFresh = { ...s.fresh(), externalId: 'second', externalKey: 'KM-2', title: task.title!,
+    stateId: 'todo', stateName: 'Todo' }
+  let effects = 0
+  const secondAdapter = { ...s.adapter, fetchItems: async () => [secondFresh],
+    applyChange: async (_ctx, _container, _issue, _change, options) => {
+      secondEntered.release(); await secondResume.promise
+      await options?.beforeEffect?.()
+      effects += 1
+      secondFresh = { ...secondFresh, stateId: 'started', stateName: 'In Progress' }
+      return secondFresh
+    } } satisfies Pick<BoardSourceAdapter, 'provider' | 'describeContainer' | 'fetchItems' | 'applyChange'>
+  const secondWrite = createBoardSourceWriteBack({ prisma: s.prisma, encryptionSecret: secret,
+    resolveAdapter: () => secondAdapter as BoardSourceAdapter })
+  const b = move(s.prisma, task.id, secondWrite)
+  await secondEntered.promise
+  firstResume.release()
+  await Promise.race([contended.promise, delay(2_000).then(() => { throw new Error('Missing source overlap') })])
+  await s.prisma.$transaction(async tx => {
+    await tx.$queryRaw`SELECT set_config('lock_timeout', '500ms', true)`
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+    await tx.project.update({ where: { id: s.project.id }, data: { name: 'Concurrent native work' } })
+  })
+  secondResume.release()
+  assert.equal('error' in await a, false)
+  assert.equal('error' in await b, false)
+  assert.deepEqual(s.effects, ['started'])
+  assert.equal(effects, 1)
+})
