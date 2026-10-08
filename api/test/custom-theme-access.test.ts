@@ -17,8 +17,11 @@ test('UOA live roles authorize exact team; stale local owner role has no authori
   ] as const) {
     const calls: Parameters<typeof rosterDeps>[0] = []
     const upstream = rosterDeps(calls, () => json({}), orgRole)
-    upstream.fetchImpl = (async (_url, init) => {
+    upstream.fetchImpl = (async (url, init) => {
       assert.ok(new Headers(init?.headers as HeadersInit).has('x-uoa-subject-assertion'))
+      if (new URL(String(url)).pathname.endsWith(`/teams/${externalTeamId}`)) return json({
+        id: externalTeamId, orgId: externalOrgId, name: 'Current team',
+      })
       return json({ ok: true, org: { org_id: externalOrgId,
         org_role: orgRole, team_roles: { [externalTeamId]: teamRole } } })
     }) as typeof upstream.fetchImpl

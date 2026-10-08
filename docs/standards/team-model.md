@@ -875,7 +875,7 @@ all still exist and are re-projected from UOA's claims rather than derived live,
 and profile and team names are still mirrored locally. The binding keys (`Organization.externalOrgId`,
 `Team.externalTeamId`, `User.uoaSub`) are not duplication — they are what
 makes asking UOA possible. That rule, and the outstanding gaps against it, are
-in the plan linked above.
+in the plan above; [Clients/SMS authority](../testing/clients-sms-production-provider.md) uses live exact-team proof.
 
 The first identity-read migration slice is deliberately narrower than that
 target. In a UOA-bound organisation, legacy `GET /api/users` now reads the live

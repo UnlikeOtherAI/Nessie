@@ -6,6 +6,8 @@ import { openOverlayIn } from './support/overlay-host'
 import * as ReactNamespace from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
 
 import { Dialog } from '../src/components/shared/Dialog.js'
 
@@ -22,15 +24,19 @@ import { Dialog } from '../src/components/shared/Dialog.js'
 // tsx loader uses the classic transform for imported TSX modules.
 ;(globalThis as typeof globalThis & { React: typeof ReactNamespace }).React = ReactNamespace
 
+// This focused suite must not depend on another test having initialised the app's translations.
+const i18n = createInstance()
+await i18n.init({ lng: 'en', resources: { en: { common: { close: 'Close', closeNamed: 'Close {{name}}' } } } })
+
 const render = (props: Partial<Parameters<typeof Dialog>[0]> = {}): string =>
   renderToStaticMarkup(
-    createElement(Dialog, {
+    createElement(I18nextProvider, { i18n }, createElement(Dialog, {
       children: createElement('p', null, 'body'),
       onClose: () => undefined,
       open: true,
       title: 'Create a channel',
       ...props,
-    }),
+    })),
   )
 
 const assertSafeViewportPanel = (html: string): void => {
@@ -131,7 +137,7 @@ const mount = async (dismissDisabled: boolean) => {
   const root = createRoot(container)
   await act(async () => {
     root.render(
-      h(
+      h(I18nextProvider, { i18n }, h(
         Dialog,
         {
           dismissDisabled,
@@ -142,7 +148,7 @@ const mount = async (dismissDisabled: boolean) => {
           title: 'Task details',
         },
         h('button', { type: 'button' }, 'Save'),
-      ),
+      )),
     )
   })
 

@@ -11,8 +11,9 @@ import {
   CommsMetaWebhookJobPayloadSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
+import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
 
-import { wakeClientsConversation } from './control/clients-reply-run.js'
+import { wakeClientsConversation, queueClientsReplyRun } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
@@ -42,6 +43,12 @@ export const registerWorkerClientsSubscriptions = (
     encryptionKeyRing,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
+  subscribe(SMS_RECEIPT_TOPIC, async (job) => {
+    const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
+    await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
+      await queueClientsReplyRun(tx, arrival)
+    } })
+  }, { signal: abortSignal })
 
   subscribe(
     COMMS_META_WEBHOOK_TOPIC,

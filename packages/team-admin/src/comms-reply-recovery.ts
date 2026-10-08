@@ -69,9 +69,9 @@ export const recoverCommsReply = async (
     }
     const endpoint = await tx.commsEndpoint.findUnique({
       where: { id: endpointId },
-      select: { mailboxConnectionId: true, metaPageConnectionId: true },
+      select: { mailboxConnectionId: true, metaPageConnectionId: true, provider: true },
     })
-    if (endpoint?.metaPageConnectionId) {
+    if (endpoint?.metaPageConnectionId || endpoint?.provider === 'sms') {
       return recoverMetaReply(tx, clientRequestId, message, now)
     }
     const action = endpoint?.mailboxConnectionId

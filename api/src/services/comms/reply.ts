@@ -10,8 +10,10 @@ import {
   sendCommsMetaReply,
   sendConnectedMailboxMail,
   settleCommsReply,
+  sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
 } from '@nessie/team-admin'
 import type { ConnectedMailDeps } from '@nessie/team-admin'
+import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
 import { z } from 'zod'
 
 import {
@@ -26,6 +28,7 @@ type ReplyDeps = {
   threadTokenSecret: string
   /** The deployment's Meta client; null when Facebook and Instagram are not configured. */
   meta: { client: MetaGraphClient; humanAgentTag: boolean } | null
+  sms?: CommsSmsRuntime | null
 }
 
 export class CommsReplyFailure extends Error {
@@ -157,6 +160,19 @@ export const sendHumanCommsReply = async (
   const endpoint = link?.stream.endpoint
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
     return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+  }
+  if (link && endpoint?.provider === 'sms') {
+    if (!deps.sms) throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'SMS is not configured on this server')
+    const target = await findReplyTarget(prisma, conversationId, input)
+    await requireLatestInbound(prisma, conversationId, input, target.id)
+    const smsInput: CommsSmsReplyInput = { ...input, organizationId: actor.tenant.organizationId, conversationId,
+      author: { kind: 'person', userId: actor.actor.actorId },
+      authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId) }
+    try { return await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput)) }
+    catch (error) {
+      if (error instanceof SmsDomainError) throw new CommsReplyFailure(error.status, error.code, error.message)
+      throw error
+    }
   }
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
