@@ -7,6 +7,7 @@ import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resu
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority,
   canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
+import { runTicketLabelsReadTool } from '../../src/run/pa-tools/ticket-labels.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
 import { resolveKnowledgeAccessViewers } from '../../src/run/pa-tools/knowledge-page-gate.js'
 import { ticketEpicLines } from '../../src/run/pa-tools/ticket-hierarchy-lines.js'
@@ -104,6 +105,17 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const boardRead = await runTicketBoardReadTool(context, {})
   assert.ok(!boardRead.outputPreview.includes(otherBoard.id))
   await prisma.projectMember.create({ data: { projectId: s.projectId, userId: s.outsiderId } })
+  const ownLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, boardId: s.boardId, name: 'Assigned-board label', normalizedName: 'assigned-board label' } })
+  const siblingLabel = await prisma.taskLabel.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, boardId: otherBoard.id, name: 'Sibling-only label', normalizedName: 'sibling-only label' } })
+  await prisma.taskLabelLink.create({ data: { taskId: unrelated.id, labelId: ownLabel.id } })
+  const labels = await runTicketLabelsReadTool(context, {})
+  assert.ok(labels.outputPreview.includes(ownLabel.name))
+  assert.ok(!labels.outputPreview.includes(siblingLabel.name))
+  assert.ok(!labels.outputPreview.includes(otherBoard.id))
+  assert.ok(!labels.outputPreview.includes('tickets='))
+  await assert.rejects(runTicketLabelsReadTool(context, { boardId: otherBoard.id }))
   context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
