@@ -1,0 +1,77 @@
+# Explicit personal saved-memory completion — 2026-10-08
+
+This follow-on repairs the local preference doorway and structural recall. It
+never enables Remember or changes its deployment/migration ceiling. No paid
+provider or production mutation is part of this fixture verification.
+
+## Authority and user flow
+
+The existing Agent Documents | Memories pane is the home; the Agent page and
+Knowledge doorway already reach it. It now lists the authenticated person's
+explicit local personal preferences even while learned memory is off or the
+Remember connection is absent. Correct uses the existing editor and creates an
+immutable successor; Forget soft-retires the exact record. Seven locales retain
+one shared pane/editor, with accurate active-local versus draft-service labels.
+
+Every operation resolves the selected-team person's current readable places and
+checks the original raw-human message, saving run/agent, source channel/team,
+audience, and all original disclosure/basis sources. A known ID, an organization
+role or entitlement in a sibling team is insufficient. The correction carries
+those exact original sources and an explicit supersession/audit receipt.
+
+A linked Remember revision keeps its materialisation, draft correction and
+whole-record Forget authority. Its materialised record must name this exact
+Thought. A failed remote Forget can be retried through only its already-forgotten
+linked tombstone by the same currently entitled authorizer; read, correction and
+recall still deny that tombstone. Local retirement never claims remote erasure.
+
+Automatic recall adds at most five current explicit preferences in a canonical
+single-person ordinary Agent DM on that person's own interactive raw-human turn.
+It runs before the requested-read boundary opens, without opening it early.
+Shared rooms, second members, foreign teams/users, missing/unknown original
+sources, delegated/background runs and project-write/private-checklist floors
+exclude this path. It records canonical recall receipts and full private lineage,
+deduplicating against semantic results and Remember projections.
+
+## Context size and prompt preservation
+
+The existing total of five Thought memories and 220 UTF-16 code units per rendered
+entry are unchanged. The existing numbered envelope is at most 1,148 UTF-16 units
+or 3,348 UTF-8 bytes (the latter is the worst BMP encoding at the character cap).
+Nessie's existing character estimator prices that envelope as at most 291 tokens
+including its four-token message overhead; this is an estimator, not a claim
+about a provider tokenizer. Local preferences replace available slots, not a
+second five-item envelope. Remember's existing separate projection is unchanged.
+
+Source comparison against base `0fd6dba19` confirms these existing functions are
+byte-identical:
+
+| Function | SHA-256 of source function |
+| --- | --- |
+| `buildMemoryContext` | `9439aaa194d017c41e7c9721d9b372da0cc78558f6e4cc308378f3f5ac9a2693` |
+| `buildMemoryToolsBlock` | `f2a1e411cfa46b7e715db4049c6fcae2c3f556f226bff00b16b0c25d050b7a9c` |
+
+No stable model instruction or prompt text changed. The worker fixture prints the
+measured bytes/code units/token estimate of a representative five-preference
+projection. It also proves canonical receipt deduplication and unchanged learning
+switch state.
+
+## Verification status
+
+Candidate source is pushed; Windows fixture/static/browser gates are pending.
+The finite Goal/context prerequisite owns the shared database lane first.
+
+Required commands use this branch's own Minis checkout and dedicated migrated
+database, with `DATABASE_URL` and the hosted test ring exported:
+
+- `turbo run test:local-memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2`
+- `turbo run test:remember-protocol --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/memory --concurrency=2`
+- Build/lint/typecheck of touched packages, including worker rebuild.
+- `@nessie/admin test:e2e:local-memory`, headless at 390/1280 pixels and locale assertions for all seven languages.
+
+The DB suites cover disconnected review/correct/forget, immutable retirement,
+concurrent correction, original source and sibling-team/user denial, linked
+outage retry, unknown original authority, shared/background/write-floor recall
+exclusions, stable five-slot projection and canonical recall receipts. Browser
+proof uses the actual shared pane/controller with a bounded API stand-in; it does
+not stand in for the real database authority suite or uncoached production use.
