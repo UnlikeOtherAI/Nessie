@@ -58,7 +58,7 @@ export const useUpdateAgentMemorySettings = (agentId: string) => {
 }
 
 /** One scope's memories, a page at a time; the first page leads with the person's card. */
-export const useAgentMemories = (agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean) => {
+export const useAgentMemories = (agentId: string, scope: AgentMemoryScope, query: string, enabled: boolean, store: 'local' | 'remember' = 'remember') => {
   const client = useApiClient()
   return useInfiniteQuery<AgentMemoryList>({
     enabled,
@@ -66,12 +66,12 @@ export const useAgentMemories = (agentId: string, scope: AgentMemoryScope, query
     initialPageParam: 0,
     placeholderData: undefined,
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ scope })
+      const params = new URLSearchParams({ scope, store })
       if (query) params.set('query', query)
       if (typeof pageParam === 'number' && pageParam > 0) params.set('offset', String(pageParam))
       return client.get(`${agentPath(agentId)}/memories?${params.toString()}`, AgentMemoryListSchema)
     },
-    queryKey: memoryKeys.list(agentId, scope, query),
+    queryKey: memoryKeys.list(agentId, scope, query, store),
   })
 }
 

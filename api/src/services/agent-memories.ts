@@ -38,11 +38,14 @@ import {
   type MemoryGatePool,
 } from './memory-gate.js'
 
+import { changeLocalMemory, isLocalMemoryId, linkedMemoryRevision, listLocalMemories,
+  loadLocalMemory, readLocalMemory } from './agent-local-memories.js'
+
 /**
  * The Memories view (docs/standards/agent-memories.md): what an agent learned,
  * read from the memory service as the person looking, inside their selected
- * team, filtered by the one source gate. Nessie keeps no copy: every list,
- * inspection, edit and forget is a request to Remember made as that person.
+ * team, filtered by the one source gate. Explicit personal saves also retain their local Thought record. Local review
+ * uses its original source authority; linked records keep Remember operations.
  */
 
 export type AgentMemoriesDeps = {
@@ -57,23 +60,9 @@ export type AgentMemoriesDeps = {
   agentAuthority?: (person: MemoryActor, agentId: string) => Promise<{ canEdit: boolean; refusal: string | null }>
 }
 
-export class AgentMemoryError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) {
-    super(message)
-    this.name = 'AgentMemoryError'
-  }
-}
-
-/** A person in their selected team. */
-export type MemoryActor = {
-  actor: AuthorizedActionContext
-  organizationId: string
-  teamId: string
-  uoaIdentity?: UoaSessionIdentity
-  userId: string
-}
-
-/** The person looking, with the UOA references their memories are kept under. */
+export { AgentMemoryError } from './agent-memory-actor.js'
+import { AgentMemoryError, type MemoryActor } from './agent-memory-actor.js'
+export type { MemoryActor } from './agent-memory-actor.js'
 export type MemoryViewer = MemoryActor & { identity: UoaSessionIdentity & { tokenVersion: number } }
 
 const PAGE_SIZE = 25
@@ -248,8 +237,9 @@ export const listAgentMemories = async (
   deps: AgentMemoriesDeps,
   actor: AuthorizedActionContext,
   agentId: string,
-  input: { offset?: number; query?: string; scope: AgentMemoryScope },
+  input: { offset?: number; query?: string; scope: AgentMemoryScope; store?: 'local' | 'remember' },
 ): Promise<AgentMemoryList> => {
+  if (input.store === 'local') return listLocalMemories(deps, actor, agentId, input)
   const client = requireClient(deps)
   const viewer = viewerOf(actor)
   const keys = await readable(deps, viewer, agentId)
@@ -330,6 +320,7 @@ export const readAgentMemory = async (
   agentId: string,
   revisionId: string,
 ): Promise<AgentMemoryDetail> => {
+  if (isLocalMemoryId(revisionId)) return readLocalMemory(deps, actor, agentId, revisionId)
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   const [canWrite, sources] = await Promise.all([
     writable(deps, viewer, agentId, revision.cohort),
@@ -365,6 +356,12 @@ export const editAgentMemory = async (
   revisionId: string,
   input: { markdown: string; requestId: string },
 ): Promise<AgentMemoryEditResult> => {
+  if (isLocalMemoryId(revisionId)) {
+    const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
+    const linked = linkedMemoryRevision(thought)
+    if (linked) return editAgentMemory(deps, actor, agentId, linked, input)
+    return { revisionId: await changeLocalMemory(deps, actor, agentId, revisionId, input), state: 'active' }
+  }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   if (!(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot change this memory.')
@@ -428,6 +425,13 @@ export const forgetAgentMemory = async (
   agentId: string,
   revisionId: string,
 ): Promise<{ forgotten: true }> => {
+  if (isLocalMemoryId(revisionId)) {
+    const { thought } = await loadLocalMemory(deps, actor, agentId, revisionId)
+    const linked = linkedMemoryRevision(thought)
+    if (linked) return forgetAgentMemory(deps, actor, agentId, linked)
+    await changeLocalMemory(deps, actor, agentId, revisionId, null)
+    return { forgotten: true }
+  }
   const { revision, viewer } = await loadReadableRevision(deps, actor, agentId, revisionId)
   if (!(await writable(deps, viewer, agentId, revision.cohort))) {
     throw new AgentMemoryError(403, 'MEMORY_WRITE_DENIED', 'You cannot forget this memory.')
