@@ -47,8 +47,10 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.reset) sms.reset()
         if (body.failNext) sms.failNext(body.failNext)
-        if (body.applicationId) sms.providerEvent(body.applicationId, body.status)
-        if (body.role) session.role = body.role
+        if (body.applicationId && body.status) sms.providerEvent(body.applicationId, body.status)
+        if (body.applicationId && body.verificationState) sms.verificationEvent(body.applicationId, body.verificationState)
+        if (body.role) for (const value of sessions.values()) value.role = body.role
+        if (body.teamId) for (const value of sessions.values()) value.teamId = body.teamId
         return json({ calls: sms.calls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,

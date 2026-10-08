@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
-import { agentId, createState, makeApplication, makeNumber } from './seed.mjs'
+import { agentId, teamId as agentTeamId, createState, makeApplication, makeNumber } from './seed.mjs'
 
 const error = (message, status = 400) => Object.assign(new Error(message), { status })
 const requireRevision = (row, body) => {
@@ -43,12 +43,15 @@ export const createSmsApi = () => {
     if (resource === 'teams') {
       if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
       if (method === 'GET') return { businesses: [], applications: [], teams: [],
-        numbers: state.numbers.filter((row) => row.teamId === teamId && row.status !== 'released') }
+        numbers: state.numbers.filter((row) => row.teamId === teamId && row.status !== 'released')
+          .map((row) => ({ ...row, canManage: ['owner', 'admin'].includes(role) })) }
       if (role !== 'owner' && role !== 'admin') throw error('Team management permission required.', 403)
       const number = numberById(parts[5])
       if (number.teamId !== teamId) throw error('Number unavailable.', 404)
       requireRevision(number, body)
-      if (body.agentId && body.agentId !== agentId) throw error('This agent is not in the selected team.', 403)
+      if (body.agentId && (body.agentId !== agentId || teamId !== agentTeamId)) {
+        throw error('This agent is not in the selected team.', 403)
+      }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
       number.automaticReplies = Boolean(body.agentId && body.automaticReplies)
@@ -107,7 +110,8 @@ export const createSmsApi = () => {
       if (operation === 'inventory') {
         if (application.status !== 'approved') throw error('Approval required.', 409)
         return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
-          country: application.country, mobile: true, sms: true }], monthlyPrice: 2.5, segmentPrice: 0.04,
+          country: application.country, mobile: true, sms: true }]
+          .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)), monthlyPrice: 2.5, segmentPrice: 0.04,
           currency: 'GBP', quoteId: 'sample-quote-' + id }
       }
       if (operation === 'purchase') {
@@ -146,6 +150,7 @@ export const createSmsApi = () => {
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)
       } else if (operation === 'submit') {
+        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
         application.status = 'pending'
@@ -166,13 +171,14 @@ export const createSmsApi = () => {
           number.agentId = null; number.agentName = null; number.automaticReplies = false
         }
         Object.assign(number, { name: body.name, description: body.description, teamId: body.teamId,
-          teamName: team?.name ?? null, status: body.teamId ? 'active' : 'setup' })
+          teamName: team?.name ?? null, status: number.status === 'paused' ? 'paused' : body.teamId ? 'active' : 'setup' })
       } else if (operation === 'messaging') {
         if (!Number.isInteger(body.validityPeriod) || body.validityPeriod < 1 || body.validityPeriod > 36000) {
           throw error('Queue validity must be between 1 and 36,000 seconds.')
         }
         for (const sibling of state.numbers.filter((row) => row.serviceName === number.serviceName)) {
           sibling.smartEncoding = body.smartEncoding; sibling.validityPeriod = body.validityPeriod
+          if (sibling.id !== number.id) sibling.revision += 1
         }
       } else if (operation === 'destinations') {
         const destination = number.destinations.find((row) => row.country === body.country)
@@ -188,7 +194,13 @@ export const createSmsApi = () => {
     throw error('Unknown mock route.', 404)
   }
   return { handle, calls, get state() { return state },
-    reset: () => { state = createState(); calls.length = 0; inquiries.clear(); purchases.clear() },
+    reset: () => { state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null },
+    verificationEvent: (id, status) => {
+      const application = applicationById(id)
+      for (const [token, inquiry] of inquiries) if (inquiry.applicationId === id) inquiries.delete(token)
+      Object.assign(application.verification, { state: status, url: null, qrImage: null, expiresAt: null })
+      application.revision += 1
+    },
     failNext: (message) => { fault = message },
     providerEvent: (id, status) => {
       const application = applicationById(id)

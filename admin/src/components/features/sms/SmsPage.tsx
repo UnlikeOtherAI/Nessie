@@ -5,6 +5,7 @@ import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { PageBody } from '../../shared/PageBody'
 import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../shared/HelpRail'
 import { Pill, type PillTone } from '../../primitives/Pill'
+import { Icon } from '../../primitives/icons'
 import { QueryState } from '../../shared/QueryState'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 
@@ -14,13 +15,14 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.bus
 }) => {
   const { t } = useTranslation('sms')
   const navigate = useNavigate()
-  const rail = useHelpRail('sms')
+  const rail = useHelpRail('sms-' + help)
   return <HelpRailLayout open={rail.open} wide={rail.wide} onClose={() => rail.setOpen(false)}
     rail={<HelpRail id="sms-help" onClose={() => rail.setOpen(false)}>
       <HelpRailSection title={t('howItWorks')}>{t(help)}</HelpRailSection>
       <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>
     </HelpRail>}>
-    <ScreenHeader title={title} actions={smsReviewEnabled ? actions : []}
+    <ScreenHeader title={title} leading={<Icon name={help === 'help.businesses' ? 'organisation' : 'phone'} />}
+      actions={smsReviewEnabled ? actions : []}
       onBack={back ? () => void navigate(back) : undefined} />
     <PageBody>
       <div className="flex min-w-0 items-center justify-between gap-3">
