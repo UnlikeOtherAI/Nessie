@@ -1,0 +1,113 @@
+import { z } from 'zod'
+import { stableStringify } from '@nessie/db'
+import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
+import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { SmsFinalQuoteSchema } from './sms-provider-pricing.js'
+import { SmsE164, SmsProviderError } from './sms-provider-request.js'
+import { smsAcquireNumber, smsMobileInventory, smsFindOwnedNumber } from './sms-provider-numbers.js'
+import { smsReadBundle } from './sms-provider-regulatory.js'
+
+const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
+  name: z.string().trim().min(1).max(120), description: z.string().max(1000),
+  quoteId: z.string().min(1), idempotencyKey: z.string().uuid() }).strict()
+export type SmsPurchaseInput = z.infer<typeof Input>
+
+const requireEligible = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
+  const application = await ownSmsApplication(deps.prisma, actor, applicationId)
+  if (!application.regulationSid && await deps.noBundleRequired(application.country)) return application
+  if (!application.bundleSid) throw new SmsDomainError('APPROVAL_REQUIRED')
+  const bundle = await smsReadBundle(deps.provider, application.bundleSid)
+  if (bundle.account_sid !== deps.provider.config.accountSid || bundle.regulation_sid !== application.regulationSid
+    || bundle.status !== 'twilio-approved'
+    || (bundle.valid_until && new Date(bundle.valid_until) <= (deps.now?.() ?? new Date()))) {
+    throw new SmsDomainError('APPROVAL_REQUIRED')
+  }
+  return application
+}
+
+/** Claim the exact side effect durably; same-key replay never buys a second number. */
+export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw: SmsPurchaseInput) => {
+  const input = Input.parse(raw)
+  await requireSmsAdmin(deps.prisma, actor)
+  const previous = await deps.prisma.smsOperation.findUnique({
+    where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
+  })
+  if (previous) {
+    if (previous.kind !== 'acquire' || stableStringify(previous.input) !== stableStringify(input)) {
+      throw new SmsDomainError('OPERATION_KEY_REUSED')
+    }
+    return { id: previous.numberId, state: previous.state }
+  }
+  const application = await requireEligible(deps, actor, input.applicationId)
+  if (!deps.quoteAuthority) throw new SmsDomainError('QUOTE_AUTHORITY_UNAVAILABLE')
+  const quote = SmsFinalQuoteSchema.parse(await deps.quoteAuthority.verify({
+    organizationId: actor.organizationId, quoteId: input.quoteId, country: application.country, direction: 'monthly',
+  }))
+  if (quote.id !== input.quoteId || quote.organizationId !== actor.organizationId || quote.country !== application.country
+    || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
+    || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
+  const available = await smsMobileInventory(deps.provider, application.country)
+  if (!available.some((item) => item.number === input.number)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  const operation = await deps.prisma.$transaction(async (tx) => {
+    await requireSmsAdmin(tx, actor)
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
+    const existing = await tx.smsOperation.findUnique({
+      where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
+    })
+    if (existing) return { ...existing, execute: false }
+    const current = await ownSmsApplication(tx, actor, input.applicationId)
+    if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
+    const inUse = await tx.smsNumber.findFirst({ where: {
+      accountSid: deps.provider.config.accountSid, number: input.number, status: { not: 'released' },
+    } })
+    if (inUse) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+    const number = await tx.smsNumber.create({ data: {
+      organizationId: actor.organizationId, businessId: current.businessId, applicationId: current.id,
+      country: current.country, accountSid: deps.provider.config.accountSid, number: input.number,
+      name: input.name, description: input.description, registrationReady: false,
+    } })
+    const created = await tx.smsOperation.create({ data: {
+      organizationId: actor.organizationId, actorUserId: actor.userId, applicationId: current.id,
+      numberId: number.id, key: input.idempotencyKey, kind: 'acquire', state: 'dispatching', input,
+    } })
+    await smsAudit(tx, actor, 'number.acquire.claim', number.id)
+    return { ...created, execute: true }
+  })
+  if (!operation.execute) return { id: operation.numberId, state: operation.state }
+  try {
+    const result = await smsAcquireNumber(deps.provider, { number: input.number, operationId: operation.id,
+      bundleSid: application.bundleSid, inboundUrl: deps.publicInboundUrl })
+    await deps.prisma.$transaction(async (tx) => {
+      await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: result.sid } })
+      await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
+      await smsAudit(tx, actor, 'number.acquire', operation.numberId!)
+    })
+    return { id: operation.numberId, state: 'succeeded' }
+  } catch (error) {
+    const uncertain = !(error instanceof SmsProviderError) || error.uncertain
+    await deps.prisma.smsOperation.update({ where: { id: operation.id }, data: {
+      state: uncertain ? 'uncertain' : 'failed', errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
+    } })
+    throw new SmsDomainError(uncertain ? 'ACQUISITION_UNCERTAIN' : 'ACQUISITION_REFUSED')
+  }
+}
+
+/** Read-only reconciliation requires both exact number and the persisted operation marker. */
+export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsActor, operationId: string) => {
+  await requireSmsAdmin(deps.prisma, actor)
+  const operation = await deps.prisma.smsOperation.findFirst({
+    where: { id: operationId, organizationId: actor.organizationId, kind: 'acquire' }, include: { number: true },
+  })
+  if (!operation?.number) throw new SmsDomainError('NOT_FOUND', 404)
+  if (operation.state === 'succeeded' || operation.state === 'failed') return operation.state
+  const found = (await smsFindOwnedNumber(deps.provider, operation.number.number)).filter((item) =>
+    item.account_sid === operation.number!.accountSid && item.phone_number === operation.number!.number
+    && item.friendly_name === `Nessie ${operation.id}`)
+  if (found.length !== 1) return 'uncertain'
+  await deps.prisma.$transaction(async (tx) => {
+    await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: found[0]!.sid } })
+    await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
+    await smsAudit(tx, actor, 'number.acquire.reconcile', operation.numberId!)
+  })
+  return 'succeeded'
+}

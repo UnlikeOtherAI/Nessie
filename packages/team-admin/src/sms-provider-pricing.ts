@@ -25,13 +25,17 @@ export type SmsProviderCost = {
 export const SmsFinalQuoteSchema = z.object({
   id: z.string().min(1), amount: Decimal, currency: z.string().regex(/^[A-Z]{3}$/),
   expiresAt: z.string().datetime(),
+  organizationId: z.string().uuid(), country: SmsCountryCode, numberType: z.literal('mobile'),
+  direction: z.enum(['monthly', 'inbound', 'outbound']),
+  carrier: z.string().nullable(), mcc: z.string().nullable(), mnc: z.string().nullable(),
 }).strict()
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
 /** UOA owns rating and FX. Absence of its supported SMS quotation contract fails closed. */
 export type SmsQuoteAuthority = {
   quote(input: { organizationId: string; costs: readonly SmsProviderCost[] }): Promise<SmsFinalQuote[]>
-  verify(input: { organizationId: string; quoteId: string; country: string }): Promise<SmsFinalQuote>
+  verify(input: { organizationId: string; quoteId: string; country: string;
+    direction: 'monthly' | 'inbound' | 'outbound' }): Promise<SmsFinalQuote>
 }
 
 export const smsMonthlyCost = async (context: SmsProviderContext, country: string): Promise<SmsProviderCost> => {
@@ -80,5 +84,14 @@ export const smsCustomerQuotes = async (input: {
   if (!input.authority) throw new SmsProviderError('QUOTE_AUTHORITY_UNAVAILABLE')
   const costs = await Promise.all([smsMonthlyCost(input.provider, input.country), smsMessageCosts(input.provider, input.country)])
   const quotes = await input.authority.quote({ organizationId: input.organizationId, costs: [costs[0], ...costs[1]] })
-  return quotes.map((quote) => SmsFinalQuoteSchema.parse(quote))
+  return quotes.map((quote) => {
+    const parsed = SmsFinalQuoteSchema.parse(quote)
+    if (parsed.organizationId !== input.organizationId || parsed.country !== input.country
+      || new Date(parsed.expiresAt) <= new Date()) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
+    const matches = [costs[0], ...costs[1]].some((cost) => cost.numberType === parsed.numberType
+      && cost.direction === parsed.direction && cost.carrier === parsed.carrier
+      && cost.mcc === parsed.mcc && cost.mnc === parsed.mnc)
+    if (!matches) throw new SmsProviderError('QUOTE_SCOPE_INVALID')
+    return parsed
+  })
 }

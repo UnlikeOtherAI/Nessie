@@ -17,8 +17,7 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
     where: { numberId: number.id, endedAt: null }, include: { endpoint: true },
   })
   if (input.teamId && input.teamId !== allocation?.endpoint.teamId) {
-    const team = await tx.team.findFirst({ where: { id: input.teamId, project: { organizationId: actor.organizationId } } })
-    if (!team) throw new SmsDomainError('TEAM_UNAVAILABLE')
+    if (!await actor.authorizeTargetTeam(input.teamId)) throw new SmsDomainError('TEAM_UNAVAILABLE')
   }
   const changedTeam = (allocation?.endpoint.teamId ?? null) !== input.teamId
   if (changedTeam && allocation) await retireSmsAllocation(tx, allocation, actor.userId)
@@ -29,7 +28,6 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
       externalAccountId: `${number.accountSid}:${number.providerSid}:${number.revision + 1}`,
       address: number.number, label: input.name,
       status: number.status === 'active' && number.routingReady && number.registrationReady ? 'active' : 'read_only',
-      grants: { create: { userId: actor.userId, grantedByUserId: actor.userId, role: 'manager' } },
     } })
     await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id } })
   } else if (allocation && !changedTeam) {

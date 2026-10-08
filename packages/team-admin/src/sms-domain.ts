@@ -10,7 +10,14 @@ export class SmsDomainError extends Error {
     this.name = 'SmsDomainError'
   }
 }
-export type SmsActor = { organizationId: string; userId: string }
+export type SmsActor = {
+  organizationId: string
+  userId: string
+  /** Canonical fresh UOA-backed admission, with local-role support only for unbound installs. */
+  authorizeAdministration: () => Promise<'allowed' | 'forbidden' | 'unavailable'>
+  /** Resolve the target from the authoritative organisation hierarchy. */
+  authorizeTargetTeam: (teamId: string) => Promise<boolean>
+}
 export type SmsDomainDeps = {
   prisma: PrismaClient
   provider: SmsProviderContext
@@ -29,14 +36,10 @@ export const smsAudit = (tx: Prisma.TransactionClient, actor: SmsActor, action: 
     outcome: 'success', requestId: randomUUID() })
 
 /** Product permission and revocation are checked inside the mutation, not only by routes. */
-export const requireSmsAdmin = async (client: PrismaClient | Prisma.TransactionClient, actor: SmsActor): Promise<void> => {
-  const member = await client.organizationMember.findUnique({
-    where: { organizationId_userId: { organizationId: actor.organizationId, userId: actor.userId } },
-    select: { role: true, deactivatedAt: true },
-  })
-  if (!member || member.deactivatedAt !== null || (member.role !== 'owner' && member.role !== 'admin')) {
-    throw new SmsDomainError('FORBIDDEN', 403)
-  }
+export const requireSmsAdmin = async (_client: PrismaClient | Prisma.TransactionClient, actor: SmsActor): Promise<void> => {
+  const status = await actor.authorizeAdministration()
+  if (status === 'unavailable') throw new SmsDomainError('AUTHORITY_UNAVAILABLE', 503)
+  if (status !== 'allowed') throw new SmsDomainError('FORBIDDEN', 403)
 }
 
 export const lockSmsNumber = (tx: Prisma.TransactionClient, numberId: string) =>
