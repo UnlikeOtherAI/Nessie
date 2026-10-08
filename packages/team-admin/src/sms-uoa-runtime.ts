@@ -5,6 +5,9 @@ import { BILLING_SMS_PATHS, billingSmsNumberV1JsonSchema, billingSmsReservationV
   billingSmsInboundReceiptV1JsonSchema, type BillingSmsInboundReceiptV1,
   billingSmsGrantV1JsonSchema, billingSmsStandingHoldV1JsonSchema, billingSmsFinalQuoteV1JsonSchema,
   billingSmsNumberEndResultV1JsonSchema, type BillingSmsNumberEndResultV1,
+  billingSmsReleaseResultV1JsonSchema, type BillingSmsReleaseResultV1,
+  billingSmsGrantRevokeResultV1JsonSchema, type BillingSmsGrantRevokeResultV1,
+  billingSmsStandingRetireResultV1JsonSchema, type BillingSmsStandingRetireResultV1,
   type BillingSmsGrantV1, type BillingSmsStandingHoldV1, type BillingSmsFinalQuoteV1,
   type BillingSmsNumberV1, type BillingSmsReservationV1 } from '@unlikeotherai/billing-statement-protocol'
 import type { SmsDispatchBinding } from './sms-prepaid.js'
@@ -20,6 +23,9 @@ const validateGrant = ajv.compile<BillingSmsGrantV1>(billingSmsGrantV1JsonSchema
 const validateHold = ajv.compile<BillingSmsStandingHoldV1>(billingSmsStandingHoldV1JsonSchema)
 const validateQuote = ajv.compile<BillingSmsFinalQuoteV1>(billingSmsFinalQuoteV1JsonSchema)
 const validateEnd = ajv.compile<BillingSmsNumberEndResultV1>(billingSmsNumberEndResultV1JsonSchema)
+const validateRelease = ajv.compile<BillingSmsReleaseResultV1>(billingSmsReleaseResultV1JsonSchema)
+const validateRevocation = ajv.compile<BillingSmsGrantRevokeResultV1>(billingSmsGrantRevokeResultV1JsonSchema)
+const validateRetirement = ajv.compile<BillingSmsStandingRetireResultV1>(billingSmsStandingRetireResultV1JsonSchema)
 
 /** Dedicated SMS recovery capability. No Ledger runtime key or fabricated human assertion. */
 export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
@@ -86,8 +92,8 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
     },
     retireStanding: async (resourceId: string, allocationId: string) => {
       const value = await post(BILLING_SMS_PATHS.standingRetire, { number_id: resourceId, allocation_id: allocationId })
-      if (!validateHold(value) || value.number_id !== resourceId || value.allocation_id !== allocationId
-        || value.state === 'active') return invalidUoaBillingResponse('an invalid standing SMS retirement')
+      if (!validateRetirement(value) || value.number_id !== resourceId || value.allocation_id !== allocationId
+        || value.state !== 'retired') return invalidUoaBillingResponse('an invalid standing SMS retirement')
     },
     readGrant: async (grantId: string) => {
       const value = await post(BILLING_SMS_PATHS.grantRead, { grant_id: grantId })
@@ -96,7 +102,8 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
     },
     revokeGrant: async (grantId: string) => {
       const value = await post(BILLING_SMS_PATHS.grantRevoke, { grant_id: grantId })
-      if (!validateGrant(value) || value.id !== grantId || value.state !== 'revoked') {
+      if (!validateRevocation(value) || ('id' in value ? value.id : value.grant_id) !== grantId
+        || value.state !== 'revoked') {
         return invalidUoaBillingResponse('an invalid SMS grant revocation')
       }
     },
@@ -137,10 +144,13 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
       return value
     },
     release: async (binding: SmsDispatchBinding, dispatchToken: string | null) => {
-      const value = await reservation(BILLING_SMS_PATHS.release, binding, {
+      const value = await post(BILLING_SMS_PATHS.release, {
+        dispatch_id: binding.dispatchId, request_fingerprint: binding.fingerprint,
         proof: 'no_provider_dispatch', dispatch_token: dispatchToken,
       })
-      if (value.state !== 'released') return invalidUoaBillingResponse('an invalid SMS release')
+      if (!validateRelease(value) || value.dispatch_id !== binding.dispatchId || value.state !== 'released') {
+        return invalidUoaBillingResponse('an invalid SMS release')
+      }
     },
     attachNumber: async (input: { resourceId: string; accountSid: string; providerSid: string }) => {
     const value = await post(BILLING_SMS_PATHS.numberAttach, { resource_id: input.resourceId,
