@@ -15,6 +15,8 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
   const status = useSmsPrepaid(number.teamId!, number.id)
   const action = useSmsAction()
+  const check = useSmsAction()
+  const busy = action.isPending || check.isPending
   const [credits, setCredits] = useState('')
   const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const [saved, setSaved] = useState(false)
@@ -26,15 +28,16 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
         && <p role="status">{t(`prepaid.recovery.${status.data.incomingRecovery}`)}</p>}
       {status.data?.reservedCredits != null && <p>{t('prepaid.reserved', { credits: status.data.reservedCredits })}</p>}
       <div><button type="button" className="admin-button admin-button-secondary"
-        disabled={status.isFetching || action.isPending} onClick={() => action.mutate({
+        disabled={status.isFetching || busy} onClick={() => check.mutate({
           path: 'teams/' + number.teamId + '/numbers/' + number.id + '/prepaid/reconcile',
         })}>
         {t('checkStatus')}</button></div>
+      <SmsError error={billingActionErrorMessage(check.error) ?? undefined} />
       {number.agentId && <p>{t(status.data?.outgoing === 'active'
         ? 'prepaid.agentActive' : 'prepaid.agentUnavailable')}</p>}
       {status.data?.incoming !== 'retired' && <form className="grid gap-4" onSubmit={(event) => {
         event.preventDefault()
-        if (!valid || action.isPending) return
+        if (!valid || busy) return
         const signature = JSON.stringify({ credits, revision: number.revision, agentId: number.agentId })
         const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
         setAttempt({ signature, key })
@@ -46,14 +49,14 @@ export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
         } })
       }}>
         <FormField label={t('prepaid.additionalCredits')} help={t('prepaid.reserveHelp')} required>
-          <Input inputMode="decimal" value={credits} maxLength={80} disabled={action.isPending}
+          <Input inputMode="decimal" value={credits} maxLength={80} disabled={busy}
             onChange={(event) => { setCredits(event.target.value); setSaved(false) }} />
         </FormField>
         {isSmsCreditRefusal(action.error) ? <BillingRecoveryNotice message={t('prepaid.insufficient')} />
           : <SmsError error={billingActionErrorMessage(action.error) ?? undefined} />}
         {saved && <p role="status">{t('prepaid.saved')}</p>}
         <div><button type="submit" className="admin-button admin-button-primary"
-          disabled={!valid || action.isPending}>{t('prepaid.reserve')}</button></div>
+          disabled={!valid || busy}>{t('prepaid.reserve')}</button></div>
       </form>}
     </>}</SmsQuery>
   </Section>

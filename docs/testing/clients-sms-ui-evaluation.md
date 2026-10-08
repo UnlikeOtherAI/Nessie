@@ -753,6 +753,8 @@ settlement and final prices remain UOA-owned.
 | PAY-11 | Pause sending on an owned number | Explain that the recurring number charge continues until verified release/cancellation |
 | PAY-12 | Final quote has private fields, another organisation, country, number or quote ID | Refuse it; no private cost, markup, tariff, FX or machine dispatch token reaches the browser |
 | PAY-13 | Switch organisation/team or sign out during checkout/status read | Retire the old presentation and callbacks; never apply an old response to the new selection |
+| PAY-14 | Cancel an unpaid or processing number request; reload while cancellation is pending | Preserve the saved request and show cancellation status; hide payment and new-number selection until UOA confirms the resource ended |
+| PAY-15 | A saved number request exists before billing initiation completed | Continue the same operation explicitly; do not infer absence from an arbitrary HTTP 404 or create a replacement request |
 | PRE-01 | Send a short text with available prepaid credit | Reserve before provider dispatch, settle from independently verified provider evidence |
 | PRE-02 | Send with insufficient credit | Explain that credit is needed; no provider send, no hidden overdraft |
 | PRE-03 | Send a long, Unicode, emoji or Smart Encoding message | Use the actual encoding/segment rules for reservation; explain that multiple segments are charged |
@@ -764,6 +766,9 @@ settlement and final prices remain UOA-owned.
 | PRE-09 | Receive SMS while incoming funding is exhausted | Keep the message and history; show funding/recovery accurately without pretending webhook rejection prevents provider cost |
 | PRE-10 | Receive a late duplicate event after reallocation | Deduplicate and settle against the captured former allocation; do not charge the new team |
 | PRE-11 | Provider price/fee evidence or currency policy is missing/stale | Explain unavailable pricing, refuse new paid dispatch and retain outstanding reconciliation |
+| PRE-12 | Set aside additional incoming credits and lose the response | Retry the same request key; reserve the addition once, preserve the input on refusal, and offer the existing billing doorway for a typed credit shortage |
+| PRE-13 | Fund incoming texts without changing the assigned agent | Add to incoming funding only; agent authorization is granted through the existing assignment control |
+| PRE-14 | An operator resolves an incoming collection issue | An explicit Check status request reconciles saved receipts and refreshes the displayed result; an ordinary GET does not collect charges |
 
 Run payment states at 390 and 1280 CSS pixels with synthetic checkout responses.
 Check all seven locales for visible wording and reachable controls. The existing
