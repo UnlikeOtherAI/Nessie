@@ -21,6 +21,8 @@ dbTest('an incremental poll refreshes workflow columns without issue changes and
     await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { checkpoint } })
     let reads = 0
     registerBoardSourceAdapter('linear', () => ({ provider: 'linear',
+      auth: { apiKey: { form: { createUrl: 'https://example.test', createLabel: 'Create key', fields: [] },
+        verify: async () => { throw new Error('Unused fixture authentication') } } },
       describeContainer: async () => {
         reads += 1
         return { states: [{ id: 'todo', name: 'Ready renamed', suggestedCategory: 'todo' },
