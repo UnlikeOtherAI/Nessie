@@ -1,0 +1,49 @@
+import type { FastifyInstance } from 'fastify'
+import { z } from 'zod'
+import { captureSmsReceipt, verifySmsWebhook, SmsDomainError } from '@nessie/team-admin'
+import { sendApiError } from '../lib/api.js'
+import type { RouteDeps } from './types.js'
+import type { CommsSmsRuntime } from './comms/sms-runtime.js'
+
+/** Form parser is encapsulated to these webhook routes, never added to unrelated API inputs. */
+export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteDeps, sms: CommsSmsRuntime | null) => {
+  app.register(async (scope) => {
+    scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
+      (_request, body, done) => {
+        const fields: Record<string, string> = {}
+        for (const [key, value] of new URLSearchParams(String(body))) {
+          if (Object.hasOwn(fields, key)) return done(new Error('Repeated form field refused'))
+          fields[key] = value
+        }
+        done(null, fields)
+      })
+    for (const kind of ['inbound', 'status'] as const) {
+      scope.post(`/api/comms/webhooks/sms/${kind}`, { config: { public: true } }, async (request, reply) => {
+        if (!sms) return sendApiError(reply, 404, 'NOT_FOUND', 'Not found')
+        const querySchema = kind === 'inbound' ? z.object({ allocation: z.string().uuid() }).strict()
+          : z.object({ send: z.string().uuid() }).strict()
+        const query = querySchema.safeParse(request.query)
+        const fields = z.record(z.string()).safeParse(request.body)
+        if (!query.success || !fields.success) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
+        const allocationId = 'allocation' in query.data ? query.data.allocation : undefined
+        const sendKey = 'send' in query.data ? query.data.send : undefined
+        const exactUrl = kind === 'inbound' ? `${sms.publicInboundUrl}?allocation=${allocationId}`
+          : `${sms.publicStatusUrl}?send=${sendKey}`
+        const signature = request.headers['x-twilio-signature']
+        if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: exactUrl, fields: fields.data,
+          signature, authToken: sms.provider.config.webhookAuthToken })) {
+          return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
+        }
+        try {
+          await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
+            fields: fields.data, accountSid: sms.provider.config.accountSid, allocationId, sendKey })
+        } catch (error) {
+          if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
+          request.log.error({ name: error instanceof Error ? error.name : 'unknown' }, 'SMS callback could not be queued')
+          return sendApiError(reply, 503, 'CALLBACK_UNAVAILABLE', 'Callback could not be queued')
+        }
+        return reply.type('text/xml; charset=utf-8').send('<Response/>')
+      })
+    }
+  })
+}
