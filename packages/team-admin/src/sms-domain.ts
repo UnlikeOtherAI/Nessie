@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export class SmsDomainError extends Error {
   constructor(readonly code: string, readonly status = 409) {
@@ -37,6 +38,8 @@ export type SmsDomainDeps = {
   quoteAuthority: SmsQuoteAuthority | null
   attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
   endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
+  /** Per-request dependency injection seam; production uses the signed API billing client. */
+  billingForActor?: (actor: AuthorizedActionContext) => Promise<SmsNumberBilling>
   publicInboundUrl: string
   publicStatusUrl: string
   publicRegulatoryUrl: string

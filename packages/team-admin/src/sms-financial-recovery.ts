@@ -1,0 +1,54 @@
+import type { PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import { createUoaSmsRuntime } from './sms-uoa-runtime.js'
+
+export const SMS_FINANCIAL_RECOVERY_TOPIC = 'comms.sms.financial-recovery'
+const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
+  resourceId: z.string().uuid(), allocationId: z.string().uuid(), accountSid: z.string(),
+  from: z.string(), to: z.string(), teamId: z.string().uuid(), maxSegments: z.number().int().min(1).max(100),
+  grantId: z.string().nullable(), delegateId: z.string().nullable() }).strict()
+
+/** Persisted physical binding survives reassignment and expired human sessions. Never dispatches a message. */
+export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operationId: string) => {
+  const operation = await prisma.smsOperation.findUnique({ where: { id: operationId } })
+  if (!operation || operation.kind !== 'send' || operation.state === 'succeeded') return
+  const binding = Binding.parse(operation.input)
+  const machine = createUoaSmsRuntime()
+  if (!machine) throw new Error('SMS recovery authority unavailable')
+  if (operation.state === 'no_dispatch') {
+    await machine.release(binding, null)
+    await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
+    return
+  }
+  const message = await prisma.commsMessage.findUnique({ where: { clientRequestId: binding.dispatchId },
+    select: { providerMessageId: true } })
+  if (!message?.providerMessageId) {
+    // A crash around the provider call cannot prove absence. Keep funds held and visible for reconciliation.
+    throw new Error('SMS provider receipt remains uncertain')
+  }
+  const result = await machine.receipt(binding, message.providerMessageId)
+  if (result.state !== 'settled') throw new Error('SMS final provider price remains pending')
+  await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
+}
+
+export const SMS_INBOUND_FINANCIAL_TOPIC = 'comms.sms.inbound-financial-recovery'
+export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, receiptId: string) => {
+  const receipt = await prisma.smsReceipt.findUnique({ where: { id: receiptId }, include: { allocation: true } })
+  if (!receipt || receipt.kind !== 'inbound' || !receipt.allocation) return
+  const acquisition = await prisma.smsOperation.findFirst({ where: {
+    numberId: receipt.allocation.numberId, kind: 'acquire', state: 'succeeded',
+  } })
+  const machine = createUoaSmsRuntime()
+  if (!acquisition || !machine) throw new Error('Inbound SMS financial recovery unavailable')
+  const result = await machine.inboundReceipt(acquisition.id, receipt.allocation.id, receipt.messageSid)
+  if (result.state === 'pending' || result.state === 'reconciliation') {
+    throw new Error('Inbound SMS final price remains pending')
+  }
+  // UOA remains the financial authority; preserve only operational recovery state, never a balance or charge.
+  await prisma.smsOperation.upsert({ where: { organizationId_key: {
+    organizationId: acquisition.organizationId, key: receipt.id,
+  } }, create: { organizationId: acquisition.organizationId, actorUserId: acquisition.actorUserId,
+    numberId: receipt.allocation.numberId, key: receipt.id, kind: 'inbound_receipt', state: result.state,
+    input: { resourceId: acquisition.id, allocationId: receipt.allocation.id, messageSid: receipt.messageSid } },
+  update: { state: result.state } })
+}

@@ -20,7 +20,7 @@ export type SmsProviderContext = {
   config: SmsProviderConfig
   fetchImpl: SmsProviderTransport
 }
-export type SmsProviderHost = 'api' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging'
+export type SmsProviderHost = 'api' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups'
 
 /** Fixed provider origins; redirects must never carry the account credential elsewhere. */
 export const smsProviderRequest = async (

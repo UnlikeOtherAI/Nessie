@@ -8,6 +8,7 @@ import { smsReleaseNumber, smsReadOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadNumberRouting } from './sms-provider-numbers.js'
 import { smsReadServiceMembership, smsReadMessagingService } from './sms-provider-messaging.js'
 import { requireSmsAcquisitionApproval } from './sms-number-acquisition.js'
+import { retireSmsPrepaidAuthority } from './sms-prepaid-retirement.js'
 
 /** Pausing is local and immediately fences pending dispatches; it is not release. */
 export const pauseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input: {
@@ -88,6 +89,7 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
     }
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: number.id, endedAt: null } })
     if (allocation) {
+      await retireSmsPrepaidAuthority(tx, number.id, allocation.id, true)
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
       await advanceCommsEndpointFences(tx, allocation.endpointId)
       await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })

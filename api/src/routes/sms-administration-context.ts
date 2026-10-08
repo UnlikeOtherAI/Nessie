@@ -15,6 +15,7 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     if (!context || !deps.requireUserActor(context, reply)) return null
     if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody })) return null
     const actor = await createSmsActor(deps, context)
+    if (sms?.billingForActor) actor.billing = () => sms.billingForActor!(context)
     const access = await actor.authorizeAdministration()
     if (access === 'allowed') return actor
     sendApiError(reply, access === 'unavailable' ? 503 : 403, 'SMS_ADMIN_UNAVAILABLE',
