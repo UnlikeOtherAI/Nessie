@@ -224,3 +224,4 @@ export * from './generic-workers.js'
 
 export * from './goals.js'
 export * from './goal-policy.js'
+export * from './sms.js'

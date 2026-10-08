@@ -13,7 +13,7 @@ const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid() }).strict()
 export type SmsPurchaseInput = z.infer<typeof Input>
 
-const requireEligible = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
+export const requireSmsAcquisitionApproval = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
   const application = await ownSmsApplication(deps.prisma, actor, applicationId)
   if (!application.regulationSid && await deps.noBundleRequired(application.country)) return application
   if (!application.bundleSid) throw new SmsDomainError('APPROVAL_REQUIRED')
@@ -39,7 +39,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     }
     return { id: previous.numberId, state: previous.state }
   }
-  const application = await requireEligible(deps, actor, input.applicationId)
+  const application = await requireSmsAcquisitionApproval(deps, actor, input.applicationId)
   if (!deps.quoteAuthority) throw new SmsDomainError('QUOTE_AUTHORITY_UNAVAILABLE')
   const quote = SmsFinalQuoteSchema.parse(await deps.quoteAuthority.verify({
     organizationId: actor.organizationId, quoteId: input.quoteId, country: application.country, direction: 'monthly',

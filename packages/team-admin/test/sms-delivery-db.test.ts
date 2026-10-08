@@ -14,17 +14,21 @@ const barrier = () => {
   return { promise, resolve }
 }
 test('failure callback before delayed HTTP sent response stays failed and leaves captured inbound actionable', { timeout: 30000 }, async () => withSmsNumber(async (f) => {
-  const user = await f.prisma.user.create({ data: { email: `sms-${randomUUID()}@example.test` } })
+  const user = await f.prisma.user.create({ data: { email: `sms-${randomUUID()}@example.test`, displayName: 'SMS test principal' } })
   try {
     await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
       teamId: f.teams[0]!.id, name: 'SMS', description: '' })
     const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+    await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { status: 'active', routingReady: true } })
+    await f.prisma.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
     await f.prisma.commsEndpointGrant.create({ data: { endpointId: allocation.endpointId, userId: user.id,
       grantedByUserId: user.id, role: 'manager' } })
+    await f.prisma.smsAllocation.update({ where: { id: allocation.id }, data: { startedAt: new Date(Date.now() - 10000) } })
+    const readInboundCreation = async () => new Date(Date.now() - 5000)
     const fields = { AccountSid: f.number.accountSid, MessageSid: 'SM' + randomUUID().replaceAll('-', ''),
       From: '+447700900456', To: f.number.number, Body: 'ciao, mi aiuti?', NumMedia: '0' }
     await processSmsReceipt(f.prisma, { receiptId: await captureSmsReceipt(f.prisma, { kind: 'inbound', fields,
-      accountSid: f.number.accountSid, allocationId: allocation.id }) })
+      readInboundCreation, accountSid: f.number.accountSid, allocationId: allocation.id }) })
     const stream = await f.prisma.commsStream.findFirstOrThrow({ where: { endpointId: allocation.endpointId },
       include: { conversations: { include: { conversation: true } }, messages: true } })
     const conversation = await f.prisma.commsConversation.update({ where: { id: stream.conversations[0]!.conversationId },

@@ -25,6 +25,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
     if (receipt.processedAt || !receipt.allocation) return
     if (receipt.kind === 'inbound') {
       const event = SmsInboundWebhook.parse(receipt.fields)
+      const occurredAt = new Date(z.object({ nessieOccurredAt: z.string().datetime() }).parse(receipt.fields).nessieOccurredAt)
       const allocation = receipt.allocation
       if (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt)) {
         await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
@@ -45,15 +46,17 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
       await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
       const created = await tx.commsMessage.createMany({ data: [{ streamId: stream.id, conversationId,
-        kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt: receipt.receivedAt,
+        kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt,
       }], skipDuplicates: true })
       if (created.count > 0) {
         const oldest = await tx.commsMessage.findFirst({ where: { conversationId, kind: 'inbound',
           repliedAt: null, noReplyNeededAt: null, importedAt: null }, orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
         select: { occurredAt: true } })
+        const newest = await tx.commsMessage.findFirst({ where: { conversationId },
+          orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
         await tx.commsConversation.update({ where: { id: conversationId }, data: {
           revision: { increment: 1 }, sendFenceRevision: { increment: 1 }, state: 'needs_reply',
-          latestMessageAt: receipt.receivedAt, oldestNeedsReplyAt: oldest?.occurredAt ?? null, resolutionOutcome: null,
+          latestMessageAt: newest?.occurredAt ?? null, oldestNeedsReplyAt: oldest?.occurredAt ?? null, resolutionOutcome: null,
         } })
         const message = await tx.commsMessage.findUniqueOrThrow({
           where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },

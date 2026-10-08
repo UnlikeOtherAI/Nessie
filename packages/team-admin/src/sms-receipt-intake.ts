@@ -6,9 +6,25 @@ import { SmsDomainError, lockSmsNumber } from './sms-domain.js'
 export const SMS_RECEIPT_TOPIC = 'comms.sms.receipt'
 
 /** Authenticated receipt ownership is captured atomically with enqueue and never re-resolved by the worker. */
-export const captureSmsReceipt = (prisma: PrismaClient, input: {
+export const captureSmsReceipt = async (prisma: PrismaClient, input: {
   kind: 'inbound' | 'delivery'; fields: Record<string, string>; accountSid: string; sendKey?: string; allocationId?: string
-}) => prisma.$transaction(async (tx) => {
+  readInboundCreation?: (input: { messageSid: string; from: string; to: string }) => Promise<Date>
+}) => {
+  const parsed = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(input.fields)
+  if (parsed.AccountSid !== input.accountSid) throw new SmsDomainError('CALLBACK_ACCOUNT_MISMATCH', 403)
+  const eventKind = input.kind === 'inbound' ? 'inbound' : `delivery:${SmsDeliveryWebhook.parse(input.fields).MessageStatus}`
+  const prior = await prisma.smsReceipt.findUnique({ where: { accountSid_messageSid_kind: {
+    accountSid: parsed.AccountSid, messageSid: parsed.MessageSid, kind: eventKind,
+  } } })
+  if (prior) return prior.id
+  let occurredAt: Date | undefined
+  if (input.kind === 'inbound') {
+    if (!input.readInboundCreation) throw new SmsDomainError('CALLBACK_ATTRIBUTION_UNAVAILABLE', 503)
+    const inbound = SmsInboundWebhook.parse(input.fields)
+    occurredAt = await input.readInboundCreation({ messageSid: inbound.MessageSid, from: inbound.From, to: inbound.To })
+    if (!Number.isFinite(occurredAt.getTime())) throw new SmsDomainError('CALLBACK_ATTRIBUTION_UNAVAILABLE', 503)
+  }
+  return prisma.$transaction(async (tx) => {
   const event = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(input.fields)
   if (event.AccountSid !== input.accountSid) throw new SmsDomainError('CALLBACK_ACCOUNT_MISMATCH', 403)
   const kind = input.kind === 'inbound' ? 'inbound' : `delivery:${SmsDeliveryWebhook.parse(input.fields).MessageStatus}`
@@ -18,27 +34,36 @@ export const captureSmsReceipt = (prisma: PrismaClient, input: {
   const existing = await tx.smsReceipt.findUnique({ where: key })
   if (existing) return existing.id
   const allocation = input.kind === 'inbound'
-    ? await inboundAllocation(tx, SmsInboundWebhook.parse(input.fields), input.allocationId)
+    ? await inboundAllocation(tx, SmsInboundWebhook.parse(input.fields), input.allocationId, occurredAt!)
     : await deliveryAllocation(tx, input.sendKey, event.AccountSid, event.MessageSid)
   const receipt = await tx.smsReceipt.create({ data: {
     accountSid: event.AccountSid, messageSid: event.MessageSid, kind,
-    allocationId: allocation?.id ?? null, fields: { ...input.fields, ...(input.sendKey ? { nessieSendKey: input.sendKey } : {}) },
+    allocationId: allocation?.id ?? null, fields: { ...input.fields,
+      ...(occurredAt ? { nessieOccurredAt: occurredAt.toISOString() } : {}),
+      ...(input.sendKey ? { nessieSendKey: input.sendKey } : {}) },
   } })
   await enqueueQueueJob(tx, { topic: SMS_RECEIPT_TOPIC, payload: { receiptId: receipt.id },
     idempotencyKey: `sms-receipt:${receipt.id}` })
   return receipt.id
-})
+  })
+}
 
-const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountSid: string; To: string }, id?: string) => {
-  // The provider's configured immutable URL identifies the allocation at creation time.
-  // First delivery may arrive after reassignment; arrival time cannot establish ownership.
+const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountSid: string; To: string },
+  id: string | undefined, occurredAt: Date) => {
+  // Twilio does not guarantee routing URL capture time. The token selects the number lifecycle;
+  // a verified provider creation-time interval selects its historical team allocation.
   if (!id) throw new SmsDomainError('CALLBACK_ALLOCATION_UNKNOWN', 404)
   const allocation = await tx.smsAllocation.findUnique({ where: { id }, include: { number: true } })
   if (!allocation || allocation.number.accountSid !== event.AccountSid || allocation.number.number !== event.To) {
     throw new SmsDomainError('CALLBACK_ALLOCATION_UNKNOWN', 404)
   }
   await lockSmsNumber(tx, allocation.numberId)
-  return allocation
+  const endOfPrecisionInterval = new Date(occurredAt.getTime() + 1000)
+  const historical = await tx.smsAllocation.findMany({ where: { numberId: allocation.numberId,
+    startedAt: { lte: occurredAt }, OR: [{ endedAt: null }, { endedAt: { gte: endOfPrecisionInterval } }],
+  } })
+  if (historical.length !== 1) throw new SmsDomainError('CALLBACK_ATTRIBUTION_AMBIGUOUS', 409)
+  return historical[0]!
 }
 
 const deliveryAllocation = async (tx: Prisma.TransactionClient, sendKey: string | undefined, accountSid: string, messageSid: string) => {
