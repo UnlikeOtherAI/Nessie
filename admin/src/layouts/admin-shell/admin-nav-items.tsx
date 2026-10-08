@@ -117,7 +117,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
           isUoaSession || isOwner || isAdmin || canManageOrganization,
         leading: { icon: 'users' },
       },
-      { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
+      { path: '/admin/teams', label: 'Teams', leading: { icon: 'team' } },
       { path: '/admin/phone-numbers', label: 'Phone numbers', leading: { icon: 'phone' },
         visibleTo: (viewer) => ownerOrAdmin(viewer) },
       {

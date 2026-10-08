@@ -86,7 +86,7 @@
     "authority": "Authority to represent the business"
   },
   "mockUpload": "Review only: use a sample file. Only its filename and type are kept; the contents are not uploaded.",
-  "invalidDocument": "Choose a PDF, JPEG or PNG under 10 MB. This is the demo’s upload limit.",
+  "invalidDocument": "Choose a PDF, JPEG or PNG under 5 MB. This is the demo’s upload limit.",
   "addNumber": "Add number",
   "numberSections": "Phone number sections",
   "noNumbers": "No phone numbers yet. Add a number to get started.",
@@ -257,7 +257,7 @@
   "liveSubmitApplication": "Submit application",
   "liveReleaseConfirm": "Release this number permanently? Its assignment will be removed and the number may not be recoverable.",
   "documentType": "Document type",
-  "liveInvalidDocument": "Choose a PDF, JPEG or PNG under 10 MB.",
+  "liveInvalidDocument": "Choose a PDF, JPEG or PNG under 5 MB.",
   "documentReadFailed": "The document could not be read. Select the file again.",
   "documentUploadExplanation": "The document is saved securely with this application and shared with Twilio for review when submitted.",
   "numberAddress": "Address for this number",

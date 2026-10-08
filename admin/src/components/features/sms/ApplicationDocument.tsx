@@ -47,7 +47,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       aria-label={t('uploadFor', { document: requirement.label })} onChange={async (event) => {
         const file = event.target.files?.[0]
         if (!file || !type) return
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 5_000_000) {
           setError(t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument')); return
         }
         setError(undefined); setReading(true)

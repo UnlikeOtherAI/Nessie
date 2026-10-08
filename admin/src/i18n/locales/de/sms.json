@@ -86,7 +86,7 @@
     "authority": "Vertretungsberechtigung"
   },
   "mockUpload": "Nur Vorschau: Verwenden Sie eine Beispieldatei. Gespeichert werden nur Name und Typ, nicht der Inhalt.",
-  "invalidDocument": "Wählen Sie PDF, JPEG oder PNG unter 10 MB. Dies ist das Upload-Limit der Demo.",
+  "invalidDocument": "Wählen Sie PDF, JPEG oder PNG unter 5 MB. Dies ist das Upload-Limit der Demo.",
   "addNumber": "Nummer hinzufügen",
   "numberSections": "Nummernbereiche",
   "noNumbers": "Noch keine Telefonnummern vorhanden. Fügen Sie eine Nummer hinzu.",
@@ -257,7 +257,7 @@
   "liveSubmitApplication": "Antrag einreichen",
   "liveReleaseConfirm": "Diese Nummer dauerhaft freigeben? Die Zuweisung wird entfernt und die Nummer ist eventuell nicht wiederherstellbar.",
   "documentType": "Dokumenttyp",
-  "liveInvalidDocument": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei unter 10 MB.",
+  "liveInvalidDocument": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei unter 5 MB.",
   "documentReadFailed": "Das Dokument konnte nicht gelesen werden. Wählen Sie die Datei erneut.",
   "documentUploadExplanation": "Das Dokument wird sicher beim Antrag gespeichert und bei der Einreichung zur Prüfung an Twilio übermittelt.",
   "numberAddress": "Adresse für diese Nummer",

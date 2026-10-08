@@ -38,8 +38,10 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
     if (application) {
       const step = application.status === 'approved' ? 'chooseNumber' : pending ? 'review' : 'requirements'
       onStart(application.id, step)
-    } else action.mutate({ path: 'applications', body: { country, businessId: isNew ? undefined : businessId,
-      newBusiness: isNew } }, { onSuccess: (result) => { if (result.id) onStart(result.id, 'requirements') } })
+    } else action.mutate({ path: 'applications', body: { country,
+      ...(isNew ? { newBusiness: true } : { businessId }) } }, {
+      onSuccess: (result) => { if (result.id) onStart(result.id, 'requirements') },
+    })
   }
   if (namedBusiness !== null && !choices.includes(namedBusiness)) return <p>{t('notFound')}</p>
   return <Section title={t(isNew ? 'newBusinessDetails' : choosing ? 'chooseBusiness' : 'useBusiness')}>

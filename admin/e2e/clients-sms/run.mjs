@@ -7,7 +7,7 @@ import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
-import { verifyRegionalPrices } from './pricing.mjs'
+import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -76,6 +76,8 @@ const chooseTab = async (label, name) => {
 try {
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
+  await verifyQuoteConsent({ page, origin, artifacts })
+  pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
   await open('/admin/phone-numbers', 'Phone numbers')
   assert.equal(await page.getByRole('link', { name: 'Our businesses', exact: true }).count(), 0)
   await shot('01-numbers-home')

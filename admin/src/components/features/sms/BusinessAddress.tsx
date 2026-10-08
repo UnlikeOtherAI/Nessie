@@ -7,6 +7,7 @@ import { useSmsAction } from '../../../facades/sms/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { smsCountryName } from '../../../facades/sms/display'
 import { SmsError } from './SmsPage'
+import { SmsOperation } from './SmsOperation'
 
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
@@ -31,6 +32,8 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
             {' · ' + smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
       </Select>
     </FormField>
+    {business.addresses.filter((row) => row.operationId && ['dispatching', 'uncertain'].includes(row.state))
+      .map((row) => <SmsOperation key={row.id} operation={{ id: row.operationId!, kind: 'address', state: row.state }} />)}
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
       onClick={() => setCreating(true)}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
@@ -48,7 +51,6 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
               onChange(result.id); setCreating(false); setIdempotencyKey(crypto.randomUUID())
             }
           } })}>{t('saveAddress')}</button></div>
-      {action.data?.state === 'uncertain' && <p role="status">{t('operationPending')}</p>}
     </fieldset>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
   </div>

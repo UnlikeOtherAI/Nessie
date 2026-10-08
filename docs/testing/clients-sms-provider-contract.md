@@ -52,7 +52,7 @@ bundle approval and messaging readiness remain distinct states.
 
 Legal business references at organisation scope, managed through number applications; team allocation; agent assignment;
 automatic-reply permission; per-number destination restrictions; paused sending;
-mock prices; sample numbers; and the demo's PDF/JPEG/PNG, 10 MB upload limit are
+mock prices; sample numbers; and the PDF/JPEG/PNG, 5 MB upload limit are
 Nessie review decisions. None is presented as a Twilio entitlement or live limit.
 Uploads in this UI review retain only synthetic file metadata in mock memory.
 
@@ -191,3 +191,8 @@ use lowercase `capabilities.sms`; prose calling the capability SMS is not a
 JSON-key specification. The `address_requirements` value must survive inventory
 validation. Paginated regulatory/document metadata must be completed or reported
 unavailable, never mistaken for an absent requirement.
+
+The live evidence upload cap is 5,000,000 bytes, matching the documented 5 MB
+Supporting Documents limit. The browser and server both enforce it. Source:
+[Supporting Documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents),
+checked again on 8 October 2026.

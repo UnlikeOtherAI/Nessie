@@ -9,7 +9,7 @@ import { RecipientBar } from '../../shared/RecipientBar'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAgents } from '../../../facades/agents/hooks'
-import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
+import { useSmsAction, useSmsDirectory, useSmsAgentCandidates } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
 
@@ -45,14 +45,17 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
   const { t } = useTranslation('sms')
   const { token } = useAuthSession()
   const agents = useAgents()
+  const candidates = useSmsAgentCandidates(number.teamId ?? '', number.id)
   const [agentId, setAgentId] = useState(number.agentId)
   const [automaticReplies, setAutomaticReplies] = useState(number.automaticReplies)
   const action = useSmsAction()
   return <Section title={t('responsibleAgent')} description={t('agentExplanation')}>
-    <SmsQuery query={agents}>{() => <RecipientBar agents={agents.data ?? []} users={[]} token={token}
+    <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <RecipientBar
+      agents={(agents.data ?? []).filter((agent) => agent.id === number.agentId
+        || candidates.data?.agents.some((candidate) => candidate.agentId === agent.id))} users={[]} token={token}
       recipients={agentId ? [{ kind: 'agent', id: agentId }] : []}
       onChange={(recipients) => setAgentId(recipients.at(-1)?.id ?? null)} label={t('responsibleAgent')}
-      placeholder={t('chooseAgent')} autoFocus={false} closeAfterSelection disabled={!number.canManage} />}</SmsQuery>
+      placeholder={t('chooseAgent')} autoFocus={false} closeAfterSelection disabled={!number.canManage} />}</SmsQuery>}</SmsQuery>
     <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={automaticReplies}
       disabled={!agentId || !number.canManage} onChange={(event) => setAutomaticReplies(event.target.checked)} />
       {t('automaticReplies')}</label>
@@ -61,7 +64,7 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
-        body: { agentId, automaticReplies: Boolean(agentId) && automaticReplies, revision: number.revision } })}>
+        body: { agentId, mode: agentId && automaticReplies ? 'auto' : 'on_request', revision: number.revision } })}>
       {t('saveAssignment')}
     </button></div>
   </Section>
@@ -76,6 +79,7 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
       <p>{smsCountryName(number.country, i18n.resolvedLanguage)} · {number.businessName}</p>
       <p>{t('team')}: {number.teamName}</p><div><SmsStatus status={number.status} /></div>
     </Section>
-    <AgentAssignment key={number.id} number={number} />
+    {number.canManage ? <AgentAssignment key={number.id} number={number} />
+      : <Section title={t('responsibleAgent')}><p>{number.agentName ?? t('unassigned')}</p></Section>}
   </>}</SmsQuery>
 }
