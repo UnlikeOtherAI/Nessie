@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import type { NormalisedItem } from '@nessie/board-sources'
 import { createLinearAdapter } from '../../board-source-linear/src/adapter.js'
