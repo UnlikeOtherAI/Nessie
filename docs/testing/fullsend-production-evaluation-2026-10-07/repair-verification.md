@@ -241,9 +241,13 @@ and no tools, but supplied four decisions. There were no recall rows for the
 saved Thought. It also misstated the per-person difference between GBP90 and
 GBP110 for 18 people as GBP2.61 (correct: about GBP1.11), and contradicted itself
 about which quotes were complete. This fails spontaneous cross-conversation
-preference application and factual consistency. A natural correction asking it
-to check its saved preference and arithmetic is pending; saving alone is not
-a learning pass.
+preference application and factual consistency. Natural correction `2f3e1679-84be-44e2-81e0-41ed7b9a93c1` then completed as
+`3f2451df-5021-45d5-b2a8-72a46b283517`: five catalogue calls and two successful
+`memory_search` calls. Two recall rows reference the exact saved Thought. The
+agent recovered the five-row/three-decision limit and uncertainty caveat without
+the correction restating them, corrected the difference to GBP1.11 and supplied
+three decisions. Explicit cross-conversation retrieval and correction pass;
+spontaneous application and a usable memory-review surface remain open.
 
 Reminder testing also identified an existing local-mode isolation gap:
 `Team.projectId` is not unique, local `createTeamForUser` can bind two teams
