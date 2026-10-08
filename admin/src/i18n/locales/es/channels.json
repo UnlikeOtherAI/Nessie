@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} no aceptó ese ID de cliente y ese secreto.",
         "oauth_redirect_mismatch": "La URI de redirección de tu aplicación de {{app}} no coincide. Copia en ella la de abajo y vuelve a intentarlo.",
         "oauth_access_denied": "La conexión se canceló en {{app}}.",
-        "oauth_no_organisation": "No se eligió ninguna organización en {{app}}."
+        "oauth_no_organisation": "No se eligió ninguna organización en {{app}}.",
+        "oauth_probe_failed": "Se completó el inicio de sesión, pero {{app}} no pudo verificar la conexión. Revisa la configuración y los permisos de la cuenta con el proveedor y vuelve a intentarlo."
       }
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",
