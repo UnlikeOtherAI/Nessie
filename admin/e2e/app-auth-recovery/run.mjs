@@ -65,6 +65,7 @@ try {
   await context.route('https://provider.example.test/**', (route) => route.fulfill({
     body: '<html><body>Fixture provider only</body></html>', contentType: 'text/html',
   }))
+  assert.equal(await page.getByRole('link', { name: 'Open sign-in ↗' }).count(), 0)
   await page.getByRole('button', { name: 'Reconnect Sentry fixture' }).click()
   const signIn = page.getByRole('link', { name: 'Open sign-in ↗' })
   await signIn.waitFor()
@@ -78,6 +79,7 @@ try {
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'oauth-closed-desktop.png') })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'oauth-closed-phone.png') })
+  assert.equal(context.pages().length, 1, 'no provider tab before the person clicks the link')
   const readsBefore = await page.evaluate(() => window.__oauthRecoveryFixture.calls.length)
   const popupPending = page.waitForEvent('popup')
   await signIn.click()
