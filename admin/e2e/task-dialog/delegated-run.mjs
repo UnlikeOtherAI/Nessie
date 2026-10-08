@@ -12,7 +12,9 @@ const admin = await startAdmin({ reuseExisting: process.env.NAV_E2E_REUSE_SERVER
 const browser = await launchBrowser()
 try {
   for (const width of [1024, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 954 }, deviceScaleFactor: 2, hasTouch: width === 390 })
+    const context = await browser.newContext({
+      viewport: { width, height: 954 }, deviceScaleFactor: 2, hasTouch: width === 390,
+    })
     const page = await context.newPage()
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
