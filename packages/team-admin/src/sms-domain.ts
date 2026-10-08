@@ -17,11 +17,27 @@ export type SmsActor = {
   authorizeAdministration: () => Promise<'allowed' | 'forbidden' | 'unavailable'>
   /** Resolve the target from the authoritative organisation hierarchy. */
   authorizeTargetTeam: (teamId: string) => Promise<boolean>
+  /** Signed requesting session. Never reconstructed from a stored identity link. */
+  billing?: () => Promise<SmsNumberBilling>
+}
+export type SmsNumberPayment = {
+  resource_id: string; phone_number: string; acquisition_authorized: boolean
+  state: 'payment_required' | 'payment_pending' | 'paid' | 'active' | 'ending' | 'ended'
+    | 'recovery_required' | 'refund_required'
+  checkout_url: string | null
+}
+export type SmsNumberBilling = {
+  authority: SmsQuoteAuthority
+  beginNumber: (resourceId: string, quoteId: string, phoneNumber: string) => Promise<SmsNumberPayment>
+  numberStatus: (resourceId: string) => Promise<SmsNumberPayment>
+  endNumber: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<SmsNumberPayment>
 }
 export type SmsDomainDeps = {
   prisma: PrismaClient
   provider: SmsProviderContext
   quoteAuthority: SmsQuoteAuthority | null
+  attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
+  endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
   publicInboundUrl: string
   publicStatusUrl: string
   publicRegulatoryUrl: string

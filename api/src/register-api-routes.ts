@@ -55,6 +55,7 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { createUoaSmsRuntime } from './services/uoa-sms-runtime.js'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
@@ -221,6 +222,8 @@ export const registerApiRoutes = (
   })
   const commsSms = overrides.smsRuntime !== undefined ? overrides.smsRuntime : resolveCommsSmsRuntime({
     prisma: deps.prisma, env: process.env,
+    attachNumberBilling: createUoaSmsRuntime()?.attachNumber,
+    endNumberBilling: createUoaSmsRuntime()?.endNumber,
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)

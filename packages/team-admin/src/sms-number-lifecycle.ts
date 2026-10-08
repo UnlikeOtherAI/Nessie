@@ -67,6 +67,7 @@ const Release = z.object({ numberId: z.string().uuid(), revision: z.number().int
 /** Release is claimed and fencing is committed before the destructive provider call. */
 export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Release>) => {
   const input = Release.parse(raw)
+  if (!deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
   const claimed = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await lockSmsNumber(tx, input.numberId)
@@ -122,12 +123,24 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
   await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, input.numberId)
     await tx.smsNumber.update({ where: { id: input.numberId }, data: { status: 'released', routingReady: false } })
-    await tx.smsOperation.update({ where: { id: claimed.operation.id }, data: { state: 'succeeded' } })
+    await tx.smsOperation.update({ where: { id: claimed.operation.id }, data: { state: 'released_billing_pending' } })
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: input.numberId, endedAt: null } })
     if (allocation) await tx.smsAllocation.update({ where: { id: allocation.id }, data: { endedAt: new Date() } })
     await smsAudit(tx, actor, 'number.release', input.numberId)
   })
+  await endReleasedSmsBilling(deps, input.numberId, claimed.operation.id)
   return { id: input.numberId, operationId: claimed.operation.id, state: 'succeeded' }
+}
+
+/** Local release proof is durable before cancellation, so outages can recover without another DELETE. */
+const endReleasedSmsBilling = async (deps: SmsDomainDeps, numberId: string, releaseOperationId: string) => {
+  if (!deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
+  const acquisition = await deps.prisma.smsOperation.findFirst({ where: {
+    numberId, kind: 'acquire', state: 'succeeded',
+  } })
+  if (!acquisition) throw new SmsDomainError('BILLING_RESOURCE_UNAVAILABLE', 503)
+  await deps.endNumberBilling(acquisition.id, 'released')
+  await deps.prisma.smsOperation.update({ where: { id: releaseOperationId }, data: { state: 'succeeded' } })
 }
 
 /** A crashed DELETE is reconciled by exact provider SID. No second DELETE is issued. */
@@ -140,8 +153,12 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
   if (operation.number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError(
     'PROVIDER_ACCOUNT_CHANGED')
   if (operation.state === 'succeeded') return 'succeeded'
+  if (operation.number.status === 'released') {
+    await endReleasedSmsBilling(deps, operation.numberId!, operation.id)
+    return 'succeeded'
+  }
   const providerNumber = await smsReadOwnedNumber(deps.provider, operation.number.providerSid)
-  return deps.prisma.$transaction(async (tx) => {
+  const reconciled = await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, operation.numberId!)
     const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id }, include: { number: true } })
     if (current.state === 'succeeded' || current.number?.status === 'released') return 'succeeded'
@@ -155,7 +172,7 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
       revision: { increment: 1 },
     } })
     await tx.smsOperation.update({ where: { id: operation.id }, data: {
-      state: 'succeeded', errorCode: null,
+      state: 'released_billing_pending', errorCode: null,
     } })
     if (!providerNumber) await tx.smsAllocation.updateMany({
       where: { numberId: operation.numberId!, endedAt: null }, data: { endedAt: new Date() },
@@ -163,4 +180,6 @@ export const reconcileSmsRelease = async (deps: SmsDomainDeps, actor: SmsActor, 
     await smsAudit(tx, actor, 'number.release.reconcile', operation.numberId!)
     return 'succeeded'
   })
+  if (reconciled === 'succeeded') await endReleasedSmsBilling(deps, operation.numberId!, operation.id)
+  return reconciled
 }

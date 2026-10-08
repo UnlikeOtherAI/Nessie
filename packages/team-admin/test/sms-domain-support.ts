@@ -39,10 +39,14 @@ const createFixture = async (prisma: PrismaClient) => {
   const actor: SmsActor = { organizationId: organization.id, userId: randomUUID(),
     authorizeAdministration: async () => 'allowed', authorizeTargetTeam: async (id) => teams.some((
       team) => team.id === id) }
+  await prisma.smsOperation.create({ data: { organizationId: organization.id, actorUserId: actor.userId,
+    numberId: number.id, applicationId: application.id, kind: 'acquire', state: 'succeeded',
+    key: randomUUID(), input: {} } })
   const deps: SmsDomainDeps = { prisma, provider: { config: { accountSid, apiKeySid: 'SK' + 'b'.repeat(32),
     apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' }, fetchImpl: async (
       ) => { throw new Error('Unexpected provider call') } },
     quoteAuthority: null, noBundleRequired: async () => false, publicInboundUrl: 'https://api.example.test/sms/inbound',
+    attachNumberBilling: async () => {}, endNumberBilling: async () => {},
     publicStatusUrl: 'https://api.example.test/sms/status',
       publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
   return { prisma, organizationId: organization.id, businessId: business.id, number, teams, actor, deps }

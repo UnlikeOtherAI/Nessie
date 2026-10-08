@@ -100,7 +100,9 @@ export const SmsStatusSchema = z.object({
   hostedIdentity: z.literal('unavailable'), geoPermissionManagement: z.literal('console'),
 })
 export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(),
-  state: z.string().optional() })
+  state: z.string().optional(), checkoutUrl: z.string().url().nullable().optional(),
+  paymentState: z.enum(['payment_required', 'payment_pending', 'paid', 'active', 'ending', 'ended',
+    'recovery_required', 'refund_required']).optional() })
 export type SmsBusiness = z.infer<typeof SmsBusinessSchema>
 export type SmsApplication = z.infer<typeof SmsApplicationSchema>
 export type SmsNumber = z.infer<typeof SmsNumberSchema>
