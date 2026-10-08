@@ -7,6 +7,7 @@ import type { LinearBoardConfig } from '@nessie/schemas'
 import { linearManagedStateMapping, reconcileLinearBoardColumns } from '../src/linear-board-columns.js'
 import { readLinearBoardProjection } from '../src/linear-board-projection.js'
 import { linearSourceFieldMappings, rehomeLinearTaskFields } from '../src/linear-source-fields.js'
+import { putLinearBoardConfiguration } from '../src/linear-board-configuration.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const workflow = (): ContainerDescription => ({ states: [
@@ -52,7 +53,7 @@ const fixture = async (db: PrismaClient) => {
     projectRoutes: [{ projectId: dev.id, boardId: engineering.id, externalProjectId: 'engineering',
       externalProjectName: 'Engineering', archived: false }] }
   await db.boardSource.update({ where: { id: source.id }, data: { linearBoardConfig: config } })
-  return { org, person, general, dev, all, fallback, engineering, source, config }
+  return { org, person, team, general, dev, all, fallback, engineering, source, config }
 }
 
 dbTest('managed columns update idempotently, retain retired history and expose only current authorized source placements',
@@ -149,4 +150,40 @@ dbTest('routing resolves custom fields in the canonical destination and retains 
     sourceProjectId: s.general.id, projectId: s.dev.id,
     mappings: [{ externalKey: 'estimate', externalLabel: 'Estimate', target: `field:${field.id}` }] })),
   /LINEAR_FIELD_TARGET_CONFLICT/)
+})
+
+dbTest('saved-connection setup retries reuse boards; inactive, revoked and foreign-team routes leave no writes', async t => {
+  const db = new PrismaClient()
+  const s = await fixture(db)
+  t.after(async () => {
+    await db.organization.delete({ where: { id: s.org.id } })
+    await db.user.delete({ where: { id: s.person.id } }); await db.$disconnect()
+  })
+  const viewer = { organizationId: s.org.id, teamId: s.team.id, userId: s.person.id, isOrganizationAdmin: true }
+  const description = { ...workflow(), projects: [{ id: 'engineering', name: 'Engineering renamed',
+    state: 'started', archived: false }] }
+  const body = { aggregate: { projectId: s.general.id, boardId: null, name: 'All' },
+    fallback: { projectId: s.general.id, boardId: null, name: 'General' }, projectIds: null,
+    projectRoutes: [{ projectId: s.dev.id, boardId: null, name: 'Engineering', externalProjectId: 'engineering' }] }
+  const input = { sourceId: s.source.id, viewer, body, description,
+    refreshAuthority: async () => ({ viewer, liveUserIds: new Set([s.person.id]) }) }
+  const first = await putLinearBoardConfiguration(db, input)
+  const second = await putLinearBoardConfiguration(db, input)
+  assert.deepEqual(second, first)
+  assert.equal(first.projectRoutes[0]!.externalProjectName, 'Engineering renamed')
+  assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
+  assert.equal(await db.boardColumn.count({ where: { boardId: s.all.id } }), 10)
+  await assert.rejects(putLinearBoardConfiguration(db, { ...input,
+    refreshAuthority: async () => ({ viewer, liveUserIds: new Set<string>() }) }), /OWNER_ACCESS_REVOKED/)
+  await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
+    projectRoutes: [{ ...body.projectRoutes[0]!, externalProjectId: 'completed' }] },
+    description: { ...description, projects: [{ id: 'completed', name: 'Closed project', state: 'completed', archived: false }] },
+  }), /PROJECT_NOT_ACTIVE/)
+  const other = await db.team.create({ data: { name: 'Other team' } })
+  const foreign = await db.project.create({ data: { organizationId: s.org.id, teamId: other.id, name: 'Foreign' } })
+  await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
+    projectRoutes: [{ ...body.projectRoutes[0]!, projectId: foreign.id }] } }), /DESTINATION_FORBIDDEN/)
+  assert.deepEqual((await db.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).linearBoardConfig, first)
+  assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
+  await db.team.delete({ where: { id: other.id } })
 })
