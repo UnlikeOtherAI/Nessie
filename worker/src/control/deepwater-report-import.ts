@@ -159,7 +159,7 @@ export type DeepWaterReportDestination = { spaceId: string; projectId: string }
 
 /**
  * Where the report goes: the requester's My Docs for a direct message or a
- * Personal Assistant conversation, otherwise the origin project's Project
+ * Personal Assistant or standalone conversation, otherwise the origin project's Project
  * Documents. Null when the origin thread is gone.
  */
 export const resolveDeepWaterReportDestination = async (
@@ -188,11 +188,13 @@ export const resolveDeepWaterReportDestination = async (
     where: { id: run.threadId, channel: {
       organizationId: run.organizationId, deletedAt: null, ...channelInTeamWhere(run.teamId),
     } },
-    select: { channel: { select: { projectId: true, type: true, systemChannelType: true } } },
+    select: { channel: { select: { projectId: true, type: true, systemChannelType: true,
+      project: { select: { channelRoot: true } } } } },
   })
   if (!thread) return null
   const { projectId } = thread.channel
   const personal = thread.channel.type === 'dm' || thread.channel.systemChannelType === 'personal_assistant'
+    || thread.channel.project.channelRoot
   if (personal) {
     // The requester's My Docs in the team the research was run in.
     const myDocs = await ensureMyDocsSpace(prisma, {

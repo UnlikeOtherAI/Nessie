@@ -550,6 +550,8 @@ when one changes, the same turn updates it, not this section.
   not byte-stable, so identity is the canonical projection and never the bytes;
   and an engine bump is a data migration, because two uncatchable Rust aborts
   make imports and large exports worker work. Agent resize sizes are pixels.
+  Explicit number-format mutation and export delivery use the same shared
+  spreadsheet boundaries; their focused proof is in the spreadsheet standard.
   Read [`docs/standards/spreadsheets.md`](docs/standards/spreadsheets.md)
   before writing code here.
 - **Executor-fronted local MCP servers.** `mcp.tools` and `mcp.call` are a
@@ -764,7 +766,9 @@ forgotten beside its documents (Documents | Memories) as the person looking,
 inside the selected team, filtered by the one memory gate; Memory in Apps ›
 Integrations holds the connection and Check connection, and Remember's source
 callback answers from the same gate, statelessly. Maintenance fences bind the
-original external UOA team; the focused server gate is `test:remember-protocol`
+original external UOA team; explicit local personal preferences remain reviewable
+when the service is disconnected and use the focused `test:local-memory` gate.
+The service protocol gate is `test:remember-protocol`
 with exported `DATABASE_URL` and the hosted test ring. Runs recall from it through
 the one recall entry point under the room's gate, and admit to it after the
 run as the person who asked. Read

@@ -242,6 +242,9 @@ export const router = createBrowserRouter([
           // Back, notification deep links and every layout resolve the same
           // hierarchy. `/info` is Details (its sections are `?section=`),
           // `/info/members` its People section, `/add` a screen over People.
+          { path: ':channelId/threads/:threadId/info' },
+          { path: ':channelId/threads/:threadId/info/members' },
+          { path: ':channelId/threads/:threadId/info/members/add' },
           { path: ':channelId/info' },
           { path: ':channelId/info/members' },
           { path: ':channelId/info/members/add' },

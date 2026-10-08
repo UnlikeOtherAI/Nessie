@@ -67,6 +67,22 @@ withActionFixture('a brief Ledger refuses to open fails with the refusal, and a 
   assert.equal(fixture.ledger.calls.length, 1, 'nothing reached Ledger without a signed identity')
 })
 
+withActionFixture('a terminal opening answer delivers its failure without waiting for the watch', async (fixture) => {
+  const run = await fixture.insert('person')
+  const rs = researchId()
+  fixture.ledger.answer('research_scope_start', {
+    id: rs, status: 'failed', error_code: 'billing_configuration', title: null, brief: null, turn: null,
+  })
+  await fixture.perform(fixture.opening(run))
+  const after = await fixture.read(run.id)
+  assert.equal(after.externalRunId, rs)
+  assert.equal(after.status, 'failed')
+  assert.equal(after.failureCode, 'billing_configuration')
+  assert.ok(after.deliveredAt)
+  assert.equal(after.scopeState?.pendingAction, null)
+  assert.equal(after.launchedAt, null)
+})
+
 withActionFixture('a reply sends its edits in Ledger\'s words and renews the requester\'s sign-in', async (fixture) => {
   const { run, rs } = await fixture.openBrief()
   // The watch stopped on a changed sign-in; the person acting again is the remedy.

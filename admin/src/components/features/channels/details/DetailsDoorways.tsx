@@ -50,7 +50,7 @@ export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: De
   })
   const browsing = (sessions.data?.sessions.length ?? 0) > 0
   return (
-    <nav aria-label={t('overhaul.inConversation')} className="grid">
+    <nav aria-label={t('overhaul.inConversation')} className="grid min-w-0 grid-cols-1">
       {tools.map((tool) => (
         <Disclosure
           detail={tool.id === 'browser' && browsing

@@ -44,7 +44,7 @@ import { DocumentEditPreview } from './document-edit-preview'
 
 const params = new URLSearchParams(location.search)
 try {
-  window.localStorage.clear()
+  if (params.get('preserveDraft') !== '1') window.localStorage.clear()
   window.localStorage.setItem('nessie.admin.token', 'research-brief-fixture')
 } catch {
   // Without storage there is no session; the runner's first wait fails loudly.

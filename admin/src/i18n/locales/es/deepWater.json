@@ -279,7 +279,10 @@
     "discard": "Descartar",
     "stop": "Detener investigación",
     "keep": "Conservar",
-    "start": "Iniciar investigación"
+    "start": "Iniciar investigación",
+    "output": "Resultado",
+    "fullReport": "Informe completo",
+    "summaryOnly": "Solo resumen"
   },
   "conversation": {
     "plannerFailed": "El planificador de investigación de DeepWater no pudo responder.",
@@ -347,7 +350,32 @@
     "openDocument": "Abrir {{report}} en Documents",
     "startAgain": "Iniciar de nuevo",
     "resultElsewhere": "DeepWater está investigando. El resultado volverá a la conversación donde se solicitó.",
-    "resultHere": "DeepWater está investigando. El resultado volverá a esta conversación."
+    "resultHere": "DeepWater está investigando. El resultado volverá a esta conversación.",
+    "openSummary": "Abrir resumen"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Preparación",
+      "search": "Búsqueda",
+      "research": "Investigación",
+      "summary": "Preparar resumen",
+      "final_report": "Preparar informe final"
+    },
+    "states": {
+      "pending": "Pendiente",
+      "active": "En curso",
+      "completed": "Completado",
+      "failed": "Fallido",
+      "stopped": "Detenido",
+      "skipped": "Omitido"
+    },
+    "active": {
+      "setup": "Preparando",
+      "search": "Buscando",
+      "research": "Investigando",
+      "summary": "Preparando resumen",
+      "final_report": "Preparando informe final"
+    }
   },
   "reader": {
     "sources": "Fuentes",

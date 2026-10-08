@@ -948,6 +948,11 @@
       "MEMORY_WRITE_DENIED": "No puedes cambiar este recuerdo.",
       "MEMORY_UNCHANGED": "No se cambió nada.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
-    }
+    },
+    "savedPreferences": "Preferencias guardadas",
+    "localAvailable": "Las preferencias que pides guardar a este agente siguen disponibles aunque la memoria aprendida esté desactivada o desconectada.",
+    "savePreference": "Guardar preferencia",
+    "personalEditGuidance": "Actualiza lo que el agente debe recordar para ti. La versión anterior dejará de utilizarse.",
+    "corrected": "Tu preferencia guardada se ha actualizado."
   }
 }

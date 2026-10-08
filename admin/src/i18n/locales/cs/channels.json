@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "Podrobnosti úkolu nejsou dostupné.",
     "loading": "Načítání úkolu…",
-    "stepsFinished_one": "Dokončen {{complete}}/{{count}} krok",
-    "stepsFinished_few": "Dokončeny {{complete}}/{{count}} kroky",
-    "stepsFinished_many": "Dokončeno {{complete}}/{{count}} kroků",
-    "stepsFinished_other": "Dokončeno {{complete}}/{{count}} kroků",
-    "stepsFinished": "Dokončeno {{complete}}/{{count}} kroků",
+    "stepsCompleted_one": "Dokončen {{complete}}/{{count}} krok",
+    "stepsCompleted_few": "Dokončeny {{complete}}/{{count}} kroky",
+    "stepsCompleted_many": "Dokončeno {{complete}}/{{count}} kroků",
+    "stepsCompleted_other": "Dokončeno {{complete}}/{{count}} kroků",
+    "stepsCompleted": "Dokončeno {{complete}}/{{count}} kroků",
     "stepsLabel": "Kroky úkolu {{title}}",
     "moreStepsLabel": "Další kroky úkolu {{title}}",
     "progressOf": "{{done}} z {{total}}",
@@ -652,7 +652,8 @@
         "oauth_invalid_client": "Služba {{app}} toto ID klienta a tajný klíč nepřijala.",
         "oauth_redirect_mismatch": "Adresa přesměrování ve vaší aplikaci {{app}} nesouhlasí. Zkopírujte do ní tu níže a zkuste to znovu.",
         "oauth_access_denied": "Připojení bylo ve službě {{app}} zrušeno.",
-        "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace."
+        "oauth_no_organisation": "Ve službě {{app}} nebyla vybrána žádná organizace.",
+        "oauth_probe_failed": "Přihlášení proběhlo, ale {{app}} nemohla ověřit připojení. Zkontrolujte nastavení účtu a oprávnění u poskytovatele a zkuste to znovu."
       }
     },
     "restrictedWithheld": "Tato odpověď vychází ze zdrojů, ke kterým nemáte přístup, proto se nezobrazuje.",

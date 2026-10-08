@@ -68,13 +68,13 @@ export const detailsPath = (
   channelId: string,
   section: DetailsSectionId,
   search = '',
+  threadId?: string,
 ): string => {
   const params = new URLSearchParams(search)
   params.delete('section')
   if (section !== 'general' && section !== 'people') params.set('section', section)
   const query = params.toString()
-  const base = section === 'people'
-    ? `/channels/${channelId}/info/members`
-    : `/channels/${channelId}/info`
+  const conversation = `/channels/${channelId}${threadId ? `/threads/${encodeURIComponent(threadId)}` : ''}`
+  const base = section === 'people' ? `${conversation}/info/members` : `${conversation}/info`
   return query ? `${base}?${query}` : base
 }

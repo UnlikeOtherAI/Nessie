@@ -51,6 +51,20 @@ and `accessSpaceForPageCreate` for creating or importing one.
 
 ## One write door, one lock, one order
 
+`sheet_export` stores its generated attachment for the run's effective requester,
+resolved by the same actor-context convention as `send_message`; model arguments
+never select its uploader. A run with no person still exports with no uploader,
+but cannot post as an invented person. Requested `postTo` delivery reuses the
+canonical message doorway, including selected-team visibility, source disclosure
+and the transactional claim of that requester's own still-unlinked upload. It
+does not admit another person's, an already-linked, or an executor-owned file.
+
+A refused requested post is a correctable failed tool result, even though the
+export was saved. Its exact cause, attachment ID and download path remain in the
+result so the model can correct the destination without claiming delivery.
+The focused real-database and IronCalc gate is
+`DATABASE_URL=… pnpm exec turbo run test:sheet-export --filter=@nessie/worker --concurrency=2`.
+
 `sheet_structure` resize sizes are pixels for both rows and columns. Its tool
 description must state the unit: Excel-style character widths such as 12 or 34
 produce unreadably narrow columns here. A single resize can cover an axis span.
@@ -288,6 +302,20 @@ spreadsheets down with it.
 - The marketing site (`web-nginx.conf`) serves no workbook and keeps the strict
   `script-src 'self'`.
 
+## GBP number-format literals
+
+The pinned engines parse bare `£#,##0.00` as an invalid display format even
+when the underlying numeric input or formula is valid. Explicit `num_fmt`
+mutations share a bounded GBP literal guard: bare unquoted/unescaped `£` is
+refused before style mutation, with quoting guidance. Quoted `"£"#,##0.00`,
+escaped `\£#,##0.00` and bracketed currency forms remain unchanged. Quoted
+labels, doubled quotes, outside-string escapes and spacing tokens retain the
+pinned parser's meaning. Formatting actions validate before an optional clear
+or any durable batch; no value, formula or existing journal is normalized.
+This is a demonstrated currency-literal guard, not comprehensive number-format
+validation, an engine upgrade or a repair of historical imported workbooks.
+The paired raw-binding regression lives in `packages/spreadsheet/test/number-format.test.ts`.
+
 ## Engine pinning, and an upgrade is a data migration
 
 `SPREADSHEET_ENGINE_VERSION` pins one exact version across the API, the worker
@@ -456,3 +484,9 @@ the answer in the plan's `decisions.md`.
   is the adversarial case: nothing rate-limits an agent calling
   `nessie_sheet_export` in a loop against a large sheet. Revisit with the
   numbers above when there is a workbook big enough to make it matter.
+
+A format call that clears formatting and then applies a style uses separate,
+deterministic operation IDs for those two batches. The clear step cannot cause
+the style step to be mistaken for its replay. Replaying the complete call adds
+neither batch and preserves the final style; a clear-only call keeps its
+original operation ID. Number-format preflight still precedes the clear.

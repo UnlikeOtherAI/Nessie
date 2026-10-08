@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useAgentTodoById } from '../../../facades/agent-todos/hooks'
 import type { AgentTodoRecord, AgentTodoStepRecord } from '@nessie/schemas'
-import { Icon } from '../../primitives/icons'
+import { TodoStepMark } from '../agents/todos/TodoStepMark'
 import { Pill } from '../../primitives/Pill'
 import { ChatCardShell } from './ChatCardShell'
 
@@ -27,22 +27,6 @@ export const TodoProgressCard = ({
   const todoQuery = useAgentTodoById(todoId)
 
   return <TodoProgressCardView todo={todoQuery.data} todoId={todoId} unavailable={todoQuery.isError} />
-}
-
-const StepMark = ({ status }: { status: AgentTodoStepRecord['status'] }) => {
-  const { t } = useTranslation('channels')
-  const label = t(`todo.mark.${status}`)
-  // The mark says the state in words to assistive technology; colour is only
-  // its second voice.
-  return (
-    <span aria-label={label} className="todo-card-mark" role="img" title={label}>
-      {status === 'completed' ? <Icon name="check" size="sm" />
-        : status === 'running' ? <Icon className="motion-safe:animate-spin" name="loader" size="sm" />
-          : status === 'failed' ? <Icon name="circleAlert" size="sm" />
-            : status === 'skipped' ? <Icon name="minus" size="sm" />
-              : <span className="todo-card-ring" />}
-    </span>
-  )
 }
 
 /**
@@ -75,10 +59,10 @@ const StepCount = ({ step }: { step: AgentTodoStepRecord }) => {
 
 const StepRow = ({ step }: { step: AgentTodoStepRecord }) => (
   <li className="todo-card-step" data-status={step.status} data-testid={`todo-progress-step-${step.key}`}>
-    <StepMark status={step.status} />
+    <TodoStepMark status={step.status} />
     <span className="todo-card-step-title">{step.title}</span>
     <StepCount step={step} />
-    {step.note && (step.status === 'running' || step.status === 'failed') ? (
+    {step.note && (step.status === 'pending' || step.status === 'running' || step.status === 'failed') ? (
       <span className="todo-card-note">{step.note}</span>
     ) : null}
   </li>
@@ -99,10 +83,9 @@ export const TodoProgressCardView = ({
     return <div className="mt-2 text-xs text-[color:var(--tx3)]" data-testid="todo-progress-unavailable">{t('todo.unavailable')}</div>
   }
   if (!todo) return <div className="mt-2 text-xs text-[color:var(--tx3)]">{t('todo.loading')}</div>
-  const complete = todo.steps.filter((step) => ['completed', 'failed', 'skipped'].includes(step.status)).length
-  // Everything that has started is shown, then the next two; a long tail of
-  // steps nobody has reached folds away.
-  const pending = todo.steps.filter((step) => step.status === 'pending')
+  const complete = todo.steps.filter((step) => step.status === 'completed').length
+  // Started steps and pending notes stay visible. Only an untouched tail folds.
+  const pending = todo.steps.filter((step) => step.status === 'pending' && !step.note)
   const folded = new Set(pending.slice(PENDING_SHOWN).map((step) => step.id))
   const shown = todo.steps.filter((step) => !folded.has(step.id))
   const rest = todo.steps.filter((step) => folded.has(step.id))
@@ -113,7 +96,7 @@ export const TodoProgressCardView = ({
         <span className="todo-card-title">{todo.title}</span>
         <Pill size="sm" tone={todo.status === 'completed' ? 'success' : 'accent'}>{t(`todo.status.${todo.status}`)}</Pill>
       </div>
-      <p className="todo-card-summary">{t('todo.stepsFinished', { complete, count: todo.steps.length })}</p>
+      <p className="todo-card-summary">{t('todo.stepsCompleted', { complete, count: todo.steps.length })}</p>
       <ol aria-label={t('todo.stepsLabel', { title: todo.title })} className="todo-card-steps">
         {shown.map((step) => <StepRow key={step.id} step={step} />)}
       </ol>

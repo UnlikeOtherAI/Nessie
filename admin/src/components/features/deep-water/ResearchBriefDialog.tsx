@@ -64,7 +64,9 @@ export const ResearchBriefDialog = ({
   const title = runId ? (shown ? researchName(shown) : t('common.research')) : t('common.newResearch')
   const description = shown ? (
     <span className="flex flex-wrap items-center gap-2">
-      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>{researchStatusLabel(shown.status)}</Pill>
+      <Pill size="sm" tone={STATUS_TONE[shown.status]} uppercase={false}>
+        {researchStatusLabel(shown.status, shown.stages)}
+      </Pill>
       {shown.title && shown.title.trim() !== shown.topic.trim() ? (
         <span className="text-[color:var(--tx3)]">{shown.topic}</span>
       ) : null}
