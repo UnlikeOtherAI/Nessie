@@ -71,4 +71,8 @@ Run the production chat card boundary evaluation with
 It doubles only authorized HTTP records and activity events, and verifies actual
 CSS animation and reduced motion, completion refresh from Running to persisted
 Open, unchanged waiting steps, step completion ticks and reload at 1280/390.
-This fixture does not prove a live model records running statuses correctly.
+The same run opens the owning To-dos detail and checks its shared mark and
+terminal refresh. The final 1280/390 pass at `59a2285b5` records actual `spin`
+with a one-second duration and `none` under reduced motion; page errors, console
+errors and unhandled boundary requests are empty. This fixture does not prove a
+live model records running statuses correctly.
