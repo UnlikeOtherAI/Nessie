@@ -51,7 +51,11 @@ The focused real-stack doorway proof is the admin’s
 `test:e2e:reminder-details-real` on its own migrated database and worktree
 ports. It opens a non-General conversation’s actual header Details, switches
 sections, reloads, returns through Back and cancels the persisted reminder at
-1280 and 390 px; it also preserves the channel General doorway. No model
+1280 and 390 px; it also preserves the channel General doorway. The shared
+Details doorway grid uses one bounded column so its truncated descriptions
+cannot widen the pane and push reminder cancellation out of view. The browser
+checks that Cancel is inside the viewport before scrolling and that the Details
+body has no horizontal overflow. No model
 execution or remote provider is needed.
 
 ## Questions and serialization

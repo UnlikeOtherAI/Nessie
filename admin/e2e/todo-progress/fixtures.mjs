@@ -1,3 +1,5 @@
+import { AgentConversationRecordSchema, AgentDocumentsResponseSchema, AgentRecordSchema,
+  AgentStatusResponseSchema, AgentStorePublicationSchema, EffectiveModelTiersSchema } from '@nessie/schemas'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { progressTodo, todoAgentId, todoId } from '../../test/todo-progress-fixture.ts'
 
@@ -6,15 +8,15 @@ export const installTodoProgressFixture = async (context) => {
   const shell = createMailFixtures()
   let record = progressTodo(['completed', 'running', 'pending', 'pending', 'pending'], 4)
   let reads = 0
-  const agent = { id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle',
+  const agent = AgentRecordSchema.parse({ id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle', visibility: 'team', teamId: shell.ids.team,
     channelIds: [shell.ids.channel], todosEnabled: true, ownerUserId: shell.ids.user,
-    createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt }
-  const conversation = { id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
+    createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt })
+  const conversation = AgentConversationRecordSchema.parse({ id: shell.ids.thread, agentId: todoAgentId, title: 'Hotel operations',
     titleIsDefault: false, isGeneral: true, startedByUserId: shell.ids.user,
     channel: { id: shell.ids.channel, label: shell.channel.label, type: 'standard',
       systemChannelType: null, projectName: shell.channel.projectName },
     lastActivityAt: record.updatedAt, lastMessagePreview: null, unreadCount: 0,
-    activeRun: null, lastRunOutcome: 'completed', createdAt: record.createdAt }
+    activeRun: null, lastRunOutcome: 'completed', createdAt: record.createdAt })
 
   await context.addInitScript(() => {
     localStorage.setItem('nessie.admin.token', 'todo-progress-fixture')
@@ -40,11 +42,33 @@ export const installTodoProgressFixture = async (context) => {
   await context.route('**/api/**', async (route, request) => {
     const path = new URL(request.url()).pathname
     const json = data => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data }) })
+    // The phone stack mounts the agent's owning page beneath its detail.
+    if (path === '/api/tools' || path === '/api/mcp/tools' || path === '/api/agents/models') return json([])
+    if (path === '/api/inference/model-tiers') return json(EffectiveModelTiersSchema.parse({ enabled: false, tiers: [] }))
+    if (path === `/api/agents/${todoAgentId}/mailbox`) return json(null)
+    if (path === `/api/agents/${todoAgentId}/todos`) return json([record])
+    if (path === `/api/agents/${todoAgentId}/todo-templates`) return json([])
+    if (path === `/api/agents/${todoAgentId}/todo-items`) return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ data: [{ kind: 'todo', todo: record }],
+        meta: { total: 1, hasMore: false, nextCursor: null, prevCursor: null } }),
+    })
+    if (path === '/api/settings/scoped') return json({ settings: [] })
+    if (path === `/api/agents/${todoAgentId}/status`) return json(AgentStatusResponseSchema.parse({
+      agentId: todoAgentId, status: 'idle', since: record.updatedAt,
+      activeSubAgents: [], lastActivityAt: record.updatedAt,
+    }))
+    if (path === `/api/agents/${todoAgentId}/docs`) return json(AgentDocumentsResponseSchema.parse({ space: null }))
+    if (path === `/api/agents/${todoAgentId}/store`) return json(AgentStorePublicationSchema.parse({
+      publishable: true, notPublishableReason: null, audiences: ['team'],
+      listing: null, openVersion: null, origin: null,
+    }))
     if (path === '/api/themes') return json({ themes: [], organizationDefault: null, teamDefault: null,
       effectiveDefault: 'nessie', canManageOrganization: true, canManageTeam: true })
     if (path === '/api/agents' || path === '/api/agents/all') return json([agent])
     if (path === `/api/agents/${todoAgentId}`) return json(agent)
     if (path === `/api/agents/${todoAgentId}/triggers`) return json([])
+    if (path === `/api/agents/${todoAgentId}/conversations`) return json([conversation])
+    if (path === '/api/executor-leases') return json([])
     if (path === `/api/channels/${shell.ids.channel}`) return json(shell.channel)
     if (path === `/api/threads/${shell.ids.thread}/conversation`) return json(conversation)
     if (path === `/api/threads/${shell.ids.thread}/reminders`) return json({ reminders: [], nextCursor: null })
