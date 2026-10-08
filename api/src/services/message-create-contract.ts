@@ -64,6 +64,8 @@ export type CreateThreadMessageInput = {
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean
+  /** Server-admitted Set goal action, stamped beside the authenticated authorship marker. */
+  explicitGoalIntent?: true
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send

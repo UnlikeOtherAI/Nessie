@@ -240,6 +240,8 @@ export const CreateThreadMessageBodySchema = z
     // referencing the reply thread.
     alsoSendToChannel: z.boolean().optional(),
     requiresConfirmation: z.boolean().optional(),
+    /** Explicit Set goal composer action; the route admits it only for the signed-in author in an agent conversation. */
+    explicitGoalIntent: z.literal(true).optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),

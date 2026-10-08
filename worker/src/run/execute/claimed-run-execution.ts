@@ -136,6 +136,7 @@ export const executeClaimedRun = async (
       return budgetBlockedProbe()
     },
     ...runArmToolIds(setup),
+    explicitGoalIntent: setup.explicitGoalIntent,
     inference,
     isHandoffTurn: handoffLocator !== null,
     initialMessages,

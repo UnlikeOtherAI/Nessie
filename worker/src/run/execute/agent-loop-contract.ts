@@ -30,6 +30,7 @@ export type RunExecutionAgentLoopInput = {
     /** Explicit lease takeover of this physical run, with no crash snapshot. */
     recoverDurableView?: boolean
     executorToolset: ExecutorToolset
+    explicitGoalIntent: boolean
     /**
      * D3 identity-tool admission, resolved once at run setup. Empty for every
      * ordinary run; a non-empty set means a DM-homed global agent on its own
