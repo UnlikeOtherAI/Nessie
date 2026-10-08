@@ -254,6 +254,7 @@
   "back": "Atrás",
   "next": "Siguiente",
   "done": "Listo",
+  "applicationSubmissionInProgress": "Enviando tu solicitud",
   "applicationSubmitted": "Solicitud enviada",
   "individualNumberCharge": "Cada número de teléfono se cobra por separado cada mes. El uso de SMS se cobra aparte.",
   "monthlyFinalPrice": "{{currency}} {{price}} por número / mes.",

@@ -79,6 +79,17 @@ export const createSmsApi = () => {
       return { ...state, numbers: state.numbers.map((row) => ({ ...row,
         agentId: null, agentName: null, automaticReplies: false })) }
     }
+    if (resource === 'operations') {
+      const application = state.applications.find((row) => row.operation?.id === id)
+      if (!application) throw error('Operation unavailable.', 404)
+      if (operation === 'reconcile') application.operation.state = 'pending'
+      else if (operation === 'resume' && application.operation.state === 'pending') {
+        application.operation = null
+        application.status = 'pending'
+      } else throw error('Check the operation before continuing.', 409)
+      application.revision += 1
+      return { id: application.id }
+    }
     if (resource === 'applications') {
       if (!id) {
         const country = eligibility(undefined, []).find((row) => row.country === body.country)
@@ -104,7 +115,7 @@ export const createSmsApi = () => {
       }
       if (operation === 'documents') {
         requireRevision(application, body)
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!['draft', 'rejected'].includes(application.status)) throw error('This application is already submitted.', 409)
         if (!application.requirements.some((row) => row.documentTypes.some((type) => type.value === body.kind) && row.type === 'document')) {
           throw error('This document is not required by the application.')
         }
@@ -168,18 +179,19 @@ export const createSmsApi = () => {
         application.verification = { ...application.verification, state: 'waiting', url, expiresAt,
           qrImage: await QRCode.toDataURL(url, { margin: 4, width: 240 }) }
       } else if (operation === 'save' || operation === 'draft') {
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) {
+        if (!['draft', 'rejected'].includes(application.status)) {
           throw error('This application is already submitted.', 409)
         }
         const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)
+        if (body.contactEmail !== undefined) application.contactEmail = body.contactEmail
         if (business.provisional) Object.assign(business, { name: body.fields.businessName ?? '',
           country: body.fields.businessCountry ?? '', registration: body.fields.registrationNumber ?? '',
           address: body.fields.businessAddress ?? '', representative: body.fields.representative ?? '',
           website: body.fields.website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
-        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!['draft', 'rejected'].includes(application.status)) throw error('This application is already submitted.', 409)
         if (!body.contactEmail || !body.idempotencyKey) throw error('An application contact and submission reference are required.')
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
@@ -238,6 +250,12 @@ export const createSmsApi = () => {
         application.requirements.find((row) => row.key === 'identity').documentTypes[0].fields = [
           { key: 'document_number', label: 'Identity document number', hint: '', required: true, type: 'text' },
         ]
+      }
+      if (scenario === 'submission') {
+        const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
+        application.status = 'draft'
+        application.contactEmail = 'review@example.com'
+        application.operation = { id: randomUUID(), kind: 'submission', state: 'uncertain' }
       }
       if (scenario === 'empty' || scenario === 'single') {
         state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === '5cc81f55-3405-45e7-8685-112fe460ffff')

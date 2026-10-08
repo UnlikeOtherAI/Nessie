@@ -130,15 +130,19 @@ Browser runtime errors and provider requests were both zero. Evidence is in
 `C:/Users/ondre/.nessie/testing/sms-country-first/quote-consent` on Minis.
 The Turbo admin unit gate passed 2,365 tests with no failures or skips, with
 `DATABASE_URL` exported. Admin typecheck passed at `3adcfd1ea` (11 tasks).
-Later contact-email and expiry-copy changes await their rendered check; the
-actual API browser runner is separate and has not yet run.
+At `6da776310`, the full mock runner passed all 17 assertion groups with zero
+browser errors and zero provider requests. Its 65 screenshots are in
+`C:/Users/ondre/.nessie/testing/sms-country-first/document-final` on Minis.
+This includes contact email, expired approvals, fixed-footer price consent and
+metadata-only evidence creation. Admin typecheck passed all 11 tasks at that
+revision. The actual API browser runner is separate and has not yet run.
 
 The next Opus review inspected all 58 screenshots from that gate. Adopted
 findings: keep price consent in the fixed wizard footer, include its final
 monthly amount, hide consent when no current quote exists, capture changed
 prices and address creation, distinguish existing evidence from adding a new
-document, and keep destination checkbox labels constant. These changes await
-the next rendered pass. Provider documentation also established that evidence
+document, and keep destination checkbox labels constant. Those changes passed
+the `6da776310` rendered run. Provider documentation also established that evidence
 files are not universally required; the form now accepts metadata with an
 optional file and leaves acceptance to provider evaluation.
 
@@ -151,3 +155,11 @@ an authoritative quote surface not yet exposed by billing. The current visible
 application tabs are conditional rather than a promised total number of steps.
 The submitted form remains readable through Back, which does not reopen it for
 editing. Status explanations and incomplete screenshots remain review work.
+
+The backend-integrated application now persists a separate contact email when
+Save draft is used on the review screen. An interrupted submission displays its
+saved operation instead of editable fields or another Submit button. An
+uncertain outcome offers Check status; a safely resumable saved step offers
+Continue. The durable mock runner covers reload and recovery at both widths;
+these new assertions await execution. Actual API recovery remains a separate
+provider-adapter/database assertion, not something the mock can establish.

@@ -84,7 +84,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
           <p>{t('notFound')}</p><WizardActions onBack={() => setStep('country')}>{null}</WizardActions>
         </>}
         {application && business && <>
-          <ApplicationStep application={application} business={business} step={step} onStep={setStep} onDone={onClose}
+          <ApplicationStep key={application.id} application={application} business={business} step={step} onStep={setStep} onDone={onClose}
             onBack={step === 'requirements' ? previousBusiness : () => setStep(step === 'verification'
               || application.verification.state === 'not-required' ? 'requirements' : 'verification')} />
           {application.status === 'approved' && <div hidden={step !== 'chooseNumber'}>
