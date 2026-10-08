@@ -51,7 +51,8 @@ export const smsMonthlyCost = async (context: SmsProviderContext, country: strin
 /** Keep each carrier/type separate. No implicit domestic or international flat rate. */
 export const smsMessageCosts = async (context: SmsProviderContext, country: string): Promise<SmsProviderCost[]> => {
   SmsCountryCode.parse(country)
-  const parsed = messagePrices.safeParse(await smsProviderRequest(context, 'pricing', `/v1/Messaging/Countries/${country}`))
+  const parsed = messagePrices.safeParse(await smsProviderRequest(context, 'pricing',
+    `/v1/Messaging/Countries/${country}`))
   if (!parsed.success || parsed.data.iso_country !== country || !parsed.data.price_unit) {
     throw new SmsProviderError('QUOTE_UNAVAILABLE')
   }
@@ -77,7 +78,8 @@ export const smsCustomerQuotes = async (input: {
   organizationId: string; country: string; provider: SmsProviderContext; authority: SmsQuoteAuthority | null
 }): Promise<SmsFinalQuote[]> => {
   if (!input.authority) throw new SmsProviderError('QUOTE_AUTHORITY_UNAVAILABLE')
-  const costs = await Promise.all([smsMonthlyCost(input.provider, input.country), smsMessageCosts(input.provider, input.country)])
+  const costs = await Promise.all([smsMonthlyCost(input.provider, input.country), smsMessageCosts(
+    input.provider, input.country)])
   const quotes = await input.authority.quote({ organizationId: input.organizationId, costs: [costs[0], ...costs[1]] })
   return quotes.map((quote) => {
     const parsed = SmsFinalQuoteSchema.parse(quote)

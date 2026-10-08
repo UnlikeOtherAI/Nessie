@@ -8,7 +8,8 @@ import { smsCreateMessagingService, smsFindMessagingService, smsAddServiceNumber
   smsUpdateService, smsReadMessagingService } from './sms-provider-messaging.js'
 import { requireSmsAcquisitionApproval } from './sms-number-acquisition.js'
 
-const Input = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(), idempotencyKey: z.string().uuid() }).strict()
+const Input = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(),
+  idempotencyKey: z.string().uuid() }).strict()
 const inboundUrl = (deps: SmsDomainDeps, allocationId: string) => `${deps.publicInboundUrl}?allocation=${allocationId}`
 export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Input>) => {
   const input = Input.parse(raw)
@@ -21,11 +22,13 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const prior = await tx.smsOperation.findUnique({ where: {
       organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } } })
     if (prior) {
-      if (prior.kind !== 'routing' || stableStringify(prior.input) !== stableStringify(input)) throw new SmsDomainError('OPERATION_KEY_REUSED')
+      if (prior.kind !== 'routing' || stableStringify(prior.input) !== stableStringify(
+        input)) throw new SmsDomainError('OPERATION_KEY_REUSED')
       return { operation: prior, execute: false, number, allocation: null }
     }
     const current = await ownSmsNumber(tx, actor, input.numberId)
-    if (current.revision !== input.revision || !current.providerSid || ['released', 'suspended', 'unacquired'].includes(current.status)) {
+    if (current.revision !== input.revision || !current.providerSid || ['released', 'suspended',
+      'unacquired'].includes(current.status)) {
       throw new SmsDomainError('NUMBER_UNAVAILABLE')
     }
     if (await tx.smsOperation.count({ where: { numberId: current.id, kind: 'routing',
@@ -33,7 +36,8 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: current.id, endedAt: null } })
     if (!allocation) throw new SmsDomainError('TEAM_REQUIRED')
     const operation = await tx.smsOperation.create({ data: { organizationId: actor.organizationId,
-      actorUserId: actor.userId, numberId: current.id, key: input.idempotencyKey, kind: 'routing', state: 'dispatching', input } })
+      actorUserId: actor.userId, numberId: current.id, key: input.idempotencyKey, kind: 'routing',
+        state: 'dispatching', input } })
     await tx.smsNumber.update({ where: { id: current.id }, data: { routingReady: false, status: 'setup' } })
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
     return { operation, execute: true, number: current, allocation }
@@ -93,7 +97,8 @@ export const resumeSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActo
   const service = await smsReadMessagingService(deps.provider, serviceSid)
   if (!service.use_inbound_webhook_on_number || service.smart_encoding !== number.smartEncoding
     || service.validity_period !== number.validityPeriod) {
-    await smsUpdateService(deps.provider, serviceSid, { smartEncoding: number.smartEncoding, validityPeriod: number.validityPeriod })
+    await smsUpdateService(deps.provider, serviceSid, { smartEncoding: number.smartEncoding,
+      validityPeriod: number.validityPeriod })
   }
   const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
   if (routing.sms_url !== inboundUrl(deps, allocation.id) || routing.sms_method !== 'POST') {
@@ -121,7 +126,8 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   const membership = await smsReadServiceMembership(deps.provider, serviceSid, number.providerSid)
   const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
   if (membership.phone_number !== number.number || routing.phone_number !== number.number
-    || routing.sms_url !== inboundUrl(deps, allocation.id) || routing.sms_method !== 'POST') throw new SmsDomainError('ROUTING_UNCERTAIN')
+    || routing.sms_url !== inboundUrl(deps, allocation.id) ||
+      routing.sms_method !== 'POST') throw new SmsDomainError('ROUTING_UNCERTAIN')
   await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
   const registrationReady = await deps.verifySenderReadiness?.({ numberId: number.id, country: number.country,
     providerSid: number.providerSid, serviceSid }) ?? false

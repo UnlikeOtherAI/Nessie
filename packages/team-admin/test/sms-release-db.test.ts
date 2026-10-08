@@ -11,7 +11,8 @@ const barrier = () => {
   const promise = new Promise<void>((done) => { resolve = done })
   return { promise, resolve }
 }
-test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a released number', { timeout: 30000 }, async () => withSmsNumber(async (f) => {
+test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a released number',
+  { timeout: 30000 }, async () => withSmsNumber(async (f) => {
   const deleting = barrier(), finishDelete = barrier(), reading = barrier(), finishRead = barrier()
   f.deps.provider.fetchImpl = async (_url, init) => {
     if (init?.method === 'DELETE') {
@@ -22,7 +23,8 @@ test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a r
     return new Response(JSON.stringify({ sid: f.number.providerSid, account_sid: f.number.accountSid,
       phone_number: f.number.number }))
   }
-  const releasing = releaseSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0, idempotencyKey: randomUUID() })
+  const releasing = releaseSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+    idempotencyKey: randomUUID() })
   await deleting.promise
   const suspended = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })
   assert.equal(suspended.status, 'suspended')

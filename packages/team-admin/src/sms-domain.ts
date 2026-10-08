@@ -38,7 +38,8 @@ export const smsAudit = (tx: Prisma.TransactionClient, actor: SmsActor, action: 
     outcome: 'success', requestId: randomUUID() })
 
 /** Product permission and revocation are checked inside the mutation, not only by routes. */
-export const requireSmsAdmin = async (_client: PrismaClient | Prisma.TransactionClient, actor: SmsActor): Promise<void> => {
+export const requireSmsAdmin = async (_client: PrismaClient | Prisma.TransactionClient,
+  actor: SmsActor): Promise<void> => {
   const status = await actor.authorizeAdministration()
   if (status === 'unavailable') throw new SmsDomainError('AUTHORITY_UNAVAILABLE', 503)
   if (status !== 'allowed') throw new SmsDomainError('FORBIDDEN', 403)
@@ -47,7 +48,8 @@ export const requireSmsAdmin = async (_client: PrismaClient | Prisma.Transaction
 export const lockSmsNumber = (tx: Prisma.TransactionClient, numberId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-number:${numberId}`}))`
 
-export const ownSmsApplication = async (client: PrismaClient | Prisma.TransactionClient, actor: SmsActor, id: string) => {
+export const ownSmsApplication = async (client: PrismaClient | Prisma.TransactionClient, actor: SmsActor,
+  id: string) => {
   const application = await client.smsApplication.findFirst({
     where: { id, business: { organizationId: actor.organizationId, archived: false } },
     include: { business: { include: { documents: true } } },

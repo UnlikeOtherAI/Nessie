@@ -56,12 +56,14 @@ export const smsCreateMessagingService = async (context: SmsProviderContext, inp
   return result.sid
 }
 
-export const smsAddServiceNumber = async (context: SmsProviderContext, serviceSid: string, numberSid: string): Promise<void> => {
+export const smsAddServiceNumber = async (context: SmsProviderContext, serviceSid: string,
+  numberSid: string): Promise<void> => {
   const result = parseSmsMutation(z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'), account_sid: smsSid('AC') }),
     await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers`, {
     method: 'POST', fields: { PhoneNumberSid: smsSid('PN').parse(numberSid) },
   }))
-  if (result.sid !== numberSid || result.service_sid !== serviceSid || result.account_sid !== context.config.accountSid) {
+  if (result.sid !== numberSid || result.service_sid !== serviceSid ||
+    result.account_sid !== context.config.accountSid) {
     throw new SmsProviderError('RECEIPT_MISMATCH', true)
   }
 }
@@ -84,10 +86,12 @@ export const smsFindMessagingService = async (context: SmsProviderContext, marke
   const result = z.object({ services: z.array(Service), meta: z.object({ next_page_url: z.string().nullable() }) })
     .parse(await smsProviderRequest(context, 'messaging', '/v1/Services?PageSize=100'))
   if (result.meta.next_page_url) throw new SmsProviderError('SERVICES_INCOMPLETE')
-  return result.services.filter((item) => item.account_sid === context.config.accountSid && item.friendly_name === marker)
+  return result.services.filter((item) => item.account_sid === context.config.accountSid &&
+    item.friendly_name === marker)
 }
 export const smsReadServiceMembership = async (context: SmsProviderContext, serviceSid: string, numberSid: string) => {
-  const value = z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'), account_sid: smsSid('AC'), phone_number: SmsE164 })
+  const value = z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'), account_sid: smsSid('AC'),
+    phone_number: SmsE164 })
     .parse(await smsProviderRequest(context, 'messaging',
       `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers/${smsSid('PN').parse(numberSid)}`))
   if (value.sid !== numberSid || value.service_sid !== serviceSid || value.account_sid !== context.config.accountSid) {
@@ -97,7 +101,9 @@ export const smsReadServiceMembership = async (context: SmsProviderContext, serv
 }
 
 export const smsReadMessagingService = async (context: SmsProviderContext, sid: string) => {
-  const result = Service.parse(await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(sid)}`))
-  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH')
+  const result = Service.parse(await smsProviderRequest(context, 'messaging',
+    `/v1/Services/${smsSid('MG').parse(sid)}`))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH')
   return result
 }
