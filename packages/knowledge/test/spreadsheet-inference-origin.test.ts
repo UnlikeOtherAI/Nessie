@@ -132,7 +132,9 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
     const stagedHead = await seed.prisma.spreadsheetHead.findUniqueOrThrow({
       where: { pageId: staged.page.id },
     })
-    assert.equal(readSpreadsheetInferenceOrigin(stagedHead.inferenceOrigin, staged.page, 0)?.userId,
+    assert.equal(readSpreadsheetInferenceOrigin(stagedHead.inferenceOrigin, {
+      organizationId: staged.page.organizationId, teamId: staged.page.teamId ?? null,
+    }, 0)?.userId,
       seed.userId)
     await completeSpreadsheetImport(service, {
       organizationId: seed.organizationId,
@@ -145,7 +147,9 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
     const importedHead = await seed.prisma.spreadsheetHead.findUniqueOrThrow({
       where: { pageId: staged.page.id },
     })
-    assert.equal(readSpreadsheetInferenceOrigin(importedHead.inferenceOrigin, staged.page, 1)?.userId,
+    assert.equal(readSpreadsheetInferenceOrigin(importedHead.inferenceOrigin, {
+      organizationId: staged.page.organizationId, teamId: staged.page.teamId ?? null,
+    }, 1)?.userId,
       seed.userId)
     assert.deepEqual(captured.at(-1), saved)
 

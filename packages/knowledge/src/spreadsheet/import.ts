@@ -183,7 +183,9 @@ export const stageSpreadsheetImport = async (
         organizationId: input.organizationId,
         workbook,
         inferenceOrigin: captureSpreadsheetInferenceOrigin({
-          attribution: input.attribution, actor: input.actor, page, seq: 0,
+          attribution: input.attribution, actor: input.actor,
+          page: { organizationId: page.organizationId, teamId: page.teamId ?? null },
+          seq: 0,
         }),
       }),
     )
