@@ -64,6 +64,9 @@ The member notice directs a service administrator to the configured provider
 connection. This code does not establish why the key is unavailable and never
 means the person's UOA credits are exhausted. A provider's own untyped 503
 keeps the ordinary bounded transient retry.
+Run the focused connector and worker regression with `DATABASE_URL` exported:
+`pnpm exec turbo run test:provider-admission --filter=@nessie/runtime
+--filter=@nessie/worker --concurrency=1`.
 
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables
