@@ -13,7 +13,7 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   delete process.env.UOA_DOMAIN
   delete process.env.UOA_CONFIG_URL
   const s = await seedTicketPublication()
-  const outsider = await s.prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  const outsider = await s.prisma.user.create({ data: { displayName: 'Visitor', email: `${randomUUID()}@example.test` } })
   await s.prisma.organizationMember.create({ data: { organizationId: s.org.id, userId: outsider.id } })
   let userId = s.user.id
   const app = Fastify({ logger: false })
