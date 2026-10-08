@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord, liveEntitlementsMatchReader,
+  type LiveEntitlements } from '@nessie/runtime'
 import { isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
 import {
   buildDisclosureReadableThreadWhere,
@@ -70,9 +71,13 @@ export const canAccessMessageAttachment = async (
     /** The selected team: a public channel is public within its own team. */
     teamId: string
     userId: string
+    /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
+  if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
+    input.organizationId, input.userId, input.teamId)) return false
   const message = await prisma.message.findFirst({
     where: {
       id: input.messageId,
@@ -98,6 +103,7 @@ export const canAccessMessageAttachment = async (
     agentId: message.agentId, basis: message.basisScopes, channelId: message.thread.channel.id,
     disclosureSources: message.disclosureSources, messageId: message.id,
     organizationId: input.organizationId, uoaIdentity: input.uoaIdentity, userId: input.userId,
+    liveEntitlements: input.liveEntitlements,
   })) return false
   if (message.thread.channel.dashboardId) return canReadDashboardConversation(prisma, {
     ...input, dashboardId: message.thread.channel.dashboardId,
@@ -180,6 +186,7 @@ type ExecutorImageReader = {
   organizationId: string
   /** The selected team: a run in another team's conversation shows nothing here. */
   teamId: string
+  liveEntitlements?: LiveEntitlements
   uoaIdentity: UoaSessionIdentity | undefined
   userId: string
 }
@@ -194,6 +201,8 @@ export const canReadRunExecutorImages = async (
   prisma: PrismaClient,
   input: ExecutorImageReader & { runId: string },
 ): Promise<boolean> => {
+  if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
+    input.organizationId, input.userId, input.teamId)) return false
   const inConversation = await prisma.run.findFirst({
     where: {
       id: input.runId,
@@ -209,6 +218,7 @@ export const canReadRunExecutorImages = async (
   return canUserReadRunDerivedRecord(prisma, {
     organizationId: input.organizationId,
     runId: input.runId,
+    liveEntitlements: input.liveEntitlements,
     uoaIdentity: input.uoaIdentity,
     userId: input.userId,
   })
@@ -251,10 +261,14 @@ export const canAccessAttachment = async (
     /** From the verified request when the caller has it; otherwise read from the membership. */
     isOrganizationAdmin?: boolean
     /** The request's UOA assertion, for the disclosure checks; absent without an IdP. */
+    /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
+  if (input.liveEntitlements && !liveEntitlementsMatchReader(input.liveEntitlements,
+    input.organizationId, input.userId, input.teamId)) return false
   // Before every other arm, and answering alone: an executor command's image
   // is never re-linked, and its uploader must not read it past the run's own
   // disclosure.
@@ -263,6 +277,7 @@ export const canAccessAttachment = async (
       executorCommandId: attachment.executorCommandId,
       organizationId: input.organizationId,
       teamId: input.teamId,
+      liveEntitlements: input.liveEntitlements,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
     })
@@ -272,6 +287,7 @@ export const canAccessAttachment = async (
   if (attachment.messageId) {
     return canAccessMessageAttachment(prisma, {
       messageId: attachment.messageId,
+      liveEntitlements: input.liveEntitlements,
       uoaIdentity: input.uoaIdentity,
       organizationId: input.organizationId,
       teamId: input.teamId,

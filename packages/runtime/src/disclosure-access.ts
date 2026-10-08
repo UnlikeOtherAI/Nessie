@@ -3,6 +3,7 @@ import {
   type BasisScopeRow,
   type DisclosureViewer,
 } from './disclosure-predicate.js'
+import type { LiveEntitlements } from './uoa-live-entitlements.js'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
@@ -467,6 +468,8 @@ export const canUserReadDisclosureBasis = async (
     organizationId: string
     /** Only queue delivery may revalidate its stored, scoped product link. */
     allowStoredUoaIdentity?: boolean
+    /** Fresh server-resolved reader proof; never a client or model assertion. */
+    liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
     userId: string
   },
@@ -474,6 +477,7 @@ export const canUserReadDisclosureBasis = async (
   // The reader is judged in the team of the room the reply is in.
   const viewer = await resolveDisclosureViewer(prisma, input.organizationId, input.userId, {
     allowStoredUoaIdentity: input.allowStoredUoaIdentity,
+    liveEntitlements: input.liveEntitlements,
     teamId: await resolveChannelOwningTeamId(prisma, {
       channelId: input.channelId,
       organizationId: input.organizationId,
