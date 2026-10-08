@@ -1,3 +1,4 @@
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
 import type { ProjectTaskRecord } from '@nessie/team-admin'
@@ -49,6 +50,9 @@ export const ticketProjectIdFor = (
   projectId: string | undefined,
 ): string => {
   if (projectId) return projectId
+  if (isTicketWorkRun(context.actorContext) && context.actorContext.actionContext.projectId) {
+    return context.actorContext.actionContext.projectId
+  }
   if (context.agentKind === 'shared' && context.channel.projectId) return context.channel.projectId
   throw new Error(
     context.agentKind === 'shared'
@@ -62,6 +66,11 @@ export const projectFor = async (
   member: TicketMember,
   projectId: string,
 ): Promise<void> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork) {
+    if (privateWork.projectId !== projectId) throw new Error('This work is limited to its assigned ticket project.')
+    return
+  }
   if (context.agentKind === 'shared' && context.channel.projectId !== projectId) {
     throw new Error(
       'This agent may work only on the project that owns this channel. '
@@ -124,6 +133,8 @@ export const projectTicketFor = async (
   member: TicketMember,
   ticketId: string,
 ): Promise<ProjectTaskRecord> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork && privateWork.taskId !== ticketId) throw new Error('This work is limited to its assigned ticket.')
   const ticket = await getProjectTask(context.prisma, ticketId, member.organizationId)
   if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
     throw new Error('Ticket not found. Resolve it with ticket_list first.')

@@ -1,5 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
+import { resolvePrivateTicketBoardAuthority } from '@nessie/runtime'
 import {
   TicketChangedStoredConfigSchema,
   TicketChangedTriggerConfigSchema,
@@ -238,8 +239,30 @@ export const resolveTicketChangedTrigger = async (
   if (refusals.length > 0 || !parsed.success) throw new TriggerConfigRefusalError(refusals)
   const config = parsed.data
 
-  const channel = await resolveChannel(tx, input)
-  const board = await resolveBoard(tx, input.agent.organizationId, channel, config.boardId)
+  const privateAgent = await tx.agent.findFirst({
+    where: { id: input.agent.id, organizationId: input.agent.organizationId, visibility: 'private' },
+    select: { id: true },
+  })
+  const privateScope = privateAgent ? await (async () => {
+    if (!config.onAssignment || config.pickup) return refuse('onAssignment',
+      'private ticket work starts only from an explicit assignment; enable onAssignment and omit pickup')
+    if (!config.boardId) return refuse('boardId', 'a private ticket worker needs an explicit board')
+    if (!input.targetChannelId) return refuse('targetChannelId', 'choose this private agent\'s owner home')
+    const authority = await resolvePrivateTicketBoardAuthority(tx, {
+      organizationId: input.agent.organizationId, agentId: input.agent.id,
+      boardId: config.boardId, targetChannelId: input.targetChannelId,
+    })
+    if (!authority) return refuse('targetChannelId',
+      'private ticket work needs the canonical owner home and live owner access to this board and team')
+    return {
+      board: await tx.board.findUniqueOrThrow({ where: { id: authority.boardId }, select: boardSelect }),
+      channel: { id: authority.channelId, projectId: authority.projectId },
+    }
+  })() : null
+  const ordinaryChannel = privateScope ? null : await resolveChannel(tx, input)
+  const channel = privateScope?.channel ?? ordinaryChannel!
+  const board = privateScope ? privateScope.board
+    : await resolveBoard(tx, input.agent.organizationId, ordinaryChannel!, config.boardId)
   if (config.typeIds.length > 0) {
     const types = await tx.taskType.findMany({
       where: { id: { in: config.typeIds }, boardId: board.id }, select: { id: true },

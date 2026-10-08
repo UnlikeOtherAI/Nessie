@@ -1,5 +1,6 @@
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  resolvePrivateTicketWorkAuthority,
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
@@ -90,6 +91,21 @@ export const authorizeToolExecution = async (
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
+
+  if (context.agent.visibility === 'private' && baseActorContext.actionContext.purpose === 'ticket.work') {
+    const run = await prisma.run.findUnique({ where: { id: context.run.id },
+      select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
+    const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
+      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+      threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
+    })
+    if (!authority || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
+      || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
+      const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
+      await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'private_ticket_work' }, 'ticket_work_standing')
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
+    }
+  }
 
   // The email lifecycle tools are a credential boundary, so their arguments are
   // narrowed before anything downstream can make them durable: `args` is what
@@ -201,6 +217,7 @@ export const authorizeToolExecution = async (
     toolName,
     auth.allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
+  resolvePrivateTicketWorkAuthority,
     toolPolicy,
     auth.parentAgentId,
     auth.agentKind,

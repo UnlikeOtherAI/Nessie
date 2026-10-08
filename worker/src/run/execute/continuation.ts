@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { exponentialBackoffMs } from '@nessie/runtime'
+import { resolvePrivateTicketWorkAuthority, exponentialBackoffMs } from '@nessie/runtime'
 import { inheritRunContextFields, runContinuationContextSelect } from '@nessie/team-admin'
 import {
   parseAgentId,
@@ -114,6 +114,16 @@ export const startAutoContinuation = async (
 
     const prior = await tx.run.findUniqueOrThrow({ where: { id: stoppedRun.id },
       select: { ...runContinuationContextSelect, goalOwnerId: true, goalOwnerKind: true } })
+    if (prior.ticketWorkId) {
+      const agent = await tx.agent.findUnique({ where: { id: stoppedRun.agentId }, select: { visibility: true } })
+      if (agent?.visibility === 'private') {
+        const work = await tx.agentTicketWork.findUnique({ where: { id: prior.ticketWorkId }, select: { taskId: true } })
+        if (!work || !await resolvePrivateTicketWorkAuthority(tx, {
+          organizationId: stoppedRun.organizationId, agentId: stoppedRun.agentId, runId: stoppedRun.id,
+          threadId: stoppedRun.threadId, ticketWorkId: prior.ticketWorkId, taskId: work.taskId, mode: 'resume',
+        })) return null
+      }
+    }
     if (prior.goalOwnerId && prior.goalOwnerKind) return null // The existing Goal dispatcher owns this checkpoint.
     const run = await tx.run.create({
       data: {
