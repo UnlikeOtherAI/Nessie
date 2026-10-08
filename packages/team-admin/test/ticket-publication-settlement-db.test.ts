@@ -17,6 +17,12 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
   dbTest(`an expired unknown post permits ${change} without reposting, deleting evidence or releasing private copies`, async t => {
     const s = await seedApproved(true)
+    if (change === 'reconfigure') {
+      // This case requests an organisation-admin configuration change across all three projects.
+      // Match the stored native fixture standing to the viewer, rather than bypassing live authority.
+      await s.prisma.organizationMember.update({ where: { organizationId_userId: {
+        organizationId: s.org.id, userId: s.user.id } }, data: { role: 'admin' } })
+    }
     let releaseResponse!: () => void
     let signalPosted!: () => void
     const response = new Promise<void>(resolve => { releaseResponse = resolve })
