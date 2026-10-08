@@ -276,6 +276,7 @@
   "selectAddress": "Vyberte ověřenou firemní adresu",
   "addBusinessAddress": "Přidat firemní adresu",
   "saveAddress": "Uložit adresu",
+  "operationReady": "Nastavení bylo přerušeno. Pokračujte od posledního uloženého kroku.",
   "operationPending": "Poskytovatel zatím nepotvrdil výsledek. Před dalším pokusem zkontrolujte stav.",
   "operationFailed": "Poskytovatel akci nedokončil. Před pokračováním zkontrolujte výsledek.",
   "continueSetup": "Pokračovat v nastavení",

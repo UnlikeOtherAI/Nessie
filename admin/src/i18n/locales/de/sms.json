@@ -276,6 +276,7 @@
   "selectAddress": "Verifizierte Geschäftsadresse auswählen",
   "addBusinessAddress": "Geschäftsadresse hinzufügen",
   "saveAddress": "Adresse speichern",
+  "operationReady": "Die Einrichtung wurde unterbrochen. Fahren Sie beim letzten gespeicherten Schritt fort.",
   "operationPending": "Der Anbieter hat das Ergebnis noch nicht bestätigt. Prüfen Sie den Status vor einem erneuten Versuch.",
   "operationFailed": "Der Anbieter konnte die Aktion nicht abschließen. Prüfen Sie das Ergebnis, bevor Sie fortfahren.",
   "continueSetup": "Einrichtung fortsetzen",

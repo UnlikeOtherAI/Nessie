@@ -276,6 +276,7 @@
   "selectAddress": "Sélectionner une adresse professionnelle vérifiée",
   "addBusinessAddress": "Ajouter une adresse professionnelle",
   "saveAddress": "Enregistrer l’adresse",
+  "operationReady": "La configuration a été interrompue. Reprenez à la dernière étape enregistrée.",
   "operationPending": "Le fournisseur n’a pas encore confirmé le résultat. Vérifiez son statut avant de réessayer.",
   "operationFailed": "Le fournisseur n’a pas pu terminer cette action. Vérifiez le résultat avant de continuer.",
   "continueSetup": "Continuer la configuration",
