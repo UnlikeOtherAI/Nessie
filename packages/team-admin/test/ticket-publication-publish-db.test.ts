@@ -245,3 +245,27 @@ dbTest('removing a confirmed publication destination settles without recreating 
   assert.equal(await hasUnsettledTicketPublications(s.prisma, { organizationId: s.org.id, taskIds: [s.task.id] }), false)
   assert.deepEqual(s.calls, ['upload', 'comment'])
 })
+
+dbTest('a confirmed provider comment cannot overwrite another ticket through its external identifier', async t => {
+  const s = await seedApproved()
+  t.after(s.cleanup)
+  const other = await s.prisma.task.create({ data: { organizationId: s.org.id,
+    projectId: s.project.id, boardId: s.board.id, title: 'Another ticket', purpose: 'Test' } })
+  const post = s.adapter.createComment
+  s.adapter.createComment = async (...args) => {
+    const echo = await post(...args)
+    await s.prisma.taskComment.create({ data: { organizationId: s.org.id, taskId: other.id,
+      sourceId: s.source.id, externalId: echo.externalId, body: 'Another ticket comment' } })
+    return echo
+  }
+  await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps), /posted to Linear/)
+  await assert.rejects(reconcilePostedTicketPublication(s.prisma, s.files, {
+    publicationId: s.draft.publicationId, organizationId: s.org.id, teamId: s.team.id }))
+  const existing = await s.prisma.taskComment.findFirstOrThrow({ where: { taskId: other.id } })
+  assert.equal(existing.body, 'Another ticket comment')
+  assert.equal(existing.authorAgentId, null)
+  assert.equal(await s.prisma.taskComment.count({ where: { taskId: s.task.id } }), 0)
+  assert.equal((await s.prisma.attachment.findUniqueOrThrow({ where: {
+    id: s.draft.files[0]!.attachmentId } })).taskId, null)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+})
