@@ -18,6 +18,7 @@ try {
     page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html`)
     await page.getByRole('heading', { name: 'Saved preferences' }).waitFor().catch(async error => {
       await page.screenshot({ fullPage: true, path: resolve(evidence, `failed-${width}.png`) })

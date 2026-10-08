@@ -58,7 +58,7 @@ dbTest('explicit local preference review/correction/forget works with Remember d
   const forget = await d.call('POST', `/${nextId}/forget`)
   assert.equal(forget.statusCode, 200, forget.body)
   assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
-  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+  assert.equal((await d.call('GET', '?store=local')).statusCode, 404, 'revoked private home also revokes Agent access')
 }))
 
 dbTest('both-entitled sibling team, other requester and revoked original source cannot list/read/change local preferences', () => fixture(async (f, d) => {
