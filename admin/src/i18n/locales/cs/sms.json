@@ -242,5 +242,6 @@
   "back": "Zpět",
   "next": "Další",
   "done": "Hotovo",
-  "applicationSubmitted": "Žádost byla odeslána"
+  "applicationSubmitted": "Žádost byla odeslána",
+  "individualNumberCharge": "Každé telefonní číslo se účtuje samostatně každý měsíc. SMS se účtují navíc."
 }

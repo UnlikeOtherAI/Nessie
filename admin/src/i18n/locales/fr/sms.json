@@ -242,5 +242,6 @@
   "back": "Retour",
   "next": "Suivant",
   "done": "Terminé",
-  "applicationSubmitted": "Demande envoyée"
+  "applicationSubmitted": "Demande envoyée",
+  "individualNumberCharge": "Chaque numéro de téléphone est facturé séparément chaque mois. Les SMS sont facturés en supplément."
 }

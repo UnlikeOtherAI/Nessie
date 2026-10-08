@@ -42,6 +42,7 @@ export const NumberPurchase = ({ application, onBack, active = true }: {
         placeholder={t('nameExample')} onChange={(event) => setName(event.target.value)} /></FormField>
       <FormField label={t('description')}><Textarea value={description}
         onChange={(event) => setDescription(event.target.value)} /></FormField>
+      <p className="font-medium">{t('individualNumberCharge')}</p>
       <p>{t('pricing', { price: inventory.data?.monthlyPrice, currency: inventory.data?.currency,
         segment: inventory.data?.segmentPrice })}</p>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}

@@ -242,5 +242,6 @@
   "back": "Indietro",
   "next": "Avanti",
   "done": "Fine",
-  "applicationSubmitted": "Richiesta inviata"
+  "applicationSubmitted": "Richiesta inviata",
+  "individualNumberCharge": "Ogni numero di telefono viene addebitato separatamente ogni mese. Gli SMS comportano costi aggiuntivi."
 }
