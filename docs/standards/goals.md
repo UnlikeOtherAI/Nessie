@@ -35,6 +35,19 @@ and standing authority. Board review parking means waiting for review, while a
 user pause is a distinct suspension. Reopening a completed ticket is a new
 bounded assignment, never an implicit resurrection or reset of unfinished work.
 
+The Set goal composer action marks the exact authenticated human source
+message. An idempotent send retry retains that marker; reusing its send key
+with a different intent is refused. The worker checks the persisted message
+and physical Run, then offers the existing `create_goal` operation immediately.
+Before that tool binds the Run to a Goal, only catalogue inspection and
+`create_goal` can dispatch; other tools receive `GOAL_SETUP_REQUIRED` without
+an external effect or allowance reservation. Mixed pending-message drains and
+restart/continuation/delegation of an unbound marked source fail with a clear
+request to use Set goal again. A same-run crash replay keeps the gate, while a
+run already bound to its Goal resumes through the normal owner admission.
+Ordinary natural-language requests may still become goals through the model's
+existing tool path; a text heuristic never creates this marker.
+
 The accepted contract and runtime acceptance cases are in
 [the implementation plan](../plans/2026-10-07-goals-context-and-learning.md).
 Structural tests, rendered flows and real-model evaluations have separate proof

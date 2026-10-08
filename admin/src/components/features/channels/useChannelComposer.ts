@@ -15,7 +15,6 @@ import {
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
-import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
 import {
   composerAttachmentIdsMatch,
@@ -40,6 +39,7 @@ import {
   useSecretCapture,
 } from './useSecretCapture'
 import { useChannelComposerInvites } from './useChannelComposerInvites'
+import { useComposerOptimisticMessages } from './useComposerOptimisticMessages'
 
 interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
@@ -89,7 +89,8 @@ export const useChannelComposer = ({
   const message = draft.draft.text
   const setDraft = draft.setDraft
   const clearDraft = draft.clear
-  const [optimisticMessages, setOptimisticMessages] = useState<OptimisticMessage[]>([])
+  const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
+    activeChannel?.id, activeThreadId, threadMessages, currentUserId)
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
@@ -173,24 +174,7 @@ export const useChannelComposer = ({
         : { ...current, attachments: storable })
   }, [draftRevision, draftValue.attachments, setDraft, stagedAttachments])
 
-  // Remove optimistic bubbles once matching persisted messages arrive.
   useEffect(() => {
-    if (optimisticMessages.length === 0) return
-    const persistedContents = new Set(
-      threadMessages
-        .filter((m) => m.role === 'user' && m.userId === currentUserId)
-        .map((m) => m.content),
-    )
-    if ([...optimisticMessages].some((o) => persistedContents.has(o.content))) {
-      setOptimisticMessages((current) =>
-        current.filter((o) => !persistedContents.has(o.content) || o.status === 'failed'),
-      )
-    }
-  }, [threadMessages, optimisticMessages, currentUserId])
-
-  // Reset optimistic state when switching channels.
-  useEffect(() => {
-    setOptimisticMessages([])
     setSendError(null)
     setRequiresConfirmation(false)
     dismissSecretCapture()
