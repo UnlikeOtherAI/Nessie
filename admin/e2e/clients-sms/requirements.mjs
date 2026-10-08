@@ -1,0 +1,48 @@
+// Reviewed against Twilio's business/mobile guidelines on 2026-10-08.
+// Fixtures illustrate response-driven forms; they are not a production regulation catalogue.
+const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
+  key, label, hint, type, alternatives, required: true,
+})
+export const requirements = (country) => {
+  const common = [field('businessName', 'Legal business name'), field('businessAddress', 'Registered business address'),
+    field('registrationNumber', 'Business registration number'), field('representative', 'Authorised representative')]
+  if (country === 'GB') return [...common,
+    field('registrationAuthority', 'Registration authority'), field('website', 'Business website'),
+    field('representativePhone', 'Representative’s mobile number', 'A reachable mobile number, not a CPaaS number.'),
+    field('email', 'Representative’s work email', '', 'email'),
+    field('classification', 'Business classification', 'Direct customer or ISV / reseller.'),
+    field('assignToCustomers', 'Will numbers be assigned to end customers?', 'Required for an ISV / reseller.'),
+  ]
+  if (country === 'CZ') return [...common, field('representativeAddress', 'Representative’s address'),
+    field('registration', 'Business-register excerpt', 'Evidence of the registered business.', 'document', ['business-register-excerpt']),
+    field('identity', 'Representative’s identity', 'Government-issued ID or passport.', 'document', ['government-id', 'passport']),
+    field('authority', 'Authority to act for the business', 'Power of attorney or evidence of director / country-manager status.',
+      'document', ['power-of-attorney', 'director-evidence']),
+  ]
+  if (country === 'DE') return [...common,
+    field('email', 'Representative’s email', '', 'email'),
+    field('registration', 'German business evidence', 'Commercial-register excerpt, trade licence or tax notification.',
+      'document', ['commercial-register', 'trade-licence', 'tax-notification']),
+    field('address', 'German address evidence', 'The German address must match the official business evidence. No PO boxes.',
+      'document', ['commercial-register', 'trade-licence', 'tax-notification']),
+  ]
+  return []
+}
+
+export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
+  const application = applications.find((row) => row.businessId === business.id && row.country === country)
+  let state = country === 'DE' ? 'missing' : country === 'FR' ? 'unknown' : country === 'US' ? 'unavailable' : 'application'
+  let reason = country === 'DE' ? 'German mobile numbers require a German address and matching German business evidence.'
+    : country === 'FR' ? 'Current requirements have not been verified for this sample. Number creation is unavailable.'
+      : country === 'US' ? 'No SMS-capable mobile-number inventory in this sample. Local numbers are not substituted.'
+        : 'A registered business address outside this country is allowed. A separate country application is still required.'
+  if (application) {
+    state = application.status === 'approved' ? 'ready' : ['pending', 'reviewing'].includes(application.status)
+      ? 'pending' : application.status === 'draft' ? 'application' : 'action'
+    reason = state === 'ready' ? 'A matching approved business/mobile application is available for this country.'
+      : state === 'pending' ? 'An application already exists and is awaiting review.' : 'Continue the existing application.'
+  }
+  return { country, name: ({ GB: 'United Kingdom', CZ: 'Czechia', DE: 'Germany', FR: 'France', US: 'United States' })[country],
+    state, reason, source: 'https://www.twilio.com/en-us/guidelines/' + country.toLowerCase() + '/regulatory',
+    checkedAt: '2026-10-08', applicationId: application?.id ?? null, requirements: requirements(country) }
+})

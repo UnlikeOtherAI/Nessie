@@ -188,7 +188,9 @@
         "sessionDebug": "Depuración de sesión",
         "clientChannels": "Canales",
         "savedReplies": "Respuestas guardadas",
-        "customerRecords": "Fichas de clientes"
+        "customerRecords": "Fichas de clientes",
+        "ourBusinesses": "Our businesses",
+        "phoneNumbers": "Phone numbers"
       }
     }
   },

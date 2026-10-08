@@ -1,0 +1,104 @@
+import http from 'node:http'
+import { fileURLToPath } from 'node:url'
+import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
+import { createSmsApi } from './sms-api.mjs'
+import { createClientsFixture } from './comms.mjs'
+import { agentId, now, teamId } from './seed.mjs'
+
+/** A real HTTP boundary for the ordinary Admin; never forwards to the live API or Twilio. */
+export const startSmsMockServer = async ({ port, publicOrigin }) => {
+  const sms = createSmsApi()
+  const clients = createClientsFixture(sms)
+  const sessions = new Map()
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost')
+    const path = url.pathname
+    const json = (data, status = 200) => {
+      res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      res.end(JSON.stringify({ data }))
+    }
+    try {
+      let raw = ''
+      for await (const chunk of req) {
+        raw += chunk
+        if (raw.length > 64 * 1024) throw Object.assign(new Error('Mock request too large.'), { status: 413 })
+      }
+      const body = raw ? JSON.parse(raw) : {}
+      const cookie = /sms-review=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1]
+      const bearer = req.headers.authorization?.replace('Bearer ', '')
+      const session = sessions.get(bearer ?? cookie) ?? { teamId, role: 'owner' }
+      if (path === '/health') return json({ status: 'ok', mode: 'sms-ui-mock' })
+      if (path.startsWith('/api/sms-handoff/')) {
+        const id = sms.inquiry(path.split('/').at(-1), req.method === 'POST')
+        res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' })
+        res.end('<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">'
+          + '<title>Sample identity verification</title><body style="font:18px system-ui;max-width:32rem;margin:4rem auto;padding:1rem">'
+          + '<h1>Sample identity verification</h1><p>No documents, camera or personal information are collected.</p>'
+          + (req.method === 'POST' ? '<p>Sample check complete. Return to Nessie to continue.</p>'
+            : '<p>This simulates the handoff to a provider. It is not a Twilio verification.</p>'
+              + '<form method="post"><button style="padding:1rem">Complete sample verification</button></form>')
+          + '<p><a href="/admin/phone-numbers/applications/' + encodeURIComponent(id) + '?step=verification">Return to Nessie</a></p></body></html>')
+        return
+      }
+      if (path === '/__sms-review/control' && req.method === 'POST') {
+        // Test driver only. Bound to loopback; never included in production.
+        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
+          throw Object.assign(new Error('Local test driver only.'), { status: 403 })
+        }
+        if (body.reset) sms.reset()
+        if (body.failNext) sms.failNext(body.failNext)
+        if (body.applicationId) sms.providerEvent(body.applicationId, body.status)
+        if (body.role) session.role = body.role
+        return json({ calls: sms.calls })
+      }
+      const request = { url: () => 'http://localhost' + req.url, method: () => req.method,
+        postData: () => raw || null, postDataJSON: () => body, headers: () => req.headers }
+      const route = { fulfill: (options = {}) => {
+        res.writeHead(options.status ?? 200, { 'content-type': options.contentType ?? 'application/json',
+          'cache-control': 'no-store', ...options.headers }); res.end(options.body ?? '')
+      } }
+      const getMe = async () => {
+        let me
+        await clients.base.respond({ fulfill: (options) => { me = JSON.parse(options.body).data } },
+          { ...request, method: () => 'GET', url: () => 'http://localhost/api/auth/me' })
+        me.context.teamId = session.teamId
+        me.user.roleIds = [session.role]
+        me.user.superAdmin = false
+        return me
+      }
+      if (path === '/api/auth/refresh' || path === '/api/auth/context') {
+        if (body.teamId) {
+          if (!sms.state.teams.some((row) => row.id === body.teamId)) throw new Error('Unknown team.')
+          session.teamId = body.teamId
+        }
+        const token = bearer ?? cookie ?? crypto.randomUUID()
+        sessions.set(token, session)
+        res.setHeader('set-cookie', 'sms-review=' + token + '; Path=/; HttpOnly; SameSite=Lax')
+        return json({ token, me: await getMe() })
+      }
+      if (path === '/api/auth/me') return json(await getMe())
+      if (path === '/api/agents' || path === '/api/agents/all') return json(session.teamId === teamId ? [{
+        id: agentId, teamId, name: 'Alex · client assistant', role: 'Client support', status: 'idle', visibility: 'team',
+        lastActivityAt: now, todosEnabled: true, createdAt: now, updatedAt: now, channelIds: [],
+      }] : [])
+      if (path.startsWith('/api/agents/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+      if (path.startsWith('/api/sms/')) return json(await sms.handle({
+        path, method: req.method, body, ...session, origin: publicOrigin,
+      }))
+      if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
+        projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now })))
+      await clients.respond(route, request, session.teamId)
+    } catch (error) {
+      res.writeHead(error.status ?? 400, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      res.end(JSON.stringify({ error: { code: 'SMS_REVIEW', message: error.message } }))
+    }
+  })
+  await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve) })
+  return { server, sms }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const ports = resolveDevPorts()
+  await startSmsMockServer({ port: ports.api, publicOrigin: process.env.SMS_REVIEW_ORIGIN ?? 'http://localhost:' + ports.admin })
+  console.log('SMS mock API listening on loopback port ' + ports.api)
+}

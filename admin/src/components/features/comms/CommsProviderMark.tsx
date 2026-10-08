@@ -4,6 +4,7 @@ import type { CommsEndpoint } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { providerName } from './provider-names'
+import { Icon } from '../../primitives/icons'
 
 const BRAND_MARKS = { facebook: faFacebook, instagram: faInstagram, whatsapp: faWhatsapp } as const
 
@@ -35,7 +36,7 @@ export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
       <rect height="14" rx="2" width="18" x="3" y="5" />
       <path d="M4 7l8 6 8-6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  ) : (
+  ) : provider === 'sms' ? <Icon name="phone" size="sm" /> : (
     <FontAwesomeIcon
       aria-hidden="true"
       className="shrink-0 text-[color:var(--tx3)]"

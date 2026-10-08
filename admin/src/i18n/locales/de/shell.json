@@ -188,7 +188,9 @@
         "sessionDebug": "Sitzungsdiagnose",
         "clientChannels": "Kanäle",
         "savedReplies": "Gespeicherte Antworten",
-        "customerRecords": "Kundendaten"
+        "customerRecords": "Kundendaten",
+        "ourBusinesses": "Our businesses",
+        "phoneNumbers": "Phone numbers"
       }
     }
   },

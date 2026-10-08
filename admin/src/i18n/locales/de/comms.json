@@ -369,7 +369,8 @@
     "customer": {
       "facebook": "Facebook-Kunde",
       "instagram": "Instagram-Kunde"
-    }
+    },
+    "sms": "SMS"
   },
   "sort": {
     "label": "Unterhaltungen sortieren",
