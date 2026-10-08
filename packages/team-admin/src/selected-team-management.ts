@@ -45,4 +45,3 @@ export const resolveSelectedTeamManagement = async (
     return { teamId, canManageOrganization: org, canManageTeam: org || isAdminRole(teamRole?.role),
       isTeamMember: teamRole !== null }
   }
-
