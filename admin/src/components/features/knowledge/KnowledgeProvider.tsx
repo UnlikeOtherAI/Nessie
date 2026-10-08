@@ -235,7 +235,7 @@ export const KnowledgeProvider = ({
     spaces,
   ])
 
-  const documentRoute = useKnowledgeDocumentRoute(navigation, pages)
+  const documentRoute = useKnowledgeDocumentRoute(navigation, pages, pagesQuery.refetch)
 
   const pagesById = useMemo(() => {
     const map = new Map<string, KnowledgePageRecord>()
