@@ -1,6 +1,7 @@
 import { useEffect, type FocusEvent as ReactFocusEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
+import { knowledgeTableKit } from './knowledge-table'
 import { computeAnchor, type TextQuoteAnchor } from '@nessie/schemas'
 import {
   NoteHighlight,
@@ -40,6 +41,7 @@ export const RichTextContent = ({
     editorProps: { attributes: { class: 'kb-prose' } },
     extensions: [
       StarterKit.configure({ link: { openOnClick: true } }),
+      knowledgeTableKit,
       NoteHighlight.configure({ notes: notes ?? [] }),
       Wikilink,
       // Renders the real widget; the editor shows a chip instead.
