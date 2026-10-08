@@ -97,7 +97,11 @@ runDatabaseTest('a delayed partial target cannot overwrite or announce after fin
     prisma: {
       runDocumentSession: {
         ...prisma.runDocumentSession,
-        updateMany: async (args: Parameters<PrismaClient['runDocumentSession']['updateMany']>[0]) => { started(); await delayed; return prisma.runDocumentSession.updateMany(args) },
+        updateMany: async (args: Parameters<PrismaClient['runDocumentSession']['updateMany']>[0]) => {
+          started()
+          await delayed
+          return prisma.runDocumentSession.updateMany(args)
+        },
       },
     } as unknown as PrismaClient,
     publish: async (_event, data) => { events.push(data) },

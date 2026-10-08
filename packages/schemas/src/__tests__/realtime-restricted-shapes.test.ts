@@ -112,5 +112,7 @@ test('document target notifications retain only the content-free restricted iden
     ...identity, spaceId: THREAD_ID, spaceName: 'Private destination', parentTitle: 'Private parent',
   }), identity)
   assert.equal(StreamDocumentTargetEventSchema.safeParse({ runId: RUN_ID, sessionId: CHANNEL_ID }).success, false)
-  assert.equal(StreamDocumentTargetEventSchema.safeParse({ runId: RUN_ID, sessionId: CHANNEL_ID, spaceId: THREAD_ID }).success, true)
+  assert.equal(StreamDocumentTargetEventSchema.safeParse({
+    runId: RUN_ID, sessionId: CHANNEL_ID, spaceId: THREAD_ID,
+  }).success, true)
 })

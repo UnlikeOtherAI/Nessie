@@ -17,7 +17,9 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
   const org = await prisma.organization.create({ data: { name: `target-${randomUUID()}` } })
   t.after(async () => {
     try { await prisma.organization.delete({ where: { id: org.id } }) } finally {
-      try { await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } }) } finally { await prisma.$disconnect() }
+      try { await prisma.user.deleteMany({ where: { id: { in: [user.id, other.id] } } }) } finally {
+        await prisma.$disconnect()
+      }
     }
   })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
@@ -79,7 +81,9 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
     spaceId: selected.space.id, spaceName: selected.space.name }
   assert.deepEqual((await getThreadDocumentStream(prisma, input))?.session.target, permitted)
   // A guessed parent cannot be paired with an authorized unrelated space.
-  await prisma.runDocumentSession.update({ where: { id: session.id }, data: { overrideParentPageId: privateParent.id } })
+  await prisma.runDocumentSession.update({
+    where: { id: session.id }, data: { overrideParentPageId: privateParent.id },
+  })
   assert.deepEqual((await getThreadDocumentStream(prisma, input))?.session.target,
     { ...permitted, parentPageId: null, parentTitle: null })
   const privateSibling = await prisma.knowledgePage.create({ data: {
@@ -104,7 +108,8 @@ dbTest('legacy streamed destinations hydrate only current readable targets in th
           liveEntitlements, teamId: selected.team.id,
         })
         if (revokeAfterAdmission) await prisma.organizationMember.update({
-          where: { organizationId_userId: { organizationId: org.id, userId: user.id } }, data: { deactivatedAt: new Date() },
+          where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
+          data: { deactivatedAt: new Date() },
         })
         return viewer
       },
