@@ -216,6 +216,11 @@
       "outputs": [],
       "env": ["DATABASE_URL"]
     },
+    "test:goal-first-use": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"],
+      "cache": false
+    },
     "test:goals": {
       "dependsOn": ["^build"],
       "cache": false,
