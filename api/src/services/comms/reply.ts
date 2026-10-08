@@ -165,6 +165,9 @@ export const sendHumanCommsReply = async (
     return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
   }
   if (link && endpoint?.provider === 'sms') {
+    if (actor.tenant.teamId !== endpoint.teamId) {
+      throw new CommsReplyFailure(409, 'PREPAID_SCOPE_CHANGED', 'Select the team assigned to this phone number')
+    }
     if (!deps.sms) throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'SMS is not configured on this server')
     const target = await findReplyTarget(prisma, conversationId, input)
     await requireLatestInbound(prisma, conversationId, input, target.id)
