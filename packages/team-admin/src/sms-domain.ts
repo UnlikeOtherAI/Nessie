@@ -30,7 +30,6 @@ export type SmsNumberBilling = {
   authority: SmsQuoteAuthority
   beginNumber: (resourceId: string, quoteId: string, phoneNumber: string) => Promise<SmsNumberPayment>
   numberStatus: (resourceId: string) => Promise<SmsNumberPayment>
-  endNumber: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<SmsNumberPayment>
 }
 export type SmsDomainDeps = {
   prisma: PrismaClient

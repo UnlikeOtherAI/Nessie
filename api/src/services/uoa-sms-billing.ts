@@ -90,7 +90,5 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       readNumber(BILLING_SMS_PATHS.numberBegin, resourceId,
         { quote_id: quoteId, phone_number: phoneNumber }, phoneNumber),
     numberStatus: (resourceId: string) => readNumber(BILLING_SMS_PATHS.numberStatus, resourceId, {}),
-    endNumber: (resourceId: string, reason: 'released' | 'acquisition_unavailable') =>
-      readNumber(BILLING_SMS_PATHS.numberEnd, resourceId, { reason }),
   }
 }
