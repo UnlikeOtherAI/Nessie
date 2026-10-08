@@ -27,7 +27,7 @@ fresh selected-team, requester, private-author or destination checks at call
 time. Conversely, a blocked operation should not be forced into a trial just
 to improve an inventory total.
 
-The root evidence reconciliation at 14:23 UTC moved two memory and three sheet
+The root evidence reconciliation in `20ae9939d` and `1423ca504` moved two memory and three sheet
 rows from `NOT_RUN` to their individually supported `PASS` or `PARTIAL`
 statuses, leaving 235 static `NOT_RUN` rows. That reconciliation belongs in
 the [per-operation ledger](fullsend-tool-coverage-2026-10-07.md); this summary
