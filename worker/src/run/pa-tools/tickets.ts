@@ -162,10 +162,10 @@ export const runTicketBoardReadTool = async (
   const projectId = ticketProjectIdFor(context, BoardInput.parse(input).projectId)
   const member = await resolveTicketMember(context)
   await projectFor(context, member, projectId)
-  const boards = await withBoardTypes(context.prisma, await listBoards(context.prisma, {
-    id: projectId,
-    organizationId: member.organizationId,
-  }))
+  const privateWork = await privateTicketAuthorityFor(context)
+  const availableBoards = await listBoards(context.prisma, { id: projectId, organizationId: member.organizationId })
+  const boards = await withBoardTypes(context.prisma,
+    privateWork ? availableBoards.filter(board => board.id === privateWork.boardId) : availableBoards)
   recordProjectRead(context, member, projectId)
   const output = boards.length
     ? boards

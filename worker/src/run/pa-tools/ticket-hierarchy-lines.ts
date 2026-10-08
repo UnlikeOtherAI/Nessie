@@ -1,4 +1,5 @@
 import { ticketLinesFor } from './ticket-display.js'
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   countEpicTickets,
@@ -58,6 +59,7 @@ export const ticketEpicLines = async (
   member: TicketMember,
   ticket: ProjectTaskRecord,
 ): Promise<string[]> => {
+  if (await privateTicketAuthorityFor(context)) return []
   if (!ticket.projectId) return []
   const home = await resolveTaskHomeBoard(context.prisma, ticket)
   const board = home ? await loadEpicBoard(context.prisma, home.id) : null
