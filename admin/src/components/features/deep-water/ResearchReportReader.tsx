@@ -39,7 +39,7 @@ export const ResearchReportReader = ({ markdown }: { markdown: string }) => {
             result.push(<sup key={`${match.index}-${number}`}>
               <button
                 aria-label={t('reader.sourceNumber', { number })}
-                className="mx-0.5 rounded bg-[color:var(--hover)] px-1 text-[color:var(--accent)]"
+                className="mx-0.5 rounded bg-[color:var(--hover)] px-1 leading-normal text-[color:var(--accent)]"
                 onClick={(event) => { event.stopPropagation(); setPinned(passage) }}
                 type="button"
               >{number}</button>
