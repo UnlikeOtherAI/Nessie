@@ -95,7 +95,9 @@ export const useKnowledgeDocumentRoute = (
     }
     // Restore the entitled ancestry before opening the reader. Opening just
     // the leaf first would let its later folder stages cover it on phones.
-    current.navigation.selectSpace(input.spaceId)
+    if (current.navigation.selectedSpaceId !== input.spaceId || current.navigation.activeProductView) {
+      current.navigation.selectSpace(input.spaceId)
+    }
     write([input.pageId], input.spaceId, input.replace ?? false)
   }, [write])
   const openRootPage = useCallback((id: string) => openPagePath([id]), [openPagePath])
