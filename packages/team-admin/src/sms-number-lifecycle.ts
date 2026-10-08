@@ -96,7 +96,8 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
     await smsAudit(tx, actor, 'number.release.claim', number.id)
     return { operation, providerSid: number.providerSid }
   })
-  if (!claimed.providerSid) return { id: input.numberId, state: claimed.operation.state }
+  if (!claimed.providerSid) return { id: input.numberId, operationId: claimed.operation.id,
+    state: claimed.operation.state }
   try {
     await smsReleaseNumber(deps.provider, claimed.providerSid)
   } catch (error) {
@@ -112,7 +113,8 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
       } })
       if (!uncertain) await tx.smsNumber.update({ where: { id: input.numberId }, data: { status: 'paused' } })
     })
-    throw new SmsDomainError(uncertain ? 'RELEASE_UNCERTAIN' : 'RELEASE_REFUSED')
+    const persisted = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { id: claimed.operation.id } })
+    return { id: input.numberId, operationId: claimed.operation.id, state: persisted.state }
   }
   await deps.prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, input.numberId)
@@ -122,7 +124,7 @@ export const releaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, raw
     if (allocation) await tx.smsAllocation.update({ where: { id: allocation.id }, data: { endedAt: new Date() } })
     await smsAudit(tx, actor, 'number.release', input.numberId)
   })
-  return { id: input.numberId, state: 'succeeded' }
+  return { id: input.numberId, operationId: claimed.operation.id, state: 'succeeded' }
 }
 
 /** A crashed DELETE is reconciled by exact provider SID. No second DELETE is issued. */

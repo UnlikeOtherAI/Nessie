@@ -93,7 +93,10 @@ export const smsProviderFixture = () => {
         if (method === 'GET') return page(evaluations.filter((row) => row.bundle_sid === bundleMatch[1]))
         const row = { sid: sid('EL'), account_sid: accountSid, bundle_sid: bundleMatch[1],
           regulation_sid: bundle.regulation_sid, status: controls.compliant ? 'compliant' : 'noncompliant',
-          results: [], date_created: new Date().toISOString() }
+          results: controls.compliant ? [] : [{ passed: false, requirement_name: 'address',
+            object_type: 'address', failure_reason: 'Provide accepted evidence for the registered business address.',
+            invalid: [{ object_field: 'address_sids', failure_reason: 'Choose the accepted business address.' }] }],
+          date_created: new Date().toISOString() }
         evaluations.push(row); return respond('evaluation', row)
       }
       if (method === 'POST') { bundle.status = value('Status'); return respond('submit', bundle) }
@@ -138,7 +141,8 @@ export const smsProviderFixture = () => {
             phone_number: number?.phone_number }
           memberships.push(row); return respond('membership', row)
         }
-        if (!serviceMatch[2]) return json({ phone_numbers: memberships.filter((row) => row.service_sid === serviceMatch[1]),
+        if (!serviceMatch[2]) return json({
+          phone_numbers: memberships.filter((row) => row.service_sid === serviceMatch[1]),
           meta: { next_page_url: null } })
         const row = memberships.find((item) => item.service_sid === serviceMatch[1] && item.sid === serviceMatch[2])
         return row ? json(row) : json({ code: 20404 }, 404)

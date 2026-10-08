@@ -206,3 +206,22 @@ grantor authority. Absent supported UOA financial admission refuses sends.
 Regulatory refresh and signed notifications immediately fence replies on loss
 of approval, with exact account/bundle authority reads. New migrations preserve
 application contact and allow metadata-only legal documents.
+
+The focused sender-readiness database fixture distinguishes documented domestic
+registration from absent SMS capability, unsupported country and wrong number
+binding. It makes no real provider requests or registration submissions.
+
+Directory recovery projects the latest relevant operation, including pending
+between-step submission state, and suppresses older failures after a later
+success. Noncompliant evaluations persist only documented failed requirement
+and invalid-field feedback as scoped application issues; no arbitrary provider
+response or private commercial data is forwarded.
+
+Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
+tests passed with zero skips. API closure stopped at a missing isAdminRole import
+in the shared org-authority refactor, corrected next. API tests and worker build
+were not reached; newer submission/reply work still awaits verification.
+
+The real API fixture uses the production runtime resolver and default documented
+sender-registration predicate, with only provider transport replaced. Release
+responses retain their durable operation id on replay, refusal and uncertainty.
