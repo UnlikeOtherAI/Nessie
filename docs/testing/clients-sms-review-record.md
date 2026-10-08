@@ -35,12 +35,25 @@ route or enabled SMS setup doorway, and no SMS delivery worker is enabled.
 
 ## Verification
 
-Country-first browser verification is in progress. The headless runner writes
-its Git revision, PASS/FAIL outcome, assertion groups, runtime errors and
-provider-request count beside its screenshots outside the checkout on Minis.
-The new run covers zero/one/multiple businesses, approval reuse, an alternative
-business, draft/pending resumption, application-owned document upload and country
-requirements, then the existing number/agent/Clients and lifecycle flows.
+The full focused headless runner passed 13 assertion groups at `823578f12` on
+Minis, with zero browser runtime errors and zero provider requests. It covers
+zero/one/multiple businesses, approval reuse, an alternative business,
+draft/pending resumption, application-owned uploads, country requirements,
+Back/Next preserving number selection and consent, then the existing
+number/agent/Clients, handoff and lifecycle flows. Evidence is under
+`C:/Users/ondre/.nessie/testing/sms-country-first/verified` on Minis.
+
+A subsequent focused headless check at `67a1a0722` passed final-price rendering
+for GB and CZ at 390 and 1280 px, different country quotes, mobile-only choices,
+no markup/provider-cost disclosure, no horizontal overflow and a 44 px close
+target. German evidence no longer offers the incompatible UK registration
+document. Its five screenshots and result record are in the sibling `pricing`
+directory. Prices remain samples; no authenticated provider lookup was made.
+
+Eight shared Dialog close-path tests and Admin typecheck passed before the final
+copy-only revisions. Focused ESLint and seven-locale translation lint passed
+after the final price changes. Earlier full translation, navigation and Markdown
+gates passed; their latest documentation-only revision is checked separately.
 
 The preceding implementation's PR [#1161](https://github.com/UnlikeOtherAI/Nessie/pull/1161)
 passed all required CI checks. Its recorded evidence was 13 focused SMS groups,
@@ -75,3 +88,15 @@ Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/n
 The required Opus first-time-user review inspected 18 desktop/phone screenshots. Its concrete fixes were adopted: fixed dialog header and footer around a scrolling body, 44 px footer/close targets, no focus outline on the non-interactive context line, a separate German business-address field, country-of-incorporation wording, simpler form instructions and pending status beside submitted details. Additional captures cover the empty first application, one unapproved business, pending with Done and number selection.
 
 Back / Next labels remain as explicitly requested. The evidence selector remains beside upload so a person can reuse an existing file or provide a replacement. We retain visible field labels and required markers for accessibility and mixed country requirements. No fixed step total or review ETA is invented: the path depends on existing approval and provider requirements. The UK sample has no supporting-document requirement; its submitted summary therefore has no document rows. The saved application detail remains a separate status/evidence surface and reuses the same form components.
+
+The second review's layout and flow fixes were also adopted: bottom spacing
+above the fixed footer, an Application submitted heading, removal of pre-submit
+advice after submission, visible Saving status, and explicit scrolled document
+captures. A third review of 12 updated screenshots found no remaining blocker.
+Its still images cannot prove an in-flight save; that limitation is retained.
+Price formatting and incompatible German evidence were corrected in the final
+pricing pass. The country/type/legal-business labels stay explicit to distinguish
+number country from incorporation and a legal entity from Clients contacts.
+Mock qualifiers remain so sample approval and prices cannot be mistaken for live
+provider facts. Fixed step totals, review times and new billing controls are not
+added. All review output remains alongside the screenshots on Minis.

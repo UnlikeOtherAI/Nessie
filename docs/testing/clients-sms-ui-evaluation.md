@@ -1,6 +1,6 @@
 # Clients SMS: UI journeys and evaluation
 
-Status: **country-first Phone numbers revision implemented; browser verification in progress**.
+Status: **country-first modal wizard implemented; focused mock browser journeys passed**.
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
 Admin, Teams and Clients screens with mock API data. It does not implement live
