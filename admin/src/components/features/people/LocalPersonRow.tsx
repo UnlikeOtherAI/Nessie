@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LocalPerson } from '@nessie/schemas'
 
@@ -7,6 +7,9 @@ import { useSetUserDeactivated, useUpdateUserRole } from '../../../facades/users
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import i18n from '../../../i18n/i18n'
 import { Pill } from '../../primitives/Pill'
+import { Icon } from '../../primitives/icons'
+import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
+import { useContextMenu } from '../../overlays/useContextMenu'
 import { FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
 import { Row } from '../../shared/RowList'
@@ -55,6 +58,8 @@ export const LocalPersonRow = ({
   const updateRole = useUpdateUserRole()
   const setDeactivated = useSetUserDeactivated()
   const [handoverOpen, setHandoverOpen] = useState(false)
+  const menu = useContextMenu()
+  const menuButton = useRef<HTMLButtonElement | null>(null)
   const [error, setError] = useState<string | null>(null)
   const deactivated = person.status === 'DEACTIVATED'
   const busy = updateRole.isPending || setDeactivated.isPending
@@ -67,6 +72,30 @@ export const LocalPersonRow = ({
       setError(formErrorMessage(caught, t(`people.${fallbackKey}`)))
     }
   }
+
+  // The role is the value a person reads and changes in the row; what is done
+  // rarely — taking access away, handing the organisation over — sits behind
+  // one menu rather than as two more buttons beside it.
+  const manageable = scope === 'organization' && !isSelf
+  const menuItems: ContextMenuItem[] = [
+    ...(manageable && person.orgRole !== 'owner' ? [{
+      kind: 'item' as const,
+      id: 'access',
+      label: deactivated ? t('people.reactivate') : t('people.deactivate'),
+      destructive: !deactivated,
+      disabled: !canManage,
+      onSelect: () => void act(
+        () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
+        'memberUpdateFailed',
+      ),
+    }] : []),
+    ...(manageable && canTransferOwnership && !deactivated ? [{
+      kind: 'item' as const,
+      id: 'ownership',
+      label: t('ownership.action'),
+      onSelect: () => setHandoverOpen(true),
+    }] : []),
+  ]
 
   const controls = (
     <>
@@ -93,22 +122,30 @@ export const LocalPersonRow = ({
           ))}
         </Select>
       )}
-      {scope !== 'organization' || isSelf || person.orgRole === 'owner' ? null : (
-        <button
-          className="admin-button admin-button-secondary admin-button-compact"
-          disabled={!canManage || busy}
-          onClick={() => void act(
-            () => setDeactivated.mutateAsync({ deactivated: !deactivated, userId: person.userId }),
-            'memberUpdateFailed',
-          )}
-          type="button"
-        >
-          {deactivated ? t('people.reactivate') : t('people.deactivate')}
-        </button>
-      )}
-      {scope === 'organization' && canTransferOwnership && !isSelf && !deactivated ? (
-        <button className="admin-button admin-button-secondary admin-button-compact" disabled={busy}
-          onClick={() => setHandoverOpen(true)} type="button">{t('ownership.action')}</button>
+      {menuItems.length > 0 ? (
+        <>
+          <button
+            aria-expanded={menu.anchor !== null}
+            aria-haspopup="menu"
+            aria-label={t('people.moreActionsFor', { value: person.displayName })}
+            className="settings-row-icon-action settings-row-icon-action-compact"
+            disabled={busy}
+            onClick={(event) => menu.openFor(event.currentTarget)}
+            ref={menuButton}
+            title={t('people.moreActionsFor', { value: person.displayName })}
+            type="button"
+          >
+            <Icon name="ellipsis" size="md" />
+          </button>
+          <ContextMenu
+            anchor={menu.anchor}
+            items={menuItems}
+            label={t('people.moreActionsFor', { value: person.displayName })}
+            onClose={menu.close}
+            placement="bottom-end"
+            returnFocusRef={menuButton}
+          />
+        </>
       ) : null}
     </>
   )

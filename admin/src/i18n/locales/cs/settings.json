@@ -1073,6 +1073,7 @@
     "you": "(Vy)",
     "deactivated": "Deaktivováno",
     "roleFor": "Role uživatele {{value}}",
+    "moreActionsFor": "Další akce pro uživatele {{value}}",
     "reactivate": "Znovu aktivovat",
     "deactivate": "Deaktivovat",
     "noTeam": "Bez týmu",

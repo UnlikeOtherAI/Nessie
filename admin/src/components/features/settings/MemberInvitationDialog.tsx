@@ -312,7 +312,6 @@ export const MemberInvitationDialog = ({ onClose, open, scope, team }: MemberInv
                 <PaginationFooter
                   canNext={targets.canNext}
                   canPrevious={targets.canPrevious}
-                  hideWhenSinglePage
                   label={targets.label}
                   onPageChange={targets.onPageChange}
                   onPageSizeChange={targets.onPageSizeChange}

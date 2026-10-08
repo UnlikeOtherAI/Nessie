@@ -614,7 +614,9 @@ rules.
   child destinations are one group of those rows, never a button per row.
 - **A record with something to change** is a `Row` in a `RowList` whose
   `trailing` holds the control — People shows each person's role as the
-  dropdown that changes it.
+  dropdown that changes it. What is done rarely to a record (deactivate, hand
+  over ownership) goes behind the row's one `ContextMenu` button, not beside
+  the value as more buttons.
 - **A dialog's panel owns its 24px padding.** The body passed to `Dialog`
   carries layout classes only.
   A modal that lays itself out (the document stream, the thought process,
@@ -647,6 +649,10 @@ reserves the native dock and home clearance; the sibling body does not reserve
 that clearance twice. Columns and knowledge panes expose a footer below their
 own scroller. A bounded picker or a list inside a distinct subsection keeps its
 pager at that owning surface’s bottom.
+
+A pager is drawn only when there is something to page. A list whose rows all
+fit on one page has no strip at all; it stays for a single page only while the
+page size is above the default of 25, so a widened list can be narrowed again.
 
 Feedback history is a bounded, personal organization history: it preserves
 records across selected-team switches. Attachment authorization still uses the

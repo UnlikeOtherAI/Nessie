@@ -398,7 +398,6 @@ export const ModelsHome = ({
         <PaginationFooter
           canNext={catalogue.canNext}
           canPrevious={catalogue.canPrevious}
-          hideWhenSinglePage
           label={catalogue.label}
           onPageChange={onPageChange}
           onPageSizeChange={onPageSizeChange}
