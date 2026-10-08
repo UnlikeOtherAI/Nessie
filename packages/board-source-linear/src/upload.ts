@@ -8,11 +8,9 @@ import { LINEAR_ASSET_HOSTS } from './normalise.js'
 
 // Exact Linear storage endpoints only. A provider response cannot nominate an
 // arbitrary storage bucket or widen this to every Amazon/Linear subdomain.
-export const LINEAR_UPLOAD_HOSTS = [
-  ...LINEAR_ASSET_HOSTS,
-  'linear-production-file-storage.s3.us-west-2.amazonaws.com',
-  'linear-production-file-storage.s3.amazonaws.com',
-] as const
+// The documented private storage host. Additional signed-upload hosts require
+// hostname-only evidence from this source's live fileUpload response.
+export const LINEAR_UPLOAD_HOSTS = LINEAR_ASSET_HOSTS
 
 export const FILE_UPLOAD_MUTATION = `
   mutation FileUpload($contentType: String!, $filename: String!, $size: Int!) {
@@ -53,13 +51,17 @@ export const uploadLinearAsset = async (
     const url = new URL(upload.assetUrl)
     if (target.protocol !== 'https:' || target.username || target.password || target.hash
       || (target.port && target.port !== '443')
-      || !(LINEAR_UPLOAD_HOSTS as readonly string[]).includes(target.hostname)
       || url.protocol !== 'https:' || url.username || url.password || url.port || url.hash || url.search
       || !(LINEAR_ASSET_HOSTS as readonly string[]).includes(url.hostname) || url.pathname === '/') throw refused()
-  } catch {
+    if (!(LINEAR_UPLOAD_HOSTS as readonly string[]).includes(target.hostname)) {
+      throw new SourceRejectedError('LINEAR_UPLOAD_HOST_UNSUPPORTED',
+        `Linear returned an unsupported upload host: ${target.hostname}.`)
+    }
+  } catch (error) {
+    if (error instanceof SourceRejectedError && error.code === 'LINEAR_UPLOAD_HOST_UNSUPPORTED') throw error
     throw refused()
   }
-  const headers: Record<string, string> = { 'content-type': frozen.mime, 'cache-control': 'private, max-age=31536000' }
+  const headers: Record<string, string> = {}
   try {
     if (!Array.isArray(upload.headers) || upload.headers.length > 32) throw refused()
     const seen = new Set<string>()
@@ -68,12 +70,14 @@ export const uploadLinearAsset = async (
         || !/^[a-z0-9-]+$/i.test(header.key) || /[\r\n]/.test(header.value)
         || header.value.length > 4096) throw refused()
       const key = header.key.toLowerCase()
-      if (seen.has(key) || !(key.startsWith('x-amz-')
+      if (seen.has(key) || !(key.startsWith('x-amz-') || key.startsWith('x-goog-')
         || ['content-type', 'cache-control', 'content-disposition'].includes(key))) throw refused()
       seen.add(key)
-      headers[key] = header.value
+      headers[header.key] = header.value
     }
-    if (headers['content-type'] !== frozen.mime) throw refused()
+    if (!seen.has('content-type')) headers['Content-Type'] = frozen.mime
+    if (!seen.has('cache-control')) headers['Cache-Control'] = 'private, max-age=31536000'
+    if (new Headers(headers).get('content-type') !== frozen.mime) throw refused()
   } catch {
     throw refused()
   }
