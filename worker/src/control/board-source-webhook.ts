@@ -16,6 +16,7 @@ import {
   parseFieldMappings,
   parseStateMapping,
   removeInboundComments,
+  removeInboundItems,
 } from '@nessie/team-admin'
 
 import {
@@ -76,6 +77,14 @@ export const processBoardSourceWebhook = async (
       continue
     }
 
+    // A signed explicit removal is authoritative even when the deleted item
+    // cannot be fetched. An absent poll result or a failed fetch never enters here.
+    const removed = await removeInboundItems(prisma, source, delivery.removedItemExternalIds ?? [])
+    applied += removed.size
+    if (removed.size > 0) await deps.publishBoardUpdated({
+      organizationId: source.organizationId, projectId: source.projectId,
+    })
+
     const context = await loadBoardSourceConnectionContext(
       prisma,
       source.connectionId,
@@ -108,9 +117,10 @@ export const processBoardSourceWebhook = async (
     // The delivery carries ids; the item is re-read so the mirror is written
     // from the provider's current state rather than from a payload that may
     // already be behind another change.
+    const remainingIds = delivery.externalIds.filter((id) => !delivery.removedItemExternalIds?.includes(id))
     const items =
-      delivery.externalIds.length > 0
-        ? await adapter.fetchItems(context, container, delivery.externalIds)
+      remainingIds.length > 0
+        ? await adapter.fetchItems(context, container, remainingIds)
         : []
     if (items.length === 0) {
       if (touched.size > 0) {

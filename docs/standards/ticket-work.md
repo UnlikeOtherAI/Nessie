@@ -113,3 +113,23 @@ instruction text and existing session provenance.
 ### Pickup transaction connections
 
 Pickup and wake descriptions read their event, author and membership through the delivery transaction client. Concurrent pickups can occupy the whole connection pool; borrowing a root-client connection from inside those transactions would stall until their transaction budgets expire. The three-pickup database regression uses a three-connection pool to exercise this boundary.
+
+### Workers on provider-backed tickets
+
+Assigning an agent chooses a Nessie worker, not a provider person. The provider
+assignee remains in `TaskExternalLink.remoteAssigneeExternalId` and its canonical
+source identity mapping; `localAgentAssignment` records only the product-owned
+provenance of `Task.assigneeAgentId`. Existing links migrate with this flag false,
+so historical provider mappings retain their meaning. No mapping to the worker's
+human owner is created. The worker uses the existing `AgentTicketWork` admission,
+live binding and private-agent access gates.
+
+Local assignment and clearing local work need no provider write. They therefore
+work with a read-only or temporarily unavailable source; status, comments and
+human assignment retain their existing source write-back gates. Clearing local
+work ends it and restores the provider's current mapped assignee, without
+clearing that person upstream or admitting new work for a historical agent map.
+An unchanged provider assignee preserves local work through polling, item edits
+and identity reprojection. An actual provider handoff, unassignment, archive or
+verified deletion ends the old work under the ticket lock. Source events never
+supply new human execution authority.

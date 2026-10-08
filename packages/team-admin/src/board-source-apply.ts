@@ -14,6 +14,8 @@ import {
 
 import { loadStoredAssetUrls, rewriteProviderUrls } from './board-source-apply-activity.js'
 import { recordInboundItemEvents } from './board-source-apply-events.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
+import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { syncTaskSourceLabels } from './board-source-labels.js'
 export * from './board-source-labels.js'
 
@@ -205,16 +207,30 @@ export const applyInboundItem = async (
       )
     `
 
-    const existing = await tx.taskExternalLink.findUnique({
+    let existing = await tx.taskExternalLink.findUnique({
       where: { sourceId_externalId: { sourceId: source.id, externalId: item.externalId } },
       select: {
         id: true,
         taskId: true,
         inboundFingerprint: true,
         outboundFingerprint: true,
+        remoteAssigneeExternalId: true,
+        localAgentAssignment: true,
         task: { select: { board: { select: { archivedAt: true } } } },
       },
     })
+
+    if (existing) {
+      await lockTicketForWork(tx, existing.taskId)
+      existing = await tx.taskExternalLink.findUnique({
+        where: { id: existing.id },
+        select: {
+          id: true, taskId: true, inboundFingerprint: true, outboundFingerprint: true,
+          remoteAssigneeExternalId: true, localAgentAssignment: true,
+          task: { select: { board: { select: { archivedAt: true } } } },
+        },
+      })
+    }
 
     if (existing?.task.board?.archivedAt) return { applied: 'paused' }
 
@@ -232,6 +248,7 @@ export const applyInboundItem = async (
           lastInboundAt: new Date(),
           remoteStateId: item.stateId,
           remoteStateName: item.stateName,
+          remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
         },
       })
       return {
@@ -258,7 +275,7 @@ export const applyInboundItem = async (
       : null
     const identity = linked?.userId || linked?.agentId ? linked : null
     const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
-    const status = statusForItem(category, identity !== null)
+    let status = statusForItem(category, identity !== null)
 
     const base = {
       title: item.title,
@@ -282,7 +299,9 @@ export const applyInboundItem = async (
     // New imports use the source's stable home; existing tickets keep the
     // board a person moved them to, and their labels live there.
     let boardId: string | null = currentSource.boardId
+    let localAgentAssignment = false
     if (id) {
+      await lockTicketForWork(tx, id)
       const previous = await tx.task.findUnique({
         where: { id },
         select: {
@@ -296,7 +315,19 @@ export const applyInboundItem = async (
         },
       })
       boardId = previous?.boardId ?? null
+      localAgentAssignment = Boolean(existing?.localAgentAssignment && previous?.assigneeAgentId
+        && !item.archived && existing.remoteAssigneeExternalId === (item.assignee?.externalUserId ?? null))
+      if (localAgentAssignment && previous) {
+        base.assigneeUserId = null
+        base.assigneeAgentId = previous.assigneeAgentId
+        status = statusForItem(category, true)
+        base.status = status
+      }
       await tx.task.update({ where: { id }, data: base })
+      await applyTicketWorkAssignment(tx, {
+        taskId: id, assigneeAgentId: item.archived ? null : base.assigneeAgentId,
+        by: `source:${source.id}`,
+      })
       // A queued ticket's new priority re-sorts the machine queue it waits in.
       if (base.priority !== undefined && previous && previous.priority !== base.priority) {
         await renumberTicketWorkQueuesForTaskInTransaction(tx, id)
@@ -359,6 +390,7 @@ export const applyInboundItem = async (
       // a provider user — never promoted into a Nessie person.
       remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
       externalUpdatedAt: new Date(item.updatedAt),
+      localAgentAssignment,
       remoteDeletedAt: item.archived ? new Date() : null,
       inboundFingerprint: fingerprint,
       lastInboundAt: new Date(),
