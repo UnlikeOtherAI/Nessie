@@ -1,3 +1,4 @@
+import { addPrivateHomeScenario } from './private-home'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -121,6 +122,8 @@ const channels = [
   room(CHANNEL_ID, 'engineering', 'public'),
   ...(scenario === 'pa' ? [paConversation] : []),
 ] as unknown as ChannelRecord[]
+
+if (params.get('private') === '1') addPrivateHomeScenario(agents, channels, ORG)
 
 const columns: BoardColumnView[] = [
   { category: 'todo', id: BACKLOG, name: 'Backlog', systemNameKey: null },
@@ -268,6 +271,7 @@ const get = async (path: string) => {
   if (internalEvent !== undefined) return internalEvent
   const comments = socialCommentGet(url)
   if (comments !== undefined) return comments
+  if (route === '/api/projects' && params.get('private') === '1') return [{ id: PROJECT, name: 'Dev' }]
   if (route === '/api/agents') return agents
   if (route === '/api/personal-assistant' && scenario === 'pa') {
     return { agent: personalAssistant, channel: paConversation, thread: null }
