@@ -4,7 +4,7 @@ import { IdentityTile } from '../../src/components/primitives/IdentityTile'
 import { Pill } from '../../src/components/primitives/Pill'
 import { Notice } from '../../src/components/primitives/Notice'
 import { Action, Field } from './setup'
-import { businesses, type BusinessKey, type DesignProps } from './model'
+import { businesses, exampleNumber, type BusinessKey, type DesignProps } from './model'
 
 export const AgentMark = () => <IdentityTile size={40} imageUrl={null} fallback={{ kind: 'glyph', glyph: '🦊' }} label="Scout" />
 
@@ -65,7 +65,8 @@ export const Channels = ({ scenario, business, go, entities, draft, setDraft }: 
   return (
     <>
       <div className="flex flex-wrap items-center gap-3"><Pill tone={paused ? 'warning' : 'success'} uppercase={false}>
-        {paused ? 'Sending paused' : 'Active'}</Pill><span className="sms-muted">SMS · {entity.number}</span></div>
+        {paused ? 'Sending paused' : 'Active'}</Pill>
+        <span className="sms-muted">SMS · {exampleNumber(draft.country || entity.code)}</span></div>
       <p className="sms-intro">{business === 'uk' ? 'UK sales' : 'Czech sales'}</p>
       <dl className="sms-facts"><div><dt>Legal business</dt><dd>{entity.name}</dd></div>
         <div><dt>Team</dt><dd>Growth</dd></div><div><dt>Allowed destinations</dt><dd>{entity.country}</dd></div></dl>

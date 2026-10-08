@@ -19,6 +19,7 @@ import './preview.css'
 const titles: Record<Scenario, string> = {
   empty: 'SMS channels', channels: 'Channels', business: 'Set up SMS', 'new-business': 'Add a legal business',
   number: 'Choose a number', requirements: 'Business verification', review: 'SMS setup', action: 'SMS setup',
+  purchase: 'Confirm your number', registration: 'SMS setup',
   activate: 'Activate SMS', active: 'SMS channel', agent: 'Scout', inbox: 'Demo for Alex', failed: 'Demo for Alex',
   unknown: 'Demo for Alex', optout: 'Demo for Alex',
 }
@@ -30,8 +31,10 @@ const Fixture = () => {
   const [entities, setEntities] = useState<Record<string, Business>>(businesses)
   const requestedBusiness = params.get('business') ?? 'uk'
   const business: BusinessKey = entities[requestedBusiness] ? requestedBusiness : 'uk'
-  const [draft, setDraft] = useState<SmsDraft>({ country: '', agent: 'Scout', budget: '25',
-    handover: 'Ask a person about pricing exceptions, complaints or anything you cannot answer confidently.', paused: false })
+  const [drafts, setDrafts] = useState<Record<string, SmsDraft>>({})
+  const draft: SmsDraft = drafts[business] ?? { country: '', agent: business === 'uk' && scenario !== 'activate' ? 'Scout' : 'none',
+    budget: '25', handover: 'Ask a person about pricing exceptions, complaints or anything you cannot answer confidently.', paused: false }
+  const setDraft = (next: SmsDraft, entity = business) => setDrafts((current) => ({ ...current, [entity]: next }))
   const [menuOpen, setMenuOpen] = useState(false)
   const help = useHelpRail('sms-design')
   const go = (next: Scenario, entity: BusinessKey = business) => {
@@ -60,11 +63,14 @@ const Fixture = () => {
   const back: Partial<Record<Scenario, Scenario>> = {
     business: 'channels', 'new-business': 'business', number: 'business', requirements: 'number',
     review: 'channels', action: 'channels', activate: 'channels', active: 'channels', agent: 'channels',
+    purchase: 'number', registration: 'channels',
     inbox: 'channels', failed: 'channels', unknown: 'channels', optout: 'channels',
   }
   return (
     <div className="sms-preview">
       <div className="sms-design-bar"><strong>Design preview</strong><span>No numbers purchased. No messages sent.</span>
+        {scenario === 'review' || scenario === 'registration' ? <button className="sms-simulation"
+          onClick={() => go(scenario === 'review' ? 'purchase' : 'activate')} type="button">Simulate provider approval →</button> : null}
         <label>View <select aria-label="Preview state" value={scenario} onChange={(event) => go(event.target.value as Scenario)}>
           {scenarios.map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
       <div className="sms-product-bar"><strong>Nessie</strong><span>UnlikeOtherAI <span aria-hidden> / </span> Growth team</span>

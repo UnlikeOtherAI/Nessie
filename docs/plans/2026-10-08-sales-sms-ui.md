@@ -48,11 +48,15 @@ selector at the top to inspect first-visit, pending and failure states.
    requirements must come from Twilio. File selection does not upload bytes.
 5. **Under review / Action needed** gives the current step and the next action.
    Provider approvals never happen merely because someone clicked Continue.
-6. **Ready to activate** selects automatic replies, handover instructions,
+6. **Confirm number cost** gives an explicitly illustrative recurring rental
+   and per-segment quote; consent is required even for the simulated purchase.
+   **Messaging registration** then shows why acquisition is not activation.
+   Only the separate design toolbar can simulate an external provider approval.
+7. **Ready to activate** selects automatic replies, handover instructions,
    destinations and a message budget. Explicit confirmation enables activation.
-7. **Active channel** shows business, team, replies, limits and pause/resume.
-8. **Agent's channels** uses the same channel detail, without a second setup.
-9. **Conversation** shows sender attribution, delivery state, takeover, separate
+8. **Active channel** shows business, team, replies, limits and pause/resume.
+9. **Agent's channels** uses the same channel detail, without a second setup.
+10. **Conversation** shows sender attribution, delivery state, takeover, separate
    SMS/internal-note drafts and simulated sending. Opt-out and uncertain
    delivery block sending even after takeover; internal notes remain available.
 
@@ -70,7 +74,7 @@ authorisation, consent enforcement, accurate pricing or provider delivery.
 - Default to people answering until an administrator deliberately enables an
   agent. The returning example demonstrates Scout already enabled.
 - Show acquisition and usage charges before a real purchase. The current
-  preview has no live quote and therefore contains no purchase action.
+  preview has an explicitly illustrative quote and simulated purchase only.
 - Choose the first supported countries and who operates the parent Twilio
   account before implementing the live onboarding process. Country rules,
   subaccount boundaries, billing and live entitlement checks need their own
@@ -118,7 +122,7 @@ Open `/e2e/sms/index.html`. With the same port exported, run the headless
 walkthrough with `node admin/e2e/sms/run.mjs`; screenshots go to the fixture's
 ignored `artifacts/` folder. No API or database is needed or contacted.
 
-The verification covers 15 states at 1280 and 390 pixels, horizontal overflow,
+The verification covers 17 states at 1280 and 390 pixels, horizontal overflow,
 browser errors, legal-business selection, form gating, activation, pause/resume,
 takeover, independent drafts and opt-out/uncertain-delivery send blocking.
 Provider integration, live costs, actual jurisdiction requirements, native shell
