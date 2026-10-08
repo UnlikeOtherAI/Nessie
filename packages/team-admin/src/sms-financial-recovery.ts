@@ -10,11 +10,12 @@ const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string(
   grantId: z.string().nullable(), delegateId: z.string().nullable() }).strict()
 
 /** Persisted physical binding survives reassignment and expired human sessions. Never dispatches a message. */
-export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operationId: string) => {
+export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operationId: string,
+  authority: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'release' | 'receipt'> | null = createUoaSmsRuntime()) => {
   const operation = await prisma.smsOperation.findUnique({ where: { id: operationId } })
   if (!operation || operation.kind !== 'send' || operation.state === 'succeeded') return
   const binding = Binding.parse(operation.input)
-  const machine = createUoaSmsRuntime()
+  const machine = authority
   if (!machine) throw new Error('SMS recovery authority unavailable')
   const recoverable = await prisma.$transaction(async (tx) => {
     const fenced = await tx.smsOperation.updateMany({ where: { id: operation.id,
