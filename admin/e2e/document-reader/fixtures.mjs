@@ -1,4 +1,5 @@
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
+import { KnowledgeSpaceResponseSchema } from '@nessie/schemas'
 
 const { ids } = createMailFixtures()
 
@@ -56,13 +57,15 @@ const space = {
   visibility: 'private', writeRestricted: false, ownerAgentId: null, projectId: ids.project,
   metadata: { personal: true }, createdAt: stamp, updatedAt: stamp,
   memberAgentIds: [], memberUserIds: [], description: null,
-  organizationId: ids.organization, teamId: ids.team, sensitivityTier: 'internal',
+  organizationId: ids.organization, teamId: ids.team, sensitivityTier: 'normal',
+  createdBy: ids.user, deletedAt: null, projectName: 'Hotel operations',
   ownerUserId: ids.user, sourceRef: `knowledge:${spaceId}`, visibilityReason: 'owner', policyChainTrace: [],
 }
 const otherSpace = { ...space, id: otherSpaceId, spaceId: otherSpaceId, name: 'Shared Documents', metadata: {} }
 const agentSpace = { ...space, id: agentSpaceId, spaceId: agentSpaceId, name: 'Researcher — Documents',
   ownerAgentId: agentId, metadata: { agentDocuments: true } }
 const spaces = [space, otherSpace, agentSpace]
+for (const entry of spaces) KnowledgeSpaceResponseSchema.parse(entry)
 const meta = { total: 0, hasMore: false, nextCursor: null, prevCursor: null }
 export const installDocumentFixtures = async (context) => {
   const shell = createMailFixtures()
