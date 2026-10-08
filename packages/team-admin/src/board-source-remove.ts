@@ -14,7 +14,8 @@ export const removeInboundItems = async (
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT id FROM projects WHERE id = ${source.projectId}::uuid FOR UPDATE`
     const current = await tx.boardSource.findFirst({
-      where: { id: source.id, organizationId: source.organizationId, projectId: source.projectId, connectionId: source.connectionId },
+      where: { id: source.id, organizationId: source.organizationId,
+        projectId: source.projectId, connectionId: source.connectionId },
       select: { healthState: true, board: { select: { archivedAt: true } } },
     })
     const touched = new Set<string>()
@@ -26,11 +27,14 @@ export const removeInboundItems = async (
     })
     for (const link of links) {
       await lockTicketForWork(tx, link.taskId)
-      const liveLink = await tx.taskExternalLink.findUnique({ where: { id: link.id }, select: { remoteDeletedAt: true } })
+      const liveLink = await tx.taskExternalLink.findUnique({
+        where: { id: link.id }, select: { remoteDeletedAt: true },
+      })
       if (!liveLink || liveLink.remoteDeletedAt) continue
       const previous = await tx.task.findUniqueOrThrow({
         where: { id: link.taskId },
-        select: { status: true, archivedAt: true, assigneeUserId: true, assigneeAgentId: true, detail: true, boardId: true },
+        select: { status: true, archivedAt: true, assigneeUserId: true,
+          assigneeAgentId: true, detail: true, boardId: true },
       })
       const next = { ...previous, status: 'cancelled' as const, archivedAt: new Date(), assigneeAgentId: null }
       await tx.task.update({ where: { id: link.taskId }, data: {

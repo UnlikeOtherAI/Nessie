@@ -89,7 +89,8 @@ export const assignProjectTask = async (
     else return { error: 'ASSIGNEE_NOT_MEMBER' }
   }
   if (agentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, agentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
-  if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId && !clearLocalWorker && (!link || !agentId || link.localAgentAssignment)) {
+  if (existing.assigneeUserId === userId && existing.assigneeAgentId === nextAgentId
+    && !clearLocalWorker && (!link || !agentId || link.localAgentAssignment)) {
     const task = await prisma.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
   }

@@ -276,9 +276,11 @@ export const applyInboundItem = async (
         && existing.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)) {
         const previous = await tx.task.findUniqueOrThrow({
           where: { id: existing.taskId },
-          select: { status: true, archivedAt: true, assigneeUserId: true, assigneeAgentId: true, boardId: true, detail: true },
+          select: { status: true, archivedAt: true, assigneeUserId: true,
+            assigneeAgentId: true, boardId: true, detail: true },
         })
-        const next = { ...previous, assigneeUserId: identity?.userId ?? null, assigneeAgentId: identity?.agentId ?? null }
+        const next = { ...previous,
+          assigneeUserId: identity?.userId ?? null, assigneeAgentId: identity?.agentId ?? null }
         await tx.task.update({ where: { id: existing.taskId }, data: {
           assigneeUserId: next.assigneeUserId, assigneeAgentId: next.assigneeAgentId,
         } })
