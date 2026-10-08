@@ -236,4 +236,5 @@ const normaliseLinearIssueFields = (issue: LinearIssue): NormalisedItem => ({
   updatedAt: issue.updatedAt,
   ...(issue.project !== undefined ? { externalProjectId: issue.project?.id ?? null } : {}),
   archived: Boolean(issue.archivedAt) || issue.state?.type === 'canceled' || issue.state?.type === 'duplicate',
+  providerArchived: Boolean(issue.archivedAt),
 })
