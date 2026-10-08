@@ -98,6 +98,7 @@ export const sourceFetch = async (input: SourceFetchInput): Promise<SourceRespon
   if (input.signal?.aborted) controller.abort()
 
   try {
+    controller.signal.throwIfAborted()
     const response = await safeFetch(
       url.toString(),
       {

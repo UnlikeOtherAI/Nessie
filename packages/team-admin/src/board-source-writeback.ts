@@ -109,10 +109,10 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     if (parseLinearBoardConfig(source.linearBoardConfig)) {
       if (category || change.stateId !== undefined) return { error: 'SOURCE_REJECTED',
         code: 'SOURCE_MANAGED_COLUMN_REQUIRED', detail: 'Choose an exact managed Linear column to change its workflow.' }
-      const column = link.remoteStateId && await prisma.boardColumn.findFirst({ where: {
-        boardId: link.task.boardId ?? '', sourceStateRetired: false,
+      const column = link.remoteStateId && link.task.boardId ? await prisma.boardColumn.findFirst({ where: {
+        boardId: link.task.boardId, sourceStateRetired: false,
         stateBindings: { array_contains: [{ sourceId: source.id, externalStateId: link.remoteStateId }] },
-      }, select: { id: true } })
+      }, select: { id: true } }) : null
       if (!actor || !column) return { error: 'SOURCE_UNAVAILABLE',
         detail: 'Sync the managed source and retry this ticket change with current access.' }
       const outbound = { ...change }
