@@ -96,6 +96,9 @@ export const setCommsEndpointAgentAccess = async (
     /** `null` removes the agent. */
     mode: CommsAgentMode | null
     actorUserId: string
+    /** A provider-specific manager proof, refreshed under the existing endpoint fence. */
+    authorize?: (tx: Prisma.TransactionClient, endpoint: { id: string; teamId: string }) => Promise<boolean>
+    replaceResponder?: boolean
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
   try {
@@ -109,6 +112,9 @@ export const setCommsEndpointAgentAccess = async (
         },
       })
       if (!endpoint) throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+      if (input.authorize && !await input.authorize(tx, endpoint)) {
+        throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+      }
       const key = { endpointId_agentId: { endpointId: endpoint.id, agentId: input.agentId } }
       const existing = await tx.commsEndpointAgentAccess.findUnique({ where: key, select: { mode: true } })
       const change = {
@@ -132,14 +138,28 @@ export const setCommsEndpointAgentAccess = async (
         select: {
           organizationId: true, systemManaged: true, deletedAt: true,
           visibility: true, agentKind: true, executionMode: true,
+          teamId: true,
         },
       })
       if (!eligibleAgent(agent, input.organizationId)) {
         throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
       }
+      if (endpoint.provider === 'sms' && agent?.teamId !== endpoint.teamId) {
+        throw new CommsEndpointAgentError('AGENT_NOT_ELIGIBLE', 'This agent cannot answer a Clients channel')
+      }
       if (isCommsResponderMode(input.mode)) {
         const holder = await responderHolder(tx, endpoint.id, input.agentId)
-        if (holder) throw responderExists(holder.agent.name)
+        if (holder && !(endpoint.provider === 'sms' && input.replaceResponder)) throw responderExists(holder.agent.name)
+        if (holder) {
+          const prior = await tx.commsEndpointAgentAccess.findMany({ where: {
+            endpointId: endpoint.id, agentId: { not: input.agentId }, mode: { in: [...COMMS_RESPONDER_MODES] },
+          } })
+          for (const row of prior) {
+            await tx.commsEndpointAgentAccess.delete({ where: { id: row.id } })
+            await unbindCommsRoomAgents(tx, { roomChannelId: endpoint.roomChannelId, agentIds: [row.agentId] })
+            await recordAccessChange(tx, { ...change, agentId: row.agentId, from: row.mode, to: null })
+          }
+        }
       }
       const room = await ensureCommsEndpointRoom(tx, endpoint)
       await tx.commsEndpointAgentAccess.upsert({

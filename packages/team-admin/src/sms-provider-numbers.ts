@@ -12,6 +12,16 @@ const acquired = z.object({ sid: smsSid('PN'), account_sid: smsSid('AC'), phone_
 const accountPath = (context: SmsProviderContext) =>
   `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}`
 
+/** Country discovery establishes offered types only; inventory and approval are separate reads. */
+export const smsMobileCountries = async (context: SmsProviderContext) => {
+  const response = z.object({ countries: z.array(z.object({ country_code: SmsCountryCode, country: z.string(),
+    subresource_uris: z.object({ mobile: z.string().optional() }) })), next_page_uri: z.string().nullable() })
+    .parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/AvailablePhoneNumbers.json?PageSize=1000`))
+  if (response.next_page_uri) throw new SmsProviderError('COUNTRIES_INCOMPLETE')
+  return response.countries.filter((country) => country.subresource_uris.mobile)
+    .map((country) => ({ country: country.country_code, name: country.country }))
+}
+
 /** Only this resource can establish mobile inventory; never fall back to Local. */
 export const smsMobileInventory = async (context: SmsProviderContext, country: string) => {
   SmsCountryCode.parse(country)
