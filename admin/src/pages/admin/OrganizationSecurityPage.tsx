@@ -28,7 +28,6 @@ export const OrganizationSecurityPage = () => {
     clears: TAB_OWNED_PARAMS,
   })
   const host: SettingsTabHostProps = {
-    eyebrow: t('organization.organisation'),
     tabs: (
       <TabBar
         ariaLabel={t('security.sections')}

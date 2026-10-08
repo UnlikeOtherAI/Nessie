@@ -85,7 +85,7 @@ export const UoaBillingPlanSummary = () => {
         {upgrade && (
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {fixedSeats(data.plan) && <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
-              <input className="mt-1 block min-h-11 w-32 rounded-lg border border-[color:var(--bd)] bg-transparent px-3"
+              <input className="admin-input mt-1 block max-w-32"
                 type="number" min={1} max={1000000} step={1} required
                 value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
             </label>}
@@ -260,7 +260,7 @@ export const UoaBillingStatementPanel = () => {
                       </div>
                       {action.id === 'upgrade' && data && fixedSeats(data.plan) && action.enabled && (
                         <label className="text-sm font-medium">{t('statement.fixedSeatsLabel')}
-                          <input className="mt-1 block min-h-11 w-32 rounded-lg border border-[color:var(--bd)] bg-transparent px-3"
+                          <input className="admin-input mt-1 block max-w-32"
                             type="number" min={1} max={1000000} step={1} required
                             value={seatQuantity} onChange={(event) => setSeatQuantity(event.target.value)} />
                         </label>

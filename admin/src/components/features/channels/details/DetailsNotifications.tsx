@@ -3,7 +3,7 @@ import { useSetChannelMute } from '../../../../facades/channels/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { FormError } from '../../../shared/FormActions'
-import { DetailsSwitchRow } from './DetailsSwitchRow'
+import { SwitchRow } from '../../../shared/SwitchRow'
 import { isRoom } from './details-sections'
 
 /**
@@ -34,7 +34,7 @@ export const DetailsNotifications = ({ channel }: { channel: ChannelRecord }) =>
 
   return (
     <div className="grid gap-3">
-      <DetailsSwitchRow
+      <SwitchRow
         checked={muted}
         description={muted
           ? t('overhaul.mutedDescription')

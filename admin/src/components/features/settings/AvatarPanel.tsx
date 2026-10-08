@@ -101,7 +101,7 @@ export const AvatarPanel = () => {
           className="border border-[color:var(--sep)]"
           displayName={me.user.displayName}
           revision={revision}
-          size={96}
+          size={56}
           token={token}
           userId={me.user.id}
         />

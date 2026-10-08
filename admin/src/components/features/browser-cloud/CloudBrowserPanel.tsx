@@ -8,7 +8,7 @@ import {
   useDisconnectCloudBrowser,
 } from '../../../facades/browser-cloud/hooks'
 import { Pill } from '../../primitives/Pill'
-import { SectionLabel } from '../../primitives/SectionLabel'
+import { Section } from '../../shared/PageBody'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
 import { BrowserHomepageField } from './BrowserHomepageField'
@@ -98,8 +98,8 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
   }
 
   return (
-    <section className="admin-card p-4" id={`cloud-browsers-${scope}`}>
-      <SectionLabel>{t(scope === 'user' ? 'cloud.browserSection' : 'cloud.section')}</SectionLabel>
+    <Section className="min-w-0" title={t(scope === 'user' ? 'cloud.browserSection' : 'cloud.section')}>
+      <section className="admin-card p-4" id={`cloud-browsers-${scope}`}>
       <div className="mt-3 flex items-start justify-between gap-4">
         <div className="max-w-xl">
           <h2 className="font-semibold text-[color:var(--tx)]">{copy.title}</h2>
@@ -200,6 +200,7 @@ export const CloudBrowserPanel = ({ scope, teamId = null }: CloudBrowserPanelPro
         pending={disconnect.isPending}
         title={t('cloud.disconnectTitle')}
       />
-    </section>
+      </section>
+    </Section>
   )
 }

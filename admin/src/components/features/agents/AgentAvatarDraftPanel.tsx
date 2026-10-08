@@ -55,7 +55,7 @@ export const AgentAvatarDraftPanel = ({
         <AgentAvatar
           agent={draftAgent}
           className="border border-[color:var(--sep)]"
-          size="xl"
+          size="lg"
           token={token}
         />
       }

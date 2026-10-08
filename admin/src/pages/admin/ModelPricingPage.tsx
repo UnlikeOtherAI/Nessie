@@ -47,21 +47,6 @@ export const ModelPricingPage = () => {
   const actions: PageHeaderAction[] = isSuperAdmin
     ? [
       { icon: 'plus', id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
-      {
-        disabled: sync.isPending,
-        id: 'update-published',
-        label: sync.isPending ? t('pricing.updating') : t('pricing.updatePublished'),
-        onSelect: () => sync.mutate(),
-        priority: 80,
-      },
-      {
-        disabled: reprice.isPending,
-        id: 'reprice',
-        label: reprice.isPending ? t('pricing.repricing') : t('pricing.reprice'),
-        onSelect: () => reprice.mutate(),
-        priority: 60,
-        title: t('pricing.repriceTitle'),
-      },
     ]
     : []
 
@@ -112,6 +97,17 @@ export const ModelPricingPage = () => {
       <ScreenHeader actions={actions} eyebrow={t('pricing.advanced')} title={t('pricing.title')} />
       <SuperAdminGate>
         <PageBody>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={sync.isPending} onClick={() => sync.mutate()} type="button">
+              {sync.isPending ? t('pricing.updating') : t('pricing.updatePublished')}
+            </button>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={reprice.isPending} onClick={() => reprice.mutate()} title={t('pricing.repriceTitle')}
+              type="button">
+              {reprice.isPending ? t('pricing.repricing') : t('pricing.reprice')}
+            </button>
+          </div>
           {sync.isSuccess ? (
             <Notice role="status" tone="info">
               {t('pricing.syncSuccess', { count: sync.data.publishedModels, added: sync.data.added, updated: sync.data.updated, ownerPriced: sync.data.ownerPriced, events: sync.data.repricedEvents })}

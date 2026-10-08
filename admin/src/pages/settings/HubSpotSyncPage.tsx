@@ -9,8 +9,14 @@ import { SyncTeamSettings } from '../../components/features/hubspot-sync/SyncTea
 import { syncFailureKey } from '../../facades/hubspot-sync/errors'
 import { syncErrorCode, useHubSpotSyncSettings } from '../../facades/hubspot-sync/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
 
 export const HubSpotSyncPage = () => {
+  const isSuperAdmin = useIsSuperAdmin()
+  return isSuperAdmin ? <AuthorizedHubSpotSyncPage /> : <SuperAdminGate />
+}
+
+const AuthorizedHubSpotSyncPage = () => {
   const { t } = useTranslation('hubspotSync')
   const { t: settingsT } = useTranslation('shell')
   const { me } = useAuthSession()

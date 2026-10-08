@@ -216,7 +216,6 @@ export const SearchPage = () => {
                           canNext={results.taskPagination.canNext}
                           canPrevious={results.taskPagination.canPrevious}
                           className="mx-3"
-                          hideWhenSinglePage
                           label={results.taskPagination.label}
                           onPageChange={results.taskPagination.onPageChange}
                           onPageSizeChange={results.taskPagination.onPageSizeChange}

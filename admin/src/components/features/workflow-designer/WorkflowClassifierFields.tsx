@@ -86,7 +86,7 @@ const OutcomeThen = ({
   return (
     <select
       aria-label={t('classify.thenFor', { outcome: label })}
-      className={inputClass}
+      className={`${inputClass} admin-select`}
       onChange={(event) => onConfigPatch(outcomeStopsPatch(draft, outcomeId, event.target.value === 'stop'))}
       value={draft.stopOutcomes.includes(outcomeId) ? 'stop' : 'continue'}
     >

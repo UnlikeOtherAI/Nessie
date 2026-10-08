@@ -9,6 +9,7 @@ export type SettingsNavViewer = {
    * billing subject to show them their usage of.
    */
   billingAvailable: boolean;
+  isSuperAdmin?: boolean;
 };
 
 export type SettingsNavItem = {
@@ -30,6 +31,7 @@ export type SettingsNavItem = {
    * own mark says whose something is, so it is a picture and not a name.
    */
   leading: SidebarMenuRow['leading'];
+  superuserOnly?: boolean;
   visibleTo?: (viewer: SettingsNavViewer) => boolean;
 };
 
@@ -44,7 +46,10 @@ export const SETTINGS_NAV: SettingsNavItem[] = [
   { path: '/settings/appearance', labelKey: 'appearance', leading: { icon: 'appearance' } },
   { path: '/settings/status', labelKey: 'status', leading: { icon: 'smile' } },
   { path: '/settings/google', labelKey: 'google', leading: <FontAwesomeIcon icon={faGoogle} /> },
-  { path: '/settings/hubspot', labelKey: 'hubspot', leading: { icon: 'connections' } },
+  {
+    path: '/settings/hubspot', labelKey: 'hubspot', leading: { icon: 'lock' }, superuserOnly: true,
+    visibleTo: ({ isSuperAdmin }) => isSuperAdmin === true,
+  },
   { path: '/settings/accounts', labelKey: 'accounts', leading: { icon: 'connections' } },
   { path: '/settings/computers', labelKey: 'computers', leading: { icon: 'computer' } },
   { path: '/settings/keys', labelKey: 'keys', leading: { icon: 'lock' } },

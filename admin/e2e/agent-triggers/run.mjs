@@ -275,7 +275,7 @@ try {
 
       assert.equal(await dialog.getByLabel('Wakes per ticket').count(), 0)
       assert.equal(await dialog.getByLabel('Hours to wait for an offline machine').count(), 0)
-      assert.equal(await dialog.getByRole('checkbox', { name: 'Start when a ticket is assigned to this agent' }).isChecked(), true)
+      assert.equal(await dialog.getByRole('switch', { name: 'Start when a ticket is assigned to this agent' }).isChecked(), true)
 
       await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
       const refusal = dialog.locator('[data-field-error="pickup"]')

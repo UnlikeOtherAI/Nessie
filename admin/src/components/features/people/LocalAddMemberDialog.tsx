@@ -67,7 +67,7 @@ export const LocalAddMemberDialog = ({ onClose, open }: { onClose: () => void; o
       open={open}
       title={t('people.addMember')}
     >
-      <form className="grid gap-3 p-4" onSubmit={(event) => void submit(event)}>
+      <form className="grid gap-3" onSubmit={(event) => void submit(event)}>
         <FormField error={fieldErrors.displayName} label={t('people.displayName')}>
           <Input onChange={(event) => setDisplayName(event.target.value)} placeholder={t('people.displayName')} value={displayName} />
         </FormField>

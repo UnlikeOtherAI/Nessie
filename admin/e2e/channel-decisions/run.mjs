@@ -63,7 +63,7 @@ try {
   await details.waitFor({ timeout: 120_000 })
   assert.equal(await shownSection(), 'How agents respond', 'the section survives a reload')
 
-  const enable = page.getByRole('checkbox', { name: 'Use these decisions in this channel' })
+  const enable = page.getByRole('switch', { name: 'Use these decisions in this channel' })
   assert.equal(await enable.isChecked(), false)
   await enable.check()
   await page.getByLabel('Channel guidance').fill('Keep the conversation useful. Record settled decisions once.')

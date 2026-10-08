@@ -74,7 +74,13 @@ const DESKTOP_STATES = [
     path: `/projects/${ids.delivery}/docs?view=tree&pageId=${ids.apiSpec}`,
     holds: ['Delivery', 'Docs (1)', 'Specs', 'API spec', 'Runbook'],
   },
-  { name: 'admin-people', path: '/admin/people', holds: ['People', 'Automations'] },
+  {
+    name: 'admin-people',
+    path: '/admin/people',
+    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+      'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
+      'Client tools', 'Advanced'],
+  },
   { name: 'settings-profile', path: '/settings/profile', holds: ['Profile'] },
   {
     name: 'clients-inbox-mine',
@@ -100,7 +106,13 @@ const DESKTOP_STATES = [
 const PHONE_STATES = [
   { name: 'channels-root', path: '/channels', holds: ['Threads', 'Delivery', 'General', 'CTO'] },
   { name: 'projects-root', path: '/projects', holds: ['Delivery', 'Website'] },
-  { name: 'admin-root', path: '/admin', holds: ['People', 'Automations'] },
+  {
+    name: 'admin-root',
+    path: '/admin',
+    holds: ['Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
+      'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
+      'Client tools', 'Advanced'],
+  },
   { name: 'settings-root', path: '/settings', holds: ['Profile'] },
   { name: 'clients-root', path: '/comms', holds: ['Dashboard', 'Inbox', 'Mine', 'Contacts'] },
 ]

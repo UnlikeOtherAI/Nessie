@@ -16,6 +16,7 @@ import { EmptyState } from '../../../components/shared/EmptyState'
 import { Input, Select } from '../../../components/shared/FormControls'
 import { Section } from '../../../components/shared/PageBody'
 import { Pill } from '../../../components/primitives/Pill'
+import { Switch } from '../../../components/primitives/Switch'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const TYPE_ORDER: TaskFieldType[] = [
@@ -112,15 +113,15 @@ const FieldRow = ({ definition, onSaveError, onSaved, projectId }: FieldRowProps
             {t(`fieldSettings.type.${definition.type}`)}
           </span>
           <label className="flex items-center gap-1.5 text-xs text-[color:var(--tx2)]">
-            <input
+            <Switch
               checked={definition.showOnCard}
-              onChange={(event) =>
+              label={t('fieldSettings.showOnCard')}
+              onChange={(showOnCard) =>
                 save(
-                  { id: definition.id, showOnCard: event.target.checked },
+                  { id: definition.id, showOnCard },
                   t('fieldSettings.showOnCardError'),
                 )
               }
-              type="checkbox"
             />
             {t('fieldSettings.showOnCard')}
           </label>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SectionLabel } from '../primitives/SectionLabel'
 import { SkeletonBlock } from '../primitives/Skeleton'
+import { EmptyState } from './EmptyState'
 import { ExpandableTable } from './ExpandableTable'
 
 /**
@@ -44,12 +44,20 @@ export type DataTableColumn<T> = {
   sortable?: boolean
   /** A CSS width for the column, e.g. `'1px'` to shrink-wrap an actions cell. */
   width?: string
+  /** Hide the column below this responsive breakpoint while retaining the data in the row. */
+  hideBelow?: 'sm' | 'md' | 'lg'
+  /** Uses the narrower shared spacing for a checkbox or action column. */
+  compact?: boolean
+  /** Keeps an action-column heading available to assistive technology only. */
+  headerSrOnly?: boolean
 }
 
 type DataTableProps<T> = {
   columns: DataTableColumn<T>[]
   /** Shown in place of the body when there are no rows and nothing is loading. */
   empty?: ReactNode
+  /** Renders an empty-state row inside the shared table frame. */
+  emptyRow?: ReactNode
   /** Whether this surface offers a full-screen inspection view for the table. */
   expandable: boolean
   /** Names the table for assistive tech and titles the expand dialog. */
@@ -94,8 +102,16 @@ type DataTableProps<T> = {
 }
 
 const headCellClass = 'px-4 py-2 text-left'
+const compactHeadCellClass = 'px-2 py-2 text-left'
+
+const hiddenBelowClass = {
+  sm: 'hidden sm:table-cell',
+  md: 'hidden md:table-cell',
+  lg: 'hidden lg:table-cell',
+} as const
 
 const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
+const compactCellClass = 'px-2 py-3 align-middle text-sm text-[color:var(--tx)]'
 
 /**
  * The trailing Open column's width in a fixed table: the 2rem chevron button
@@ -114,6 +130,7 @@ const SortIndicator = ({ order }: { order: SortOrder }) => (
 export const DataTable = <T,>({
   columns,
   empty,
+  emptyRow,
   expandable,
   label,
   layout = 'auto',
@@ -155,9 +172,9 @@ export const DataTable = <T,>({
               <th
                 aria-sort={active ? (sort?.order === 'asc' ? 'ascending' : 'descending') : undefined}
                 className={[
-                  headCellClass,
+                  column.compact ? compactHeadCellClass : headCellClass,
                   column.align === 'right' ? 'text-right' : '',
-                  column.secondary ? 'hidden sm:table-cell' : '',
+                  column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -171,15 +188,15 @@ export const DataTable = <T,>({
                     onClick={() => onSortChange({ field: column.key, order: nextOrder })}
                     type="button"
                   >
-                    <SectionLabel as="span" size="2xs">
+                    <span className={column.headerSrOnly ? 'sr-only' : 'text-sm font-medium text-[color:var(--tx2)]'}>
                       {column.header}
-                    </SectionLabel>
+                    </span>
                     {active && sort ? <SortIndicator order={sort.order} /> : null}
                   </button>
                 ) : (
-                  <SectionLabel as="span" size="2xs">
+                  <span className={column.headerSrOnly ? 'sr-only' : 'text-sm font-medium text-[color:var(--tx2)]'}>
                     {column.header}
-                  </SectionLabel>
+                  </span>
                 )}
               </th>
             )
@@ -201,7 +218,7 @@ export const DataTable = <T,>({
             <tr key={`skeleton-${rowIndex}`}>
               {columns.map((column) => (
                 <td
-                  className={[cellClass, column.secondary ? 'hidden sm:table-cell' : '']
+                  className={[column.compact ? compactCellClass : cellClass, column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '']
                     .filter(Boolean)
                     .join(' ')}
                   key={column.key}
@@ -212,7 +229,13 @@ export const DataTable = <T,>({
               {onRowClick && rowActionLabel ? <td className={cellClass}><SkeletonBlock className="ml-auto h-4 w-4" /></td> : null}
             </tr>
           ))
-          : rows.map((row) => {
+          : rows.length === 0 && emptyRow ? (
+            <tr>
+              <td className="px-4 py-12 text-center text-sm text-[color:var(--tx3)]" colSpan={columns.length + (onRowClick && rowActionLabel ? 1 : 0)}>
+                {emptyRow}
+              </td>
+            </tr>
+          ) : rows.map((row) => {
             const canOpen = Boolean(onRowClick && (!canOpenRow || canOpenRow(row)))
             return (
               <tr
@@ -237,9 +260,9 @@ export const DataTable = <T,>({
                 {columns.map((column) => (
                   <td
                     className={[
-                      cellClass,
+                      column.compact ? compactCellClass : cellClass,
                       column.align === 'right' ? 'text-right tabular-nums' : '',
-                      column.secondary ? 'hidden sm:table-cell' : '',
+                      column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -273,12 +296,14 @@ export const DataTable = <T,>({
   )
 
   if (!loading && rows.length === 0 && empty) {
-    return <>{empty}</>
+    // A bare sentence gets the shared empty frame, so "no rows yet" looks the
+    // same under every table; a caller with its own composed state passes it.
+    return typeof empty === 'string' ? <EmptyState>{empty}</EmptyState> : <>{empty}</>
   }
 
   return (
     <ExpandableTable
-      className="overflow-hidden rounded-xl border border-[color:var(--sep)]"
+      className="admin-table-frame"
       expandable={expandable}
       label={label}
     >
