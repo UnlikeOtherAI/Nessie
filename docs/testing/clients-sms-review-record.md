@@ -120,3 +120,15 @@ an ad-hoc headless check; the new runner's execution is recorded separately.
 The final evidence and source-confirmation reports
 are in `pricing/opus-review.txt` and `pricing/opus-source-confirmation.txt`.
 Markdown structure and navigation-surface gates passed at `8b06f3a25`.
+
+## Shared-contract verification
+
+At `751b99bdb`, the full mock runner passed all 16 assertion groups on Minis,
+including document-type attributes and address creation, changed-price consent,
+expired/missing quote blocking, and the previous complete country-first flows.
+Browser runtime errors and provider requests were both zero. Evidence is in
+`C:/Users/ondre/.nessie/testing/sms-country-first/quote-consent` on Minis.
+The Turbo admin unit gate passed 2,365 tests with no failures or skips, with
+`DATABASE_URL` exported. Admin typecheck passed at `3adcfd1ea` (11 tasks).
+Later contact-email and expiry-copy changes await their rendered check; the
+actual API browser runner is separate and has not yet run.
