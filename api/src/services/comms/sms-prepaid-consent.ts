@@ -13,12 +13,15 @@ export const SmsPrepaidConsentSchema = z.object({ revision: z.number().int().non
 
 /** Selected-team consent uses its signed member subject and the existing UOA prepaid account. */
 export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: AuthorizedActionContext,
-  numberId: string, teamId: string, raw: z.infer<typeof SmsPrepaidConsentSchema>) => {
+  numberId: string, teamId: string, raw: z.infer<typeof SmsPrepaidConsentSchema>, ports: {
+    billing?: Pick<ReturnType<typeof createUoaSmsBilling>, 'subject' | 'standingHold' | 'grant'>
+    machine?: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'revokeGrant' | 'retireStanding'>
+  } = {}) => {
   const input = SmsPrepaidConsentSchema.parse(raw)
   if (actor.tenant.teamId !== teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
-  const machine = createUoaSmsRuntime()
+  const machine = ports.machine ?? createUoaSmsRuntime()
   if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
-  const billing = createUoaSmsBilling(await createUoaBillingClient(prisma, actor), actor.tenant.organizationId)
+  const billing = ports.billing ?? createUoaSmsBilling(await createUoaBillingClient(prisma, actor), actor.tenant.organizationId)
   const fingerprint = createHash('sha256').update(stableStringify({ ...input, numberId, teamId })).digest('hex')
   const operation = await prisma.$transaction(async (tx) => {
     const permission = await resolveSelectedTeamManagement(prisma, actor)
