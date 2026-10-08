@@ -747,6 +747,18 @@ Working transcript admission consumes the longest matching prior admitted projec
 
 New model-derived exchanges and terminal work retain the exact source receipts of their admitted working input, including pinned Goal revisions. Raw human requests retain only their own component receipts. Omitting a superseded protected revision in a later physical projection does not erase its dependency from work derived from that revision.
 
+Working-view retention never determines transcript position. Initial admission preserves
+the prompt's stable history prefix and keeps the current request after that history.
+Inherited assignment context is inserted after the leading platform instructions;
+requests and amendments retain their chronological boundaries through maintenance and
+durable reload. Standard compaction replaces editable spans between those protected
+boundaries. Managed edits may reorder retained groups within a span, but a historical
+group cannot move past the request it preceded; newly derived notes and external
+evidence spans describe the current invocation and follow its protected amendments.
+Exact spans of an existing editable block retain that block's boundary. The production
+controller/database regression is `test/db/context-request-order.test.ts`, included in
+`test:context-state`.
+
 The settled-work probe distinguishes queued effect dispatch from a physical inference boundary. A parent waiting for helper results closes its physical turn after the admitted batch; the wait alone does not block sibling helper spawns in that batch. Explicit owner completion, blocking and revision changes still stop queued effects.
 
 A live executor drain can return its lease before a provider response settles.

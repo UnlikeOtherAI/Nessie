@@ -59,7 +59,7 @@ export type LocalInferenceDaemonApi = {
   control: (input: ApiEnvelopeRequest<'control', LocalInferenceAttemptControl>) => Promise<{
     state: 'active' | 'cancelled' | 'expired' | 'fenced'
   }>
-  submitFrame: (input: ApiEnvelopeRequest<'frame', LocalInferenceFrame>) => Promise<{ acknowledged: true }>
+  submitFrame: (input: ApiEnvelopeRequest<'frame', LocalInferenceFrame>, signal?: AbortSignal) => Promise<{ acknowledged: true }>
   submitResult: (input: ApiEnvelopeRequest<'receipt', LocalInferenceResultReceipt>) => Promise<{ acknowledged: true }>
   goodbye: (input: ApiEnvelopeRequest<'goodbye', { reason: 'desktop_exit' | 'executor_shutdown'; receipt: string }>) => Promise<{ acknowledged: true }>
   consentDisplay: (input: { challengeId: string; envelope: LocalInferenceSignedEnvelope }) => Promise<{
@@ -76,7 +76,7 @@ export type LocalInferenceDaemonApi = {
 export class LocalInferenceApiError extends Error {
   override readonly name = 'LocalInferenceApiError'
 
-  constructor(readonly code: string, readonly status?: number) {
+  constructor(readonly code: string, readonly status?: number, readonly transportCode?: string) {
     super(code)
   }
 }
@@ -97,6 +97,18 @@ const asRecord = (value: unknown): Record<string, unknown> | undefined => (
     ? value as Record<string, unknown>
     : undefined
 )
+
+const TRANSPORT_CODES = new Set([
+  'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+  'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN',
+])
+
+/** Keep only a closed transport diagnostic; exception messages may contain private URLs. */
+export const localInferenceTransportCode = (error: unknown): string | undefined => {
+  const record = asRecord(error)
+  const code = record?.code ?? asRecord(record?.cause)?.code
+  return typeof code === 'string' && TRANSPORT_CODES.has(code) ? code : undefined
+}
 
 const responseData = <T>(value: unknown): T => {
   const record = asRecord(value)
@@ -128,8 +140,11 @@ export const createLocalInferenceDaemonApi = (input: {
   const timeoutMs = input.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Local inference request timeout is invalid.')
 
-  const post = async <T>(path: string, body: unknown): Promise<T> => {
+  const post = async <T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> => {
+    if (signal?.aborted) throw new LocalInferenceApiError('LOCAL_INFERENCE_API_CANCELLED')
     const controller = new AbortController()
+    const abort = () => { controller.abort() }
+    signal?.addEventListener('abort', abort, { once: true })
     const timeout = setTimeout(() => controller.abort(), timeoutMs)
     try {
       const response = await fetchImpl(endpoint(input.apiBaseUrl, path), {
@@ -141,7 +156,8 @@ export const createLocalInferenceDaemonApi = (input: {
       let parsed: unknown
       try {
         parsed = await response.json()
-      } catch {
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error
         throw new LocalInferenceApiError('LOCAL_INFERENCE_API_INVALID', response.status)
       }
       if (!response.ok) {
@@ -155,10 +171,12 @@ export const createLocalInferenceDaemonApi = (input: {
       return responseData<T>(parsed)
     } catch (error) {
       if (error instanceof LocalInferenceApiError) throw error
+      if (signal?.aborted) throw new LocalInferenceApiError('LOCAL_INFERENCE_API_CANCELLED')
       if (controller.signal.aborted) throw new LocalInferenceApiError('LOCAL_INFERENCE_API_TIMEOUT')
-      throw new LocalInferenceApiError('LOCAL_INFERENCE_API_UNREACHABLE')
+      throw new LocalInferenceApiError('LOCAL_INFERENCE_API_UNREACHABLE', undefined, localInferenceTransportCode(error))
     } finally {
       clearTimeout(timeout)
+      signal?.removeEventListener('abort', abort)
     }
   }
 
@@ -170,7 +188,11 @@ export const createLocalInferenceDaemonApi = (input: {
     heartbeat: (body) => post('/api/local-inference/daemon/heartbeat', body),
     poll: (body) => post('/api/local-inference/daemon/attempts/poll', body),
     control: (body) => post('/api/local-inference/daemon/attempts/control', body),
-    submitFrame: (body) => post('/api/local-inference/daemon/attempts/frame', body),
+    submitFrame: async (body, signal) => {
+      const data = await post<{ acknowledged?: unknown }>('/api/local-inference/daemon/attempts/frame', body, signal)
+      if (data?.acknowledged !== true) throw new LocalInferenceApiError('LOCAL_INFERENCE_API_INVALID')
+      return { acknowledged: true }
+    },
     submitResult: (body) => post('/api/local-inference/daemon/attempts/result', body),
     goodbye: (body) => post('/api/local-inference/daemon/goodbye', body),
     consentDisplay: (body) => post('/api/local-inference/consent-display', body),

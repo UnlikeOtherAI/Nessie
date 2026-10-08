@@ -114,6 +114,13 @@ frame is an error delivery, never an empty successful answer. Live local text
 uses the ordinary SSE redactor and emits its held tail exactly once after the
 receipt completes.
 
+`api/test/local-inference-frame-replay.test.ts` fills the eight-frame window,
+replays the committed eighth frame after a lost acknowledgement, and verifies
+that replay consumes no additional credit. Changed bytes at the same sequence
+remain fenced, a ninth new frame waits for acknowledgement, and an inactive
+attempt cannot accept replay. These route fixtures use fresh signed envelopes
+while retaining the exact attempt, dispatch fence, frame sequence and digest.
+
 The agent list, agent detail header and addressed-agent conversation drawer
 consume the server-derived availability projection only when the record has a
 local binding. They reuse `PresenceBadge` for online/offline/unknown readiness,
