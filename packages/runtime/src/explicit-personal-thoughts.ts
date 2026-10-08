@@ -34,14 +34,17 @@ export type ExplicitPersonalThought = Prisma.ThoughtGetPayload<{ include: { disc
 
 /** IDs and a personal audience alone grant nothing; every original source still has to be readable. */
 export const resolveExplicitPersonalThoughtAuthority = async (db: PersonalThoughtReader,
-  scope: PersonalThoughtScope, thought: ExplicitPersonalThought): Promise<{ basis: Array<{ scopeType: string; scopeId: string }>;
+  scope: PersonalThoughtScope, thought: ExplicitPersonalThought,
+  options: { finishLinkedForget?: boolean } = {}): Promise<{ basis: Array<{ scopeType: string; scopeId: string }>;
     privateSources: Array<{ sourceChannelId: string; sourceAuthorUserId: string }> } | null> => {
   const parsed = Provenance.safeParse(thought.metadata)
   if (!parsed.success || parsed.data.requested_by_user_id !== scope.userId
     || thought.organizationId !== scope.organizationId || thought.teamId !== scope.teamId
     || thought.audienceType !== 'user' || thought.audienceId !== scope.userId
     || thought.ownerType !== 'user' || thought.ownerId !== scope.userId || thought.userId !== scope.userId
-    || thought.deletedAt !== null || thought.privateToAgentId && thought.privateToAgentId !== scope.agentId) return null
+    || thought.deletedAt !== null && !(options.finishLinkedForget
+      && parsed.data['remember_admission'] === 'forgotten' && typeof parsed.data['remember_revision_id'] === 'string')
+    || thought.privateToAgentId && thought.privateToAgentId !== scope.agentId) return null
   const origin = parsed.data
   if (thought.channelId !== origin.source_channel_id || thought.threadId !== origin.source_thread_id
     || !scope.readableScopeKeys.has(`channel:${origin.source_channel_id}`)

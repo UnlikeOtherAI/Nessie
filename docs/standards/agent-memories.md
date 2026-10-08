@@ -371,3 +371,8 @@ Verification uses exported `DATABASE_URL` with `turbo run test:local-memory`
 for API and worker; the API task orders the worker prerequisite. The existing
 Remember protocol gate remains required after shared recall changes. Rendered
 local review/correction/forget uses `@nessie/admin test:e2e:local-memory`.
+
+A linked local ID can finish a prior failed remote Forget through its exact
+forgotten tombstone under the same current source authority. It cannot reopen,
+edit or recall that tombstone. The materialised service record must name that
+exact original Thought; local retirement alone never confirms remote erasure.
