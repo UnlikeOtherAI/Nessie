@@ -221,3 +221,7 @@ Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
 in the shared org-authority refactor, corrected next. API tests and worker build
 were not reached; newer submission/reply work still awaits verification.
+
+The real API fixture uses the production runtime resolver and default documented
+sender-registration predicate, with only provider transport replaced. Release
+responses retain their durable operation id on replay, refusal and uncertainty.
