@@ -71,6 +71,11 @@ runDatabaseTest('Goal completion requires every criterion and resolved input and
     call('update_goal', { action: 'complete', revision: 1, evidence }),
     call('update_goal', { action: 'complete', revision: 1, evidence }),
   ], async (_body, index) => {
+    if (index >= 7) {
+      const receipts = await h.prisma.toolCall.findMany({ where: { runId: started.runId, toolName: 'update_goal' },
+        select: { success: true, outputPreview: true }, orderBy: { startedAt: 'asc' } })
+      assert.fail(`Goal must settle after the final verified completion: ${JSON.stringify(receipts)}`)
+    }
     if (index === 3) {
       const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
         role: 'assistant', content: ANSWER, metadata: { path: ['runId'], equals: started.runId } } })
