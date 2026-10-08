@@ -12,10 +12,13 @@ export const WizardActions = ({ children, onBack, busy = false, active = true }:
   const { t } = useTranslation('sms')
   const footer = useContext(WizardFooter)
   if (!active || footer === null) return null
-  const actions = <FormActions className="border-t border-[color:var(--sep)] pt-3 [&_button]:min-h-11">
+  const actions = <div aria-busy={busy}>
+    {busy && <p role="status" className="pt-2 text-sm text-[color:var(--tx2)]">{t('saving')}</p>}
+    <FormActions className="border-t border-[color:var(--sep)] pt-3 [&_button]:min-h-11">
     {onBack && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
       onClick={onBack}>{t('back')}</button>}
     {children}
-  </FormActions>
+    </FormActions>
+  </div>
   return footer ? createPortal(actions, footer) : actions
 }

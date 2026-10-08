@@ -36,7 +36,9 @@ page.setDefaultTimeout(20000)
 page.setDefaultNavigationTimeout(90000)
 page.on('pageerror', (error) => errors.push(String(error)))
 const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' })
-const flowShot = async (name) => {
+const flowShot = async (name, scrollLabel) => {
+  await page.getByText('Saving…', { exact: true }).first().waitFor({ state: 'hidden' })
+  if (scrollLabel) await page.getByLabel(scrollLabel, { exact: true }).scrollIntoViewIfNeeded()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No phone overflow')
   await shot(name + '-phone')
   const desktop = await context.newPage()
@@ -45,6 +47,7 @@ const flowShot = async (name) => {
   await desktop.goto(page.url())
   await desktop.getByRole('heading', { level: 1 }).waitFor()
   await desktop.getByText('Loading…', { exact: true }).first().waitFor({ state: 'hidden' })
+  if (scrollLabel) await desktop.getByLabel(scrollLabel, { exact: true }).scrollIntoViewIfNeeded()
   await desktop.screenshot({ path: join(artifacts, name + '-desktop.png'), fullPage: true, animations: 'disabled' })
   await desktop.close()
 }
@@ -151,6 +154,7 @@ try {
   await page.getByRole('button', { name: 'Save draft', exact: true }).click()
   await saved
   await flowShot('06-application-documents')
+  await flowShot('06-document-controls', 'Upload Business-register excerpt')
   const firstApplicationPath = new URL(page.url()).searchParams.get('application')
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company Ltd')
@@ -191,6 +195,7 @@ try {
   await page.getByRole('button', { name: 'Save draft', exact: true }).click()
   await page.getByRole('combobox', { name: 'German business evidence', exact: true }).waitFor()
   await flowShot('08-german-evidence-required')
+  await flowShot('08-german-document-controls', 'Upload German business evidence')
   assert.equal(await page.getByRole('tab', { name: /Choose number/ }).count(), 0)
   await open('/admin/phone-numbers/new?country=FR', 'Add number')
   await page.getByText('Current requirements have not been verified', { exact: false }).waitFor()

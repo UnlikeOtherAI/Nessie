@@ -241,5 +241,6 @@
   "uploadFor": "Importer {{document}}",
   "back": "Retour",
   "next": "Suivant",
-  "done": "Terminé"
+  "done": "Terminé",
+  "applicationSubmitted": "Demande envoyée"
 }

@@ -241,5 +241,6 @@
   "uploadFor": "Carica {{document}}",
   "back": "Indietro",
   "next": "Avanti",
-  "done": "Fine"
+  "done": "Fine",
+  "applicationSubmitted": "Richiesta inviata"
 }

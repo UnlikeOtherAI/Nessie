@@ -213,7 +213,7 @@ export const Dialog = ({
               owner would promise a menu it still cannot rise above. */}
           <OverlayOwnerProvider value={blocking ? null : 'modal'}>
             {footer ? <>
-              <div className="min-h-0 overflow-y-auto">{children}</div>
+              <div className="min-h-0 overflow-y-auto pb-4">{children}</div>
               <div className="shrink-0">{footer}</div>
             </> : children}
           </OverlayOwnerProvider>

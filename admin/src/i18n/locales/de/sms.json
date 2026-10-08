@@ -241,5 +241,6 @@
   "uploadFor": "{{document}} hochladen",
   "back": "Zurück",
   "next": "Weiter",
-  "done": "Fertig"
+  "done": "Fertig",
+  "applicationSubmitted": "Antrag eingereicht"
 }

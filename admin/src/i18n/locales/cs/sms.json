@@ -241,5 +241,6 @@
   "uploadFor": "Nahrát: {{document}}",
   "back": "Zpět",
   "next": "Další",
-  "done": "Hotovo"
+  "done": "Hotovo",
+  "applicationSubmitted": "Žádost byla odeslána"
 }

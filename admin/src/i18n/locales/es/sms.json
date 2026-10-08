@@ -241,5 +241,6 @@
   "uploadFor": "Subir {{document}}",
   "back": "Atrás",
   "next": "Siguiente",
-  "done": "Listo"
+  "done": "Listo",
+  "applicationSubmitted": "Solicitud enviada"
 }
