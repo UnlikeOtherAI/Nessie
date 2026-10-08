@@ -12,7 +12,9 @@ const approvalEvent = () => WsServerMessageSchema.parse({ type: 'event', event: 
 
 test('committed approval events invalidate both fixed metadata and private preview through the existing reader fetch', () => {
   const client = new QueryClient()
-  for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) client.setQueryData(key, { fixture: true })
+  for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) {
+    client.setQueryData(key, { fixture: true })
+  }
   invalidateApprovalRealtime(client, approvalEvent())
   for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) {
     assert.equal(client.getQueryState(key)?.isInvalidated, true)
@@ -23,7 +25,9 @@ test('committed approval events invalidate both fixed metadata and private previ
 
 test('a subscribed acknowledgement refreshes publication metadata and bytes after a missed event', () => {
   const client = new QueryClient()
-  for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) client.setQueryData(key, { fixture: true })
+  for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) {
+    client.setQueryData(key, { fixture: true })
+  }
   invalidateApprovalRealtime(client, WsServerMessageSchema.parse({ type: 'subscribed', scopes: [], snapshot: { agents: [] } }))
   for (const key of [approvalKeys.detail(id), approvalKeys.ticketPublication(id)]) {
     assert.equal(client.getQueryState(key)?.isInvalidated, true)
