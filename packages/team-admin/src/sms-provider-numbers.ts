@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SmsCountryCode, SmsE164, smsSid, smsProviderRequest } from './sms-provider-request.js'
+import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
@@ -23,13 +23,16 @@ export const smsMobileInventory = async (context: SmsProviderContext, country: s
 export const smsAcquireNumber = async (context: SmsProviderContext, input: {
   number: string; operationId: string; bundleSid: string | null; inboundUrl: string
 }) => {
-  const result = acquired.parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers.json`, {
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers.json`, {
     method: 'POST', fields: {
       PhoneNumber: SmsE164.parse(input.number), FriendlyName: `Nessie ${input.operationId}`,
       SmsUrl: z.string().url().parse(input.inboundUrl), SmsMethod: 'POST',
       ...(input.bundleSid ? { BundleSid: smsSid('BU').parse(input.bundleSid) } : {}),
     },
   }))
+  if (result.account_sid !== context.config.accountSid || result.phone_number !== input.number) {
+    throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  }
   return { sid: result.sid, accountSid: result.account_sid, number: result.phone_number }
 }
 

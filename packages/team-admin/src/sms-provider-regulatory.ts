@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest } from './sms-provider-request.js'
+import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const root = '/v2/RegulatoryCompliance'
@@ -29,7 +29,7 @@ export const smsRegulations = async (context: SmsProviderContext, country: strin
 
 export const smsCreateEndUser = async (context: SmsProviderContext, input: {
   name: string; attributes: Record<string, unknown>
-}): Promise<string> => z.object({ sid: smsSid('IT') }).parse(await smsProviderRequest(context, 'numbers', `${root}/EndUsers`, {
+}): Promise<string> => parseSmsMutation(z.object({ sid: smsSid('IT') }), await smsProviderRequest(context, 'numbers', `${root}/EndUsers`, {
   method: 'POST', fields: { FriendlyName: input.name, Type: 'business', Attributes: JSON.stringify(input.attributes) },
 })).sid
 
@@ -46,13 +46,13 @@ export const smsCreateDocument = async (context: SmsProviderContext, input: {
   form.set('Type', input.type)
   form.set('Attributes', JSON.stringify(input.attributes))
   form.set('File', input.file, input.fileName)
-  return z.object({ sid: smsSid('RD') }).parse(await smsProviderRequest(context, 'numbers-upload',
+  return parseSmsMutation(z.object({ sid: smsSid('RD') }), await smsProviderRequest(context, 'numbers-upload',
     `${root}/SupportingDocuments`, { method: 'POST', multipart: form })).sid
 }
 
 export const smsCreateBundle = async (context: SmsProviderContext, input: {
   name: string; email: string; regulationSid: string; statusCallback: string
-}): Promise<SmsProviderBundle> => Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles`, {
+}): Promise<SmsProviderBundle> => parseSmsMutation(Bundle, await smsProviderRequest(context, 'numbers', `${root}/Bundles`, {
   method: 'POST', fields: { FriendlyName: input.name, Email: z.string().email().parse(input.email),
     RegulationSid: smsSid('RN').parse(input.regulationSid), StatusCallback: z.string().url().parse(input.statusCallback) },
 }))
@@ -73,6 +73,6 @@ export const smsReadBundle = async (context: SmsProviderContext, bundleSid: stri
   Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`))
 
 export const smsSubmitBundle = async (context: SmsProviderContext, bundleSid: string): Promise<SmsProviderBundle> =>
-  Bundle.parse(await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`, {
+  parseSmsMutation(Bundle, await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`, {
     method: 'POST', fields: { Status: 'pending-review' },
   }))

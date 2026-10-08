@@ -64,3 +64,10 @@ export const smsProviderRequest = async (
 export const SmsCountryCode = z.string().regex(/^[A-Z]{2}$/)
 export const SmsE164 = z.string().regex(/^\+[1-9]\d{6,14}$/)
 export const smsSid = (prefix: string) => z.string().regex(new RegExp(`^${prefix}[a-fA-F0-9]{32}$`))
+
+/** A successful mutation with an unreadable receipt may already have acted. */
+export const parseSmsMutation = <T>(schema: z.ZodType<T>, body: unknown): T => {
+  const parsed = schema.safeParse(body)
+  if (!parsed.success) throw new SmsProviderError('INVALID_RESPONSE', true)
+  return parsed.data
+}

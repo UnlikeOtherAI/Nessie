@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SmsE164, smsSid, smsProviderRequest } from './sms-provider-request.js'
+import { SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const Message = z.object({
@@ -8,7 +8,8 @@ const Message = z.object({
 })
 export const smsSendText = async (context: SmsProviderContext, input: {
   from: string; to: string; text: string; statusCallback: string; serviceSid: string
-}) => Message.parse(await smsProviderRequest(context, 'api',
+}) => {
+  const result = parseSmsMutation(Message, await smsProviderRequest(context, 'api',
   `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages.json`, {
     method: 'POST', fields: {
       From: SmsE164.parse(input.from), To: SmsE164.parse(input.to), Body: input.text,
@@ -16,6 +17,11 @@ export const smsSendText = async (context: SmsProviderContext, input: {
       StatusCallback: z.string().url().parse(input.statusCallback),
     },
   }))
+  if (result.account_sid !== context.config.accountSid || result.from !== input.from || result.to !== input.to) {
+    throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  }
+  return result
+}
 
 export const smsReadMessage = async (context: SmsProviderContext, sid: string) => Message.parse(
   await smsProviderRequest(context, 'api',
@@ -25,7 +31,7 @@ export const smsReadMessage = async (context: SmsProviderContext, sid: string) =
 /** One service per number prevents a setting silently affecting unrelated senders. */
 export const smsCreateMessagingService = async (context: SmsProviderContext, input: {
   name: string; inboundUrl: string; statusCallback: string
-}): Promise<string> => z.object({ sid: smsSid('MG') }).parse(await smsProviderRequest(context, 'messaging', '/v1/Services', {
+}): Promise<string> => parseSmsMutation(z.object({ sid: smsSid('MG') }), await smsProviderRequest(context, 'messaging', '/v1/Services', {
   method: 'POST', fields: { FriendlyName: input.name, InboundRequestUrl: input.inboundUrl,
     InboundMethod: 'POST', StatusCallback: input.statusCallback, UseInboundWebhookOnNumber: 'true' },
 })).sid
