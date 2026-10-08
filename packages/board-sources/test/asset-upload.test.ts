@@ -107,3 +107,23 @@ test('deadline covers stalled DNS as well as the response without exposing signe
   t.mock.timers.tick(10_000)
   await assertion
 })
+
+test('deadline does not wait for a stalled successful response or its cancellation', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let reading: (() => void) | undefined
+  const ready = new Promise<void>((resolve) => { reading = resolve })
+  let cancelled = false
+  const pending = sourceUploadAsset(input(), {
+    resolveHost: publicDns,
+    fetchImpl: async () => new Response(new ReadableStream({
+      pull: () => { reading?.(); return new Promise(() => {}) },
+      cancel: () => { cancelled = true; return new Promise(() => {}) },
+    }, { highWaterMark: 0 }), { status: 200 }),
+  })
+  const assertion = assert.rejects(pending, (error: unknown) => error instanceof Error
+    && !error.message.includes('private-signature'))
+  await ready
+  t.mock.timers.tick(10_000)
+  await assertion
+  assert.equal(cancelled, true)
+})
