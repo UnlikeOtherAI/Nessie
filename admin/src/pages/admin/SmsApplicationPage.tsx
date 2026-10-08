@@ -8,7 +8,6 @@ import { useSmsAction, useSmsDirectory } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsError, SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { ApplicationRequirements } from '../../components/features/sms/ApplicationRequirements'
-import { BusinessDocuments } from '../../components/features/sms/BusinessDocuments'
 import { IdentityVerification } from '../../components/features/sms/IdentityVerification'
 import { NumberPurchase } from '../../components/features/sms/NumberPurchase'
 
@@ -21,23 +20,25 @@ export const SmsApplicationPage = () => {
   const canManage = useIsOrganizationAdmin()
   const application = directory.data?.applications.find((row) => row.id === applicationId)
   const business = directory.data?.businesses.find((row) => row.id === application?.businessId)
-  const [step, setStep] = useTabParam('step', steps, 'requirements')
+  const visibleSteps = steps.filter((value) => (value !== 'verification' || application?.verification.state !== 'not-required')
+    && (value !== 'chooseNumber' || application?.status === 'approved'))
+  const [step, setStep] = useTabParam('step', visibleSteps, 'requirements')
   const action = useSmsAction()
   const editable = application && ['draft', 'rejected', 'expired'].includes(application.status)
-  return <SmsPage title={application ? t('applicationTitle', { country: t(`countries.${application.country}`) })
-    : t('application')} back="/admin/phone-numbers?tab=applications" help="help.wizard"
-    tabs={<TabBar ariaLabel={t('setupSteps')} items={steps.map((value, index) => ({
+  const purchasing = application?.status === 'approved' && step === 'chooseNumber'
+  return <SmsPage title={purchasing ? t('chooseNumber') : application
+    ? t('applicationTitle', { country: t(`countries.${application.country}`) }) : t('application')}
+    back={purchasing ? '/admin/phone-numbers' : '/admin/phone-numbers?tab=applications'} help="help.wizard"
+    tabs={!purchasing && <TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
       value, label: (index + 1) + '. ' + t(value === 'verification' ? 'verificationTitle' : value),
     }))} value={step} onChange={setStep} />}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory} empty={!application || !business}>
       {() => application && business && <>
         <div className="flex flex-wrap items-center gap-3"><SmsStatus status={application.status} />
-          <span className="text-sm">{business.name} · {t('mobileSms')}</span></div>
+          <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {t(`countries.${application.country}`)}</span></div>
         {step === 'requirements' && (editable ? <>
           <ApplicationRequirements key={application.id} application={application} business={business}
             onSaved={() => setStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
-          {application.requirements.some((requirement) => requirement.type === 'document')
-            && <BusinessDocuments business={business} />}
         </> : <Section title={t('submittedDetails')}>
           <dl className="grid gap-3">{application.requirements.filter((requirement) => !requirement.when
             || application.fields[requirement.when.key] === requirement.when.equals).map((requirement) =>

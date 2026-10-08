@@ -4,7 +4,12 @@ const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
   key, label, hint, type, alternatives, required: true,
 })
 export const requirements = (country) => {
-  const common = [field('businessName', 'Legal business name'), field('businessAddress', 'Registered business address'),
+  const common = [field('businessName', 'Legal business name'),
+    { ...field('businessCountry', 'Business registered country', '', 'select'), options: [
+      { value: 'GB', label: 'United Kingdom' }, { value: 'CZ', label: 'Czechia' }, { value: 'DE', label: 'Germany' },
+      { value: 'FR', label: 'France' }, { value: 'IE', label: 'Ireland' }, { value: 'US', label: 'United States' },
+      { value: 'CA', label: 'Canada' }, { value: 'AU', label: 'Australia' },
+    ] }, field('businessAddress', 'Registered business address'),
     field('registrationNumber', 'Business registration number'), field('representative', 'Authorised representative')]
   if (country === 'GB') return [...common,
     field('registrationAuthority', 'Registration authority'), field('website', 'Business website'),
@@ -24,6 +29,8 @@ export const requirements = (country) => {
       'document', ['power-of-attorney', 'director-evidence']),
   ]
   if (country === 'DE') return [...common,
+    { ...field('businessAddressCountry', 'Business address country', 'A German business address is required.', 'select'),
+      options: [{ value: 'DE', label: 'Germany' }] },
     field('email', 'Representative’s email', '', 'email'),
     field('registration', 'German business evidence', 'Commercial-register excerpt, trade licence or tax notification.',
       'document', ['commercial-register', 'trade-licence', 'tax-notification']),
@@ -34,12 +41,13 @@ export const requirements = (country) => {
 }
 
 export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
-  const application = applications.find((row) => row.businessId === business.id && row.country === country)
-  let state = country === 'DE' ? 'missing' : country === 'FR' ? 'unknown' : country === 'US' ? 'unavailable' : 'application'
+  const matches = applications.filter((row) => row.businessId === business?.id && row.country === country)
+  const application = matches.find((row) => row.status === 'approved') ?? matches[0]
+  let state = country === 'FR' ? 'unknown' : country === 'US' ? 'unavailable' : 'application'
   let reason = country === 'DE' ? 'German mobile numbers require a German address and matching German business evidence.'
     : country === 'FR' ? 'Current requirements have not been verified for this sample. Number creation is unavailable.'
       : country === 'US' ? 'No SMS-capable mobile-number inventory in this sample. Local numbers are not substituted.'
-        : 'A registered business address outside this country is allowed. A separate country application is still required.'
+        : 'A business registered outside this country may apply. We will check for an existing approval for the chosen business.'
   if (application) {
     state = application.status === 'approved' ? 'ready' : ['pending', 'reviewing'].includes(application.status)
       ? 'pending' : application.status === 'draft' ? 'application' : 'action'

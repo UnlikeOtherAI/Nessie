@@ -20,14 +20,13 @@ export const useSmsDirectory = (teamId?: string) => {
   })
 }
 
-export const useSmsEligibility = (businessId: string) => {
+export const useSmsCountries = () => {
   const api = useApiClient()
+  const canManage = useIsOrganizationAdmin()
   return useQuery({
-    enabled: smsReviewEnabled && Boolean(businessId),
-    queryKey: smsKeys.eligibility(businessId),
-    queryFn: async () => z.array(EligibilitySchema).parse(await api.get(
-      '/api/sms/businesses/' + encodeURIComponent(businessId) + '/eligibility',
-    )),
+    enabled: smsReviewEnabled && canManage,
+    queryKey: smsKeys.countries,
+    queryFn: async () => z.array(EligibilitySchema).parse(await api.get('/api/sms/countries')),
   })
 }
 

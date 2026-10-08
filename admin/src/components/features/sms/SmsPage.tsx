@@ -9,7 +9,7 @@ import { Icon } from '../../primitives/icons'
 import { QueryState } from '../../shared/QueryState'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 
-export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.businesses' }: {
+export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.numbers' }: {
   title: string; back?: string; actions?: ScreenHeaderProps['actions']; children: ReactNode
   tabs?: ReactNode; help?: string
 }) => {
@@ -21,7 +21,7 @@ export const SmsPage = ({ title, back, actions, children, tabs, help = 'help.bus
       <HelpRailSection title={t('howItWorks')}>{t(help)}</HelpRailSection>
       <HelpRailSection title={t('sampleData')}>{t('sampleExplanation')}</HelpRailSection>
     </HelpRail>}>
-    <ScreenHeader title={title} leading={<Icon name={help === 'help.businesses' ? 'organisation' : 'phone'} />}
+    <ScreenHeader title={title} leading={<Icon name="phone" />}
       actions={smsReviewEnabled ? actions : []}
       onBack={back ? () => void navigate(back) : undefined} />
     <PageBody>

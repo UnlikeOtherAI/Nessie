@@ -7,6 +7,7 @@ import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError } from './SmsPage'
+import { ApplicationDocument } from './ApplicationDocument'
 
 export const ApplicationRequirements = ({ application, business, onSaved }: {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
@@ -30,17 +31,13 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
         key={requirement.key}
         label={requirement.label} help={requirement.hint} required={requirement.required}
         error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
-        {requirement.type === 'document' ? <Select required={requirement.required}
+        {requirement.type === 'document' ? <ApplicationDocument application={application} business={business}
+          kind={requirement.key} label={requirement.label} required={requirement.required}
           value={documents.find((id) => business.documents.some((document) =>
             document.id === id && document.kind === requirement.key)) ?? ''}
-          onChange={(event) => setDocuments([...documents.filter((id) => !business.documents.some((document) =>
-            document.id === id && document.kind === requirement.key)), event.target.value].filter(Boolean))}>
-          <option value="">{t('selectDocument')}</option>
-          {business.documents.filter((document) => document.kind === requirement.key).map((document) =>
-            <option key={document.id} value={document.id} disabled={document.status !== 'ready'}>
-              {document.name} · {t(`status.${document.status}`)}
-            </option>)}
-        </Select> : requirement.type === 'select' ? <Select required={requirement.required}
+          onChange={(selectedId) => setDocuments((current) => [...current.filter((id) => !business.documents.some((document) =>
+            document.id === id && document.kind === requirement.key)), selectedId].filter(Boolean))}
+        /> : requirement.type === 'select' ? <Select required={requirement.required}
           value={fields[requirement.key] ?? ''}
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })}>
           <option value="">{t('selectAnswer')}</option>
@@ -48,7 +45,6 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
         </Select> : <Input required={requirement.required} type={requirement.type} value={fields[requirement.key] ?? ''}
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
       </FormField>)}
-      <p className="text-sm text-[color:var(--tx2)]">{t('addDocumentsInBusiness')}</p>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <div className="flex flex-wrap gap-3">
         <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}

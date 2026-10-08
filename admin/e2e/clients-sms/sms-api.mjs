@@ -62,6 +62,7 @@ export const createSmsApi = () => {
       return { id: number.id }
     }
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
+    if (resource === 'countries') return eligibility(undefined, [])
     if (resource === 'directory') {
       for (const application of state.applications) {
         if (application.verification.state === 'waiting' && Date.parse(application.verification.expiresAt) < Date.now()) {
@@ -73,43 +74,40 @@ export const createSmsApi = () => {
       return { ...state, numbers: state.numbers.map((row) => ({ ...row,
         agentId: null, agentName: null, automaticReplies: false })) }
     }
-    if (resource === 'businesses') {
-      if (operation === 'eligibility') return eligibility(businessById(id), state.applications)
-      if (id === 'new') {
-        if (!body.name?.trim() || !body.registration?.trim()) throw error('Business name and registration number are required.')
-        const business = { ...body, id: randomUUID(), revision: 1, documents: [], archived: false }
-        state.businesses.push(business)
-        return { id: business.id }
-      }
-      const business = businessById(id)
-      requireRevision(business, body)
-      if (operation === 'documents') {
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 10 * 1024 * 1024) {
-          throw error('Choose a PDF, JPEG or PNG under the demo’s 10 MB limit.')
-        }
-        business.documents.push({ id: randomUUID(), name: body.name, kind: body.kind,
-          status: 'ready', uploadedAt: new Date().toISOString(), reason: null })
-      } else {
-        for (const field of ['name', 'country', 'registration', 'address', 'city', 'postalCode', 'website', 'representative', 'email']) {
-          if (typeof body[field] !== 'string') throw error('Invalid business details.')
-          business[field] = body[field]
-        }
-      }
-      business.revision += 1
-      return { id: business.id }
-    }
     if (resource === 'applications') {
       if (!id) {
-        const business = businessById(body.businessId)
+        const country = eligibility(undefined, []).find((row) => row.country === body.country)
+        if (!country || ['unknown', 'unavailable'].includes(country.state)) throw error('This country is not available.')
+        const business = body.newBusiness ? { id: randomUUID(), revision: 1, name: '', country: '', registration: '',
+          address: '', city: '', postalCode: '', website: '', representative: '', email: '',
+          documents: [], archived: false, provisional: true } : businessById(body.businessId)
         const choice = eligibility(business, state.applications).find((row) => row.country === body.country)
-        if (!choice || ['unknown', 'unavailable', 'missing'].includes(choice.state)) throw error('This country is not available.')
         if (choice.applicationId) return { id: choice.applicationId }
+        if (body.newBusiness) state.businesses.push(business)
         const application = makeApplication(randomUUID(), business, body.country)
         state.applications.push(application)
         return { id: application.id }
       }
       const application = applicationById(id)
       const business = businessById(application.businessId)
+      if (operation === 'documents') {
+        requireRevision(application, body)
+        if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
+        if (!application.requirements.some((row) => row.key === body.kind && row.type === 'document')) {
+          throw error('This document is not required by the application.')
+        }
+        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 10 * 1024 * 1024) {
+          throw error('Choose a PDF, JPEG or PNG under the demo’s 10 MB limit.')
+        }
+        const document = { id: randomUUID(), name: body.name, kind: body.kind,
+          status: 'ready', uploadedAt: new Date().toISOString(), reason: null }
+        application.documentIds = application.documentIds.filter((documentId) =>
+          !business.documents.some((row) => row.id === documentId && row.kind === body.kind))
+        business.documents.push(document)
+        application.documentIds.push(document.id)
+        application.revision += 1; business.revision += 1
+        return { id: document.id }
+      }
       if (operation === 'inventory') {
         if (application.status !== 'approved') throw error('Approval required.', 409)
         return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
@@ -155,11 +153,16 @@ export const createSmsApi = () => {
         const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)
+        if (business.provisional) Object.assign(business, { name: body.fields.businessName ?? '',
+          country: body.fields.businessCountry ?? '', registration: body.fields.registrationNumber ?? '',
+          address: body.fields.businessAddress ?? '', representative: body.fields.representative ?? '',
+          website: body.fields.website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
         if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
         application.status = 'pending'
+        business.provisional = false
         application.submittedAt = new Date().toISOString()
         application.history.push({ at: application.submittedAt, status: 'pending', detail: 'Submitted for sample provider review.' })
       } else throw error('Unsupported operation.', 404)
@@ -200,7 +203,14 @@ export const createSmsApi = () => {
     throw error('Unknown mock route.', 404)
   }
   return { handle, calls, get state() { return state },
-    reset: () => { state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null },
+    reset: (scenario) => {
+      state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); fault = null
+      if (scenario === 'empty' || scenario === 'single') {
+        state.businesses = scenario === 'empty' ? [] : state.businesses.filter((row) => row.id === 'uk')
+        state.applications = state.applications.filter((row) => state.businesses.some((business) => business.id === row.businessId))
+        state.numbers = state.numbers.filter((row) => state.businesses.some((business) => business.id === row.businessId))
+      }
+    },
     verificationEvent: (id, status) => {
       const application = applicationById(id)
       for (const [token, inquiry] of inquiries) if (inquiry.applicationId === id) inquiries.delete(token)

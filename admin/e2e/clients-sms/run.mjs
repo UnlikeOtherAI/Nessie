@@ -51,75 +51,110 @@ const chooseTab = async (label, name) => {
   }
 }
 try {
-  await open('/admin/businesses', 'Our businesses')
-  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
-  await page.getByText('UnlikeOtherAI s.r.o.', { exact: true }).waitFor()
-  await shot('01-businesses-desktop')
-  pass('J01/J02: both legal entities reachable in real Admin')
-
-  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).click()
-  await chooseTab('Business sections', 'Documents')
-  await page.getByText('Sample Companies House extract.pdf', { exact: true }).waitFor()
-  await shot('02-documents-desktop')
-  await page.getByLabel('Choose a document', { exact: true }).setInputFiles({
-    name: 'sample-authority.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample only'),
-  })
-  await page.getByRole('button', { name: 'Add sample document', exact: true }).click()
-  await page.getByText('sample-authority.pdf', { exact: true }).waitFor()
-  pass('J05: sample document metadata accepted and listed')
-
-  await open('/admin/businesses/new', 'Add business')
+  await open('/admin/phone-numbers', 'Phone numbers')
+  assert.equal(await page.getByRole('link', { name: 'Our businesses', exact: true }).count(), 0)
+  await shot('01-numbers-home')
+  await page.getByRole('button', { name: 'Add number', exact: true }).click()
+  await page.getByLabel('Number country', { exact: true }).waitFor()
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  await shot('02-country-first')
+  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await page.getByRole('button', { name: 'Yes, use this business', exact: true }).waitFor()
+  await shot('03-reuse-approval')
+  await page.getByRole('button', { name: 'Use a different business', exact: true }).click()
+  await page.getByLabel('Legal business', { exact: true }).selectOption('new')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel(/^Legal business name/).waitFor()
+  await page.getByLabel(/^Business registered country/).selectOption('GB')
   for (const [label, value] of [
     ['Legal business name', 'Sample partner Ltd'], ['Business registration number', 'DEMO-UK-003'],
-    ['Registered address', '20 Sample Road'], ['City', 'London'], ['Postcode', 'SW1A 1AA'],
+    ['Registered business address', '20 Sample Road, London, SW1A 1AA'],
     ['Business website', 'https://example.com'], ['Authorised representative', 'Sam Example'],
-    ['Representative’s work email', 'sam@example.com'],
+    ['Representative’s work email', 'sam@example.com'], ['Registration authority', 'Companies House'],
+    ['Representative’s mobile number', '+447700900900'],
   ]) await page.getByLabel(new RegExp('^' + label)).fill(value)
-  await page.getByRole('button', { name: 'Save business', exact: true }).click()
-  await page.getByRole('heading', { name: 'Sample partner Ltd', exact: true }).waitFor()
-  const newBusinessId = new URL(page.url()).pathname.split('/').at(-1)
-  await page.reload()
-  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner Ltd')
-  await open('/admin/phone-numbers/new', 'Add number')
-  await page.getByLabel('Legal business', { exact: true }).selectOption(newBusinessId)
-  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
-  await page.getByRole('button', { name: 'Start application', exact: true }).click()
-  await page.getByLabel(/^Representative’s mobile number/).waitFor()
-  assert.equal(await page.getByLabel(/^Representative’s mobile number/).inputValue(), '')
-  await page.getByLabel(/^Registration authority/).fill('Companies House')
-  await page.getByLabel(/^Representative’s mobile number/).fill('+447700900900')
   await page.getByLabel(/^Business classification/).selectOption('reseller')
   await page.getByLabel(/^Will numbers be assigned to end customers/).selectOption('yes')
   await page.getByLabel(/^Business classification/).selectOption('direct')
   assert.equal(await page.getByLabel(/^Will numbers be assigned to end customers/).count(), 0)
-  assert.equal(await page.getByLabel('Select existing evidence').count(), 0)
-  assert.equal(await page.getByRole('button', { name: 'Add sample document', exact: true }).count(), 0)
+  assert.equal(await page.locator('input[type=file]').count(), 0)
+  assert.equal(await page.getByRole('tab', { name: /Identity check/ }).count(), 0)
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.reload()
   await chooseTab('Number setup steps', '1. Requirements')
   await page.getByText('Direct customer', { exact: true }).waitFor()
-  assert.equal(await page.getByText('Will numbers be assigned to end customers?', { exact: true }).count(), 0)
-  await shot('02-new-uk-submitted-details')
-  await chooseTab('Number setup steps', '3. Review')
-  await shot('02-new-uk-application-review')
-  pass('J02/J04/J06: new business persists, conditional UK fields submit without an invented identity handoff')
+  await shot('04-new-business-application')
+  pass('Country first, existing approval offered, new business collected once inside its application')
 
+  await control({ reset: true, scenario: 'empty' })
   await open('/admin/phone-numbers/new', 'Add number')
-  await page.getByLabel('Legal business', { exact: true }).selectOption('uk')
-  await page.getByLabel('Number country', { exact: true }).selectOption('DE')
+  await page.getByLabel('Number country', { exact: true }).selectOption('CZ')
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  await shot('05-no-business')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel(/^Legal business name/).fill('First company Ltd')
+  await page.getByLabel(/^Business registered country/).selectOption('GB')
+  await page.getByLabel(/^Registered business address/).fill('10 Example Street, London, SW1A 1AA')
+  await page.getByLabel(/^Business registration number/).fill('DEMO-FIRST')
+  await page.getByLabel(/^Authorised representative/).fill('Alex Example')
+  await page.getByLabel(/^Representative’s address/).fill('20 Example Street, London')
+  for (const [label, name] of [['Business-register excerpt', 'register.pdf'],
+    ['Representative’s identity', 'passport.pdf'], ['Authority to act for the business', 'authority.pdf']]) {
+    const upload = page.waitForResponse((response) => response.url().endsWith('/documents') && response.status() === 200)
+    await page.getByLabel('Upload ' + label, { exact: true }).setInputFiles({
+      name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample only'),
+    })
+    await upload
+    await page.getByRole('option', { name: name + ' · Ready', exact: true }).waitFor({ state: 'attached' })
+  }
+  await shot('06-application-documents')
+  const saved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await saved
+  const firstApplicationPath = new URL(page.url()).pathname
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company Ltd')
+  assert.ok(await page.getByRole('combobox', { name: 'Business-register excerpt', exact: true }).inputValue())
+  await open('/admin/phone-numbers/new?country=CZ', 'Add number')
+  await page.getByRole('button', { name: 'Continue application', exact: true }).click()
+  assert.equal(new URL(page.url()).pathname, firstApplicationPath)
+  pass('No business starts its application directly; document uploads attach in place, persist and resume without duplicates')
+
+  await control({ reset: true, scenario: 'single' })
+  await open('/admin/phone-numbers/new?country=GB', 'Add number')
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  await page.getByRole('button', { name: 'Yes, use this business', exact: true }).waitFor()
+  await shot('07-single-business')
+  await control({ reset: true })
+  await open('/admin/phone-numbers/new?country=CZ', 'Add number')
+  await page.getByLabel('Legal business', { exact: true }).selectOption('cz')
+  await page.getByRole('button', { name: 'Open application', exact: true }).click()
+  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  assert.ok(page.url().includes('/pending-cz'))
+  pass('One business is selected automatically; existing pending country application resumes instead of duplicating')
+
+  await open('/admin/phone-numbers/new?country=DE', 'Add number')
   await page.getByText('German mobile numbers require', { exact: false }).waitFor()
-  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
-  await shot('03-germany-missing-evidence')
-  await page.getByLabel('Number country', { exact: true }).selectOption('FR')
-  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
+  await page.getByLabel('Legal business', { exact: true }).selectOption('uk')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel(/^Business address country/).selectOption('DE')
+  await page.getByRole('combobox', { name: 'German business evidence', exact: true }).waitFor()
+  await shot('08-german-evidence-required')
+  assert.equal(await page.getByRole('tab', { name: /Choose number/ }).count(), 0)
+  await open('/admin/phone-numbers/new?country=FR', 'Add number')
+  await page.getByText('Current requirements have not been verified', { exact: false }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Continue', exact: true }).count(), 0)
   await page.getByLabel('Number country', { exact: true }).selectOption('US')
-  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
-  pass('J03/J04: missing evidence, unknown rules and no mobile inventory block creation')
+  await page.getByText('No SMS-capable mobile-number inventory', { exact: false }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Continue', exact: true }).count(), 0)
+  pass('Country determines evidence; unverified requirements and unavailable inventory cannot create an application')
 
   await page.getByLabel('Number country', { exact: true }).selectOption('GB')
-  await page.getByRole('button', { name: 'Choose number', exact: true }).click()
-  await chooseTab('Number setup steps', '4. Choose number')
+  await page.getByRole('button', { name: 'Yes, use this business', exact: true }).click()
+  await page.getByRole('heading', { name: 'Choose number', exact: true }).waitFor()
+  assert.equal(await page.getByRole('tablist', { name: 'Number setup steps', exact: true }).count(), 0)
   await page.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
   await page.getByLabel(/^Number name/).fill('Partnerships')
   await page.getByLabel('Description', { exact: true }).fill('Partner enquiries')
@@ -215,7 +250,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [path, name] of [
-    ['/admin/businesses', '10-businesses-phone'], ['/admin/phone-numbers', '11-numbers-phone'],
+    ['/admin/phone-numbers/new', '10-country-first-phone'], ['/admin/phone-numbers', '11-numbers-phone'],
     ['/admin/phone-numbers/applications/identity-demo?step=requirements', '12-application-phone'],
     ['/admin/teams/' + teamId + '/phone-numbers/uk-sales', '13-agent-phone'],
     ['/admin/phone-numbers/uk-sales?tab=destinations', '13-destinations-phone'],
@@ -265,11 +300,11 @@ try {
   await page.getByText('Conversation could not be loaded.', { exact: false }).waitFor()
   assert.equal((await context.request.get(origin + '/api/comms/conversations/' + smsConversationId)).status(), 404)
   await control({ teamId, role: 'member' })
-  await open('/admin/businesses')
+  await open('/admin/phone-numbers')
   await page.getByText('Organisation administration access is required.', { exact: true }).waitFor()
   assert.equal(await page.getByText('UnlikeOtherAI Ltd', { exact: true }).count(), 0)
   await control({ role: 'admin' })
-  await open('/admin/businesses', 'Our businesses')
+  await open('/admin/phone-numbers', 'Phone numbers')
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   await control({ reset: true, role: 'owner', teamId })

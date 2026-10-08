@@ -6,7 +6,7 @@ Recheck each row when implementing the corresponding provider adapter.
 
 | UI step or setting | Verified provider behaviour | Source |
 | --- | --- | --- |
-| Choose business and country | Regulatory requirements are selected by number country, number type and end-user type. The end user is the business actually using the number. | [Regulatory API workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis), [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users) |
+| Choose country, then business | Regulatory requirements are selected by number country, number type and end-user type. The end user is the business actually using the number. | [Regulatory API workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis), [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users) |
 | UK mobile business application | Worldwide business address allowed. Collect business name, registration authority/number, website, representative name, reachable non-CPaaS mobile and work email, classification and applicable reseller declaration. The business row does not require document uploads in the published guideline. | [UK guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/gb/regulatory) |
 | Czech mobile business application | Registered business address may be worldwide. Business-register evidence, registration number, representative identity, authority and address are required. | [Czech guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/cz/regulatory) |
 | German mobile business application | German address matching the accepted German business evidence is required. UK registration alone is insufficient. | [German guidelines, Mobile / Businesses](https://www.twilio.com/en-us/guidelines/de/regulatory) |
@@ -48,7 +48,7 @@ bundle approval and messaging readiness remain distinct states.
 
 ## Product decisions, not Twilio claims
 
-Business inventory at organisation scope; team allocation; agent assignment;
+Legal business references at organisation scope, managed through number applications; team allocation; agent assignment;
 automatic-reply permission; per-number destination restrictions; paused sending;
 mock prices; sample numbers; and the demo's PDF/JPEG/PNG, 10 MB upload limit are
 Nessie review decisions. None is presented as a Twilio entitlement or live limit.
@@ -59,10 +59,10 @@ Uploads in this UI review retain only synthetic file metadata in mock memory.
 Use `pnpm --filter @nessie/admin dev:sms-review` with this worktree's
 `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`. `SMS_REVIEW_ORIGIN` may name its LAN
 Admin URL so a phone can scan the mock QR. The real Admin routes are
-`/admin/businesses`, `/admin/phone-numbers`, and each team's Phone numbers tab.
+`/admin/phone-numbers` (Numbers and Applications), and each team's Phone numbers tab.
 The Admin itself needs a secure browser context: open it on `localhost` or HTTPS,
 not plain HTTP on a LAN IP. For a remote Minis preview, forward the Admin port
-with SSH and open `http://localhost:<admin-port>/admin/businesses`. The separate
+with SSH and open `http://localhost:<admin-port>/admin/phone-numbers`. The separate
 mock handoff is a simple page that may use the LAN URL for cross-device scanning.
 The preview enables `VITE_SMS_UI_REVIEW=1` only in development. The HTTP mock
 server binds loopback and never forwards any request to Twilio or a real API.
@@ -111,3 +111,26 @@ inventory. Voice, emergency calling, Verify and Flex are outside this SMS UI.
 Operator credentials and webhook signature validation never become ordinary
 number settings. These dispositions apply to every row of evaluation section 6;
 they do not claim live provider verification.
+
+## Country-first acquisition and application-owned evidence
+
+Phone numbers is the only organisation navigation entry. Add number asks for
+the number country before the business. A matching approved application offers
+reuse and opens number selection directly. A single saved business is selected
+automatically; multiple businesses can be chosen; a new business is entered once
+inside the dynamic application. Existing pending/draft applications are resumed.
+Business selection identifies the legal end user, not a new Twilio account.
+
+Documents are uploaded and attached at the relevant application requirement.
+Compatible saved evidence from that same business remains selectable, as allowed
+by Twilio supporting-document reuse; there is no separate document library page.
+The registered-country field distinguishes the legal entity from the number
+country. For German mobile applications, a German address and matching evidence
+are required before submission; starting a draft is not eligibility or approval.
+
+Source recheck: [regulation and bundle workflow](https://www.twilio.com/docs/phone-numbers/regulatory/getting-started/create-new-bundle-public-rest-apis),
+[supporting-document assignments](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents),
+[bundle approval states](https://www.twilio.com/docs/phone-numbers/regulatory/api/bundles),
+and [German mobile business requirements](https://www.twilio.com/en-us/guidelines/de/regulatory).
+Only necessary steps appear: no identity-check tab when it is not required,
+and no application wizard tabs when adding a number using existing approval.
