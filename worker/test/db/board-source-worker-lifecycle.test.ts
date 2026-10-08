@@ -67,6 +67,8 @@ for (const scenario of ['deleted', 'restored', 'failed_read', 'ordinary_absence'
     const work = await activeWork(prisma, s, world.taskId)
     const adapter = {
       provider: 'linear',
+      auth: { apiKey: { form: { createUrl: 'https://example.test', createLabel: 'Test', fields: [] },
+        verify: async () => { throw new Error('unused') } } },
       verifyWebhook: () => true,
       parseWebhook: () => ({
         deliveryId: 'test-remove', containerKey: 'team-1', externalIds: ['issue-1'],
