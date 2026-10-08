@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectOwningTeamId } from '@nessie/db'
-import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { resolveLiveEntitlementDecision, resolvePrivateTicketWorkAuthority, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { isAdminRole, type AuthorizedActionContext, type TaskEventOrigin } from '@nessie/schemas'
 import { findAccessibleTask, type AgentTaskActor } from './task-access.js'
 import type { ProjectViewer } from './project-structure.js'
@@ -16,7 +16,9 @@ export const authorizeManagedTaskMove = async (
   prisma: PrismaClient, tx: Prisma.TransactionClient,
   input: ManagedTaskMoveActor & { organizationId: string; taskId: string;
     projectId: string; boardId: string; displayProjectId: string; displayBoardId: string },
+  deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<ProjectViewer | AgentTaskActor | null> => {
+  void prisma
   const actor = input.actorContext
   const teamId = actor?.tenant.teamId
   if (!actor || !teamId || actor.tenant.organizationId !== input.organizationId
@@ -24,8 +26,8 @@ export const authorizeManagedTaskMove = async (
     || await projectOwningTeamId(tx, input.displayProjectId) !== teamId) return null
   if (input.actorId) {
     if (actor.actor.actorType !== 'user' || actor.actor.actorId !== input.actorId) return null
-    const decision = await resolveLiveEntitlementDecision(prisma, { organizationId: input.organizationId,
-      userId: input.actorId, uoaIdentity: actor.actionContext.uoaIdentity })
+    const decision = await resolveLiveEntitlementDecision(tx, { organizationId: input.organizationId,
+      userId: input.actorId, uoaIdentity: actor.actionContext.uoaIdentity }, deps)
     if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
     if (decision.status !== 'allowed') return null
     const live = decision.entitlements
@@ -40,7 +42,7 @@ export const authorizeManagedTaskMove = async (
       isOrganizationAdmin: isAdminRole(live.kind === 'uoa' ? live.organizationRole : member!.role) }
     if (!await canModifyProject(tx, viewer, input.projectId)
       || !await canModifyProject(tx, viewer, input.displayProjectId)
-      || !await findAccessibleTask(prisma, viewer, input.taskId)) return null
+      || !await findAccessibleTask(tx, viewer, input.taskId)) return null
     return viewer
   }
   if (!input.agentId || input.origin?.kind !== 'agent' || input.origin.agentId !== input.agentId
@@ -54,11 +56,11 @@ export const authorizeManagedTaskMove = async (
   if (agent.visibility === 'private') {
     const run = await tx.run.findUnique({ where: { id: input.origin.runId },
       select: { threadId: true, ticketWorkId: true } })
-    const authority = run?.ticketWorkId ? await resolvePrivateTicketWorkAuthority(prisma, {
+    const authority = run?.ticketWorkId ? await resolvePrivateTicketWorkAuthority(tx, {
       organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
       threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
-    }) : null
+    }, deps) : null
     return authority?.boardId === input.boardId ? viewer : null
   }
-  return await findAccessibleTask(prisma, viewer, input.taskId) ? viewer : null
+  return await findAccessibleTask(tx, viewer, input.taskId) ? viewer : null
 }

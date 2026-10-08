@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import test from 'node:test'
 
 import {
+  prepareUoaEntitlementRead, PreparedUoaReadExpired,
   resolveLiveEntitlementDecision,
   resolveLiveEntitlements,
   type UoaLiveEntitlementsPrisma,
@@ -129,4 +130,41 @@ test('device disclosure keeps UOA unavailability distinct from an authoritative 
 
   assert.deepEqual(unavailable, { status: 'unavailable' })
   assert.deepEqual(denied, { status: 'denied' })
+})
+
+test('prepared canonical reads bind subject, org, team and epoch and remap local references without HTTP', async () => {
+  let calls = 0
+  const transport = deps(async () => {
+    calls += 1
+    return response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] })()
+  })
+  const input = { organizationId: 'local-org', userId: 'user-1', uoaIdentity: identity }
+  const receipt = await prepareUoaEntitlementRead(prisma(), input, transport)
+  const consume = { ...transport, preparedUoaRead: receipt }
+  assert.equal((await resolveLiveEntitlements(prisma({ teamIds: ['remapped-team'] }), input, consume)).kind, 'uoa')
+  for (const changed of [
+    { ...input, organizationId: 'other-local-org' }, { ...input, userId: 'other-user' },
+    ...[{ subject: 'other-subject' }, { organizationId: 'other-org' }, { teamId: 'other-team' }, { tokenVersion: 5 }]
+      .map(change => ({ ...input, uoaIdentity: { ...identity, ...change } })),
+  ]) assert.equal((await resolveLiveEntitlements(prisma(), changed, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma({ externalOrgId: 'rebound-org' }), input, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma({ link: { status: 'revoked' } }), input, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma(), input, { ...transport,
+    preparedUoaRead: JSON.parse(JSON.stringify(receipt)) })).kind, 'denied')
+  assert.equal(calls, 1)
+})
+
+test('a delayed lock consumes no expired prepared allow and never falls back to network', async t => {
+  let calls = 0
+  const transport = deps(async () => {
+    calls += 1
+    return response({ org_id: 'uoa-org', org_role: 'member', teams: ['uoa-team-a'] })()
+  })
+  const input = { organizationId: 'local-org', userId: 'user-1', uoaIdentity: identity }
+  const receipt = await prepareUoaEntitlementRead(prisma(), input, transport)
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+  t.mock.timers.tick(1_001)
+  await assert.rejects(resolveLiveEntitlements(prisma(), input, { ...transport, preparedUoaRead: receipt }),
+    PreparedUoaReadExpired)
+  assert.equal(calls, 1)
 })

@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { linearIssueRouteMatches, parseLinearBoardConfig } from '@nessie/schemas'
 import { lockTaskRows } from './task-hierarchy.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot,
@@ -13,8 +14,11 @@ export const withSourceActivityTask = async <T>(
     liveUserIds: Set<string> | null) => Promise<T>,
   readAuthority?: () => Promise<LinearSourceAuthoritySnapshot | null>,
 ): Promise<T | undefined> => {
-  const authority = await (readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id))()
-  return prisma.$transaction(async tx => {
+  const reader = readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id)
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const authority = await reader()
+    try {
+      return await prisma.$transaction(async tx => {
     await lockTaskRows(tx, [taskId])
     const task = await tx.task.findUnique({ where: { id: taskId },
       select: { organizationId: true, projectId: true } })
@@ -42,5 +46,11 @@ export const withSourceActivityTask = async <T>(
       liveUserIds = authority.liveUserIds
     }
     return apply(tx, task, liveUserIds)
-  }, { timeout: 30_000 })
+      }, { timeout: 30_000 })
+    } catch (cause) {
+      if (!(cause instanceof PreparedUoaReadExpired)
+        && !(cause instanceof Error && cause.message === 'LINEAR_SOURCE_CHANGED_RETRY')) throw cause
+    }
+  }
+  throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
 }
