@@ -76,6 +76,10 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
                 expectedRevision: (await readContextView(prisma, seeded.runId))!.manifest.revision,
                 blocks: [{ type: 'note', content: `Untrusted archived text: ${malicious}` }] }))
             const after = (await readContextView(prisma, seeded.runId))!
+            assert(after.manifest.revision > before.manifest.revision)
+            assert(JSON.stringify(after.manifest.blocks.flatMap(block => block.messages)).length
+              < JSON.stringify(before.manifest.blocks.flatMap(block => block.messages)).length,
+            'the real maintenance boundary reduces the working provider projection')
             assert(Buffer.byteLength(JSON.stringify(after), 'utf8') < 500_000,
               'repeated maintenance must not multiply source metadata for this bounded conversation')
             assert.deepEqual(after.manifest.blocks.filter(block => block.retention === 'protected'),
