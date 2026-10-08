@@ -32,7 +32,7 @@ export const NumberSettings = ({ number, teams }: {
     {number.operation && <SmsOperation operation={number.operation} />}
     <Section title={t('numberDetails')} description={t('orgAssignmentExplanation')}>
       <p>{number.number} · {smsCountryName(number.country, i18n.resolvedLanguage)} · {t('mobileSms')}</p>
-      <p>{number.businessName}</p>
+      <p>{t('legalBusiness')}: {number.businessName}</p>
       <form className="grid gap-5" onSubmit={(event) => {
         event.preventDefault()
         if (number.teamId && number.teamId !== teamId) setConfirm('assign')

@@ -1,10 +1,10 @@
 # Clients SMS: UI journeys and evaluation
 
-Status: **country-first modal wizard implemented; focused mock browser journeys passed**.
+Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
-Admin, Teams and Clients screens with mock API data. It does not implement live
-SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
+Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
+results are separate; neither certifies live SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
 the runnable preview and settings dispositions. The [review record](clients-sms-review-record.md)
 records executed checks and remaining acceptance coverage; this is not a claim
 that all cases below have passed.
@@ -686,9 +686,9 @@ to the explicit review mode.
 
 Applications render the provider's actual document types and per-type attributes,
 including same-business address selection. Number settings expose setup and
-operation reconciliation. This checkpoint is implementation in progress: its
-rendered checks have not run yet, and live acquisition still requires the missing
-UOA quote authority. The earlier mock pass does not certify these changes.
+operation reconciliation. The focused actual-API browser check passed at
+`6bcea671a`; its precise coverage is in the review record. Live acquisition still
+requires the missing UOA quote authority. Mock results do not certify backend behavior.
 
 The Teams doorway is available to selected-team members. Without organisation
 management, the list contains only the selected team and its detail exposes only

@@ -1,4 +1,5 @@
 {
+  "teamSetupNeeded": "Správce organizace musí dokončit nastavení SMS pro toto číslo.",
   "applicationSubmissionUnconfirmed": "Odeslání není potvrzeno",
   "applicationSubmissionInterrupted": "Odesílání bylo přerušeno",
   "operationSubmissionReady": "Odesílání žádosti bylo přerušeno. Pokračujte od posledního uloženého kroku.",

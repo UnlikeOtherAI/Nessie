@@ -76,10 +76,15 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsQuery query={directory} empty={!number}>{() => number && <>
     <Section title={number.name + ' · ' + number.number} description={number.description}>
-      <p>{smsCountryName(number.country, i18n.resolvedLanguage)} · {number.businessName}</p>
+      <p>{smsCountryName(number.country, i18n.resolvedLanguage)}</p>
+      <p>{t('legalBusiness')}: {number.businessName}</p>
       <p>{t('team')}: {number.teamName}</p><div><SmsStatus status={number.status} /></div>
+      {number.status === 'setup' && <p>{t('teamSetupNeeded')}</p>}
     </Section>
     {number.canManage ? <AgentAssignment key={number.id} number={number} />
-      : <Section title={t('responsibleAgent')}><p>{number.agentName ?? t('unassigned')}</p></Section>}
+      : <Section title={t('responsibleAgent')}><p>{number.agentName ?? t('unassigned')}</p>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" disabled
+          checked={number.automaticReplies} />{t('automaticReplies')}</label>
+      </Section>}
   </>}</SmsQuery>
 }
