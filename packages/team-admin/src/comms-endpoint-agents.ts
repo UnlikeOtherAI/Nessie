@@ -208,7 +208,8 @@ export const listCommsEndpointAgentCandidates = async (
     where: { id: input.endpointId, organizationId: input.organizationId },
     select: { provider: true, status: true },
   })
-  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' && endpoint.provider !== 'sms')
+  if (!endpoint || (endpoint.provider !== 'facebook' && endpoint.provider !== 'instagram' &&
+    endpoint.provider !== 'sms')
     || endpoint.status === 'disconnected') return { agents: [] }
   const agents = await prisma.agent.findMany({
     where: {

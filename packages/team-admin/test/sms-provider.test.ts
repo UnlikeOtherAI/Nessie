@@ -91,10 +91,12 @@ test('signature binds exact configured URL and every original field using the au
   const fields = { To: '+447700900001', Body: 'čau, heyy', From: '+447700900002', FutureField: 'value' }
   const publicUrl = 'https://example.com/inbound?allocation=1'
   const authToken = 'test-only-token'
-  const text = Object.keys(fields).sort().reduce((value, key) => value + key + fields[key as keyof typeof fields], publicUrl)
+  const text = Object.keys(fields).sort().reduce((value,
+    key) => value + key + fields[key as keyof typeof fields], publicUrl)
   const signature = createHmac('sha1', authToken).update(text).digest('base64')
   assert.equal(verifySmsWebhook({ fields, publicUrl, authToken, signature }), true)
-  assert.equal(verifySmsWebhook({ fields: { ...fields, FutureField: 'changed' }, publicUrl, authToken, signature }), false)
+  assert.equal(verifySmsWebhook({ fields: { ...fields, FutureField: 'changed' }, publicUrl, authToken,
+    signature }), false)
   assert.equal(verifySmsWebhook({ fields, publicUrl: publicUrl + '2', authToken, signature }), false)
   assert.equal(verifySmsWebhook({ fields, publicUrl, authToken: 'api-key-secret', signature }), false)
 })

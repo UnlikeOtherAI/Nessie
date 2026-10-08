@@ -7,10 +7,12 @@ export const SMS_RECEIPT_TOPIC = 'comms.sms.receipt'
 
 /** Authenticated receipt ownership is captured atomically with enqueue and never re-resolved by the worker. */
 export const captureSmsReceipt = async (prisma: PrismaClient, input: {
-  kind: 'inbound' | 'delivery'; fields: Record<string, string>; accountSid: string; sendKey?: string; allocationId?: string
+  kind: 'inbound' | 'delivery'; fields: Record<string,
+    string>; accountSid: string; sendKey?: string; allocationId?: string
   readInboundCreation?: (input: { messageSid: string; from: string; to: string }) => Promise<Date>
 }) => {
-  const parsed = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(input.fields)
+  const parsed = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(
+    input.fields)
   if (parsed.AccountSid !== input.accountSid) throw new SmsDomainError('CALLBACK_ACCOUNT_MISMATCH', 403)
   const eventKind = input.kind === 'inbound' ? 'inbound' : `delivery:${SmsDeliveryWebhook.parse(input.fields).MessageStatus}`
   const prior = await prisma.smsReceipt.findUnique({ where: { accountSid_messageSid_kind: {
@@ -25,7 +27,8 @@ export const captureSmsReceipt = async (prisma: PrismaClient, input: {
     if (!Number.isFinite(occurredAt.getTime())) throw new SmsDomainError('CALLBACK_ATTRIBUTION_UNAVAILABLE', 503)
   }
   return prisma.$transaction(async (tx) => {
-  const event = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(input.fields)
+  const event = input.kind === 'inbound' ? SmsInboundWebhook.parse(input.fields) : SmsDeliveryWebhook.parse(
+    input.fields)
   if (event.AccountSid !== input.accountSid) throw new SmsDomainError('CALLBACK_ACCOUNT_MISMATCH', 403)
   const kind = input.kind === 'inbound' ? 'inbound' : `delivery:${SmsDeliveryWebhook.parse(input.fields).MessageStatus}`
   // The account/message lock makes global dedupe survive number/team reallocation.
@@ -66,7 +69,8 @@ const inboundAllocation = async (tx: Prisma.TransactionClient, event: { AccountS
   return historical[0]!
 }
 
-const deliveryAllocation = async (tx: Prisma.TransactionClient, sendKey: string | undefined, accountSid: string, messageSid: string) => {
+const deliveryAllocation = async (tx: Prisma.TransactionClient, sendKey: string | undefined,
+  accountSid: string, messageSid: string) => {
   if (!sendKey) throw new SmsDomainError('CALLBACK_SEND_UNKNOWN', 404)
   const message = await tx.commsMessage.findUnique({ where: { clientRequestId: sendKey },
     include: { stream: { include: { endpoint: { include: { smsAllocations: { include: { number: true } } } } } } },

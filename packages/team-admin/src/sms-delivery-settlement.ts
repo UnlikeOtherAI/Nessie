@@ -15,7 +15,8 @@ export const settleSmsProviderStatus = async (tx: Prisma.TransactionClient, inpu
     messageSid: input.messageSid, processedAt: { not: null },
     kind: { in: ['delivery:failed', 'delivery:undelivered', 'delivery:canceled'] },
   }, select: { id: true } })
-  if (!failure && (priorFailure || ['failed', 'undelivered', 'canceled'].includes(current.providerDeliveryStatus ?? ''))) return
+  if (!failure && (priorFailure || ['failed', 'undelivered', 'canceled'].includes(
+    current.providerDeliveryStatus ?? ''))) return
   const finalSuccess = ['delivered', 'read'].includes(current.providerDeliveryStatus ?? '')
   if (finalSuccess && !['delivered', 'read'].includes(input.status)) return
   await tx.commsMessage.update({ where: { id: message.id }, data: { providerDeliveryStatus: input.status } })

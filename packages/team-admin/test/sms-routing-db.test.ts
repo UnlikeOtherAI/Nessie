@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { withSmsNumber } from './sms-domain-support.js'
+import { allocateSmsNumber } from '../src/sms-number-allocation.js'
+import { configureSmsNumberRouting, resumeSmsNumberRouting } from '../src/sms-number-routing.js'
+
+if (!process.env.DATABASE_URL) throw new Error('SMS service tests require DATABASE_URL; refusing silent skip')
+test('routing resumes lost service receipt and definite membership failure without duplicate service; readiness stays independent', async () => withSmsNumber(async (f) => {
+  f.deps.noBundleRequired = async () => true // Explicit verified-rule dependency for this injected provider fixture.
+  await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+    teamId: f.teams[0]!.id, name: 'SMS', description: '' })
+  await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { serviceSid: null } })
+  const serviceSid = 'MG' + randomUUID().replaceAll('-', '')
+  let service: Record<string, unknown> | null = null, creates = 0, membership = false, membershipFails = true
+  let url: string | null = null
+  const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status })
+  f.deps.provider.fetchImpl = async (target, init) => {
+    const requestUrl = new URL(String(target)), fields = new URLSearchParams(String(init?.body))
+    const path = requestUrl.pathname, post = init?.method === 'POST'
+    if (path === '/v1/Services' && post) {
+      creates += 1
+      service = { sid: serviceSid, account_sid: f.number.accountSid, friendly_name: fields.get('FriendlyName'),
+        use_inbound_webhook_on_number: true, smart_encoding: false, validity_period: 36000 }
+      throw new DOMException('Injected response loss', 'AbortError')
+    }
+    if (path === '/v1/Services') return json({ services: service ? [service] : [], meta: { next_page_url: null } })
+    if (path === `/v1/Services/${serviceSid}`) return json(service)
+    const member = { sid: f.number.providerSid, service_sid: serviceSid, account_sid: f.number.accountSid,
+      phone_number: f.number.number }
+    if (path === `/v1/Services/${serviceSid}/PhoneNumbers` && post) {
+      if (membershipFails) { membershipFails = false; return json({ code: 20001 }, 400) }
+      membership = true; return json(member)
+    }
+    if (path === `/v1/Services/${serviceSid}/PhoneNumbers/${f.number.providerSid}`) {
+      return membership ? json(member) : json({ code: 20404 }, 404)
+    }
+    if (path.endsWith(`/IncomingPhoneNumbers/${f.number.providerSid}.json`)) {
+      if (post) url = fields.get('SmsUrl')
+      return json({ sid: f.number.providerSid, account_sid: f.number.accountSid, phone_number: f.number.number,
+        sms_url: url, sms_method: 'POST' })
+    }
+    throw new Error(`Unexpected injected provider resource: ${path}`)
+  }
+  await assert.rejects(configureSmsNumberRouting(f.deps, f.actor, {
+    numberId: f.number.id, revision: 1, idempotencyKey: randomUUID() }), { code: 'ROUTING_UNCERTAIN' })
+  const operation = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId: f.number.id, kind: 'routing' } })
+  await assert.rejects(resumeSmsNumberRouting(f.deps, f.actor, operation.id), { code: 'TWILIO_20001' })
+  assert.equal((await resumeSmsNumberRouting(f.deps, f.actor, operation.id)).state, 'succeeded')
+  assert.equal(creates, 1)
+  const number = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })
+  assert.equal(number.routingReady, true)
+  assert.equal(number.registrationReady, false)
+  assert.equal(number.status, 'setup')
+}))

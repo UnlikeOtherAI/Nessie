@@ -11,6 +11,9 @@ const requirements = z.object({ end_user: z.array(entity), supporting_document: 
 export type SmsRequirement = {
   key: string; label: string; required: boolean; type: 'text' | 'document'; hint: string
   alternatives: string[]; options: { value: string; label: string }[]
+  documentTypes: { value: string; label: string; fields: {
+    key: string; label: string; hint: string; required: boolean; type: 'text' | 'address'
+  }[] }[]
 }
 
 /** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
@@ -22,7 +25,8 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
       (key === 'constraints' && entry !== null && entry !== undefined
         && (typeof entry !== 'object' || Object.keys(entry).length > 0)) || hasUnsupportedConstraints(entry))
   }
-  if (hasUnsupportedConstraints(regulation.requirements)) throw new SmsProviderError('REGULATORY_CONSTRAINTS_UNSUPPORTED')
+  if (hasUnsupportedConstraints(regulation.requirements)) throw new SmsProviderError(
+    'REGULATORY_CONSTRAINTS_UNSUPPORTED')
   const parsed = requirements.safeParse(regulation.requirements)
   if (!parsed.success) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
   const value = parsed.data
@@ -32,7 +36,7 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
       const details = item.detailed_fields.find((entry) => entry.machine_name === key)
       if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
       if (!result.some((entry) => entry.key === key)) result.push({ key, label: details.friendly_name,
-        required: true, type: 'text', hint: details.description, alternatives: [], options: [] })
+        required: true, type: 'text', hint: details.description, alternatives: [], options: [], documentTypes: [] })
     }
   }
   for (const [index, group] of value.supporting_document.entries()) {
@@ -40,6 +44,14 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
       type: 'document', hint: group.map((item) => item.description).join('\n'),
       alternatives: [...new Set(group.flatMap((item) => item.accepted_documents.map((doc) => doc.type)))],
       options: group.flatMap((item) => item.accepted_documents.map((doc) => ({ value: doc.type, label: doc.name }))),
+      documentTypes: group.flatMap((item) => item.accepted_documents.map((doc) => ({
+        value: doc.type, label: doc.name, fields: doc.fields.map((key) => {
+          const details = doc.detailed_fields.find((entry) => entry.machine_name === key)
+          if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
+          return { key, label: details.friendly_name, hint: details.description, required: true,
+            type: key === 'address_sids' ? 'address' as const : 'text' as const }
+        }),
+      }))),
     })
   }
   return { requirements: result, metadata: value }

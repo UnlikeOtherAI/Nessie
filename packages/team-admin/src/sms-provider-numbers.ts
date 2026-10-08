@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
+import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest,
+  parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
@@ -25,7 +26,8 @@ export const smsMobileInventory = async (context: SmsProviderContext, country: s
 export const smsAcquireNumber = async (context: SmsProviderContext, input: {
   number: string; operationId: string; bundleSid: string | null; addressSid?: string | null; inboundUrl: string
 }) => {
-  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers.json`, {
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers.json`, {
     method: 'POST', fields: {
       PhoneNumber: SmsE164.parse(input.number), FriendlyName: `Nessie ${input.operationId}`,
       SmsUrl: z.string().url().parse(input.inboundUrl), SmsMethod: 'POST',
@@ -47,7 +49,8 @@ export const smsFindOwnedNumber = async (context: SmsProviderContext, number: st
 }
 
 export const smsReleaseNumber = async (context: SmsProviderContext, sid: string): Promise<void> => {
-  await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`,
+  await smsProviderRequest(context, 'api',
+    `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`,
     { method: 'DELETE' })
 }
 
@@ -55,7 +58,8 @@ export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: strin
   try {
     const result = acquired.parse(await smsProviderRequest(context, 'api',
       `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
-    if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError('RECEIPT_MISMATCH')
+    if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError(
+      'RECEIPT_MISMATCH')
     return result
   } catch (error) {
     if (error instanceof SmsProviderError && error.code === 'TWILIO_20404') return null
@@ -63,17 +67,21 @@ export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: strin
   }
 }
 
-export const smsConfigureNumber = async (context: SmsProviderContext, sid: string, inboundUrl: string): Promise<void> => {
+export const smsConfigureNumber = async (context: SmsProviderContext, sid: string,
+  inboundUrl: string): Promise<void> => {
   const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
     `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
     method: 'POST', fields: { SmsUrl: z.string().url().parse(inboundUrl), SmsMethod: 'POST' },
   }))
-  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH', true)
 }
 
 export const smsReadNumberRouting = async (context: SmsProviderContext, sid: string) => {
   const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string() }).parse(
-    await smsProviderRequest(context, 'api', `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
-  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH')
+    await smsProviderRequest(context, 'api',
+      `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH')
   return result
 }

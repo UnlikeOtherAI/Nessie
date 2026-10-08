@@ -68,7 +68,8 @@ export const SmsNumberSchema = z.object({
   agentName: z.string().nullable(), automaticReplies: z.boolean(),
   status: z.enum(['active', 'setup', 'paused', 'suspended', 'released', 'unacquired']),
   monthlyQuote: SmsFinalQuoteSchema.nullable(), routingReady: z.boolean(), registrationReady: z.boolean(),
-  serviceName: z.string(), serviceNumbers: z.array(z.string()), smartEncoding: z.boolean(), validityPeriod: z.number().int(),
+  serviceName: z.string(), serviceNumbers: z.array(z.string()), smartEncoding: z.boolean(),
+    validityPeriod: z.number().int(),
   destinations: z.array(z.object({
     country: Country, name: z.string(), enabled: z.boolean(),
     providerState: z.enum(['ready', 'blocked', 'registration', 'unknown']),
@@ -84,14 +85,16 @@ export const SmsInventorySchema = z.object({
   quotation: z.enum(['available', 'unavailable']),
 })
 export const SmsDirectorySchema = z.object({
-  businesses: z.array(SmsBusinessSchema), numbers: z.array(SmsNumberSchema), applications: z.array(SmsApplicationSchema),
+  businesses: z.array(SmsBusinessSchema), numbers: z.array(SmsNumberSchema), applications: z.array(
+    SmsApplicationSchema),
   teams: z.array(z.object({ id: Id, name: z.string() })),
 })
 export const SmsStatusSchema = z.object({
   configured: z.boolean(), quotation: z.enum(['available', 'unavailable']),
   hostedIdentity: z.literal('unavailable'), geoPermissionManagement: z.literal('console'),
 })
-export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(), state: z.string().optional() })
+export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(),
+  state: z.string().optional() })
 export type SmsBusiness = z.infer<typeof SmsBusinessSchema>
 export type SmsApplication = z.infer<typeof SmsApplicationSchema>
 export type SmsNumber = z.infer<typeof SmsNumberSchema>

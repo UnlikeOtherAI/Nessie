@@ -25,7 +25,8 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
     if (receipt.processedAt || !receipt.allocation) return
     if (receipt.kind === 'inbound') {
       const event = SmsInboundWebhook.parse(receipt.fields)
-      const occurredAt = new Date(z.object({ nessieOccurredAt: z.string().datetime() }).parse(receipt.fields).nessieOccurredAt)
+      const occurredAt = new Date(z.object({ nessieOccurredAt: z.string().datetime() }).parse(
+        receipt.fields).nessieOccurredAt)
       const allocation = receipt.allocation
       if (event.OptOutType === 'STOP' || (event.OptOutType === 'START' && !allocation.endedAt)) {
         await tx.smsOptOut.upsert({ where: { numberId_address: { numberId: allocation.numberId, address: event.From } },
@@ -56,14 +57,16 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { occurredAt: true } })
         await tx.commsConversation.update({ where: { id: conversationId }, data: {
           revision: { increment: 1 }, sendFenceRevision: { increment: 1 }, state: 'needs_reply',
-          latestMessageAt: newest?.occurredAt ?? null, oldestNeedsReplyAt: oldest?.occurredAt ?? null, resolutionOutcome: null,
+          latestMessageAt: newest?.occurredAt ?? null, oldestNeedsReplyAt: oldest?.occurredAt ?? null,
+            resolutionOutcome: null,
         } })
         const message = await tx.commsMessage.findUniqueOrThrow({
           where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },
           select: { id: true },
         })
         // Queued intake remains private to its original allocation; a retired allocation never wakes a sender.
-        if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType && input.onEligibleInbound) {
+        if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType &&
+          input.onEligibleInbound) {
           await input.onEligibleInbound(tx, { organizationId: allocation.endpoint.organizationId,
             endpointId, streamId: stream.id, conversationId, messageId: message.id })
         }

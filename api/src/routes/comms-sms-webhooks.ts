@@ -10,9 +10,10 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
   app.register(async (scope) => {
     scope.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 65536 },
       (_request, body, done) => {
-        const fields: Record<string, string> = {}
+        const fields: Record<string, string> = Object.create(null) as Record<string, string>
         for (const [key, value] of new URLSearchParams(String(body))) {
-          if (Object.hasOwn(fields, key)) return done(new Error('Repeated form field refused'))
+          if (Object.hasOwn(fields, key)) return done(Object.assign(new Error('Repeated form field refused'),
+            { statusCode: 400 }))
           fields[key] = value
         }
         done(null, fields)
@@ -40,7 +41,8 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
         } catch (error) {
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
-          request.log.error({ name: error instanceof Error ? error.name : 'unknown' }, 'SMS callback could not be queued')
+          request.log.error({ name: error instanceof Error ? error.name : 'unknown' },
+            'SMS callback could not be queued')
           return sendApiError(reply, 503, 'CALLBACK_UNAVAILABLE', 'Callback could not be queued')
         }
         return reply.type('text/xml; charset=utf-8').send('<Response/>')
