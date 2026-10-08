@@ -1,4 +1,5 @@
-import { PreparedUoaReadExpired } from '@nessie/runtime'
+import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+  from './linear-source-retry.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot }
   from './linear-source-authority-snapshot.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
@@ -34,7 +35,8 @@ export const putLinearBoardConfiguration = async (
     select: { taskId: true, task: { select: { projectId: true, parentTaskId: true } } }, orderBy: { taskId: 'asc' },
   })
   const readOwner = createLinearSourceAuthorityReader(prisma, input.sourceId, true)
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  const startedAt = Date.now()
+  for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
     const requested = await input.refreshAuthority()
     const prepared = await readOwner()
     if (!prepared || !requested.liveUserIds.has(input.viewer.userId)
@@ -178,8 +180,8 @@ export const putLinearBoardConfiguration = async (
         return config
       }, { timeout: 30_000 })
     } catch (error) {
-      if (!(error instanceof SourcePoolChanged) && !(error instanceof PreparedUoaReadExpired)
-        && !(error instanceof Error && error.message === 'LINEAR_SOURCE_CHANGED_RETRY')) throw error
+      if (!(error instanceof SourcePoolChanged) && !isLinearSourceReadRetry(error)) throw error
+      if (!await waitForLinearSourceRetry(prisma, input.sourceId, error, startedAt)) throw error
     }
   }
   throw new Error('LINEAR_SOURCE_CHANGED_RETRY')

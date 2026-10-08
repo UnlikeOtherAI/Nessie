@@ -375,10 +375,20 @@ dbTest('busy provider source retries different-ticket activity without a project
   s.beforeEffect(async () => { entered.release(); await resume.promise })
   const pending = s.move('started')
   await entered.promise
-  const activity = withSourceActivityTask(s.prisma, s.source, other.id, async () => 'applied')
+  const contended = barrier()
+  const observed = s.prisma.$extends({ query: { async $queryRaw({ args, query }) {
+    try { return await query(args) } catch (cause) {
+      if (JSON.stringify(args).includes('NOWAIT')) contended.release()
+      throw cause
+    }
+  } } }) as unknown as PrismaClient
+  const activity = withSourceActivityTask(observed, s.source, other.id, async () => 'applied')
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await Promise.race([contended.promise, new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Activity did not reach NOWAIT contention')), 2_000)
+    })])
+    clearTimeout(timer)
     // Source fencing must permit unrelated new mirror FK key-share locks too.
     const { applyInboundItem, parseFieldMappings, parseStateMapping } = await import('../src/board-source-apply.js')
     const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
