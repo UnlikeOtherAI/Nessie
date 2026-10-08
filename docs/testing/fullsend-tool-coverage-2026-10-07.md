@@ -25,7 +25,8 @@ tools now run. After deployed `03b4f698d`, actual DeepSeek main calls and form
 creation pass admission. A masked secret card also persisted a synthetic key without its value entering chat. A supplied-data sheet was created, read back, exported and reopened in native Excel with correct formulas/totals; its default columns clip some headings. Export was a manual UI action, not a `sheet_export` tool receipt. An explicit Goal was admitted with protected original bytes and five required criteria. Three spontaneous parallel helpers failed in root
 execution accounting, and subsequent turns fail DeepSeek history replay.
 These are separately recorded defects, not blanket failures of every feature.
-DeepWater cases are deferred at the user's request.
+The user later reopened one bounded DeepWater job; its manual setup and paid
+research are tracked separately from these agent-tool receipts.
 
 ## Scenario groups and acceptance
 
