@@ -4,9 +4,11 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { createThreadMessage } from '../src/services/message-create.js'
-import { MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT } from './message-send-authority-fixture.js'
+import {
+  MESSAGE_CHANNEL_AUTHORITY, MESSAGE_CHANNEL_ID, MESSAGE_THREAD_ID, MESSAGE_SENDER_CONTEXT, MESSAGE_TEAM_MEMBER,
+} from './message-send-authority-fixture.js'
 
-const ordinaryChannelPolicy = { adminOnlyPosting: false, mandatoryAnnouncements: false }
+const ordinaryChannelPolicy = { ...MESSAGE_CHANNEL_AUTHORITY, adminOnlyPosting: false, mandatoryAnnouncements: false }
 
 // A channel with one bound agent ("Bound"); the org also has a shared agent
 // "Scout" that is NOT a member of this channel.
@@ -21,6 +23,7 @@ const makePrisma = () => {
     { id: 'agent-secret', name: 'Secret', ownerUserId: 'user-2', visibility: 'private' },
   ]
   const prisma = {
+    teamMember: MESSAGE_TEAM_MEMBER,
     channel: { findUnique: async ({ where }: { where: { id: string } }) => {
       assert.equal(where.id, MESSAGE_CHANNEL_ID)
       return { systemChannelType: null }
