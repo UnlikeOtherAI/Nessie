@@ -118,7 +118,15 @@ From an installed workspace, set `NESSIE_SMS_E2E_FIXTURE=1` and
 pnpm exec vite --config admin/e2e/sms/vite.config.ts
 ```
 
-Open `/e2e/sms/index.html`. With the same port exported, run the headless
+Open `http://localhost:<port>/e2e/sms/index.html`. Shared UI imports require a
+secure browser context: a plain HTTP LAN IP fails at `crypto.randomUUID` before
+React mounts. When the server runs on another development machine, forward its
+fixed port with SSH and open localhost (for example,
+`ssh -N -L 127.0.0.1:5495:127.0.0.1:5495 ondre@Minis.local`).
+The localhost preview was also verified in the actual Codex browser after this
+LAN-origin issue was found; no browser security setting was weakened.
+
+With the same port exported, run the headless
 walkthrough with `node admin/e2e/sms/run.mjs`; screenshots go to the fixture's
 ignored `artifacts/` folder. No API or database is needed or contacted.
 `node --max-old-space-size=5120 admin/e2e/sms/typecheck.mjs` checks the fixture
