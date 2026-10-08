@@ -104,6 +104,77 @@ runDatabaseTest('Goal completion requires every criterion and resolved input and
   assert.equal(h.inferenceRequests.length, 7, 'completion makes no additional review or summary request')
 })
 
+runDatabaseTest('human Goal Pause and Resume finish the same protected assignment without renewing allowance', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, ORIGINAL)
+  let ownerId = ''
+  h.script([
+    catalogTurn('', randomUUID(), { action: 'load', operationIds: ['create_goal', 'update_goal'] }),
+    call('create_goal', { spec: SPEC }),
+    catalogTurn('Recorded work before the human pause.', randomUUID()),
+  ], async (_body, index) => {
+    if (index !== 2) return
+    const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert(run.goalOwnerId)
+    ownerId = run.goalOwnerId
+    await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: ownerId },
+      { revision: 1, action: 'pause' })
+  })
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const owner = { kind: 'outcome_job' as const, id: ownerId }
+  assert.equal((await getGoal(h.prisma, started.payload.actorContext, owner)).state, 'paused')
+  const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: root.id } })
+  assert.equal(checkpoint.reason, 'paused')
+  const before = await readContextView(h.prisma, root.id)
+  assert(before)
+  const protectedBefore = before.manifest.blocks.filter(block => block.retention === 'protected')
+  const resumedGoal = await updateGoal(h.prisma, started.payload.actorContext, owner, { revision: 1, action: 'resume' })
+  assert.equal(resumedGoal.state, 'active')
+  assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState,
+    root.goalBudgetState, 'human Resume changes no spending or outstanding liability')
+  const wake = await h.prisma.queueJob.findFirstOrThrow({ where: { topic: 'goal.dispatch',
+    payload: { path: ['owner', 'id'], equals: ownerId } }, orderBy: { createdAt: 'desc' } })
+  const resumedId = await dispatchGoalContinuation(h.prisma, wake.payload)
+  assert(resumedId)
+  assert.equal(await dispatchGoalContinuation(h.prisma, wake.payload), null, 'the wake cannot claim twice')
+  const execution = await h.prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+    payload: { path: ['runId'], equals: resumedId } } })
+  const evidence = { criterionId: 'answer', result: 'satisfied', evidence: { kind: 'answer', messageId: '' } }
+  h.script([
+    catalogTurn('', randomUUID(), { action: 'load', operationIds: ['update_goal'] }),
+    call('update_goal', { action: 'complete', revision: 1, answer: ANSWER }),
+    call('update_goal', { action: 'complete', revision: 1, evidence: [evidence] }),
+  ], async (_body, index) => {
+    if (index !== 2) return
+    evidence.evidence.messageId = (await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
+      role: 'assistant', content: ANSWER, metadata: { path: ['runId'], equals: resumedId } } })).id
+  })
+  await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(execution.payload),
+    { attempt: 1, maxAttempts: 3 })
+  const resumed = await h.prisma.run.findUniqueOrThrow({ where: { id: resumedId } })
+  assert.equal(resumed.status, 'completed')
+  assert.equal(resumed.goalOwnerId, ownerId)
+  assert.equal(resumed.goalBudgetRootRunId, root.id)
+  assert.equal(resumed.continuationOfRunId, root.id)
+  assert.equal(resumed.contextStrategy, root.contextStrategy)
+  assert.equal(resumed.goalRevision, 1)
+  assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } }))
+    .consumedByRunId, resumed.id)
+  const view = await readContextView(h.prisma, resumed.id)
+  assert(view)
+  for (const block of protectedBefore) {
+    const carried = view.manifest.blocks.find(candidate => candidate.id === block.id)
+    assert.equal(carried?.hash, block.hash)
+    assert.deepEqual(carried?.messages, block.messages)
+  }
+  assert(JSON.parse(h.requests[0]!).messages.some((message: { content?: string }) => message.content === ORIGINAL))
+  assert.equal((await getGoal(h.prisma, started.payload.actorContext, owner)).state, 'complete')
+  assert.equal(h.inferenceRequests.length, 3)
+})
+
 for (const action of ['waiting', 'blocked'] as const) {
   runDatabaseTest(`Goal ${action} settles its physical turn without failure or another paid request`, async t => {
     const h = await useHarness()
