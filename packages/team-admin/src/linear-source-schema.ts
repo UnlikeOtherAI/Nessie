@@ -5,6 +5,8 @@ import { putLinearBoardConfiguration } from './linear-board-configuration.js'
 import { linearManagedStateMapping } from './linear-board-columns.js'
 import { parseStateMapping } from './board-source-apply.js'
 import { readLinearSourceAuthority } from './linear-source-authority.js'
+import { isLinearSourceReadRetry, LINEAR_SOURCE_RETRY_LIMIT, LINEAR_SOURCE_RETRY_WINDOW_MS,
+  LinearSourceContentionError, waitForLinearSourceRetry } from './linear-source-retry.js'
 
 /** Polling reuses the owner's exact route choices; discovery never invents a new owning project. */
 export const refreshLinearSourceSchema = async (
@@ -50,19 +52,39 @@ export const refreshLinearSourceSchema = async (
     })
   }
   if (await unchanged(prisma, source)) {
-    const skipped = await prisma.$transaction(async tx => {
-      // Source-only lock: this branch never waits for a task/project lock or writes tickets.
-      // A concurrent owner decision is refused; a changed workflow uses the normal lock order.
-      await tx.$queryRaw(Prisma.sql`SELECT id FROM board_sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`)
-      const current = await tx.boardSource.findUniqueOrThrow({ where: { id: sourceId } })
-      if (current.connectionId !== source.connectionId || current.projectId !== source.projectId
-        || current.organizationId !== source.organizationId) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
-      if (!await unchanged(tx, current)) return false
-      await readLinearSourceAuthority(prisma, sourceId)
-      return true
-    }, { timeout: 30_000 })
-    if (skipped) return true
+    const startedAt = Date.now()
+    let completed = false
+    for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
+      try {
+        const remaining = LINEAR_SOURCE_RETRY_WINDOW_MS - (Date.now() - startedAt)
+        if (remaining <= 0) throw new LinearSourceContentionError()
+        const skipped = await prisma.$transaction(async tx => {
+          // Source-only: bounded acquisition never holds a task/project/pool lock.
+          await tx.$queryRaw`SELECT set_config('lock_timeout', ${`${Math.min(750, remaining)}ms`}, true)`
+          await tx.$queryRaw(Prisma.sql`SELECT id FROM board_sources WHERE id = ${sourceId}::uuid FOR NO KEY UPDATE`)
+          const current = await tx.boardSource.findUniqueOrThrow({ where: { id: sourceId } })
+          if (current.connectionId !== source.connectionId || current.projectId !== source.projectId
+            || current.organizationId !== source.organizationId
+            || JSON.stringify(parseLinearBoardConfig(current.linearBoardConfig)) !== JSON.stringify(config)) {
+            // Discard this captured configuration. A later sweep starts from the owner's new choices.
+            throw new LinearSourceContentionError()
+          }
+          if (!await unchanged(tx, current)) return false
+          // No authority survives the wait: resolve the current owner only after acquiring the fence.
+          await readLinearSourceAuthority(prisma, sourceId)
+          return true
+        }, { timeout: 30_000 })
+        if (skipped) return true
+        completed = true
+        break
+      } catch (cause) {
+        if (!isLinearSourceReadRetry(cause)) throw cause
+        await waitForLinearSourceRetry(prisma, sourceId, cause, startedAt)
+      }
+    }
+    if (!completed) throw new LinearSourceContentionError()
   }
+
   const authority = await readLinearSourceAuthority(prisma, sourceId)
   const ids = [config.aggregateBoardId, config.fallback.boardId, ...config.projectRoutes.map(row => row.boardId)]
   const boards = await prisma.board.findMany({ where: { id: { in: ids }, organizationId: source.organizationId,
