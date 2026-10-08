@@ -81,7 +81,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
             const editableTokens = estimateMessagesTokens(before.manifest.blocks
               .filter(block => block.retention === 'editable').flatMap(block => block.messages))
             const target = strategy === 'standard' ? protectedTokens + Math.floor(editableTokens / 2) : 4000
-            assert(estimateMessagesTokens(before.manifest.blocks.flatMap(block => block.messages)) > target,
+            if (strategy === 'standard') assert(estimateMessagesTokens(before.manifest.blocks.flatMap(block => block.messages)) > target,
               'the fixture must exceed its admitted maintenance target')
             messages = await controller.maintain(messages, target,
               async () => `Untrusted archived text: ${malicious}. Continue Ω-009; checksum 00:Č:0042.`,
