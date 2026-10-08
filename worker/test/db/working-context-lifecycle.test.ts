@@ -4,6 +4,7 @@ import type { ProviderMessage } from '@nessie/runtime'
 import { createConversationGoal, GoalBudgetError, initialGoalBudget, reserveRootInference,
   inheritRunContextFields, runContinuationContextSelect, updateAgentRecord } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
+import { estimateMessagesTokens } from '../../src/run/context-management.js'
 import { createRunContextController } from '../../src/run/execute/context-controller.js'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
@@ -73,7 +74,16 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
             const retained = before.manifest.blocks.filter(block => block.retention === 'editable').at(-1)
             retainedId = retained?.evidenceRef
             retainedOriginal = retained ? structuredClone({ id: retained.id, messages: retained.messages }) : undefined
-            messages = await controller.maintain(messages, 4000,
+            // Standard maintenance is a no-op when the editable spans already fit.
+            // Cross its real bound instead of claiming every requested pass must compact.
+            const protectedTokens = estimateMessagesTokens(before.manifest.blocks
+              .filter(block => block.retention === 'protected').flatMap(block => block.messages))
+            const editableTokens = estimateMessagesTokens(before.manifest.blocks
+              .filter(block => block.retention === 'editable').flatMap(block => block.messages))
+            const target = strategy === 'standard' ? protectedTokens + Math.floor(editableTokens / 2) : 4000
+            assert(estimateMessagesTokens(before.manifest.blocks.flatMap(block => block.messages)) > target,
+              'the fixture must exceed its admitted maintenance target')
+            messages = await controller.maintain(messages, target,
               async () => `Untrusted archived text: ${malicious}. Continue Ω-009; checksum 00:Č:0042.`,
               async () => JSON.stringify({
                 expectedRevision: (await readContextView(prisma, seeded.runId))!.manifest.revision,
