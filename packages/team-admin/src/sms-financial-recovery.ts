@@ -42,20 +42,37 @@ export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operati
 
 export const SMS_INBOUND_FINANCIAL_TOPIC = 'comms.sms.inbound-financial-recovery'
 export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, receiptId: string) => {
-  const receipt = await prisma.smsReceipt.findUnique({ where: { id: receiptId }, include: { allocation: true } })
+  const receipt = await prisma.smsReceipt.findUnique({ where: { id: receiptId }, include: { allocation: {
+    include: { endpoint: { include: {
+      organization: { select: { externalOrgId: true } },
+      team: { select: { externalOrgId: true, externalTeamId: true } },
+    } } },
+  } } })
   if (!receipt || receipt.kind !== 'inbound' || !receipt.allocation) return
   const acquisition = await prisma.smsOperation.findFirst({ where: {
     numberId: receipt.allocation.numberId, kind: 'acquire', state: 'succeeded',
   } })
   const machine = createUoaSmsRuntime()
   if (!acquisition || !machine) throw new Error('Inbound SMS financial recovery unavailable')
+  const previous = await prisma.smsOperation.findUnique({ where: { organizationId_key: {
+    organizationId: acquisition.organizationId, key: receipt.id,
+  } } })
+  const original = previous ? z.object({ externalOrganizationId: z.string().nullable().optional(),
+    externalTeamId: z.string().nullable().optional() }).parse(previous.input) : null
+  const endpoint = receipt.allocation.endpoint
+  const externalOrganizationId = original?.externalOrganizationId ?? endpoint.organization.externalOrgId
+  const externalTeamId = original?.externalTeamId
+    ?? (endpoint.team.externalOrgId === externalOrganizationId ? endpoint.team.externalTeamId : null)
+  const captured = { resourceId: acquisition.id, allocationId: receipt.allocation.id,
+    messageSid: receipt.messageSid, externalOrganizationId, externalTeamId }
   await prisma.smsOperation.upsert({ where: { organizationId_key: {
     organizationId: acquisition.organizationId, key: receipt.id,
   } }, create: { organizationId: acquisition.organizationId, actorUserId: acquisition.actorUserId,
     numberId: receipt.allocation.numberId, key: receipt.id, kind: 'inbound_receipt', state: 'pending',
-    input: { resourceId: acquisition.id, allocationId: receipt.allocation.id, messageSid: receipt.messageSid } },
-  update: {} })
-  const result = await machine.inboundReceipt(acquisition.id, receipt.allocation.id, receipt.messageSid)
+    input: captured }, update: { input: captured } })
+  if (!externalOrganizationId || !externalTeamId) throw new Error('Original inbound SMS billing scope unavailable')
+  const result = await machine.inboundReceipt(acquisition.id, receipt.allocation.id, receipt.messageSid,
+    { organizationId: externalOrganizationId, teamId: externalTeamId })
   await prisma.smsOperation.update({ where: { organizationId_key: {
     organizationId: acquisition.organizationId, key: receipt.id,
   } }, data: { state: result.state } })
