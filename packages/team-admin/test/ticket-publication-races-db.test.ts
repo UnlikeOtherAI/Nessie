@@ -94,10 +94,30 @@ dbTest('a migration that wins the task lock invalidates stage admission before i
     await tx.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled' } })
   })
   await ready
-  const stage = registerTicketPublicationStage(s.prisma, s.input)
-  // The live candidate check starts before the committed migration. Locked admission must recheck it.
+  let candidateRead!: () => void
+  const candidateReady = new Promise<void>(resolve => { candidateRead = resolve })
+  let returnCandidate!: () => void
+  const candidateRelease = new Promise<void>(resolve => { returnCandidate = resolve })
+  let first = true
+  const candidateClient = s.prisma.$extends({ query: { channel: {
+    async findFirst({ args, query }) {
+      const channel = await query(args)
+      if (first) {
+        first = false
+        assert.ok(channel, 'the final candidate read must still admit the private home')
+        candidateRead()
+        await candidateRelease
+      }
+      return channel
+    },
+  } } }) as unknown as PrismaClient
+  const stage = registerTicketPublicationStage(candidateClient, s.input)
+  // The final candidate read has completed with valid pre-migration data.
+  // Return that stale candidate only after migration commits; admission must recheck it under the lock.
+  await candidateReady
   finishMigration()
   await migration
+  returnCandidate()
   await assert.rejects(stage)
   assert.equal(await s.prisma.ticketCommentPublication.count({ where: { organizationId: s.org.id } }), 0)
 })
