@@ -68,6 +68,12 @@ try {
     const openSummary = async (label) => {
       await card.getByRole('link', { name: 'Open summary', exact: true }).click()
       await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
+      const prose = page.locator('.kb-prose').first()
+      await prose.locator('h1').filter({ hasText: 'Heat pumps in Victorian terraces' }).waitFor()
+      assert.equal(await prose.locator('strong').innerText(), 'Check insulation first.')
+      assert.equal(await prose.locator('a').getAttribute('href'), 'https://example.com/trial')
+      assert.match(await prose.locator('pre code').innerText(), /Keep the existing radiators/)
+      assert.equal(await prose.locator('th').count(), 2)
       assert.equal(await page.getByText('Preview unavailable').count(), 0)
       await page.screenshot({ path: resolve(shots, `${label}-${width}.png`) })
       await page.goBack({ waitUntil: 'domcontentloaded' })
