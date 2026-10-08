@@ -29,11 +29,24 @@ test('maps a conversation’s Details routes to explicit mobile Back destination
 test('treats reply-thread URLs as a conversation route', () => {
   assert.deepEqual(
     getConversationRoute('/channels/channel_a/threads/thread_a/replies/message_a'),
-    { channelId: 'channel_a', step: 'conversation' },
+    { channelId: 'channel_a', threadId: 'thread_a', step: 'conversation' },
   )
 })
 
 test('does not treat Channels roots or other sections as conversation routes', () => {
   assert.equal(getConversationRoute('/channels'), null)
   assert.equal(getConversationRoute('/projects/project_a'), null)
+})
+
+test('thread Details cold Back retains the exact conversation and People parent', () => {
+  for (const [suffix, step, parent] of [
+    ['info', 'info', '/channels/c1/threads/t1'],
+    ['info/members', 'members', '/channels/c1/threads/t1'],
+    ['info/members/add', 'add-members', '/channels/c1/threads/t1/info/members'],
+  ] as const) {
+    const route = getConversationRoute(`/channels/c1/threads/t1/${suffix}`)
+    assert.deepEqual(route, { channelId: 'c1', threadId: 't1', step })
+    assert.equal(conversationParentPath(route!), parent)
+    assert.equal(isConversationDetailsRoute(route), true)
+  }
 })

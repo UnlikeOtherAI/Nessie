@@ -19,7 +19,7 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
   agentId: string
   memory: AgentMemoryDetailRecord
   /** The revision to show next: the saved draft, or null once forgotten. */
-  onChanged: (next: { forgotten: boolean; revisionId: string | null }) => void
+  onChanged: (next: { forgotten: boolean; revisionId: string | null; state?: 'draft' | 'active' }) => void
 }) => {
   const { t } = useTranslation('agents')
   const actions = useAgentMemoryActions(agentId)
@@ -85,10 +85,11 @@ export const AgentMemoryDetail = ({ agentId, memory, onChanged }: {
       {editing ? (
         <LearningRevisionEditor
           close={() => setEditing(false)}
+          local={memory.store === 'local' && memory.correctionState === 'active'}
           markdown={memory.markdown}
           save={async (markdown) => {
             const result = await actions.edit.mutateAsync({ markdown, revisionId: memory.revisionId })
-            onChanged({ forgotten: false, revisionId: result.revisionId })
+            onChanged({ forgotten: false, revisionId: result.revisionId, state: result.state })
           }}
         />
       ) : null}

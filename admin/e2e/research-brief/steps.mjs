@@ -119,12 +119,14 @@ export const walkBriefToStart = async (page, dialog, snap) => {
 
   // Start, published: the launch carries the current revision, the kept edit and the person's choice.
   await dialog.getByRole('switch', { name: 'Publish on research.deepwater.live' }).click()
+  await dialog.getByRole('combobox', { name: 'Output', exact: true }).selectOption('summary')
   await dialog.getByRole('button', { name: 'Start research' }).click()
   const start = await lastPost(page, `${RUN.draft}/start`)
   // 2, then the reply's edit (3) and the planner's turn (4), then the conflict (5).
   assert.equal(start.body.revision, 5)
   assert.deepEqual(start.body.settings, { depth: 'light' })
   assert.equal(start.body.public, true)
+  assert.equal(start.body.outputTier, 'summary')
   await page.evaluate((id) => window.__research.launched(id), RUN.draft)
   await dialog.getByText('DeepWater is researching. The result will come back to this conversation.').waitFor()
   await snap(page, '06-brief-started.png')

@@ -74,6 +74,7 @@ export const BriefWorkspace = ({
     sendAgain,
     setEdits,
     setMessage,
+    setOutputTier,
     startIds: startId,
   } = useBriefDraft(brief)
   const [publish, setPublish] = useState(false)
@@ -150,7 +151,8 @@ export const BriefWorkspace = ({
       setStartError(problem)
       return
     }
-    const body = { revision: brief.revision, ...payload, ...(publish ? { public: true } : {}) }
+    const body = { revision: brief.revision, ...payload, ...(publish ? { public: true } : {}),
+      ...(draft.outputTier === 'summary' ? { outputTier: 'summary' as const } : {}) }
     const actionId = startId.take(body)
     const sent = { actionId, edits, kind: 'start' as const, message: '', revision: brief.revision, typed: false }
     start.mutate({ actionId, ...body }, {
@@ -258,8 +260,10 @@ export const BriefWorkspace = ({
           error={startError}
           onCancel={brief.viewer.canCancel ? cancelResearch : null}
           onPublishChange={setPublish}
+          onOutputTierChange={setOutputTier}
           onStart={startResearch}
           publish={publish}
+          outputTier={draft.outputTier}
           starting={start.isPending}
         />
       ) : null}

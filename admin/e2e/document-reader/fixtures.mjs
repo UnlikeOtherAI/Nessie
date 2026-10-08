@@ -56,6 +56,7 @@ const pages = [
   } },
 ]
 const otherPage = { ...page(otherPageId, 'Other space notes', 'document', null), spaceId: otherSpaceId }
+otherPage.latestVersion.body += `\n\n[Open saved report](/knowledge-base?spaceId=${spaceId}&pageId=${reportId})`
 const agentPage = { ...page(agentPageId, 'Agent notes', 'document', null), spaceId: agentSpaceId }
 const space = {
   id: spaceId, spaceId, name: 'My Documents', canRead: true, canWrite: true, canManageAccess: true,

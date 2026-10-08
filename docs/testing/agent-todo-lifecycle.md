@@ -5,6 +5,14 @@ progress card is the in-context doorway; normal completion stores its id-only
 `todoRef` on the reply, and the client resolves that instance through its normal
 access route.
 
+An executing step is running. A missing input leaves it pending, with the
+blocker in a note when its provenance permits one. Failed means an attempted
+operation failed; completed means its work is done. Progress counts measure
+work within that step, never the checklist-wide completion fraction. The loaded
+step-update schema states this distinction; it adds nothing to the always-present
+system prompt. Live verification must check the persisted state as well as the
+agent's prose description.
+
 Run the focused worker gate through Turbo with an exported, migrated disposable
 `DATABASE_URL`:
 
@@ -42,3 +50,29 @@ claimed progress update, resumes the correct instance without coaching, or
 creates reusable templates spontaneously. Those require separate real-provider
 conversation evidence. One active checklist and the absence of agent-authored
 step-text editing remain intentional contracts.
+
+The conversation card counts only `completed` steps as completed. Failed and
+skipped steps retain their distinct marks. Pending notes remain visible outside
+the fold so waiting for input is not hidden. The same accessible step mark is
+used in the To-dos instance detail: only structural `running` steps animate,
+with the existing reduced-motion convention; waiting steps stay still.
+
+The existing `run.updated` announcement follows successful ownership cleanup.
+The admin refreshes the mounted conversation cards and the affected agent's
+inventory on settled or waiting dispositions, cancelling any pre-event initial
+read before the entitled refetch. It never derives checklist or step state from
+the run outcome. `agent.todo.updated` uses the same ordering for step updates.
+The focused admin `test:deepwater-research` gate includes the count, mark,
+pending-note and delayed-read regressions; browser acceptance is recorded
+separately from these controlled source checks.
+
+Run the production chat card boundary evaluation with
+`pnpm --filter @nessie/admin test:e2e:todo-progress` on the owned admin port.
+It doubles only authorized HTTP records and activity events, and verifies actual
+CSS animation and reduced motion, completion refresh from Running to persisted
+Open, unchanged waiting steps, step completion ticks and reload at 1280/390.
+The same run opens the owning To-dos detail and checks its shared mark and
+terminal refresh. The final 1280/390 pass at `59a2285b5` records actual `spin`
+with a one-second duration and `none` under reduced motion; page errors, console
+errors and unhandled boundary requests are empty. This fixture does not prove a
+live model records running statuses correctly.

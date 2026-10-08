@@ -33,6 +33,8 @@ export type AppConnectContext = {
     secretStore?: SecretStore
     discovery?: OAuthDiscoveryOptions
     resolveHost?: McpUrlSafetyOptions['resolveHost']
+    /** Binds an agent-requested OAuth callback to this card attempt. */
+    requestBinding?: { requestId: string; attemptRevision: number }
   }
   secretResolver?: SecretResolver
   managerFactory?: ManagerFactory

@@ -99,6 +99,35 @@ export class SpreadsheetEngineError extends Error {
   }
 }
 
+/** Pinned IronCalc rejects bare GBP literals. This is not a full format parser. */
+export function assertSupportedNumberFormatLiterals(format: string): void {
+  let quoted = false
+  let bracketed = false
+  for (let index = 0; index < format.length; index++) {
+    const char = format[index]
+    if (quoted) {
+      if (char === '"') {
+        if (format[index + 1] === '"') index++
+        else quoted = false
+      }
+      continue
+    }
+    if (bracketed) {
+      if (char === ']') bracketed = false
+      continue
+    }
+    if (char === '\\' || char === '_' || char === '*') index++
+    else if (char === '"') quoted = true
+    else if (char === '[') bracketed = true
+    else if (char === '£') {
+      throw new SpreadsheetEngineError(
+        SPREADSHEET_ERROR_CODES.batchRejected,
+        'Unsupported unquoted £ in number format. Quote the currency symbol, for example "£"#,##0.00.',
+      )
+    }
+  }
+}
+
 /** Shapes of the two raw bindings, kept structural so neither package is a
  *  build-time dependency of this module's type surface. */
 interface RawNodeModel {
@@ -211,8 +240,10 @@ export function wrapNodeModel(raw: RawNodeModel): SpreadsheetEngineModel {
     cellType: (s, r, c) => raw.getCellType(s, r, c),
     cellStyle: (s, r, c) => raw.getCellStyle(s, r, c),
     setUserInput: (s, r, c, v) => raw.setUserInput(s, r, c, v),
-    updateRangeStyle: (s, range, path, value) =>
-      raw.updateRangeStyle(s, range.r0, range.c0, range.r1, range.c1, path, value),
+    updateRangeStyle: (s, range, path, value) => {
+      if (path === 'num_fmt') assertSupportedNumberFormatLiterals(value)
+      raw.updateRangeStyle(s, range.r0, range.c0, range.r1, range.c1, path, value)
+    },
     setRangeStyles: (s, r, c, styles) => {
       if (styles.length === 0) return
       const view = raw.getSelectedView()
@@ -284,7 +315,10 @@ export function wrapWasmModel(raw: RawWasmModel, scanColumns = 200): Spreadsheet
         ? (raw_ as { style: SpreadsheetCellStyle }).style
         : (raw_ as SpreadsheetCellStyle)
     },
-    updateRangeStyle: (s, range, path, value) => raw.updateRangeStyle(areaOf(s, range), path, value),
+    updateRangeStyle: (s, range, path, value) => {
+      if (path === 'num_fmt') assertSupportedNumberFormatLiterals(value)
+      raw.updateRangeStyle(areaOf(s, range), path, value)
+    },
     rangeClear: (kind, s, range) => {
       const area = areaOf(s, range)
       if (kind === 'all') raw.rangeClearAll(area)

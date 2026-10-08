@@ -9,14 +9,17 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
-Current work on 8 October: release the completed repairs first, then finish the
-remaining acceptance cases. Context identity, atomic message/wake persistence,
-reminder controls and typed live-authority recovery are integrated and pushed at
-`7b45a7a65`, including current main. Combined static and rendered-flow gates
-passed on Minis. CI `37748292922` passed every job except API shards 1/3 and
-3/3: 19 existing tests omit the newly required message-wake authorizer context.
-The guard remains enforced while callers and fixtures are repaired. Desktop CI
-`37748293023` passed. Merge and deployment remain pending. Historical attempts below retain
+The completed repairs merged through PR #1158 at `23e6600ee` on 8 October,
+09:16 UTC, after all required checks passed on `3b1759bdd` (CI `37753336604`,
+Desktop CI `37753336679`). This includes context identity, atomic message/wake
+persistence, reminder controls, research delivery and typed live-authority
+recovery. The original 19 API fixture failures were repaired without weakening
+the authorizer guard; the full canonical CI suite passed. The normal deployment
+completed successfully (`37755496942`). Independent inspection confirmed API,
+admin and web healthy and worker running on image tag `23e6600ee`, with the
+verified identical-tree image revision `3b1759bdd`. Remaining acceptance and
+follow-on changes continue separately.
+Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
 
@@ -152,9 +155,12 @@ blocker, not evidence that the agent chose or failed to choose a feature.
   clip several headings; researched-data and formatting quality remain open.
 - [x] Render a data-entry form, reject an empty submission, save fictional
   values and recover its answered state after reload (`1fb8a4de`).
-- [ ] Give field-specific validation guidance and complete the agent's
-  follow-up after form submission; the current generic error and DeepSeek
-  history rejection remain defects.
+- [x] Give field-specific validation guidance and complete the agent's
+  follow-up after form submission: the 8 October maintenance trial marked
+  each empty field Required, persisted the answered form after reload and
+  saved a brief with the supplied details. The native document reopened.
+  Earlier generic-error/history failures remain recorded; the successful
+  retry's incomplete stream metadata is a separate presentation defect.
 - [x] Render secure secret capture; save a synthetic trial value through it.
 - [x] Verify saved secret metadata and absence of the value from chat/receipts.
 - [x] Create, display and update durable to-dos; the corrected opening case
@@ -169,15 +175,25 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
 - [x] Exercise another relevant app discovery case and unavailable-app handling;
   Asana and Sentry returned honest unavailable results, Jira reached an offer.
-- [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [x] Record real OAuth prerequisites separately from a rendered connection offer:
+  Data Parrot completed OAuth token exchange twice, then rejected MCP discovery
+  because its account lacks a linked HubSpot account. This is a recorded blocker,
+  not successful connector acceptance or a read-only deal review.
 - [ ] Recover a rejected Linear credential through an accurate sign-in flow.
-- [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
-  error review; custom-app discovery currently saved legacy SSE and failed.
+- [x] Connect Sentry through its official HTTP endpoint and finish a read-only
+  error review. Run `ce9863a2` discovered its paginated operations and read
+  organisations, projects and unresolved issues; ten verified Flash calls and
+  no writes. The reply overstated causal conclusions; correction `97645f64`
+  labelled hypotheses, but concise-answer quality remains partial.
 - [ ] Finish a strictly read-only HubSpot deal review with real source records;
-  first attempt returned no data and exhausted its execution allowance.
+  first attempt returned no data and exhausted its execution allowance. A fresh
+  Data Parrot setup and one Reconnect both failed at the provider's OAuth
+  transaction page; the card also incorrectly says no sign-in is required.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
-- [ ] Cancel any test reminder and leave no unintended recurring work running.
+- [x] Cancel the new test reminder through ordinary chat, then independently
+  verify its cancelled state and zero pending reminders across all five trial
+  researchers. The separate Details navigation defect remains open.
 
 A separate manager-dashboard baseline in thread
 `671d12f9-74bd-41fd-aab7-c36abb041327`, run
@@ -229,8 +245,15 @@ without claiming the unavailable exact argument. Root prompt correction
 Minis worker build and typecheck each passed 32 tasks; the focused model and
 scheduling gate passed 73/73 with zero skips, alongside lint and Markdown checks
 at `768555a3c` (final `5e8b2c882` changes only EOF whitespace). The unchanged live
-reminder/cancel retest remains open. Conversation self-reminder visibility and
-cancellation remain a separate gap.
+reminder/cancel retest subsequently passed on deployed `23e6600ee`: the unchanged
+request created `639cdb81-c93b-43ee-9a79-b8ba6cf0219c` in run `cfb7fcb8`, due
+599.989 seconds after creation. The unchanged cancellation follow-up ran
+`list_check_back_ins` then `cancel_check_back_in` successfully in `0e00a5a1`.
+Independent inspection confirmed status `cancelled`, reason `person`, and zero
+pending reminders across the five trial researchers. This time no administrative
+cleanup was needed. Delivery remains untested because cancellation preceded it.
+The Details doorway still loses the thread route and therefore hides the new
+reminder section; a rendered fixture alone did not catch that live route defect.
 
 ### Explicit goals and context
 
@@ -266,6 +289,11 @@ cancellation remain a separate gap.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
+- [x] Expand real-runtime fixture proof for protected assignments, successful
+  resume, immutable inherited settings, criterion-linked completion and exact
+  archived bytes: Goals 113/113, generic workers 111/111, context 62/62, zero
+  skips, with source revisions and diagnostic history in the
+  [expanded proof](../fullsend-goals-context-completion-2026-10-08.md).
 - [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](../fullsend-browser-support-2026-10-07.md) records exact scope and limits.
 
 ### DeepWater from Nessie
@@ -295,6 +323,16 @@ were subsequently checked: the Markdown contains 19 references and the CSV's
 19 unique source URLs match exactly; hashes and archived evidence are recorded
 in the [8 October retest](everyday-retest-2026-10-08.md).
 
+The implementation and local rendered-flow checks below are complete through
+`dac16fad8`, integrated at `e222f7094`. The [rendered verification receipt](../deepwater-progress-card.md)
+records real local API/database research and reminder journeys, plus the
+production renderer with HTTP/socket fixtures for Docs and to-dos, at desktop
+and phone widths. Both to-do surfaces prove an animated running indicator,
+stationary waiting steps, completion ticks and terminal status refresh. These
+are not deployed-provider acceptance: the production boxes stay open until the
+combined release is deployed and the affected surfaces are reopened. No second
+paid DeepWater job is authorized by this receipt.
+
 - [ ] Display Setup, Search, Research, Compile summary and Compile final report in
   one shared progress card, using real backend state.
 - [ ] Show a spinner only for active work and ticks only for completed work.
@@ -311,7 +349,7 @@ in the [8 October retest](everyday-retest-2026-10-08.md).
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
 - [x] Verify a real DeepWater job was created with the expected user/team scope.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
-  stage progress and early summary remain unimplemented.
+  stage progress and early summary have passed local checks but are not deployed.
 - [x] Reopen the conversation mid-job and recover the same running card.
 - [x] Show the completed report and source count in the card; independently
   download and check the report and source CSV, including matching source URLs.
@@ -372,7 +410,9 @@ in the [8 October retest](everyday-retest-2026-10-08.md).
 - [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions and live PA brief creation verified.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
-- [ ] Resolve the DeepWater terminal-delivery delay (deferred).
+- [ ] Verify terminal brief-action delivery after deployment; the canonical
+  immediate-delivery path has passed local database and rendered-flow checks.
+  A second paid DeepWater job is not part of this acceptance run.
 - [x] Correct the DeepSeek request bound without billing bypass; main calls
   and an agent-generated form now execute. Subsequent-turn compatibility is
   a separate outstanding repair.
@@ -383,6 +423,13 @@ in the [8 October retest](everyday-retest-2026-10-08.md).
 - [x] Merge initial fixes only after required checks pass; verify deployed Nessie d9d8060e and Ledger 2ee4e08 separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
+
+Cleanup progress on 8 October: 13 clean, completed FullSend worktrees whose
+tips were already ancestors of `main` were removed, along with 12 matching
+remote branches (one remote branch was already absent). The cleanup first
+checked tracked, untracked and ignored files and excluded every worktree with
+local evidence. Current release worktrees, unintegrated branch tips and
+unarchived evidence remain preserved; the overall cleanup box stays open.
 
 ### Parallel follow-up repairs
 

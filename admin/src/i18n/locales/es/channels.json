@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "Los detalles de la tarea no están disponibles.",
     "loading": "Cargando tarea…",
-    "stepsFinished_one": "{{complete}}/{{count}} paso completado",
-    "stepsFinished_few": "{{complete}}/{{count}} pasos completados",
-    "stepsFinished_many": "{{complete}}/{{count}} pasos completados",
-    "stepsFinished_other": "{{complete}}/{{count}} pasos completados",
-    "stepsFinished": "{{complete}}/{{count}} pasos completados",
+    "stepsCompleted_one": "{{complete}}/{{count}} paso completado",
+    "stepsCompleted_few": "{{complete}}/{{count}} pasos completados",
+    "stepsCompleted_many": "{{complete}}/{{count}} pasos completados",
+    "stepsCompleted_other": "{{complete}}/{{count}} pasos completados",
+    "stepsCompleted": "{{complete}}/{{count}} pasos completados",
     "stepsLabel": "Pasos de {{title}}",
     "moreStepsLabel": "Más pasos de {{title}}",
     "progressOf": "{{done}} de {{total}}",
@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} no aceptó ese ID de cliente y ese secreto.",
         "oauth_redirect_mismatch": "La URI de redirección de tu aplicación de {{app}} no coincide. Copia en ella la de abajo y vuelve a intentarlo.",
         "oauth_access_denied": "La conexión se canceló en {{app}}.",
-        "oauth_no_organisation": "No se eligió ninguna organización en {{app}}."
+        "oauth_no_organisation": "No se eligió ninguna organización en {{app}}.",
+        "oauth_probe_failed": "Se completó el inicio de sesión, pero {{app}} no pudo verificar la conexión. Revisa la configuración y los permisos de la cuenta con el proveedor y vuelve a intentarlo."
       }
     },
     "restrictedWithheld": "Esta respuesta usó fuentes a las que no tienes acceso, por lo que no se muestra.",

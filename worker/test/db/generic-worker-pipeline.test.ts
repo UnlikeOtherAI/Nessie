@@ -23,7 +23,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
   const scope = await seedScope(prisma, 'generic-worker-pipeline')
   try {
     await prisma.agent.update({ where: { id: scope.agentId }, data: {
-      model: 'parent-selected-model', provider: 'openai', effort: 'high',
+      model: 'parent-selected-model', provider: 'openai', effort: 'high', contextStrategy: 'agent_managed',
     } })
     const seeded = await seedRun(prisma, scope, 'Hele nastav připomínku, dík. Samej task, žádný další pomocníci.')
     await prisma.run.update({ where: { id: seeded.runId }, data: { triggerMessageId: seeded.messageId } })
@@ -46,15 +46,23 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
       call('spawn_subtask', { task: 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.',
         capabilityIds: ['scheduling'], expectedOutput: 'Exact persisted reminder and scoped receipt' }),
       ...answer('The helper is preparing the reminder.')])
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: seeded.runId } })).goalOwnerId, null)
+    assert.equal(await prisma.outcomeJob.count({ where: { organizationId: scope.organizationId } }), 0,
+      'an ordinary useful worker request never creates an implicit Goal owner')
     await sweepAgentDelegations(prisma)
     const assignment = await prisma.agentDelegation.findFirstOrThrow({ where: { parentRunId: seeded.runId } })
     assert(assignment.targetRunId)
-    const admitted = assignment.workerAssignment as { model: { model: string; effort: string }; task: string }
+    const admitted = assignment.workerAssignment as { model: { model: string; provider: string; effort: string };
+      task: string }
     assert.equal(admitted.model.model, 'parent-selected-model')
+    assert.equal(admitted.model.provider, 'openai')
+    const admittedRun = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId } })
+    assert.equal(admittedRun.contextStrategy, 'agent_managed')
+    assert.equal(admittedRun.contextPolicyRevision, 'agent-managed:1')
     assert.equal(admitted.model.effort, 'high')
     assert.equal(admitted.task, 'Nastav přesně jednu připomínku na 2031-01-01 a vrať doklad.')
     await prisma.agent.update({ where: { id: assignment.targetAgentId },
-      data: { model: 'edited-after-admission', provider: 'openai', effort: 'none' } })
+      data: { model: 'edited-after-admission', provider: 'openai', effort: 'none', contextStrategy: 'standard' } })
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
       { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
         call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
@@ -72,9 +80,12 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
-    const receipt = stored.workerResult as { state: string; provenance: { runId: string };
+    const receipt = stored.workerResult as { state: string; summary: string; evidence: Array<{ kind: string; id: string }>;
+      provenance: { runId: string };
       usage: Array<{ invocationCount: number }> }
     assert.equal(receipt.state, 'complete')
+    assert.equal(receipt.summary, 'One reminder persisted.')
+    assert.deepEqual(receipt.evidence, [{ kind: 'run', id: assignment.targetRunId }])
     assert.equal(receipt.provenance.runId, assignment.targetRunId)
     assert(receipt.usage.length > 0, 'usage must come from physical provider ledger rows')
     await sweepAgentDelegations(prisma)
@@ -83,7 +94,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     assert.equal(returned.goalBudgetRootRunId, seeded.runId)
     assert((await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })).deliveredAt)
     const usage = await prisma.tokenLedgerEvent.findMany({ where: { runId: assignment.targetRunId },
-      select: { model: true, metadata: true } })
+      select: { provider: true, model: true, metadata: true } })
     assert(usage.length > 0)
     const returnedReceipt = (await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } }))
       .workerResult as { usage: Array<{ invocationCount: number }>; retainedEvidence: Array<{
@@ -122,7 +133,11 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     assert.equal(new Set(directoryIds).size, returnedReceipt.retainedEvidenceCount)
     const earlierId = directoryIds.find(id => !returnedReceipt.retainedEvidence.some(ref => ref.evidenceId === id))
     assert(earlierId, 'bounded directory exposes an earlier original omitted from the compact hint')
-    assert.equal(typeof await readReturnedWorkerEvidence({ ...readInput, evidenceId: earlierId }), 'object')
+    const earlierContent = await readReturnedWorkerEvidence({ ...readInput, evidenceId: earlierId })
+    const earlierRow = await prisma.runContextEvidence.findUniqueOrThrow({ where: { id: earlierId } })
+    const { gunzipSync } = await import('node:zlib')
+    assert.deepEqual(earlierContent, JSON.parse(gunzipSync(earlierRow.payload).toString('utf8')),
+      'retrieval after bounded hint truncation returns the exact independent archived bytes')
     const childRun = await prisma.run.findUniqueOrThrow({ where: { id: assignment.targetRunId! } })
     const priorPhysical = await prisma.run.create({ data: { agentId: childRun.agentId,
       threadId: childRun.threadId, delegationInvocationId: assignment.id, status: 'completed' } })
@@ -170,7 +185,16 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
         teamId: randomUUID() as typeof returnedPayload.actorContext.tenant.teamId } } } }), /selected team changed/)
     const taskUsage = usage.filter(row => !(row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose)
     assert(taskUsage.length > 0, 'the task itself must have physical provider usage')
-    assert(taskUsage.every(row => row.model === 'parent-selected-model'))
+    assert(taskUsage.every(row => row.provider === 'openai' && row.model === 'parent-selected-model'))
+    for (const row of taskUsage) {
+      const wire = (row.metadata as { providerWire: { model: string; reasoningEffort: string } }).providerWire
+      assert.equal(wire.model, 'parent-selected-model')
+      assert.equal(wire.reasoningEffort, 'high', 'the transport uses admitted effort after settings change')
+    }
+    const { readContextView } = await import('../../src/run/execute/context-state-store.js')
+    const workerView = await readContextView(prisma, assignment.targetRunId)
+    assert.equal(workerView?.manifest.strategy, 'agent_managed')
+    assert.equal(workerView?.manifest.policyRevision, admittedRun.contextPolicyRevision)
     for (const row of usage.filter(row => row.model !== 'parent-selected-model')) {
       assert.equal((row.metadata as { utilityPurpose?: string } | null)?.utilityPurpose, 'follow_up_review')
     }

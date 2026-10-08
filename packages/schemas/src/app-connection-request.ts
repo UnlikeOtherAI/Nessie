@@ -232,6 +232,8 @@ export const APP_CONNECTION_FAILURE_CODES = [
   'oauth_access_denied',
   /** The sign-in succeeded and no organisation was authorised. */
   'oauth_no_organisation',
+  /** The token was stored, but the app rejected the subsequent MCP probe. */
+  'oauth_probe_failed',
 ] as const
 export type AppConnectionFailureCode = (typeof APP_CONNECTION_FAILURE_CODES)[number]
 

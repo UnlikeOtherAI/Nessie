@@ -90,7 +90,7 @@ export const beginAppConnectionRequest = async (
       || !['begin', 'reconnect'].includes(current.action)
       || !current.candidates.some((candidate) => candidate.catalogEntryId === catalogEntryId)
     ) {
-      return false
+      return null
     }
     // The stored snapshot proves the person saw and selected this app; it is
     // not a continuing entitlement. Re-check current store visibility and the
@@ -109,7 +109,7 @@ export const beginAppConnectionRequest = async (
       },
       select: { id: true },
     })
-    if (!liveEntry) return false
+    if (!liveEntry) return null
     const updated = await tx.agentAppConnectionRequest.updateMany({
       where: {
         ...(current.recovery ? {} : { expiresAt: { gt: new Date() } }),
@@ -124,11 +124,16 @@ export const beginAppConnectionRequest = async (
         scopeType: 'user',
         selectedCatalogEntryId: catalogEntryId,
         status: 'connecting',
+        connectAttemptRevision: { increment: 1 },
       },
     })
-    return updated.count === 1
+    if (updated.count !== 1) return null
+    const attempt = await tx.agentAppConnectionRequest.findUniqueOrThrow({
+      where: { id: requestId }, select: { connectAttemptRevision: true },
+    })
+    return attempt.connectAttemptRevision
   })
-  if (!claimed) {
+  if (claimed === null) {
     throw new AppConnectionRequestActionError(
       APP_CONNECTION_REQUEST_ACTION_ERROR_CODES.NOT_READY,
       'This app connection request is already being handled.',
@@ -136,6 +141,10 @@ export const beginAppConnectionRequest = async (
   }
 
   try {
+    const boundContext: AppConnectContext = {
+      ...context,
+      oauth: { ...context.oauth, requestBinding: { requestId, attemptRevision: claimed } },
+    }
     const recovery = presenter.recovery ? await prisma.agentAppConnectionRequest.findUnique({
       where: { id: requestId }, select: { mcpInstanceId: true, recoveryCredentialRef: true },
     }) : null
@@ -143,8 +152,8 @@ export const beginAppConnectionRequest = async (
       where: { id: requestId }, select: { mcpInstanceId: true },
     }) : recovery
     const outcome = (recovery?.recoveryCredentialRef || presenter.action === 'reconnect') && saved?.mcpInstanceId
-      ? await reconnectAppConnection(context, saved.mcpInstanceId)
-      : (await runConnect(context, { identifier: catalogEntryId,
+      ? await reconnectAppConnection(boundContext, saved.mcpInstanceId)
+      : (await runConnect(boundContext, { identifier: catalogEntryId,
           scopeId: actorContext.actor.actorId, scopeType: 'user' })).outcome
     const status = outcome.status === 'connected'
       ? 'awaiting_grant'
@@ -157,6 +166,7 @@ export const beginAppConnectionRequest = async (
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
         selectedCatalogEntryId: catalogEntryId,
+        connectAttemptRevision: claimed,
         status: 'connecting',
       },
       // The database constraint binds a populated instance id to its backend;
@@ -180,6 +190,7 @@ export const beginAppConnectionRequest = async (
         organizationId: actorContext.tenant.organizationId,
         requestedByUserId: actorContext.actor.actorId,
         selectedCatalogEntryId: catalogEntryId,
+        connectAttemptRevision: claimed,
         status: 'connecting',
       },
       data: { failureCode: failureCodeFor(error), status: 'failed' },
