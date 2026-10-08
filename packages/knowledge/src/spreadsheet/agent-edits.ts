@@ -312,7 +312,12 @@ export const formatSpreadsheetRange = async (
   })
 
   if (input.clear) {
-    const cleared = await sendSpreadsheetAction(deps, input, who, {
+    const cleared = await sendSpreadsheetAction(deps, input, {
+      ...who,
+      // Clear + style are distinct idempotent batches; clear-only retains its key.
+      clientOpId: edits.length > 0 || needsObjectStyle
+        ? spreadsheetStepOpId(who.clientOpId, 'clear-formatting') : who.clientOpId,
+    }, {
       op: 'clearRange',
       sheet: plan.sheet,
       range: plan.range,

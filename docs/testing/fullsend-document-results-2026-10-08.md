@@ -36,7 +36,9 @@ for legacy persisted targets too, and admits a parent only in that space with
 version disclosure. No reader, disclosure or executor authority is widened.
 `test:document-recovery` includes real database NULL-target, override,
 delayed-update and guessed private/sibling target regressions on the worker,
-and legacy-target/revocation/list/detail checks on the API.
+and legacy-target/revocation/list/detail checks on the API. Retarget parents
+must pass current version disclosure, and target notifications are content-free
+so the actor's authorized private name is not broadcast to other room readers.
 
 ## GBP formatting fidelity
 
@@ -46,7 +48,9 @@ guard rejects that unsupported GBP literal before mutation, including before
 `clear:true`. Quoted, escaped and bracketed currency forms remain exact. Raw
 Node/WASM cases reproduce the defect independently of the guard. A real-DB
 case covers useful quoting guidance, unchanged head/version/styles/inputs on
-refusal and corrected quoted formatting. This does not claim comprehensive
+refusal and corrected quoted formatting. The positive correction exposed and
+now covers the existing clear/style operation-ID collision: distinct deterministic
+step keys preserve both edits and idempotent replay without advancing the head. This does not claim comprehensive
 format parsing or rewrite historical workbooks.
 
 ## Context size

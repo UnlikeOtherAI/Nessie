@@ -36,9 +36,22 @@ runDatabaseTest('a refused bare GBP format cannot clear saved formatting or adva
   assert.equal(styles[0]?.[0]?.numberFormat, '"£"#,##0.00')
   const contents = await call('sheet_read_range', { pageId, range: 'A1:B1', values: 'raw' })
   assert.deepEqual(contents.rows, [['90', '=A1*1.36']])
-  await call('sheet_format_range', {
+  const correctedContext = { ...fixture.context, toolCallId: randomUUID() }
+  const correct = () => executeBuiltinTool('sheet_format_range', {
     pageId, range: 'A1:C1', clear: true, style: { numberFormat: '"£"#,##0.00' },
-  })
+  }, correctedContext)
+  const corrected = await correct()
+  assert.equal(corrected.success, true, corrected.output)
+  assert.equal(answerOf(corrected).error, undefined, corrected.output)
+  assert.deepEqual((await call('sheet_read_range', { pageId, range: 'A1:C1' })).rows,
+    [['£90.00', '£122.40', 'Not stated']])
+  const correctedHead = await fixture.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: String(pageId) } })
+  assert.equal(correctedHead.headSeq, before.headSeq + 2n, 'clear and style each land once')
+  const replay = await correct()
+  assert.equal(replay.success, true, replay.output)
+  assert.equal((answerOf(replay).outcome as { replayed: boolean }).replayed, true)
+  assert.equal((await fixture.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: String(pageId) } })).headSeq,
+    correctedHead.headSeq, 'replaying the tool cannot clear the corrected style or add a batch')
   assert.deepEqual((await call('sheet_read_range', { pageId, range: 'A1:C1' })).rows,
     [['£90.00', '£122.40', 'Not stated']])
 })

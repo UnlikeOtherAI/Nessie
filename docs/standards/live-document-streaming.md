@@ -79,3 +79,9 @@ inside the selected team, including legacy sessions with persisted guesses.
 Unreadable targets expose neither IDs nor names; a parent is resolved only in
 its admitted target space and under version disclosure. Session/run access and
 executor claims are separate requirements, never destination authorization.
+
+Retarget also admits its parent under current space/version disclosure before
+persisting the override, then rehydrates the result under current authority.
+The HTTP result is for that actor; the thread-wide target notification contains
+only the session/run identity and `restricted:true`. Other room members hydrate
+their own target through REST instead of receiving the actor's private names.
