@@ -2,11 +2,12 @@ import { Prisma } from '@prisma/client'
 import { claimMessageEmbeddingInTransaction, enqueueQueueJob } from '@nessie/db'
 import {
   RUN_COMPLETION_FOLLOWUP_TOPIC,
+  hasPersonalAgentTodoScope,
   type RunCompletionFollowupJobPayload,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
-import { agentTodoScopeWhere } from '@nessie/team-admin'
+import { agentTodoInventoryWhere } from '@nessie/team-admin'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
 import { createAgentMessage } from './agent-message.js'
@@ -117,7 +118,9 @@ export const completeRunExecution = async (
         const rootMessageId = delegatedOwnerId ? undefined : context.replyRootMessageId
         const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
         const todoWhere = todoScope ? {
-            ...agentTodoScopeWhere(todoScope),
+            ...agentTodoInventoryWhere({ ...todoScope,
+              includeSharedWithPrivate: Boolean(todoScope.principalUserId
+                && !hasPersonalAgentTodoScope(context.agent)) }),
             agentId: context.agent.id,
             organizationId: context.channel.organizationId,
             activeRunId: context.run.id,

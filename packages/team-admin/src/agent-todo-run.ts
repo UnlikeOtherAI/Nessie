@@ -1,4 +1,5 @@
-import { agentTodoScopeWhere, isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
+import { agentTodoScopeWhere, isOrdinaryAgentTodoHome,
+  isPersonalAgentTodoHome, type AgentTodoScope } from './agent-todo-scope.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   parseAgentId,
@@ -80,14 +81,24 @@ export const startAgentTodoRun = async (
     if (input.principalUserId) {
       const home = await tx.channel.findFirst({
         where: { id: input.channelId, organizationId: input.organizationId },
-        select: { dmKey: true, systemChannelType: true },
+        select: { dmKey: true, systemChannelType: true, visibility: true,
+          members: { select: { userId: true } } },
       })
       const agent = await tx.agent.findUnique({
-        where: { id: input.agentId }, select: { agentKind: true, systemSlug: true },
+        where: { id: input.agentId }, select: { agentKind: true, systemSlug: true,
+          visibility: true, ownerUserId: true },
       })
-      if (input.principalUserId !== input.actorContext.actor.actorId || !home || !agent
-        || !isPersonalAgentTodoHome({ ...home, ...agent,
-          organizationId: input.organizationId, principalUserId: input.principalUserId })) {
+      const validHome = home && agent && home.members.length === 1
+        && home.members[0]?.userId === input.principalUserId
+        && (isPersonalAgentTodoHome({ ...home, ...agent,
+          organizationId: input.organizationId, principalUserId: input.principalUserId })
+          || isOrdinaryAgentTodoHome({
+            agentId: input.agentId, agentVisibility: agent.visibility,
+            ownerUserId: agent.ownerUserId, organizationId: input.organizationId,
+            principalUserId: input.principalUserId, teamId: input.teamId,
+            channelVisibility: home.visibility, dmKey: home.dmKey,
+          }))
+      if (input.principalUserId !== input.actorContext.actor.actorId || !validHome) {
         return { kind: 'channel_not_found' }
       }
     }

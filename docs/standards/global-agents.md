@@ -635,6 +635,14 @@ copied into shared ticket checklists. Legacy unscoped records are inaccessible.
 
 Personal template creation uses the same private route authority as its owner's
 UI and saves active; ordinary shared-agent templates retain admin publication.
+Ordinary agents also use requester-private checklist state in an exact
+one-person agent home. The To-dos page joins the caller's private rows with
+entitled team rows without granting other members or admins private access.
+Ordinary agents can copy an active shared template into a new private instance;
+an existing shared instance remains shared when addressed from a private home.
+Private-source content never enters that shared row. Private template authoring
+belongs to the home owner, while shared template administration retains its
+existing admin gate.
 Private prompt facts and tool receipts stamp the principal's user disclosure
 scope. Agent-authored personal templates may reuse only that owner's user scope
 and exact home channel, with private conversation sources authored by the owner

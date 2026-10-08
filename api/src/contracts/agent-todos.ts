@@ -47,6 +47,7 @@ export const ListAgentTodoTemplatesQuerySchema = z.object({
 }).strict()
 
 export const CreateAgentTodoTemplateBodySchema = z.object({
+  visibility: z.enum(['private', 'team']).optional(),
   description: TemplateDescriptionSchema.nullable().optional(),
   name: TemplateNameSchema,
   status: AgentTodoTemplateStatusSchema.exclude(['archived']).default('draft'),
@@ -95,10 +96,11 @@ export const ListAgentTodoItemsQuerySchema = PaginationParamsSchema.strict().sup
 )
 
 export const CreateAgentTodoBodySchema = z.union([
-  z.object({ templateId: IdSchema }).strict(),
+  z.object({ templateId: IdSchema, visibility: z.enum(['private', 'team']).optional() }).strict(),
   z.object({
     steps: TemplateStepInputsSchema,
     title: TemplateNameSchema,
+    visibility: z.enum(['private', 'team']).optional(),
   }).strict(),
 ])
 

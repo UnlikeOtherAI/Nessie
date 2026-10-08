@@ -73,13 +73,17 @@ promise that another fresh conversation will succeed. The existing human
 authoring doorway is this agent's To-dos tab → New to-do → Save as template.
 Manual creation and later agent reuse are separate acceptance cases from an
 agent-authored proposal; neither is evidence that the blocked proposal worked.
-Ordinary-agent checklist instances are team-scoped even when a run starts in a
-private DM. The worker therefore refuses text-bearing standalone starts, dated
-titles, step notes and progress measurements after consuming any scoped or
-private conversation source; status-only updates remain writable. This guard
-prevents private DM text from entering the team's To-dos inventory. A requester-
-private ordinary-agent inventory would require a separate end-to-end access
-contract; existing shared rows are not reclassified from their conversation.
+An ordinary agent's exact one-person home can save requester-private templates
+and instances. The existing To-dos inventory shows the caller's private rows
+beside entitled team rows; another member or organization admin cannot read
+those private rows. A team template can be copied into a new private instance.
+Existing team rows retain team ownership, including when addressed by id from
+a private home. The worker refuses text-bearing starts, dated titles, notes and
+progress measurements when their consumed sources do not fit the persisted
+target scope; status-only updates remain writable. No legacy row is reowned
+from its conversation, and mixed private sources cannot be saved into a private
+checklist. The create editor offers Only you in a verified private home and
+Shared with team when team creation is allowed.
 An agent may start an active template with an optional instance title, for
 example a dated handover. That changes only the new instance title; it does not
 rename the template, change its version or steps, or rename an existing to-do.

@@ -1,4 +1,5 @@
-import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
+import { isAdminActor, privateAgentHomeKey, sharedAgentDmKey,
+  type AuthorizedActionContext } from '@nessie/schemas'
 import { agentTodoScopeWhere, getGlobalAgentBlueprint, hasPersonalAgentTodoScope,
   publishAgentTodoUpdated, AGENT_TODO_ERROR_CODES } from '@nessie/team-admin'
 import type { FastifyReply } from 'fastify'
@@ -10,7 +11,10 @@ export type AvailableAgent = {
   agentId: string
   organizationId: string
   ownerUserId: string | null
+  personalAgent: boolean
   principalUserId: string | null
+  visiblePrincipalUserId: string | null
+  visibility: 'private' | 'team'
   /** The selected team: its inventory alone is read (docs/standards/team-model.md). */
   teamId: string
 }
@@ -37,7 +41,7 @@ export const loadAvailableAgent = async (
 ): Promise<AvailableAgent | null> => {
   const agent = await deps.prisma.agent.findFirst({
     select: { id: true, organizationId: true, ownerUserId: true, todosEnabled: true,
-      agentKind: true, systemSlug: true, systemManaged: true },
+      agentKind: true, systemSlug: true, systemManaged: true, visibility: true },
     where: {
       id: agentId,
       deletedAt: null,
@@ -74,9 +78,86 @@ export const loadAvailableAgent = async (
     agentId: agent.id,
     organizationId: actorContext.tenant.organizationId,
     ownerUserId: agent.ownerUserId,
+    personalAgent: personal,
     principalUserId,
+    visiblePrincipalUserId: personal || actorContext.actor.actorType !== 'user'
+      ? null : actorContext.actor.actorId,
+    visibility: agent.visibility,
     teamId: selectedTeamIdOf(actorContext.tenant),
   }
+}
+
+/** An ordinary agent's one-person home must exist and belong to this actor. */
+export const privateTodoCreationScope = async (
+  deps: RouteDeps,
+  actorContext: AuthorizedActionContext,
+  agent: AvailableAgent,
+): Promise<AvailableAgent | null> => {
+  if (agent.principalUserId === actorContext.actor.actorId) return agent
+  const userId = agent.visiblePrincipalUserId
+  if (!userId || (actorContext.actionContext.effectiveUserId
+    && actorContext.actionContext.effectiveUserId !== userId)) return null
+  const dmKey = agent.visibility === 'private'
+    ? agent.ownerUserId === userId ? privateAgentHomeKey({
+        agentId: agent.agentId, organizationId: agent.organizationId, ownerUserId: userId,
+      }) : null
+    : sharedAgentDmKey({
+        agentId: agent.agentId, organizationId: agent.organizationId,
+        teamId: agent.teamId, userId,
+      })
+  if (!dmKey) return null
+  const home = await deps.prisma.channel.findUnique({
+    where: { dmKey },
+    select: { organizationId: true, teamId: true, visibility: true,
+      members: { select: { userId: true } },
+      agentBindings: { select: { agentId: true } } },
+  })
+  if (!home || home.organizationId !== agent.organizationId || home.teamId !== agent.teamId
+    || home.visibility !== 'private' || home.members.length !== 1
+    || home.members[0]?.userId !== userId
+    || !home.agentBindings.some((binding) => binding.agentId === agent.agentId)) return null
+  return { ...agent, principalUserId: userId }
+}
+
+export const requestedTodoCreationScope = async (
+  deps: RouteDeps,
+  actorContext: AuthorizedActionContext,
+  agent: AvailableAgent,
+  visibility: 'private' | 'team' | undefined,
+  reply: FastifyReply,
+): Promise<AvailableAgent | null> => {
+  if (visibility !== 'private') return agent
+  const own = await privateTodoCreationScope(deps, actorContext, agent)
+  if (own) return own
+  sendApiError(reply, 409, 'PRIVATE_TODO_HOME_REQUIRED',
+    'Private checklists require your own conversation with this agent.')
+  return null
+}
+
+/** Resolve an individual row's immutable owner before any read or mutation. */
+export const loadTodoRecordScope = async (
+  deps: RouteDeps,
+  agent: AvailableAgent,
+  kind: 'todo' | 'template',
+  id: string,
+  reply: FastifyReply,
+): Promise<AvailableAgent | null> => {
+  const where = { id, agentId: agent.agentId, organizationId: agent.organizationId,
+    teamId: agent.teamId }
+  const row = kind === 'todo'
+    ? await deps.prisma.agentTodo.findFirst({ where, select: { principalUserId: true } })
+    : await deps.prisma.agentTodoTemplate.findFirst({ where, select: { principalUserId: true } })
+  const principalUserId = row?.principalUserId
+  if (principalUserId === undefined || (agent.personalAgent && principalUserId === null)
+    || (principalUserId !== null
+    && principalUserId !== agent.principalUserId
+    && principalUserId !== agent.visiblePrincipalUserId)) {
+    sendApiError(reply, 404, kind === 'template'
+      ? AGENT_TODO_ERROR_CODES.TEMPLATE_NOT_FOUND : AGENT_TODO_ERROR_CODES.NOT_FOUND,
+    kind === 'template' ? 'To-do template not found.' : 'To-do not found.')
+    return null
+  }
+  return { ...agent, principalUserId }
 }
 
 export const requireInstanceActor = async (

@@ -12,6 +12,7 @@ import {
   AgentTodoTemplateStepInputSchema,
   AgentTodoTemplateStepKeySchema,
   APPROVAL_ACTIONS,
+  hasPersonalAgentTodoScope,
 } from '@nessie/schemas'
 import {
   createAgentTodoTemplate,
@@ -91,6 +92,23 @@ const todoScopeForTool = (context: BuiltinToolRuntimeContext) => {
   return scope
 }
 
+/** An explicit shared id retains its saved team ownership inside a private DM. */
+const scopeForExistingTodo = async (
+  context: BuiltinToolRuntimeContext,
+  scope: ReturnType<typeof todoScopeForTool>,
+  todoId: string,
+): Promise<ReturnType<typeof todoScopeForTool>> => {
+  if (!scope.principalUserId || !context.runContext
+    || hasPersonalAgentTodoScope(context.runContext.agent)) return scope
+  const row = await context.prisma.agentTodo.findFirst({
+    where: { id: todoId, agentId: context.agentId,
+      organizationId: String(context.channel.organizationId), teamId: scope.teamId,
+      OR: [{ principalUserId: null }, { principalUserId: scope.principalUserId }] },
+    select: { principalUserId: true },
+  })
+  return row?.principalUserId === null ? { ...scope, principalUserId: null } : scope
+}
+
 const assertTodoPayloadSources = (
   context: BuiltinToolRuntimeContext,
   scope: ReturnType<typeof todoScopeForTool>,
@@ -99,7 +117,7 @@ const assertTodoPayloadSources = (
   if (scope.principalUserId) {
     throw new Error('Private checklist text can use only your own checklist and home conversation material.')
   }
-  throw new Error('This checklist is shared with the team. Information from this private conversation cannot be saved here.')
+  throw new Error('Restricted information cannot be saved to this team checklist.')
 }
 
 const PROPOSAL_RESTRICTED_MESSAGE =
@@ -210,7 +228,10 @@ export const runTodoStartTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStartInput(input)
-  const scope = todoScopeForTool(context)
+  const homeScope = todoScopeForTool(context)
+  const scope = args.todoId
+    ? await scopeForExistingTodo(context, homeScope, args.todoId)
+    : homeScope
   if (args.steps !== undefined || (args.templateId !== undefined && args.title !== undefined)) {
     assertTodoPayloadSources(context, scope)
   }
@@ -220,6 +241,9 @@ export const runTodoStartTool = async (
     organizationId: String(context.channel.organizationId),
     runId: context.run.id,
     threadId: context.run.threadId,
+    visiblePrincipalUserId: homeScope.principalUserId,
+    includeSharedWithPrivate: Boolean(homeScope.principalUserId && context.runContext
+      && !hasPersonalAgentTodoScope(context.runContext.agent)),
   }
   const todo = args.templateId !== undefined
     ? await startAgentTodoForRun(context.prisma, {
@@ -258,7 +282,7 @@ export const runTodoStepUpdateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = parseTodoStepUpdateInput(input)
-  const scope = todoScopeForTool(context)
+  const scope = await scopeForExistingTodo(context, todoScopeForTool(context), args.todoId)
   // Status is structural; even numeric measurements can disclose a source.
   if (args.note !== undefined || (args.progress !== undefined && args.progress !== null)) {
     assertTodoPayloadSources(context, scope)

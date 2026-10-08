@@ -2,13 +2,96 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { parseOrganizationId } from '@nessie/schemas'
-import { publishAgentTodoUpdated } from '@nessie/team-admin'
+import { parseOrganizationId, sharedAgentDmKey } from '@nessie/schemas'
+import { createAgentTodoTemplate, listAgentTodos, publishAgentTodoUpdated } from '@nessie/team-admin'
 import { runTodoStartTool, runTodoStepUpdateTool, runTodoTemplateProposeTool } from './todos.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('ordinary agent home saves private checklists while explicit legacy team ids stay shared', async () => {
+  const prisma = new PrismaClient()
+  const organizationId = randomUUID()
+  const userId = randomUUID()
+  const otherId = randomUUID()
+  try {
+    await prisma.organization.create({ data: { id: organizationId, name: 'Ordinary home todos' } })
+    await prisma.user.createMany({ data: [userId, otherId].map((id) => ({
+      id, email: `${id}@test.invalid`, displayName: 'Fixture',
+    })) })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Fixture project' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Fixture team' } })
+    const agent = await prisma.agent.create({ data: {
+      organizationId, name: 'Hotel agent', agentKind: 'shared', todosEnabled: true,
+      visibility: 'team',
+    } })
+    const channel = await prisma.channel.create({ data: {
+      projectId: project.id, teamId: team.id, organizationId,
+      label: 'Hotel private home', slug: `hotel-${randomUUID()}`,
+      dmKey: sharedAgentDmKey({ agentId: agent.id, organizationId,
+        teamId: team.id, userId }),
+      visibility: 'private', type: 'dm',
+      members: { create: { userId } },
+      agentBindings: { create: { agentId: agent.id } },
+    } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'Hotel work' } })
+    const run = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: thread.id, status: 'running' } })
+    const sources = createConsumedSourceSink()
+    sources.addPrivateConversationSource({ sourceChannelId: channel.id, sourceAuthorUserId: userId })
+    const context = { agentId: agent.id, agentKind: 'shared', channel, prisma,
+      actorContext: { actor: { actorType: 'user', actorId: userId },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: team.id },
+        actionContext: { requestId: randomUUID() } },
+      run: { id: run.id, threadId: thread.id, messageId: randomUUID() },
+      runContext: { agent, channel }, consumedSources: sources,
+      realtimeTransport: { publishWs: async () => undefined },
+    } as unknown as BuiltinToolRuntimeContext
+    const proposed = JSON.parse((await runTodoTemplateProposeTool(context, {
+      name: 'Morning handover', steps: [{ title: 'Search', instructions: 'Check arrivals.' }],
+    })).outputPreview)
+    assert.equal(proposed.visibility, 'private')
+    const own = JSON.parse((await runTodoStartTool(context, { templateId: proposed.id })).outputPreview)
+    assert.equal(own.visibility, 'private')
+    assert.equal((await prisma.agentTodo.findUniqueOrThrow({ where: { id: own.id } })).principalUserId, userId)
+    const inventory = await listAgentTodos(prisma, { agentId: agent.id, organizationId,
+      principalUserId: null, visiblePrincipalUserId: userId, teamId: team.id })
+    assert.deepEqual(inventory.map((item) => item.id), [own.id])
+    const otherInventory = await listAgentTodos(prisma, { agentId: agent.id, organizationId,
+      principalUserId: null, visiblePrincipalUserId: otherId, teamId: team.id })
+    assert.deepEqual(otherInventory, [])
+    const shared = await createAgentTodoTemplate(prisma, { agentId: agent.id,
+      organizationId, teamId: team.id, principalUserId: null, authorType: 'user',
+      createdByUserId: userId, proposedByRunId: null, status: 'active',
+      name: 'Team handover', description: null,
+      steps: [{ title: 'Search', instructions: 'Check arrivals.' }] })
+    const nextRun = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: thread.id, status: 'running' } })
+    const nextContext = { ...context, run: { ...context.run, id: nextRun.id } }
+    const copied = JSON.parse((await runTodoStartTool(nextContext, { templateId: shared.id })).outputPreview)
+    assert.equal(copied.visibility, 'private')
+    const legacy = await prisma.agentTodo.create({ data: { agentId: agent.id,
+      organizationId, teamId: team.id, principalUserId: null,
+      title: 'Older team work', status: 'open',
+      steps: { create: [{ key: 'step', title: 'Search', instructions: 'Team work', sequence: 0 }] },
+    } })
+    const thirdRun = await prisma.run.create({ data: { agentId: agent.id,
+      threadId: thread.id, status: 'running' } })
+    const thirdContext = { ...context, run: { ...context.run, id: thirdRun.id } }
+    await runTodoStartTool(thirdContext, { todoId: legacy.id })
+    assert.equal((await prisma.agentTodo.findUniqueOrThrow({ where: { id: legacy.id } })).principalUserId, null)
+    await assert.rejects(runTodoStepUpdateTool(thirdContext, {
+      todoId: legacy.id, stepKey: 'step', status: 'running', note: 'Private room list',
+    }), /Restricted information cannot be saved/)
+    await runTodoStepUpdateTool(thirdContext, { todoId: legacy.id,
+      stepKey: 'step', status: 'running' })
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: organizationId } })
+    await prisma.user.deleteMany({ where: { id: { in: [userId, otherId] } } })
+    await prisma.$disconnect()
+  }
+})
 
 dbTest('private agent tools persist progress and reusable templates only for the home owner', async () => {
   const prisma = new PrismaClient()
