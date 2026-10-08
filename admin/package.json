@@ -116,6 +116,7 @@
     "test:e2e:designer-capabilities": "node --import tsx e2e/designer-capabilities/run.mjs",
     "test:e2e:specialist-teams": "node e2e/specialist-teams/run.mjs",
     "test:e2e:google-permissions": "node e2e/google-permissions/run.mjs",
+    "test:e2e:todo-progress": "node --import tsx e2e/todo-progress/run.mjs",
     "test:e2e:personal-todos": "node e2e/personal-todos/run.mjs",
     "test:e2e:screen-bar": "node --import tsx e2e/screen-bar/run.mjs",
     "test:e2e:team-destinations": "node e2e/team-destinations/run.mjs",

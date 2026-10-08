@@ -57,3 +57,10 @@ the run outcome. `agent.todo.updated` uses the same ordering for step updates.
 The focused admin `test:deepwater-research` gate includes the count, mark,
 pending-note and delayed-read regressions; browser acceptance is recorded
 separately from these controlled source checks.
+
+Run the production chat card boundary evaluation with
+`pnpm --filter @nessie/admin test:e2e:todo-progress` on the owned admin port.
+It doubles only authorized HTTP records and activity events, and verifies actual
+CSS animation and reduced motion, completion refresh from Running to persisted
+Open, unchanged waiting steps, step completion ticks and reload at 1280/390.
+This fixture does not prove a live model records running statuses correctly.
