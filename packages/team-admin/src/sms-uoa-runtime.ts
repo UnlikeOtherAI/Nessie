@@ -120,9 +120,11 @@ export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env,
         return invalidUoaBillingResponse('an invalid delegated SMS reservation')
       }
     },
-    inboundReceipt: async (resourceId: string, allocationId: string, messageSid: string) => {
+    inboundReceipt: async (resourceId: string, allocationId: string, messageSid: string,
+      scope: { organizationId: string; teamId: string }) => {
       const value = await post(BILLING_SMS_PATHS.inboundReceipt, { number_id: resourceId,
-        allocation_id: allocationId, message_sid: messageSid })
+        allocation_id: allocationId, message_sid: messageSid,
+        organisation_id: scope.organizationId, team_id: scope.teamId })
       if (!validateInbound(value) || value.message_sid !== messageSid) {
         return invalidUoaBillingResponse('an invalid inbound SMS receipt')
       }
