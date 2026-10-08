@@ -173,7 +173,6 @@ dbTest('managed columns update idempotently, retain history and expose only auth
     } } } })
     await db.project.update({ where: { id: s.dev.id }, data: { teamId: foreign.id } })
     assert.equal((await read([s.dev.id])).length, 0, 'a formerly authorized route cannot cross the selected team')
-    await db.team.delete({ where: { id: foreign.id } })
   })
 
 dbTest('routing resolves custom fields in the canonical destination and retains exact values in history', async (t) => {
@@ -251,7 +250,6 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
     projectRoutes: [{ ...body.projectRoutes[0]!, projectId: foreign.id }] } }), /DESTINATION_FORBIDDEN/)
   assert.deepEqual((await db.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).linearBoardConfig, first)
   assert.equal(await db.board.count({ where: { managedSourceId: s.source.id } }), 3)
-  await db.team.delete({ where: { id: other.id } })
 
   const native = await db.board.create({ data: { organizationId: s.org.id, projectId: s.general.id,
     name: 'Native default', isDefault: true, position: 4 } })
