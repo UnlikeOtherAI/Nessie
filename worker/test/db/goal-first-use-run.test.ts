@@ -69,14 +69,15 @@ for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {
       call('update_goal', { action: 'complete', revision: 1, answer: ANSWER }),
       call('update_goal', { action: 'complete', revision: 1, evidence: [evidence[0]!] }),
       call('update_goal', { action: 'complete', revision: 1, evidence }),
+      call('update_goal', { action: 'complete', revision: 1, answer: `${ANSWER} Both types depend on alignment.` }),
       call('update_goal', { action: 'complete', revision: 1, evidence }),
     ], async (_body, index) => {
       if (index >= 4) {
         const receipt = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId,
           toolName: 'update_goal' }, orderBy: { startedAt: 'desc' } })
         if (index === 4) assert.match(receipt.outputPreview ?? '', /comparison/)
-        else if (index < 6) assert.match(receipt.outputPreview ?? '', /remains unresolved/)
-        else assert.fail(`Final completion did not settle: ${receipt.outputPreview}`)
+        else if (index === 5) assert.match(receipt.outputPreview ?? '', /remains unresolved/)
+        else if (index > 6) assert.fail(`Final completion did not settle: ${receipt.outputPreview}`)
       }
       if (index === 3) {
         const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
@@ -85,6 +86,12 @@ for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {
       }
       if (index === 4) await h.prisma.run.create({ data: { id: dependencyId, agentId: room.agentId,
         threadId: room.threadId, goalBudgetRootRunId: started.runId, status: waitingStatus } })
+      if (index === 6) {
+        const answer = await h.prisma.message.findFirstOrThrow({ where: { threadId: room.threadId,
+          role: 'assistant', content: `${ANSWER} Both types depend on alignment.`,
+          metadata: { path: ['runId'], equals: started.runId } } })
+        for (const row of evidence) row.evidence.messageId = answer.id
+      }
       if (index === 5) {
         const root = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
         assert(root.goalOwnerId)
@@ -104,11 +111,12 @@ for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {
     assert.equal(goal.state, 'complete')
     const calls = await h.prisma.toolCall.findMany({ where: { runId: root.id, toolName: 'update_goal' },
       orderBy: { startedAt: 'asc' } })
-    assert.equal(calls.length, 4)
+    assert.equal(calls.length, 5)
     assert.match(calls[1]!.outputPreview ?? '', /comparison/)
     assert.match(calls[2]!.outputPreview ?? '', /remains unresolved/)
-    assert.equal(calls[3]!.success, true)
-    assert.equal(h.inferenceRequests.length, 6, 'completion makes no additional review or summary request')
+    assert.equal(calls[3]!.success, true, 'fresh answer evidence is persisted after resolving the wait')
+    assert.equal(calls[4]!.success, true)
+    assert.equal(h.inferenceRequests.length, 7, 'completion makes no additional review or summary request')
   })
 }
 
@@ -138,7 +146,8 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
   assert.equal(checkpoint.reason, 'paused')
   const before = await readContextView(h.prisma, root.id)
   assert(before)
-  const protectedBefore = before.manifest.blocks.filter(block => block.retention === 'protected')
+  const protectedBefore = before.manifest.blocks.filter(block => block.retention === 'protected'
+    && block.kind !== 'directory')
   const resumedGoal = await updateGoal(h.prisma, started.payload.actorContext, owner, { revision: 1, action: 'resume' })
   assert.equal(resumedGoal.state, 'active')
   assert.deepEqual((await h.prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState,
@@ -181,8 +190,11 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
   const view = await readContextView(h.prisma, resumed.id)
   assert(view)
   for (const block of protectedBefore) {
-    const carried = view.manifest.blocks.find(candidate => candidate.id === block.id)
-    assert.equal(carried?.hash, block.hash)
+    const id = block.kind === 'instructions'
+      ? `assignment-instructions:${ownerId}:${root.id}:${block.id}` : block.id
+    const carried = view.manifest.blocks.find(candidate => candidate.id === id)
+    assert.equal(carried?.hash, block.hash, `frozen ${block.kind} bytes`)
+    assert.deepEqual(carried?.sources, block.sources, 'frozen source lineage stays exact')
     assert.deepEqual(carried?.messages, block.messages)
   }
   assert(JSON.parse(h.requests[0]!).messages.some((message: { content?: string }) => message.content === ORIGINAL))
