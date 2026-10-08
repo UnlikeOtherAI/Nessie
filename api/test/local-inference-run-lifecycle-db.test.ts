@@ -24,9 +24,10 @@ const fixture = async (t: TestContext) => {
   const project = await prisma.project.create({ data: { name: 'Lifecycle', organizationId: org.id } })
   const team = await prisma.team.create({ data: { name: 'Lifecycle', projectId: project.id } })
   const channel = await prisma.channel.create({ data: {
-    label: 'Lifecycle', organizationId: org.id, projectId: project.id, teamId: team.id,
+    label: 'Lifecycle', slug: 'lifecycle', organizationId: org.id, projectId: project.id, teamId: team.id,
   } })
-  const agent = await prisma.agent.create({ data: { name: 'Lifecycle', organizationId: org.id, ownerUserId: user.id } })
+  const agent = await prisma.agent.create({ data: { name: 'Lifecycle', organizationId: org.id, ownerUserId: user.id,
+    projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
   const resource = await prisma.localInferenceResource.create({ data: {
