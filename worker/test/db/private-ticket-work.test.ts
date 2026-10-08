@@ -127,7 +127,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const boardRead = await runTicketBoardReadTool(context, {})
   assert.ok(!boardRead.outputPreview.includes(otherBoard.id))
   const siblingColumn = await prisma.boardColumn.create({ data: { boardId: otherBoard.id,
-    name: 'Sibling progress', category: 'in_progress', position: 0 } })
+    organizationId: s.organizationId, name: 'Sibling progress', category: 'in_progress', position: 0 } })
   await assert.rejects(runTicketMoveTool(context, { ticketId: task.id, columnId: siblingColumn.id }))
   let providerCalls = 0
   const siblingMove = await moveProjectTaskToColumn(prisma, { taskId: task.id,
