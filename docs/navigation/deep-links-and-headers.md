@@ -251,3 +251,6 @@ entitled space listing, replacing stale ancestry after a move. Reload and browse
 Back/Forward restore the same folder or reader. These paths keep the owning
 screen's identity: the existing nested stages still own phone motion and Back.
 Old `?pageId=&spaceId=` and `?folder=` links upgrade to the durable path.
+An in-pane exit to an ancestor replaces the current detail entry, because these
+Finder panes share one registered screen and a cold link has no known folder
+predecessor to pop. Browser Back after closing never reopens the closed document.
