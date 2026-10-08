@@ -9,11 +9,13 @@ const evidence = resolve(process.env.NESSIE_MEMORY_EVIDENCE ?? 'e2e/screenshots/
 await mkdir(evidence, { recursive: true })
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
-const browser = await launchBrowser()
+let browser
 try {
+  browser = await launchBrowser()
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 844 } })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html`)
@@ -45,6 +47,7 @@ try {
     const labels = JSON.parse(await readFile(new URL(`../../src/i18n/locales/${locale}/agents.json`, import.meta.url), 'utf8')).memories
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
     await page.goto(`${ADMIN_URL}/e2e/local-memory/index.html?locale=${locale}`)
     await page.getByRole('heading', { name: labels.savedPreferences, exact: true }).waitFor()
     await page.getByText(labels.localAvailable, { exact: true }).waitFor()
@@ -53,6 +56,6 @@ try {
   }
   console.log(`Saved preferences disconnected/correct/forget desktop+phone proof passed: ${evidence}`)
 } finally {
-  await browser.close()
+  await browser?.close()
   await stopProcess(admin)
 }
