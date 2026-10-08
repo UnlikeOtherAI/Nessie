@@ -79,11 +79,20 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   assert.equal(discovered.statusCode, 200, discovered.body)
   assert.equal(discovered.json().data.projects[0].id, 'active-project')
   assert.equal(discovered.body.includes('synthetic-key'), false)
+  const nativeDefault = await db.board.create({ data: { organizationId: org.id, projectId: project.id,
+    name: 'Native default', isDefault: true, position: 0 } })
   const configured = await app.inject({ method: 'PUT', url, payload: body })
   assert.equal(configured.statusCode, 200, configured.body)
   assert.equal(await db.boardSourceConnection.count({ where: { organizationId: org.id } }), 1)
   assert.equal(await db.boardColumn.count({ where: { board: { managedSourceId: source.id } } }), 2)
   const config = LinearBoardConfigSchema.parse(configured.json().data)
+  assert.equal((await db.board.findUniqueOrThrow({ where: { id: nativeDefault.id } })).managedSourceId, null)
+  const adopted = await app.inject({ method: 'PUT', url, payload: { ...body,
+    aggregate: { ...body.aggregate, boardId: nativeDefault.id } } })
+  assert.equal(adopted.statusCode, 409, adopted.body)
+  assert.equal(adopted.json().error.code, 'LINEAR_DESTINATION_NATIVE_DEFAULT')
+  assert.deepEqual((await db.boardSource.findUniqueOrThrow({ where: { id: source.id } })).linearBoardConfig, config)
+
   const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id,
     boardId: config.fallback.boardId, title: 'Shared search managed mirror' } })
   await db.taskExternalLink.create({ data: { organizationId: org.id, taskId: task.id, sourceId: source.id,
