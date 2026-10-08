@@ -149,6 +149,8 @@ test('prepared canonical reads bind subject, org, team and epoch and remap local
       .map(change => ({ ...input, uoaIdentity: { ...identity, ...change } })),
   ]) assert.equal((await resolveLiveEntitlements(prisma(), changed, consume)).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma({ externalOrgId: 'rebound-org' }), input, consume)).kind, 'denied')
+  assert.equal((await resolveLiveEntitlements(prisma({ externalOrgId: null }), input,
+    { ...consume, uoaConfigured: false })).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma({ link: { status: 'revoked' } }), input, consume)).kind, 'denied')
   assert.equal((await resolveLiveEntitlements(prisma(), input, { ...transport,
     preparedUoaRead: JSON.parse(JSON.stringify(receipt)) })).kind, 'denied')

@@ -203,6 +203,7 @@ const resolveLiveEntitlementsInternal = async (
   })
   if (!organization) return { kind: 'denied' }
   if (!organization.externalOrgId) {
+    if (deps.preparedUoaRead) return { kind: 'denied' }
     const uoaConfigured = deps.uoaConfigured ?? isUoaDeploymentConfigured()
     if (uoaConfigured) return { kind: 'denied' }
     const membership = await prisma.organizationMember.findFirst({
