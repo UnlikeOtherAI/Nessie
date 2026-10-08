@@ -91,7 +91,7 @@ export const resolvePrivateTicketWorkAuthority = async (
   const work = run ? await prisma.agentTicketWork.findFirst({
     where: { id: input.ticketWorkId, organizationId: input.organizationId, agentId: input.agentId,
       taskId: input.taskId, threadId: input.threadId, status: { in: [...TICKET_WORK_LIVE_STATUSES] },
-      task: { archivedAt: null, assigneeAgentId: input.agentId },
+      task: { organizationId: input.organizationId, archivedAt: null, assigneeAgentId: input.agentId },
       trigger: { agentId: input.agentId, type: 'ticket_changed', enabled: true, status: 'active' } },
     select: { projectId: true, triggerId: true,
       task: { select: { projectId: true, boardId: true } },
