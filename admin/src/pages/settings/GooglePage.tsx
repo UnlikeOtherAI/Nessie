@@ -29,7 +29,7 @@ export const GooglePage = () => {
       subtitle={<p className="text-sm text-[color:var(--tx2)]">{t('googlePage.description')}</p>}
       title="Google"
     >
-      <div className="grid gap-5">
+      <div className="settings-content-stack">
         {notice ? <p role="status">{notice.message}</p> : null}
         <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
           {() => rows.length > 0

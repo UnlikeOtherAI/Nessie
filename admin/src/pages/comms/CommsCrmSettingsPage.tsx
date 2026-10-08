@@ -9,6 +9,7 @@ import { FormField } from '../../components/shared/FormField'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
@@ -24,10 +25,10 @@ export const CommsCrmSettingsPage = () => {
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? ''
   const draftScope = `${me?.user.id}:${me?.context.organizationId}:${teamId}`
-  return <TeamCrmSettingsPage key={draftScope} teamId={teamId} />
+  return <TeamCrmSettingsPage isSuperAdmin={me?.user.superAdmin ?? false} key={draftScope} teamId={teamId} />
 }
 
-const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
+const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const authorities = useCustomerAuthorities()
@@ -146,28 +147,33 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
         >
           {() => team ? (
             <div className="grid w-full gap-5">
-              <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
-                {t('settings.hubSpotSync')}
-              </Link>
+              {isSuperAdmin ? (
+                <Link className="text-sm text-[color:var(--accent)]" to={`/settings/hubspot?team=${encodeURIComponent(teamId)}`}>
+                  <Icon className="mr-1 inline-block h-4 w-4" name="lock" />
+                  {t('settings.hubSpotSync')}
+                </Link>
+              ) : null}
               {team && !team.canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}
               {team && !team.externalTeamId && provider === 'deepcrm' ? (
                 <p className="text-sm text-[var(--danger-text)]">{t('settings.uoaRequired')}</p>
               ) : null}
-              <div className="grid gap-2">
-                <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
-                  <input checked={provider === 'deepcrm'} disabled={!team?.canConfigure}
-                    name="crm-provider" onChange={() => { setRequestedProvider('deepcrm'); clearMessages() }} type="radio" />
-                  {t('settings.deepCrm')}
-                </label>
-                <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
-                  <input checked={provider === 'hubspot'} disabled={!team?.canConfigure}
-                    name="crm-provider" onChange={() => { setRequestedProvider('hubspot'); clearMessages() }} type="radio" />
-                  {t('settings.hubSpot')}
-                </label>
-              </div>
-              {provider === 'deepcrm' ? (
+              <section className="admin-form-surface grid gap-4 p-5">
+                <fieldset className="grid gap-2">
+                  <legend className="form-field-label">{t('detail.provider')}</legend>
+                  <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
+                    <input checked={provider === 'deepcrm'} disabled={!team?.canConfigure}
+                      name="crm-provider" onChange={() => { setRequestedProvider('deepcrm'); clearMessages() }} type="radio" />
+                    {t('settings.deepCrm')}
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
+                    <input checked={provider === 'hubspot'} disabled={!team?.canConfigure}
+                      name="crm-provider" onChange={() => { setRequestedProvider('hubspot'); clearMessages() }} type="radio" />
+                    {t('settings.hubSpot')}
+                  </label>
+                </fieldset>
+                {provider === 'deepcrm' ? (
                 <div className="grid gap-3">
                   <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmDescription')}</p>
                   {mappingField('objectType', true)}
@@ -181,7 +187,7 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
                   ) : null}
                   {deepCrmAvailable && agentLine ? <DeepCrmTeamControls surface="crm_settings" /> : null}
                 </div>
-              ) : (
+                ) : (
                 <div className="grid gap-3">
                   <p className="text-sm text-[var(--tx2)]">{t('settings.hubSpotDescription')}</p>
                   {current?.provider === 'hubspot' && current.providerAccountId ? (
@@ -189,37 +195,37 @@ const TeamCrmSettingsPage = ({ teamId }: { teamId: string }) => {
                       {t('settings.portalId')}: {current.providerAccountId}
                     </p>
                   ) : null}
-                  <label className="grid gap-1 text-sm text-[var(--tx2)]">
-                    <span>{t('settings.serviceToken')}</span>
+                  <FormField label={t('settings.serviceToken')}>
                     <input autoComplete="off" className="admin-input" disabled={!team?.canConfigure}
                       onChange={(event) => setAccessToken(event.target.value)} type="password" value={accessToken} />
-                  </label>
+                  </FormField>
                   <label className="flex items-start gap-2 text-sm text-[var(--tx2)]">
                     <input checked={dedicatedScopeConfirmed} disabled={!team?.canConfigure}
                       onChange={(event) => setDedicatedScopeConfirmed(event.target.checked)} type="checkbox" />
                     {t('settings.dedicatedScope')}
                   </label>
                 </div>
-              )}
-              {team?.canConfigure ? (
-                <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
-                  onClick={() => void save()} type="button">{t('settings.save')}</button>
-              ) : null}
-              <FormError>{error}</FormError>
-              <FormSuccess>
-                {saved ? (
-                  <>
-                    {saved}
-                    {savedAgents ? (
-                      <>
-                        {' '}
-                        {t('settings.deepCrmReadyAgents')}{' '}
-                        <Link className="underline" to="/admin/agents">{t('settings.openAgents')}</Link>
-                      </>
-                    ) : null}
-                  </>
+                )}
+                {team?.canConfigure ? (
+                  <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
+                    onClick={() => void save()} type="button">{t('settings.save')}</button>
                 ) : null}
-              </FormSuccess>
+                <FormError>{error}</FormError>
+                <FormSuccess>
+                  {saved ? (
+                    <>
+                      {saved}
+                      {savedAgents ? (
+                        <>
+                          {' '}
+                          {t('settings.deepCrmReadyAgents')}{' '}
+                          <Link className="underline" to="/admin/agents">{t('settings.openAgents')}</Link>
+                        </>
+                      ) : null}
+                    </>
+                  ) : null}
+                </FormSuccess>
+              </section>
             </div>
           ) : <EmptyState>{t('settings.noTeams')}</EmptyState>}
         </QueryState>

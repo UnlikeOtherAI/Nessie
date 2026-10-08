@@ -8,7 +8,7 @@ import { credentialLifecycle, credentialTone } from '../../components/features/p
 import { FormError } from '../../components/shared/FormActions'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { Pill } from '../../components/primitives/Pill'
 import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
 import {
@@ -71,24 +71,8 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
   }
 
   const lifecycle = credentialLifecycle(credential)
-  const actions: PageHeaderAction[] = lifecycle === 'active'
-    ? [{
-      id: 'revoke-credential',
-      label: revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke'),
-      onSelect: () => {
-        setActionError(null)
-        revoke.mutate(credential.id, {
-          onError: () => setActionError(t('pairedAgents.revokeFailed')),
-        })
-      },
-      primary: true,
-      priority: 100,
-    }]
-    : []
-
   return (
     <SettingsPanel
-      actions={actions}
       backLabel={t('security.title')}
       eyebrow={eyebrow}
       onBack={backToList}
@@ -109,6 +93,25 @@ const PairedAgentDetailBody = ({ scope }: PairedAgentDetailPageProps) => {
       <div className="grid gap-3">
         <FormError>{actionError}</FormError>
         <PairedAgentDetail credential={credential} />
+        {lifecycle === 'active' ? (
+          <SettingsGroup title={t('pairedAgents.credential')}>
+            <SettingsRow layout="compact-action" title={credential.label}>
+              <button
+                className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
+                disabled={revoke.isPending}
+                onClick={() => {
+                  setActionError(null)
+                  revoke.mutate(credential.id, {
+                    onError: () => setActionError(t('pairedAgents.revokeFailed')),
+                  })
+                }}
+                type="button"
+              >
+                {revoke.isPending ? t('pairedAgents.revoking') : t('pairedAgents.revoke')}
+              </button>
+            </SettingsRow>
+          </SettingsGroup>
+        ) : null}
       </div>
     </SettingsPanel>
   )

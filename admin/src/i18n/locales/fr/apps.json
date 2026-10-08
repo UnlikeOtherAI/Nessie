@@ -328,8 +328,8 @@
     "connectedEmpty": "Aucune application connectée ici n’est verrouillée."
   },
   "page": {
-    "integrations": "Intégrations",
-    "allApps": "Toutes les applications",
+    "integrations": "Vérifié par Nessie",
+    "allApps": "Store public",
     "eyebrow": "Agents"
   },
   "manage": {
@@ -366,6 +366,8 @@
     "reviewCapabilities": "Examiner les nouvelles fonctionnalités"
   },
   "integrations": {
+    "verified": "Vérifiée par Nessie",
+    "verifiedLead": "Conçues et maintenues par Nessie. Tout le reste de ce qui a été publié se trouve dans le Store public.",
     "groups": {
       "mail": "E-mail et calendrier",
       "chat": "Chat",

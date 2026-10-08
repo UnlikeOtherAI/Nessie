@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { UserStatusRecord } from '../../../lib/api-client'
 import { Pill } from '../../../components/primitives/Pill'
+import { Switch } from '../../../components/primitives/Switch'
 import { DataTable } from '../../../components/shared/DataTable'
 import { describeStatusPlansBriefly } from './status-presentation'
 
@@ -35,15 +36,18 @@ export const StatusesTable = ({
         </div>
       ) },
       { key: 'schedule', header: t('statuses.schedules'), render: plans, secondary: true },
-      { key: 'activate', header: t('statuses.status'), width: '8rem', render: (status) => (
-        <button className={`admin-button ${status.isActive ? 'admin-button-secondary' : 'admin-button-primary'}`}
-          onClick={(event) => {
-            event.stopPropagation()
-            if (status.isActive) onClear()
-            else onActivate(status.id)
-          }} type="button">{t(status.isActive ? 'statuses.cancel' : 'statuses.activate')}</button>
+      // Read and changed in the row: the switch is whether this status is the
+      // one people see, and turning one on turns the previous one off.
+      { key: 'activate', header: t('statuses.setActive'), width: '6rem', render: (status) => (
+        <span className="flex" onClick={(event) => event.stopPropagation()}>
+          <Switch
+            checked={status.isActive}
+            label={t(status.isActive ? 'statuses.cancel' : 'statuses.activate')}
+            onChange={(next) => (next ? onActivate(status.id) : onClear())}
+          />
+        </span>
       ) },
-    ]} empty={<p className="py-12 text-center text-sm text-[color:var(--tx3)]">{emptyMessage}</p>}
+    ]} empty={emptyMessage}
       expandable={false} label={t('statuses.tableLabel')} layout="fixed" loading={isLoading}
       onRowClick={(status) => onOpen(status.id)} rowActionLabel={(status) => `${t('statuses.open')}: ${status.label}`}
       rowClassName={(status) => status.activeNow ? 'bg-[color:var(--success-soft)]' : undefined}

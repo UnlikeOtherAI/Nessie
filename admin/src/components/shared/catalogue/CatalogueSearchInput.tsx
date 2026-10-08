@@ -30,12 +30,7 @@ export const CatalogueSearchInput = ({
     </span>
     <input
       aria-label={ariaLabel}
-      className={[
-        'h-9 w-full rounded-[var(--radius-md)] border border-[color:var(--sep)]',
-        'bg-[color:var(--panel)] pl-9 pr-9 text-[color:var(--tx)]',
-        'placeholder:text-[color:var(--tx3)] focus:border-[color:var(--accent)]',
-        'focus:outline-none focus:ring-2 focus:ring-[color:var(--accent-soft)]',
-      ].join(' ')}
+      className="admin-input admin-input-search"
       data-testid={`${testIdPrefix}-search-input`}
       onChange={(event) => onChange(event.target.value)}
       placeholder={placeholder}

@@ -139,7 +139,7 @@ export const DocumentStreamDialog = ({
               'flex min-h-0 flex-col overflow-hidden',
               phoneLayout
                 ? 'h-[100dvh] w-full bg-[color:var(--main)] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
-                : 'max-h-[calc(100dvh-3rem)] w-full max-w-3xl rounded-xl border border-[color:var(--sep)] bg-[var(--panel)] shadow-2xl',
+                : 'max-h-[calc(100dvh-3rem)] w-full max-w-3xl admin-dialog-panel',
             ].join(' ')}
             data-testid="document-stream-dialog"
             ref={overlay.panelRef}

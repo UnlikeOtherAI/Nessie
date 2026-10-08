@@ -328,8 +328,8 @@
     "connectedEmpty": "Žádná z aplikací připojených zde není uzamčená."
   },
   "page": {
-    "integrations": "Integrace",
-    "allApps": "Všechny aplikace",
+    "integrations": "Ověřeno týmem Nessie",
+    "allApps": "Veřejný store",
     "eyebrow": "Agenti"
   },
   "manage": {
@@ -366,6 +366,8 @@
     "reviewCapabilities": "Kontrola nových funkcí"
   },
   "integrations": {
+    "verified": "Ověřeno týmem Nessie",
+    "verifiedLead": "Integrace vytvořené a spravované přímo námi. Vše ostatní, co kdo publikoval, najdete ve Veřejném storu.",
     "groups": {
       "mail": "Pošta a kalendář",
       "chat": "Chat",

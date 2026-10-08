@@ -70,7 +70,7 @@ export const ConnectedMailComposeDialog = ({
       title={t('mail.compose')}
     >
       <div
-        className="flex min-h-0 flex-1 flex-col p-4"
+        className="flex min-h-0 flex-1 flex-col"
         data-fullscreen={full ? 'true' : 'false'}
         data-testid="connected-mail-compose-dialog"
       >

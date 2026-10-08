@@ -276,7 +276,7 @@ export const ApprovalGate = ({
             <span>{t('child.approvalGate.stopEmailAsking')}</span>
             <select
               aria-label={t('child.approvalGate.durationAria')}
-              className="rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
+              className="admin-select rounded border border-[color:var(--sep)] bg-[color:var(--panel)] px-1.5 py-0.5 text-[11px] text-[color:var(--tx)]"
               disabled={!canApprove || grant.isPending || resolve.isPending}
               onChange={(event) =>
                 setDuration(event.target.value as ApprovalDuration)

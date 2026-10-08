@@ -49,7 +49,7 @@ const installation = async (harness) => {
   assert.equal(await save.isDisabled(), true)
   await harness.shoot(page, 'installation-rate-refused')
   await rate.fill('1300')
-  await section.getByRole('checkbox', { name: 'Organisations can\'t set their own levels' }).click()
+  await section.getByRole('switch', { name: 'Organisations can\'t set their own levels' }).click()
   await save.click()
   await section.getByText('Default model levels saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
   let writes = await writesTo(page, INSTALLATION)

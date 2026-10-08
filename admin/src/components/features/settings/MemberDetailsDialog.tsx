@@ -170,7 +170,7 @@ export const MemberDetailsDialog = ({
       open={open && member !== null}
       title={name}
     >
-      <form className="space-y-4 p-4" onSubmit={(event) => void submit(event)}>
+      <form className="space-y-4" onSubmit={(event) => void submit(event)}>
         {scope === 'team' || member?.orgRole !== 'owner' ? (
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="member-role">

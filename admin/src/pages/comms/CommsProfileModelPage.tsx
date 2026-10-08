@@ -127,22 +127,7 @@ const CommsProfileModelBody = () => {
     })
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader
-        title={t('profiles.setup.title')}
-        actions={
-          scope
-            ? [
-                {
-                  id: 'crm-objects',
-                  kind: 'link',
-                  href: crmObjectsPath(scope),
-                  label: t('profiles.objects'),
-                  priority: 70,
-                },
-              ]
-            : undefined
-        }
-      />
+      <ScreenHeader title={t('profiles.setup.title')} />
       {creating && current ? (
         <CrmObjectDefinitionDialog catalog={current} onClose={() => setCreating(false)} />
       ) : null}

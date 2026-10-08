@@ -381,7 +381,7 @@
     "companyConnections": "Company connections",
     "whoseConnections": "Whose connections",
     "companyConnectionsRefusal": "Only organization owners and admins manage company connections.",
-    "keys": "Keys",
+    "keys": "Access keys",
     "whoseKeys": "Whose keys",
     "keysRefusal": "Only the organization owner or admin manages the organization’s and teams’ keys. The keys that reach you, and your own, are on your Saved keys page.",
     "openSavedKeys": "Open Saved keys",
