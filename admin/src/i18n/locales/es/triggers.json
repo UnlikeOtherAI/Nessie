@@ -289,7 +289,9 @@
     "addAgentToPublicChannel": "Añade primero este agente a un canal público del proyecto",
     "documentChannelHint": "Solo se muestran canales públicos del proyecto: el agente revisa cada cambio en un hilo aquí, así que toda persona que pueda leer el canal también debe poder leer los documentos que vigila.",
     "ticketChannelHint": "Solo se muestran canales públicos del proyecto: cada tarea tiene aquí su propio hilo de trabajo y toda persona que pueda leer una tarea también debe poder abrirla.",
-    "internalEventChannelHint": "Solo se muestran los canales de proyecto públicos: el agente abre aquí un hilo por cada {{subject}}, y cualquiera que pueda leer el canal puede abrirlo."
+    "internalEventChannelHint": "Solo se muestran los canales de proyecto públicos: el agente abre aquí un hilo por cada {{subject}}, y cualquiera que pueda leer el canal puede abrirlo.",
+    "privateHomeUnavailable": "El espacio privado del agente no está disponible",
+    "privateTicketHomeHint": "El trabajo se ejecuta en su espacio privado del agente. Los lectores del ticket ven el progreso delegado, no esta conversación."
   },
   "errors": {
     "nameRequired": "El nombre del activador es obligatorio.",
@@ -758,7 +760,10 @@
     },
     "onAssignment": "Iniciar cuando se asigne una tarea a este agente",
     "typesTitle": "Tipos de ticket",
-    "typesHint": "Sin selección se incluyen todos los tipos de ticket."
+    "typesHint": "Sin selección se incluyen todos los tipos de ticket.",
+    "workProject": "Proyecto de trabajo",
+    "chooseWorkProject": "Elija un proyecto de trabajo",
+    "privateAssignmentHint": "El trabajo comienza solo cuando una persona asigna explícitamente este agente a un ticket."
   },
   "document": {
     "space": "Espacio",
