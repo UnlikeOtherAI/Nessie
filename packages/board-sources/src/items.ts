@@ -25,6 +25,8 @@ export type NormalisedItem = {
   description: string | null
   stateId: string
   stateName: string
+  /** The provider project containing the item; null means no project. */
+  externalProjectId?: string | null
   assignee: NormalisedItemAssignee | null
   /** The provider's own priority token; the source's mapping turns it into ours. */
   priority: string | null
@@ -106,6 +108,8 @@ export type SyncCheckpoint = {
   lane?: 'items' | 'comments'
   commentsCursor?: string
   commentsSince?: string
+  /** Linear's initial old-open rescue also runs once for existing source checkpoints. */
+  openIssuesBackfilled?: boolean
 }
 
 export type SyncPage = {
@@ -144,6 +148,7 @@ export const itemFingerprint = (
     item.labels.map((label) => label.id).sort(),
     mapped,
     item.archived,
+    item.externalProjectId ?? null,
   ])
   return createHash('sha256').update(canonical).digest('hex')
 }

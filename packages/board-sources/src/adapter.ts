@@ -91,6 +91,8 @@ export type ContainerMember = {
 
 export type ContainerDescription = {
   states: ContainerState[]
+  /** Provider projects inside this container; identifiers, never another ingest source. */
+  projects?: { id: string; name: string; archived: boolean; state?: string }[]
   fields: ContainerField[]
   members: ContainerMember[]
   /**
