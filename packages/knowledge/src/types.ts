@@ -117,6 +117,9 @@ export type KnowledgePageVersionRecord = {
   // SHA-256 of the canonical Markdown attachment bytes. Null for rich-text
   // pages and legacy file versions whose projection has not been backfilled.
   sourceContentHash: string | null
+  // A listing may omit the body while retaining its exact integrity receipt.
+  // Only populated for legacy rich-text versions without sourceContentHash.
+  bodyIntegrityHash?: string
   trust: KnowledgeDocumentTrust
   origin: KnowledgeDocumentOrigin
   authorType: KnowledgeAuthorType
