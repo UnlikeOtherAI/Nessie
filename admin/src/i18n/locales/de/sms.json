@@ -243,5 +243,5 @@
   "next": "Weiter",
   "done": "Fertig",
   "applicationSubmitted": "Antrag eingereicht",
-  "individualNumberCharge": "Jede Telefonnummer wird monatlich separat berechnet. Die SMS-Nutzung wird zusätzlich berechnet."
+  "individualNumberCharge": "Jede Nummer wird separat berechnet: Twilios monatlicher Nummernpreis + 3 € pro Monat. SMS kosten zusätzlich den Twilio-Tarif + 15 %."
 }

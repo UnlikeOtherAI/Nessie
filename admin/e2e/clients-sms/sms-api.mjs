@@ -113,8 +113,9 @@ export const createSmsApi = () => {
         return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
           country: application.country, mobile: true, sms: true }]
           .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
-          monthlyPrice: 2.5, segmentPrice: 0.04,
-          currency: 'GBP', quoteId: 'sample-quote-' + id }
+          // Illustrative provider costs: EUR 2.50/month and EUR 0.04/segment.
+          monthlyPrice: 5.5, segmentPrice: 0.046,
+          currency: 'EUR', quoteId: 'sample-quote-' + id }
       }
       if (operation === 'purchase') {
         if (purchases.has(body.idempotencyKey)) return { id: purchases.get(body.idempotencyKey) }

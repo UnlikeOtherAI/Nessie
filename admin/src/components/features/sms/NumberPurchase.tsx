@@ -13,7 +13,10 @@ import { WizardActions } from './WizardActions'
 export const NumberPurchase = ({ application, onBack, active = true }: {
   application: SmsApplication; onBack?: () => void; active?: boolean
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
+  const priceFormat = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    minimumFractionDigits: 2, maximumFractionDigits: 4,
+  })
   const navigate = useNavigate()
   const inventory = useSmsInventory(application.id, application.status === 'approved')
   const [number, setNumber] = useState('')
@@ -43,8 +46,8 @@ export const NumberPurchase = ({ application, onBack, active = true }: {
       <FormField label={t('description')}><Textarea value={description}
         onChange={(event) => setDescription(event.target.value)} /></FormField>
       <p className="font-medium">{t('individualNumberCharge')}</p>
-      <p>{t('pricing', { price: inventory.data?.monthlyPrice, currency: inventory.data?.currency,
-        segment: inventory.data?.segmentPrice })}</p>
+      <p>{t('pricing', { price: inventory.data && priceFormat.format(inventory.data.monthlyPrice),
+        currency: inventory.data?.currency, segment: inventory.data && priceFormat.format(inventory.data.segmentPrice) })}</p>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
         onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
