@@ -75,6 +75,7 @@ test('number payment rejects another number, resource, organisation or unauthori
     { phone_number: '+447700900124' }, { state: 'payment_pending' },
     { quote: { ...finalQuote(), scope: { ...finalQuote().scope, organisation_id: 'other-org' } } },
     { private_tariff: 'internal' },
+    { quote: { ...finalQuote(), id: 'other-quote' } },
   ]) {
     const { billing } = setup(() => ({ ...number(), ...mutation }))
     await assert.rejects(billing.beginNumber('resource-1', 'quote-1', '+447700900123'),

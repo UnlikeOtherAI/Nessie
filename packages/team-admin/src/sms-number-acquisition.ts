@@ -109,6 +109,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
       if (existing.state === 'awaiting_payment' && payment?.acquisition_authorized) {
+        const current = await ownSmsApplication(tx, actor, input.applicationId)
+        if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
         await tx.smsOperation.update({ where: { id: existing.id }, data: { state: 'dispatching' } })
         return { ...existing, execute: true }
       }
