@@ -106,7 +106,6 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
 
         const next = await seedRun(prisma, scope, 'Continue the admitted task.')
         runIds.push(next.runId)
-        await prisma.message.update({ where: { id: next.messageId }, data: { threadId: parent.threadId } })
         await prisma.run.update({ where: { id: next.runId }, data: {
           threadId: seeded.threadId, triggerMessageId: seeded.messageId, continuationOfRunId: seeded.runId,
           goalOwnerKind: goal.owner.kind, goalOwnerId: goal.owner.id, goalRevision: 1,
@@ -192,6 +191,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           select: runContinuationContextSelect })
         const next = await seedRun(prisma, scope, 'Continue the admitted task.')
         runIds.push(next.runId)
+        await prisma.message.update({ where: { id: next.messageId }, data: { threadId: parent.threadId } })
         await prisma.run.update({ where: { id: next.runId }, data: {
           ...inheritRunContextFields(snapshot, parent.runId), continuationOfRunId: parent.runId,
           threadId: parent.threadId, triggerMessageId: next.messageId,
