@@ -19,7 +19,8 @@ export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsRepl
       if (!application.bundleSid) return false
       const bundle = await smsReadBundle(runtime.provider, application.bundleSid)
       if (bundle.regulation_sid !== application.regulationSid || bundle.status !== 'twilio-approved'
-        || (bundle.valid_until && Date.parse(bundle.valid_until) <= (runtime.now?.() ?? new Date()).getTime())) return false
+        || (bundle.valid_until && Date.parse(bundle.valid_until) <= (
+          runtime.now?.() ?? new Date()).getTime())) return false
     } else if (!await runtime.noBundleRequired(application.country)) return false
     const routing = await smsReadNumberRouting(runtime.provider, number.providerSid)
     const membership = await smsReadServiceMembership(runtime.provider, number.serviceSid, number.providerSid)

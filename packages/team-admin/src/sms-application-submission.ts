@@ -68,7 +68,8 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   const state: SubmissionState = { request: input, organizationId: actor.organizationId,
     accountSid: deps.provider.config.accountSid,
     regulationSid: regulation.sid, fields, documents: documents.map((row) => Document.parse(row)),
-    endUserSid: null, bundleSid: null, documentSids: {}, assigned: [], evaluated: false, submitted: false, flight: null }
+    endUserSid: null, bundleSid: null, documentSids: {}, assigned: [], evaluated: false, submitted: false,
+    flight: null }
   const operation = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${application.id}`}))`
@@ -98,7 +99,8 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   return resumeSmsApplicationSubmission(deps, actor, files, operation.id)
 }
 
-const submissionStep = (deps: SmsDomainDeps, files: FileService, operationId: string, state: SubmissionState): Step | null => {
+const submissionStep = (deps: SmsDomainDeps, files: FileService,
+  operationId: string, state: SubmissionState): Step | null => {
   const name = `Nessie ${operationId}`
   if (!state.endUserSid) return { name: 'end-user',
     execute: async () => ({ endUserSid: await smsCreateEndUser(deps.provider, { name, attributes: state.fields }) }),
@@ -193,7 +195,8 @@ export const resumeSmsApplicationSubmission = async (deps: SmsDomainDeps, actor:
       if (operation.state === 'succeeded') return { operation, state, execute: false, recover: false }
       const current = await ownSmsApplication(tx, actor, operation.applicationId)
       if (stableStringify(current.fields) !== stableStringify(state.fields)
-        || stableStringify([...current.documentIds].sort()) !== stableStringify(state.documents.map((row) => row.id).sort())
+        || stableStringify([...current.documentIds].sort()) !== stableStringify(
+          state.documents.map((row) => row.id).sort())
         || current.contactEmail !== state.request.contactEmail) throw new SmsDomainError('APPLICATION_CHANGED')
       const step = submissionStep(deps, files, operation.id, state)
       if (!step) {
