@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Nejprve na kartě Podrobnosti přiřaďte číslo týmu a zvolte Nastavit zprávy.",
   "newEvidenceFor": "Přidat nový doklad: {{document}}",
   "documentFile": "Soubor dokladu",
   "documentFileUnknown": "Pokud máte soubor PDF, JPEG nebo PNG, přiložte jej. Kontrola Twilia potvrdí, zda je soubor povinný.",

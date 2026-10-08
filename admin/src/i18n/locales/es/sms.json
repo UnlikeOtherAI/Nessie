@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Primero, en la pestaña Detalles, asigne el número a un equipo y configure la mensajería.",
   "newEvidenceFor": "Añadir un nuevo documento: {{document}}",
   "documentFile": "Archivo del documento",
   "documentFileUnknown": "Añada un PDF, JPEG o PNG si dispone de él. La revisión de Twilio confirmará si se necesita un archivo.",

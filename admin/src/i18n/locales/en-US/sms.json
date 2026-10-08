@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Assign the number to a team and choose Set up messaging on the Details tab first.",
   "newEvidenceFor": "Add a new {{document}}",
   "documentFile": "Document file",
   "documentFileUnknown": "Add a PDF, JPEG or PNG if available. Twilio’s review will confirm whether a file is required.",

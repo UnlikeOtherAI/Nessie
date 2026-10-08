@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Weisen Sie die Nummer zuerst auf der Registerkarte Details einem Team zu und wählen Sie Nachrichten einrichten.",
   "newEvidenceFor": "Neuen Nachweis hinzufügen: {{document}}",
   "documentFile": "Nachweisdatei",
   "documentFileUnknown": "Fügen Sie eine PDF-, JPEG- oder PNG-Datei hinzu, falls vorhanden. Die Prüfung durch Twilio bestätigt, ob eine Datei erforderlich ist.",

@@ -1,4 +1,5 @@
 {
+  "messagingNotReady": "Dans l’onglet Détails, attribuez d’abord le numéro à une équipe, puis configurez la messagerie.",
   "newEvidenceFor": "Ajouter un nouveau justificatif : {{document}}",
   "documentFile": "Fichier du justificatif",
   "documentFileUnknown": "Ajoutez un fichier PDF, JPEG ou PNG si vous en avez un. L’examen de Twilio confirmera si un fichier est nécessaire.",

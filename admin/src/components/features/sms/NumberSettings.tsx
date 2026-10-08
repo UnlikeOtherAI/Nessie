@@ -96,12 +96,20 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
   const [smartEncoding, setSmartEncoding] = useState(number.smartEncoding)
   const [validityPeriod, setValidityPeriod] = useState(number.validityPeriod)
   const action = useSmsAction()
+  const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
+  const busy = action.isPending || Boolean(number.operation
+    && ['dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
+  if (!number.serviceName) return <Section title={t('setUpMessaging')} description={t('messagingNotReady')} />
   return <>
+    {number.operation && <SmsOperation operation={number.operation} />}
     <Section title={number.serviceName} description={t('serviceScope', { numbers: number.serviceNumbers.join(', ') })}>
       <form className="grid gap-5" onSubmit={(event) => {
         event.preventDefault()
+        const signature = JSON.stringify([number.revision, smartEncoding, validityPeriod])
+        const idempotencyKey = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
+        setAttempt({ signature, key: idempotencyKey })
         action.mutate({ path: 'numbers/' + number.id + '/messaging', body: {
-          smartEncoding, validityPeriod, revision: number.revision,
+          smartEncoding, validityPeriod, revision: number.revision, idempotencyKey,
         } })
       }}>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={smartEncoding} disabled={!number.canManage}
@@ -112,7 +120,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
           onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
         <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
         <div><button type="submit" className="admin-button admin-button-primary"
-          disabled={action.isPending || !number.canManage}>{t('saveService')}</button></div>
+          disabled={busy || !number.canManage}>{t('saveService')}</button></div>
       </form>
     </Section>
     <Section title={t('managedSettings')} description={t('managedExplanation')}>
