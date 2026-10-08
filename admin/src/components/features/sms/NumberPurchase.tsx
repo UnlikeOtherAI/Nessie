@@ -78,18 +78,17 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
           <option value={row.number} key={row.number}>{row.number} · {t('mobileSms')}</option>)}
       </Select></FormField>
       {inventory.data?.numbers.length === 0 && <p>{t('noInventory')}</p>}
+      <NumberPrices monthly={monthly} messages={messages} expired={expired}
+        busy={inventory.isFetching || action.isPending}
+        onRefresh={() => { setConsent(''); void inventory.refetch() }} />
       <FormField label={t('numberName')} required><Input value={name} required
         placeholder={t('nameExample')} onChange={(event) => setName(event.target.value)} /></FormField>
       <FormField label={t('description')}><Textarea value={description}
         onChange={(event) => setDescription(event.target.value)} /></FormField>
       {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
         onChange={setAddressId} restriction={selected.addressRequirements} />}
-      <NumberPrices monthly={monthly} messages={messages} expired={expired}
-        busy={inventory.isFetching || action.isPending}
-        onRefresh={() => { setConsent(''); void inventory.refetch() }} />
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <WizardActions onBack={onBack} busy={action.isPending} active={active}
-        beforeActions={monthly && !expired && inventory.data?.quotation === 'available'
+      {monthly && !expired && inventory.data?.quotation === 'available'
           && <div className="border-t border-[color:var(--sep)] pt-3">
             {priceChanged && <p role="status" className="pb-3 text-sm">{t('quoteChanged')}</p>}
             <label className="flex min-h-11 items-center gap-3 pb-3 text-sm">
@@ -100,7 +99,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
               }} />
             {t(smsReviewEnabled ? 'samplePriceConsent' : 'priceConsent', {
               currency: monthly.currency, price: smsPriceAmount(monthly.amount, i18n.resolvedLanguage),
-            })}</label></div>}>
+            })}</label></div>}
+      <WizardActions onBack={onBack} busy={action.isPending} active={active}>
         <button className="admin-button admin-button-primary" disabled={!canPurchase || !accepted || action.isPending}
           type="submit" form={formId}>{t(smsReviewEnabled ? 'addSampleNumber' : 'payment.next')}</button>
       </WizardActions>

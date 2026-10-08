@@ -29,8 +29,7 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
         assert.equal(number.sms, true)
       }
       const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-      await dialog.getByText('Each phone number is charged separately every month. SMS usage is additional.',
-        { exact: true }).waitFor()
+      await dialog.getByText("You'll choose the team that pays for texts", { exact: false }).waitFor()
       await dialog.getByText('EUR ' + monthly + ' per number / month.', { exact: true }).waitFor()
       await dialog.getByText('Outgoing: EUR ' + segment + ' / SMS segment.', { exact: false }).waitFor()
       await dialog.getByText('SMS rates depend on the destination, carrier and direction.', { exact: false }).waitFor()
