@@ -17,12 +17,13 @@ export const retireSmsPrepaidAuthority = async (tx: Prisma.TransactionClient, nu
       idempotencyKey: `sms-prepaid-retire:${operation.id}`, maxAttempts: 24 })
   }
 }
-export const recoverSmsPrepaidRetirement = async (prisma: PrismaClient, operationId: string) => {
+export const recoverSmsPrepaidRetirement = async (prisma: PrismaClient, operationId: string,
+  authority: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'revokeGrant' | 'retireStanding'> | null = createUoaSmsRuntime()) => {
   const operation = await prisma.smsOperation.findUnique({ where: { id: operationId } })
   if (!operation || operation.kind !== 'prepaid' || operation.state !== 'retiring') return
   const binding = z.object({ grantId: z.string().nullable(), resourceId: z.string(), allocationId: z.string(),
     retireHold: z.boolean() }).parse(operation.input)
-  const machine = createUoaSmsRuntime()
+  const machine = authority
   if (!machine) throw new Error('SMS retirement authority unavailable')
   const consent = z.object({ delegateId: z.string().nullable() }).parse(operation.input)
   // UOA uses the consent operation UUID as the grant ID and tombstones missing grants.
