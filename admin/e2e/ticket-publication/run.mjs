@@ -51,6 +51,13 @@ try {
     assert.deepEqual(leaked, [])
     assert.deepEqual(errors, [])
     await page.screenshot({ path: resolve(screenshots, `unconfirmed-${width}.png`) })
+    await page.evaluate(() => window.__ticketPublication.setMode('pending'))
+    await page.waitForFunction(() => document.querySelector('[data-testid="approval-gate-open-confirm"]')?.disabled === false)
+    await page.getByTestId('approval-gate-open-confirm').click()
+    const confirmation = page.getByRole('dialog')
+    await confirmation.getByRole('button', { name: 'Approve action', exact: true }).click()
+    await page.waitForFunction(() => window.__ticketPublication.posts.length === 1)
+    assert.deepEqual(await page.evaluate(() => window.__ticketPublication.posts), [{ resolution: 'approved' }])
     await context.close()
     console.log(`${width}: exact preview, loaded screenshot gate, closed draft, private verification status passed`)
   }
