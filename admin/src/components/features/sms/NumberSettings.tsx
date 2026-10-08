@@ -85,11 +85,11 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
           smartEncoding, validityPeriod, revision: number.revision,
         } })
       }}>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={smartEncoding}
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={smartEncoding} disabled={!number.canManage}
           onChange={(event) => setSmartEncoding(event.target.checked)} />{t('smartEncoding')}</label>
         <p className="text-sm text-[color:var(--tx2)]">{t('smartEncodingExplanation')}</p>
         <FormField label={t('validityPeriod')} help={t('validityExplanation')}><Input type="number" min={1} max={36000}
-          value={validityPeriod} onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
+          value={validityPeriod} disabled={!number.canManage} onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
         <SmsError error={action.error} />
         <div><button type="submit" className="admin-button admin-button-primary"
           disabled={action.isPending || !number.canManage}>{t('saveService')}</button></div>

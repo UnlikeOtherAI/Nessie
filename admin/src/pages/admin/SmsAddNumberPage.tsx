@@ -51,7 +51,8 @@ export const SmsAddNumberPage = () => {
           onClick={() => {
             if (!selected) return
             if (selected.applicationId) {
-              void navigate('/admin/phone-numbers/applications/' + selected.applicationId)
+              const step = selected.state === 'ready' ? 'chooseNumber' : selected.state === 'pending' ? 'review' : 'requirements'
+              void navigate('/admin/phone-numbers/applications/' + selected.applicationId + '?step=' + step)
               return
             }
             action.mutate({ path: 'applications', body: { businessId, country } }, {

@@ -56,8 +56,17 @@ export const createSmsApi = () => {
       return { id: number.id }
     }
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
-    if (resource === 'directory') return { ...state,
-      numbers: state.numbers.map((row) => ({ ...row, agentId: null, agentName: null, automaticReplies: false })) }
+    if (resource === 'directory') {
+      for (const application of state.applications) {
+        if (application.verification.state === 'waiting' && Date.parse(application.verification.expiresAt) < Date.now()) {
+          application.verification.state = 'expired'
+          application.verification.url = null; application.verification.qrImage = null
+          application.revision += 1
+        }
+      }
+      return { ...state, numbers: state.numbers.map((row) => ({ ...row,
+        agentId: null, agentName: null, automaticReplies: false })) }
+    }
     if (resource === 'businesses') {
       if (operation === 'eligibility') return eligibility(businessById(id), state.applications)
       if (id === 'new') {
@@ -133,9 +142,9 @@ export const createSmsApi = () => {
           qrImage: await QRCode.toDataURL(url, { margin: 4, width: 240 }) }
       } else if (operation === 'save' || operation === 'draft') {
         if (!['draft', 'rejected', 'expired'].includes(application.status)) throw error('This application is already submitted.', 409)
-        application.fields = body.fields
-        application.documentIds = body.documentIds
-        if (operation === 'save') validateApplication(application, business)
+        const updated = { ...application, fields: body.fields, documentIds: body.documentIds }
+        if (operation === 'save') validateApplication(updated, business)
+        Object.assign(application, updated)
       } else if (operation === 'submit') {
         validateApplication(application, business)
         if (!['not-required', 'verified'].includes(application.verification.state)) throw error('Complete identity verification first.')
@@ -185,6 +194,11 @@ export const createSmsApi = () => {
       const application = applicationById(id)
       application.status = status; application.revision += 1
       application.issues = status === 'rejected' ? [{ key: 'identity', message: 'Sample review: replace the illegible identity document.' }] : []
+      if (status === 'rejected') {
+        const document = businessById(application.businessId).documents.find((row) =>
+          row.kind === 'identity' && application.documentIds.includes(row.id))
+        if (document) { document.status = 'rejected'; document.reason = 'Sample review: evidence is illegible.' }
+      }
       application.history.push({ at: new Date().toISOString(), status, detail: 'Simulated provider status update.' })
     },
     inquiry: (token, complete = false) => {

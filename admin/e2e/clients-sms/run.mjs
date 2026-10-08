@@ -1,0 +1,154 @@
+import assert from 'node:assert/strict'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
+import { teamId, otherTeamId } from './seed.mjs'
+import { smsConversationId } from './comms.mjs'
+
+const ports = resolveDevPorts()
+const origin = 'http://localhost:' + ports.admin
+const apiOrigin = 'http://127.0.0.1:' + ports.api
+const artifacts = process.env.SMS_SHOTS_DIR ?? join(homedir(), '.nessie/testing/clients-sms-admin')
+await mkdir(artifacts, { recursive: true })
+const control = async (body) => {
+  const response = await fetch(apiOrigin + '/__sms-review/control', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+  })
+  assert.equal(response.status, 200)
+  return (await response.json()).data
+}
+await control({ reset: true })
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
+const results = []
+const errors = []
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+const page = await context.newPage()
+page.setDefaultTimeout(20000)
+page.setDefaultNavigationTimeout(90000)
+page.on('pageerror', (error) => errors.push(String(error)))
+const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true })
+const open = async (path, heading) => {
+  await page.goto(origin + path)
+  if (heading) await page.getByRole('heading', { name: heading, exact: true }).waitFor()
+}
+const pass = (name) => { results.push(name); console.log('PASS ' + name) }
+try {
+  await open('/admin/businesses', 'Our businesses')
+  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
+  await page.getByText('UnlikeOtherAI s.r.o.', { exact: true }).waitFor()
+  await shot('01-businesses-desktop')
+  pass('J01/J02: both legal entities reachable in real Admin')
+
+  await page.getByText('UnlikeOtherAI Ltd', { exact: true }).click()
+  await page.getByRole('tab', { name: 'Documents', exact: true }).click()
+  await page.getByText('Sample Companies House extract.pdf', { exact: true }).waitFor()
+  await shot('02-documents-desktop')
+  await page.getByLabel('Choose a document', { exact: true }).setInputFiles({
+    name: 'sample-authority.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample only'),
+  })
+  await page.getByRole('button', { name: 'Add sample document', exact: true }).click()
+  await page.getByText('sample-authority.pdf', { exact: true }).waitFor()
+  pass('J02: sample document metadata accepted and listed')
+
+  await open('/admin/phone-numbers/new', 'Add number')
+  await page.getByLabel('Legal business', { exact: true }).selectOption('uk')
+  await page.getByLabel('Number country', { exact: true }).selectOption('DE')
+  await page.getByText('German mobile numbers require', { exact: false }).waitFor()
+  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
+  await shot('03-germany-missing-evidence')
+  await page.getByLabel('Number country', { exact: true }).selectOption('FR')
+  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
+  await page.getByLabel('Number country', { exact: true }).selectOption('US')
+  assert.equal(await page.getByRole('button', { name: 'Start application', exact: true }).isDisabled(), true)
+  pass('J03/J04: missing evidence, unknown rules and no mobile inventory block creation')
+
+  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await page.getByRole('button', { name: 'Choose number', exact: true }).click()
+  await page.getByRole('tab', { name: '4. Choose number', exact: true }).click()
+  await page.getByLabel('Available mobile number', { exact: true }).selectOption('+44 7700 900789')
+  await page.getByLabel('Number name', { exact: true }).fill('Partnerships')
+  await page.getByLabel('Description', { exact: true }).fill('Partner enquiries')
+  await page.getByRole('checkbox').check()
+  await shot('04-approved-purchase')
+  await page.getByRole('button', { name: 'Add sample number', exact: true }).click()
+  await page.getByRole('heading', { name: 'Partnerships', exact: true }).waitFor()
+  await page.getByLabel('Assigned team', { exact: true }).selectOption(teamId)
+  await page.getByRole('button', { name: 'Save changes', exact: true }).click()
+  await page.reload()
+  assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
+  assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
+  pass('J05/J07: approved bundle purchase, persisted number details, organisation assigns only team')
+
+  await open('/admin/phone-numbers/applications/identity-demo?step=verification')
+  await page.getByRole('button', { name: 'Start identity verification', exact: true }).click()
+  await page.getByRole('img', { name: 'Scan to open the sample identity-verification handoff' }).waitFor()
+  const link = page.getByRole('link', { name: 'Open on this device', exact: true })
+  const target = await link.getAttribute('href')
+  assert.ok(target.includes('/api/sms-handoff/'))
+  await shot('05-verification-qr-desktop')
+  const handoff = await context.newPage()
+  await handoff.goto(target)
+  await handoff.getByRole('button', { name: 'Complete sample verification', exact: true }).click()
+  await handoff.getByText('Sample check complete.', { exact: false }).waitFor()
+  await handoff.close()
+  await page.getByRole('button', { name: 'Check status', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
+  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  pass('J17: QR / same-device handoff, provider return and separate pending application')
+
+  await control({ applicationId: 'identity-demo', status: 'rejected' })
+  await page.reload()
+  await page.getByRole('tab', { name: '1. Requirements', exact: true }).click()
+  await page.getByText('Sample review: replace the illegible identity document.', { exact: true }).waitFor()
+  await shot('06-application-action-needed')
+  pass('J06: rejected application shows provider issue and correction form')
+
+  await open('/admin/teams/' + teamId + '?tab=phoneNumbers')
+  await page.getByText('Sales', { exact: true }).click()
+  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
+  await shot('07-team-agent-assignment')
+  await page.getByLabel('Allow the agent to reply automatically').uncheck()
+  await page.getByRole('button', { name: 'Save assignment', exact: true }).click()
+  await page.reload()
+  assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
+  await open('/admin/teams/' + otherTeamId + '/phone-numbers/uk-sales')
+  await page.getByText('Select this team in the team switcher', { exact: false }).waitFor()
+  assert.equal(await page.getByText('Alex · client assistant', { exact: true }).count(), 0)
+  pass('J08/J13: team-owned agent setting persists and another team detail is refused')
+
+  await open('/admin/phone-numbers/uk-sales?tab=destinations')
+  assert.equal(await page.getByLabel('Allow sending to Germany').isDisabled(), true)
+  await page.getByLabel('Allow sending to Czechia').uncheck()
+  await page.reload()
+  assert.equal(await page.getByLabel('Allow sending to Czechia').isChecked(), false)
+  await shot('08-destinations')
+  pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
+
+  await open('/comms')
+  await page.getByText('Delivery time', { exact: true }).first().click()
+  await page.waitForURL('**/' + smsConversationId + '*')
+  await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()
+  await shot('09-existing-clients-sms')
+  pass('J09: SMS opens in the existing Clients conversation and composer')
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const [path, name] of [
+    ['/admin/businesses', '10-businesses-phone'], ['/admin/phone-numbers', '11-numbers-phone'],
+    ['/admin/phone-numbers/applications/identity-demo?step=requirements', '12-application-phone'],
+    ['/admin/teams/' + teamId + '/phone-numbers/uk-sales', '13-agent-phone'],
+  ]) {
+    await open(path)
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No page-level horizontal overflow')
+    await shot(name)
+  }
+  pass('J16: real routes render without horizontal overflow at 390 px')
+  assert.deepEqual(errors, [], 'No browser runtime errors')
+} finally {
+  await page.screenshot({ path: join(artifacts, 'last-state.png'), fullPage: true }).catch(() => {})
+  await writeFile(join(artifacts, 'results.json'), JSON.stringify({ results, errors }, null, 2))
+  await browser.close()
+}
