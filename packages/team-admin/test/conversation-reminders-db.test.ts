@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
-import { canUserReadRunDerivedRecord, resolveLiveEntitlements } from '@nessie/runtime'
 
 import {
   cancelPendingConversationReminder,
@@ -82,19 +81,6 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   assert.deepEqual((await listPendingConversationReminders(prisma,
     { ...scope, threadId: privateThread.id }))?.reminders.map((row) => row.id), [privateReminder.id])
 
-  await prisma.runBasisScope.create({ data: {
-    runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: author.id,
-  } })
-  assert.deepEqual(await resolveLiveEntitlements(prisma, {
-    organizationId: org.id, uoaIdentity: undefined, userId: author.id,
-  }), { kind: 'local', organizationId: org.id, userId: author.id })
-  assert.equal(await canUserReadRunDerivedRecord(prisma, {
-    organizationId: org.id, runId: run.id, uoaIdentity: undefined, userId: author.id,
-  }), true)
-  assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, userId: peer.id }),
-    { reminders: [], nextCursor: null })
-  assert.equal(await cancelPendingConversationReminder(prisma,
-    { ...scope, userId: peer.id, reminderId: current.id }), 'not_found')
   assert.equal(await cancelPendingConversationReminder(prisma,
     { ...scope, reminderId: current.id }), 'cancelled')
   assert.equal(await cancelPendingConversationReminder(prisma,
@@ -129,4 +115,15 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   const secondPage = await listPendingConversationReminders(prisma, { ...scope, cursor: firstPage.nextCursor })
   assert.equal(secondPage?.reminders.length, 2)
   assert.equal(secondPage.nextCursor, null)
+
+  // A later restriction on the originating run withdraws the notes too.
+  // Another package's UOA-mode fixture may share this test process, so use
+  // a basis the author never holds rather than assuming local identity mode.
+  await prisma.runBasisScope.create({ data: {
+    runId: run.id, organizationId: org.id, scopeType: 'user', scopeId: outsider.id,
+  } })
+  assert.deepEqual(await listPendingConversationReminders(prisma, scope),
+    { reminders: [], nextCursor: firstPage.nextCursor })
+  assert.equal(await cancelPendingConversationReminder(prisma,
+    { ...scope, reminderId: secondPage.reminders[0]!.id }), 'not_found')
 })
