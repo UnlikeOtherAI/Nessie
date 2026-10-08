@@ -129,3 +129,5 @@ next checkpoint. Sender registration/account entitlement readiness is independen
 of bundle approval and callback routing; absent verification remains read-only.
 
 Public DTOs now live in @nessie/schemas (sms.ts). They expose exact final decimal quotes, same-business structured legal addresses, document type attribute metadata, and explicit operation recovery state. Provider costs remain private. Numeric mock rental/budget fields are absent from the production contract.
+
+Routing recovery resumes the same proven Messaging Service and number membership after response loss; it never creates a second service. Registration readiness requires independently injected evidence and remains false without it. Release reconciliation retains its dispatch fence while the number still exists, checks the configured account before provider reads or deletion, and cannot revive a completed release. Resume rechecks live bundle, membership, routing and registration proof. Signed webhook forms preserve every original field and refuse duplicates, with the shared provider IP rate bucket.

@@ -44,24 +44,38 @@ export const smsReadInboundCreation = async (context: SmsProviderContext, input:
 /** One service per number prevents a setting silently affecting unrelated senders. */
 export const smsCreateMessagingService = async (context: SmsProviderContext, input: {
   name: string; inboundUrl: string; statusCallback: string
-}): Promise<string> => parseSmsMutation(z.object({ sid: smsSid('MG') }), await smsProviderRequest(context, 'messaging', '/v1/Services', {
+}): Promise<string> => {
+  const result = parseSmsMutation(z.object({ sid: smsSid('MG'), account_sid: smsSid('AC'), friendly_name: z.string() }),
+    await smsProviderRequest(context, 'messaging', '/v1/Services', {
   method: 'POST', fields: { FriendlyName: input.name, InboundRequestUrl: input.inboundUrl,
     InboundMethod: 'POST', StatusCallback: input.statusCallback, UseInboundWebhookOnNumber: 'true' },
-})).sid
+  }))
+  if (result.account_sid !== context.config.accountSid || result.friendly_name !== input.name) {
+    throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  }
+  return result.sid
+}
 
 export const smsAddServiceNumber = async (context: SmsProviderContext, serviceSid: string, numberSid: string): Promise<void> => {
-  await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers`, {
+  const result = parseSmsMutation(z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'), account_sid: smsSid('AC') }),
+    await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers`, {
     method: 'POST', fields: { PhoneNumberSid: smsSid('PN').parse(numberSid) },
-  })
+  }))
+  if (result.sid !== numberSid || result.service_sid !== serviceSid || result.account_sid !== context.config.accountSid) {
+    throw new SmsProviderError('RECEIPT_MISMATCH', true)
+  }
 }
 
 export const smsUpdateService = async (context: SmsProviderContext, serviceSid: string, input: {
   smartEncoding: boolean; validityPeriod: number
 }): Promise<void> => {
-  await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(serviceSid)}`, {
+  const result = parseSmsMutation(z.object({ sid: smsSid('MG'), account_sid: smsSid('AC') }),
+    await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(serviceSid)}`, {
     method: 'POST', fields: { SmartEncoding: String(input.smartEncoding),
+      UseInboundWebhookOnNumber: 'true',
       ValidityPeriod: String(z.number().int().min(1).max(36_000).parse(input.validityPeriod)) },
-  })
+  }))
+  if (result.sid !== serviceSid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH', true)
 }
 
 const Service = z.object({ sid: smsSid('MG'), account_sid: smsSid('AC'), friendly_name: z.string(),
