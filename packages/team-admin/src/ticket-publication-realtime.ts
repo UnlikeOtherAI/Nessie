@@ -23,5 +23,8 @@ export const publishTicketPublicationStatus = async (
     data: { approvalId: approval.id, taskId: parseTaskId(row.taskId), agentId: parseAgentId(row.agentId),
       outcome: approval.status === 'rejected' ? 'rejected' : approval.status === 'expired' ? 'expired' : 'approved',
       resolvedAt },
+  }).catch(() => {
+    // Committed publication evidence must not fail because its notification was unavailable.
+    console.error('[ticket-publication] Could not announce committed approval status.')
   })
 }

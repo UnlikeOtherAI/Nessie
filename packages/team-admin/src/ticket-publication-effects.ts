@@ -66,7 +66,17 @@ export const finishTicketPublicationPost = async (
   result: { kind: 'confirmed'; comment: NormalisedComment; expectedBody: string } | { kind: 'unknown' },
 ): Promise<void> => {
   const { row, draft } = await loadTicketPublicationApproval(prisma, receipt)
-  if (draft.agentId !== receipt.agentId || draft.ticketId !== receipt.taskId) throw ticketPublicationRefused()
+  const approval = row.approval
+  if (!approval || approval.status !== 'approved' || !approval.proofConsumedAt
+    || approval.continuationToken !== receipt.proof || approval.resolverId !== draft.ownerUserId
+    || draft.agentId !== receipt.agentId || draft.ticketId !== receipt.taskId
+    || draft.threadId !== receipt.threadId || draft.ticketWorkId !== receipt.ticketWorkId
+    || draft.basisHash !== receipt.basisHash) throw ticketPublicationRefused()
+  // Recording a returned provider receipt must survive revocation after sending,
+  // but it still belongs to the exact real-agent continuation that claimed the effect.
+  if (!await prisma.run.count({ where: { id: receipt.runId, continuationOfRunId: draft.runId,
+    agentId: draft.agentId, threadId: draft.threadId, ticketWorkId: draft.ticketWorkId,
+    triggerId: draft.triggerId, principalUserId: null } })) throw ticketPublicationRefused()
   if (result.kind === 'confirmed' && (result.comment.issueExternalId !== draft.externalIssueId
     || result.comment.body !== result.expectedBody)) throw ticketPublicationRefused()
   const assets = TicketPublicationAssetsSchema.parse(row.uploadedAssets)
