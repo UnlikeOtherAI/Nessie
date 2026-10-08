@@ -1,7 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { SetURLSearchParams } from 'react-router-dom'
+import { useCallback, useState } from 'react'
 import type { ScreenBarIcon } from '@nessie/screen-bar'
-import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { NavigationStyle } from '../../../../lib/navigation-style'
 import { getCookie, getStoredJson, setStoredJson } from '../../../../lib/storage'
 import type { ColumnResizeConfig } from '../../../shared/column-browser/ColumnBrowserColumn'
@@ -97,114 +95,6 @@ export const finderViewOptions = (): Array<{
     value: 'list',
   },
 ]
-
-type FolderParamInput = {
-  browseTo: (path: string[]) => void
-  pageById: (pageId: string) => KnowledgePageRecord | undefined
-  pagePath: string[]
-  pagesLoading: boolean
-  searchParams: URLSearchParams
-  selectedSpaceId?: string
-  setSearchParams: SetURLSearchParams
-}
-
-/**
- * `?folder=<pageId>` — the deepest open folder.
- *
- * It is **read before it is written**. The mirror would otherwise delete the
- * param on the first render, because the path is empty until the space's pages
- * arrive, and a cold start would land at the root with the link it was given
- * already gone. So the seed runs once per space, and the mirror waits for it.
- *
- * Rebuilding the path is a walk up `parentPageId`: the space's page list is
- * loaded whole, so it costs no request. A folder id that is not in this space
- * simply reads as the root.
- *
- * The mirror writes with `replace`: which folder is open is part of what the
- * screen currently shows, not a place Back should walk through
- * (docs/navigation/overview.md §1).
- *
- * **`?folder=` is a folder, and only a folder.** The browse path also carries
- * the open page as its last entry, so mirroring `pagePath.at(-1)` wrote a
- * document's id into the param — a link that means "browse *into* this
- * document". Followed cold, on a phone, it seeded an empty column named after
- * the document and `browseTo` cleared the open page on the way, so every
- * `?pageId=` deep link landed on "Nothing here yet" instead of the page. The
- * mirror therefore names the deepest entry that is actually a folder, and the
- * seed refuses to re-browse a folder that is already open, because doing so
- * closes whatever is open inside it.
- */
-export const useFinderFolderParam = ({
-  browseTo,
-  pageById,
-  pagePath,
-  pagesLoading,
-  searchParams,
-  selectedSpaceId,
-  setSearchParams,
-}: FolderParamInput): void => {
-  const folderParam = searchParams.get('folder')
-  const [seeded, setSeeded] = useState(false)
-
-  useEffect(() => setSeeded(false), [selectedSpaceId])
-
-  // The deepest entry of the browse path that is a folder; `null` at a space's
-  // root. Never the open page, whatever its kind.
-  const openFolder = (() => {
-    for (let index = pagePath.length - 1; index >= 0; index -= 1) {
-      const id = pagePath[index]
-      if (id && pageById(id)?.kind === 'folder') return id
-    }
-    return null
-  })()
-
-  useEffect(() => {
-    if (seeded) return
-    if (!folderParam) {
-      setSeeded(true)
-      return
-    }
-    // Wait for a space *and* its pages. Treating "no space yet" as nothing to
-    // do is what made a cold `?folder=` link land at the root: the route's own
-    // effect has not chosen the space on the first render, so the seed gave up
-    // one frame before the thing it needed arrived.
-    if (!selectedSpaceId || pagesLoading) return
-    setSeeded(true)
-    const target = pageById(folderParam)
-    if (!target) return
-    const path: string[] = []
-    const visited = new Set<string>()
-    let current: KnowledgePageRecord | undefined = target
-    while (current && !visited.has(current.id)) {
-      visited.add(current.id)
-      path.unshift(current.id)
-      current = current.parentPageId ? pageById(current.parentPageId) : undefined
-    }
-    // Already standing in it — a deep link that opened a page inside this
-    // folder has the same prefix. `browseTo` closes the open page, so seeding
-    // here would undo the thing the link was for.
-    if (path.every((id, index) => pagePath[index] === id)) return
-    browseTo(path)
-  }, [browseTo, folderParam, pageById, pagePath, pagesLoading, seeded, selectedSpaceId])
-
-  useEffect(() => {
-    if (!seeded) return
-    // Nothing is known about any id until the space's pages arrive, so the
-    // walk above would answer `null` and delete a param it is about to need.
-    if (pagesLoading) return
-    const open = openFolder
-    if ((folderParam ?? null) === open) return
-    setSearchParams(
-      (current) => {
-        const params = new URLSearchParams(current)
-        if (open) params.set('folder', open)
-        else params.delete('folder')
-        return params
-      },
-      { replace: true },
-    )
-  }, [folderParam, openFolder, pagesLoading, seeded, setSearchParams])
-}
 
 /**
  * What the Finder's screen is titled. The screen names the Knowledge surface;

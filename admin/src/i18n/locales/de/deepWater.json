@@ -348,5 +348,15 @@
     "startAgain": "Erneut starten",
     "resultElsewhere": "DeepWater recherchiert. Das Ergebnis erscheint in der Unterhaltung, in der die Recherche angefragt wurde.",
     "resultHere": "DeepWater recherchiert. Das Ergebnis erscheint in dieser Unterhaltung."
+  },
+  "reader": {
+    "sources": "Quellen",
+    "hint": "Bewegen Sie den Mauszeiger über einen Absatz, um seine Quellen zu sehen. Zum Anheften klicken.",
+    "tapHint": "Tippen Sie auf einen Absatz oder Verweis, um seine Quellen zu sehen.",
+    "unpin": "Quellen lösen",
+    "sourceNumber": "Quelle {{number}}",
+    "unavailable": "Angaben zu dieser Quelle fehlen im Bericht.",
+    "table": "Berichtstabelle",
+    "close": "Schließen"
   }
 }

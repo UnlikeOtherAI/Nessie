@@ -348,5 +348,15 @@
     "startAgain": "Zahájit znovu",
     "resultElsewhere": "DeepWater provádí výzkum. Výsledek se vrátí do konverzace, ve které byl zadán.",
     "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace."
+  },
+  "reader": {
+    "sources": "Zdroje",
+    "hint": "Najeďte na odstavec a zobrazte jeho zdroje. Kliknutím je připnete.",
+    "tapHint": "Klepnutím na odstavec nebo odkaz zobrazíte jeho zdroje.",
+    "unpin": "Odepnout zdroje",
+    "sourceNumber": "Zdroj {{number}}",
+    "unavailable": "Podrobnosti o zdroji nejsou v této zprávě uvedeny.",
+    "table": "Tabulka zprávy",
+    "close": "Zavřít"
   }
 }

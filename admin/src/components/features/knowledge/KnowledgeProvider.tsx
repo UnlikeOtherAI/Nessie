@@ -19,6 +19,7 @@ import {
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
+import { useKnowledgeDocumentRoute } from './useKnowledgeDocumentRoute'
 import { useKnowledgeMutations } from './useKnowledgeMutations'
 import {
   useKnowledgeNavigation,
@@ -105,7 +106,7 @@ type KnowledgeContextValue = {
   browseTo: (path: string[]) => void
   openPagePath: (path: string[]) => void
   openRootPage: (pageId: string) => void
-  openPageDeepLink: (input: { spaceId: string; pageId: string }) => void
+  openPageDeepLink: (input: { spaceId: string; pageId: string; replace?: boolean }) => void
   drillTo: (depth: number, childPageId: string) => void
   popTo: (depth: number) => void
   editor: KnowledgeEditorState
@@ -199,6 +200,11 @@ export const KnowledgeProvider = ({
     spaceSettingsOpen,
   } = navigation
   const selectedSpace = useDisplayedKnowledgeSpace(spaces, selectedSpaceId)
+  const routeSpaceId = /\/spaces\/([^/]+)/.exec(location.pathname)?.[1]
+  useEffect(() => {
+    if (routeSpaceId && selectedSpaceId !== routeSpaceId) navigation.selectSpace(routeSpaceId)
+  }, [navigation, routeSpaceId, selectedSpaceId])
+
 
   const pagesQuery = useKnowledgePages(selectedSpaceId)
   // A previous space's pages are useful to the query cache, but cannot be
@@ -228,6 +234,8 @@ export const KnowledgeProvider = ({
     spaceId,
     spaces,
   ])
+
+  const documentRoute = useKnowledgeDocumentRoute(navigation, pages)
 
   const pagesById = useMemo(() => {
     const map = new Map<string, KnowledgePageRecord>()
@@ -282,7 +290,7 @@ export const KnowledgeProvider = ({
   const validOpenPageId = openPageId && validPath.at(-1) === openPageId ? openPageId : undefined
 
   const mutations = useKnowledgeMutations({
-    navigation,
+    navigation: { ...navigation, ...documentRoute },
     pagesById,
     projectId,
     sessionProjectId: me?.context.projectId,
@@ -349,7 +357,7 @@ export const KnowledgeProvider = ({
     selectedRoot: navigation.selectedRoot,
     selectedSpaceId,
     selectedSpace,
-    selectSpace: navigation.selectSpace,
+    selectSpace: documentRoute.selectSpace,
     selectAgentSpace: navigation.selectAgentSpace,
     selectVirtual: navigation.selectVirtual,
     activeProductView,
@@ -370,12 +378,12 @@ export const KnowledgeProvider = ({
     pageById,
     pagePath: validPath,
     openPageId: validOpenPageId,
-    browseTo: navigation.browseTo,
-    openPagePath: navigation.openPagePath,
-    openRootPage: navigation.openRootPage,
-    openPageDeepLink: navigation.openPageDeepLink,
-    drillTo: navigation.drillTo,
-    popTo: navigation.popTo,
+    browseTo: documentRoute.browseTo,
+    openPagePath: documentRoute.openPagePath,
+    openRootPage: documentRoute.openRootPage,
+    openPageDeepLink: documentRoute.openPageDeepLink,
+    drillTo: documentRoute.drillTo,
+    popTo: documentRoute.popTo,
     editor,
     openCreate: navigation.openCreate,
     openEdit: navigation.openEdit,
@@ -395,6 +403,7 @@ export const KnowledgeProvider = ({
     restorePending: mutations.restorePending,
   }), [
     activeProductView,
+    documentRoute,
     agentId,
     childrenOf,
     editor,
