@@ -133,7 +133,7 @@ const checklist = (result: ToolExecutionResult) => JSON.parse(result.outputPrevi
 }
 
 const TODO_START_MODE_MESSAGE =
-  'Start exactly one to-do: provide templateId, todoId, or both title and steps.'
+  'Use templateId (optional title), todoId alone, or title with steps.'
 
 dbTest('todo_start gives one concurrent claimant the verbatim checklist and gives the loser no steps', async () => {
   await withDatabase(async (prisma, fixture) => {
