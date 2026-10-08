@@ -350,7 +350,7 @@ export const ChannelConversationComposePage = () => {
           aria-modal={phoneLayout ? undefined : true}
           className={phoneLayout
             ? 'relative flex h-[100dvh] min-h-0 w-full flex-col bg-[color:var(--main)] pb-[env(safe-area-inset-bottom,0px)] pt-[env(safe-area-inset-top,0px)]'
-            : 'relative flex h-[46rem] max-h-[calc(100dvh-3rem)] min-h-0 w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] shadow-2xl'}
+            : 'relative flex h-[46rem] max-h-[calc(100dvh-3rem)] min-h-0 w-full max-w-3xl flex-col overflow-hidden bg-[color:var(--main)] admin-dialog-panel'}
           ref={overlay.panelRef}
           role="dialog"
           tabIndex={phoneLayout ? undefined : -1}

@@ -4,7 +4,7 @@ import { RedirectRoute } from '../../navigation/RedirectRoute'
 import type { AccountRecord } from '@nessie/schemas'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
@@ -67,7 +67,6 @@ const TAB_COPY: Record<ConnectionTab, { description: string; label: string }> = 
  * yourself from the catalogue.
  */
 const ConnectedAccounts = () => {
-  const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('settingsConnections')
   const { t: settingsT } = useTranslation('settings')
@@ -133,12 +132,6 @@ const ConnectedAccounts = () => {
                 scope="user"
               />
             ),
-          },
-          {
-            id: 'connect-google-workspace',
-            label: t('googlePage.manage'),
-            onSelect: () => void navigate(settingsPath('/settings/google')),
-            priority: 90,
           },
         ]
       : []

@@ -16,6 +16,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Link } from 'react-router-dom'
+import { Icon } from '../../primitives/icons'
 import { PageBody, Section } from '../../shared/PageBody'
 import type { IntegrationSlug } from '@nessie/schemas'
 import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
@@ -53,12 +54,18 @@ type IntegrationsShelfProps = {
 }
 
 /**
- * Apps › Integrations: one card per service, grouped by purpose. A card is a
+ * Apps › Verified: the integrations Nessie builds and maintains itself, one
+ * card per service, grouped by purpose, each carrying the verified mark. A card is a
  * doorway, not a connect button — the service's own page is where every way of
  * connecting it, for you, a project or the company, is laid out in words.
  */
 export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
   <PageBody>
+    {/* What sets this shelf apart from the Store, said before the first card. */}
+    <p className="flex items-center gap-2 text-sm text-[color:var(--tx2)]" data-testid="integrations-verified-lead">
+      <span className="flex shrink-0 text-[color:var(--success-text)]"><Icon aria-hidden="true" name="shieldCheck" size="md" /></span>
+      {appText('integrations.verifiedLead')}
+    </p>
     {INTEGRATION_GROUPS.map((group) => (
       <Section key={group.id} title={integrationGroupText(group.id)}>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-testid={`integrations-${group.id}`}>
@@ -70,8 +77,13 @@ export const IntegrationsShelf = ({ onBrowseAll }: IntegrationsShelfProps) => (
                   className="mt-0.5 h-5 w-5 flex-shrink-0 text-[color:var(--tx2)]"
                   icon={ICONS[item.slug]}
                 />
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-[color:var(--tx)]">{integrationName(item.slug)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-sm font-semibold text-[color:var(--tx)]">
+                    <span className="min-w-0 truncate">{integrationName(item.slug)}</span>
+                    <span className="flex shrink-0 text-[color:var(--success-text)]" title={appText('integrations.verified')}>
+                      <Icon aria-label={appText('integrations.verified')} name="shieldCheck" size="sm" />
+                    </span>
+                  </span>
                   <span className="mt-0.5 block text-xs leading-5 text-[color:var(--tx3)]">{integrationDescription(item.slug)}</span>
                 </span>
               </Link>

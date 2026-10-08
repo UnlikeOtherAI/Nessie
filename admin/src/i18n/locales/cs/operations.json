@@ -381,7 +381,7 @@
     "companyConnections": "Firemní připojení",
     "whoseConnections": "Čí připojení",
     "companyConnectionsRefusal": "Firemní připojení spravují pouze vlastníci a správci organizace.",
-    "keys": "Klíče",
+    "keys": "Přístupové klíče",
     "whoseKeys": "Čí klíče",
     "keysRefusal": "Klíče organizace a týmů spravuje pouze vlastník nebo správce organizace. Klíče, které vám byly přiděleny, a vaše vlastní najdete na stránce Uložené klíče.",
     "openSavedKeys": "Otevřít Uložené klíče",

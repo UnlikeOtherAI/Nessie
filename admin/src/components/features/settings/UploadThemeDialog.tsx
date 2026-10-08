@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { customThemeNavigation, customThemeColour, type CustomThemeUpload } from '@nessie/schemas'
 import { Dialog } from '../../shared/Dialog'
 import { Input, Select } from '../../shared/FormControls'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { Notice } from '../../primitives/Notice'
 import { ThemeLogo } from '../../primitives/ThemeLogo'
 import { useThemeOperations } from '../../../facades/organization/themes'
@@ -77,11 +78,8 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
           {canManageOrganization ? <option value="organization">{t('appearance.custom.organization')}</option> : null}
         </Select>
       </label> : null}
-      <label className="flex flex-wrap items-center gap-2 text-sm">
-        <input type="checkbox" checked={makeDefault}
-          disabled={operations.upload.isPending} onChange={(event) => setMakeDefault(event.target.checked)} />
-        {t('appearance.custom.makeDefault')}
-      </label>
+      <SwitchRow checked={makeDefault} disabled={operations.upload.isPending}
+        label={t('appearance.custom.makeDefault')} onChange={setMakeDefault} />
       {error ? <Notice role="alert" tone="danger" className="whitespace-pre-wrap">{error}</Notice> : null}
       {reading ? <p className="text-sm" role="status">{t('appearance.custom.reading')}</p> : null}
       <div className="flex justify-end gap-2" aria-busy={operations.upload.isPending}>

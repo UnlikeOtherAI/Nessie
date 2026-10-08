@@ -381,7 +381,7 @@
     "companyConnections": "Unternehmensverbindungen",
     "whoseConnections": "Verbindungen von",
     "companyConnectionsRefusal": "Unternehmensverbindungen verwalten nur Organisationseigentümer und -admins.",
-    "keys": "Schlüssel",
+    "keys": "Zugriffsschlüssel",
     "whoseKeys": "Schlüssel von",
     "keysRefusal": "Nur der Organisationseigentümer oder Administrator verwaltet Schlüssel der Organisation und ihrer Teams. Die für Sie verfügbaren Schlüssel und Ihre eigenen finden Sie unter Gespeicherte Schlüssel.",
     "openSavedKeys": "Gespeicherte Schlüssel öffnen",

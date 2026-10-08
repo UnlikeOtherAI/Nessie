@@ -101,7 +101,7 @@ export const ProjectComputersSection = ({ projectId }: { projectId: string }) =>
         {() => (
           <ComputersTable
             computers={summaries(executorsQuery.data ?? [])}
-            empty={<p className="py-12 text-center text-sm text-[color:var(--tx3)]">{t('projectSettings.computers.empty')}</p>}
+            empty={t('projectSettings.computers.empty')}
             now={Date.now()}
             onOpen={(id) => void navigate(computerPath(id))}
             onPrewarm={(id) => prewarm(computerPath(id))}

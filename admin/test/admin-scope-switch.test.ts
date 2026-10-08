@@ -85,7 +85,14 @@ const mount = async (dom: JSDOM, viewer: Viewer, entry: string) => {
 
   return {
     act,
-    radios: () => [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')],
+    // The scope is one dropdown; its real choices are the options with a value.
+    radios: () => [...container.querySelectorAll<HTMLOptionElement>('select option')]
+      .filter((option) => option.value !== ''),
+    choose: (option: HTMLOptionElement) => act(async () => {
+      const select = option.closest('select')!
+      select.value = option.value
+      select.dispatchEvent(new dom.window.Event('change', { bubbles: true }))
+    }),
     router,
     scope: () => new URLSearchParams(router.state.location.search).get('scope'),
     settle: () => settle(act),
@@ -116,7 +123,7 @@ test('an admin lands on the organisation, with the same scope choices as an owne
       assert.equal(organisation?.disabled, false)
       assert.equal(organisation?.title ?? '', '')
       assert.equal(design?.disabled, false)
-      assert.equal(organisation?.getAttribute('aria-checked'), 'true')
+      assert.equal(organisation?.selected, true)
       assert.equal(sales?.disabled, false)
     } finally {
       await view.unmount()
@@ -132,7 +139,7 @@ test('a team the page does not offer is an error on screen, and the address is l
       assert.equal(view.status(), 'unknown')
       assert.equal(view.scope(), foreign)
       // Nothing is shown as selected: the organisation is not quietly standing in.
-      assert.equal(view.radios().some((radio) => radio.getAttribute('aria-checked') === 'true'), false)
+      assert.equal(view.radios().some((radio) => radio.selected), false)
     } finally {
       await view.unmount()
     }
@@ -150,11 +157,11 @@ test('changing scope keeps the page’s filters and drops the old scope’s list
       // The owner's address names no scope: the organisation, left unspelled.
       assert.equal(view.status(), 'ready')
       assert.equal(view.scope(), null)
-      assert.equal(view.radios()[0]?.getAttribute('aria-checked'), 'true')
+      assert.equal(view.radios()[0]?.selected, true)
 
       const design = view.radios()[1]
       assert.ok(design)
-      await view.act(async () => design.click())
+      await view.choose(design)
       await view.settle()
 
       const params = new URLSearchParams(view.router.state.location.search)
@@ -167,7 +174,7 @@ test('changing scope keeps the page’s filters and drops the old scope’s list
       // Back to the organisation: the address stops naming a scope at all.
       const organisation = view.radios()[0]
       assert.ok(organisation)
-      await view.act(async () => organisation.click())
+      await view.choose(organisation)
       await view.settle()
       assert.equal(view.scope(), null)
     } finally {

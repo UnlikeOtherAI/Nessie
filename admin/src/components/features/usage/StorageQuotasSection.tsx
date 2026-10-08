@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { usageKeys } from '../../../facades/usage/keys'
 import { Input, Select } from '../../shared/FormControls'
+import { KeyValueList } from '../../shared/KeyValueList'
 import { Section } from '../../shared/PageBody'
 import { formatBytes } from './usage-format'
 
@@ -54,14 +55,12 @@ export const StorageQuotasSection = ({ scopeKey }: { scopeKey: string }) => {
     {quotas.isLoading ? <p role="status">{t('storage.loading')}</p> : null}
     {quotas.isError ? <p role="alert">{t('storage.loadError')}</p> : null}
     {quotas.data ? <>
-      <ul className="divide-y divide-[color:var(--bd)] border-y border-[color:var(--bd)]">
-        {quotas.data.quotas.map((quota) => <li className="flex flex-wrap justify-between gap-3 py-3 text-sm" key={quota.scopeId}>
-          <span>{quota.name}</span>
-          <span>{t('storage.used', { used: formatBytes(Number(quota.usedBytes)),
-            limit: quota.limitBytes === null ? t('storage.unlimited')
-              : formatBytes(Number(quota.limitBytes)) })}</span>
-        </li>)}
-      </ul>
+      <KeyValueList items={quotas.data.quotas.map((quota) => ({
+        label: quota.name,
+        value: t('storage.used', { used: formatBytes(Number(quota.usedBytes)),
+          limit: quota.limitBytes === null ? t('storage.unlimited')
+            : formatBytes(Number(quota.limitBytes)) }),
+      }))} />
       <div className="grid max-w-xl gap-3">
         <label className="grid gap-1 text-sm">{t('storage.scopeLabel')}
           <Select value={selected} onChange={(event) => {

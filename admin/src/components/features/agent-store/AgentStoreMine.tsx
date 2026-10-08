@@ -66,7 +66,7 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
   }
 
   return (
-    <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4">
+    <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-4">
       {isPending ? (
         <Skeleton variant="list" />
       ) : isError ? (

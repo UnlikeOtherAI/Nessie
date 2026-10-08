@@ -19,6 +19,7 @@ import {
   type PageHeaderAction,
   type PageHeaderCustomAction,
 } from './ResponsivePageHeader'
+import { useAdminContentFrame } from './AdminContentFrame'
 
 // The one header every screen renders (docs/navigation/overview.md §9, plan §4.9).
 //
@@ -123,6 +124,12 @@ export const ScreenHeader = ({
   // stay mounted under their own location, so several headers publish at
   // once and the shell reads the one for the live route.
   const pathname = location.pathname
+  const adminFrame = useAdminContentFrame()
+  const ownsAdminDestination = adminFrame.owns(pathname)
+  const adminHome = adminFrame.useHome(pathname)
+  const tabsContent = ownsAdminDestination && role === 'screen'
+    ? <adminFrame.ScopeSwitch pageTabs={tabs} pathname={pathname} />
+    : tabs
   useEffect(() => {
     if (role !== 'screen' || !active) return undefined
     publishScreenTitle(pathname, title)
@@ -173,6 +180,13 @@ export const ScreenHeader = ({
     )
     : null
 
+  // A page reached from its home's link rows goes back to that home. On a
+  // phone the shell's own Back already leads out; beside the sidebar there is
+  // no other way back, because these pages are not in it.
+  const homeBack = !pageBack && !single && role === 'screen' && adminHome
+    ? <PhoneBackButton label={t('header.backFrom', { title })} onBack={() => navigate(adminHome.path)} />
+    : null
+
   if (singleLayoutOnly && !single) return null
 
   // A header with no layer beneath it — a screen rendered outside the stack —
@@ -189,7 +203,7 @@ export const ScreenHeader = ({
     // agent's avatar, a "System managed" note, the workflow-name field and the
     // board's assignee filter are content, not chrome — and dropping the field
     // would leave no way to rename at all.
-    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabs || titleInput
+    const below = eyebrow || leading || subtitleContent || pageBelow || titleAside || tabsContent || titleInput
       || customActions.length > 0
     return (
       <>
@@ -221,7 +235,7 @@ export const ScreenHeader = ({
             {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
             {titleAside}
             {pageBelow}
-            {tabs ? <div className="min-w-0">{tabs}</div> : null}
+            {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
             {customActions.length > 0 ? (
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {customActions.map((action) => (
@@ -238,15 +252,16 @@ export const ScreenHeader = ({
   return (
     <ResponsivePageHeader
       {...pageHeaderPresentation(actions)}
+      className={ownsAdminDestination ? 'admin-content-screen-header' : undefined}
       items={published.bar.items}
       handlers={published.handlers}
       teamLeading={Boolean(root)}
-      below={(!root && subtitle) || subtitleContent || tabs || pageBelow ? (
+      below={(!root && subtitle) || subtitleContent || tabsContent || pageBelow ? (
         <div className="flex min-w-0 flex-col gap-2">
           {!root && subtitle ? <div className="min-w-0">{subtitle}</div> : null}
           {subtitleContent ? <div className="min-w-0">{subtitleContent}</div> : null}
           {pageBelow}
-          {tabs ? <div className="min-w-0">{tabs}</div> : null}
+          {tabsContent ? <div className="min-w-0">{tabsContent}</div> : null}
         </div>
       ) : null}
       eyebrow={eyebrow}
@@ -254,7 +269,7 @@ export const ScreenHeader = ({
       leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
         <>
           {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
-          {!single && pageBack ? pageBack : null}
+          {!single && pageBack ? pageBack : homeBack}
           {leading}
         </>
       )}

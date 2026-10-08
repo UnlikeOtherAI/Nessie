@@ -10,22 +10,23 @@ import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { TabBar } from '../../primitives/TabBar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
+import { ScopeSelect } from '../../shared/ScopeSelect'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
-import { AGENT_STORE_PATH } from '../agent-store/agent-store-view'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
+import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
 export const AgentsList = () => {
+  const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
-  const { t: storeT } = useTranslation('agentStore')
+  const { t: shellT } = useTranslation('shell')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -74,10 +75,10 @@ export const AgentsList = () => {
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
 
   return (
-    <div className="flex h-full flex-col">
-      {/* The Agents root is a Tab host: the scope strip is the header's own
-          tabs slot and the scope description its subtitle, so the section
-          has one header rather than a hero plus the route's own bar. */}
+    <div className="settings-page agents-admin-home flex h-full flex-col">
+      {/* Whose agents are listed is a scope, chosen in the same labelled
+          dropdown every Admin page uses for its audience; the scope's
+          description is the header's subtitle. */}
       <ScreenHeader
         actions={[{
           icon: 'plus',
@@ -86,13 +87,6 @@ export const AgentsList = () => {
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
-        }, {
-          // The other way to get an agent: one somebody already taught its job.
-          icon: 'agentStore',
-          id: 'agent-store',
-          label: storeT('doorway.store'),
-          onSelect: () => void navigate(AGENT_STORE_PATH),
-          priority: 60,
         }]}
         subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
@@ -100,36 +94,40 @@ export const AgentsList = () => {
           </p>
         }
         tabs={
-          <TabBar
-            ariaLabel={t('list.tabs.ariaLabel')}
-            items={AGENT_LIST_TABS.map((tab) => ({
-              label: tabCopy(tab).label,
-              value: tab,
-            }))}
-            onChange={setActiveTab}
-            value={activeTab}
-          />
+          <div className="admin-screen-navigation admin-screen-navigation-scope">
+            <ScopeSelect
+              label={shellT('adminNav.adminNavigation.scopeLabel')}
+              onChange={setActiveTab}
+              options={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
+              value={activeTab}
+            />
+          </div>
         }
         title={t('list.title')}
       />
 
       <div
-        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <AgentsTable
-          agents={list.items}
-          emptyMessage={tabCopy(activeTab).empty}
-          isLoading={isPending}
-          onDelete={(agent) => {
-            setDeleteError(null)
-            setPendingDelete(agent)
-          }}
-          onMessage={openConversation}
-          onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
-          token={token}
-        />
+        <div className="settings-panel-content">
+          <AgentsTable
+            agents={list.items}
+            emptyMessage={tabCopy(activeTab).empty}
+            isLoading={isPending}
+            onDelete={(agent) => {
+              setDeleteError(null)
+              setPendingDelete(agent)
+            }}
+            onMessage={openConversation}
+            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
+            token={token}
+          />
+          <div className="mt-8">
+            <SectionLinks pathname="/admin/agents" />
+          </div>
+        </div>
       </div>
 
       <ConfirmDialog

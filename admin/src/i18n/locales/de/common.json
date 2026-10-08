@@ -94,7 +94,8 @@
     "remove": "Entfernen",
     "fileHint": "PNG oder JPG. Quadratische Bilder eignen sich am besten.",
     "removeBody": "Dieses Foto wird entfernt.",
-    "removeTitle": "Foto entfernen?"
+    "removeTitle": "Foto entfernen?",
+    "currentPhoto": "Aktuelles Foto"
   },
   "close": "Schließen",
   "closeNamed": "{{name}} schließen",

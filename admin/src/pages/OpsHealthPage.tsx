@@ -1,13 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../providers/useContentMutation'
 import { useTranslation } from 'react-i18next'
+import { Icon } from '../components/primitives/icons'
 import { Pill, type PillTone } from '../components/primitives/Pill'
-import { SectionLabel } from '../components/primitives/SectionLabel'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { SuperAdminGate, useIsSuperAdmin } from '../components/shared/SuperAdminGate'
 import { StatGrid, StatTile } from '../components/shared/StatTile'
+import { PageBody, Section } from '../components/shared/PageBody'
 import { opsHealthKeys } from '../lib/query-keys'
 import { useApiClient } from '../providers/ApiClientProvider'
 
@@ -92,27 +92,25 @@ export const OpsHealthPage = () => {
 
   const worker = data?.worker
   const heartbeat = worker?.heartbeatAgeSeconds
-  const headerActions: PageHeaderAction[] = [
-    {
-      disabled: refresh.isPending,
-      id: 'refresh',
-      label: t('health.refresh'),
-      onSelect: () => refresh.mutate(),
-      priority: 100,
-    },
-  ]
 
   return (
     <section className="flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
           not a screen of its own, so Back never disappears with it
           (docs/navigation/deep-links-and-headers.md §9). */}
-      <ScreenHeader actions={headerActions} eyebrow={t('rootPages.advanced')} title={t('health.title')} />
+      <ScreenHeader eyebrow={t('rootPages.advanced')} title={t('health.title')} />
       <SuperAdminGate>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">
-          <p className="mb-4 text-xs text-[color:var(--tx3)]">
-            {t('health.description')}
-          </p>
+        <PageBody className="gap-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-[color:var(--tx2)]">
+              {t('health.description')}
+            </p>
+            <button className="admin-button admin-button-secondary admin-button-compact"
+              disabled={refresh.isPending} onClick={() => refresh.mutate()} type="button">
+              <Icon name="refresh" size="sm" />
+              {t('health.refresh')}
+            </button>
+          </div>
 
           <QueryState
             errorLabel={t('health.loadFailed')}
@@ -121,8 +119,9 @@ export const OpsHealthPage = () => {
           >
             {() => (
               <>
-                <SectionLabel>{t('health.worker')}</SectionLabel>
-                <StatGrid className="mt-2 sm:grid-cols-3">
+                <div className="grid gap-8">
+                <Section title={t('health.worker')}>
+                <StatGrid className="sm:grid-cols-3">
                   <StatTile
                     label={t('health.status')}
                     value={
@@ -134,9 +133,10 @@ export const OpsHealthPage = () => {
                   <StatTile label={t('health.activeRunners')} value={worker?.activeRunners ?? 0} />
                   <StatTile label={t('health.lastHeartbeat')} value={heartbeat == null ? '—' : t('health.seconds', { count: heartbeat })} />
                 </StatGrid>
+                </Section>
 
-                <SectionLabel className="mt-5">{t('health.queue')}</SectionLabel>
-                <StatGrid className="mt-2 sm:grid-cols-4">
+                <Section title={t('health.queue')}>
+                <StatGrid className="sm:grid-cols-4">
                   <StatTile label={t('health.pending')} value={data?.queue.pending ?? 0} />
                   <StatTile label={t('health.processing')} value={data?.queue.processing ?? 0} />
                   <StatTile label={t('health.done')} value={data?.queue.done ?? 0} />
@@ -146,11 +146,10 @@ export const OpsHealthPage = () => {
                     value={data?.queue.dead ?? 0}
                   />
                 </StatGrid>
+                </Section>
 
-                <SectionLabel className="mt-5">
-                  {t('health.deadJobs', { count: data?.deadJobs.length ?? 0 })}
-                </SectionLabel>
-                <div className="mt-2 grid gap-2">
+                <Section title={t('health.deadJobs', { count: data?.deadJobs.length ?? 0 })}>
+                <div className="grid gap-2">
                   {(data?.deadJobs ?? []).map((job) => (
                     <div key={job.id} className="admin-card p-3">
                       <div className="flex items-center justify-between gap-2">
@@ -170,11 +169,10 @@ export const OpsHealthPage = () => {
                     <div className="py-6 text-center text-[color:var(--tx3)]">{t('health.noDeadJobs')}</div>
                   )}
                 </div>
+                </Section>
 
-                <SectionLabel className="mt-5">
-                  {t('health.deadMessages', { count: data?.deadLetters.count ?? 0 })}
-                </SectionLabel>
-                <div className="mt-2 grid gap-2">
+                <Section title={t('health.deadMessages', { count: data?.deadLetters.count ?? 0 })}>
+                <div className="grid gap-2">
                   {(data?.deadLetters.recent ?? []).map((message) => (
                     <div key={message.id} className="admin-card flex items-center justify-between p-3">
                       <span className="text-sm text-[color:var(--tx)]">{message.subject ?? t('health.noSubject')}</span>
@@ -187,23 +185,21 @@ export const OpsHealthPage = () => {
                     <div className="py-6 text-center text-[color:var(--tx3)]">{t('health.noDeadMessages')}</div>
                   )}
                 </div>
+                </Section>
 
                 {/* Two limiter blocks, never merged into one grid: the first is
                     read from the shared counter rows and is true for every
                     replica, the second is this API process's own tally. A
                     reader who cannot tell them apart reads a fleet number as
                     one instance's share of it, or the reverse. */}
-                <SectionLabel className="mt-5">{t('health.rateLimitDeployment')}</SectionLabel>
-                <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                  {t('health.rateLimitDeploymentDescription')}
-                </p>
+                <Section description={t('health.rateLimitDeploymentDescription')} title={t('health.rateLimitDeployment')}>
                 {data?.rateLimit && !data.rateLimit.deploymentWide.available && (
-                  <div className="admin-card mt-2 p-3 text-sm text-[color:var(--tx2)]">
+                  <div className="admin-card p-3 text-sm text-[color:var(--tx2)]">
                     {t('health.rateLimitUnavailable')}
                   </div>
                 )}
                 {data?.rateLimit?.deploymentWide.available && (
-                  <div className="mt-2 grid gap-2">
+                  <div className="grid gap-2">
                     {data.rateLimit.deploymentWide.buckets.map((entry) => (
                       <div key={entry.bucket} className="admin-card flex items-center justify-between gap-2 p-3">
                         <span className="font-mono text-sm text-[color:var(--tx)]">{entry.bucket}</span>
@@ -223,12 +219,10 @@ export const OpsHealthPage = () => {
                     )}
                   </div>
                 )}
+                </Section>
 
-                <SectionLabel className="mt-5">{t('health.rateLimitInstance')}</SectionLabel>
-                <p className="mt-1 text-xs text-[color:var(--tx3)]">
-                  {t('health.rateLimitInstanceDescription')}
-                </p>
-                <StatGrid className="mt-2 sm:grid-cols-3">
+                <Section description={t('health.rateLimitInstanceDescription')} title={t('health.rateLimitInstance')}>
+                <StatGrid className="sm:grid-cols-3">
                   <StatTile label={t('health.checks')} value={data?.rateLimit?.thisInstance.checks ?? 0} />
                   <StatTile label={t('health.limited')} value={data?.rateLimit?.thisInstance.limited ?? 0} />
                   <StatTile
@@ -237,10 +231,12 @@ export const OpsHealthPage = () => {
                     value={data?.rateLimit?.thisInstance.storeErrors ?? 0}
                   />
                 </StatGrid>
+                </Section>
+                </div>
               </>
             )}
           </QueryState>
-        </div>
+        </PageBody>
       </SuperAdminGate>
     </section>
   )

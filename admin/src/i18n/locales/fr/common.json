@@ -94,7 +94,8 @@
     "remove": "Supprimer",
     "fileHint": "PNG ou JPG. Les images carrées donnent les meilleurs résultats.",
     "removeBody": "Cette photo sera supprimée.",
-    "removeTitle": "Supprimer la photo ?"
+    "removeTitle": "Supprimer la photo ?",
+    "currentPhoto": "Photo actuelle"
   },
   "close": "Fermer",
   "closeNamed": "Fermer {{name}}",

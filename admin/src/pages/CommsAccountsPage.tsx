@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useAdminContentFrame } from '../components/shared/AdminContentFrame'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
@@ -17,6 +18,7 @@ import { ChannelList } from './comms/ChannelList'
  * wherever the list is on screen.
  */
 export const CommsAccountsPage = () => {
+  const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('comms')
   const { id } = useParams<{ id: string }>()
   const layout = useNavigationLayout()
@@ -35,11 +37,19 @@ export const CommsAccountsPage = () => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <ScreenHeader actions={actions} title={t('accounts.title')} />
-      <div className="flex min-h-0 flex-1">
-        {showList ? <ChannelList selectedId={id} /> : null}
-        {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' ? (
-          <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('accounts.select')}</div>
-        ) : null}
+      {/* The list and the open channel are one framed object in the page's
+          column, like every other list here; the section's other pages are
+          link rows under it rather than inside the list. */}
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0">
+        <div className="admin-content-page-stack grid gap-8">
+          <div className="record-list-frame flex min-h-[26rem]">
+            {showList ? <ChannelList selectedId={id} /> : null}
+            {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' ? (
+              <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('accounts.select')}</div>
+            ) : null}
+          </div>
+          {showList ? <SectionLinks /> : null}
+        </div>
       </div>
       <AddChannelDialog
         availableMailboxes={endpoints.data?.availableMailboxes ?? []}

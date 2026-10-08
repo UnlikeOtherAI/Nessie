@@ -164,7 +164,7 @@ const AddComputerFlow = ({
             {refusal ? <FormError>{t(`add.refusal.${refusal}`)}</FormError> : null}
             {showInstall ? (
               <div className="grid gap-4">
-                <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                <div className="grid gap-3 sm:grid-cols-2">
                   <MacDownloadTile compact target={manifest.macos} />
                   <WindowsDownloadTile compact target={manifest.windows} />
                 </div>
