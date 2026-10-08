@@ -382,3 +382,8 @@ to its actual saving agent before the 25-row limit/offset. The saving agent is n
 copied into a trusted metadata field. Review and keyed recall share this bounded
 selection and revalidate every loaded record's current original source authority;
 newer same-person records saved by other agents cannot hide this agent's records.
+
+The personal-home recall exception requires an explicit selected tenant team
+that agrees with the admitted run's physical room team. Membership in both teams
+or a missing selection cannot substitute for this agreement. The general durable
+run-team resolver and ordinary shared-room recall remain unchanged.

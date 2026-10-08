@@ -23,7 +23,8 @@ const fixture = async (body: (f: LocalMemoryFixture, prisma: PrismaClient, pool:
 }
 
 const recall = (f: LocalMemoryFixture, prisma: PrismaClient, pool: Pool, input: {
-  interactive?: boolean; userId?: string; teamId?: string; context?: Partial<RunContext>; options?: RecallMemoriesOptions
+  interactive?: boolean; userId?: string; teamId?: string; omitSelectedTeam?: boolean;
+  context?: Partial<RunContext>; options?: RecallMemoriesOptions
 } = {}) => {
   const context = { agent: { ...f.agent, agentKind: 'shared', systemSlug: null },
     channel: { ...f.channel, owningTeamId: f.a.id, systemChannelType: null },
@@ -31,7 +32,8 @@ const recall = (f: LocalMemoryFixture, prisma: PrismaClient, pool: Pool, input: 
     consumedSources: createConsumedSourceSink(), boundAgentIds: [f.agent.id],
     run: f.run, task: { id: randomUUID() }, ...input.context } as unknown as RunContext
   const actor = f.actor(input.teamId, input.userId)
-  const payload = { actorContext: { ...actor, actionContext: { ...actor.actionContext, effectiveUserId: input.userId ?? f.user.id } },
+  const payload = { actorContext: { ...actor,
+    tenant: { ...actor.tenant, ...(input.omitSelectedTeam ? { teamId: undefined } : {}) }, actionContext: { ...actor.actionContext, effectiveUserId: input.userId ?? f.user.id } },
     interactive: input.interactive ?? true, messageId: f.message.id }
   const deps = { prisma, learnedMemory: null,
     searchConfig: { pool, modelClient: { embed: async () => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)],
@@ -65,7 +67,7 @@ dbTest('unrelated fresh owner-home turn recalls explicit preference while learni
 dbTest('keyed preference recall excludes background, foreign/sibling-team, delegated, shared and protected-write runs', () => fixture(async (f, prisma, pool) => {
   await f.save()
   for (const input of [
-    { interactive: false }, { userId: f.other.id }, { teamId: f.b.id },
+    { interactive: false }, { userId: f.other.id }, { teamId: f.b.id }, { omitSelectedTeam: true },
     { context: { run: { ...f.run, delegationInvocationId: randomUUID() } } as Partial<RunContext> },
     { options: { holdsProjectWriteTools: true } },
     { options: { privateTodoScope: { principalUserId: f.user.id, homeChannelId: f.channel.id } } },

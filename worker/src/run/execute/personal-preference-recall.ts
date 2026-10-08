@@ -1,4 +1,4 @@
-import { channelInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, isSelectedTeam } from '@nessie/db'
 import { findExplicitPersonalThoughtCandidates, resolveExplicitPersonalThoughtAuthority, originalHumanAuthorId,
   type LiveEntitlements } from '@nessie/runtime'
 import { resolveAccessibleScopes, type SearchResult, type ThoughtDisclosureLineage } from '@nessie/memory'
@@ -16,8 +16,9 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
   entitlements?: LiveEntitlements) => {
   const actor = payload.actorContext
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
-  const teamId = resolveRunTeamId({ actorContext: actor, channel: context.channel })
-  if (!userId || !teamId || payload.interactive !== true || !payload.messageId || context.run.delegationInvocationId
+  const teamId = actor.tenant.teamId
+  if (!userId || !isSelectedTeam(teamId)
+    || teamId !== resolveRunTeamId({ actorContext: actor, channel: context.channel }) || payload.interactive !== true || !payload.messageId || context.run.delegationInvocationId
     || context.agent.agentKind === 'personal_assistant' || context.agent.systemManaged || context.agent.systemSlug
     || entitlements?.kind === 'denied' || actor.actionContext.effectiveUserId
       && actor.actionContext.effectiveUserId !== userId) return null
@@ -34,7 +35,8 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
   const sharedKey = sharedAgentDmKey({ agentId: context.agent.id, organizationId: context.channel.organizationId,
     teamId, userId })
   const privateKey = context.agent.ownerUserId === userId && context.agent.visibility === 'private'
-    ? privateAgentHomeKey({ agentId: context.agent.id, organizationId: context.channel.organizationId, ownerUserId: userId }) : null
+    ? privateAgentHomeKey({ agentId: context.agent.id,
+      organizationId: context.channel.organizationId, ownerUserId: userId }) : null
   if (channel.dmKey !== sharedKey && channel.dmKey !== privateKey) return null
   return { agentId: context.agent.id, organizationId: context.channel.organizationId, teamId, userId }
 }
