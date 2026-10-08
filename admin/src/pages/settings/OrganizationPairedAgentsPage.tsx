@@ -7,7 +7,8 @@ import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { SettingsPanel, type SettingsTabHostProps } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { Switch } from '../../components/primitives/Switch'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { OrganizationAdministrationGate } from './OrganizationAdministrationGate'
 import {
   useOrgAgentAccessCredentials,
@@ -68,33 +69,24 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
   }, [page, pageSize])
 
   // Whether pairing is allowed at all is a standing rule, not an action you
-  // fire, so it is the header's toggle rather than a checkbox in a card above
-  // the list it governs.
-  const actions: PageHeaderAction[] = [{
-    checked: allowed,
-    disabled: writeSetting.isPending,
-    id: 'allow-pairing',
-    kind: 'toggle',
-    label: t('pairedAgents.allowPairing'),
-    onChange: (checked) => {
-      setActionError(null)
-      writeSetting.mutate({
-        key: SETTING_KEYS.agentPairing,
-        // Locked whenever the organisation says no: an organisation-level
-        // "off" that a team or a person could override is not an answer.
-        locked: !checked,
-        scope: 'organization',
-        value: { allowed: checked },
-      }, {
-        onError: () => setActionError(t('pairedAgents.saveFailed')),
-      })
-    },
-    priority: 100,
-  }]
+  // fire, so it is a switch in the body above the list it governs — the
+  // header keeps only a page's way to add something.
+  const setAllowed = (checked: boolean) => {
+    setActionError(null)
+    writeSetting.mutate({
+      key: SETTING_KEYS.agentPairing,
+      // Locked whenever the organisation says no: an organisation-level
+      // "off" that a team or a person could override is not an answer.
+      locked: !checked,
+      scope: 'organization',
+      value: { allowed: checked },
+    }, {
+      onError: () => setActionError(t('pairedAgents.saveFailed')),
+    })
+  }
 
   return (
     <SettingsPanel
-      actions={actions}
       eyebrow={t('organization.organisation')}
       host={host}
       footer={
@@ -114,15 +106,24 @@ const OrganizationPairedAgentsBody = ({ host }: { host?: SettingsTabHostProps })
       }
       subtitle={
         <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-          {t('pairedAgents.organizationIntro')}{' '}
-          {allowed
-            ? t('pairedAgents.organizationPairingAllowed')
-            : t('pairedAgents.organizationPairingUnavailable')}
+          {t('pairedAgents.organizationIntro')}
         </p>
       }
       title={t('pairedAgents.orgListTitle')}
     >
       <div className="grid gap-3">
+        <SettingsGroup title={t('pairedAgents.title')}>
+          <SettingsRow
+            description={<span id="allow-pairing-state">{allowed
+              ? t('pairedAgents.organizationPairingAllowed')
+              : t('pairedAgents.organizationPairingUnavailable')}</span>}
+            layout="compact-action"
+            title={t('pairedAgents.allowPairing')}
+          >
+            <Switch checked={allowed} describedBy="allow-pairing-state" disabled={writeSetting.isPending}
+              label={t('pairedAgents.allowPairing')} onChange={setAllowed} />
+          </SettingsRow>
+        </SettingsGroup>
         <FormError>{actionError}</FormError>
 
         <PairedAgentsTable

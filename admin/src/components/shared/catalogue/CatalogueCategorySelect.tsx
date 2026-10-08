@@ -1,4 +1,3 @@
-import { Icon } from '../../primitives/icons'
 
 /** The select's value for "no category narrowing" — never a real category. */
 export const ALL_CATEGORIES_VALUE = '__all__'
@@ -38,18 +37,10 @@ export const CatalogueCategorySelect = <TCategory extends string>({
   options,
   testIdPrefix,
 }: CatalogueCategorySelectProps<TCategory>) => (
-  <div className="relative w-full text-sm lg:w-auto" data-testid={`${testIdPrefix}-category-select-wrap`}>
-    <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[color:var(--tx3)]">
-      <Icon name="chevronDown" size="xs" />
-    </span>
+  <div className="w-full lg:w-auto lg:min-w-[12rem]" data-testid={`${testIdPrefix}-category-select-wrap`}>
     <select
       aria-label={ariaLabel}
-      className={[
-        'h-9 w-full appearance-none rounded-[var(--radius-md)] border border-[color:var(--sep)]',
-        'bg-[color:var(--panel)] pl-3 pr-9 text-[color:var(--tx)]',
-        'focus:border-[color:var(--accent)] focus:outline-none focus:ring-2',
-        'focus:ring-[color:var(--accent-soft)] lg:w-auto lg:min-w-[12rem]',
-      ].join(' ')}
+      className="admin-input"
       data-testid={`${testIdPrefix}-category-select`}
       onChange={(event) => {
         const value = event.target.value

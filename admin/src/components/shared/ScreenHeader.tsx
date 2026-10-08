@@ -126,6 +126,7 @@ export const ScreenHeader = ({
   const pathname = location.pathname
   const adminFrame = useAdminContentFrame()
   const ownsAdminDestination = adminFrame.owns(pathname)
+  const adminHome = adminFrame.useHome(pathname)
   const tabsContent = ownsAdminDestination && role === 'screen'
     ? <adminFrame.ScopeSwitch pageTabs={tabs} pathname={pathname} />
     : tabs
@@ -177,6 +178,13 @@ export const ScreenHeader = ({
         onBack={role === 'panel' || flowOwnsBack ? onBack : effectiveBack?.onBack ?? onBack}
       />
     )
+    : null
+
+  // A page reached from its home's link rows goes back to that home. On a
+  // phone the shell's own Back already leads out; beside the sidebar there is
+  // no other way back, because these pages are not in it.
+  const homeBack = !pageBack && !single && role === 'screen' && adminHome
+    ? <PhoneBackButton label={t('header.backFrom', { title })} onBack={() => navigate(adminHome.path)} />
     : null
 
   if (singleLayoutOnly && !single) return null
@@ -261,7 +269,7 @@ export const ScreenHeader = ({
       leading={root ? shell?.controls.team : role === 'panel' ? <>{pageBack}{leading}</> : (
         <>
           {single && flowOwnsBack && pageBack ? pageBack : <PhoneNavigationButton />}
-          {!single && pageBack ? pageBack : null}
+          {!single && pageBack ? pageBack : homeBack}
           {leading}
         </>
       )}

@@ -2,7 +2,6 @@ import { MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox } from '../../../primitives/Checkbox'
 import { Icon, type IconName } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
@@ -15,6 +14,7 @@ import { PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { SwitchRow } from '../../../shared/SwitchRow'
 import { ModelsHelpRail } from './ModelsHelpRail'
 import {
   choicesSentence,
@@ -236,19 +236,17 @@ export const ModelsHome = ({
 
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
-      <ScreenHeader title={pagesT('adminPages.models')} />
-      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
-        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
-            with the help icon at the strip's right end once the rail is closed. */}
-        <div className="mb-6 grid gap-3">
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            {team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
-          </p>
+      <ScreenHeader
+        subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
+        tabs={(
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">{scopeStrip}</div>
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
-        </div>
+        )}
+        title={pagesT('adminPages.models')}
+      />
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {notice}
 
@@ -288,7 +286,7 @@ export const ModelsHome = ({
               <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
               {ownComputers.standing === 'allowed' && !team ? (
                 <span className="mt-2 block">
-                  <Checkbox
+                  <SwitchRow
                     checked={ownComputers.lockedForTeams}
                     label={t('rows.ownComputers.lock')}
                     onChange={onOwnComputersLockChange}

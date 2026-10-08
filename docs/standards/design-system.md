@@ -617,6 +617,24 @@ rules.
   dropdown that changes it.
 - **A dialog's panel owns its 24px padding.** The body passed to `Dialog`
   carries layout classes only.
+  A modal that lays itself out (the document stream, the thought process,
+  the conversation composer) takes the same frame from `.admin-dialog-panel`.
+- **A dropdown on a surface with its own palette** — a chat card, the workflow
+  designer's settings panel — keeps that palette and adds `.admin-select`,
+  which is the shared chevron alone. A search field with a leading glyph is
+  `.admin-input.admin-input-search`.
+- **The header's action row is for the page's one "create" action** — New
+  agent, Add member, Add a key, Connect — and a form's Save. Anything else a
+  person can do on the page (Change password, Sign out, Refresh, Export, a
+  switch, a link to another page) sits in the body beside what it acts on.
+- **A single on/off setting is a `Switch`.** A checkbox is for picking items
+  out of a set — row selection, a multi-pick list, a checklist, a consent tick
+  in a submitted form — never for one setting that is on or off.
+- **A group's home is the page its sidebar entry is named for**, and its other
+  destinations are link rows under it. Each of those pages draws a Back to the
+  home in its header on a wide layout (`AdminContentFrame.useHome`), because
+  the sidebar does not list them. A body that follows an Admin header without
+  `PageBody` is still centred in the column by the stylesheet.
 
 ### List pagination and scroll ownership
 

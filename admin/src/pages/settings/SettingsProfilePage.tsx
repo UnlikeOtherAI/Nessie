@@ -7,7 +7,6 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useStatuses } from '../../facades/statuses/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -72,15 +71,6 @@ export const SettingsProfilePage = () => {
     <SettingsPanel
       eyebrow={t('security.yourSettings')}
       title={t('profile.title')}
-      actions={[
-        {
-          id: 'sign-out',
-          label: t('profile.signOut'),
-          onSelect: () => void logout().then((outcome) =>
-            navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true })),
-          priority: 100,
-        } satisfies PageHeaderAction,
-      ]}
     >
       {hasLoadError && (
         <Notice className="mb-4" role="alert" tone="danger">
@@ -109,6 +99,16 @@ export const SettingsProfilePage = () => {
           <SettingsRow layout="compact-action" title={t('profile.organisation')}>{organizationName}</SettingsRow>
           <SettingsRow layout="compact-action" title={t('profile.team')}>{teamName}</SettingsRow>
           <SettingsRow description={providerUrl} layout="compact-action" title={t('profile.provider')}>{providerName}</SettingsRow>
+          <SettingsRow layout="compact-action" title={t('profile.session')}>
+            <button
+              className="admin-button admin-button-secondary admin-button-compact"
+              onClick={() => void logout().then((outcome) =>
+                navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }))}
+              type="button"
+            >
+              {t('profile.signOut')}
+            </button>
+          </SettingsRow>
         </SettingsGroup>
       </div>
     </SettingsPanel>

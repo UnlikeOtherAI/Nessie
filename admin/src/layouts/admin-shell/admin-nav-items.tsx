@@ -213,21 +213,22 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     doorwayDescriptionKey: 'adminNav.adminNavigation.doorways.peopleDescription',
     items: [
       {
-        // What needs a decision, for the people who make them: the
-        // organisation's owners and admins, and anybody the sign-in provider
-        // says administers it. Admin still opens on Agents.
-        path: '/admin/overview',
-        label: 'Overview',
-        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
-          isOwner || isAdmin || canManageOrganization,
-        leading: { icon: 'checklist' },
-      },
-      {
         path: '/admin/people',
         label: 'People',
         visibleTo: ({ canManageOrganization, isAdmin, isOwner, isUoaSession }) =>
           isUoaSession || isOwner || isAdmin || canManageOrganization,
         leading: { icon: 'users' },
+      },
+      {
+        // What needs a decision, for the people who make them: the
+        // organisation's owners and admins, and anybody the sign-in provider
+        // says administers it. Admin still opens on Agents, and the People
+        // entry opens the roster it is named for; this is one row beneath it.
+        path: '/admin/overview',
+        label: 'Overview',
+        visibleTo: ({ canManageOrganization, isAdmin, isOwner }) =>
+          isOwner || isAdmin || canManageOrganization,
+        leading: { icon: 'checklist' },
       },
       { path: '/admin/teams', label: 'Teams', visibleTo: ownerOrAdmin, leading: { icon: 'team' } },
       {

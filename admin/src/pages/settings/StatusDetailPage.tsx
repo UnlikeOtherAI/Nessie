@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useActivateStatus, useCreateStatusSchedule, useDeleteStatus, useDeleteStatusSchedule, useStatuses, useUpdateStatus } from '../../facades/statuses/hooks'
 import { toFormErrors } from '../../facades/forms/form-errors'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
+import { Icon } from '../../components/primitives/icons'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { FormActions, FormError } from '../../components/shared/FormActions'
 import { Input } from '../../components/shared/FormControls'
@@ -19,9 +20,10 @@ import { groupStatusSchedules } from './statuses/status-presentation'
 /**
  * One status: what it is called and the schedules that turn it on.
  *
- * Reached by opening a row in the Status table. "Set active" and Delete are
- * the screen's own header actions rather than controls buried in the editor,
- * so what changes the world sits apart from what edits a draft.
+ * Reached by opening a row in the Status table. "Set active" and Delete sit
+ * in a group of their own under the editor — the header keeps only a page's
+ * way to add something — so what changes the world still sits apart from
+ * what edits a draft.
  *
  * A status can also store a response agent, its instructions and contact
  * rules. Nothing reads them yet — inbound messages are not routed by them —
@@ -107,28 +109,8 @@ export const StatusDetailPage = () => {
     void navigate(settingsPath('/settings/status'), { replace: true })
   }
 
-  const actions: PageHeaderAction[] = [
-    {
-      icon: 'trash',
-      id: 'delete-status',
-      label: deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus'),
-      onSelect: () => setConfirmingDelete(true),
-      priority: 10,
-    },
-    ...(status.activeNow
-      ? []
-      : [{
-        id: 'set-active',
-        label: t('statuses.setActive'),
-        onSelect: () => activateStatus.mutate(status.id),
-        primary: true,
-        priority: 100,
-      } satisfies PageHeaderAction]),
-  ]
-
   return (
     <SettingsPanel
-      actions={actions}
       backLabel={t('statuses.back')}
       eyebrow={t('statuses.title')}
       onBack={backToList}
@@ -166,6 +148,24 @@ export const StatusDetailPage = () => {
           deleteSchedule={deleteSchedule}
           selectedStatus={status}
         />
+
+        <SettingsGroup title={t('statuses.status')}>
+          {status.activeNow ? null : (
+            <SettingsRow layout="compact-action" title={t('statuses.notCurrentlyVisible')}>
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                onClick={() => activateStatus.mutate(status.id)} type="button">
+                {t('statuses.setActive')}
+              </button>
+            </SettingsRow>
+          )}
+          <SettingsRow layout="compact-action" title={status.label}>
+            <button className="admin-button admin-button-secondary admin-button-danger admin-button-compact"
+              onClick={() => setConfirmingDelete(true)} type="button">
+              <Icon name="trash" size="sm" />
+              {deleteStatus.isPending ? t('statuses.deleting') : t('statuses.deleteStatus')}
+            </button>
+          </SettingsRow>
+        </SettingsGroup>
       </div>
 
       <ConfirmDialog

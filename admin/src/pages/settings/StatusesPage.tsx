@@ -8,6 +8,7 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { FormError } from '../../components/shared/FormActions'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { createListPageStore } from '../../components/shared/list-page-state'
 import { CreateStatusDialog } from './statuses/CreateStatusDialog'
 import { StatusesTable } from './statuses/StatusesTable'
@@ -73,24 +74,22 @@ export const StatusesPage = () => {
     statusesListStore.save({ page, pageSize })
   }, [page, pageSize])
 
+  // Whichever status is showing now, on any page of the list: clearing it is
+  // an act on that status, so it sits beside it rather than in the header.
+  const activeStatus = statusRows.find((status) => status.activeNow || status.isActive)
+  const clearActive = () => {
+    setActionError(null)
+    clearActiveStatus.mutate(undefined, {
+      onError: (error) =>
+        setActionError(
+          error instanceof Error
+            ? error.message
+            : t('statuses.clearFailed'),
+        ),
+    })
+  }
+
   const actions: PageHeaderAction[] = [
-    {
-      disabled: clearActiveStatus.isPending,
-      id: 'clear-active',
-      label: t('statuses.clearActive'),
-      onSelect: () => {
-        setActionError(null)
-        clearActiveStatus.mutate(undefined, {
-          onError: (error) =>
-            setActionError(
-              error instanceof Error
-                ? error.message
-                : t('statuses.clearFailed'),
-            ),
-        })
-      },
-      priority: 40,
-    },
     {
       icon: 'plus',
       id: 'new-status',
@@ -134,6 +133,24 @@ export const StatusesPage = () => {
       title={t('statuses.title')}
     >
       <FormError className="mb-3">{actionError}</FormError>
+
+      {activeStatus ? (
+        <div className="mb-5">
+          <SettingsGroup title={t('statuses.active')}>
+            <SettingsRow layout="compact-action" title={(
+              <span className="flex min-w-0 items-center gap-2">
+                <span aria-hidden>{activeStatus.emoji || '◦'}</span>
+                <span className="break-words">{activeStatus.label}</span>
+              </span>
+            )}>
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                disabled={clearActiveStatus.isPending} onClick={clearActive} type="button">
+                {t('statuses.clearActive')}
+              </button>
+            </SettingsRow>
+          </SettingsGroup>
+        </div>
+      ) : null}
 
       <StatusesTable
         emptyMessage={t('statuses.empty')}

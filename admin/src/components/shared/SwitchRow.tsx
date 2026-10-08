@@ -1,30 +1,33 @@
-import { Switch } from '../../../primitives/Switch'
+import { Switch } from '../primitives/Switch'
 
-type DetailsSwitchRowProps = {
+type SwitchRowProps = {
   checked: boolean
   /** What turning it on does, said before anybody does it. */
-  description: string
+  description?: string
   disabled?: boolean
   label: string
   onChange: (checked: boolean) => void
 }
 
 /**
- * One on/off setting in a conversation's Details: its name and what it does,
- * then its `Switch` (the admin's rule: a switch turns one thing on or off, a
- * checkbox picks several from a set).
+ * One on/off setting outside a `SettingsRow` list — in a dialog, a form, a
+ * conversation's Details: its name and what it does, then its `Switch` at the
+ * row's end (the admin's rule: a switch turns one thing on or off, a checkbox
+ * picks several from a set).
  */
-export const DetailsSwitchRow = ({
+export const SwitchRow = ({
   checked,
   description,
   disabled = false,
   label,
   onChange,
-}: DetailsSwitchRowProps) => (
+}: SwitchRowProps) => (
   <div className="flex items-start justify-between gap-3">
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium text-[color:var(--tx)]">{label}</span>
-      <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{description}</span>
+      {description ? (
+        <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{description}</span>
+      ) : null}
     </span>
     {/* The switch keeps its own width: a long description must wrap, never
         squeeze the track until its knob sits outside it. */}
