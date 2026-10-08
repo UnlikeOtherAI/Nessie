@@ -10,6 +10,7 @@ import { inlineAttachmentPath } from '@nessie/schemas'
 import type { ResolvedIdentity } from './board-source-identity.js'
 import { sourceEventAuthorship } from './board-source-apply-events.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
+import { createLinearSourceAuthorityReader } from './linear-source-authority-snapshot.js'
 import { withSourceActivityTask } from './board-source-activity-authority.js'
 
 /**
@@ -206,6 +207,7 @@ export const applyInboundComments = async (
 
   const stored = await loadStoredAssetUrls(prisma, source.id, [...new Set(taskByIssue.values())])
 
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
   for (const comment of mirrored) {
     const taskId = taskByIssue.get(comment.issueExternalId) as string
     const body = rewriteProviderUrls(comment.body, stored.get(taskId) ?? [])
@@ -263,7 +265,7 @@ export const applyInboundComments = async (
           scope,
         })
         return true
-      })
+      }, readAuthority)
       if (changed) touched.add(taskId)
     } catch (cause) {
       if (!isUniqueViolation(cause)) throw cause
@@ -288,6 +290,7 @@ export const removeInboundComments = async (
     where: { sourceId: source.id, externalId: { in: [...externalIds] }, deletedAt: null },
     select: { id: true, taskId: true },
   })
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
   for (const row of rows) {
     const changed = await withSourceActivityTask(prisma, source, row.taskId, async (tx, scope) => {
       const result = await tx.taskComment.updateMany({ where: { id: row.id, deletedAt: null },
@@ -296,7 +299,7 @@ export const removeInboundComments = async (
       await recordTaskEvent(tx, { taskId: row.taskId, scope, eventType: 'comment_deleted',
         payload: { by: sourceActor(source.id), commentId: row.id, bySourceId: source.id } })
       return true
-    })
+    }, readAuthority)
     if (changed) touched.add(row.taskId)
   }
   return touched
