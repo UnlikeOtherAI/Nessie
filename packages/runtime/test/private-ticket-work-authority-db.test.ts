@@ -23,7 +23,7 @@ databaseTest('private work derives board scope, admits only durable live lineage
   await prisma.teamMember.create({ data: { teamId: team.id, userId: user.id } })
   const project = await prisma.project.create({ data: { organizationId: org.id, teamId: team.id, name: 'Dev' } })
   await prisma.projectMember.create({ data: { projectId: project.id, userId: user.id, role: 'member' } })
-  const board = await prisma.board.create({ data: { organizationId: org.id, projectId: project.id, name: 'Dev' } })
+  const board = await prisma.board.create({ data: { organizationId: org.id, projectId: project.id, name: 'Dev', position: 0 } })
   const agent = await prisma.agent.create({ data: { name: 'Private', visibility: 'private',
     organizationId: org.id, teamId: team.id, ownerUserId: user.id } })
   const channel = await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id,
@@ -48,7 +48,8 @@ databaseTest('private work derives board scope, admits only durable live lineage
   assert.equal(allowed?.projectId, project.id)
   assert.equal(allowed?.channelId, channel.id)
   assert.notEqual(allowed?.projectId, homeProject.id)
-  assert.equal(await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: randomUUID() }, { uoaConfigured: false }), null)
+  assert.equal(await resolvePrivateTicketWorkAuthority(prisma,
+    { ...input, taskId: randomUUID() }, { uoaConfigured: false }), null)
   await prisma.run.update({ where: { id: run.id }, data: { ticketWorkId: null } })
   assert.equal(await resolve(), null)
   await prisma.run.update({ where: { id: run.id }, data: { ticketWorkId: work.id } })
@@ -58,10 +59,12 @@ databaseTest('private work derives board scope, admits only durable live lineage
   await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: false } })
   assert.equal(await resolve(), null)
   await prisma.agentTrigger.update({ where: { id: trigger.id }, data: { enabled: true } })
-  await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
+  await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
     data: { deactivatedAt: new Date() } })
   assert.equal(await resolve(), null)
-  await prisma.organizationMember.update({ where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
+  await prisma.organizationMember.update({
+    where: { organizationId_userId: { organizationId: org.id, userId: user.id } },
     data: { deactivatedAt: null } })
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, input, { uoaConfigured: true, settings: null }), null)
   await prisma.agentTicketWork.update({ where: { id: work.id }, data: { status: 'cancelled' } })
