@@ -28,7 +28,9 @@ They run locally on request, never in GitHub Actions; the rules are in
   cover organisation businesses and numbers, team agent assignment and SMS in
   the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`
   on the worktree's fixed ports, then run
-  `pnpm --filter @nessie/admin test:e2e:clients-sms` headlessly. This serves the
+  `pnpm --filter @nessie/admin test:e2e:clients-sms` headlessly. The focused
+  `test:e2e:clients-sms-providers` command checks the existing email and Meta
+  reader/composer at desktop and phone sizes. This serves the
   real Admin with an isolated HTTP mock, never a standalone product template.
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).
