@@ -196,6 +196,17 @@ write was verified; no further blind login retry was made. Evidence is
 `dataparrot-fresh-retry-provider-error.png` and
 `dataparrot-nessie-failed-card.png` in the external artifact directory.
 
+The authenticated Data Parrot dashboard independently showed onboarding with
+HubSpot still unconnected. Its Connect flow reached HubSpot sign-in. The
+authorization request contains required CRM read scopes plus optional contact,
+deal and schema write scopes. No HubSpot login or consent was completed, no
+scope was granted, and no URL containing transient authorization state was
+retained. The dashboard and remaining sign-in prerequisite are archived as
+`dataparrot-hubspot-not-connected.png` and
+`dataparrot-hubspot-signin-prerequisite.png`. Connecting this separate service
+would also sync CRM data into Data Parrot; it is not merely retrying Nessie's
+already successful token exchange.
+
 ## Durable evidence
 
 Sanitized run receipts are retained in the root's owned
