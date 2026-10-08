@@ -251,6 +251,7 @@ export const AppConnectDialog = ({
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}
               onDismiss={connect.dismiss}
+              onFollowAuthorization={connect.followAuthorizationLink}
               onReopenAuthorization={connect.reopenAuthorization}
               onRetry={connect.retry}
               state={connect.state}
