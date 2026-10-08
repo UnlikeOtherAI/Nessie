@@ -1,0 +1,117 @@
+# Clients SMS: implementation handoff
+
+Status: implementation authorised after the mock Admin interface review.
+
+The user explicitly requested Sol orchestration for the real implementation.
+The reviewed interface and its semantics are the starting point, not a separate
+product to replace. Sources, limits and test cases are maintained in:
+
+- [Provider contract](../testing/clients-sms-provider-contract.md)
+- [UI evaluation](../testing/clients-sms-ui-evaluation.md)
+- [Executed UI review](../testing/clients-sms-review-record.md)
+
+## Product boundaries
+
+Organisation Admin has Phone numbers, with Numbers and Applications. There is
+no Our businesses page. The Add number modal asks country first, then selects
+or confirms the legal business. A sole business is selected automatically;
+no business starts its details in the application. A matching applicable
+approval goes to inventory. Existing pending/draft applications resume, rather
+than duplicate. Evidence lives in applications, with compatible same-business
+document reuse. A country approval is not approval in every country.
+
+The organisation allocates the number to a team. The selected team assigns its
+responsible agent. Existing Clients channels, readers, composers, takeover and
+agent-reply controls carry SMS. Team history stays private after reallocation.
+Legal-business evidence is product data; UOA retains sole authority over human
+identity, organisation/team membership and hierarchy. Do not persist a second
+SSO profile or hierarchy.
+
+Only SMS-capable mobile numbers are offered. No local/landline, toll-free,
+alphanumeric or other sender substitution. Country inventory, business
+eligibility, regulatory approval, acquisition and messaging readiness are
+separate facts. All provider behaviour must be checked against current official
+Twilio documentation, with the source ledger updated alongside code.
+
+## Production work
+
+1. Establish the shared domain contracts and durable organisation-owned legal
+   business/application/document/number state. Refactor the mock-only Admin DTOs
+   onto shared schemas where the API and UI both use them. Use existing storage,
+   secret protection, authorization, audit and migration standards. Protect
+   document bytes, validate type/size and evidence ownership, and keep durable
+   storage outside disposable checkouts.
+2. Implement an injected Twilio adapter for requirements and document types,
+   end users, supporting documents, bundles, evaluation, submission, status
+   refresh/callback reconciliation, mobile inventory and final pricing quotes.
+   Build metadata-driven forms from verified requirements; mock country tables
+   must not become the production regulatory authority.
+3. Acquire and release exact numbers through durable operations. Enforce
+   current eligibility and quote acceptance, permission checks and concurrency.
+   Repeated requests and uncertain provider outcomes must not cause duplicate
+   purchases, substitute numbers or falsely report release. Configure routing
+   and service membership separately so failed setup can resume without buying
+   again. Scope service-level settings explicitly to their affected numbers.
+4. Implement team allocation and responsible-agent management using existing
+   Clients endpoint/agent authority. Reallocation clears the old responsibility
+   and automatic replies, fences in-flight sends and preserves old-team history.
+5. Integrate inbound SMS, delivery status and outbound human/agent replies into
+   the existing Clients store and send lifecycle. Authenticate callbacks before
+   enqueueing; deduplicate deliveries; enforce number/account ownership,
+   selected-team access, opt-out, destination permission, readiness, pause,
+   takeover, grantor freshness and existing agent limits. Uncertain sends are
+   reconciled, never blindly retried. Use structured provider codes, not text
+   matching of customer intent.
+6. Wire the reviewed UI to real endpoints, with capability/configuration gates,
+   meaningful unavailable/pending/failure states and all seven locales. Keep
+   mock data isolated in its existing review harness. Do not add billing pages,
+   business pages, a parallel inbox or cross-section shortcuts.
+
+## Pricing and external verification
+
+Customers see final prices only: the monthly charge for each number, SMS rates
+and their actual currency. Provider cost and the internal commercial formula in
+the provider contract never appear in browser payloads, translations, markup,
+help copy or customer error details. Number prices vary by numbering country;
+SMS prices vary by destination/carrier and applicable direction/type. Provider
+credentials and pricing calculations remain server-side. Currency conversion
+must use an established verified policy, never an assumed 1:1 rate.
+
+For now the UI contains the individual-monthly-charge notice and sample final
+quotes. The user deferred tariff administration and payment collection; do not
+invent a new subscription/billing workflow. Implement verified provider price
+retrieval and the agreed internal final-quote calculation as part of the real
+adapter, preserving decimal precision and quote changes requiring confirmation.
+
+A generic mobile-number QR/hosted identity API is not verified. The current QR is
+explicitly a mock. Offer a live handoff only when the provider adapter can return
+a documented supported capability for that programme/account. Do not invent an
+endpoint, scrape Console QR codes or trust browser completion as approval.
+Geo-permission and Advanced Opt-Out Console-only controls retain their honest
+disposition. Out-of-scope Twilio products remain as listed in the provider
+contract; "all settings" does not justify fake controls.
+
+## Completion evidence
+
+Use the current Clients/Meta architecture as the integration model; do not bolt
+on a second messages store. Read the routed architecture, team, org-admin,
+provider, Clients agent, build/migration and testing standards before editing.
+Tests must exercise production services with an injected provider transport,
+not only the mock UI server. Cover cross-org/team refusal, incompatible evidence,
+stale revisions/quotes, duplicated and invalid callbacks, purchase/send timeout,
+release failure, opt-out, takeover and responsibility changes. Prove existing
+email/Meta send/read paths still work. Record exact coverage; unexecuted entries
+in the broad evaluation are not passed by implication.
+
+Build and test on Minis, in the implementer's own checkout. Run package tests
+through Turbo with DATABASE_URL exported, bounded concurrency and isolated test
+data. Rebuild the worker when it changes. Preserve the root's running mock
+preview on API 5494/Admin 5495; choose another fixed free pair if needed. Run
+headless rendered flows at 1280 and 390 px against real API/domain code with a
+mock provider transport. No live phone purchase, messages, releases or real
+identity-document submission are authorised as test operations.
+
+The orchestrator reviews and integrates scoped pushed commits, audits the full
+brief and verification, then opens one final PR. Required checks must pass
+before merge. External entitlement/credential limitations must be explicit;
+they cannot justify simulated success in production.
