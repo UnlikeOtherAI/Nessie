@@ -30,7 +30,10 @@ export const readFrozenPublicationFile = async (
 ): Promise<Buffer> => {
   const opened = await files.openStream(file.attachmentId, organizationId)
   if (!opened || opened.attachment.executorCommandId || opened.attachment.uploaderId
-    || opened.attachment.mime !== file.mime || opened.attachment.filename !== file.filename) throw ticketPublicationRefused()
+    || opened.attachment.mime !== file.mime || opened.attachment.filename !== file.filename) {
+    opened?.stream.destroy()
+    throw ticketPublicationRefused()
+  }
   const bytes = await readPublicationImage(opened.stream)
   if (bytes.length !== file.sizeBytes || sniffExecutorImageMimeType(bytes) !== file.mime
     || createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw ticketPublicationRefused()
