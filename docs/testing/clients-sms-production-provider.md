@@ -253,3 +253,5 @@ Outbound admission refuses an empty local destination allowlist and passes the
 exact allowed countries to the injected verified destination/rating boundary;
 that boundary must establish destination/carrier scope without phone-prefix
 guesses. No default admission is supplied while its supported authority is absent.
+
+The authenticated API fixture issues both access and live refresh sessions through the production issuers. The webhook prototype-field case verifies the original signed field and rejects tampering before receipt persistence; arbitrary JSON object keys are not used as a persistence contract.

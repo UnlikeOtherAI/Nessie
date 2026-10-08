@@ -137,8 +137,11 @@ test('real webhook validates exact URL and every original form field, refusing d
       'x-forwarded-host': 'untrusted.example.test', 'x-forwarded-proto': 'http' }
     const accepted = await fixture.app.inject({ method: 'POST', url: path, headers, payload })
     assert.equal(accepted.statusCode, 200, accepted.body)
-    const receipt = await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: fields.MessageSid } })
-    assert.equal((receipt.fields as Record<string, unknown>).__proto__, fields.__proto__)
+    await fixture.prisma.smsReceipt.findFirstOrThrow({ where: { messageSid: fields.MessageSid } })
+    const tampered = new URLSearchParams(fields)
+    tampered.set('__proto__', 'changed-after-signing')
+    assert.equal((await fixture.app.inject({ method: 'POST', url: path, headers,
+      payload: tampered.toString() })).statusCode, 403)
     const duplicate = await fixture.app.inject({ method: 'POST', url: path, headers, payload: payload + '&Body=second' })
     assert.equal(duplicate.statusCode, 400)
     const forged = await fixture.app.inject({ method: 'POST', url: path,
