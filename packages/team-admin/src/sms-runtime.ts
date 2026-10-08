@@ -19,6 +19,8 @@ export const resolveCommsSmsRuntime = (input: {
   verifySenderReadiness?: SmsDomainDeps['verifySenderReadiness']
   authorizeOutbound?: SmsDomainDeps['authorizeOutbound']
   verifyDestinationReadiness?: SmsDomainDeps['verifyDestinationReadiness']
+  attachNumberBilling?: SmsDomainDeps['attachNumberBilling']
+  endNumberBilling?: SmsDomainDeps['endNumberBilling']
 }): CommsSmsRuntime | null => {
   const values = { accountSid: input.env.TWILIO_ACCOUNT_SID, apiKeySid: input.env.TWILIO_API_KEY_SID,
     apiKeySecret: input.env.TWILIO_API_KEY_SECRET, webhookAuthToken: input.env.TWILIO_AUTH_TOKEN,
@@ -40,6 +42,8 @@ export const resolveCommsSmsRuntime = (input: {
     verifySenderReadiness: input.verifySenderReadiness ?? documentedSmsSenderReadiness(input.prisma, provider),
     authorizeOutbound: input.authorizeOutbound,
     verifyDestinationReadiness: input.verifyDestinationReadiness,
+    attachNumberBilling: input.attachNumberBilling,
+    endNumberBilling: input.endNumberBilling,
     publicInboundUrl: `${origin.origin}/api/comms/webhooks/sms/inbound`,
     publicStatusUrl: `${origin.origin}/api/comms/webhooks/sms/status`,
     publicRegulatoryUrl: `${origin.origin}/api/comms/webhooks/sms/regulatory`,

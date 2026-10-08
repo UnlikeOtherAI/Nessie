@@ -17,6 +17,21 @@ const Key = Revision.extend({ idempotencyKey: z.string().uuid() })
 
 export const registerSmsAdministrationActions = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps } = context
+  for (const action of ['payment-status', 'continue'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
+    const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    return operation(reply, async (sms) => {
+      const persisted = await sms.prisma.smsOperation.findFirst({ where: {
+        id: params.id, organizationId: actor.organizationId, kind: 'acquire',
+      } })
+      if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
+      if (action === 'continue') return purchaseSmsNumber(sms, actor,
+        persisted.input as Parameters<typeof purchaseSmsNumber>[2])
+      const payment = await (await actor.billing()).numberStatus(persisted.id)
+      return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
+        paymentState: payment.state, checkoutUrl: payment.checkout_url }
+    })
+  })
   app.post('/api/sms/applications', async (request, reply) => {
     const actor = await admit(request, reply, true)
     const input = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/),

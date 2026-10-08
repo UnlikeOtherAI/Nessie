@@ -74,6 +74,13 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       || (value.acquisition_authorized && !['paid', 'active'].includes(value.state))) {
       return invalidUoaBillingResponse('an invalid phone number payment')
     }
+    if (value.checkout_url) {
+      const url = new URL(value.checkout_url)
+      if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com' || url.port
+        || url.username || url.password || url.hash) {
+        return invalidUoaBillingResponse('an invalid phone number checkout destination')
+      }
+    }
     // Paid terms survive the quote's display expiry. Only UOA authorizes acquisition.
     return value
   }
