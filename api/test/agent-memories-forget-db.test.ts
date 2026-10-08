@@ -419,17 +419,17 @@ dbTest('personal Forget retires an own card-slot thought across agents, but cann
 })
 
 
-
 const linkedPersonal = async (prisma: PrismaClient, pool: Pool, f: Fixture, stub: Stub, recordThoughtId?: string) => {
   const run = await prisma.run.create({ data: { agentId: f.agentId, threadId: f.threadId,
     status: 'completed', triggerMessageId: f.messageId } })
   const thought = await prisma.thought.create({ data: {
-    content: 'At most three decisions.', contentHash: createHash('sha256').update('at most three decisions.').digest('hex'), organizationId: f.organizationId, projectId: f.a.project.id,
+    content: 'At most three decisions.', contentHash: createHash('sha256').update('at most three decisions.').digest('hex'),
+    organizationId: f.organizationId, projectId: f.a.project.id,
     teamId: f.a.team.id, channelId: f.a.room.id, threadId: f.threadId, memoryCategory: 'preference',
     ownerType: 'user', ownerId: f.ana, userId: f.ana, audienceType: 'user', audienceId: f.ana,
     visibility: 'private', metadata: { memory_origin: 'agent_memory_save', requested_by_user_id: f.ana,
-    source_message_id: f.messageId, source_channel_id: f.a.room.id, source_thread_id: f.threadId,
-    source_run_id: run.id, remember_agent_id: f.agentId, remember_asker_id: f.ana, remember_admission: 'admitted' },
+      source_message_id: f.messageId, source_channel_id: f.a.room.id, source_thread_id: f.threadId,
+      source_run_id: run.id, remember_agent_id: f.agentId, remember_asker_id: f.ana, remember_admission: 'admitted' },
   } })
   const memory = stub.add(revisionOf({ cohort: { agentId: f.agentId, organizationId: EXT_ORG,
     scope: 'personal', subject: subjectOf(f.ana), teamId: f.a.externalTeamId },
