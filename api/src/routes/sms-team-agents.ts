@@ -5,7 +5,6 @@ import {
   SmsDomainError, lockSmsNumber,
 } from '@nessie/team-admin'
 import { parseInput, sendApiError } from '../lib/api.js'
-import { visibleCommsTeamIds } from '../services/comms/access.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 
@@ -16,7 +15,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     reply: Parameters<typeof deps.requireActorContext>[1]) => {
     const actor = deps.requireActorContext(request, reply), params = parseInput(Params, request.params, reply, 'params')
     if (!actor || !params || !deps.requireUserActor(actor, reply)) return null
-    if (!(await visibleCommsTeamIds(deps.prisma, actor)).includes(params.teamId)) {
+    if (actor.tenant.teamId !== params.teamId) {
       sendApiError(reply, 404, 'NOT_FOUND', 'Number unavailable'); return null
     }
     const access = await resolveSelectedTeamManagement(deps.prisma, actor)

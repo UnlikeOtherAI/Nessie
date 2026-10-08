@@ -225,6 +225,14 @@ Routing/settings claims and reconciliation preserve an explicit paused state;
 only the separately authorized unpause action may restore sending. Actual API
 tests cover domestic activation followed by pause and settings modification.
 
+Bound Clients visibility uses exact org/team stable references plus freshly
+admitted UOA team roles; project anchors and local org-wide/member copies are not
+authority. SMS team controls use the canonical exact selected-team resolver and
+membership, with management required for writes. The focused bound database test
+covers wrong-project canonical admission, absent live roles, org-wide local-copy
+refusal and mismatched org bindings. This is a targeted admission correction,
+not the broader pre-existing identity-copy migration.
+
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
 in the shared org-authority refactor, corrected next. API tests and worker build
