@@ -113,3 +113,17 @@ Routing configuration persists its claim before creating the per-number service,
 sets the immutable allocation webhook URL, and activates only after reading exact
 number callback routing, same-account service membership/settings and current legal
 approval. Uncertain service creation never silently creates a second service.
+
+First inbound delivery now verifies the persisted MessageSid/account/from/to and
+`date_created` through the [Message API](https://www.twilio.com/docs/messaging/api/message-resource).
+There is no assumed provider guarantee about when webhook routing URLs are
+captured. The number lifecycle token is checked, then the entire one-second
+provider timestamp precision interval must fit exactly one historical allocation.
+Ambiguous cutovers are refused rather than attributed to a later team. Seen
+MessageSid replays use persisted receipts without repeating this lookup.
+
+At2bd267177 the dedicated-DB/provider gate passed13 of14 tests and failed a
+fixture's missing required test-principal displayName before dispatch. API/worker
+checks and build did not run after the failure. The fixture is corrected in the
+next checkpoint. Sender registration/account entitlement readiness is independent
+of bundle approval and callback routing; absent verification remains read-only.

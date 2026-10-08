@@ -80,6 +80,8 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   if (membership.phone_number !== number.number || routing.phone_number !== number.number
     || routing.sms_url !== inboundUrl(deps, allocation.id) || routing.sms_method !== 'POST') throw new SmsDomainError('ROUTING_UNCERTAIN')
   await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
+  const registrationReady = await deps.verifySenderReadiness?.({ numberId: number.id, country: number.country,
+    providerSid: number.providerSid, serviceSid }) ?? false
   return deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await lockSmsNumber(tx, number.id)
@@ -88,8 +90,9 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     if (current.revision !== number.revision || ['released', 'suspended', 'unacquired'].includes(current.status)
       || active?.id !== allocation.id) throw new SmsDomainError('NUMBER_CHANGED')
     await tx.smsNumber.update({ where: { id: number.id }, data: { serviceSid, routingReady: true,
-      registrationReady: true, status: 'active', revision: { increment: 1 } } })
-    await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'active' } })
+      registrationReady, status: registrationReady ? 'active' : 'setup', revision: { increment: 1 } } })
+    await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: {
+      status: registrationReady ? 'active' : 'read_only' } })
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded', errorCode: null } })
     await smsAudit(tx, actor, 'number.routing', number.id)
     return { state: 'succeeded' }

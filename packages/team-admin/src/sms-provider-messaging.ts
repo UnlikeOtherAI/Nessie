@@ -28,6 +28,19 @@ export const smsReadMessage = async (context: SmsProviderContext, sid: string) =
     `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsSid('SM').parse(sid)}.json`),
 )
 
+/** Inbound ownership uses Twilio's persisted creation time, never webhook arrival time. */
+export const smsReadInboundCreation = async (context: SmsProviderContext, input: {
+  messageSid: string; from: string; to: string
+}): Promise<Date> => {
+  const value = Message.extend({ direction: z.literal('inbound'),
+    date_created: z.string().refine((date) => Number.isFinite(Date.parse(date))) }).parse(
+    await smsProviderRequest(context, 'api',
+      `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsSid('SM').parse(input.messageSid)}.json`))
+  if (value.account_sid !== context.config.accountSid || value.sid !== input.messageSid
+    || value.from !== input.from || value.to !== input.to) throw new SmsProviderError('RECEIPT_MISMATCH')
+  return new Date(value.date_created)
+}
+
 /** One service per number prevents a setting silently affecting unrelated senders. */
 export const smsCreateMessagingService = async (context: SmsProviderContext, input: {
   name: string; inboundUrl: string; statusCallback: string
