@@ -165,7 +165,7 @@ export type CreateProjectTaskInput = {
 }
 
 export type ProjectTaskCreateError = {
-  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND'
+  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND' | 'BOARD_MANAGED'
 } | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError
 
 export const createProjectTask = async (
@@ -192,6 +192,10 @@ export const createProjectTask = async (
     })
     if (!input.projectId || !board) return { error: 'BOARD_NOT_FOUND' }
   }
+  const landingBoard = await resolveTaskHomeBoard(prisma, {
+    projectId: input.projectId ?? null, boardId: input.boardId ?? null })
+  if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
+    select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
   if (input.assigneeUserId && !(await isOrganizationMember(prisma, input.organizationId, input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
@@ -249,6 +253,12 @@ export const createProjectTask = async (
     catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
+    if (input.projectId) {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+      const home = await resolveTaskHomeBoard(tx, { projectId: input.projectId, boardId: input.boardId ?? null })
+      if (home && (await tx.board.findUnique({ where: { id: home.id },
+        select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' as const }
+    }
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,

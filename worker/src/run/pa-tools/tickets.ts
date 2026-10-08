@@ -246,6 +246,9 @@ export const runTicketCreateTool = async (
       : {}),
   })
   if ('error' in created) {
+    if (created.error === 'BOARD_MANAGED') {
+      throw new Error('Create native tickets on a regular board; this board is managed by its source.')
+    }
     throwIfLabelRefused(created)
     throwIfTypeRefused(created)
     throwIfHierarchyRefused(created)
