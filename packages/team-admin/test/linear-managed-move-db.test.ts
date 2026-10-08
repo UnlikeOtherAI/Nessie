@@ -229,6 +229,9 @@ dbTest('slow provider preflight holds no project or target-pool locks', async t 
   const other = await s.prisma.task.create({ data: { organizationId: s.org.id, projectId: s.project.id,
     boardId: s.board.id, title: 'Unrelated work', status: 'in_progress' } })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+  await s.prisma.taskExternalLink.create({ data: { organizationId: s.org.id, sourceId: s.source.id,
+    taskId: other.id, externalId: 'unrelated-work', externalKey: 'KM-2', externalUrl: 'https://linear.app/other',
+    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'started' } })
   await s.prisma.taskBoardPlacement.create({ data: { taskId: other.id, boardId: s.board.id,
     sourceId: s.source.id, columnId: column.id, position: 0 } })
   s.beforeEffect(async () => { entered.release(); await resume.promise })
@@ -347,35 +350,36 @@ dbTest('post-effect credential revocation refuses apply and preserves recovery',
 dbTest('delayed project lock expires prepared standing, releases locks and refreshes without another effect', async t => {
   const s = await fixture()
   t.after(s.cleanup)
-  const held = barrier()
   const resume = barrier()
   t.after(resume.release)
-  const holder = s.prisma.$transaction(async tx => {
-    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
-    held.release(); await resume.promise
-  }, { timeout: 10_000 })
-  await held.promise
   let pools = 0
-  const entered = barrier()
+  let holder: Promise<void> | undefined
+  let timer: ReturnType<typeof setTimeout> | undefined
   const observed = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
     const result = await query(args)
     pools += 1
-    entered.release()
+    if (pools === 1) {
+      const held = barrier()
+      holder = s.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT id FROM projects WHERE id = ${s.project.id}::uuid FOR UPDATE`
+        held.release(); await resume.promise
+      }, { timeout: 10_000 })
+      await held.promise // Phase1 finished; only phase2's prepared proof is deliberately delayed.
+      timer = setTimeout(resume.release, 1_100)
+    }
     return result
   } } } }) as unknown as PrismaClient
   const writeBack = createBoardSourceWriteBack({ prisma: observed, encryptionSecret: secret,
     resolveAdapter: () => s.adapter as BoardSourceAdapter })
   const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
-  const pending = moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
-    actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
-  await entered.promise
-  await new Promise(resolve => setTimeout(resolve, 1_100))
-  resume.release(); await holder
-  assert.equal('error' in await pending, false)
-  assert.ok(pools >= 3, 'expired first snapshot releases its transaction before renewed standing and a new pool')
-  assert.deepEqual(s.effects, ['started'])
+  try {
+    const result = await moveProjectTaskToColumn(observed, { taskId: s.task.id, organizationId: s.org.id,
+      actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
+    assert.equal('error' in result, false, JSON.stringify(result))
+    assert.ok(pools >= 3, 'expired first snapshot releases its transaction before renewed standing and a new pool')
+    assert.deepEqual(s.effects, ['started'])
+  } finally { clearTimeout(timer); resume.release(); await holder }
 })
-
 
 dbTest('uncertain newer dispatch durably supersedes an older echo, then ordinary polling recovers without another effect',
   async t => {

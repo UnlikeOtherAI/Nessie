@@ -287,7 +287,7 @@ export const moveManagedLinearTask = async (
             identityByExternalUserId: await loadIdentityLinks(tx as PrismaClient, {
               organizationId: source.organizationId,
               provider: 'linear', externalTenantKey: externalTenantKeyFor(source) }) },
-          effect.echo, source, link, authority)
+          effect.echo, source, link, authority, true)
           if (!('taskId' in outcome) || outcome.taskId !== input.taskId) {
             throw new ManagedMoveRefusal(rejected('LINEAR_RECONCILIATION_REQUIRED',
               'Linear accepted the change but Nessie needs to sync the ticket before another change.'))
