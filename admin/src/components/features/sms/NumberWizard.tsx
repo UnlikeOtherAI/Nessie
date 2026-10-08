@@ -49,7 +49,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   }
   useEffect(() => { focus.current?.focus(); focus.current?.scrollIntoView({ block: 'nearest' }) }, [step])
   return <Dialog open onClose={onClose} size="lg" title={t('addNumber')} dismissDisabled={action.isPending}>
-    <div className="grid gap-5">
+    <div className="grid gap-5" data-sms-wizard-step={step}>
       <p className="text-sm text-[color:var(--tx2)]" ref={focus} tabIndex={-1} aria-live="polite">
         {t('mobileSms')}{country ? ' · ' + t(`countries.${country}`) : ''}
       </p>
