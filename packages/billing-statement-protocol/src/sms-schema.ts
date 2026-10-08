@@ -56,6 +56,12 @@ export const billingSmsNumberBeginRequestV1JsonSchema = billingSubjectActionBody
 export const billingSmsNumberStatusRequestV1JsonSchema = billingSubjectActionBodySchema(
   { resource_id: id }, ['resource_id'],
 );
+export const billingSmsNumberRuntimeStatusRequestV1JsonSchema = exact({ product: id, resource_id: id });
+export const billingSmsInsufficientCreditsV1JsonSchema = exact({
+  code: { const: 'BILLING_SMS_INSUFFICIENT_CREDITS' },
+  reason: { const: 'insufficient_prepaid_credits' },
+  can_dispatch: { const: false },
+});
 export const billingSmsNumberAttachRequestV1JsonSchema = exact({
   product: id, resource_id: id, account_sid: account,
   phone_number_sid: { type: 'string', pattern: '^PN[a-fA-F0-9]{32}$' },

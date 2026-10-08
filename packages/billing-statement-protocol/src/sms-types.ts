@@ -11,6 +11,7 @@ export const BILLING_SMS_PATHS = {
   release: '/billing/v1/sms/reservations/release',
   numberBegin: '/billing/v1/sms/numbers/begin',
   numberStatus: '/billing/v1/sms/numbers/status',
+  numberRuntimeStatus: '/billing/v1/sms/numbers/runtime-status',
   numberAttach: '/billing/v1/sms/numbers/attach',
   numberEnd: '/billing/v1/sms/numbers/end',
   standingHold: '/billing/v1/sms/inbound/holds',
@@ -134,6 +135,14 @@ export type BillingSmsNumberBeginRequestV1 = BillingSubjectRequest & {
   phone_number: string;
 };
 export type BillingSmsNumberStatusRequestV1 = BillingSubjectRequest & { resource_id: string };
+/** Product-scoped machine recovery never relies on an expired customer assertion. */
+export type BillingSmsNumberRuntimeStatusRequestV1 = { product: string; resource_id: string };
+/** A refusal reserves no funds and authorizes no provider dispatch. */
+export type BillingSmsInsufficientCreditsV1 = {
+  code: 'BILLING_SMS_INSUFFICIENT_CREDITS';
+  reason: 'insufficient_prepaid_credits';
+  can_dispatch: false;
+};
 export type BillingSmsNumberAttachRequestV1 = {
   product: string;
   resource_id: string;
