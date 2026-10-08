@@ -12,11 +12,36 @@ import { assertLiveTicketPublication, loadTicketPublicationDestination } from '.
 import { assertTicketPublicationBasis, rewriteTicketPublicationBody, ticketPublicationBasisHash,
   ticketPublicationRefused } from './ticket-publication-content.js'
 import { assertPublicationOriginal, readPublicationImage } from './ticket-publication-files.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 
 export type PrepareTicketPublicationInput = {
   organizationId: string; agentId: string; runId: string; threadId: string; ticketWorkId: string;
   ticketId: string; body: string; awaitsAnswer?: boolean; attachmentIds?: string[];
   basis: FrozenTicketCommentPublication['basis']; privateSources: FrozenTicketCommentPublication['privateSources'];
+}
+
+/** Admission shares the canonical ticket → project lock order with source route migrations. */
+export const registerTicketPublicationStage = async (
+  prisma: PrismaClient, input: PrepareTicketPublicationInput,
+) => {
+  const candidate = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' })
+  if (!candidate) throw ticketPublicationRefused()
+  return prisma.$transaction(async tx => {
+    await lockTicketForWork(tx, input.ticketId)
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${candidate.projectId}::uuid FOR UPDATE`
+    // A migration that acquired the lock first may have changed or ended the work.
+    const authority = await resolvePrivateTicketWorkAuthority(tx, { ...input, taskId: input.ticketId, mode: 'mutate' })
+    if (!authority || authority.projectId !== candidate.projectId) throw ticketPublicationRefused()
+    assertTicketPublicationBasis(authority, input.basis, input.privateSources)
+    const destination = await loadTicketPublicationDestination(tx, authority)
+    const publicationId = randomUUID()
+    await tx.ticketCommentPublication.create({ data: {
+      id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId, projectId: authority.projectId,
+      ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId,
+      taskId: input.ticketId, sourceId: destination.link.sourceId, expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+    } })
+    return { authority, destination, publicationId }
+  }, { timeout: 15_000 })
 }
 
 /** All copied bytes are owner-private until the exact consumed approval links them to the ticket. */
@@ -28,17 +53,7 @@ export const prepareTicketCommentPublication = async (
 ): Promise<FrozenTicketCommentPublication> => {
   const ids = input.attachmentIds ?? []
   if (ids.length > TICKET_PUBLICATION_FILE_MAX || new Set(ids).size !== ids.length) throw ticketPublicationRefused()
-  const authority = await resolvePrivateTicketWorkAuthority(prisma, { ...input, taskId: input.ticketId, mode: 'mutate' })
-  if (!authority) throw ticketPublicationRefused()
-  assertTicketPublicationBasis(authority, input.basis, input.privateSources)
-  const destination = await loadTicketPublicationDestination(prisma, authority)
-  const publicationId = randomUUID()
-  const expiresAt = new Date(Date.now() + 30 * 60 * 1000)
-  await prisma.ticketCommentPublication.create({ data: {
-    id: publicationId, organizationId: authority.organizationId, teamId: authority.teamId, projectId: authority.projectId,
-    ownerUserId: authority.ownerUserId, agentId: authority.agentId, runId: input.runId,
-    taskId: input.ticketId, sourceId: destination.link.sourceId, expiresAt,
-  } })
+  const { authority, destination, publicationId } = await registerTicketPublicationStage(prisma, input)
   const attribution = { ...authority, actorId: authority.agentId, actorType: 'agent' as const,
     userId: null, runId: input.runId, taskId: input.ticketId }
   const copied: TicketPublicationFile[] = []
