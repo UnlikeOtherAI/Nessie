@@ -43,7 +43,7 @@ export const StatusesTable = ({
             else onActivate(status.id)
           }} type="button">{t(status.isActive ? 'statuses.cancel' : 'statuses.activate')}</button>
       ) },
-    ]} empty={<p className="py-12 text-center text-sm text-[color:var(--tx3)]">{emptyMessage}</p>}
+    ]} empty={emptyMessage}
       expandable={false} label={t('statuses.tableLabel')} layout="fixed" loading={isLoading}
       onRowClick={(status) => onOpen(status.id)} rowActionLabel={(status) => `${t('statuses.open')}: ${status.label}`}
       rowClassName={(status) => status.activeNow ? 'bg-[color:var(--success-soft)]' : undefined}

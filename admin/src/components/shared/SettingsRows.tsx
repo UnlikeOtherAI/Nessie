@@ -74,3 +74,34 @@ export const SettingsLinkRow = ({
     </span>
   </Link>
 )
+
+/**
+ * A picture a person can replace — their photo, a team's image, the company
+ * logo. The picture leads the row at one size with what it is and which files
+ * it takes beside it, and its actions sit at the row's end like any other
+ * setting's control, so the three places that change a picture read alike.
+ */
+export const SettingsMediaRow = ({
+  actions,
+  children,
+  description,
+  media,
+  title,
+}: {
+  actions?: ReactNode
+  /** Feedback under the words: an error, a saved notice. */
+  children?: ReactNode
+  description?: ReactNode
+  media: ReactNode
+  title: ReactNode
+}) => (
+  <div className="settings-row settings-row-media">
+    <div className="settings-row-media-preview">{media}</div>
+    <div className="settings-row-copy">
+      <div className="settings-row-title">{title}</div>
+      {description ? <p className="settings-row-description">{description}</p> : null}
+      {children}
+    </div>
+    {actions ? <div className="settings-row-control">{actions}</div> : null}
+  </div>
+)

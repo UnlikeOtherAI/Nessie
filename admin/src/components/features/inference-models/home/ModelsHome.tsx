@@ -14,7 +14,6 @@ import { PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { SwitchRow } from '../../../shared/SwitchRow'
 import { ModelsHelpRail } from './ModelsHelpRail'
 import {
   choicesSentence,
@@ -284,16 +283,20 @@ export const ModelsHome = ({
               ) : null}
             >
               <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
-              {ownComputers.standing === 'allowed' && !team ? (
-                <span className="mt-2 block">
-                  <SwitchRow
+            </Row>
+            {/* Its own row, so the two switches line up at the list's edge. */}
+            {ownComputers.standing === 'allowed' && !team ? (
+              <Row
+                title={t('rows.ownComputers.lock')}
+                trailing={(
+                  <Switch
                     checked={ownComputers.lockedForTeams}
                     label={t('rows.ownComputers.lock')}
                     onChange={onOwnComputersLockChange}
                   />
-                </span>
-              ) : null}
-            </Row>
+                )}
+              />
+            ) : null}
           </RowList>
 
           <Section
@@ -302,29 +305,24 @@ export const ModelsHome = ({
           >
             {/* Where models may be hosted: three regions, on or off. A team can only narrow the
                 organisation's list, so a region the organisation turned off stays off here. */}
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('hosting.label')}>
-              <span className="text-xs font-medium text-[color:var(--tx2)]">{t('hosting.label')}</span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label={t('hosting.label')}>
+              <span className="text-sm text-[color:var(--tx2)]">{t('hosting.label')}</span>
               {MODEL_HOSTING_REGIONS.map((region) => {
                 const on = hosting.allowed.includes(region)
                 const offAbove = hosting.organisationAllowed !== null && !hosting.organisationAllowed.includes(region)
                 return (
-                  <button
-                    aria-pressed={on}
-                    className={[
-                      'admin-button admin-button-compact',
-                      on ? 'admin-button-primary' : 'admin-button-secondary',
-                      offAbove ? 'opacity-60' : '',
-                    ].filter(Boolean).join(' ')}
-                    disabled={!hosting.canEdit || offAbove}
-                    key={region}
-                    onClick={() => toggleRegion(region)}
-                    title={offAbove
-                      ? t('hosting.offForOrganisation')
-                      : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
-                    type="button"
-                  >
+                  <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx)]" key={region}
+                    title={offAbove ? t('hosting.offForOrganisation') : undefined}>
                     {regionName(region, t)}
-                  </button>
+                    <Switch
+                      checked={on}
+                      disabled={!hosting.canEdit || offAbove}
+                      label={offAbove
+                        ? t('hosting.offForOrganisation')
+                        : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
+                      onChange={() => toggleRegion(region)}
+                    />
+                  </span>
                 )
               })}
             </div>
@@ -379,18 +377,20 @@ export const ModelsHome = ({
             {catalogue.error ? (
               <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
             ) : null}
-            <DataTable
-              columns={columns}
-              empty={
-                <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
-              }
-              expandable={false}
-              label={t('models.table.label')}
-              layout="fixed"
-              loading={catalogue.loading}
-              rowKey={rowId}
-              rows={catalogue.rows}
-            />
+            {catalogue.error && catalogue.rows.length === 0 ? null : (
+              <DataTable
+                columns={columns}
+                empty={
+                  <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
+                }
+                expandable={false}
+                label={t('models.table.label')}
+                layout="fixed"
+                loading={catalogue.loading}
+                rowKey={rowId}
+                rows={catalogue.rows}
+              />
+            )}
           </Section>
         </div>
       </div>

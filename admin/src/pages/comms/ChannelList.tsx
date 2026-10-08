@@ -7,7 +7,6 @@ import { CommsProviderMark } from '../../components/features/comms/CommsProvider
 import { QueryState } from '../../components/shared/QueryState'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { EndpointHealthLabel } from './ChannelIncomingSection'
-import { useAdminContentFrame } from '../../components/shared/AdminContentFrame'
 
 const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   const { t } = useTranslation('comms')
@@ -24,12 +23,11 @@ const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
 
 /** Every channel the reader can see, each marked with where its messages come from. */
 export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
-  const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
   const rows = endpoints.data?.endpoints ?? []
   return (
-    <aside className="min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] bg-[color:var(--panel)] md:w-[280px] md:shrink-0">
+    <aside className="min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] md:w-[280px] md:shrink-0">
       <QueryState
         emptyLabel={t('accounts.empty')}
         errorLabel={t('accounts.error')}
@@ -58,9 +56,6 @@ export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
           </Link>
         ))}
       </QueryState>
-      <div className="px-3 pb-4">
-        <SectionLinks />
-      </div>
     </aside>
   )
 }

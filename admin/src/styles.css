@@ -8289,7 +8289,8 @@ select.admin-input.admin-input-compact {
    the same chevron at the same place for all of them. */
 select.admin-input:not([multiple]),
 select.admin-input.admin-input-compact:not([multiple]),
-select.admin-select {
+select.admin-select,
+button.admin-input.admin-select {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 34px;
@@ -8678,15 +8679,53 @@ select.admin-input:disabled {
   );
 }
 
-/* The row's overflow menu button, at the compact control height so it lines
-   up with a compact dropdown beside it. */
-.settings-row-icon-action.settings-row-icon-action-compact {
-  width: var(--control-height-compact);
-  height: var(--control-height-compact);
-  background: var(--panel);
-}
-
 .settings-row-icon-action:disabled {
   cursor: not-allowed;
   opacity: 0.5;
+}
+
+/* --- A picture a person can replace ------------------------------------- */
+.settings-row.settings-row-media {
+  gap: 16px;
+}
+
+.settings-row-media-preview {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.settings-row-media .settings-row-control {
+  flex-wrap: wrap;
+}
+
+@container (max-width: 620px) {
+  .settings-row.settings-row-media {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .settings-row.settings-row-media .settings-row-copy {
+    flex: 1 1 0;
+  }
+
+  .settings-row.settings-row-media .settings-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* A menu trigger drawn as the dropdown it stands in for. */
+button.admin-input.admin-select {
+  min-width: 8.5rem;
+}
+
+/* Section headings read the same on Your settings as in Admin. */
+.settings-page .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
 }
