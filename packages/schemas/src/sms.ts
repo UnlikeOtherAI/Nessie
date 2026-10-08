@@ -101,6 +101,7 @@ export const SmsStatusSchema = z.object({
 })
 export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(),
   state: z.string().optional(), checkoutUrl: z.string().url().nullable().optional(),
+  phoneNumber: z.string().optional(), paymentQuote: SmsFinalQuoteSchema.optional(),
   paymentState: z.enum(['payment_required', 'payment_pending', 'paid', 'active', 'ending', 'ended',
     'recovery_required', 'refund_required']).optional() })
 export type SmsBusiness = z.infer<typeof SmsBusinessSchema>

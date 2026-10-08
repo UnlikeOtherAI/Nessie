@@ -55,7 +55,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   }
   if (payment && !payment.acquisition_authorized) return { id: previous!.numberId,
     operationId: previous!.id, state: 'awaiting_payment', paymentState: payment.state,
-    checkoutUrl: payment.checkout_url }
+    checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number, paymentQuote: payment.paymentQuote }
   const application = await requireSmsAcquisitionApproval(deps, actor, input.applicationId)
   const quote = !previous ? SmsFinalQuoteSchema.parse(await billing.authority.verify({
     organizationId: actor.organizationId, quoteId: input.quoteId, country: application.country, direction: 'monthly',
@@ -140,7 +140,8 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       operationId: operation.id, state: operation.state }
     const begun = await billing.beginNumber(operation.id, input.quoteId, input.number)
     return { id: operation.numberId, operationId: operation.id, state: 'awaiting_payment',
-      paymentState: begun.state, checkoutUrl: begun.checkout_url }
+      paymentState: begun.state, checkoutUrl: begun.checkout_url, phoneNumber: begun.phone_number,
+      paymentQuote: begun.paymentQuote }
   }
   try {
     const result = await smsAcquireNumber(deps.provider, { number: input.number, operationId: operation.id,

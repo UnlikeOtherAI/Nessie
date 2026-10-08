@@ -22,11 +22,13 @@ const validateQuote = ajv.compile<BillingSmsFinalQuoteV1>(billingSmsFinalQuoteV1
 export const createUoaSmsRuntime = (env: NodeJS.ProcessEnv = process.env) => {
   const appKey = env.UOA_SMS_RUNTIME_APP_KEY_NESSIE?.trim()
   if (!appKey || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(appKey)) return null
-  const origin = new URL(env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com')
+  let origin: URL
+  try { origin = new URL(env.UOA_BASE_URL ?? 'https://authentication.unlikeotherai.com') } catch { return null }
   if ((!['https:', ...(env.NODE_ENV === 'production' ? [] : ['http:'])].includes(origin.protocol))
     || origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash) return null
   const post = async (path: string, body: Record<string, unknown>) => {
     const response = await safeFetch(new URL(path, origin), { method: 'POST',
+      signal: AbortSignal.timeout(30000),
       headers: { 'X-UOA-App-Key': appKey, 'Content-Type': 'application/json', Accept: 'application/json',
         'Cache-Control': 'no-store' }, body: JSON.stringify({ product: 'nessie', ...body }) }, { maxRedirects: 0 })
     if (!response.ok) throw new Error('SMS billing recovery unavailable')

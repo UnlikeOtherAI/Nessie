@@ -91,11 +91,11 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
       }
     }
     // Paid terms survive the quote's display expiry. Only UOA authorizes acquisition.
-    return value
+    return { ...value, paymentQuote: presentQuote(value.quote) }
   }
   return {
     authority, quote,
-    beginNumber: (resourceId: string, quoteId: string, phoneNumber: string): Promise<BillingSmsNumberV1> =>
+    beginNumber: (resourceId: string, quoteId: string, phoneNumber: string) =>
       readNumber(BILLING_SMS_PATHS.numberBegin, resourceId,
         { quote_id: quoteId, phone_number: phoneNumber }, phoneNumber, quoteId),
     numberStatus: (resourceId: string) => readNumber(BILLING_SMS_PATHS.numberStatus, resourceId, {}),
