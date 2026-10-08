@@ -55,3 +55,13 @@ export const PutLinearBoardConfigBodySchema = z.object({
   projectRoutes: requestedDestination.extend({ externalProjectId: NonEmptyStringSchema }).array(),
 }).strict()
 export type PutLinearBoardConfigBody = z.infer<typeof PutLinearBoardConfigBodySchema>
+
+/** Owner-only setup discovery from the existing connection, never an aggregate reader's metadata. */
+export const LinearBoardSetupRecordSchema = z.object({
+  sourceId: z.string().uuid(),
+  configuration: LinearBoardConfigSchema.nullable(),
+  projects: z.object({ id: NonEmptyStringSchema, name: z.string(), archived: z.boolean(),
+    state: z.string().optional() }).array(),
+  states: z.object({ id: NonEmptyStringSchema, name: z.string() }).array(),
+}).strict()
+export type LinearBoardSetupRecord = z.infer<typeof LinearBoardSetupRecordSchema>
