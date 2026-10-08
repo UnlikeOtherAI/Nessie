@@ -443,3 +443,7 @@ export * from './ticket-publication-authority.js'
 export * from './ticket-publication-files.js'
 export * from './ticket-publication-stage.js'
 export * from './ticket-publication-cleanup.js'
+
+export * from './ticket-publication-approval.js'
+
+export * from './ticket-publication-route-fence.js'

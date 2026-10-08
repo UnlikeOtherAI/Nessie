@@ -12637,6 +12637,7 @@ model TicketCommentPublication {
   agentId        String @map("agent_id") @db.Uuid
   runId          String @map("run_id") @db.Uuid
   taskId         String @map("task_id") @db.Uuid
+  sourceId       String @map("source_id") @db.Uuid
   approvalId     String? @unique @map("approval_id") @db.Uuid
   /// staging | staged | uploading | posting | posted | completed | unknown | discarded
   state          String @default("staging")
@@ -12656,5 +12657,7 @@ model TicketCommentPublication {
 
   @@index([organizationId, teamId, ownerUserId])
   @@index([state, expiresAt])
+  @@index([organizationId, taskId, state])
+  @@index([organizationId, sourceId, state])
   @@map("ticket_comment_publications")
 }
