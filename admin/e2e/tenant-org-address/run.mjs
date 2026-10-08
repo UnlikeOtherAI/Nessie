@@ -240,6 +240,7 @@ SCENARIOS.push(
       await page.waitForURL(`${ADMIN_URL}/login?intent=add-account`)
       assert.equal(new URL(page.url()).searchParams.has('return'), false,
         'an unhosted team must not loop back to the portal after sign-in')
+      await page.getByRole('heading', { name: 'Add another account', exact: true }).waitFor()
       await page.getByRole('button', { name: 'UnlikeOtherAI', exact: true }).waitFor()
       assert.equal(await page.locator(SHELL).count(), 0,
         'canonical stored session cannot silently open a different team')
