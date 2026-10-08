@@ -44,7 +44,8 @@ dbTest('paired MCP managed edits/moves forward canonical identity, keep real aud
   const context: McpToolContext = { actorContext, encryptionKeyRing: keyRing, prisma: s.prisma,
     scopes: ['boards_write'], taskEventOrigin: { kind: 'token', keyId: 'paired-agent-access' },
     checkPolicy: async () => ({ allowed: true, reasonCode: 'ALLOWED' }),
-    getTask: taskId => getTask(s.prisma, taskId, s.org.id, undefined, s.user.id, undefined),
+    getTask: taskId => getTask(s.prisma, taskId, s.org.id, { accessibleProjectIds: [s.project.id],
+      actorUserId: s.user.id, teamId: context.actorContext.tenant.teamId! }, s.user.id, undefined),
     isProjectAccessibleToActor: async () => true, knowledge: null, spreadsheet: null }
   const server = buildNessieMcpServer(context)
   const client = new Client({ name: 'managed-paired-agent', version: '1' })
