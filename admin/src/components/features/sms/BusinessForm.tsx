@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -31,7 +32,7 @@ export const BusinessForm = ({ business, onSaved }: { business?: SmsBusiness; on
           onChange={(event) => setValues({ ...values, [key]: event.target.value })} />
       </FormField>)}
     </div>
-    <SmsError error={save.error} />
+    <SmsError error={save.error ? formErrorMessage(save.error, save.error.message) : undefined} />
     <div><button className="admin-button admin-button-primary" disabled={save.isPending} type="submit">
       {t(save.isPending ? 'saving' : 'saveBusiness')}
     </button></div>

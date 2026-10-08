@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -38,7 +39,7 @@ export const NumberSettings = ({ number, teams }: {
           <option value="">{t('unassigned')}</option>
           {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
         </Select></FormField>
-        <SmsError error={action.error} />
+        <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
         <div><button className="admin-button admin-button-primary" disabled={!number.canManage || action.isPending}
           type="submit">{t('saveChanges')}</button></div>
       </form>
@@ -61,9 +62,10 @@ export const NumberSettings = ({ number, teams }: {
           onClick={() => setConfirm('release')} type="button">{t('releaseNumber')}</button>
       </div>
     </Section>
-    <ConfirmDialog open={confirm !== null} title={t(confirm === 'release' ? 'releaseNumber' : 'changeTeam')}
+    <ConfirmDialog open={confirm !== null}
+      title={t(confirm === 'release' ? 'releaseNumber' : 'changeTeam') + ' · ' + number.number}
       body={t(confirm === 'release' ? 'releaseConfirm' : 'changeTeamConfirm')} destructive={confirm === 'release'}
-      confirmLabel={t('confirm')} cancelLabel={t('cancel')} pending={action.isPending}
+      confirmLabel={t(confirm === 'release' ? 'releaseNumber' : 'confirm')} cancelLabel={t('cancel')} pending={action.isPending}
       onCancel={() => setConfirm(null)} onConfirm={() => {
         if (confirm === 'assign') save()
         else action.mutate({ path: 'numbers/' + number.id + '/release', body: { revision: number.revision } },
@@ -91,7 +93,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
         <FormField label={t('validityPeriod')} help={t('validityExplanation')}><Input type="number" min={1} max={36000}
           value={validityPeriod} disabled={!number.canManage}
           onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
-        <SmsError error={action.error} />
+        <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
         <div><button type="submit" className="admin-button admin-button-primary"
           disabled={action.isPending || !number.canManage}>{t('saveService')}</button></div>
       </form>

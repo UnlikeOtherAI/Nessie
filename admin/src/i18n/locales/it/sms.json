@@ -127,8 +127,9 @@
   "verifyIdentity": "Verifica l’identità del rappresentante",
   "verificationExplanation": "Se il fornitore richiede una verifica d’identità, completala nella sua procedura sicura. L’invio dei documenti d’identità è separato dall’approvazione della richiesta del numero.",
   "verification": {
+    "expired": "Questo link di verifica è scaduto. Richiedi un nuovo link per continuare.",
     "prepare": "Tieni pronto il documento d’identità originale richiesto e usa un dispositivo con fotocamera.",
-    "open": "Scansiona il codice con il telefono oppure apri la verifica su questo dispositivo.",
+    "open": "Apri la verifica su questo dispositivo oppure scansiona il codice con un altro dispositivo.",
     "complete": "Segui le istruzioni del fornitore e leggi l’informativa sul consenso prima di condividere documenti.",
     "return": "Poi torna qui. Controlliamo il risultato del fornitore; chiudere la sua pagina non significa essere verificati.",
     "qrAlt": "Scansiona per aprire la verifica d’identità simulata",
@@ -236,5 +237,6 @@
     "wizard": "Scegli l’azienda, poi il paese del numero. Usa una richiesta approvata compatibile o inviane una nuova con i documenti richiesti. I numeri si scelgono solo dopo l’approvazione pertinente.",
     "team": "Qui compaiono solo numeri e agenti del team selezionato. Le risposte automatiche sono facoltative; un membro può prendere in carico una conversazione in Clienti."
   },
+  "replyUnavailable": "L’invio non è disponibile per questo numero SMS. Puoi leggere la cronologia e aggiungere note interne.",
   "segmentEstimate": "{{segments}} segmenti SMS stimati · {{encoding}} · prima della codifica intelligente; gli addebiti finali possono variare."
 }

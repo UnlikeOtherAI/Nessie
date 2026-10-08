@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -25,7 +26,8 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
         {application.issues.map((issue) => <p key={issue.key}>{issue.message}</p>)}
       </div>}
       {application.requirements.map((requirement) => <FormField key={requirement.key}
-        label={requirement.label} help={requirement.hint} required={requirement.required}>
+        label={requirement.label} help={requirement.hint} required={requirement.required}
+        error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
         {requirement.type === 'document' ? <Select required={requirement.required}
           value={documents.find((id) => business.documents.some((document) =>
             document.id === id && document.kind === requirement.key)) ?? ''}
@@ -40,7 +42,7 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
       </FormField>)}
       <p className="text-sm text-[color:var(--tx2)]">{t('addDocumentsInBusiness')}</p>
-      <SmsError error={action.error} />
+      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <div className="flex flex-wrap gap-3">
         <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}
           onClick={() => action.mutate({ path: 'applications/' + application.id + '/draft', body: {

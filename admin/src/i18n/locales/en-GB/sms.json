@@ -127,8 +127,9 @@
   "verifyIdentity": "Verify the representative’s identity",
   "verificationExplanation": "If the provider requests an identity check, complete it in its secure flow. Submitting identity evidence is separate from approval of this number application.",
   "verification": {
+    "expired": "This verification link has expired. Get a new link to continue.",
     "prepare": "Have the requested original ID ready and use a device with a camera.",
-    "open": "Scan the code with your phone, or open the verification on this device.",
+    "open": "Open verification on this device, or scan the code with another device.",
     "complete": "Follow the provider’s instructions and review its consent notice before sharing any evidence.",
     "return": "Return here afterwards. We check the provider’s result; closing its page does not mean you are verified.",
     "qrAlt": "Scan to open the sample identity-verification handoff",
@@ -236,5 +237,6 @@
     "wizard": "Choose the business, then the number country. Use a matching approved application or submit a new one with the required evidence. Numbers are selected only when the relevant approval is ready.",
     "team": "Only the selected team’s numbers and agents appear here. Automatic replies are optional; a team member can take over a conversation in Clients."
   },
-  "segmentEstimate": "{{segments}} estimated SMS segments · {{encoding}} · before Smart Encoding; final charges may differ."
+  "replyUnavailable": "Sending is unavailable for this SMS number. You can still read the history and add internal notes.",
+  "segmentEstimate": "Estimated SMS segments: {{segments}} · {{encoding}} · before Smart Encoding; final charges may differ."
 }

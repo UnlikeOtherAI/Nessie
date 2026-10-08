@@ -127,8 +127,9 @@
   "verifyIdentity": "Ověřit totožnost zástupce",
   "verificationExplanation": "Pokud poskytovatel vyžaduje ověření totožnosti, dokončete ho v jeho zabezpečeném prostředí. Odeslání dokladu totožnosti je oddělené od schválení žádosti o číslo.",
   "verification": {
+    "expired": "Platnost odkazu vypršela. Pro pokračování si vyžádejte nový odkaz.",
     "prepare": "Připravte si požadovaný originál dokladu a zařízení s fotoaparátem.",
-    "open": "Naskenujte kód telefonem nebo otevřete ověření na tomto zařízení.",
+    "open": "Otevřete ověření na tomto zařízení nebo naskenujte kód jiným zařízením.",
     "complete": "Postupujte podle pokynů poskytovatele a před sdílením dokladů si přečtěte podmínky souhlasu.",
     "return": "Poté se vraťte sem. Výsledek ověřujeme u poskytovatele; zavření jeho stránky neznamená dokončené ověření.",
     "qrAlt": "Naskenujte kód pro otevření ukázkového ověření totožnosti",
@@ -236,5 +237,6 @@
     "wizard": "Vyberte firmu a poté zemi čísla. Použijte odpovídající schválenou žádost nebo odešlete novou s požadovanými doklady. Čísla vybíráte až po potřebném schválení.",
     "team": "Zobrazují se pouze čísla a agenti vybraného týmu. Automatické odpovědi jsou volitelné; konverzaci může převzít člen týmu."
   },
+  "replyUnavailable": "Z tohoto SMS čísla nelze odesílat. Historii si můžete přečíst a přidávat interní poznámky.",
   "segmentEstimate": "Odhad: {{segments}} segmentů SMS · {{encoding}} · před chytrým kódováním; konečné poplatky se mohou lišit."
 }

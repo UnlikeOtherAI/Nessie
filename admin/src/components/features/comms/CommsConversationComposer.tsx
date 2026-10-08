@@ -10,7 +10,7 @@ import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hook
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
-import { SmsSegmentEstimate } from './SmsSegmentEstimate'
+import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
 import { isMetaProvider } from './provider-names'
 import { classifyReplyFailure, type ReplyFailure } from './reply-failure'
@@ -274,6 +274,8 @@ export const CommsConversationComposer = ({
       ) : null}
       {activeMode === 'reply' && displayStream ? <CommsReplyWindowLine now={now} stream={displayStream} /> : null}
       {activeMode === 'reply' && displayStream?.provider === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
+      {!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')
+        ? <SmsReplyUnavailable /> : null}
       <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
         onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">

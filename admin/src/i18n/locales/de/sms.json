@@ -127,8 +127,9 @@
   "verifyIdentity": "Identität der Vertretung prüfen",
   "verificationExplanation": "Falls der Anbieter eine Identitätsprüfung verlangt, schließen Sie diese in dessen sicherem Verfahren ab. Identitätsnachweise und die Genehmigung des Nummernantrags sind separate Schritte.",
   "verification": {
+    "expired": "Dieser Bestätigungslink ist abgelaufen. Fordern Sie einen neuen Link an, um fortzufahren.",
     "prepare": "Halten Sie das angeforderte Originaldokument und ein Gerät mit Kamera bereit.",
-    "open": "Scannen Sie den Code mit Ihrem Telefon oder öffnen Sie die Prüfung auf diesem Gerät.",
+    "open": "Öffnen Sie die Prüfung auf diesem Gerät oder scannen Sie den Code mit einem anderen Gerät.",
     "complete": "Folgen Sie den Anweisungen des Anbieters und lesen Sie die Einwilligungshinweise vor der Weitergabe von Nachweisen.",
     "return": "Kehren Sie anschließend hierher zurück. Wir prüfen das Ergebnis beim Anbieter; das Schließen seiner Seite bedeutet keine erfolgreiche Verifizierung.",
     "qrAlt": "Scannen, um die simulierte Identitätsprüfung zu öffnen",
@@ -236,5 +237,6 @@
     "wizard": "Wählen Sie das Unternehmen und dann das Nummernland. Nutzen Sie einen passenden genehmigten Antrag oder reichen Sie einen neuen mit den erforderlichen Nachweisen ein. Nummern werden erst nach der nötigen Genehmigung ausgewählt.",
     "team": "Hier erscheinen nur Nummern und Agenten des ausgewählten Teams. Automatische Antworten sind optional; ein Teammitglied kann ein Gespräch übernehmen."
   },
+  "replyUnavailable": "Über diese SMS-Nummer können keine Nachrichten gesendet werden. Sie können den Verlauf lesen und interne Notizen hinzufügen.",
   "segmentEstimate": "Geschätzt {{segments}} SMS-Segmente · {{encoding}} · vor Smart Encoding; endgültige Kosten können abweichen."
 }

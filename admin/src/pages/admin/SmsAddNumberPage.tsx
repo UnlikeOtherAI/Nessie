@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -46,7 +47,7 @@ export const SmsAddNumberPage = () => {
           </a>
           {selected.state === 'application' && <p className="text-sm">{t('newApproval')}</p>}
         </div>}
-        <SmsError error={action.error} />
+        <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
         <div><button className="admin-button admin-button-primary" disabled={blocked || action.isPending}
           onClick={() => {
             if (!selected) return

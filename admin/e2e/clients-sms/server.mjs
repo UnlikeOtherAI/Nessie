@@ -10,6 +10,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   const sms = createSmsApi()
   const clients = createClientsFixture(sms)
   const sessions = new Map()
+  const initialSession = { teamId, role: 'owner' }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
@@ -26,7 +27,8 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
       const body = raw ? JSON.parse(raw) : {}
       const cookie = /sms-review=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1]
       const bearer = req.headers.authorization?.replace('Bearer ', '')
-      const session = sessions.get(bearer ?? cookie) ?? { teamId, role: 'owner' }
+      const session = sessions.get(bearer ?? cookie) ?? { ...initialSession }
+      if (bearer ?? cookie) sessions.set(bearer ?? cookie, session)
       if (path === '/health') return json({ status: 'ok', mode: 'sms-ui-mock' })
       if (path.startsWith('/api/sms-handoff/')) {
         const id = sms.inquiry(path.split('/').at(-1), req.method === 'POST')
@@ -53,6 +55,8 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.role) for (const value of sessions.values()) value.role = body.role
         if (body.teamId) for (const value of sessions.values()) value.teamId = body.teamId
+        if (body.role) initialSession.role = body.role
+        if (body.teamId) initialSession.teamId = body.teamId
         return json({ calls: sms.calls })
       }
       const request = { url: () => 'http://localhost' + req.url, method: () => req.method,

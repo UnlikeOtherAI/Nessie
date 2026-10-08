@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +42,7 @@ export const NumberPurchase = ({ application }: { application: SmsApplication })
         segment: inventory.data?.segmentPrice })}</p>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
         onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
-      <SmsError error={action.error} />
+      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <div><button className="admin-button admin-button-primary" disabled={!number || !accepted || action.isPending}
         type="submit">{t('addSampleNumber')}</button></div>
     </form>}</SmsQuery>

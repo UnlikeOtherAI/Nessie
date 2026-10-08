@@ -126,7 +126,7 @@ try {
   await control({ applicationId: 'identity-demo', status: 'rejected' })
   await page.reload()
   await chooseTab('Number setup steps', '1. Requirements')
-  await page.getByText('Sample review: replace the illegible identity document.', { exact: true }).waitFor()
+  await page.getByText('Sample review: replace the illegible identity document.', { exact: true }).first().waitFor()
   await shot('06-application-action-needed')
   pass('J06: rejected application shows provider issue and correction form')
 
@@ -157,7 +157,7 @@ try {
   await page.waitForURL('**/' + smsConversationId + '*')
   await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()
   await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Hello, your order will arrive tomorrow.')
-  await page.getByText('1 estimated SMS segments', { exact: false }).waitFor()
+  await page.getByTestId('sms-segments').filter({ hasText: 'Estimated SMS segments: 1' }).waitFor()
   await shot('09-existing-clients-sms')
   pass('J09: SMS opens in the existing Clients conversation and composer')
 
@@ -186,7 +186,7 @@ try {
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await page.getByRole('button', { name: 'Release number', exact: true }).click()
   await shot('14-release-confirmation')
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Release number', exact: true }).click()
   await page.getByText('This number has been released.', { exact: false }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 0)
   pass('J12: saving preserves sending pause, release requires confirmation and removes controls')

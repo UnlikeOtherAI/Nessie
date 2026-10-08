@@ -45,8 +45,8 @@ export const SmsStatus = ({ status }: { status: string }) => {
   return <Pill tone={tones[status] ?? 'muted'} uppercase={false}>{t(`status.${status}`)}</Pill>
 }
 
-export const SmsError = ({ error }: { error: Error | null }) => error
-  ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{error.message}</p> : null
+export const SmsError = ({ error }: { error: string | undefined }) => error
+  ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{error}</p> : null
 
 export const SmsQuery = ({ query, children, empty }: {
   query: { isError: boolean; isLoading: boolean; refetch: () => unknown }; children: () => ReactNode; empty?: boolean
