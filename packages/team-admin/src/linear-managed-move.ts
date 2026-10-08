@@ -102,8 +102,10 @@ export const moveManagedLinearTask = async (
       }
     }
     const assertLive = async (tx: Prisma.TransactionClient, source: typeof first.source,
-      link: typeof first, prepared?: Parameters<typeof authorizeManagedTaskMove>[3]) => {
+      link: typeof first, prepared?: Parameters<typeof authorizeManagedTaskMove>[3], alreadyReconciled = false) => {
       const currentActor = await authorizeManagedTaskMove(prisma, tx, actorInput, prepared)
+      if (alreadyReconciled && !currentActor) throw new ManagedMoveRefusal(rejected('LINEAR_CHANGE_ALREADY_RECONCILED',
+        'Linear accepted and Nessie reconciled this change. Ticket work ended or access changed; do not repeat it.'))
       if (!link.remoteProjectKnown || !linearIssueRouteMatches({ config, externalProjectId: link.remoteProjectId,
         projectId: link.task.projectId, boardId: link.task.boardId }) || !currentActor) {
         throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
@@ -279,7 +281,7 @@ export const moveManagedLinearTask = async (
             `${row.taskId}:${row.task.projectId}:${row.task.parentTaskId ?? ''}`).sort().join(',')
           if (fingerprint(currentPool) !== fingerprint(snapshot)) throw new MovePoolChanged()
           await assertLinearSourceAuthoritySnapshot(tx, source, authority)
-          const currentActor = await assertLive(tx, source, link, { preparedUoaRead })
+          const currentActor = await assertLive(tx, source, link, { preparedUoaRead }, Boolean(reconciled))
           const currentReadable = currentActor.userId === null ? [actorInput.projectId]
             : await linearReadableProjectIds(tx as PrismaClient, target.board.id, currentActor) ?? []
           if (currentPool.some(row => !row.task.projectId || !currentReadable.includes(row.task.projectId))) {
