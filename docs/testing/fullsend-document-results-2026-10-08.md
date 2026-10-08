@@ -118,9 +118,9 @@ proof-document commit that follows changes documentation only.
 | API document recovery/target authority | `b42e76c56` | 19 / 0 | `document-target-api-b42-final.log` |
 | Five-package build/lint/typecheck and dependency chain | `460cb53cd` | 108 tasks successful | `artifact-static-460-final.log` |
 
-Later revisions only refine test fixtures/formatting and remove that unused
-import; the earlier passing engine/schema/link inputs remain behaviorally
-unchanged. Local test tasks bypassed test-result caching; dependency builds
+Each earlier gate's tested area remains behaviorally unchanged in subsequent
+revisions: later changes there only refine fixtures/formatting or remove the
+unused type import. The table preserves the exact revision of each proof. Local test tasks bypassed test-result caching; dependency builds
 and static tasks used the normal shared Turbo cache. The static gate includes
 the required worker build, and all 28 changed code files satisfy the 500-line
 limit. No build or test ran on the Mac.
