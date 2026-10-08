@@ -23,7 +23,7 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
     }
   })
   const db = new PrismaClient()
-  const owner = await db.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  const owner = await db.user.create({ data: { email: `${randomUUID()}@example.test`, displayName: 'Native fixture' } })
   const org = await db.organization.create({ data: { name: 'Synthetic native setup' } })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'General' } })
   const team = await db.team.create({ data: { name: 'Selected team', projectId: project.id } })
