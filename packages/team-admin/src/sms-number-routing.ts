@@ -8,7 +8,8 @@ import { smsCreateMessagingService, smsFindMessagingService, smsAddServiceNumber
   smsUpdateService, smsReadMessagingService } from './sms-provider-messaging.js'
 import { requireSmsAcquisitionApproval } from './sms-number-acquisition.js'
 
-const Input = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(), idempotencyKey: z.string().uuid() }).strict()
+const Input = z.object({ numberId: z.string().uuid(), revision: z.number().int().nonnegative(),
+  idempotencyKey: z.string().uuid() }).strict()
 const inboundUrl = (deps: SmsDomainDeps, allocationId: string) => `${deps.publicInboundUrl}?allocation=${allocationId}`
 export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Input>) => {
   const input = Input.parse(raw)
@@ -21,11 +22,13 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const prior = await tx.smsOperation.findUnique({ where: {
       organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } } })
     if (prior) {
-      if (prior.kind !== 'routing' || stableStringify(prior.input) !== stableStringify(input)) throw new SmsDomainError('OPERATION_KEY_REUSED')
+      if (prior.kind !== 'routing' || stableStringify(prior.input) !== stableStringify(
+        input)) throw new SmsDomainError('OPERATION_KEY_REUSED')
       return { operation: prior, execute: false, number, allocation: null }
     }
     const current = await ownSmsNumber(tx, actor, input.numberId)
-    if (current.revision !== input.revision || !current.providerSid || ['released', 'suspended', 'unacquired'].includes(current.status)) {
+    if (current.revision !== input.revision || !current.providerSid || ['released', 'suspended',
+      'unacquired'].includes(current.status)) {
       throw new SmsDomainError('NUMBER_UNAVAILABLE')
     }
     if (await tx.smsOperation.count({ where: { numberId: current.id, kind: 'routing',
@@ -33,15 +36,16 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId: current.id, endedAt: null } })
     if (!allocation) throw new SmsDomainError('TEAM_REQUIRED')
     const operation = await tx.smsOperation.create({ data: { organizationId: actor.organizationId,
-      actorUserId: actor.userId, numberId: current.id, key: input.idempotencyKey, kind: 'routing', state: 'dispatching', input } })
+      actorUserId: actor.userId, numberId: current.id, key: input.idempotencyKey, kind: 'routing',
+        state: 'dispatching', input } })
     await tx.smsNumber.update({ where: { id: current.id }, data: { routingReady: false, status: 'setup' } })
     await tx.commsEndpoint.update({ where: { id: allocation.endpointId }, data: { status: 'read_only' } })
     return { operation, execute: true, number: current, allocation }
   })
   if (!claim.execute || !claim.allocation) return { state: claim.operation.state }
   const url = inboundUrl(deps, claim.allocation.id)
+  let serviceSid = claim.number.serviceSid
   try {
-    let serviceSid = claim.number.serviceSid
     if (!serviceSid) {
       serviceSid = await smsCreateMessagingService(deps.provider, { name: `Nessie ${claim.operation.id}`,
         inboundUrl: url, statusCallback: deps.publicStatusUrl })
@@ -54,9 +58,53 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     return await reconcileSmsNumberRouting(deps, actor, claim.operation.id)
   } catch (error) {
     await deps.prisma.smsOperation.updateMany({ where: { id: claim.operation.id, state: { not: 'succeeded' } },
-      data: { state: 'uncertain', errorCode: error instanceof SmsProviderError ? error.code : 'ROUTING_UNAVAILABLE' } })
+      data: { state: !serviceSid && error instanceof SmsProviderError && !error.uncertain ? 'failed' : 'uncertain',
+        errorCode: error instanceof SmsProviderError ? error.code : 'ROUTING_UNAVAILABLE' } })
     throw new SmsDomainError('ROUTING_UNCERTAIN')
   }
+}
+
+/** Resume proven subresources of this exact operation; service creation itself is never replayed. */
+export const resumeSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsActor, operationId: string) => {
+  await requireSmsAdmin(deps.prisma, actor)
+  const operation = await deps.prisma.smsOperation.findFirst({ where: { id: operationId,
+    organizationId: actor.organizationId, kind: 'routing' }, include: { number: { include: {
+      allocations: { where: { endedAt: null } },
+    } } } })
+  const number = operation?.number, allocation = number?.allocations[0]
+  if (!operation || !number?.providerSid || !allocation) throw new SmsDomainError('NOT_FOUND', 404)
+  if (operation.state === 'succeeded') return { state: 'succeeded' }
+  if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  const services = number.serviceSid ? [] : await smsFindMessagingService(deps.provider, `Nessie ${operation.id}`)
+  const serviceSid = number.serviceSid ?? (services.length === 1 ? services[0]!.sid : null)
+  if (!serviceSid) throw new SmsDomainError('ROUTING_UNCERTAIN')
+  await smsReadMessagingService(deps.provider, serviceSid)
+  await deps.prisma.$transaction(async (tx) => {
+    await lockSmsNumber(tx, number.id)
+    const current = await ownSmsNumber(tx, actor, number.id)
+    if (current.revision !== number.revision || ['released', 'suspended', 'unacquired'].includes(current.status)) {
+      throw new SmsDomainError('NUMBER_CHANGED')
+    }
+    await tx.smsNumber.update({ where: { id: number.id }, data: { serviceSid } })
+  })
+  try {
+    await smsReadServiceMembership(deps.provider, serviceSid, number.providerSid)
+  } catch (error) {
+    if (!(error instanceof SmsProviderError) || error.code !== 'TWILIO_20404') throw error
+    // Membership is unique for the proven PN SID; a lost response is resolved by this read.
+    await smsAddServiceNumber(deps.provider, serviceSid, number.providerSid)
+  }
+  const service = await smsReadMessagingService(deps.provider, serviceSid)
+  if (!service.use_inbound_webhook_on_number || service.smart_encoding !== number.smartEncoding
+    || service.validity_period !== number.validityPeriod) {
+    await smsUpdateService(deps.provider, serviceSid, { smartEncoding: number.smartEncoding,
+      validityPeriod: number.validityPeriod })
+  }
+  const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
+  if (routing.sms_url !== inboundUrl(deps, allocation.id) || routing.sms_method !== 'POST') {
+    await smsConfigureNumber(deps.provider, number.providerSid, inboundUrl(deps, allocation.id))
+  }
+  return reconcileSmsNumberRouting(deps, actor, operationId)
 }
 
 /** Read every persisted dependency; never create a second service after an uncertain response. */
@@ -78,7 +126,8 @@ export const reconcileSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
   const membership = await smsReadServiceMembership(deps.provider, serviceSid, number.providerSid)
   const routing = await smsReadNumberRouting(deps.provider, number.providerSid)
   if (membership.phone_number !== number.number || routing.phone_number !== number.number
-    || routing.sms_url !== inboundUrl(deps, allocation.id) || routing.sms_method !== 'POST') throw new SmsDomainError('ROUTING_UNCERTAIN')
+    || routing.sms_url !== inboundUrl(deps, allocation.id) ||
+      routing.sms_method !== 'POST') throw new SmsDomainError('ROUTING_UNCERTAIN')
   await requireSmsAcquisitionApproval(deps, actor, number.applicationId)
   const registrationReady = await deps.verifySenderReadiness?.({ numberId: number.id, country: number.country,
     providerSid: number.providerSid, serviceSid }) ?? false

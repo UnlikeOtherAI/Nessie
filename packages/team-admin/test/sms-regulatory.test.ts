@@ -7,16 +7,19 @@ import type { SmsProviderContext } from '../src/sms-provider-request.js'
 
 const account = 'AC' + 'a'.repeat(32)
 const context = (body: unknown): SmsProviderContext => ({ config: {
-  accountSid: account, apiKeySid: 'SK' + 'b'.repeat(32), apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token',
+  accountSid: account, apiKeySid: 'SK' + 'b'.repeat(32), apiKeySecret: 'test-only-key',
+    webhookAuthToken: 'test-only-token',
 }, fetchImpl: async () => new Response(JSON.stringify(body)) })
 const regulation = { sid: 'RN' + 'a'.repeat(32), iso_country: 'DE', number_type: 'mobile' as const,
   end_user_type: 'business' as const, requirements: {
     end_user: [{ fields: ['business_name'], detailed_fields: [{ machine_name: 'business_name',
       friendly_name: 'Business name', description: 'Registered business name' }] }],
     supporting_document: [[{ name: 'Address', type: 'document', requirement_name: 'proof_of_address',
-      description: 'Matching accepted address evidence', accepted_documents: [{ name: 'Address validation', type: 'address',
+      description: 'Matching accepted address evidence', accepted_documents: [{ name: 'Address validation',
+        type: 'address',
         url: 'https://numbers.twilio.com/v2/RegulatoryCompliance/DocumentTypes/address', fields: ['address_sids'],
-        detailed_fields: [{ machine_name: 'address_sids', friendly_name: 'Address sid(s)', description: 'Address SID' }] }] }]],
+        detailed_fields: [{ machine_name: 'address_sids', friendly_name: 'Address sid(s)',
+          description: 'Address SID' }] }] }]],
   } }
 
 test('documented regulatory groups retain alternatives and require detailed fields', () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
+import { SmsCountryCode, SmsProviderError, smsSid, smsProviderRequest,
+  parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 /** Structured legal address; neither document text nor a human profile is parsed into it. */
@@ -33,8 +34,10 @@ export const smsCreateAddress = async (context: SmsProviderContext, raw: SmsLega
   return result
 }
 export const smsReadAddress = async (context: SmsProviderContext, sid: string) => {
-  const result = address.parse(await smsProviderRequest(context, 'api', `${path(context)}/${smsSid('AD').parse(sid)}.json`))
-  if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError('RECEIPT_MISMATCH')
+  const result = address.parse(await smsProviderRequest(context, 'api',
+    `${path(context)}/${smsSid('AD').parse(sid)}.json`))
+  if (result.account_sid !== context.config.accountSid || result.sid !== sid) throw new SmsProviderError(
+    'RECEIPT_MISMATCH')
   return result
 }
 export const smsFindAddress = async (context: SmsProviderContext, operationId: string, input: SmsLegalAddressInput) => {

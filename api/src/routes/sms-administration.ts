@@ -15,7 +15,8 @@ export const registerSmsAdministrationRoutes = (app: FastifyInstance, deps: Rout
     const actor = await createSmsActor(deps, context)
     const access = await actor.authorizeAdministration()
     if (access !== 'allowed') {
-      sendApiError(reply, access === 'unavailable' ? 503 : 403, 'SMS_ADMIN_UNAVAILABLE', 'Phone number administration unavailable')
+      sendApiError(reply, access === 'unavailable' ? 503 : 403, 'SMS_ADMIN_UNAVAILABLE',
+        'Phone number administration unavailable')
       return null
     }
     return actor
@@ -39,7 +40,8 @@ export const registerSmsAdministrationRoutes = (app: FastifyInstance, deps: Rout
     return operation(reply, async () => {
       const regulations = await smsRegulations(sms!.provider, country)
       if (regulations.length !== 1) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
-      return { country, requirements: smsRegulatoryRequirements(regulations[0]!).requirements, checkedAt: new Date().toISOString() }
+      return { country, requirements: smsRegulatoryRequirements(regulations[0]!).requirements,
+        checkedAt: new Date().toISOString() }
     })
   })
   app.get('/api/sms/countries/:country/inventory', async (request, reply) => {
@@ -54,7 +56,8 @@ export const registerSmsAdministrationRoutes = (app: FastifyInstance, deps: Rout
   app.post('/api/sms/applications', async (request, reply) => {
     const actor = await admit(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
-    const input = z.object({ country: z.string(), businessId: z.string().uuid().nullable(), business: z.record(z.string()).optional() })
+    const input = z.object({ country: z.string(), businessId: z.string().uuid().nullable(),
+      business: z.record(z.string()).optional() })
       .strict().parse(request.body)
     return operation(reply, () => createSmsApplication(sms!, actor, input))
   })
@@ -62,7 +65,8 @@ export const registerSmsAdministrationRoutes = (app: FastifyInstance, deps: Rout
     const actor = await admit(request, reply)
     if (!actor || !requireMailMutationRequest(request, reply, deps)) return reply
     const params = z.object({ id: z.string().uuid() }).parse(request.params)
-    const body = z.object({ revision: z.number(), fields: z.record(z.string()), documentIds: z.array(z.string()) }).strict().parse(request.body)
+    const body = z.object({ revision: z.number(), fields: z.record(z.string()), documentIds: z.array(z.string(
+      )) }).strict().parse(request.body)
     return operation(reply, () => saveSmsApplicationDraft(sms!, actor, { ...body, applicationId: params.id }))
   })
   app.post('/api/sms/applications/:id/refresh', async (request, reply) => {

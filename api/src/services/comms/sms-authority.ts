@@ -29,7 +29,8 @@ export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionCon
           withUoaOrgRosterSubjectAssertion(team.externalOrgId, actor.actionContext.uoaIdentity, {}))
         return true
       }
-      return await deps.prisma.team.count({ where: { id: teamId, project: { organizationId: actor.tenant.organizationId } } }) === 1
+      return await deps.prisma.team.count({ where: { id: teamId,
+        project: { organizationId: actor.tenant.organizationId } } }) === 1
     },
   }
 }

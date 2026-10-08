@@ -5,7 +5,8 @@ import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { SmsLegalAddress, smsCreateAddress, smsFindAddress } from './sms-provider-addresses.js'
 
-const Input = z.object({ businessId: z.string().uuid(), idempotencyKey: z.string().uuid(), details: SmsLegalAddress }).strict()
+const Input = z.object({ businessId: z.string().uuid(), idempotencyKey: z.string().uuid(),
+  details: SmsLegalAddress }).strict()
 export const createSmsLegalAddress = async (deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Input>) => {
   const input = Input.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
@@ -19,7 +20,8 @@ export const createSmsLegalAddress = async (deps: SmsDomainDeps, actor: SmsActor
       if (prior.kind !== 'address' || stableStringify(prior.input) !== stableStringify(input)) {
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
-      return { operation: prior, address: await tx.smsAddress.findUniqueOrThrow({ where: { operationId: prior.id } }), execute: false }
+      return { operation: prior, address: await tx.smsAddress.findUniqueOrThrow(
+        { where: { operationId: prior.id } }), execute: false }
     }
     const business = await tx.smsBusiness.findFirst({ where: {
       id: input.businessId, organizationId: actor.organizationId, archived: false,
@@ -36,15 +38,18 @@ export const createSmsLegalAddress = async (deps: SmsDomainDeps, actor: SmsActor
   try {
     const result = await smsCreateAddress(deps.provider, input.details, claim.operation.id)
     return await deps.prisma.$transaction(async (tx) => {
-      const address = await tx.smsAddress.update({ where: { id: claim.address.id }, data: { providerSid: result.sid, state: 'ready' } })
+      const address = await tx.smsAddress.update({ where: { id: claim.address.id },
+        data: { providerSid: result.sid, state: 'ready' } })
       await tx.smsOperation.update({ where: { id: claim.operation.id }, data: { state: 'succeeded' } })
       return address
     })
   } catch (error) {
     const uncertain = !(error instanceof SmsProviderError) || error.uncertain
     await deps.prisma.$transaction(async (tx) => {
-      await tx.smsAddress.update({ where: { id: claim.address.id }, data: { state: uncertain ? 'uncertain' : 'failed' } })
-      await tx.smsOperation.update({ where: { id: claim.operation.id }, data: { state: uncertain ? 'uncertain' : 'failed',
+      await tx.smsAddress.update({ where: { id: claim.address.id },
+        data: { state: uncertain ? 'uncertain' : 'failed' } })
+      await tx.smsOperation.update({ where: { id: claim.operation.id },
+        data: { state: uncertain ? 'uncertain' : 'failed',
         errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE' } })
     })
     throw new SmsDomainError(uncertain ? 'ADDRESS_UNCERTAIN' : 'ADDRESS_REFUSED')
@@ -52,7 +57,8 @@ export const createSmsLegalAddress = async (deps: SmsDomainDeps, actor: SmsActor
 }
 export const reconcileSmsLegalAddress = async (deps: SmsDomainDeps, actor: SmsActor, id: string) => {
   await requireSmsAdmin(deps.prisma, actor)
-  const address = await deps.prisma.smsAddress.findFirst({ where: { id, business: { organizationId: actor.organizationId } } })
+  const address = await deps.prisma.smsAddress.findFirst({ where: { id,
+    business: { organizationId: actor.organizationId } } })
   if (!address) throw new SmsDomainError('NOT_FOUND', 404)
   if (address.state === 'ready' || address.state === 'failed') return address
   const found = await smsFindAddress(deps.provider, address.operationId, SmsLegalAddress.parse(address.details))

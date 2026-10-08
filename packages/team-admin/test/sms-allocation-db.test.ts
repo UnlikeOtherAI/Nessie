@@ -7,7 +7,8 @@ import { captureSmsReceipt } from '../src/sms-receipt-intake.js'
 import { processSmsReceipt } from '../src/sms-receipt-processing.js'
 
 if (!process.env.DATABASE_URL) throw new Error('SMS service tests require DATABASE_URL; refusing silent skip')
-test('queued, replayed and delayed-first inbound receipts remain in the original team allocation', async () => withSmsNumber(async (f) => {
+test('queued, replayed and delayed-first inbound receipts remain in the original team allocation', async (
+  ) => withSmsNumber(async (f) => {
   await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
     teamId: f.teams[0]!.id, name: 'Original', description: '' })
   const original = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
@@ -39,6 +40,7 @@ test('queued, replayed and delayed-first inbound receipts remain in the original
   allocationId: current.id, readInboundCreation: async () => new Date(current.startedAt.getTime() - 500) }),
   { code: 'CALLBACK_ATTRIBUTION_AMBIGUOUS' })
   await assert.rejects(captureSmsReceipt(f.prisma, { kind: 'inbound', fields: {
-    ...fields, MessageSid: 'SM' + randomUUID().replaceAll('-', '') }, readInboundCreation, accountSid: f.number.accountSid }),
+    ...fields, MessageSid: 'SM' + randomUUID().replaceAll('-', '') }, readInboundCreation,
+      accountSid: f.number.accountSid }),
   { code: 'CALLBACK_ALLOCATION_UNKNOWN' })
 }))
