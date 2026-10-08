@@ -15,9 +15,10 @@ import { ResearchStages } from './ResearchStages'
  * fetches nothing. Shown by `ResearchRunOutcome`, so the card, a Knowledge ›
  * Research row and the brief dialog read the same.
  */
-export const ResearchProgress = ({ run, summaryAction }: {
+export const ResearchProgress = ({ run, summaryAction, reportAction }: {
   run: Pick<DeepWaterResearchRunView, 'progress' | 'startedAt' | 'status' | 'stages' | 'outputTier'>
   summaryAction?: ReactNode
+  reportAction?: ReactNode
 }) => {
   const { t } = useTranslation('deepWater')
   const { progress } = run
@@ -30,7 +31,7 @@ export const ResearchProgress = ({ run, summaryAction }: {
       {run.stages ? (
         <ResearchStages stages={run.stages.filter((stage) => run.outputTier !== 'summary' || stage.id !== 'final_report')
           .map((stage) => ({ ...stage, label: t(`stages.labels.${stage.id}`), stateLabel: t(`stages.states.${stage.state}`),
-            ...(stage.id === 'summary' ? { action: summaryAction } : {}) }))} />
+            action: stage.id === 'summary' ? summaryAction : stage.id === 'final_report' ? reportAction : null }))} />
       ) : progress ? (
         <>
           <p className="text-sm font-semibold text-[color:var(--tx)]">{progressHeadline(progress.phase)}</p>
