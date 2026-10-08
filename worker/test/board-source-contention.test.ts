@@ -12,9 +12,11 @@ dbTest('exhausted canonical contention keeps source health and cursor while sche
   t.after(s.cleanup)
   clearBoardSourceAdapters()
   t.after(clearBoardSourceAdapters)
-  registerBoardSourceAdapter({ ...s.adapter,
+  registerBoardSourceAdapter('linear', () => ({ ...s.adapter,
+    auth: { apiKey: { form: { createUrl: 'https://linear.app/settings', createLabel: 'Key', fields: [] },
+      verify: async () => { throw new Error('Synthetic credential verification is unused') } } },
     fetchPage: async () => { throw new LinearSourceContentionError() },
-  } as BoardSourceAdapter)
+  } as BoardSourceAdapter))
   await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
     consecutiveFailures: 3, lastErrorCode: 'prior-recoverable', claimedAt: new Date(),
   } })
