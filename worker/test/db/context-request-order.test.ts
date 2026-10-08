@@ -46,6 +46,8 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         ], context, current, null, { now: new Date('2026-10-08T03:00:00Z') })
         let messages = await controller.prepare(input)
         assert.deepEqual(plain(messages), plain(input), 'retention cannot reorder the provider prompt')
+        assert.deepEqual(plain(await context.admitProviderContext!(messages)), plain(messages),
+          'the final provider admission retains the same request order')
         assert.equal(messages.at(-1)?.content, current, 'the newest request closes initial inference input')
         assert(contentIndex(messages, 'Reply with PREVIOUS_Ω.') < contentIndex(messages, current))
         const first = (await readContextView(prisma, seeded.runId))!
@@ -89,6 +91,7 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         controller = await createRunContextController(pipeline.deps, seeded.payload, context)
         const restored = await controller.restore()
         assert.deepEqual(plain(restored ?? []), plain(messages))
+        assert.deepEqual(plain(await context.admitProviderContext!(messages)), plain(messages))
         assert.deepEqual(plain(await controller.captureTerminal(restored ?? [])), plain(messages))
       })
     } finally {
