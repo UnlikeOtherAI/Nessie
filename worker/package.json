@@ -48,7 +48,7 @@
     "test:goals": "node --test --test-concurrency=1 --import tsx src/run/error-classification.test.ts src/run/agentic-loop-work-state.test.ts src/run/agentic-loop-cancel.test.ts src/run/agentic-loop-steering.test.ts src/run/tool-batch-order.test.ts src/run/execute/run-stop.test.ts src/run/execute/continuation.test.ts src/run/execute/tool-delegation-thought-log.test.ts test/db/goal-continuation-pins.test.ts test/db/goal-create-context.test.ts test/db/goal-context-archive.test.ts test/db/goal-first-use-run.test.ts test/db/goal-helper-return.test.ts test/db/run-pause.test.ts test/db/run-steering.test.ts test/db/checkpoint-resume-scope.test.ts",
     "test:todo-lifecycle": "node --test --test-concurrency=1 --import tsx test/db/todo-completion-association.test.ts src/run/pa-tools/personal-todos.test.ts src/run/execute/reply-placement.test.ts",
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts src/run/execute/document-stream-disclosure.test.ts test/db/document-stream-restricted-save.test.ts test/db/document-session-claim.test.ts test/db/document-session-terminalization.test.ts",
-    "test:local-memory": "node --test --test-concurrency=1 --import tsx test/db/local-personal-preference-recall.test.ts"
+    "test:local-memory": "node --test --test-concurrency=1 --import tsx src/run/execute/memory.test.ts test/db/local-personal-preference-recall.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",

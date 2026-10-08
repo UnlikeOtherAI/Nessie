@@ -69,6 +69,8 @@ database, with `DATABASE_URL` and the hosted test ring exported:
 - Build/lint/typecheck of touched packages, including worker rebuild.
 - `@nessie/admin test:e2e:local-memory`, headless at 390/1280 pixels and locale assertions for all seven languages.
 
+The local-memory selector also runs the existing canonical memory containment,
+lineage and rendering unit regressions after their cohesive extraction.
 The DB suites cover disconnected review/correct/forget, immutable retirement,
 concurrent correction, original source and sibling-team/user denial, linked
 outage retry, unknown original authority, shared/background/write-floor recall
