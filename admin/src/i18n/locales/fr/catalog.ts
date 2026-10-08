@@ -1,5 +1,4 @@
-// SMS review copy stays English until the mock UI is approved.
-import sms from '../en-GB/sms.json'
+import sms from './sms.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
