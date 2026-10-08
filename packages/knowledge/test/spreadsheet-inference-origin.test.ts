@@ -10,6 +10,8 @@ import {
   createSpreadsheetPage,
   createSpreadsheetService,
   createSpreadsheetSnapshot,
+  completeSpreadsheetImport,
+  stageSpreadsheetImport,
 } from '../src/spreadsheet/index.js'
 import {
   captureSpreadsheetInferenceOrigin,
@@ -115,6 +117,68 @@ dbTest('a saved workbook version keeps the admitted head writer through worker-s
     const later = await seed.prisma.spreadsheetHead.findUniqueOrThrow({ where: { pageId: page.id } })
     assert.equal(Number(later.headSeq), 2)
     assert.equal(later.inferenceOrigin, null, 'an unadmitted write clears previous authority')
+
+    const staged = await stageSpreadsheetImport(service, {
+      organizationId: seed.organizationId,
+      projectId: seed.projectId,
+      spaceId: seed.spaceId,
+      title: 'Imported workbook',
+      filename: 'values.csv',
+      bytes: Buffer.from('Name,Value\nA,1\n'),
+      actor: userActor(seed),
+      attribution: admitted,
+      createdBy: seed.userId,
+    })
+    const stagedHead = await seed.prisma.spreadsheetHead.findUniqueOrThrow({
+      where: { pageId: staged.page.id },
+    })
+    assert.equal(readSpreadsheetInferenceOrigin(stagedHead.inferenceOrigin, staged.page, 0)?.userId,
+      seed.userId)
+    await completeSpreadsheetImport(service, {
+      organizationId: seed.organizationId,
+      pageId: staged.page.id,
+      attachmentId: staged.attachmentId,
+      filename: 'values.csv',
+      actor: userActor(seed),
+      attribution: { organizationId: seed.organizationId } as typeof admitted,
+    })
+    const importedHead = await seed.prisma.spreadsheetHead.findUniqueOrThrow({
+      where: { pageId: staged.page.id },
+    })
+    assert.equal(readSpreadsheetInferenceOrigin(importedHead.inferenceOrigin, staged.page, 1)?.userId,
+      seed.userId)
+    assert.deepEqual(captured.at(-1), saved)
+
+    const delayed = await stageSpreadsheetImport(service, {
+      organizationId: seed.organizationId,
+      projectId: seed.projectId,
+      spaceId: seed.spaceId,
+      title: 'Delayed import',
+      filename: 'values.csv',
+      bytes: Buffer.from('Name,Value\nA,1\n'),
+      actor: userActor(seed),
+      attribution: admitted,
+      createdBy: seed.userId,
+    })
+    const edit = createEmptyWorkbook('Sheet1')
+    edit.native.flushSendQueue()
+    edit.model.setUserInput(0, 1, 1, 'already edited')
+    await applySpreadsheetBatch(service, {
+      organizationId: seed.organizationId,
+      pageId: delayed.page.id,
+      clientOpId: randomUUID(),
+      actor: userActor(seed),
+      attribution: admitted,
+      source: { kind: 'client', baseSeq: 0, diffs: Buffer.from(edit.native.flushSendQueue()) },
+    }, { structuralKind: null, sheetIndexes: [0], cellCount: 1, touched: [] })
+    await assert.rejects(completeSpreadsheetImport(service, {
+      organizationId: seed.organizationId,
+      pageId: delayed.page.id,
+      attachmentId: delayed.attachmentId,
+      filename: 'values.csv',
+      actor: userActor(seed),
+      attribution: { organizationId: seed.organizationId } as typeof admitted,
+    }), /changed before its import/)
   } finally {
     await seed.teardown()
   }
