@@ -243,6 +243,11 @@ export const completeSpreadsheetImport = async (
   const seq = await deps.prisma.$transaction(async (tx) => {
     await lockSpreadsheetPage(tx as never, input.pageId)
     const head = await loadHead(tx as never, input.organizationId, input.pageId)
+    if (head.headSeq !== 0n) {
+      throw invalidRequest('The staged spreadsheet changed before its import was parsed', {
+        pageId: input.pageId,
+      })
+    }
     const next = Number(head.headSeq) + 1
     const page = await tx.knowledgePage.findFirstOrThrow({
       where: { id: input.pageId, organizationId: input.organizationId },
