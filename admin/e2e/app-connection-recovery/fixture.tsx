@@ -24,7 +24,8 @@ const fixture = { calls: [] as string[], failResume: false, failSecret: false,
   showOAuthProbeFailure: () => {
     card = { ...card, action: 'reconnect', status: 'failed', failureCode: 'oauth_probe_failed',
       selectedCatalogEntryId: catalogEntryId, recovery: null,
-      candidates: [{ ...card.candidates[0]!, displayName: 'Data Parrot', authMethod: 'oauth2' }] }
+      candidates: [{ ...card.candidates[0]!, displayName: 'Data Parrot',
+        shortDescription: 'CRM records and account context', authMethod: 'oauth2' }] }
     void queryClient.invalidateQueries()
   } }
 Object.assign(window, { __appRecoveryFixture: fixture })

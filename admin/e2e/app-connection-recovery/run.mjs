@@ -61,6 +61,7 @@ try {
   await page.evaluate(() => window.__appRecoveryFixture.showOAuthProbeFailure())
   await page.getByText('Sign-in required').waitFor()
   await page.getByText('Sign-in finished, but Data Parrot could not verify the connection. Check the account’s setup and permissions with the provider, then try again.').waitFor()
+  assert.equal(await page.getByText('The connection did not finish.').count(), 0)
   assert.equal(await page.getByText('No sign-in required').count(), 0)
   await page.screenshot({ path: resolve(evidence, 'desktop-oauth-probe-failed.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
