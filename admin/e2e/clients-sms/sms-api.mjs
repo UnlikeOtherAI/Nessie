@@ -110,11 +110,17 @@ export const createSmsApi = () => {
       }
       if (operation === 'inventory') {
         if (application.status !== 'approved') throw error('Approval required.', 409)
-        return { numbers: [{ number: application.country === 'GB' ? '+44 7700 900789' : '+420 730 000 789',
+        // Final customer quotes vary by number country. These are illustrative, not live rates.
+        const quote = {
+          GB: { number: '+44 7700 900789', monthlyPrice: 5.5, segmentPrice: 0.046 },
+          CZ: { number: '+420 730 000 789', monthlyPrice: 8.5, segmentPrice: 0.069 },
+          DE: { number: '+49 151 0000 0789', monthlyPrice: 7.5, segmentPrice: 0.092 },
+        }[application.country]
+        if (!quote) throw error('No mobile number quote is available for this country.', 409)
+        return { numbers: [{ number: quote.number,
           country: application.country, mobile: true, sms: true }]
           .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
-          // Illustrative provider costs: EUR 2.50/month and EUR 0.04/segment.
-          monthlyPrice: 5.5, segmentPrice: 0.046,
+          monthlyPrice: quote.monthlyPrice, segmentPrice: quote.segmentPrice,
           currency: 'EUR', quoteId: 'sample-quote-' + id }
       }
       if (operation === 'purchase') {

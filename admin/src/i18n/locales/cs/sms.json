@@ -141,7 +141,7 @@
   "numberName": "Název čísla",
   "nameExample": "Například Obchod nebo Podpora",
   "description": "Popis",
-  "pricing": "Ukázkový pronájem: {{currency}} {{price}} měsíčně. Ukázková cena odchozí SMS: {{currency}} {{segment}} za segment. Mohou se připočítat daně a poplatky operátora.",
+  "pricing": "Ukázková měsíční cena: {{price}} {{currency}} za číslo. Ukázková odchozí SMS v rámci země: {{segment}} {{currency}} / segment. Cena SMS se liší podle cílové země. Mohou se připočítat daně a poplatky operátora.",
   "purchaseConsent": "Rozumím pravidelnému pronájmu a poplatkům za zprávy. V této ukázce se nic neúčtuje.",
   "addSampleNumber": "Přidat vzorové číslo",
   "applicationTitle": "Mobilní číslo: {{country}}",

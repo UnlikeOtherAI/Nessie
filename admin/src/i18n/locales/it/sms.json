@@ -141,7 +141,7 @@
   "numberName": "Nome del numero",
   "nameExample": "Ad esempio, Vendite o Assistenza",
   "description": "Descrizione",
-  "pricing": "Canone di esempio: {{currency}} {{price}} / mese. Prezzo di invio di esempio: {{currency}} {{segment}} / segmento. Possono applicarsi imposte e costi dell’operatore.",
+  "pricing": "Prezzo mensile di esempio: {{price}} {{currency}} per numero. SMS nazionale in uscita di esempio: {{segment}} {{currency}} / segmento. Le tariffe SMS variano in base alla destinazione. Possono applicarsi imposte e costi dell’operatore.",
   "purchaseConsent": "Comprendo il canone ricorrente e i costi dei messaggi. Questa demo non addebita nulla.",
   "addSampleNumber": "Aggiungi numero di esempio",
   "applicationTitle": "Numero mobile: {{country}}",

@@ -141,7 +141,7 @@
   "numberName": "Nom du numéro",
   "nameExample": "Par exemple, Ventes ou Assistance",
   "description": "Description",
-  "pricing": "Location indicative : {{currency}} {{price}} par mois. Envoi indicatif : {{currency}} {{segment}} par segment. Taxes et frais opérateur possibles.",
+  "pricing": "Prix mensuel d’exemple : {{price}} {{currency}} par numéro. SMS national sortant d’exemple : {{segment}} {{currency}} / segment. Les tarifs SMS varient selon la destination. Des taxes et frais opérateur peuvent s’appliquer.",
   "purchaseConsent": "Je comprends la location récurrente et les frais par message. Cette démo ne facture rien.",
   "addSampleNumber": "Ajouter le numéro d’exemple",
   "applicationTitle": "Numéro mobile : {{country}}",
