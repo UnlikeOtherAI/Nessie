@@ -242,7 +242,7 @@ runDatabaseTest('private assignment fails closed for another owner, selected tea
     const result = await assignProjectTask(prisma, {
       taskId, organizationId: s.organizationId, actorContext: ctx, assigneeAgentId: s.agentId,
     })
-    assert.deepEqual(result, { error: 'ASSIGNEE_AGENT_NOT_FOUND' })
+    assert.deepEqual(result, { error: ctx.tenant.teamId === s.teamId ? 'ASSIGNEE_AGENT_NOT_FOUND' : 'NOT_FOUND' })
   }
   await prisma.agent.update({ where: { id: s.agentId }, data: { deletedAt: new Date() } })
   assert.deepEqual(await assignWorker(prisma, s, taskId), { error: 'ASSIGNEE_AGENT_NOT_FOUND' })

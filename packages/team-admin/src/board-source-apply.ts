@@ -325,7 +325,8 @@ export const applyInboundItem = async (
       }
       await tx.task.update({ where: { id }, data: base })
       await applyTicketWorkAssignment(tx, {
-        taskId: id, assigneeAgentId: item.archived ? null : base.assigneeAgentId,
+        taskId: id, assigneeAgentId: item.archived || (existing?.localAgentAssignment && !localAgentAssignment)
+          ? null : base.assigneeAgentId,
         by: `source:${source.id}`,
       })
       // A queued ticket's new priority re-sorts the machine queue it waits in.
