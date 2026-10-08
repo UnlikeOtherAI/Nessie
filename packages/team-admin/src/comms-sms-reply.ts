@@ -106,9 +106,10 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   })
   try {
     await prepaid.reserve(binding)
-    await prisma.smsOperation.update({ where: { organizationId_key: {
-      organizationId: input.organizationId, key: input.idempotencyKey,
-    } }, data: { state: 'reserved' } })
+    const updated = await prisma.smsOperation.updateMany({ where: {
+      organizationId: input.organizationId, key: input.idempotencyKey, state: 'reserving',
+    }, data: { state: 'reserved' } })
+    if (updated.count !== 1) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   } catch (error) {
     await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
       key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
@@ -121,6 +122,9 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.endpointId}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
     await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${input.conversationId}::uuid FOR UPDATE`
+    const operation = await tx.smsOperation.updateMany({ where: { organizationId: input.organizationId,
+      key: input.idempotencyKey, state: 'reserved' }, data: { state: 'claiming' } })
+    if (operation.count !== 1) return false
     const [currentNumber, currentAllocation, currentStream, conversation, message, optOut] = await Promise.all([
       tx.smsNumber.findUnique({ where: { id: number.id } }),
       tx.smsAllocation.findUnique({ where: { id: allocation.id }, include: { endpoint: true } }),

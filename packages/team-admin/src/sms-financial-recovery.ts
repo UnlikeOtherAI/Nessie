@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { createUoaSmsRuntime } from './sms-uoa-runtime.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
 
 export const SMS_FINANCIAL_RECOVERY_TOPIC = 'comms.sms.financial-recovery'
 const Binding = z.object({ dispatchId: z.string().uuid(), fingerprint: z.string().regex(/^[a-f0-9]{64}$/),
@@ -15,7 +16,14 @@ export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operati
   const binding = Binding.parse(operation.input)
   const machine = createUoaSmsRuntime()
   if (!machine) throw new Error('SMS recovery authority unavailable')
-  if (operation.state === 'no_dispatch') {
+  const recoverable = await prisma.$transaction(async (tx) => {
+    const fenced = await tx.smsOperation.updateMany({ where: { id: operation.id,
+      state: { in: ['reserving', 'reserved'] } }, data: { state: 'no_dispatch' } })
+    if (fenced.count) await settleCommsReply(tx, { clientRequestId: binding.dispatchId,
+      deliveryState: 'failed', deliveryErrorCode: 'PREPAID_RECOVERY_CANCELLED' })
+    return fenced.count > 0
+  })
+  if (operation.state === 'no_dispatch' || recoverable) {
     await machine.release(binding, null)
     await prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
     return
