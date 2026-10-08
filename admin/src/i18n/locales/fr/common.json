@@ -3,7 +3,9 @@
     "invalidField": "Vérifiez ce champ.",
     "actionFailed": "Une erreur s’est produite. Réessayez.",
     "signInAgain": "Votre session a expiré. Reconnectez-vous.",
-    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
+    "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action.",
+    "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
+    "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
   },
   "draft": {
     "saveFailed": "Enregistrement impossible. Votre brouillon a été conservé."

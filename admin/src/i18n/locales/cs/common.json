@@ -3,7 +3,9 @@
     "invalidField": "Zkontrolujte toto pole.",
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
-    "forbidden": "K této akci nemáte oprávnění."
+    "forbidden": "K této akci nemáte oprávnění.",
+    "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
+    "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },
   "draft": {
     "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."

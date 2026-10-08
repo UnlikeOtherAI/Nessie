@@ -136,14 +136,15 @@ export const useTenantTeam = (enabled: boolean) => {
 export const fetchTeamHostUrl = async (
   apiClient: { get: <T>(path: string) => Promise<T> },
   teamId: string,
+  options: { throwOnError?: boolean } = {},
 ): Promise<string | null> => {
   try {
     const { url } = await apiClient.get<{ url: string | null }>(
       `/api/hosts/address?teamId=${encodeURIComponent(teamId)}`,
     )
     return url ?? null
-  } catch {
+  } catch (error) {
+    if (options.throwOnError) throw error
     return null
   }
 }
-

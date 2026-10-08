@@ -3,7 +3,9 @@
     "invalidField": "Revisa este campo.",
     "actionFailed": "Se ha producido un error. Inténtalo de nuevo.",
     "signInAgain": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
-    "forbidden": "No tienes permiso para realizar esta acción."
+    "forbidden": "No tienes permiso para realizar esta acción.",
+    "accessUnavailable": "No se ha podido comprobar tu acceso ahora. Vuelve a intentarlo en un momento.",
+    "serviceUnavailable": "El servicio no está disponible temporalmente. Vuelve a intentarlo en un momento."
   },
   "draft": {
     "saveFailed": "No se pudo guardar. El borrador se ha conservado."

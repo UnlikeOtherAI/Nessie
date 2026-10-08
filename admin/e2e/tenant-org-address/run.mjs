@@ -156,6 +156,65 @@ const SCENARIOS = [
   },
 ]
 
+SCENARIOS.push(
+  {
+    name: 'one-team-lookup-recovery', path: '/',
+    teams: [GENERAL, { ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS,
+    hostTeamFailure: true, addresses: { [GENERAL.teamId]: ORIGIN },
+    check: async ({ page, world }) => {
+      await tile(page, 'General').click()
+      await page.waitForURL(`${ORIGIN}/channels`)
+      await page.locator(SHELL).waitFor()
+      assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`)
+      assert.equal(world.switches.length, 1)
+      assert.deepEqual(world.addressAsks, [GENERAL.teamId])
+    },
+  },
+  {
+    name: 'portal-switch-failure-retry', path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
+    switchFailure: true, addresses: { [DESIGN.teamId]: DESIGN_ORIGIN },
+    check: async ({ page, world }) => {
+      await tile(page, 'Design').click()
+      await page.getByRole('alert').getByText('Your access could not be checked right now. Try again in a moment.').waitFor()
+      assert.equal(await page.locator(SHELL).count(), 0)
+      assert.equal(page.url(), `${ORIGIN}/`)
+      assert.equal(await tile(page, 'Design').isEnabled(), true)
+      await page.screenshot({ path: resolve(OUTPUT, `switch-failure-${page.viewportSize().width}.png`) })
+      await tile(page, 'Design').click()
+      await page.waitForURL(`${DESIGN_ORIGIN}/channels`)
+      assert.equal(world.switches.length, 2)
+    }, leaves: true,
+  },
+  {
+    name: 'portal-address-failure-retry', path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
+    addressFailure: true, addresses: { [DESIGN.teamId]: DESIGN_ORIGIN },
+    check: async ({ page, world }) => {
+      await tile(page, 'Design').click()
+      await page.getByRole('alert').waitFor()
+      assert.equal(page.url(), `${ORIGIN}/`, 'failed lookup must not open the canonical origin’s stale team')
+      assert.equal(await page.locator(SHELL).count(), 0)
+      await page.screenshot({ path: resolve(OUTPUT, `address-failure-${page.viewportSize().width}.png`) })
+      await tile(page, 'Design').click()
+      await page.waitForURL(`${DESIGN_ORIGIN}/channels`)
+      assert.equal(world.switches.length, 1, 'an address retry must not rotate an already-switched session')
+      assert.deepEqual(world.addressAsks, [DESIGN.teamId, DESIGN.teamId])
+    }, leaves: true,
+  },
+  {
+    name: 'portal-no-address', path: '/',
+    teams: [{ ...GENERAL, active: true }, DESIGN], hostTeam: null,
+    check: async ({ page }) => {
+      await tile(page, 'Design').click()
+      await page.getByRole('alert').getByText('This team could not be opened. Try again in a moment.').waitFor()
+      assert.equal(page.url(), `${ORIGIN}/`)
+      assert.equal(await page.locator(SHELL).count(), 0)
+      assert.equal(await tile(page, 'Design').isEnabled(), true)
+    },
+  },
+)
+
 const json = (route, data, status = 200) => route.fulfill({ json: { data }, status })
 
 const openWorld = (scenario) => {
@@ -189,11 +248,13 @@ const openWorld = (scenario) => {
     }
     if (path === '/api/hosts/team') {
       world.teamAsks.push(url.searchParams.get('host'))
+      if (scenario.hostTeamFailure && world.teamAsks.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, { team: scenario.hostTeam })
     }
     if (path === '/api/hosts/address') {
       const teamId = url.searchParams.get('teamId')
       world.addressAsks.push(teamId)
+      if (scenario.addressFailure && world.addressAsks.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, { url: scenario.addresses?.[teamId] ?? null })
     }
     if (scenario.teams === null && path.startsWith('/api/auth/')) {
@@ -206,6 +267,7 @@ const openWorld = (scenario) => {
       const body = request.postDataJSON()
       world.switches.push(body)
       world.markSwitchAsked()
+      if (scenario.switchFailure && world.switches.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       if (scenario.holdSwitch) await released
       for (const team of teams) team.active = team.teamId === body.teamId
       switched = true

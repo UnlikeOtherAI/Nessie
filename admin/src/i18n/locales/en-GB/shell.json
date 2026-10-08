@@ -6,7 +6,8 @@
     "addressUnavailable": "This address could not be opened with your current session.",
     "openNessie": "Open Nessie",
     "tryAgain": "Try again",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "openFailed": "This team could not be opened. Try again in a moment."
   },
   "navigation": {
     "comms": "Clients",

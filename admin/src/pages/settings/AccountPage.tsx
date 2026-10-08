@@ -14,7 +14,7 @@ import { MailboxAccountControls } from '../../components/features/mailbox-connec
 import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { useAccount } from '../../facades/accounts/hooks'
+import { useAccount, useAccessCheckCapability } from '../../facades/accounts/hooks'
 import { useCommsConnections } from '../../facades/connections/hooks'
 import { useMailboxConnections } from '../../facades/mailbox-connections/hooks'
 import { ORGANISATION_SCOPE, teamScopedPath } from '../../lib/admin-scope'
@@ -119,6 +119,8 @@ const KindSections = ({ account, onGone }: { account: AccountRecord; onGone: () 
 const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => void }) => {
   const { t } = useTranslation('settingsConnections')
   const { account, usedIn } = detail
+  const capability = useAccessCheckCapability()
+  const canCheckAccess = capability.data?.allowed === true && !capability.isError
   return (
     <div className="grid gap-8">
       {account.status.word === 'connected' ? null : (
@@ -129,7 +131,7 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
       <Section title={t('accountPage.agents')}>
         <AllowAgents accountId={account.id} />
       </Section>
-      {account.agents.rule === 'not_used' ? null : (
+      {!canCheckAccess || account.agents.rule === 'not_used' ? null : (
         <Section
           description={t('accountPage.checkAccessDescription')}
           title={t('accountPage.checkAccess')}

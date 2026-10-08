@@ -3,7 +3,9 @@
     "invalidField": "Controlla questo campo.",
     "actionFailed": "Si è verificato un errore. Riprova.",
     "signInAgain": "La sessione è scaduta. Accedi di nuovo.",
-    "forbidden": "Non hai il permesso di eseguire questa azione."
+    "forbidden": "Non hai il permesso di eseguire questa azione.",
+    "accessUnavailable": "Al momento non è stato possibile verificare il tuo accesso. Riprova tra poco.",
+    "serviceUnavailable": "Il servizio è temporaneamente non disponibile. Riprova tra poco."
   },
   "draft": {
     "saveFailed": "Impossibile salvare. La bozza è stata conservata."

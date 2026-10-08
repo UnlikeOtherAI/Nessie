@@ -41,7 +41,9 @@
     "openResearch": "Ricerca aperta",
     "readDescription": "Gli strumenti e le app connesse che questo agente può utilizzare. Solo chi lo gestisce può cambiarli.",
     "researchGrant": "La ricerca viene concessa sulla pagina del servizio di ricerca.",
-    "toolsAndApps": "Strumenti e app"
+    "toolsAndApps": "Strumenti e app",
+    "accountGrant": "Collega o ricollega i tuoi account per consentire all’agente di usarli quando glielo chiedi.",
+    "openAccounts": "Apri account collegati"
   },
   "activity": {
     "conversations": "Conversazioni",
