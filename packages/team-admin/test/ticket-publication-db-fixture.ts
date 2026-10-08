@@ -61,5 +61,5 @@ export const seedTicketPublication = async () => {
     await rm(storageDir, { recursive: true, force: true })
   }
   return { prisma, user, org, team, project, board, agent, channel, thread, trigger, task, work,
-    run, connection, source, files, input, cleanup }
+    run, connection, source, files, storageDir, input, cleanup }
 }
