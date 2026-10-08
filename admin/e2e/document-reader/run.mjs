@@ -16,7 +16,7 @@ let browser
 try {
   assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
   browser = await launchBrowser()
-  for (const width of [1280, 390]) {
+  for (const width of [390, 1280]) {
     const context = await browser.newContext({ hasTouch: width < 1024, viewport: { width, height: 900 } })
     const fixture = await installDocumentFixtures(context)
     const page = await context.newPage()
@@ -94,6 +94,7 @@ try {
       await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}/${reportId}`)
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       if (width >= 1024) {
+        await current.getByRole('navigation', { name: 'Page breadcrumbs' }).getByRole('button', { name: 'My Documents', exact: true }).click()
         await current.locator(`[data-finder-row="${otherSpaceId}"]`).first().click()
         await current.locator(`[data-finder-row="${otherPageId}"]`).first().click()
         await page.waitForURL(`**${otherPath}`)
@@ -110,6 +111,10 @@ try {
       console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
     } catch (error) {
       await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
+      console.error(await page.locator('button:visible').evaluateAll((buttons) => buttons.map((button) => ({
+        name: button.getAttribute('aria-label') ?? button.textContent?.trim(),
+        action: button.getAttribute('data-page-header-action'),
+      }))))
       console.error({ errors, consoleErrors, unhandled: fixture.unhandled, url: page.url() })
       throw error
     } finally { await context.close() }
