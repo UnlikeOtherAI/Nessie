@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun,
   cancelTicketWorkReminder } from '@nessie/team-admin'
-import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority,
+  canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
 import { resolveKnowledgeAccessViewers } from '../../src/run/pa-tools/knowledge-page-gate.js'
@@ -178,5 +179,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
   const kickoffBasis = basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType }))
   assert.equal(viewerSatisfiesBasis(kickoffBasis, viewer), false)
+  assert.equal(await canUserReadRunDerivedRecord(prisma, { organizationId: s.organizationId,
+    runId: auto.id, userId: s.editorId, uoaIdentity: undefined }), false)
 
 })
