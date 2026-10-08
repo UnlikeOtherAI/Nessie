@@ -348,5 +348,15 @@
     "startAgain": "Start again",
     "resultElsewhere": "DeepWater is researching. The result will come back to the conversation it was asked in.",
     "resultHere": "DeepWater is researching. The result will come back to this conversation."
+  },
+  "reader": {
+    "sources": "Sources",
+    "hint": "Hover a paragraph to see its sources. Click to pin them.",
+    "tapHint": "Tap a paragraph or reference to see its sources.",
+    "unpin": "Unpin sources",
+    "sourceNumber": "Source {{number}}",
+    "unavailable": "Source details are not included in this report.",
+    "table": "Report table",
+    "close": "Close"
   }
 }

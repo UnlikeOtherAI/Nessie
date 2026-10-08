@@ -1,0 +1,134 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import {
+  agentId, agentPageId, folderId, htmlId, installDocumentFixtures, markdown, nestedId,
+  otherPageId, otherSpaceId, plainId, projectId, reportId, spaceId,
+} from './fixtures.mjs'
+
+const artifacts = process.env.NESSIE_DOCUMENT_READER_ARTIFACTS_DIR ?? resolve('e2e/screenshots/document-reader')
+await mkdir(artifacts, { recursive: true })
+const server = await startAdmin({ reuseExisting: false })
+let browser
+try {
+  assert.ok((await (await fetch(ADMIN_URL)).text()).includes('@vite/client'))
+  browser = await launchBrowser()
+  for (const width of [390, 1280]) {
+    const context = await browser.newContext({ hasTouch: width < 1024, viewport: { width, height: 900 } })
+    const fixture = await installDocumentFixtures(context)
+    const page = await context.newPage()
+    const errors = []
+    const consoleErrors = []
+    page.on('pageerror', (error) => errors.push(String(error)))
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()) })
+    page.setDefaultTimeout(30_000)
+    const base = `/knowledge-base/spaces/${spaceId}`
+    const path = `${base}/items/${folderId}/${nestedId}`
+    const current = page.locator('[data-phone-navigation-layer="current"]')
+    try {
+      await page.goto(`${ADMIN_URL}${base}?pageId=${reportId}&view=tree`, { timeout: 120_000 })
+      await current.getByTestId('research-report-reader').getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.waitForURL(`**${path}/${reportId}?*`)
+      await page.goto(`${ADMIN_URL}${base}?view=tree`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      await current.locator(`[data-finder-row="${folderId}"]`).first().click()
+      await page.waitForURL(`**/items/${folderId}?*`)
+      await current.locator(`[data-finder-row="${nestedId}"]`).first().click()
+      await page.waitForURL(`**${path}?*`)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.locator(`[data-finder-row="${reportId}"]`).first().click()
+      await page.waitForURL(`**${path}/${reportId}?*`)
+      const reader = current.getByTestId('research-report-reader')
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await reader.getByRole('cell', { name: 'Equipment room' }).waitFor()
+      assert.equal(await reader.getByRole('button', { name: 'Source 99' }).count(), 0)
+      const citation = reader.getByRole('button', { name: 'Source 12', exact: true }).first()
+      assert.ok((await citation.boundingBox())?.height > 0, 'Citation button has a real interaction box')
+      await citation.click()
+      const sources = width < 1024 ? page.getByRole('dialog', { name: 'Sources' }) : reader.getByRole('complementary', { name: 'Sources' })
+      const sourceLink = sources.getByRole('link', { name: 'https://example.com/laundry', exact: true })
+      await sourceLink.click({ trial: true })
+      const sourceBox = await sourceLink.boundingBox()
+      assert.ok(sourceBox && sourceBox.y >= 0 && sourceBox.y + sourceBox.height <= 900, 'Source link is within the viewport')
+      await page.screenshot({ animations: 'disabled', path: resolve(artifacts, `report-sources-${width}.png`), fullPage: true })
+      if (width < 1024) await sources.getByRole('button', { name: 'Close', exact: true }).click()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.goBack()
+      await page.waitForURL(`**${path}?*`)
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.goForward()
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      if (width < 1024) await current.getByRole('button', { name: 'Back to folder', exact: true }).click()
+      else await current.getByRole('navigation', { name: 'Page breadcrumbs' }).getByRole('button', { name: 'Laundry', exact: true }).click()
+      await page.waitForURL(`**${path}?*`)
+      await page.goBack()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      assert.ok(!page.url().includes(reportId), 'Back after closing must not reopen the document')
+      await page.goto(`${ADMIN_URL}${path}/${plainId}?view=tree`)
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await current.getByRole('cell', { name: 'Equipment room' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.screenshot({ path: resolve(artifacts, `markdown-${width}.png`), fullPage: true })
+      await page.getByRole('button', { name: 'Edit document', exact: true }).click()
+      assert.equal(await page.getByRole('textbox', { name: 'Markdown source' }).inputValue(), markdown)
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await page.goto(`${ADMIN_URL}${path}/${htmlId}?view=tree`)
+      await current.getByRole('heading', { name: 'Rich text section' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.goto(`${ADMIN_URL}${base}?folder=${nestedId}&view=tree`)
+      await page.waitForURL(`**${path}?*`)
+      await current.locator(`[data-finder-row="${reportId}"]`).first().waitFor()
+      const projectPath = `/projects/${projectId}/docs/spaces/${spaceId}/items/${folderId}/${nestedId}/${reportId}`
+      await page.goto(`${ADMIN_URL}${projectPath}`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(new URL(page.url()).pathname, projectPath)
+      const agentPath = `/knowledge-base/agents/${agentId}/items/${agentPageId}`
+      await page.goto(`${ADMIN_URL}${agentPath}`)
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(new URL(page.url()).pathname, agentPath)
+      const otherPath = `/knowledge-base/spaces/${otherSpaceId}/items/${otherPageId}`
+      await page.goto(`${ADMIN_URL}${base}/items/${folderId}/${nestedId}/${reportId}`)
+      await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      if (width >= 1024) {
+        await current.getByRole('navigation', { name: 'Page breadcrumbs' }).getByRole('button', { name: 'My Documents', exact: true }).click()
+        await current.locator(`[data-finder-row="${otherSpaceId}"]`).first().click()
+        await current.locator(`[data-finder-row="${otherPageId}"]`).first().click()
+        await page.waitForURL(`**${otherPath}`)
+      } else await page.goto(`${ADMIN_URL}${otherPath}`)
+      await current.getByRole('heading', { level: 1, name: 'Other space notes', exact: true }).waitFor()
+      await current.getByRole('heading', { name: 'Key takeaways' }).waitFor()
+      assert.equal(await current.getByTestId('research-report-reader').count(), 0)
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await current.getByRole('heading', { level: 1, name: 'Other space notes', exact: true }).waitFor()
+      assert.equal(new URL(page.url()).pathname, otherPath)
+      assert.deepEqual(errors, [])
+      assert.deepEqual(consoleErrors, [])
+      assert.deepEqual(fixture.unhandled, [])
+      console.log(`Document reader ${width}px passed: hierarchy, folder/document reload, Back/Forward, close then Back, Markdown, citations, legacy links.`)
+    } catch (error) {
+      await page.screenshot({ path: resolve(artifacts, `failure-${width}.png`), fullPage: true })
+      console.error(await page.locator('button:visible').evaluateAll((buttons) => buttons.map((button) => ({
+        name: button.getAttribute('aria-label') ?? button.textContent?.trim(),
+        action: button.getAttribute('data-page-header-action'),
+      }))))
+      console.error(await page.locator('[data-phone-navigation-route]').evaluateAll((layers) => layers.map((layer) => ({
+        route: layer.getAttribute('data-phone-navigation-route'),
+        path: layer.getAttribute('data-phone-navigation-pathname'),
+        state: layer.getAttribute('data-phone-navigation-layer'),
+        headings: [...layer.querySelectorAll('h1,h2')].map((heading) => heading.textContent),
+      }))))
+      console.error({ errors, consoleErrors, unhandled: fixture.unhandled, url: page.url() })
+      throw error
+    } finally { await context.close() }
+  }
+} finally {
+  await browser?.close()
+  await stopProcess(server)
+}

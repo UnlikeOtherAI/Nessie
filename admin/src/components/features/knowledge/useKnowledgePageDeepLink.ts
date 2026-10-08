@@ -35,7 +35,7 @@ export const useKnowledgePageDeepLink = (): void => {
     if (!pageId) return undefined
     const { openPageDeepLink: open, pageLookup: lookup } = openers.current
     if (spaceId) {
-      open({ pageId, spaceId })
+      open({ pageId, spaceId, replace: true })
       return undefined
     }
     // Cancellation is scoped to unmount and to the next arrival only; the
@@ -46,7 +46,7 @@ export const useKnowledgePageDeepLink = (): void => {
       .mutateAsync(pageId)
       .then((page) => {
         if (cancelled) return
-        openers.current.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId })
+        openers.current.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId, replace: true })
       })
       .catch(() => {
         // Page no longer exists / not visible to this user — nothing to open.

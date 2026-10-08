@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import {
   useKnowledgeRoot,
@@ -38,7 +38,6 @@ import {
   finderBarTitle,
   FINDER_VIEWS,
   type FinderColumnSlot,
-  useFinderFolderParam,
   useFinderColumnWidths,
 } from './finder-view'
 import { buildAgentOpenAction } from './finder-toolbar-actions'
@@ -72,7 +71,6 @@ export const DocumentsFinder = ({
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const single = useNavigationLayout() === 'single'
-  const [searchParams, setSearchParams] = useSearchParams()
 
   const orgScope = scope.kind === 'org'
   const rootQuery = useKnowledgeRoot(orgScope)
@@ -115,17 +113,6 @@ export const DocumentsFinder = ({
       if (knowledge.pagesLoadFailed) knowledge.refetchPages()
     },
   }
-
-  // `?folder=` — the deepest open folder, read cold and mirrored on browse.
-  useFinderFolderParam({
-    browseTo,
-    pageById,
-    pagePath,
-    pagesLoading: knowledge.pagesLoading,
-    searchParams,
-    selectedSpaceId,
-    setSearchParams,
-  })
 
   // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
