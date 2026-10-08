@@ -53,21 +53,31 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
   const frozen = z.object({ resourceId: z.string(), allocationId: z.string(), delegateId: z.string().nullable(),
     delegateRevision: z.string().nullable(), grantId: z.string().nullable() }).parse(operation.input)
   if (operation.state === 'active') return { id: numberId, operationId: operation.id, state: 'active' }
+  if (operation.state !== 'pending') throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   if (input.reserveCredits !== null) await billing.standingHold(frozen.resourceId, frozen.allocationId, input.reserveCredits, operation.id)
   const grant = frozen.delegateId ? await billing.grant(frozen.resourceId, frozen.allocationId,
     frozen.delegateId, operation.id) : null
   const changed = await prisma.$transaction(async (tx) => {
     await lockSmsNumber(tx, numberId)
+    const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: operation.id } })
+    const permission = await resolveSelectedTeamManagement(prisma, actor)
     const allocation = await tx.smsAllocation.findFirst({ where: { id: frozen.allocationId, endedAt: null } })
     const delegate = frozen.delegateId ? await tx.commsEndpointAgentAccess.findUnique({ where: { id: frozen.delegateId } }) : null
-    if (!allocation || (frozen.delegateId && delegate?.updatedAt.toISOString() !== frozen.delegateRevision)) return true
+    if (current.state !== 'pending' || !permission.isTeamMember || !permission.canManageTeam
+      || permission.teamId !== teamId || !allocation
+      || (frozen.delegateId && delegate?.updatedAt.toISOString() !== frozen.delegateRevision)) {
+      // Record a returned grant even after retirement won, so durable recovery can revoke it.
+      if (grant) await tx.smsOperation.update({ where: { id: operation.id }, data: {
+        input: { ...(current.input as Prisma.JsonObject), grantId: grant.id } } })
+      return { retireHold: !allocation }
+    }
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'active',
       input: { ...(operation.input as Prisma.JsonObject), grantId: grant?.id ?? null } } })
-    return false
+    return null
   })
   if (changed) {
     if (grant) await machine.revokeGrant(grant.id)
-    await machine.retireStanding(frozen.resourceId, frozen.allocationId)
+    if (changed.retireHold) await machine.retireStanding(frozen.resourceId, frozen.allocationId)
     throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
   }
   return { id: numberId, operationId: operation.id, state: 'active' }

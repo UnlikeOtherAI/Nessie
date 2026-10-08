@@ -116,7 +116,8 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_RESPONSE_INVALID'
       | 'UOA_BILLING_SSO_REQUIRED'
       | 'UOA_BILLING_UNCONFIGURED'
-      | 'UOA_BILLING_UPSTREAM_REJECTED',
+      | 'UOA_BILLING_UPSTREAM_REJECTED'
+      | 'BILLING_SMS_INSUFFICIENT_CREDITS',
     message: string,
     public readonly statusCode: number,
   ) {
@@ -333,6 +334,16 @@ const requestBilling = async (
     )
   }
   if (!response.ok) {
+    if (response.status === 402 && path.startsWith('/billing/v1/sms/')) {
+      const value = await readJson(response) as Record<string, unknown> | null
+      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
+        && value.code === 'BILLING_SMS_INSUFFICIENT_CREDITS'
+        && value.reason === 'insufficient_prepaid_credits' && value.can_dispatch === false) {
+        throw new UoaBillingError('BILLING_SMS_INSUFFICIENT_CREDITS',
+          'There are not enough prepaid credits for this SMS operation.', 402)
+      }
+      return invalidUoaBillingResponse('an invalid SMS prepaid refusal')
+    }
     const reauthRequired = response.status === 401
     const forbidden = response.status === 403
     const relayedStatus = [400, 404, 409, 410, 422, 503].includes(
