@@ -257,3 +257,5 @@ predecessor to pop. Browser Back after closing never reopens the closed document
 On phones, item-path changes inside the same space, agent home or project space
 retain the Finder's stage order. The routed selection opens and closes those
 stages; changing the owning space or agent releases them as a sibling route.
+Legacy page intents resolve the entitled ancestor chain before opening the
+reader, so a phone's folder stages are beneath the document from its first render.
