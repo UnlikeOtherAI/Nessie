@@ -86,7 +86,7 @@ export const userMessageForFailureReason = (
     case 'billing_configuration':
       return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
     case 'provider_connection_unavailable':
-      return 'The configured model service has no usable provider connection. Ask a team owner or admin to check its provider account or credential, then try again.'
+      return 'The configured model service has no usable provider connection. Ask a service administrator to check the provider connection and account, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':

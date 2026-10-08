@@ -105,7 +105,7 @@ test('typed Ledger no-key refusal is terminal and does not blame customer credit
   assert.equal(reason, 'provider_connection_unavailable')
   assert.deepEqual(resolveRecovery(reason, 0, { remaining: 6, total: 6 }), { action: 'fail_run' })
   assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
-  assert.match(userMessageForFailureReason(reason), /provider connection.*team owner or admin/)
+  assert.match(userMessageForFailureReason(reason), /provider connection.*service administrator/)
   assert.doesNotMatch(userMessageForFailureReason(reason), /overloaded|team.*credits|expired/i)
   assert.equal(classifyError(providerFailure('openai-compatible chat request failed with HTTP 503', 503)), 'overloaded')
   assert.equal(resolveRecovery('overloaded', 0, { remaining: 6, total: 6 }).action, 'retry')
