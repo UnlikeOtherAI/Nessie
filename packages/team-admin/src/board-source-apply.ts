@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
+import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
 import {
   type NormalisedItem,
   itemFingerprint,
@@ -20,11 +20,11 @@ import { lockTicketForWork } from './ticket-work-lock.js'
 import { withLockedInboundItem, type LockedBoardSource, type LockedSourceLink } from './board-source-item-lock.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot, type LinearSourceAuthoritySnapshot }
   from './linear-source-authority-snapshot.js'
-import { readLinearSourceAuthority } from './linear-source-authority.js'
 import { canModifyProject } from './resource-authority.js'
 import { linearSourceFieldMappings } from './linear-source-fields.js'
 import { reconcileLinearTaskPlacements, rehomeLinearTask } from './linear-task-route.js'
 import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
+import { managedLocalPin, readManagedOutcome, reconcileManagedOutcome } from './linear-managed-outcome.js'
 import { syncTaskSourceLabels } from './board-source-labels.js'
 export * from './board-source-labels.js'
 
@@ -116,10 +116,14 @@ export const applyInboundItem = async (
   prisma: PrismaClient,
   source: BoardSourceApplyContext,
   item: NormalisedItem,
-): Promise<ApplyOutcome> => {
-  const authority = await createLinearSourceAuthorityReader(prisma, source.id)()
-  return withLockedInboundItem(prisma, source, item, (tx, current, existing) =>
-    applyInboundItemInTransaction(prisma, tx, source, item, current, existing, authority ?? undefined))
+  reader = createLinearSourceAuthorityReader(prisma, source.id),
+): Promise<ApplyOutcome> => withLockedInboundItem(prisma, source, item, (tx, current, existing, authority) =>
+  applyInboundItemInTransaction(prisma, tx, source, item, current, existing, authority ?? undefined), reader)
+
+/** One operation/page-local roster reader; each item still prepares fresh canonical owner standing. */
+export const createInboundItemApplier = (prisma: PrismaClient, source: BoardSourceApplyContext) => {
+  const reader = createLinearSourceAuthorityReader(prisma, source.id)
+  return (item: NormalisedItem) => applyInboundItem(prisma, source, item, reader)
 }
 
 /** Shared provider echo writer. Caller holds this issue's task and sorted project locks. */
@@ -141,11 +145,21 @@ export const applyInboundItemInTransaction = async (
     ? parseFieldMappings(currentSource.fieldMappings) : captured.fieldMappings))
   const route = config ? linearIssueDestination(config, item.externalProjectId ?? null) : null
   if (config && item.externalProjectId === undefined) throw new Error('LINEAR_PROJECT_UNREADABLE')
+  if (config && !preparedAuthority) throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
   if (config && preparedAuthority) await assertLinearSourceAuthoritySnapshot(tx, currentSource, preparedAuthority)
-  const authority = config ? preparedAuthority ?? await readLinearSourceAuthority(prisma, currentSource.id) : null
+  const authority = config ? preparedAuthority! : null
   if (authority && ((route && !await canModifyProject(tx, authority.viewer, route.projectId))
     || (existing?.task.projectId && !await canModifyProject(tx, authority.viewer, existing.task.projectId)))) {
     throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+  }
+  const evidence = config && existing ? readManagedOutcome(existing, currentSource) : null
+  const ownEcho = evidence?.fingerprint === fingerprint && existing
+    && managedLocalPin(existing) === (evidence.reconciledPin ?? evidence.baselinePin)
+  if (ownEcho && evidence.reconciledPin) return { applied: 'echo', taskId: existing.taskId }
+  if (existing?.managedWriteOutcome && !ownEcho && !confirmedOutbound) {
+    await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
+      managedWriteOutcome: Prisma.DbNull, updatedAt: existing.updatedAt,
+    } })
   }
   const source = { ...captured, projectId: route?.projectId ?? captured.projectId,
     stateMapping: config ? parseStateMapping(currentSource.stateMapping) : captured.stateMapping,
@@ -173,7 +187,7 @@ export const applyInboundItemInTransaction = async (
     existing = await tx.taskExternalLink.findUniqueOrThrow({ where: { id: existing.id },
       include: { task: { include: { board: { select: { archivedAt: true } } } } } })
   }
-  const echo = confirmedOutbound || existing && fingerprint === existing.outboundFingerprint
+  const echo = confirmedOutbound || ownEcho || existing && fingerprint === existing.outboundFingerprint
   const unchanged = existing && fingerprint === existing.inboundFingerprint
   const previousColumn = config && existing ? await tx.taskBoardPlacement.findUnique({ where: {
     taskId_boardId: { taskId: existing.taskId, boardId: existing.task.boardId! } }, select: { columnId: true } }) : null
@@ -382,6 +396,7 @@ export const applyInboundItemInTransaction = async (
         taskId_boardId: { taskId: id as string, boardId: boardId! } }, select: { columnId: true } }))?.columnId ?? null,
     })
   }
+  if (ownEcho && evidence && !confirmedOutbound) await reconcileManagedOutcome(tx, id as string, evidence)
   if (echo || unchanged) return { applied: echo ? 'echo' : 'unchanged', taskId: id as string }
   return {
     applied: existing ? 'updated' : 'created',

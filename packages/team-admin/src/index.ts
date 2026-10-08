@@ -457,3 +457,5 @@ export * from './linear-source-records.js'
 export * from './ticket-publication-receipt.js'
 export * from './ticket-publication-effects.js'
 export * from './ticket-publication-publish.js'
+
+export { LinearSourceContentionError } from './linear-source-retry.js'

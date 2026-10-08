@@ -1,6 +1,9 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { linearIssueDestination, parseLinearBoardConfig } from '@nessie/schemas'
 import type { NormalisedItem } from '@nessie/board-sources'
+import type { LinearSourceAuthoritySnapshot } from './linear-source-authority-snapshot.js'
+import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+  from './linear-source-retry.js'
 import { lockTaskRows } from './task-hierarchy.js'
 
 class SourceItemChanged extends Error {}
@@ -18,15 +21,19 @@ export const withLockedInboundItem = async <T>(
   input: { id: string; organizationId: string; projectId: string },
   item: NormalisedItem,
   write: (tx: Prisma.TransactionClient, current: LockedBoardSource | null,
-    existing: LockedSourceLink | null) => Promise<T>,
+    existing: LockedSourceLink | null, authority: LinearSourceAuthoritySnapshot | null) => Promise<T>,
+  prepare: () => Promise<LinearSourceAuthoritySnapshot | null>,
 ): Promise<T> => {
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  const startedAt = Date.now()
+  for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
+    const authority = await prepare()
     try {
       return await prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.id}), hashtext(${item.externalId}))`
         const source = await tx.boardSource.findFirst({ where: { id: input.id,
           organizationId: input.organizationId, projectId: input.projectId }, include: sourceInclude })
-        if (!source) return write(tx, null, null)
+        if (!source) return write(tx, null, null, authority)
         const key = { sourceId_externalId: { sourceId: input.id, externalId: item.externalId } }
         const existing = await tx.taskExternalLink.findUnique({ where: key, include: linkInclude })
         await lockTaskRows(tx, existing ? [existing.taskId,
@@ -51,10 +58,11 @@ export const withLockedInboundItem = async <T>(
           || JSON.stringify(current.stateMapping) !== JSON.stringify(source.stateMapping))) {
           throw new SourceItemChanged()
         }
-        return write(tx, current, locked)
+        return write(tx, current, locked, authority)
       }, { timeout: 30_000 })
     } catch (error) {
-      if (!(error instanceof SourceItemChanged)) throw error
+      if (!(error instanceof SourceItemChanged) && !isLinearSourceReadRetry(error)) throw error
+      if (!await waitForLinearSourceRetry(prisma, input.id, error, startedAt)) throw error
     }
   }
   throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
