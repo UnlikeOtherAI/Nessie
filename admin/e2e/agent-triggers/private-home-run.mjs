@@ -8,7 +8,7 @@ import { SHOTS, VIEWPORTS, openPage, settled, posted, assertNoSidewaysScroll } f
 const HOME = '60000000-0000-4000-8000-000000000060'
 const PROJECT = '60000000-0000-4000-8000-000000000011'
 const BOARD = '60000000-0000-4000-8000-000000000012'
-const admin = await startAdmin()
+const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(SHOTS, { recursive: true })
