@@ -184,6 +184,7 @@ const withWorld = async (run: (world: World) => Promise<void>): Promise<void> =>
 /** The holder's own reply in the launch's reply thread — a turn that carries. */
 const holderReply = async (world: World) => {
   const created = await createThreadMessage(world.prisma, {
+    actorContext: world.contextFor(world.holderId),
     authorship: PERSON_MESSAGE_AUTHORSHIP, content: 'Now check the pricing page',
     rootMessageId: world.launchMessageId, threadId: world.threadId, userId: world.holderId,
   })

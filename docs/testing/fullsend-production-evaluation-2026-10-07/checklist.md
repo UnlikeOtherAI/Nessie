@@ -12,8 +12,11 @@ its initial 258 conversational built-ins are not 258 successful tests.
 Current work on 8 October: release the completed repairs first, then finish the
 remaining acceptance cases. Context identity, atomic message/wake persistence,
 reminder controls and typed live-authority recovery are integrated and pushed at
-`f91f6dbd1`, including current main. Their individual gates passed; combined
-verification and deployment remain pending. Historical attempts below retain
+`7b45a7a65`, including current main. Combined static and rendered-flow gates
+passed on Minis. CI `37748292922` passed every job except API shards 1/3 and
+3/3: 19 existing tests omit the newly required message-wake authorizer context.
+The guard remains enforced while callers and fixtures are repaired. Desktop CI
+`37748293023` passed. Merge and deployment remain pending. Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
 
@@ -126,7 +129,9 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 ### Ordinary employee workflows
 
-- [ ] Create Packaging Scout through conversation and open its own chat.
+- [x] Create Packaging Scout through conversation and open its own chat;
+  the earlier duplicate-creation defect remains open. Its first business request
+  on 8 October was blocked before tools by expired DeepSeek provider credit.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
 - [x] Create Market Scout through conversation and open its own chat. Its
   saved model is V4 Flash. The separately promised two-tool restriction failed:
@@ -285,7 +290,10 @@ report/source download controls. Its Documents link opened saved page
 but the report renders as one plain-text paragraph with literal Markdown,
 tables and `report-visual` data. It is also far longer than the requested short
 comparison with two or three useful sources. Treat this as partial acceptance;
-formatted rendering, concise output and downloads still need verification.
+formatted rendering and concise output still need verification. Both downloads
+were subsequently checked: the Markdown contains 19 references and the CSV's
+19 unique source URLs match exactly; hashes and archived evidence are recorded
+in the [8 October retest](everyday-retest-2026-10-08.md).
 
 - [ ] Display Setup, Search, Research, Compile summary and Compile final report in
   one shared progress card, using real backend state.
@@ -305,8 +313,8 @@ formatted rendering, concise output and downloads still need verification.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
   stage progress and early summary remain unimplemented.
 - [x] Reopen the conversation mid-job and recover the same running card.
-- [x] Show the completed report and source count in the card; download controls
-  are present, but downloaded bytes have not yet been checked.
+- [x] Show the completed report and source count in the card; independently
+  download and check the report and source CSV, including matching source URLs.
 - [x] Open the report from its card and inspect the actual content; formatting
   and requested brevity fail and remain repair requirements.
 - [x] Save the report in Documents and verify the persisted page is reachable.

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { CONVERSATION_TITLE_TOPIC } from '@nessie/schemas'
+import { CONVERSATION_TITLE_TOPIC, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   DEFAULT_CONVERSATION_TITLE,
   listAgentConversationsForUser,
@@ -49,6 +49,12 @@ type Seed = {
   userA: string
   userB: string
 }
+
+const senderContext = (s: Seed): AuthorizedActionContext => ({
+  actor: { actorType: 'user', actorId: s.userA, roles: ['member'] },
+  tenant: { organizationId: s.organizationId, projectId: s.projectId, teamId: s.teamId },
+  actionContext: { requestId: `agent-conversation-${s.userA}` },
+})
 
 const seed = async (prisma: PrismaClient): Promise<Seed> => {
   const suffix = randomUUID()
@@ -205,6 +211,10 @@ const cleanup = async (prisma: PrismaClient, s: Seed): Promise<void> => {
     select: { id: true },
   })
   const threadIds = threads.map((thread) => thread.id)
+  await prisma.queueJob.deleteMany({
+    where: { topic: 'orchestrate.decide',
+      payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: s.organizationId } },
+  })
   // The short-title jobs this seed's first messages enqueued; no worker here.
   await prisma.queueJob.deleteMany({
     where: { topic: CONVERSATION_TITLE_TOPIC, payload: { path: ['organizationId'], equals: s.organizationId } },
@@ -552,6 +562,7 @@ runDatabaseTest('a conversation nothing has been said in is in no list until som
 
     // The first thing said in it puts it at the top of every list.
     await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'Plan the launch',
       threadId: started.thread.id,
       userId: s.userA,
@@ -1455,6 +1466,7 @@ runDatabaseTest('the first message in an empty conversation becomes its title', 
     assert.equal(unnamed?.titleIsDefault, true)
 
     const first = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'Check the Q3 pricing sheet\nand the deck that goes with it',
       threadId,
       userId: s.userA,
@@ -1468,6 +1480,7 @@ runDatabaseTest('the first message in an empty conversation becomes its title', 
 
     // A conversation is named once. The second message is a message.
     const second = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'and while you are in there, the renewal dates',
       threadId,
       userId: s.userA,
@@ -1513,6 +1526,7 @@ runDatabaseTest('a conversation somebody named "New conversation" keeps that nam
     assert.equal(authored?.titleIsDefault, false)
 
     const first = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'Payroll escalation',
       threadId: started.thread.id,
       userId: s.userA,
@@ -1538,6 +1552,7 @@ runDatabaseTest('a reply never names the conversation it is written in', async (
     })
 
     const reply = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'a side remark about the opening turn',
       rootMessageId,
       threadId,
@@ -1557,6 +1572,7 @@ runDatabaseTest('a room’s General thread and a renamed conversation keep their
     // said in it may rename anything.
     const generalId = await generalThreadId(prisma, s.publicChannelId)
     const inGeneral = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'morning all',
       threadId: generalId,
       userId: s.userA,
@@ -1579,6 +1595,7 @@ runDatabaseTest('a room’s General thread and a renamed conversation keep their
     assert.equal(started.kind, 'created')
     if (started.kind !== 'created') return
     const named = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'starting somewhere else entirely',
       threadId: started.thread.id,
       userId: s.userA,
@@ -1604,10 +1621,13 @@ runDatabaseTest('the message that names a conversation owes it a short title, on
   await withSeed(async (prisma, s) => {
     const threadId = await openEmptyConversation(prisma, s)
     // An attachment-only first send names nothing and owes nothing.
-    await createThreadMessage(prisma, { content: '   ', threadId, userId: s.userA })
+    await createThreadMessage(prisma, {
+      actorContext: senderContext(s), content: '   ', threadId, userId: s.userA,
+    })
     assert.deepEqual(await titleJobsFor(prisma, threadId), [])
 
     const first = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'Could you please go through every single invoice we sent in March and April',
       threadId,
       userId: s.userA,
@@ -1625,7 +1645,9 @@ runDatabaseTest('the message that names a conversation owes it a short title, on
     assert.equal(jobs[0]?.payload.organizationId, s.organizationId)
 
     // The second message is a message: no second job.
-    await createThreadMessage(prisma, { content: 'and May too', threadId, userId: s.userA })
+    await createThreadMessage(prisma, {
+      actorContext: senderContext(s), content: 'and May too', threadId, userId: s.userA,
+    })
     assert.equal((await titleJobsFor(prisma, threadId)).length, 1)
   })
 })
@@ -1645,6 +1667,7 @@ runDatabaseTest('a conversation started with its first message owes it a short t
     assert.equal(started.kind, 'created')
     if (started.kind !== 'created') return
     const opener = await createThreadMessage(prisma, {
+      actorContext: senderContext(s),
       content: 'Summarise the relevant context',
       threadId: started.thread.id,
       userId: s.userA,
@@ -1668,7 +1691,9 @@ runDatabaseTest('a conversation started with its first message owes it a short t
     })
     assert.equal(typed.kind, 'created')
     if (typed.kind !== 'created') return
-    await createThreadMessage(prisma, { content: 'Let us begin', threadId: typed.thread.id, userId: s.userA })
+    await createThreadMessage(prisma, {
+      actorContext: senderContext(s), content: 'Let us begin', threadId: typed.thread.id, userId: s.userA,
+    })
     assert.deepEqual(await titleJobsFor(prisma, typed.thread.id), [])
   })
 })
@@ -1676,7 +1701,9 @@ runDatabaseTest('a conversation started with its first message owes it a short t
 runDatabaseTest('the short title replaces the interim one only while it still stands', async () => {
   await withSeed(async (prisma, s) => {
     const threadId = await openEmptyConversation(prisma, s)
-    await createThreadMessage(prisma, { content: 'Check the Q3 pricing sheet', threadId, userId: s.userA })
+    await createThreadMessage(prisma, {
+      actorContext: senderContext(s), content: 'Check the Q3 pricing sheet', threadId, userId: s.userA,
+    })
     const interimTitle = 'Check the Q3 pricing sheet'
 
     assert.equal(await replaceInterimConversationTitle(prisma, {
@@ -1698,7 +1725,9 @@ runDatabaseTest('the short title replaces the interim one only while it still st
     })
     assert.equal(other.kind, 'created')
     if (other.kind !== 'created') return
-    await createThreadMessage(prisma, { content: 'Draft the brief', threadId: other.thread.id, userId: s.userA })
+    await createThreadMessage(prisma, {
+      actorContext: senderContext(s), content: 'Draft the brief', threadId: other.thread.id, userId: s.userA,
+    })
     await renameThreadForUser(prisma, {
       organizationId: s.organizationId,
       teamId: s.teamId, threadId: other.thread.id, title: 'My brief', userId: s.userA,

@@ -73,6 +73,7 @@ export type CreateThreadMessageInput = {
    * the voice model's tool call and leaves it unset.
    */
   authorship?: typeof PERSON_MESSAGE_AUTHORSHIP
+  /** Required when the destination has agent bindings; captured from the authorizing request. */
   actorContext?: AuthorizedActionContext
   /**
    * Set only by the message route, for a person who can edit the board
