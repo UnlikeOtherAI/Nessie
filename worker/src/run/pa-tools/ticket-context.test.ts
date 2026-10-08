@@ -31,6 +31,7 @@ const contextWithBinding = (binding: number): BuiltinToolRuntimeContext => ({
     projectId: '55555555-5555-4555-8555-555555555555',
   },
   prisma: {
+    agent: { findUnique: async () => ({ visibility: 'shared' }) },
     agentBinding: { count: async () => binding },
     project: { count: async () => 1 },
     projectMember: { count: async () => 1 },
