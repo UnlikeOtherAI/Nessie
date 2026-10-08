@@ -144,7 +144,7 @@ export const runHistoryLookup = async (
       effectSignal.throwIfAborted()
       if (ctx.workerContext && toolName === ctx.workerContext.toolDescriptor.toolName) return {
         inputSummary: summarizeToolInput(toolArgs),
-        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId),
+        ...await ctx.workerContext.executeContextView(toolArgs, toolCallId, effectSignal),
       }
       if (toolName === TOOL_CATALOG_NAME) {
         const { output, success } = catalog.execute(toolArgs)

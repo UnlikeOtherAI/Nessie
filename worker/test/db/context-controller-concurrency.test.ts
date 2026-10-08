@@ -39,7 +39,7 @@ runDatabaseTest('parallel context evidence reads retain both spans and settle bo
       })))
       const results = await Promise.all(refs.map((evidenceId, index) => runRootBudgetedTool(pipeline.prisma, {
         rootRunId: seeded.runId, runId: seeded.runId, toolCallId: `parallel-evidence-${index}`, activeMs: 60000,
-      }, () => controller.execute({ action: 'evidence', evidenceId }, `parallel-evidence-${index}`))))
+      }, signal => controller.execute({ action: 'evidence', evidenceId }, `parallel-evidence-${index}`, signal))))
       assert(results.every(result => result.success))
       const sourceIds = results.map(result => JSON.parse(result.output) as { sourceId: string })
         .map(result => result.sourceId)
@@ -50,6 +50,10 @@ runDatabaseTest('parallel context evidence reads retain both spans and settle bo
         .goalBudgetState as unknown as { reservations: Array<{ state: string; toolCalls: number }> }
       assert.equal(budget.reservations.filter(row => row.state === 'confirmed').length, 2)
       assert.equal(budget.reservations.reduce((sum, row) => sum + row.toolCalls, 0), 2)
+
+      await assert.rejects(controller.execute({ action: 'evidence', evidenceId: refs[0] },
+        'expired-evidence', AbortSignal.abort()), /aborted/)
+      assert.equal((await readContextView(pipeline.prisma, seeded.runId))!.manifest.revision, 3)
 
       const readAndEdit = await Promise.all([
         controller.execute({ action: 'inspect' }, 'parallel-inspect'),
