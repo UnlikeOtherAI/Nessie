@@ -1,5 +1,5 @@
 import {
-  assertUploadScreenshot, privateAssetUploadHeaders, sourceUploadAsset, SourceRejectedError,
+  assertUploadScreenshot, privateAssetUploadHeaders, privateAssetUploadUrl, sourceUploadAsset, SourceRejectedError,
   type ConnectionContext, type SourceAssetUploadInput, type UploadAssetInput,
 } from '@nessie/board-sources'
 
@@ -46,18 +46,14 @@ export const uploadLinearAsset = async (
     })
     if (!result.fileUpload?.success || !result.fileUpload.uploadFile) throw refused()
     upload = result.fileUpload.uploadFile
-    const target = new URL(upload.uploadUrl)
+    privateAssetUploadUrl(upload.uploadUrl, LINEAR_UPLOAD_HOSTS)
     const url = new URL(upload.assetUrl)
-    if (target.protocol !== 'https:' || target.username || target.password || target.hash || target.hostname.length > 253
-      || (target.port && target.port !== '443')
-      || url.protocol !== 'https:' || url.username || url.password || url.port || url.hash || url.search
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hash || url.search
       || !(LINEAR_ASSET_HOSTS as readonly string[]).includes(url.hostname) || url.pathname === '/') throw refused()
-    if (!(LINEAR_UPLOAD_HOSTS as readonly string[]).includes(target.hostname)) {
-      throw new SourceRejectedError('LINEAR_UPLOAD_HOST_UNSUPPORTED',
-        `Linear returned an unsupported upload host: ${target.hostname}.`)
-    }
   } catch (error) {
-    if (error instanceof SourceRejectedError && error.code === 'LINEAR_UPLOAD_HOST_UNSUPPORTED') throw error
+    if (error instanceof SourceRejectedError && error.code === 'ASSET_UPLOAD_HOST_UNSUPPORTED') {
+      throw new SourceRejectedError('LINEAR_UPLOAD_HOST_UNSUPPORTED', error.detail)
+    }
     throw refused()
   }
   let headers: Record<string, string>

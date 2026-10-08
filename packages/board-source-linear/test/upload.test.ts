@@ -36,7 +36,9 @@ test('Linear advertises upload and requests private storage before a credential-
   const h = harness()
   assert.equal(typeof createLinearAdapter({ graphQl: h.gql }).uploadAsset, 'function')
   const phases: number[] = []
-  const result = await uploadLinearAsset(h.gql, ctx, { ...screenshot(), beforeEffect: async () => { phases.push(h.calls.length) } }, h.put)
+  const result = await uploadLinearAsset(h.gql, ctx, {
+    ...screenshot(), beforeEffect: async () => { phases.push(h.calls.length) },
+  }, h.put)
   assert.deepEqual(result, { assetUrl: file().assetUrl })
   assert.deepEqual(phases, [0, 1])
   assert.equal(h.calls[0]?.token, ctx.credential.accessToken)
@@ -98,6 +100,8 @@ test('unsafe upload or asset URLs are refused without exposing signed URLs', asy
     { uploadUrl: 'https://other-bucket.s3.amazonaws.com/image?signature=private-signature' },
     { uploadUrl: 'https://user:password@uploads.linear.app/image?signature=private-signature' },
     { uploadUrl: 'https://uploads.linear.app:444/image?signature=private-signature' },
+    { uploadUrl: 'https://uploads.linear.app/image?x-goog-acl=public-read&signature=private-signature' },
+    { uploadUrl: 'https://uploads.linear.app/image?x-amz-grant-read=AllUsers&signature=private-signature' },
     { assetUrl: 'https://public.linear.app/image' },
     { assetUrl: 'https://uploads.linear.app/image?signature=private-signature' },
   ]) {
