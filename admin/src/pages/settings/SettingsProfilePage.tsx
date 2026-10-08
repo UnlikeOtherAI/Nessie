@@ -7,6 +7,8 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useStatuses } from '../../facades/statuses/hooks'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { AvatarPanel } from '../../components/features/settings/AvatarPanel'
+import { NotificationsSection } from './NotificationsPage'
+import { StatusesSection } from './StatusesPage'
 import { Notice } from '../../components/primitives/Notice'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
@@ -90,8 +92,10 @@ export const SettingsProfilePage = () => {
         </Notice>
       )}
 
-      <div className="grid gap-6">
+      <div className="settings-content-stack">
         <AvatarPanel />
+        {/* What people see beside the name comes straight after the picture. */}
+        <StatusesSection />
         <SettingsGroup title={t('profile.detailsGroup')}>
           <SettingsRow description={activeStatus?.label ?? me.user.email} title={me.user.displayName}>
             {activeStatus?.emoji ? <span aria-label={activeStatus.label}>{activeStatus.emoji}</span> : null}
@@ -110,6 +114,9 @@ export const SettingsProfilePage = () => {
             </button>
           </SettingsRow>
         </SettingsGroup>
+        {/* Notifications are part of this page, each group under its own
+            heading, rather than a page to open from here. */}
+        <NotificationsSection />
       </div>
     </SettingsPanel>
   )

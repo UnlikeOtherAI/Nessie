@@ -42,6 +42,12 @@ export type AdminNavItem = {
   badgeTestId?: string;
   /** The audience named beneath its content group when routes have distinct homes. */
   scopeHint?: 'personal' | 'team' | 'organisation' | 'teamOrOrganisation';
+  /**
+   * Its content is already a section of the group's home page, so the home
+   * does not also list it as a row to open. The route stays, for an alert or
+   * a pasted address that names it.
+   */
+  embeddedInHome?: boolean;
   /** Localized copy for its owning-home doorway, when it needs a distinct explanation. */
   linkDescriptionKey?: string;
 };
@@ -190,10 +196,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       personalAdminItem('profile'),
       {
         ...personalAdminItem('notifications'),
+        embeddedInHome: true,
         linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.notifications',
       },
       {
         ...personalAdminItem('status'),
+        embeddedInHome: true,
         linkDescriptionKey: 'adminNav.adminNavigation.preferenceDescriptions.status',
       },
     ],
@@ -405,7 +413,7 @@ export const getAdminHomeDoorways = (
     && candidate.items.some((item) => item.path === pathname))
   if (!group || getAdminNavHome(group, viewer)?.path !== pathname) return null
   const destinations = group.items.filter((item) =>
-    item.path !== pathname && isAdminNavItemVisible(item, viewer))
+    item.path !== pathname && !item.embeddedInHome && isAdminNavItemVisible(item, viewer))
   return destinations.length > 0 ? { destinations, group } : null
 }
 
