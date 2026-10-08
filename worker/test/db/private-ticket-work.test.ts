@@ -68,7 +68,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   context.channel.id = channel.id
   context.channel.projectId = home.id
   context.run.id = run.id
-  context.actorContext.actionContext.projectId = s.projectId
+  context.actorContext.tenant.projectId = s.projectId
   assert.match((await runTicketListTool(context, {})).outputPreview, /Tickets \(1\)/)
   assert.match((await runTicketReadTool(context, { ticketId: task.id })).outputPreview, /Project-owned ticket details/)
   const epicType = await prisma.taskType.create({ data: { organizationId: s.organizationId,
