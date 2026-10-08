@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
+import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { answerOf, seedSpreadsheetRun, type SpreadsheetFixture } from './spreadsheet-fixture.js'
@@ -85,6 +86,28 @@ runDatabaseTest('a refused export post is correctable and retains the saved file
   assert.equal(sent.posted, true)
   assert.notEqual(sent.attachmentId, answer.attachmentId)
   assert.ok((await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: sent.attachmentId } })).messageId)
+})
+
+runDatabaseTest('export delivery retains the existing private source basis and content-free realtime event', async (t) => {
+  const fixture = await seedSpreadsheetRun('sheet-export-disclosure')
+  t.after(fixture.cleanup)
+  const context = actingContext(fixture)
+  const events: Array<{ data: { restricted?: boolean; contentPreview?: string } }> = []
+  context.realtimeTransport.publishWs = async (_scopes, event) => { events.push(event as typeof events[number]) }
+  const sink = createConsumedSourceSink()
+  sink.add({ scopeType: 'user', scopeId: fixture.userId })
+  context.consumedSources = sink
+  const pageId = await createSheet(fixture)
+  const result = await executeBuiltinTool('sheet_export', { pageId, postTo: { threadId: context.run.threadId } }, context)
+  assert.equal(result.success, true, result.output)
+  const answer = exportAnswer(result)
+  const attachment = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: answer.attachmentId } })
+  assert.ok(attachment.messageId)
+  assert.ok(await fixture.prisma.messageBasisScope.findFirst({
+    where: { messageId: attachment.messageId, scopeType: 'user', scopeId: fixture.userId },
+  }))
+  assert.equal(events[0]?.data.restricted, true)
+  assert.equal(events[0]?.data.contentPreview, undefined)
 })
 
 runDatabaseTest('export ownership never lets send_message claim a foreign or already-linked file', async (t) => {
