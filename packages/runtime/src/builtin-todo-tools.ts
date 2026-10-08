@@ -7,8 +7,8 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Save a private reusable checklist or propose a shared template for review.',
     label: 'Propose To-do Template',
     description:
-      'In your own built-in agent conversation, saves an active reusable checklist privately for the requester. '
-      + 'On an ordinary agent, creates a shared draft and asks an organization owner or admin to review it. '
+      'In the requester’s verified agent home, saves an active reusable checklist privately. '
+      + 'In a shared room, proposes a team template for administrator review. '
       + 'Personal templates may reuse only the requester’s own checklist and home conversation material. '
       + 'Other scoped sources or unknown private authors are refused. Shared proposals require no scoped sources.',
     parameters: {
@@ -38,9 +38,9 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Start one of this agent\'s to-do checklists.',
     label: 'Start To-do',
     description:
-      'Private standalone titles and steps may use only the requester’s own checklist/home material. '
-      + 'Start an active checklist template, adopt one open to-do, or create and start '
-      + 'one standalone checklist. Returns the current ordered checklist exactly as stored.',
+      'Start a template (templateId, optional title), adopt an open checklist (todoId), '
+      + 'or create one (title and steps). Private titles and steps may use only the requester’s own '
+      + 'checklist/home material. Returns the saved checklist.',
     parameters: {
       type: 'object',
       properties: {
@@ -54,7 +54,7 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         title: {
           type: 'string',
-          description: 'Standalone to-do title; use together with steps.',
+          description: 'Optional with templateId; required with steps; never with todoId.',
         },
         steps: {
           type: 'array',
@@ -81,7 +81,6 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description:
       'Update one step on the to-do this run currently owns. Returns the current full '
       + 'checklist so it stays fresh if a person changes another step. '
-      + 'Use progress for counts — done of total, and how many failed — never put counts only in the note. '
       + 'On private checklists, notes and units may use only the requester’s own checklist/home material. '
       + 'After reading other restricted sources, record status and counts without a note or unit.',
     parameters: {
@@ -97,9 +96,10 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         note: { type: 'string', description: 'Optional outcome note for the step.' },
         progress: {
-          type: 'object',
+          type: ['object', 'null'],
           description:
-            'Counts within this step, never checklist-wide completion, '
+            'Optional measured counts within this step, never checklist totals. '
+            + 'Omit to preserve; null clears old counts. '
             + 'e.g. {"done":37,"total":61,"failed":3,"unit":"invoices"}. '
             + 'done and failed are each at most total; unit is a word or two for what is counted.',
           properties: {

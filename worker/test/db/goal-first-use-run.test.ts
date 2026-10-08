@@ -5,6 +5,7 @@ import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { getGoal, updateGoal } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { ExplicitGoalIntentAdmissionError, loadExplicitGoalIntent } from '../../src/run/execute/explicit-goal-intent.js'
 import { catalogTurn, startOneOnOneHarness, type OneOnOneHarness, type ScriptedTurn } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -51,6 +52,53 @@ runDatabaseTest('first-use create_goal, answer and completion settle in the real
     ?.some(tool => tool.arguments.answer === ANSWER))), 'the completed answer tool exchange is durable')
   assert(view?.manifest.blocks.some(block => block.messages.some(message => message.role === 'tool'
     && message.content?.includes('"state":"complete"'))), 'completed owner receipt survives terminal capture')
+})
+
+runDatabaseTest('Set goal auto-offers create_goal and blocks other tools until the real owner is bound', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Založ cíl: vysvětli zatmění Měsíce.')
+  await h.prisma.message.update({ where: { id: started.messageId }, data: {
+    metadata: { authorship: 'person', explicitGoalIntent: true },
+  } })
+  h.script([
+    call('get_goal', {}),
+    call('create_goal', { spec: SPEC }),
+    catalogTurn('', randomUUID(), { action: 'load', operationIds: ['get_goal'] }),
+    call('get_goal', {}),
+    { text: 'The goal is underway.' },
+  ])
+  await h.pipeline.enqueueRun(started.payload)
+  await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert(run.goalOwnerId)
+  assert.equal(run.status, 'completed')
+  const firstRequest = JSON.parse(h.requests[0]!) as { tools: Array<{ function?: { name: string } }>;
+    messages: Array<{ content?: string }> }
+  assert(firstRequest.tools.some(tool => tool.function?.name === 'create_goal'),
+    'the explicit action makes the canonical operation callable before catalogue exploration')
+  assert(firstRequest.messages.some(message => message.content?.includes('The person chose Set goal.')))
+  const calls = await h.prisma.toolCall.findMany({ where: { runId: run.id }, orderBy: { startedAt: 'asc' } })
+  assert(calls.some(row => row.toolName === 'get_goal' && row.outputPreview?.includes('GOAL_SETUP_REQUIRED')))
+  assert(calls.some(row => row.toolName === 'create_goal' && row.success === true))
+  assert(calls.some(row => row.toolName === 'get_goal' && row.success === true))
+})
+
+runDatabaseTest('a later pending human message cannot hide the earlier persisted Set goal choice', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Set goal: explain eclipses.')
+  await h.prisma.message.update({ where: { id: started.messageId }, data: {
+    metadata: { authorship: 'person', explicitGoalIntent: true },
+  } })
+  const later = await h.prisma.message.create({ data: {
+    content: 'Also, what time is it?', metadata: { authorship: 'person' },
+    role: 'user', threadId: room.threadId, userId: room.people[0]!,
+  } })
+  await assert.rejects(loadExplicitGoalIntent(h.prisma, {
+    payload: { ...started.payload, messageId: later.id, batchMessageIds: [started.messageId, later.id] },
+    runId: started.runId, threadId: room.threadId,
+  }), ExplicitGoalIntentAdmissionError)
 })
 
 for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {

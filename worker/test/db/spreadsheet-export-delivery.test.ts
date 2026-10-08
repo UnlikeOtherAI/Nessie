@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { originalHumanAuthorId } from '@nessie/runtime'
+import { ensureSharedAgentDm } from '@nessie/team-admin'
+import { parseChannelId, parseThreadId, withActionContext } from '@nessie/schemas'
+import { conversationTurnLineage } from '../../src/run/execute/private-conversation-lineage.js'
 
 import { runSendMessageTool } from '../../src/run/pa-tools/message-delivery.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -59,7 +63,13 @@ for (const destination of ['threadId', 'channelId'] as const) {
     assert.equal(attachment.executorCommandId, null)
     assert.ok(attachment.messageId)
     const message = await fixture.prisma.message.findUniqueOrThrow({ where: { id: attachment.messageId } })
-    assert.equal(message.userId, fixture.userId)
+    assert.equal(message.userId, null)
+    assert.equal(message.role, 'assistant')
+    assert.equal(message.agentId, fixture.agentId)
+    assert.equal(message.onBehalfOfUserId, null, 'a shared agent is not a PA presence')
+    assert.equal(await fixture.prisma.queueJob.count({
+      where: { idempotencyKey: `orchestrate:${message.id}` },
+    }), 0, 'artifact output must not enqueue a new human turn')
     assert.equal((message.metadata as { delegatedFromRunId: string }).delegatedFromRunId, fixture.runId)
   })
 }
@@ -208,4 +218,70 @@ runDatabaseTest('an export without a person cannot invent a requester for postin
   const attachment = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: answer.attachmentId } })
   assert.equal(attachment.uploaderId, null)
   assert.equal(attachment.messageId, null)
+})
+
+
+runDatabaseTest('an export in the requester’s agent conversation retains lineage and cannot self-trigger', async (t) => {
+  const fixture = await seedSpreadsheetRun('sheet-export-authorship')
+  t.after(fixture.cleanup)
+  const context = actingContext(fixture)
+  const pageId = await createSheet(fixture)
+  const channelId = await ensureSharedAgentDm(fixture.prisma, {
+    agentId: fixture.agentId, agentName: 'Analyst', organizationId: fixture.organizationId,
+    projectId: fixture.projectId, teamId: fixture.teamId, userId: fixture.userId,
+  })
+  const thread = await fixture.prisma.thread.create({ data: {
+    channelId, agentId: fixture.agentId, startedByUserId: fixture.userId,
+  } })
+  const request = await fixture.prisma.message.create({ data: {
+    threadId: thread.id, userId: fixture.userId, role: 'user', content: 'Compare the quotes and attach the workbook.',
+  } })
+  await fixture.prisma.run.update({ where: { id: fixture.runId }, data: { threadId: thread.id } })
+  context.channel = { ...context.channel, id: parseChannelId(channelId) }
+  context.run = { ...context.run, threadId: parseThreadId(thread.id), messageId: request.id }
+  context.actorContext = withActionContext(context.actorContext, {
+    channelId: parseChannelId(channelId), threadId: parseThreadId(thread.id),
+  })
+  const sink = createConsumedSourceSink()
+  sink.add({ scopeType: 'channel', scopeId: channelId })
+  sink.addPrivateConversationSource({ sourceChannelId: channelId, sourceAuthorUserId: fixture.userId })
+  context.consumedSources = sink
+  const events: Array<{ data: { role?: string; agentId?: string } }> = []
+  context.realtimeTransport.publishWs = async (_scopes, event) => {
+    events.push(event as typeof events[number])
+    return undefined as never
+  }
+  const result = await executeBuiltinTool('sheet_export', { pageId, postTo: { threadId: thread.id } }, context)
+  assert.equal(result.success, true, result.output)
+  const answer = exportAnswer(result)
+  const attachment = await fixture.prisma.attachment.findUniqueOrThrow({ where: { id: answer.attachmentId } })
+  assert.equal(attachment.uploaderId, fixture.userId)
+  assert.ok(attachment.messageId)
+  const message = await fixture.prisma.message.findUniqueOrThrow({ where: { id: attachment.messageId },
+    include: { basisScopes: true, disclosureSources: true } })
+  assert.equal(message.role, 'assistant')
+  assert.equal(message.agentId, fixture.agentId)
+  assert.equal(message.userId, null)
+  assert.equal(message.onBehalfOfUserId, null)
+  assert.equal(originalHumanAuthorId(message), null, 'generated output is never raw human authority')
+  assert.equal((message.metadata as { delegatedFromRunId: string }).delegatedFromRunId, fixture.runId)
+  const lineage = conversationTurnLineage(message, { id: channelId, visibility: 'private' })
+  assert.deepEqual(lineage.disclosureSources.map(({ sourceChannelId, sourceAuthorUserId }) =>
+    ({ sourceChannelId, sourceAuthorUserId })), [
+    { sourceChannelId: channelId, sourceAuthorUserId: fixture.userId },
+  ])
+  assert.equal(await fixture.prisma.queueJob.count({
+    where: { idempotencyKey: `orchestrate:${message.id}` },
+  }), 0)
+  assert.equal(events[0]?.data.agentId, fixture.agentId)
+  assert.equal(events[0]?.data.role, 'assistant')
+  // Explicit send_message still has its existing delegated-human wake contract.
+  await runSendMessageTool(context, { content: 'A separate delegated request.', threadId: thread.id })
+  const delegated = await fixture.prisma.message.findFirstOrThrow({
+    where: { threadId: thread.id, role: 'user', metadata: { path: ['delegatedFromRunId'], equals: fixture.runId } },
+  })
+  assert.equal(delegated.userId, fixture.userId)
+  assert.equal(await fixture.prisma.queueJob.count({
+    where: { idempotencyKey: `orchestrate:${delegated.id}` },
+  }), 1)
 })

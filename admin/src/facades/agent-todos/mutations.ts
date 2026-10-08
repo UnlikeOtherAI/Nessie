@@ -29,6 +29,7 @@ export const useCreateAgentTodoTemplate = () => {
       name: string
       status?: Exclude<AgentTodoTemplateStatus, 'archived'>
       steps: AgentTodoTemplateStepInput[]
+      visibility?: 'private' | 'team'
     }) => {
       const { agentId, ...body } = input
       return apiClient.post<AgentTodoTemplateRecord>(`/api/agents/${agentId}/todo-templates`, body)
@@ -79,7 +80,7 @@ export const useCreateAgentTodo = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (input: { agentId: string } & (
+    mutationFn: (input: { agentId: string; visibility?: 'private' | 'team' } & (
       | { templateId: string; title?: never; steps?: never }
       | { title: string; steps: AgentTodoTemplateStepInput[]; templateId?: never }
     )) => {

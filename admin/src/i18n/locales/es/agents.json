@@ -513,6 +513,11 @@
     "userAgentsTitle": "Agentes"
   },
   "todos": {
+    "visibility": {
+      "label": "Visibilidad",
+      "private": "Solo tú",
+      "team": "Compartido con el equipo"
+    },
     "disabledTitle": "Las tareas están desactivadas",
     "disabledOwner": "Activa las tareas en Configuración, en la página del agente, para que pueda usar listas de verificación reutilizables.",
     "disabledMember": "Este agente no tiene activadas las tareas. Un propietario o administrador de la organización puede activarlas en Configuración, en la página del agente.",

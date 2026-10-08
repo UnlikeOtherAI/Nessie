@@ -1,5 +1,6 @@
 import type {
   KnowledgeIndexingState,
+  KnowledgeInferenceOrigin,
   KnowledgePageTransferState,
 } from '@nessie/schemas'
 
@@ -117,6 +118,9 @@ export type KnowledgePageVersionRecord = {
   // SHA-256 of the canonical Markdown attachment bytes. Null for rich-text
   // pages and legacy file versions whose projection has not been backfilled.
   sourceContentHash: string | null
+  // A listing may omit the body while retaining its exact integrity receipt.
+  // Only populated for legacy rich-text versions without sourceContentHash.
+  bodyIntegrityHash?: string
   trust: KnowledgeDocumentTrust
   origin: KnowledgeDocumentOrigin
   authorType: KnowledgeAuthorType
@@ -352,6 +356,9 @@ export type CreatePageInput = KnowledgeScopeInput & KnowledgePageVersionDisclosu
 
 // Add a new version to a file node, backed by a freshly stored attachment.
 export type AddFileVersionInput = KnowledgePageVersionDisclosureInput & {
+  /** Internal captured spreadsheet saving admission; not a tool/wire argument. */
+  /** Null means a spreadsheet's saved head had no admitted origin. */
+  inferenceOrigin?: KnowledgeInferenceOrigin | null
   organizationId: string
   pageId: string
   attachmentId: string
