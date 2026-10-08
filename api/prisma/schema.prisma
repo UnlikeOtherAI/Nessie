@@ -12098,6 +12098,7 @@ model CommsMessage {
   occurredAt         DateTime          @map("occurred_at")
   importedAt         DateTime?         @map("imported_at")
   deliveryState      CommsDeliveryState? @map("delivery_state")
+  providerDeliveryStatus String?       @map("provider_delivery_status")
   /// A `MetaErrorCode` for a failed send.
   deliveryErrorCode  String?           @map("delivery_error_code")
   /// Set in the transaction that admits the provider call.
