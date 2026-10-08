@@ -60,12 +60,13 @@ const CLIENTS: Mark[] = [
 
 const GROUPS: ReadonlyArray<{ marks: Mark[]; title: string }> = [
   { marks: CONTROLS, title: 'Controls' },
-  ...ADMIN_NAV
-    .filter((group) => group.id !== 'personal')
-    .map((group) => ({ marks: pages(group.items, 'Admin'), title: `Admin › ${group.heading}` })),
+  ...ADMIN_NAV.flatMap((group) => {
+    const marks = pages(group.items.filter((item) => item.scopeHint !== 'personal'), 'Admin')
+    return marks.length > 0 ? [{ marks, title: `Admin › ${group.heading}` }] : []
+  }),
   {
     marks: pages(SETTINGS_NAV.map((item) => ({ label: item.labelKey, leading: item.leading })), 'Your settings'),
-    title: 'Your settings, and Admin › Personal',
+    title: 'Your settings',
   },
   { marks: CLIENTS, title: 'Clients' },
   {

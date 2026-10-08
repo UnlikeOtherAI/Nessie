@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next'
 import { SidebarMenu, nothingFolds } from '../../components/shared/sidebar-menu';
 import { useUoaBillingCapability } from '../../facades/billing/hooks';
+import { useAuthSession } from '../../providers/AuthSessionProvider';
 import { buildSettingsMenuModel } from './admin-menu/buildSettingsMenuModel';
 import type { SettingsNavViewer } from './settings-nav-items';
 
@@ -14,9 +15,10 @@ export const SettingsSidebarNav = ({ pathname }: { pathname: string }) => {
   // The capability read either answers for this person or refuses (no
   // billing service, no billing subject); only an answer offers Usage.
   const billing = useUoaBillingCapability();
+  const { me } = useAuthSession();
   const viewer = useMemo<SettingsNavViewer>(
-    () => ({ billingAvailable: billing.isSuccess }),
-    [billing.isSuccess],
+    () => ({ billingAvailable: billing.isSuccess, isSuperAdmin: me?.user.superAdmin === true }),
+    [billing.isSuccess, me?.user.superAdmin],
   );
 
   return <SidebarMenu expansion={nothingFolds} model={buildSettingsMenuModel({ pathname, t, viewer })} />;

@@ -25,10 +25,15 @@ const navItem = (path: string) => {
 }
 
 const peopleItem = () => navItem('/admin/people')
-const organisationGroup = () => {
-  const group = ADMIN_NAV.find((entry) => entry.id === 'organisation')
-  assert.ok(group, 'no Organisation nav group')
+const peopleGroup = () => {
+  const group = ADMIN_NAV.find((entry) => entry.id === 'people')
+  assert.ok(group, 'no People nav group')
   return group
+}
+const group = (id: string) => {
+  const found = ADMIN_NAV.find((entry) => entry.id === id)
+  assert.ok(found, `no ${id} nav group`)
+  return found
 }
 
 test('a UOA session shows People to every active member, who reads their own teams', () => {
@@ -45,19 +50,17 @@ test('a local session keeps People to the owner or an organisation administrator
   assert.equal(isAdminNavItemVisible(peopleItem(), viewer({ canManageOrganization: true })), true)
 })
 
-test('the Organisation group renders whenever one of its items does', () => {
-  // A plain member on an SSO session sees "Organisation · People" and nothing
-  // else from the group.
+test('the People group renders whenever the member can open its roster', () => {
+  // A plain member on an SSO session sees the roster under the People category.
   const member = viewer({ isUoaSession: true })
-  assert.equal(isAdminNavGroupVisible(organisationGroup(), member), true)
+  assert.equal(isAdminNavGroupVisible(peopleGroup(), member), true)
   assert.deepEqual(
-    organisationGroup().items
+    peopleGroup().items
       .filter((item) => isAdminNavItemVisible(item, member))
       .map((item) => item.label),
     ['People'],
   )
-  // A plain member of a local install sees no group at all.
-  assert.equal(isAdminNavGroupVisible(organisationGroup(), viewer()), false)
+  assert.equal(isAdminNavGroupVisible(peopleGroup(), viewer()), false)
 })
 
 test('the UOA session flag widens only People', () => {
@@ -91,32 +94,36 @@ test('a current UOA billing manager can reach credit limits without a local admi
   })), true)
 })
 
-test('the organisation items carry the gates the audience of each page needs', () => {
+test('organisation destinations keep their existing entitlement gates under content headings', () => {
   const admin = viewer({ canManageOrganization: true, isAdmin: true })
+  const organisationPaths = new Set([
+    '/admin/overview', '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
+    '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing', '/admin/security',
+  ])
+  const visibleOrganisationPaths = (who: AdminNavViewer) => ADMIN_NAV.flatMap((entry) => entry.items)
+    .filter((item) => organisationPaths.has(item.path) && isAdminNavItemVisible(item, who))
+    .map((item) => item.path)
+
   assert.deepEqual(
-    organisationGroup().items
-      .filter((item) => isAdminNavItemVisible(item, admin))
-      .map((item) => item.label),
+    visibleOrganisationPaths(admin),
     [
-      'Overview', 'People', 'Teams', 'Organisation', 'AI models', 'Company connections', 'Keys',
-      'Usage and limits', 'Credits and billing', 'Security',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
+      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
   const owner = viewer({ canManageOrganization: true, isOwner: true })
   assert.deepEqual(
-    organisationGroup().items
-      .filter((item) => isAdminNavItemVisible(item, owner))
-      .map((item) => item.label),
+    visibleOrganisationPaths(owner),
     [
-      'Overview', 'People', 'Teams', 'Organisation', 'AI models', 'Company connections', 'Keys',
-      'Usage and limits', 'Credits and billing', 'Security',
+      '/admin/billing', '/admin/usage', '/admin/security', '/admin/keys', '/admin/connections', '/admin/overview',
+      '/admin/people', '/admin/teams', '/admin/organisation', '/admin/models',
     ],
   )
 })
 
-test('Overview is the Organisation group’s first row, for the people who decide', () => {
+test('Overview remains available in the People category for the people who decide', () => {
   const overview = navItem('/admin/overview')
-  assert.equal(organisationGroup().items[0]?.path, '/admin/overview')
+  assert.equal(group('people').items[0]?.path, '/admin/overview')
   assert.equal(isAdminNavItemVisible(overview, viewer({ isOwner: true })), true)
   assert.equal(isAdminNavItemVisible(overview, viewer({ isAdmin: true })), true)
   // The sign-in provider's administration standing, without a local admin role.

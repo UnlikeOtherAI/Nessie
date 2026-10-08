@@ -15,17 +15,16 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
-import { AGENT_STORE_PATH } from '../agent-store/agent-store-view'
 import { AgentsTable } from './AgentsTable'
 import { AGENT_LIST_TABS } from './agents-list-tabs'
 import { loadAgentsListState, saveAgentsListState } from './agents-list-state'
 import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
+import { AdminSectionLinks } from '../../shared/AdminSectionLinks'
 
 export const AgentsList = () => {
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
-  const { t: storeT } = useTranslation('agentStore')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -74,7 +73,7 @@ export const AgentsList = () => {
   const scroll = useScrollMemory(`agents:list:${activeTab}`)
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="settings-page agents-admin-home flex h-full flex-col">
       {/* The Agents root is a Tab host: the scope strip is the header's own
           tabs slot and the scope description its subtitle, so the section
           has one header rather than a hero plus the route's own bar. */}
@@ -86,13 +85,6 @@ export const AgentsList = () => {
           onSelect: () => void navigate('/admin/agents/new'),
           primary: true,
           priority: 100,
-        }, {
-          // The other way to get an agent: one somebody already taught its job.
-          icon: 'agentStore',
-          id: 'agent-store',
-          label: storeT('doorway.store'),
-          onSelect: () => void navigate(AGENT_STORE_PATH),
-          priority: 60,
         }]}
         subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
@@ -114,22 +106,27 @@ export const AgentsList = () => {
       />
 
       <div
-        className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-4"
+        className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0"
         onScroll={scroll.onScroll}
         ref={scroll.ref}
       >
-        <AgentsTable
-          agents={list.items}
-          emptyMessage={tabCopy(activeTab).empty}
-          isLoading={isPending}
-          onDelete={(agent) => {
-            setDeleteError(null)
-            setPendingDelete(agent)
-          }}
-          onMessage={openConversation}
-          onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
-          token={token}
-        />
+        <div className="settings-panel-content">
+          <AgentsTable
+            agents={list.items}
+            emptyMessage={tabCopy(activeTab).empty}
+            isLoading={isPending}
+            onDelete={(agent) => {
+              setDeleteError(null)
+              setPendingDelete(agent)
+            }}
+            onMessage={openConversation}
+            onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
+            token={token}
+          />
+          <div className="mt-8">
+            <AdminSectionLinks pathname="/admin/agents" />
+          </div>
+        </div>
       </div>
 
       <ConfirmDialog

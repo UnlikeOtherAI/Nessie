@@ -20,7 +20,8 @@
     "session": "Relace",
     "sessionId": "ID relace",
     "issued": "Vydáno",
-    "autoRedirect": "Automatické přesměrování"
+    "autoRedirect": "Automatické přesměrování",
+    "detailsGroup": "Podrobnosti účtu"
   },
   "avatar": {
     "saveFailed": "Fotku se nepodařilo uložit",
@@ -107,7 +108,8 @@
     "unmuteFailed": "U konverzace {{name}} se nepodařilo zrušit ztlumení.",
     "budgetPushDescription": "Rozpočet dosáhne výstražné úrovně nebo v tomto období zastaví práci.",
     "mutedLoadFailed": "Ztlumené konverzace se nepodařilo načíst.",
-    "mutedLoading": "Načítání ztlumených konverzací…"
+    "mutedLoading": "Načítání ztlumených konverzací…",
+    "schedule": "Rozvrh"
   },
   "appearance": {
     "title": "Vzhled",
@@ -122,14 +124,19 @@
       "classicHint": "Konverzace s agentem se zobrazují ve sloupci vedle chatu a dokumenty se otevírají ve sloupcích nebo v seznamu.",
       "treeHint": "Konverzace se zobrazují pod jednotlivými agenty v nabídce vlevo a dokumenty se otevírají jako strom. Chat nemá sloupec s konverzacemi.",
       "saved": "Uloženo.",
-      "saveFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu."
+      "saveFailed": "Tuto volbu se nepodařilo uložit. Zkuste to znovu.",
+      "group": "Navigace"
     },
     "theme": {
       "title": "Motiv",
       "description": "Vyberte barevnou paletu administrace pro svůj účet.",
       "legend": "Motiv administrace",
       "organisation": "Organizace",
-      "organisationDescription": "Barvy vaší organizace."
+      "organisationDescription": "Barvy vaší organizace.",
+      "group": "Vzhled",
+      "choose": "Motiv",
+      "chooseDescription": "Vyberte barvy používané v aplikaci.",
+      "defaultTheme": "Výchozí motiv"
     },
     "themes": {
       "nessie": {
@@ -187,7 +194,8 @@
     },
     "textSize": {
       "title": "Velikost textu",
-      "description": "Nastaví velikost textu na všech stránkách. Uloží se do vašeho účtu."
+      "description": "Nastaví velikost textu na všech stránkách. Uloží se do vašeho účtu.",
+      "group": "Text"
     },
     "textSizes": {
       "small": {
@@ -207,7 +215,8 @@
       "title": "Ikona aplikace",
       "description": "Nastaví ikonu Nessie na ploše tohoto telefonu.",
       "dark": "Tmavá",
-      "light": "Světlá"
+      "light": "Světlá",
+      "group": "Domovská obrazovka"
     },
     "custom": {
       "upload": "Nahrát vlastní motiv",

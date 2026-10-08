@@ -94,7 +94,8 @@
     "remove": "Quitar",
     "fileHint": "PNG o JPG. Las imágenes cuadradas funcionan mejor.",
     "removeBody": "Se quitará esta foto.",
-    "removeTitle": "¿Quitar foto?"
+    "removeTitle": "¿Quitar foto?",
+    "currentPhoto": "Foto actual"
   },
   "close": "Cerrar",
   "closeNamed": "Cerrar {{name}}",

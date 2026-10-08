@@ -233,7 +233,7 @@ test('the header geometry is tokenised and split by pointer', () => {
   // the touch geometry, so a finger still gets its 44px target.
   const coarse = styles.match(/@media \(pointer: coarse\) \{\s*:root \{([^}]*)\}/)
   assert.ok(coarse, 'a (pointer: coarse) block re-declares the header tokens')
-  assert.match(coarse[1] ?? '', /--page-header-action-height: 44px/)
+  assert.match(coarse[1] ?? '', /--page-header-action-height: 48px/)
   // The bar is DERIVED from the action height plus a gutter, so a pointer only
   // ever restates the action height. A literal bar height here would let an
   // action come within a hair of the rule under it again.

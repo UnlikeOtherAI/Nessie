@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { PageFooter } from './PageBody'
 import { ScreenHeader } from './ScreenHeader'
 import type { PageHeaderAction } from './ResponsivePageHeader'
+import { ADMIN_NAV, isAdminNavItemActive } from '../../layouts/admin-shell/admin-nav-items'
+import { AdminSectionLinks } from './AdminSectionLinks'
 
 /**
  * A settings page that is one tab of a larger screen. The host owns the
@@ -66,10 +69,15 @@ export const SettingsPanel = ({
   tabs,
   title,
 }: SettingsPanelProps) => {
+  const { pathname } = useLocation()
+  const isRegisteredAdminRoute = ADMIN_NAV.some((group) =>
+    group.items.some((item) => item.path === pathname))
+  const isAdminOwnedRoute = ADMIN_NAV.some((group) =>
+    group.items.some((item) => isAdminNavItemActive(item, pathname)))
   const back = host?.onBack ?? onBack
   const label = host?.onBack ? host.backLabel : backLabel
   return (
-    <section className="flex h-full min-h-0 flex-col">
+    <section className={`settings-page flex h-full min-h-0 flex-col${isAdminOwnedRoute ? ' admin-content-settings' : ''}`}>
       <ScreenHeader
         actions={actions}
         {...(label ? { backLabel: label } : {})}
@@ -80,7 +88,12 @@ export const SettingsPanel = ({
         tabs={host?.tabs ?? tabs}
         title={host?.title ?? title}
       />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">{children}</div>
+      <div className={`admin-page-body min-h-0 flex-1 overflow-y-auto ${isAdminOwnedRoute ? 'admin-content-page-body px-0' : 'px-[var(--page-gutter)]'} py-5`}>
+        <div className="settings-panel-content">
+          {children}
+          {isRegisteredAdminRoute ? <AdminSectionLinks pathname={pathname} /> : null}
+        </div>
+      </div>
       {footer ? <PageFooter>{footer}</PageFooter> : null}
     </section>
   )

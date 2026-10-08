@@ -158,6 +158,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
   measurements and the model are in
   [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  Admin's content homes are the deliberate flat exception: each is a direct
+  row, and route-backed destinations use the shared `TabBar` in the screen
+  header rather than a folded sidebar group.
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
@@ -282,10 +285,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
-- **One segmented strip, everywhere.** Every compact single-select strip in
-  the admin — detail tabs, page sections, filter segments, and inline form
-  choices — is `components/primitives/TabBar.tsx` (a single sliding pill,
-  `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
+- **One field-label primitive.** Pages and dialogs use
+  `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
+  headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
+  editable labels per page or use uppercase micro-labels for fields.
+- **One selection strip, everywhere.** Every compact single-select strip in
+  the admin — data tabs, filter segments, and inline form choices — is
+  `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill with
+  keyboard and fit behavior, `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
   form variant to it; explanatory card choices remain cards. Page and filter
   state lives in a URL param written with `replace`, never a history entry;
   transient form values do not. The navigation rule against another fork lives
@@ -305,6 +312,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
+  Admin keeps flat content homes in its shared sidebar. Other destinations
+  appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
+  scrollable page body, never as a new route-tab strip. Agents keeps its list
+  first and puts the Agent Store and Automations doorways below it. Settings
+  homes group related controls in those same primitives;
+  the wide settings
+  column centers at 1120px and stacks a label above wide controls when the
+  available column is narrow, while compact action-only rows stay horizontal.
   **`fullWidth` means the inline axis and only the inline axis.**
   `.tabbar-shell-full` is `width: 100%` and carries no `flex-grow`: a row needs
   none, because the default `flex-basis: auto` already resolves to that width,

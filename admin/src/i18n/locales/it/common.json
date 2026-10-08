@@ -94,7 +94,8 @@
     "remove": "Rimuovi",
     "fileHint": "PNG o JPG. Le immagini quadrate sono ideali.",
     "removeBody": "Questa foto sarà rimossa.",
-    "removeTitle": "Rimuovere la foto?"
+    "removeTitle": "Rimuovere la foto?",
+    "currentPhoto": "Foto attuale"
   },
   "close": "Chiudi",
   "closeNamed": "Chiudi {{name}}",

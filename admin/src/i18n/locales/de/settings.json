@@ -20,7 +20,8 @@
     "session": "Sitzung",
     "sessionId": "Sitzungs-ID",
     "issued": "Ausgestellt",
-    "autoRedirect": "Automatische Weiterleitung"
+    "autoRedirect": "Automatische Weiterleitung",
+    "detailsGroup": "Kontodetails"
   },
   "avatar": {
     "saveFailed": "Foto konnte nicht gespeichert werden",
@@ -107,7 +108,8 @@
     "unmuteFailed": "Die Stummschaltung für {{name}} konnte nicht aufgehoben werden.",
     "budgetPushDescription": "Ein Budget erreicht die Warnstufe oder stoppt die Arbeit in diesem Zeitraum.",
     "mutedLoadFailed": "Stummgeschaltete Unterhaltungen konnten nicht geladen werden.",
-    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…"
+    "mutedLoading": "Stummgeschaltete Unterhaltungen werden geladen…",
+    "schedule": "Zeitplan"
   },
   "appearance": {
     "title": "Darstellung",
@@ -122,14 +124,19 @@
       "classicHint": "Unterhaltungen mit einem Agenten stehen in einer Spalte neben dem Chat, Dokumente öffnen sich in Spalten oder als Liste.",
       "treeHint": "Unterhaltungen stehen unter jedem Agenten im Menü links, Dokumente öffnen sich als Baum. Der Chat hat keine Unterhaltungsspalte.",
       "saved": "Gespeichert.",
-      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Versuche es erneut."
+      "saveFailed": "Diese Auswahl konnte nicht gespeichert werden. Versuche es erneut.",
+      "group": "Navigation"
     },
     "theme": {
       "title": "Design",
       "description": "Wähle die Farbpalette der Verwaltung für dein Konto.",
       "legend": "Verwaltungsdesign",
       "organisation": "Organisation",
-      "organisationDescription": "Die Farben deiner Organisation."
+      "organisationDescription": "Die Farben deiner Organisation.",
+      "group": "Darstellung",
+      "choose": "Design",
+      "chooseDescription": "Wähle die Farben der App aus.",
+      "defaultTheme": "Standarddesign"
     },
     "themes": {
       "nessie": {
@@ -187,7 +194,8 @@
     },
     "textSize": {
       "title": "Textgrösse",
-      "description": "Legt die Textgrösse auf allen Seiten fest. Wird in deinem Konto gespeichert."
+      "description": "Legt die Textgrösse auf allen Seiten fest. Wird in deinem Konto gespeichert.",
+      "group": "Text"
     },
     "textSizes": {
       "small": {
@@ -207,7 +215,8 @@
       "title": "App-Symbol",
       "description": "Legt das Nessie-Symbol auf dem Home-Bildschirm dieses Telefons fest.",
       "dark": "Dunkel",
-      "light": "Hell"
+      "light": "Hell",
+      "group": "Startbildschirm"
     },
     "custom": {
       "upload": "Eigenes Design hochladen",
