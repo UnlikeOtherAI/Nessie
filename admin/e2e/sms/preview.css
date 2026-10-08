@@ -1,0 +1,70 @@
+/* Layout only; every colour comes from the app's theme tokens. */
+.sms-preview { height: 100dvh; display: flex; flex-direction: column; background: var(--main); color: var(--tx); font-size: 14px; }
+.sms-design-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding: 8px 20px; background: var(--panel); border-bottom: 1px solid var(--sep); font-size: 12px; }
+.sms-design-bar > span { color: var(--tx3); flex: 1; }
+.sms-design-bar label { display: flex; align-items: center; gap: 8px; }
+.sms-design-bar select { background: var(--main); color: var(--tx); border: 1px solid var(--sep); padding: 6px; border-radius: 6px; }
+.sms-product-bar { display: flex; align-items: center; gap: 36px; padding: 12px 24px; background: var(--navigation-rail, var(--rail)); color: var(--navigation-tx, var(--tx)); }
+.sms-product-bar > strong { font-size: 22px; letter-spacing: -.7px; }
+.sms-product-bar > span { flex: 1; font-size: 13px; }
+.sms-workspace { flex: 1; display: flex; min-height: 0; }
+.sms-sidebar { width: 206px; flex-shrink: 0; }
+.sms-main { flex: 1; min-width: 0; min-height: 0; }
+.sms-context { padding: 12px var(--page-gutter) 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--tx3); font-size: 12px; }
+.sms-preview-footer { border-top: 1px solid var(--sep); padding: 6px 20px; color: var(--tx3); background: var(--panel); font-size: 11px; }
+.sms-muted { color: var(--tx3); font-size: 13px; line-height: 1.5; font-weight: 400; }
+.sms-intro { font-size: 21px; font-weight: 600; line-height: 1.35; letter-spacing: -.3px; }
+.sms-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.sms-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 20px 16px; border: 1px solid var(--sep); border-radius: 10px; cursor: pointer; }
+.sms-choice > span:first-of-type { flex: 1; min-width: 180px; }
+.sms-choice-selected { border-color: var(--accent); background: var(--active-bg); }
+.sms-progress { display: grid; gap: 24px; padding: 10px 0; }
+.sms-progress li { display: flex; gap: 16px; }
+.sms-progress li > span { flex-shrink: 0; display: grid; place-content: center; width: 30px; height: 30px; border: 1px solid var(--sep); border-radius: 50%; color: var(--tx2); }
+.sms-progress p { margin-top: 4px; color: var(--tx3); font-size: 13px; }
+.sms-link { min-height: 44px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.sms-welcome { display: grid; justify-items: start; gap: 22px; padding: 35px 0; }
+.sms-welcome h2 { font-size: 28px; font-weight: 600; line-height: 1.25; letter-spacing: -.6px; }
+.sms-welcome p { max-width: 55ch; line-height: 1.65; }
+.sms-welcome-icon { width: 48px; height: 48px; display: grid; place-content: center; font-size: 28px; background: var(--active-bg); color: var(--accent); border-radius: 12px; }
+.sms-facts { display: grid; gap: 12px; }
+.sms-facts > div { display: flex; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--sep); padding-bottom: 10px; }
+.sms-facts dt { color: var(--tx3); }
+.sms-facts dd { text-align: right; }
+.sms-thread { display: grid; gap: 20px; }
+.sms-owner { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--sep); }
+.sms-owner > div { min-width: 200px; }
+.sms-transcript { display: grid; gap: 20px; }
+.sms-date { font-size: 11px; color: var(--tx3); text-align: center; }
+.sms-message { max-width: 88%; display: grid; gap: 8px; border-left: 2px solid var(--sep); padding: 6px 14px; }
+.sms-message strong { font-size: 13px; }
+.sms-message strong span { font-weight: 400; font-size: 11px; color: var(--tx3); margin-left: 8px; }
+.sms-message p { line-height: 1.65; overflow-wrap: anywhere; }
+.sms-message-out { justify-self: end; border-color: var(--accent); background: var(--panel); padding: 14px; }
+.sms-message-note { background: var(--panel); border-style: dashed; }
+.sms-composer { display: grid; gap: 12px; border-top: 1px solid var(--sep); padding-top: 15px; }
+.sms-compose-footer { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+.sms-compose-footer > span { flex: 1; font-size: 11px; }
+.sms-menu-button { display: none; min-height: 44px; padding: 8px; border: 1px solid currentColor; border-radius: 6px; }
+.sms-preview .admin-input { min-height: 44px; }
+.sms-preview .admin-button { justify-self: start; }
+@media (max-width: 767px) {
+  .sms-design-bar { padding: 8px 16px; }
+  .sms-design-bar > span { display: none; }
+  .sms-design-bar label { flex: 1; justify-content: end; }
+  .sms-design-bar select { max-width: 185px; min-height: 36px; }
+  .sms-product-bar { gap: 12px; padding: 8px 16px; }
+  .sms-product-bar > strong { font-size: 18px; }
+  .sms-product-bar > span { font-size: 11px; }
+  .sms-sidebar { display: none; }
+  .sms-sidebar-open { display: block; width: 100%; }
+  .sms-sidebar-open + .sms-main { display: none; }
+  .sms-menu-button { display: block; font-size: 11px; }
+  .sms-preview-footer { display: none; }
+  .sms-welcome { padding: 18px 0; }
+  .sms-welcome h2 { font-size: 25px; }
+  .sms-message { max-width: 100%; }
+  .sms-choice { padding: 15px 12px; }
+  .sms-choice > .admin-pill { margin-left: 27px; }
+  .sms-compose-footer { align-items: end; }
+}
