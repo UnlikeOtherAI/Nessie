@@ -88,7 +88,9 @@ for (const scenario of ['deleted', 'restored', 'failed_read', 'ordinary_absence'
     }, { provider: 'linear', headers: {}, rawBody: '{}' })
     if (scenario === 'failed_read') await assert.rejects(call(), /provider timeout/)
     else await call()
-    const current = await prisma.task.findUniqueOrThrow({ where: { id: world.taskId }, include: { externalLink: true } })
+    const current = await prisma.task.findUniqueOrThrow({
+      where: { id: world.taskId }, include: { externalLink: true },
+    })
     const currentWork = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
     if (scenario === 'deleted') {
       assert.ok(current.archivedAt)

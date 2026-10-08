@@ -184,7 +184,9 @@ runDatabaseTest('private worker stays local through polling, item edits and iden
   assert.equal(task.externalLink?.remoteAssigneeExternalId, providerOwner.externalUserId)
   assert.equal(task.externalLink?.localAgentAssignment, true)
   assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'active')
-  const identity = await prisma.boardSourceIdentityLink.findFirstOrThrow({ where: { organizationId: s.organizationId } })
+  const identity = await prisma.boardSourceIdentityLink.findFirstOrThrow({
+    where: { organizationId: s.organizationId },
+  })
   assert.equal(identity.userId, s.userId)
   assert.equal(identity.agentId, null)
 })
@@ -234,7 +236,11 @@ runDatabaseTest('private assignment fails closed for another owner, selected tea
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   const other = await prisma.user.create({ data: { displayName: 'Org owner', email: `${randomUUID()}@example.test` } })
-  t.after(async () => { await cleanup(prisma, s); await prisma.user.delete({ where: { id: other.id } }); await prisma.$disconnect() })
+  t.after(async () => {
+    await cleanup(prisma, s)
+    await prisma.user.delete({ where: { id: other.id } })
+    await prisma.$disconnect()
+  })
   await prisma.organizationMember.create({ data: { organizationId: s.organizationId, userId: other.id, role: 'owner' } })
   await prisma.teamMember.create({ data: { teamId: s.teamId, userId: other.id } })
   const { taskId } = await mirror(prisma, s)
@@ -332,7 +338,8 @@ runDatabaseTest('explicit source removal is scoped and idempotently archives tic
   const { taskId } = await mirror(prisma, s)
   await assignWorker(prisma, s, taskId)
   const work = await startWork(prisma, s, taskId)
-  const source = { id: s.sourceId, organizationId: s.organizationId, projectId: s.projectId, connectionId: s.connectionId }
+  const source = { id: s.sourceId, organizationId: s.organizationId,
+    projectId: s.projectId, connectionId: s.connectionId }
   assert.equal((await removeInboundItems(prisma, { ...source, organizationId: randomUUID() }, ['linear-issue-1'])).size, 0)
   assert.equal((await removeInboundItems(prisma, source, ['not-this-ticket'])).size, 0)
   assert.equal((await removeInboundItems(prisma, source, ['linear-issue-1'])).size, 1)
