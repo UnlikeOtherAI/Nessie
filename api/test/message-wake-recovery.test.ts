@@ -4,6 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 
+import { createThreadMessage } from '../src/services/message-create.js'
 import { registerApiErrorHandler } from '../src/lib/error-handler.js'
 import { registerCreateThreadMessageRoute } from '../src/routes/thread-message-create.js'
 import { actorContextFor, cleanup, seedTeam } from './message-attachment-harness.js'
@@ -170,4 +171,20 @@ dbTest('an enqueue failure rolls back attachment links so the same draft can saf
   assert.ok(message)
   assert.equal((await f.prisma.attachment.findUniqueOrThrow({ where: { id: mine.id } })).messageId, message.id)
   assert.equal((await f.wakes(message.id)).length, 1)
+})
+
+dbTest('a send without its authorizer rolls back the message, attachments and agent wake', async (t) => {
+  const world = await withMessages(t)
+  const file = await world.attachment()
+  const key = randomUUID()
+  await assert.rejects(createThreadMessage(world.prisma, {
+    attachmentIds: [file.id], clientMessageId: key, content: 'prosím mrkni na přiložený soubor',
+    threadId: world.seed.threadId, userId: world.seed.senderId,
+  }), /Message agent wake requires its authorizer context/)
+  assert.deepEqual(await world.messages(key), [])
+  assert.equal((await world.prisma.attachment.findUniqueOrThrow({ where: { id: file.id } })).messageId, null)
+  assert.equal(await world.prisma.queueJob.count({ where: {
+    topic: 'orchestrate.decide',
+    payload: { path: ['actorContext', 'tenant', 'organizationId'], equals: world.seed.organizationId },
+  } }), 0)
 })
