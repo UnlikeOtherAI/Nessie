@@ -8,6 +8,7 @@ import {
 import {
   CONNECT_AUTHORIZATION_TIMEOUT_MS,
   CONNECT_STILL_WAITING_MS,
+  authorizationLinkIsFresh,
   connectMarkerKey,
   connectReducer,
   connectShowsSlowProviderNote,
@@ -400,6 +401,14 @@ test('a marker older than a live sign-in is discarded, not resumed', () => {
   assert.equal(parseConnectMarker(raw, now + CONNECT_AUTHORIZATION_TIMEOUT_MS), null)
   // A clock that moved backwards is not a fresh marker either.
   assert.equal(parseConnectMarker(raw, now - 1), null)
+})
+
+test('a closed-window link cannot reopen expired or clock-invalid OAuth state', () => {
+  const startedAt = 1_700_000_000_000
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + 5_000), true)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt + CONNECT_AUTHORIZATION_TIMEOUT_MS), false)
+  assert.equal(authorizationLinkIsFresh(startedAt, startedAt - 1), false)
+  assert.equal(authorizationLinkIsFresh(0, startedAt), false)
 })
 
 test('a corrupt or hostile marker never survives to be opened', () => {

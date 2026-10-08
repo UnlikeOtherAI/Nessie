@@ -29,6 +29,7 @@ type ConnectProgressProps = {
   /** Opens the app-owned key dialog for the connection the flow just created. */
   onAddSecret?: (connectionId: string) => void
   onDismiss?: () => void
+  onFollowAuthorization?: () => boolean
   onReopenAuthorization: () => void
   onRetry: () => void
   /** The sign-in provider's name where it differs from the app's. */
@@ -77,10 +78,11 @@ const TechnicalDetails = ({ code, detail }: { code: string; detail: string | nul
   </details>
 )
 
-const AuthorizationLink = ({ url }: { url: string }) => (
+const AuthorizationLink = ({ onFollow, url }: { onFollow?: () => boolean; url: string }) => (
   <a
     className="admin-button admin-button-secondary admin-button-compact"
     href={url}
+    onClick={onFollow ? (event) => { if (!onFollow()) event.preventDefault() } : undefined}
     rel="noopener noreferrer"
     target="_blank"
   >
@@ -92,6 +94,7 @@ export const ConnectProgress = ({
   appName,
   onAddSecret,
   onDismiss,
+  onFollowAuthorization,
   onReopenAuthorization,
   onRetry,
   providerName,
@@ -126,7 +129,7 @@ export const ConnectProgress = ({
                 {presentation.retryLabel}
               </button>
             ) : null}
-            {recoveryUrl ? <AuthorizationLink url={recoveryUrl} /> : null}
+            {recoveryUrl ? <AuthorizationLink onFollow={onFollowAuthorization} url={recoveryUrl} /> : null}
           </div>
         ) : null}
         <TechnicalDetails code={state.error.code} detail={state.error.detail} />
