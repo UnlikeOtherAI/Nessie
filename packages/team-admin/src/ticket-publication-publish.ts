@@ -81,9 +81,11 @@ export const publishApprovedTicketComment = async (
     const echo = await adapter.createComment(connection, destination.link.source.container as Record<string, unknown>, {
       externalId: draft.externalIssueId, externalKey: destination.link.externalKey ?? draft.externalIssueId,
     }, body, { beforeEffect })
-    await finishTicketPublicationPost(prisma, receipt, { kind: 'confirmed', comment: echo, expectedBody: body })
+    const postState = await finishTicketPublicationPost(prisma, receipt, { kind: 'confirmed', comment: echo, expectedBody: body })
     confirmed = true
     await publishTicketPublicationStatus(prisma, draft.publicationId, deps.realtime)
+    // An expired uncertain attempt records delivery only; its old route and files stay closed.
+    if (postState === 'completed') return { publishedOnly: true as const }
     const localBody = rewriteTicketPublicationBody(draft.body, draft.files,
       file => inlineAttachmentPath(file.attachmentId))
     const result = await createTaskComment(prisma, actor, { taskId: draft.ticketId, body: localBody,
@@ -104,7 +106,7 @@ export const publishApprovedTicketComment = async (
     })
     // Upstream error text and signed upload plans never reach the model or approval metadata.
     throw new Error(confirmed
-      ? 'The comment was posted to Linear. Its ticket copy will be updated automatically.'
+      ? 'The comment was posted to Linear. Check Linear to view it.'
       : posting
       ? 'Could not confirm whether the comment was posted. Check Linear before retrying.'
       : 'This comment could not be posted. Prepare a new draft for its owner to review.')

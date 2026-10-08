@@ -24,8 +24,10 @@ const deps = {
       $executeRaw: async () => 1, run: {
         findUniqueOrThrow: async () => ({ id: 'run', createdAt: new Date(), status: 'running',
           goalOwnerKind: null, goalOwnerId: null, goalBudgetState: localTechnicalBudget }),
-        update: async ({ data }: { data: { goalBudgetState: typeof localTechnicalBudget } }) => {
-          localTechnicalBudget = data.goalBudgetState
+        update: async ({ data }: { data: {
+          goalBudgetState?: typeof localTechnicalBudget; inferenceAllowanceDenial?: unknown
+        } }) => {
+          if (data.goalBudgetState !== undefined) localTechnicalBudget = data.goalBudgetState
           return {}
         },
       },
@@ -95,8 +97,10 @@ test('review labels and format diagnostics reach the first durable metering writ
     goalOwnerKind: null, goalOwnerId: null, goalBudgetState: technicalBudget })
   const budgetTx = { $executeRaw: async () => 1, run: {
     findUniqueOrThrow: async () => technicalRoot(),
-    update: async ({ data }: { data: { goalBudgetState: typeof technicalBudget } }) => {
-      technicalBudget = data.goalBudgetState
+    update: async ({ data }: { data: {
+      goalBudgetState?: typeof technicalBudget; inferenceAllowanceDenial?: unknown
+    } }) => {
+      if (data.goalBudgetState !== undefined) technicalBudget = data.goalBudgetState
       return technicalRoot()
     },
   } }

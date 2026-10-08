@@ -69,15 +69,15 @@ type PublicationPostResult = { kind: 'confirmed'; comment: NormalisedComment; ex
 
 export const finishTicketPublicationPost = async (
   prisma: PrismaClient, receipt: TicketPublicationReceipt, result: PublicationPostResult,
-): Promise<void> => prisma.$transaction(async tx => {
+): Promise<'unknown' | 'posted' | 'completed'> => prisma.$transaction(async tx => {
   // Serialize expiry/late-receipt settlement with the same canonical route migration lock.
   await lockTicketForWork(tx, receipt.taskId)
-  await finishPublicationPost(tx, receipt, result)
+  return finishPublicationPost(tx, receipt, result)
 }, { timeout: 15_000 })
 
 const finishPublicationPost = async (
   prisma: Prisma.TransactionClient, receipt: TicketPublicationReceipt, result: PublicationPostResult,
-): Promise<void> => {
+): Promise<'unknown' | 'posted' | 'completed'> => {
   const { row, draft } = await loadTicketPublicationApproval(prisma, receipt)
   await prisma.$queryRaw`SELECT id FROM projects WHERE id = ${draft.projectId}::uuid FOR UPDATE`
   const approval = row.approval
@@ -114,4 +114,5 @@ const finishPublicationPost = async (
     ? { state: lateSettled ? 'completed' : 'posted', providerComment: confirmed as unknown as Prisma.InputJsonValue }
     : { state: 'unknown' } })
   if (changed.count !== 1) throw ticketPublicationRefused()
+  return result.kind === 'confirmed' ? lateSettled ? 'completed' : 'posted' : 'unknown'
 }

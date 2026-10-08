@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { Prisma } from '@prisma/client'
 import { seedApproved } from './ticket-publication-approved-fixture.js'
 import { publishApprovedTicketComment } from '../src/ticket-publication-publish.js'
 import { finishTicketPublicationPost } from '../src/ticket-publication-effects.js'
-import { TicketPublicationAssetsSchema } from '../src/ticket-publication-effects.js'
-import { ticketPublicationProviderBody } from '../src/ticket-publication-render.js'
+import { readFrozenPublicationFile } from '../src/ticket-publication-files.js'
 import { hasUnsettledTicketPublications } from '../src/ticket-publication-route-fence.js'
 import { cleanupTicketCommentPublications } from '../src/ticket-publication-cleanup.js'
 import { rehomeLinearTask } from '../src/linear-task-route.js'
@@ -19,15 +17,30 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
   dbTest(`an expired unknown post permits ${change} without reposting, deleting evidence or releasing private copies`, async t => {
     const s = await seedApproved(true)
-    t.after(s.cleanup)
-    s.adapter.createComment = async () => { s.calls.push('comment'); throw new Error('synthetic lost response') }
-    await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps), /Check Linear/)
+    let releaseResponse!: () => void
+    let signalPosted!: () => void
+    const response = new Promise<void>(resolve => { releaseResponse = resolve })
+    const providerPosted = new Promise<void>(resolve => { signalPosted = resolve })
+    const originalPost = s.adapter.createComment
+    let externalId = ''
+    s.adapter.createComment = async (...args) => {
+      const echo = await originalPost(...args)
+      externalId = echo.externalId
+      signalPosted()
+      await response
+      return echo
+    }
+    // Hold the provider response while maintenance expires the in-flight attempt.
+    const publishing = publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps)
+    t.after(async () => { releaseResponse(); await publishing.catch(() => {}); await s.cleanup() })
+    await Promise.race([providerPosted, publishing])
     const scope = { organizationId: s.org.id, sourceId: s.source.id }
     assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), true)
     const row = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
     await s.prisma.ticketCommentPublication.update({ where: { id: row.id }, data: { expiresAt: new Date(0) } })
-    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), false)
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), true)
     await cleanupTicketCommentPublications(s.prisma, s.files)
+    assert.equal(await hasUnsettledTicketPublications(s.prisma, scope), false)
     assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })).state, 'unknown')
     const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
     const config = s.managedConfig!
@@ -58,11 +71,9 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
       assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).projectId, target.id)
     }
     await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
-    const expectedBody = ticketPublicationProviderBody(s.draft, TicketPublicationAssetsSchema.parse(row.uploadedAssets))
-    const externalId = randomUUID()
-    await finishTicketPublicationPost(s.prisma, s.receipt, { kind: 'confirmed', expectedBody,
-      comment: { externalId, issueExternalId: s.draft.externalIssueId, body: expectedBody, author: null,
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } })
+    releaseResponse()
+    assert.deepEqual(await publishing, { publishedOnly: true })
+    await cleanupTicketCommentPublications(s.prisma, s.files)
     const settled = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })
     assert.equal(settled.state, 'completed')
     assert.equal((settled.providerComment as { externalId: string }).externalId, externalId)
@@ -75,8 +86,18 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
     assert.equal(copy.taskId, null)
     assert.equal(copy.taskCommentId, null)
     assert.equal(copy.uploaderId, null)
+    assert.equal(copy.sizeBytes, BigInt(s.draft.files[0]!.sizeBytes))
+    assert.equal((await readFrozenPublicationFile(s.files, s.org.id, s.draft.files[0]!)).length,
+      s.draft.files[0]!.sizeBytes)
     assert.equal(await s.prisma.attachment.count({ where: { id: s.original.attachment.id } }), 1)
     assert.deepEqual(s.calls, ['upload', 'comment'])
+    const completed = s.signals.find(signal => signal.input.idempotencyKey?.includes(':completed:'))
+    assert.deepEqual(completed?.scopes, [{ kind: 'user', organizationId: s.org.id, userId: s.user.id }])
+    assert.equal(completed?.input.event, 'approval.resolved')
+    assert.equal(JSON.stringify(completed).includes(s.draft.files[0]!.attachmentId), false)
+    assert.equal(JSON.stringify(completed).includes('login error'), false)
+    assert.deepEqual((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })).providerComment,
+      settled.providerComment)
     await assert.rejects(finishTicketPublicationPost(s.prisma, s.receipt, { kind: 'unknown' }))
   })
 }

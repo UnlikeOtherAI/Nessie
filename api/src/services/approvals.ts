@@ -85,13 +85,15 @@ export const approvalVisibilityWhere = (
 
 /** Fixed status only; the pinned preview owns all draft and screenshot disclosure. */
 const withTicketPublicationStatus = <T extends { context: Prisma.JsonValue }>(
-  row: T & { ticketCommentPublication?: { state: string } | null },
+  row: T & { ticketCommentPublication?: { state: string; commentId: string | null } | null },
 ): T => row.ticketCommentPublication?.state === 'unknown' ? {
   ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
     ? row.context : {}), publicationUnconfirmed: true },
 } : ['posted', 'completed'].includes(row.ticketCommentPublication?.state ?? '') ? {
   ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
-    ? row.context : {}), publicationPosted: true },
+    ? row.context : {}), publicationPosted: true,
+    ...(row.ticketCommentPublication?.state === 'completed' && row.ticketCommentPublication.commentId === null
+      ? { publicationNotCopied: true } : {}) },
 } : row
 
 export const listApprovalRequests = async (
@@ -135,7 +137,7 @@ export const listApprovalRequests = async (
       ? [{ createdAt: 'asc' }, { id: 'asc' }]
       : [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
-    include: { ticketCommentPublication: { select: { state: true } } },
+    include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
 
   const page = buildPage({
@@ -163,7 +165,7 @@ export const getApprovalRequest = async (
       organizationId: actorContext.tenant.organizationId,
       AND: [approvalVisibilityWhere(actorContext)],
     },
-    include: { ticketCommentPublication: { select: { state: true } } },
+    include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
   return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
 }
