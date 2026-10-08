@@ -90,7 +90,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.match((await runTicketListTool(context, {})).outputPreview, /Tickets \(1\)/)
   assert.match((await runTicketReadTool(context, { ticketId: task.id })).outputPreview, /Project-owned ticket details/)
   const epicType = await prisma.taskType.create({ data: { organizationId: s.organizationId,
-    projectId: s.projectId, boardId: s.boardId, name: 'Epic', normalizedName: 'epic', role: 'epic', position: 0 } })
+    projectId: s.projectId, boardId: s.boardId, name: 'Epic', normalizedName: 'epic', icon: 'layers', role: 'epic', position: 0 } })
   await prisma.task.update({ where: { id: task.id }, data: { typeId: epicType.id } })
   await prisma.task.update({ where: { id: unrelated.id }, data: { parentTaskId: task.id } })
   const epicRead = await runTicketReadTool(context, { ticketId: task.id })
