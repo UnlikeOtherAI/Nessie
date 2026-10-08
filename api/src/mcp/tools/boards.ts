@@ -397,6 +397,7 @@ export const boardTools = (): McpToolDefinition[] => [
         context.prisma,
         {
           actorId: context.actorContext.actor.actorId,
+          actorContext: context.actorContext,
           fields,
           organizationId: context.actorContext.tenant.organizationId,
           taskId: input.taskId as string,
@@ -440,6 +441,7 @@ export const boardTools = (): McpToolDefinition[] => [
         context.prisma,
         {
           actorId: context.actorContext.actor.actorId,
+          actorContext: context.actorContext,
           columnId: input.columnId as string,
           organizationId: context.actorContext.tenant.organizationId,
           taskId: input.taskId as string,
