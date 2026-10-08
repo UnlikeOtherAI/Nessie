@@ -22,7 +22,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)
     return SmsNumberSchema.parse({
-      id: number.id, revision: number.revision, number: number.number, name: number.name, description: number.description,
+      id: number.id, revision: number.revision, number: number.number, name: number.name,
+        description: number.description,
       country: number.country, businessId: number.businessId, businessName: business.name ?? business.business_name ?? '',
       applicationId: number.applicationId, teamId: allocation?.endpoint.teamId ?? null,
       teamName: teams.find((team) => team.id === allocation?.endpoint.teamId)?.name ?? null,
@@ -63,7 +64,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       end_user_type: 'business', requirements: application.requirements,
     })).requirements : []
     return SmsApplicationSchema.parse({
-      id: application.id, revision: application.revision, businessId: application.businessId, country: application.country,
+      id: application.id, revision: application.revision, businessId: application.businessId,
+        country: application.country,
       status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
       issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
       updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,

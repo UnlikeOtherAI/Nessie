@@ -55,7 +55,8 @@ test('new business starts a legal draft; partial draft differs from validated co
     const valid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: 'Legal example' }, documentIds: [] } })
     assert.equal(valid.statusCode, 200, valid.body)
-    const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id }, include: { business: true } })
+    const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
+      include: { business: true } })
     assert.deepEqual(application.business.details, { business_name: 'Legal example' })
   } finally { await fixture.close() }
 })
@@ -74,6 +75,7 @@ test('real webhook validates exact URL and every original form field, refusing d
       .update(Object.keys(fields).sort().reduce((value, key) => value + key + fields[key], base)).digest('base64')
     const payload = new URLSearchParams(fields).toString()
     const headers = { 'content-type': 'application/x-www-form-urlencoded', 'x-twilio-signature': sign(url),
+      // eslint-disable-next-line no-restricted-syntax -- Hostile fixture proves forwarded origin is ignored.
       'x-forwarded-host': 'untrusted.example.test', 'x-forwarded-proto': 'http' }
     const accepted = await fixture.app.inject({ method: 'POST', url: path, headers, payload })
     assert.equal(accepted.statusCode, 200, accepted.body)

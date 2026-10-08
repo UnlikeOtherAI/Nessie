@@ -67,7 +67,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     if (!await admit(request, reply)) return reply
     return operation(reply, async (runtime) => (await smsMobileCountries(runtime.provider)).map((country) => ({
       ...country, state: 'unknown', reason: 'Select the country to verify current business requirements',
-      source: countrySource(country.country), checkedAt: new Date().toISOString(), applicationId: null, requirements: [],
+      source: countrySource(country.country), checkedAt: new Date().toISOString(), applicationId: null,
+        requirements: [],
     })))
   })
   app.get('/api/sms/countries/:country', async (request, reply) => {
@@ -105,7 +106,8 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
       if (runtime.quoteAuthority) {
         try { quotes = await smsCustomerQuotes({ provider: runtime.provider, authority: runtime.quoteAuthority,
-          organizationId: actor.organizationId, country: application.country }) } catch { /* Honest quotation unavailable. */ }
+          organizationId: actor.organizationId, country: application.country })
+        } catch { /* Honest quotation unavailable. */ }
       }
       return { numbers, monthlyQuote: quotes.find((quote) => quote.direction === 'monthly') ?? null,
         messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'), quotation: quotes.length ? 'available' : 'unavailable' }
