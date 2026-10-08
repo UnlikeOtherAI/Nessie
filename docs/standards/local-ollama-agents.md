@@ -100,6 +100,10 @@ The rules below are the standing implementation contract.
   An idle response releases its local slot before the host forgets the poll
   token. If shared coordinator contention prevents that release, the next poll
   retries the same token; a live process never strands its own reservation.
+  A mutation lock released between filesystem shape and Windows DACL checks is
+  typed path absence, so recovery retries without reconnecting its host. Native
+  I/O errors and unsafe access remain failures; live owners and replacement
+  inodes are never reclaimed from a stale observation.
   A paused replay returns its fence only for settlement, never for invocation.
   Completed encrypted receipts replay independently before new work is polled.
 - A completed pinned result may be recovered after its generation deadline or

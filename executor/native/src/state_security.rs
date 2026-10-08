@@ -8,7 +8,7 @@
 
 use crate::protocol::NativeError;
 
-/// The three codes a supervisor may read back. All three are part of the
+/// The four codes a supervisor may read back. All four are part of the
 /// contract on every host, but each build can only ever return some of them:
 /// only Windows verifies a DACL, and only the other hosts refuse to try.
 #[cfg_attr(windows, allow(dead_code))]
@@ -17,6 +17,8 @@ pub const UNSUPPORTED: &str = "EXECUTOR_STATE_SECURITY_UNSUPPORTED";
 pub const REJECTED: &str = "EXECUTOR_STATE_SECURITY_REJECTED";
 #[cfg_attr(not(windows), allow(dead_code))]
 pub const IO_FAILURE: &str = "EXECUTOR_STATE_SECURITY_IO_FAILURE";
+#[cfg_attr(not(windows), allow(dead_code))]
+pub const NOT_FOUND: &str = "EXECUTOR_STATE_SECURITY_NOT_FOUND";
 
 /// Create the directory if absent and give it an explicit, non-inherited DACL
 /// granting full control to the current user and SYSTEM alone.
@@ -93,13 +95,13 @@ mod imp;
 
 #[cfg(test)]
 mod tests {
-    use super::{secure_directory, verify_owner_only, verify_owner_only_file, IO_FAILURE, REJECTED, UNSUPPORTED};
+    use super::{secure_directory, verify_owner_only, verify_owner_only_file, IO_FAILURE, NOT_FOUND, REJECTED, UNSUPPORTED};
 
     /// The codes are part of the contract the supervisor reads, and none of
     /// them may carry a path or a reason a person should not see.
     #[test]
     fn the_codes_are_stable_and_name_no_path() {
-        for code in [UNSUPPORTED, REJECTED, IO_FAILURE] {
+        for code in [UNSUPPORTED, REJECTED, IO_FAILURE, NOT_FOUND] {
             assert!(code.starts_with("EXECUTOR_STATE_SECURITY_"));
             assert!(!code.contains('/') && !code.contains('\\'));
         }
