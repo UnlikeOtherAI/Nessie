@@ -216,6 +216,8 @@ between-step submission state, and suppresses older failures after a later
 success. Noncompliant evaluations persist only documented failed requirement
 and invalid-field feedback as scoped application issues; no arbitrary provider
 response or private commercial data is forwarded.
+Submission evidence is read only at the requested revision, which is checked
+again when claiming, preventing a concurrent draft from changing its snapshot.
 
 Minis dbb3193b8 gate: focused lint, dedicated migration/generation and 23 SMS
 tests passed with zero skips. API closure stopped at a missing isAdminRole import
