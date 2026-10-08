@@ -1,6 +1,6 @@
 import { hashJsonValue } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
-import { resolveLiveEntitlements, resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
+import { resolveRoomSharedMessages, viewerSatisfiesBasis, partitionByDisclosure } from '@nessie/runtime'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider, loadSpaceViewer } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
@@ -9,6 +9,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
 import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
@@ -20,7 +21,7 @@ export const authorizeContextSources = async (
 ): Promise<void> => {
   const effectiveUserId = payload.actorContext.actionContext.effectiveUserId
     ?? (payload.actorContext.actor.actorType === 'user' ? payload.actorContext.actor.actorId : undefined)
-  const liveEntitlements = effectiveUserId ? await resolveLiveEntitlements(deps.prisma, {
+  const liveEntitlements = effectiveUserId ? await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId: effectiveUserId,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   }) : undefined

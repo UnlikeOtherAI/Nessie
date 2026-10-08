@@ -1,4 +1,5 @@
-import { resolveDisclosureViewer, resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveDisclosureViewer } from '@nessie/runtime'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { readMarkdownDocument } from '../pa-tools/knowledge-document-io.js'
@@ -46,7 +47,7 @@ export const createRunRecorders = (
     if (documentDisclosureViewer) return documentDisclosureViewer
     documentDisclosureViewer = (async () => {
       const liveEntitlements = effectiveUserId
-        ? await resolveLiveEntitlements(deps.prisma, {
+        ? await resolveRunLiveEntitlements(deps.prisma, {
             organizationId,
             userId: effectiveUserId,
             uoaIdentity: actorContext.actionContext.uoaIdentity,
