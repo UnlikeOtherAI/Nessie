@@ -8,7 +8,7 @@ import { agentId, now, teamId } from './seed.mjs'
 /** A real HTTP boundary for the ordinary Admin; never forwards to the live API or Twilio. */
 export const startSmsMockServer = async ({ port, publicOrigin }) => {
   const sms = createSmsApi()
-  const clients = createClientsFixture(sms)
+  let clients = createClientsFixture(sms)
   const sessions = new Map()
   const initialSession = { teamId, role: 'owner' }
   const server = http.createServer(async (req, res) => {
@@ -47,7 +47,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)) {
           throw Object.assign(new Error('Local test driver only.'), { status: 403 })
         }
-        if (body.reset) sms.reset()
+        if (body.reset) {
+          sms.reset(); clients = createClientsFixture(sms)
+          Object.assign(initialSession, { teamId, role: 'owner' })
+          for (const value of sessions.values()) Object.assign(value, initialSession)
+        }
         if (body.failNext) sms.failNext(body.failNext)
         if (body.applicationId && body.status) sms.providerEvent(body.applicationId, body.status)
         if (body.applicationId && body.verificationState) {

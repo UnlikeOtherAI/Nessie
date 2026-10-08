@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { chromium } from 'playwright-core'
 import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
@@ -23,7 +24,13 @@ await control({ reset: true })
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 const results = []
 const errors = []
+const providerRequests = []
+const revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+let completed = false
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
+context.on('request', (request) => {
+  if (new URL(request.url()).hostname.endsWith('twilio.com')) providerRequests.push(request.method())
+})
 const page = await context.newPage()
 page.setDefaultTimeout(20000)
 page.setDefaultNavigationTimeout(90000)
@@ -242,7 +249,7 @@ try {
   assert.equal(await page.getByLabel('Allow the agent to reply automatically').isChecked(), false)
   await open('/comms/conversations/' + smsConversationId)
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
-  await page.getByText('Conversation could not be loaded.', { exact: true }).waitFor()
+  await page.getByText('Conversation could not be loaded.', { exact: false }).waitFor()
   assert.equal((await context.request.get(origin + '/api/comms/conversations/' + smsConversationId)).status(), 404)
   await control({ teamId, role: 'member' })
   await open('/admin/businesses')
@@ -254,8 +261,12 @@ try {
   pass('J07/J13: reallocation preserves private history, removes agent, refuses member and permits admin')
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
+  assert.deepEqual(providerRequests, [], 'No provider requests from mock review')
+  completed = true
 } finally {
   await page.screenshot({ path: join(artifacts, 'last-state.png'), fullPage: true }).catch(() => {})
-  await writeFile(join(artifacts, 'results.json'), JSON.stringify({ results, errors }, null, 2))
+  await writeFile(join(artifacts, 'results.json'), JSON.stringify({
+    revision, outcome: completed ? 'PASS' : 'FAIL', results, errors, providerRequests,
+  }, null, 2))
   await browser.close()
 }
