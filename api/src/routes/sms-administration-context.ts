@@ -27,9 +27,7 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     if (!sms) return sendApiError(reply, 503, 'SMS_NOT_CONFIGURED', 'SMS provider is not configured')
     try { return createApiResponse(await run(sms)) } catch (error) {
       if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
-      if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS') {
-        return sendApiError(reply, 402, error.code, error.message)
-      }
+      if (error instanceof UoaBillingError) return sendApiError(reply, error.statusCode, error.code, error.message)
       return sendApiError(reply, 503, 'SMS_OPERATION_UNAVAILABLE', 'Phone number operation unavailable')
     }
   },
