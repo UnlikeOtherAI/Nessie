@@ -43,3 +43,16 @@ The stored summary-only choice and uncertain Start key are covered by
 `deep-water-brief-sent-action.test.ts`; browser verification of the production
 wiring is required before delivery. The original preview screenshots remain
 layout evidence, not production wiring acceptance.
+
+## Production wiring fixture
+
+`pnpm --filter @nessie/admin test:e2e:research-stages-real` starts its own real
+API, embedded worker and admin on the worktree's ports with an isolated migrated
+database. The existing seed projects producer status facts and the canonical
+watch imports the summary through real storage, authority and native Markdown
+projection. Only Ledger's status/report replies and identity signer are doubled;
+no paid research or model intent is simulated. At 1280 and 390 px it follows the
+production card into the saved summary, returns, reloads the card and document,
+preserves the link after final failure, and finishes summary-only through one
+normal report import with four visible stages. This proves local wiring and
+stored bytes; live upstream planning and acquisition remain separate acceptance.
