@@ -130,6 +130,7 @@ const checklist = (result: ToolExecutionResult) => JSON.parse(result.outputPrevi
   activeRunId: string | null
   id: string
   steps: Array<{ instructions: string; key: string; status: string; title: string }>
+  title: string
 }
 
 const TODO_START_MODE_MESSAGE =
