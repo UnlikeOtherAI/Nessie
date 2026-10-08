@@ -210,6 +210,9 @@ const readConversationDirectoryChannels = async (
     where: { id: { in: [...new Set(channelIds)] } },
     select: { id: true, visibility: true, type: true, systemChannelType: true },
   })
+  if (channels.length !== new Set(channelIds).size) {
+    throw new Error('Conversation access changed; try again.')
+  }
   return channels.map((channel) => ({ ...channel,
     visibility: channel.type === 'dm' || channel.systemChannelType ? 'private' : channel.visibility,
   }))
