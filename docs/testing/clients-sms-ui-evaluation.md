@@ -664,3 +664,7 @@ to hold, screenshots to be inspected and existing inbox regression checks to
 pass. The review record must still state that provider operations were mocked.
 Production enablement requires separate real API, authorisation, signed webhook,
 deduplication, delivery, billing and regulatory-account verification.
+
+## Number acquisition modal
+
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.

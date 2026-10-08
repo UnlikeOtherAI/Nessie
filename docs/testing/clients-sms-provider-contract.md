@@ -134,3 +134,7 @@ Source recheck: [regulation and bundle workflow](https://www.twilio.com/docs/pho
 and [German mobile business requirements](https://www.twilio.com/en-us/guidelines/de/regulatory).
 Only necessary steps appear: no identity-check tab when it is not required,
 and no application wizard tabs when adding a number using existing approval.
+
+## Number acquisition modal
+
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.

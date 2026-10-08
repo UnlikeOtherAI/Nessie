@@ -238,5 +238,8 @@
   "differentBusiness": "Usa un’altra azienda",
   "continueApplication": "Continua la domanda",
   "businessDetailsNeeded": "Mancano i dati dell’azienda",
-  "uploadFor": "Carica {{document}}"
+  "uploadFor": "Carica {{document}}",
+  "back": "Indietro",
+  "next": "Avanti",
+  "done": "Fine"
 }

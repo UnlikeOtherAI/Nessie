@@ -238,5 +238,8 @@
   "differentBusiness": "Použít jinou firmu",
   "continueApplication": "Pokračovat v žádosti",
   "businessDetailsNeeded": "Chybí údaje firmy",
-  "uploadFor": "Nahrát: {{document}}"
+  "uploadFor": "Nahrát: {{document}}",
+  "back": "Zpět",
+  "next": "Další",
+  "done": "Hotovo"
 }

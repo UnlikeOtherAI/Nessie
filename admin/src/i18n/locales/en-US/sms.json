@@ -238,5 +238,8 @@
   "differentBusiness": "Use a different business",
   "continueApplication": "Continue application",
   "businessDetailsNeeded": "Business details needed",
-  "uploadFor": "Upload {{document}}"
+  "uploadFor": "Upload {{document}}",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done"
 }
