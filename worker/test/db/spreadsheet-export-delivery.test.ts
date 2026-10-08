@@ -25,6 +25,10 @@ const createSheet = async (fixture: SpreadsheetFixture): Promise<string> => {
     spaceId: fixture.spaceId, title: 'Linen costs',
   }, fixture.context)
   assert.equal(result.success, true, result.output)
+  // The delegated human needs an actual document grant as well as org membership.
+  await fixture.prisma.knowledgeSpaceMember.create({
+    data: { organizationId: fixture.organizationId, spaceId: fixture.spaceId, userId: fixture.userId },
+  })
   return answerOf<{ pageId: string }>(result).pageId
 }
 
@@ -115,7 +119,7 @@ runDatabaseTest('export delivery retains the existing private source basis and c
 
 runDatabaseTest('export ownership never lets send_message claim a foreign or already-linked file', async (t) => {
   const fixture = await seedSpreadsheetRun('sheet-export-claim')
-  const otherUser = await fixture.prisma.user.create({ data: { email: `${randomUUID()}@example.test` } })
+  const otherUser = await fixture.prisma.user.create({ data: { displayName: 'Other requester', email: `${randomUUID()}@example.test` } })
   t.after(async () => {
     try { await fixture.prisma.user.deleteMany({ where: { id: otherUser.id } }) } finally { await fixture.cleanup() }
   })
@@ -172,7 +176,7 @@ runDatabaseTest('a restricted source refuses export before storing an attachment
   const page = await fixture.prisma.knowledgePage.create({
     data: {
       organizationId: fixture.organizationId, projectId: fixture.projectId, teamId: fixture.teamId,
-      spaceId: fixture.restrictedSpaceId, title: 'Private payroll', kind: 'spreadsheet',
+      spaceId: fixture.restrictedSpaceId, title: 'Private payroll', kind: 'spreadsheet', createdBy: fixture.agentId,
     },
   })
   const result = await executeBuiltinTool('sheet_export', {

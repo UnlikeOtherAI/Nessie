@@ -95,8 +95,10 @@ runDatabaseTest('a delayed partial target cannot overwrite or announce after fin
     disclosure: { beforeRestrictedReadable: async () => undefined, isRestricted: () => false },
     organizationId: fixture.organizationId,
     prisma: {
-      knowledgeSpace: { findFirst: async () => { started(); await delayed; return { name: 'Partial location' } } },
-      runDocumentSession: prisma.runDocumentSession,
+      runDocumentSession: {
+        ...prisma.runDocumentSession,
+        updateMany: async (args) => { started(); await delayed; return prisma.runDocumentSession.updateMany(args) },
+      },
     } as unknown as PrismaClient,
     publish: async (_event, data) => { events.push(data) },
     runId: fixture.runId,
@@ -120,3 +122,45 @@ runDatabaseTest('a delayed partial target cannot overwrite or announce after fin
   assert.equal(saved.spaceId, fixture.spaceId)
   assert.deepEqual(events, [], 'a closed partial update cannot publish stale target metadata')
 })
+
+for (const destination of ['sibling-team', 'private'] as const) {
+  runDatabaseTest(`partial compose cannot disclose a guessed ${destination} destination`, async (t) => {
+    const state = await setup()
+    t.after(() => finish(state))
+    const { fixture, prisma, token, toolCallId } = state
+    const project = destination === 'sibling-team'
+      ? await prisma.project.create({ data: { organizationId: fixture.organizationId, name: 'Sibling' } })
+      : { id: fixture.projectId }
+    const team = destination === 'sibling-team'
+      ? await prisma.team.create({ data: { projectId: project.id, name: 'Sibling' } })
+      : { id: fixture.teamId }
+    const space = await prisma.knowledgeSpace.create({ data: {
+      createdBy: randomUUID(), name: 'Not disclosed', organizationId: fixture.organizationId,
+      projectId: project.id, teamId: team.id, visibility: 'private',
+    } })
+    const parent = await prisma.knowledgePage.create({ data: {
+      createdBy: randomUUID(), title: 'Not disclosed parent', organizationId: fixture.organizationId,
+      projectId: project.id, teamId: team.id, spaceId: space.id,
+    } })
+    const session = await sessionFor(fixture, toolCallId)
+    const events: unknown[] = []
+    const announcer = createDocumentTargetAnnouncer({
+      disclosure: { beforeRestrictedReadable: async () => undefined, isRestricted: () => false },
+      organizationId: fixture.organizationId,
+      prisma: {
+        knowledgePage: { findFirst: async () => assert.fail('unvalidated parent must not be resolved') },
+        knowledgeSpace: { findFirst: async () => assert.fail('unvalidated space must not be resolved') },
+        runDocumentSession: prisma.runDocumentSession,
+      } as unknown as PrismaClient,
+      publish: async (_event, data) => { events.push(data) }, runId: fixture.runId,
+    })
+    await announcer.compose({
+      claimToken: token, metaPublished: false, sessionId: session.id,
+      scanner: { fields: () => ({ title: 'Supplied title', spaceId: space.id, parentPageId: parent.id }) } as never,
+    })
+    const streamed = await sessionFor(fixture, toolCallId)
+    assert.equal(streamed.spaceId, null)
+    assert.equal(streamed.parentPageId, null)
+    assert.deepEqual(events, [{ runId: fixture.runId, sessionId: session.id, title: 'Supplied title' }])
+  })
+}
