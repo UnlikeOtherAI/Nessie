@@ -1,7 +1,38 @@
 # SMS production provider boundary
 
+## Current implementation and verification — 2026-10-08
+
+Production revision `6c91fba42` connects the existing Admin/Teams phone-number
+surfaces and Clients inbox to durable SMS domain services, authenticated API
+routes, signed callback intake and worker delivery. Legal drafts, structured
+addresses, private evidence, evaluation/submission, number routing and lifecycle
+recovery use the documented Twilio adapter. Immutable allocation attribution,
+fresh UOA authority, revision fences and uncertain-operation recovery remain
+enforced across callbacks and concurrent mutations.
+
+The final Minis gate passed focused ESLint, dedicated-database migrations and
+Prisma generation, 24 domain/provider tests and 39 authenticated API tests with
+zero skips, API/worker typecheck (36 tasks), and worker build (32 tasks).
+The real API browser run at integration revision `6bcea671a` passed six groups
+at 390/1280 widths, including address/file/contact submission and reload,
+number settings, responsible-agent assignment and member restrictions, with
+zero page errors or live provider requests. The later legal-address summary
+projection is covered by the final API gate; its final rendered evidence is
+recorded by the integration owner in the journey evaluation.
+
+Customer purchase/send quotation and rating remain unavailable until a supported
+UOA SMS quote contract exists. No customer money or FX policy is calculated
+locally. Destination/account permission verification remains an explicit
+injected authority and has no fabricated readiness fallback. Hosted identity
+QR flow and expired-approval renewal remain unsupported. No live purchases,
+sends, releases, legal submissions or financial transactions were test actions.
+
+## Official sources and dated implementation checkpoints
+
 Implementation source ledger, checked 2026-10-08 against official Twilio docs.
 This records adapter coverage, not a live purchase, legal submission or SMS send.
+The checkpoint notes below describe their named revisions on that date;
+historical pending/failure statements are superseded by the current gate above.
 
 The injected transport in `packages/team-admin/src/sms-provider-request.ts`
 uses fixed Twilio origins, HTTP Basic API-key authentication, bounded timeouts
