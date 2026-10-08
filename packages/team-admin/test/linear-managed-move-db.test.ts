@@ -19,7 +19,7 @@ const states = [
   ['canceled', 'Canceled', 'archived'], ['duplicate', 'Duplicate', 'archived'],
 ] as const
 
-const fixture = async () => {
+export const fixture = async () => {
   const s = await managedFixture()
   await s.mutate(s.config)
   await refreshLinearSourceSchema(s.prisma, s.source.id, { fields: [], members: [], states:
@@ -186,7 +186,7 @@ for (const change of ['revoked', 'rotated', 'repointed'] as const) {
         externalTenantId: s.connection.externalTenantId, authMethod: 'api_key', credential: { create: {
           accessTokenCiphertext: sealSecret(secret, 'replacement-key', 'board-source.credential') } } } })
       let switched = false
-      const racing = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+      const racing = s.prisma.$extends({ query: { boardSourceConnection: { async findUnique({ args, query }) {
         const result = await query(args)
         if (!switched) {
           switched = true

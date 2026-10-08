@@ -18,6 +18,8 @@ import { loadStoredAssetUrls, rewriteProviderUrls } from './board-source-apply-a
 import { recordInboundItemEvents } from './board-source-apply-events.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import { withLockedInboundItem, type LockedBoardSource, type LockedSourceLink } from './board-source-item-lock.js'
+import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot, type LinearSourceAuthoritySnapshot }
+  from './linear-source-authority-snapshot.js'
 import { readLinearSourceAuthority } from './linear-source-authority.js'
 import { canModifyProject } from './resource-authority.js'
 import { linearSourceFieldMappings } from './linear-source-fields.js'
@@ -115,8 +117,9 @@ export const applyInboundItem = async (
   source: BoardSourceApplyContext,
   item: NormalisedItem,
 ): Promise<ApplyOutcome> => {
+  const authority = await createLinearSourceAuthorityReader(prisma, source.id)()
   return withLockedInboundItem(prisma, source, item, (tx, current, existing) =>
-    applyInboundItemInTransaction(prisma, tx, source, item, current, existing))
+    applyInboundItemInTransaction(prisma, tx, source, item, current, existing, authority ?? undefined))
 }
 
 /** Shared provider echo writer. Caller holds this issue's task and sorted project locks. */
@@ -127,6 +130,7 @@ export const applyInboundItemInTransaction = async (
   item: NormalisedItem,
   currentSource: LockedBoardSource | null,
   existing: LockedSourceLink | null,
+  preparedAuthority?: LinearSourceAuthoritySnapshot,
 ): Promise<ApplyOutcome> => {
   if (!currentSource || currentSource.healthState === 'paused' || currentSource.board?.archivedAt) {
     return { applied: 'paused' }
@@ -136,7 +140,8 @@ export const applyInboundItemInTransaction = async (
     ? parseFieldMappings(currentSource.fieldMappings) : captured.fieldMappings))
   const route = config ? linearIssueDestination(config, item.externalProjectId ?? null) : null
   if (config && item.externalProjectId === undefined) throw new Error('LINEAR_PROJECT_UNREADABLE')
-  const authority = config ? await readLinearSourceAuthority(prisma, currentSource.id) : null
+  if (config && preparedAuthority) await assertLinearSourceAuthoritySnapshot(tx, currentSource, preparedAuthority)
+  const authority = config ? preparedAuthority ?? await readLinearSourceAuthority(prisma, currentSource.id) : null
   if (authority && ((route && !await canModifyProject(tx, authority.viewer, route.projectId))
     || (existing?.task.projectId && !await canModifyProject(tx, authority.viewer, existing.task.projectId)))) {
     throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
