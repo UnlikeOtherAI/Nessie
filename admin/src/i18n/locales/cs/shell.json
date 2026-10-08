@@ -7,6 +7,7 @@
     "openNessie": "Otevřít Nessie",
     "tryAgain": "Zkusit znovu",
     "signIn": "Přihlásit se",
+    "signInToOpen": "Přihlaste se a otevřete tento tým v Nessie.",
     "openFailed": "Tento tým se nepodařilo otevřít. Zkuste to za chvíli znovu."
   },
   "navigation": {

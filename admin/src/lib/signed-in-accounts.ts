@@ -1,5 +1,8 @@
 import { MAX_SIGNED_IN_ACCOUNTS, type MeResponse, type SignedInAccount } from '@nessie/schemas'
 
+/** Explicit sign-in, even when this origin already holds another team's session. */
+export const ADD_ACCOUNT_LOGIN_PATH = '/login?intent=add-account'
+
 /**
  * The accounts signed in on this device other than the one the session is,
  * each person once: the list can hold the same person twice for the moment
