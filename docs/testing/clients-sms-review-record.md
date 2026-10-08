@@ -30,8 +30,10 @@ none exists or the user chooses another. Existing pending/draft applications
 resume instead of duplicating. Germany can start a draft to collect its required
 German address and evidence; that does not assert eligibility or approval.
 
-All administration remains dev-review gated. Production contains no mock API
-route or enabled SMS setup doorway, and no SMS delivery worker is enabled.
+At the recorded mock-review revision, administration remained dev-review gated,
+with no production mock route or enabled SMS setup doorway. Subsequent production
+adapter/domain work has a separate [verification ledger](clients-sms-production-provider.md);
+the mock results below do not certify that implementation.
 
 ## Verification
 
@@ -76,7 +78,7 @@ paths have a separate focused runner; no shared composer change is made here.
 
 ## Acceptance boundary
 
-Focused browser groups are narrower than the 141 acceptance cases and ten full
+Focused browser groups are narrower than the 147 acceptance cases and ten full
 scripts in the evaluation. Case IDs not independently recorded remain NOT RUN;
 the ten scripts remain NOT RUN as complete scripts. Live document bytes/privacy,
 provider approval, international delivery, opt-out/agent execution, fee/funding
