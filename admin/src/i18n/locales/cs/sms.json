@@ -330,7 +330,10 @@
     "pendingTitle": "Potvrzujeme vaši platbu",
     "completeTitle": "Číslo přidáno",
     "alreadyPaid": "Už jsem zaplatil/a",
-    "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu."
+    "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu.",
+    "cancel": "Zrušit žádost o číslo",
+    "cancelConfirm": "Zrušit tuto žádost o číslo? Jiné číslo můžete vybrat po potvrzení zrušení a případného vrácení platby.",
+    "cancelledTitle": "Žádost o číslo zrušena"
   },
   "prepaid": {
     "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla.",

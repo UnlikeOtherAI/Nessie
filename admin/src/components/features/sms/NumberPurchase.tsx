@@ -52,7 +52,10 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   }, [])
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
   if (operationId) return <NumberPayment operationId={operationId} active={active}
-    onDone={(id) => { void navigate('/admin/phone-numbers/' + id) }} />
+    onDone={(id) => { void navigate('/admin/phone-numbers/' + id) }} onCancelled={() => {
+      setNumber(''); setConsent(''); setAttempt(undefined)
+      setParams((current) => { const next = new URLSearchParams(current); next.delete('operation'); return next })
+    }} />
   return <Section title={t('chooseNumber')} description={t(smsReviewEnabled ? 'inventoryExplanation' : 'liveInventoryExplanation')}>
     <SmsQuery query={inventory}>{() => <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()

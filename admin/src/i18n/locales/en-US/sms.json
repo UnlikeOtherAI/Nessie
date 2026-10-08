@@ -330,7 +330,10 @@
     "pendingTitle": "Confirming your payment",
     "completeTitle": "Number added",
     "alreadyPaid": "I've already paid",
-    "teamAfterPurchase": "You'll choose the team that pays for texts after adding the number. Texts use that team's prepaid credits."
+    "teamAfterPurchase": "You'll choose the team that pays for texts after adding the number. Texts use that team's prepaid credits.",
+    "cancel": "Cancel number request",
+    "cancelConfirm": "Cancel this number request? You can choose another number once cancellation and any required refund have been confirmed.",
+    "cancelledTitle": "Number request canceled"
   },
   "prepaid": {
     "agentConsent": "Saving authorizes this agent to use the team's prepaid credits for outgoing texts from this number.",

@@ -330,7 +330,10 @@
     "pendingTitle": "Conferma del pagamento",
     "completeTitle": "Numero aggiunto",
     "alreadyPaid": "Ho già pagato",
-    "teamAfterPurchase": "Dopo aver aggiunto il numero, sceglierai il team che paga i messaggi. I messaggi usano i crediti prepagati di quel team."
+    "teamAfterPurchase": "Dopo aver aggiunto il numero, sceglierai il team che paga i messaggi. I messaggi usano i crediti prepagati di quel team.",
+    "cancel": "Annulla richiesta del numero",
+    "cancelConfirm": "Annullare questa richiesta del numero? Potrai scegliere un altro numero dopo la conferma dell’annullamento e di eventuali rimborsi necessari.",
+    "cancelledTitle": "Richiesta del numero annullata"
   },
   "prepaid": {
     "agentConsent": "Salvando, autorizzi questo agente a usare i crediti prepagati del team per i messaggi in uscita da questo numero.",

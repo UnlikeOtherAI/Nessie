@@ -5,23 +5,28 @@ import { billingActionErrorMessage } from '../../../facades/billing/action-error
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 import { smsPriceAmount } from '../../../facades/sms/display'
+import { useState } from 'react'
+import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
-export const NumberPayment = ({ operationId, active = true, onDone }: {
-  operationId: string; active?: boolean; onDone?: (numberId: string) => void
+export const NumberPayment = ({ operationId, active = true, onDone, onCancelled }: {
+  operationId: string; active?: boolean; onDone?: (numberId: string) => void; onCancelled?: () => void
 }) => {
   const { t, i18n } = useTranslation('sms')
-  const { query, refresh, openPayment, complete } = useSmsNumberPayment(operationId, active)
+  const { query, refresh, openPayment, complete, cancel } = useSmsNumberPayment(operationId, active)
+  const [confirmCancel, setConfirmCancel] = useState(false)
   const result = query.data
-  const busy = openPayment.isPending || complete.isPending
+  const busy = openPayment.isPending || complete.isPending || cancel.isPending
   const acquired = result?.state === 'succeeded'
+  const cancelled = result?.state === 'cancelled'
+  const cancelling = result?.state === 'payment_cancellation_pending'
   const canPay = result?.paymentState === 'payment_required' && Boolean(result.checkoutUrl)
   const needsPaymentStart = result?.state === 'payment_not_started'
     || (result?.state === 'awaiting_payment' && result.paymentState === 'payment_required' && !result.checkoutUrl)
   const canContinue = result?.state === 'awaiting_payment' && result.paymentState === 'paid'
-  const needsNumberRecovery = Boolean(result?.id && !acquired && result.state !== 'awaiting_payment'
+  const needsNumberRecovery = Boolean(result?.id && !acquired && !cancelled && !cancelling && result.state !== 'awaiting_payment'
     && result.state !== 'payment_not_started')
-  const error = billingActionErrorMessage(openPayment.error ?? complete.error)
-  const title = acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
+  const error = billingActionErrorMessage(openPayment.error ?? complete.error ?? cancel.error)
+  const title = cancelled ? 'payment.cancelledTitle' : acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
     : result?.paymentState === 'payment_pending' ? 'payment.pendingTitle' : 'payment.title'
   return <Section title={t(needsNumberRecovery ? 'continueSetup' : title)}>
     <SmsQuery query={query}>{() => <>
@@ -30,16 +35,21 @@ export const NumberPayment = ({ operationId, active = true, onDone }: {
         currency: result.paymentQuote.currency,
         price: smsPriceAmount(result.paymentQuote.amount, i18n.resolvedLanguage),
       })}</p>}
-      <p role="status">{t(acquired ? 'payment.acquired' : needsPaymentStart ? 'operationReady'
+      <p role="status">{t(cancelled ? 'payment.states.ended' : acquired ? 'payment.acquired' : needsPaymentStart ? 'operationReady'
         : needsNumberRecovery ? result?.state === 'acquisition_billing_pending'
           ? 'payment.states.refund_required' : 'operationPending'
         : `payment.states.${result?.paymentState ?? 'unavailable'}`)}</p>
       <p className="text-sm text-[color:var(--tx2)]">{t('payment.teamAfterPurchase')}</p>
       <SmsError error={error ?? undefined} />
       <WizardActions busy={busy} active={active}>
-        {!canContinue && !acquired && <button type="button" className="admin-button admin-button-secondary"
+        {!canContinue && !acquired && !cancelled && !cancelling && <button type="button" className="admin-button admin-button-secondary"
           disabled={busy || query.isFetching} onClick={refresh}>
           {t(canPay ? 'payment.alreadyPaid' : 'checkStatus')}</button>}
+        {cancelling && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
+          onClick={() => cancel.mutate()}>{t('checkStatus')}</button>}
+        {(result?.state === 'awaiting_payment' || result?.state === 'payment_not_started')
+          && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
+            onClick={() => setConfirmCancel(true)}>{t('payment.cancel')}</button>}
         {canPay && <button type="button" className="admin-button admin-button-primary" disabled={busy}
           onClick={() => openPayment.mutate()}>{t('payment.pay')}</button>}
         {(canContinue || needsPaymentStart) && <button type="button" className="admin-button admin-button-primary" disabled={busy}
@@ -50,7 +60,13 @@ export const NumberPayment = ({ operationId, active = true, onDone }: {
           className="admin-button admin-button-primary" onClick={() => onDone(result.id!)}>{t('numberDetails')}</button>}
         {acquired && result.id && onDone && <button type="button" className="admin-button admin-button-primary"
           onClick={() => onDone(result.id!)}>{t('done')}</button>}
+        {cancelled && onCancelled && <button type="button" className="admin-button admin-button-primary"
+          onClick={onCancelled}>{t('chooseNumber')}</button>}
       </WizardActions>
     </>}</SmsQuery>
+    <ConfirmDialog open={confirmCancel} title={t('payment.cancel')} body={t('payment.cancelConfirm')}
+      confirmLabel={t('payment.cancel')} cancelLabel={t('back')} pending={cancel.isPending}
+      onCancel={() => setConfirmCancel(false)} onConfirm={() => cancel.mutate(undefined,
+        { onSuccess: () => setConfirmCancel(false) })} />
   </Section>
 }
