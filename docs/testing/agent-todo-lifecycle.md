@@ -79,6 +79,9 @@ beside entitled team rows; another member or organization admin cannot read
 those private rows. A team template can be copied into a new private instance.
 The home admission checks the live single member, single agent binding, DM
 type, non-archived lifecycle and owning project team, not only its key.
+The additive database trigger admits ordinary-agent private principals only
+for that exact home and permits a shared template to seed a private instance;
+built-in private-only rules, legacy shared rows and immutable ownership remain.
 Existing team rows retain team ownership, including when addressed by id from
 a private home. The worker refuses text-bearing starts, dated titles, notes and
 progress measurements when their consumed sources do not fit the persisted

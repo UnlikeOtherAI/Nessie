@@ -70,6 +70,23 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
       createdByUserId: userId, proposedByRunId: null, status: 'active',
       name: 'Team handover', description: null,
       steps: [{ title: 'Search', instructions: 'Check arrivals.' }] })
+    const otherProject = await prisma.project.create({ data: {
+      organizationId, name: 'Other team project',
+    } })
+    const otherTeam = await prisma.team.create({ data: {
+      projectId: otherProject.id, name: 'Other team',
+    } })
+    const otherTeamTemplate = await createAgentTodoTemplate(prisma, { agentId: agent.id,
+      organizationId, teamId: otherTeam.id, principalUserId: null, authorType: 'user',
+      createdByUserId: userId, proposedByRunId: null, status: 'active',
+      name: 'Other team handover', description: null,
+      steps: [{ title: 'Search', instructions: 'Only for other team.' }] })
+    await assert.rejects(prisma.agentTodo.create({ data: { agentId: agent.id,
+      organizationId, teamId: team.id, principalUserId: userId,
+      templateId: otherTeamTemplate.id, templateVersion: otherTeamTemplate.version,
+      title: 'Cross-team copy', status: 'open', threadId: thread.id,
+      steps: { create: [{ key: 'step', title: 'Search', sequence: 0 }] },
+    } }), /agent_todo_template_scope_mismatch/)
     const nextRun = await prisma.run.create({ data: { agentId: agent.id,
       threadId: thread.id, status: 'running' } })
     const nextContext = { ...context, run: { ...context.run, id: nextRun.id } }
@@ -80,6 +97,9 @@ dbTest('ordinary agent home saves private checklists while explicit legacy team 
       title: 'Older team work', status: 'open',
       steps: { create: [{ key: 'step', title: 'Search', instructions: 'Team work', sequence: 0 }] },
     } })
+    await assert.rejects(prisma.agentTodo.update({ where: { id: legacy.id },
+      data: { teamId: otherTeam.id },
+    }), /agent_todo_scope_immutable/)
     const thirdRun = await prisma.run.create({ data: { agentId: agent.id,
       threadId: thread.id, status: 'running' } })
     const thirdContext = { ...context, run: { ...context.run, id: thirdRun.id } }
