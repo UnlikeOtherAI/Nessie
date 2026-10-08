@@ -444,5 +444,14 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     assembleContextManifest({ manifest: view.manifest, inputTokens, schemaTokens,
       estimate: estimateMessagesTokens, isSourceAllowed: source => allowed.has(source.id) })
   }
-  return { prepare, captureTerminal, restore, maintain, execute, assertCapacity, strategy }
+  // A model may issue several context_view calls in one tool batch. Each call
+  // must observe the preceding call's committed view before deriving a new
+  // revision; the database CAS still fences a different controller or executor.
+  let toolTail: Promise<void> = Promise.resolve()
+  const executeSerially: typeof execute = (args, callId) => {
+    const result = toolTail.then(() => execute(args, callId))
+    toolTail = result.then(() => undefined, () => undefined)
+    return result
+  }
+  return { prepare, captureTerminal, restore, maintain, execute: executeSerially, assertCapacity, strategy }
 }
