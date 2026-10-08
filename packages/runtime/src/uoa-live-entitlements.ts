@@ -67,7 +67,7 @@ declare const preparedReadBrand: unique symbol
 export type PreparedUoaEntitlementRead = { readonly [preparedReadBrand]: true }
 type PreparedRecord = {
   organizationId: string; userId: string; identity: AssertionIdentity
-  settings: string; payload: unknown; issuedAt: number
+  settings: string; binding: string; payload: unknown; issuedAt: number
 }
 const preparedReads = new WeakMap<PreparedUoaEntitlementRead, PreparedRecord>()
 export class PreparedUoaReadExpired extends Error {}
@@ -222,17 +222,21 @@ const resolveLiveEntitlementsInternal = async (
   if (!identity || !settings) return { kind: 'denied' }
 
   try {
+    const binding = JSON.stringify(await prisma.productAccountLink.findUnique({ where: {
+      organizationId_userId_productSlug: { organizationId: input.organizationId,
+        userId: input.userId, productSlug: NESSIE_PRODUCT_SLUG },
+    }, select: { status: true, activeOrgId: true, activeTeamId: true, uoaSub: true, uoaTokenVersion: true } }))
     const prepared = deps.preparedUoaRead ? preparedReads.get(deps.preparedUoaRead) : undefined
     if (Object.hasOwn(deps, 'preparedUoaRead') && (!prepared
       || prepared.organizationId !== input.organizationId || prepared.userId !== input.userId
       || JSON.stringify(prepared.identity) !== JSON.stringify(identity)
-      || prepared.settings !== JSON.stringify(settings))) return { kind: 'denied' }
+      || prepared.settings !== JSON.stringify(settings) || prepared.binding !== binding)) return { kind: 'denied' }
     if (prepared && Date.now() - prepared.issuedAt > 1_000) throw new PreparedUoaReadExpired()
     const payload = prepared ? prepared.payload : await readUoaOrgMe(settings, identity, {
       fetchImpl: deps.fetchImpl, resolveHost: deps.resolveHost,
     })
     capture?.({ organizationId: input.organizationId, userId: input.userId, identity,
-      settings: JSON.stringify(settings), payload, issuedAt: Date.now() })
+      settings: JSON.stringify(settings), binding, payload, issuedAt: Date.now() })
     const org = record(record(payload)?.org)
     const resolvedOrgId = text(org?.org_id)
     const organizationRole = text(org?.org_role)
