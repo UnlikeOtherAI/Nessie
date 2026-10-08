@@ -25,6 +25,7 @@ import {
   tenantSourceProjectIds,
 } from './board-source-identity.js'
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { lockSourceMappings, managedStateMappingChanged } from './board-source-mapping-authority.js'
 
 /**
  * Board sources as the API manages them: attach, describe, map, pause, remove.
@@ -41,6 +42,7 @@ export type BoardSourceError =
   | { error: 'CONNECTION_NOT_OWNED' }
   | { error: 'CONTAINER_ALREADY_ATTACHED' }
   | { error: 'INVALID_STATE_MAPPING' }
+  | { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
   | { error: 'IDENTITY_MAPPING_FORBIDDEN' }
   | { error: 'IDENTITY_TARGET_INVALID' }
   | { error: 'CONNECTION_IN_USE'; detail: string }
@@ -364,6 +366,9 @@ export const putBoardSourceMappings = async (
   if (!source) return { error: 'SOURCE_NOT_FOUND' }
   const stateMapping = BoardSourceStateMappingsSchema.safeParse(input.stateMapping)
   if (!stateMapping.success) return { error: 'INVALID_STATE_MAPPING' }
+  if (managedStateMappingChanged(source, stateMapping.data)) {
+    return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
+  }
   const tenant = {
     organizationId: source.organizationId,
     provider: source.provider,
@@ -423,6 +428,8 @@ export const putBoardSourceMappings = async (
   }
 
   const updated = await prisma.$transaction(async (tx) => {
+    const refusal = await lockSourceMappings(tx, source.id, stateMapping.data)
+    if (refusal) return refusal
     for (const link of changed) {
       const data = {
         externalDisplayName: link.displayName,
@@ -464,6 +471,7 @@ export const putBoardSourceMappings = async (
       include: sourceInclude,
     })
   })
+  if (isBoardSourceError(updated)) return updated
   // A mapping a person makes today is about work that already exists: without
   // this, every card already assigned to that provider user would keep showing
   // an unknown name until somebody upstream happened to touch it.

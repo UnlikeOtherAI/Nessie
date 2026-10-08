@@ -22,7 +22,9 @@ class SourcePoolChanged extends Error {}
 export const putLinearBoardConfiguration = async (
   prisma: PrismaClient,
   input: { sourceId: string; viewer: ProjectViewer; body: PutLinearBoardConfigBody; description: ContainerDescription;
-    refreshAuthority: () => Promise<{ viewer: ProjectViewer; liveUserIds: ReadonlySet<string> }> },
+    refreshAuthority: () => Promise<{ viewer: ProjectViewer; liveUserIds: ReadonlySet<string> }>;
+    /** Polling refreshes a captured configuration, never overwrites a newer owner decision or resets its cursor. */
+    refreshConfiguration?: import('@nessie/schemas').LinearBoardConfig },
 ) => {
   const snapshot = async (db: PrismaClient | Prisma.TransactionClient) => db.taskExternalLink.findMany({
     where: { sourceId: input.sourceId, organizationId: input.viewer.organizationId },
@@ -38,6 +40,10 @@ export const putLinearBoardConfiguration = async (
         const source = await tx.boardSource.findFirst({ where: { id: input.sourceId,
           organizationId: input.viewer.organizationId, provider: 'linear' }, include: { connection: true } })
         if (!source) throw new Error('SOURCE_NOT_FOUND')
+        if (input.refreshConfiguration
+          && JSON.stringify(parseLinearBoardConfig(source.linearBoardConfig)) !== JSON.stringify(input.refreshConfiguration)) {
+          throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+        }
         if (source.connection.ownerUserId !== input.viewer.userId) throw new Error('CONNECTION_NOT_OWNED')
         const previous = parseLinearBoardConfig(source.linearBoardConfig)
         const oldAggregate = previous ? await tx.board.findUnique({ where: { id: previous.aggregateBoardId },
@@ -71,7 +77,7 @@ export const putLinearBoardConfiguration = async (
           if (await projectOwningTeamId(tx, projectId) !== input.viewer.teamId
             || !await canModifyProject(tx, viewer, projectId)) throw new Error('LINEAR_DESTINATION_FORBIDDEN')
         }
-        if (await hasUnsettledTicketPublications(tx, { organizationId: input.viewer.organizationId,
+        if (!input.refreshConfiguration && await hasUnsettledTicketPublications(tx, { organizationId: input.viewer.organizationId,
           sourceId: source.id })) throw new Error('LINEAR_PUBLICATION_PENDING')
         const freshProjects = new Map((input.description.projects ?? []).map(row => [row.id, row]))
         const distinct = new Set(input.body.projectRoutes.map(row => row.externalProjectId))
@@ -139,7 +145,7 @@ export const putLinearBoardConfiguration = async (
         const config = LinearBoardConfigSchema.parse({ aggregateBoardId, fallback,
           projectIds: input.body.projectIds, projectRoutes })
         await tx.boardSource.update({ where: { id: source.id }, data: { linearBoardConfig: config,
-          checkpoint: { phase: 'initial' }, nextRunAt: new Date() } })
+          ...(!input.refreshConfiguration ? { checkpoint: { phase: 'initial' }, nextRunAt: new Date() } : {}) } })
         await reconcileLinearBoardColumns(tx, { ...source, stateMapping: parseStateMapping(source.stateMapping) },
           config, input.description)
         const links = await tx.taskExternalLink.findMany({ where: { sourceId: source.id },
