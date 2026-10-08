@@ -397,7 +397,7 @@ export const updateBoardColumn = async (
     where: { id: columnId, boardId },
     select: { id: true, category: true },
   })
-  if (!existing) return { error: 'COLUMN_NOT_FOUND' }
+  if (!existing) return { error: 'COLUMN_NOT_FOUND' as const }
   const column = await (async () => {
     const updated = await tx.boardColumn.update({
       where: { id: columnId },
@@ -439,7 +439,7 @@ export const deleteBoardColumn = async (
     }
     return result.count
   })()
-  if (count === 0) return { error: 'COLUMN_NOT_FOUND' }
+  if (count === 0) return { error: 'COLUMN_NOT_FOUND' as const }
   return { ok: true as const }
 })
 

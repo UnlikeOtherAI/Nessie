@@ -58,10 +58,10 @@ export const rehomeLinearTaskFields = async (
   const definitions = await tx.taskFieldDefinition.findMany({ where: {
     organizationId: input.organizationId, projectId: input.fromProjectId, id: { in: Object.keys(values) },
   } })
-  const settled: Prisma.InputJsonObject = {}
+  const settled: Record<string, Prisma.InputJsonValue | null> = {}
   for (const definition of definitions) {
     const target = await destinationField(tx, definition, input.projectId)
-    settled[target.id] = values[definition.id] as Prisma.InputJsonValue
+    settled[target.id] = values[definition.id] as Prisma.InputJsonValue | null
   }
   await tx.taskEvent.create({ data: { taskId: input.taskId, eventType: 'fields_rehomed', payload: {
     ...sourceEventAuthorship(input.sourceId), fromProjectId: input.fromProjectId, toProjectId: input.projectId,
