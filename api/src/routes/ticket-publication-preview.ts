@@ -31,7 +31,8 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
     const value = await load(request, reply)
     if (!value) return reply.sent ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const task = await deps.prisma.task.findFirst({ where: { id: value.draft.ticketId,
-      organizationId: value.draft.organizationId }, select: { title: true, externalLink: { select: { externalKey: true } } } })
+      organizationId: value.draft.organizationId },
+      select: { title: true, externalLink: { select: { externalKey: true } } } })
     if (!task) return sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const path = (id: string) => `/api/approvals/${value.approvalId}/ticket-comment/files/${id}`
     const body = rewriteTicketPublicationBody(value.draft.body, value.draft.files, (file) => path(file.attachmentId))
@@ -45,7 +46,8 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
       state: value.row.state === 'unknown' ? 'unknown'
         : value.row.state === 'completed' ? 'completed' : value.approval.status,
       files: value.draft.files.map((file) => ({ id: file.attachmentId, filename: file.filename,
-        mime: file.mime, sizeBytes: file.sizeBytes, previewPath: path(file.attachmentId), inline: inline.has(path(file.attachmentId)) })),
+        mime: file.mime, sizeBytes: file.sizeBytes, previewPath: path(file.attachmentId),
+        inline: inline.has(path(file.attachmentId)) })),
     }))
   })
 

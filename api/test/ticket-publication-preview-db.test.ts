@@ -91,7 +91,8 @@ dbTest('preview closes when work or destination changes and cannot expose an una
   assert.equal((await app.inject({ method: 'GET', url: `${url}/files/${s.original.attachment.id}` })).statusCode, 404)
   await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: randomUUID() } })
   assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
-  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { externalId: s.draft.externalIssueId } })
+  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id },
+    data: { externalId: s.draft.externalIssueId } })
   await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'cancelled', endedAt: new Date(), endedReason: 'left_flow' } })
   assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
 })
