@@ -1,42 +1,87 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Prisma } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
+import type { ContainerDescription } from '@nessie/board-sources'
 import type { LinearBoardConfig } from '@nessie/schemas'
-import { seedTicketPublication } from './ticket-publication-db-fixture.js'
+import { managedFixture } from './linear-route-lifecycle-fixture.js'
 import { reconcileLinearBoardColumns } from '../src/linear-board-columns.js'
 import { reconcileLinearTaskPlacements, rehomeLinearTask } from '../src/linear-task-route.js'
 import { lockTicketColumn, lockTicketForWork, ticketInWorkFlow } from '../src/ticket-work-lock.js'
 import { resolveProjectTaskDetailPlacement } from '../src/board-placement.js'
+import { refreshLinearSourceSchema } from '../src/linear-source-schema.js'
+import { putBoardSourceMappings } from '../src/board-source-structure.js'
+import { parseStateMapping } from '../src/board-source-apply.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const managedFixture = async () => {
-  const s = await seedTicketPublication()
-  const all = await s.prisma.board.create({ data: { organizationId: s.org.id,
-    projectId: s.project.id, name: 'Aggregate', position: 1, managedSourceId: s.source.id } })
-  await s.prisma.board.update({ where: { id: s.board.id }, data: {
-    managedSourceId: s.source.id, isDefault: true } })
-  const config: LinearBoardConfig = { aggregateBoardId: all.id, projectIds: null,
-    fallback: { projectId: s.project.id, boardId: s.board.id }, projectRoutes: [] }
-  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { linearBoardConfig: config } })
-  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: {
-    remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'todo', localAgentAssignment: true } })
-  await s.prisma.$transaction(tx => reconcileLinearBoardColumns(tx, { ...s.source, stateMapping: [] }, config,
-    { states: [{ id: 'todo', name: 'Todo', suggestedCategory: 'todo' },
-      { id: 'canceled', name: 'Canceled', suggestedCategory: 'archived' }], fields: [], members: [] }))
-  const mutate = (next: LinearBoardConfig) => s.prisma.$transaction(async tx => {
-    await lockTicketForWork(tx, s.task.id)
-    const projects = [...new Set([s.project.id, next.fallback.projectId])].sort()
-    await tx.$queryRaw(Prisma.sql`SELECT id FROM projects
-      WHERE id = ANY(${projects}::uuid[]) ORDER BY id FOR UPDATE`)
-    await tx.boardSource.update({ where: { id: s.source.id }, data: { linearBoardConfig: next } })
-    const changed = await rehomeLinearTask(tx, { organizationId: s.org.id, sourceId: s.source.id,
-      taskId: s.task.id, config: next, externalProjectId: null, providerUserId: s.user.id })
-    await reconcileLinearTaskPlacements(tx, { taskId: s.task.id, sourceId: s.source.id,
-      config: next, externalProjectId: null, stateId: 'todo' })
-    return changed
-  })
-  return { ...s, all, config, mutate }
-}
+
+dbTest('polling refreshes exact states idempotently without rewinding history or overwriting a route decision', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  await s.mutate(s.config)
+  const checkpoint = { phase: 'incremental', watermark: '2026-10-08T00:00:00Z', openIssuesBackfilled: true }
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { checkpoint } })
+  const before = await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id } })
+  const description: ContainerDescription = { states: [
+    { id: 'new', name: 'Ready', suggestedCategory: 'todo' },
+    { id: 'todo', name: 'Ready', suggestedCategory: 'todo' },
+  ], projects: [], fields: [], members: [] }
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    assert.equal(await refreshLinearSourceSchema(s.prisma, s.source.id, description), true)
+  }
+  const after = await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id }, orderBy: { position: 'asc' } })
+  assert.equal(after.length, 3)
+  assert.equal(after[1]!.id, before.find(column => column.name === 'Todo')!.id)
+  assert.deepEqual(after.map(column => [column.name, column.sourceStateRetired]),
+    [['Ready', false], ['Ready', false], ['Canceled', true]])
+  assert.deepEqual((await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })).checkpoint, checkpoint)
+  assert.equal((await s.prisma.agentTicketWork.findUniqueOrThrow({ where: { id: s.work.id } })).status, 'active')
+
+  const ownerBoard = await s.prisma.board.create({ data: { organizationId: s.org.id,
+    projectId: s.project.id, name: 'New selected project', position: 2, managedSourceId: s.source.id } })
+  let changed = false
+  const racing = s.prisma.$extends({ query: { boardSource: { async findUnique({ args, query }) {
+    const row = await query(args)
+    if (!changed) {
+      changed = true
+      await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
+        linearBoardConfig: { ...s.config, projectIds: ['new-project'], projectRoutes: [{
+          ...s.config.fallback, boardId: ownerBoard.id, externalProjectId: 'new-project',
+          externalProjectName: 'Explicit owner decision', archived: false }] } } })
+    }
+    return row
+  } } } }) as unknown as PrismaClient
+  await assert.rejects(refreshLinearSourceSchema(racing, s.source.id, description), /SOURCE_CHANGED_RETRY/)
+  assert.equal(changed, true)
+  assert.deepEqual((await s.prisma.boardColumn.findMany({ where: { boardId: s.board.id },
+    orderBy: { position: 'asc' } })).map(column => column.id), after.map(column => column.id))
+})
+
+dbTest('legacy mapping writes cannot collapse or overwrite provider-managed states, including after a refresh race', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+  const input = { stateMapping: parseStateMapping(source.stateMapping), fieldMappings: [], identityLinks: [],
+    actorUserId: s.user.id, viewer: { organizationId: s.org.id, teamId: s.team.id,
+      userId: s.user.id, isOrganizationAdmin: true } }
+  assert.deepEqual(await putBoardSourceMappings(s.prisma, s.project.id, s.source.id, {
+    ...input, stateMapping: input.stateMapping.slice(0, 1) }), { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' })
+  let changed = false
+  const racing = s.prisma.$extends({ query: { boardSourceIdentityLink: { async findMany({ args, query }) {
+    const rows = await query(args)
+    if (!changed) {
+      changed = true
+      await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
+        stateMapping: [...input.stateMapping, { externalStateId: 'new', externalStateName: 'New release',
+          category: 'done', isDefaultForCategory: false }] } })
+    }
+    return rows
+  } } } }) as unknown as PrismaClient
+  assert.deepEqual(await putBoardSourceMappings(racing, s.project.id, s.source.id, input),
+    { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' })
+  assert.equal(changed, true)
+  assert.equal(parseStateMapping((await s.prisma.boardSource.findUniqueOrThrow({
+    where: { id: s.source.id } })).stateMapping).length, input.stateMapping.length + 1)
+})
 
 dbTest('materializing the same default home preserves work; terminal detail keeps its exact source column', async t => {
   const s = await managedFixture()
