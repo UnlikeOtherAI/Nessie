@@ -67,7 +67,8 @@ export const pausePrivateAgentsForDeactivatedOwner = async (
   const work = await tx.agentTicketWork.findMany({
     where: { agentId: { in: agents.map(agent => agent.id) }, organizationId: input.organizationId,
       status: { in: [...TICKET_WORK_LIVE_STATUSES] } },
-    select: { id: true, taskId: true, triggerId: true, agentId: true },
+    select: { id: true, taskId: true, triggerId: true, agentId: true,
+      executorId: true, policyId: true, sessionIds: true },
     orderBy: { taskId: 'asc' },
   })
   for (const record of work) {
