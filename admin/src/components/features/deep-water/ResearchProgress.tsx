@@ -1,7 +1,9 @@
 import type { DeepWaterResearchRunView } from '@nessie/schemas'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { progressHeadline, sourcesFoundLabel } from './research-presentation'
+import { isResearchFinished, progressHeadline, sourcesFoundLabel } from './research-presentation'
 import { useElapsed } from './useElapsed'
+import { ResearchStages } from './ResearchStages'
 
 /**
  * Where a running research stands, as DeepWater last said (Water plan
@@ -13,16 +15,23 @@ import { useElapsed } from './useElapsed'
  * fetches nothing. Shown by `ResearchRunOutcome`, so the card, a Knowledge ›
  * Research row and the brief dialog read the same.
  */
-export const ResearchProgress = ({ run }: { run: Pick<DeepWaterResearchRunView, 'progress' | 'startedAt'> }) => {
+export const ResearchProgress = ({ run, summaryAction }: {
+  run: Pick<DeepWaterResearchRunView, 'progress' | 'startedAt' | 'status' | 'stages' | 'outputTier'>
+  summaryAction?: ReactNode
+}) => {
   const { t } = useTranslation('deepWater')
   const { progress } = run
-  const elapsed = useElapsed(run.startedAt)
+  const elapsed = useElapsed(isResearchFinished(run.status) ? null : run.startedAt)
   const facts = [sourcesFoundLabel(progress?.sourcesFound ?? null), elapsed ? t('progress.runningFor', { time: elapsed }) : null]
     .filter((fact): fact is string => fact !== null)
-  if (!progress && facts.length === 0) return null
+  if (!run.stages && !progress && facts.length === 0) return null
   return (
     <div className="flex flex-col gap-1.5" data-phase={progress?.phase ?? 'unknown'} data-testid="research-progress">
-      {progress ? (
+      {run.stages ? (
+        <ResearchStages stages={run.stages.filter((stage) => run.outputTier !== 'summary' || stage.id !== 'final_report')
+          .map((stage) => ({ ...stage, label: t(`stages.labels.${stage.id}`), stateLabel: t(`stages.states.${stage.state}`),
+            ...(stage.id === 'summary' ? { action: summaryAction } : {}) }))} />
+      ) : progress ? (
         <>
           <p className="text-sm font-semibold text-[color:var(--tx)]">{progressHeadline(progress.phase)}</p>
           <p className="text-sm text-[color:var(--tx2)]">{progress.note}</p>

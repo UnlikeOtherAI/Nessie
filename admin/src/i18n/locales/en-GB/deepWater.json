@@ -279,7 +279,10 @@
     "discard": "Discard",
     "stop": "Stop research",
     "keep": "Keep it",
-    "start": "Start research"
+    "start": "Start research",
+    "output": "Output",
+    "fullReport": "Full report",
+    "summaryOnly": "Summary only"
   },
   "conversation": {
     "plannerFailed": "DeepWater’s research planner couldn’t answer.",
@@ -347,6 +350,31 @@
     "openDocument": "Open the {{report}} in Documents",
     "startAgain": "Start again",
     "resultElsewhere": "DeepWater is researching. The result will come back to the conversation it was asked in.",
-    "resultHere": "DeepWater is researching. The result will come back to this conversation."
+    "resultHere": "DeepWater is researching. The result will come back to this conversation.",
+    "openSummary": "Open summary"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Setup",
+      "search": "Search",
+      "research": "Research",
+      "summary": "Compile summary",
+      "final_report": "Compile final report"
+    },
+    "states": {
+      "pending": "Pending",
+      "active": "In progress",
+      "completed": "Completed",
+      "failed": "Failed",
+      "stopped": "Stopped",
+      "skipped": "Skipped"
+    },
+    "active": {
+      "setup": "Setting up",
+      "search": "Searching",
+      "research": "Researching",
+      "summary": "Compiling summary",
+      "final_report": "Compiling final report"
+    }
   }
 }

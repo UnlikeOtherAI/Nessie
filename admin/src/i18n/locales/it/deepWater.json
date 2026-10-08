@@ -279,7 +279,10 @@
     "discard": "Scarta",
     "stop": "Interrompi ricerca",
     "keep": "Mantieni",
-    "start": "Avvia ricerca"
+    "start": "Avvia ricerca",
+    "output": "Risultato",
+    "fullReport": "Rapporto completo",
+    "summaryOnly": "Solo riepilogo"
   },
   "conversation": {
     "plannerFailed": "Il pianificatore di ricerca di DeepWater non è riuscito a rispondere.",
@@ -347,6 +350,31 @@
     "openDocument": "Apri il {{report}} in Documents",
     "startAgain": "Avvia di nuovo",
     "resultElsewhere": "DeepWater sta facendo ricerca. Il risultato tornerà nella conversazione in cui è stata richiesta.",
-    "resultHere": "DeepWater sta facendo ricerca. Il risultato tornerà in questa conversazione."
+    "resultHere": "DeepWater sta facendo ricerca. Il risultato tornerà in questa conversazione.",
+    "openSummary": "Apri riepilogo"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Preparazione",
+      "search": "Ricerca delle fonti",
+      "research": "Analisi",
+      "summary": "Compila il riepilogo",
+      "final_report": "Compila il rapporto finale"
+    },
+    "states": {
+      "pending": "In attesa",
+      "active": "In corso",
+      "completed": "Completato",
+      "failed": "Non riuscito",
+      "stopped": "Interrotto",
+      "skipped": "Saltato"
+    },
+    "active": {
+      "setup": "Preparazione",
+      "search": "Ricerca delle fonti",
+      "research": "Analisi",
+      "summary": "Compilazione del riepilogo",
+      "final_report": "Compilazione del rapporto finale"
+    }
   }
 }

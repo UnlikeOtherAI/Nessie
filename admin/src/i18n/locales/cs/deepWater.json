@@ -279,7 +279,10 @@
     "discard": "Zahodit",
     "stop": "Zastavit výzkum",
     "keep": "Ponechat",
-    "start": "Zahájit výzkum"
+    "start": "Zahájit výzkum",
+    "output": "Výstup",
+    "fullReport": "Úplná zpráva",
+    "summaryOnly": "Pouze shrnutí"
   },
   "conversation": {
     "plannerFailed": "Výzkumný plánovač DeepWater nemohl odpovědět.",
@@ -347,6 +350,31 @@
     "openDocument": "Otevřít {{report}} v Dokumentech",
     "startAgain": "Zahájit znovu",
     "resultElsewhere": "DeepWater provádí výzkum. Výsledek se vrátí do konverzace, ve které byl zadán.",
-    "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace."
+    "resultHere": "DeepWater provádí výzkum. Výsledek se vrátí do této konverzace.",
+    "openSummary": "Otevřít shrnutí"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Příprava",
+      "search": "Vyhledávání",
+      "research": "Výzkum",
+      "summary": "Sestavení shrnutí",
+      "final_report": "Sestavení závěrečné zprávy"
+    },
+    "states": {
+      "pending": "Čeká",
+      "active": "Probíhá",
+      "completed": "Dokončeno",
+      "failed": "Selhalo",
+      "stopped": "Zastaveno",
+      "skipped": "Přeskočeno"
+    },
+    "active": {
+      "setup": "Příprava",
+      "search": "Vyhledávání",
+      "research": "Výzkum",
+      "summary": "Sestavování shrnutí",
+      "final_report": "Sestavování závěrečné zprávy"
+    }
   }
 }

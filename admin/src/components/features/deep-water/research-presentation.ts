@@ -18,8 +18,14 @@ import { deepWaterText } from './deep-water-text'
  * model, price or infrastructure name (nessie.md §7.2).
  */
 
-export const researchStatusLabel = (status: DeepWaterResearchRunViewStatus): string =>
-  deepWaterText(`status.${({ cancelled: 'cancelled', completed: 'finished', drafting: 'drafting', failed: 'failed', running: 'researching', starting: 'starting' })[status]}`)
+export const researchStatusLabel = (
+  status: DeepWaterResearchRunViewStatus,
+  stages: DeepWaterResearchRunView['stages'] = null,
+): string => {
+  const active = stages?.filter((stage) => stage.state === 'active').at(-1)
+  if (active && (status === 'running' || status === 'starting')) return deepWaterText(`stages.active.${active.id}`)
+  return deepWaterText(`status.${({ cancelled: 'cancelled', completed: 'finished', drafting: 'drafting', failed: 'failed', running: 'researching', starting: 'starting' })[status]}`)
+}
 
 export const STATUS_TONE: Record<DeepWaterResearchRunViewStatus, PillTone> = {
   cancelled: 'muted',

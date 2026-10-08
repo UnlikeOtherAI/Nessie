@@ -3,6 +3,9 @@
 The existing research chat card, Knowledge research row and brief dialog own
 research progress. The requested stages are Setup, Search, Research, Compile
 summary and Compile final report. A summary-only request has four stages.
+The production surfaces now share `ResearchRunOutcome` and `ResearchProgress`
+for these rows; the existing Start bar's output choice is stored with the brief
+draft and sent through the existing launch contract.
 Setup describes actual preparation and planning before source acquisition; it
 requires upstream evidence like every other stage. Saved
 summaries remain reachable while the final report is compiled and after its
@@ -28,9 +31,15 @@ summary remains available.
 
 The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
-It covers the shared stages, existing brief/outcome rendering, source-restricted
+It covers the shared stages, production outcome rows and summary links through
+later failure/cancellation, summary-only completion, existing brief/outcome
+rendering, source-restricted
 document sessions, delayed previous-thread reads, and zero-watermark edit
 snapshot recovery, and direct public composition without snapshot reads. The
 browser also exercises the real document controller and popup over fixture REST:
 two active edits followed by authoritative Saved bytes at desktop and phone
 widths. This does not prove production persistence or live provider execution.
+The stored summary-only choice and uncertain Start key are covered by
+`deep-water-brief-sent-action.test.ts`; browser verification of the production
+wiring is required before delivery. The original preview screenshots remain
+layout evidence, not production wiring acceptance.

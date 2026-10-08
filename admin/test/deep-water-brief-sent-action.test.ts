@@ -210,6 +210,20 @@ test('the stored draft is revived field by field and never trusted', () => {
   assert.equal(reviveBriefDraft('nope'), null)
 })
 
+test('summary-only choice survives reload, an uncertain Start and a later planner reply', () => {
+  const held = { reply: null, start: { actionId: ACTION, signature: '{"revision":2,"outputTier":"summary"}' } }
+  const lost = draft({ outputTier: 'summary', held })
+  assert.equal(isBriefDraftEmpty(lost), false, 'the output choice is stored even without text or edits')
+  const reloaded = reviveBriefDraft(JSON.parse(JSON.stringify(lost)))!
+  assert.deepEqual(reloaded, lost)
+  const sent = draftAfterSend(reloaded, reply({ kind: 'start', message: '', typed: false }))
+  assert.equal(sent.outputTier, 'summary')
+  assert.deepEqual(sent.held, held, 'uncertain Start keeps the same body and action key')
+  assert.equal(walk(sent, [progress({ status: 'running' })]).outputTier, 'summary')
+  assert.equal(draftAfterSend(lost, reply()).outputTier, 'summary')
+  assert.equal(reviveBriefDraft({ outputTier: 'invented' })?.outputTier, 'full')
+})
+
 test('a key held for a reply or Start whose answer was lost stays in the draft through every change', () => {
   // The reply's answer was lost: its words stay in the box, and its key beside
   // them, so sending them again after a reload is answered as a replay.
