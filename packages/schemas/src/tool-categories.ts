@@ -212,7 +212,7 @@ export const TOOL_CATEGORIES = [
   },
   {
     description: 'Creating agents, binding them to channels, and delegating work.',
-    discoveryBrief: 'Inspect and configure owned agents, bind them to channels, assign saved specialists, or branch to temporary workers. Agent Designer controls protected design verbs; the assistant can discover and initiate that handoff.',
+    discoveryBrief: 'Create and track explicitly requested goals; configure owned agents and channel bindings, assign specialists, or use temporary workers. Protected design and grants require the Agent Designer handoff.',
     operatingGuide: [
       'Inspect the existing agent and its ownership before changing it. Reuse an agent where appropriate rather than creating a duplicate.',
       'For a proposed operating setup, the Designer can load agent_design_discover to inspect the requester’s entitled projects, boards, ticket counts, external board sources and personal board connections. A failed read means unknown; discovery creates no agents, grants, imports or triggers.',
