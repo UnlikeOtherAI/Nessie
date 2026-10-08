@@ -53,7 +53,8 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
     const target = await s.prisma.project.create({ data: { organizationId: s.org.id, teamId: s.team.id, name: 'Sales' } })
     const board = await s.prisma.board.create({ data: { organizationId: s.org.id,
       projectId: target.id, name: 'Sales', position: 0, managedSourceId: s.source.id } })
-    const next = { ...config, projectRoutes: config.projectRoutes.map(route => ({ ...route, projectId: target.id, boardId: board.id })) }
+    const next = { ...config, projectRoutes: config.projectRoutes.map(route => ({
+      ...route, projectId: target.id, boardId: board.id })) }
     if (change === 'rehome') {
       await s.prisma.$transaction(async tx => {
         await lockTicketForWork(tx, s.task.id)
@@ -102,8 +103,8 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
     assert.equal(completed?.input.event, 'approval.resolved')
     assert.equal(JSON.stringify(completed).includes(s.draft.files[0]!.attachmentId), false)
     assert.equal(JSON.stringify(completed).includes('login error'), false)
-    assert.deepEqual((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })).providerComment,
-      settled.providerComment)
+    const retained = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: row.id } })
+    assert.deepEqual(retained.providerComment, settled.providerComment)
     await assert.rejects(finishTicketPublicationPost(s.prisma, s.receipt, { kind: 'unknown' }))
   })
 }
@@ -117,7 +118,8 @@ dbTest('an equivalent provider Markdown echo preserves the approved body and rea
     return { ...echo, body: echo.body.replace(`![Login](${s.assetUrl})`, `![Login][proof]\n\n[proof]: ${s.assetUrl}`) }
   }
   const result = await publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps)
-  const publication = await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: s.draft.publicationId } })
+  const publication = await s.prisma.ticketCommentPublication.findUniqueOrThrow({
+    where: { id: s.draft.publicationId } })
   assert.equal(publication.state, 'completed')
   assert.match((publication.providerComment as { body: string }).body, /\[proof\]:/)
   assert.equal('error' in result, false)
