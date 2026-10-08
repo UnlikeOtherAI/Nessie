@@ -281,3 +281,38 @@ The rendered response honestly distinguished that document from the requested
 shared template, but incorrectly suggested another fresh chat as recovery.
 Screenshot `clean-template-refusal-18bb.png` is in the external archive. This
 passes operation discovery only; shared template creation/reuse remains failed.
+
+### Manual template control and native reuse
+
+The normal To-dos → New to-do → Save as template form successfully created
+`8a536ece-1f1c-4ffa-a45f-da726f199cba`, active version 1, author `user`, five
+steps. Its name is “FullSend trial — Manual daily duty manager checks” and its
+description explicitly identifies manual evaluation setup. Screenshot:
+`manual-template-active-18bb.png`. This is supporting UI proof, not agent
+proposal success.
+
+An ordinary fresh request in `d8c5b83b-b63e-4d08-8780-ee6d72d36e22` asked to
+reuse that template for Sunday 11 October, leave every check waiting and retain
+Friday, Saturday and the template unchanged. Run
+`58842aa7-8623-4411-8c42-39e9b0fff680` first naturally supplied templateId with
+a dated title. The schema refused that combination. Its template-only retry
+created `b8842bfb-786f-4520-b3af-bd8a10ecb7f2` with the exact template/version
+and all five pending steps. This independently proves native instantiation.
+
+The full conversation failed acceptance: completion review drove a second
+standalone-copy attempt for the date, the one-active-checklist guard refused,
+and the agent created another conversation to do that work. Human steering to
+keep the first copy arrived too late. The parent then failed on an unknown
+private author marker introduced by the conversation-directory tool; no source
+was actually shown to have been revoked. Directory-title provenance remains a
+separate open defect. The parent used eighteen Flash main calls and two reviews.
+
+Child conversation `ee93e1e5-0bd2-41b9-89d8-4a0cee04e051`, run
+`33232617-2b8e-4fb4-a6a8-dc85550b1b50`, completed with five Flash main calls and
+one review, creating duplicate standalone `c012106b-e7ee-47b0-8dba-dbb6901e83b8`.
+The operator cancelled that duplicate through its normal detail control;
+the record and five pending steps remain as evidence. Screenshot:
+`duplicate-handover-cancelled-18bb.png`. The valid native instance stays Open;
+Friday retains two completed/three pending steps and Saturday five pending.
+No external party was contacted. Optional per-instance template titles are
+being repaired; no model retry or execution allowance reset was performed.

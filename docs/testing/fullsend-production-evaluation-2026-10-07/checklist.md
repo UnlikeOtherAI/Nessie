@@ -181,8 +181,12 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Reuse the saved Duty Manager checklist document in a fresh conversation:
   Saturday's independent five-step instance is all pending; Friday remains two
   done/three pending (`abae81fe`, source page `74f916da`).
-- [ ] Save/reuse a native to-do template in a fresh conversation; the successful
-  document-reuse probe created a standalone instance with no template reference.
+- [x] Instantiate a manually saved native template in a fresh conversation:
+  `b8842bfb` retains template `8a536ece` version 1 and five pending steps.
+  This proves persistence only; the full dated-reuse conversation failed.
+- [ ] Save a shared native template through the agent and finish dated reuse
+  without duplicates. Clean-chat proposal was refused; dated instantiation
+  triggered a redundant child conversation and a separate provenance failure.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
   workspace/team/project reads were then refused before provider dispatch.
