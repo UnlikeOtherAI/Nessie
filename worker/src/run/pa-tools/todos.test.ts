@@ -2,8 +2,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-import { parseOrganizationId, parseTeamId } from '@nessie/schemas'
 import { updateAgentTodoStep } from '@nessie/team-admin'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
@@ -14,117 +12,10 @@ import {
   runTodoTemplateProposeTool,
 } from './todos.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { contextFor, createRun, withDatabase } from './todo-tool-test-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-type TodoToolFixture = {
-  agentId: string
-  channelId: string
-  otherAgentId: string
-  organizationId: string
-  teamId: string
-  threadId: string
-}
-
-const createFixture = async (prisma: PrismaClient): Promise<TodoToolFixture> => {
-  const agentId = randomUUID()
-  const channelId = randomUUID()
-  const organizationId = randomUUID()
-  const projectId = randomUUID()
-  const teamId = randomUUID()
-  const threadId = randomUUID()
-
-  await prisma.organization.create({
-    data: { id: organizationId, name: `todo-tool-${organizationId}` },
-  })
-  await prisma.project.create({
-    data: { id: projectId, name: 'To-do tool project', organizationId },
-  })
-  await prisma.team.create({
-    data: { id: teamId, name: 'To-do tool team', projectId },
-  })
-  await prisma.channel.create({
-    data: {
-      id: channelId,
-      label: 'todo-tool-channel',
-      organizationId,
-      projectId,
-      slug: `todo-tool-${channelId.slice(0, 8)}`,
-      teamId,
-      visibility: 'private',
-    },
-  })
-  await prisma.thread.create({
-    data: { channelId, id: threadId, title: 'To-do tool thread' },
-  })
-  const otherAgentId = randomUUID()
-  await prisma.agent.create({
-    data: { id: agentId, name: 'To-do tool agent', organizationId, todosEnabled: true },
-  })
-  await prisma.agent.create({
-    data: {
-      id: otherAgentId,
-      name: 'Other to-do tool agent',
-      organizationId,
-      todosEnabled: true,
-    },
-  })
-
-  return { agentId, channelId, otherAgentId, organizationId, teamId, threadId }
-}
-
-const cleanupFixture = async (prisma: PrismaClient, fixture: TodoToolFixture): Promise<void> => {
-  await prisma.organization.delete({ where: { id: fixture.organizationId } })
-}
-
-const withDatabase = async (
-  run: (prisma: PrismaClient, fixture: TodoToolFixture) => Promise<void>,
-): Promise<void> => {
-  const prisma = new PrismaClient()
-  let fixture: TodoToolFixture | undefined
-  try {
-    fixture = await createFixture(prisma)
-    await run(prisma, fixture)
-  } finally {
-    if (fixture) await cleanupFixture(prisma, fixture)
-    await prisma.$disconnect()
-  }
-}
-
-const contextFor = (
-  prisma: PrismaClient,
-  fixture: TodoToolFixture,
-  runId: string,
-  agentId = fixture.agentId,
-): BuiltinToolRuntimeContext => ({
-  actorContext: {
-    actionContext: { requestId: `todo-tool-${runId}` },
-    actor: { actorId: randomUUID(), actorType: 'user' },
-    tenant: { organizationId: parseOrganizationId(fixture.organizationId), teamId: parseTeamId(fixture.teamId) },
-  },
-  agentId,
-  agentKind: 'shared',
-  channel: { id: fixture.channelId, organizationId: parseOrganizationId(fixture.organizationId) },
-  ledgerIdentity: null,
-  prisma,
-  realtimeTransport: {
-    publishWs: async () => undefined,
-  } as unknown as BuiltinToolRuntimeContext['realtimeTransport'],
-  run: { id: runId, messageId: randomUUID(), threadId: fixture.threadId },
-  toolCallId: null,
-})
-
-const createRun = async (
-  prisma: PrismaClient,
-  fixture: TodoToolFixture,
-  status: 'completed' | 'running' = 'running',
-  agentId = fixture.agentId,
-): Promise<string> => {
-  const run = await prisma.run.create({
-    data: { agentId, status, threadId: fixture.threadId },
-  })
-  return run.id
-}
 
 const checklist = (result: ToolExecutionResult) => JSON.parse(result.outputPreview) as {
   activeRunId: string | null
@@ -410,46 +301,6 @@ dbTest('todo_step_update returns the current full checklist after a human change
   })
 })
 
-dbTest('shared checklist text refuses private conversation sources before any team-visible write', async () => {
-  await withDatabase(async (prisma, fixture) => {
-    const runId = await createRun(prisma, fixture)
-    const context = contextFor(prisma, fixture, runId)
-    const privateSources = createConsumedSourceSink()
-    privateSources.addPrivateConversationSource({
-      sourceAuthorUserId: context.actorContext?.actor.actorId ?? null,
-      sourceChannelId: fixture.channelId,
-    })
-    context.consumedSources = privateSources
-    await assert.rejects(runTodoStartTool(context, {
-      title: 'Private handover', steps: [{ title: 'Private item', instructions: 'From this DM.' }],
-    }), /Restricted information cannot be saved/)
-    assert.equal(await prisma.agentTodo.count({ where: { agentId: fixture.agentId } }), 0)
-
-    const cleanRunId = await createRun(prisma, fixture)
-    const clean = contextFor(prisma, fixture, cleanRunId)
-    const started = checklist(await runTodoStartTool(clean, {
-      title: 'Shared work', steps: [{ title: 'Check', instructions: 'Shared instructions.' }],
-    }))
-    const restricted = { ...clean, consumedSources: privateSources }
-    await assert.rejects(runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running', note: 'Private note',
-    }), /Restricted information cannot be saved/)
-    const unchanged = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
-    assert.equal(unchanged.status, 'pending')
-    assert.equal(unchanged.note, null)
-
-    await assert.rejects(runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running',
-      progress: { done: 1, total: 2 },
-    }), /Restricted information cannot be saved/)
-    await runTodoStepUpdateTool(restricted, {
-      todoId: started.id, stepKey: started.steps[0].key, status: 'running',
-    })
-    const structural = await prisma.agentTodoStep.findFirstOrThrow({ where: { todoId: started.id } })
-    assert.equal(structural.status, 'running')
-    assert.equal(structural.progress, null)
-  })
-})
 
 test('todo_start gives the model one legible refusal when its mode is ambiguous', async () => {
   for (const input of [
