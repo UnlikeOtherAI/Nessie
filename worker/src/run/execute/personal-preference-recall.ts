@@ -18,7 +18,8 @@ const ownerHome = async (deps: RecallDeps, context: RunContext,
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
   const teamId = actor.tenant.teamId
   if (!userId || actor.tenant.organizationId !== context.channel.organizationId || !isSelectedTeam(teamId)
-    || teamId !== resolveRunTeamId({ actorContext: actor, channel: context.channel }) || payload.interactive !== true || !payload.messageId || context.run.delegationInvocationId
+    || teamId !== resolveRunTeamId({ actorContext: actor, channel: context.channel })
+    || payload.interactive !== true || !payload.messageId || context.run.delegationInvocationId
     || context.agent.agentKind === 'personal_assistant' || context.agent.systemManaged || context.agent.systemSlug
     || entitlements?.kind === 'denied' || actor.actionContext.effectiveUserId
       && actor.actionContext.effectiveUserId !== userId) return null
