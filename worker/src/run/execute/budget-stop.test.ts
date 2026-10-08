@@ -160,3 +160,11 @@ test('a stop with no separate metering falls back to the raw total', async () =>
   assert.equal(payload.rawTokensUsed, STATS.totalTokensUsed)
   assert.equal(payload.cacheReadTokens, 0)
 })
+
+test('a next-input refusal names remaining allowance without leaking private bounds', () => {
+  const notice = buildBudgetStopNotice('root_allowance', { ...STATS, rootInputAllowanceDenied: true }, false)
+  assert.match(notice, /next request cannot fit within this task's remaining token allowance/)
+  assert.match(notice, /Retrying will not increase/)
+  assert.doesNotMatch(notice, /361895|500000|138105|rootRun|invocation/)
+  assert.doesNotMatch(notice, /Reply to|Continuing automatically/)
+})

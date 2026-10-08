@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import type { GoalMetadata } from '@nessie/schemas'
+import { GoalLimitsSchema, type GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
-  reserveGoalToolCall, settleRootInference, type GoalBudgetState } from '../src/goal-budget.js'
+  reserveGoalToolCall, settleRootInference, type GoalBudgetState, type RootInferenceDenial } from '../src/goal-budget.js'
 import { admitGoalResume } from '../src/goal-resume.js'
 
 const fixture = () => {
@@ -16,16 +17,20 @@ const fixture = () => {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
     } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: null, settledRunIds: [],
       evidence: [], budgetRootRunId: rootId }
-  const root = { id: rootId, goalBudgetRootRunId: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
+  const root = { inferenceAllowanceDenial: null as RootInferenceDenial | null, id: rootId,
+    goalBudgetRootRunId: rootId, goalOwnerKind: 'outcome_job', goalOwnerId: ownerId,
     goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 4, maxToolCalls: 2, maxActiveMs: 10000,
       maxWallMs: 100000 }) }
   const owner = { id: ownerId, status: 'working', goalMetadata: metadata }
   let tail = Promise.resolve()
   const tx = { $executeRaw: async () => 1,
     run: { findUniqueOrThrow: async () => structuredClone(root),
-      update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => { Object.assign(root, structuredClone(data)) } },
+      update: async ({ data }: { data: { goalBudgetState?: GoalBudgetState;
+        inferenceAllowanceDenial?: RootInferenceDenial } }) => { Object.assign(root, structuredClone(data)) } },
     outcomeJob: { findUniqueOrThrow: async () => structuredClone(owner),
-      update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => { owner.goalMetadata = structuredClone(data.goalMetadata) } } }
+      update: async ({ data }: { data: { goalMetadata: GoalMetadata } }) => {
+        owner.goalMetadata = structuredClone(data.goalMetadata)
+      } } }
   const prisma = { run: tx.run, $transaction: async <T>(fn: (client: unknown) => Promise<T>) => {
     const before = tail; let release!: () => void
     tail = new Promise<void>((resolve) => { release = resolve }); await before
@@ -274,4 +279,61 @@ test('child Resume cannot reopen an ordinary coordinator pause; same-work contin
   await resumeOrdinaryRootPause(tx, rootId, continuationId)
   assert.equal(root.pauseRequestedAt, null)
   assert.deepEqual(root.goalBudgetState, ledger)
+})
+
+test('ordinary next input refusal preserves accounting and records its exact observed bounds', async () => {
+  const f = fixture()
+  Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, status: 'running', createdAt: new Date() })
+  f.root.goalBudgetState.limits.maxTokens = 500000
+  f.root.goalBudgetState.reservations = [{ invocationId: 'settled', state: 'confirmed',
+    tokens: 361895, calls: 17, toolCalls: 31, activeMs: 54453 }]
+  f.root.goalBudgetState.limits.maxToolCalls = 2000
+  f.root.goalBudgetState.limits.maxCalls = 1000
+  f.root.goalBudgetState.limits.maxActiveMs = 2700000
+  const before = structuredClone(f.root.goalBudgetState)
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: 'refused-next-input', inputTokens: 138105, maxOutputTokens: 8192 }),
+    { code: 'GOAL_BUDGET_EXHAUSTED' })
+  const snapshot = f.root.inferenceAllowanceDenial!
+  assert.equal(snapshot.inputCannotFit, true)
+  assert.equal(snapshot.tokenLimit, 500000)
+  assert.equal(snapshot.tokensUsed, 361895)
+  assert.equal(snapshot.inputTokensReserved, 138105)
+  assert.equal(snapshot.outputTokensRequested, 8192)
+  assert.equal(snapshot.minimumOutputTokensReserved, 1)
+  assert.equal(snapshot.completionTokensReserved, 0)
+  assert.equal(snapshot.invocationId, 'refused-next-input')
+  assert.ok(Number.isFinite(Date.parse(snapshot.recordedAt)))
+  assert.deepEqual(f.root.goalBudgetState.limits, before.limits)
+  assert.deepEqual(f.root.goalBudgetState, before)
+  const oldBudgetSchema = z.object({ limits: GoalLimitsSchema, createdAt: z.string().datetime(),
+    reservations: z.array(z.object({ invocationId: z.string(), tokens: z.number(), calls: z.number(),
+      toolCalls: z.number(), activeMs: z.number(), state: z.enum(['reserved', 'confirmed', 'unknown', 'unused']),
+      orchestration: z.boolean().optional() }).strict()) }).strict()
+  assert.deepEqual(oldBudgetSchema.parse(f.root.goalBudgetState), before)
+})
+
+test('diagnostic write failure cannot mask the original root admission refusal', async () => {
+  const f = fixture()
+  f.tx.run.update = async () => { throw new Error('Diagnostic storage unavailable') }
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: 'refused-input', inputTokens: 100, maxOutputTokens: 1 }),
+    { code: 'GOAL_BUDGET_EXHAUSTED' })
+  assert.equal(f.root.goalBudgetState.reservations.length, 0)
+})
+
+test('refusal snapshot does not overwrite usage admitted before its diagnostic lock', async () => {
+  const f = fixture()
+  let reads = 0
+  f.tx.run.findUniqueOrThrow = async () => {
+    if (++reads === 3) f.root.goalBudgetState.reservations.push({ invocationId: 'sibling-settled',
+      state: 'confirmed', tokens: 5, calls: 1, toolCalls: 0, activeMs: 1 })
+    return structuredClone(f.root)
+  }
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: 'refused-input', inputTokens: 100, maxOutputTokens: 1 }),
+    { code: 'GOAL_BUDGET_EXHAUSTED' })
+  assert.equal(f.root.inferenceAllowanceDenial?.tokensUsed, 0)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'sibling-settled')
+  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 5)
 })

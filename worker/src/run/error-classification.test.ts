@@ -14,7 +14,7 @@ test('typed shared-root cap and unknown usage never become generic provider fail
     const reason = classifyError(new GoalBudgetError(code, 'The shared goal execution allowance is exhausted'))
     assert.equal(reason, 'root_allowance_exhausted')
     assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
-    assert.match(userMessageForFailureReason(reason), /shared execution allowance/)
+    assert.match(userMessageForFailureReason(reason), /execution allowance/)
   }
   const unknown = classifyError(new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage'))
   assert.equal(unknown, 'root_usage_unknown')
@@ -429,4 +429,11 @@ test('other 400s and 404s keep their own reasons', () => {
     classifyError(providerFailure('openai chat request failed with HTTP 400: maximum context length exceeded, including images', 400)),
     'context_overflow',
   )
+})
+
+test('next-input allowance failure gives a safe, non-retry explanation', () => {
+  const notice = userMessageForFailureReason('root_allowance_exhausted', { rootInputAllowanceDenied: true })
+  assert.match(notice, /next request cannot fit within this task's remaining token allowance/)
+  assert.match(notice, /Retrying will not increase/)
+  assert.doesNotMatch(notice, /Please try again|rootRun|invocation/)
 })

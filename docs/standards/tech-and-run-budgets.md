@@ -816,3 +816,22 @@ An existing complete cloud provider/model pin is also a pinned route at budget
 admission without an Outcome profile. A degrade verdict blocks before dispatch
 instead of silently substituting another model; ordinary unpinned work keeps
 its existing degrade policy.
+
+### Shared-root input reservation refusal
+
+A root can refuse its next model request while confirmed token usage remains below
+its technical ceiling. Admission must reserve the conservative input bound plus
+at least one output token (and any child completion headroom) before dispatch.
+The root's confirmed usage, including cached input, remains accounted for; a
+refusal does not mean that UOA purchased credits have run out. Buying credits or
+changing a later agent default does not replenish this captured technical root.
+There is no supported ordinary-chat allowance-extension control. A reply retains
+the same root and cannot promise continuation after this refusal.
+
+The existing private `Run.inferenceAllowanceDenial` retains the exact
+observed token ceiling, usage and next request bounds, code and timestamp for
+authorized operational diagnosis. Its write preserves any concurrently admitted
+usage and cannot mask the original refusal. Chat exposes only the safe reason
+that the next model request cannot fit the remaining allowance, never root IDs,
+internal counts or a claim about monetary cost. Context compaction remains a
+paid utility request admitted against the same root; it is not a budget reset.
