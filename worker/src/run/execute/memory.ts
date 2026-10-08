@@ -293,7 +293,9 @@ export const recallMemories = async (
   // private conversation still carries that conversation, so a contained
   // run judges the whole lineage before admitting it.
   let takenLineages: ThoughtDisclosureLineage[] = []
-  let personal: Awaited<ReturnType<typeof recallExplicitPersonalPreferences>> = { memories: [], lineages: [], basis: [] }
+  let personal: Awaited<ReturnType<typeof recallExplicitPersonalPreferences>> = {
+    memories: [], lineages: [], basis: [],
+  }
   const take: RetainSearchResults = async (found, db) => {
     if (!requestedBy && !projectWrite && !options.privateTodoScope) {
       personal = await recallExplicitPersonalPreferences(deps, context, payload, entitlements, limit)
@@ -303,7 +305,8 @@ export const recallMemories = async (
     // recalled, an organisation- or person-wide audience included.
     const inTeam = await thoughtIdsInTeam(db, found.map((result) => result.id),
       resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }))
-    const retained = found.filter((result) => inTeam.has(result.id) && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata))
+    const retained = found.filter((result) => inTeam.has(result.id)
+      && !personalIds.has(result.id) && !isSuppressedMemory(result.metadata))
     if (retained.length === 0) return retained
     const loaded = await loadThoughtDisclosureLineage(db, retained.map((result) => result.id))
     const lineages = loaded.filter((lineage) => thoughtWithinReach(lineage, reachableScopes)
@@ -362,7 +365,9 @@ export const recallMemories = async (
       outputAudienceType: 'user', outputAudienceId: effectiveUserId ?? null, queryText: prompt,
       queryEmbedding: null, similarity: memory.similarity, rankPosition: index + 1, retrievalMode: 'lexical',
     })), deps.searchConfig.pool)
-    for (const memory of personal.memories) memory.recallId = receipts.find(receipt => receipt.thoughtId === memory.id)?.id
+    for (const memory of personal.memories) {
+      memory.recallId = receipts.find(receipt => receipt.thoughtId === memory.id)?.id
+    }
     takenLineages = [...personal.lineages, ...takenLineages]
     context.consumedSources.addAll(personal.basis)
   }
