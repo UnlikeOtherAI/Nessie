@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import type { PrismaClient } from '@prisma/client'
 import type { BoardSourceAdapter, NormalisedItem } from '@nessie/board-sources'
 import { sealSecret } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -58,7 +59,7 @@ const fixture = async () => {
       actorId: s.user.id, actorContext, columnId: column.id, origin: { kind: 'session' } }, writeBack)
   }
   return { ...s, effects, fresh: () => fresh, setFresh: (item: NormalisedItem) => { fresh = item }, move,
-    beforeEffect: (callback: () => Promise<void>) => { beforeEffect = callback }, writeBack, actorContext }
+    beforeEffect: (callback: () => Promise<void>) => { beforeEffect = callback }, writeBack, actorContext, adapter }
 }
 
 dbTest('every distinct workflow ID moves exactly, including same-category releases and terminal columns', async t => {
@@ -173,3 +174,39 @@ dbTest('managed mapped edits share the route fence, preserve order/worker, and r
   assert.deepEqual(s.effects, ['fields'])
   assert.equal((await s.prisma.task.findUniqueOrThrow({ where: { id: s.task.id } })).title, 'Provider-confirmed title')
 })
+
+for (const change of ['revoked', 'rotated', 'repointed'] as const) {
+  dbTest(`a ${change} connection cannot drive an effect with the captured credential`, async t => {
+    const s = await fixture()
+    t.after(s.cleanup)
+    let writeBack = s.writeBack
+    if (change === 'repointed') {
+      const replacement = await s.prisma.boardSourceConnection.create({ data: { organizationId: s.org.id,
+        ownerUserId: s.user.id, provider: 'linear', externalAccountId: 'replacement-account',
+        externalTenantId: s.connection.externalTenantId, authMethod: 'api_key', credential: { create: {
+          accessTokenCiphertext: sealSecret(secret, 'replacement-key', 'board-source.credential') } } } })
+      let switched = false
+      const racing = s.prisma.$extends({ query: { taskBoardPlacement: { async findMany({ args, query }) {
+        const result = await query(args)
+        if (!switched) {
+          switched = true
+          await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { connectionId: replacement.id } })
+        }
+        return result
+      } } } }) as unknown as PrismaClient
+      writeBack = createBoardSourceWriteBack({ prisma: racing, encryptionSecret: secret,
+        resolveAdapter: () => s.adapter as BoardSourceAdapter })
+    } else s.beforeEffect(async () => {
+      if (change === 'revoked') {
+        await s.prisma.boardSourceConnection.update({ where: { id: s.connection.id }, data: { status: 'revoked' } })
+      } else await s.prisma.boardSourceConnectionCredential.update({ where: { connectionId: s.connection.id }, data: {
+        accessTokenCiphertext: sealSecret(secret, 'new-key', 'board-source.credential') } })
+    })
+    const column = await s.prisma.boardColumn.findFirstOrThrow({ where: { boardId: s.board.id, name: 'In Progress' } })
+    const result = await moveProjectTaskToColumn(s.prisma, { taskId: s.task.id, organizationId: s.org.id,
+      actorId: s.user.id, actorContext: s.actorContext, columnId: column.id }, writeBack)
+    assert.equal('error' in result && result.error, 'SOURCE_REJECTED')
+    assert.deepEqual(s.effects, [])
+    assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId: s.task.id } })).remoteStateId, 'todo')
+  })
+}

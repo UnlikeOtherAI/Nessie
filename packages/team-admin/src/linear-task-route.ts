@@ -71,9 +71,11 @@ export const reconcileLinearTaskPlacements = async (
 ): Promise<void> => {
   const route = linearIssueDestination(input.config, input.externalProjectId)
   const task = await tx.task.findUnique({ where: { id: input.taskId }, select: { projectId: true, boardId: true } })
-  await tx.taskBoardPlacement.deleteMany({ where: { taskId: input.taskId, sourceId: input.sourceId } })
-  if (!route || route.projectId !== task?.projectId || route.boardId !== task.boardId) return
-  for (const boardId of [route.boardId, input.config.aggregateBoardId]) {
+  const boards = route && route.projectId === task?.projectId && route.boardId === task.boardId
+    ? [route.boardId, input.config.aggregateBoardId] : []
+  await tx.taskBoardPlacement.deleteMany({ where: { taskId: input.taskId, sourceId: input.sourceId,
+    ...(boards.length ? { boardId: { notIn: boards } } : {}) } })
+  for (const boardId of boards) {
     const column = await tx.boardColumn.findFirst({ where: { boardId,
       stateBindings: { array_contains: [{ sourceId: input.sourceId, externalStateId: input.stateId }] } },
     select: { id: true } })
