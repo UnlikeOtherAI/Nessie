@@ -110,7 +110,7 @@ const ResearchList = () => {
                       title={researchName(run)}
                       trailing={(
                         <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>
-                          {researchStatusLabel(run.status)}
+                          {researchStatusLabel(run.status, run.stages)}
                         </Pill>
                       )}
                     >

@@ -113,6 +113,7 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     [...listedRuns(), ...(many ? olderLauncherRuns(8) : [])].map((entry) => [entry.id, entry]),
   )
   const store = { conflictNext: false, createLost: createVariant === 'lost-once', teamEnabled: readiness !== 'team_off',
+    startLost: params.get('start') === 'lost-once' && sessionStorage.getItem('research.fixture.start-lost') !== '1',
     upgraded: false }
   /** The brief each opening key opened: the same key again is answered with it. */
   const opened = new Map<string, DeepWaterBriefView>()
@@ -238,8 +239,14 @@ export const createFixtureServer = (queryClient: QueryClient) => {
     }
     if (action === 'start') {
       if (store.conflictNext) throw conflict(id)
+      if (store.startLost) {
+        store.startLost = false
+        sessionStorage.setItem('research.fixture.start-lost', '1')
+        throw new TypeError('Failed to fetch')
+      }
       return toRun(updateBrief(id, (brief) => ({
-        ...brief, pendingAction: { actionId, error: null, kind: 'launch', since }, status: 'starting',
+        ...brief, outputTier: body?.outputTier === 'summary' ? 'summary' : 'full',
+        pendingAction: { actionId, error: null, kind: 'launch', since }, status: 'starting',
       })))
     }
     if (action === 'cancel') return cancel(id, actionId, since)

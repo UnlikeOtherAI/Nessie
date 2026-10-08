@@ -261,3 +261,10 @@ Legacy page intents resolve the entitled ancestor chain before opening the
 reader, so a phone's folder stages are beneath the document from its first render.
 Seeded Knowledge directory pages retain their browser; only the addressed Docs
 owner activates its document stage from the shared selection.
+
+Document query intents wait for the shared deferred strip to commit before
+replacing the directory address with its canonical item path. The intent hook
+exposes `pending` for this ordering; a canonical upgrade cannot race the strip's
+old pathname. If an item is missing from a still-fresh visited directory, the
+shared document restoration re-reads that entitled list once per arrival. A
+refused read keeps the document closed and uses the existing query error state.

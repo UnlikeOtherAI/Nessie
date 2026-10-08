@@ -73,9 +73,11 @@ const ResolvedResearchRunCard = ({ runId }: { runId: string }) => {
   return (
     <ChatCardShell testId="research-card">
       <div className="flex flex-col gap-2" data-status={run.status}>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">{t('run.label')}</span>
-          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>{researchStatusLabel(run.status)}</Pill>
+          <Pill size="sm" tone={STATUS_TONE[run.status]} uppercase={false}>
+            {researchStatusLabel(run.status, run.stages)}
+          </Pill>
         </div>
         <p className="text-sm font-semibold text-[color:var(--tx)]">{researchName(run)}</p>
         {/* A research card is posted in the conversation its research was asked in. */}

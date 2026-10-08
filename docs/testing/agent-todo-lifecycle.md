@@ -50,3 +50,25 @@ claimed progress update, resumes the correct instance without coaching, or
 creates reusable templates spontaneously. Those require separate real-provider
 conversation evidence. One active checklist and the absence of agent-authored
 step-text editing remain intentional contracts.
+
+The conversation card counts only `completed` steps as completed. Failed and
+skipped steps retain their distinct marks. Pending notes remain visible outside
+the fold so waiting for input is not hidden. The same accessible step mark is
+used in the To-dos instance detail: only structural `running` steps animate,
+with the existing reduced-motion convention; waiting steps stay still.
+
+The existing `run.updated` announcement follows successful ownership cleanup.
+The admin refreshes the mounted conversation cards and the affected agent's
+inventory on settled or waiting dispositions, cancelling any pre-event initial
+read before the entitled refetch. It never derives checklist or step state from
+the run outcome. `agent.todo.updated` uses the same ordering for step updates.
+The focused admin `test:deepwater-research` gate includes the count, mark,
+pending-note and delayed-read regressions; browser acceptance is recorded
+separately from these controlled source checks.
+
+Run the production chat card boundary evaluation with
+`pnpm --filter @nessie/admin test:e2e:todo-progress` on the owned admin port.
+It doubles only authorized HTTP records and activity events, and verifies actual
+CSS animation and reduced motion, completion refresh from Running to persisted
+Open, unchanged waiting steps, step completion ticks and reload at 1280/390.
+This fixture does not prove a live model records running statuses correctly.
