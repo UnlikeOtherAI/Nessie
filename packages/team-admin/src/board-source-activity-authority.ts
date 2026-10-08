@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
 import { linearIssueRouteMatches, parseLinearBoardConfig } from '@nessie/schemas'
 import { lockTaskRows } from './task-hierarchy.js'
@@ -18,10 +18,10 @@ export const withSourceActivityTask = async <T>(
   const reader = readAuthority ?? createLinearSourceAuthorityReader(prisma, source.id)
   const startedAt = Date.now()
   for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
-    const authority = await reader()
     try {
+      const authority = await reader()
       return await prisma.$transaction(async tx => {
-          await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
+        await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
         await lockTaskRows(tx, [taskId])
         const task = await tx.task.findUnique({ where: { id: taskId },
           select: { organizationId: true, projectId: true } })
@@ -55,5 +55,5 @@ export const withSourceActivityTask = async <T>(
       if (!await waitForLinearSourceRetry(prisma, source.id, cause, startedAt)) throw cause
     }
   }
-  throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+  throw new LinearSourceContentionError()
 }

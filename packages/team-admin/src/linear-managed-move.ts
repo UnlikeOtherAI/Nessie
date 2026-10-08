@@ -9,7 +9,7 @@ import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task
 import type { WriteBackDeps, BoardSourceWriteBackError } from './board-source-writeback.js'
 import { authorizeManagedTaskMove, type ManagedTaskMoveActor } from './linear-managed-move-authority.js'
 import { linearReadableProjectIds } from './linear-board-reader.js'
-import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
 import { linearOutboundMatches } from './linear-outbound-match.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot }
@@ -233,18 +233,19 @@ export const moveManagedLinearTask = async (
     const readOwner = createLinearSourceAuthorityReader(prisma, first.sourceId)
     const reconcileStartedAt = Date.now()
     for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
-      const authority = await readOwner()
-      if (!authority) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
-      const agent = input.agentId ? await prisma.agent.findUnique({ where: { id: input.agentId },
-        select: { ownerUserId: true, visibility: true } }) : null
-      const principal = input.actorId ?? (agent?.visibility === 'private' ? agent.ownerUserId : null)
-      const preparedUoaRead = principal ? await prepareUoaEntitlementRead(prisma, {
-        organizationId: input.organizationId, userId: principal,
-        ...(input.actorId ? { uoaIdentity: input.actorContext?.actionContext.uoaIdentity }
-          : { allowStoredIdentity: true }),
-      }) : null
-      const snapshot = await pool(prisma)
       try {
+        const authority = await readOwner()
+        if (!authority) throw new ManagedMoveRefusal({ error: 'NOT_FOUND' })
+        const agent = input.agentId ? await prisma.agent.findUnique({ where: { id: input.agentId },
+          select: { ownerUserId: true, visibility: true } }) : null
+        const principal = input.actorId ?? (agent?.visibility === 'private' ? agent.ownerUserId : null)
+        const preparedUoaRead = principal ? await prepareUoaEntitlementRead(prisma, {
+          organizationId: input.organizationId, userId: principal,
+          ...(input.actorId ? { uoaIdentity: input.actorContext?.actionContext.uoaIdentity }
+            : { allowStoredIdentity: true }),
+        }) : null
+        const snapshot = await pool(prisma)
+
         return await prisma.$transaction(async tx => {
           await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
           await lockTaskRows(tx, [input.taskId, ...(first.task.parentTaskId ? [first.task.parentTaskId] : []),
@@ -323,7 +324,7 @@ export const moveManagedLinearTask = async (
         if (!await waitForLinearSourceRetry(prisma, first.sourceId, cause, reconcileStartedAt)) throw cause
       }
     }
-    return { error: 'GROUP_CHANGED' }
+    throw new LinearSourceContentionError()
   } catch (cause) {
     if (cause instanceof ManagedMoveRefusal) return cause.result
     if (cause instanceof SourceRejectedError) return rejected(cause.code, 'Linear refused this workflow move.')

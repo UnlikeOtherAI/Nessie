@@ -1,4 +1,4 @@
-import { LINEAR_SOURCE_RETRY_LIMIT, isLinearSourceReadRetry, waitForLinearSourceRetry }
+import { LINEAR_SOURCE_RETRY_LIMIT, LinearSourceContentionError, isLinearSourceReadRetry, waitForLinearSourceRetry }
   from './linear-source-retry.js'
 import { createLinearSourceAuthorityReader, assertLinearSourceAuthoritySnapshot }
   from './linear-source-authority-snapshot.js'
@@ -37,19 +37,19 @@ export const putLinearBoardConfiguration = async (
   const readOwner = createLinearSourceAuthorityReader(prisma, input.sourceId, true)
   const startedAt = Date.now()
   for (let attempt = 0; attempt < LINEAR_SOURCE_RETRY_LIMIT; attempt += 1) {
-    const requested = await input.refreshAuthority()
-    const prepared = await readOwner()
-    if (!prepared || !requested.liveUserIds.has(input.viewer.userId)
-      || requested.viewer.userId !== input.viewer.userId || requested.viewer.teamId !== input.viewer.teamId
-      || requested.viewer.organizationId !== input.viewer.organizationId
-      || requested.viewer.isOrganizationAdmin !== prepared.viewer.isOrganizationAdmin) {
-      throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
-    }
-    const pool = await snapshot(prisma)
-    const ids = new Set(pool.map(row => row.taskId))
     try {
+      const requested = await input.refreshAuthority()
+      const prepared = await readOwner()
+      if (!prepared || !requested.liveUserIds.has(input.viewer.userId)
+        || requested.viewer.userId !== input.viewer.userId || requested.viewer.teamId !== input.viewer.teamId
+        || requested.viewer.organizationId !== input.viewer.organizationId
+        || requested.viewer.isOrganizationAdmin !== prepared.viewer.isOrganizationAdmin) {
+        throw new Error('LINEAR_OWNER_ACCESS_REVOKED')
+      }
+      const pool = await snapshot(prisma)
+      const ids = new Set(pool.map(row => row.taskId))
       return await prisma.$transaction(async tx => {
-          await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
+        await tx.$queryRaw`SELECT set_config('lock_timeout', '750ms', true)`
         await lockTaskRows(tx, pool.flatMap(row =>
           [row.taskId, ...(row.task.parentTaskId ? [row.task.parentTaskId] : [])]))
         const source = await tx.boardSource.findFirst({ where: { id: input.sourceId,
@@ -184,5 +184,5 @@ export const putLinearBoardConfiguration = async (
       if (!await waitForLinearSourceRetry(prisma, input.sourceId, error, startedAt)) throw error
     }
   }
-  throw new Error('LINEAR_SOURCE_CHANGED_RETRY')
+  throw new LinearSourceContentionError()
 }
