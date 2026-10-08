@@ -9,7 +9,7 @@ import { linkApprovedTicketPublication } from './ticket-publication-link.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import { publishTicketPublicationStatus, type TicketPublicationRealtime } from './ticket-publication-realtime.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
-import { taskEventBy } from './task-access.js'
+import { taskEventBy, type TaskActor } from './task-access.js'
 import { recordAttachmentsAdded } from './task-attachments.js'
 
 /** Reconcile the stored, confirmed provider echo locally. Never uploads, posts, resumes work or grants reads. */
@@ -66,7 +66,7 @@ export const reconcilePostedTicketPublication = async (
         externalUpdatedAt: new Date(echo.updatedAt) },
       update: { body, ...author }, select: { id: true },
     })
-    const actor = { organizationId: draft.organizationId, teamId: draft.teamId, agentId: draft.agentId,
+    const actor: TaskActor = { organizationId: draft.organizationId, teamId: draft.teamId, agentId: draft.agentId,
       userId: null, isOrganizationAdmin: false, unattended: true,
       origin: { kind: 'agent' as const, agentId: draft.agentId, runId: receipt.runId } }
     const linked = await linkApprovedTicketPublication(tx, receipt, actor, { taskId: draft.ticketId,
