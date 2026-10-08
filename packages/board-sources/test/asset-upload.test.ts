@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { privateAssetUploadHeaders, sourceUploadAsset, type SourceAssetUploadInput } from '../src/asset-upload.js'
+import {
+  privateAssetUploadHeaders, privateAssetUploadUrl, sourceUploadAsset, type SourceAssetUploadInput,
+} from '../src/asset-upload.js'
 
 const input = (): SourceAssetUploadInput => ({
   url: 'https://uploads.linear.app/workspace/image?signature=private-signature',
@@ -68,6 +70,10 @@ test('unsafe URLs and credential/public ACL headers fail before DNS resolution',
     { url: 'https://uploads.linear.app/image?x-amz-acl=authenticated-read' },
     { url: 'https://uploads.linear.app/image?x-amz-grant-read=AllUsers' },
     { url: 'https://uploads.linear.app/image?acl' },
+    { url: 'https://uploads.linear.app/image?x-goog-copy-source=other-object' },
+    { url: 'https://uploads.linear.app/image?x-amz-website-redirect-location=https%3A%2F%2Fevil.test' },
+    { url: 'https://uploads.linear.app/image?uploadId=other-operation' },
+    { url: 'https://uploads.linear.app/image?X-Goog-SignedHeaders=host%3Bx-goog-copy-source' },
     { headers: { 'content-type': 'image/png', Authorization: 'private-api-token' } },
     { headers: { 'content-type': 'image/png', cookie: 'secret' } },
     { headers: { 'content-type': 'image/png', 'x-amz-acl': 'public-read' } },
@@ -75,6 +81,11 @@ test('unsafe URLs and credential/public ACL headers fail before DNS resolution',
     { headers: { 'content-type': 'image/png', 'x-goog-acl': 'authenticated-read' } },
     { headers: { 'content-type': 'image/png', 'x-amz-grant-read': 'uri="AllUsers"' } },
     { headers: { 'content-type': 'image/png', 'x-amz-grant-full-control': 'id="other"' } },
+    { headers: { 'content-type': 'image/png', 'x-goog-copy-source': 'other-object' } },
+    { headers: { 'content-type': 'image/png', 'x-amz-website-redirect-location': 'https://evil.test' } },
+    { headers: { 'content-type': 'image/png', 'x-goog-unknown-operation': 'true' } },
+    { headers: { 'content-type': 'image/png', 'x-goog-content-length-range': '10,20' } },
+    { headers: { 'content-type': 'image/png', 'x-goog-content-length-range': '0,NaN' } },
   ]) {
     let resolutions = 0
     await assert.rejects(sourceUploadAsset({ ...input(), ...changed }, {
@@ -85,6 +96,20 @@ test('unsafe URLs and credential/public ACL headers fail before DNS resolution',
   }
 })
 
+test('only documented signing query fields preserve a private Google upload URL', () => {
+  const query = new URLSearchParams({
+    'X-Goog-Algorithm': 'GOOG4-RSA-SHA256', 'X-Goog-Credential': 'service-account/storage/goog4_request',
+    'X-Goog-Date': '20261008T120000Z', 'X-Goog-Expires': '60',
+    'X-Goog-SignedHeaders': 'content-disposition;host;x-goog-content-length-range', 'X-Goog-Signature': 'a'.repeat(512),
+  })
+  const url = `https://storage.googleapis.com/linear-storage/image?${query}`
+  assert.equal(privateAssetUploadUrl(url, ['storage.googleapis.com']).href, url)
+  for (const extra of [
+    '&X-Goog-Expires=60', '&x-goog-acl=private', '&unknownOperation=1',
+    '&x-amz-copy-source=other-object', '&x-goog-website-redirect-location=https%3A%2F%2Fevil.test',
+  ]) assert.throws(() => privateAssetUploadUrl(url + extra, ['storage.googleapis.com']))
+})
+
 test('canonical header preparation preserves private signed Google and Amazon fields verbatim', () => {
   const entries = [
     { key: 'X-Goog-Acl', value: 'private' },
@@ -92,11 +117,11 @@ test('canonical header preparation preserves private signed Google and Amazon fi
     { key: 'x-goog-content-length-range', value: '0,4194304' },
     { key: 'Content-Type', value: 'image/png' },
   ]
-  const prepared = privateAssetUploadHeaders(entries, 'image/png')
+  const prepared = privateAssetUploadHeaders(entries, 'image/png', 8)
   for (const header of entries) assert.equal(prepared[header.key], header.value)
   assert.throws(() => privateAssetUploadHeaders([
     { key: 'X-Goog-Acl', value: 'private' }, { key: 'x-goog-acl', value: 'public-read' },
-  ], 'image/png'))
+  ], 'image/png', 8))
 })
 
 test('deadline covers stalled DNS as well as the response without exposing signed URL', async (t) => {

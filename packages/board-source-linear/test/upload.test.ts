@@ -143,8 +143,12 @@ test('returned credential headers, conflicting MIME and duplicate headers never 
     [{ key: 'x-goog-acl', value: 'authenticated-read' }],
     [{ key: 'x-amz-grant-read', value: 'uri="http://acs.amazonaws.com/groups/global/AllUsers"' }],
     [{ key: 'x-amz-grant-full-control', value: 'id="another-principal"' }],
-    [{ key: 'x-amz-meta-a', value: 'first' }, { key: 'X-Amz-Meta-A', value: 'second' }],
-    [{ key: 'x-amz-meta-a', value: 'bad\r\nheader' }],
+    [{ key: 'x-amz-copy-source', value: '/other-bucket/private-object' }],
+    [{ key: 'x-goog-website-redirect-location', value: 'https://evil.test' }],
+    [{ key: 'x-goog-unknown-operation', value: 'true' }],
+    [{ key: 'x-goog-content-length-range', value: '10,20' }],
+    [{ key: 'x-amz-meta-original-filename', value: 'first' }, { key: 'X-Amz-Meta-Original-Filename', value: 'second' }],
+    [{ key: 'x-amz-meta-original-filename', value: 'bad\r\nheader' }],
   ]) {
     const h = harness({ ...file(), headers })
     await assert.rejects(uploadLinearAsset(h.gql, ctx, screenshot(), h.put))
