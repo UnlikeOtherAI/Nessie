@@ -171,6 +171,13 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Create, display and update durable to-dos; the corrected opening case
   persisted one completed linen-volume step and eleven pending steps, verified
   in the reopened To-dos UI. Spontaneous creation on the initial request failed.
+- [x] Show animated running steps, static waiting steps and completion ticks in
+  live to-do detail and conversation cards; completing maintenance updated the
+  mounted card to two of five and then Open without reload on `18bb2f355`.
+  Incorrect checklist-wide per-step counts remain a separate repair.
+- [x] Save a fresh handover note, correct unsupported repair wording in place,
+  and reopen version 2 of the same page through its card. See the
+  [post-release receipt](post1162-live-acceptance.md).
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
@@ -264,6 +271,10 @@ reminder section; a rendered fixture alone did not catch that live route defect.
 
 - [x] Reach and submit Set goal from the real composer; record the billing refusal.
 - [x] Activate an explicit assignment with a persisted Goal owner (`34bad232`).
+- [ ] Make the explicit Set goal doorway reliably bind a Goal before doing work.
+  Fresh bakery run `c190977b` researched without creating a Goal and stopped at
+  its technical allowance. Typed composer intent and admission are under repair;
+  the earlier successful assignment does not erase this regression.
 - [x] Verify the ordinary Hotel job and spreadsheet request have no Goal owner.
 - [x] Persist objective, five required criteria, original source and immutable
   assignment bytes; independently recompute the saved SHA-256.
@@ -354,7 +365,8 @@ paid DeepWater job is authorized by this receipt.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
 - [x] Verify a real DeepWater job was created with the expected user/team scope.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
-  stage progress and early summary have passed local checks but are not deployed.
+  stage progress and early summary are deployed in `18bb2f355` with local proof,
+  but their active-provider acceptance remains open.
 - [x] Reopen the conversation mid-job and recover the same running card.
 - [x] Show the completed report and source count in the card; independently
   download and check the report and source CSV, including matching source URLs.
