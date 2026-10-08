@@ -9,14 +9,14 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
-Current work on 8 October: release the completed repairs first, then finish the
-remaining acceptance cases. Context identity, atomic message/wake persistence,
-reminder controls and typed live-authority recovery are integrated and pushed at
-`7b45a7a65`, including current main. Combined static and rendered-flow gates
-passed on Minis. CI `37748292922` passed every job except API shards 1/3 and
-3/3: 19 existing tests omit the newly required message-wake authorizer context.
-The guard remains enforced while callers and fixtures are repaired. Desktop CI
-`37748293023` passed. Merge and deployment remain pending. Historical attempts below retain
+The completed repairs merged through PR #1158 at `23e6600ee` on 8 October,
+09:16 UTC, after all required checks passed on `3b1759bdd` (CI `37753336604`,
+Desktop CI `37753336679`). This includes context identity, atomic message/wake
+persistence, reminder controls, research delivery and typed live-authority
+recovery. The original 19 API fixture failures were repaired without weakening
+the authorizer guard; the full canonical CI suite passed. The normal deployment
+is in progress. Remaining acceptance and follow-on changes continue separately.
+Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
 
@@ -266,6 +266,11 @@ cancellation remain a separate gap.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
+- [x] Expand real-runtime fixture proof for protected assignments, successful
+  resume, immutable inherited settings, criterion-linked completion and exact
+  archived bytes: Goals 113/113, generic workers 111/111, context 62/62, zero
+  skips, with source revisions and diagnostic history in the
+  [expanded proof](../fullsend-goals-context-completion-2026-10-08.md).
 - [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](../fullsend-browser-support-2026-10-07.md) records exact scope and limits.
 
 ### DeepWater from Nessie

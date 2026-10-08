@@ -89,6 +89,19 @@ Nessie credits are separate. Further paid attempts were stopped pending the
 provider account renewal; no replacement key or billing bypass was introduced.
 The member-facing overload/try-again copy is misleading for this condition.
 
+At 09:08 UTC Ledger reported that credential healthy again (last verification
+08:57:50 UTC). The ordinary retry, “Please try again with the packaging
+comparison. Keep it as a draft and do not contact suppliers.”, started run
+`54ae4332-2ba6-4159-9d17-870562036bfd` on the still-unpatched production revision.
+It spontaneously delegated three research slices, made seven successful web
+searches and ten successful web fetches, and recorded 24 V4 Flash main/worker
+inferences. All three delegates returned partial leads with archived references
+and `success=false`. A context operation then became unconfirmed, followed by
+“Unknown execution usage must be reconciled before spending”. No final report
+was delivered. This proves renewed provider access and spontaneous delegation,
+not successful worker completion or completed research. No budget or unknown
+usage guard was reset to retry it; the post-deployment outcome remains open.
+
 ## Actual model audit
 
 Bounded production receipts since 7 October contain 345 FullSend V4 Flash
