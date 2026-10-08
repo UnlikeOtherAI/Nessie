@@ -4297,6 +4297,8 @@ model Run {
   goalRevision Int? @map("goal_revision")
   goalBudgetRootRunId String? @map("goal_budget_root_run_id") @db.Uuid
   goalBudgetState Json? @map("goal_budget_state")
+  // Server-only last refusal evidence; never participates in accounting or member DTOs.
+  inferenceAllowanceDenial Json? @map("inference_allowance_denial")
   // Immutable working-context strategy and policy pins; a checkpoint keeps these.
   contextStrategy                     String?                         @map("context_strategy")
   contextPolicyRevision               String?                         @map("context_policy_revision")
