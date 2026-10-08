@@ -13,6 +13,7 @@ import { IdentityVerification } from './IdentityVerification'
 import { WizardActions } from './WizardActions'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
 import { smsReviewEnabled } from '../../../lib/sms-review'
+import { SmsOperation } from './SmsOperation'
 
 /** One application form, shared by the acquisition wizard and its saved detail. */
 export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone }: {
@@ -23,7 +24,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const action = useSmsAction()
   const formId = useId()
   const [emailInput, setContactEmail] = useState<string>()
-  const contactEmail = emailInput ?? business.email
+  const contactEmail = emailInput ?? application.contactEmail ?? business.email
   const submission = useRef<{ signature: string; idempotencyKey: string } | null>(null)
   const editable = ['draft', 'rejected'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
@@ -31,6 +32,13 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     : application.status === 'approved' ? 'approvalReady' : 'pendingExplanation'
   const reviewTitle = application.status === 'expired' ? 'status.expired' : editable ? 'reviewApplication'
     : application.status === 'approved' ? 'approvalReady' : 'applicationSubmitted'
+  if (application.operation && ['pending', 'dispatching', 'uncertain'].includes(application.operation.state)) {
+    return <Section title={t('applicationSubmissionInProgress')}>
+      <SmsOperation operation={application.operation} />
+      <WizardActions onBack={onBack}>{onDone && <button type="button" className="admin-button admin-button-secondary"
+        onClick={onDone}>{t('done')}</button>}</WizardActions>
+    </Section>
+  }
   if (step === 'requirements') return editable
     ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack}
       onSaved={() => onStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
@@ -56,6 +64,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   </>
   if (step !== 'review') return null
   return <Section title={t(reviewTitle)}>
+    {application.operation && <SmsOperation operation={application.operation} />}
     {editable && <>
       <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <p>{t('newApproval')}</p>
@@ -83,6 +92,13 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       <p className="mt-1 text-sm">{event.detail}</p><time className="text-xs text-[color:var(--tx2)]">
         {new Date(event.at).toLocaleString()}</time></li>)}</ol>
     <WizardActions onBack={onBack} busy={action.isPending}>
+      {editable && <button type="button" className="admin-button admin-button-secondary"
+        disabled={action.isPending || !contactEmail.trim()} onClick={() => action.mutate({
+          path: 'applications/' + application.id + '/draft', body: {
+            fields: application.fields, documentIds: application.documentIds,
+            revision: application.revision, contactEmail: contactEmail.trim(),
+          },
+        })}>{t('saveDraft')}</button>}
       {editable ? <button type="submit" form={formId} className="admin-button admin-button-primary"
         disabled={action.isPending || !verified || !contactEmail.trim()}>
         {t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>

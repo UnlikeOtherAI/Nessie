@@ -254,6 +254,7 @@
   "back": "Zpět",
   "next": "Další",
   "done": "Hotovo",
+  "applicationSubmissionInProgress": "Odesílání žádosti",
   "applicationSubmitted": "Žádost byla odeslána",
   "individualNumberCharge": "Každé telefonní číslo se účtuje samostatně každý měsíc. SMS se účtují navíc.",
   "monthlyFinalPrice": "{{currency}} {{price}} za číslo / měsíc.",

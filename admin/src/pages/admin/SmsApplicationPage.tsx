@@ -34,7 +34,7 @@ export const SmsApplicationPage = () => {
       {() => application && business && <>
         <div className="flex flex-wrap items-center gap-3"><SmsStatus status={application.status} />
           <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {smsCountryName(application.country, i18n.resolvedLanguage)}</span></div>
-        <ApplicationStep application={application} business={business} step={step} onStep={setStep} />
+        <ApplicationStep key={application.id} application={application} business={business} step={step} onStep={setStep} />
       </>}
     </SmsQuery>}
   </SmsPage>

@@ -24,7 +24,7 @@ export const NumberSettings = ({ number, teams }: {
   const [releaseKey] = useState(() => crypto.randomUUID())
   const [routingKey] = useState(() => crypto.randomUUID())
   const busy = action.isPending || Boolean(number.operation
-    && ['dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
+    && ['pending', 'dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
   const save = () => action.mutate({ path: 'numbers/' + number.id + '/settings', body: {
     name, description, teamId: teamId || null, revision: number.revision,
   } }, { onSuccess: () => setConfirm(null) })
@@ -48,7 +48,7 @@ export const NumberSettings = ({ number, teams }: {
           {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
         </Select></FormField>
         <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-        <div><button className="admin-button admin-button-primary" disabled={!number.canManage || action.isPending}
+        <div><button className="admin-button admin-button-primary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           type="submit">{t('saveChanges')}</button></div>
       </form>
     </Section>
@@ -98,7 +98,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
   const action = useSmsAction()
   const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const busy = action.isPending || Boolean(number.operation
-    && ['dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
+    && ['pending', 'dispatching', 'uncertain', 'reserved'].includes(number.operation.state))
   if (!number.serviceName) return <Section title={t('setUpMessaging')}><p>{t('messagingNotReady')}</p></Section>
   return <>
     {number.operation && <SmsOperation operation={number.operation} />}

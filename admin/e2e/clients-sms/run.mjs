@@ -9,6 +9,7 @@ import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
+import { verifyApplicationRecovery } from './recovery.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -129,6 +130,12 @@ try {
   await flowShot('04-business-details')
   await wizardMove('Next')
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'sam@example.com')
+  await page.getByLabel('Application contact email', { exact: false }).fill('applications@example.com')
+  const emailSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await emailSaved
+  await page.reload()
+  assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.com')
   await flowShot('04-review-before-submit')
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
@@ -399,6 +406,8 @@ try {
   await open('/admin/phone-numbers', 'Phone numbers')
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).first().waitFor()
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
+  await verifyApplicationRecovery({ page, origin, artifacts, control })
+  pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
   assert.deepEqual(providerRequests, [], 'No provider requests from mock review')
