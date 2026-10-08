@@ -22,6 +22,7 @@ try {
       await dialog.locator('#ticket-trigger-project').selectOption(PROJECT)
       await dialog.locator('#ticket-trigger-board option[value="' + BOARD + '"]').waitFor({ state: 'attached' })
       assert.equal(await dialog.locator('#ticket-trigger-board').inputValue(), BOARD)
+      await dialog.getByLabel('Trigger name').fill('Private assigned ticket work')
       await dialog.locator('#ticket-instructions-general').fill('Work privately on the assigned ticket.')
       await settled(page)
       await assertNoSidewaysScroll(page, name)
