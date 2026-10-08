@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { mkdir, writeFile } from 'node:fs/promises'
+import { createInterface } from 'node:readline'
 import { createServerContext } from '../src/lib/server-context.js'
 import { buildApp } from '../src/index.js'
 import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
@@ -93,9 +94,14 @@ export const createSmsApiFixture = async () => {
 }
 
 if (process.argv.includes('--serve')) {
-  const fixture = await createSmsApiFixture()
   const port = Number(process.env.NESSIE_API_PORT)
   if (!Number.isInteger(port) || port < 1024) throw new Error('Set the fixture worktree API port explicitly')
+  const adminOrigin = new URL(process.env.NESSIE_ADMIN_ORIGIN ?? '')
+  if (!['localhost', '127.0.0.1'].includes(adminOrigin.hostname)
+    || adminOrigin.port !== process.env.NESSIE_ADMIN_PORT || adminOrigin.protocol !== 'http:') {
+    throw new Error('Set NESSIE_ADMIN_ORIGIN to the fixture loopback admin port before seeding')
+  }
+  const fixture = await createSmsApiFixture()
   await fixture.app.listen({ host: '127.0.0.1', port })
   const artifactRoot = join(homedir(), '.nessie', 'testing', 'sms-production-sol')
   await mkdir(artifactRoot, { recursive: true })
@@ -104,6 +110,15 @@ if (process.argv.includes('--serve')) {
     numberId: fixture.number.id, agentIds: fixture.agents.map((agent) => agent.id),
     ownerToken: fixture.ownerToken, memberToken: fixture.memberToken }))
   console.log(`SMS real API fixture healthy at http://127.0.0.1:${port}; auth metadata saved outside checkout`)
-  const stop = async () => { await fixture.close(); process.exit(0) }
+  let stopping = false
+  const commands = createInterface({ input: process.stdin, terminal: false })
+  const stop = async () => {
+    if (stopping) return
+    stopping = true
+    commands.close()
+    await fixture.close()
+    process.exit(0)
+  }
+  commands.on('line', (line) => { if (line.trim() === 'close') void stop() })
   process.once('SIGINT', stop); process.once('SIGTERM', stop)
 }
