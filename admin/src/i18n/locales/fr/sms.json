@@ -333,7 +333,8 @@
     "teamAfterPurchase": "Après avoir ajouté le numéro, vous choisirez l’équipe qui paiera les SMS. Les SMS utilisent les crédits prépayés de cette équipe.",
     "cancel": "Annuler la demande de numéro",
     "cancelConfirm": "Annuler cette demande de numéro ? Vous pourrez choisir un autre numéro après confirmation de l’annulation et de tout remboursement nécessaire.",
-    "cancelledTitle": "Demande de numéro annulée"
+    "cancelledTitle": "Demande de numéro annulée",
+    "cancellingTitle": "Annulation de votre demande"
   },
   "prepaid": {
     "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro.",

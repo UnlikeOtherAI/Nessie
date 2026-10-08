@@ -61,6 +61,7 @@ export const createSmsApi = () => {
         if (!['owner', 'admin'].includes(role)) throw error('Team management permission required.', 403)
         const number = numberById(parts[5])
         if (number.teamId !== teamId) throw error('Number unavailable.', 404)
+        if (parts[7] === 'reconcile') return { id: number.id, state: 'checked' }
         const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', outgoing: 'unavailable', reservedCredits: null }
         if (method === 'GET') return funding
         requireRevision(number, body)

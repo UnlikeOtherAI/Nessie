@@ -333,7 +333,8 @@
     "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu.",
     "cancel": "Zrušit žádost o číslo",
     "cancelConfirm": "Zrušit tuto žádost o číslo? Jiné číslo můžete vybrat po potvrzení zrušení a případného vrácení platby.",
-    "cancelledTitle": "Žádost o číslo zrušena"
+    "cancelledTitle": "Žádost o číslo zrušena",
+    "cancellingTitle": "Rušíme vaši žádost"
   },
   "prepaid": {
     "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla.",
