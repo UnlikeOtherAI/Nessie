@@ -34,6 +34,17 @@ lookup cannot overwrite or announce a stale target after saving. No reader,
 disclosure or executor authority is widened. `test:document-recovery` includes
 real database NULL-target, override and delayed-update regressions.
 
+## GBP formatting fidelity
+
+The original fictional workbook had valid numeric inputs and formulas but bare
+`£#,##0.00` formats; the pinned formatter reported `#VALUE!`. The bounded shared
+guard rejects that unsupported GBP literal before mutation, including before
+`clear:true`. Quoted, escaped and bracketed currency forms remain exact. Raw
+Node/WASM cases reproduce the defect independently of the guard. A real-DB
+case covers useful quoting guidance, unchanged head/version/styles/inputs on
+refusal and corrected quoted formatting. This does not claim comprehensive
+format parsing or rewrite historical workbooks.
+
 ## Context size
 
 For a synthetic ASCII resource named `Linen costs`, the UTF-8 output deltas
@@ -56,7 +67,9 @@ measurements, not provider token measurements or production content.
 Escaping adds one byte per backslash or square bracket in a resource label.
 Titles are not duplicated. Stable instructions gain **zero bytes**; formatter
 extraction leaves `nessie_link`'s existing escaping and destination behavior
-unchanged.
+unchanged. Successful export/post output shapes gain zero bytes; a synthetic
+refused-post response is 224→225 UTF-8 bytes including the new failure prefix,
+with fixed IDs/cause and the saved download replacing the old hint.
 
 ## Verification
 

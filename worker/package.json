@@ -15,7 +15,7 @@
   },
   "scripts": {
     "test:deepwater-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/deep-water-*.test.ts\"",
-    "test:sheet-export": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/message-delivery.test.ts test/db/spreadsheet-export-delivery.test.ts",
+    "test:sheet-export": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/message-delivery.test.ts test/db/spreadsheet-export-delivery.test.ts test/db/spreadsheet-format-literals.test.ts",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/app-setup.test.ts src/run/tool-loop-detection.test.ts",
     "test:finance-browser": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/browser-login-request.test.ts test/browser-secret-entry.test.ts test/browser-session-reattach.test.ts test/browser-tabs-tool.test.ts test/db/browser-login-card.test.ts test/db/browser-secret-entry.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
