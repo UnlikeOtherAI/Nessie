@@ -48,6 +48,7 @@ export const loadExplicitGoalIntent = async (
     }
     return false
   }
+  if (!message) throw new ExplicitGoalIntentAdmissionError()
   // The marker has authority only when it was stamped by the authenticated
   // human message creation path. A client or queue payload cannot mint it.
   if (!isPersonAuthoredMessageMetadata(message.metadata) || message.role !== 'user') return false
