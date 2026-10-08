@@ -32,6 +32,11 @@ Shared rooms, second members, foreign teams/users, missing/unknown original
 sources, delegated/background runs and project-write/private-checklist floors
 exclude this path. It records canonical recall receipts and full private lineage,
 deduplicating against semantic results and Remember projections.
+Those existing floors still exclude keyed automatic preferences when the
+resolved toolset holds project-write or private-checklist capabilities, even in
+a canonical owner-only private conversation. The fixture proves the eligible
+case and the exclusions; it does not claim universal automatic recall for every
+knowledge-work agent. Live toolset facts and behavior still require verification.
 
 ## Context size and prompt preservation
 
@@ -62,7 +67,8 @@ receipt deduplication and unchanged learning switch state.
 
 All finite gates passed on Windows Minis. Runtime source was verified at
 `a18651aff`; later commits only refine fixtures. The exact DB/browser fixture tip
-is `374593594`. No production or paid-provider acceptance is claimed here.
+is `374593594`. Final settled-animation browser proof is at `3be7357da`.
+No production or paid-provider acceptance is claimed here.
 
 | Gate | Result | Evidence under the own Minis checkout `.evidence/` |
 | --- | --- | --- |
@@ -71,7 +77,7 @@ is `374593594`. No production or paid-provider acceptance is claimed here.
 | Local-memory selector | Worker 19/19, API 12/12, zero skips; 37/37 tasks | `memory-local-db.log` |
 | Existing Remember protocol | Memory 1/1, worker 10/10, API 23/23, zero skips; 38/38 tasks | `memory-protocol-db.log` |
 | Admin dependency build | 9/9 tasks; no admin production bundle | `memory-browser-prerequisites.log` |
-| Headless actual shared pane | Review, correction and Forget at 1280/390; seven locale assertions; no overflow or browser errors | `memory-browser.log` |
+| Headless actual shared pane | Review, correction and Forget at 1280/390; seven locale assertions; no overflow or browser errors; screenshots after animations settle | `memory-browser-settled.log` |
 
 Selector counts include deliberate overlap in the linked Forget tests. They are
 reported per gate, rather than presented as unique cases. The disposable fixture
