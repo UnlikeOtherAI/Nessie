@@ -4,12 +4,13 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { smsReviewEnabled } from '../../lib/sms-review'
 import { DirectorySchema, EligibilitySchema, InventorySchema } from './contracts'
+import { smsKeys } from './keys'
 
 export const useSmsDirectory = (teamId?: string) => {
   const api = useApiClient()
   return useQuery({
     enabled: smsReviewEnabled,
-    queryKey: ['sms', 'directory', teamId ?? 'organisation'],
+    queryKey: smsKeys.directory(teamId),
     queryFn: async () => DirectorySchema.parse(await api.get(
       teamId ? '/api/sms/teams/' + encodeURIComponent(teamId) : '/api/sms/directory',
     )),
@@ -21,7 +22,7 @@ export const useSmsEligibility = (businessId: string) => {
   const api = useApiClient()
   return useQuery({
     enabled: smsReviewEnabled && Boolean(businessId),
-    queryKey: ['sms', 'eligibility', businessId],
+    queryKey: smsKeys.eligibility(businessId),
     queryFn: async () => z.array(EligibilitySchema).parse(await api.get(
       '/api/sms/businesses/' + encodeURIComponent(businessId) + '/eligibility',
     )),
@@ -32,7 +33,7 @@ export const useSmsInventory = (applicationId: string, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({
     enabled: smsReviewEnabled && enabled,
-    queryKey: ['sms', 'inventory', applicationId],
+    queryKey: smsKeys.inventory(applicationId),
     queryFn: async () => InventorySchema.parse(await api.get(
       '/api/sms/applications/' + encodeURIComponent(applicationId) + '/inventory',
     )),
@@ -46,7 +47,7 @@ export const useSmsAction = () => {
     mutationFn: async ({ path, body }: { path: string; body?: unknown }) =>
       z.object({ id: z.string().optional() }).parse(await api.post('/api/sms/' + path, body ?? {})),
     onSuccess: async () => {
-      await cache.invalidateQueries({ queryKey: ['sms'] })
+      await cache.invalidateQueries({ queryKey: smsKeys.all })
     },
   })
 }

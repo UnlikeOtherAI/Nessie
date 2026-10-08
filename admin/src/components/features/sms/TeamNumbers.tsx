@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -17,13 +18,16 @@ const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const navigate = useNavigate()
   return <SmsQuery query={directory}>{() => <>
     <p className="text-sm text-[color:var(--tx2)]">{t('teamAssignmentExplanation')}</p>
-    <DataTable label={t('phoneNumbers')} expandable={false} rows={directory.data?.numbers ?? []}
+    <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rows={directory.data?.numbers ?? []}
       rowKey={(row) => row.id} empty={t('noTeamNumbers')}
+      rowActionLabel={(row) => row.name}
       onRowClick={(row) => void navigate('/admin/teams/' + teamId + '/phone-numbers/' + row.id)} columns={[
         { key: 'name', header: t('number'), render: (row) => <div><span>{row.name}</span>
-          <p className="text-xs text-[color:var(--tx2)]">{row.number}</p></div> },
-        { key: 'agent', header: t('responsibleAgent'), render: (row) => row.agentName ?? t('unassigned') },
-        { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
+          <p className="text-xs text-[color:var(--tx2)]">{row.number}</p>
+          <div className="grid gap-2 sm:hidden"><p>{row.agentName ?? t('unassigned')}</p>
+            <SmsStatus status={row.status} /></div></div> },
+        { key: 'agent', header: t('responsibleAgent'), secondary: true, render: (row) => row.agentName ?? t('unassigned') },
+        { key: 'status', header: t('statusLabel'), secondary: true, render: (row) => <SmsStatus status={row.status} /> },
       ]} />
   </>}</SmsQuery>
 }
@@ -52,7 +56,7 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
       disabled={!agentId || !number.canManage} onChange={(event) => setAutomaticReplies(event.target.checked)} />
       {t('automaticReplies')}</label>
     <p className="text-sm text-[color:var(--tx2)]">{t('automaticRepliesExplanation')}</p>
-    <SmsError error={action.error} />
+    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
@@ -67,8 +71,9 @@ const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numberId: st
   const directory = useSmsDirectory(teamId)
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   return <SmsQuery query={directory} empty={!number}>{() => number && <>
-    <Section title={number.name} description={number.description}>
-      <p>{number.number} · {t(`countries.${number.country}`)}</p><div><SmsStatus status={number.status} /></div>
+    <Section title={number.name + ' · ' + number.number} description={number.description}>
+      <p>{t(`countries.${number.country}`)} · {number.businessName}</p>
+      <p>{t('team')}: {number.teamName}</p><div><SmsStatus status={number.status} /></div>
     </Section>
     <AgentAssignment key={number.id} number={number} />
   </>}</SmsQuery>

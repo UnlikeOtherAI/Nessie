@@ -127,8 +127,9 @@
   "verifyIdentity": "Vérifier l’identité du représentant",
   "verificationExplanation": "Si le fournisseur demande un contrôle d’identité, effectuez-le dans son parcours sécurisé. L’envoi d’un justificatif d’identité est distinct de l’approbation du numéro.",
   "verification": {
+    "expired": "Ce lien de vérification a expiré. Obtenez un nouveau lien pour continuer.",
     "prepare": "Préparez l’original du justificatif demandé et un appareil avec caméra.",
-    "open": "Scannez le code avec votre téléphone ou ouvrez la vérification sur cet appareil.",
+    "open": "Ouvrez la vérification sur cet appareil ou scannez le code avec un autre appareil.",
     "complete": "Suivez les instructions du fournisseur et consultez son avis de consentement avant de transmettre des justificatifs.",
     "return": "Revenez ensuite ici. Nous vérifions le résultat auprès du fournisseur ; fermer sa page ne signifie pas que la vérification est terminée.",
     "qrAlt": "Scanner pour ouvrir la simulation de vérification d’identité",
@@ -236,5 +237,6 @@
     "wizard": "Choisissez l’entreprise puis le pays du numéro. Utilisez une demande approuvée correspondante ou soumettez-en une nouvelle avec les justificatifs requis. Le choix du numéro vient après l’approbation nécessaire.",
     "team": "Seuls les numéros et agents de l’équipe sélectionnée apparaissent ici. Les réponses automatiques sont facultatives ; un membre de l’équipe peut reprendre une conversation."
   },
+  "replyUnavailable": "L’envoi est indisponible pour ce numéro SMS. Vous pouvez toujours lire l’historique et ajouter des notes internes.",
   "segmentEstimate": "Estimation : {{segments}} segments SMS · {{encoding}} · avant encodage intelligent ; les frais définitifs peuvent varier."
 }

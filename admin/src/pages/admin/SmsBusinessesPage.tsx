@@ -22,13 +22,19 @@ export const SmsBusinessesPage = () => {
   }] : []}>
     {canManage ? <SmsQuery query={directory}>{() => <>
       <p className="text-sm text-[color:var(--tx2)]">{t('businessesDescription')}</p>
-      <DataTable expandable={false} label={t('businesses')} rows={directory.data?.businesses ?? []}
+      <DataTable layout="fixed" expandable={false} label={t('businesses')} rows={directory.data?.businesses ?? []}
         rowKey={(row) => row.id} empty={t('noBusinesses')} onRowClick={(row) => void navigate('/admin/businesses/' + row.id)}
+        rowActionLabel={(row) => row.name}
         columns={[
           { key: 'name', header: t('legalBusiness'), render: (row) => <div className="font-medium"><span>{row.name}</span>
-            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.registration}</p></div> },
-          { key: 'country', header: t('fields.country'), render: (row) => t(`countries.${row.country}`) },
-          { key: 'documents', header: t('documents'), render: (row) => t('documentCount', {
+            <p className="font-normal text-xs text-[color:var(--tx2)]">{row.registration}</p>
+            <p className="font-normal text-xs">{t(`countries.${row.country}`)}</p>
+            {row.documents.some((doc) => doc.status === 'expired') && <p className="font-normal text-xs">
+              {t('status.expired')}: {row.documents.filter((doc) => doc.status === 'expired').length}</p>}
+            <p className="font-normal text-xs sm:hidden">{t('documentCount', {
+              count: row.documents.filter((doc) => doc.status === 'ready').length,
+            })}</p></div> },
+          { key: 'documents', header: t('documents'), secondary: true, width: '7rem', render: (row) => t('documentCount', {
             count: row.documents.filter((document) => document.status === 'ready').length,
           }) },
         ]} />
@@ -54,12 +60,12 @@ export const SmsBusinessPage = () => {
         {tab === 'details' && <BusinessForm key={business.id} business={business}
           onSaved={() => setTab('documents')} />}
         {tab === 'documents' && <BusinessDocuments business={business} />}
-        {tab === 'applications' && <DataTable expandable={false} label={t('applications')}
+        {tab === 'applications' && <DataTable layout="fixed" expandable={false} label={t('applications')}
           rows={directory.data?.applications.filter((row) => row.businessId === business.id) ?? []}
-          empty={t('noApplications')} rowKey={(row) => row.id}
+          empty={t('noApplications')} rowKey={(row) => row.id} rowActionLabel={() => t('application')}
           onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
-            { key: 'country', header: t('numberCountry'), render: (row) => t(`countries.${row.country}`) },
-            { key: 'type', header: t('numberType'), render: () => t('mobileSms') },
+            { key: 'country', header: t('numberCountry'), render: (row) => <div>{t(`countries.${row.country}`)}
+              <p>{t('mobileSms')}</p></div> },
             { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           ]} />}
       </>}</SmsQuery>}

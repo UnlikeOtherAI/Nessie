@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -56,7 +57,7 @@ export const SmsApplicationPage = () => {
           <p>{t('reviewExplanation', { business: business.name, country: t(`countries.${application.country}`) })}</p>
           <p>{t('newApproval')}</p>
           <div><SmsStatus status={application.verification.state} /></div>
-          <SmsError error={action.error} />
+          <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
           {editable ? <div><button type="button" className="admin-button admin-button-primary"
             disabled={action.isPending || !['not-required', 'verified'].includes(application.verification.state)}
             onClick={() => action.mutate({ path: 'applications/' + application.id + '/submit',

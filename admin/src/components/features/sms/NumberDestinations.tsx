@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { DataTable } from '../../shared/DataTable'
@@ -10,12 +11,15 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
   const action = useSmsAction()
   return <>
     <Section title={t('destinations')} description={t('destinationExplanation')}>
-      <DataTable expandable={false} label={t('destinations')} rows={number.destinations} rowKey={(row) => row.country}
+      <p className="text-sm">{number.name} · {number.number} · {number.businessName}</p>
+      <DataTable layout="fixed" expandable={false} label={t('destinations')}
+        rows={number.destinations} rowKey={(row) => row.country}
         columns={[
-          { key: 'country', header: t('destination'), render: (row) => <div>{row.name}
+          { key: 'country', header: t('destination'), render: (row) => <div className="grid gap-2 break-words">{row.name}
+            <div><SmsStatus status={row.providerState} /></div>
             <p className="text-xs text-[color:var(--tx2)]">{t(`twoWay.${row.twoWay}`)}</p></div> },
-          { key: 'provider', header: t('providerStatus'), render: (row) => <SmsStatus status={row.providerState} /> },
-          { key: 'allow', header: t('nessiePermission'), render: (row) => <label className="flex min-h-11 items-center gap-2">
+          { key: 'allow', header: t('nessiePermission'), width: '8rem', render: (row) => <label
+            className="flex min-h-11 items-center gap-2">
             <input type="checkbox" aria-label={t('allowDestination', { country: row.name })}
               checked={row.enabled} disabled={row.providerState !== 'ready' || !number.canManage || action.isPending}
               onChange={(event) => action.mutate({ path: 'numbers/' + number.id + '/destinations',
@@ -23,7 +27,7 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
             {t(row.enabled ? 'allowed' : 'blocked')}
           </label> },
         ]} />
-      <SmsError error={action.error} />
+      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     </Section>
     <Section title={t('providerPermissions')} description={t('geoConsoleOnly')}>
       <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/guides/sms-geo-permissions"

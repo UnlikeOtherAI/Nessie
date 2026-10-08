@@ -8,3 +8,8 @@ export const SmsSegmentEstimate = ({ body }: { body: string }) => {
     {t('segmentEstimate', estimate)}
   </p>
 }
+
+export const SmsReplyUnavailable = () => {
+  const { t } = useTranslation('sms')
+  return <p role="status" className="text-sm text-[color:var(--tx2)]">{t('replyUnavailable')}</p>
+}

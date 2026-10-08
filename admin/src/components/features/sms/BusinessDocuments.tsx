@@ -1,3 +1,4 @@
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
@@ -15,14 +16,14 @@ export const BusinessDocuments = ({ business }: { business: SmsBusiness }) => {
   const [error, setError] = useState<string | null>(null)
   const upload = useSmsAction()
   return <Section title={t('documents')} description={t('documentPrivacy')}>
-    <DataTable label={t('documents')} expandable={false} rows={business.documents} rowKey={(row) => row.id}
+    <DataTable label={t('documents')} layout="fixed" expandable={false} rows={business.documents} rowKey={(row) => row.id}
       empty={t('noDocuments')} columns={[
         { key: 'name', header: t('document'), render: (row) => <div><span>{row.name}</span>
           <p className="text-xs text-[color:var(--tx2)]">{t(`documentKinds.${row.kind}`)}</p></div> },
         { key: 'status', header: t('statusLabel'), render: (row) => <div><SmsStatus status={row.status} />
           {row.reason && <p className="mt-1 text-xs">{row.reason}</p>}</div> },
       ]} />
-    <form className="grid gap-4 md:grid-cols-2" onSubmit={(event) => {
+    <form className="grid gap-4" onSubmit={(event) => {
       event.preventDefault()
       if (!file) return
       if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024) {
@@ -45,7 +46,7 @@ export const BusinessDocuments = ({ business }: { business: SmsBusiness }) => {
       <div><button className="admin-button admin-button-secondary" disabled={!file || upload.isPending} type="submit">
         {t('uploadDocument')}
       </button></div>
-      {error && <p role="alert">{error}</p>}<SmsError error={upload.error} />
+      {error && <p role="alert">{error}</p>}<SmsError error={upload.error ? formErrorMessage(upload.error, upload.error.message) : undefined} />
     </form>
   </Section>
 }

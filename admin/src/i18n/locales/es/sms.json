@@ -127,8 +127,9 @@
   "verifyIdentity": "Verifica la identidad del representante",
   "verificationExplanation": "Si el proveedor solicita una verificación de identidad, complétala mediante su proceso seguro. Enviar documentos de identidad es independiente de la aprobación de esta solicitud.",
   "verification": {
+    "expired": "Este enlace de verificación ha caducado. Obtén uno nuevo para continuar.",
     "prepare": "Ten preparado el documento de identidad original solicitado y usa un dispositivo con cámara.",
-    "open": "Escanea el código con el teléfono o abre la verificación en este dispositivo.",
+    "open": "Abre la verificación en este dispositivo o escanea el código con otro dispositivo.",
     "complete": "Sigue las instrucciones del proveedor y revisa su aviso de consentimiento antes de compartir documentos.",
     "return": "Después vuelve aquí. Comprobamos el resultado del proveedor; cerrar su página no significa que tu identidad esté verificada.",
     "qrAlt": "Escanea para abrir la verificación de identidad simulada",
@@ -236,5 +237,6 @@
     "wizard": "Elige la empresa y después el país del número. Usa una solicitud aprobada compatible o envía una nueva con los documentos necesarios. Solo se eligen números cuando está lista la aprobación correspondiente.",
     "team": "Aquí solo aparecen los números y agentes del equipo seleccionado. Las respuestas automáticas son opcionales; un miembro puede asumir una conversación en Clientes."
   },
+  "replyUnavailable": "No se pueden enviar mensajes desde este número SMS. Puedes leer el historial y añadir notas internas.",
   "segmentEstimate": "{{segments}} segmentos SMS estimados · {{encoding}} · antes de la codificación inteligente; los cargos finales pueden variar."
 }
