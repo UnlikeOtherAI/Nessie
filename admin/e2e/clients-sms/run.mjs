@@ -162,7 +162,7 @@ try {
 
   await page.getByLabel('Number country', { exact: true }).selectOption('GB')
   await page.getByRole('button', { name: 'Yes, use this business', exact: true }).click()
-  await page.getByRole('heading', { name: 'Choose number', exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Add number', level: 1, exact: true }).waitFor()
   assert.equal(await page.getByRole('tablist', { name: 'Number setup steps', exact: true }).count(), 0)
   await page.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
   await page.getByLabel(/^Number name/).fill('Partnerships')

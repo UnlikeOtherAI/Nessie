@@ -26,7 +26,7 @@ export const SmsApplicationPage = () => {
   const action = useSmsAction()
   const editable = application && ['draft', 'rejected', 'expired'].includes(application.status)
   const purchasing = application?.status === 'approved' && step === 'chooseNumber'
-  return <SmsPage title={purchasing ? t('chooseNumber') : application
+  return <SmsPage title={purchasing ? t('addNumber') : application
     ? t('applicationTitle', { country: t(`countries.${application.country}`) }) : t('application')}
     back={purchasing ? '/admin/phone-numbers' : '/admin/phone-numbers?tab=applications'} help="help.wizard"
     tabs={!purchasing && <TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
