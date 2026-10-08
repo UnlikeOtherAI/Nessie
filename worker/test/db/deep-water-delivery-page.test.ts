@@ -164,7 +164,9 @@ withFixture('a standalone group report files in requester My Docs without wideni
     name: 'Shared channel root', organizationId: fixture.ids.organization, teamId: fixture.ids.team, channelRoot: true,
   } })
   await fixture.prisma.channel.update({ where: { id: fixture.ids.channel }, data: { projectId: root.id } })
-  const other = await fixture.prisma.user.create({ data: { email: `reader-${randomUUID()}@example.test` } })
+  const other = await fixture.prisma.user.create({ data: {
+    displayName: 'Other reader', email: `reader-${randomUUID()}@example.test`,
+  } })
   try {
     await fixture.prisma.organizationMember.create({ data: {
       organizationId: fixture.ids.organization, userId: other.id, role: 'owner',
