@@ -32,7 +32,7 @@ export const recordTicketPublicationAsset = async (
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId,
     approvalId: receipt.approvalId, state: 'uploading', expiresAt: { gt: new Date() },
-    uploadedAssets: { equals: row.uploadedAssets },
+    uploadedAssets: { equals: prior },
   }, data: { uploadedAssets: [...prior, asset] } })
   if (changed.count !== 1) throw ticketPublicationRefused()
 }
@@ -53,7 +53,7 @@ export const beginTicketPublicationPost = async (
   const changed = await prisma.ticketCommentPublication.updateMany({ where: {
     id: draft.publicationId, organizationId: draft.organizationId, teamId: draft.teamId,
     approvalId: receipt.approvalId, state: 'uploading', expiresAt: { gt: new Date() },
-    uploadedAssets: { equals: row.uploadedAssets },
+    uploadedAssets: { equals: assets },
   }, data: { state: 'posting' } })
   if (changed.count !== 1) throw ticketPublicationRefused()
   return assets
