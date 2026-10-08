@@ -238,5 +238,8 @@
   "differentBusiness": "Anderes Unternehmen verwenden",
   "continueApplication": "Antrag fortsetzen",
   "businessDetailsNeeded": "Unternehmensdaten fehlen",
-  "uploadFor": "{{document}} hochladen"
+  "uploadFor": "{{document}} hochladen",
+  "back": "Zurück",
+  "next": "Weiter",
+  "done": "Fertig"
 }

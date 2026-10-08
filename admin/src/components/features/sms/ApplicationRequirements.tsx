@@ -8,9 +8,11 @@ import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError } from './SmsPage'
 import { ApplicationDocument } from './ApplicationDocument'
+import { WizardActions } from './WizardActions'
 
-export const ApplicationRequirements = ({ application, business, onSaved }: {
+export const ApplicationRequirements = ({ application, business, onSaved, onBack }: {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
+  onBack?: () => void
 }) => {
   const { t } = useTranslation('sms')
   const [fields, setFields] = useState(application.fields)
@@ -47,13 +49,18 @@ export const ApplicationRequirements = ({ application, business, onSaved }: {
           onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
       </FormField>)}
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <div className="flex flex-wrap gap-3">
+      <WizardActions busy={action.isPending} onBack={onBack ? () => action.mutate({
+        path: 'applications/' + application.id + '/draft',
+        body: { fields, documentIds: documents, revision: application.revision },
+      }, { onSuccess: onBack }) : undefined}>
         <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}
           onClick={() => action.mutate({ path: 'applications/' + application.id + '/draft', body: {
             fields, documentIds: documents, revision: application.revision,
           } })}>{t('saveDraft')}</button>
-        <button type="submit" className="admin-button admin-button-primary" disabled={action.isPending}>{t('continue')}</button>
-      </div>
+        <button type="submit" className="admin-button admin-button-primary" disabled={action.isPending}>
+          {t(onBack ? 'next' : 'continue')}
+        </button>
+      </WizardActions>
     </form>
   </Section>
 }

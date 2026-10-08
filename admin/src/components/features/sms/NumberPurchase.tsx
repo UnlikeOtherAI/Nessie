@@ -8,8 +8,9 @@ import { Section } from '../../shared/PageBody'
 import { useSmsAction, useSmsInventory } from '../../../facades/sms/hooks'
 import type { SmsApplication } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery } from './SmsPage'
+import { WizardActions } from './WizardActions'
 
-export const NumberPurchase = ({ application }: { application: SmsApplication }) => {
+export const NumberPurchase = ({ application, onBack }: { application: SmsApplication; onBack?: () => void }) => {
   const { t } = useTranslation('sms')
   const navigate = useNavigate()
   const inventory = useSmsInventory(application.id, application.status === 'approved')
@@ -43,8 +44,10 @@ export const NumberPurchase = ({ application }: { application: SmsApplication })
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={accepted}
         onChange={(event) => setAccepted(event.target.checked)} />{t('purchaseConsent')}</label>
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <div><button className="admin-button admin-button-primary" disabled={!number || !accepted || action.isPending}
-        type="submit">{t('addSampleNumber')}</button></div>
+      <WizardActions onBack={onBack} busy={action.isPending}>
+        <button className="admin-button admin-button-primary" disabled={!number || !accepted || action.isPending}
+          type="submit">{t('addSampleNumber')}</button>
+      </WizardActions>
     </form>}</SmsQuery>
   </Section>
 }

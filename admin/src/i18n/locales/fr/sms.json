@@ -238,5 +238,8 @@
   "differentBusiness": "Utiliser une autre entreprise",
   "continueApplication": "Continuer la demande",
   "businessDetailsNeeded": "Informations de l’entreprise manquantes",
-  "uploadFor": "Importer {{document}}"
+  "uploadFor": "Importer {{document}}",
+  "back": "Retour",
+  "next": "Suivant",
+  "done": "Terminé"
 }
