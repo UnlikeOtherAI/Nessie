@@ -53,6 +53,17 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   if (payment && (payment.resource_id !== previous!.id || payment.phone_number !== input.number)) {
     throw new SmsDomainError('PAYMENT_SCOPE_CHANGED')
   }
+  if (previous && payment?.state === 'active') {
+    return deps.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
+      const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: previous.id } })
+      // Already attached at UOA means an owned provider number, never permission to buy or refund it again.
+      if (current.state === 'awaiting_payment') await tx.smsOperation.update({ where: { id: current.id },
+        data: { state: 'uncertain' } })
+      return { id: current.numberId, operationId: current.id,
+        state: current.state === 'awaiting_payment' ? 'uncertain' : current.state }
+    })
+  }
   if (payment && !payment.acquisition_authorized) return { id: previous!.numberId,
     operationId: previous!.id, state: 'awaiting_payment', paymentState: payment.state,
     checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number, paymentQuote: payment.paymentQuote }
@@ -68,10 +79,19 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   const selected = available.find((item) => item.number === input.number)
   if (!selected) {
     if (previous && payment?.acquisition_authorized) {
-      await deps.prisma.smsOperation.update({ where: { id: previous.id }, data: {
-        state: 'acquisition_billing_pending', errorCode: 'NUMBER_UNAVAILABLE',
-      } })
-      await deps.prisma.smsNumber.update({ where: { id: previous.numberId! }, data: { status: 'unacquired' } })
+      const fenced = await deps.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
+        await requireSmsAdmin(tx, actor)
+        const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: previous.id } })
+        if (current.state !== 'awaiting_payment') return { cancel: false, current }
+        await tx.smsOperation.update({ where: { id: current.id }, data: {
+          state: 'acquisition_billing_pending', errorCode: 'NUMBER_UNAVAILABLE',
+        } })
+        await tx.smsNumber.update({ where: { id: current.numberId! }, data: { status: 'unacquired' } })
+        return { cancel: true, current }
+      })
+      if (!fenced.cancel) return { id: fenced.current.numberId,
+        operationId: fenced.current.id, state: fenced.current.state }
       await deps.endNumberBilling(previous.id, 'acquisition_unavailable')
       await deps.prisma.smsOperation.update({ where: { id: previous.id }, data: { state: 'failed' } })
       const ended = await billing.numberStatus(previous.id)
