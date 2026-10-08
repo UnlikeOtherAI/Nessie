@@ -190,7 +190,7 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
   const view = await readContextView(h.prisma, resumed.id)
   assert(view)
   for (const block of protectedBefore) {
-    const id = block.kind === 'instructions'
+    const id = block.kind === 'instructions' && !block.id.startsWith('assignment-instructions:')
       ? `assignment-instructions:${ownerId}:${root.id}:${block.id}` : block.id
     const carried = view.manifest.blocks.find(candidate => candidate.id === id)
     assert.equal(carried?.hash, block.hash, `frozen ${block.kind} bytes`)
