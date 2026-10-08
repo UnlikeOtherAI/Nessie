@@ -187,7 +187,8 @@ export const applyInboundItemInTransaction = async (
         lastInboundAt: new Date(),
         remoteStateId: item.stateId,
         remoteStateName: item.stateName,
-        ...(item.externalProjectId !== undefined ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
+        ...(item.externalProjectId !== undefined
+      ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
         remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
       },
     })
@@ -272,7 +273,8 @@ export const applyInboundItemInTransaction = async (
     })
     boardId = previous?.boardId ?? null
     localAgentAssignment = Boolean(existing?.localAgentAssignment && previous?.assigneeAgentId
-      && !item.archived && !route?.archived && existing.remoteAssigneeExternalId === (item.assignee?.externalUserId ?? null))
+      && !item.archived && !route?.archived
+    && existing.remoteAssigneeExternalId === (item.assignee?.externalUserId ?? null))
     if (localAgentAssignment && previous) {
       base.assigneeUserId = null
       base.assigneeAgentId = previous.assigneeAgentId
@@ -345,7 +347,8 @@ export const applyInboundItemInTransaction = async (
     externalUrl: item.url,
     remoteStateId: item.stateId,
     remoteStateName: item.stateName,
-    ...(item.externalProjectId !== undefined ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
+    ...(item.externalProjectId !== undefined
+      ? { remoteProjectKnown: true, remoteProjectId: item.externalProjectId } : {}),
     remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
     // What the card shows when no identity link resolves. Provider data about
     // a provider user — never promoted into a Nessie person.

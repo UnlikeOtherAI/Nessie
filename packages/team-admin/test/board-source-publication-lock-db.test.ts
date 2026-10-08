@@ -52,7 +52,8 @@ for (const action of ['apply', 'remove'] as const) {
       const [publication] = await Promise.all([stage, inbound])
       assert.ok(publication.publicationId)
       assert.equal(await s.prisma.ticketCommentPublication.count({ where: { taskId: s.task.id } }), 1)
-      assert.equal((await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { id: link.id } })).remoteDeletedAt !== null,
+      const updated = await s.prisma.taskExternalLink.findUniqueOrThrow({ where: { id: link.id } })
+      assert.equal(updated.remoteDeletedAt !== null,
         action === 'remove')
     })
 }
