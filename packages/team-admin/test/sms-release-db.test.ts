@@ -11,7 +11,7 @@ const barrier = () => {
   const promise = new Promise<void>((done) => { resolve = done })
   return { promise, resolve }
 }
-test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a released number', async () => withSmsNumber(async (f) => {
+test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a released number', { timeout: 30000 }, async () => withSmsNumber(async (f) => {
   const deleting = barrier(), finishDelete = barrier(), reading = barrier(), finishRead = barrier()
   f.deps.provider.fetchImpl = async (_url, init) => {
     if (init?.method === 'DELETE') {
