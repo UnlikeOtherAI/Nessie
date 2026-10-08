@@ -86,6 +86,9 @@ test('Linear project identity is independent of workflow status; canceled and du
   assert.equal(normaliseLinearIssue(unreadProject).externalProjectId, undefined,
     'an absent provider field cannot authorize the unprojected fallback')
   for (const type of ['canceled', 'duplicate']) {
-    assert.equal(normaliseLinearIssue({ ...issue, state: { id: type, name: type, type } }).archived, true)
+    const terminal = normaliseLinearIssue({ ...issue, state: { id: type, name: type, type } })
+    assert.equal(terminal.archived, true)
+    assert.equal(terminal.providerArchived, false)
+    assert.equal(normaliseLinearIssue({ ...issue, archivedAt: '2026-10-08T00:00:00Z' }).providerArchived, true)
   }
 })

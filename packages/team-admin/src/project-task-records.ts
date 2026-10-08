@@ -199,7 +199,7 @@ export const mapProjectTaskWithContext = (
         lastInboundAt: task.externalLink.lastInboundAt?.toISOString() ?? null,
         writeMode: task.externalLink.source.writeMode,
         ...(parseLinearBoardConfig(task.externalLink.source.linearBoardConfig) ? {
-          validStateIds: managedStateIds(task.externalLink.source.stateMapping),
+          validStateIds: task.archivedAt ? [] : managedStateIds(task.externalLink.source.stateMapping),
         } : {}),
       }
     : null,
