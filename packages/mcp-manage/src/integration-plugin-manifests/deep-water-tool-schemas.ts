@@ -110,6 +110,7 @@ export const deepWaterToolInputSchemas = {
     pillars,
     settings: editSettings,
     public: { default: false, type: 'boolean' },
+    output_tier: { default: 'full', type: 'string', enum: ['full', 'summary'] },
   }, ['id', 'revision']),
   research_status: plainObject({ id: researchId }, ['id']),
   research_report: plainObject({ id: researchId }, ['id']),

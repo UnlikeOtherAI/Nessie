@@ -15,6 +15,7 @@ const threadId = '11111111-1111-4111-8111-111111111111'
 const reminderId = '22222222-2222-4222-8222-222222222222'
 const agentId = '33333333-3333-4333-8333-333333333333'
 let pending = true
+let rejectNextCancel = true
 const calls: string[] = []
 const client = {
   get: async (path: string) => {
@@ -27,6 +28,10 @@ const client = {
   delete: async (path: string) => {
     calls.push(`DELETE ${path}`)
     if (path !== `/api/threads/${threadId}/reminders/${reminderId}`) throw new Error(`Unexpected DELETE: ${path}`)
+    if (rejectNextCancel) {
+      rejectNextCancel = false
+      throw new Error('Synthetic cancellation refusal')
+    }
     pending = false
     return { cancelled: true }
   },

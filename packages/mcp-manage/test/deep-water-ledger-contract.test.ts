@@ -89,8 +89,9 @@ test('the manifest\'s descriptions are Nessie\'s own: agents are woken, never to
     assert.match(ledger, /research_scope_get/, `${name}: Ledger tells its clients to read the reply`)
   }
   assert.match(description('research_scope_start'), /do not poll/)
-  // A summary is never presented as the full report (N10), in Ledger's words and Nessie's.
-  assert.match(description('research_report'), /report_kind=summary means the full report could not be written/)
+  // The summary is available earlier; the final report remains a separate request.
+  assert.match(description('research_report'), /Choose summary to read the saved research summary as soon as it is ready/)
+  assert.match(description('research_report'), /final_report to read the requested final report once it is ready/)
   assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /report_kind/)
 })
 
