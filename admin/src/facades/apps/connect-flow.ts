@@ -119,6 +119,9 @@ export const CONNECT_STILL_WAITING_MS = 20_000
 /** After this long we stop claiming to be waiting and say the sign-in expired. */
 export const CONNECT_AUTHORIZATION_TIMEOUT_MS = 120_000
 
+export const authorizationLinkIsFresh = (startedAt: number, now: number): boolean =>
+  startedAt > 0 && now >= startedAt && now - startedAt < CONNECT_AUTHORIZATION_TIMEOUT_MS
+
 // ─── State ──────────────────────────────────────────────────────────────────
 
 export type ConnectPhase =
