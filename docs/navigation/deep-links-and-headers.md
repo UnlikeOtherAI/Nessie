@@ -259,3 +259,5 @@ retain the Finder's stage order. The routed selection opens and closes those
 stages; changing the owning space or agent releases them as a sibling route.
 Legacy page intents resolve the entitled ancestor chain before opening the
 reader, so a phone's folder stages are beneath the document from its first render.
+Seeded Knowledge directory pages retain their browser; only the addressed Docs
+owner activates its document stage from the shared selection.
