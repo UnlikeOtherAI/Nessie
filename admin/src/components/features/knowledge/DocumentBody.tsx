@@ -8,7 +8,7 @@ import { PageNotesLayer } from './notes/PageNotesLayer'
 /** Each source format reaches its own parser; Markdown never enters an HTML parser. */
 export const DocumentBody = ({ page, canWrite }: { page: KnowledgePageRecord; canWrite: boolean }) => {
   const version = page.latestVersion
-  if (!version) return null
+  if (!version?.body) return null
   if (isDeepWaterReport(page.metadata) && !isKnowledgeHtml(version.body)) {
     return <ResearchReportReader key={version.id} markdown={version.body} />
   }
