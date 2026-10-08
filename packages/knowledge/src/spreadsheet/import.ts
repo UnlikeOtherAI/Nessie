@@ -176,16 +176,25 @@ export const stageSpreadsheetImport = async (
   })
 
   const workbook = createEmptyWorkbook('Sheet1')
-  await deps.prisma.$transaction((tx) =>
-    writeSpreadsheetHead(tx, {
-      pageId: page.id,
-      organizationId: input.organizationId,
-      workbook,
-      inferenceOrigin: captureSpreadsheetInferenceOrigin({
-        attribution: input.attribution, actor: input.actor, page, seq: 0,
+  try {
+    await deps.prisma.$transaction((tx) =>
+      writeSpreadsheetHead(tx, {
+        pageId: page.id,
+        organizationId: input.organizationId,
+        workbook,
+        inferenceOrigin: captureSpreadsheetInferenceOrigin({
+          attribution: input.attribution, actor: input.actor, page, seq: 0,
+        }),
       }),
-    }),
-  )
+    )
+  } catch (error) {
+    // Admission may refuse this import after the placeholder page was made;
+    // do not leave an openable spreadsheet with no head.
+    await deps.prisma.knowledgePage.update({
+      where: { id: page.id }, data: { deletedAt: new Date() },
+    }).catch(() => undefined)
+    throw error
+  }
 
   // The upload itself is kept beside the page, so "what did I actually send?"
   // has an answer no import decision can take away — and so the worker has
