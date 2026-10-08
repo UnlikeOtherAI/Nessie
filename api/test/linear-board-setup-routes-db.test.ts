@@ -87,4 +87,10 @@ dbTest('managed setup reuses the saved connection and gates discovery and route 
   const revoked = await app.inject({ method: 'GET', url })
   assert.equal(revoked.statusCode, 403, revoked.body)
   assert.equal(reads, priorReads, 'revocation stops the saved credential before provider access')
+  await db.organizationMember.update({ where: { organizationId_userId: {
+    organizationId: org.id, userId: owner.id } }, data: { deactivatedAt: null } })
+  await db.organization.update({ where: { id: org.id }, data: { externalOrgId: randomUUID() } })
+  const missingUoaIdentity = await app.inject({ method: 'GET', url })
+  assert.equal(missingUoaIdentity.statusCode, 403, missingUoaIdentity.body)
+  assert.equal(reads, priorReads, 'a bound UOA organization cannot fall back to native membership')
 })
