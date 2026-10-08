@@ -198,7 +198,7 @@ export const runTicketCommentAddTool = async (
   const receipt = context.ticketPublicationReceipt
   const created = receipt
     ? await publishApprovedTicketComment(context.prisma, receipt, ticketActorFor(context, member), {
-        files: fileServiceFor(context.prisma), encryptionSecret: context.boardSourceEncryptionSecret!,
+        files: fileServiceFor(context.prisma), realtime: context.realtimeTransport ?? undefined, encryptionSecret: context.boardSourceEncryptionSecret!,
         currentBasis: () => ({ basis: [...(context.consumedSources?.list() ?? []),
           ...(context.consumedSources?.organizationWideReads() ?? [])],
           privateSources: context.consumedSources?.privateConversationSources() ?? [] }),

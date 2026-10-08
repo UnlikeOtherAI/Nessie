@@ -40,11 +40,12 @@ const runApprovalSweep = async (
   prisma: PrismaClient,
   lockPool: SweepLockPool,
   fileService?: FileService,
+  realtime?: CardSweepRealtime,
 ): Promise<void> => {
   try {
     await withSweepLock(lockPool, APPROVAL_SWEEP_LOCK, async () => {
       await sweepExpiredApprovals(prisma)
-      if (fileService) await cleanupTicketCommentPublications(prisma, fileService)
+      if (fileService) await cleanupTicketCommentPublications(prisma, fileService, new Date(), realtime?.realtimeHub)
     })
   } catch {
     console.error('[approval-sweep] Failed to sweep expired approvals')
@@ -132,7 +133,7 @@ export const startApiMaintenance = (
   fileService?: FileService,
 ): (() => void) => {
   const approvalInterval = setInterval(() => {
-    void runApprovalSweep(prisma, lockPool, fileService)
+    void runApprovalSweep(prisma, lockPool, fileService, cardRealtime)
   }, 60_000)
   const agentCardInterval = setInterval(() => {
     void runAgentCardSweep(prisma, lockPool, cardRealtime)
