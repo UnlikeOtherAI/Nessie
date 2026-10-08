@@ -51,15 +51,42 @@ byte-identical:
 | `buildMemoryContext` | `9439aaa194d017c41e7c9721d9b372da0cc78558f6e4cc308378f3f5ac9a2693` |
 | `buildMemoryToolsBlock` | `f2a1e411cfa46b7e715db4049c6fcae2c3f556f226bff00b16b0c25d050b7a9c` |
 
-No stable model instruction or prompt text changed. The worker fixture prints the
-measured bytes/code units/token estimate of a representative five-preference
-projection. It also proves canonical receipt deduplication and unchanged learning
-switch state.
+No stable model instruction or prompt text changed. The real worker fixture
+measures one representative preference at **81 UTF-8 bytes / 81 UTF-16 units /
+25 estimated tokens**. Five capped ASCII preferences measure **1,148 bytes /
+1,148 units / 291 estimated tokens**. Both estimates use the existing message
+estimator, including its four-token overhead. The fixture also proves canonical
+receipt deduplication and unchanged learning switch state.
 
 ## Verification status
 
-Candidate source is pushed; Windows fixture/static/browser gates are pending.
-The finite Goal/context prerequisite owns the shared database lane first.
+All finite gates passed on Windows Minis. Runtime source was verified at
+`a18651aff`; later commits only refine fixtures. The exact DB/browser fixture tip
+is `374593594`. No production or paid-provider acceptance is claimed here.
+
+| Gate | Result | Evidence under the own Minis checkout `.evidence/` |
+| --- | --- | --- |
+| Worker rebuild | 32/32 Turbo tasks | `memory-static-final.log` |
+| Touched package lint/typecheck | 80/80 tasks, 75 cached | `memory-static-final.log` |
+| Local-memory selector | Worker 19/19, API 12/12, zero skips; 37/37 tasks | `memory-local-db.log` |
+| Existing Remember protocol | Memory 1/1, worker 10/10, API 23/23, zero skips; 38/38 tasks | `memory-protocol-db.log` |
+| Admin dependency build | 9/9 tasks; no admin production bundle | `memory-browser-prerequisites.log` |
+| Headless actual shared pane | Review, correction and Forget at 1280/390; seven locale assertions; no overflow or browser errors | `memory-browser.log` |
+
+Selector counts include deliberate overlap in the linked Forget tests. They are
+reported per gate, rather than presented as unique cases. The disposable fixture
+database is `nessie_local_memory_test`; all own servers and tests were stopped
+after verification, and its resource lane was released. Ports were 5834/5835.
+
+The own Mac and Minis worktrees contain the same eight final screenshots under
+`.evidence/memory-screenshots/`: `saved`, `correction`, `forget-confirm`, and
+`forgotten`, each at `1280` and `390`. These and the logs must be archived outside
+the disposable worktrees before cleanup. The first empty browser proof diagnosed
+missing compiled `client-core` in the fresh checkout; the canonical admin
+dependency closure was built before the passing rendered run. Earlier API
+fixture assertions were corrected to reflect canonical Agent denial after
+private-home revocation and the fact that leaving a public room does not revoke
+its read access; no authority gate was loosened.
 
 Required commands use this branch's own Minis checkout and dedicated migrated
 database, with `DATABASE_URL` and the hosted test ring exported:
@@ -67,6 +94,9 @@ database, with `DATABASE_URL` and the hosted test ring exported:
 - `turbo run test:local-memory --filter=@nessie/worker --filter=@nessie/api --concurrency=2`
 - `turbo run test:remember-protocol --filter=@nessie/worker --filter=@nessie/api --filter=@nessie/memory --concurrency=2`
 - Build/lint/typecheck of touched packages, including worker rebuild.
+- Fresh checkouts first generate Prisma, build the billing statement protocol,
+  and use `turbo run build --filter=@nessie/admin^... --concurrency=2` for the
+  browser's shared JavaScript exports. The latter omits the admin bundle.
 - `@nessie/admin test:e2e:local-memory`, headless at 390/1280 pixels and locale assertions for all seven languages.
 
 The local-memory selector also runs the existing canonical memory containment,
@@ -77,3 +107,8 @@ outage retry, unknown original authority, shared/background/write-floor recall
 exclusions, stable five-slot projection and canonical recall receipts. Browser
 proof uses the actual shared pane/controller with a bounded API stand-in; it does
 not stand in for the real database authority suite or uncoached production use.
+The production follow-up remains a freshly deployed user's ordinary private
+conversation: confirm spontaneous application of an explicitly saved preference,
+then review/correct/forget it through Memories and confirm a fresh conversation
+does not revive the retired text. These gates do not enable Remember or prove
+remote grant revocation atomicity; its existing release blocks remain separate.
