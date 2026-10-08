@@ -26,6 +26,7 @@ const fixture = async (t: TestContext) => {
   const channel = await prisma.channel.create({ data: {
     label: 'Lifecycle', slug: 'lifecycle', organizationId: org.id, projectId: project.id, teamId: team.id,
   } })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'owner' } })
   const agent = await prisma.agent.create({ data: { name: 'Lifecycle', organizationId: org.id, ownerUserId: user.id,
     projectId: project.id, teamId: team.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
