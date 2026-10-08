@@ -23,6 +23,9 @@ try {
     console.error('Reminder fixture page errors:', errors)
     console.error('Reminder fixture response:', response?.status(), page.url())
     console.error('Reminder fixture HTML:', (await page.content()).slice(0, 1000))
+    console.error('Reminder fixture Vite error:', await page.locator('vite-error-overlay').evaluate(
+      (overlay) => overlay.shadowRoot?.textContent?.slice(0, 1500) ?? '',
+    ))
     console.error('Reminder fixture body:', (await page.locator('body').innerText()).slice(0, 1000))
     throw error
   }
