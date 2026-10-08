@@ -41,7 +41,7 @@ const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), f
 const flowShot = async (name, scrollLabel) => {
   await page.getByText('Saving…', { exact: true }).first().waitFor({ state: 'hidden' })
   await page.getByText('Loading…', { exact: true }).first().waitFor({ state: 'hidden' })
-  if (scrollLabel) await page.getByLabel(scrollLabel, { exact: true }).scrollIntoViewIfNeeded()
+  if (scrollLabel) await page.getByLabel(scrollLabel, { exact: true }).first().scrollIntoViewIfNeeded()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No phone overflow')
   await shot(name + '-phone')
   const desktop = await context.newPage()
@@ -50,7 +50,7 @@ const flowShot = async (name, scrollLabel) => {
   await desktop.goto(page.url())
   await desktop.getByRole('heading', { level: 1 }).waitFor()
   await desktop.getByText('Loading…', { exact: true }).first().waitFor({ state: 'hidden' })
-  if (scrollLabel) await desktop.getByLabel(scrollLabel, { exact: true }).scrollIntoViewIfNeeded()
+  if (scrollLabel) await desktop.getByLabel(scrollLabel, { exact: true }).first().scrollIntoViewIfNeeded()
   await desktop.screenshot({ path: join(artifacts, name + '-desktop.png'), fullPage: true, animations: 'disabled' })
   await desktop.close()
 }
@@ -166,7 +166,7 @@ try {
   await page.getByRole('button', { name: 'Save draft', exact: true }).click()
   await saved
   await flowShot('06-application-documents')
-  await flowShot('06-document-controls', 'Upload Business-register excerpt')
+  await flowShot('06-document-controls', 'Business-register excerpt')
   const firstApplicationPath = new URL(page.url()).searchParams.get('application')
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company Ltd')
