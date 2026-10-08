@@ -80,8 +80,8 @@ it to anyone.” Pending result below.
 The spreadsheet follow-up failed as `5f7642f7-2863-4318-9a78-25223a888bf2`
 before producing an export, with the existing exhausted root allowance. No
 allowance was changed or resumed. This is blocked acceptance, not a pass for
-the repaired XLSX posting path. The one ledger receipt still requires purpose
-classification before describing paid main inference.
+the repaired XLSX posting path. The sole ledger receipt is `jina-embeddings-v3` under
+`worker-model-service`, not a DeepSeek main call.
 
 ## Follow-on progress repair under development
 
@@ -93,3 +93,71 @@ work within one step. Removing the conflicting general counts instruction and
 clarifying clear/preserve semantics reduces description text by 51 UTF-8 bytes.
 The schema adds the null type; no always-present system instruction changes.
 This follow-on is not deployed by PR #1162.
+
+## Local preference review, recall and correction
+
+Through normal Docs → Agents → Market Scout → Memories navigation, production
+now exposes saved Thought `b628baa9-0ce9-438c-8bd1-11c5a10459d8`, its source
+conversation link and Correct/Forget controls with Remember disconnected and
+learning Off. Docs initially reported a spaces-load error; one Retry recovered.
+The agent document tree separately retained a load error while Memories itself
+worked. Neither is counted as an end-to-end Docs pass.
+
+The unchanged original coffee-meeting request was repeated in fresh conversation
+`0f8423f1-b5cc-45d3-97a5-4bc2d16e7e20`, without any preference cue. Run
+`454cb816-7c40-4e4d-9d1a-0038bc2107e2` completed at 14:19:43 UTC with one
+Flash main call and one Flash follow-up review. The actual lexical recall
+receipt injects `b628baa9`. Its answer has three decisions and correct monthly
+per-person costs (£5, £4.17 before unknown maintenance, £6.11). The comparison
+still labels Birch's gap “None” despite unstated replacement cover, so factual
+uncertainty labeling is not perfect. This passes spontaneous preference use,
+not universal memory or learning quality.
+
+The UI correction changed only the synthetic decision limit from three to two.
+It retired the original Thought at 14:20:56 UTC and created active successor
+`3f58bed0-68e3-465f-a68c-762c3b2712ee`. Both the list and detail show the new
+text and “Your saved preference was updated.” Original content is unchanged in
+its retired row. Screenshots `local-memory-live-review-18bb.png` and
+`local-memory-live-corrected-18bb.png` are outside the worktree.
+
+A different fresh task in `c5f8a73a-eec1-4c47-87ef-c17ed0e1d119` used fictional
+printer rental quotes: Ash £60 with service, Beech £45 plus unknown service,
+Cypress £78 with service and next-day replacement; twelve people, print volume
+and contract length unknown. It requested the comparison and decisions for a
+planning meeting without naming the saved rule. Run
+`df03017e-7ff3-44f5-ba7c-2cd6aa319368` completed at 14:22:06 UTC. Its injected
+lexical recall is the exact new Thought, with no old-Thought receipt in that
+bounded run window; its result has two decisions, three comparison rows, and
+preserves Beech's unknown total. This proves corrected preference use across
+tasks; it does not prove compaction, remote Remember or policy promotion.
+
+Forget is prepared on the exact corrected trial preference. The browser's
+irreversible-action confirmation requirement was explained, with screenshot
+`local-memory-live-forget-confirmation.png`, and the user was asked before the
+final click. No forgetting is claimed until approval and verification.
+
+## Fresh saved-document acceptance
+
+An ordinary handover follow-up requested a short status note, remaining work
+first, the review/repair distinction, and a reopenable link. Run
+`5d0afa60-360a-485f-8c0a-4b346e853dd9` completed at 14:23:34 UTC with eight
+Flash main calls and one Flash follow-up review. New document session
+`eb5113d6-8897-44ab-9869-c1367296dcdd` is saved, published, version 1, 1,322
+characters, titled `Morning Handover — Status Note (Fri 9 Oct 2026, 40-room trial).md`
+and names space `21431704-9066-45c7-89f5-8bf50b954bc4`. Null parent is correct
+for its root location. Page `0f037d2f-8df6-44f2-93fe-19331a4899f7` matches the
+card's resolved address. Open document navigated through the query doorway to
+its canonical space/items URL and rendered headings, tables and version 1.
+No Untitled/Not saved state remained. This passes fresh save metadata and native
+reopen, not the sourced-research/report requirement.
+
+The note retained the model's unsupported “not repaired” wording rather than
+unknown repair status. A natural correction requests changing that wording
+in the existing note/checklist while preserving both identities. Result pending.
+Screenshots `handover-live-saved-document-18bb.png` and
+`handover-live-document-reopened-18bb.png` are in the external archive.
+
+The printer conversation received a separate spreadsheet deliverable request:
+quotes and decision summary tabs, pounds, monthly per-person costs for twelve,
+Beech's service still unknown, saved in Documents plus an Excel attachment here.
+This is distinct from the exhausted coffee work; no prior allowance is reset.

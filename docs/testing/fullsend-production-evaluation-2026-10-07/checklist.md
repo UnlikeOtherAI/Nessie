@@ -23,6 +23,11 @@ Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
 
+Follow-on PR #1162 merged as `18bb2f355` and deployed successfully through
+`37789203930`; all four runtime images were independently verified on that tag.
+Live spinner transitions and saved-preference review/correction/recall results
+are in the [post-release acceptance record](post1162-live-acceptance.md).
+
 ### Primary acceptance: the agent chooses how to do the work
 
 The user's priority is spontaneous, useful feature use from ordinary employee
@@ -382,14 +387,18 @@ paid DeepWater job is authorized by this receipt.
 - [x] Explicitly retrieve a preference in a fresh conversation and identify
   the actual saved memory used: Market run `3f2451df` called `memory_search`
   and recalled Thought `b628baa9`, then corrected its answer.
-- [ ] Apply that preference spontaneously in a fresh conversation; initial
-  Market run `9aef5ce1` ignored the three-decision limit and had no recall rows.
+- [x] Apply that preference spontaneously in a fresh conversation. Initial
+  Market run `9aef5ce1` failed; post-release `454cb816` used three decisions,
+  correct arithmetic and an injected recall receipt for Thought `b628baa9`.
 - [ ] Repeat across a verified compaction boundary; retain source and scope.
 - [x] Inspect the memory-review doorway; Market's Memories tab says the service
   is disconnected and does not expose the successfully saved local Thought.
-- [ ] Make the saved preference reachable for review and correction from its
-  owning memory surface; the observed doorway is not a usability pass.
-- [ ] Correct an outdated saved fact and prove later answers use its replacement.
+- [x] Make the saved preference reachable for review and correction from its
+  owning memory surface. Production Docs → Market Scout → Memories exposes it
+  while Remember remains disconnected; the correction saved successfully.
+- [x] Correct an outdated saved preference and prove later answers use its
+  replacement. Thought `3f58bed0` replaced `b628baa9`; a different fresh printer
+  task (`df03017e`) recalled only the replacement and used two decisions.
 - [ ] Remove a synthetic saved preference and verify it is no longer recalled.
 - [ ] Verify private feedback stays inside its intended person/agent/team scope.
 - [ ] Verify workers receive relevant approved guidance without changing the Goal.
