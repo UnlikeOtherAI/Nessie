@@ -69,7 +69,7 @@ try {
   assert.equal(await signIn.getAttribute('rel'), 'noopener noreferrer')
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'oauth-waiting-desktop.png') })
   await page.getByRole('button', { name: 'Close sign-in window' }).click()
-  await page.getByText('Connection cancelled. Nothing was connected.').waitFor()
+  await page.getByRole('alert').getByText(/Connection cancel(l)?ed\. Nothing was connected/).waitFor()
   await signIn.waitFor()
   assert.equal(await page.locator('body').innerText().then((text) => text.includes('fixture-only')), false)
   await page.screenshot({ fullPage: true, path: resolve(evidence, 'oauth-closed-desktop.png') })
