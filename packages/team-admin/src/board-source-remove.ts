@@ -7,14 +7,14 @@ import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 /** Only the verified webhook processor calls this for explicit removals. */
 export const removeInboundItems = async (
   prisma: PrismaClient,
-  source: { id: string; organizationId: string; projectId: string },
+  source: { id: string; organizationId: string; projectId: string; connectionId: string },
   externalIds: readonly string[],
 ): Promise<Set<string>> => {
   if (externalIds.length === 0) return new Set()
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT id FROM projects WHERE id = ${source.projectId}::uuid FOR UPDATE`
     const current = await tx.boardSource.findFirst({
-      where: { id: source.id, organizationId: source.organizationId, projectId: source.projectId },
+      where: { id: source.id, organizationId: source.organizationId, projectId: source.projectId, connectionId: source.connectionId },
       select: { healthState: true, board: { select: { archivedAt: true } } },
     })
     const touched = new Set<string>()
@@ -39,6 +39,7 @@ export const removeInboundItems = async (
       await applyTicketWorkAssignment(tx, { taskId: link.taskId, assigneeAgentId: null, by: `source:${source.id}` })
       await tx.taskExternalLink.update({ where: { id: link.id }, data: {
         remoteDeletedAt: next.archivedAt, localAgentAssignment: false,
+        inboundFingerprint: null, outboundFingerprint: null,
       } })
       await recordInboundItemEvents(tx, {
         source, taskId: link.taskId, boardId: previous.boardId, previous, next, remoteStateId: link.remoteStateId ?? '',
