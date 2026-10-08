@@ -3,8 +3,11 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey } from '@nessie/schemas'
 import { assignProjectTask, resolveTicketChangedTrigger } from '@nessie/team-admin'
-import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
-import { runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
+import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
+import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
+import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
+import { ticketEpicLines } from '../../src/run/pa-tools/ticket-hierarchy-lines.js'
+import { resolveTicketMember } from '../../src/run/pa-tools/ticket-member.js'
 import { runTicketCommentAddTool } from '../../src/run/pa-tools/ticket-comments.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, newTask, seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -47,7 +50,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   })))
   await prisma.agentTrigger.update({ where: { id: s.triggerId }, data: resolved })
   const task = await newTask(prisma, s, { detail: 'Project-owned ticket details.' })
-  await newTask(prisma, s, { title: 'Unrelated ticket' })
+  const unrelated = await newTask(prisma, s, { title: 'Unrelated ticket' })
   const assignment = await assignProjectTask(prisma, { taskId: task.id, organizationId: s.organizationId,
     actorContext: s.actorContext, assigneeAgentId: s.agentId, origin: { kind: 'session' } })
   assert.ok(!('error' in assignment))
@@ -56,6 +59,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   const thread = await prisma.thread.findUniqueOrThrow({ where: { id: work.threadId } })
   assert.equal(thread.channelId, channel.id)
+  assert.equal(thread.title, 'Private ticket work')
   assert.equal(run.principalUserId, null)
   const basis = await prisma.messageBasisScope.findMany({ where: { messageId: run.triggerMessageId! } })
   assert.ok(basis.some(row => row.scopeType === 'project' && row.scopeId === s.projectId))
@@ -67,6 +71,19 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   context.actorContext.actionContext.projectId = s.projectId
   assert.match((await runTicketListTool(context, {})).outputPreview, /Tickets \(1\)/)
   assert.match((await runTicketReadTool(context, { ticketId: task.id })).outputPreview, /Project-owned ticket details/)
+  const epicType = await prisma.taskType.create({ data: { organizationId: s.organizationId,
+    projectId: s.projectId, boardId: s.boardId, name: 'Epic', normalizedName: 'epic', role: 'epic', position: 0 } })
+  await prisma.task.update({ where: { id: task.id }, data: { typeId: epicType.id } })
+  await prisma.task.update({ where: { id: unrelated.id }, data: { parentTaskId: task.id } })
+  const epicRead = await runTicketReadTool(context, { ticketId: task.id })
+  assert.ok(!epicRead.outputPreview.includes(unrelated.title!))
+  assert.ok(!epicRead.outputPreview.includes(unrelated.id))
+  await assert.rejects(runTicketSearchTool(context, { text: 'Unrelated' }))
+  assert.deepEqual(await ticketEpicLines(context, await resolveTicketMember(context), task), [])
+  const otherBoard = await prisma.board.create({ data: { projectId: s.projectId, organizationId: s.organizationId,
+    name: 'Unrelated board', position: 1 } })
+  const boardRead = await runTicketBoardReadTool(context, {})
+  assert.ok(!boardRead.outputPreview.includes(otherBoard.id))
   context.consumedSources?.add({ scopeType: 'agent', scopeId: s.agentId })
   await assert.rejects(runTicketCommentAddTool(context, { ticketId: task.id, body: 'Private process text' }))
   assert.equal(await prisma.taskComment.count({ where: { taskId: task.id } }), 0)
@@ -76,4 +93,7 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   await prisma.projectMember.deleteMany({ where: { projectId: s.projectId, userId: s.editorId } })
   assert.equal(await resolvePrivateTicketWorkAuthority(prisma, authorityInput), null)
   await assert.rejects(runTicketReadTool(context, { ticketId: task.id }))
+  const viewer = await resolveDisclosureViewer(prisma, s.organizationId, s.editorId, { teamId: s.teamId })
+  assert.equal(viewerSatisfiesBasis(basis.map(row => ({ scopeId: row.scopeId, scopeType: row.scopeType })), viewer), false)
+
 })
