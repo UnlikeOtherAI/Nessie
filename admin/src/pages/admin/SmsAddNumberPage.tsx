@@ -31,8 +31,8 @@ export const SmsAddNumberPage = () => {
           </a>
         </>}
       </Section>
-      {selected && !blocked && <SmsQuery query={directory}>{() => directory.data && <NumberBusinessChoice
-        key={country} country={country} businesses={directory.data.businesses} applications={directory.data.applications} />}
+      {selected && !blocked && <SmsQuery query={directory}>{() => directory.data && <NumberBusinessChoice key={country}
+        country={country} businesses={directory.data.businesses} applications={directory.data.applications} />}
       </SmsQuery>}
     </>}</SmsQuery>}
   </SmsPage>
