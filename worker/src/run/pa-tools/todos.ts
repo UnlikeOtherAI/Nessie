@@ -95,9 +95,11 @@ const assertPrivateTodoTextSources = (
   context: BuiltinToolRuntimeContext,
   scope: ReturnType<typeof todoScopeForTool>,
 ): void => {
-  if (scope.principalUserId && !canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) {
+  if (canSaveAgentTodoTemplate(context.consumedSources, scope, context.channel.id)) return
+  if (scope.principalUserId) {
     throw new Error('Private checklist text can use only your own checklist and home conversation material.')
   }
+  throw new Error('This checklist would save restricted material to a shared team record.')
 }
 
 const PROPOSAL_RESTRICTED_MESSAGE =
