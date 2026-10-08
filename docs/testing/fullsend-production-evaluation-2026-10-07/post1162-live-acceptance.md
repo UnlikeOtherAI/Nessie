@@ -254,3 +254,30 @@ the entire checklist instructions above its card. Root added a 78-byte deferred
 To-dos guide sentence explaining automatic cards and limiting surrounding prose;
 no stable system context was expanded. The explicit Goal dynamic instruction is
 133 UTF-8 bytes / 21 words, outside the cached stable anchor.
+
+### Native template attempts remain blocked
+
+Saturday's follow-up asked to save the five checks in the team's reusable
+checklist library without changing Saturday's instance. Run
+`f1e84208-2b95-47a0-babd-cf96538ad514` first refused shared template publication
+because its context contained restricted sources. Subsequent document listing
+ended with “An admitted document version was revoked”. Read-only diagnosis
+found two unchanged legacy versions with null source hashes: the list projection
+removed their bodies before the worker calculated an integrity receipt. The
+next authorization boundary compared that empty-preview hash with the actual
+body. A repair is in progress; no revocation or disclosure guard is bypassed.
+
+A separate fresh conversation `04a36944-2079-4298-a527-1a3f188b1f80` supplied
+only five fictional checks and requested “FullSend trial — Daily duty manager
+checks” in the team's checklist library, ready for manager review. Run
+`e023aa1c-0b29-4d1b-b625-60b09aa909ab` completed at 15:35:05 UTC with eleven
+actual Flash main calls, two Flash review calls and three embedding calls.
+It discovered `todo_template_propose` without operation names in the prompt,
+but the operation returned the same restricted-material refusal before any
+knowledge read. No template was saved. Instead it composed private document
+`ea5deac8-bbb0-4fa3-870a-f715e97d7992`, session
+`91af10e3-81e9-4b7c-a052-787a2733e075`, version 1, with all five checks unticked.
+The rendered response honestly distinguished that document from the requested
+shared template, but incorrectly suggested another fresh chat as recovery.
+Screenshot `clean-template-refusal-18bb.png` is in the external archive. This
+passes operation discovery only; shared template creation/reuse remains failed.
