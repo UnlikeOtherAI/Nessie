@@ -51,7 +51,7 @@ for (const change of ['rehome', 'reconfigure', 'remove_source'] as const) {
           fallback: { ...config.fallback, name: 'Uncategorized' }, projectIds: null,
           projectRoutes: next.projectRoutes.map(route => ({ ...route, name: 'Sales' })) },
         description: { states: [{ id: 'todo', name: 'Todo', suggestedCategory: 'todo' }], fields: [], members: [],
-          projects: [{ id: config.projectRoutes[0]!.externalProjectId, name: 'Dev', archived: false }] },
+          projects: [{ id: config.projectRoutes[0]!.externalProjectId, name: 'Dev', state: 'started', archived: false }] },
         refreshAuthority: async () => ({ viewer, liveUserIds: new Set([s.user.id]) }) })
     } else assert.deepEqual(await deleteBoardSource(s.prisma, source.projectId, source.id), { ok: true })
     if (change !== 'remove_source') {
