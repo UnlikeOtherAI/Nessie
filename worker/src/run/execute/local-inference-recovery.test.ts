@@ -35,6 +35,9 @@ const fixture = () => {
     state: string; encryptedResult: Uint8Array;
   } | null = null
   const prisma = {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> => fn(prisma),
+    $queryRaw: async () => [],
+    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0 }) },
     localInferenceHost: { findFirst: async () => ({
       id: binding.hostId, custodianUserId: state.ownerUserId, connectionEpoch: state.epoch,
@@ -55,13 +58,18 @@ const fixture = () => {
     projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
     localInferenceFrame: { findFirst: async () => null },
     localInferenceAttempt: {
+      findFirst: async () => attempt,
       findUnique: async () => attempt,
       findMany: async () => attempt ? [attempt] : [],
       create: async ({ data }: { data: NonNullable<typeof attempt> }) => {
         state.creates += 1
         attempt = { ...data, state: 'completed', encryptedResult: sealLocalInferenceAttempt(keyRing, result) }
       },
-      updateMany: async () => { state.expired += 1; return { count: 1 } },
+      updateMany: async ({ data }: { data: Partial<NonNullable<typeof attempt>> }) => {
+        state.expired += 1
+        if (attempt) Object.assign(attempt, data)
+        return { count: 1 }
+      },
     },
   }
   const context = {
