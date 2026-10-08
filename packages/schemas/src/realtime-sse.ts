@@ -137,13 +137,13 @@ export type SseEventMap = {
   'stream.document.target':
     | { restricted: true; runId: RunId; sessionId: string }
     | {
-    runId: RunId
-    sessionId: string
-    spaceId: string
-    spaceName?: string
-    parentPageId?: string
-    parentTitle?: string
-  }
+        runId: RunId
+        sessionId: string
+        spaceId: string
+        spaceName?: string
+        parentPageId?: string
+        parentTitle?: string
+      }
   // An edit begins: `removeLength` code units at `offset` are being replaced,
   // and the write cursor moves there. Sent before the replacement text streams,
   // so a viewer can move to the edit site before there is anything to show. A
