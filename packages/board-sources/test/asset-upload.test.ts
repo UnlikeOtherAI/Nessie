@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { sourceUploadAsset, type SourceAssetUploadInput } from '../src/asset-upload.js'
+import { privateAssetUploadHeaders, sourceUploadAsset, type SourceAssetUploadInput } from '../src/asset-upload.js'
 
 const input = (): SourceAssetUploadInput => ({
   url: 'https://uploads.linear.app/workspace/image?signature=private-signature',
@@ -67,6 +67,10 @@ test('unsafe URLs and credential/public ACL headers fail before DNS resolution',
     { headers: { 'content-type': 'image/png', Authorization: 'private-api-token' } },
     { headers: { 'content-type': 'image/png', cookie: 'secret' } },
     { headers: { 'content-type': 'image/png', 'x-amz-acl': 'public-read' } },
+    { headers: { 'content-type': 'image/png', 'X-Goog-Acl': 'public-read' } },
+    { headers: { 'content-type': 'image/png', 'x-goog-acl': 'authenticated-read' } },
+    { headers: { 'content-type': 'image/png', 'x-amz-grant-read': 'uri="AllUsers"' } },
+    { headers: { 'content-type': 'image/png', 'x-amz-grant-full-control': 'id="other"' } },
   ]) {
     let resolutions = 0
     await assert.rejects(sourceUploadAsset({ ...input(), ...changed }, {
@@ -75,6 +79,20 @@ test('unsafe URLs and credential/public ACL headers fail before DNS resolution',
     }))
     assert.equal(resolutions, 0)
   }
+})
+
+test('canonical header preparation preserves private signed Google and Amazon fields verbatim', () => {
+  const entries = [
+    { key: 'X-Goog-Acl', value: 'private' },
+    { key: 'x-amz-acl', value: 'bucket-owner-full-control' },
+    { key: 'x-goog-content-length-range', value: '0,4194304' },
+    { key: 'Content-Type', value: 'image/png' },
+  ]
+  const prepared = privateAssetUploadHeaders(entries, 'image/png')
+  for (const header of entries) assert.equal(prepared[header.key], header.value)
+  assert.throws(() => privateAssetUploadHeaders([
+    { key: 'X-Goog-Acl', value: 'private' }, { key: 'x-goog-acl', value: 'public-read' },
+  ], 'image/png'))
 })
 
 test('deadline covers stalled DNS as well as the response without exposing signed URL', async (t) => {
