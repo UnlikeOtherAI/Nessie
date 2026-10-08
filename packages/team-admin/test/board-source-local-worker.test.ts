@@ -298,3 +298,19 @@ runDatabaseTest('explicit source removal is scoped and idempotently archives tic
   assert.equal(ended.status, 'cancelled')
   assert.equal(ended.endedReason, 'left_flow')
 })
+
+runDatabaseTest('a provider handoff revokes local work even when its new state is unmapped', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(() => cleanup(prisma, s).then(() => prisma.$disconnect()))
+  const { taskId, ctx } = await mirror(prisma, s)
+  await assignWorker(prisma, s, taskId)
+  const work = await startWork(prisma, s, taskId)
+  const outcome = await applyInboundItem(prisma, ctx, item({
+    stateId: 'unknown-state', assignee: { externalUserId: 'next-owner', displayName: 'Next owner' },
+  }))
+  assert.equal(outcome.applied, 'unmapped_state')
+  assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).status, 'cancelled')
+  assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeAgentId, null)
+  assert.equal((await prisma.taskExternalLink.findUniqueOrThrow({ where: { taskId } })).localAgentAssignment, false)
+})

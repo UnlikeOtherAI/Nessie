@@ -257,16 +257,6 @@ export const applyInboundItem = async (
       }
     }
 
-    const stateRow = source.stateMapping.find(
-      (entry) => entry.externalStateId === item.stateId,
-    )
-    const category = item.archived ? 'archived' : stateRow?.category ?? null
-    if (category === null) {
-      // Nothing guesses what an unmapped state means. The source says so, and a
-      // person maps it — docs/standards/capability-health-alerts.md.
-      return { applied: 'unmapped_state', stateName: item.stateName || item.stateId }
-    }
-
     // A link row that names nobody — a person left them unmapped, or an email
     // match found no account — is the same as no link at all here: the card
     // must still show who the provider says is on it.
@@ -274,6 +264,38 @@ export const applyInboundItem = async (
       ? source.identityByExternalUserId.get(item.assignee.externalUserId) ?? null
       : null
     const identity = linked?.userId || linked?.agentId ? linked : null
+
+    const stateRow = source.stateMapping.find(
+      (entry) => entry.externalStateId === item.stateId,
+    )
+    const category = item.archived ? 'archived' : stateRow?.category ?? null
+    if (category === null) {
+      // Unknown status mapping cannot preserve revoked local work after a
+      // real provider handoff. Its status stays put, but its worker ends now.
+      if (existing?.localAgentAssignment
+        && existing.remoteAssigneeExternalId !== (item.assignee?.externalUserId ?? null)) {
+        const previous = await tx.task.findUniqueOrThrow({
+          where: { id: existing.taskId },
+          select: { status: true, archivedAt: true, assigneeUserId: true, assigneeAgentId: true, boardId: true, detail: true },
+        })
+        const next = { ...previous, assigneeUserId: identity?.userId ?? null, assigneeAgentId: identity?.agentId ?? null }
+        await tx.task.update({ where: { id: existing.taskId }, data: {
+          assigneeUserId: next.assigneeUserId, assigneeAgentId: next.assigneeAgentId,
+        } })
+        await tx.taskExternalLink.update({ where: { id: existing.id }, data: {
+          localAgentAssignment: false, remoteAssigneeExternalId: item.assignee?.externalUserId ?? null,
+          remoteAssigneeDisplay: identity ? null : item.assignee?.displayName ?? null,
+        } })
+        await applyTicketWorkAssignment(tx, { taskId: existing.taskId, assigneeAgentId: null, by: `source:${source.id}` })
+        await recordInboundItemEvents(tx, {
+          source, taskId: existing.taskId, boardId: previous.boardId, previous, next, remoteStateId: item.stateId,
+        })
+      }
+      // Nothing guesses what an unmapped state means. The source says so, and a
+      // person maps it — docs/standards/capability-health-alerts.md.
+      return { applied: 'unmapped_state', stateName: item.stateName || item.stateId }
+    }
+
     const { taskData, fieldValues, labels } = applyFieldMappings(item, source.fieldMappings)
     let status = statusForItem(category, identity !== null)
 
