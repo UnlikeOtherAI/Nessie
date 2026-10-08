@@ -333,6 +333,21 @@
     "teamAfterPurchase": "Nach dem Hinzufügen der Nummer wählen Sie das Team, das die SMS bezahlt. SMS werden mit dem Prepaid-Guthaben dieses Teams bezahlt."
   },
   "prepaid": {
-    "agentConsent": "Mit dem Speichern erlauben Sie diesem Agenten, das Prepaid-Guthaben des Teams für ausgehende SMS von dieser Nummer zu verwenden."
+    "agentConsent": "Mit dem Speichern erlauben Sie diesem Agenten, das Prepaid-Guthaben des Teams für ausgehende SMS von dieser Nummer zu verwenden.",
+    "title": "Prepaid-SMS",
+    "explanation": "SMS werden mit dem Prepaid-Guthaben von {{team}} bezahlt. Für den Versand muss ausreichend Guthaben verfügbar sein.",
+    "reserved": "Reserviertes Guthaben: {{credits}}",
+    "additionalCredits": "Zusätzliches Guthaben für eingehende SMS",
+    "reserveHelp": "Reservieren Sie vorhandenes Team-Guthaben für eingehende SMS auf dieser Nummer.",
+    "reserve": "Guthaben reservieren",
+    "saved": "Das Guthaben wurde reserviert.",
+    "agentActive": "Der zuständige Agent darf Prepaid-Guthaben für ausgehende SMS verwenden.",
+    "agentUnavailable": "Speichern Sie die Agentenzuweisung, um die Bezahlung ausgehender SMS zu erlauben.",
+    "incoming": {
+      "active": "Eingehende SMS verwenden das für diese Nummer reservierte Guthaben.",
+      "retired": "Die Finanzierung eingehender SMS für diese Zuweisung wurde beendet.",
+      "reconciliation": "Eingehende Gebühren werden geprüft. Das Guthaben bleibt bis zur Bestätigung reserviert.",
+      "unavailable": "Die Finanzierung eingehender SMS ist nicht bestätigt. Prüfen Sie den Status, bevor Sie weiteres Guthaben reservieren."
+    }
   }
 }

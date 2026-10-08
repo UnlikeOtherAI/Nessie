@@ -12,6 +12,7 @@ import { useAgents } from '../../../facades/agents/hooks'
 import { useSmsAction, useSmsDirectory, useSmsAgentCandidates } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
+import { TeamNumberPrepaid } from './TeamNumberPrepaid'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -89,5 +90,6 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" disabled
           checked={number.automaticReplies} />{t('automaticReplies')}</label>
       </Section>}
+    {number.canManage && number.teamId && <TeamNumberPrepaid key={number.id + '-prepaid'} number={number} />}
   </>}</SmsQuery>
 }

@@ -333,6 +333,21 @@
     "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu."
   },
   "prepaid": {
-    "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla."
+    "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla.",
+    "title": "Předplacené zprávy",
+    "explanation": "Zprávy se hradí z předplacených kreditů týmu {{team}}. Odesílání vyžaduje dostatek dostupných kreditů.",
+    "reserved": "Vyhrazené kredity: {{credits}}",
+    "additionalCredits": "Další kredity pro příchozí zprávy",
+    "reserveHelp": "Vyhraďte stávající kredity týmu pro příchozí zprávy na tomto čísle.",
+    "reserve": "Vyhradit kredity",
+    "saved": "Kredity byly vyhrazeny.",
+    "agentActive": "Odpovědný agent smí používat předplacené kredity pro odchozí zprávy.",
+    "agentUnavailable": "Uložte přiřazení agenta, abyste povolili úhradu odchozích zpráv.",
+    "incoming": {
+      "active": "Příchozí zprávy čerpají kredity vyhrazené pro toto číslo.",
+      "retired": "Financování příchozích zpráv pro toto přiřazení skončilo.",
+      "reconciliation": "Ověřujeme poplatky za příchozí zprávy. Kredity zůstávají vyhrazené do potvrzení poplatků.",
+      "unavailable": "Financování příchozích zpráv nebylo potvrzeno. Před vyhrazením dalších kreditů zkontrolujte stav."
+    }
   }
 }
