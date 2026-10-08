@@ -127,8 +127,6 @@ export const useKnowledgeMutations = ({
     publishPageMutation,
     readEditor,
     setEditor,
-    setOpenPageId,
-    setPagePath,
     updatePageMutation,
   ])
 

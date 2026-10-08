@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { knowledgeDocumentPath, readKnowledgeDocumentPath } from '../src/navigation/knowledge-document-path'
+import { isKnowledgeAncestorPath, knowledgeDocumentPath, readKnowledgeDocumentPath } from '../src/navigation/knowledge-document-path'
 import { surfaceScreen } from '../src/navigation/surface-lookup'
 
 test('folder ancestry and a document are retained in a reloadable address', () => {
@@ -26,4 +26,12 @@ test('ids are escaped and malformed URLs do not throw', () => {
   assert.deepEqual(readKnowledgeDocumentPath(knowledgeDocumentPath('/knowledge-base', 's', ['a b'])), ['a b'])
   assert.equal(readKnowledgeDocumentPath('/knowledge-base/spaces/s'), null)
   assert.equal(readKnowledgeDocumentPath('/knowledge-base/spaces/s/items/%E0%A4%A'), null)
+})
+
+test('Back to an ancestor replaces while forward and sibling browsing push', () => {
+  assert.equal(isKnowledgeAncestorPath(['folder', 'report'], ['folder']), true)
+  assert.equal(isKnowledgeAncestorPath(['folder'], []), true)
+  assert.equal(isKnowledgeAncestorPath(['folder'], ['folder', 'report']), false)
+  assert.equal(isKnowledgeAncestorPath(['folder', 'report'], ['other']), false)
+  assert.equal(isKnowledgeAncestorPath(['folder'], ['folder']), false)
 })
