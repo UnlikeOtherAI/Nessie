@@ -103,3 +103,13 @@ is localized to monetary actions; inventory and legal management remain usable.
 The worker consumes persisted receipt jobs with the existing Clients wake path.
 Deployment configuration and UI reachability documentation will be updated with
 final wired evidence; this checkpoint is not complete delivery.
+
+Minis gate at8fab1b699: PASS, team-admin typecheck and11 SMS adapter/regulatory
+assertions,0 skipped;500 migrations applied to dedicated database. Later domain
+race fixtures, registered API/worker and routing setup require the next gate.
+
+Reallocation now clears routing readiness and leaves the new endpoint read-only.
+Routing configuration persists its claim before creating the per-number service,
+sets the immutable allocation webhook URL, and activates only after reading exact
+number callback routing, same-account service membership/settings and current legal
+approval. Uncertain service creation never silently creates a second service.

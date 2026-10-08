@@ -50,3 +50,27 @@ export const smsUpdateService = async (context: SmsProviderContext, serviceSid: 
       ValidityPeriod: String(z.number().int().min(1).max(36_000).parse(input.validityPeriod)) },
   })
 }
+
+const Service = z.object({ sid: smsSid('MG'), account_sid: smsSid('AC'), friendly_name: z.string(),
+  use_inbound_webhook_on_number: z.boolean(), smart_encoding: z.boolean(), validity_period: z.number().int() })
+export const smsFindMessagingService = async (context: SmsProviderContext, marker: string) => {
+  const result = z.object({ services: z.array(Service), meta: z.object({ next_page_url: z.string().nullable() }) })
+    .parse(await smsProviderRequest(context, 'messaging', '/v1/Services?PageSize=100'))
+  if (result.meta.next_page_url) throw new SmsProviderError('SERVICES_INCOMPLETE')
+  return result.services.filter((item) => item.account_sid === context.config.accountSid && item.friendly_name === marker)
+}
+export const smsReadServiceMembership = async (context: SmsProviderContext, serviceSid: string, numberSid: string) => {
+  const value = z.object({ sid: smsSid('PN'), service_sid: smsSid('MG'), account_sid: smsSid('AC'), phone_number: SmsE164 })
+    .parse(await smsProviderRequest(context, 'messaging',
+      `/v1/Services/${smsSid('MG').parse(serviceSid)}/PhoneNumbers/${smsSid('PN').parse(numberSid)}`))
+  if (value.sid !== numberSid || value.service_sid !== serviceSid || value.account_sid !== context.config.accountSid) {
+    throw new SmsProviderError('RECEIPT_MISMATCH')
+  }
+  return value
+}
+
+export const smsReadMessagingService = async (context: SmsProviderContext, sid: string) => {
+  const result = Service.parse(await smsProviderRequest(context, 'messaging', `/v1/Services/${smsSid('MG').parse(sid)}`))
+  if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError('RECEIPT_MISMATCH')
+  return result
+}

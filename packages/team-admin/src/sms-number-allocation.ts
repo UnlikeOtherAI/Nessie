@@ -13,6 +13,8 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
   const number = await ownSmsNumber(tx, actor, input.numberId)
   if (number.revision !== input.revision) throw new SmsDomainError('REVISION_CHANGED')
   if (['released', 'suspended', 'unacquired'].includes(number.status)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  if (await tx.smsOperation.count({ where: { numberId: number.id, kind: 'routing',
+    state: { in: ['dispatching', 'uncertain'] } } })) throw new SmsDomainError('ROUTING_PENDING')
   const allocation = await tx.smsAllocation.findFirst({
     where: { numberId: number.id, endedAt: null }, include: { endpoint: true },
   })
@@ -27,7 +29,7 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
       // Each allocation owns its endpoint; number routing resolves the current allocation independently.
       externalAccountId: `${number.accountSid}:${number.providerSid}:${number.revision + 1}`,
       address: number.number, label: input.name,
-      status: number.status === 'active' && number.routingReady && number.registrationReady ? 'active' : 'read_only',
+      status: 'read_only',
     } })
     await tx.smsAllocation.create({ data: { numberId: number.id, endpointId: endpoint.id } })
   } else if (allocation && !changedTeam) {
@@ -35,6 +37,7 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
   }
   const updated = await tx.smsNumber.update({ where: { id: number.id }, data: {
     name: input.name, description: input.description, revision: { increment: 1 },
+    ...(changedTeam ? { routingReady: false, status: 'setup' } : {}),
   } })
   await smsAudit(tx, actor, changedTeam ? 'number.allocate' : 'number.edit', number.id)
   return updated
