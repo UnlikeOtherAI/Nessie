@@ -33,10 +33,14 @@ export const smsCreateEndUser = async (context: SmsProviderContext, input: {
   method: 'POST', fields: { FriendlyName: input.name, Type: 'business', Attributes: JSON.stringify(input.attributes) },
 })).sid
 
-export const smsDocumentTypes = async (context: SmsProviderContext) =>
-  z.object({ supporting_document_types: z.array(attributes) }).parse(
+export const smsDocumentTypes = async (context: SmsProviderContext) => {
+  const response = z.object({ supporting_document_types: z.array(attributes),
+    meta: z.object({ next_page_url: z.string().nullable() }) }).parse(
     await smsProviderRequest(context, 'numbers', `${root}/SupportingDocumentTypes?PageSize=100`),
-  ).supporting_document_types
+  )
+  if (response.meta.next_page_url) throw new SmsProviderError('DOCUMENT_TYPES_INCOMPLETE')
+  return response.supporting_document_types
+}
 
 export const smsCreateDocument = async (context: SmsProviderContext, input: {
   name: string; type: string; attributes: Record<string, unknown>; file: Blob; fileName: string

@@ -6,10 +6,11 @@ import { SmsFinalQuoteSchema } from './sms-provider-pricing.js'
 import { SmsE164, SmsProviderError } from './sms-provider-request.js'
 import { smsAcquireNumber, smsMobileInventory, smsFindOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
+import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
 
 const Input = z.object({ applicationId: z.string().uuid(), number: SmsE164,
   name: z.string().trim().min(1).max(120), description: z.string().max(1000),
-  quoteId: z.string().min(1), idempotencyKey: z.string().uuid() }).strict()
+  quoteId: z.string().min(1), addressId: z.string().uuid().nullable(), idempotencyKey: z.string().uuid() }).strict()
 export type SmsPurchaseInput = z.infer<typeof Input>
 
 const requireEligible = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
@@ -47,18 +48,41 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
     || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
   const available = await smsMobileInventory(deps.provider, application.country)
-  if (!available.some((item) => item.number === input.number)) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  const selected = available.find((item) => item.number === input.number)
+  if (!selected) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  let addressSid: string | null = null
+  if (selected.addressRequirements !== 'none') {
+    const address = input.addressId ? await deps.prisma.smsAddress.findFirst({ where: {
+      id: input.addressId, businessId: application.businessId, accountSid: deps.provider.config.accountSid, state: 'ready',
+    } }) : null
+    if (!address?.providerSid) throw new SmsDomainError('ADDRESS_REQUIRED')
+    if ((selected.addressRequirements === 'local' && address.country !== application.country)
+      || (selected.addressRequirements === 'foreign' && address.country === application.country)) {
+      throw new SmsDomainError('ADDRESS_COUNTRY_MISMATCH')
+    }
+    const actual = await smsReadAddress(deps.provider, address.providerSid)
+    const details = SmsLegalAddress.parse(address.details)
+    if (actual.iso_country !== details.country || actual.customer_name !== details.customerName
+      || actual.street !== details.street || actual.city !== details.city || actual.region !== details.region
+      || actual.postal_code !== details.postalCode) throw new SmsDomainError('ADDRESS_CHANGED')
+    addressSid = address.providerSid
+  }
   const operation = await deps.prisma.$transaction(async (tx) => {
     await requireSmsAdmin(tx, actor)
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
     const existing = await tx.smsOperation.findUnique({
       where: { organizationId_key: { organizationId: actor.organizationId, key: input.idempotencyKey } },
     })
-    if (existing) return { ...existing, execute: false }
+    if (existing) {
+      if (existing.kind !== 'acquire' || stableStringify(existing.input) !== stableStringify(input)) {
+        throw new SmsDomainError('OPERATION_KEY_REUSED')
+      }
+      return { ...existing, execute: false }
+    }
     const current = await ownSmsApplication(tx, actor, input.applicationId)
     if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
     const inUse = await tx.smsNumber.findFirst({ where: {
-      accountSid: deps.provider.config.accountSid, number: input.number, status: { not: 'released' },
+      accountSid: deps.provider.config.accountSid, number: input.number, status: { notIn: ['released', 'unacquired'] },
     } })
     if (inUse) throw new SmsDomainError('NUMBER_UNAVAILABLE')
     const number = await tx.smsNumber.create({ data: {
@@ -76,7 +100,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   if (!operation.execute) return { id: operation.numberId, state: operation.state }
   try {
     const result = await smsAcquireNumber(deps.provider, { number: input.number, operationId: operation.id,
-      bundleSid: application.bundleSid, inboundUrl: deps.publicInboundUrl })
+      bundleSid: application.bundleSid, addressSid, inboundUrl: deps.publicInboundUrl })
     await deps.prisma.$transaction(async (tx) => {
       await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: result.sid } })
       await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
@@ -88,6 +112,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     await deps.prisma.smsOperation.update({ where: { id: operation.id }, data: {
       state: uncertain ? 'uncertain' : 'failed', errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
     } })
+    if (!uncertain) await deps.prisma.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } })
     throw new SmsDomainError(uncertain ? 'ACQUISITION_UNCERTAIN' : 'ACQUISITION_REFUSED')
   }
 }

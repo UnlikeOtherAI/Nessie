@@ -47,3 +47,21 @@ inventory, uncertain mutations, sanitized errors and exact-URL/all-fields
 callback authentication. No real financial, document or messaging operation is
 authorized or executed by these fixtures. Domain integration and rendered
 journeys require their own recorded evidence before delivery is complete.
+
+## Lifecycle and address boundary
+
+The Mobile response uses documented lowercase `capabilities.sms` and exposes
+`address_requirements` separately from bundle approval. Structured address creation,
+read and uncertain-operation reconciliation follow the [Address API](https://www.twilio.com/docs/usage/api/address).
+Addresses belong to the same legal business as acquisition, with `none/any/local/foreign`
+checked independently. Automatic address correction is disabled; validation errors
+require an explicit corrected submission. An AddressSid is not supporting-document
+approval and never replaces regulatory evaluation.
+
+Acquisition and release persist their dispatch claim before provider effects.
+Malformed successful responses are uncertain. Failed acquisition does not retain a
+live E164 reservation; release reconciliation reads the exact persisted NumberSid.
+Callback intake requires an immutable allocation id for inbound events, including
+delayed first deliveries, and the persisted send key for status callbacks. Static
+unscoped inbound callbacks are refused. Allocation routing configuration must
+establish that URL before readiness can become active.
