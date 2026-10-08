@@ -41,14 +41,9 @@ try {
       await reader.getByRole('heading', { name: 'Key takeaways' }).waitFor()
       await reader.getByRole('cell', { name: 'Equipment room' }).waitFor()
       assert.equal(await reader.getByRole('button', { name: 'Source 99' }).count(), 0)
-      console.log('citation boxes', await reader.getByRole('button', { name: 'Source 12', exact: true }).evaluateAll((buttons) => buttons.map((button) => ({
-        rect: button.getBoundingClientRect().toJSON(), display: getComputedStyle(button).display,
-        height: getComputedStyle(button).height, lineHeight: getComputedStyle(button).lineHeight,
-        parents: Array.from((function* () { let parent = button.parentElement; while (parent) { yield parent; parent = parent.parentElement } })())
-          .filter((parent) => parent.getBoundingClientRect().height === 0 || getComputedStyle(parent).visibility !== 'visible')
-          .map((parent) => ({ tag: parent.tagName, cls: parent.className, visibility: getComputedStyle(parent).visibility })),
-      }))))
-      await reader.getByRole('button', { name: 'Source 12', exact: true }).first().click()
+      const citation = reader.getByRole('button', { name: 'Source 12', exact: true }).first()
+      assert.ok((await citation.boundingBox())?.height > 0, 'Citation button has a real interaction box')
+      await citation.click()
       const sources = width < 1024 ? page.getByRole('dialog', { name: 'Sources' }) : reader.getByRole('complementary', { name: 'Sources' })
       await sources.getByRole('link', { name: 'https://example.com/laundry', exact: true }).waitFor()
       await page.screenshot({ path: resolve(artifacts, `report-sources-${width}.png`), fullPage: true })
