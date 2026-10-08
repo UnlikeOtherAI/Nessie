@@ -200,6 +200,23 @@ export const registerCreateThreadMessageRoute = (
       return reply
     }
     if (result.kind === 'replayed') {
+      // A transport retry keeps the original immutable intent. Reusing its
+      // idempotency key with different intent cannot retrofit a Goal request
+      // onto an already queued ordinary message, or discard one.
+      if (result.message.threadId !== thread.id || result.message.role !== 'user'
+        || result.message.userId !== actorContext.actor.actorId) {
+        sendApiError(reply, 409, 'MESSAGE_SEND_CONFLICT', 'This send key belongs to another message.')
+        return reply
+      }
+      const originalMetadata = result.message.metadata
+      const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata)
+        && (originalMetadata as Record<string, unknown>).explicitGoalIntent === true
+      if (originalGoalIntent !== (body.explicitGoalIntent === true)) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
+          'This send already exists with a different Set goal choice. Check the conversation before sending again.')
+        return reply
+      }
       // The first attempt already created this message, linked its attachments,
       // alerted, pushed and dispatched. Replaying those would double every one
       // of them, so the retry only gets the message back.

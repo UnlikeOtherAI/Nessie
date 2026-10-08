@@ -12,13 +12,16 @@ import { actorContextFor, cleanup, seedTeam } from './message-attachment-harness
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 /** Real commit/replay boundary; only the realtime transport or queue insert fails. */
-const withMessages = async (t: test.TestContext, options: { failPublish?: boolean; failQueue?: boolean } = {}) => {
+const withMessages = async (t: test.TestContext, options: {
+  failPublish?: boolean; failQueue?: boolean; goalConversation?: boolean
+} = {}) => {
   const prisma = new PrismaClient()
   const seed = await seedTeam(prisma)
   const agent = await prisma.agent.create({ data: {
     name: 'Message recovery', organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId,
   } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: seed.channelId } })
+  if (options.goalConversation) await prisma.thread.update({ where: { id: seed.threadId }, data: { agentId: agent.id } })
   let queueFailures = 0
   const sendingPrisma = options.failQueue ? prisma.$extends({ query: {
     async $executeRaw({ args, query }) {
@@ -51,7 +54,7 @@ const withMessages = async (t: test.TestContext, options: { failPublish?: boolea
     await prisma.$disconnect()
   })
   const send = (key: string, extras: {
-    rootMessageId?: string; alsoSendToChannel?: boolean; attachmentIds?: string[]
+    rootMessageId?: string; alsoSendToChannel?: boolean; attachmentIds?: string[]; explicitGoalIntent?: true
   } = {}) => app.inject({
     method: 'POST', url: `/api/threads/${seed.threadId}/messages`,
     payload: { clientMessageId: key, content: 'hej, mrkni prosím na ten přehled', ...extras },
@@ -68,6 +71,43 @@ const withMessages = async (t: test.TestContext, options: { failPublish?: boolea
     } })
   return { prisma, seed, published, send, messages, wakes, attachment }
 }
+
+dbTest('Set goal send keeps its exact human marker through replay and refuses intent replacement', async (t) => {
+  const f = await withMessages(t, { goalConversation: true })
+  const key = randomUUID()
+  assert.equal((await f.send(key, { explicitGoalIntent: true })).statusCode, 201)
+  const [source] = await f.messages(key)
+  assert.equal((source?.metadata as Record<string, unknown>).explicitGoalIntent, true)
+  assert.equal((await f.send(key, { explicitGoalIntent: true })).statusCode, 200)
+  const conflict = await f.send(key)
+  assert.equal(conflict.statusCode, 409)
+  assert.equal(conflict.json().error.code, 'MESSAGE_INTENT_CONFLICT')
+  assert.equal((await f.messages(key)).length, 1)
+  assert.equal((await f.wakes(source!.id)).length, 1)
+  const ordinaryKey = randomUUID()
+  assert.equal((await f.send(ordinaryKey)).statusCode, 201)
+  assert.equal((await f.send(ordinaryKey, { explicitGoalIntent: true })).statusCode, 409)
+})
+
+dbTest('Set goal cannot reuse another human or an agent message send key', async (t) => {
+  const f = await withMessages(t, { goalConversation: true })
+  const otherKey = randomUUID()
+  await f.prisma.message.create({ data: { clientMessageId: otherKey, content: 'other person',
+    metadata: { authorship: 'person', explicitGoalIntent: true }, role: 'user',
+    threadId: f.seed.threadId, userId: f.seed.otherUserId } })
+  const other = await f.send(otherKey, { explicitGoalIntent: true })
+  assert.equal(other.statusCode, 409)
+  assert.equal(other.json().error.code, 'MESSAGE_SEND_CONFLICT')
+  const agentId = (await f.prisma.agentBinding.findFirstOrThrow({ where: {
+    channelId: f.seed.channelId,
+  } })).agentId
+  const agentKey = randomUUID()
+  await f.prisma.message.create({ data: { agentId, clientMessageId: agentKey, content: 'agent output',
+    metadata: { explicitGoalIntent: true }, role: 'assistant', threadId: f.seed.threadId } })
+  const agent = await f.send(agentKey, { explicitGoalIntent: true })
+  assert.equal(agent.statusCode, 409)
+  assert.equal(agent.json().error.code, 'MESSAGE_SEND_CONFLICT')
+})
 
 dbTest('publication failure cannot lose a committed message wake; same-key retry confirms it once', async (t) => {
   const f = await withMessages(t, { failPublish: true })
