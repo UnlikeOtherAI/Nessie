@@ -194,6 +194,12 @@ enablement requires independent verified entitlement; disabling a local permissi
 works even when provider capability is unknown. Messaging settings use routing's
 durable idempotencyKey and operation resume/reconcile contract.
 
+The documented https://www.twilio.com/docs/messaging/api/phonenumber-resource
+list establishes current Messaging Service membership. Settings changes refuse
+shared or incomplete membership, including recovery, rather than changing other
+senders silently. Directory service names and visible member numbers come from
+current provider resources, filtered by org ownership and selected-team privacy.
+
 Human API and worker agent replies now dispatch through the shared SMS service,
 fresh legal/routing checks, terminal provider status invariant and canonical
 grantor authority. Absent supported UOA financial admission refuses sends.
