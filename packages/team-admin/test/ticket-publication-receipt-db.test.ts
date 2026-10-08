@@ -58,4 +58,13 @@ dbTest('publication needs the consumed owner approval and exact live agent conti
   await s.prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: s.org.id, userId: s.user.id } }, data: { deactivatedAt: new Date() } })
   await assert.rejects(assertConsumedTicketPublication(s.prisma, receipt), 'revoked owner cannot use the consumed receipt')
+  const comment = { externalId: randomUUID(), issueExternalId: draft.externalIssueId,
+    body: draft.body, author: null, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+  await assert.rejects(finishTicketPublicationPost(s.prisma, { ...receipt, proof: randomUUID() },
+    { kind: 'confirmed', expectedBody: draft.body, comment }), 'late evidence still needs the consumed exact proof')
+  await finishTicketPublicationPost(s.prisma, receipt, { kind: 'confirmed', expectedBody: draft.body, comment })
+  assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({ where: { id: draft.publicationId } })).state, 'posted')
+  await assert.rejects(assertConsumedTicketPublication(s.prisma, receipt), 'recording a late response never restores owner access')
+  await assert.rejects(finishTicketPublicationPost(s.prisma, receipt, { kind: 'confirmed', expectedBody: draft.body, comment }),
+    'confirmed evidence cannot be replaced by another result')
 })
