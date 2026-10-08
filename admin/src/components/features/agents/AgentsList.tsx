@@ -10,8 +10,8 @@ import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { TabBar } from '../../primitives/TabBar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
+import { ScopeSelect } from '../../shared/ScopeSelect'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -26,6 +26,7 @@ export const AgentsList = () => {
   const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
+  const { t: shellT } = useTranslation('shell')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -75,9 +76,9 @@ export const AgentsList = () => {
 
   return (
     <div className="settings-page agents-admin-home flex h-full flex-col">
-      {/* The Agents root is a Tab host: the scope strip is the header's own
-          tabs slot and the scope description its subtitle, so the section
-          has one header rather than a hero plus the route's own bar. */}
+      {/* Whose agents are listed is a scope, chosen in the same labelled
+          dropdown every Admin page uses for its audience; the scope's
+          description is the header's subtitle. */}
       <ScreenHeader
         actions={[{
           icon: 'plus',
@@ -93,15 +94,14 @@ export const AgentsList = () => {
           </p>
         }
         tabs={
-          <TabBar
-            ariaLabel={t('list.tabs.ariaLabel')}
-            items={AGENT_LIST_TABS.map((tab) => ({
-              label: tabCopy(tab).label,
-              value: tab,
-            }))}
-            onChange={setActiveTab}
-            value={activeTab}
-          />
+          <div className="admin-screen-navigation admin-screen-navigation-scope">
+            <ScopeSelect
+              label={shellT('adminNav.adminNavigation.scopeLabel')}
+              onChange={setActiveTab}
+              options={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
+              value={activeTab}
+            />
+          </div>
         }
         title={t('list.title')}
       />

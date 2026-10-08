@@ -699,7 +699,8 @@
   },
   "table": {
     "label": "Tabulka agentů",
-    "agentColumn": "Agent"
+    "agentColumn": "Agent",
+    "ownerColumn": "Vlastník"
   },
   "members": {
     "noAgents": "Žádní agenti",

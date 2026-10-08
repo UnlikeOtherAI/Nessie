@@ -328,8 +328,8 @@
     "connectedEmpty": "Nessuna delle app connesse qui è bloccata."
   },
   "page": {
-    "integrations": "Integrazioni",
-    "allApps": "Tutte le app",
+    "integrations": "Verificate",
+    "allApps": "Store",
     "eyebrow": "Agenti"
   },
   "manage": {
@@ -366,6 +366,8 @@
     "reviewCapabilities": "Esamina le nuove funzionalità"
   },
   "integrations": {
+    "verified": "Verificata da Nessie",
+    "verifiedLead": "Sviluppate e gestite da Nessie. Tutto il resto di ciò che è stato pubblicato si trova nello Store.",
     "groups": {
       "mail": "Posta e calendario",
       "chat": "Chat",

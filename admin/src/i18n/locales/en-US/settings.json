@@ -1073,6 +1073,7 @@
     "you": "(You)",
     "deactivated": "Deactivated",
     "roleFor": "Role for {{value}}",
+    "moreActionsFor": "More actions for {{value}}",
     "reactivate": "Reactivate",
     "deactivate": "Deactivate",
     "noTeam": "No team",
