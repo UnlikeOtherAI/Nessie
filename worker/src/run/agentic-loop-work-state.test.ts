@@ -36,9 +36,14 @@ test('ordinary chat preserves work when its shared root refuses the next inferen
     contextController: { prepare: async messages => { persisted = JSON.stringify(messages); return messages },
       maintain: async messages => messages },
     runInference: async () => {
-      throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The shared goal execution allowance is exhausted')
+      throw new GoalBudgetError('GOAL_BUDGET_EXHAUSTED', 'The next request cannot fit', {
+        invocationId: 'denied', code: 'GOAL_BUDGET_EXHAUSTED', recordedAt: new Date().toISOString(),
+        tokenLimit: 500000, tokensUsed: 361895, inputTokensReserved: 138105, outputTokensRequested: 8192,
+        minimumOutputTokensReserved: 1, completionTokensReserved: 0, inputCannotFit: true,
+      })
     },
   })
+  assert.equal(result.rootInputAllowanceDenied, true)
   assert.equal(result.exhaustedBudget, 'root_allowance')
   assert.deepEqual(stops, ['root_allowance'])
   assert.equal(result.iterations, 1)

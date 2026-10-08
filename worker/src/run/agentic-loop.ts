@@ -16,7 +16,7 @@ import {
   type LoopResumeState,
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
-import { isRootAllowanceExhausted } from './root-allowance-stop.js'
+import { isRootAllowanceExhausted, rootInputAllowanceDenied } from './root-allowance-stop.js'
 import { callInferenceWithRetry } from './inference-retry.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
@@ -175,6 +175,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
+  let inputAllowanceDenied = false
   // Every exit saves the admitted working transcript and physical totals.
   const finish = async (
     exhaustedBudget: BudgetExhaustionReason | null,
@@ -185,9 +186,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     incompleteReason: LoopResult['incompleteReason'] = null,
   ): Promise<LoopResult> => {
     await persistLoopTerminalContext(input, messages, finalText)
-    return buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
+    const result = buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
     toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
   exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
+    return { ...result, ...(inputAllowanceDenied ? { rootInputAllowanceDenied: true } : {}) }
   }
   // Cooperative cancellation preserves the partial answer at every safe boundary.
   const cancellationRequested = async (): Promise<boolean> =>
@@ -358,7 +360,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         retryBudget,
         contextPlan.targetTokens,
       )).catch((error: unknown) => {
-        if (isRootAllowanceExhausted(error)) return null
+        if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
         throw error
       })
       if (!result) return stop('root_allowance')
@@ -383,7 +385,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         requestedOutputTokens: currentAdmission.requestedOutputTokens,
         reviewCompletion: input.reviewCompletion,
       })).catch((error: unknown) => {
-        if (isRootAllowanceExhausted(error)) return null
+        if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
         throw error
       })
       if (!completion) return stop('root_allowance')

@@ -6,7 +6,7 @@ import {
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import { GoalBudgetError } from '@nessie/team-admin'
-import { isRootAllowanceExhausted } from './root-allowance-stop.js'
+import { isRootAllowanceExhausted, ROOT_ALLOWANCE_NOTICE, ROOT_INPUT_ALLOWANCE_NOTICE } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
@@ -52,7 +52,7 @@ export type RecoveryStrategy =
 
 export const userMessageForFailureReason = (
   reason: FailoverReason,
-  context?: { provider?: string; model?: string },
+  context?: { provider?: string; model?: string; rootInputAllowanceDenied?: boolean },
 ): string => {
   switch (reason) {
     case 'credentials_missing':
@@ -74,7 +74,7 @@ export const userMessageForFailureReason = (
     case 'credits_exhausted':
       return CREDITS_EXHAUSTED_USER_MESSAGE
     case 'root_allowance_exhausted':
-      return 'The shared execution allowance for this work is exhausted. This work cannot continue under the same allowance.'
+      return context?.rootInputAllowanceDenied ? ROOT_INPUT_ALLOWANCE_NOTICE : ROOT_ALLOWANCE_NOTICE
     case 'root_usage_unknown':
       return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
