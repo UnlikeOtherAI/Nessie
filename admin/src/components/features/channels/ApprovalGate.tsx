@@ -151,7 +151,8 @@ export const ApprovalGate = ({
   const reason = approval.data?.reason
   const canApprove = (!isMailSend || Boolean(mailDraft.data))
     && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
-      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId && readyFiles.ids.includes(file.id))))
+      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
+        && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
   // same reason: an id answers nothing about whether to say yes.
   const asker = approval.data?.agentId
