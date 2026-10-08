@@ -74,4 +74,3 @@ export const applyFieldMappings = (
   }
   return { taskData, fieldValues, labels }
 }
-
