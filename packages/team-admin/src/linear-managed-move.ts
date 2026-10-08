@@ -124,7 +124,8 @@ export const moveManagedLinearTask = async (
             const connection = await tx.boardSourceConnection.findUnique({ where: { id: context.connectionId },
               include: { credential: true } })
             if (!connection || connection.status !== 'active' || !connection.credential
-              || connection.organizationId !== input.organizationId || connection.organizationId !== context.organizationId
+              || connection.organizationId !== input.organizationId
+              || connection.organizationId !== context.organizationId
               || connection.provider !== context.provider || connection.ownerUserId !== context.ownerUserId
               || connection.externalAccountId !== context.externalAccountId
               || connection.externalTenantId !== context.externalTenantId
