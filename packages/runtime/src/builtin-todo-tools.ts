@@ -38,9 +38,9 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Start one of this agent\'s to-do checklists.',
     label: 'Start To-do',
     description:
-      'Private standalone titles and steps may use only the requester’s own checklist/home material. '
-      + 'Start an active checklist template, adopt one open to-do, or create and start '
-      + 'one standalone checklist. Returns the current ordered checklist exactly as stored.',
+      'Start a template (templateId, optional title), adopt an open checklist (todoId), '
+      + 'or create one (title and steps). Private titles and steps may use only the requester’s own '
+      + 'checklist/home material. Returns the saved checklist.',
     parameters: {
       type: 'object',
       properties: {
@@ -54,7 +54,7 @@ export const TODO_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         title: {
           type: 'string',
-          description: 'Standalone to-do title; use together with steps.',
+          description: 'Optional with templateId; required with steps; never with todoId.',
         },
         steps: {
           type: 'array',
