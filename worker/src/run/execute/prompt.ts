@@ -260,6 +260,13 @@ export const buildModelPrompt = (
       'prompt_system',
     ))
   }
+  if (options.explicitGoalIntent) {
+    messages.push(coverProviderInputComponent({
+      content: 'The person chose Set goal. Call create_goal with their requirements before doing the work; '
+        + 'ask only if essential details are missing.',
+      role: 'system',
+    }, 'prompt_system'))
+  }
   // Beside the checkpoint notes and for the same reason: server-authored
   // context that carries its own untrusted framing.
   if (options.emailConversation) {
