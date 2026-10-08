@@ -30,7 +30,7 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
     <div className="sms-thread">
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone={resolved || answered ? 'muted' : 'warning'} uppercase={false}>{status}</Pill>
-        <span className="sms-muted">SMS · {business === 'uk' ? 'UK sales' : 'Czech sales'} · {entities[business].name}</span>
+        <span className="sms-muted">SMS · {business === 'uk' ? 'UK sales' : 'Czech sales'} · {entities[business]!.name}</span>
       </div>
       {optedOut ? <Notice tone="warning"><strong>Texting is off for Alex.</strong> Alex asked us to stop.
         You can still add internal notes. People and agents cannot send further texts.</Notice> : <>
@@ -44,7 +44,8 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
       {failed && !answered ? <Notice tone="warning">Scout’s last text did not reach Alex. Scout will not retry.
         Take over to check the number and write a new message.</Notice> : null}
       {unknown ? <Notice tone="warning">We do not know yet whether Scout’s last text reached Alex.
-        Texting is paused so Alex does not get it twice. We’ll notify you when delivery is confirmed or needs your attention.</Notice> : null}
+        Texting is paused so Alex does not get it twice.
+        We’ll notify you when delivery is confirmed or needs your attention.</Notice> : null}
       {draft.paused ? <Notice tone="warning">Sending is paused for this channel.
         Incoming messages and internal notes remain available.</Notice> : null}
       <div className="sms-transcript" aria-label="Conversation history">

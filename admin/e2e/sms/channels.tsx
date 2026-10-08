@@ -11,7 +11,7 @@ export const AgentMark = () => <IdentityTile size={40} imageUrl={null} fallback=
 export const Channels = ({ scenario, business, go, entities, draft, setDraft }: DesignProps) => {
   const paused = draft.paused
   const agentEnabled = draft.agent !== 'none'
-  const entity = entities[business]
+  const entity = entities[business]!
   if (scenario === 'empty') return (
     <div className="sms-welcome">
       <h2>Give your customers a number to text</h2>
@@ -34,7 +34,7 @@ export const Channels = ({ scenario, business, go, entities, draft, setDraft }: 
         columns={[
           { key: 'channel', header: 'SMS channel', render: (row) => <div className="grid gap-1"><strong>{row.label}</strong>
             <span className="sms-muted">{row.id === 'uk' ? businesses.uk.number : 'Number not acquired yet'}</span>
-            <span className="sms-muted">{entities[row.id].name}</span>
+            <span className="sms-muted">{entities[row.id]!.name}</span>
             <span className="sms-muted sm:hidden">{row.agent}</span></div> },
           { key: 'status', header: 'Status', render: (row) => <Pill tone={row.id === 'uk' ? 'success' : 'info'} uppercase={false}>
             {row.state}</Pill> },
