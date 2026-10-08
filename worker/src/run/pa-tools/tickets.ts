@@ -475,6 +475,9 @@ export const runTicketTransitionTool = async (
   })
   if ('error' in changed) {
     if (changed.error === 'NOT_FOUND') throw new Error('Ticket not found.')
+    if (changed.error === 'SOURCE_MANAGED_COLUMN_REQUIRED') {
+      throw new Error('This ticket uses managed Linear states. Use ticket_move with a valid column ID to choose its state.')
+    }
     throw new Error(`Cannot transition this ticket from ${changed.from ?? 'its current status'} to ${args.status}.`)
   }
   return result(
