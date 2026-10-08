@@ -35,7 +35,7 @@ const page = await context.newPage()
 page.setDefaultTimeout(20000)
 page.setDefaultNavigationTimeout(90000)
 page.on('pageerror', (error) => errors.push(String(error)))
-const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true })
+const shot = (name) => page.screenshot({ path: join(artifacts, name + '.png'), fullPage: true, animations: 'disabled' })
 const open = async (path, heading) => {
   await page.goto(origin + path)
   if (heading) await page.getByRole('heading', { name: heading, exact: true }).waitFor()
@@ -66,7 +66,7 @@ try {
   })
   await page.getByRole('button', { name: 'Add sample document', exact: true }).click()
   await page.getByText('sample-authority.pdf', { exact: true }).waitFor()
-  pass('J02: sample document metadata accepted and listed')
+  pass('J05: sample document metadata accepted and listed')
 
   await open('/admin/businesses/new', 'Add business')
   for (const [label, value] of [
@@ -134,7 +134,7 @@ try {
   assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
   assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
   await shot('04-organisation-team-allocation')
-  pass('J05/J07: approved bundle purchase, persisted number details, organisation assigns only team')
+  pass('J07/J08: approved bundle purchase, persisted number details, organisation assigns only team')
 
   await open('/admin/phone-numbers/applications/identity-demo?step=verification')
   await page.getByRole('button', { name: 'Start identity verification', exact: true }).click()
@@ -186,7 +186,7 @@ try {
   await open('/admin/teams/' + otherTeamId + '/phone-numbers/uk-sales')
   await page.getByText('Select this team in the team switcher', { exact: false }).waitFor()
   assert.equal(await page.getByText('Alex · client assistant', { exact: true }).count(), 0)
-  pass('J08/J13: team-owned agent setting persists and another team detail is refused')
+  pass('J09/J15: team-owned agent setting persists and another team detail is refused')
 
   await open('/admin/phone-numbers/uk-sales?tab=destinations')
   assert.equal(await page.getByLabel('Allow sending to Germany').isDisabled(), true)
@@ -211,7 +211,7 @@ try {
   await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Hello, your order will arrive tomorrow.')
   await page.getByTestId('sms-segments').filter({ hasText: 'Estimated SMS segments: 1' }).waitFor()
   await shot('09-existing-clients-sms')
-  pass('J09: SMS opens in the existing Clients conversation and composer')
+  pass('J12: SMS opens in the existing Clients conversation and composer')
 
   await page.setViewportSize({ width: 390, height: 844 })
   for (const [path, name] of [
@@ -244,7 +244,7 @@ try {
   await page.getByRole('dialog').getByRole('button', { name: 'Release number', exact: true }).click()
   await page.getByText('This number has been released.', { exact: false }).waitFor()
   assert.equal(await page.getByRole('button', { name: 'Save changes', exact: true }).count(), 0)
-  pass('J12: saving preserves sending pause, release requires confirmation and removes controls')
+  pass('J14: saving preserves sending pause, release requires confirmation and removes controls')
 
   await open('/admin/phone-numbers/uk-sales', 'Sales')
   await page.getByLabel('Assigned team', { exact: true }).selectOption(otherTeamId)
@@ -271,7 +271,7 @@ try {
   await control({ role: 'admin' })
   await open('/admin/businesses', 'Our businesses')
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).waitFor()
-  pass('J07/J13: reallocation preserves private history, removes agent, refuses member and permits admin')
+  pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
   assert.deepEqual(providerRequests, [], 'No provider requests from mock review')

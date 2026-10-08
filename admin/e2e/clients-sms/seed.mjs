@@ -47,7 +47,9 @@ export const createState = () => {
       document('uk-address-old', 'address', 'Old address evidence.pdf', 'expired')] }
   const cz = { ...uk, id: 'cz', name: 'UnlikeOtherAI s.r.o.', country: 'CZ', registration: 'DEMO-CZ-002',
     address: 'Ukázková 12', city: 'Praha', postalCode: '110 00',
-    documents: [document('cz-reg', 'registration', 'Sample business-register excerpt.pdf')] }
+    documents: [document('cz-reg', 'registration', 'Sample business-register excerpt.pdf'),
+      document('cz-id', 'identity', 'Sample representative passport.pdf'),
+      document('cz-authority', 'authority', 'Sample power of attorney.pdf')] }
   const approved = makeApplication('approved-uk', uk, 'GB', 'approved')
   const pending = makeApplication('pending-cz', cz, 'CZ', 'reviewing')
   const identity = makeApplication('identity-demo', uk, 'CZ')
