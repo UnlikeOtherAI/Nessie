@@ -5,7 +5,7 @@ import {
   AGENT_TODO_APPROVAL_EXPIRY_MS,
   AGENT_TODO_MAX_STEPS,
   AGENT_TODO_STEP_NOTE_MAX,
-  AgentTodoStepProgressSchema,
+  AgentTodoStepProgressUpdateSchema,
   AgentTodoStepStatusSchema,
   AgentTodoTemplateRecordSchema,
   AgentTodoTemplateProposalInputSchema,
@@ -66,21 +66,11 @@ const parseTodoStartInput = (input: Record<string, unknown>) => {
 
 const TodoStepUpdateInputSchema = z.object({
   note: z.string().max(AGENT_TODO_STEP_NOTE_MAX).optional(),
-  progress: AgentTodoStepProgressSchema.optional(),
+  progress: AgentTodoStepProgressUpdateSchema,
   status: AgentTodoStepStatusSchema,
   stepKey: AgentTodoTemplateStepKeySchema,
   todoId: z.string().uuid(),
-}).strict().superRefine((value, issue) => {
-  const total = value.progress?.total
-  if (total === undefined || !value.progress) return
-  if (value.progress.done > total || (value.progress.failed ?? 0) > total) {
-    issue.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: `progress counts more than its total: done and failed must each be at most ${total}.`,
-      path: ['progress'],
-    })
-  }
-})
+}).strict()
 
 const parseTodoStepUpdateInput = (input: Record<string, unknown>) => {
   const parsed = TodoStepUpdateInputSchema.safeParse(input)

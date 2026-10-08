@@ -84,6 +84,20 @@ dbTest('todo_step_update records counts, refuses counts past their total, and a 
     // Without a count the step keeps the last one.
     await update(context, { status: 'completed' })
     assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+
+    const otherRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    await assert.rejects(update({ ...context, run: { ...context.run, id: otherRun.id } }, {
+      progress: null, status: 'completed',
+    }), /not actively owned/)
+    assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+
+    // Clearing is structural too; it carries no private words and retains the existing ownership fence.
+    const cleared = JSON.parse((await update(restricted, { progress: null, status: 'completed' })).outputPreview)
+    assert.equal(cleared.steps[0].progress, null)
+    assert.equal(await stored(), null)
+    assert.equal(cleared.steps[0].status, 'completed')
+    await update(context, { status: 'completed' })
+    assert.equal(await stored(), null, 'omission preserves the explicit clear')
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: userId } })

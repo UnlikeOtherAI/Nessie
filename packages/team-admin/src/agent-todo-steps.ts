@@ -42,8 +42,8 @@ export const updateAgentTodoStep = async (
     actor: { id: string; type: AgentTodoActorType }
     agentId: string
     note?: string | null
-    /** The step's counts; absent leaves what was recorded. Validated by the caller's schema. */
-    progress?: AgentTodoStepProgress
+    /** Omission preserves counts; null clears them. Validated by the caller's schema. */
+    progress?: AgentTodoStepProgress | null
     organizationId: string
     /** Required for worker writes, so ownership is checked under the step lock. */
     requiredLiveRunId?: string
@@ -109,7 +109,9 @@ export const updateAgentTodoStep = async (
     const data = {
       completedAt,
       ...(input.note !== undefined ? { note: input.note } : {}),
-      ...(input.progress !== undefined ? { progress: input.progress as Prisma.InputJsonValue } : {}),
+      ...(input.progress !== undefined ? {
+        progress: input.progress === null ? Prisma.DbNull : input.progress as Prisma.InputJsonValue,
+      } : {}),
       status: input.status,
       updatedByActorId: input.actor.id,
       updatedByActorType: input.actor.type,

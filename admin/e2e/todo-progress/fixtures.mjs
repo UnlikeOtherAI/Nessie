@@ -8,6 +8,7 @@ export const installTodoProgressFixture = async (context) => {
   const shell = createMailFixtures()
   let record = progressTodo(['completed', 'running', 'pending', 'pending', 'pending'], 4)
   let reads = 0
+  let conversationDenied = false
   const agent = AgentRecordSchema.parse({ id: todoAgentId, name: 'Hotel operations assistant', role: 'assistant', status: 'idle', visibility: 'team', teamId: shell.ids.team,
     channelIds: [shell.ids.channel], todosEnabled: true, ownerUserId: shell.ids.user,
     createdAt: record.createdAt, updatedAt: record.updatedAt, lastActivityAt: record.updatedAt })
@@ -70,7 +71,9 @@ export const installTodoProgressFixture = async (context) => {
     if (path === `/api/agents/${todoAgentId}/conversations`) return json([conversation])
     if (path === '/api/executor-leases') return json([])
     if (path === `/api/channels/${shell.ids.channel}`) return json(shell.channel)
-    if (path === `/api/threads/${shell.ids.thread}/conversation`) return json(conversation)
+    if (path === `/api/threads/${shell.ids.thread}/conversation`) return conversationDenied
+      ? route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND' } }) })
+      : json(conversation)
     if (path === `/api/threads/${shell.ids.thread}/reminders`) return json({ reminders: [], nextCursor: null })
     if (path === `/api/todos/${todoId}` || path === `/api/agents/${todoAgentId}/todos/${todoId}`) { reads += 1; return json(record) }
     if (path === `/api/threads/${shell.ids.thread}/messages`) return json([{
@@ -80,5 +83,7 @@ export const installTodoProgressFixture = async (context) => {
     }])
     return shell.respond(route, request)
   })
-  return { ...shell, reads: () => reads, set: next => { record = next }, todoAgentId, todoId }
+  return { ...shell, reads: () => reads, set: next => { record = next }, todoAgentId, todoId,
+    denyConversation: () => { conversationDenied = true },
+  }
 }
