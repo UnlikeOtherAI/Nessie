@@ -33,7 +33,7 @@ The focused rendering and reconciliation gate is
 `DATABASE_URL=… pnpm exec turbo run test:deepwater-research --filter=@nessie/admin --concurrency=2`.
 It covers the shared stages, production outcome rows and summary links through
 later failure/cancellation, summary-only completion, existing brief/outcome
-rendering, safe native HTML table parsing and edit/reopen fidelity, source-restricted
+rendering, delayed initial reads superseded by terminal realtime updates, safe native HTML table parsing and edit/reopen fidelity, source-restricted
 document sessions, delayed previous-thread reads, and zero-watermark edit
 snapshot recovery, and direct public composition without snapshot reads. The
 browser also exercises the real document controller and popup over fixture REST:
