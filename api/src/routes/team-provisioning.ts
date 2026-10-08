@@ -656,7 +656,8 @@ export const registerTeamProvisioningRoutes = (
       return createApiResponse({ team: mayLearn ? team : null })
     } catch (error) {
       if (error instanceof UoaRosterUnavailableError) {
-        return createApiResponse({ team: null })
+        sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'This address could not be verified. Please retry.')
+        return reply
       }
       throw error
     }

@@ -42,9 +42,9 @@ const NOT_FOUND = {
 export type SystemAdminAuthority = (actor: AuthorizedActionContext) => Promise<boolean>
 
 const liveSystemAdminAuthority: SystemAdminAuthority = async (actor) => {
-  if (!actor.uoaIdentity) return false
+  if (!actor.actionContext.uoaIdentity) return false
   try {
-    return await readUoaSystemAdminCapability(actor.uoaIdentity.organizationId, actor.uoaIdentity)
+    return await readUoaSystemAdminCapability(actor.actionContext.uoaIdentity.organizationId, actor.actionContext.uoaIdentity)
   } catch (error) {
     if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterRejectedError) return false
     throw error

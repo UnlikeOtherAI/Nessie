@@ -343,7 +343,8 @@
     "typeEpicHolds_other": "Quita primero sus {{count}} tareas",
     "typeLeavesEpic": "Saldrá de «{{title}}»",
     "typeLeavesEpicAndSprint": "Saldrá de «{{title}}» y de su sprint",
-    "typeLeavesSprint": "Saldrá de su sprint"
+    "typeLeavesSprint": "Saldrá de su sprint",
+    "assigneeNotLinked": "No se pudo confirmar la asignación: esta cuenta no está vinculada a la fuente. Comprueba la persona asignada y elige una persona vinculada o pide al propietario de la conexión que revise Configuración → Fuentes → Personas."
   },
   "comments": {
     "connectionOwner": "la persona propietaria de la conexión",

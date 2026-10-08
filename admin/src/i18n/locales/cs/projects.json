@@ -345,7 +345,8 @@
     "typeEpicHolds_other": "Nejdřív z něj odeberte {{count}} úkolů",
     "typeLeavesEpic": "Opustí „{{title}}“",
     "typeLeavesEpicAndSprint": "Opustí „{{title}}“ i svůj sprint",
-    "typeLeavesSprint": "Opustí svůj sprint"
+    "typeLeavesSprint": "Opustí svůj sprint",
+    "assigneeNotLinked": "Přiřazení se nepodařilo potvrdit: tento účet není propojený se zdrojem. Zkontrolujte aktuálního řešitele a vyberte propojenou osobu nebo požádejte vlastníka připojení, aby zkontroloval Nastavení → Zdroje → Lidé."
   },
   "comments": {
     "connectionOwner": "vlastník připojení",

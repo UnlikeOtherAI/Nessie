@@ -68,16 +68,15 @@ export const OrgPortal = ({
       if (tenantTeamSwitchNeeded(me, { externalOrgId: team.organizationId, externalTeamId: team.teamId })) {
         await switchUoaTeam({ organizationId: team.organizationId, teamId: team.teamId })
       }
-      // Not `/channels` on this host: TenantHostGate renders this portal for
-      // the organisation's hostname whatever the path, so that reloads the
-      // portal. Go to the team's own address, or — for a team this deployment
-      // cannot address — the canonical origin, which serves every team. The
-      // switch above has already committed, so it opens on the right one.
+      // Resolve the selected team's address before navigating. Its same-host
+      // address recovers a failed cold lookup; another origin must be its
+      // verified address rather than a canonical origin with a separate session.
       const destination = await resolveTeamSwitchDestination({
         canonicalOrigin: signInOrigin,
         currentHost: window.location.host,
         currentHostIsTenant: true,
         currentHostServesApp: false,
+        currentPath: `${window.location.pathname}${window.location.search}${window.location.hash}`,
         // Read as the session the switch just produced, with a client made
         // now. The one this render was given is bound to the team the session
         // was on before and refuses to run once that has changed, so the

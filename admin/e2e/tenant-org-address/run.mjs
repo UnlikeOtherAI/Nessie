@@ -158,12 +158,12 @@ const SCENARIOS = [
 
 SCENARIOS.push(
   {
-    name: 'one-team-lookup-recovery', path: '/',
+    name: 'one-team-lookup-recovery', path: `/channels/${ids.announcements}?task=fixture-ticket`,
     teams: [GENERAL, { ...ELSEWHERE, active: true }], hostTeam: GENERAL_IDS,
     hostTeamFailure: true, addresses: { [GENERAL.teamId]: ORIGIN },
     check: async ({ page, world }) => {
       await tile(page, 'General').click()
-      await page.waitForURL(`${ORIGIN}/channels`)
+      await page.waitForURL(`${ORIGIN}/channels/${ids.announcements}?task=fixture-ticket`)
       await page.locator(SHELL).waitFor()
       assert.equal(new URL(page.url()).host, `${HOST}:${ADMIN_PORT}`)
       assert.equal(world.switches.length, 1)
@@ -248,7 +248,7 @@ const openWorld = (scenario) => {
     }
     if (path === '/api/hosts/team') {
       world.teamAsks.push(url.searchParams.get('host'))
-      if (scenario.hostTeamFailure && world.teamAsks.length === 1) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
+      if (scenario.hostTeamFailure && world.teamAsks.length <= 2) return route.fulfill({ status: 503, json: { error: { code: 'UOA_AUTHORIZATION_UNAVAILABLE', message: 'private upstream detail' } } })
       return json(route, { team: scenario.hostTeam })
     }
     if (path === '/api/hosts/address') {

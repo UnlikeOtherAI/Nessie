@@ -70,6 +70,7 @@ export const teamSwitchDestination = ({
   currentHost,
   currentHostIsTenant,
   currentHostServesApp,
+  currentPath,
   inNativeShell,
   teamUrl,
 }: {
@@ -84,6 +85,8 @@ export const teamSwitchDestination = ({
   currentHostIsTenant: boolean
   /** False on an organisation portal, which renders the portal for every path. */
   currentHostServesApp: boolean
+  /** Preserve a cold link only on the validated same-host team address. */
+  currentPath?: string
   inNativeShell: boolean
   /** The team's own address from `/api/hosts/address`, or null. */
   teamUrl: string | null
@@ -98,7 +101,9 @@ export const teamSwitchDestination = ({
     // The portal can be the fallback for a failed host/team read. The
     // authoritative address lookup now says this host opens the picked team;
     // reload it so the gate resolves again and verifies the session here.
-    return { kind: 'document', href: new URL(TEAM_LANDING_PATH, team.origin).href }
+    const resumed = new URL(currentPath ?? TEAM_LANDING_PATH, team.origin)
+    return { kind: 'document', href: resumed.origin === team.origin
+      ? resumed.href : new URL(TEAM_LANDING_PATH, team.origin).href }
   }
   // The product's own origin serves every team, including the ones with no
   // address, so there is nothing to leave for.
@@ -135,6 +140,7 @@ export const resolveTeamSwitchDestination = async ({
   currentHost: string
   currentHostIsTenant: boolean
   currentHostServesApp: boolean
+  currentPath?: string
   fetchTeamUrl: () => Promise<string | null>
   inNativeShell: boolean
 }): Promise<TeamSwitchDestination> =>

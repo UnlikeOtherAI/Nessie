@@ -59,7 +59,7 @@ export const TenantHostGate = ({ children }: { children: ReactNode }) => {
   // never carries them. On a team host they are that team's; on an
   // organisation's they are this person's only team there, or nothing.
   const { data: teamData, isError: teamFailed } = useTenantTeam(
-    Boolean(token) && Boolean(data?.kind),
+    Boolean(token) && Boolean(data?.kind) && sessionState === 'authenticated' && Boolean(me),
   )
   const team = teamData?.team ?? null
 
