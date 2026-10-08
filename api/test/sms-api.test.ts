@@ -79,6 +79,9 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(fixture.transport.requests.filter((row) => row.method === 'POST'
       && row.path.endsWith('/EndUsers')).length, 1, 'Lost response must not create another legal end user')
     assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'pending')
+    const directory = SmsDirectorySchema.parse((await fixture.app.inject({ url: '/api/sms/directory', headers })).json().data)
+    assert.equal(directory.applications.find((row) => row.id === id)?.operation, null,
+      'A successful recovered submission hides its obsolete uncertain state')
   } finally { await fixture.close() }
 })
 

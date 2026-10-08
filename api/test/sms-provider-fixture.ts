@@ -93,7 +93,10 @@ export const smsProviderFixture = () => {
         if (method === 'GET') return page(evaluations.filter((row) => row.bundle_sid === bundleMatch[1]))
         const row = { sid: sid('EL'), account_sid: accountSid, bundle_sid: bundleMatch[1],
           regulation_sid: bundle.regulation_sid, status: controls.compliant ? 'compliant' : 'noncompliant',
-          results: [], date_created: new Date().toISOString() }
+          results: controls.compliant ? [] : [{ passed: false, requirement_name: 'address',
+            object_type: 'address', failure_reason: 'Provide accepted evidence for the registered business address.',
+            invalid: [{ object_field: 'address_sids', failure_reason: 'Choose the accepted business address.' }] }],
+          date_created: new Date().toISOString() }
         evaluations.push(row); return respond('evaluation', row)
       }
       if (method === 'POST') { bundle.status = value('Status'); return respond('submit', bundle) }

@@ -18,8 +18,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
-  } }, operations: { where: { state: { in: ['dispatching', 'uncertain', 'failed'] } },
-    orderBy: { createdAt: 'desc' }, take: 1 } } })
+  } }, operations: { orderBy: { createdAt: 'desc' }, take: 1 } } })
   const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)
@@ -48,7 +47,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       serviceNumbers, smartEncoding: number.smartEncoding,
       validityPeriod: number.validityPeriod, destinations: number.destinations.map((country) => ({
         country, name: country, enabled: true, providerState: 'unknown', twoWay: 'carrier',
-      })), canManage: !teamId, operation: number.operations[0] ? {
+      })), canManage: !teamId, operation: number.operations[0] && number.operations[0].state !== 'succeeded' ? {
         id: number.operations[0].id, kind: number.operations[0].kind, state: number.operations[0].state,
       } : null,
     })
@@ -57,7 +56,7 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
   if (teamId) return { businesses: [], numbers: projectedNumbers, applications: [], teams }
   const businesses = await deps.prisma.smsBusiness.findMany({ where: { organizationId: actor.organizationId },
     include: { documents: true, addresses: true, applications: { include: { numbers: { select: { id: true } },
-      operations: { where: { kind: 'submission', state: { in: ['dispatching', 'uncertain', 'failed'] } },
+      operations: { where: { kind: 'submission' },
         orderBy: { createdAt: 'desc' }, take: 1 },
     } } } })
   const projectedBusinesses = businesses.map((business) => {
@@ -86,7 +85,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
         country: application.country,
       status: application.status, fields: application.fields, documentIds: application.documentIds, requirements,
       contactEmail: application.contactEmail,
-      operation: application.operations[0] ? { id: application.operations[0].id,
+      operation: application.operations[0] && application.operations[0].state !== 'succeeded' ? {
+        id: application.operations[0].id,
         kind: application.operations[0].kind, state: application.operations[0].state } : null,
       issues: application.issues, submittedAt: application.submittedAt?.toISOString() ?? null,
       updatedAt: application.updatedAt.toISOString(), validUntil: application.validUntil?.toISOString() ?? null,

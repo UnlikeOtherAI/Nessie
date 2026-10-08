@@ -1,5 +1,6 @@
 import type { MemberRole } from '@prisma/client'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
+import { isAdminRole } from '@nessie/schemas'
 import { readUoaOrganizationRoleContext, uoaRoleHoldsCapability, type UoaRoleGrants } from './uoa-role-capabilities.js'
 import { UoaRosterIdentityError } from './uoa-org-roster.js'
 import { UoaRosterRejectedError, UoaRosterUnavailableError, type UoaRosterDeps } from './uoa-org-request.js'
