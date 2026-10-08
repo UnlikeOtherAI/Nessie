@@ -62,9 +62,31 @@ try {
       await page.reload({ waitUntil: 'domcontentloaded' })
       await card.getByText('2/5 steps completed', { exact: true }).waitFor()
       await page.screenshot({ path: resolve(shots, `completed-${width}.png`), fullPage: true })
+      fixture.set(progressTodo(['completed', 'running', 'pending', 'pending', 'pending'], 4))
+      await page.goto(`${ADMIN_URL}/admin/agents/${fixture.todoAgentId}/todos/${fixture.todoId}?tab=todos`,
+        { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      const detail = page.getByTestId('agent-todo-detail')
+      const detailRunning = detail.getByRole('img', { name: 'Running', exact: true }).locator('svg')
+      await detailRunning.waitFor()
+      const detailAnimation = await detailRunning.evaluate(svg => getComputedStyle(svg).animationName)
+      assert.notEqual(detailAnimation, 'none')
+      assert.equal(await detail.locator('[data-status="pending"] svg').count(), 0)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      assert.equal(await detailRunning.evaluate(svg => getComputedStyle(svg).animationName), 'none')
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.screenshot({ path: resolve(shots, `detail-running-${width}.png`), fullPage: true })
+      fixture.set(progressTodo())
+      await page.evaluate(({ agentId, runId }) => window.__todoProgressEvent('run.updated', {
+        agentId, runId, status: 'completed',
+      }), { agentId: fixture.todoAgentId, runId: '00000000-0000-4000-8000-000000000203' })
+      await detail.getByRole('img', { name: 'Running', exact: true }).waitFor({ state: 'detached' })
+      await detail.getByRole('img', { name: 'Done', exact: true }).waitFor()
+      await detail.getByText('Waiting for the room list from the hotel team. — Check the current operations record.',
+        { exact: true }).waitFor()
+      await page.screenshot({ path: resolve(shots, `detail-waiting-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
       assert.deepEqual(fixture.unhandled, [])
-      evidence.push({ width, animation, reducedMotion: 'none', reads: fixture.reads(), errors })
+      evidence.push({ width, animation, detailAnimation, reducedMotion: 'none', reads: fixture.reads(), errors })
     } catch (error) {
       console.error(width, page.url(), await page.locator('body').innerText(), fixture.unhandled)
       await page.screenshot({ path: resolve(shots, `failed-${width}.png`), fullPage: true })
