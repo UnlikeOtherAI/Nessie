@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { TabBar } from '../../src/components/primitives/TabBar'
 import { Pill } from '../../src/components/primitives/Pill'
 import { Notice } from '../../src/components/primitives/Notice'
+import { IdentityTile } from '../../src/components/primitives/IdentityTile'
 import { useTabParam } from '../../src/navigation/useTabParam'
 import { Action } from './setup'
 import { AgentMark } from './channels'
@@ -11,7 +12,7 @@ const modes = ['reply', 'note'] as const
 
 export const Conversation = ({ scenario, business, go, entities, draft }: DesignProps) => {
   const [owner, setOwner] = useState<'agent' | 'you'>(draft.agent === 'none' ? 'you' : 'agent')
-  const [mode, setMode] = useTabParam('compose', modes, 'reply')
+  const [mode, setMode] = useTabParam('compose', modes, scenario === 'optout' ? 'note' : 'reply')
   const [reply, setReply] = useState('')
   const [note, setNote] = useState('')
   const [messages, setMessages] = useState<Array<{ text: string; note: boolean }>>([])
@@ -21,17 +22,31 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
   const failed = scenario === 'failed'
   const disabled = mode === 'reply' && (owner === 'agent' || optedOut || unknown || draft.paused)
   const text = mode === 'reply' ? reply : note
+  const answered = messages.some((message) => !message.note)
+  const status = optedOut ? 'Opted out' : unknown ? 'Checking delivery' : failed && !answered ? 'Not delivered'
+    : resolved ? 'Resolved' : answered ? 'Waiting for Alex' : 'Needs reply'
 
   return (
     <div className="sms-thread">
       <div className="flex flex-wrap items-center gap-2">
-        <Pill tone={resolved ? 'muted' : 'warning'} uppercase={false}>{resolved ? 'Resolved' : 'Needs reply'}</Pill>
+        <Pill tone={resolved || answered ? 'muted' : 'warning'} uppercase={false}>{status}</Pill>
         <span className="sms-muted">SMS · {business === 'uk' ? 'UK sales' : 'Czech sales'} · {entities[business].name}</span>
       </div>
-      <div className="sms-owner"><AgentMark /><div className="flex-1"><strong>{owner === 'agent' ? 'Scout is responsible' : 'You are responsible'}</strong>
+      {optedOut ? <Notice tone="warning"><strong>Texting is off for Alex.</strong> Alex asked us to stop.
+        You can still add internal notes. People and agents cannot send further texts.</Notice> : <>
+      <div className="sms-owner">{owner === 'agent' ? <AgentMark /> : <IdentityTile size={40} imageUrl={null}
+        fallback={{ kind: 'initials', text: 'You' }} label="You" />}<div className="flex-1">
+        <strong>{owner === 'agent' ? 'Scout is responsible' : 'You are responsible'}</strong>
         <p className="sms-muted">{owner === 'agent' ? 'Take over to reply yourself.' : 'Scout’s automatic replies are paused for this conversation.'}</p></div>
         <Action secondary onClick={() => setOwner(owner === 'agent' ? 'you' : 'agent')}>
           {owner === 'agent' ? 'Take over' : 'Resume agent replies'}</Action></div>
+      </>}
+      {failed && !answered ? <Notice tone="warning">Scout’s last text did not reach Alex. Scout will not retry.
+        Take over to check the number and write a new message.</Notice> : null}
+      {unknown ? <Notice tone="warning">We do not know yet whether Scout’s last text reached Alex.
+        Texting is paused so Alex does not get it twice. We’ll notify you when delivery is confirmed or needs your attention.</Notice> : null}
+      {draft.paused ? <Notice tone="warning">Sending is paused for this channel.
+        Incoming messages and internal notes remain available.</Notice> : null}
       <div className="sms-transcript" aria-label="Conversation history">
         <p className="sms-date">Today, 8 October</p>
         <article className="sms-message"><strong>Alex Morgan <span>10:14</span></strong>
@@ -48,12 +63,6 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
           key={index}><strong>You <span>{message.note ? 'Internal note' : 'SMS'}</span></strong><p>{message.text}</p>
           <span className="sms-muted">{message.note ? 'Only your team can see this' : 'Simulated send · no SMS sent'}</span></article>)}
       </div>
-      {optedOut ? <Notice tone="warning">Alex has opted out of SMS. People and agents cannot send further texts.
-        You can still add an internal note. A provider opt-in or reviewed consent is needed to resume.</Notice> : null}
-      {failed ? <Notice tone="warning">The last message was not delivered. Check the customer’s number before sending a new message.</Notice> : null}
-      {unknown ? <Notice tone="warning">We cannot confirm whether the last message was sent. Sending is paused while we check,
-        so Alex does not receive it twice.</Notice> : null}
-      {draft.paused ? <Notice tone="warning">Sending is paused for this channel. Incoming messages and internal notes remain available.</Notice> : null}
       <div className="sms-composer">
         <TabBar ariaLabel="Message type" value={mode} onChange={setMode}
           items={[{ value: 'reply', label: 'SMS reply' }, { value: 'note', label: 'Internal note' }]} />

@@ -30,7 +30,8 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
   if (scenario === 'business') return (
     <>
       <p className="sms-intro">Which business will use this number?</p>
-      <p className="sms-muted">One organisation can contain several legal businesses. Each is verified separately.</p>
+      <p className="sms-muted">Pick the company that will legally send these texts. The Growth team will answer them.
+        These are your own companies, not your customers.</p>
       <fieldset className="grid gap-3">
         <legend className="sr-only">Legal business</legend>
         {Object.entries(entities).map(([key, item]) => (
@@ -38,7 +39,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
             <input checked={selected === key} name="business" onChange={() => setSelected(key as BusinessKey)} type="radio" />
             <span><strong className="block">{item.name}</strong><span className="sms-muted">{item.country}</span></span>
             <Pill tone={key === 'uk' ? 'success' : 'muted'} uppercase={false}>
-              {key === 'uk' ? 'Business details saved' : 'Details needed'}
+              {key === 'uk' ? 'Verified' : key === 'cz' ? 'Under review' : 'Details needed'}
             </Pill>
           </label>
         ))}
@@ -55,8 +56,9 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
       addBusiness({ name: companyName, code: companyCountry,
         country: companyCountry === 'GB' ? 'United Kingdom' : 'Czech Republic', number: '' })
     }}>
-      <p className="sms-intro">Add a business to UnlikeOtherAI</p>
-      <p className="sms-muted">This adds a legal business for phone registration. Your organisation and teams stay the same.</p>
+      <p className="sms-intro">Add one of your own companies</p>
+      <p className="sms-muted">A registered company that will send texts. This is not a customer,
+        and it does not create an organisation or a team. Only organisation administrators can add a company.</p>
       <Field label="Registered business name"><input className="admin-input" required value={companyName}
         onChange={(event) => setCompanyName(event.target.value)} placeholder="Name on your company register" /></Field>
       <Field label="Country of registration"><select className="admin-input" value={companyCountry}
@@ -85,20 +87,20 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
         <Field label="SMS number"><input className="admin-input" placeholder="+44…" type="tel" /></Field>
         <p className="sms-muted">Your administrator connects the Twilio account securely. Nessie then checks ownership,
           SMS support and registration before adding the number.</p>
-      </> : <Section title="Two-way SMS" description="Illustrative availability. No number is reserved in this preview.">
+      </> : <Section title="Can send and receive texts" description="An example number. Nothing is reserved or bought yet.">
         <DataTable expandable={false} label="Available SMS numbers" rowKey={(row) => row.number}
           rows={[{ number: numberCountry === 'GB' ? businesses.uk.number : numberCountry === 'CZ'
             ? businesses.cz.number : '+1 202 555 0148', kind: numberCountry === 'GB' ? 'Mobile' : 'Local' }]}
           columns={[
-            { key: 'number', header: 'Number', render: (row) => <strong>{row.number}</strong> },
-            { key: 'kind', header: 'Type', render: (row) => row.kind },
-            { key: 'sms', header: 'Messaging', render: () => 'Send & receive' },
+            { key: 'number', header: 'Number', render: (row) => <div><strong>{row.number}</strong>
+              <p className="sms-muted">{row.kind} · Send & receive</p></div> },
           ]} />
         <p className="sms-muted">Monthly rental and message rates appear before purchase. No live pricing is loaded here.</p>
       </Section>}
       {numberCountry === 'US' ? <Notice tone="info">US business messaging also needs brand and campaign registration.
         Getting a number does not enable sending.</Notice> : null}
-      <Action onClick={() => go('requirements')}>Check requirements</Action>
+      <Action onClick={() => go(business === 'uk' ? 'purchase' : 'requirements')}>
+        {business === 'uk' ? 'Review number and cost' : 'Continue to business verification'}</Action>
     </>
   )
   if (scenario === 'requirements') return (
@@ -125,7 +127,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
   )
   if (scenario === 'purchase') return (
     <>
-      <Pill tone="success" uppercase={false}>Business verification approved</Pill>
+      <Pill className="justify-self-start" tone="success" uppercase={false}>Business verification approved</Pill>
       <p className="sms-intro">Get {number} for {entity.name}</p>
       <Notice tone="info">Example quote for design review. These amounts are illustrative, not live Twilio prices.</Notice>
       <dl className="sms-facts"><div><dt>Number rental</dt><dd>£2.00 / month</dd></div>
@@ -134,13 +136,14 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
       <p className="sms-muted">Actual charges and applicable taxes will be shown before a real purchase.
         Longer messages and some characters use multiple segments. Messaging approval may still be required after purchase.</p>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={confirmed} className="mt-1"
-        onChange={(event) => setConfirmed(event.target.checked)} />I confirm this business, number and recurring charges.</label>
+        onChange={(event) => setConfirmed(event.target.checked)} />
+        I confirm this business, number and recurring charges.</label>
       <Action disabled={!confirmed} onClick={() => go('registration')}>Confirm number purchase</Action>
     </>
   )
   if (scenario === 'registration') return (
     <>
-      <Pill tone="info" uppercase={false}>Messaging approval pending</Pill>
+      <Pill className="justify-self-start" tone="info" uppercase={false}>Messaging approval pending</Pill>
       <p className="sms-intro">Your number is acquired. Sending is not enabled yet.</p>
       <p>{number} · {entity.name}</p>
       <p className="sms-muted">We are checking the sender registration and allowed destinations.
@@ -151,46 +154,52 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
   )
   if (scenario === 'review' || scenario === 'action') return (
     <>
-      <Pill tone={scenario === 'action' ? 'warning' : 'info'} uppercase={false}>
+      <Pill className="justify-self-start" tone={scenario === 'action' ? 'warning' : 'info'} uppercase={false}>
         {scenario === 'action' ? 'Action needed' : 'Under review'}</Pill>
       <p className="sms-intro">{scenario === 'action' ? 'Update your business document' : 'Your business verification is under review'}</p>
       <p className="sms-muted">{entity.name} · {entity.country}</p>
-      <p>{scenario === 'action' ? 'The address on the document does not match the registered address. Correct the address or add a matching document.'
-        : 'We’ll notify you when the provider decides, or if more information is needed. You can leave this page.'}</p>
+      <p>{scenario === 'action' ? 'The phone provider says the address on the document does not match the registered address. Correct the address or add a matching document.'
+        : 'The phone provider (Twilio) is reviewing your business. We’ll notify you when it decides, or if more information is needed. You can leave this page.'}</p>
+      <p className="sms-muted">Number country: {numberCountry === 'GB' ? 'United Kingdom' : numberCountry === 'CZ'
+        ? 'Czech Republic' : 'United States'}. Nothing is bought before you confirm the cost.</p>
       <ol className="sms-progress">
         <li><span>✓</span><div><strong>Business information</strong><p>Submitted for this legal business</p></div></li>
         <li><span>{scenario === 'action' ? '!' : '2'}</span><div><strong>Provider review</strong>
           <p>{scenario === 'action' ? 'A replacement document is needed' : 'Waiting for a decision'}</p></div></li>
-        <li><span>3</span><div><strong>Number and messaging setup</strong>
-          <p>Number purchase, sender registration and allowed destinations</p></div></li>
+        <li><span>3</span><div><strong>Confirm the number and cost</strong>
+          <p>Review the quote before purchase, then complete messaging registration</p></div></li>
         <li><span>4</span><div><strong>Turn on the channel</strong>
           <p>Choose who answers and confirm spending limits</p></div></li>
       </ol>
       <div className="sms-actions"><Action onClick={() => go(scenario === 'action' ? 'requirements' : 'channels')}>
-        {scenario === 'action' ? 'Update information' : 'Back to channels'}</Action></div>
+        {scenario === 'action' ? 'Replace the document' : 'Back to channels'}</Action></div>
     </>
   )
   return (
     <>
-      <Pill tone="success" uppercase={false}>Ready to activate</Pill>
+      <Pill className="justify-self-start" tone="success" uppercase={false}>Ready to activate</Pill>
       <p className="sms-intro">Choose who answers {number}</p>
       <p className="sms-muted">{entity.name} · Business verification and messaging checks complete in this example.</p>
       <Section title="Replies" description="New messages appear in the Sales inbox. A person can take over at any time.">
-        <Field label="Automatic replies"><select className="admin-input" value={draft.agent}
+        <Field label="Who answers new texts?"><select className="admin-input" value={draft.agent}
           onChange={(event) => setDraft({ ...draft, agent: event.target.value })}>
           <option value="Scout">Scout — Sales agent</option><option value="none">Off — people reply from the inbox</option>
         </select></Field>
-        <Field label="When to hand over"><textarea className="admin-input" rows={2}
-          value={draft.handover} onChange={(event) => setDraft({ ...draft, handover: event.target.value })} /></Field>
+        {draft.agent !== 'none' ? <>
+          <p className="sms-muted">Human handover goes to the Growth team’s monitored inbox.</p>
+          <Field label="When to hand over"><textarea className="admin-input" rows={2}
+            value={draft.handover} onChange={(event) => setDraft({ ...draft, handover: event.target.value })} /></Field>
+        </> : null}
       </Section>
       <Section title="Sending limits" description="These limits apply to people and agents using this number.">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Allowed destinations"><select className="admin-input"><option>{entity.country} only</option></select></Field>
-          <Field label="Monthly message budget (GBP)"><input className="admin-input" min="1" type="number" value={draft.budget}
+          <Field label="Stop sending after (£ / month)"><input className="admin-input" min="1" type="number" value={draft.budget}
             onChange={(event) => setDraft({ ...draft, budget: event.target.value })} /></Field>
         </div>
-        <p className="sms-muted">Sending pauses at the budget. Number rental is separate. A phone number alone is not consent to sales messages.</p>
+        <p className="sms-muted">The number’s monthly rental is charged on top.</p>
       </Section>
+      <Notice tone="info">Only send messages the person has agreed to receive. Having someone’s number is not permission.</Notice>
       <label className="flex items-start gap-3 text-sm"><input checked={confirmed} type="checkbox" className="mt-1"
         onChange={(event) => setConfirmed(event.target.checked)} />
         I confirm the business, number, reply settings and sending limits above.</label>
