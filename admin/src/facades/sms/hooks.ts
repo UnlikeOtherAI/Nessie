@@ -5,11 +5,13 @@ import { useMutation } from '../../providers/useContentMutation'
 import { smsReviewEnabled } from '../../lib/sms-review'
 import { DirectorySchema, EligibilitySchema, InventorySchema } from './contracts'
 import { smsKeys } from './keys'
+import { useIsOrganizationAdmin } from '../auth/hooks'
 
 export const useSmsDirectory = (teamId?: string) => {
   const api = useApiClient()
+  const canManage = useIsOrganizationAdmin()
   return useQuery({
-    enabled: smsReviewEnabled,
+    enabled: smsReviewEnabled && (Boolean(teamId) || canManage),
     queryKey: smsKeys.directory(teamId),
     queryFn: async () => DirectorySchema.parse(await api.get(
       teamId ? '/api/sms/teams/' + encodeURIComponent(teamId) : '/api/sms/directory',
