@@ -46,6 +46,7 @@ export const createSmsApi = () => {
     const [, , resource, id, operation] = parts
     if (resource === 'teams') {
       if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
+      if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex · client assistant', visibility: 'team' }] }
       if (method === 'GET') return { businesses: [], applications: [], teams: [],
         numbers: state.numbers.filter((row) => row.teamId === teamId && row.status !== 'released')
           .map((row) => ({ ...row, canManage: ['owner', 'admin'].includes(role) })) }
@@ -58,7 +59,7 @@ export const createSmsApi = () => {
       }
       number.agentId = body.agentId
       number.agentName = body.agentId ? 'Alex · client assistant' : null
-      number.automaticReplies = Boolean(body.agentId && body.automaticReplies)
+      number.automaticReplies = Boolean(body.agentId && body.mode === 'auto')
       number.revision += 1
       return { id: number.id }
     }
@@ -99,8 +100,8 @@ export const createSmsApi = () => {
         if (!application.requirements.some((row) => row.documentTypes.some((type) => type.value === body.kind) && row.type === 'document')) {
           throw error('This document is not required by the application.')
         }
-        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 10 * 1024 * 1024) {
-          throw error('Choose a PDF, JPEG or PNG under the demo’s 10 MB limit.')
+        if (!['application/pdf', 'image/jpeg', 'image/png'].includes(body.type) || body.size > 5_000_000) {
+          throw error('Choose a PDF, JPEG or PNG under the demo’s 5 MB limit.')
         }
         const document = { id: randomUUID(), name: body.name, kind: body.kind,
           status: 'ready', attributes: body.attributes ?? {}, uploadedAt: new Date().toISOString(), reason: null }

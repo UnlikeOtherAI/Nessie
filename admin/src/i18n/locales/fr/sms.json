@@ -86,7 +86,7 @@
     "authority": "Pouvoir de représentation"
   },
   "mockUpload": "Aperçu uniquement : utilisez un fichier d’exemple. Seuls son nom et son type sont conservés, pas son contenu.",
-  "invalidDocument": "Choisissez un PDF, JPEG ou PNG de moins de 10 Mo. Il s’agit de la limite de cette démo.",
+  "invalidDocument": "Choisissez un PDF, JPEG ou PNG de moins de 5 Mo. Il s’agit de la limite de cette démo.",
   "addNumber": "Ajouter un numéro",
   "numberSections": "Rubriques du numéro",
   "noNumbers": "Aucun numéro pour le moment. Ajoutez-en un pour commencer.",
@@ -257,7 +257,7 @@
   "liveSubmitApplication": "Envoyer la demande",
   "liveReleaseConfirm": "Libérer définitivement ce numéro ? Son attribution sera supprimée et le numéro pourrait être irrécupérable.",
   "documentType": "Type de document",
-  "liveInvalidDocument": "Choisissez un fichier PDF, JPEG ou PNG de moins de 10 Mo.",
+  "liveInvalidDocument": "Choisissez un fichier PDF, JPEG ou PNG de moins de 5 Mo.",
   "documentReadFailed": "Impossible de lire le document. Sélectionnez à nouveau le fichier.",
   "documentUploadExplanation": "Le document est conservé de manière sécurisée avec cette demande et transmis à Twilio pour examen lors de son envoi.",
   "numberAddress": "Adresse de ce numéro",

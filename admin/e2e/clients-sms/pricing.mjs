@@ -47,3 +47,45 @@ export const verifyRegionalPrices = async ({ page, origin, artifacts, control })
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })
 }
+
+/** Missing, changed and expired authority responses must never leave old consent usable. */
+export const verifyQuoteConsent = async ({ page, origin, artifacts }) => {
+  let mode = 'available'
+  const route = async (request) => {
+    const response = await request.fetch()
+    const body = await response.json()
+    if (mode === 'unavailable') Object.assign(body.data, { monthlyQuote: null, messageQuotes: [], quotation: 'unavailable' })
+    if (mode === 'changed') Object.assign(body.data.monthlyQuote, { id: 'new-final-quote', amount: '6.25' })
+    if (mode === 'expired') body.data.monthlyQuote.expiresAt = '2020-01-01T00:00:00.000Z'
+    await request.fulfill({ response, json: body })
+  }
+  await page.route('**/api/sms/applications/*/inventory', route)
+  try {
+    await page.goto(origin + '/admin/phone-numbers/new?country=GB'
+      + '&application=9e90726b-163e-4bd9-869f-c986ae966e5e&step=chooseNumber')
+    const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+    const buy = dialog.getByRole('button', { name: 'Add sample number', exact: true })
+    await dialog.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
+    await dialog.getByLabel(/^Number name/).fill('Quote review')
+    await dialog.getByRole('checkbox').check()
+    assert.equal(await buy.isDisabled(), false)
+    mode = 'changed'
+    await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).click()
+    await dialog.getByText('EUR 6.25 per number / month.', { exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('checkbox').isChecked(), false)
+    assert.equal(await buy.isDisabled(), true)
+    await dialog.getByRole('checkbox').check()
+    mode = 'expired'
+    await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).click()
+    await dialog.getByText('This price has expired.', { exact: false }).waitFor()
+    assert.equal(await buy.isDisabled(), true)
+    assert.equal(await dialog.getByRole('checkbox').isDisabled(), true)
+    await page.screenshot({ path: join(artifacts, 'quote-expired.png'), fullPage: true })
+    mode = 'unavailable'
+    await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).click()
+    await dialog.getByText('Pricing is temporarily unavailable.', { exact: false }).waitFor()
+    assert.equal(await buy.isDisabled(), true)
+    assert.equal(await dialog.getByText(/EUR [0-9]/).count(), 0)
+    await page.screenshot({ path: join(artifacts, 'quote-unavailable.png'), fullPage: true })
+  } finally { await page.unroute('**/api/sms/applications/*/inventory', route) }
+}

@@ -86,7 +86,7 @@
     "authority": "Oprávnění zastupovat firmu"
   },
   "mockUpload": "Pouze ukázka: použijte vzorový soubor. Uchovává se jen jeho název a typ, obsah se nenahrává.",
-  "invalidDocument": "Vyberte PDF, JPEG nebo PNG do 10 MB. Jde o limit této ukázky.",
+  "invalidDocument": "Vyberte PDF, JPEG nebo PNG do 5 MB. Jde o limit této ukázky.",
   "addNumber": "Přidat číslo",
   "numberSections": "Sekce telefonního čísla",
   "noNumbers": "Zatím nemáte žádná čísla. Začněte přidáním čísla.",
@@ -257,7 +257,7 @@
   "liveSubmitApplication": "Odeslat žádost",
   "liveReleaseConfirm": "Trvale uvolnit toto číslo? Jeho přiřazení bude odstraněno a číslo nemusí jít obnovit.",
   "documentType": "Typ dokumentu",
-  "liveInvalidDocument": "Vyberte PDF, JPEG nebo PNG menší než 10 MB.",
+  "liveInvalidDocument": "Vyberte PDF, JPEG nebo PNG menší než 5 MB.",
   "documentReadFailed": "Dokument se nepodařilo přečíst. Vyberte soubor znovu.",
   "documentUploadExplanation": "Dokument se bezpečně uloží k této žádosti a při jejím odeslání se předá Twiliu ke kontrole.",
   "numberAddress": "Adresa pro toto číslo",

@@ -86,7 +86,7 @@
     "authority": "Autorizzazione a rappresentare l’azienda"
   },
   "mockUpload": "Solo anteprima: usa un file di esempio. Vengono conservati solo nome e tipo; il contenuto non viene caricato.",
-  "invalidDocument": "Scegli un PDF, JPEG o PNG di meno di 10 MB. Questo è il limite della demo.",
+  "invalidDocument": "Scegli un PDF, JPEG o PNG di meno di 5 MB. Questo è il limite della demo.",
   "addNumber": "Aggiungi numero",
   "numberSections": "Sezioni dei numeri di telefono",
   "noNumbers": "Non ci sono ancora numeri. Aggiungine uno per iniziare.",
@@ -257,7 +257,7 @@
   "liveSubmitApplication": "Invia domanda",
   "liveReleaseConfirm": "Rilasciare definitivamente questo numero? L’assegnazione verrà rimossa e il numero potrebbe non essere recuperabile.",
   "documentType": "Tipo di documento",
-  "liveInvalidDocument": "Scegli un PDF, JPEG o PNG inferiore a 10 MB.",
+  "liveInvalidDocument": "Scegli un PDF, JPEG o PNG inferiore a 5 MB.",
   "documentReadFailed": "Impossibile leggere il documento. Seleziona nuovamente il file.",
   "documentUploadExplanation": "Il documento viene salvato in modo sicuro con questa domanda e condiviso con Twilio per la verifica al momento dell’invio.",
   "numberAddress": "Indirizzo per questo numero",
