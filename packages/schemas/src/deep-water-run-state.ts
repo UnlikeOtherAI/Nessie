@@ -243,6 +243,7 @@ export const DeepWaterScopeStateSchema = z
     pendingAction: DeepWaterPendingActionSchema.nullable(),
     progress: DeepWaterResearchProgressSchema.nullable().default(null),
     stages: DeepWaterResearchStagesSchema.nullable().default(null),
+    stagesAt: z.string().datetime({ offset: true }).nullable().default(null),
     outputTier: DeepWaterOutputTierSchema.default('full'),
     summary: DeepWaterSavedSummarySchema.nullable().default(null),
   })
@@ -256,6 +257,7 @@ export const emptyDeepWaterScopeState = (): DeepWaterScopeState => ({
   pendingAction: null,
   progress: null,
   stages: null,
+  stagesAt: null,
   outputTier: 'full',
   summary: null,
 })
