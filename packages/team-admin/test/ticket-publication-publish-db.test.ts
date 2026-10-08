@@ -17,8 +17,26 @@ import { seedTicketPublication } from './ticket-publication-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMwTT3wHwAEhwJaH2s03gAAAABJRU5ErkJggg==', 'base64')
-const seedApproved = async () => {
+const manageSource = async (s: Awaited<ReturnType<typeof seedTicketPublication>>) => {
+  const anchor = await s.prisma.project.create({ data: {
+    organizationId: s.org.id, teamId: s.team.id, name: 'KiloMayo' } })
+  const aggregate = await s.prisma.board.create({ data: {
+    organizationId: s.org.id, projectId: anchor.id, name: 'All', position: 0 } })
+  const fallback = await s.prisma.board.create({ data: {
+    organizationId: s.org.id, projectId: anchor.id, name: 'Uncategorized', position: 1 } })
+  const externalProjectId = randomUUID()
+  const config = { aggregateBoardId: aggregate.id, fallback: { projectId: anchor.id, boardId: fallback.id },
+    projectIds: null, projectRoutes: [{ externalProjectId, externalProjectName: 'Dev',
+      projectId: s.project.id, boardId: s.board.id, archived: false }] }
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
+    projectId: anchor.id, boardId: aggregate.id, linearBoardConfig: config } })
+  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: {
+    remoteProjectKnown: true, remoteProjectId: externalProjectId } })
+  return config
+}
+const seedApproved = async (managed = false) => {
   const s = await seedTicketPublication()
+  const managedConfig = managed ? await manageSource(s) : null
   const original = await s.files.store({ organizationId: s.org.id, uploaderId: s.user.id,
     filename: 'login.png', mime: 'image/png', body: Readable.from(png),
     attribution: { organizationId: s.org.id, actorId: s.user.id, userId: s.user.id } })
@@ -46,7 +64,8 @@ const seedApproved = async () => {
     agentId: s.agent.id, unattended: true, origin: { kind: 'agent' as const, agentId: s.agent.id, runId: run.id } }
   const item: NormalisedItem = { externalId: draft.externalIssueId, externalKey: 'KM-1',
     url: 'https://linear.app/fixture/issue/KM-1', title: 'Login fails', description: null,
-    stateId: 'in-progress', stateName: 'In progress', externalProjectId: null, assignee: null,
+    stateId: 'in-progress', stateName: 'In progress',
+    externalProjectId: managedConfig?.projectRoutes[0]?.externalProjectId ?? null, assignee: null,
     priority: null, dueDate: null, labels: [], fields: {}, archived: false,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
   const calls: string[] = []
@@ -78,7 +97,7 @@ const seedApproved = async () => {
     loadConnection: async () => ({ connectionId: s.connection.id, organizationId: s.org.id,
       ownerUserId: s.user.id, provider: 'linear' as const, externalAccountId: s.connection.externalAccountId,
       externalTenantId: s.connection.externalTenantId, credential: { accessToken: 'synthetic-test-only', scopes: ['read', 'write'] } }) }
-  return { ...s, original, draft, receipt, actor, deps, calls, signals, assetUrl, adapter }
+  return { ...s, original, draft, receipt, actor, deps, calls, signals, assetUrl, adapter, item, managedConfig }
 }
 
 dbTest('approved screenshot publication posts once, preserves agent authorship and links only the fresh copy', async t => {
@@ -116,6 +135,71 @@ dbTest('approved screenshot publication posts once, preserves agent authorship a
   assert.deepEqual(s.calls, ['upload', 'comment'])
   assert.equal(await discardTicketCommentPublication(s.prisma, s.files, {
     publicationId: s.draft.publicationId, organizationId: s.org.id, teamId: s.team.id }), false)
+})
+
+dbTest('managed publication follows the canonical issue home across a distinct source anchor', async t => {
+  const s = await seedApproved(true)
+  t.after(s.cleanup)
+  assert.ok(s.managedConfig)
+  const source = await s.prisma.boardSource.findUniqueOrThrow({ where: { id: s.source.id } })
+  assert.notEqual(source.projectId, s.task.projectId)
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
+    linearBoardConfig: { ...s.managedConfig, projectRoutes: s.managedConfig.projectRoutes.map(route => ({
+      ...route, externalProjectName: 'Renamed Dev' })) } } })
+  await assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId })
+  const result = await publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps)
+  assert.equal(result.projectId, s.task.projectId)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
+})
+
+dbTest('managed source admission refuses unknown project metadata and malformed configuration', async t => {
+  const s = await seedTicketPublication()
+  t.after(s.cleanup)
+  await manageSource(s)
+  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { remoteProjectKnown: false } })
+  const deps = { fileService: s.files, encryptionSecret: 'fixture', canOwnerReadOriginal: async () => true }
+  await assert.rejects(prepareTicketCommentPublication(s.prisma, s.input, deps))
+  assert.equal(await s.prisma.ticketCommentPublication.count({ where: { taskId: s.task.id } }), 0)
+  await s.prisma.taskExternalLink.update({ where: { taskId: s.task.id }, data: { remoteProjectKnown: true } })
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: { linearBoardConfig: { invalid: true } } })
+  await assert.rejects(prepareTicketCommentPublication(s.prisma, s.input, deps))
+})
+
+dbTest('an unpolled provider project move closes every new upload or post', async t => {
+  for (const changeAfterUpload of [false, true]) {
+    const s = await seedApproved(true)
+    t.after(s.cleanup)
+    if (changeAfterUpload) {
+      const upload = s.adapter.uploadAsset
+      s.adapter.uploadAsset = async (ctx, asset) => {
+        const result = await upload(ctx, asset)
+        s.item.externalProjectId = randomUUID()
+        return result
+      }
+    } else s.item.externalProjectId = randomUUID()
+    await assert.rejects(publishApprovedTicketComment(s.prisma, s.receipt, s.actor, s.deps))
+    assert.deepEqual(s.calls, changeAfterUpload ? ['upload'] : [])
+    assert.equal(await s.prisma.attachment.count({ where: { id: s.draft.files[0]!.attachmentId } }), 0)
+    assert.equal((await s.prisma.ticketCommentPublication.findUniqueOrThrow({
+      where: { id: s.draft.publicationId } })).state, 'discarded')
+  }
+})
+
+dbTest('managed project archival after confirmation settles locally without another provider effect', async t => {
+  const s = await seedApproved(true)
+  t.after(s.cleanup)
+  assert.ok(s.managedConfig)
+  const failing = s.prisma.$extends({ query: { taskComment: {
+    async upsert() { throw new Error('synthetic local transaction failure') },
+  } } }) as unknown as PrismaClient
+  await assert.rejects(publishApprovedTicketComment(failing, s.receipt, s.actor, s.deps), /posted to Linear/)
+  await s.prisma.boardSource.update({ where: { id: s.source.id }, data: {
+    linearBoardConfig: { ...s.managedConfig, projectRoutes: s.managedConfig.projectRoutes.map(route => ({
+      ...route, archived: true })) } } })
+  await assert.rejects(assertLiveTicketPublication(s.prisma, s.draft, { runId: s.receipt.runId }))
+  assert.equal(await reconcilePostedTicketPublication(s.prisma, s.files, { publicationId: s.draft.publicationId,
+    organizationId: s.org.id, teamId: s.team.id }), true)
+  assert.deepEqual(s.calls, ['upload', 'comment'])
 })
 
 dbTest('lost comment response preserves copies and cannot blindly post again', async t => {

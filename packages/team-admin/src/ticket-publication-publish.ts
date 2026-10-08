@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveBoardSourceAdapter, type BoardSourceAdapter, type ConnectionContext } from '@nessie/board-sources'
 import { liveEntitlementsMatchReader, resolveLiveEntitlementDecision, type EncryptionKeyRingInput,
   type FileService } from '@nessie/runtime'
-import { inlineAttachmentPath } from '@nessie/schemas'
+import { inlineAttachmentPath, linearIssueRouteMatches } from '@nessie/schemas'
 
 import { loadBoardSourceConnectionContext, isBoardSourceCredentialError } from './board-source-credential.js'
 import { assertLiveTicketPublication, loadTicketPublicationDestination } from './ticket-publication-authority.js'
@@ -55,6 +55,11 @@ export const publishApprovedTicketComment = async (
       const items = await adapter.fetchItems(connection as ConnectionContext,
         destination.link.source.container as Record<string, unknown>, [draft.externalIssueId])
       if (items.length !== 1 || items[0]?.externalId !== draft.externalIssueId || items[0].archived) {
+        throw ticketPublicationRefused()
+      }
+      if (destination.managedRoute && (items[0].externalProjectId !== destination.managedRoute.externalProjectId
+        || !linearIssueRouteMatches({ config: destination.managedRoute.config,
+          externalProjectId: items[0].externalProjectId, projectId: draft.projectId, boardId: draft.boardId }))) {
         throw ticketPublicationRefused()
       }
       await assertLiveTicketPublication(prisma, draft, { runId: receipt.runId })
