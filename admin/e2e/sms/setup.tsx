@@ -17,7 +17,7 @@ export const Field = ({ label, children }: { label: string; children: ReactNode 
 )
 
 export const Setup = ({ scenario, business, go, entities, addBusiness, draft, setDraft }: DesignProps) => {
-  const entity = entities[business]
+  const entity = entities[business]!
   const [selected, setSelected] = useState<BusinessKey>(business)
   const numberCountry = draft.country || entity.code
   const [existing, setExisting] = useState(false)
@@ -45,7 +45,7 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
         ))}
       </fieldset>
       <div className="sms-actions"><Action onClick={() => {
-        setDraft({ ...draft, country: entities[selected].code, agent: 'none' }, selected); go('number', selected)
+        setDraft({ ...draft, country: entities[selected]!.code, agent: 'none' }, selected); go('number', selected)
       }}>Continue</Action>
         <Action onClick={() => go('new-business')} secondary>Add a legal business</Action></div>
     </>
@@ -134,7 +134,8 @@ export const Setup = ({ scenario, business, go, entities, addBusiness, draft, se
         <div><dt>Outbound SMS</dt><dd>£0.05 / segment</dd></div>
         <div><dt>Incoming SMS</dt><dd>£0.01 / segment</dd></div></dl>
       <p className="sms-muted">Actual charges and applicable taxes will be shown before a real purchase.
-        Longer messages and some characters use multiple segments. Messaging approval may still be required after purchase.</p>
+        Longer messages and some characters use multiple segments.
+        Messaging approval may still be required after purchase.</p>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={confirmed} className="mt-1"
         onChange={(event) => setConfirmed(event.target.checked)} />
         I confirm this business, number and recurring charges.</label>

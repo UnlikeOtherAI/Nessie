@@ -95,7 +95,7 @@ const Fixture = () => {
           </PageBody>
         </HelpRailLayout></main>
       </div>
-      <div className="sms-preview-footer">Example organisation · {Object.keys(entities).length} legal businesses · {entities[business].name}</div>
+      <div className="sms-preview-footer">Example organisation · {Object.keys(entities).length} legal businesses · {entities[business]!.name}</div>
     </div>
   )
 }
