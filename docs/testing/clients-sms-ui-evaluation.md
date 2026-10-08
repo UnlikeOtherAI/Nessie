@@ -280,7 +280,7 @@ description and team. Existing approval skips only the fulfilled steps.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| WIZ-01 | Walk the primary sequence using actual page controls | Step titles describe the task; progress distinguishes completed, current and waiting steps; a saved draft is visible from Phone numbers |
+| WIZ-01 | Open Add number and walk the primary sequence using actual controls | Shared modal over the inventory; country, business and required application/number steps replace each other; Back / Next remain reachable while the form scrolls; a saved draft is visible from Applications |
 | WIZ-02 | Inspect country-specific company and representative fields | Required/optional fields, formats, acceptable documents and address constraints follow REG-CZ; no universal fixed UK company form |
 | WIZ-03 | Supply one of several accepted document alternatives | Satisfies that requirement without demanding every alternative; dependent fields update without discarding unrelated input |
 | WIZ-04 | Back up, exit, reload, sign out/in and Resume | Last confirmed save and uploaded document references survive; unsaved changes are clearly handled; no duplicate legal business |

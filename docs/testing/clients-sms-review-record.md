@@ -10,9 +10,9 @@ are in [the provider contract](clients-sms-provider-contract.md).
 | Home | Route | In-context doorway |
 | --- | --- | --- |
 | Organisation phone numbers | `/admin/phone-numbers` | Admin organisation menu; Numbers and Applications tabs share Add number |
-| Country-first acquisition | `/admin/phone-numbers/new` | Add number; country choice survives reload |
+| Country-first acquisition | `/admin/phone-numbers/new` | Add number opens a modal over the inventory; Back / Next show one step at a time |
 | Application details and evidence | `/admin/phone-numbers/applications/:applicationId` | Country wizard or Applications row; fields, documents, review and conditional identity handoff |
-| Number selection using existing approval | Application route with `step=chooseNumber` | Confirm the approved business; no repeated application wizard |
+| Number selection using existing approval | Acquisition modal with `step=chooseNumber` | Confirm the approved business; no repeated application forms |
 | Number settings | `/admin/phone-numbers/:numberId` | Number row; details, destinations and messaging tabs |
 | Team allocation list | `/admin/teams/:teamId?tab=phoneNumbers` | Existing Team settings Phone numbers tab |
 | Responsible agent | `/admin/teams/:teamId/phone-numbers/:numberId` | Assigned number row; selected team required |
@@ -69,3 +69,9 @@ uploaded and no Twilio phone number is purchased by this preview.
 ## Number acquisition modal
 
 Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Visual review decisions
+
+The required Opus first-time-user review inspected 18 desktop/phone screenshots. Its concrete fixes were adopted: fixed dialog header and footer around a scrolling body, 44 px footer/close targets, no focus outline on the non-interactive context line, a separate German business-address field, country-of-incorporation wording, simpler form instructions and pending status beside submitted details. Additional captures cover the empty first application, one unapproved business, pending with Done and number selection.
+
+Back / Next labels remain as explicitly requested. The evidence selector remains beside upload so a person can reuse an existing file or provide a replacement. We retain visible field labels and required markers for accessibility and mixed country requirements. No fixed step total or review ETA is invented: the path depends on existing approval and provider requirements. The UK sample has no supporting-document requirement; its submitted summary therefore has no document rows. The saved application detail remains a separate status/evidence surface and reuses the same form components.

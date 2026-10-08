@@ -241,5 +241,6 @@
   "uploadFor": "Upload {{document}}",
   "back": "Back",
   "next": "Next",
-  "done": "Done"
+  "done": "Done",
+  "applicationSubmitted": "Application submitted"
 }

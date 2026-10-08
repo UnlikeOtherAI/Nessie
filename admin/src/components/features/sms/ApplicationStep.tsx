@@ -41,9 +41,12 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       disabled={!verified} onClick={() => onStep('review')}>{t(onBack ? 'next' : 'continue')}</button></WizardActions>
   </>
   if (step !== 'review') return null
-  return <Section title={t('reviewApplication')}>
-    <p>{t('reviewExplanation', { business: business.name, country: t(`countries.${application.country}`) })}</p>
-    <p>{t('newApproval')}</p>
+  return <Section title={t(editable ? 'reviewApplication' : application.status === 'approved'
+    ? 'approvalReady' : 'applicationSubmitted')}>
+    {editable && <>
+      <p>{t('reviewExplanation', { business: business.name, country: t(`countries.${application.country}`) })}</p>
+      <p>{t('newApproval')}</p>
+    </>}
     {application.verification.state !== 'not-required' && <div><SmsStatus status={application.verification.state} /></div>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     {!editable && <p role="status">{t(application.status === 'approved' ? 'approvalReady' : 'pendingExplanation')}</p>}
