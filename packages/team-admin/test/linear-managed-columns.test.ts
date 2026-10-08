@@ -253,6 +253,11 @@ dbTest('setup retries reuse boards; inactive, revoked and foreign-team routes le
 
   const native = await db.board.create({ data: { organizationId: s.org.id, projectId: s.general.id,
     name: 'Native default', isDefault: true, position: 4 } })
+  await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,
+    aggregate: { ...body.aggregate, boardId: native.id } } }), /DESTINATION_NATIVE_DEFAULT/)
+  const unchanged = await putLinearBoardConfiguration(db, input)
+  assert.deepEqual(unchanged, first)
+  assert.equal((await db.board.findUniqueOrThrow({ where: { id: native.id } })).managedSourceId, null)
   const ticket = await db.task.create({ data: { organizationId: s.org.id, projectId: s.general.id,
     boardId: null, title: 'Native default-home ticket' } })
   await assert.rejects(putLinearBoardConfiguration(db, { ...input, body: { ...body,

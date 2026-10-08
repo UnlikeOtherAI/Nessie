@@ -57,6 +57,40 @@ dbTest('polling refreshes exact states idempotently without rewinding history or
     orderBy: { position: 'asc' } })).map(column => column.id), after.map(column => column.id))
 })
 
+dbTest('unchanged polling does no task reads, locks or writes at scale and still refuses revoked owner standing', async t => {
+  const s = await managedFixture()
+  t.after(s.cleanup)
+  const description: ContainerDescription = { states: [
+    { id: 'todo', name: 'Todo', suggestedCategory: 'todo' },
+    { id: 'canceled', name: 'Canceled', suggestedCategory: 'archived' },
+  ], projects: [], fields: [], members: [] }
+  await s.prisma.task.createMany({ data: Array.from({ length: 200 }, (_, index) => ({
+    organizationId: s.org.id, projectId: s.project.id, boardId: s.board.id, title: `Mirror ${index}`,
+  })) })
+  const rows = await s.prisma.task.findMany({ where: { projectId: s.project.id, id: { not: s.task.id } },
+    select: { id: true } })
+  await s.prisma.taskExternalLink.createMany({ data: rows.map(row => ({ organizationId: s.org.id,
+    sourceId: s.source.id, taskId: row.id, externalId: row.id, externalKey: row.id,
+    externalUrl: 'https://linear.app/test', remoteProjectKnown: true, remoteProjectId: null, remoteStateId: 'todo' })) })
+  let taskQueries = 0
+  let writes = 0
+  const monitored = s.prisma.$extends({ query: { $allModels: { async $allOperations({ model, operation, args, query }) {
+    if (model === 'Task' || model === 'TaskExternalLink' || model === 'TaskBoardPlacement') taskQueries += 1
+    if (['create', 'createMany', 'update', 'updateMany', 'delete', 'deleteMany', 'upsert'].includes(operation)) writes += 1
+    return query(args)
+  } }, async $queryRaw({ args, query }) {
+    assert.doesNotMatch(JSON.stringify(args), /FROM tasks|FROM projects/i, 'no ticket/project row lock on unchanged polls')
+    return query(args)
+  } } }) as unknown as PrismaClient
+  for (let index = 0; index < 3; index += 1) assert.equal(
+    await refreshLinearSourceSchema(monitored, s.source.id, description), true)
+  assert.equal(taskQueries, 0)
+  assert.equal(writes, 0)
+  await s.prisma.projectMember.deleteMany({ where: { projectId: s.project.id, userId: s.user.id } })
+  await assert.rejects(refreshLinearSourceSchema(monitored, s.source.id, description), /OWNER_ACCESS_REVOKED/)
+  assert.equal(writes, 0)
+})
+
 dbTest('legacy mapping writes cannot collapse or overwrite provider-managed states, including after a refresh race', async t => {
   const s = await managedFixture()
   t.after(s.cleanup)
