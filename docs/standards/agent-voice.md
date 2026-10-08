@@ -22,9 +22,21 @@ IDs/GUIDs unless asked. Existing lookup links are preferred; `nessie_link`
 formats a named product link from identifiers a lookup already returned. It
 does not discover resources, read new data or grant access. Its argument schema
 is always available, and malformed arguments remain correctable. Knowledge
-listings, search and page reads include canonical resource links directly. The shared prompt uses two
-short instructions for this, replacing the longer message-link paragraph;
-it distinguishes a tool's `link=` field label from the actual URL target.
+listings, search, page reads and document compose/edit results return named
+Markdown links directly: `[escaped resource name](canonical resource path)`.
+They reuse the same label escaping and canonical path formatter as `nessie_link`,
+where the result already names the resource, with adjacent machine ids, status
+and content retained; titles are not repeated in a separate link field. A model can copy the
+link without mistaking a `link=` field label for part of its destination.
+The shared prompt still distinguishes that field label in other tool results;
+this output correction does not add or change stable instructions.
+The focused non-DB gate is `test:document-links` through Turbo for
+`@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
+the worker must then be rebuilt.
+Successful document composition settles its final filename and authorized target
+in the same claim-fenced update as the saved page/version. Partial streaming
+metadata can only update a streaming session; completion remains content-free
+and the existing authorized detail read hydrates the final state.
 Machine-reach facts define executors as connected computers with command and
 local-app tools, so an agent never has to infer that meaning from the name.
 
