@@ -60,7 +60,7 @@ Ledger may refuse a model request before provider dispatch when it has no
 eligible upstream-key candidate. Its HTTP 503 carries the fixed
 `error.code: ledger_upstream_key_unavailable`; the connector preserves that as
 `providerCode`, and the worker fails the run without a futile provider retry.
-The member notice directs a team owner or admin to the configured provider
+The member notice directs a service administrator to the configured provider
 connection. This code does not establish why the key is unavailable and never
 means the person's UOA credits are exhausted. A provider's own untyped 503
 keeps the ordinary bounded transient retry.
