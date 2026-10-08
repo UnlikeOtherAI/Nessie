@@ -27,6 +27,7 @@ export const SettingsRow = ({
   layout = 'responsive',
   title,
 }: {
+  /** The row's control; `null` for a row that only states something. */
   children: ReactNode
   description?: ReactNode
   /**
@@ -42,7 +43,7 @@ export const SettingsRow = ({
       <div className="settings-row-title">{title}</div>
       {description ? <p className="settings-row-description">{description}</p> : null}
     </div>
-    <div className="settings-row-control">{children}</div>
+    {children === null || children === undefined ? null : <div className="settings-row-control">{children}</div>}
   </div>
 )
 

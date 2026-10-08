@@ -181,7 +181,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     id: 'preferences',
-    heading: 'Preferences',
+    heading: 'Profile',
     leading: { icon: 'settings' },
     collapsedByDefault: true,
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.preferencesTitle',

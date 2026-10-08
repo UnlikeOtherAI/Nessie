@@ -8740,3 +8740,8 @@ select.admin-input:disabled {
 .admin-page-body.admin-content-page-body .catalogue-toolbar {
   top: -24px;
 }
+
+/* A form that is one row of a settings group sits on the group's own rule. */
+.settings-group-rows > .settings-group-inset + .settings-row {
+  border-top: 1px solid var(--sep);
+}

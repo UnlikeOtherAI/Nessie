@@ -126,7 +126,13 @@
     "installWith": "Instalar con",
     "title": "Terminal — instalar Nessie Computer"
   },
+  "steps": {
+    "number": "Paso {{number}}",
+    "install": "Instala Nessie Computer",
+    "connect": "Conéctalo a Nessie"
+  },
   "download": {
+    "soon": "Próximamente",
     "comingSoon": "{{label}} — próximamente",
     "thisComputer": "Este ordenador",
     "mac": {
