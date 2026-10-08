@@ -28,7 +28,9 @@ dbTest('private ended-work metadata requires both historical and current ticket 
   } as never)
   const read = () => app.inject({ method: 'GET', url: `/api/threads/${s.thread.id}/ticket-work` })
   try {
-    await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: { status: 'done', endedAt: new Date() } })
+    await s.prisma.agentTicketWork.update({ where: { id: s.work.id }, data: {
+      status: 'done', endedAt: new Date(), endedReason: 'left_flow', stateReason: 'left_flow',
+    } })
     await s.prisma.agentTrigger.update({ where: { id: s.trigger.id }, data: { enabled: false, status: 'paused' } })
     const positive = await read()
     assert.equal(positive.statusCode, 200)
