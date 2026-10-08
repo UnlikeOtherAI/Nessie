@@ -361,13 +361,15 @@ export const retargetDocumentStream = async (
   }
 
   const parentPageId = input.parentPageId ?? null
-  let parentTitle: string | null = null
+  const authority = {
+    teamId: ctx.actorContext.tenant.teamId ?? null,
+    uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
+  }
   if (parentPageId) {
-    const parent = await ctx.knowledge.provider.getPage(input.organizationId, parentPageId)
-    if (!parent || parent.spaceId !== space.id) {
-      return { kind: 'parent_not_found' }
-    }
-    parentTitle = parent.title
+    const names = await resolveTargetNames(prisma, input.organizationId, input.userId, [{
+      overrideParentPageId: null, overrideSpaceId: null, parentPageId, spaceId: space.id,
+    }], authority)
+    if (names.pageSpaces.get(parentPageId) !== space.id) return { kind: 'parent_not_found' }
   }
 
   if (session.status === 'saved') {
@@ -400,7 +402,11 @@ export const retargetDocumentStream = async (
         uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
       },
     })
-    return summary ? { kind: 'ok', moved: true, session: summary } : { kind: 'not_found' }
+    if (!summary) return { kind: 'not_found' }
+    if (summary.target.spaceId !== space.id || summary.target.parentPageId !== parentPageId) {
+      return { kind: 'space_forbidden' }
+    }
+    return { kind: 'ok', moved: true, session: summary }
   }
 
   if (session.status !== 'streaming' && session.status !== 'saving') {
@@ -415,19 +421,17 @@ export const retargetDocumentStream = async (
       uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
     },
   })
-  if (!summary) {
-    return { kind: 'not_found' }
+  if (!summary) return { kind: 'not_found' }
+  if (summary.target.spaceId !== space.id || summary.target.parentPageId !== parentPageId) {
+    return { kind: 'space_forbidden' }
   }
 
-  // Durable publish: a second client watching the same document (phone beside
-  // desktop) must learn the new target even if it reconnects across the event.
+  // Thread readers need not share the actor's destination entitlement. Notify
+  // content-free; every client hydrates its own currently authorized target.
   const targetEvent: StreamDocumentTargetEvent = {
+    restricted: true,
     runId: parseRunId(session.runId),
     sessionId: session.id,
-    spaceId: space.id,
-    ...(space.name ? { spaceName: space.name } : {}),
-    ...(parentPageId ? { parentPageId } : {}),
-    ...(parentTitle ? { parentTitle } : {}),
   }
   await ctx.publishSse(session.threadId, 'stream.document.target', targetEvent)
 

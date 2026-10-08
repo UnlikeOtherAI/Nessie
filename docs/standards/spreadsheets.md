@@ -484,3 +484,9 @@ the answer in the plan's `decisions.md`.
   is the adversarial case: nothing rate-limits an agent calling
   `nessie_sheet_export` in a loop against a large sheet. Revisit with the
   numbers above when there is a workbook big enough to make it matter.
+
+A format call that clears formatting and then applies a style uses separate,
+deterministic operation IDs for those two batches. The clear step cannot cause
+the style step to be mistaken for its replay. Replaying the complete call adds
+neither batch and preserves the final style; a clear-only call keeps its
+original operation ID. Number-format preflight still precedes the clear.

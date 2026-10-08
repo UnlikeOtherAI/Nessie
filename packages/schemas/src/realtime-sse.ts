@@ -134,7 +134,9 @@ export type SseEventMap = {
     reason: DocumentStreamErrorReason
     restricted?: true
   }
-  'stream.document.target': {
+  'stream.document.target':
+    | { restricted: true; runId: RunId; sessionId: string }
+    | {
     runId: RunId
     sessionId: string
     spaceId: string
@@ -290,14 +292,17 @@ export const StreamDocumentErrorEventSchema = z.object({
 })
 export type StreamDocumentErrorEvent = z.infer<typeof StreamDocumentErrorEventSchema>
 
-export const StreamDocumentTargetEventSchema = z.object({
-  parentPageId: z.string().uuid().optional(),
-  parentTitle: z.string().optional(),
-  runId: RunIdSchema,
-  sessionId: SessionIdSchema,
-  spaceId: z.string().uuid(),
-  spaceName: z.string().optional(),
-})
+export const StreamDocumentTargetEventSchema = z.union([
+  z.object({ restricted: z.literal(true), runId: RunIdSchema, sessionId: SessionIdSchema }),
+  z.object({
+    parentPageId: z.string().uuid().optional(),
+    parentTitle: z.string().optional(),
+    runId: RunIdSchema,
+    sessionId: SessionIdSchema,
+    spaceId: z.string().uuid(),
+    spaceName: z.string().optional(),
+  }),
+])
 export type StreamDocumentTargetEvent = z.infer<typeof StreamDocumentTargetEventSchema>
 
 export const StreamDocumentEditEventSchema = z.object({
