@@ -10,8 +10,10 @@ the rules it serves are [disclosure boundaries](disclosure-boundaries.md) →
 [the team model](team-model.md#the-team-is-the-data-boundary).
 
 remember.ninja stores, embeds and ranks learned memories; Nessie decides who
-may see what. Nessie keeps no copy: every list, inspection, correction and
-forget below is a request to the memory service made as the person looking.
+may see what. Nessie keeps no duplicate learned store: service records are read
+and changed through Remember as the person looking. Explicit user-instructed
+local personal preferences also remain reviewable through the same pane, as
+described below.
 
 ## Home and doorways
 
@@ -328,3 +330,60 @@ without message sources supplies one artifact source: the published item, rooted
 in its version, under the seed's current audience scope. The ordinary source
 callback still verifies the cohort, run and source scope; publication creates no
 new grant. Other thoughts without message sources remain inadmissible.
+
+## Explicit local personal saves
+
+The existing Memories pane also owns explicitly saved personal preferences
+(`memory_origin=agent_memory_save`). Its `store=local` list uses the same selected
+team and source access resolver even without a Remember connection. A structural
+`local.<Thought UUID>` revision identifies an immutable local revision, not a
+Remember revision. Operational episodes and shared knowledge are excluded.
+
+List/read/correct/forget require the exact requester audience, saving agent,
+selected team, original raw-human source message/run/channel and current access
+to every retained source. Unknown or revoked provenance is absent. Correction
+creates a new Thought with unchanged original lineage and a supersession link,
+atomically retiring the prior revision; Forget soft-retires it. Both write an
+actor audit receipt. Retired IDs cannot mutate or return to active recall.
+Corrections have no inherited embedding and do not enable learning/admission.
+
+A local record already admitted to Remember keeps its existing remote correction
+(draft) and whole-record Forget semantics. Its local ID never bypasses the remote
+revision's authority. A disconnected service refuses these linked operations;
+it does not silently leave an active alias in another store.
+
+Automatic local preference recall is structural and bounded: only a current
+raw-human turn in the canonical single-human ordinary Agent DM may take up to
+five current explicit saves for that user/agent/team, newest first with stable ID
+ordering. Each original source is revalidated. Shared rooms, background work,
+foreign/unknown authors and project-write/private-checklist floors exclude this
+path. No content classifier or extra inference is involved. These explicit user
+instructions remain independent of `memoryEnabled`, which controls Remember
+recall/admission; they do not authorize autonomous learning.
+
+The existing recalled-memory rendering, receipts and disclosure sink carry these
+preferences once, deduplicated against semantic/Remember results. The existing
+five-item total and 220 UTF-16-character per-entry projection remain unchanged;
+no stable system instruction changes. Exact representative context deltas and
+fixture/browser evidence are recorded with the focused local-memory evaluation.
+
+Verification uses exported `DATABASE_URL` with `turbo run test:local-memory`
+for API and worker; the API task orders the worker prerequisite. The existing
+Remember protocol gate remains required after shared recall changes. Rendered
+local review/correction/forget uses `@nessie/admin test:e2e:local-memory`.
+
+A linked local ID can finish a prior failed remote Forget through its exact
+forgotten tombstone under the same current source authority. It cannot reopen,
+edit or recall that tombstone. The materialised service record must name that
+exact original Thought; local retirement alone never confirms remote erasure.
+
+Candidate pagination for explicit personal records joins the original `source_run_id`
+to its actual saving agent before the 25-row limit/offset. The saving agent is not
+copied into a trusted metadata field. Review and keyed recall share this bounded
+selection and revalidate every loaded record's current original source authority;
+newer same-person records saved by other agents cannot hide this agent's records.
+
+The personal-home recall exception requires an explicit selected tenant team
+that agrees with the admitted run's physical room team and organization. Membership in both teams
+or a missing selection cannot substitute for this agreement. The general durable
+run-team resolver and ordinary shared-room recall remain unchanged.

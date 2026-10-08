@@ -948,6 +948,11 @@
       "MEMORY_WRITE_DENIED": "You cannot change this memory.",
       "MEMORY_UNCHANGED": "Nothing was changed.",
       "generic": "Something went wrong. Try again."
-    }
+    },
+    "savedPreferences": "Saved preferences",
+    "localAvailable": "Preferences you ask this agent to save remain available when learned memory is off or disconnected.",
+    "savePreference": "Save preference",
+    "personalEditGuidance": "Update what the agent should remember for you. The previous version will stop being used.",
+    "corrected": "Your saved preference was updated."
   }
 }

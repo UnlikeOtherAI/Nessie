@@ -7,9 +7,10 @@ import { memoryErrorText } from './memory-labels'
  * Correcting a memory: the whole text of the version the person read, saved
  * as a draft version of it. The version in use stays in use.
  */
-export const LearningRevisionEditor = ({ close, markdown: initial, save }: {
+export const LearningRevisionEditor = ({ close, local = false, markdown: initial, save }: {
   close: () => void
   markdown: string
+  local?: boolean
   save: (markdown: string) => Promise<unknown>
 }) => {
   const { t } = useTranslation('agents')
@@ -30,7 +31,7 @@ export const LearningRevisionEditor = ({ close, markdown: initial, save }: {
   }
   return (
     <Dialog
-      description={t('memories.editGuidance')}
+      description={t(local ? 'memories.personalEditGuidance' : 'memories.editGuidance')}
       dismissDisabled={pending}
       onClose={close}
       open
@@ -56,7 +57,7 @@ export const LearningRevisionEditor = ({ close, markdown: initial, save }: {
           onClick={() => void commit()}
           type="button"
         >
-          {t('memories.save')}
+          {t(local ? 'memories.savePreference' : 'memories.save')}
         </button>
       </div>
     </Dialog>
