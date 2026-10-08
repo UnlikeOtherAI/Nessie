@@ -51,6 +51,10 @@ and `accessSpaceForPageCreate` for creating or importing one.
 
 ## One write door, one lock, one order
 
+`sheet_structure` resize sizes are pixels for both rows and columns. Its tool
+description must state the unit: Excel-style character widths such as 12 or 34
+produce unreadably narrow columns here. A single resize can cover an axis span.
+
 `applySpreadsheetBatch` (`packages/knowledge/src/spreadsheet/apply.ts`) is the
 only way a spreadsheet changes — browser, worker builtin, MCP tool, import,
 restore, engine migration, compaction. Both the API and the worker load
