@@ -41,7 +41,8 @@ export const recoverSmsFinancialOperation = async (prisma: PrismaClient, operati
 }
 
 export const SMS_INBOUND_FINANCIAL_TOPIC = 'comms.sms.inbound-financial-recovery'
-export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, receiptId: string) => {
+export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, receiptId: string,
+  authority: Pick<NonNullable<ReturnType<typeof createUoaSmsRuntime>>, 'inboundReceipt'> | null = createUoaSmsRuntime()) => {
   const receipt = await prisma.smsReceipt.findUnique({ where: { id: receiptId }, include: { allocation: {
     include: { endpoint: { include: {
       organization: { select: { externalOrgId: true } },
@@ -52,13 +53,16 @@ export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, re
   const acquisition = await prisma.smsOperation.findFirst({ where: {
     numberId: receipt.allocation.numberId, kind: 'acquire', state: 'succeeded',
   } })
-  const machine = createUoaSmsRuntime()
+  const machine = authority
   if (!acquisition || !machine) throw new Error('Inbound SMS financial recovery unavailable')
   const previous = await prisma.smsOperation.findUnique({ where: { organizationId_key: {
     organizationId: acquisition.organizationId, key: receipt.id,
   } } })
-  const original = previous ? z.object({ externalOrganizationId: z.string().nullable().optional(),
+  const original = previous ? z.object({ resourceId: z.string(), allocationId: z.string(), messageSid: z.string(),
+    externalOrganizationId: z.string().nullable().optional(),
     externalTeamId: z.string().nullable().optional() }).parse(previous.input) : null
+  if (original && (original.resourceId !== acquisition.id || original.allocationId !== receipt.allocation.id
+    || original.messageSid !== receipt.messageSid)) throw new Error('Original inbound SMS binding changed')
   const endpoint = receipt.allocation.endpoint
   const externalOrganizationId = original?.externalOrganizationId ?? endpoint.organization.externalOrgId
   const externalTeamId = original?.externalTeamId
