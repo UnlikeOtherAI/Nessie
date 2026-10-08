@@ -25,9 +25,9 @@ const createSheet = async (fixture: SpreadsheetFixture): Promise<string> => {
     spaceId: fixture.spaceId, title: 'Linen costs',
   }, fixture.context)
   assert.equal(result.success, true, result.output)
-  // The delegated human needs an actual document grant as well as org membership.
-  await fixture.prisma.knowledgeSpaceMember.create({
-    data: { organizationId: fixture.organizationId, spaceId: fixture.spaceId, userId: fixture.userId },
+  // Project-visible documents require the delegated human's actual project membership.
+  await fixture.prisma.projectMember.create({
+    data: { projectId: fixture.projectId, userId: fixture.userId },
   })
   return answerOf<{ pageId: string }>(result).pageId
 }
@@ -181,7 +181,7 @@ runDatabaseTest('a restricted source refuses export before storing an attachment
   })
   const result = await executeBuiltinTool('sheet_export', {
     pageId: page.id, postTo: { threadId: fixture.context.run.threadId },
-  }, actingContext(fixture))
+  }, fixture.context)
   assert.equal(result.success, false)
   assert.equal(await fixture.prisma.attachment.count({ where: { organizationId: fixture.organizationId } }), 0)
 })
