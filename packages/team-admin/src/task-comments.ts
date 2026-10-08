@@ -17,6 +17,7 @@ import { findAccessibleTask, isUuid, SYSTEM_TASK_EVENT_ORIGIN, taskEventBy, type
 import { recordTaskEvent } from './task-event-dispatch.js'
 import { linkApprovedTicketPublication } from './ticket-publication-link.js'
 import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
+import { ticketPublicationRefused } from './ticket-publication-content.js'
 import { lockTicketForWork } from './ticket-work-lock.js'
 import {
   attachmentRemover,
@@ -285,6 +286,15 @@ export const createTaskComment = async (
         }
       : null
     const body = deps.publicationReceipt ? input.body : echo?.body ?? input.body
+    if (deps.publicationReceipt && external) {
+      const prior = await tx.taskComment.findUnique({
+        where: { sourceId_externalId: { sourceId: external.sourceId, externalId: external.externalId } },
+        select: { organizationId: true, taskId: true, deletedAt: true },
+      })
+      if (prior && (prior.organizationId !== task.organizationId || prior.taskId !== task.id || prior.deletedAt)) {
+        throw ticketPublicationRefused()
+      }
+    }
     // A webhook for our own post can land first; the row it wrote is ours.
     const comment = external
       ? await tx.taskComment.upsert({
