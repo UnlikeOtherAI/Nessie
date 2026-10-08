@@ -8,6 +8,7 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
+import { verifyLegalDocuments } from './legal.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -78,6 +79,8 @@ try {
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
   pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
+  await verifyLegalDocuments({ page, origin, artifacts, control })
+  pass('Document-type metadata renders address and identity attributes; evidence above5MB never uploads')
   await open('/admin/phone-numbers', 'Phone numbers')
   assert.equal(await page.getByRole('link', { name: 'Our businesses', exact: true }).count(), 0)
   await shot('01-numbers-home')

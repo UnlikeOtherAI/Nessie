@@ -6,7 +6,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
 import { Select } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
-import { useSmsAction, useSmsCountries, useSmsDirectory } from '../../../facades/sms/hooks'
+import { useSmsAction, useSmsCountries, useSmsCountry, useSmsDirectory } from '../../../facades/sms/hooks'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { SmsError, SmsQuery } from './SmsPage'
@@ -27,7 +27,8 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const [country, setCountry] = useTabParam('country', ['', ...(options.data?.map((row) => row.country) ?? [])], '',
     { clears: ['business', 'application', 'step'] })
   const focus = useRef<HTMLParagraphElement>(null)
-  const selected = options.data?.find((row) => row.country === country)
+  const requirements = useSmsCountry(country)
+  const selected = requirements.data
   const blocked = !selected || ['unknown', 'unavailable'].includes(selected.state)
   const applicationId = params.get('application')
   const application = directory.data?.applications.find((row) => row.id === applicationId && row.country === country)
@@ -68,9 +69,9 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
             {options.data?.map((row) => <option key={row.country} value={row.country}>
               {smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
           </Select></FormField>
-          {selected && <><p className="text-sm">{selected.reason}</p>
+          {country && <SmsQuery query={requirements}>{() => selected && <><p className="text-sm">{selected.reason}</p>
             <a href={selected.source} target="_blank" rel="noreferrer" className="text-sm text-[color:var(--lnk)]">
-              {t('countryRequirements')}</a></>}
+              {t('countryRequirements')}</a></>}</SmsQuery>}
           <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
           <WizardActions><button type="button" className="admin-button admin-button-secondary" onClick={onClose}>
             {t('cancel')}</button><button type="button" className="admin-button admin-button-primary"
