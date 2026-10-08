@@ -46,10 +46,8 @@ export const useKnowledgeMutations = ({
     readEditor,
     readPagePath,
     selectedSpaceId,
+    selectSpace,
     setEditor,
-    setOpenPageId,
-    setPagePath,
-    setSelectedSpaceId,
     setSpaceSettingsOpen,
   } = navigation
 
@@ -72,9 +70,7 @@ export const useKnowledgeMutations = ({
       projectId: projectId ?? sessionProjectId,
       visibility,
     })
-    setSelectedSpaceId(created.id)
-    setPagePath([])
-    setOpenPageId(undefined)
+    selectSpace(created.id)
     closeOverlays()
     return created
   }, [
@@ -82,9 +78,7 @@ export const useKnowledgeMutations = ({
     createSpaceMutation,
     projectId,
     sessionProjectId,
-    setOpenPageId,
-    setPagePath,
-    setSelectedSpaceId,
+    selectSpace,
   ])
 
   const updateSpace = useCallback(async (

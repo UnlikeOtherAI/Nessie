@@ -44,8 +44,7 @@ export const useKnowledgeDocumentRoute = (
   useEffect(() => {
     const legacyFolder = new URLSearchParams(location.search).get('folder')
     const routePath = readKnowledgeDocumentPath(location.pathname) ?? (legacyFolder ? [legacyFolder] : null)
-    const restorationKey = `${location.pathname}:${legacyFolder ?? ''}`
-    if (!routePath || restored.current === restorationKey) return
+    if (!routePath) return
     const last = routePath.at(-1)
     const target = pages.find((page) => page.id === last)
     if (!target || target.spaceId !== navigation.selectedSpaceId) return
@@ -59,6 +58,10 @@ export const useKnowledgeDocumentRoute = (
       path.unshift(page.id)
       page = page.parentPageId ? byId.get(page.parentPageId) : undefined
     }
+    // A move updates the entitled listing without changing the address first.
+    // Include the resolved ancestry so that move corrects the saved URL too.
+    const restorationKey = `${location.pathname}:${legacyFolder ?? ''}:${path.join('/')}`
+    if (restored.current === restorationKey) return
     restored.current = restorationKey
     if (target.kind === 'folder') navigation.browseTo(path)
     else navigation.openPagePath(path)
@@ -75,6 +78,10 @@ export const useKnowledgeDocumentRoute = (
   const browseTo = useCallback((path: string[]) => {
     live.current.navigation.browseTo(path)
     write(path)
+  }, [write])
+  const selectSpace = useCallback((spaceId: string) => {
+    live.current.navigation.selectSpace(spaceId)
+    write([], spaceId)
   }, [write])
   const openPagePath = useCallback((path: string[]) => {
     live.current.navigation.openPagePath(path)
@@ -94,5 +101,5 @@ export const useKnowledgeDocumentRoute = (
     if (target && target.kind !== 'folder') openPagePath(path)
     else browseTo(path)
   }, [browseTo, openPagePath])
-  return { browseTo, drillTo, openPageDeepLink, openPagePath, openRootPage, popTo }
+  return { browseTo, drillTo, openPageDeepLink, openPagePath, openRootPage, popTo, selectSpace }
 }
