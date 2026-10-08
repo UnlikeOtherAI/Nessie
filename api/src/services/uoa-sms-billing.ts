@@ -109,9 +109,9 @@ export const createUoaSmsBilling = (client: UoaBillingClient, localOrganizationI
     },
     grant: async (resourceId: string, allocationId: string, delegateId: string, key: string) => {
       const value = await client.post(BILLING_SMS_PATHS.grant, { ...subject, number_id: resourceId,
-        allocation_id: allocationId, delegate_id: delegateId, max_segments: 48, idempotency_key: key })
+        allocation_id: allocationId, delegate_id: delegateId, max_segments: 49, idempotency_key: key })
       if (!validateGrant(value) || value.id !== key || value.number_id !== resourceId || value.allocation_id !== allocationId
-        || value.delegate_id !== delegateId || value.max_segments !== 48 || value.state !== 'active') {
+        || value.delegate_id !== delegateId || value.max_segments !== 49 || value.state !== 'active') {
         return invalidUoaBillingResponse('an invalid SMS agent authority')
       }
       return value
