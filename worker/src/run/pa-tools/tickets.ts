@@ -44,7 +44,9 @@ import {
 } from './ticket-hierarchy-lines.js'
 import { runTicketLabelCreateTool, runTicketLabelsReadTool } from './ticket-labels.js'
 import { postTicketListCard, presentedTicketListNote } from './ticket-list-card.js'
-import { throwIfHierarchyRefused, throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused } from './ticket-refusals.js'
+import {
+  throwIfHierarchyRefused, throwIfLabelRefused, throwIfSourceRefused, throwIfTypeRefused, throwTaskCreateRefusal,
+} from './ticket-refusals.js'
 import {
   assertProjectWriteDestination,
   canTicketMemberReadRunDerived,
@@ -240,21 +242,7 @@ export const runTicketCreateTool = async (
         }
       : {}),
   })
-  if ('error' in created) {
-    if (created.error === 'BOARD_MANAGED') {
-      throw new Error('Create native tickets on a regular board; this board is managed by its source.')
-    }
-    throwIfLabelRefused(created)
-    throwIfTypeRefused(created)
-    throwIfHierarchyRefused(created)
-    const message =
-      created.error === 'PROJECT_NOT_FOUND' ||
-      created.error === 'ITERATION_NOT_FOUND' ||
-      created.error === 'BOARD_NOT_FOUND'
-        ? 'Project, board or iteration not found.'
-        : 'Assignee or owner is not available to you.'
-    throw new Error(message)
-  }
+  if ('error' in created) throwTaskCreateRefusal(created)
   return result(
     'ticket_create',
     `projectId=${args.projectId} title="${args.title}"`,
