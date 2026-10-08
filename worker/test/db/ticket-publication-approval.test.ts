@@ -13,6 +13,19 @@ import type { RunContext } from '../../src/run/execute/types.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('private publication uses the ordinary owner approval, continuation and one-use proof without a human executor', async t => {
+  // This file runs in the canonical isolated Node test process, not a shared env fixture.
+  const encryptionEnv = {
+    NESSIE_ENCRYPTION_KEY_RING: process.env.NESSIE_ENCRYPTION_KEY_RING,
+    NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION,
+  }
+  process.env.NESSIE_ENCRYPTION_KEY_RING = JSON.stringify({ fixture: 'publication-approval-test-only-encryption-key' })
+  process.env.NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = 'fixture'
+  t.after(() => {
+    for (const [key, value] of Object.entries(encryptionEnv)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
   const s = await seedTicketPublication()
   t.after(s.cleanup)
   const message = await s.prisma.message.create({ data: { threadId: s.thread.id, userId: s.user.id,
