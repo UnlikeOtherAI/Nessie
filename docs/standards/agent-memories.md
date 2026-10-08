@@ -384,6 +384,6 @@ selection and revalidate every loaded record's current original source authority
 newer same-person records saved by other agents cannot hide this agent's records.
 
 The personal-home recall exception requires an explicit selected tenant team
-that agrees with the admitted run's physical room team. Membership in both teams
+that agrees with the admitted run's physical room team and organization. Membership in both teams
 or a missing selection cannot substitute for this agreement. The general durable
 run-team resolver and ordinary shared-room recall remain unchanged.

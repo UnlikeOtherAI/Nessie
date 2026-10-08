@@ -23,7 +23,7 @@ const fixture = async (body: (f: LocalMemoryFixture, prisma: PrismaClient, pool:
 }
 
 const recall = (f: LocalMemoryFixture, prisma: PrismaClient, pool: Pool, input: {
-  interactive?: boolean; userId?: string; teamId?: string; omitSelectedTeam?: boolean;
+  interactive?: boolean; userId?: string; teamId?: string; organizationId?: string; omitSelectedTeam?: boolean;
   context?: Partial<RunContext>; options?: RecallMemoriesOptions
 } = {}) => {
   const context = { agent: { ...f.agent, agentKind: 'shared', systemSlug: null },
@@ -33,7 +33,8 @@ const recall = (f: LocalMemoryFixture, prisma: PrismaClient, pool: Pool, input: 
     run: f.run, task: { id: randomUUID() }, ...input.context } as unknown as RunContext
   const actor = f.actor(input.teamId, input.userId)
   const payload = { actorContext: { ...actor,
-    tenant: { ...actor.tenant, ...(input.omitSelectedTeam ? { teamId: undefined } : {}) }, actionContext: { ...actor.actionContext, effectiveUserId: input.userId ?? f.user.id } },
+    tenant: { ...actor.tenant, organizationId: input.organizationId ?? actor.tenant.organizationId,
+      ...(input.omitSelectedTeam ? { teamId: undefined } : {}) }, actionContext: { ...actor.actionContext, effectiveUserId: input.userId ?? f.user.id } },
     interactive: input.interactive ?? true, messageId: f.message.id }
   const deps = { prisma, learnedMemory: null,
     searchConfig: { pool, modelClient: { embed: async () => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)],
@@ -67,7 +68,7 @@ dbTest('unrelated fresh owner-home turn recalls explicit preference while learni
 dbTest('keyed preference recall excludes background, foreign/sibling-team, delegated, shared and protected-write runs', () => fixture(async (f, prisma, pool) => {
   await f.save()
   for (const input of [
-    { interactive: false }, { userId: f.other.id }, { teamId: f.b.id }, { omitSelectedTeam: true },
+    { interactive: false }, { userId: f.other.id }, { teamId: f.b.id }, { omitSelectedTeam: true }, { organizationId: randomUUID() },
     { context: { run: { ...f.run, delegationInvocationId: randomUUID() } } as Partial<RunContext> },
     { options: { holdsProjectWriteTools: true } },
     { options: { privateTodoScope: { principalUserId: f.user.id, homeChannelId: f.channel.id } } },
