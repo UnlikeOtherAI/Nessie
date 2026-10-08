@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { privateAgentHomeKey, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun } from '@nessie/team-admin'
+import { assignProjectTask, resolveTicketChangedTrigger, updateProjectTask, resumeSuspendedRun,
+  cancelTicketWorkReminder } from '@nessie/team-admin'
 import { resolveDisclosureViewer, viewerSatisfiesBasis, resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import { runTicketBoardReadTool, runTicketListTool, runTicketReadTool } from '../../src/run/pa-tools/tickets.js'
 import { runTicketSearchTool } from '../../src/run/pa-tools/ticket-search.js'
@@ -69,6 +70,13 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   const basis = await prisma.messageBasisScope.findMany({ where: { messageId: run.triggerMessageId! } })
   assert.ok(basis.some(row => row.scopeType === 'project' && row.scopeId === s.projectId))
   assert.ok(basis.some(row => row.scopeType === 'agent' && row.scopeId === s.agentId))
+  const reminder = await prisma.agentReminder.create({ data: { agentId: s.agentId, workId: work.id,
+    threadId: work.threadId, note: 'Private follow-up', dueAt: new Date(Date.now() + 60_000) } })
+  assert.equal(await cancelTicketWorkReminder(prisma, { taskId: task.id,
+    reminderId: reminder.id, byUserId: s.outsiderId }), null)
+  assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })).status, 'pending')
+  assert.ok(await cancelTicketWorkReminder(prisma, { taskId: task.id,
+    reminderId: reminder.id, byUserId: s.editorId }))
   const context = ticketWorkToolContext(prisma, s, work)
   context.channel.id = channel.id
   context.channel.projectId = home.id
