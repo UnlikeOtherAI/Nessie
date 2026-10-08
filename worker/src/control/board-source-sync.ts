@@ -24,7 +24,8 @@ import {
   type ActivitySourceContext,
   applyInboundAssets,
   applyInboundComments,
-  applyInboundItem,
+  createInboundItemApplier,
+  LinearSourceContentionError,
   autoMatchCommentAuthors,
   autoMatchItemAssignees,
   fetchPendingAssets,
@@ -292,8 +293,9 @@ export const executeBoardSourceSync = async (
         result.items,
         applyContext.identityByExternalUserId,
       )
+      const applyItem = createInboundItemApplier(prisma, applyContext)
       for (const item of result.items) {
-        const outcome = await applyInboundItem(prisma, applyContext, item)
+        const outcome = await applyItem(item)
         if (outcome.applied === 'unmapped_state') {
           unmappedState = outcome.stateName
           continue
@@ -454,6 +456,14 @@ const handleSyncFailure = async (
   cause: unknown,
 ): Promise<void> => {
   const { prisma } = deps
+
+  // Contention does not diagnose a broken provider. Keep its health/failure budget and cursor intact.
+  if (cause instanceof LinearSourceContentionError) {
+    await prisma.boardSource.update({ where: { id: source.id }, data: {
+      claimedAt: null, nextRunAt: new Date(Date.now() + 5_000),
+    } })
+    return
+  }
 
   // A transient budget refusal is not a health state: the board's freshness
   // simply ages while the backoff runs.

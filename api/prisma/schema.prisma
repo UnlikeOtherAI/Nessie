@@ -2431,6 +2431,8 @@ model TaskExternalLink {
   outboundFingerprint String?   @map("outbound_fingerprint")
   /// Exact managed write attempt, independent of provider echo reconciliation.
   managedWriteAttemptId String? @map("managed_write_attempt_id") @db.Uuid
+  /// Confirmed effect audit/recovery data, never an authority or a public DTO.
+  managedWriteOutcome Json? @map("managed_write_outcome")
   lastInboundAt       DateTime? @map("last_inbound_at")
   lastOutboundAt      DateTime? @map("last_outbound_at")
   createdAt           DateTime  @default(now()) @map("created_at")

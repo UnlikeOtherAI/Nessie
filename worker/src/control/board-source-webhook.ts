@@ -6,7 +6,7 @@ import {
 } from '@nessie/board-sources'
 import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import {
-  applyInboundItem,
+  createInboundItemApplier,
   autoMatchItemAssignees,
   type BoardWatchEvent,
   externalTenantKeyFor,
@@ -151,8 +151,9 @@ export const processBoardSourceWebhook = async (
     await autoMatchItemAssignees(prisma, tenant, items, applyContext.identityByExternalUserId)
 
     const events: BoardWatchEvent[] = []
+    const applyItem = createInboundItemApplier(prisma, applyContext)
     for (const item of items) {
-      const outcome = await applyInboundItem(prisma, applyContext, item)
+      const outcome = await applyItem(item)
       if (outcome.applied === 'created' || outcome.applied === 'updated') {
         applied += 1
         if (outcome.changes.length > 0) {
