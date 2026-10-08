@@ -5,6 +5,7 @@ import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { getGoal, updateGoal } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { ExplicitGoalIntentAdmissionError, loadExplicitGoalIntent } from '../../src/run/execute/explicit-goal-intent.js'
 import { catalogTurn, startOneOnOneHarness, type OneOnOneHarness, type ScriptedTurn } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -81,6 +82,23 @@ runDatabaseTest('Set goal auto-offers create_goal and blocks other tools until t
   assert(calls.some(row => row.toolName === 'get_goal' && row.outputPreview?.includes('GOAL_SETUP_REQUIRED')))
   assert(calls.some(row => row.toolName === 'create_goal' && row.success === true))
   assert(calls.some(row => row.toolName === 'get_goal' && row.success === true))
+})
+
+runDatabaseTest('a later pending human message cannot hide the earlier persisted Set goal choice', async t => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Set goal: explain eclipses.')
+  await h.prisma.message.update({ where: { id: started.messageId }, data: {
+    metadata: { authorship: 'person', explicitGoalIntent: true },
+  } })
+  const later = await h.prisma.message.create({ data: {
+    content: 'Also, what time is it?', metadata: { authorship: 'person' },
+    role: 'user', threadId: room.threadId, userId: room.people[0]!,
+  } })
+  await assert.rejects(loadExplicitGoalIntent(h.prisma, {
+    payload: { ...started.payload, messageId: later.id, batchMessageIds: [started.messageId, later.id] },
+    runId: started.runId, threadId: room.threadId,
+  }), ExplicitGoalIntentAdmissionError)
 })
 
 for (const waitingStatus of ['waiting_input', 'waiting_approval'] as const) {
