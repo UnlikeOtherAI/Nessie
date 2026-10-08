@@ -97,6 +97,8 @@ try {
     await cancelledCard.getByText('Cancelled', { exact: true }).waitFor()
     assert.equal(await cancelledCard.locator('[aria-current="step"]').count(), 0)
     await cancelledCard.screenshot({ path: resolve(shots, `production-cancelled-${width}.png`) })
+    console.log('cancelled summary doorway',
+      await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).getAttribute('href'))
     await cancelledCard.getByRole('link', { name: 'Open summary', exact: true }).click()
     await page.getByRole('cell', { name: 'Heat-loss survey', exact: true }).first().waitFor()
     await page.goBack({ waitUntil: 'domcontentloaded' })
@@ -126,6 +128,7 @@ try {
   journeyError = error
   if (activePage && !activePage.isClosed()) {
     await activePage.screenshot({ path: resolve(shots, 'production-failure.png'), fullPage: true })
+    console.error('failed document location', activePage.url())
     console.error(await activePage.locator('body').innerText())
   }
   throw error
