@@ -240,7 +240,7 @@ const run = async () => {
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.getByText('Launch update', { exact: true }).waitFor()
     await shot(page, 'saved-replies-desktop')
     await page.getByRole('button', { name: 'New reply', exact: true }).click()
     await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
@@ -252,10 +252,10 @@ const run = async () => {
     await page.keyboard.press('Escape')
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
     await page.getByText('This team has no Knowledge space for replies.').waitFor()
-    assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
+    assert(await page.getByText('Launch update', { exact: true }).count() === 0,
       'A saved reply from another team remained visible after switching team')
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
-    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.getByText('Launch update', { exact: true }).waitFor()
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
     // At rest the composer is one line; its toolbar unfolds once it has focus.
     await page.getByRole('textbox', { name: 'Reply' }).click()
@@ -327,7 +327,7 @@ const run = async () => {
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
     await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await phone.page.getByText('Launch update', { exact: true }).waitFor()
     await shot(phone.page, 'saved-replies-phone-320')
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px Saved replies directory overflows horizontally')
