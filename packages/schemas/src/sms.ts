@@ -34,6 +34,7 @@ export const SmsDocumentSchema = z.object({
 export const SmsAddressSchema = z.object({
   id: Id, customerName: z.string(), street: z.string(), city: z.string(), region: z.string(),
   postalCode: z.string(), country: Country, state: z.enum(['dispatching', 'ready', 'failed', 'uncertain']),
+  operationId: Id.nullable().optional(),
 })
 export const SmsBusinessSchema = z.object({
   id: Id, revision: z.number().int(), name: z.string(), country: z.string(), registration: z.string(),

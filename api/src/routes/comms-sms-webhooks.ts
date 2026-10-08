@@ -24,20 +24,23 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
         const querySchema = kind === 'inbound' ? z.object({ allocation: z.string().uuid() }).strict()
           : z.object({ send: z.string().uuid() }).strict()
         const query = querySchema.safeParse(request.query)
-        const fields = z.record(z.string()).safeParse(request.body)
-        if (!query.success || !fields.success) return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
+        const fields = request.body as Record<string, string> | null
+        if (!query.success || !fields || Object.getPrototypeOf(fields) !== null
+          || Object.values(fields).some((value) => typeof value !== 'string')) {
+          return sendApiError(reply, 400, 'CALLBACK_INVALID', 'Invalid callback')
+        }
         const allocationId = 'allocation' in query.data ? query.data.allocation : undefined
         const sendKey = 'send' in query.data ? query.data.send : undefined
         const exactUrl = kind === 'inbound' ? `${sms.publicInboundUrl}?allocation=${allocationId}`
           : `${sms.publicStatusUrl}?send=${sendKey}`
         const signature = request.headers['x-twilio-signature']
-        if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: exactUrl, fields: fields.data,
+        if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: exactUrl, fields,
           signature, authToken: sms.provider.config.webhookAuthToken })) {
           return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
         }
         try {
           await captureSmsReceipt(deps.prisma, { kind: kind === 'inbound' ? 'inbound' : 'delivery',
-            fields: fields.data, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
+            fields, accountSid: sms.provider.config.accountSid, allocationId, sendKey,
             readInboundCreation: (input) => smsReadInboundCreation(sms.provider, input) })
         } catch (error) {
           if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
