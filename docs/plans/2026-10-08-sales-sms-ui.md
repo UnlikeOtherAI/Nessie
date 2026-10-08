@@ -121,9 +121,48 @@ pnpm exec vite --config admin/e2e/sms/vite.config.ts
 Open `/e2e/sms/index.html`. With the same port exported, run the headless
 walkthrough with `node admin/e2e/sms/run.mjs`; screenshots go to the fixture's
 ignored `artifacts/` folder. No API or database is needed or contacted.
+`node --max-old-space-size=5120 admin/e2e/sms/typecheck.mjs` checks the fixture
+and its actual transitive source imports, using the same package source aliases
+as its Vite configuration. Lint with `pnpm exec eslint admin/e2e/sms --max-warnings 0`.
 
 The verification covers 17 states at 1280 and 390 pixels, horizontal overflow,
 browser errors, legal-business selection, form gating, activation, pause/resume,
 takeover, independent drafts and opt-out/uncertain-delivery send blocking.
 Provider integration, live costs, actual jurisdiction requirements, native shell
 gestures and translated product copy are outside this design preview.
+
+## Review and verification record
+
+The Windows Minis host ran the fixture lint, TypeScript check and headless
+Playwright walkthrough. All passed at `d98b55b41`: 17 states at both widths,
+plus setup/purchase/activation, team takeover, draft separation and send-block
+interactions. Typechecking includes the imported shared components, not only
+syntax transpilation. No Mac build, API test or database was required.
+
+An independent Claude Opus review inspected all 32 original screenshots and
+then all 47 revised screenshots (34 state views, two human-reply views, and
+11 lower-scroll captures). The re-review found no blockers to presenting the
+prototype. Review findings and decisions:
+
+- Corrected business examples, conversation status after sending, the opted-out
+  header, human identity during takeover, and the location of failure notices.
+- Added acquisition cost confirmation and a separate messaging-registration
+  wait; defaulted automatic replies off and made consent prominent.
+- Simplified the mobile number table, fixed stretched pills, reduced repeated
+  help, and corrected the agent breadcrumb and handover explanation.
+- Included lower-scroll captures so controls below the phone viewport were
+  actually reviewed. A final small CSS correction makes the context row opaque
+  when that content scrolls under it; removed provider-console jargon and the
+  unexplained Maya reference from the example transcript.
+- Did not promise a review duration: no account/country evidence supports one.
+  Did not promise uncertain delivery always resolves automatically. Did not
+  treat an earlier enquiry as blanket consent to promotional messaging.
+- Retained takeover during uncertain delivery: a person can own follow-up and
+  internal notes while SMS stays blocked; the nearby text explains this.
+- The View selector includes independent example moments, including a form
+  before submission and that company's later pending/rejected states. It does
+  not simulate a durable provider state machine or a real customer account.
+
+Payer/account ownership, the initial country rollout, precise consent recovery
+and uncertain-delivery escalation remain implementation/product decisions.
+The current branch and preview are retained for the requested UI review.

@@ -59,7 +59,7 @@ export const Conversation = ({ scenario, business, go, entities, draft }: Design
         <article className="sms-message"><strong>Alex Morgan <span>10:18</span></strong>
           <p>{optedOut ? 'Please stop texting me.' : 'Tuesday works. Could you send over the pricing beforehand?'}</p></article>
         {failed || unknown ? <article className="sms-message sms-message-out"><strong>Scout <span>10:19 · SMS</span></strong>
-          <p>I’ll ask Maya to send you a quote before the demo.</p>
+          <p>I’ll ask our team to send you a quote before the demo.</p>
           <span className="sms-muted">{failed ? 'Not delivered' : 'Delivery unconfirmed'}</span></article> : null}
         {messages.map((message, index) => <article className={`sms-message ${message.note ? 'sms-message-note' : 'sms-message-out'}`}
           key={index}><strong>You <span>{message.note ? 'Internal note' : 'SMS'}</span></strong><p>{message.text}</p>
