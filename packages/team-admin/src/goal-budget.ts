@@ -13,6 +13,14 @@ const Reservation = z.object({
   state: z.enum(['reserved', 'confirmed', 'unknown', 'unused']),
   orchestration: z.boolean().optional(),
 }).strict()
+const InferenceDenial = z.object({
+  invocationId: z.string(), code: z.string(), recordedAt: z.string().datetime(),
+  tokenLimit: z.number().int().positive(), tokensUsed: z.number().int().nonnegative(),
+  inputTokensReserved: z.number().int().nonnegative(), outputTokensRequested: z.number().int().positive(),
+  minimumOutputTokensReserved: z.literal(1), completionTokensReserved: z.number().int().nonnegative(),
+  inputCannotFit: z.boolean(),
+}).strict()
+export type RootInferenceDenial = z.infer<typeof InferenceDenial>
 const Budget = z.object({
   limits: GoalLimitsSchema, createdAt: z.string().datetime(),
   reservations: z.array(Reservation),
@@ -30,7 +38,8 @@ export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFA
   return admitted
 }
 export class GoalBudgetError extends Error {
-  constructor(public readonly code: string, message: string) { super(message) }
+  constructor(public readonly code: string, message: string,
+    public readonly inferenceDenial?: RootInferenceDenial) { super(message) }
 }
 type RootUsage = { tokens: number; calls: number; toolCalls: number; activeMs: number }
 const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initialLimits?: GoalLimits,
@@ -126,6 +135,14 @@ prisma.$transaction(async (tx) => {
     budget.limits.maxTokens - used.tokens - boundedInput - completionReserve)
   const boundedTime = Math.min(z.number().int().positive().parse(input.activeMs ?? 60000),
     budget.limits.maxActiveMs - used.activeMs - timeReserve)
+  const refusal = (code: string) => new GoalBudgetError(code,
+    'The shared goal execution allowance cannot admit the next model request', {
+      invocationId: input.invocationId, code, recordedAt: new Date().toISOString(),
+      tokenLimit: budget.limits.maxTokens, tokensUsed: used.tokens,
+      inputTokensReserved: boundedInput, outputTokensRequested: requestedOutput,
+      minimumOutputTokensReserved: 1, completionTokensReserved: completionReserve,
+      inputCannotFit: used.tokens + boundedInput + 1 + completionReserve > budget.limits.maxTokens,
+    })
   if (boundedOutput <= 0 || boundedTime <= 0 || used.calls + 1 + callReserve > budget.limits.maxCalls) {
     const code = rootCapacityDenial(budget, Boolean(input.child), (settled) => {
       const baseline = reservationUsage(settled)
@@ -134,8 +151,7 @@ prisma.$transaction(async (tx) => {
         && baseline.activeMs + 1 + timeReserve <= budget.limits.maxActiveMs
         && baseline.toolCalls + (input.toolCalls ?? 0) <= budget.limits.maxToolCalls
     })
-    throw new GoalBudgetError(code,
-      'The shared goal execution allowance is exhausted')
+    throw refusal(code)
   }
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
     tokens: boundedInput + boundedOutput, toolCalls: input.toolCalls ?? 0,
@@ -151,13 +167,25 @@ prisma.$transaction(async (tx) => {
         && baseline.activeMs + 1 + timeReserve <= budget.limits.maxActiveMs
         && baseline.toolCalls + amount.toolCalls <= budget.limits.maxToolCalls
     })
-    throw new GoalBudgetError(code,
-      'The shared goal execution allowance is exhausted')
+    throw refusal(code)
   }
   budget.reservations.push(amount)
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
   return { maxOutputTokens: boundedOutput, maxActiveMs: amount.activeMs, reservationId: input.invocationId }
 }).catch(async (error: unknown) => {
+  if (error instanceof GoalBudgetError && error.inferenceDenial) {
+    try {
+      await prisma.$transaction(async tx => {
+        const { root } = await lockedRoot(tx, input.rootRunId)
+        await tx.run.update({ where: { id: root.id }, data: {
+          inferenceAllowanceDenial: InferenceDenial.parse(error.inferenceDenial) as Prisma.InputJsonValue,
+        } })
+      })
+    } catch {
+      // Diagnostics cannot replace the original admission refusal or authorize a dispatch.
+      console.warn('[root-budget] Failed to persist inference denial snapshot')
+    }
+  }
   await suspendGoalBudget(prisma, input.rootRunId, error)
   throw error
 })
