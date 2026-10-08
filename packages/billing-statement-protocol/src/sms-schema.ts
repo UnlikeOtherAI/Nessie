@@ -57,6 +57,9 @@ export const billingSmsNumberStatusRequestV1JsonSchema = billingSubjectActionBod
   { resource_id: id }, ['resource_id'],
 );
 export const billingSmsNumberRuntimeStatusRequestV1JsonSchema = exact({ product: id, resource_id: id });
+export const billingSmsResourceNotFoundV1JsonSchema = exact({
+  code: { const: 'BILLING_SMS_RESOURCE_NOT_FOUND' }, resource_id: id,
+});
 export const billingSmsInsufficientCreditsV1JsonSchema = exact({
   code: { const: 'BILLING_SMS_INSUFFICIENT_CREDITS' },
   reason: { const: 'insufficient_prepaid_credits' },
@@ -77,6 +80,12 @@ export const billingSmsNumberV1JsonSchema = exact({
   checkout_url: { anyOf: [{ type: 'string', format: 'uri' }, { type: 'null' }] },
   disabled_reason: nullableId,
 });
+export const billingSmsNumberCancellationV1JsonSchema = exact({
+  resource_id: id, state: { const: 'ended' }, acquisition_authorized: { const: false },
+});
+export const billingSmsNumberEndResultV1JsonSchema = {
+  anyOf: [billingSmsNumberV1JsonSchema, billingSmsNumberCancellationV1JsonSchema],
+} as const;
 
 const standing = { product: id, number_id: id, allocation_id: id } as const;
 export const billingSmsStandingReadRequestV1JsonSchema = exact(standing);

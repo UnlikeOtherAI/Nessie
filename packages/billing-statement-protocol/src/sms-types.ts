@@ -137,6 +137,7 @@ export type BillingSmsNumberBeginRequestV1 = BillingSubjectRequest & {
 export type BillingSmsNumberStatusRequestV1 = BillingSubjectRequest & { resource_id: string };
 /** Product-scoped machine recovery never relies on an expired customer assertion. */
 export type BillingSmsNumberRuntimeStatusRequestV1 = { product: string; resource_id: string };
+export type BillingSmsResourceNotFoundV1 = { code: 'BILLING_SMS_RESOURCE_NOT_FOUND'; resource_id: string };
 /** A refusal reserves no funds and authorizes no provider dispatch. */
 export type BillingSmsInsufficientCreditsV1 = {
   code: 'BILLING_SMS_INSUFFICIENT_CREDITS';
@@ -154,6 +155,10 @@ export type BillingSmsNumberEndRequestV1 = {
   resource_id: string;
   reason: 'released' | 'acquisition_unavailable';
 };
+export type BillingSmsNumberCancellationV1 = {
+  resource_id: string; state: 'ended'; acquisition_authorized: false;
+};
+export type BillingSmsNumberEndResultV1 = BillingSmsNumberV1 | BillingSmsNumberCancellationV1;
 
 /** Payment pins the accepted quote; display expiry cannot invalidate paid terms. */
 export type BillingSmsNumberV1 = {

@@ -85,5 +85,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  "Verified @unlikeotherai/billing-statement-protocol against UOA commit 5f5dc843977343ec1470c5ad48bb3d41dab86681.",
+  "Verified @unlikeotherai/billing-statement-protocol against UOA commit 730fdc3082e2af25653addeb04894ed42379d2b5.",
 );
