@@ -269,7 +269,10 @@ for (const change of ['archive', 'project', 'team'] as const) {
       if (!changed && args.where?.id === taskId) {
         changed = true
         if (change === 'archive') await prisma.task.update({ where: { id: taskId }, data: { archivedAt: new Date() } })
-        else if (change === 'team') await prisma.project.update({ where: { id: s.projectId }, data: { teamId: null } })
+        else if (change === 'team') {
+          const team = await prisma.team.create({ data: { name: 'Other team', projectId: s.projectId } })
+          await prisma.project.update({ where: { id: s.projectId }, data: { teamId: team.id } })
+        }
         else {
           const project = await prisma.project.create({ data: {
             organizationId: s.organizationId, teamId: s.teamId, name: 'Moved project',
