@@ -26,6 +26,7 @@ export type FailoverReason =
   | 'identity_authority_unavailable'
   | 'billing'
   | 'billing_configuration'
+  | 'provider_connection_unavailable'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -84,6 +85,8 @@ export const userMessageForFailureReason = (
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
     case 'billing_configuration':
       return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
+    case 'provider_connection_unavailable':
+      return 'The configured model service has no usable provider connection. Ask a service administrator to check the provider connection and account, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -147,6 +150,12 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // Ledger's own no-candidate refusal is distinct from a provider 503. It
+  // says nothing about team credits or the specific state of any credential.
+  if (status === 503 && providerFailure?.providerCode === 'ledger_upstream_key_unavailable') {
+    return 'provider_connection_unavailable'
+  }
 
   // These source-defined Ledger refusals happen before paid provider dispatch.
   // Model retries cannot repair billing credentials, tariff evidence or a
@@ -292,7 +301,7 @@ export const resolveRecovery = (
   if (reason === 'identity_authority_unavailable') {
     return { action: 'fail_run' }
   }
-  if (reason === 'billing_configuration') {
+  if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable') {
     return { action: 'fail_run' }
   }
 

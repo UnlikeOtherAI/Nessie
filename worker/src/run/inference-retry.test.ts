@@ -22,6 +22,26 @@ test('known Ledger billing refusals fail after one inference attempt without spe
   }
 })
 
+test('typed Ledger no-key 503 fails before retry without spending retry budget', async () => {
+  const refusal = new ProviderInvocationError(
+    'openai-compatible chat request failed with HTTP 503',
+    {
+      invocationId: 'invocation-no-key', latencyMs: 1, model: 'deepseek-v4-flash',
+      operationType: 'chat', provider: 'openai-compatible', requestId: 'request-no-key', usage: {},
+    },
+    undefined,
+    { providerCode: 'ledger_upstream_key_unavailable', statusCode: 503 },
+  )
+  let calls = 0
+  const budget = { remaining: 6, total: 6 }
+  await assert.rejects(callInferenceWithRetry([{ role: 'user', content: 'hello' }], async () => {
+    calls += 1
+    throw refusal
+  }, budget, 1000), error => error === refusal)
+  assert.equal(calls, 1)
+  assert.equal(budget.remaining, 6)
+})
+
 test('Ledger credit exhaustion is thrown to failed-run terminalization, not returned as output', async () => {
   const refusal = new ProviderInvocationError(
     'openai-compatible chat request failed with HTTP 402',
