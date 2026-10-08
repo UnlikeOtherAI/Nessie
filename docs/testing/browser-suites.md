@@ -24,6 +24,16 @@ They run locally on request, never in GitHub Actions; the rules are in
 - Clients creation and spreadsheet-import verification follow
   [the client import evaluation](../testing/client-import-e2e.md), using this
   worktree's ports and a dedicated migrated database for API tests.
+- **Clients SMS Admin review:** [journeys and acceptance cases](clients-sms-ui-evaluation.md)
+  cover organisation businesses and numbers, team agent assignment and SMS in
+  the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`
+  on the worktree's fixed ports, then run
+  `pnpm --filter @nessie/admin test:e2e:clients-sms` headlessly. The focused
+  `test:e2e:clients-sms-providers` command checks the existing email and Meta
+  reader/composer at desktop and phone sizes. This serves the
+  real Admin with an isolated HTTP mock, never a standalone product template.
+  Activation, artifacts and documented Twilio boundaries are in the
+  [provider contract](clients-sms-provider-contract.md#running-the-review).
 - **Facebook and Instagram in Clients browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:comms-meta` manually. It walks Add
   channel, the connect page in every state, a Meta channel's page, the Inbox,

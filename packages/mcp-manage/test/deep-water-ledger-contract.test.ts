@@ -39,8 +39,8 @@ import {
 const LEDGER_CONTRACT_SOURCE = {
   repository: 'UnlikeOtherAI/ledger',
   path: 'docs/contracts/deepwater-mcp-tools.json',
-  commit: '7da4b918313cf0009375163cb4d1ae9cd09d4547',
-  sha256: 'd44ab7784e83feae70eac24a9fd0fce8fd730ce7dd589087fbebf5157f97b9c3',
+  commit: 'c7af4a2b04f9d63df38061da9580754fa61bf063',
+  sha256: 'f8ab7ec67fd304d217ab57de5df92837ff1b1d8b7a2456e82af0680b90a1eddf',
 } as const
 
 type LedgerTool = {
@@ -89,9 +89,10 @@ test('the manifest\'s descriptions are Nessie\'s own: agents are woken, never to
     assert.match(ledger, /research_scope_get/, `${name}: Ledger tells its clients to read the reply`)
   }
   assert.match(description('research_scope_start'), /do not poll/)
-  // A summary is never presented as the full report (N10), in Ledger's words and Nessie's.
-  assert.match(description('research_report'), /report_kind=summary means the full report could not be written/)
-  assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /report_kind/)
+  // The summary is available earlier; the final report remains a separate request.
+  assert.match(description('research_report'), /Choose summary to read the saved research summary as soon as it is ready/)
+  assert.match(description('research_report'), /final_report to read the requested final report once it is ready/)
+  assert.match(fixture.tools.find((tool) => tool.name === 'research_report')?.description ?? '', /Choose summary/)
 })
 
 test('the brief contract is exactly Ledger\'s eight brief-first tools, never research_start', () => {

@@ -51,9 +51,17 @@ file is the rule**.
   argument-ignoring stub are why that shipped unnoticed once. The OAuth callback
   stays a **constant HTML page that never redirects** (a caller-supplied return
   URL is an open redirect); it posts a fixed message to its opener at a
-  server-resolved origin, and the popup carries `noopener` because its first
-  navigation is the third-party authorize URL, not ours. **Publishing an app
-  shares it with its organisation**: `publishCatalogEntry` writes
+  server-resolved origin, and the popup's opener is severed before its first
+  navigation to the third-party authorize URL.
+  The Apps sign-in panel also keeps a user-clicked, validated authorization link
+  available while waiting and after a window closes without a confirmed
+  connection. Some embedded browsers return a popup handle that is already
+  closed; that must not strand the person behind automatic popup reopening.
+  The link retains `noopener noreferrer`, the same one-shot OAuth state and
+  the existing connection readback. A closed, unconfirmed window still reports
+  cancellation until the person signs in or explicitly retries.
+  **Publishing an app shares it with its organisation**:
+  `publishCatalogEntry` writes
   `visibility: 'public'` (custom apps and library imports both publish), so a
   colleague's app is on everyone's `/admin/apps`. Public tenant names are unique per
   organisation, instance-global names instance-wide. `visibility` stays because
@@ -95,6 +103,21 @@ file is the rule**.
   The request pointer is stored under `metadata.appSetupCard`. Cards call the
   existing connection services, including reconnect on the same instance and
   masked key submission. They never accept credentials as model arguments.
+  The immutable offer fixes the app choices, while the private presenter reads
+  each candidate's current, tenant-visible authentication method: a registry
+  probe that learns OAuth changes the card's sign-in label without changing
+  what the person consented to connect. After an OAuth code exchange stores
+  the credential, a failed MCP probe is `oauth_probe_failed`, distinct from a
+  failed sign-in or a pre-auth connection failure. The card explains that the
+  provider account may need setup or permission review. Upstream MCP error
+  strings stay private because they can contain endpoint or credential data.
+  The OAuth return page names completed sign-in only; the card and connection
+  status decide whether the subsequent MCP probe actually made the app ready.
+  The OAuth state binds a card callback to its request and attempt revision;
+  a later retry cannot be settled or have its credential replaced by an earlier
+  callback; credential replacement locks and verifies that exact attempt. A `connecting`
+  OAuth request waits for that callback's probe result instead of having a
+  background sweep replace it with a generic connection failure.
 - **Credential recovery stops only dependent work.** Actual tool calls record
   the instance and selected opaque credential against their saved routine.
   Typed HTTP 401 records one credential failure, stops active dependent routines

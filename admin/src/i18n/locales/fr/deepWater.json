@@ -279,7 +279,10 @@
     "discard": "Abandonner",
     "stop": "Arrêter la recherche",
     "keep": "Conserver",
-    "start": "Lancer la recherche"
+    "start": "Lancer la recherche",
+    "output": "Résultat",
+    "fullReport": "Rapport complet",
+    "summaryOnly": "Synthèse uniquement"
   },
   "conversation": {
     "plannerFailed": "Le planificateur de recherche DeepWater n’a pas pu répondre.",
@@ -347,6 +350,41 @@
     "openDocument": "Ouvrir le {{report}} dans Documents",
     "startAgain": "Relancer",
     "resultElsewhere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans la conversation où elle a été demandée.",
-    "resultHere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans cette conversation."
+    "resultHere": "DeepWater effectue la recherche. Le résultat sera renvoyé dans cette conversation.",
+    "openSummary": "Ouvrir la synthèse"
+  },
+  "stages": {
+    "labels": {
+      "setup": "Préparation",
+      "search": "Recherche de sources",
+      "research": "Analyse",
+      "summary": "Rédiger la synthèse",
+      "final_report": "Rédiger le rapport final"
+    },
+    "states": {
+      "pending": "En attente",
+      "active": "En cours",
+      "completed": "Terminé",
+      "failed": "Échec",
+      "stopped": "Arrêté",
+      "skipped": "Ignoré"
+    },
+    "active": {
+      "setup": "Préparation",
+      "search": "Recherche de sources",
+      "research": "Analyse",
+      "summary": "Rédaction de la synthèse",
+      "final_report": "Rédaction du rapport final"
+    }
+  },
+  "reader": {
+    "sources": "Sources",
+    "hint": "Survolez un paragraphe pour voir ses sources. Cliquez pour les épingler.",
+    "tapHint": "Touchez un paragraphe ou une référence pour voir ses sources.",
+    "unpin": "Détacher les sources",
+    "sourceNumber": "Source {{number}}",
+    "unavailable": "Les détails de cette source ne figurent pas dans le rapport.",
+    "table": "Tableau du rapport",
+    "close": "Fermer"
   }
 }

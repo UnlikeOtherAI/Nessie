@@ -282,6 +282,10 @@ test('the empty scope state is what both insert paths write', () => {
     turnAuthors: {},
     pendingAction: null,
     progress: null,
+    stages: null,
+    stagesAt: null,
+    outputTier: 'full',
+    summary: null,
   })
 })
 

@@ -23,6 +23,25 @@ type Slot = {
   termination: LocalInferenceTermination | null
 }
 
+type PollIntent = { hostId: string; pid: number; expiresAt: number }
+const POLL_INTENT_TTL_MS = 5_000
+const MAX_POLL_INTENTS = 256
+
+const pollIntentsAreValid = (value: unknown): value is PollIntent[] => {
+  if (!Array.isArray(value) || value.length > MAX_POLL_INTENTS) return false
+  const hosts = new Set<string>()
+  return value.every((candidate: unknown) => {
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) return false
+    const intent = candidate as PollIntent
+    if (Object.keys(candidate).length !== 3 || typeof intent.hostId !== 'string'
+      || intent.hostId.length === 0 || intent.hostId.length > 128 || hosts.has(intent.hostId)
+      || !Number.isSafeInteger(intent.pid) || intent.pid < 1
+      || !Number.isSafeInteger(intent.expiresAt) || intent.expiresAt < 1) return false
+    hosts.add(intent.hostId)
+    return true
+  })
+}
+
 export type LocalInferenceCoordinatorLease = {
   requestId: string
   abandonPoll: () => Promise<void>
@@ -65,10 +84,11 @@ export class LocalInferenceCoordinator {
     private readonly directory: string,
     private readonly security: StateSecurityDeps,
     readonly identity: { privateKey: string; publicKey: string },
+    private readonly now: () => number,
   ) {}
 
   static async open(
-    options: { directory?: string; security?: StateSecurityDeps } = {},
+    options: { directory?: string; security?: StateSecurityDeps; now?: () => number } = {},
   ): Promise<LocalInferenceCoordinator> {
     const security = options.security ?? {}
     const directory = await ensureOwnerOnlyStateDirectory(
@@ -97,7 +117,7 @@ export class LocalInferenceCoordinator {
     if (typeof identity.privateKey !== 'string' || typeof identity.publicKey !== 'string') {
       throw new Error('Local inference resource identity needs repair.')
     }
-    const coordinator = new LocalInferenceCoordinator(directory, security, identity)
+    const coordinator = new LocalInferenceCoordinator(directory, security, identity, options.now ?? Date.now)
     await coordinator.mutate(async () => {
       if (await coordinator.read('control.json') === null) {
         await coordinator.replace('control.json', { capacity: 1, controlRevision: 0, paused: false, resourceId: null, pendingAction: null })
@@ -194,14 +214,42 @@ export class LocalInferenceCoordinator {
         if (await this.read(`slot-${index}.json`) === null) empty.push(index)
         else occupied += 1
       }
-      if (occupied >= control.capacity) return null
       const index = empty[0]
+      if (!await this.takePollTurn(hostId, occupied < control.capacity && index !== undefined)) return null
       if (index === undefined) return null
       const name = `slot-${index}.json`
       const owner = randomUUID()
       await this.replace(name, { owner, hostId: hostId ?? null, pid: process.pid, state: 'reserved', termination: null } satisfies Slot)
       return this.lease(name, owner)
     })
+  }
+
+  /** Only unserved scheduling intent expires; a physical reservation never does. */
+  private async takePollTurn(hostId: string | undefined, available: boolean): Promise<boolean> {
+    const name = 'poll-waiters.json'
+    const stored = await this.read(name, pollIntentsAreValid) as PollIntent[] | null
+    const now = this.now()
+    const waiting = (stored ?? []).filter((intent) => intent.expiresAt > now && processIsAlive(intent.pid))
+    const first = waiting[0]
+    const admitted = available && (first === undefined || first.hostId === hostId)
+    if (admitted) {
+      if (first) waiting.shift()
+    } else if (hostId) {
+      const existing = waiting.findIndex((intent) => intent.hostId === hostId)
+      const refreshed = { hostId, pid: process.pid, expiresAt: now + POLL_INTENT_TTL_MS }
+      if (existing >= 0) waiting[existing] = refreshed
+      else {
+        if (waiting.length >= MAX_POLL_INTENTS) throw new Error('Too many local inference hosts are waiting to poll.')
+        waiting.push(refreshed)
+      }
+    }
+    // Uncontended polling writes no intent file. A refused/failed reservation
+    // may lose only its scheduling turn; it has not contacted the server yet.
+    if (JSON.stringify(stored ?? []) !== JSON.stringify(waiting)) {
+      if (waiting.length) await this.replace(name, waiting)
+      else await unlink(join(this.directory, name))
+    }
+    return admitted
   }
 
   private lease(name: string, owner: string): LocalInferenceCoordinatorLease {
@@ -249,11 +297,13 @@ export class LocalInferenceCoordinator {
     }
   }
 
-  private async read(name: string): Promise<unknown | null> {
+  private async read(name: string, validate?: (value: unknown) => boolean): Promise<unknown | null> {
     const path = join(this.directory, name)
     try {
       await assertOwnerOnlyStatePath(path, 'file', this.security)
-      return JSON.parse(await readFile(path, 'utf8')) as unknown
+      const value: unknown = JSON.parse(await readFile(path, 'utf8'))
+      if (validate && !validate(value)) throw new Error(`Local inference ${name} metadata needs repair.`)
+      return value
     } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error }
   }
 

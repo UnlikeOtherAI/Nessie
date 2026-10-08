@@ -100,6 +100,10 @@ the screen it goes to that conversation, which opens the brief itself.
   answering, and `DEEP_WATER_NOT_READY` names the readiness remedy for the
   viewer's role and refetches the products list, so a dialog holding a stale
   "ready" verdict gives way to `ResearchReadinessScreen`.
+  A terminal answer to Discard, Cancel or opening a brief completes delivery
+  through the watch's shared status follow-up immediately. Verified summary
+  capture still precedes final delivery, including its identity and retry
+  guards; a temporary summary read failure waits for the existing watch.
 - **Every composer's Research button is always there** — the conversation's; a
   reply thread's and a Threads inbox card's, whose brief carries the thread's
   `rootMessageId` so the research card and its result land under that root; and
@@ -169,14 +173,24 @@ the screen it goes to that conversation, which opens the brief itself.
   rather than a range its short pages would make wrong. Once the list honours
   `direction=backward` and returns a `prevCursor`, the trail goes and the list
   pages like every other.
-- **A running research streams.** `ResearchProgress`, drawn by
+- **Research progress uses the producer's facts.** `ResearchProgress`, drawn by
   `ResearchRunOutcome` and so on the card, a Knowledge › Research row and the
-  brief dialog alike, shows DeepWater's progress while a research starts or
-  runs: the phase as a numbered step in plain words ("Step 2 of 5: Reading
-  sources" — Planning, Reading sources, Summarising, Checking, Writing the
-  report), DeepWater's own words for the step, a bar when the step is
-  countable, the sources found and the time so far. Its clock is a display
-  tick; everything else moves only when the run is announced.
+  brief dialog alike, renders Setup, Search, Research, Compile summary and
+  Compile final report from `stages`. Completed stages show ticks; active
+  stages spin independently, because source acquisition and synthesis can
+  overlap. The status badge names the latest active stage. A saved `summary`
+  opens in Documents immediately, including while final compilation continues
+  and after later failure or cancellation. Terminal views retain these stage
+  facts without a running clock. An older producer with no stage evidence
+  keeps the existing phase, note and optional countable-step bar; elapsed time
+  never advances a stage.
+- **Output is a launch choice.** The requester's existing Start bar offers Full
+  report or Summary only. It is stored in the same viewer-scoped brief draft
+  as an uncertain Start's body and action key, surviving reload. Summary only
+  sends the existing `outputTier` contract and renders four stages, ending at
+  Compile summary; it does not describe the absent full report as a failure.
+  This choice is separate from negotiated chapter detail and preserves the
+  existing server-owned start, cancel and artifact authority.
 - **Nothing polls.** `useDeepWaterRunEvents`, mounted once in
   `AdminShellLayout`, turns each content-free `integration.run.updated` into an
   invalidation of that run's reads for every viewer scope and of every research
@@ -191,3 +205,16 @@ the screen it goes to that conversation, which opens the brief itself.
   wire, a signed progress event posted to the real receiver moving the room's
   card live. It cannot open a new brief: readiness stops at `unavailable`
   without a Ledger key and UOA signer.
+
+- **Reports in Documents are readers.** A page carrying the structured
+  `deepWaterReport` provenance marker opens `ResearchReportReader`: formatted
+  Markdown, numbered citations, paragraph hover/pin and a sources panel on
+  desktop, or the shared source sheet on a phone. References use the report's
+  own explicit numbers, including gaps; array positions never imply citation
+  identity. The reader uses the already-authorized document body and its embedded
+  reference list, so sharing the document does not require access to a private
+  research run. Missing source details are stated, never invented. Code examples
+  do not create sources and remote images are not fetched while reading.
+  Ordinary Markdown documents render headings, emphasis, lists, code and GFM
+  tables; existing HTML pages retain the rich-text notes reader. Editing a stored
+  Markdown document preserves its source format.

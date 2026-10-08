@@ -11,6 +11,7 @@ import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 import { CompletionReviewFormatError } from './follow-up-review.js'
+import { RunAuthorityUnavailableError } from './run-live-authority.js'
 
 export type FailoverReason =
   | 'auth'
@@ -22,8 +23,10 @@ export type FailoverReason =
   | 'root_allowance_exhausted'
   | 'root_usage_unknown'
   | 'requester_identity'
+  | 'identity_authority_unavailable'
   | 'billing'
   | 'billing_configuration'
+  | 'provider_connection_unavailable'
   | 'provider_forbidden'
   | 'provider_rejected'
   | 'image_rejected'
@@ -76,10 +79,14 @@ export const userMessageForFailureReason = (
       return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
     case 'requester_identity':
       return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
+    case 'identity_authority_unavailable':
+      return 'I couldn\'t confirm your access right now. Please try again shortly.'
     case 'billing':
       return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
     case 'billing_configuration':
       return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
+    case 'provider_connection_unavailable':
+      return 'The configured model service has no usable provider connection. Ask a service administrator to check the provider connection and account, then try again.'
     case 'context_overflow':
       return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
     case 'timeout':
@@ -114,6 +121,7 @@ const isContextOverflowMessage = (message: string): boolean =>
 
 export const classifyError = (error: unknown): FailoverReason => {
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  if (error instanceof RunAuthorityUnavailableError) return 'identity_authority_unavailable'
   if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
   if (error instanceof GlobalAgentPlacementError) return 'global_agent_placement'
@@ -142,6 +150,12 @@ export const classifyError = (error: unknown): FailoverReason => {
   const statusMatch = message.match(/(?:status|http)[:\s]*(\d{3})/)
   const status = providerFailure?.statusCode
     ?? (statusMatch ? parseInt(statusMatch[1]!, 10) : null)
+
+  // Ledger's own no-candidate refusal is distinct from a provider 503. It
+  // says nothing about team credits or the specific state of any credential.
+  if (status === 503 && providerFailure?.providerCode === 'ledger_upstream_key_unavailable') {
+    return 'provider_connection_unavailable'
+  }
 
   // These source-defined Ledger refusals happen before paid provider dispatch.
   // Model retries cannot repair billing credentials, tariff evidence or a
@@ -284,7 +298,10 @@ export const resolveRecovery = (
   if (reason === 'requester_identity') {
     return { action: 'fail_run' }
   }
-  if (reason === 'billing_configuration') {
+  if (reason === 'identity_authority_unavailable') {
+    return { action: 'fail_run' }
+  }
+  if (reason === 'billing_configuration' || reason === 'provider_connection_unavailable') {
     return { action: 'fail_run' }
   }
 

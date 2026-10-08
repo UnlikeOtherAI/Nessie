@@ -198,6 +198,7 @@ export const createRunInference = (
     prepareMessages?: PrepareProviderMessages,
     responseFormat?: JsonObjectResponseFormat,
     admittedOutputCapacity?: InferenceOutputCapacity,
+    deadlineAt?: Date,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -223,6 +224,7 @@ export const createRunInference = (
       }
       const result = await dispatchLocalInference({
         binding: options.local.binding, context, deps,
+        ...(deadlineAt ? { deadlineAt } : {}),
         ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         // The host's thinking frames feed the same durable thought log as a
         // cloud provider's reasoning deltas; a silent utility call asks for
@@ -398,6 +400,7 @@ export const createRunInference = (
         : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
+      args[10] = new Date(Date.now() + reservation.maxActiveMs)
       const deadline = AbortSignal.timeout(reservation.maxActiveMs)
       args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
     }

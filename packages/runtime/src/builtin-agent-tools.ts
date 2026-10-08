@@ -145,8 +145,9 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         toolPolicy: {
           type: 'object',
           description:
-            'Optional per-tool allow/deny map, e.g. {"web_search": true}. '
-            + 'Explicit-grant tools are rejected here; grant them with '
+            'Optional per-tool overrides; omitted keys keep their catalogue defaults. '
+            + 'Enabling web_search does not disable other tools. Use agent_tool_catalog '
+            + 'and explicit false entries to narrow access. Explicit-grant tools are rejected here; grant them with '
             + 'agent_tool_access_set once the agent exists.',
         },
       },
@@ -245,9 +246,9 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         toolPolicy: {
           type: 'object',
           description:
-            'Per-tool allow/deny map merged into the current policy, e.g. '
-            + '{"web_search": true, "http_fetch": false}. Use agent_tool_catalog '
-            + 'for the keys. Explicit-grant tools are rejected.',
+            'Per-tool overrides merged into the current policy; omitted keys are unchanged. '
+            + 'Use agent_tool_catalog for keys and defaults, and explicit false entries '
+            + 'to disable tools. Explicit-grant tools are rejected.',
         },
         todosEnabled: {
           type: 'boolean',

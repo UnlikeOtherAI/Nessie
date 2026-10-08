@@ -1,3 +1,4 @@
+import { DeepWaterOutputTierSchema, DeepWaterResearchStagesSchema, DeepWaterSavedSummarySchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import {
@@ -241,6 +242,10 @@ export const DeepWaterScopeStateSchema = z
     turnAuthors: z.record(uuid, DeepWaterTurnAuthorSchema),
     pendingAction: DeepWaterPendingActionSchema.nullable(),
     progress: DeepWaterResearchProgressSchema.nullable().default(null),
+    stages: DeepWaterResearchStagesSchema.nullable().default(null),
+    stagesAt: z.string().datetime({ offset: true }).nullable().default(null),
+    outputTier: DeepWaterOutputTierSchema.default('full'),
+    summary: DeepWaterSavedSummarySchema.nullable().default(null),
   })
   .strict()
 export type DeepWaterScopeState = z.infer<typeof DeepWaterScopeStateSchema>
@@ -251,6 +256,10 @@ export const emptyDeepWaterScopeState = (): DeepWaterScopeState => ({
   turnAuthors: {},
   pendingAction: null,
   progress: null,
+  stages: null,
+  stagesAt: null,
+  outputTier: 'full',
+  summary: null,
 })
 
 /** Why a finished research could not be delivered, and the one remedy each names. */

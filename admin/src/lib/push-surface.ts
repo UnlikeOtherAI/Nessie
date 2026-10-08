@@ -79,7 +79,7 @@ const PROJECT_BOARD_PATH = new RegExp(
 )
 
 /** Maps only concrete, push-targetable routes to the structured API contract. */
-const KNOWLEDGE_SPACE_PATH = /^\/knowledge-base\/spaces\/([^/]+)\/?$/
+const KNOWLEDGE_SPACE_PATH = /^\/knowledge-base\/spaces\/([^/]+)(?:\/items\/.+)?\/?$/
 
 /**
  * `tab` is the route's `?tab=` state, the one query value that changes which

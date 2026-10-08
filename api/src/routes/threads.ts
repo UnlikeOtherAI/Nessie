@@ -34,6 +34,7 @@ import { toggleUserReaction } from '../services/message-reactions.js'
 import { loadRunThinkingLog, loadThreadThinking } from '../services/run-thinking.js'
 import { canUserReadRunBasis } from '../services/run-disclosure.js'
 import { registerThreadDocumentStreamRoutes } from './thread-document-streams.js'
+import { registerThreadReminderRoutes } from './thread-reminders.js'
 import { registerCreateThreadMessageRoute } from './thread-message-create.js'
 import { registerAnnouncementConfirmationRoutes } from './announcement-confirmations.js'
 import { registerThreadReplyRoutes } from './thread-replies.js'
@@ -51,6 +52,7 @@ export const registerThreadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   } = deps
 
   registerThreadActivityRoutes(app, deps)
+  registerThreadReminderRoutes(app, deps)
   registerUnreadDirectMessageRoutes(app, deps)
 
   app.get('/api/threads/:threadId/messages', async (request, reply) => {

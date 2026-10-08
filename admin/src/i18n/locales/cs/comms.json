@@ -375,7 +375,8 @@
     "customer": {
       "facebook": "Zákazník z Facebooku",
       "instagram": "Zákazník z Instagramu"
-    }
+    },
+    "sms": "SMS"
   },
   "sort": {
     "label": "Řazení konverzací",

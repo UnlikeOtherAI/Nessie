@@ -16,6 +16,15 @@ source snapshots never become grants. Capacity failure stops execution instead
 of shortening protected material. Generic worker discovery remains a capability
 projection of the actual actor's existing access.
 
+New conversation-group IDs include the exact physical context scope (principal,
+selected team and run or inline-work key), content hash, revision and offset.
+Continuations keep inherited IDs, protected bytes and original source lineage;
+repeated history is admitted under the successor's namespace instead of colliding
+with its parent's blocks. Existing manifests and evidence IDs are not rewritten.
+Duplicate IDs and inconsistent scopes remain integrity failures. Switching an
+agent's setting affects fresh work only and cannot reset a continuation's strategy,
+policy, model pins or spent root allowance.
+
 The model-facing `context_view` operation is the machine-only home for inspecting
 working block IDs/revisions, retrieving retained evidence, and (only in
 Agent-managed) proposing broad edits: whole group retention/reordering, bounded

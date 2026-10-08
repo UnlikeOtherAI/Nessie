@@ -1,3 +1,4 @@
+import sms from './sms.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
 import accountMenu from './accountMenu.json'
@@ -92,4 +93,5 @@ export default {
   aiModels,
   executors,
   statusSentences,
+  sms,
 } satisfies Record<TranslationNamespace, unknown>

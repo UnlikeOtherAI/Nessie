@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { PrismaClient } from '@prisma/client'
+import { Pool } from 'pg'
+import { computeFingerprint } from '@nessie/memory'
+import { isAgentAccessibleToActor } from '@nessie/runtime'
+import { registerAgentMemoryRoutes } from '../src/routes/agent-memories.js'
+import { cleanLocalMemory, seedLocalMemory, seedOtherAgentPreferences, type LocalMemoryFixture } from '../../packages/runtime/test/explicit-personal-thought-fixture.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+const fixture = async (body: (f: LocalMemoryFixture, deps: {
+  prisma: PrismaClient; call: (method: 'GET' | 'POST', suffix: string, payload?: unknown) => ReturnType<ReturnType<typeof Fastify>['inject']>;
+  select: (teamId?: string, userId?: string) => void
+}) => Promise<void>) => {
+  const prisma = new PrismaClient()
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const f = await seedLocalMemory(prisma)
+  const app = Fastify({ logger: false })
+  let actor = f.actor()
+  registerAgentMemoryRoutes(app, { memories: { client: null, connection: null, pool, prisma },
+    isAgentAccessibleToActor: (actor, agentId) => isAgentAccessibleToActor(prisma, actor, agentId), requireActorContext: () => actor } as Parameters<typeof registerAgentMemoryRoutes>[1])
+  try {
+    await body(f, { prisma, select: (teamId, userId) => { actor = f.actor(teamId, userId) },
+      call: (method, suffix, payload) => app.inject({ method, url: `/api/agents/${f.agent.id}/memories${suffix}`,
+        ...(payload ? { payload } : {}) } as never) })
+  } finally {
+    await app.close()
+    try { await cleanLocalMemory(prisma, f) } finally { await pool.end(); await prisma.$disconnect() }
+  }
+}
+
+dbTest('explicit local preference review/correction/forget works with Remember disconnected and memory disabled', () => fixture(async (f, d) => {
+  const old = await f.save()
+  const id = `local.${old.id}`
+  const listed = await d.call('GET', '?store=local')
+  assert.equal(listed.statusCode, 200, listed.body)
+  assert.deepEqual(listed.json().data.records.map((row: { revisionId: string }) => row.revisionId), [id])
+  const read = await d.call('GET', `/${id}`)
+  assert.equal(read.statusCode, 200, read.body)
+  assert.equal(read.json().data.correctionState, 'active')
+  const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'At most TWO decisions.', requestId: randomUUID() })
+  assert.equal(edit.statusCode, 200, edit.body)
+  assert.equal(edit.json().data.state, 'active')
+  const nextId = edit.json().data.revisionId as string
+  const next = await d.prisma.thought.findUniqueOrThrow({ where: { id: nextId.slice(6) }, include: { disclosureSources: true } })
+  assert.equal(next.contentHash, computeFingerprint('At most TWO decisions.'))
+  assert.equal(next.channelId, old.channelId)
+  assert.equal(next.userId, old.userId)
+  assert.equal(next.teamId, old.teamId)
+  assert.equal(next.disclosureSources[0]?.sourceAuthorUserId, f.user.id)
+  assert.equal((next.metadata as Record<string, unknown>).local_previous_revision_id, old.id)
+  assert.ok((await d.prisma.thought.findUniqueOrThrow({ where: { id: old.id } })).deletedAt)
+  assert.equal((await d.call('GET', `/${id}`)).statusCode, 404, 'retired revision never reopens as an alias')
+  assert.equal((await d.call('POST', `/${id}/revisions`, { markdown: 'overwrite', requestId: randomUUID() })).statusCode, 404)
+  assert.equal(await d.prisma.thoughtLink.count({ where: { sourceId: next.id, targetId: old.id, relation: 'supersedes' } }), 1)
+  const forget = await d.call('POST', `/${nextId}/forget`)
+  assert.equal(forget.statusCode, 200, forget.body)
+  assert.equal((await d.call('GET', `/${nextId}`)).statusCode, 404)
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+}))
+
+dbTest('both-entitled sibling team, other requester and revoked original source cannot list/read/change local preferences', () => fixture(async (f, d) => {
+  const old = await f.save()
+  const id = `local.${old.id}`
+  for (const [team, user] of [[f.b.id, f.user.id], [f.a.id, f.other.id]]) {
+    d.select(team, user)
+    const listed = await d.call('GET', '?store=local')
+    assert.equal(listed.statusCode, 404, 'canonical Agent access rejects sibling-team and foreign private-home callers')
+    assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
+    assert.equal((await d.call('POST', `/${id}/revisions`, { markdown: 'foreign', requestId: randomUUID() })).statusCode, 404)
+    assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 404)
+  }
+  d.select()
+  await d.prisma.channelMember.deleteMany({ where: { channelId: f.channel.id, userId: f.user.id } })
+  assert.equal((await d.call('GET', `/${id}`)).statusCode, 404)
+  assert.equal((await d.call('GET', '?store=local')).statusCode, 404, 'revoked private home also revokes Agent access')
+  await d.prisma.channelMember.create({ data: { channelId: f.channel.id, userId: f.user.id } })
+  await d.prisma.message.update({ where: { id: f.message.id }, data: { onBehalfOfUserId: f.other.id } })
+  assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 404, 'unknown original authorship does not grant mutation')
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: old.id } })).deletedAt, null)
+}))
+
+dbTest('linked local alias preserves Remember draft/forget authority and refuses unavailable service', () => fixture(async (f, d) => {
+  const old = await f.save('Linked preference', { remember_revision_id: 'remote-revision', remember_record_id: 'remote-record' })
+  const id = `local.${old.id}`
+  assert.equal((await d.call('GET', `/${id}`)).json().data.correctionState, 'draft')
+  const edit = await d.call('POST', `/${id}/revisions`, { markdown: 'correction', requestId: randomUUID() })
+  assert.equal(edit.statusCode, 409)
+  assert.equal(edit.json().error.code, 'MEMORY_NOT_CONFIGURED')
+  assert.equal((await d.call('POST', `/${id}/forget`)).statusCode, 409)
+  assert.equal((await d.prisma.thought.findUniqueOrThrow({ where: { id: old.id } })).deletedAt, null)
+}))
+
+dbTest('concurrent local corrections have one immutable winner; malformed local IDs are ordinary not found', () => fixture(async (f, d) => {
+  const old = await f.save()
+  const id = `local.${old.id}`
+  const responses = await Promise.all(['first', 'second'].map(markdown => d.call('POST', `/${id}/revisions`, {
+    markdown, requestId: randomUUID(),
+  })))
+  assert.deepEqual(responses.map(response => response.statusCode).sort(), [200, 404])
+  assert.equal(await d.prisma.thoughtLink.count({ where: { targetId: old.id, relation: 'supersedes' } }), 1)
+  assert.equal((await d.call('GET', `/local.${'-'.repeat(36)}`)).statusCode, 404)
+}))
+
+dbTest('untraceable source and another saving agent never become reviewable through a known personal ID', () => fixture(async (f, d) => {
+  const thought = await f.save()
+  const metadata = thought.metadata as Record<string, string>
+  await d.prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: randomUUID() } } })
+  assert.equal((await d.call('GET', `/local.${thought.id}`)).statusCode, 404)
+  const otherAgent = await d.prisma.agent.create({ data: { name: 'Other agent', organizationId: f.org.id, teamId: f.a.id } })
+  const otherRun = await d.prisma.run.create({ data: { agentId: otherAgent.id, threadId: f.thread.id, status: 'completed' } })
+  await d.prisma.thought.update({ where: { id: thought.id }, data: { metadata: { ...metadata, source_run_id: otherRun.id } } })
+  assert.deepEqual((await d.call('GET', '?store=local')).json().data.records, [])
+  assert.equal((await d.call('POST', `/local.${thought.id}/forget`)).statusCode, 404)
+}))
+
+dbTest('saving agent is selected before pagination despite thirty newer personal records from another agent', () => fixture(async (f, d) => {
+  const own = []
+  for (let index = 0; index < 5; index++) own.push(await f.save(`This agent preference ${index}`))
+  const foreign = await seedOtherAgentPreferences(d.prisma, f)
+  const list = await d.call('GET', '?store=local')
+  assert.equal(list.statusCode, 200, list.body)
+  assert.deepEqual(new Set(list.json().data.records.map((row: { revisionId: string }) => row.revisionId)),
+    new Set(own.map(row => `local.${row.id}`)))
+  assert.equal(list.json().data.nextOffset, null)
+  assert.deepEqual((await d.call('GET', '?store=local&query=Other')).json().data.records, [])
+  assert.equal((await d.call('GET', `/local.${foreign[0]!.id}`)).statusCode, 404)
+}))

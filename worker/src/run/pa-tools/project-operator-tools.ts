@@ -1,6 +1,6 @@
 import { boardColumnDisplayName } from '@nessie/schemas'
 import { ensureProjectDocumentsSpace, loadSpaceViewer } from '@nessie/knowledge'
-import { resolveLiveEntitlements } from '@nessie/runtime'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { BoardIconEmojiSchema, ColumnCategorySchema } from '@nessie/schemas'
 import {
   checkPolicy,
@@ -168,7 +168,7 @@ export const runKbSpaceCreateTool = async (
     actorId: member.userId,
     actorType: 'user',
   }, {
-    liveEntitlements: await resolveLiveEntitlements(context.prisma, {
+    liveEntitlements: await resolveRunLiveEntitlements(context.prisma, {
       organizationId: member.organizationId,
       uoaIdentity: context.actorContext.actionContext.uoaIdentity,
       userId: member.userId,

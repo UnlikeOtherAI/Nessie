@@ -205,7 +205,9 @@
         "clientChannels": "Canales",
         "savedReplies": "Respuestas guardadas",
         "customerRecords": "Fichas de clientes",
-        "operationsUsage": "Uso operativo"
+        "operationsUsage": "Uso operativo",
+        "ourBusinesses": "Nuestras empresas",
+        "phoneNumbers": "Números de teléfono"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",

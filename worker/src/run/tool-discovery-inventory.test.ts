@@ -7,6 +7,16 @@ import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-a
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
 
 const registry = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+
+test('retired ticket standing-policy preparation is not a callable catalogue operation', () => {
+  const id = 'executor_standing_policy_prepare'
+  assert.equal(registry.has(id), false)
+  const catalog = createRunToolCatalog({ builtins: BUILTIN_TOOL_DEFINITIONS,
+    executorDescriptors: [], mcpToolset: { entries: [] } as never })
+  assert.equal(catalog.hasOperation(id), false)
+  assert.equal(catalog.execute({ action: 'load', operationIds: [id] }).success, false)
+})
+
 const personas: Array<{ name: string; kind: AgentKind; slug?: string }> = [
   { name: 'ordinary agent', kind: 'shared' },
   { name: 'Personal Assistant', kind: 'personal_assistant' },

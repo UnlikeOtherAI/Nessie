@@ -1,7 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
-import { resolveLiveEntitlements } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { loadRunCheckpointForRun } from './checkpoint.js'
@@ -11,6 +10,7 @@ import { readContextView, ContextDurabilityError } from './context-state-store.j
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { carriedRunContextBlocks, runContextScope } from './context-assignment.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
 
 /** A live reply resumes the exact claimed predecessor before funding or setup can spend. */
 export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
@@ -19,7 +19,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     || context.run.continuationOfRunId || context.run.restartOfRunId
     || context.run.delegationInvocationId) return
   const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
-  const entitlements = await resolveLiveEntitlements(deps.prisma, {
+  const entitlements = await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId,
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity,
   })
@@ -60,7 +60,10 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
       try {
         await authorizeContextSources(deps, payload, context,
           receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
-      } catch { throw new ContextDurabilityError('Reply predecessor sources are no longer readable') }
+      } catch (error) {
+        if (error instanceof RunAuthorityUnavailableError) throw error
+        throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
+      }
     }
     const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
     const updated = await tx.run.updateMany({ where: { id: context.run.id,

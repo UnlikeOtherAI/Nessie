@@ -102,6 +102,20 @@ choose the identity or model being confirmed.
 
 ## Transport retention and recovery
 
+`api/test/local-inference-run-lifecycle-db.test.ts` exercises real signed polling,
+acceptance, frame and result routes against a dedicated migrated database. It
+holds a terminal run write on a second Prisma client and observes the poll's
+database lock wait before committing; no request or physical admission may escape.
+The cases also cover cancelled and parked runs, expired leases, settlement-only
+poll replay, physical capacity retained after server fencing, and exact completed
+receipt replay after run termination. The focused API `test:context-integration`
+gate includes these cases and the existing control/frame/result/replay regressions.
+`worker/test/db/local-inference-dispatch-lifecycle.test.ts` verifies the admitted
+deadline in the encrypted request, immediate timeout/cancellation of queued work,
+genuine drain recovery and no request creation for an inactive run. It is included
+in the worker's `test:generic-workers` gate. Both gates run through Turbo with an
+exported dedicated `DATABASE_URL`; a skipped database suite is not evidence.
+
 Each attempt is bound to a canonical request digest, its selected model digest,
 and a deterministic invocation id. Retrying the same logical request reuses
 that receipt rather than starting another Ollama call or creating another tool

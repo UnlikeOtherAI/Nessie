@@ -271,11 +271,11 @@
   "todo": {
     "unavailable": "To-do details are unavailable.",
     "loading": "Loading to-do…",
-    "stepsFinished_one": "{{complete}}/{{count}} step finished",
-    "stepsFinished_few": "{{complete}}/{{count}} steps finished",
-    "stepsFinished_many": "{{complete}}/{{count}} steps finished",
-    "stepsFinished_other": "{{complete}}/{{count}} steps finished",
-    "stepsFinished": "{{complete}}/{{count}} steps finished",
+    "stepsCompleted_one": "{{complete}}/{{count}} step completed",
+    "stepsCompleted_few": "{{complete}}/{{count}} steps completed",
+    "stepsCompleted_many": "{{complete}}/{{count}} steps completed",
+    "stepsCompleted_other": "{{complete}}/{{count}} steps completed",
+    "stepsCompleted": "{{complete}}/{{count}} steps completed",
     "stepsLabel": "Steps of {{title}}",
     "moreStepsLabel": "More steps of {{title}}",
     "progressOf": "{{done}} of {{total}}",
@@ -650,7 +650,8 @@
         "oauth_invalid_client": "{{app}} did not accept that client ID and secret.",
         "oauth_redirect_mismatch": "The redirect URI in your {{app}} app does not match. Copy the one below into it, then try again.",
         "oauth_access_denied": "The connection was cancelled in {{app}}.",
-        "oauth_no_organisation": "No organisation was chosen in {{app}}."
+        "oauth_no_organisation": "No organisation was chosen in {{app}}.",
+        "oauth_probe_failed": "Sign-in finished, but {{app}} could not verify the connection. Check the account’s setup and permissions with the provider, then try again."
       }
     },
     "restrictedWithheld": "This reply used sources you don’t have access to, so it isn’t shown.",
@@ -1124,6 +1125,14 @@
     "peopleCount_few": "{{count}} people",
     "agentCount": "{{count}} agents",
     "agentCount_few": "{{count}} agents"
+  },
+  "reminders": {
+    "title": "Follow-up reminders",
+    "due": "Due {{time}}",
+    "cancel": "Cancel",
+    "more": "Show more reminders",
+    "loadFailed": "Reminders could not be loaded. Try opening this conversation again.",
+    "cancelFailed": "This reminder could not be canceled. It may have already started."
   },
   "emailCard": {
     "showWhole": "Show whole email",

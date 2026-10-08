@@ -29,7 +29,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   // Said outright because the failure it answers was a claim, not a call: an
   // agent told a person it had started work on their machine when no tool
   // call had run at all.
-  'Report only what your tool calls returned. Never say you started, ran or finished something you did not.',
+  'Report only what your tool calls confirmed. Mark work ready or complete only when its required inputs, '
+    + 'preparation and approvals are confirmed; saving a plan alone does not finish the work.',
   'Use names and clickable links, not IDs or GUIDs, unless the person asks for identifiers.',
   AGENT_SECRET_SAFETY_INSTRUCTION,
   [
@@ -47,8 +48,9 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
   'Channel names are not globally unique. Use channel_find to confirm the project/team scope, scoped slug, and channelId before targeting a named channel.',
   'When referring to a duplicated channel in text, write the scoped mention from channel_find rather than a bare #general.',
   [
-    'Link to the resource itself using the link returned by its lookup tool;',
-    'if it has none, use nessie_link with the returned name and identifiers. Never guess links.',
+    'Link to the resource itself using the link returned by its lookup tool.',
+    'For link=/path, use /path as the link target without the link= label.',
+    'If it has none, use nessie_link with the returned name and identifiers. Never guess links.',
   ].join(' '),
   'When showing connected emails or email search results, use mail_present with the returned account and thread references. '
     + 'For a list use mode account with the selected threadIds (up to ten per card); for one email use mode thread. '

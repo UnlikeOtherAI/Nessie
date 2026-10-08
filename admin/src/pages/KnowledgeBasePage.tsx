@@ -21,7 +21,7 @@ import { AgentKnowledgeTabs } from '../components/features/agents/AgentKnowledge
 export const KnowledgeBasePage = () => {
   const { pathname } = useLocation()
   const routeCovered = useOverlayLayerCovered()
-  const { agentId, productView, spaceId } = useParams<{
+  const { agentId, productView } = useParams<{
     agentId?: string
     productView?: string
     spaceId?: string
@@ -29,10 +29,8 @@ export const KnowledgeBasePage = () => {
   const {
     activeProductView,
     selectedRoot,
-    selectedSpaceId,
     selectAgentSpace,
     selectProductView,
-    selectSpace,
     selectVirtual,
   } = useKnowledge()
   const agentDocuments = useAgentDocuments(agentId)
@@ -45,10 +43,9 @@ export const KnowledgeBasePage = () => {
   // The routes are addressable so the phone shell can keep and animate the
   // outgoing screen. Sync them back into the shared browser, so a cold deep
   // link opens the same content.
-  useEffect(() => {
-    if (routeCovered) return
-    if (spaceId && selectedSpaceId !== spaceId) selectSpace(spaceId)
-  }, [routeCovered, selectedSpaceId, selectSpace, spaceId])
+  // The provider restores space ids from the route before resolving documents.
+  // Page callbacks are user navigation; calling one to hydrate this route would
+  // reset its document path to the space root.
 
   useEffect(() => {
     if (routeCovered) return

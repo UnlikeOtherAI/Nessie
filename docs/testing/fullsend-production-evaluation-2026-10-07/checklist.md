@@ -9,13 +9,28 @@ item remains outstanding, including an attempted case blocked before execution.
 The per-operation checklist is the [full tool inventory](../fullsend-tool-coverage-2026-10-07.md);
 its initial 258 conversational built-ins are not 258 successful tests.
 
+The completed repairs merged through PR #1158 at `23e6600ee` on 8 October,
+09:16 UTC, after all required checks passed on `3b1759bdd` (CI `37753336604`,
+Desktop CI `37753336679`). This includes context identity, atomic message/wake
+persistence, reminder controls, research delivery and typed live-authority
+recovery. The original 19 API fixture failures were repaired without weakening
+the authorizer guard; the full canonical CI suite passed. The normal deployment
+completed successfully (`37755496942`). Independent inspection confirmed API,
+admin and web healthy and worker running on image tag `23e6600ee`, with the
+verified identical-tree image revision `3b1759bdd`. Remaining acceptance and
+follow-on changes continue separately.
+Historical attempts below retain
+their original results. An unchecked box is not silently converted to a pass by
+a source fix, fixture, prerequisite disposition or the instruction to finish.
+
 ### Primary acceptance: the agent chooses how to do the work
 
 The user's priority is spontaneous, useful feature use from ordinary employee
 requests. The agent must recognise when a multi-step job benefits from saved
 tasks, a form, an app connection, a document or a worker. Clicking those controls
 manually is supporting UI proof only. A prompted demonstration cannot replace
-the first uncoached attempt. DeepWater is deferred at the user's request.
+the first uncoached attempt. DeepWater is limited to one small live test and
+the requested progress-card improvement; everyday knowledge work stays primary.
 
 For each scenario preserve the first request and response, actual tool receipts,
 task/artifact identifiers, status changes and final result. Evaluate whether the
@@ -117,26 +132,40 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 
 ### Ordinary employee workflows
 
-- [ ] Create Packaging Scout through conversation and open its own chat.
+- [x] Create Packaging Scout through conversation and open its own chat;
+  the earlier duplicate-creation defect remains open. Its first business request
+  on 8 October was blocked before tools by expired DeepSeek provider credit.
 - [x] Create Hotel Operations Scout through conversation and open its own chat; persisted DeepSeek V4 Flash selection verified.
-- [ ] Create Market Scout through conversation and open its own chat.
-- [ ] Research useful supplier/service/product comparisons with checkable sources.
+- [x] Create Market Scout through conversation and open its own chat. Its
+  saved model is V4 Flash. The separately promised two-tool restriction failed:
+  a positive-only policy retains defaults, and Access shows 357 tools.
+- [x] Research a bounded product comparison with official sources: Market Scout
+  searched/fetched Help Scout and Front, rendered links/table, then corrected
+  the identified SCIM contradiction and shortened it after feedback. Supplier
+  coverage and comprehensive factual accuracy remain separate checks.
 - [x] Display supplied comparison data correctly in the conversation; the
   laundry chart probe rendered text bars and a correct cost-per-room table.
   Rich chart widgets and researched values remain separate cases.
 - [ ] Save a sourced report in Documents; reopen it and update it through chat.
-- [ ] Create an Excel spreadsheet in Documents with researched values/formulas.
+- [x] Create an Excel spreadsheet in Documents with researched values/formulas;
+  Market's three-tab CedarDesk workbook reopens and exports with seven monthly
+  and annual formulas. Its readability correction failed and remains open.
 - [x] Export/reopen a supplied-data spreadsheet and independently reconcile
   formulas and totals in its XLSX and native Excel. Default narrow columns
   clip several headings; researched-data and formatting quality remain open.
 - [x] Render a data-entry form, reject an empty submission, save fictional
   values and recover its answered state after reload (`1fb8a4de`).
-- [ ] Give field-specific validation guidance and complete the agent's
-  follow-up after form submission; the current generic error and DeepSeek
-  history rejection remain defects.
+- [x] Give field-specific validation guidance and complete the agent's
+  follow-up after form submission: the 8 October maintenance trial marked
+  each empty field Required, persisted the answered form after reload and
+  saved a brief with the supplied details. The native document reopened.
+  Earlier generic-error/history failures remain recorded; the successful
+  retry's incomplete stream metadata is a separate presentation defect.
 - [x] Render secure secret capture; save a synthetic trial value through it.
 - [x] Verify saved secret metadata and absence of the value from chat/receipts.
-- [ ] Create, display and update durable to-dos; verify done/pending states.
+- [x] Create, display and update durable to-dos; the corrected opening case
+  persisted one completed linen-volume step and eleven pending steps, verified
+  in the reopened To-dos UI. Spontaneous creation on the initial request failed.
 - [ ] Save/reuse a to-do template in a fresh conversation.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
@@ -146,15 +175,25 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Open the actual app setup overlay with accurate capabilities/login state.
 - [x] Exercise another relevant app discovery case and unavailable-app handling;
   Asana and Sentry returned honest unavailable results, Jira reached an offer.
-- [ ] Record real OAuth prerequisites separately from a rendered connection offer.
+- [x] Record real OAuth prerequisites separately from a rendered connection offer:
+  Data Parrot completed OAuth token exchange twice, then rejected MCP discovery
+  because its account lacks a linked HubSpot account. This is a recorded blocker,
+  not successful connector acceptance or a read-only deal review.
 - [ ] Recover a rejected Linear credential through an accurate sign-in flow.
-- [ ] Connect Sentry through its official HTTP endpoint and finish a read-only
-  error review; custom-app discovery currently saved legacy SSE and failed.
+- [x] Connect Sentry through its official HTTP endpoint and finish a read-only
+  error review. Run `ce9863a2` discovered its paginated operations and read
+  organisations, projects and unresolved issues; ten verified Flash calls and
+  no writes. The reply overstated causal conclusions; correction `97645f64`
+  labelled hypotheses, but concise-answer quality remains partial.
 - [ ] Finish a strictly read-only HubSpot deal review with real source records;
-  first attempt returned no data and exhausted its execution allowance.
+  first attempt returned no data and exhausted its execution allowance. A fresh
+  Data Parrot setup and one Reconnect both failed at the provider's OAuth
+  transaction page; the card also incorrectly says no sign-in is required.
 - [ ] Cover landing-page sales, marketing, support, finance, operations and HR cases.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
-- [ ] Cancel any test reminder and leave no unintended recurring work running.
+- [x] Cancel the new test reminder through ordinary chat, then independently
+  verify its cancelled state and zero pending reminders across all five trial
+  researchers. The separate Details navigation defect remains open.
 
 A separate manager-dashboard baseline in thread
 `671d12f9-74bd-41fd-aab7-c36abb041327`, run
@@ -206,8 +245,15 @@ without claiming the unavailable exact argument. Root prompt correction
 Minis worker build and typecheck each passed 32 tasks; the focused model and
 scheduling gate passed 73/73 with zero skips, alongside lint and Markdown checks
 at `768555a3c` (final `5e8b2c882` changes only EOF whitespace). The unchanged live
-reminder/cancel retest remains open. Conversation self-reminder visibility and
-cancellation remain a separate gap.
+reminder/cancel retest subsequently passed on deployed `23e6600ee`: the unchanged
+request created `639cdb81-c93b-43ee-9a79-b8ba6cf0219c` in run `cfb7fcb8`, due
+599.989 seconds after creation. The unchanged cancellation follow-up ran
+`list_check_back_ins` then `cancel_check_back_in` successfully in `0e00a5a1`.
+Independent inspection confirmed status `cancelled`, reason `person`, and zero
+pending reminders across the five trial researchers. This time no administrative
+cleanup was needed. Delivery remains untested because cancellation preceded it.
+The Details doorway still loses the thread route and therefore hides the new
+reminder section; a rendered fixture alone did not catch that live route defect.
 
 ### Explicit goals and context
 
@@ -243,24 +289,73 @@ cancellation remain a separate gap.
 - [x] Run existing Goal regressions on Minis: 108/108, zero failures/skips (fixture proof).
 - [x] Run existing generic-worker regressions: 143/143, zero failures/skips (fixture proof).
 - [x] Run existing context-state regressions: 53/53, including both 60-turn strategies (fixture proof).
+- [x] Expand real-runtime fixture proof for protected assignments, successful
+  resume, immutable inherited settings, criterion-linked completion and exact
+  archived bytes: Goals 113/113, generic workers 111/111, context 62/62, zero
+  skips, with source revisions and diagnostic history in the
+  [expanded proof](../fullsend-goals-context-completion-2026-10-08.md).
 - [x] Run existing goals, context-strategy and personal-todos headless UI gates on Minis at `d9d8060e`; [supporting browser evidence](../fullsend-browser-support-2026-10-07.md) records exact scope and limits.
 
 ### DeepWater from Nessie
 
-Deferred at the user's request. Preserve existing evidence; do not run further
-DeepWater cases or deploy the separate terminal-delivery follow-up.
+The user reopened one small public-source hotel-laundry test and requested a
+live progress card. The earlier terminal-delivery follow-up remains separate
+and unintegrated. Do not expand this into a broader paid research campaign.
+
+The manual composer test created Nessie run
+`16259f3b-134a-4673-84a7-9a61c51eb7c3`, Ledger `rs_20ffe96c78c725b0`, and Water
+`b9018798-e8bd-43ae-b417-92aff492d485` in private conversation
+`4d1079a1-676f-416b-b712-6927b3d764f6`. It uses a pretend 40-room hotel, public
+sources, Light/Brief/Plain settings and no publication. This is UI launch proof,
+not spontaneous agent discovery. At 23:06 UTC on 7 October, Nessie still showed
+Researching with no report artifact or failure; reopening recovered the same
+run. Water's earlier snapshot had completed core research while the full report
+was still synthesising, demonstrating the need for early-summary access.
+
+On 8 October the same production card reached Finished with 19 sources and
+report/source download controls. Its Documents link opened saved page
+`179cee76-da67-5d43-a663-4d373d390fe2` in My Docs. Delivery and the doorway work,
+but the report renders as one plain-text paragraph with literal Markdown,
+tables and `report-visual` data. It is also far longer than the requested short
+comparison with two or three useful sources. Treat this as partial acceptance;
+formatted rendering and concise output still need verification. Both downloads
+were subsequently checked: the Markdown contains 19 references and the CSV's
+19 unique source URLs match exactly; hashes and archived evidence are recorded
+in the [8 October retest](everyday-retest-2026-10-08.md).
+
+The implementation and local rendered-flow checks below are complete through
+`dac16fad8`, integrated at `e222f7094`. The [rendered verification receipt](../deepwater-progress-card.md)
+records real local API/database research and reminder journeys, plus the
+production renderer with HTTP/socket fixtures for Docs and to-dos, at desktop
+and phone widths. Both to-do surfaces prove an animated running indicator,
+stationary waiting steps, completion ticks and terminal status refresh. These
+are not deployed-provider acceptance: the production boxes stay open until the
+combined release is deployed and the affected surfaces are reopened. No second
+paid DeepWater job is authorized by this receipt.
+
+- [ ] Display Setup, Search, Research, Compile summary and Compile final report in
+  one shared progress card, using real backend state.
+- [ ] Show a spinner only for active work and ticks only for completed work.
+- [ ] Make the saved summary accessible before the final artifact finishes.
+- [ ] Finish summary-only requests after the summary, without final-report work.
+- [ ] Preserve useful saved results through final-stage failure or cancellation,
+  subject to current access checks.
+- [ ] Verify desktop and phone states, reload recovery and result doorways.
 
 - [x] Enable DeepWater in FullSend through Apps and confirm the saved team setting.
 - [x] Open Research from the composer and submit a synthetic public-source brief.
 - [x] Persist a Nessie brief and receive Ledger's research identifier from the project-channel path.
 - [ ] Ask for useful deep research in Nessie and observe whether it discovers DeepWater.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
-- [ ] Verify a real DeepWater job was created with the expected user/team scope.
-- [ ] Show live progress in the Nessie card while the job actually runs.
-- [ ] Reopen the conversation mid-job and recover current progress without duplication.
-- [ ] Show the completed report and sources in the correct card/result surface.
-- [ ] Open the report from its card and verify the actual report content.
-- [ ] Save the report in Documents when requested and verify persistence.
+- [x] Verify a real DeepWater job was created with the expected user/team scope.
+- [x] Show coarse running status and elapsed time in the Nessie card; detailed
+  stage progress and early summary have passed local checks but are not deployed.
+- [x] Reopen the conversation mid-job and recover the same running card.
+- [x] Show the completed report and source count in the card; independently
+  download and check the report and source CSV, including matching source URLs.
+- [x] Open the report from its card and inspect the actual content; formatting
+  and requested brevity fail and remain repair requirements.
+- [x] Save the report in Documents and verify the persisted page is reachable.
 - [ ] Verify error/cancel states and absence of a false completed-report claim.
 
 ### Memory and improvement throughout
@@ -284,9 +379,16 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [ ] Record an initial result before feedback in each industry workflow.
 - [ ] Give a plain-language correction and verify the next result applies it.
 - [ ] Test the same preference on a different task without repeating the correction.
-- [ ] Repeat in a fresh conversation and identify the actual saved memory used.
+- [x] Explicitly retrieve a preference in a fresh conversation and identify
+  the actual saved memory used: Market run `3f2451df` called `memory_search`
+  and recalled Thought `b628baa9`, then corrected its answer.
+- [ ] Apply that preference spontaneously in a fresh conversation; initial
+  Market run `9aef5ce1` ignored the three-decision limit and had no recall rows.
 - [ ] Repeat across a verified compaction boundary; retain source and scope.
-- [ ] Inspect where saved facts/preferences are visible and editable to the user.
+- [x] Inspect the memory-review doorway; Market's Memories tab says the service
+  is disconnected and does not expose the successfully saved local Thought.
+- [ ] Make the saved preference reachable for review and correction from its
+  owning memory surface; the observed doorway is not a usability pass.
 - [ ] Correct an outdated saved fact and prove later answers use its replacement.
 - [ ] Remove a synthetic saved preference and verify it is no longer recalled.
 - [ ] Verify private feedback stays inside its intended person/agent/team scope.
@@ -308,7 +410,9 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Fix DeepWater rejecting same-team assistant homes; 30 database regressions and live PA brief creation verified.
 - [x] Remove stale planner activity after cancellation; desktop/phone browser suite passed; deployed.
 - [x] Retest the corrected DeepWater doorway; record the remaining terminal-delivery delay separately.
-- [ ] Resolve the DeepWater terminal-delivery delay (deferred).
+- [ ] Verify terminal brief-action delivery after deployment; the canonical
+  immediate-delivery path has passed local database and rendered-flow checks.
+  A second paid DeepWater job is not part of this acceptance run.
 - [x] Correct the DeepSeek request bound without billing bypass; main calls
   and an agent-generated form now execute. Subsequent-turn compatibility is
   a separate outstanding repair.
@@ -319,6 +423,13 @@ DeepWater cases or deploy the separate terminal-delivery follow-up.
 - [x] Merge initial fixes only after required checks pass; verify deployed Nessie d9d8060e and Ledger 2ee4e08 separately.
 - [ ] Repeat affected cases in fresh production conversations after deployment.
 - [ ] Preserve evidence, remove completed worktrees/branches safely, report limitations.
+
+Cleanup progress on 8 October: 13 clean, completed FullSend worktrees whose
+tips were already ancestors of `main` were removed, along with 12 matching
+remote branches (one remote branch was already absent). The cleanup first
+checked tracked, untracked and ignored files and excluded every worktree with
+local evidence. Current release worktrees, unintegrated branch tips and
+unarchived evidence remain preserved; the overall cleanup box stays open.
 
 ### Parallel follow-up repairs
 

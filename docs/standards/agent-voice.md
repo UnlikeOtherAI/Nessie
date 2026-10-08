@@ -22,8 +22,21 @@ IDs/GUIDs unless asked. Existing lookup links are preferred; `nessie_link`
 formats a named product link from identifiers a lookup already returned. It
 does not discover resources, read new data or grant access. Its argument schema
 is always available, and malformed arguments remain correctable. Knowledge
-listings, search and page reads include canonical resource links directly. The shared prompt uses two
-short instructions for this, replacing the longer message-link paragraph.
+listings, search, page reads and document compose/edit results return named
+Markdown links directly: `[escaped resource name](canonical resource path)`.
+They reuse the same label escaping and canonical path formatter as `nessie_link`,
+where the result already names the resource, with adjacent machine ids, status
+and content retained; titles are not repeated in a separate link field. A model can copy the
+link without mistaking a `link=` field label for part of its destination.
+The shared prompt still distinguishes that field label in other tool results;
+this output correction does not add or change stable instructions.
+The focused non-DB gate is `test:document-links` through Turbo for
+`@nessie/worker`, with `DATABASE_URL` exported and concurrency two;
+the worker must then be rebuilt.
+Successful document composition settles its final filename and authorized target
+in the same claim-fenced update as the saved page/version. Partial streaming
+metadata can only update a streaming session; completion remains content-free
+and the existing authorized detail read hydrates the final state.
 Machine-reach facts define executors as connected computers with command and
 local-app tools, so an agent never has to infer that meaning from the name.
 
@@ -44,6 +57,11 @@ explicit failure instead of another promise. No phrase matching decides intent.
 This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
+
+Readiness and completion describe the requested work, including its required
+inputs, preparation and approvals. Saving its plan does not finish that work.
+This replaces the shared status-reporting sentence; it does not add a second
+workflow prompt or turn incomplete business tasks into completed planning steps.
 
 The shared prompt also carries one line against repeated low-value tool calls:
 before a similar call, the agent weighs whether it can add anything the earlier

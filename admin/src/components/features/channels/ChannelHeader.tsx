@@ -43,6 +43,8 @@ interface ChannelHeaderProps {
    * is `rename-conversation.ts`, never spelt out here.
    */
   conversationRename: ConversationRenameDoorway | null
+  /** Pending check-backs in the current conversation, behind its Details doorway. */
+  hasPendingReminders?: boolean
   externalAgentIdentity: ExternalAgentIdentity | null
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
@@ -85,6 +87,7 @@ export const ChannelHeader = ({
   hideConversations,
   conversation,
   conversationRename,
+  hasPendingReminders = false,
   externalAgentIdentity,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
@@ -144,6 +147,14 @@ export const ChannelHeader = ({
     // Directly under the star, and above the room's own controls: it acts on
     // the thing the title names, which is what this header is showing.
     ...renameConversationHeaderActions(conversationRename),
+    ...(hasPendingReminders && canOpenDetails ? [{
+      compact: true,
+      icon: 'notifications',
+      id: 'reminders',
+      label: t('reminders.title'),
+      onSelect: onOpenDetails,
+      priority: 80,
+    } satisfies PageHeaderAction] : []),
     // A room's Members count opens Details at People; a direct message has no
     // count to show, and its gear below is its one doorway.
     ...(activeChannel?.type !== 'dm' && !isPersonalAssistantConversation ? [{

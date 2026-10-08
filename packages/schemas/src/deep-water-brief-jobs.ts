@@ -1,3 +1,4 @@
+import { DeepWaterOutputTierSchema } from './deep-water-stages.js'
 import { z } from 'zod'
 
 import {
@@ -58,6 +59,7 @@ export const DeepWaterBriefActionSchema = z.discriminatedUnion('kind', [
       pillars: DeepWaterBriefPillarsSchema.optional(),
       settings: DeepWaterBriefSettingsEditSchema.optional(),
       public: z.boolean(),
+      outputTier: DeepWaterOutputTierSchema.optional(),
     })
     .strict(),
   z.object({ kind: z.literal('cancel') }).strict(),

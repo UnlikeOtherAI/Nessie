@@ -29,7 +29,34 @@ three pending reminders per agent/conversation and 24 creations per UTC day.
 These runs use purpose `agent.reminder` without an effective user, and drain
 alone. System-agent DMs and runs speaking for a person in a shared room refuse
 such reminders. Losing channel access cancels a due reminder as undeliverable.
-Those conversation reminders still have no separate pending-reminder screen.
+People can see and cancel pending conversation reminders in that conversation's
+Details. A thread’s Details uses `/channels/:channelId/threads/:threadId/info`
+and keeps that thread through section changes, reload and Back; the channel’s
+General Details retains `/channels/:channelId/info`. A Reminders header action appears while one is pending. The list
+includes only reminders in the selected team and current conversation that the
+reader can currently open, whose creating run they can currently read; a
+private conversation keeps control with its original author. An unknown
+creating run does not supply an inferred author and is withheld. Cancellation
+conditionally changes a still-pending reminder to `cancelled`, reason
+`person`, racing the scheduler's pending-row claim. Ordinary agents can list
+and cancel their own current-conversation reminders when acting for a current
+person. These are `AgentReminder` operations, not `AgentTrigger` schedules;
+ticket-work reminders remain on the ticket and board-editor controls.
+The current-conversation list reads at most 50 pending rows per page and returns
+`nextCursor` when another page remains; Details offers Show more, and the agent
+list accepts that cursor. A header action signals presence without claiming a
+total count before later pages have been checked.
+
+The focused real-stack doorway proof is the admin’s
+`test:e2e:reminder-details-real` on its own migrated database and worktree
+ports. It opens a non-General conversation’s actual header Details, switches
+sections, reloads, returns through Back and cancels the persisted reminder at
+1280 and 390 px; it also preserves the channel General doorway. The shared
+Details doorway grid uses one bounded column so its truncated descriptions
+cannot widen the pane and push reminder cancellation out of view. The browser
+checks that Cancel is inside the viewport before scrolling and that the Details
+body has no horizontal overflow. No model
+execution or remote provider is needed.
 
 ## Questions and serialization
 
@@ -65,5 +92,7 @@ The worker database suites cover reminder replacement, cancellation and identity
 open questions, lock ordering, idle work exceeding historical wake counts,
 quiet-delivery retirement, lost-job recovery and paginated legacy queue drain.
 API route tests cover reminder cancellation rights and its audit/thread rows.
+Conversation reminder tests cover team, participant, private-author and run
+disclosure fences, the pending-only transition and exact thread scoping.
 The workflow editor browser evaluation asserts that retired timing and limit
 controls are absent.

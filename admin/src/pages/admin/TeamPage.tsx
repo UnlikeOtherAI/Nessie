@@ -9,10 +9,12 @@ import { useTeams } from '../../facades/projects/hooks'
 import { useTabParam } from '../../navigation/useTabParam'
 import { TeamOverridesPage } from '../settings/team/TeamOverridesPage'
 import { TeamProfilePage } from '../settings/team/TeamProfilePage'
+import { TeamNumbersPanel } from '../../components/features/sms/TeamNumbers'
+import { smsReviewEnabled } from '../../lib/sms-review'
 
-type TeamTab = 'general' | 'overrides'
+type TeamTab = 'general' | 'overrides' | 'phoneNumbers'
 
-const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
+const TEAM_TABS: readonly TeamTab[] = smsReviewEnabled ? ['general', 'overrides', 'phoneNumbers'] : ['general', 'overrides']
 
 /**
  * One team's page, reached from Admin › Teams. The team is the one the address
@@ -24,6 +26,7 @@ const TEAM_TABS: readonly TeamTab[] = ['general', 'overrides']
  * those pages at this team's scope.
  */
 export const TeamPage = () => {
+  const { t: smsT } = useTranslation('sms')
   const { t: operationsT } = useTranslation('operations')
   const { t: shellT } = useTranslation('shell')
   const { teamId } = useParams<{ teamId: string }>()
@@ -41,7 +44,8 @@ export const TeamPage = () => {
       <TabBar
         ariaLabel={operationsT('adminPages.teamSections')}
         items={TEAM_TABS.map((value) => ({
-          label: operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
+          label: value === 'phoneNumbers' ? smsT('phoneNumbers')
+            : operationsT(value === 'general' ? 'adminPages.general' : 'adminPages.overrides'), value,
         }))}
         onChange={setTab}
         value={tab}
@@ -80,5 +84,6 @@ export const TeamPage = () => {
   }
 
   if (tab === 'overrides') return <TeamOverridesPage host={host} team={team} />
+  if (tab === 'phoneNumbers') return <TeamNumbersPanel host={host} teamId={team.id} />
   return <TeamProfilePage host={host} team={team} />
 }

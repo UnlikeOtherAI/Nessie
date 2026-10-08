@@ -205,7 +205,9 @@
         "clientChannels": "Kanály",
         "savedReplies": "Uložené odpovědi",
         "customerRecords": "Záznamy zákazníků",
-        "operationsUsage": "Provozní využití"
+        "operationsUsage": "Provozní využití",
+        "ourBusinesses": "Naše firmy",
+        "phoneNumbers": "Telefonní čísla"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

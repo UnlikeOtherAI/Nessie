@@ -948,6 +948,11 @@
       "MEMORY_WRITE_DENIED": "Vous ne pouvez pas modifier ce souvenir.",
       "MEMORY_UNCHANGED": "Rien n’a été modifié.",
       "generic": "Un problème est survenu. Réessayez."
-    }
+    },
+    "savedPreferences": "Préférences enregistrées",
+    "localAvailable": "Les préférences que vous demandez à cet agent de garder restent disponibles si la mémoire apprise est désactivée ou déconnectée.",
+    "savePreference": "Enregistrer la préférence",
+    "personalEditGuidance": "Modifiez ce que l’agent doit retenir pour vous. La version précédente ne sera plus utilisée.",
+    "corrected": "Votre préférence enregistrée a été mise à jour."
   }
 }

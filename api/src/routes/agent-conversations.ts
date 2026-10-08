@@ -420,7 +420,6 @@ const postOpeningMessage = async (input: {
 
   await deliverCreatedMessage(deps, {
     actorContext,
-    content: body.message,
     log: input.log,
     result,
     thread,
