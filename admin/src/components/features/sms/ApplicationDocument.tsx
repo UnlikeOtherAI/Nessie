@@ -66,6 +66,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
             || selected.size > 5_000_000) ? t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument') : undefined)
         }} />
     </FormField>
+    <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
     {type?.fields.map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business} label={field.label}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
@@ -73,7 +74,6 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         <Input value={attributes[field.key] ?? ''}
           onChange={(event) => setAttributes({ ...attributes, [field.key]: event.target.value })} />
       </FormField>)}
-    <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
     <div className="flex flex-wrap gap-3">{value && <button type="button" className="admin-button admin-button-secondary"
       disabled={upload.isPending || reading} onClick={() => setAdding(false)}>{t('cancel')}</button>}
       <button type="button" className="admin-button admin-button-primary"

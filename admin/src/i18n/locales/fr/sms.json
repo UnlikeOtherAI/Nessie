@@ -1,4 +1,8 @@
 {
+  "applicationSubmissionUnconfirmed": "Envoi non confirmé",
+  "applicationSubmissionInterrupted": "Envoi interrompu",
+  "operationSubmissionReady": "L’envoi a été interrompu. Reprenez à la dernière étape enregistrée.",
+  "operationRoutingRecovery": "La configuration du numéro est incomplète. La reprise vérifie la configuration existante avant de la terminer.",
   "cancelAddress": "Annuler l’adresse",
   "quoteChanged": "Le prix a changé. Vérifiez le nouveau prix et confirmez à nouveau.",
   "messagingNotReady": "Dans l’onglet Détails, attribuez d’abord le numéro à une équipe, puis configurez la messagerie.",

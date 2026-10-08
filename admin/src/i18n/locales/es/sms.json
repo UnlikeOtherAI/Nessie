@@ -1,4 +1,8 @@
 {
+  "applicationSubmissionUnconfirmed": "Envío sin confirmar",
+  "applicationSubmissionInterrupted": "Envío interrumpido",
+  "operationSubmissionReady": "El envío se ha interrumpido. Continúa desde el último paso guardado.",
+  "operationRoutingRecovery": "La configuración del número está incompleta. Al continuar, se comprueba la configuración existente antes de completarla.",
   "cancelAddress": "Cancelar dirección",
   "quoteChanged": "El precio ha cambiado. Revisa el nuevo precio y vuelve a confirmarlo.",
   "messagingNotReady": "Primero, en la pestaña Detalles, asigne el número a un equipo y configure la mensajería.",

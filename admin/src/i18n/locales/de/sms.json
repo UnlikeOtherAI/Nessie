@@ -1,4 +1,8 @@
 {
+  "applicationSubmissionUnconfirmed": "Übermittlung nicht bestätigt",
+  "applicationSubmissionInterrupted": "Übermittlung unterbrochen",
+  "operationSubmissionReady": "Die Übermittlung wurde unterbrochen. Fahren Sie beim letzten gespeicherten Schritt fort.",
+  "operationRoutingRecovery": "Die Einrichtung der Nummer ist unvollständig. Beim Fortsetzen wird die bestehende Konfiguration geprüft und anschließend vervollständigt.",
   "cancelAddress": "Adresse abbrechen",
   "quoteChanged": "Der Preis hat sich geändert. Prüfen und bestätigen Sie den neuen Preis.",
   "messagingNotReady": "Weisen Sie die Nummer zuerst auf der Registerkarte Details einem Team zu und wählen Sie Nachrichten einrichten.",

@@ -1,4 +1,8 @@
 {
+  "applicationSubmissionUnconfirmed": "Submission not confirmed",
+  "applicationSubmissionInterrupted": "Submission interrupted",
+  "operationSubmissionReady": "Your submission was interrupted. Continue from the last saved step.",
+  "operationRoutingRecovery": "Number setup is incomplete. Continue setup checks the existing configuration before completing it.",
   "cancelAddress": "Cancel address",
   "quoteChanged": "The price changed. Check the new price and confirm again.",
   "messagingNotReady": "Assign the number to a team and choose Set up messaging on the Details tab first.",
