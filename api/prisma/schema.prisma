@@ -2406,6 +2406,8 @@ model TaskExternalLink {
   /// provider's own data about the provider's own user, never a Nessie person.
   remoteAssigneeExternalId String? @map("remote_assignee_external_id")
   remoteAssigneeDisplay    String? @map("remote_assignee_display")
+  /// Product-owned worker assignment; provider identity remains unchanged.
+  localAgentAssignment Boolean @default(false) @map("local_agent_assignment")
 
   externalUpdatedAt   DateTime? @map("external_updated_at")
   remoteDeletedAt     DateTime? @map("remote_deleted_at")

@@ -295,14 +295,14 @@ export const reprojectIdentityLinks = async (
     const resolved = Boolean(link.userId || link.agentId)
 
     await prisma.task.updateMany({
-      where: { id: { in: taskIds } },
+      where: { id: { in: taskIds }, externalLink: { localAgentAssignment: false } },
       data: { assigneeUserId: link.userId, assigneeAgentId: link.agentId },
     })
     // `todo` is the one category whose status depends on whether anybody is on
     // the item, and `inbox`/`assigned` are the only two statuses it produces —
     // the same rule `statusForItem` applies on the way in.
     await prisma.task.updateMany({
-      where: { id: { in: taskIds }, status: resolved ? 'inbox' : 'assigned' },
+      where: { id: { in: taskIds }, externalLink: { localAgentAssignment: false }, status: resolved ? 'inbox' : 'assigned' },
       data: { status: resolved ? 'assigned' : 'inbox' },
     })
 

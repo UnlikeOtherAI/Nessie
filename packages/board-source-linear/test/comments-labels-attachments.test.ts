@@ -353,3 +353,12 @@ test('an Issue delivery is unchanged: the issue id, keyed to its team', () => {
   assert.equal(parsed.containerKey, 'team-1')
   assert.equal(parsed.resource, 'item')
 })
+
+
+test('an explicit Issue remove carries removal authority, other resources and reads do not', () => {
+  const removed = delivery({ type: 'Issue', action: 'remove', data: { id: 'issue-1', teamId: 'team-1' } })
+  assert.deepEqual(removed.removedItemExternalIds, ['issue-1'])
+  assert.equal(removed.containerKey, 'team-1')
+  assert.equal(delivery({ type: 'Issue', action: 'update', data: { id: 'issue-1' } }).removedItemExternalIds, undefined)
+  assert.equal(delivery({ type: 'Comment', action: 'remove', data: { id: 'comment-1', issueId: 'issue-1' } }).removedItemExternalIds, undefined)
+})
