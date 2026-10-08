@@ -10,6 +10,7 @@ import { linearSourceFieldMappings, rehomeLinearTaskFields } from '../src/linear
 import { putLinearBoardConfiguration } from '../src/linear-board-configuration.js'
 import { findBoard, createBoardColumn, updateBoardColumn, deleteBoardColumn } from '../src/board-structure.js'
 import { listBoardTasks } from '../src/board-placement.js'
+import { projectManagedSourceRecords } from '../src/linear-source-records.js'
 import { managedColumnTargetState } from '@nessie/schemas'
 import { transitionProjectTask } from '../src/project-tasks.js'
 
@@ -122,6 +123,22 @@ dbTest('managed columns update idempotently, retain history and expose only auth
     assert.equal(visible.truncated, false)
     assert.equal(visible.tasks[0]?.id, task.id)
     assert.equal(visible.tasks[0]?.columnId, columns[1]!.id)
+    const viewer = { organizationId: s.org.id, teamId: s.team.id, userId: s.person.id, isOrganizationAdmin: false }
+    const names = async () => new Map([[s.person.id, 'Live canonical owner']])
+    // Public source anchor alone never grants the Dev task count.
+    await db.project.update({ where: { id: s.dev.id }, data: { visibility: 'protected' } })
+    const restricted = await projectManagedSourceRecords(db, [], viewer, names, all)
+    assert.equal(restricted[0]?.itemCount, 0)
+    assert.equal(restricted[0]?.connectionOwnerDisplayName, 'Live canonical owner')
+    assert.equal(restricted[0]?.linearBoardConfig, undefined)
+    await db.projectMember.create({ data: { projectId: s.dev.id, userId: s.person.id } })
+    const entitled = await projectManagedSourceRecords(db, [], viewer, names, all)
+    assert.equal(entitled[0]?.itemCount, 1)
+    await db.project.update({ where: { id: s.general.id }, data: { visibility: 'protected' } })
+    assert.deepEqual(await projectManagedSourceRecords(db, [], viewer, names, all), [],
+      'an inaccessible canonical source anchor never exposes its source settings metadata')
+    await db.project.update({ where: { id: s.general.id }, data: { visibility: 'public' } })
+
     const link = visible.tasks[0]!.externalLink!
     assert.equal(link.validStateIds?.includes('new-state'), true)
     assert.equal(link.validStateIds?.includes('duplicate'), false)
