@@ -86,3 +86,9 @@ is durable. Unsupported nonempty regulatory constraints fail explicitly rather
 than generating an incomplete form. Focused database fixtures use real transactions,
 immutable receipt attribution, and overlap barriers for release/reconciliation;
 no fixture performs a live provider action.
+
+Application draft/status services resume the business/country application,
+retain provider metadata, gate document reuse by the same legal business, and
+refresh exact account/regulation bundle status without treating provisional
+approval as purchase permission. User-facing API and document-byte integration
+are still pending at this checkpoint.
