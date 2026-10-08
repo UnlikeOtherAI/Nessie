@@ -42,7 +42,7 @@ widths. This does not prove production persistence or live provider execution.
 The stored summary-only choice and uncertain Start key are covered by
 `deep-water-brief-sent-action.test.ts` and the existing
 `test:e2e:research-brief` fixture, which changes the actual Start selector,
-loses an answer, reloads and compares the entire replayed request body on
+retains that choice after a failed planner reply, loses a Start answer, reloads and compares the entire replayed request body on
 desktop and phone. Browser verification of the production wiring is required
 before delivery. The original preview screenshots remain
 layout evidence, not production wiring acceptance.

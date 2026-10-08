@@ -162,6 +162,7 @@ export const settleSentAction = (draft: BriefDraft, brief: BriefProgress): Brief
   if (sent.kind === 'reply' && brief.plannerTurn.status === 'failed') {
     const editsApplied = brief.revision !== sent.revision
     return {
+      ...draft,
       edits: editsApplied ? draft.edits : layerEdits(sent.edits, draft.edits),
       held: draft.held,
       message: backInTheBox(draft, sent),
