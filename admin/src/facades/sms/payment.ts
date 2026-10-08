@@ -36,6 +36,7 @@ export const useSmsNumberPayment = (operationId: string, active = true) => {
     return subscribeToAppForeground(refresh)
   }, [active, refresh])
   const openPayment = useMutation({
+    onError: () => undefined, // NumberPayment owns the persistent inline error.
     mutationFn: async () => {
       const result = SmsActionResultSchema.parse(await api.post(path + '/payment-status', {}))
       assertCurrentTeamContent(context)
@@ -49,11 +50,13 @@ export const useSmsNumberPayment = (operationId: string, active = true) => {
     },
   })
   const complete = useMutation({
+    onError: () => undefined,
     mutationFn: async () => SmsActionResultSchema.parse(await api.post(path + '/continue', {})),
     onSuccess: (result) => { cache.setQueryData(queryKey, result) },
     onSettled: async () => { await cache.invalidateQueries({ queryKey: smsKeys.all }) },
   })
   const cancel = useMutation({
+    onError: () => undefined,
     mutationFn: async () => SmsActionResultSchema.parse(await api.post(path + '/cancel-payment', {})),
     onSuccess: (result) => { cache.setQueryData(queryKey, result) },
     onSettled: async () => { await cache.invalidateQueries({ queryKey: smsKeys.all }) },

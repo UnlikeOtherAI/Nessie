@@ -17,10 +17,12 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await page.getByText('Credits set aside: 10', { exact: true }).waitFor()
     await page.reload()
     await page.getByText('Credits set aside: 10', { exact: true }).waitFor()
-    const recovery = page.waitForRequest((request) => request.method() === 'POST'
-      && request.url().endsWith('/prepaid/reconcile'))
+    const recovery = page.waitForResponse((response) => response.request().method() === 'POST'
+      && response.url().endsWith('/prepaid/reconcile'))
     await page.getByRole('button', { name: 'Check status', exact: true }).click()
-    assert.deepEqual((await recovery).postDataJSON(), {})
+    const recovered = await recovery
+    assert.equal(recovered.status(), 200, 'Explicit recovery completes successfully')
+    assert.deepEqual(recovered.request().postDataJSON(), {})
     await page.getByRole('button', { name: 'Check status', exact: true }).waitFor({ state: 'visible' })
     let loseResponse = true
     const keys = []
@@ -44,6 +46,8 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     assert.equal(keys.length, 2)
     assert.equal(keys[0], keys[1], 'Lost response reuses exact funding request')
     assert.equal(await credits.inputValue(), '')
+    assert.equal(await page.getByRole('alert').count(), 0, 'Successful retry clears prior errors')
+    assert.equal(await page.locator('.notification-toast').count(), 0, 'Inline errors are not duplicated as toasts')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await reserve.scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-${width}.png`), fullPage: true })
@@ -60,6 +64,7 @@ export const verifyTeamPrepaid = async ({ page, origin, artifacts, control }) =>
     await reserve.click()
     await page.getByText('There are not enough available prepaid credits to set this amount aside.', { exact: true }).waitFor()
     await page.getByRole('link', { name: 'Manage credits', exact: true }).waitFor()
+    assert.equal(await page.locator('.notification-toast').count(), 0, 'Credit recovery is not covered by a duplicate toast')
     assert.equal(await credits.inputValue(), '100')
     await page.getByTestId('billing-recovery').scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, `team-prepaid-refused-${width}.png`), fullPage: true })

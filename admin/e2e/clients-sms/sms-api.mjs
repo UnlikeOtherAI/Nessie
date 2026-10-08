@@ -201,7 +201,9 @@ export const createSmsApi = () => {
           country: application.country, mobile: true, sms: true, addressRequirements: 'none' }]
           .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
           monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
-          messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment)], quotation: 'available' }
+          messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment),
+            sampleQuote(application.country, 'inbound', application.country === 'GB' ? '0.008' : '0.012')],
+          quotation: 'available' }
       }
       if (operation === 'purchase') {
         if (purchases.has(body.idempotencyKey)) {
