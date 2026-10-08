@@ -49,15 +49,18 @@ export const recoverSmsInboundFinancialReceipt = async (prisma: PrismaClient, re
   } })
   const machine = createUoaSmsRuntime()
   if (!acquisition || !machine) throw new Error('Inbound SMS financial recovery unavailable')
-  const result = await machine.inboundReceipt(acquisition.id, receipt.allocation.id, receipt.messageSid)
-  if (result.state === 'pending' || result.state === 'reconciliation') {
-    throw new Error('Inbound SMS final price remains pending')
-  }
-  // UOA remains the financial authority; preserve only operational recovery state, never a balance or charge.
   await prisma.smsOperation.upsert({ where: { organizationId_key: {
     organizationId: acquisition.organizationId, key: receipt.id,
   } }, create: { organizationId: acquisition.organizationId, actorUserId: acquisition.actorUserId,
-    numberId: receipt.allocation.numberId, key: receipt.id, kind: 'inbound_receipt', state: result.state,
+    numberId: receipt.allocation.numberId, key: receipt.id, kind: 'inbound_receipt', state: 'pending',
     input: { resourceId: acquisition.id, allocationId: receipt.allocation.id, messageSid: receipt.messageSid } },
-  update: { state: result.state } })
+  update: {} })
+  const result = await machine.inboundReceipt(acquisition.id, receipt.allocation.id, receipt.messageSid)
+  await prisma.smsOperation.update({ where: { organizationId_key: {
+    organizationId: acquisition.organizationId, key: receipt.id,
+  } }, data: { state: result.state } })
+  if (result.state === 'pending' || result.state === 'reconciliation') {
+    throw new Error('Inbound SMS final price remains pending')
+  }
+  // Preserve only operational recovery state, never a balance or charge.
 }

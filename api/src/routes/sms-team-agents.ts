@@ -58,6 +58,12 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       const machine = createUoaSmsRuntime()
       if (!acquisition || !machine) return { incoming: 'unavailable', outgoing: 'unavailable', reservedCredits: null }
       const hold = await machine.standingStatus(acquisition.id, selected.allocation.id).catch(() => null)
+      const incomingOperations = await deps.prisma.smsOperation.findMany({ where: {
+        numberId: selected.params.id, kind: 'inbound_receipt', state: { in: ['pending', 'reconciliation', 'uncollected'] },
+        input: { path: ['allocationId'], equals: selected.allocation.id },
+      }, select: { state: true } })
+      const incomingRecovery = incomingOperations.some((item) => item.state === 'uncollected') ? 'uncollected'
+        : incomingOperations.length ? 'pending' : 'clear'
       const operations = await deps.prisma.smsOperation.findMany({ where: { numberId: selected.params.id,
         kind: 'prepaid', state: 'active' }, orderBy: { createdAt: 'desc' } })
       const delegates = await deps.prisma.commsEndpointAgentAccess.findMany({ where: {
@@ -70,7 +76,7 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
       const grant = captured?.grantId && captured.allocationId === selected.allocation.id
         ? await machine.readGrant(captured.grantId).catch(() => null) : null
       return { incoming: hold?.state ?? 'unavailable', outgoing: grant?.state ?? 'unavailable',
-        reservedCredits: hold?.reserved_credits ?? null }
+        reservedCredits: hold?.reserved_credits ?? null, incomingRecovery }
     })
   })
   app.post('/api/sms/teams/:teamId/numbers/:id', async (request, reply) => {
