@@ -47,6 +47,8 @@ export const TodoTemplateCard = ({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5">
         <h3 className="min-w-0 break-words text-sm font-semibold text-[color:var(--tx)]">{template.name}</h3>
         <Pill size="sm" tone={templateStatusTone(template.status)}>{t(`todos.templateStatus.${template.status}`)}</Pill>
+        <Pill size="sm" tone="muted">{t(template.visibility === 'private'
+          ? 'todos.visibility.private' : 'todos.visibility.team')}</Pill>
         {template.authorType === 'agent' ? (
           <Pill size="sm" tone="warning">{t('todos.templates.proposedByAgent')}</Pill>
         ) : null}

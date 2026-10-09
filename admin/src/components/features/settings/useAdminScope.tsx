@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom'
 
 import { useRedirect } from '../../../navigation/redirect'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { TabBar } from '../../primitives/TabBar'
+import { ScopeSelect } from '../../shared/ScopeSelect'
 import {
   ORGANISATION_SCOPE,
   resolveAdminScope,
@@ -40,7 +40,8 @@ const stripValue = (resolution: AdminScopeResolution): string =>
     : ''
 
 /**
- * The one scope switch of the Organisation pages (`admin-scope.ts` has the
+ * The one scope switch of the Organisation pages, drawn as the shared
+ * `ScopeSelect` (`admin-scope.ts` has the
  * rules). The scope is `?scope=`, written with replace through `useTabParam`
  * like every other strip, with the organisation as the address that names
  * none. A viewer for whom the organisation is not theirs lands on a team, and
@@ -56,6 +57,7 @@ export const useAdminScope = ({
   preferredTeamId = null,
 }: UseAdminScopeInput): AdminScopeSwitch => {
   const { t } = useTranslation('settings')
+  const { t: shellT } = useTranslation('shell')
   const values = useMemo(() => (options ?? []).map((option) => option.value), [options])
   const [, select, requested] = useTabParam('scope', values, ORGANISATION_SCOPE, { clears })
   const resolution = resolveAdminScope({ failed, options, preferredTeamId, requested })
@@ -84,18 +86,20 @@ export const useAdminScope = ({
     && (options.length > 1 || resolution.status === 'unknown' || resolution.status === 'unavailable')
 
   const strip = offered ? (
-    <TabBar
-      ariaLabel={ariaLabel}
-      items={options.map((option) => ({
-        disabled: Boolean(option.unavailableReason),
-        label: option.value === ORGANISATION_SCOPE ? t('adminScope.organisation') : option.label,
-        ...(option.unavailableReason ? { title: option.unavailableReason } : {}),
-        value: option.value,
-      }))}
-      onChange={select}
-      role="radiogroup"
-      value={stripValue(resolution)}
-    />
+    <div className="admin-screen-navigation admin-screen-navigation-scope">
+      <ScopeSelect
+        ariaLabel={ariaLabel}
+        label={shellT('adminNav.adminNavigation.scopeLabel')}
+        onChange={select}
+        options={options.map((option) => ({
+          disabled: Boolean(option.unavailableReason),
+          label: option.value === ORGANISATION_SCOPE ? t('adminScope.organisation') : option.label,
+          ...(option.unavailableReason ? { title: option.unavailableReason } : {}),
+          value: option.value,
+        }))}
+        value={stripValue(resolution)}
+      />
+    </div>
   ) : undefined
 
   return { resolution, strip }

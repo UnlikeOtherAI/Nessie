@@ -15,6 +15,7 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { useLocation } from 'react-router-dom'
 import { stripIntentParams, useConsumedIntent } from '../../navigation/intent'
 import { Section } from '../../components/shared/PageBody'
+import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
 import { ActiveSessionsTable } from '../../components/features/settings/ActiveSessionsTable'
 import { ProgramsSignedInAsYou } from '../../components/features/paired-agents/ProgramsSignedInAsYou'
 import { formErrorMessage } from '../../facades/forms/form-errors'
@@ -132,27 +133,36 @@ export const SecurityPage = () => {
   }, [linked.serial, linked.value, location.search, selectTab, tab])
   if (!me) return null
   const isLocalAccount = me.auth.providerType === 'local-bootstrap'
-  const actions = isLocalAccount ? [{ id: 'change-password', label: t('security.changePassword'),
-    onSelect: () => setPasswordOpen(true), priority: 80 }] : []
-  const host = { eyebrow: t('security.yourSettings'), title: t('security.title'), tabs: <TabBar
+  const host = { title: t('security.title'), tabs: <TabBar
     ariaLabel={t('security.sections')} items={[{ value: 'devices' as const, label: t('security.activeSessions') },
       { value: 'programs' as const, label: tc('pairedAgents.programsSignedInAsYou') }]} onChange={selectTab} value={tab} /> }
   return <>
-    {tab === 'programs' ? <ProgramsSignedInAsYou actions={actions} host={host}
+    {tab === 'programs' ? <ProgramsSignedInAsYou host={host}
       linked={offeredPairSerial === linked.serial ? { serial: linked.serial, value: null } : linked}
       onLinkedOffered={setOfferedPairSerial} /> : (
-      <SettingsPanel actions={actions} host={host} title={t('security.title')} footer={(
+      <SettingsPanel host={host} title={t('security.title')} footer={(
         <PaginationFooter canNext={currentPage + 1 < pageCount} canPrevious={currentPage > 0}
           label={t('security.sessionRange', { start: sessions.length ? currentPage * pageSize + 1 : 0,
             end: Math.min((currentPage + 1) * pageSize, sessions.length), count: sessions.length })}
           onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(0) }}
           page={currentPage} pageCount={pageCount} pageSize={pageSize} />
       )}>
+        {isLocalAccount ? (
+          <div className="mb-8">
+            <SettingsGroup title={t('security.password')}>
+              <SettingsRow layout="compact-action" title={tc('profileProvider.localAccount')}>
+                <button className="admin-button admin-button-secondary admin-button-compact"
+                  onClick={() => setPasswordOpen(true)} type="button">
+                  {t('security.changePassword')}
+                </button>
+              </SettingsRow>
+            </SettingsGroup>
+          </div>
+        ) : <p className="mb-6 text-sm text-[color:var(--tx2)]">{t('security.identityProviderPassword')}</p>}
         <Section description={t('security.sessionsDescription')} title={t('security.activeSessions')}>
           <ActiveSessionsTable isLoading={isLoading}
             sessions={sessions.slice(currentPage * pageSize, (currentPage + 1) * pageSize)} />
         </Section>
-        {!isLocalAccount ? <p className="mt-5 text-sm text-[color:var(--tx2)]">{t('security.identityProviderPassword')}</p> : null}
       </SettingsPanel>
     )}
     {passwordOpen ? <ChangePasswordForm onClose={() => setPasswordOpen(false)} /> : null}

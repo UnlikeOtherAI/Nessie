@@ -2,11 +2,11 @@ import { MODEL_HOSTING_REGIONS, type ModelHostingRegion } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Checkbox } from '../../../primitives/Checkbox'
 import { Icon, type IconName } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { DataTable, type DataTableColumn } from '../../../shared/DataTable'
+import { EmptyState } from '../../../shared/EmptyState'
 import { Input } from '../../../shared/FormControls'
 import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import { ListToolbar } from '../../../shared/ListToolbar'
@@ -235,19 +235,17 @@ export const ModelsHome = ({
 
   return (
     <HelpRailLayout onClose={() => help.setOpen(false)} open={help.open} rail={rail} wide={help.wide}>
-      <ScreenHeader leading={<PageIcon name="aiModels" />} title={pagesT('adminPages.models')} />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5">
-        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
-            with the help icon at the strip's right end once the rail is closed. */}
-        <div className="mb-6 grid gap-3">
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">
-            {team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
-          </p>
+      <ScreenHeader
+        subtitle={team ? t('intro.team', { team: scope.teamName }) : t('intro.organisation')}
+        tabs={(
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">{scopeStrip}</div>
+            <div className="min-w-0 flex-1">{scopeStrip}</div>
             {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
           </div>
-        </div>
+        )}
+        title={pagesT('adminPages.models')}
+      />
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5">
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {notice}
 
@@ -285,16 +283,20 @@ export const ModelsHome = ({
               ) : null}
             >
               <RowSentence>{ownComputersSentence(ownComputers, scope, t)}</RowSentence>
-              {ownComputers.standing === 'allowed' && !team ? (
-                <span className="mt-2 block">
-                  <Checkbox
+            </Row>
+            {/* Its own row, so the two switches line up at the list's edge. */}
+            {ownComputers.standing === 'allowed' && !team ? (
+              <Row
+                title={t('rows.ownComputers.lock')}
+                trailing={(
+                  <Switch
                     checked={ownComputers.lockedForTeams}
                     label={t('rows.ownComputers.lock')}
                     onChange={onOwnComputersLockChange}
                   />
-                </span>
-              ) : null}
-            </Row>
+                )}
+              />
+            ) : null}
           </RowList>
 
           <Section
@@ -303,29 +305,24 @@ export const ModelsHome = ({
           >
             {/* Where models may be hosted: three regions, on or off. A team can only narrow the
                 organisation's list, so a region the organisation turned off stays off here. */}
-            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('hosting.label')}>
-              <span className="text-xs font-medium text-[color:var(--tx2)]">{t('hosting.label')}</span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2" role="group" aria-label={t('hosting.label')}>
+              <span className="text-sm text-[color:var(--tx2)]">{t('hosting.label')}</span>
               {MODEL_HOSTING_REGIONS.map((region) => {
                 const on = hosting.allowed.includes(region)
                 const offAbove = hosting.organisationAllowed !== null && !hosting.organisationAllowed.includes(region)
                 return (
-                  <button
-                    aria-pressed={on}
-                    className={[
-                      'admin-button admin-button-compact',
-                      on ? 'admin-button-primary' : 'admin-button-secondary',
-                      offAbove ? 'opacity-60' : '',
-                    ].filter(Boolean).join(' ')}
-                    disabled={!hosting.canEdit || offAbove}
-                    key={region}
-                    onClick={() => toggleRegion(region)}
-                    title={offAbove
-                      ? t('hosting.offForOrganisation')
-                      : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
-                    type="button"
-                  >
+                  <span className="inline-flex items-center gap-2 text-sm text-[color:var(--tx)]" key={region}
+                    title={offAbove ? t('hosting.offForOrganisation') : undefined}>
                     {regionName(region, t)}
-                  </button>
+                    <Switch
+                      checked={on}
+                      disabled={!hosting.canEdit || offAbove}
+                      label={offAbove
+                        ? t('hosting.offForOrganisation')
+                        : t(on ? 'hosting.disallow' : 'hosting.allow', { region: regionName(region, t) })}
+                      onChange={() => toggleRegion(region)}
+                    />
+                  </span>
                 )
               })}
             </div>
@@ -380,20 +377,20 @@ export const ModelsHome = ({
             {catalogue.error ? (
               <Notice role="alert" size="sm" tone="danger">{catalogue.error}</Notice>
             ) : null}
-            <DataTable
-              columns={columns}
-              empty={
-                <p className="rounded-xl border border-[color:var(--sep)] px-4 py-12 text-center text-sm text-[color:var(--tx3)]">
-                  {filtersActive ? t('models.noMatches') : t('models.noModels')}
-                </p>
-              }
-              expandable={false}
-              label={t('models.table.label')}
-              layout="fixed"
-              loading={catalogue.loading}
-              rowKey={rowId}
-              rows={catalogue.rows}
-            />
+            {catalogue.error && catalogue.rows.length === 0 ? null : (
+              <DataTable
+                columns={columns}
+                empty={
+                  <EmptyState>{filtersActive ? t('models.noMatches') : t('models.noModels')}</EmptyState>
+                }
+                expandable={false}
+                label={t('models.table.label')}
+                layout="fixed"
+                loading={catalogue.loading}
+                rowKey={rowId}
+                rows={catalogue.rows}
+              />
+            )}
           </Section>
         </div>
       </div>
@@ -401,7 +398,6 @@ export const ModelsHome = ({
         <PaginationFooter
           canNext={catalogue.canNext}
           canPrevious={catalogue.canPrevious}
-          hideWhenSinglePage
           label={catalogue.label}
           onPageChange={onPageChange}
           onPageSizeChange={onPageSizeChange}

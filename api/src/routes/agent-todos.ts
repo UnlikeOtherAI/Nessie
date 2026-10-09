@@ -1,4 +1,5 @@
-import { loadAvailableAgent, publishTodoUpdate, requireInstanceActor, requireTemplateActor } from './agent-todo-access.js'
+import { loadAvailableAgent, loadTodoRecordScope, publishTodoUpdate,
+  requestedTodoCreationScope, requireInstanceActor, requireTemplateActor } from './agent-todo-access.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import { startAgentTodoRun } from '@nessie/team-admin'
 import { claimThreadRunOrPend, enqueueRunExecution } from '@nessie/db'
@@ -117,12 +118,14 @@ export const registerAgentTodoRoutes = (
     const params = parseInput(AgentTodoAgentParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-    if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
+    if (!agent) return reply
     const body = parseInput(CreateAgentTodoTemplateBodySchema, request.body, reply)
     if (!body) return reply
+    const scope = await requestedTodoCreationScope(deps, actorContext, agent, body.visibility, reply)
+    if (!scope || !requireTemplateActor(deps, actorContext, scope, reply)) return reply
 
     const template = await createAgentTodoTemplate(deps.prisma, {
-      ...agent,
+      ...scope,
       ...body,
       authorType: 'user',
       createdByUserId: actorContext.actor.actorId,
@@ -148,8 +151,10 @@ export const registerAgentTodoRoutes = (
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
       if (!agent) return reply
+      const scope = await loadTodoRecordScope(deps, agent, 'template', params.templateId, reply)
+      if (!scope) return reply
       const template = await getAgentTodoTemplate(deps.prisma, {
-        ...agent,
+        ...scope,
         templateId: params.templateId,
       })
       if (!template) {
@@ -178,7 +183,9 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
+      if (!agent) return reply
+      const scope = await loadTodoRecordScope(deps, agent, 'template', params.templateId, reply)
+      if (!scope || !requireTemplateActor(deps, actorContext, scope, reply)) return reply
       const body = parseInput(UpdateAgentTodoTemplateBodySchema, request.body, reply)
       if (!body) return reply
 
@@ -196,7 +203,7 @@ export const registerAgentTodoRoutes = (
       let template
       try {
         template = await updateAgentTodoTemplate(deps.prisma, {
-          ...agent,
+          ...scope,
           ...body,
           createdByUserId: actorContext.actor.actorId,
           templateId: params.templateId,
@@ -205,7 +212,7 @@ export const registerAgentTodoRoutes = (
       } catch (error) {
         if (error instanceof AgentTodoError && error.code === AGENT_TODO_ERROR_CODES.TEMPLATE_CHANGED) {
           const current = await getAgentTodoTemplate(deps.prisma, {
-            ...agent,
+            ...scope,
             templateId: params.templateId,
           })
           sendRevisionConflict(reply, error.code, error.message, current?.version ?? version)
@@ -240,11 +247,13 @@ export const registerAgentTodoRoutes = (
       )
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
-      if (!agent || !requireTemplateActor(deps, actorContext, agent, reply)) return reply
+      if (!agent) return reply
+      const scope = await loadTodoRecordScope(deps, agent, 'template', params.templateId, reply)
+      if (!scope || !requireTemplateActor(deps, actorContext, scope, reply)) return reply
       if (!parseInput(EmptyAgentTodoBodySchema, request.body ?? {}, reply)) return reply
 
       const template = await archiveAgentTodoTemplate(deps.prisma, {
-        ...agent,
+        ...scope,
         templateId: params.templateId,
       })
       if (!template) {
@@ -292,21 +301,24 @@ export const registerAgentTodoRoutes = (
     if (!agent) return reply
     const body = parseInput(CreateAgentTodoBodySchema, request.body, reply)
     if (!body) return reply
+    const scope = await requestedTodoCreationScope(deps, actorContext, agent, body.visibility, reply)
+    if (!scope) return reply
 
     try {
       const todo = 'templateId' in body
         ? await createAgentTodoFromTemplate(deps.prisma, {
-            ...agent,
+            ...scope,
             createdByUserId: actorContext.actor.actorId,
             templateId: body.templateId,
+            allowSharedTemplate: Boolean(scope.principalUserId && !agent.principalUserId),
           })
         : await createStandaloneAgentTodo(deps.prisma, {
-            ...agent,
+            ...scope,
             createdByUserId: actorContext.actor.actorId,
             steps: body.steps,
             title: body.title,
           })
-      await publishTodoUpdate(deps, agent, todo.id)
+      await publishTodoUpdate(deps, scope, todo.id)
       return reply.code(201).send(createApiResponse(AgentTodoRecordSchema.parse(todo)))
     } catch (error) {
       if (sendAgentTodoError(reply, error)) return reply
@@ -321,9 +333,11 @@ export const registerAgentTodoRoutes = (
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
     if (!agent) return reply
+    const scope = await loadTodoRecordScope(deps, agent, 'todo', params.todoId, reply)
+    if (!scope) return reply
 
     const todo = await getAgentTodo(deps.prisma, {
-      ...agent,
+      ...scope,
       todoId: params.todoId,
       visibility: deps.createAgentVisibilityScope(actorContext),
     })
@@ -354,8 +368,10 @@ export const registerAgentTodoRoutes = (
     }
     const agent = await loadAvailableAgent(deps, actorContext, todoIdentity.agentId, reply)
     if (!agent) return reply
+    const scope = await loadTodoRecordScope(deps, agent, 'todo', todoId, reply)
+    if (!scope) return reply
     const todo = await getAgentTodo(deps.prisma, {
-      ...agent,
+      ...scope,
       todoId,
       visibility: deps.createAgentVisibilityScope(actorContext),
     })
@@ -373,6 +389,8 @@ export const registerAgentTodoRoutes = (
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
     if (!agent) return reply
+    const scope = await loadTodoRecordScope(deps, agent, 'todo', params.todoId, reply)
+    if (!scope) return reply
     const body = parseInput(RunAgentTodoBodySchema, request.body, reply)
     if (!body) return reply
     // Deliberately stricter than schedule_task: clicking Run now posts into
@@ -382,7 +400,7 @@ export const registerAgentTodoRoutes = (
       { claimThreadRunOrPend, enqueueRunExecution },
       {
         actorContext,
-        ...agent,
+        ...scope,
         channelId: body.channelId,
         todoId: params.todoId,
       },
@@ -407,10 +425,12 @@ export const registerAgentTodoRoutes = (
       if (!params) return reply
       const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
       if (!agent) return reply
+      const scope = await loadTodoRecordScope(deps, agent, 'todo', params.todoId, reply)
+      if (!scope) return reply
       if (!(await requireInstanceActor(
         deps,
         actorContext,
-        agent,
+        scope,
         params.todoId,
         reply,
       ))) return reply
@@ -419,14 +439,14 @@ export const registerAgentTodoRoutes = (
 
       try {
         const todo = await updateAgentTodoStep(deps.prisma, {
-          ...agent,
+          ...scope,
           ...body,
           actor: { id: actorContext.actor.actorId, type: 'user' },
           key: params.stepKey,
           todoId: params.todoId,
           visibility: deps.createAgentVisibilityScope(actorContext),
         })
-        await publishTodoUpdate(deps, agent, todo.id)
+        await publishTodoUpdate(deps, scope, todo.id)
         return createApiResponse(AgentTodoRecordSchema.parse(todo))
       } catch (error) {
         if (sendAgentTodoError(reply, error)) return reply
@@ -442,10 +462,12 @@ export const registerAgentTodoRoutes = (
     if (!params) return reply
     const agent = await loadAvailableAgent(deps, actorContext, params.agentId, reply)
     if (!agent) return reply
+    const scope = await loadTodoRecordScope(deps, agent, 'todo', params.todoId, reply)
+    if (!scope) return reply
     if (!(await requireInstanceActor(
       deps,
       actorContext,
-      agent,
+      scope,
       params.todoId,
       reply,
     ))) return reply
@@ -453,11 +475,11 @@ export const registerAgentTodoRoutes = (
 
     try {
       const todo = await cancelAgentTodo(deps.prisma, {
-        ...agent,
+        ...scope,
         todoId: params.todoId,
         visibility: deps.createAgentVisibilityScope(actorContext),
       })
-      await publishTodoUpdate(deps, agent, todo.id)
+      await publishTodoUpdate(deps, scope, todo.id)
       return createApiResponse(AgentTodoRecordSchema.parse(todo))
     } catch (error) {
       if (sendAgentTodoError(reply, error)) return reply

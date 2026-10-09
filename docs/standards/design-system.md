@@ -158,6 +158,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   `settings-nav-items.tsx`) name each page's mark in the icon library. The
   measurements and the model are in
   [the plan](../plans/2026-09-28-sidebar-menu-component.md).
+  Admin's content homes are the deliberate flat exception: each is a direct
+  row, and route-backed destinations use the shared `TabBar` in the screen
+  header rather than a folded sidebar group.
   `pnpm --filter @nessie/admin test:e2e:sidebar-menu-component` measures what
   the component promises, and `test:e2e:sidebar-menus` sets a menu beside
   what it was.
@@ -282,10 +285,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   decided. The `button, input, select, textarea
   { font: inherit }` reset is still unlayered, so a `text-*` size on a control
   stays inert, as the page-header rule above says.
-- **One segmented strip, everywhere.** Every compact single-select strip in
-  the admin — detail tabs, page sections, filter segments, and inline form
-  choices — is `components/primitives/TabBar.tsx` (a single sliding pill,
-  `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
+- **One field-label primitive.** Pages and dialogs use
+  `components/primitives/FieldLabel.tsx` for title-case 13px labels; section
+  headings use `SectionLabel` or `SettingsGroup` instead. Do not restyle
+  editable labels per page or use uppercase micro-labels for fields.
+- **One selection strip, everywhere.** Every compact single-select strip in
+  the admin — data tabs, filter segments, and inline form choices — is
+  `components/primitives/TabBar.tsx` (`segmented` uses a sliding pill with
+  keyboard and fit behavior, `role="tablist"` or `role="radiogroup"`). `ChoiceGroup` delegates its inline
   form variant to it; explanatory card choices remain cards. Page and filter
   state lives in a URL param written with `replace`, never a history entry;
   transient form values do not. The navigation rule against another fork lives
@@ -305,6 +312,14 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   shorter `compactLabel`; `TabBar` keeps the full `label` as the accessible
   name, so visual economy never makes the control ambiguous to a screen
   reader. This is still `collapse="never"`, not a second mobile tab system.
+  Admin keeps flat content homes in its shared sidebar. Other destinations
+  appear as vertical `SettingsGroup`/`SettingsRow` sections in the owning
+  scrollable page body, never as a new route-tab strip. Agents keeps its list
+  first and puts the Agent Store and Automations doorways below it. Settings
+  homes group related controls in those same primitives;
+  the wide settings
+  column centers at 1120px and stacks a label above wide controls when the
+  available column is narrow, while compact action-only rows stay horizontal.
   **`fullWidth` means the inline axis and only the inline axis.**
   `.tabbar-shell-full` is `width: 100%` and carries no `flex-grow`: a row needs
   none, because the default `flex-basis: auto` already resolves to that width,
@@ -564,6 +579,72 @@ show two, three, four and five ascending bars in the existing priority colours.
 Optional board and column emoji controls share `EmojiField` and the framework
 Popover with the existing emoji picker.
 
+### One control system
+
+The last block of `admin/src/styles.css` ("One control system") is the single
+statement of how a control, a framed surface and an Admin page frame look. It
+is written against the shared class names, never against a page, so a change
+there reaches every section at once. A surface that must differ gets a
+modifier in that block; a utility at the call site loses to these unlayered
+rules.
+
+- **Fields and dropdowns** are `.admin-input` (36px, 32px compact, 8px
+  radius). Every single-value `<select>` draws the same chevron from
+  `--select-chevron` at the same inset; the native arrow is off. Hover is
+  `--border-strong`, focus is an `--accent` border with a 3px `--accent-soft`
+  ring, on every field.
+- **Buttons** are `.admin-button`: primary is the `--accent` fill, secondary
+  is the page's own `--panel` with a `--sep` border and `--tx` text. Header
+  actions (`.admin-page-action-*`) match them.
+- **Framed surfaces** — `.admin-card`, `.record-list-frame` (`RowList`),
+  `.admin-table-frame` (`DataTable`), `.admin-form-surface`,
+  `.settings-group-rows` and `.admin-empty-state` (`EmptyState`) — share
+  `--surface-radius` (14px). A table given a bare sentence as `empty` wraps it
+  in `EmptyState` itself.
+- **The Admin page frame.** The title, the tab row, the body and the footer
+  share one centred column (`--admin-content-max`, `--admin-content-pad`).
+  These screens draw no eyebrow, so the title sits at the same height on every
+  page. Which routes get the frame is the Admin menu's decision, handed down
+  by the shell through `components/shared/AdminContentFrame.tsx`; shared
+  components never import the menu's table.
+- **A setting is read and changed in its row.** `SettingsRow` puts the value's
+  control at the row's end; `layout="stacked"` puts a choice shown as previews
+  (the theme strip) under the row's words. A row that leads to another page is
+  `SettingsLinkRow`: the whole row is the link and ends in a chevron. A home's
+  child destinations are one group of those rows, never a button per row.
+- **A record with something to change** is a `Row` in a `RowList` whose
+  `trailing` holds the control — People shows each person's role as the
+  dropdown that changes it. What is done rarely to a record (deactivate, hand
+  over ownership) goes behind the row's one `ContextMenu` button beside the
+  value, not as more buttons.
+- **Whose version of a page is showing is a `ScopeSelect`** — one labelled
+  dropdown at the right end of the header's navigation row, for Personal /
+  Team / Organisation and for the Agents list's Mine / Shared / Built-in
+  alike. A scope is never a tab strip.
+- **A picture a person can replace** — their photo, a team's image, the
+  company logo — is a `SettingsMediaRow`: the picture at 56px, what it is and
+  which files it takes beside it, the actions at the row's end.
+- **A dialog's panel owns its 24px padding.** The body passed to `Dialog`
+  carries layout classes only.
+  A modal that lays itself out (the document stream, the thought process,
+  the conversation composer) takes the same frame from `.admin-dialog-panel`.
+- **A dropdown on a surface with its own palette** — a chat card, the workflow
+  designer's settings panel — keeps that palette and adds `.admin-select`,
+  which is the shared chevron alone. A search field with a leading glyph is
+  `.admin-input.admin-input-search`.
+- **The header's action row is for the page's one "create" action** — New
+  agent, Add member, Add a key, Connect — and a form's Save. Anything else a
+  person can do on the page (Change password, Sign out, Refresh, Export, a
+  switch, a link to another page) sits in the body beside what it acts on.
+- **A single on/off setting is a `Switch`.** A checkbox is for picking items
+  out of a set — row selection, a multi-pick list, a checklist, a consent tick
+  in a submitted form — never for one setting that is on or off.
+- **A group's home is the page its sidebar entry is named for**, and its other
+  destinations are link rows under it. Each of those pages draws a Back to the
+  home in its header on a wide layout (`AdminContentFrame.useHome`), because
+  the sidebar does not list them. A body that follows an Admin header without
+  `PageBody` is still centred in the column by the stylesheet.
+
 ### List pagination and scroll ownership
 
 Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,
@@ -575,6 +656,10 @@ reserves the native dock and home clearance; the sibling body does not reserve
 that clearance twice. Columns and knowledge panes expose a footer below their
 own scroller. A bounded picker or a list inside a distinct subsection keeps its
 pager at that owning surface’s bottom.
+
+A pager is drawn only when there is something to page. A list whose rows all
+fit on one page has no strip at all; it stays for a single page only while the
+page size is above the default of 25, so a widened list can be narrowed again.
 
 Feedback history is a bounded, personal organization history: it preserves
 records across selected-team switches. Attachment authorization still uses the

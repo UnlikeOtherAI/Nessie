@@ -30,5 +30,13 @@ export const useCookieBackedSidebarSections = <SectionId extends string>(
     })
   }, [cookieName])
 
-  return { collapsedSections, toggleSection }
+  const setSectionCollapsed = useCallback((id: SectionId, collapsed: boolean) => {
+    setCollapsedSections((prev) => {
+      if (prev[id] === collapsed) return prev
+      setCookie(cookieName(id), collapsed ? '1' : '0')
+      return { ...prev, [id]: collapsed }
+    })
+  }, [cookieName])
+
+  return { collapsedSections, setSectionCollapsed, toggleSection }
 }

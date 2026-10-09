@@ -39,21 +39,24 @@ export const AgentsTable = ({ agents, emptyMessage, isLoading, onDelete, onMessa
   const owner = (agent: AgentRecord) => <AgentOwnerCell owner={agent.owner}
     systemManaged={agent.systemManaged} token={token} />
   const columns: DataTableColumn<AgentRecord>[] = [
-    { key: 'agent', header: t('table.agentColumn'), render: (agent) => <div className="flex min-w-0 gap-2">
-      <AgentAvatar agent={agent} size="sm" token={token} />
+    { key: 'agent', header: t('table.agentColumn'), render: (agent) => <div className="flex min-w-0 items-center gap-3">
+      <AgentAvatar agent={agent} size="md" token={token} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="break-words font-medium">{agentDisplayName(agent, t)}</span>
           <AgentVisibilityPill visibility={agent.visibility} />
         </div>
-        <div className="text-xs text-[color:var(--tx3)]">{agentDisplayRole(agent, t)} ·
+        <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
+          {agentDisplayRole(agent, t)}{' · '}
           <span data-testid="agent-row-state">{t(`identity.status.${agent.status}`)}</span>
         </div>
         <AgentAvailability agentId={agent.id} localBindingId={agent.localInferenceBindingId}
           provider={agent.provider} canRepair={Boolean(!agent.systemManaged && agent.ownerUserId === me?.user.id)} />
-        <div className="mt-1">{owner(agent)}</div>
+        {/* The owner has its own column from `md` up; below it folds in here. */}
+        <div className="mt-1 md:hidden">{owner(agent)}</div>
       </div>
     </div> },
+    { key: 'owner', header: t('table.ownerColumn'), hideBelow: 'md', render: owner, width: '14rem' },
     { key: 'actions', header: '', render: (agent) => <AgentActions agent={agent}
       onDelete={onDelete} onMessage={onMessage} />, width: '8rem' },
   ]

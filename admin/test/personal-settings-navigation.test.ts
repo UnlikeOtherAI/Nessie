@@ -11,18 +11,53 @@ const member = {
   canManageOrganization: false, isUoaSession: false,
 }
 
-test('Personal sits between Agents and Organisation and shares the account-menu catalog', () => {
-  assert.deepEqual(ADMIN_NAV.map(({ id }) => id), ['agents', 'clients', 'personal', 'organisation', 'advanced'])
-  const personal = ADMIN_NAV.find(({ id }) => id === 'personal')!
-  assert.deepEqual(personal.items.map(({ path }) => path),
-    SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile')))
-  for (const item of personal.items) {
-    assert.equal(isAdminNavItemVisible(item, member), !item.path.endsWith('/usage'))
-    assert.equal(isAdminNavItemVisible(item, { ...member, billingAvailable: true }), true)
+test('personal destinations live under their content and share the account-menu catalog', () => {
+  const items = ADMIN_NAV.flatMap((group) => group.items)
+  const personalPaths = SETTINGS_NAV.map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+  const singleComputersHome = personalSettingsPath('/settings/computers', '/admin/personal/profile')
+  assert.deepEqual(
+    items.filter(({ path }) => personalPaths.includes(path)).map(({ path }) => path).sort(),
+    personalPaths.filter((path) => path !== singleComputersHome).sort(),
+  )
+  for (const path of personalPaths) {
+    const item = items.find((candidate) => candidate.path === path)!
+    if (path === singleComputersHome) continue
+    assert.equal(item.scopeHint, 'personal')
+    assert.equal(isAdminNavItemVisible(item, member),
+      !item.path.endsWith('/usage') && !item.path.endsWith('/hubspot'))
+    assert.equal(isAdminNavItemVisible(item, {
+      ...member, billingAvailable: true, isSuperAdmin: path.endsWith('/hubspot'),
+    }), true)
     assert.equal(surfaceRootPath(item.path), '/admin')
     assert.equal(surfaceParent(item.path)?.pathname, '/admin')
     assert.equal(activeNavSection(item.path), 'admin')
   }
+  assert.equal(items.some(({ path }) => path === singleComputersHome), false,
+    'Computers is one shared list in Admin; do not duplicate it with a Personal doorway')
+  assert.equal(personalSettingsPath('/settings/computers', '/admin/personal/profile'), singleComputersHome,
+    'the existing personal Computers URL remains routable for its account-menu doorway')
+  assert.equal(surfaceRootPath(singleComputersHome), '/admin')
+  assert.equal(surfaceParent(singleComputersHome)?.pathname, '/admin')
+  assert.equal(activeNavSection(singleComputersHome), 'admin')
+})
+
+test('all existing Admin destinations appear once in the new content groups', () => {
+  const personalPaths = SETTINGS_NAV
+    .map(({ path }) => personalSettingsPath(path, '/admin/personal/profile'))
+    .filter((path) => path !== '/admin/personal/computers')
+  const existingAdminPaths = [
+    '/admin/agents', '/admin/agent-store', '/admin/apps', '/admin/computers', '/admin/automations',
+    '/admin/overview', '/admin/people', '/admin/teams', '/admin/phone-numbers', '/admin/organisation',
+    '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
+    '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules',
+    '/admin/advanced/pricing', '/admin/advanced/model-levels', '/admin/advanced/telemetry', '/admin/advanced/announcements',
+    '/admin/advanced/health', '/admin/advanced/agent-store-review',
+    '/admin/advanced/push', '/admin/advanced/debug',
+    '/comms/accounts', '/comms/saved-replies', '/comms/crm-settings',
+  ]
+  const paths = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.path))
+  assert.equal(new Set(paths).size, paths.length, 'every destination has one menu doorway')
+  assert.deepEqual(paths.slice().sort(), [...personalPaths, ...existingAdminPaths].sort())
 })
 
 test('nested personal pages preserve their sidebar through links, cold starts and Back', () => {

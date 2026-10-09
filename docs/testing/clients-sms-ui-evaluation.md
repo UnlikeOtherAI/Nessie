@@ -1,10 +1,10 @@
 # Clients SMS: UI journeys and evaluation
 
-Status: **first real Admin mock UI ready for review; focused browser checks passed**.
+Status: **country-first modal wizard and API wiring implemented; focused mock and actual-API browser journeys passed**.
 Product decisions and Twilio documentation checked on **8 October 2026**.
 This is the review and test contract for building directly into Nessie's existing
-Admin, Teams and Clients screens with mock API data. It does not implement live
-SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
+Admin, Teams and Clients screens. The mock preview and actual-API/provider-fixture
+results are separate; neither certifies live SMS. The [provider contract](clients-sms-provider-contract.md) records sources,
 the runnable preview and settings dispositions. The [review record](clients-sms-review-record.md)
 records executed checks and remaining acceptance coverage; this is not a claim
 that all cases below have passed.
@@ -20,8 +20,8 @@ For hosted Nessie, distinguish the **platform operator** from the **businesses
 using Nessie**. The operator's primary Twilio compliance profile identifies the
 company providing the service, with ISV/reseller/partner identity. A distinct
 customer business uses a secondary compliance profile where required, plus its
-applicable country/number applications. Each customer's Our businesses list
-contains that organisation's own legal entities, never the platform's entire
+applicable country/number applications. Each customer's number applications
+reference that organisation's own legal entities, never the platform's entire
 customer portfolio. Platform approval does not approve every customer.
 See [primary profiles](https://www.twilio.com/docs/trust-hub/profiles/primary-compliance-profiles)
 and [secondary profiles](https://www.twilio.com/docs/trust-hub/profiles/secondary-compliance-profiles).
@@ -30,8 +30,7 @@ The owning surfaces and their entry points are:
 
 | Home | Entry and contents | Responsibility |
 | --- | --- | --- |
-| Organisation → Admin → Our businesses | List → Add business; list row → business detail | Legal details, addresses, representatives required for applications, document pack, country applications and their status |
-| Organisation → Admin → Phone numbers | Inventory → Add number wizard; inventory row → number detail; unfinished application → Resume | Acquisition, name, description, legal business, country, mobile/SMS capability, regulatory and messaging readiness, number settings, allocation to a team |
+| Organisation → Admin → Phone numbers | Numbers and Applications tabs → Add number → country first; inventory row → number detail; unfinished application → Resume | Acquisition, business details and documents inside applications, country approval and status, number name/description/settings, allocation to a team |
 | Team → Phone numbers | Assigned numbers list → number detail | Assign the responsible agent from this team; manage its SMS responsibility |
 | Clients → existing channels/inbox | Existing inbox-type selector → SMS; SMS conversation row → existing reader/composer | Customer messages, agent replies and human takeover within the selected team |
 
@@ -231,9 +230,9 @@ Start as ROLE-ADMIN with B-EMPTY and no phone numbers.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| NAV-01 | Open organisation Admin through normal navigation | Our businesses and Phone numbers are reachable; section is Clients wherever customer communications appear |
-| NAV-02 | Open Our businesses, then Add business | Useful empty state with one clear creation action; no customer CRM records mixed into it |
-| NAV-03 | Open Phone numbers, then Add number with no business | Wizard explains the required legal business and can collect it in the flow without creating a team or another organisation |
+| NAV-01 | Open organisation Admin through normal navigation | Phone numbers is the single organisation entry point; there is no Our businesses page; section is Clients wherever customer communications appear |
+| NAV-02 | Open Phone numbers with no numbers or applications | Numbers and Applications share Add number; country is the first question |
+| NAV-03 | Open Phone numbers, then Add number with no business | Select the country, then enter business details directly in the application; no separate business creation page or second copy of the form |
 | NAV-04 | Open a selected team's Phone numbers with nothing allocated | Explains that organisation administration allocates numbers; no provider purchase or business editor here |
 | NAV-05 | Open existing Clients inbox and select SMS | SMS uses the existing inbox-type choice; existing inbox types still work; no duplicate navigation hierarchy |
 | NAV-06 | Open each list row, reload detail, use browser/app Back | Same record and scope remain selected; Back restores list filters/position; unknown or inaccessible IDs get a useful error |
@@ -244,18 +243,21 @@ Start ORG-UOA as ROLE-ADMIN; repeat management permissions as ROLE-OWNER.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| BIZ-01 | Add UK Ltd, then Czech s.r.o.; return to list | Two legal businesses under the same org; country and legal identity distinguish them; no UOA hierarchy or CRM customer writes |
+| BIZ-01 | Add number → choose country → create UK Ltd; repeat for Czech s.r.o.; return to Applications | Two legal businesses under the same org; country and legal identity distinguish them; no UOA hierarchy or CRM customer writes |
 | BIZ-02 | Enter names with diacritics, registration identifier, registered address and required contact details; save/reload | Correct values persist; international address formats work; provider-required fields appear only where applicable |
 | BIZ-03 | Submit incomplete/invalid details, then correct them | Field-level errors preserve input; focus moves to the error; no silent coercion of registration or postal identifiers |
-| BIZ-04 | Edit a business used by an approved application | Display name edits are distinguished from regulated identity/address changes; approval is not silently transferred to new legal facts |
-| BIZ-05 | Open UK and Czech document/application sections | Each business has its own evidence and country/type statuses; no single global Verified badge implying every country is approved |
-| BIZ-06 | Add duplicate registration identity; attempt to archive a business with active numbers/pending work | Duplicate is resolved deliberately; dependencies are explained before archival; no orphaned number or silent reassignment |
+| BIZ-04 | Edit business details within a new or draft application | Display name edits are distinguished from regulated identity/address changes; approval is not silently transferred to new legal facts |
+| BIZ-05 | Open UK and Czech applications and their required documents | Each business has its own evidence and country/type statuses; no single global Verified badge implying every country is approved |
+| BIZ-06 | Choose another business when an approved application is offered | Existing businesses or Create a new business are available; no silent reassignment of existing numbers |
 | BIZ-07 | Switch organisation or revoke management rights while detail is open | Sensitive content clears and further reads/writes are denied; other-org business IDs cannot be selected or submitted |
 
 ### J03 — Understand which country is available
 
 Start B-UK with approved REG-UK mobile, reusable UK evidence and no Czech approval.
-Open Add number; select a business and inspect every country state in section 3.
+Open Add number; choose the country first, then confirm or select the business.
+One existing business is automatically selected; none starts business details in
+the application. A matching approved application is offered for reuse. Declining
+offers another saved business or a new one. Pending/draft applications resume.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
@@ -272,13 +274,13 @@ Open Add number; select a business and inspect every country state in section 3.
 ### J04 — Complete and resume the country-specific wizard
 
 Start B-UK-PARTIAL → Czech mobile. Primary sequence: country/mobile capability
-and intended destinations → business → requirements → evidence → evaluate →
+→ confirm/select business (or collect a new one within the application) → requirements/evidence → evaluate →
 submit → review → inventory/quote → purchase → messaging readiness → name,
 description and team. Existing approval skips only the fulfilled steps.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| WIZ-01 | Walk the primary sequence using actual page controls | Step titles describe the task; progress distinguishes completed, current and waiting steps; a saved draft is visible from Phone numbers |
+| WIZ-01 | Open Add number and walk the primary sequence using actual controls | Shared modal over the inventory; country, business and required application/number steps replace each other; Back / Next remain reachable while the form scrolls; a saved draft is visible from Applications |
 | WIZ-02 | Inspect country-specific company and representative fields | Required/optional fields, formats, acceptable documents and address constraints follow REG-CZ; no universal fixed UK company form |
 | WIZ-03 | Supply one of several accepted document alternatives | Satisfies that requirement without demanding every alternative; dependent fields update without discarding unrelated input |
 | WIZ-04 | Back up, exit, reload, sign out/in and Resume | Last confirmed save and uploaded document references survive; unsaved changes are clearly handled; no duplicate legal business |
@@ -332,15 +334,19 @@ remain mocked. Test number acquisition separately from messaging activation.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
-| BUY-01 | Search/filter available numbers; select an SMS-capable mobile | Country, actual type, capability and recurring cost are clear; result is not described as reserved before it is |
+| BUY-01 | Search/filter available numbers; select an SMS-capable mobile; vary required address between none/any/local/foreign | Country, actual type, capability and recurring cost are clear; required address is collected or a compatible saved address is used before purchase. Bundle approval alone cannot bypass AddressSid requirements; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
-| BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
+| BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Each number is charged monthly and usage is additional; only final customer prices appear, never provider cost or internal markup. Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
 | BUY-05 | Double-click Buy; time out before/after provider acceptance; reload | One acquisition operation; uncertain state says Checking purchase; reconcile existing purchase before offering retry |
 | BUY-06 | Inject insufficient funds, provider suspension, permission denial or rejected regulatory assignment | Meaningful reason and next action; no false number ownership; application and selected evidence retained |
 | BUY-07 | Purchase succeeds but routing/registration fails | Number appears as owned with setup/action needed; resume remaining setup without another purchase |
 | BUY-08 | Configure name Sales, description, business attribution and assigned team; reload | Detail/list agree; number/country/legal ownership cannot be casually edited like a nickname; agent chosen later in team context |
 | BUY-09 | Inventory changes while user is away, or another admin acquires the selected number | Stale selection is handled on return/confirmation; no duplicate local inventory rows |
+| BUY-10 | Compare UK and Czech mobile quotes, then vary outbound destination, carrier and direction | Number rental follows the numbering country; SMS rates follow their actual destination/carrier/direction. A domestic example never becomes an international flat rate |
+| BUY-11 | Return a tiny nonzero SMS price, missing/null mobile price, or a price in another currency | Preserve the authoritative final amount and currency without rounding a paid segment to zero; unavailable mobile pricing blocks acquisition without substituting landline stock |
+| BUY-12 | Expire or replace the quote during the provider inventory/address checks | Recheck the accepted quote before claiming the purchase; require confirmation of changed terms, with zero purchase calls under the expired quote |
+| BUY-13 | Remove the UOA quotation capability; inspect customer responses, errors and rendered prices | Explicit quotation-unavailable state; applications and existing-number administration remain reachable. No provider cost, markup, local FX assumption or synthetic production quote is exposed |
 
 Number provisioning and configuration use
 [IncomingPhoneNumbers](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource).
@@ -465,7 +471,7 @@ Start with an active number with conversation history, pending work and renewal.
 | LIFE-03 | Replace expiring evidence and follow review/update | Existing approval/history remains traceable; show exactly which numbers need action and actual service impact |
 | LIFE-04 | Release a purchased number; cancel confirmation, then confirm | Number and loss of use/ongoing rental implications are clear; release occurs once; sending/agent binding stop without deleting prior conversations |
 | LIFE-05 | Release times out or provider already released it | Reconcile before retry; no false Active state or second release operation |
-| LIFE-06 | Receive late events after release/reallocation | Preserve historical team attribution; do not expose past messages to a later team or newly acquired number owner |
+| LIFE-06 | Receive a previously seen callback and a delayed first callback after release/reallocation | Preserve historical team attribution using immutable provider routing/ownership evidence; resolving the current allocation when the callback arrives is insufficient. Do not expose past messages to a later team or newly acquired number owner |
 | LIFE-07 | Archive business after dependencies are cleared | Archive succeeds under retention policy; historical business attribution is retained without making its files globally available |
 
 ### J15 — Scope, permissions and failure recovery everywhere
@@ -482,6 +488,8 @@ conversation screen; combine with J01–J14 rather than testing a separate UI.
 | ACCESS-05 | Disconnect during each mutating operation and restore connection | Preserve confirmed data; reconcile ambiguous writes; never treat every retry as a fresh purchase/submission/send |
 | ACCESS-06 | Inject slow/loading/empty/404/409/429/5xx for lists and details | Distinct loading, no data, no matches, no access and error states; clear retry action without layout collapse |
 | ACCESS-07 | Open two orgs/teams in separate browser contexts | Drafts, request scope and event subscriptions remain independent; cached response from one cannot populate the other |
+| ACCESS-08 | As a current org admin, allocate to an active team the admin does not belong to; then delete or disable that team in UOA | Fresh UOA org-management authority and exact live target-team binding decide allocation. No team membership is silently granted; a stale local binding cannot authorize a deleted/disabled target |
+| ACCESS-09 | Leave a local admin role intact after UOA demotion; make the live hierarchy/role read unavailable | Bound organisations refuse stale authority and report retryable unavailability. Only an unbound installation uses its own local membership authority |
 
 UI permission fixtures are not a substitute for server access tests.
 
@@ -512,7 +520,7 @@ every country. A Console QR does not establish a public QR API. See the
 | HANDOFF-04 | Provider fails, user cancels, or generation fails | Preserve application and evidence selections; show reason and retry where supported; do not approve the application |
 | HANDOFF-05 | Identity succeeds, number application is still pending | Distinct Verified and Submitted/Under review states; no number purchase until the applicable approval is ready |
 | HANDOFF-06 | Provider supports only embedded or manual verification | Use the supported method; never fabricate a QR, hosted URL or generic identity endpoint |
-| HANDOFF-07 | No separate identity check is required | Skip the step in Continue; direct step navigation explains that no separate check is required and requests no camera/ID |
+| HANDOFF-07 | No separate identity check is required | Omit the step from the wizard; stale direct-step links return to requirements and request no camera/ID |
 | HANDOFF-08 | Attempt to view another organisation's inquiry or reuse a consumed inquiry | Deny access; no identity evidence, tokens or signed links in logs; production adapter authorisation tested separately |
 
 The review's `identity-demo` is explicitly synthetic. Its QR opens a local mock
@@ -571,11 +579,11 @@ the final screen halfway through a journey and count it as end-to-end.
 
 | Script | Starting point → user actions → outcome | Cases |
 | --- | --- | --- |
-| E2E-01 First UK number | Empty organisation → add UK Ltd → dynamic application/upload → submit → provider approval → select/confirm mobile number → name Sales and allocate Sales UK → team assigns agent → domestic inbound and reply in Clients | NAV, BIZ-01–03, WIZ-01–04, DOC-01, APP-01–03/07, BUY-01/03/08, NUM-03, AGENT-01, MSG-01/06 |
-| E2E-02 Second business | Same organisation → add Czech s.r.o. → Czech mobile application → buy Support number → allocate Support CZ → assign its agent → verify Sales UK's messages remain invisible | BIZ-01/05, ELIG, DOC, APP, BUY, NUM, AGENT-03, ACCESS-02 |
+| E2E-01 First UK number | Empty organisation → Add number → UK → enter UK Ltd in the dynamic application → submit → provider approval → select/confirm mobile number → name Sales and allocate Sales UK → team assigns agent → domestic inbound and reply in Clients | NAV, BIZ-01–03, WIZ-01–04, DOC-01, APP-01–03/07, BUY-01/03/08, NUM-03, AGENT-01, MSG-01/06 |
+| E2E-02 Second business | Same organisation → Add number → Czechia → create Czech s.r.o. within the application → buy Support number → allocate Support CZ → assign its agent → verify Sales UK's messages remain invisible | BIZ-01/05, ELIG, DOC, APP, BUY, NUM, AGENT-03, ACCESS-02 |
 | E2E-03 UK business expands abroad | Approved UK mobile bundle → choose Czech mobile → reuse allowed documents → supply missing authority evidence → new Czech review → purchase after approval | ELIG-02, WIZ-02–05, DOC-02, APP-01–07, BUY |
-| E2E-04 Germany needs more evidence | UK-only pack → Germany explanation → save/leave → supply qualifying German evidence → new application → rejection/correction → approval | ELIG-03–04, WIZ-04, DOC-05, APP-05/07 |
-| E2E-05 Another UK number | Existing valid UK approval → add second UK mobile → quote/confirm → allocate → team assigns agent | ELIG-01, APP-07, BUY, AGENT-07 |
+| E2E-04 Germany needs more evidence | UK-only pack → Add number → Germany explanation → application → save/leave → supply qualifying German evidence → rejection/correction → approval | ELIG-03–04, WIZ-04, DOC-05, APP-05/07 |
+| E2E-05 Another UK number | Add number → UK → confirm the business with valid UK approval → choose second UK mobile → quote/confirm → allocate → team assigns agent | ELIG-01, APP-07, BUY, AGENT-07 |
 | E2E-06 Review survives interruption | Upload interrupted → retry → save → reload → submit → leave → missed callback → refresh → correction/resubmit → approval | DOC-04, WIZ-04/07, APP-02–05/09 |
 | E2E-07 Purchase outcome unknown | Confirm → mock accepts but response times out → reload → reconcile owned number → finish routing/registration → ready | BUY-05/07, SET-05 |
 | E2E-08 International conversation | UK mobile → enable product destination → provider manual permission pending → verified ready → send Czech recipient → foreign inbound → disable destination → reply blocked | SET-04, INT-01–07, MSG-01/06 |
@@ -662,3 +670,62 @@ to hold, screenshots to be inspected and existing inbox regression checks to
 pass. The review record must still state that provider operations were mocked.
 Production enablement requires separate real API, authorisation, signed webhook,
 deduplication, delivery, billing and regulatory-account verification.
+
+## Number acquisition modal
+
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+
+## Production UI wiring checkpoint — 8 October 2026
+
+The admin now consumes the shared SMS schemas. Final quote amounts stay decimal
+strings through formatting; country labels come from the user's locale. Purchase
+requires a current quote and renewed consent after a changed or expired quote.
+Only the Mobile/SMS inventory is accepted. No provider-cost or margin fields are
+part of the customer contract. Sample prices and sample actions remain confined
+to the explicit review mode.
+
+Applications render the provider's actual document types and per-type attributes,
+including same-business address selection. Number settings expose setup and
+operation reconciliation. The focused actual-API browser check passed at
+`6bcea671a`; its precise coverage is in the review record. Live acquisition still
+requires the missing UOA quote authority. Mock results do not certify backend behavior.
+
+The Teams doorway is available to selected-team members. Without organisation
+management, the list contains only the selected team and its detail exposes only
+Phone numbers. Number reads are team scoped; assigning an agent additionally
+requires the backend's current team-management entitlement. This grants no
+access to general team settings, organisation inventory or legal evidence.
+
+Country selection now loads the mobile-country catalogue first and verifies only
+the selected country's live requirements before enabling Next. A failed or
+unknown requirements read cannot start the application. This avoids blocking the
+selector on regulatory requests for every country.
+
+The submission review confirms the application contact email required by Twilio
+Bundle creation. It starts from the business contact explicitly provided in the
+application, never the SSO profile, and is editable before submission. The
+submission carries a stable request key so a retry of the same reviewed data
+does not create another application at the provider.
+
+Expired approvals remain read-only. The UI explicitly identifies the unsupported
+renewal step and offers a provider status refresh; it never calls an expired
+approval pending or presents a form the API cannot save. Automated renewal and
+bundle replacement remain outside the currently verified provider capability.
+
+`test:e2e:clients-sms-production` exercises ordinary Vite rendering against the
+actual authenticated API fixture (`api/test/sms-api-fixture.ts --serve`). It
+requires matching fixed worktree ports, `NESSIE_ADMIN_ORIGIN` set to the exact
+loopback Admin URL, and no `VITE_SMS_UI_REVIEW` flag. Send `close` on fixture stdin
+to stop it and remove its isolated data through its scoped cleanup. Ephemeral
+fixture tokens are read from an external local metadata file, never printed or
+committed. Browser responses are not intercepted; only the server-side Twilio
+transport is simulated. Its result records are distinct from the mock evaluation.
+The actual-API browser script covers synthetic document bytes and address
+creation, saved contact email, submission through the provider adapter, reload,
+and selected-team agent assignment. A separate member session must remain
+read-only and unable to read organisation evidence. These are runnable cases;
+only the review record's explicit passes establish their execution status.
+
+After an isolated recovery-control change, `test:e2e:clients-sms --recovery-only`
+runs just the durable interrupted-submission and routing-resume browser cases.
+Its result is one focused group and must not be reported as the full suite.

@@ -10,10 +10,9 @@ import {
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTheme } from '../../../providers/ThemeProvider'
-import { SectionLabel } from '../../../components/primitives/SectionLabel'
-import { Card } from '../../../components/shared/Card'
 import { FormError, FormSuccess } from '../../../components/shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { SettingsGroup, SettingsMediaRow } from '../../../components/shared/SettingsRows'
 
 const ADMIN_ROLES = new Set(['owner', 'admin'])
 
@@ -99,53 +98,26 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   }
 
   return (
-    <Card as="section">
-      <SectionLabel>{t('team.avatar')}</SectionLabel>
-      <div className="mt-2 text-sm text-[color:var(--tx2)]">
-        {t('team.avatarDescription', { team: teamName })}
-      </div>
-
-      <div className="mt-4 flex items-center gap-5">
-        {/*
-          The shared resolver keeps this preview consistent with the shell:
-          uploaded/provider UOA images override the selected theme's team logo,
-          while generated or missing images yield to it. Other teams retain
-          their own UOA image without the selected team's theme fallback.
-        */}
-        <TeamAvatar
-          themeLogo={active ? brand?.logos?.team : undefined}
-          className="border border-[color:var(--sep)]"
-          imageUrl={active ? currentTeam?.avatarImageUrl : undefined}
-          label={teamName}
-          revision={revision}
-          size={96}
-          {...(active ? {} : { teamId: team?.id })}
-          token={token}
-        />
-
-        {canEdit ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex gap-2">
-              <button
-                className="admin-button admin-button-primary"
-                disabled={busy}
-                onClick={() => inputRef.current?.click()}
-                type="button"
-              >
-                {uploadAvatar.isPending ? t('team.uploading') : t('team.uploadImage')}
-              </button>
-              <button
-                className="admin-button admin-button-secondary"
-                disabled={busy}
-                onClick={() => void handleRemove()}
-                type="button"
-              >
-                {removeAvatar.isPending ? t('team.removing') : t('common.remove')}
-              </button>
-            </div>
-            <div className="text-xs text-[color:var(--tx3)]">
-              {t('team.avatarFileHint')}
-            </div>
+    <SettingsGroup description={t('team.avatarDescription', { team: teamName })} title={t('team.avatar')}>
+      <SettingsMediaRow
+        actions={canEdit ? (
+          <>
+            <button
+              className="admin-button admin-button-secondary"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+              type="button"
+            >
+              {uploadAvatar.isPending ? t('team.uploading') : t('team.uploadImage')}
+            </button>
+            <button
+              className="admin-button admin-button-secondary admin-button-danger"
+              disabled={busy}
+              onClick={() => void handleRemove()}
+              type="button"
+            >
+              {removeAvatar.isPending ? t('team.removing') : t('common.remove')}
+            </button>
             <input
               accept="image/png,image/jpeg,image/webp"
               className="hidden"
@@ -153,18 +125,32 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
               ref={inputRef}
               type="file"
             />
-          </div>
-        ) : (
-          <div className="text-sm text-[color:var(--tx3)]">
-            {active
-              ? t('team.avatarOwnerOnly')
-              : t('team.avatarActiveTeamOnly')}
-          </div>
+          </>
+        ) : undefined}
+        description={canEdit
+          ? t('team.avatarFileHint')
+          : active ? t('team.avatarOwnerOnly') : t('team.avatarActiveTeamOnly')}
+        media={(
+          // The shared resolver keeps this preview consistent with the shell:
+          // uploaded/provider UOA images override the selected theme's team
+          // logo, while generated or missing images yield to it. Other teams
+          // retain their own UOA image without the selected team's fallback.
+          <TeamAvatar
+            themeLogo={active ? brand?.logos?.team : undefined}
+            className="border border-[color:var(--sep)]"
+            imageUrl={active ? currentTeam?.avatarImageUrl : undefined}
+            label={teamName}
+            revision={revision}
+            size={56}
+            {...(active ? {} : { teamId: team?.id })}
+            token={token}
+          />
         )}
-      </div>
-
-      <FormError className="mt-3">{error}</FormError>
-      {!error ? <FormSuccess className="mt-3">{notice}</FormSuccess> : null}
-    </Card>
+        title={t('team.avatar')}
+      >
+        <FormError className="mt-1">{error}</FormError>
+        {!error ? <FormSuccess className="mt-1">{notice}</FormSuccess> : null}
+      </SettingsMediaRow>
+    </SettingsGroup>
   )
 }

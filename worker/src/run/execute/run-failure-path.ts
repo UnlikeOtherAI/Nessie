@@ -23,6 +23,7 @@ import { RunFencedError } from './lifecycle.js'
 import { persistInvocationLedgerEvents } from '../inference.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
+import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 
 /** Finish a failed run, or rethrow unchanged when its queue retry should own it. */
@@ -104,6 +105,7 @@ export const handleRunFailurePath = async (
     error,
     planContext: input.planContext,
     streamStarted: input.streamStarted,
+    ...(error instanceof ExplicitGoalIntentAdmissionError ? { terminalMessage: error.message } : {}),
   })
   throw error
 }

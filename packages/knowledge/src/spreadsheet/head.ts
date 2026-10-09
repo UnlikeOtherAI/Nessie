@@ -31,6 +31,7 @@ export type SpreadsheetHeadRow = {
   sheetNames: string[]
   filters: Prisma.JsonValue
   lastOpAt: Date | null
+  inferenceOrigin: Prisma.JsonValue | null
 }
 
 type Queryable = Pick<PrismaClient, '$executeRaw' | '$queryRaw'> & {

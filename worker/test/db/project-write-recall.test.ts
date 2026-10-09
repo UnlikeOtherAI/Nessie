@@ -366,7 +366,8 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
     await runChannelListTool(context, { channelId: s.dmId })
     assert.ok(sink.list().some((source) => source.scopeType === 'channel' && source.scopeId === s.dmId))
     await assert.rejects(runTodoTemplateProposeTool(context, { name: 'Refused foreign plan',
-      steps: [{ title: 'No copy', instructions: 'Foreign material.' }] }), /restricted material/)
+      steps: [{ title: 'No copy', instructions: 'Foreign material.' }] }),
+    /source restrictions prevent saving this template/)
     assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: agent.id } }), 1)
   })
 })

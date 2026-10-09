@@ -35,7 +35,7 @@ export const createClientsFixture = (smsApi) => {
   return { base, async respond(route, request, selectedTeam) {
     const url = new URL(request.url())
     const path = url.pathname
-    const number = smsApi.state.numbers.find((row) => row.id === 'uk-sales')
+    const number = smsApi.state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
     const accessible = selectedTeam === teamId
     const canSend = accessible && number?.teamId === teamId && number.status === 'active'
     const refuse = () => route.fulfill({ status: 404, contentType: 'application/json',
@@ -76,7 +76,7 @@ export const createClientsFixture = (smsApi) => {
       if (path.endsWith('/endpoints')) {
         for (const allocated of smsApi.state.numbers.filter((row) => row.teamId === selectedTeam && row.status !== 'released')) {
           response.data.endpoints.push({ ...extra.endpoints[0],
-            id: allocated.id === 'uk-sales' ? smsEndpointId : allocated.id === 'uk-support'
+            id: allocated.id === 'fabd48a1-edf1-4c02-8d96-149f39809735' ? smsEndpointId : allocated.id === '53abcde6-d806-4ebb-8d6e-62cc00dae834'
               ? 'a2222222-2222-4222-8222-222222222223' : allocated.id,
             label: allocated.name, address: allocated.number, teamId: selectedTeam,
             canSync: false, canManage: false, canReply: allocated.status === 'active', mailboxConnectionId: null,

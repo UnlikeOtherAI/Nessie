@@ -27,6 +27,7 @@ export type ComposerDraft = {
     content?: string
     creditBudgetIntent?: RunCreditBudgetIntent
     creditBudgetIntentInvalid?: true
+    explicitGoalIntent?: true
     extras: SendMessageThreadExtras
     requiresConfirmation?: true
   }
@@ -138,6 +139,7 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
         ? { creditBudgetIntentInvalid: true as const } : {}),
       extras,
       ...(rawAttempt.requiresConfirmation === true ? { requiresConfirmation: true as const } : {}),
+      ...(rawAttempt.explicitGoalIntent === true ? { explicitGoalIntent: true as const } : {}),
     }
     : undefined
   const attachments = Array.isArray(stored.attachments)

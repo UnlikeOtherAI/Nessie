@@ -48,6 +48,16 @@ const event = {
   versionId: VERSION_ID,
 }
 
+test('an explicitly unadmitted spreadsheet origin cannot become the snapshot caller', async () => {
+  await assert.rejects(
+    withKnowledgeInferenceActorContext(actorContext(TEAM_ID), () =>
+      requireApiKnowledgeInferenceOrigin({} as PrismaClient, {
+        ...event, inferenceOrigin: null,
+      }, 'knowledge-indexer')),
+    (error: unknown) => error instanceof KnowledgeInferenceOriginError,
+  )
+})
+
 test('teamless project page keeps the authenticated request team in its job origin', async () => {
   let persistedLookupCalls = 0
   const prisma = {

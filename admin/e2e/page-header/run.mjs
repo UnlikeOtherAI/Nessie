@@ -11,7 +11,7 @@ const outDir = resolve(REPO_ROOT, 'e2e/screenshots/page-header')
 
 // The geometry the tokens promise, per pointer kind. The compact geometry is
 // the fine-pointer case; a coarse pointer restores the touch geometry so a
-// finger keeps its 44px target (docs/standards/design-system.md).
+// finger keeps its 48px target (docs/standards/design-system.md).
 const pinGeometry = async (page, { actionHeight, barHeight, label, toggleHeight }) => {
   const header = page.locator('[data-theme-board="sandstone"] header').first()
   const barBox = await header.locator('> div').first().boundingBox()
@@ -30,7 +30,7 @@ const pinGeometry = async (page, { actionHeight, barHeight, label, toggleHeight 
   // The unlayered button reset beats a text-* utility, so the size must come
   // from the .admin-page-action rule — measure it, never assume it applied.
   const fontSize = await action.evaluate((element) => getComputedStyle(element).fontSize)
-  assert.equal(fontSize, '12px', `${label}: the action label renders at the token size (was ${fontSize})`)
+  assert.equal(fontSize, '14px', `${label}: the action label renders at the token size (was ${fontSize})`)
   const toggle = page.locator('.admin-page-toggle').first()
   const toggleBox = await toggle.boundingBox()
   assert.ok(toggleBox, `${label}: a toggle renders`)
@@ -85,7 +85,7 @@ try {
   if (errors.length > 0) throw new Error(`Page header fixture errors: ${errors.join(' | ')}`)
 
   await mkdir(outDir, { recursive: true })
-  await pinGeometry(page, { actionHeight: 31, barHeight: 43, label: 'fine pointer', toggleHeight: 22 })
+  await pinGeometry(page, { actionHeight: 36, barHeight: 48, label: 'fine pointer', toggleHeight: 22 })
   const realChannelHeader = page.getByTestId('channel-header-real')
   await realChannelHeader.getByRole('heading', { name: 'Channel with agent' }).waitFor()
   assert.equal(
@@ -166,7 +166,7 @@ try {
   await context.close()
 
   // A coarse pointer keeps the touch geometry: the bar and its actions stay
-  // at the sizes that give a finger its 44px target.
+  // at the sizes that give a finger its 48px target.
   const touchContext = await browser.newContext({
     deviceScaleFactor: 2,
     hasTouch: true,
@@ -176,7 +176,7 @@ try {
   await touchPage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   await touchPage.getByRole('button', { name: 'New task' }).first().waitFor()
   await touchPage.waitForTimeout(600)
-  await pinGeometry(touchPage, { actionHeight: 44, barHeight: 56, label: 'coarse pointer', toggleHeight: 32 })
+  await pinGeometry(touchPage, { actionHeight: 48, barHeight: 60, label: 'coarse pointer', toggleHeight: 32 })
   const touchSandstone = touchPage.locator('[data-theme-board="sandstone"]')
   await touchSandstone.locator('header').first().screenshot({ path: resolve(outDir, 'coarse-pointer.png') })
   await touchContext.close()

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { CloudBrowserScope } from '../../../lib/api-client'
-import { SectionLabel } from '../../primitives/SectionLabel'
+import { FieldLabel } from '../../primitives/FieldLabel'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { useConnectCloudBrowser } from '../../../facades/browser-cloud/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -65,10 +65,11 @@ export const CloudBrowserConnectionForm = ({
     <form className="mt-4 grid gap-3" onSubmit={submit}>
       <p className="text-sm text-[color:var(--tx2)]">{blurb}</p>
       <label className="grid gap-1">
-        <SectionLabel as="span" size="xs">{t('connection.apiKey')}</SectionLabel>
+        <FieldLabel htmlFor={`cloud-browser-api-key-${scope}`}>{t('connection.apiKey')}</FieldLabel>
         <input
           autoComplete="off"
           className="admin-input"
+          id={`cloud-browser-api-key-${scope}`}
           onChange={(event) => setApiKey(event.target.value)}
           placeholder={connected ? t('connection.replaceKeyPlaceholder') : reconnect ? t('connection.reconnectPlaceholder') : t('connection.keyPrefix')}
           required

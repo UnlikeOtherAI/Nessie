@@ -31,7 +31,7 @@ try {
         } else {
           await page.goto(`${ADMIN_URL}/admin/keys?scope=team:${ids.team}`, { waitUntil: 'domcontentloaded' })
         }
-        await page.getByRole('heading', { name: 'Keys', exact: true }).waitFor()
+        await page.getByRole('heading', { name: 'Access keys', exact: true }).waitFor()
         if (role === 'member') {
           await page.getByText(/Only the organi[sz]ation owner or admin manages the organi[sz]ation/).waitFor()
           assert.equal(await page.getByRole('button', { name: 'Add a key', exact: true }).count(), 0)

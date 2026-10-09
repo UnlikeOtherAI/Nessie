@@ -6,6 +6,7 @@ import type {
   MailboxTransportSecurity,
 } from '../../../lib/api-client'
 import { FormError } from '../../shared/FormActions'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { MailboxConnectionIdentityFields } from './MailboxConnectionIdentityFields'
 
 type MailboxManualSettingsProps = {
@@ -189,10 +190,7 @@ export const MailboxManualSettings = ({
         value={password}
       />
     </label>
-    <label className="flex items-center gap-2 text-sm text-[color:var(--tx2)]">
-      <input checked readOnly type="checkbox" />
-      {t('setup.sameCredentials')}
-    </label>
+    <SwitchRow checked disabled label={t('setup.sameCredentials')} onChange={() => undefined} />
     <p className="text-xs text-[color:var(--tx3)]">
       {t('setup.encryptedConnectionOnly')}
     </p>

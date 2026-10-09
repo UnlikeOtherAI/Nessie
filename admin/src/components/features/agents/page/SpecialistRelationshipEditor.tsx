@@ -5,6 +5,7 @@ import { useSaveSpecialist, useSpecialistCandidates } from '../../../../facades/
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
+import { SwitchRow } from '../../../shared/SwitchRow'
 
 export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target, onClose }: {
   coordinatorAgentId: string
@@ -51,10 +52,7 @@ export const SpecialistRelationshipEditor = ({ coordinatorAgentId, edge, target,
             onChange={(event) => setPurpose(event.target.value)} />
           <span className="text-xs text-[color:var(--tx2)]">{t('purposeHint')}</span>
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input checked={enabled} type="checkbox" onChange={(event) => setEnabled(event.target.checked)} />
-          {t('enabled')}
-        </label>
+        <SwitchRow checked={enabled} label={t('enabled')} onChange={setEnabled} />
         {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
           {formErrorMessage(save.error, t('saveFailed'))}
         </p> : null}

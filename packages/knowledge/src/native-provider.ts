@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
@@ -120,9 +121,17 @@ const listPages = async (
     const record = mapPage(page)
     // Space tree views never render the body. Fetch it on demand when a page
     // is opened so listing a large space does not retain every document body.
+    const latest = record.latestVersion
     return {
       ...record,
-      latestVersion: record.latestVersion ? { ...record.latestVersion, body: null } : null,
+      latestVersion: latest ? {
+        ...latest,
+        // This is the exact hashJsonValue(string) receipt used by the worker.
+        // Compute it before omitting a legacy body from the tree response.
+        bodyIntegrityHash: latest.sourceContentHash ? undefined
+          : createHash('sha256').update(JSON.stringify(latest.body)).digest('hex'),
+        body: null,
+      } : null,
       childPageIds: childrenByParent.get(page.id) ?? [],
     }
   })

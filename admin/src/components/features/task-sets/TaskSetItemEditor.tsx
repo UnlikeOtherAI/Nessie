@@ -74,7 +74,7 @@ export const TaskSetItemEditor = ({ setId, item, onSaved }: {
               )}
             </Select>
           </FormField>
-          <PaginationFooter {...preceding} hideWhenSinglePage />
+          <PaginationFooter {...preceding} />
         </>}
       </QueryState>
       {draft.dependencies.length ? <ul className="grid gap-2" aria-label={t('item.selectedPrerequisites')}>

@@ -187,6 +187,7 @@ export const createSyncFixture = (input = {}) => {
           email: 'alex@example.com',
           id: ids.user,
           roleIds: [canConfigure ? 'owner' : 'member'],
+          superAdmin: input.superAdmin ?? true,
         },
       })
     if (pathname === '/api/comms/contacts/counts') return json(route, { all: 0, suggestions: 0 })

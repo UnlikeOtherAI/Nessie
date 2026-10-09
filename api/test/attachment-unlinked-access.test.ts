@@ -21,6 +21,8 @@ type Published = {
   taskReadable?: boolean
   /** The viewer's organisation role, read when the caller does not pass it. */
   role?: string
+  legalDocument?: boolean
+  boundOrganization?: boolean
 }
 
 /**
@@ -35,6 +37,7 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
     knowledgePageVersion: { findFirst: async () => null },
+    smsDocument: { findFirst: async () => published.legalDocument ? { business: { organizationId } } : null },
     user: { count: async () => (published.userAvatar ? 1 : 0) },
     agent: {
       count: async (args?: { where?: { id?: string } }) => {
@@ -53,7 +56,8 @@ const makePrisma = (published: Published = {}): PrismaClient =>
           ? [{ id: '00000000-0000-4000-8000-0000000000aa' }]
           : [],
     },
-    organization: { count: async () => (published.orgLogo ? 1 : 0) },
+    organization: { count: async () => (published.orgLogo ? 1 : 0),
+      findUnique: async () => ({ externalOrgId: published.boundOrganization ? 'uoa-bound-org' : null }) },
     feedback: { count: async () => (published.feedback ? 1 : 0) },
     // The email arm resolves the mailbox's AGENT and then asks the shared
     // agent-visibility predicate, so both delegates are modelled: the message
@@ -239,4 +243,18 @@ test('a removed ticket file stays readable through the ticket, and only through 
     await canAccessAttachment(makePrisma(), removed, { organizationId, userId: otherMemberId }),
     false,
   )
+})
+
+test('legal evidence refuses its uploader and published asset shortcuts after management revocation', async () => {
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, userAvatar: true }), unlinked, {
+    organizationId, userId: uploaderId, teamId: '00000000-0000-4000-8000-000000000005',
+  }), false)
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, role: 'admin' }), unlinked, {
+    organizationId, userId: otherMemberId, teamId: '00000000-0000-4000-8000-000000000005',
+  }), true)
+})
+
+test('bound legal evidence never uses a stale local admin role without fresh UOA identity', async () => {
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, boundOrganization: true, role: 'owner' }),
+    unlinked, { organizationId, userId: uploaderId, teamId: '00000000-0000-4000-8000-000000000005' }), false)
 })

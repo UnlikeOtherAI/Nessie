@@ -106,7 +106,7 @@ export const TaskSetDetailPage = () => {
             <Section title={t('detail.processor', { model: set.processor.model })}>
               <p className="text-sm text-[color:var(--tx2)]">{t('detail.order')}</p>
               {processor?.localInferenceHostId ? <LocalInferenceHostStatus
-                empty={<p className="text-sm">{t('detail.processorUnavailable')}</p>}
+                empty={t('detail.processorUnavailable')}
                 hostId={processor.localInferenceHostId} /> : null}
             </Section>
             <Section title={t('detail.items')}>
