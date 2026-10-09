@@ -192,7 +192,9 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     },
   ] : []
   const descriptors: ToolSchemaDescriptor[] = [
-    ...terminalTools.filter((tool) => facts.terminalControls || tool.toolName !== CODING_SESSION_TOOL_NAMES.terminalVisibility),
+    ...terminalTools.filter((tool) => (
+      facts.terminalControls || tool.toolName !== CODING_SESSION_TOOL_NAMES.terminalVisibility
+    )),
     ...(facts.existingSessions ? (['queue', 'push', 'steer'] as const).map((action) => ({
       toolName: CODING_SESSION_TOOL_NAMES[action],
       description: action === 'queue'
@@ -311,7 +313,8 @@ export const codingBridgeArguments = (
       return { message: key ?? args.data, sessionId: args.sessionId, terminal: true }
     }
     case CODING_SESSION_TOOL_NAMES.terminalRead:
-      return { sessionId: args.sessionId, ...(args.scrollOffset === undefined ? {} : { scrollOffset: args.scrollOffset }) }
+      return { sessionId: args.sessionId,
+        ...(args.scrollOffset === undefined ? {} : { scrollOffset: args.scrollOffset }) }
     case CODING_SESSION_TOOL_NAMES.terminalVisibility:
       return { sessionId: args.sessionId, visible: args.visible }
     case CODING_SESSION_TOOL_NAMES.list:

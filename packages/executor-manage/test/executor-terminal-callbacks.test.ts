@@ -32,9 +32,13 @@ dbTest('terminal callbacks survive fast exit, repeated reports and receipt repla
     const register = () => prisma.$transaction((tx) => registerTerminalSessionCallback(tx, secret, command, result))
     await register()
     await register()
-    const watch = await prisma.executorTerminalWatch.findUniqueOrThrow({ where: { executorId_sessionId: { executorId, sessionId } } })
+    const watch = await prisma.executorTerminalWatch.findUniqueOrThrow({
+      where: { executorId_sessionId: { executorId, sessionId } },
+    })
     assert.equal(watch.originRunId, run.id)
-    const countJobs = () => prisma.queueJob.count({ where: { topic: TERMINAL_SESSION_STOPPED_TOPIC, idempotencyKey: watch.id } })
+    const countJobs = () => prisma.queueJob.count({
+      where: { topic: TERMINAL_SESSION_STOPPED_TOPIC, idempotencyKey: watch.id },
+    })
     assert.equal(await countJobs(), 1, 'exit before start receipt still queues one callback')
     await prisma.$transaction((tx) => enqueueTerminalSessionCallback(tx, executorId, sessionId))
     assert.equal(await countJobs(), 1)

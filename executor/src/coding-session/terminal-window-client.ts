@@ -36,6 +36,8 @@ export const runTerminalWindowClient = async (directory: string, token: string):
   process.stdin.setRawMode(true)
   process.stdin.on('data', input)
   process.stdin.resume()
+  const title = meta.title.replace(/[\u0000-\u001f\u007f]/gu, ' ')
+  process.stdout.write(`\u001b]0;Nessie: ${title}\u0007`)
   let previous = ''
   try {
     while (!finished) {

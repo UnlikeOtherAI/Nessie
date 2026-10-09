@@ -124,7 +124,9 @@ const exitOf = (state: CodingSessionState | undefined): { exitCode?: number } =>
 )
 
 /** Where a new session runs and what it is first given. */
-type StartTarget = { rootName: string; path: string; title: string; prompt: string; command?: string[]; cwd?: string; visible?: boolean }
+type StartTarget = {
+  rootName: string; path: string; title: string; prompt: string; command?: string[]; cwd?: string; visible?: boolean
+}
 
 export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Promise<CodingBridge> => {
   const reviewed = codingSessionsDigestMatches(loaded)

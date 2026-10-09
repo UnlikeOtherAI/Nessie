@@ -48,6 +48,7 @@ export const dispatchTerminalSessionStopped = async (prisma: PrismaClient, watch
     const claim = await claimThreadRunOrPend(tx, { agentId: origin.agentId, threadId: origin.threadId, ...principal,
       pending: { actorContext, channelId: channel.id, interactive: false, messageId: kickoff.id } })
     if (claim === 'claimed') await startAgentRun(tx, { actorContext, agentId: origin.agentId, channelId: channel.id,
-      messageId: kickoff.id, organizationId: channel.organizationId, purpose: content, threadId: origin.threadId, ...principal })
+      messageId: kickoff.id, organizationId: channel.organizationId, purpose: content,
+      threadId: origin.threadId, ...principal })
   })
 }

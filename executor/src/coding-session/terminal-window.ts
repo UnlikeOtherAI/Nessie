@@ -2,19 +2,19 @@ import { execFile, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 
 import { resolveExecutorEntry } from './host-spawn.js'
+import { packagedJobHelper } from './process-control.js'
 import { readJson, writeJsonAtomic, type CodingSessionPaths } from './session-files.js'
 
 const run = promisify(execFile)
 const shellQuote = (value: string) => "'" + value.replaceAll("'", "'\\''") + "'"
-const psQuote = (value: string) => "'" + value.replaceAll("'", "''") + "'"
 const appleQuote = (value: string) => JSON.stringify(value)
 
 /** This marker controls only the local window; hiding it never stops the PTY. */
-export type TerminalWindow = { token: string; visible: boolean }
+export type TerminalWindow = { token: string; visible: boolean; tty?: string }
 export const terminalWindowPath = (paths: CodingSessionPaths): string => join(paths.dir, 'terminal-window.json')
 
 export const terminalWindowVisible = async (paths: CodingSessionPaths): Promise<boolean> => {
@@ -28,13 +28,10 @@ export const terminalWindowLaunch = (input: {
   platform: NodeJS.Platform; argv: readonly string[]; token: string; packaged: boolean; env: NodeJS.ProcessEnv
 }): { file: string; args: string[] } => {
   if (input.platform === 'win32') {
-    const script = [
-      ...(input.packaged ? ["$env:NESSIE_EXECUTOR_PACKAGED_CLI='1'"] : []),
-      `& ${input.argv.map(psQuote).join(' ')}`,
-    ].join('; ')
-    const encoded = Buffer.from(script, 'utf16le').toString('base64')
-    return { file: 'powershell.exe', args: ['-NoProfile', '-NonInteractive', '-Command',
-      `Start-Process -FilePath powershell.exe -ArgumentList '-NoProfile -EncodedCommand ${encoded}' -WindowStyle Normal`] }
+    const helper = packagedJobHelper() ?? (input.packaged ? undefined
+      : fileURLToPath(new URL('../../native/target/release/nessie-executor-native.exe', import.meta.url)))
+    if (!helper) throw new Error('terminal_window_helper_missing')
+    return { file: helper, args: ['terminal-window', '--', ...input.argv] }
   }
   const argv = input.packaged ? ['env', 'NESSIE_EXECUTOR_PACKAGED_CLI=1', ...input.argv] : [...input.argv]
   if (input.platform === 'darwin') {
@@ -45,6 +42,7 @@ export const terminalWindowLaunch = (input: {
       'set number of columns of terminalTab to 120',
       'set number of rows of terminalTab to 36',
       'activate',
+      'return tty of terminalTab',
       'end tell',
     ].join('\n')] }
   }
@@ -58,8 +56,8 @@ export const createTerminalWindow = (paths: CodingSessionPaths, env: NodeJS.Proc
     if (!current) return
     await writeJsonAtomic(terminalWindowPath(paths), { ...current, visible: false })
     // Terminal.app keeps finished shell windows according to the user's preferences.
-    // Close only our token-labelled window, never another Terminal window.
-    if (process.platform === 'darwin') {
+    // Match the launched tab's TTY: shells may overwrite a custom window title.
+    if (process.platform === 'darwin' && current.tty) {
       const deadline = Date.now() + 3_000
       while (Date.now() < deadline) {
         const client = await readJson<{ token: string; seenAt: number }>(join(paths.dir, 'terminal-window-client.json'))
@@ -69,7 +67,7 @@ export const createTerminalWindow = (paths: CodingSessionPaths, env: NodeJS.Proc
       await run('/usr/bin/osascript', ['-e', [
         'tell application "Terminal"',
         'repeat with terminalWindow in windows',
-        `if custom title of selected tab of terminalWindow is ${appleQuote(current.token)} then`,
+        `if tty of selected tab of terminalWindow is ${appleQuote(current.tty)} then`,
         'close terminalWindow',
         'end if', 'end repeat', 'end tell',
       ].join('\n')], { timeout: 10_000 }).catch(() => undefined)
@@ -98,7 +96,15 @@ export const createTerminalWindow = (paths: CodingSessionPaths, env: NodeJS.Proc
             child.once('spawn', () => { child.unref(); resolve() })
           })
         } else {
-          await run(launch.file, launch.args, { env, windowsHide: true, timeout: 15_000 })
+          const launched = await run(launch.file, launch.args, { env: { ...env,
+            ...(process.env.NESSIE_EXECUTOR_PACKAGED_CLI === '1' ? { NESSIE_EXECUTOR_PACKAGED_CLI: '1' } : {}),
+          }, windowsHide: true, timeout: 15_000 })
+          if (process.platform === 'darwin' && current) {
+            const tty = launched.stdout.trim()
+            if (!/^\/dev\/ttys?[A-Za-z0-9]+$/u.test(tty)) throw new Error('terminal_window_unavailable')
+            current.tty = tty
+            await writeJsonAtomic(terminalWindowPath(paths), current)
+          }
         }
         const deadline = Date.now() + 20_000
         while (Date.now() < deadline) {

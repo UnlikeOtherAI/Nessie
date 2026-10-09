@@ -3,7 +3,8 @@ import test from 'node:test'
 import type { ExecutorCodingSessionsFacts } from '@nessie/schemas'
 import { codingBridgeArguments, codingSessionDescriptors } from './coding-session-tools.js'
 
-const facts = { agents: ['terminal'], rootNames: [], terminalCommands: 'commandRules' } as unknown as ExecutorCodingSessionsFacts
+const facts = { agents: ['terminal'], rootNames: [], terminalCommands: 'commandRules',
+  terminalControls: 1 } as unknown as ExecutorCodingSessionsFacts
 const send = (args: Record<string, unknown>) => codingBridgeArguments('terminal_session_write', {
   sessionId: 'session', ...args,
 }, facts)
@@ -52,4 +53,14 @@ test('an older machine, whose terminal ran one configured program, gets no termi
   const older = { agents: ['claude', 'terminal'], rootNames: ['projects'] } as unknown as ExecutorCodingSessionsFacts
   assert.ok(!codingSessionDescriptors(older).some((tool) => tool.toolName.startsWith('terminal_')))
   assert.ok(codingSessionDescriptors(facts).some((tool) => tool.toolName === 'terminal_session_start'))
+})
+
+test('only a current executor offers window visibility and paged history', () => {
+  const older = codingSessionDescriptors({ ...facts, terminalControls: undefined })
+  assert.ok(!older.some((tool) => tool.toolName === 'terminal_session_visibility'))
+  const read = older.find((tool) => tool.toolName === 'terminal_session_read')!
+  assert.doesNotMatch(JSON.stringify(read.inputSchema), /scrollOffset/)
+  assert.ok(codingSessionDescriptors(facts).some((tool) => tool.toolName === 'terminal_session_visibility'))
+  assert.deepEqual(codingBridgeArguments('terminal_session_start', { command: ['bash'], visible: false }, facts),
+    { agent: 'terminal', command: ['bash'], visible: false })
 })

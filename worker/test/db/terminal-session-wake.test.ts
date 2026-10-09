@@ -26,7 +26,9 @@ dbTest('a stopped CLI wakes its original chat once and rechecks only its origina
       executorId: world.executorId, sessionId, ownerKey, title: 'CLI', agent: 'terminal', root: 'terminal',
       status: 'closed', exitCode: 0, reportedAt: new Date(), requestedUntil: new Date(0),
     } })
-    await Promise.all([dispatchTerminalSessionStopped(world.prisma, watch.id), dispatchTerminalSessionStopped(world.prisma, watch.id)])
+    await Promise.all([
+      dispatchTerminalSessionStopped(world.prisma, watch.id), dispatchTerminalSessionStopped(world.prisma, watch.id),
+    ])
     const messages = await world.prisma.message.findMany({ where: { threadId: world.threadId, role: 'system',
       metadata: { path: ['terminalSessionStopped', 'watchId'], equals: watch.id } } })
     assert.equal(messages.length, 1)

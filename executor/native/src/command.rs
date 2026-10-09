@@ -19,6 +19,7 @@ pub enum Command {
     /// arguments, exactly as given.
     JobRun(Vec<String>),
     TerminalRun(Vec<String>),
+    TerminalWindow(Vec<String>),
     /// Create the executor's private state directory if absent and give it an
     /// owner-only, non-inherited DACL.
     SecureDirectory(String),
@@ -85,6 +86,9 @@ pub fn parse_command(arguments: &[String]) -> Result<Command, NativeError> {
         }
         [command, separator, rest @ ..] if command == "terminal-run" && separator == "--" => {
             Ok(Command::TerminalRun(job_argv(rest)?))
+        }
+        [command, separator, rest @ ..] if command == "terminal-window" && separator == "--" => {
+            Ok(Command::TerminalWindow(job_argv(rest)?))
         }
         [command] if command == "workspace-preflight" => Ok(Command::WorkspacePreflight),
         [command] if command == "workspace-apply" => Ok(Command::WorkspaceApply),
@@ -209,5 +213,14 @@ mod tests {
         let mut many = vec!["job-run", "--"];
         many.extend(std::iter::repeat("x").take(super::MAX_JOB_ARGUMENTS + 1));
         assert_eq!(parse(&many), Err("EXECUTOR_NATIVE_USAGE"));
+    }
+
+    #[test]
+    fn terminal_window_preserves_argv_and_rejects_malformed_launches() {
+        assert_eq!(parse(&["terminal-window", "--", "node", "a b", "x;$HOME"]),
+            Ok(Command::TerminalWindow(arguments(&["node", "a b", "x;$HOME"]))));
+        assert_eq!(parse(&["terminal-window", "node"]), Err("EXECUTOR_NATIVE_USAGE"));
+        assert_eq!(parse(&["terminal-window", "--"]), Err("EXECUTOR_NATIVE_USAGE"));
+        assert_eq!(parse(&["terminal-window", "--", "node\0"]), Err("EXECUTOR_NATIVE_USAGE"));
     }
 }

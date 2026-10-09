@@ -35,7 +35,7 @@ PTY; Ctrl+] detaches the window without ending the program. Closing or hiding
 the window does not kill its session. Explicit session close ends the process.
 Read `visible` and `windowError` after a visibility request: a headless desktop
 or an unavailable terminal application does not masquerade as a visible window.
-Windows uses a user-session PowerShell window, macOS Terminal.app, and Linux
+Windows uses a new user-session native console, macOS Terminal.app, and Linux
 `x-terminal-emulator` with a graphical desktop. The signed descriptor's
 `terminalControls: 1` advertises window controls and paged reads; workers do
 not offer these arguments to older executors.
