@@ -24,4 +24,8 @@ Verification runs on Minis in the isolated checkout:
 Screenshots and command logs are retained separately from Git. The optional
 `document-review-badge` UI test has an unrelated existing exact-markup assertion
 failure in the document wake event row (four passed, one failed); its test and
-rendered event component are unchanged by this repair.
+rendered event component are unchanged by this repair. The same command,
+`node scripts/run-tests.mjs ui test/document-review-badge.test.tsx`, reproduced
+the identical line-107 assertion at deployed baseline `61ee3324c` on Minis
+(four passed, one failed). The candidate component was restored afterward;
+raw baseline and candidate receipts are retained with the layout evidence.
