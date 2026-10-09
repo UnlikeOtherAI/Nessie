@@ -94,7 +94,7 @@ try {
   // An administrator may enable the team, while the more specific user view
   // correctly names the inherited lock and has no writable raw-key control.
   const policy = page.getByTestId('policy')
-  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch')
+  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch', { name: 'Enable local Ollama for this team', exact: true })
   await teamSwitch.click()
   assert.equal(await teamSwitch.getAttribute('aria-checked'), 'true')
   const writes = await page.evaluate(() => window.localOllamaFixtureCalls)
