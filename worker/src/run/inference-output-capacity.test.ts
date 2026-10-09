@@ -1,3 +1,8 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
@@ -79,7 +84,3 @@ test('native Kimi metadata is discovered once per call and never shared across c
   assert.equal(lookups, 2, 'another physical call requires fresh account-specific evidence')
   assert.throws(() => createStageInferenceService({ ...native, baseUrl: 'https://other.example' }, admitted), /does not match/)
 })
-import { beforeEach as beforeTransportTest } from 'node:test'
-import { mockPinnedFetch } from '../../../packages/runtime/test/mock-pinned-fetch.js'
-
-beforeTransportTest(mockPinnedFetch)
