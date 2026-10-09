@@ -73,6 +73,16 @@ test('discovery publishes only configured models and marks owner-derived identit
   await assert.rejects(observeLocalOpenAiModels(config(), async () => new Response('bad')))
 })
 
+test('a Strata served context below the owner configuration fences discovery instead of advertising a false window', async () => {
+  await assert.rejects(observeLocalOpenAiModels(config(), async () =>
+    new Response(JSON.stringify({ data: [{ id: 'local:latest', meta: { n_ctx: 8192 } }] }))),
+  /endpoint_context_exceeds_served/)
+  assert.equal((await observeLocalOpenAiModels(config(), async () =>
+    new Response(JSON.stringify({ data: [{ id: 'local:latest', meta: { n_ctx: 262144 } }] }))))[0]?.numCtxCap, 262144)
+  await assert.rejects(observeLocalOpenAiModels(config(), async () =>
+    new Response(JSON.stringify({ data: [{ id: 'local:latest' }, { id: 'local:latest' }] }))))
+})
+
 test('chat preserves assistant/tool IDs and accumulates content, reasoning and terminal usage', async () => {
   const a = input()
   let request: Record<string, unknown> = {}

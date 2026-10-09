@@ -76,6 +76,11 @@ complete exact machine consent, then Save. The inference.localAgents.enabled
 setting and owner-host restriction still apply. An online executor with an
 offline model API cannot authorize a generation.
 
+When a server reports Strata's meta.n_ctx, discovery refuses an owner window
+larger than that served limit. Servers without this extension still depend on
+the owner's declared effective window. Changing the server configuration
+requires updating the private manifest.
+
 The owner-declared served context and output ceiling are pinned at model
 consent and run admission. OpenAI hosts use that effective served window,
 bounded by the protocol's one-million-token maximum; Ollama retains its
@@ -88,8 +93,34 @@ The host and server must both be updated before long-context attempts are
 used. Actual 256K Nessie agent runs remain unverified until a product-path
 test succeeds; the standalone Strata retrieval test is separate evidence.
 
-## Verification and remaining work
+## Consultation through existing agent tools
 
-Verification evidence is recorded after execution. Main-model inference takes
-priority. Callable local-model consultation remains part of the requested
-scope and must use the same transport and shared resource controls.
+A permitted agent can consult the local model by addressing an agent configured
+on this lane with agent_conversation_start, then reading its conversation with
+the existing conversation tools. Project agents may use agent_peer_delegate
+when both agents are bound to the project channel. These calls retain the
+target's consent, shared physical admission, disclosure and receipt controls.
+There is no raw model-URL tool or tool that can bypass those controls.
+Production consultation remains unverified until the target local agent is
+activated and tested.
+
+## Verification
+
+On Minis, 26 focused executor tests and the executor typecheck passed. The
+worker's new context-plan tests passed; a broader local worker test was blocked
+by an unprepared cached Deep.Agent dependency and must be rerun. Release checks
+and product-path activation are still pending.
+
+The adapter also reached the real Maxis Strata server through a temporary SSH
+forward used only for this test. The test translated its Host header to
+127.0.0.1:8080; the production executor will connect directly on that port.
+A useful two-sentence answer completed with 82 input and 176 output tokens
+in 3.29 seconds. A real lookup tool call and follow-up answer using the returned
+Cambridge value completed in 2.95 seconds total (70 plus 34 output tokens).
+These were small prompts with a 262144 configured window, not long-context
+retrieval tests or evidence of successful production Nessie inference.
+
+Before completion, update the installed executors on Maxis, Minis, dictator
+and umac, preserving pairings and grants, and verify each reconnects. Linux
+requires an administrator-owned package under /usr/lib; do not substitute a
+user-writable runtime to avoid administrator access.
