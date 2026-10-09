@@ -88,10 +88,10 @@ export const TaskDocuments = ({
   return (
     // Directly under the description in the dialog's body group; spacing and
     // the label separate it, never a bordered box (no nesting).
-    <section aria-label={t('taskDocuments.title')} className="grid gap-2" data-testid="task-documents">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section aria-label={t('taskDocuments.title')} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2" data-testid="task-documents">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <SectionLabel as="span" size="sm">{t('taskDocuments.title')}</SectionLabel>
-        {canEdit ? <div className="flex flex-wrap gap-2">
+        {canEdit ? <div className="flex min-w-0 max-w-full flex-wrap gap-2">
           <button
             className="admin-button admin-button-secondary admin-button-compact gap-1.5"
             disabled={uploadFile.isPending}
@@ -181,10 +181,10 @@ export const TaskDocuments = ({
       ) : pages.length === 0 ? (
         <div className="py-2 text-sm text-[color:var(--tx3)]">{t('taskDocuments.empty')}</div>
       ) : (
-        <div className="grid gap-0.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5">
           {pages.map((page) => (
             <button
-              className="flex min-h-9 items-center gap-2 rounded-md px-2 text-left text-sm text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)]"
+              className="flex min-h-9 min-w-0 max-w-full items-center gap-2 rounded-md px-2 text-left text-sm text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)] hover:text-[color:var(--tx)]"
               key={page.id}
               onClick={() => openPage(page.spaceId, page.id)}
               type="button"
@@ -201,7 +201,7 @@ export const TaskDocuments = ({
                 }
               />
               <span className="min-w-0 flex-1 truncate">{page.title}</span>
-              <Pill size="sm" tone={taskDocumentStatusTone(page.status)}>
+              <Pill className="shrink-0" size="sm" tone={taskDocumentStatusTone(page.status)}>
                 {page.status === 'published'
                   ? t('taskDocuments.status.published')
                   : page.status === 'archived'
