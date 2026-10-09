@@ -106,10 +106,10 @@ activated and tested.
 
 ## Verification
 
-On Minis, 26 focused executor tests and the executor typecheck passed. The
-worker's new context-plan tests passed; a broader local worker test was blocked
-by an unprepared cached Deep.Agent dependency and must be rerun. Release checks
-and product-path activation are still pending.
+On Minis, 27 focused executor tests and 46 focused worker tests passed. All
+38 build tasks and the API, worker and executor typechecks passed. The worker
+checks cover compaction, main and inline inference, delegation, local dispatch
+and recovery. Release checks and product-path activation are still pending.
 
 The adapter also reached the real Maxis Strata server through a temporary SSH
 forward used only for this test. The test translated its Host header to

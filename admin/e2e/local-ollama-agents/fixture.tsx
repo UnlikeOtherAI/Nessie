@@ -142,7 +142,7 @@ const Designer = () => {
         loading={false}
         model={selected.model}
         onLocalBindingChange={setBindingId}
-        onSelect={setSelected}
+        onSelect={(option) => { setBindingId(null); setSelected(option) }}
         options={[localOption, openAiOption]}
         provider={selected.provider}
         selected={selected}
