@@ -82,6 +82,11 @@ without them the dedicated-key startup check fails before those assertions.
 
 ## Browser usability evaluations
 
+**UI tests must never run in CI**, whether they render React components,
+drive a browser, or automate native UI. Do not add them to GitHub Actions
+or to scripts that CI invokes. The admin's `test` command stays unit-only;
+`test:ui` and `test:e2e:*` are local verification commands.
+
 Browser UI suites run locally on request, outside the GitHub Actions pipeline.
 The `Browser Suites` workflow was retired on 2026-09-24. Older plans and
 verification records describing that workflow are historical, not instructions
