@@ -1,0 +1,126 @@
+# Executor OpenAI-compatible inference endpoints
+
+## Outcome and owning surfaces
+
+An owner can select an installed Strata, llama.cpp, LM Studio, vLLM or other
+OpenAI Chat Completions server on the paired executor computer as an agent's
+main inference model. The hosted worker retains context construction, tool
+authorization, disclosure, consent, cancellation, shared physical admissions
+and receipt replay. It never opens a TCP connection to the computer, receives
+the endpoint URL or obtains the model API credential.
+
+The existing signed executor host polls Nessie's authenticated daemon API and
+returns its signed response frames. This is an application inference proxy,
+with one fixed model-list and chat-completions transport, not a general HTTP
+or SSH proxy. No inbound internet listener is required.
+
+The existing agent Settings → Model and limits picker owns model selection.
+The executor's computer detail and the shared local host status show availability
+and repair. The local CLI owns endpoint configuration because only the computer
+owner may choose a URL or credential. The hosted browser cannot configure it.
+
+## Identity and trust
+
+An OpenAI-compatible model list generally reports model IDs, not weight hashes
+or trustworthy cloud/local routing evidence. Its endpoint therefore requires
+the owner's explicit local-service confirmation, immutable model revision and
+declared context/tools/thinking capabilities. The owner is responsible for
+using an actual local inference server, not a loopback cloud relay.
+
+The published identitySource is owner_configuration. Its manifestDigest is
+SHA256 of the canonical protocol/base URL/model revision/capabilities/context
+configuration. It is a consent pin over the owner's manifest, not a weight
+hash or cryptographic proof of locality. Credentials are excluded. Changes
+to endpoint, revision, model or capabilities require new model consent.
+Changing weights behind an unchanged model ID requires the owner to update
+revision. It cannot be detected generically through the OpenAI API.
+
+Endpoint configuration is owner-only, atomic and outside repositories. Requests
+accept literal IPv4/IPv6 loopback, with localhost canonicalized without DNS.
+They refuse userinfo, query/fragment URLs, unsafe path segments and redirects.
+No arbitrary request path, URL, header or credential is accepted from an agent
+or the Nessie server. No failed generation falls back to another provider.
+
+## Local setup
+
+On the executor computer, feed this JSON on stdin to the installed CLI:
+
+```json
+{
+  "baseUrl": "http://localhost:8080/v1",
+  "localServiceConfirmed": true,
+  "models": [{
+    "id": "qwen3.8-flash-next-gsq-rco-iq3_s",
+    "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09-IQ3_S",
+    "contextLength": 262144,
+    "maxOutputTokens": 8192,
+    "tools": true,
+    "thinking": true
+  }]
+}
+```
+
+```text
+nessie-executor local-inference endpoint configure --state-dir <paired-executor-directory> --config-stdin
+nessie-executor local-inference endpoint status --state-dir <paired-executor-directory>
+nessie-executor local-inference endpoint remove --state-dir <paired-executor-directory>
+```
+
+An optional apiKey is accepted only inside that private stdin document; never
+put credentials on a command line. Restart the selected executor connection
+after changing backend configuration. This replaces Ollama for that paired
+host; it does not stop or alter Ollama or the inference server.
+
+After its fresh heartbeat, select the local model in the existing agent picker,
+complete exact machine consent, then Save. The inference.localAgents.enabled
+setting and owner-host restriction still apply. An online executor with an
+offline model API cannot authorize a generation.
+
+When a server reports Strata's meta.n_ctx, discovery refuses an owner window
+larger than that served limit. Servers without this extension still depend on
+the owner's declared effective window. Changing the server configuration
+requires updating the private manifest.
+
+The owner-declared served context and output ceiling are pinned at model
+consent and run admission. OpenAI hosts use that effective served window,
+bounded by the protocol's one-million-token maximum; Ollama retains its
+existing 8192-context policy. The worker's compaction plan uses the pinned
+window, subtracts output reserve and tool schemas, and retains its existing
+85% estimator safety factor. Context estimates remain approximate, not the
+model's exact tokenizer. No new binding is activated merely by configuration.
+
+The host and server must both be updated before long-context attempts are
+used. Actual 256K Nessie agent runs remain unverified until a product-path
+test succeeds; the standalone Strata retrieval test is separate evidence.
+
+## Consultation through existing agent tools
+
+A permitted agent can consult the local model by addressing an agent configured
+on this lane with agent_conversation_start, then reading its conversation with
+the existing conversation tools. Project agents may use agent_peer_delegate
+when both agents are bound to the project channel. These calls retain the
+target's consent, shared physical admission, disclosure and receipt controls.
+There is no raw model-URL tool or tool that can bypass those controls.
+Production consultation remains unverified until the target local agent is
+activated and tested.
+
+## Verification
+
+On Minis, 27 focused executor tests and 46 focused worker tests passed. All
+38 build tasks and the API, worker and executor typechecks passed. The worker
+checks cover compaction, main and inline inference, delegation, local dispatch
+and recovery. Release checks and product-path activation are still pending.
+
+The adapter also reached the real Maxis Strata server through a temporary SSH
+forward used only for this test. The test translated its Host header to
+127.0.0.1:8080; the production executor will connect directly on that port.
+A useful two-sentence answer completed with 82 input and 176 output tokens
+in 3.29 seconds. A real lookup tool call and follow-up answer using the returned
+Cambridge value completed in 2.95 seconds total (70 plus 34 output tokens).
+These were small prompts with a 262144 configured window, not long-context
+retrieval tests or evidence of successful production Nessie inference.
+
+Before completion, update the installed executors on Maxis, Minis, dictator
+and umac, preserving pairings and grants, and verify each reconnects. Linux
+requires an administrator-owned package under /usr/lib; do not substitute a
+user-writable runtime to avoid administrator access.

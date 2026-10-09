@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAgentAvailability } from '../../../facades/agents/hooks'
@@ -6,6 +7,7 @@ import { PresenceBadge } from '../../primitives/PresenceBadge'
 type AgentAvailabilityProps = {
   agentId: string
   canRepair: boolean
+  compact?: boolean
   localBindingId?: string | null
   provider?: string | null
 }
@@ -18,23 +20,35 @@ type AgentAvailabilityProps = {
 export const AgentAvailability = ({
   agentId,
   canRepair,
+  compact = false,
   localBindingId,
   provider,
 }: AgentAvailabilityProps) => {
   const { t } = useTranslation('agents')
   const isLocal = provider === 'local/ollama' || Boolean(localBindingId)
   const availability = useAgentAvailability(agentId, isLocal)
+  const [now, setNow] = useState(Date.now)
+  const value = availability.data
+  const expiresAt = value ? Date.parse(value.validUntil) : NaN
+  useEffect(() => {
+    if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) return undefined
+    const timer = setTimeout(() => setNow(Date.now()), expiresAt - Date.now())
+    return () => clearTimeout(timer)
+  }, [expiresAt])
   if (!isLocal) return null
 
-  const value = availability.data
-  const state = value?.availability ?? 'unknown'
+  const state = availability.isError || !Number.isFinite(expiresAt) || expiresAt <= Math.max(now, Date.now())
+    ? 'unknown' : value?.availability ?? 'unknown'
   const label = t(`availability.${state}`)
-  const repair = state !== 'online' && canRepair
+  const repair = !compact && state !== 'online' && canRepair
 
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-[color:var(--tx3)]">
-      <PresenceBadge ringColor="var(--main)" size={8} state={state} />
-      <span aria-live="polite">{label}</span>
+    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]"
+      data-local-model-state={state} title={label}>
+      {state === 'offline' ? (
+        <span aria-hidden className="block h-2 w-2 rounded-full bg-[color:var(--danger)]" />
+      ) : <PresenceBadge ringWidth={0} size={8} state={state} />}
+      <span aria-live="polite" className={compact ? 'sr-only' : undefined}>{label}</span>
       {repair ? (
         <Link
           className="text-[color:var(--lnk)] hover:underline"

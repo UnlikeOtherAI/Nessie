@@ -31,6 +31,7 @@ import { encodeLocalInferenceFrames, type LocalInferenceStreamFrameType } from '
 import { LocalInferenceFrameDelivery } from './local-inference-frame-delivery.js'
 import { runLocalInferenceGeneration } from './local-inference-generation.js'
 import { localInferenceFailure, type LocalInferenceFailure } from './local-inference-failure.js'
+import type { LocalInferenceBackend } from './local-inference-backend.js'
 
 const CONTROL_POLL_INTERVAL_MS = 250
 
@@ -62,9 +63,12 @@ const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalModel['capa
 
 const publishedModel = (model: ObservedOllamaModel, reportedAt: string): ObservedLocalModel => ({
   capabilities: knownCapabilities(model),
+  ...(model.identitySource ? { identitySource: model.identitySource } : {}),
   manifestDigest: model.manifestDigest,
   name: model.name,
   numCtxCap: model.numCtxCap,
+  ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
+  ...(model.modelRevision ? { modelRevision: model.modelRevision } : {}),
   remoteHost: model.remoteHost,
   remoteModel: model.remoteModel,
   reportedAt,
@@ -92,10 +96,11 @@ const capabilityFor = (
   discoveredAt: now.toISOString(),
   lastVerifiedAt: now.toISOString(),
   ...(model.numCtxCap === null ? {} : { maxInputTokens: model.numCtxCap }),
-  ...(attempt.maxOutputTokens === undefined ? {} : { maxOutputTokens: attempt.maxOutputTokens }),
+  ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
+    : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
   model: attempt.modelName,
   provider: 'local_device',
-  source: 'live' as const,
+  source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
   structuredOutputMode: knownCapabilities(model).includes('json_schema') ? 'native-json' as const : 'text-only' as const,
   supportsChat: true,
   supportsEmbeddings: false,
@@ -147,6 +152,7 @@ export class LocalInferenceHostLoop {
 
   constructor(private readonly dependencies: {
     api: LocalInferenceDaemonApi
+    backend?: LocalInferenceBackend
     coordinator: Pick<LocalInferenceCoordinator, 'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations'>
     fetchImpl?: OllamaFetch
     identity: LocalInferenceHostIdentity
@@ -165,7 +171,9 @@ export class LocalInferenceHostLoop {
   async heartbeat(): Promise<void> {
     await this.syncResource()
     const now = this.now()
-    const inventory = await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
+    const inventory = this.dependencies.backend
+      ? { models: await this.dependencies.backend.observe() }
+      : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
     const heartbeat = {
       inventory: inventory.models.map((model) => publishedModel(model, now.toISOString())),
       paused: this.dependencies.isPaused() || (await this.dependencies.coordinator.control()).paused,
@@ -347,6 +355,7 @@ export class LocalInferenceHostLoop {
     return runLocalInferenceGeneration({
       attempt, capability: () => capabilityFor(attempt, model, this.now()),
       fetchImpl: this.dependencies.fetchImpl, origin: this.dependencies.origin, signal, terminal,
+      stream: this.dependencies.backend?.stream,
       think: attempt.thinking === true && knownCapabilities(model).includes('thinking'),
       publish: async (type: LocalInferenceStreamFrameType, text: string) => {
         for (const data of encodeLocalInferenceFrames(type, text)) {
@@ -413,7 +422,9 @@ export class LocalInferenceHostLoop {
   }
 
   private async selectedModel(attempt: LocalInferenceAttemptRequest): Promise<EligibleModel | undefined> {
-    const inventory = await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
+    const inventory = this.dependencies.backend
+      ? { models: await this.dependencies.backend.observe() }
+      : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
     return inventory.models.find((model) => matchesSelectedModel(model, attempt))
   }
 

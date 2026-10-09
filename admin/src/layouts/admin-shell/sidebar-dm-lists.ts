@@ -191,6 +191,9 @@ export const resolveAgentDms = ({
           id: agent.id,
           agentId: agent.id,
           label: displayAgentName?.(agent) ?? agent.name,
+          ...(agent.provider === 'local/ollama' || agent.localInferenceBindingId ? { localInference: {
+            provider: agent.provider, localInferenceBindingId: agent.localInferenceBindingId,
+          } } : {}),
           ...(agent.systemManaged && agent.systemSlug
             ? { displayIdentity: {
               agentKind: agent.agentKind,
@@ -218,6 +221,10 @@ export const resolveAgentDms = ({
           dmChannelId: channel.id,
           id: globalAgent?.id ?? channel.id,
           agentId: globalAgent?.id ?? null,
+          ...(globalAgent && (globalAgent.provider === 'local/ollama' || globalAgent.localInferenceBindingId)
+            ? { localInference: {
+            provider: globalAgent.provider, localInferenceBindingId: globalAgent.localInferenceBindingId,
+          } } : {}),
           label: globalAgent
             ? displayAgentName?.(globalAgent) ?? globalAgent.name
             : channel.label,

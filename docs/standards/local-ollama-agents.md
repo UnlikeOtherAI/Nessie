@@ -26,6 +26,12 @@ The rules below are the standing implementation contract.
 - Only a person-owned, non-system agent may use a local binding. Ownership,
   policy or key changes fence the binding and every older host epoch.
 
+The executor's owner-configured OpenAI-compatible extension is specified in
+[Executor OpenAI endpoints](../plans/2026-10-09-executor-openai-endpoints.md).
+Its identity is explicitly an owner configuration pin, not an observed Ollama
+weight manifest. The local/ollama provider ID remains the existing signed
+local-device lane identifier; it does not select the executor transport.
+
 ## Selection and consent
 
 - Discovery is read-only, user-initiated and limited to canonical literal

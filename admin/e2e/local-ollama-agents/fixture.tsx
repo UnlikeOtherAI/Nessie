@@ -3,7 +3,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { useState } from 'react'
+import { initializeLocalization } from '../../src/i18n/i18n'
 
+import { ChannelHeader } from '../../src/components/features/channels/ChannelHeader'
+import { SidebarMenu, nothingFolds } from '../../src/components/shared/sidebar-menu'
+import { channelsMenuRows } from '../../src/layouts/admin-shell/channels-menu/rows'
+import { useFixtureMenuInput } from './fixture-menu'
+import type { AgentRecord } from '../../src/lib/api-client'
 import { AgentAvailability } from '../../src/components/features/agents/AgentAvailability'
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
 import { LocalInferenceEnablement } from '../../src/components/features/local-inference/LocalInferenceEnablement'
@@ -60,16 +66,30 @@ const localOption: AgentModelOption = {
   source: 'local',
 }
 
-let statusReads = 0
+const openAiOption: AgentModelOption = {
+  ...localOption,
+  displayName: 'Qwen Flash-Next IQ3_S',
+  localManifestDigest: 'c'.repeat(64),
+  model: 'qwen3.8-flash-next-gsq-rco-iq3_s',
+  providerDisplayName: 'OpenAI API',
+}
+
+const statusReads = new Map<string, number>()
 let teamEnabled = false
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
+let availabilityMode: AvailabilityMode = 'online'
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
 const availability = (agentId: string) => ({
-  availability: agentId === AGENT_ONLINE ? 'online' : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
+  availability: agentId === AGENT_ONLINE
+    ? ['expired', 'short-lived', 'unavailable'].includes(availabilityMode) ? 'online' : availabilityMode
+    : agentId === AGENT_OFFLINE ? 'offline' : 'unknown',
   reason: agentId === AGENT_ONLINE ? 'ready' : agentId === AGENT_OFFLINE ? 'host_offline' : 'authority_unavailable',
   revision: 1,
-  serverTime: '2026-09-20T10:00:00.000Z',
-  validUntil: '2026-09-20T10:01:00.000Z',
+  serverTime: new Date().toISOString(),
+  validUntil: new Date(Date.now() + (availabilityMode === 'expired' ? -1000
+    : availabilityMode === 'short-lived' ? 750 : 60_000)).toISOString(),
 })
 
 const client = {
@@ -77,10 +97,15 @@ const client = {
   get: async (path: string) => {
     calls.push({ method: 'GET', path })
     if (path === '/api/local-inference/hosts') return { hosts, meta: { total: hosts.length } }
-    if (path.includes('/availability')) return availability(path.split('/')[3] ?? '')
+    if (path.includes('/availability')) {
+      if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
+      return availability(path.split('/')[3] ?? '')
+    }
     if (path.includes('/local-inference/bindings/')) {
-      statusReads += 1
-      return { bindingId: 'binding-exact', status: statusReads > 1 ? 'consented_pending_activation' : 'pending' }
+      const reads = (statusReads.get(path) ?? 0) + 1
+      statusReads.set(path, reads)
+      return { bindingId: path.includes('binding-openai') ? 'binding-openai' : 'binding-exact',
+        status: reads > 1 ? 'consented_pending_activation' : 'pending' }
     }
     if (path.startsWith('/api/settings/scoped?')) {
       const params = new URLSearchParams(path.split('?')[1])
@@ -96,7 +121,9 @@ const client = {
   post: async (path: string, body: unknown) => {
     calls.push({ body, method: 'POST', path })
     if (path.endsWith('/local-inference/prepare')) {
-      return { bindingId: 'binding-exact', challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
+      const model = body && typeof body === 'object' && 'modelName' in body ? body.modelName : null
+      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact',
+        challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
     if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
@@ -129,8 +156,8 @@ const Designer = () => {
         loading={false}
         model={selected.model}
         onLocalBindingChange={setBindingId}
-        onSelect={setSelected}
-        options={[localOption]}
+        onSelect={(option) => { setBindingId(null); setSelected(option) }}
+        options={[localOption, openAiOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
@@ -156,6 +183,39 @@ const Presence = () => (
   </section>
 )
 
+
+const localAgent = {
+  id: AGENT_ONLINE, name: 'Maxis', role: 'assistant', provider: 'local/ollama',
+  localInferenceBindingId: 'binding-online', channelIds: ['local-chat'],
+} as AgentRecord
+
+const AvailabilitySurfaces = () => {
+  const rows = channelsMenuRows(useFixtureMenuInput())
+  const row = rows.agentDmRow({
+    id: localAgent.id, agentId: localAgent.id, dmChannelId: 'local-chat', label: 'Maxis',
+    localInference: localAgent,
+  })
+  return <section className="grid gap-3" data-testid="availability-surfaces">
+    <div data-testid="local-chat-header"><ChannelHeader
+      activeCall={false} activeChannel={null} boundAgents={[localAgent]} chatToolAgents={[localAgent]}
+      callEligible={false} callMeetingUri={null} callStarting={false} channelUsers={[]}
+      hideConversations conversation={{ eyebrow: 'Local conversation', title: 'Maxis' }} conversationRename={null}
+      externalAgentIdentity={null} isExternalAgentConversation={false} isPersonalAssistantConversation={false}
+      personalAssistantPresenceCount={0} joinPending={false} onCallButton={() => undefined}
+      onJoin={() => undefined} onOpenChatTool={() => undefined} onOpenDetails={() => undefined}
+      onOpenMembers={() => undefined} onToggleSearch={() => undefined} searchOpen={false} titleFavorite={null}
+      voiceCallActive={false} voiceCallSupported={false}
+    /></div>
+    <div className="w-72" data-testid="local-channels-menu"><SidebarMenu expansion={nothingFolds}
+      model={{ frame: 'aside', id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
+    /></div>
+    <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable'] as const)
+      .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
+        onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>
+        Set model {mode}</button>)}</div>
+  </section>
+}
+
 const Fixture = () => (
   <main className="mx-auto grid max-w-4xl gap-5 p-5 text-[color:var(--tx)]">
     <header>
@@ -172,6 +232,7 @@ const Fixture = () => (
     </section>
     <Designer />
     <Presence />
+    <AvailabilitySurfaces />
     <section className="grid gap-5 rounded-xl border border-[color:var(--sep)] p-4" data-testid="policy">
       <h2 className="text-lg font-semibold">Models · Local Ollama policy</h2>
       <LocalInferenceEnablement scope="team" teamId="team-design" />
@@ -180,8 +241,10 @@ const Fixture = () => (
   </main>
 )
 
+await initializeLocalization()
+
 createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+  <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={client}>
       <MemoryRouter><Fixture /></MemoryRouter>
     </ApiClientProvider>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { AgentAvailability } from '../agents/AgentAvailability'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import { isGlobalAgentChannel } from '../../../facades/personal-assistant/channel-kinds'
 import type { AgentRecord, ChannelRecord, UserRecord } from '../../../lib/api-client'
@@ -112,6 +113,7 @@ export const ChannelHeader = ({
       ? externalAgentIdentity?.name ?? activeChannel?.label ?? t('header.channels')
       : activeChannel?.label ?? t('header.channels')
   const title = conversation?.title ?? roomTitle
+  const conversationAgent = chatToolAgents.length === 1 ? chatToolAgents[0] : null
   const { canOpenDetails, shouldJoin } = channelRoomControls({
     activeChannel,
     isPersonalAssistantConversation,
@@ -248,6 +250,11 @@ export const ChannelHeader = ({
               : undefined
       }
       title={title}
+      titleAside={conversationAgent && (conversationAgent.provider === 'local/ollama'
+        || conversationAgent.localInferenceBindingId) ? <AgentAvailability
+        agentId={conversationAgent.id} canRepair={false} compact
+        localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}
+      /> : undefined}
     />
   )
 }
