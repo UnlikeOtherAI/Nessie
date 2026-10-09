@@ -46,6 +46,7 @@ export type DelegateRunner = (
 export type DelegateExecuteContext = {
   workerContext?: IsolatedWorkerContext
   contextWindowTokens?: number | null
+  outputReserveTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: (
     name: string, args: Record<string, unknown>,
@@ -271,6 +272,7 @@ export const runDelegate = async (
     initialMessages: buildInitialMessages(task, hint),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
+      outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
     runInference: async (messages, captured, _options, snapshot) => {

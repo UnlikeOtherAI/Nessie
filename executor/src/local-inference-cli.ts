@@ -1,7 +1,9 @@
+import { runLocalOpenAiCli } from './openai-local-cli.js'
 import { LocalInferenceCoordinator } from './local-inference-coordinator.js'
 
 /** Host-local controls; they contain neither pairing credentials nor model data. */
 export const runLocalInferenceCli = async (args: string[]): Promise<boolean> => {
+  if (await runLocalOpenAiCli(args)) return true
   if (args[0] !== 'local-inference') return false
   const action = args[1]
   if (!['status', 'pause', 'resume', 'confirm-stopped'].includes(action ?? '')

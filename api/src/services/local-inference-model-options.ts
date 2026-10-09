@@ -46,7 +46,7 @@ export const listLocalInferenceModelOptions = async (
           localManifestDigest: model.manifestDigest,
           model: model.name,
           provider: 'local/ollama',
-          providerDisplayName: 'Local Ollama',
+          providerDisplayName: model.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama',
           source: 'local' as const,
         }]
         : []

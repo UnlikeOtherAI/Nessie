@@ -367,6 +367,12 @@ export const createRunInference = (
     args[0] = await protectedContext.admitProviderContext?.(args[0]) ?? args[0]
     await protectedContext.assertContextSources?.()
     args[6]?.throwIfAborted()
+    if (options.local) {
+      args[5] = resolveStageOutputTokens({
+        capabilityMaxOutputTokens: options.local.binding.maxOutputTokens,
+        requiresProviderOutputLimit: true, requestedMaxOutputTokens: args[5],
+      })
+    }
     if (!options.local) {
       const selected = buildDirectRoute(args[2], runtimeModelConfig).stages[0]!
       args[9] = await resolveRunOutputCapacity(deps.prisma, { modelConfig: runtimeModelConfig,

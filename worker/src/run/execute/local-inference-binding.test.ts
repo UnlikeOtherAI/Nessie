@@ -27,6 +27,7 @@ test('local admission pins one exact binding before provider selection', async (
   await persistRunLocalInferenceBinding(prisma as never, { binding, runId: 'run-id' })
 
   assert.deepEqual(updates[0]?.data, {
+    modelContextWindowTokens: 8192,
     localInferenceBindingId: 'binding-id',
     localInferenceBindingRevision: 3,
     localInferenceHostEpoch: 7,

@@ -1,0 +1,176 @@
+import type { ProviderMessage, ProviderToolCall } from '@nessie/schemas'
+import type { LocalInferenceStreamInput } from './local-inference-backend.js'
+import type { OllamaChatEvent } from './ollama-chat.js'
+import { LocalOpenAiError, type LocalOpenAiConfig } from './openai-local-config.js'
+import { localOpenAiFetch, localOpenAiHeaders, type LocalOpenAiFetch } from './openai-local-observed.js'
+
+const MAX_FRAME_BYTES = 64 * 1024
+const MAX_TOOL_BYTES = 16 * 1024
+const invalid = (): never => { throw new LocalOpenAiError('endpoint_protocol_error') }
+const record = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+
+const textContent = (message: ProviderMessage): string | null => {
+  if (message.content === null || typeof message.content === 'string') return message.content
+  return message.content.map((part) => {
+    if (part.type !== 'text') throw new LocalOpenAiError('unsupported_capability')
+    return part.text
+  }).join('')
+}
+
+export const messageForLocalOpenAi = (message: ProviderMessage): Record<string, unknown> => ({
+  role: message.role, content: textContent(message),
+  ...(message.role === 'tool' ? { tool_call_id: message.toolCallId } : {}),
+  ...(message.role === 'assistant' && message.reasoning ? { reasoning_content: message.reasoning } : {}),
+  ...(message.role === 'assistant' && message.toolCalls ? { tool_calls: message.toolCalls.map((call) => ({
+    id: call.toolCallId, type: 'function',
+    function: { name: call.toolName, arguments: JSON.stringify(call.arguments) },
+  })) } : {}),
+})
+
+const sseData = async function* (response: Response): AsyncGenerator<string> {
+  if (!response.body) return invalid()
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  let pending = ''
+  let data: string[] = []
+  const lineData = (line: string): string | undefined => {
+    if (line === '') {
+      if (!data.length) return undefined
+      const value = data.join('\n')
+      data = []
+      return value
+    }
+    if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''))
+    if (Buffer.byteLength(data.join('\n'), 'utf8') > MAX_FRAME_BYTES) return invalid()
+    return undefined
+  }
+  try {
+    for (;;) {
+      const next = await reader.read()
+      if (next.done) break
+      pending += decoder.decode(next.value, { stream: true })
+      for (;;) {
+        const index = pending.indexOf('\n')
+        if (index < 0) break
+        const line = pending.slice(0, index).replace(/\r$/, '')
+        pending = pending.slice(index + 1)
+        if (Buffer.byteLength(line, 'utf8') > MAX_FRAME_BYTES) return invalid()
+        const value = lineData(line)
+        if (value !== undefined) yield value
+      }
+      if (Buffer.byteLength(pending, 'utf8') > MAX_FRAME_BYTES) return invalid()
+    }
+    pending += decoder.decode()
+    if (pending || data.length) return invalid()
+  } finally { reader.releaseLock() }
+}
+
+type ToolParts = { arguments: string; name: string }
+const toolDelta = (value: unknown, parts: Map<number, ToolParts>): void => {
+  if (!Array.isArray(value) || value.length > 128) return invalid()
+  for (const item of value) {
+    if (!record(item) || !Number.isSafeInteger(item.index) || Number(item.index) < 0
+      || Number(item.index) >= 128 || !record(item.function)) return invalid()
+    const part = parts.get(Number(item.index)) ?? { arguments: '', name: '' }
+    for (const key of ['name', 'arguments'] as const) {
+      const delta = item.function[key]
+      if (delta !== undefined && typeof delta !== 'string') return invalid()
+      part[key] += delta ?? ''
+    }
+    if (part.name.length > 200 || Buffer.byteLength(part.arguments, 'utf8') > MAX_TOOL_BYTES) return invalid()
+    parts.set(Number(item.index), part)
+  }
+}
+
+const toolsFrom = (parts: Map<number, ToolParts>, input: LocalInferenceStreamInput): ProviderToolCall[] => {
+  const allowed = new Set(input.attempt.tools.map((tool) => tool.toolName))
+  return [...parts].sort(([a], [b]) => a - b).map(([index, part]) => {
+    if (!allowed.has(part.name)) return invalid()
+    let args: unknown
+    try { args = JSON.parse(part.arguments) as unknown } catch { return invalid() }
+    if (!record(args)) return invalid()
+    return { toolCallId: `${input.attempt.invocationId}:openai-${index + 1}`,
+      toolName: part.name, arguments: args }
+  })
+}
+
+const tokenCount = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+
+/** Bounded SSE, exact model, ordinary tool-message round trips and natural-terminal proof. */
+export const streamLocalOpenAiChat = async function* (
+  input: LocalInferenceStreamInput & { config: LocalOpenAiConfig; fetchImpl?: LocalOpenAiFetch },
+): AsyncGenerator<OllamaChatEvent> {
+  let response: Response
+  try {
+    response = await (input.fetchImpl ?? localOpenAiFetch)(`${input.config.baseUrl}/chat/completions`, {
+      method: 'POST', headers: localOpenAiHeaders(input.config), signal: input.signal, redirect: 'error',
+      body: JSON.stringify({
+        model: input.attempt.modelName, messages: input.attempt.messages.map(messageForLocalOpenAi),
+        stream: true, stream_options: { include_usage: true },
+        ...(input.attempt.maxOutputTokens === undefined ? {} : { max_tokens: input.attempt.maxOutputTokens }),
+        ...(input.attempt.tools.length ? { tools: input.attempt.tools.map((tool) => ({
+          type: 'function', function: {
+            name: tool.toolName, description: tool.description, parameters: tool.inputSchema,
+          },
+        })) } : {}),
+      }),
+    })
+  } catch (error) {
+    if (error instanceof LocalOpenAiError) throw error
+    throw new LocalOpenAiError(input.signal.aborted ? 'cancelled' : 'endpoint_unavailable')
+  }
+  if (!response.ok) throw new LocalOpenAiError('endpoint_unavailable')
+  const parts = new Map<number, ToolParts>()
+  let finish: OllamaChatEvent['finishReason']
+  let inputTokens: number | undefined
+  let outputTokens: number | undefined
+  let done = false
+  try {
+    for await (const frame of sseData(response)) {
+      if (done) return invalid()
+      if (frame === '[DONE]') {
+        if (!finish) return invalid()
+        const calls = toolsFrom(parts, input)
+        if (calls.length && finish !== 'tool-call' || finish === 'tool-call' && !calls.length) return invalid()
+        done = true
+        yield { done: true, finishReason: finish, inputTokens, outputTokens,
+          ...(calls.length ? { toolCalls: calls } : {}) }
+        continue
+      }
+      let body: unknown
+      try { body = JSON.parse(frame) as unknown } catch { return invalid() }
+      if (!record(body) || body.error || body.model !== undefined && body.model !== input.attempt.modelName) {
+        return invalid()
+      }
+      if (record(body.usage)) {
+        inputTokens = tokenCount(body.usage.prompt_tokens)
+        outputTokens = tokenCount(body.usage.completion_tokens)
+      }
+      if (!Array.isArray(body.choices) || body.choices.length > 1) return invalid()
+      if (!body.choices.length) continue
+      const choice: unknown = body.choices[0]
+      if (!record(choice) || finish || choice.index !== undefined && choice.index !== 0) return invalid()
+      const delta = choice.delta
+      if (delta !== undefined && !record(delta)) return invalid()
+      if (record(delta)) {
+        const text = delta.content
+        const thinking = delta.reasoning_content ?? delta.reasoning
+        if (text !== undefined && text !== null && typeof text !== 'string'
+          || thinking !== undefined && thinking !== null && typeof thinking !== 'string') return invalid()
+        if (delta.tool_calls !== undefined) toolDelta(delta.tool_calls, parts)
+        if (typeof text === 'string' && text) yield { done: false, text }
+        if (input.think && typeof thinking === 'string' && thinking) yield { done: false, thinking }
+      }
+      if (choice.finish_reason !== undefined && choice.finish_reason !== null) {
+        finish = choice.finish_reason === 'tool_calls' ? 'tool-call'
+          : choice.finish_reason === 'length' ? 'length' : choice.finish_reason === 'stop' ? 'stop' : 'other'
+      }
+    }
+    if (!done) return invalid()
+  } catch (error) {
+    if (error instanceof LocalOpenAiError) throw error
+    throw new LocalOpenAiError(input.signal.aborted ? 'cancelled' : 'endpoint_protocol_error')
+  }
+}

@@ -197,13 +197,16 @@ export const prepareLocalInferenceBinding = async (
         capabilitySnapshot: {
           capabilities: model.capabilities,
           reportedAt: model.reportedAt,
+          ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
+          ...(model.identitySource ? { identitySource: model.identitySource, modelRevision: model.modelRevision } : {}),
         },
         hostAuthorizationRevision: host.authorizationRevision,
         hostConnectionEpoch: host.connectionEpoch,
         hostId: host.id,
         manifestDigest: model.manifestDigest,
         modelName: model.name,
-        numCtx: Math.min(8_192, model.numCtxCap ?? 8_192),
+        numCtx: model.identitySource === 'owner_configuration'
+          ? model.numCtxCap ?? 8_192 : Math.min(8_192, model.numCtxCap ?? 8_192),
         organizationId: input.organizationId,
         preparedEditorTokenVersion: editor.tokenVersion,
         preparedEditorUoaSubject: input.editorUoaIdentity?.subject ?? null,

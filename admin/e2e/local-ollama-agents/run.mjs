@@ -30,7 +30,7 @@ try {
   const connections = page.getByTestId('connections')
   for (const expected of [
     'this browser never scans your device',
-    'Open paired computers',
+    'Open paired executors',
     'Online — ready for a selected local model.',
     'Offline — start Nessie Desktop or its executor on this computer.',
     'Unknown — Nessie cannot currently verify this connection.',
@@ -41,7 +41,7 @@ try {
 
   // Executor detail reuses the same host controls, scoped to its one executor.
   const executor = page.getByTestId('executor-detail')
-  await executor.getByText('Paired computer · offline', { exact: true }).waitFor()
+  await executor.getByText('Paired executor  ·  Offline', { exact: true }).waitFor()
   await executor.getByRole('button', { name: 'Pause local models', exact: true }).click()
   const callsAfterPause = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(callsAfterPause.some((call) => call.path.endsWith('/hosts/00000000-0000-4000-8000-0000000000e1/pause')))
@@ -66,6 +66,24 @@ try {
   assert.equal(await save.isDisabled(), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-gated.png') })
 
+  // Generic OpenAI-compatible models use the same exact-host consent doorway.
+  // Selecting another manifest cannot reuse the previous model's approval.
+  await designer.getByRole('combobox').fill('Qwen')
+  await page.getByRole('option', { name: /Qwen Flash-Next IQ3_S/ }).click()
+  assert.equal(await save.isDisabled(), true)
+  await designer.getByRole('button', { name: 'Approve local model', exact: true }).click()
+  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).waitFor()
+  assert.equal(await save.isDisabled(), true)
+  const openAiCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  assert.deepEqual(openAiCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'c'.repeat(64),
+    modelName: 'qwen3.8-flash-next-gsq-rco-iq3_s',
+  })
+  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).click()
+  await designer.getByText('This computer approved the selected local model. Save the agent to activate it.').waitFor()
+  assert.equal(await save.isDisabled(), false)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-gated.png') })
+
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()
@@ -73,15 +91,46 @@ try {
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 
+  // The real chat header and Channels menu share authoritative model readiness.
+  // Cached green cannot survive authority failure or the server's expiry.
+  const surfaces = page.getByTestId('availability-surfaces')
+  const markers = surfaces.locator('[data-local-model-state]:visible')
+  const assertMarkers = async (state) => {
+    await page.waitForFunction(({ state }) => {
+      const dots = [...document.querySelectorAll('[data-testid="availability-surfaces"] [data-local-model-state]')]
+        .filter(dot => dot.getBoundingClientRect().width > 0)
+      return dots.length === 2 && dots.every(dot => dot.getAttribute('data-local-model-state') === state)
+    }, { state })
+    assert.equal(await markers.count(), 2)
+  }
+  await assertMarkers('online')
+  await surfaces.getByRole('heading', { name: 'Maxis', exact: true }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-online-header-and-menu.png') })
+  await surfaces.getByRole('button', { name: 'Set model offline', exact: true }).click()
+  await assertMarkers('offline')
+  const redColors = await markers.locator('span[aria-hidden]').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
+  assert.equal(new Set(redColors).size, 1)
+  assert.notEqual(redColors[0], 'rgba(0, 0, 0, 0)')
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-offline-header-and-menu.png') })
+  for (const mode of ['unknown', 'expired', 'unavailable']) {
+    await surfaces.getByRole('button', { name: `Set model ${mode}`, exact: true }).click()
+    await assertMarkers('unknown')
+  }
+  await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
+  await assertMarkers('online')
+  await assertMarkers('unknown')
+  await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
+  await assertMarkers('online')
+
   // An administrator may enable the team, while the more specific user view
   // correctly names the inherited lock and has no writable raw-key control.
   const policy = page.getByTestId('policy')
-  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch')
+  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch', { name: /^(Enable|Disable) local Ollama for this team$/ })
   await teamSwitch.click()
   assert.equal(await teamSwitch.getAttribute('aria-checked'), 'true')
   const writes = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(writes.some((call) => call.method === 'PUT' && call.path.endsWith('/inference.localAgents.enabled')))
-  await policy.getByText('This has been set at the team level and cannot be changed here.').waitFor()
+  await policy.getByText('This is set at the team level and cannot be changed here.').waitFor()
   assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').isDisabled(), true)
   assert.equal(await policy.getByText(/raw key|host inventory|team offer/i).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-policy-and-user-lock.png') })
@@ -89,8 +138,9 @@ try {
   // Narrow rendering must preserve the browser's honest doorway and keyboard
   // reachability instead of hiding the repair beneath horizontal overflow.
   await page.setViewportSize({ height: 844, width: 390 })
-  await page.getByRole('link', { name: 'Open paired computers', exact: true }).focus()
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired computers')
+  await assertMarkers('online')
+  await page.getByRole('link', { name: 'Open paired executors', exact: true }).focus()
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired executors')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
   assert.deepEqual(errors, [], errors.join(' | '))
   await context.close()

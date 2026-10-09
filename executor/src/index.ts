@@ -175,6 +175,7 @@ const usage = (): never => {
     + '       nessie-executor coding-session-host --config <absolute-owner-only-file> --session <uuid>\n'
     + '       nessie-executor serve-direct-local-inference --config-stdin\n'
     + '       nessie-executor local-inference-consent-display --config-stdin\n'
+    + '       nessie-executor local-inference endpoint configure|status|remove --state-dir <path> [--config-stdin]\n'
     + '       nessie-executor local-inference-confirm --state-dir <owner-only-path> --challenge <uuid> --binding <uuid>\n'
     + '       nessie-executor describe --state-dir <owner-only-path>\n'
     + '       nessie-executor deeptest-source --source-grant-file <absolute-owner-only-file>\n'

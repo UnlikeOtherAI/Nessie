@@ -121,6 +121,7 @@ export const runExecutionAgentLoop = async (
   const contextPlan = buildContextPlan({
     model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
+    outputReserveTokens: context.run.modelMaxOutputTokens,
     toolSchemaTokens: catalog.snapshot().schemaTokens,
   })
 
@@ -248,6 +249,7 @@ export const runExecutionAgentLoop = async (
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
+    outputReserveTokens: context.run.modelMaxOutputTokens,
     authorize: authorizeSubAgentTool,
     builtin: builtinToolExecutor,
     channelId: context.channel.id,
@@ -422,6 +424,7 @@ export const runExecutionAgentLoop = async (
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       contextWindowTokens: context.run.modelContextWindowTokens,
+      outputReserveTokens: context.run.modelMaxOutputTokens,
     }),
     getToolSnapshot: () => catalog.snapshot(),
     getLocalProgramSources: () => [...localPrograms.sources],
@@ -439,6 +442,7 @@ export const runExecutionAgentLoop = async (
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
         contextWindowTokens: context.run.modelContextWindowTokens,
+        outputReserveTokens: context.run.modelMaxOutputTokens,
           toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         messages,
