@@ -270,3 +270,7 @@ test('no-ops when there are no recipients or no subscriptions', async () => {
   assert.deepEqual(b, { sent: 0, failed: 0, pruned: 0 })
   assert.equal(calls.length, 0)
 })
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
