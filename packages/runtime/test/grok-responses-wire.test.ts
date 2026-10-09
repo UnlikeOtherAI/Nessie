@@ -1,3 +1,4 @@
+import { usePinnedHttpFixture } from './pinned-http-fixture.js'
 import assert from 'node:assert/strict'
 import dns from 'node:dns/promises'
 import { syncBuiltinESMExports } from 'node:module'
@@ -6,6 +7,7 @@ import { createConnectorRegistry } from '../src/inference/connectors/registry.js
 import type { ProviderStreamEvent } from '../src/inference/types.js'
 
 test('Grok streams Responses reasoning and text and replays tool results with its own bearer', async (t) => {
+  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
   t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
   syncBuiltinESMExports()
   const connector = createConnectorRegistry().getConfigured({
@@ -57,6 +59,7 @@ test('Grok streams Responses reasoning and text and replays tool results with it
 })
 
 test('Grok entitlement refusal stays a personal-provider failure', async (t) => {
+  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
   t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
   syncBuiltinESMExports()
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({
