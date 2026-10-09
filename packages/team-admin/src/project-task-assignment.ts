@@ -11,6 +11,7 @@ import { lockTicketForWork } from './ticket-work-lock.js'
 import { applyTicketWorkAssignment } from './ticket-work-teardown.js'
 import { resolveOutboundAssignee, type BoardSourceWriteBack, type BoardSourceWriteBackError } from './board-source-writeback.js'
 import { externalTenantKeyFor } from './board-source-identity.js'
+import { handProviderIssueToWorkerOwner } from './ticket-worker-source-owner.js'
 
 export type AssignableProjectTaskUser = { id: string; displayName: string }
 
@@ -68,20 +69,22 @@ export const assignProjectTask = async (
 ): Promise<ProjectTaskRecord | ProjectTaskAssignError | BoardSourceWriteBackError> => {
   const teamId = input.actorContext.tenant.teamId
   if (!teamId || input.actorContext.tenant.organizationId !== input.organizationId) return { error: 'NOT_FOUND' }
-  const existing = await prisma.task.findFirst({
+  const readTask = () => prisma.task.findFirst({
     where: { id: input.taskId, organizationId: input.organizationId, AND: [taskInTeamWhere(teamId)] },
     select: { id: true, status: true, assigneeAgentId: true, assigneeUserId: true, projectId: true, archivedAt: true },
   })
-  if (!existing || existing.archivedAt) return { error: 'NOT_FOUND' }
-  const agentId = input.assigneeAgentId ?? null
-  let userId = agentId ? null : input.assigneeUserId ?? null
-  const link = await prisma.taskExternalLink.findUnique({
+  const readLink = () => prisma.taskExternalLink.findUnique({
     where: { taskId: input.taskId },
     include: { source: { select: {
-      provider: true, organizationId: true, container: true,
+      provider: true, organizationId: true, container: true, writeMode: true,
       connection: { select: { externalTenantId: true } },
     } } },
   })
+  let existing = await readTask()
+  if (!existing || existing.archivedAt) return { error: 'NOT_FOUND' }
+  const agentId = input.assigneeAgentId ?? null
+  let userId = agentId ? null : input.assigneeUserId ?? null
+  let link = await readLink()
   const clearLocalWorker = Boolean(link?.localAgentAssignment && !agentId && !userId)
   let nextAgentId = agentId
   if (userId && !(await isOrganizationMember(prisma, input.organizationId, userId))) {
@@ -95,9 +98,28 @@ export const assignProjectTask = async (
     return task ? mapProjectTaskWithCount(prisma, task) : { error: 'NOT_FOUND' }
   }
   let assigned = Boolean(userId || nextAgentId)
+  const writeBackActor = {
+    actorId: input.actorContext.actor.actorType === 'user' ? input.actorContext.actor.actorId : null,
+    actorContext: input.actorContext, agentId: input.agentId, unattended: input.unattended, origin: input.origin,
+  }
 
-  // Agent work belongs to Nessie. Only a human assignment changes the
-  // provider's assignee; clearing local work restores its current projection.
+  // Agent work belongs to Nessie, and the provider names the person who answers
+  // for it: a human assignee, or a private worker's owner. Clearing local work
+  // restores the provider's current projection.
+  if (writeBack && link && agentId) {
+    const handed = await handProviderIssueToWorkerOwner(prisma, {
+      taskId: input.taskId, organizationId: input.organizationId, agentId,
+      remoteAssigneeExternalId: link.remoteAssigneeExternalId, source: link.source, actor: writeBackActor,
+    }, writeBack)
+    if (handed && 'error' in handed) return handed
+    // The provider's echo may have re-projected the ticket; the guarded write
+    // below compares against what it left.
+    if (handed) {
+      existing = await readTask()
+      link = await readLink()
+      if (!existing || existing.archivedAt || !link) return { error: 'NOT_FOUND' }
+    }
+  }
   if (writeBack && link && !agentId && !clearLocalWorker) {
     const person = userId
       ? await prisma.user.findUnique({ where: { id: userId }, select: { displayName: true } })
@@ -114,8 +136,7 @@ export const assignProjectTask = async (
     const outcome = await writeBack.apply({
       taskId: input.taskId,
       change: { assigneeExternalUserId: external },
-      actor: { actorId: input.actorContext.actor.actorType === 'user' ? input.actorContext.actor.actorId : null,
-        actorContext: input.actorContext, agentId: input.agentId, unattended: input.unattended, origin: input.origin },
+      actor: writeBackActor,
     })
     if (outcome && 'error' in outcome) return outcome
   }
