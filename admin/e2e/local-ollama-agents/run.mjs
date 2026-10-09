@@ -100,7 +100,7 @@ try {
   const writes = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(writes.some((call) => call.method === 'PUT' && call.path.endsWith('/inference.localAgents.enabled')))
   await policy.getByText('This is set at the team level and cannot be changed here.').waitFor()
-  assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').count(), 0)
+  assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').isDisabled(), true)
   assert.equal(await policy.getByText(/raw key|host inventory|team offer/i).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-policy-and-user-lock.png') })
 
