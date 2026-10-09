@@ -235,6 +235,13 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 
 ## Verification
 
+- **UI tests must never run in CI.** This includes React component-rendering
+  tests (`@nessie/admin test:ui`), Playwright/browser suites (`test:e2e:*`),
+  and native UI automation. Keep them out of GitHub Actions and any scripts
+  CI invokes. The admin's ordinary `test` command must remain unit-only;
+  run relevant UI suites locally and headless when verifying UI changes.
+  See [the testing standard](docs/standards/testing.md).
+
 - Maintain the [agent capability evaluation guide](docs/testing/agent-capability-evaluation-guide.md) as functionality changes; execute selected sections or the whole guide only on request, never as a mandatory release checklist.
 
 - SMS Admin mock review and Twilio field/flow evidence follow [the provider contract](docs/testing/clients-sms-provider-contract.md) and [journey evaluation](docs/testing/clients-sms-ui-evaluation.md); `dev:sms-review` uses the worktree's normal port resolver and no live provider calls.
