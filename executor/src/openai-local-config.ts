@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { lstat, readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
 import { canonicalExecutorJson } from '@nessie/schemas'
@@ -82,8 +82,9 @@ export const readLocalOpenAiConfig = async (stateDir: string): Promise<LocalOpen
   if (!isAbsolute(stateDir)) return invalid()
   await assertOwnerOnlyStatePath(stateDir, 'directory')
   const path = join(stateDir, OPENAI_ENDPOINT_FILE)
-  try { await assertOwnerOnlyStatePath(path, 'file') }
+  try { await lstat(path) }
   catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; throw error }
+  await assertOwnerOnlyStatePath(path, 'file')
   const bytes = await readFile(path)
   if (bytes.length > 64 * 1024) return invalid()
   try { return parseLocalOpenAiConfig(JSON.parse(bytes.toString('utf8')) as unknown) }
