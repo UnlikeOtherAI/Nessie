@@ -54,7 +54,7 @@ export const observeLocalOpenAiModels = async (
   }))
   return config.models.filter((model) => ids.has(model.id)).map((model) => ({
     name: model.id, manifestDigest: localOpenAiManifestDigest(config, model),
-    identitySource: 'owner_configuration',
+    identitySource: 'owner_configuration', modelRevision: model.revision,
     capabilities: ['completion', ...(model.tools ? ['tools'] : []), ...(model.thinking ? ['thinking'] : [])],
     numCtxCap: model.contextLength, maxOutputTokens: model.maxOutputTokens, remoteHost: null, remoteModel: null, sizeBytes: null,
   }))

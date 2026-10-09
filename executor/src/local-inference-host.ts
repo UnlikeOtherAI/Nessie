@@ -68,6 +68,7 @@ const publishedModel = (model: ObservedOllamaModel, reportedAt: string): Observe
   name: model.name,
   numCtxCap: model.numCtxCap,
   ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
+  ...(model.modelRevision ? { modelRevision: model.modelRevision } : {}),
   remoteHost: model.remoteHost,
   remoteModel: model.remoteModel,
   reportedAt,

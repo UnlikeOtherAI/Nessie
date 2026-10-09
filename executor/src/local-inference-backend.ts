@@ -9,6 +9,7 @@ export type ObservedInferenceModel = {
   name: string
   numCtxCap: number | null
   maxOutputTokens?: number
+  modelRevision?: string
   remoteHost: string | null
   remoteModel: string | null
   sizeBytes: number | null
