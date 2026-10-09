@@ -1,7 +1,8 @@
-import { initializeRootBudget } from '@nessie/team-admin'
+import { assertPhysicalRunResumeSettled, initializeRootBudget } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveRunJobBudget } from '../run-budget.js'
 import { ContextDurabilityError } from './context-state-store.js'
+import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Admit the existing physical run envelope once, before any setup inference or tool. */
@@ -10,6 +11,9 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
   const root = await deps.prisma.run.findUniqueOrThrow({ where: { id: rootRunId }, select: { goalBudgetState: true } })
   if (root.goalBudgetState) {
+    await assertPhysicalRunResumeSettled(deps.prisma, { rootRunId, runId: context.run.id,
+      includeAnonymous: priorStatus !== 'pending' || rootRunId === context.run.id,
+    }).catch(rethrowRootBudgetAdmission)
     context.run.goalBudgetRootRunId = rootRunId
     return
   }

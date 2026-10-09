@@ -867,3 +867,10 @@ same human/degrade rules, not a new hard per-run ceiling or an exact spend promi
 The JSON schema change applies to new accounting states. Older workers cannot
 interpret omitted dimensions/unbounded reservation flags and fail closed;
 promotion must use the updated worker before admitting new uncapped work.
+
+Physical-run takeover is fenced independently of technical caps: its unfinished
+inference or tool receipt must settle before the successor resumes. Inference
+uses the existing opaque reservation identity to record its physical run, like
+tool reservations; no additional budget JSON field is required. Unrelated
+children may still run concurrently. A legacy anonymous inference hold remains
+conservative at takeover and settles under its original identity.
