@@ -28,6 +28,7 @@ export type SidebarAgentDm = {
   id: string
   agentId: string | null
   label: string
+  localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
   displayIdentity?: Pick<AgentRecord, 'agentKind' | 'systemManaged' | 'systemSlug'>
 }
 export type SidebarGroupDm = {
