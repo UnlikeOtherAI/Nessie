@@ -3,6 +3,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
+import type { SmsFinalQuote } from './sms-provider-pricing.js'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export class SmsDomainError extends Error {
   constructor(readonly code: string, readonly status = 409) {
@@ -17,11 +19,32 @@ export type SmsActor = {
   authorizeAdministration: () => Promise<'allowed' | 'forbidden' | 'unavailable'>
   /** Resolve the target from the authoritative organisation hierarchy. */
   authorizeTargetTeam: (teamId: string) => Promise<boolean>
+  /** Signed requesting session. Never reconstructed from a stored identity link. */
+  billing?: () => Promise<SmsNumberBilling>
+}
+export type SmsNumberPayment = {
+  resource_id: string; phone_number: string; acquisition_authorized: boolean
+  state: 'payment_required' | 'payment_pending' | 'paid' | 'active' | 'ending' | 'ended'
+    | 'recovery_required' | 'refund_required'
+  checkout_url: string | null
+  paymentQuote?: SmsFinalQuote
+}
+export type SmsNumberBilling = {
+  authority: SmsQuoteAuthority
+  beginNumber: (resourceId: string, quoteId: string, phoneNumber: string) => Promise<SmsNumberPayment>
+  numberStatus: (resourceId: string) => Promise<SmsNumberPayment>
 }
 export type SmsDomainDeps = {
   prisma: PrismaClient
   provider: SmsProviderContext
   quoteAuthority: SmsQuoteAuthority | null
+  attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
+  endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
+  cancelNumberPayment?: (resourceId: string) => Promise<{
+    state: 'ending' | 'ended' | 'refund_required' | 'recovery_required'
+  }>
+  /** Per-request dependency injection seam; production uses the signed API billing client. */
+  billingForActor?: (actor: AuthorizedActionContext) => Promise<SmsNumberBilling>
   publicInboundUrl: string
   publicStatusUrl: string
   publicRegulatoryUrl: string

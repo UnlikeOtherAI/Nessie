@@ -3,6 +3,7 @@ import { advanceCommsEndpointFences } from './comms-reply-admission.js'
 import { removeCommsEndpointAgents } from './comms-endpoint-agents.js'
 import { SmsDomainError, lockSmsNumber, ownSmsNumber, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { retireSmsPrepaidAuthority } from './sms-prepaid-retirement.js'
 
 /** The old Clients endpoint stays in its old team, including every queued intake receipt. */
 export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, input: {
@@ -46,6 +47,8 @@ export const allocateSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, in
 export const retireSmsAllocation = async (tx: Prisma.TransactionClient,
   allocation: { id: string; endpointId: string }, _actorUserId: string): Promise<void> => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${allocation.endpointId}))`
+  const owned = await tx.smsAllocation.findUniqueOrThrow({ where: { id: allocation.id }, select: { numberId: true } })
+  await retireSmsPrepaidAuthority(tx, owned.numberId, allocation.id, true)
   await advanceCommsEndpointFences(tx, allocation.endpointId)
   const endpoint = await tx.commsEndpoint.findUniqueOrThrow({
     where: { id: allocation.endpointId }, select: { roomChannelId: true },

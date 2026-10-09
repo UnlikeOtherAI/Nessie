@@ -3,12 +3,14 @@ import type { CommsSmsReplyDeps, CommsSmsReplyInput } from './comms-sms-reply.js
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { smsReadNumberRouting } from './sms-provider-numbers.js'
 import { smsReadServiceMembership, smsReadMessagingService } from './sms-provider-messaging.js'
+import { smsDestinationCountry } from './sms-provider-lookup.js'
 
 /** Provider/legal readiness and monetary admission are fresh and independent of a cached active flag. */
 export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsReplyInput): CommsSmsReplyDeps => ({
   provider: runtime.provider, publicStatusUrl: runtime.publicStatusUrl,
+  prepaid: input.prepaid,
   authorizeDestination: async ({ numberId, address }) => {
-    if (!runtime.authorizeOutbound || !runtime.verifySenderReadiness) return false
+    if (!runtime.verifySenderReadiness || !runtime.verifyDestinationReadiness) return false
     const number = await runtime.prisma.smsNumber.findFirst({ where: {
       id: numberId, organizationId: input.organizationId, status: 'active',
     }, include: { application: true, allocations: { where: { endedAt: null } } } })
@@ -32,8 +34,9 @@ export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsRepl
       || routing.sms_url !== `${runtime.publicInboundUrl}?allocation=${number.allocations[0]!.id}`) return false
     if (!await runtime.verifySenderReadiness({ numberId, country: number.country,
       providerSid: number.providerSid, serviceSid: number.serviceSid })) return false
-    return runtime.authorizeOutbound({ organizationId: input.organizationId, numberId,
-      destination: address, idempotencyKey: input.idempotencyKey, body: input.body,
-      allowedDestinationCountries: number.destinations })
+    const country = await smsDestinationCountry(runtime.provider, address)
+    return number.destinations.includes(country) && await runtime.verifyDestinationReadiness({
+      numberId, country, serviceSid: number.serviceSid,
+    })
   },
 })

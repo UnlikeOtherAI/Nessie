@@ -12,6 +12,9 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
+import { SMS_FINANCIAL_RECOVERY_TOPIC, recoverSmsFinancialOperation } from '@nessie/team-admin'
+import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '@nessie/team-admin'
+import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
 
 import { wakeClientsConversation, queueClientsReplyRun } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
@@ -48,6 +51,18 @@ export const registerWorkerClientsSubscriptions = (
     await processSmsReceipt(prisma, { ...payload, onEligibleInbound: async (tx, arrival) => {
       await queueClientsReplyRun(tx, arrival)
     } })
+  }, { signal: abortSignal })
+  subscribe(SMS_FINANCIAL_RECOVERY_TOPIC, async (job) => {
+    const payload = z.object({ operationId: z.string().uuid() }).strict().parse(job.payload)
+    await recoverSmsFinancialOperation(prisma, payload.operationId)
+  }, { signal: abortSignal })
+  subscribe(SMS_INBOUND_FINANCIAL_TOPIC, async (job) => {
+    const payload = z.object({ receiptId: z.string().uuid() }).strict().parse(job.payload)
+    await recoverSmsInboundFinancialReceipt(prisma, payload.receiptId)
+  }, { signal: abortSignal })
+  subscribe(SMS_PREPAID_RETIRE_TOPIC, async (job) => {
+    const payload = z.object({ operationId: z.string().uuid() }).strict().parse(job.payload)
+    await recoverSmsPrepaidRetirement(prisma, payload.operationId)
   }, { signal: abortSignal })
 
   subscribe(

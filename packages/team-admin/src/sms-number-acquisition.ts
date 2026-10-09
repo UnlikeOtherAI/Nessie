@@ -37,20 +37,74 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     if (previous.kind !== 'acquire' || stableStringify(previous.input) !== stableStringify(input)) {
       throw new SmsDomainError('OPERATION_KEY_REUSED')
     }
-    return { id: previous.numberId, operationId: previous.id, state: previous.state }
+    if (previous.state === 'acquisition_billing_pending') {
+      if (!deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
+      await deps.endNumberBilling(previous.id, 'acquisition_unavailable')
+      await deps.prisma.$transaction([
+        deps.prisma.smsOperation.update({ where: { id: previous.id }, data: { state: 'failed' } }),
+        deps.prisma.smsNumber.update({ where: { id: previous.numberId! }, data: { status: 'unacquired' } }),
+      ])
+      return { id: previous.numberId, operationId: previous.id, state: 'failed' }
+    }
+    if (previous.state !== 'awaiting_payment') {
+      return { id: previous.numberId, operationId: previous.id, state: previous.state }
+    }
   }
+  if (!actor.billing || !deps.attachNumberBilling || !deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
+  const billing = await actor.billing()
+  const payment = previous ? await billing.beginNumber(previous.id, input.quoteId, input.number) : null
+  if (payment && (payment.resource_id !== previous!.id || payment.phone_number !== input.number)) {
+    throw new SmsDomainError('PAYMENT_SCOPE_CHANGED')
+  }
+  if (previous && payment?.state === 'active') {
+    return deps.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
+      const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: previous.id } })
+      // Already attached at UOA means an owned provider number, never permission to buy or refund it again.
+      if (current.state === 'awaiting_payment') await tx.smsOperation.update({ where: { id: current.id },
+        data: { state: 'uncertain' } })
+      return { id: current.numberId, operationId: current.id,
+        state: current.state === 'awaiting_payment' ? 'uncertain' : current.state }
+    })
+  }
+  if (payment && !payment.acquisition_authorized) return { id: previous!.numberId,
+    operationId: previous!.id, state: 'awaiting_payment', paymentState: payment.state,
+    checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number, paymentQuote: payment.paymentQuote }
   const application = await requireSmsAcquisitionApproval(deps, actor, input.applicationId)
-  if (!deps.quoteAuthority) throw new SmsDomainError('QUOTE_AUTHORITY_UNAVAILABLE')
-  const quote = SmsFinalQuoteSchema.parse(await deps.quoteAuthority.verify({
+  const quote = !previous ? SmsFinalQuoteSchema.parse(await billing.authority.verify({
     organizationId: actor.organizationId, quoteId: input.quoteId, country: application.country, direction: 'monthly',
-  }))
-  if (quote.id !== input.quoteId || quote.organizationId !== actor.organizationId ||
+  })) : null
+  if (quote && (quote.id !== input.quoteId || quote.organizationId !== actor.organizationId ||
     quote.country !== application.country
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
-    || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
+    || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date()))) throw new SmsDomainError('QUOTE_CHANGED')
   const available = await smsMobileInventory(deps.provider, application.country)
   const selected = available.find((item) => item.number === input.number)
-  if (!selected) throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  if (!selected) {
+    if (previous && payment?.acquisition_authorized) {
+      const fenced = await deps.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-purchase:${input.number}`}))`
+        await requireSmsAdmin(tx, actor)
+        const current = await tx.smsOperation.findUniqueOrThrow({ where: { id: previous.id } })
+        if (current.state !== 'awaiting_payment') return { cancel: false, current }
+        await tx.smsOperation.update({ where: { id: current.id }, data: {
+          state: 'acquisition_billing_pending', errorCode: 'NUMBER_UNAVAILABLE',
+        } })
+        return { cancel: true, current }
+      })
+      if (!fenced.cancel) return { id: fenced.current.numberId,
+        operationId: fenced.current.id, state: fenced.current.state }
+      await deps.endNumberBilling(previous.id, 'acquisition_unavailable')
+      await deps.prisma.$transaction([
+        deps.prisma.smsOperation.update({ where: { id: previous.id }, data: { state: 'failed' } }),
+        deps.prisma.smsNumber.update({ where: { id: previous.numberId! }, data: { status: 'unacquired' } }),
+      ])
+      const ended = await billing.numberStatus(previous.id)
+      return { id: previous.numberId, operationId: previous.id, state: 'failed', paymentState: ended.state,
+        checkoutUrl: null }
+    }
+    throw new SmsDomainError('NUMBER_UNAVAILABLE')
+  }
   let addressSid: string | null = null
   if (selected.addressRequirements !== 'none') {
     const address = input.addressId ? await deps.prisma.smsAddress.findFirst({ where: {
@@ -79,10 +133,16 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
       if (existing.kind !== 'acquire' || stableStringify(existing.input) !== stableStringify(input)) {
         throw new SmsDomainError('OPERATION_KEY_REUSED')
       }
+      if (existing.state === 'awaiting_payment' && payment?.acquisition_authorized) {
+        const current = await ownSmsApplication(tx, actor, input.applicationId)
+        if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
+        await tx.smsOperation.update({ where: { id: existing.id }, data: { state: 'dispatching' } })
+        return { ...existing, execute: true }
+      }
       return { ...existing, execute: false }
     }
     const current = await ownSmsApplication(tx, actor, input.applicationId)
-    if (new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
+    if (quote && new Date(quote.expiresAt) <= (deps.now?.() ?? new Date())) throw new SmsDomainError('QUOTE_CHANGED')
     if (current.revision !== application.revision) throw new SmsDomainError('APPLICATION_CHANGED')
     const inUse = await tx.smsNumber.findFirst({ where: {
       accountSid: deps.provider.config.accountSid, number: input.number, status: { notIn: ['released', 'unacquired'] },
@@ -95,15 +155,24 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     } })
     const created = await tx.smsOperation.create({ data: {
       organizationId: actor.organizationId, actorUserId: actor.userId, applicationId: current.id,
-      numberId: number.id, key: input.idempotencyKey, kind: 'acquire', state: 'dispatching', input,
+      numberId: number.id, key: input.idempotencyKey, kind: 'acquire', state: 'awaiting_payment', input,
     } })
     await smsAudit(tx, actor, 'number.acquire.claim', number.id)
-    return { ...created, execute: true }
+    return { ...created, execute: false }
   })
-  if (!operation.execute) return { id: operation.numberId, operationId: operation.id, state: operation.state }
+  if (!operation.execute) {
+    if (operation.state !== 'awaiting_payment') return { id: operation.numberId,
+      operationId: operation.id, state: operation.state }
+    const begun = await billing.beginNumber(operation.id, input.quoteId, input.number)
+    return { id: operation.numberId, operationId: operation.id, state: 'awaiting_payment',
+      paymentState: begun.state, checkoutUrl: begun.checkout_url, phoneNumber: begun.phone_number,
+      paymentQuote: begun.paymentQuote }
+  }
   try {
     const result = await smsAcquireNumber(deps.provider, { number: input.number, operationId: operation.id,
       bundleSid: application.bundleSid, addressSid, inboundUrl: deps.publicInboundUrl })
+    await deps.prisma.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: result.sid } })
+    await deps.attachNumberBilling({ resourceId: operation.id, accountSid: result.accountSid, providerSid: result.sid })
     await deps.prisma.$transaction(async (tx) => {
       await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: result.sid } })
       await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })
@@ -115,14 +184,20 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     try {
       await deps.prisma.$transaction(async (tx) => {
         await tx.smsOperation.update({ where: { id: operation.id }, data: {
-          state: uncertain ? 'uncertain' : 'failed',
+          state: uncertain ? 'uncertain' : 'acquisition_billing_pending',
           errorCode: error instanceof SmsProviderError ? error.code : 'PROVIDER_UNAVAILABLE',
         } })
-        if (!uncertain) await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } })
       })
     } catch {
       // The pre-dispatch claim is durable even when recording this outcome is unavailable.
       return { id: operation.numberId, operationId: operation.id, state: 'uncertain' }
+    }
+    if (!uncertain) {
+      await deps.endNumberBilling(operation.id, 'acquisition_unavailable')
+      await deps.prisma.$transaction([
+        deps.prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'failed' } }),
+        deps.prisma.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } }),
+      ])
     }
     return { id: operation.numberId, operationId: operation.id, state: uncertain ? 'uncertain' : 'failed' }
   }
@@ -136,10 +211,23 @@ export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsAct
   })
   if (!operation?.number) throw new SmsDomainError('NOT_FOUND', 404)
   if (operation.state === 'succeeded' || operation.state === 'failed') return operation.state
+  if (operation.state === 'acquisition_billing_pending') {
+    if (!deps.endNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
+    await deps.endNumberBilling(operation.id, 'acquisition_unavailable')
+    await deps.prisma.$transaction([
+      deps.prisma.smsOperation.update({ where: { id: operation.id }, data: { state: 'failed' } }),
+      deps.prisma.smsNumber.update({ where: { id: operation.numberId! }, data: { status: 'unacquired' } }),
+    ])
+    return 'failed'
+  }
+  if (operation.state === 'awaiting_payment') return operation.state
   const found = (await smsFindOwnedNumber(deps.provider, operation.number.number)).filter((item) =>
     item.account_sid === operation.number!.accountSid && item.phone_number === operation.number!.number
     && item.friendly_name === `Nessie ${operation.id}`)
   if (found.length !== 1) return 'uncertain'
+  if (!deps.attachNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
+  await deps.attachNumberBilling({ resourceId: operation.id, accountSid: found[0]!.account_sid,
+    providerSid: found[0]!.sid })
   await deps.prisma.$transaction(async (tx) => {
     await tx.smsNumber.update({ where: { id: operation.numberId! }, data: { providerSid: found[0]!.sid } })
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'succeeded' } })

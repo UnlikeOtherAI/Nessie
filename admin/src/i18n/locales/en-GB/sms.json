@@ -265,8 +265,8 @@
   "applicationSubmitted": "Application submitted",
   "individualNumberCharge": "Each phone number is charged separately every month. SMS usage is additional.",
   "monthlyFinalPrice": "{{currency}} {{price}} per number / month.",
-  "messageFinalPrice": "{{country}} · {{direction}}: {{currency}} {{price}} / SMS segment.",
-  "regionalMessageRates": "SMS rates depend on the destination, carrier and direction. Longer messages may use several segments.",
+  "messageFinalPrice": "{{country}} · {{direction}}: up to {{currency}} {{price}} / SMS segment.",
+  "regionalMessageRates": "SMS rates depend on the destination, carrier and direction. Actual charges may be lower. Longer messages may use several segments.",
   "quoteValidUntil": "Price valid until {{time}}.",
   "quoteExpired": "This price has expired. Refresh prices and confirm the new price before adding the number.",
   "pricingUnavailable": "Pricing is temporarily unavailable. Select Refresh prices to try again. A number cannot be added until its final price is shown.",
@@ -307,5 +307,57 @@
     "none": "No address is required.",
     "local": "An address in the number’s country is required.",
     "foreign": "An address outside the number’s country is required."
+  },
+  "prepaidMessages": "Texts use prepaid credits from the assigned team. Add credit before sending. Longer texts may use several charged SMS segments.",
+  "payment": {
+    "title": "Pay for this number",
+    "next": "Continue to payment",
+    "pay": "Open secure payment",
+    "continue": "Finish adding number",
+    "acquired": "The number has been added. You can now assign it to a team.",
+    "states": {
+      "payment_required": "Pay the monthly charge to add this number. The secure payment page shows the final amount before you confirm.",
+      "payment_pending": "Your payment is being processed. Check again shortly; this does not require another payment.",
+      "paid": "Payment confirmed. Continue to add the selected number.",
+      "active": "The monthly payment is active. Number setup is being confirmed.",
+      "ending": "Cancellation is being processed. Any payment or required refund is still being checked.",
+      "ended": "The monthly payment has ended.",
+      "recovery_required": "This number needs billing assistance. Check its status before making another payment.",
+      "refund_required": "The selected number could not be added. Cancellation or refund needs to be confirmed before you try again.",
+      "unavailable": "Payment status is unavailable. Check again before continuing."
+    },
+    "paidTitle": "Payment received",
+    "pendingTitle": "Confirming your payment",
+    "completeTitle": "Number added",
+    "alreadyPaid": "I've already paid",
+    "teamAfterPurchase": "You'll choose the team that pays for texts after adding the number. Texts use that team's prepaid credits.",
+    "cancel": "Cancel number request",
+    "cancelConfirm": "Cancel this number request? You can choose another number once cancellation and any required refund have been confirmed.",
+    "cancelledTitle": "Number request cancelled",
+    "cancellingTitle": "Cancelling your request",
+    "cancelExplanation": "Cancelling stops this number from being added. Any payment or required refund must be confirmed before you can choose another number."
+  },
+  "prepaid": {
+    "agentConsent": "Saving authorises this agent to use the team's prepaid credits for outgoing texts from this number.",
+    "title": "Prepaid texts",
+    "explanation": "Texts are paid from {{team}}’s prepaid credits. Outgoing texts require enough available credit.",
+    "reserved": "Credits set aside: {{credits}}",
+    "additionalCredits": "Additional credits for incoming texts",
+    "reserveHelp": "Set aside existing team credits for incoming texts on this number.",
+    "reserve": "Set aside credits",
+    "saved": "Credits have been set aside.",
+    "agentActive": "The responsible agent is authorised to use prepaid credits for outgoing texts.",
+    "agentUnavailable": "Save the agent assignment to authorise outgoing text charges.",
+    "incoming": {
+      "active": "Incoming texts use the credits set aside for this number.",
+      "retired": "Incoming text funding has ended for this assignment.",
+      "reconciliation": "Incoming charges are being checked. Credits remain set aside until the charges are confirmed.",
+      "unavailable": "Incoming text funding has not been confirmed. Check the status before setting more credit aside."
+    },
+    "insufficient": "There are not enough available prepaid credits to set this amount aside.",
+    "recovery": {
+      "pending": "Incoming text charges are being checked. Your received messages remain available.",
+      "uncollected": "Some incoming text charges need billing review. Your received messages remain available."
+    }
   }
 }

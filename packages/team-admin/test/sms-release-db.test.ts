@@ -11,6 +11,23 @@ const barrier = () => {
   const promise = new Promise<void>((done) => { resolve = done })
   return { promise, resolve }
 }
+test('verified release survives billing cancellation outage and recovers without a second DELETE', async () => {
+  await withSmsNumber(async (f) => {
+    let deletes = 0, ends = 0
+    f.deps.provider.fetchImpl = async () => { deletes++; return new Response(null, { status: 204 }) }
+    f.deps.endNumberBilling = async () => { ends++; if (ends === 1) throw new Error('UOA unavailable') }
+    await assert.rejects(releaseSmsNumber(f.deps, f.actor, {
+      numberId: f.number.id, revision: 0, idempotencyKey: randomUUID(),
+    }))
+    const operation = await f.prisma.smsOperation.findFirstOrThrow({ where: {
+      numberId: f.number.id, kind: 'release',
+    } })
+    assert.equal(operation.state, 'released_billing_pending')
+    assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })).status, 'released')
+    assert.equal(await reconcileSmsRelease(f.deps, f.actor, operation.id), 'succeeded')
+    assert.equal(deletes, 1); assert.equal(ends, 2)
+  })
+})
 test('reassignment cannot overlap DELETE; stale reconciliation cannot revive a released number',
   { timeout: 30000 }, async () => withSmsNumber(async (f) => {
   const deleting = barrier(), finishDelete = barrier(), reading = barrier(), finishRead = barrier()

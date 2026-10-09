@@ -265,8 +265,8 @@
   "applicationSubmitted": "Žádost byla odeslána",
   "individualNumberCharge": "Každé telefonní číslo se účtuje samostatně každý měsíc. SMS se účtují navíc.",
   "monthlyFinalPrice": "{{currency}} {{price}} za číslo / měsíc.",
-  "messageFinalPrice": "{{country}} · {{direction}}: {{currency}} {{price}} / segment SMS.",
-  "regionalMessageRates": "Sazby SMS závisí na cílové zemi, operátorovi a směru. Delší zprávy mohou mít více segmentů.",
+  "messageFinalPrice": "{{country}} · {{direction}}: až {{currency}} {{price}} / segment SMS.",
+  "regionalMessageRates": "Sazby SMS závisí na cílové zemi, operátorovi a směru. Skutečná cena může být nižší. Delší zprávy mohou mít více segmentů.",
   "quoteValidUntil": "Cena platí do {{time}}.",
   "quoteExpired": "Platnost ceny vypršela. Obnovte ceny a před přidáním čísla potvrďte novou cenu.",
   "pricingUnavailable": "Ceny jsou dočasně nedostupné. Zkuste je načíst znovu tlačítkem Obnovit ceny. Číslo lze přidat až po zobrazení konečné ceny.",
@@ -307,5 +307,57 @@
     "none": "Adresa není vyžadována.",
     "local": "Je vyžadována adresa v zemi čísla.",
     "foreign": "Je vyžadována adresa mimo zemi čísla."
+  },
+  "prepaidMessages": "SMS se hradí z předplacených kreditů přiděleného týmu. Před odesíláním doplňte kredit. Delší zprávy mohou mít několik zpoplatněných SMS částí.",
+  "payment": {
+    "title": "Platba za číslo",
+    "next": "Pokračovat k platbě",
+    "pay": "Otevřít zabezpečenou platbu",
+    "continue": "Dokončit přidání čísla",
+    "acquired": "Číslo bylo přidáno. Nyní ho můžete přidělit týmu.",
+    "states": {
+      "payment_required": "Pro přidání čísla uhraďte měsíční poplatek. Na zabezpečené platební stránce uvidíte konečnou částku před potvrzením.",
+      "payment_pending": "Platba se zpracovává. Za chvíli zkontrolujte stav; další platba není potřeba.",
+      "paid": "Platba byla potvrzena. Pokračujte a přidejte vybrané číslo.",
+      "active": "Měsíční platba je aktivní. Čekáme na potvrzení nastavení čísla.",
+      "ending": "Zrušení se zpracovává. Případná platba nebo potřebné vrácení peněz se stále ověřuje.",
+      "ended": "Měsíční platba byla ukončena.",
+      "recovery_required": "U tohoto čísla je potřeba vyřešit fakturaci. Před další platbou zkontrolujte stav.",
+      "refund_required": "Vybrané číslo se nepodařilo přidat. Před dalším pokusem musí být potvrzeno zrušení nebo vrácení platby.",
+      "unavailable": "Stav platby není dostupný. Před pokračováním ho znovu zkontrolujte."
+    },
+    "paidTitle": "Platba přijata",
+    "pendingTitle": "Potvrzujeme vaši platbu",
+    "completeTitle": "Číslo přidáno",
+    "alreadyPaid": "Už jsem zaplatil/a",
+    "teamAfterPurchase": "Po přidání čísla vyberete tým, který bude platit za zprávy. Zprávy se hradí z předplacených kreditů tohoto týmu.",
+    "cancel": "Zrušit žádost o číslo",
+    "cancelConfirm": "Zrušit tuto žádost o číslo? Jiné číslo můžete vybrat po potvrzení zrušení a případného vrácení platby.",
+    "cancelledTitle": "Žádost o číslo zrušena",
+    "cancellingTitle": "Rušíme vaši žádost",
+    "cancelExplanation": "Zrušením zastavíte přidání tohoto čísla. Než si vyberete jiné číslo, musí být potvrzena případná platba nebo potřebné vrácení peněz."
+  },
+  "prepaid": {
+    "agentConsent": "Uložením povolíte tomuto agentovi používat předplacené kredity týmu pro odchozí zprávy z tohoto čísla.",
+    "title": "Předplacené zprávy",
+    "explanation": "Zprávy se hradí z předplacených kreditů týmu {{team}}. Odesílání vyžaduje dostatek dostupných kreditů.",
+    "reserved": "Vyhrazené kredity: {{credits}}",
+    "additionalCredits": "Další kredity pro příchozí zprávy",
+    "reserveHelp": "Vyhraďte stávající kredity týmu pro příchozí zprávy na tomto čísle.",
+    "reserve": "Vyhradit kredity",
+    "saved": "Kredity byly vyhrazeny.",
+    "agentActive": "Odpovědný agent smí používat předplacené kredity pro odchozí zprávy.",
+    "agentUnavailable": "Uložte přiřazení agenta, abyste povolili úhradu odchozích zpráv.",
+    "incoming": {
+      "active": "Příchozí zprávy čerpají kredity vyhrazené pro toto číslo.",
+      "retired": "Financování příchozích zpráv pro toto přiřazení skončilo.",
+      "reconciliation": "Ověřujeme poplatky za příchozí zprávy. Kredity zůstávají vyhrazené do potvrzení poplatků.",
+      "unavailable": "Financování příchozích zpráv nebylo potvrzeno. Před vyhrazením dalších kreditů zkontrolujte stav."
+    },
+    "insufficient": "Pro vyhrazení této částky není k dispozici dostatek předplacených kreditů.",
+    "recovery": {
+      "pending": "Ověřujeme poplatky za příchozí zprávy. Přijaté zprávy zůstávají dostupné.",
+      "uncollected": "Některé poplatky za příchozí zprávy vyžadují kontrolu fakturace. Přijaté zprávy zůstávají dostupné."
+    }
   }
 }

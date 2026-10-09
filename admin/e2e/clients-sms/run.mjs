@@ -8,6 +8,8 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
+import { verifyNumberPayments } from './payments.mjs'
+import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
 
@@ -82,6 +84,11 @@ try {
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
   pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
+  await verifyNumberPayments({ page, origin, artifacts, control })
+  pass('Paid number journey: durable unpaid checkout, processing, verified payment and one explicit acquisition')
+  await verifyTeamPrepaid({ page, origin, artifacts, control })
+  pass('Team prepaid credits: add credit reservation, reload and retry lost response without reserving twice')
+  if (!process.argv.includes('--billing-only')) {
   await verifyLegalDocuments({ page, origin, artifacts, control })
   pass('Document-type metadata renders address and identity attributes; evidence above5MB never uploads')
   await open('/admin/phone-numbers', 'Phone numbers')
@@ -411,8 +418,11 @@ try {
   await page.getByText('UnlikeOtherAI Ltd', { exact: true }).first().waitFor()
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   }
+  }
+  if (!process.argv.includes('--billing-only')) {
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
+  }
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')
   assert.deepEqual(providerRequests, [], 'No provider requests from mock review')

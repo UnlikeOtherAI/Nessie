@@ -3,6 +3,8 @@ import type { SmsActor } from '@nessie/team-admin'
 import { readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion } from '@nessie/team-admin'
 import { resolveOrganizationAdministrationAccess } from '../uoa-organization-administration.js'
 import type { RouteDeps } from '../../routes/types.js'
+import { createUoaBillingClient } from '../uoa-billing-client.js'
+import { createUoaSmsBilling } from '../uoa-sms-billing.js'
 
 /** Org admission has exactly the existing UOA authority and unbound-install fallback. */
 export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionContext,
@@ -18,6 +20,8 @@ export const createSmsActor = async (deps: RouteDeps, actor: AuthorizedActionCon
       localRole: membership?.deactivatedAt === null ? membership.role : null })).status
   }
   return { organizationId: actor.tenant.organizationId, userId: actor.actor.actorId,
+    billing: async () => createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor),
+      actor.tenant.organizationId),
     authorizeAdministration: readAccess,
     authorizeTargetTeam: async (teamId) => {
       if (targetHierarchy) return targetHierarchy(actor.tenant.organizationId, teamId)

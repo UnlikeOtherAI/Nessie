@@ -10,6 +10,7 @@ export const SmsFinalQuoteSchema = z.object({
   expiresAt: Timestamp, organizationId: Id, country: Country, numberType: z.literal('mobile'),
   direction: z.enum(['monthly', 'inbound', 'outbound']),
   carrier: z.string().nullable(), mcc: z.string().nullable(), mnc: z.string().nullable(),
+  rateBasis: z.enum(['monthly_mobile', 'inbound_mobile', 'maximum_mobile_carrier']).optional(),
 }).strict()
 export type SmsFinalQuote = z.infer<typeof SmsFinalQuoteSchema>
 
@@ -99,7 +100,10 @@ export const SmsStatusSchema = z.object({
   hostedIdentity: z.literal('unavailable'), geoPermissionManagement: z.literal('console'),
 })
 export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(),
-  state: z.string().optional() })
+  state: z.string().optional(), checkoutUrl: z.string().url().nullable().optional(),
+  phoneNumber: z.string().optional(), paymentQuote: SmsFinalQuoteSchema.optional(),
+  paymentState: z.enum(['payment_required', 'payment_pending', 'paid', 'active', 'ending', 'ended',
+    'recovery_required', 'refund_required']).optional() })
 export type SmsBusiness = z.infer<typeof SmsBusinessSchema>
 export type SmsApplication = z.infer<typeof SmsApplicationSchema>
 export type SmsNumber = z.infer<typeof SmsNumberSchema>
