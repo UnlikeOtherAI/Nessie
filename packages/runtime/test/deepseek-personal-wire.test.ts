@@ -1,3 +1,5 @@
+import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -8,6 +10,8 @@ import type {
   ProviderInvocationResult,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
+
+mirrorGlobalFetchForPinnedRequests()
 
 const sse = (chunks: unknown[]): Response => {
   const body = [...chunks, '[DONE]']

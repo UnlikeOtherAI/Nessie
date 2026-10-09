@@ -1,3 +1,5 @@
+import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
+
 import dns from 'node:dns/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import assert from 'node:assert/strict'
@@ -5,6 +7,8 @@ import test from 'node:test'
 
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ModelProviderConfig, ProviderMessage } from '../src/inference/types.js'
+
+mirrorGlobalFetchForPinnedRequests()
 
 const correction = 'Continue the authorized unfinished work. Do not repeat completed actions.'
 const messages: ProviderMessage[] = [
