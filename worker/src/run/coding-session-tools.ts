@@ -177,7 +177,8 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     {
       toolName: CODING_SESSION_TOOL_NAMES.terminalWrite,
       description: 'Type text with data, OR press one named key with key. Send text first, then the key in a separate call. '
-        + 'Use key="Enter" for shells, key="Submit" for Claude on Windows, and key="CtrlC" to cancel input. '
+        + 'Use key="Enter" for shells and key="Submit" for Claude on Windows. CtrlC interrupts the CLI; '
+        + 'the program decides whether that cancels input or exits. '
         + 'PageUp/PageDown scroll applications that handle them; use terminal_session_read scrollOffset for retained output. '
         + 'Keys are encoded by Nessie: never put escaped key names in data. No newline is added to data. Read the screen afterwards. '
         + 'Do not use this for structured Claude/Codex sessions; those use coding_session_send.',
@@ -213,12 +214,15 @@ export const codingSessionDescriptors = (facts: ExecutorCodingSessionsFacts): To
     {
       toolName: CODING_SESSION_TOOL_NAMES.close,
       description: 'Close only when the work is merged or abandoned, or the person asks. Do not close because your '
-        + 'own turn is ending; the session keeps its history and can be resumed.',
+        + 'own turn is ending; the session keeps its history and can be resumed. '
+        + 'For a generic terminal, close ends its process permanently; finish or abandon its task before closing.',
       inputSchema: sessionOnly,
     },
     {
       toolName: CODING_SESSION_TOOL_NAMES.interrupt,
-      description: 'Stop the coding agent\'s current turn. The session stays open and can be sent a new message.',
+      description: 'Stop a structured coding agent\'s current turn, keeping its session open. '
+        + 'For a generic terminal, send CtrlC: the CLI decides whether to cancel input, interrupt work, or exit. '
+        + 'Read its status afterwards.',
       inputSchema: sessionOnly,
     },
     {

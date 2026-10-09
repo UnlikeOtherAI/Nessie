@@ -30,7 +30,8 @@ fn quote(arg: &str) -> String {
 pub fn run(argv: &[String]) -> Result<(), NativeError> {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{
-        CreateProcessW, CREATE_NEW_CONSOLE, PROCESS_INFORMATION, STARTUPINFOW, STARTF_USESHOWWINDOW,
+        CreateProcessW, CREATE_NEW_CONSOLE, PROCESS_INFORMATION, STARTUPINFOW,
+        STARTF_USESHOWWINDOW, STARTF_USECOUNTCHARS,
     };
     let application: Vec<u16> = argv[0].encode_utf16().chain(Some(0)).collect();
     let mut command: Vec<u16> = argv.iter().map(|arg| quote(arg)).collect::<Vec<_>>().join(" ")
@@ -39,8 +40,10 @@ pub fn run(argv: &[String]) -> Result<(), NativeError> {
     let mut startup: STARTUPINFOW = unsafe { std::mem::zeroed() };
     startup.cb = std::mem::size_of::<STARTUPINFOW>() as u32;
     // Override the hidden startup state of the executor's own helper process.
-    startup.dwFlags = STARTF_USESHOWWINDOW;
+    startup.dwFlags = STARTF_USESHOWWINDOW | STARTF_USECOUNTCHARS;
     startup.wShowWindow = 1; // SW_SHOWNORMAL
+    startup.dwXCountChars = 120;
+    startup.dwYCountChars = 36;
     let mut process: PROCESS_INFORMATION = unsafe { std::mem::zeroed() };
     let started = unsafe {
         CreateProcessW(application.as_ptr(), command.as_mut_ptr(), std::ptr::null(),

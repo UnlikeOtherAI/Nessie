@@ -44,3 +44,36 @@ dbTest('a stopped CLI wakes its original chat once and rechecks only its origina
     await world.prisma.queueJob.deleteMany({ where: { id: job.id } })
   })
 })
+
+for (const scenario of ['active turn', 'withdrawn membership'] as const) {
+  dbTest(`terminal stop delivery respects ${scenario}`, async () => {
+    await withChatMachines(async (world) => {
+      const message = await postMessage(world, {})
+      const origin = await createRun(world, { triggerMessageId: message.id })
+      const sessionId = randomUUID()
+      const ownerKey = 'sha256:' + 'c'.repeat(64)
+      const watch = await world.prisma.executorTerminalWatch.create({ data: {
+        executorId: world.executorId, sessionId, ownerKey, originRunId: origin.id, actorUserId: world.holderId,
+      } })
+      await world.prisma.executorHostSession.create({ data: {
+        executorId: world.executorId, sessionId, ownerKey, title: 'CLI', agent: 'terminal', root: 'terminal',
+        status: 'failed', exitCode: 7, reportedAt: new Date(), requestedUntil: new Date(0),
+      } })
+      if (scenario === 'withdrawn membership') {
+        await world.prisma.organizationMember.updateMany({
+          where: { organizationId: world.organizationId, userId: world.holderId }, data: { deactivatedAt: new Date() },
+        })
+      }
+      await dispatchTerminalSessionStopped(world.prisma, watch.id)
+      await dispatchTerminalSessionStopped(world.prisma, watch.id)
+      const callbacks = await world.prisma.message.findMany({ where: { threadId: world.threadId, role: 'system',
+        metadata: { path: ['terminalSessionStopped', 'watchId'], equals: watch.id } } })
+      assert.equal(await world.prisma.run.count({ where: { threadId: world.threadId } }), 1)
+      assert.equal(callbacks.length, scenario === 'active turn' ? 1 : 0)
+      const pending = await world.prisma.runThreadPendingMessage.findMany({ where: { threadId: world.threadId } })
+      assert.equal(pending.length, scenario === 'active turn' ? 1 : 0)
+      if (scenario === 'active turn') assert.equal(pending[0]!.messageId, callbacks[0]!.id)
+      assert.ok((await world.prisma.executorTerminalWatch.findUniqueOrThrow({ where: { id: watch.id } })).deliveredAt)
+    })
+  })
+}

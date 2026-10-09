@@ -161,7 +161,7 @@ need `/Users/dictator/.homebrew/bin` and `/Users/dictator/.local/bin` on PATH.
 
 ## Agent tools
 
-`terminal_session_start({command, cwd?, title?})` starts `command` — the
+`terminal_session_start({command, cwd?, title?, visible?})` starts `command` — the
 program, then each argument — in `cwd`. The title defaults to the program's
 name, never a path or an argument. `terminal_session_read({sessionId})` reads a
 bounded plain-text screen and the status through the normal owner and
@@ -180,7 +180,9 @@ newline; `{sessionId, key}` presses one named key. Supply exactly one of `data`
 or `key`. Send text and the key in separate calls so interactive applications
 do not treat the pair as paste. Use `Enter` for a shell and `Submit` for Claude
 on Windows (CSI-u Enter). `CtrlC`, `Escape`, `Tab`, `Backspace`, `Up` and
-`Down` are also supported. The worker encodes keys into control bytes; it never
+`Down` are also supported. CtrlC follows the CLI's own semantics: Codex may
+exit its terminal client, while a shell may interrupt a command and remain open.
+The worker encodes keys into control bytes; it never
 unescapes command text. `coding_session_list`, `coding_session_interrupt` and
 `coding_session_close` also cover these sessions. Results include a viewer
 link the agent can give the person on request. A link does not grant access.
@@ -216,7 +218,7 @@ keys, so mutations invalidate the same identity that the viewer reads.
 ## Verification
 
 `DATABASE_URL=... pnpm exec turbo run test:terminal --filter=@nessie/executor
---filter=@nessie/executor-manage` covers real concurrent PTYs, bridge
+--filter=@nessie/executor-manage --filter=@nessie/worker` covers real concurrent PTYs, bridge
 reconnection, independent teardown, a program that fills a whole line (tmux
 holds its cursor one past the last column, which the helper draws in the last
 one), owner isolation, encrypted relay, epochs,
@@ -228,7 +230,10 @@ two real CLIs through the executor's MCP transport, naming the command as an
 agent does. Set `NESSIE_TERMINAL_SMOKE_COMMAND` to a JSON argv array and run it with
 `node --import tsx executor/scripts/terminal-host-smoke.ts`. Its stdin accepts
 JSON lines: `{"index":0,"data":"text"}`, `{"action":"reconnect"}`,
+`{"index":0,"action":"visibility","visible":false}`,
+`{"index":0,"action":"read","scrollOffset":36}`,
 `{"index":0,"action":"close"}`, and `{"action":"finish"}`.
+Set `NESSIE_TERMINAL_SMOKE_VISIBLE=0` to start its sessions hidden.
 It uses temporary work/state and cleans up only its own processes.
 It is intentionally excluded from automatic CI because it uses real logins.
 
@@ -240,3 +245,26 @@ The implementation was verified on 2026-09-24 with two interactive Claude sessio
 on Windows and macOS and two `kimix` (Kimi K3) sessions on Linux. Each host passed
 bridge reconnection, closing one session and continuing the other. These checks
 ran development executor builds in isolated worktrees, with temporary state.
+
+### Interactive control verification — 2026-10-09
+
+Real Claude and Codex sessions on Windows and macOS accepted multiple inputs
+through the executor MCP transport and retained independent context after a
+bridge reconnect. macOS tmux attach/detach preserved the running session.
+CtrlC and normal CLI exit were observed through terminal status; Codex exited
+its client with code 0 on CtrlC. A Windows PowerShell session returned exit
+code 7 while its sibling still answered commands. Reading 56 lines back
+retrieved the beginning of a 90-line output without changing the live screen.
+
+Native hide/show preserved the same process. Windows checks observed the
+actual visible console handles, and a Rust integration test verifies that a
+hidden launcher creates a visible 120-column console with unredirected input
+and output. macOS checks verified that hiding and exit close only the launched
+Terminal tab, identified by its TTY, while an unrelated tmux window remains.
+
+The focused Windows suite passed 30 tests, with one POSIX-only skip. Database
+checks cover fast exit before the start receipt, replay, owner isolation,
+exactly-once delivery, queuing behind an active turn and withdrawn membership.
+These are transport and database checks. The requested real-agent browser
+acceptance is still pending a supported inference connection in the isolated
+local instance; a harness pass does not substitute for that conversation.
