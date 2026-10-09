@@ -250,7 +250,8 @@ export const ChannelHeader = ({
               : undefined
       }
       title={title}
-      titleAside={conversationAgent ? <AgentAvailability
+      titleAside={conversationAgent && (conversationAgent.provider === 'local/ollama'
+        || conversationAgent.localInferenceBindingId) ? <AgentAvailability
         agentId={conversationAgent.id} canRepair={false} compact
         localBindingId={conversationAgent.localInferenceBindingId} provider={conversationAgent.provider}
       /> : undefined}
