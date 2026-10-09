@@ -38,6 +38,7 @@ Rules:
 export type HistoryLookupContext = {
   workerContext?: DelegateExecuteContext['workerContext']
   contextWindowTokens?: number | null
+  outputReserveTokens?: number | null
   signal?: AbortSignal
   wrapToolCall?: DelegateExecuteContext['wrapToolCall']
   /** The same pre-dispatch gate the main loop runs, for the nested tool name. */
@@ -197,6 +198,7 @@ export const runHistoryLookup = async (
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
       contextWindowTokens: ctx.contextWindowTokens,
+      outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()

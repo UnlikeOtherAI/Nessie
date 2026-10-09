@@ -26,6 +26,7 @@ export const inlineWorkerTimeoutMs = (name: string): number | undefined => {
 /** Both disposable worker paths share the same admission, schema and deadline boundary. */
 export const createInlineWorkerExecutor = (input: {
   contextWindowTokens?: number | null
+  outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
   builtin: ReturnType<typeof createBuiltinToolExecutor>
   channelId: string
@@ -71,6 +72,7 @@ export const createInlineWorkerExecutor = (input: {
         ? await runHistoryLookup(args, {
           workerContext,
           contextWindowTokens: input.contextWindowTokens,
+          outputReserveTokens: input.outputReserveTokens,
           signal,
           wrapToolCall: input.wrapToolCall,
           authorizeSubAgentTool: input.authorize(new Set()),
@@ -84,6 +86,7 @@ export const createInlineWorkerExecutor = (input: {
         : await runDelegate(args, {
           workerContext,
           contextWindowTokens: input.contextWindowTokens,
+          outputReserveTokens: input.outputReserveTokens,
           signal,
           wrapToolCall: input.wrapToolCall,
           catalog, localPrograms,
