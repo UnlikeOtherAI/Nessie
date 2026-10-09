@@ -53,15 +53,17 @@ export const delegationBudgetState = async (
   const rootReason = root.cancelRequestedAt || root.status === 'cancelled'
     ? 'The supervising job was cancelled.'
     : options.returningResults ? null
-    : !canonicalTechnicalRoot && !root.outcomeJobId && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
+    : !canonicalTechnicalRoot && !root.outcomeJobId && budget.maxWallclockMs !== undefined
+      && Date.now() - root.createdAt.getTime() >= budget.maxWallclockMs
       ? 'The supervising job reached its total time limit.'
-      : !canonicalTechnicalRoot && (usage?.tokens ?? 0) >= (budget.maxTokens ?? Infinity)
+      : !canonicalTechnicalRoot && budget.maxTokens !== undefined && (usage?.tokens ?? 0) >= budget.maxTokens
         ? 'The supervising job reached its shared token limit.'
-        : (usage?.cost ?? 0) >= (budget.maxCostCents ?? Infinity)
+        : budget.maxCostCents !== undefined && (usage?.cost ?? 0) >= budget.maxCostCents
           ? 'The supervising job reached its shared cost limit.'
-          : !canonicalTechnicalRoot && (usage?.iterations ?? 0) >= budget.maxIterations
+          : !canonicalTechnicalRoot && budget.maxIterations !== undefined
+            && (usage?.iterations ?? 0) >= budget.maxIterations
             ? 'The supervising job reached its shared inference limit.'
-            : !canonicalTechnicalRoot && toolCalls >= budget.maxToolCalls
+            : !canonicalTechnicalRoot && budget.maxToolCalls !== undefined && toolCalls >= budget.maxToolCalls
               ? 'The supervising job reached its shared tool-call limit.'
               : null
   if (rootReason || !root.outcomeJobId) return { budget, reason: rootReason }

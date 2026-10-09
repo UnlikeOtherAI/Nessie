@@ -32,12 +32,13 @@ export const createAdmittedRunDecision = (
   const invocationId = randomUUID()
   const reservation = await reserveRootInference(prisma, {
     rootRunId, invocationId, inputTokens, maxOutputTokens,
-    child: Boolean(context.run.delegationInvocationId),
+    child: Boolean(context.run.delegationInvocationId), activeMs: input.timeoutMs ?? 10_000,
   }).catch(rethrowRootBudgetAdmission)
-  if (reservation.maxOutputTokens < maxOutputTokens) {
+  if (reservation.maxOutputTokens === undefined || reservation.maxOutputTokens < maxOutputTokens) {
     await settleRootInference(prisma, { rootRunId, invocationId, status: 'unused' })
     throw new Error('The root allowance cannot admit the complete finite decision response.')
   }
+  if (reservation.maxActiveMs === undefined) throw new Error('The finite decision protocol requires a timeout')
   const startedAt = Date.now()
   let confirmed = false
   let preDispatchFailure = false

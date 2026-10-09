@@ -10,11 +10,11 @@ export const GoalCriterionSchema = z.object({
   required: z.boolean().default(true),
 }).strict()
 export const GoalLimitsSchema = z.object({
-  maxTokens: z.number().int().positive().max(10000000),
-  maxCalls: z.number().int().positive().max(10000),
-  maxToolCalls: z.number().int().positive().max(100000),
-  maxActiveMs: z.number().int().positive().max(86400000),
-  maxWallMs: z.number().int().positive().max(30 * 86400000),
+  maxTokens: z.number().int().positive().max(10000000).optional(),
+  maxCalls: z.number().int().positive().max(10000).optional(),
+  maxToolCalls: z.number().int().positive().max(100000).optional(),
+  maxActiveMs: z.number().int().positive().max(86400000).optional(),
+  maxWallMs: z.number().int().positive().max(30 * 86400000).optional(),
 }).strict()
 export type GoalLimits = z.infer<typeof GoalLimitsSchema>
 export const GoalSpecSchema = z.object({
