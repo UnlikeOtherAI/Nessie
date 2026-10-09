@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { GoalMetadataSchema, GoalSpecSchema } from '../goals.js'
+import { GoalLimitsSchema, GoalMetadataSchema, GoalSpecSchema } from '../goals.js'
 import { accountGoalTurn, completionProblems, goalView } from '../goal-policy.js'
 
 const owner = { kind: 'outcome_job' as const, id: randomUUID() }
@@ -55,4 +55,14 @@ test('specifications preserve exact identifiers and reject ambiguous duplicated 
   assert.equal(JSON.parse(JSON.stringify(goal)).revisions[0].bytes, 'Žluťoučký 🐉 KM-007')
   const spec = goal.revisions[0]!.spec
   assert.throws(() => GoalSpecSchema.parse({ ...spec, criteria: [...spec.criteria, spec.criteria[0]] }))
+})
+
+
+test('technical goal limits use omitted dimensions, never null or serialized nonfinite sentinels', () => {
+  assert.deepEqual(GoalLimitsSchema.parse({}), {})
+  assert.deepEqual(GoalLimitsSchema.parse({ maxTokens: 500000 }), { maxTokens: 500000 })
+  assert.deepEqual(GoalLimitsSchema.parse(JSON.parse(JSON.stringify({ maxCalls: 7 }))), { maxCalls: 7 })
+  for (const maxTokens of [null, 0, -1, Infinity, NaN]) {
+    assert.equal(GoalLimitsSchema.safeParse({ maxTokens }).success, false)
+  }
 })

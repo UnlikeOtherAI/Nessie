@@ -12,9 +12,9 @@
 import type { InvocationRecord } from '@nessie/runtime'
 
 export type BudgetLimits = {
-  maxIterations: number
-  maxToolCalls: number
-  maxWallclockMs: number
+  maxIterations?: number
+  maxToolCalls?: number
+  maxWallclockMs?: number
   maxTokens?: number
   maxCostCents?: number
   toolTimeoutMs?: number
@@ -129,9 +129,9 @@ const overWindDownFraction = (used: number, limit: number | undefined): boolean 
 // True once ANY dimension enters its wind-down band — the loop injects the
 // wind-down instruction exactly once and keeps running.
 export const shouldWindDown = (budget: BudgetLimits, usage: BudgetUsage): boolean =>
-  usage.elapsedMs >= budget.maxWallclockMs * WIND_DOWN_FRACTION
-  || usage.iterations >= windDownAt(budget.maxIterations)
-  || usage.toolCallsUsed >= windDownAt(budget.maxToolCalls)
+  overWindDownFraction(usage.elapsedMs, budget.maxWallclockMs)
+  || budget.maxIterations !== undefined && usage.iterations >= windDownAt(budget.maxIterations)
+  || budget.maxToolCalls !== undefined && usage.toolCallsUsed >= windDownAt(budget.maxToolCalls)
   || overWindDownFraction(usage.effectiveTokensUsed, budget.maxTokens)
   || overWindDownFraction(usage.totalCostCents, budget.maxCostCents)
 
@@ -145,8 +145,8 @@ export const stopBeforeIteration = (
   budget: BudgetLimits,
   usage: Pick<BudgetUsage, 'elapsedMs' | 'iterations'>,
 ): BudgetExhaustionReason | null => {
-  if (usage.elapsedMs >= budget.maxWallclockMs * BUDGET_HEADROOM_FRACTION) return 'wallclock'
-  if (usage.iterations >= reserveOne(budget.maxIterations)) return 'iterations'
+  if (overFraction(usage.elapsedMs, budget.maxWallclockMs)) return 'wallclock'
+  if (budget.maxIterations !== undefined && usage.iterations >= reserveOne(budget.maxIterations)) return 'iterations'
   return null
 }
 
@@ -184,7 +184,7 @@ export const stopAfterToolBatch = (
   budget: BudgetLimits,
   usage: Pick<BudgetUsage, 'elapsedMs' | 'toolCallsUsed'>,
 ): BudgetExhaustionReason | null => {
-  if (usage.toolCallsUsed >= reserveOne(budget.maxToolCalls)) return 'tool_calls'
-  if (usage.elapsedMs >= budget.maxWallclockMs * BUDGET_HEADROOM_FRACTION) return 'wallclock'
+  if (budget.maxToolCalls !== undefined && usage.toolCallsUsed >= reserveOne(budget.maxToolCalls)) return 'tool_calls'
+  if (overFraction(usage.elapsedMs, budget.maxWallclockMs)) return 'wallclock'
   return null
 }

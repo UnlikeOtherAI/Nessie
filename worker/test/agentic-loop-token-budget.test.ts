@@ -61,10 +61,11 @@ const invocation = (call: number): InferenceResult['invocations'][number] => ({
 })
 
 // Replays the incident: 15 tool-calling turns then a delivered answer.
-const runIncidentProfile = async (cacheReadWeight: number) => {
+const runIncidentProfile = async (cacheReadWeight: number,
+  budget: BudgetLimits = resolveEffectiveRunBudget({ maxTokens: 500_000 }, {})) => {
   let call = -1
   return runAgenticLoop({
-    budget: resolveEffectiveRunBudget(null, {}),
+    budget,
     cacheReadWeight,
     callbacks: noopCallbacks(),
     executeTool: async () => ({ inputSummary: 'search', output: 'results', success: true }),
@@ -115,6 +116,13 @@ test('metering cache reads at full price is what killed the run', async () => {
   assert.equal(result.exhaustedBudget, 'tokens')
   assert.equal(result.effectiveTokensUsed, RAW_TOTAL)
   // The model's answer was produced and then thrown into a cap stop.
+  assert.equal(result.finalText, FINAL_ANSWER)
+})
+
+test('the uncapped default completes the same profile even with full-price cache metering', async () => {
+  const result = await runIncidentProfile(1, resolveEffectiveRunBudget(null, {}))
+  assert.equal(result.effectiveTokensUsed, RAW_TOTAL)
+  assert.equal(result.exhaustedBudget, null)
   assert.equal(result.finalText, FINAL_ANSWER)
 })
 

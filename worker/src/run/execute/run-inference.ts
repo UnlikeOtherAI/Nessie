@@ -1,9 +1,10 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
-import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
+import { createInferenceDeadline } from './inference-deadline.js'
 import {
   attributionFromActorContext,
   EMPTY_TOOL_CATALOG_SNAPSHOT,
@@ -354,11 +355,11 @@ export const createRunInference = (
       cancelPoll?.stop()
     }
   }
-
   const call = async (
     utilityOptions: RunUtilityOptions | undefined,
     ...args: Parameters<typeof unmeteredCall>
   ): Promise<InferenceResult> => {
+    let disposeDeadline: (() => void) | undefined
     const protectedContext = context as RunContext & {
       admitProviderContext?: (messages: ProviderMessage[]) => Promise<ProviderMessage[]>
       assertContextSources?: () => Promise<void>
@@ -376,7 +377,7 @@ export const createRunInference = (
       args[6]?.throwIfAborted()
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
-    const reservationId = randomUUID()
+    const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
     let reserved = false
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
@@ -392,7 +393,7 @@ export const createRunInference = (
       const child = utilityOptions?.child || Boolean(context.run.delegationInvocationId)
       const admission = {
         rootRunId, invocationId: reservationId, inputTokens,
-        maxOutputTokens: args[5] ?? Number.MAX_SAFE_INTEGER,
+        maxOutputTokens: args[5],
         child,
       }
       const reservation = child
@@ -400,9 +401,12 @@ export const createRunInference = (
         : await reserveRootInference(deps.prisma, admission).catch(rethrowRootBudgetAdmission)
       reserved = true
       args[5] = reservation.maxOutputTokens
-      args[10] = new Date(Date.now() + reservation.maxActiveMs)
-      const deadline = AbortSignal.timeout(reservation.maxActiveMs)
-      args[6] = args[6] ? AbortSignal.any([args[6], deadline]) : deadline
+      if (reservation.maxActiveMs !== undefined) {
+        args[10] = new Date(Date.now() + reservation.maxActiveMs)
+        const { signal, dispose } = createInferenceDeadline(reservation.maxActiveMs)
+        disposeDeadline = dispose
+        args[6] = args[6] ? AbortSignal.any([args[6], signal]) : signal
+      }
     }
     const startedAt = Date.now()
     try {
@@ -449,9 +453,8 @@ export const createRunInference = (
         }
       }
       throw error
-    }
+    } finally { disposeDeadline?.() }
   }
-
   return {
     workerModelSnapshot,
     decide: decisionClient
