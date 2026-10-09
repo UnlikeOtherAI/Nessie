@@ -14,7 +14,8 @@ import type { BudgetScopeType } from './budget.js'
  * the end of the run. Every gate read before that saw the same period total, so
  * N runs starting together were each admitted against a world where none of the
  * others existed. On one instance that was the documented "soft cap"; on N it
- * is unbounded. A reservation is the admitted run's own ceiling, written in the
+ * is unbounded. A reservation holds the configured run ceiling, or the governing
+ * policy's finite dimension when the run omits it, written in the
  * same transaction that decided to admit it, so the next admitter counts it.
  *
  * It is an ESTIMATE and is treated as one: only `admitRunToBudget` reads these
@@ -36,8 +37,8 @@ export const TERMINAL_RUN_STATUSES: readonly RunStatus[] = [
 
 /**
  * What an admitted run is assumed to be able to spend before it records
- * anything. The caller resolves it from the run's configured ceiling
- * (`Agent.runLimits`, else the `NESSIE_RUN_BACKSTOP_*` envelope) — see
+ * anything. Admission resolves each dimension from the effective configured run
+ * ceiling, falling back to the governing policy's finite cap — see
  * docs/standards/tech-and-run-budgets.md.
  */
 export type BudgetReservationEstimate = {

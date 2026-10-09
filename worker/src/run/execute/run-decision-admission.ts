@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { serializeDecisionRequest, type DecisionModelClient, type LedgerAttribution,
   type RunDecisionEvaluator } from '@nessie/runtime'
-import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
 import type { RunContext } from './types.js'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
@@ -29,15 +29,16 @@ export const createAdmittedRunDecision = (
     total + encode(id) * 2 + encode(Object.keys(question.criteria)) * 2
       + Object.keys(question.criteria).length * 64, 0)
   const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
-  const invocationId = randomUUID()
+  const invocationId = rootInferenceInvocationId(context.run.id, randomUUID())
   const reservation = await reserveRootInference(prisma, {
     rootRunId, invocationId, inputTokens, maxOutputTokens,
-    child: Boolean(context.run.delegationInvocationId),
+    child: Boolean(context.run.delegationInvocationId), activeMs: input.timeoutMs ?? 10_000,
   }).catch(rethrowRootBudgetAdmission)
-  if (reservation.maxOutputTokens < maxOutputTokens) {
+  if (reservation.maxOutputTokens === undefined || reservation.maxOutputTokens < maxOutputTokens) {
     await settleRootInference(prisma, { rootRunId, invocationId, status: 'unused' })
     throw new Error('The root allowance cannot admit the complete finite decision response.')
   }
+  if (reservation.maxActiveMs === undefined) throw new Error('The finite decision protocol requires a timeout')
   const startedAt = Date.now()
   let confirmed = false
   let preDispatchFailure = false

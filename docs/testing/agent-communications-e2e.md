@@ -39,13 +39,13 @@ after count-sensitive cases, using its `fixture`, `gallery`, `goto` and
   authorized exchanges with the same topic and different recipient names.
 - `otherConversation: { id, channelId, title, roomLabel, body }` in another
   authorized room.
-- `openTreeMenu(page, agent)`: the harness's existing phone menu/agent branch
-  opener, used only when the Tree doorway is outside the visible layout.
+- `openTreeMenu(page, agent)`: the harness's existing menu/agent branch opener,
+  used to check the Channels menu has no separate history link.
 
 The extension makes no API interceptions. It reads the persisted exchanges
 through the existing chat conversation browser, checks full attributed messages
 and Back, opens the other room's ordinary transcript, and reaches the clean conversation history
-through the Tree doorway. It asserts that designer, run status and empty-room
+through its direct route in Tree navigation. It asserts that designer, run status and empty-room
 placeholder content is absent, opens the full exchange there, and returns Back. Its caller must seed the records through the real
 fixture and run it against the integrated API; the mocked source evaluation
 cannot establish that result.

@@ -12,16 +12,20 @@ export const checkTaskSetBudget = async (
   const usage = await deps.prisma.tokenLedgerEvent.aggregate({
     where: { runId: claim.attempt.runId }, _sum: { totalTokens: true, estimatedCostAmount: true },
   })
-  if ((usage._sum.totalTokens ?? 0) >= limits.maxTokens
-    || (usage._sum.estimatedCostAmount?.toNumber() ?? 0) * 100 >= limits.maxCostCents
-    || Date.now() - claim.attempt.createdAt.getTime() >= limits.maxWallclockMs) {
+  if ((limits.maxTokens !== undefined && (usage._sum.totalTokens ?? 0) >= limits.maxTokens)
+    || (limits.maxCostCents !== undefined
+      && (usage._sum.estimatedCostAmount?.toNumber() ?? 0) * 100 >= limits.maxCostCents)
+    || (limits.maxWallclockMs !== undefined
+      && Date.now() - claim.attempt.createdAt.getTime() >= limits.maxWallclockMs)) {
     throw new TaskSetBlocked('processor_run_budget_reached')
   }
   if (!organizationPays) return
   const actor = AuthorizedActionContextSchema.parse(claim.set.launchOrigin)
   const verdict = await admitRunToBudget(deps.prisma, actor.tenant, {
     isHuman: false, runId: claim.attempt.runId,
-    estimate: { tokens: limits.maxTokens, costUsd: limits.maxCostCents / 100 },
+    estimate: {
+      tokens: limits.maxTokens, costUsd: limits.maxCostCents === undefined ? undefined : limits.maxCostCents / 100,
+    },
   })
   // A task set pins its processor. A degrade rule must ask for a new selection,
   // never silently switch this work to a different model or billing account.

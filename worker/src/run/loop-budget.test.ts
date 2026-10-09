@@ -181,3 +181,14 @@ test('the pre-flight gate reserves the selected output allowance', () => {
     'tokens',
   )
 })
+
+
+test('omitted execution caps neither wind down nor stop large recorded work', () => {
+  const uncapped = {}
+  const usage = { elapsedMs: 100_000_000, iterations: 10001, toolCallsUsed: 100001,
+    effectiveTokensUsed: 9_000_000, totalCostCents: 100000 }
+  assert.equal(shouldWindDown(uncapped, usage), false)
+  assert.equal(stopBeforeIteration(uncapped, usage), null)
+  assert.equal(stopAfterInference(uncapped, usage), null)
+  assert.equal(stopAfterToolBatch(uncapped, usage), null)
+})

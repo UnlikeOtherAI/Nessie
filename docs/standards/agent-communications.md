@@ -1,10 +1,11 @@
 # Agent conversations and exchanges
 
 People review an agent's conversations in its existing Conversations list:
-from the agent's Activity page, the conversation browser beside its DM, or
-**Other conversations** in Tree navigation. The Tree doorway opens a focused
-history screen with the agent name, search and conversations. One shared list
-serves these doors.
+from the agent's Activity page or the conversation browser beside its DM.
+Tree navigation lists only the conversations in that DM, with New conversation
+and Load more controls. The focused history screen remains available through
+direct links, with the agent name, search and conversations. One shared list
+serves the history surfaces.
 A row identifies the topic and, for an agent exchange, the other participants.
 Opening an exchange shows the actual attributed request and reply in the shared
 chat transcript. Copy is available; historical projections cannot be edited,
