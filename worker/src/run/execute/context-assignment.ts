@@ -50,6 +50,37 @@ export const carriedRunContextBlocks = (view: StoredContextView, keepWorking: bo
   view.manifest.blocks.filter(block => ['request', 'assignment', 'amendment'].includes(block.kind)
     || keepWorking && block.retention !== 'protected' && block.retention !== 'archived')
 
+/** A local-host refusal precedes execution, so there is no working manifest to inherit. */
+const isUnstartedLocalRestart = async (deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload, context: RunContext, parentId: string): Promise<boolean> => {
+  if (context.run.restartOfRunId !== parentId || context.run.continuationOfRunId
+    || context.run.delegationInvocationId || !payload.messageId) return false
+  const parent = await deps.prisma.run.findUnique({ where: { id: parentId }, select: {
+    agentId: true, threadId: true, triggerMessageId: true, status: true, startedAt: true,
+    contextViewRevision: true, goalOwnerId: true, goalBudgetRootRunId: true,
+    delegationInvocationId: true, delegationRootRunId: true, continuationOfRunId: true,
+    checkpoint: { select: { id: true } },
+    _count: { select: { toolCalls: true, toolEffects: true } },
+  } })
+  if (!parent || parent.agentId !== context.agent.id || parent.threadId !== context.run.threadId
+    || parent.triggerMessageId !== payload.messageId || parent.status !== 'failed'
+    || parent.startedAt || parent.contextViewRevision !== 0 || parent.goalOwnerId
+    || parent.goalBudgetRootRunId || parent.delegationInvocationId || parent.delegationRootRunId
+    || parent.continuationOfRunId || parent.checkpoint || parent._count.toolCalls || parent._count.toolEffects) {
+    return false
+  }
+  if (await deps.prisma.localInferenceAttempt.count({ where: { runId: parentId } })) return false
+  // This typed doorway is authored only by the local funding-admission refusal.
+  // Never infer pre-admission from the notice's natural-language content.
+  return !!await deps.prisma.message.findFirst({ where: {
+    agentId: context.agent.id, threadId: context.run.threadId, role: 'assistant', userId: null,
+    AND: [
+      { metadata: { path: ['runRestart', 'runId'], equals: parentId } },
+      { metadata: { path: ['runRestart', 'restartable'], equals: true } },
+    ],
+  }, select: { id: true } })
+}
+
 /** The child keeps actual identity and rechecks sources; parent snapshots grant nothing. */
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext,
@@ -60,7 +91,10 @@ export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId ?? delegation?.parentRunId
   if (!parentId || parentId === context.run.id) return null
   const inherited = await readContextView(deps.prisma, parentId)
-  if (!inherited) throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
+  if (!inherited) {
+    if (await isUnstartedLocalRestart(deps, payload, context, parentId)) return null
+    throw new ContextDurabilityError('Required parent assignment manifest is unavailable')
+  }
   const scope = runContextScope(payload, context)
   await admitContextPredecessor({ prisma: deps.prisma, sourceRunId: parentId,
     successorRunId: context.run.id, scope, view: inherited })
