@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 
-import { isImageInput, isWindowsNative, scopesForFiles } from './ci-scope.mjs';
+import { isImageInput, isWindowsNative, scopesForFiles, verifiedBase } from './ci-scope.mjs';
 
 test('Windows-native scope includes every shipped Windows source tree', () => {
   for (const file of [
@@ -72,7 +72,31 @@ test('workspace manifests affect each image install; docs affect none', () => {
   assert.equal(docs.image_app, false);
 });
 
-test('root and main full runs retain every check', () => {
+test('root and nightly full runs retain every check', () => {
   const scope = scopesForFiles(['scripts/ci-scope.mjs'], true);
   for (const [key, enabled] of Object.entries(scope)) assert.equal(enabled, true, key);
+});
+
+test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
+  const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
+    path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },
+    head_sha: String(id).repeat(40), created_at: `2026-10-09T0${id}:00:00Z`, ...extra });
+  const options = { workflow: 'ci.yml', repository: 'UnlikeOtherAI/Nessie', head: '9'.repeat(40),
+    isAncestor: (sha) => ['1', '2', '3', '4', '5', '6'].some((digit) => sha === digit.repeat(40)) };
+  const runs = [run(1), run(2, { conclusion: 'failure' }), run(3, { event: 'schedule' }),
+    run(4, { path: '.github/workflows/desktop-ci.yml' }), run(5, { head_branch: 'branch' }),
+    run(6, { head_repository: { full_name: 'fork/Nessie' } }), run(7), run(9)];
+  assert.equal(verifiedBase(runs, options)?.id, 1);
+  assert.equal(verifiedBase(runs.slice(1), options), undefined);
+  assert.equal(verifiedBase([run(1), run(2)], options)?.id, 2);
+  assert.equal(verifiedBase([run(4, { path: '.github/workflows/desktop-ci.yml' })],
+    { ...options, workflow: 'desktop-ci.yml' })?.id, 4);
+});
+
+test('docs-only and admin-only main diffs leave native jobs off', () => {
+  for (const files of [['AGENTS.md'], ['admin/src/pages/Home.tsx'], []]) {
+    const scope = scopesForFiles(files);
+    assert.equal(scope.desktop, false);
+    assert.equal(scope.windows_native, false);
+  }
 });

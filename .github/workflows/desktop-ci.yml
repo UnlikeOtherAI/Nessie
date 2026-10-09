@@ -1,5 +1,9 @@
 name: Desktop CI
 
+permissions:
+  contents: read
+  actions: read
+
 on:
   push:
     branches: ["**"]
@@ -46,6 +50,9 @@ jobs:
       # else.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: desktop-ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -111,6 +118,9 @@ jobs:
       # successful, explicit skip so the required check does not disappear.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: desktop-ci.yml
         run: node scripts/ci-scope.mjs
 
       # Also the release components' inputs and build numbers, which decide
