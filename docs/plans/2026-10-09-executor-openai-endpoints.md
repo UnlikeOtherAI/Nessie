@@ -53,6 +53,7 @@ On the executor computer, feed this JSON on stdin to the installed CLI:
     "id": "qwen3.8-flash-next-gsq-rco-iq3_s",
     "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09-IQ3_S",
     "contextLength": 262144,
+    "maxOutputTokens": 8192,
     "tools": true,
     "thinking": true
   }]
@@ -75,10 +76,17 @@ complete exact machine consent, then Save. The inference.localAgents.enabled
 setting and owner-host restriction still apply. An online executor with an
 offline model API cannot authorize a generation.
 
-The endpoint may support 256K but the existing Nessie local-attempt contract
-still admits at most 8192 input-context tokens. This change does not claim
-256K agent runs; increasing that product limit needs its own context-budget
-and disclosure verification.
+The owner-declared served context and output ceiling are pinned at model
+consent and run admission. OpenAI hosts use that effective served window,
+bounded by the protocol's one-million-token maximum; Ollama retains its
+existing 8192-context policy. The worker's compaction plan uses the pinned
+window, subtracts output reserve and tool schemas, and retains its existing
+85% estimator safety factor. Context estimates remain approximate, not the
+model's exact tokenizer. No new binding is activated merely by configuration.
+
+The host and server must both be updated before long-context attempts are
+used. Actual 256K Nessie agent runs remain unverified until a product-path
+test succeeds; the standalone Strata retrieval test is separate evidence.
 
 ## Verification and remaining work
 

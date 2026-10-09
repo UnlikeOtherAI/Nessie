@@ -56,7 +56,7 @@ export const observeLocalOpenAiModels = async (
     name: model.id, manifestDigest: localOpenAiManifestDigest(config, model),
     identitySource: 'owner_configuration',
     capabilities: ['completion', ...(model.tools ? ['tools'] : []), ...(model.thinking ? ['thinking'] : [])],
-    numCtxCap: model.contextLength, remoteHost: null, remoteModel: null, sizeBytes: null,
+    numCtxCap: model.contextLength, maxOutputTokens: model.maxOutputTokens, remoteHost: null, remoteModel: null, sizeBytes: null,
   }))
 }
 
@@ -75,6 +75,13 @@ export const createLocalOpenAiBackend = (
     if (!config || !selected || localOpenAiManifestDigest(config, selected) !== input.attempt.modelDigest) {
       throw new LocalOpenAiError('endpoint_model_changed')
     }
-    yield* streamLocalOpenAiChat({ ...input, config, fetchImpl })
+    if (input.attempt.numCtx > selected.contextLength
+      || input.attempt.tools.length && !selected.tools
+      || input.attempt.maxOutputTokens !== undefined && input.attempt.maxOutputTokens > selected.maxOutputTokens) {
+      throw new LocalOpenAiError('unsupported_capability')
+    }
+    yield* streamLocalOpenAiChat({ ...input,
+      attempt: { ...input.attempt, maxOutputTokens: input.attempt.maxOutputTokens ?? selected.maxOutputTokens },
+      config, fetchImpl })
   },
 })

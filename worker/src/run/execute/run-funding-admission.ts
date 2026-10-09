@@ -64,6 +64,8 @@ export const admitRunFunding = async (
   const subscriptionBinding =
     subscriptionLane.kind === 'subscription' ? subscriptionLane.binding : null
   if (localLane.kind === 'local') {
+    context.run.modelContextWindowTokens = localLane.binding.numCtx
+    context.run.modelMaxOutputTokens = localLane.binding.maxOutputTokens ?? null
     await persistRunLocalInferenceBinding(deps.prisma, {
       binding: localLane.binding,
       runId: context.run.id,

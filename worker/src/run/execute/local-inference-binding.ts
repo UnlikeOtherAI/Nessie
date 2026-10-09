@@ -13,6 +13,7 @@ export type RunLocalInferenceBinding = {
   hostId: string
   manifestDigest: string
   modelName: string
+  maxOutputTokens?: number
   numCtx: number
   revision: number
 }
@@ -21,6 +22,12 @@ export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
   | { kind: 'unavailable'; reason: string }
+
+const localOutputCap = (snapshot: unknown): number | undefined => {
+  const value = snapshot && typeof snapshot === 'object'
+    ? (snapshot as { maxOutputTokens?: unknown }).maxOutputTokens : undefined
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 100_000 ? value : undefined
+}
 
 const freshHost = (lastSeenAt: Date | null, now: Date): boolean =>
   lastSeenAt !== null && lastSeenAt.getTime() + 60_000 > now.getTime()
@@ -76,6 +83,7 @@ const resolveLocalInferenceBinding = async (
       manifestDigest: true,
       modelName: true,
       numCtx: true,
+      capabilitySnapshot: true,
       policyVersion: true,
       revision: true,
     },
@@ -155,6 +163,8 @@ const resolveLocalInferenceBinding = async (
       manifestDigest: binding.manifestDigest,
       modelName: binding.modelName,
       numCtx: binding.numCtx,
+      ...(localOutputCap(binding.capabilitySnapshot) === undefined ? {}
+        : { maxOutputTokens: localOutputCap(binding.capabilitySnapshot) }),
       revision: binding.revision,
     },
     kind: 'local',
@@ -207,6 +217,7 @@ export const persistRunLocalInferenceBinding = async (
       localInferenceHostEpoch: input.binding.hostEpoch,
       localInferenceHostId: input.binding.hostId,
       localInferenceModelDigest: input.binding.manifestDigest,
+      modelContextWindowTokens: input.binding.numCtx,
     },
   })
   if (updated.count !== 1) {

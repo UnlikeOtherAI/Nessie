@@ -60,13 +60,16 @@ export const buildContextPlan = (input: {
   model: string | null | undefined
   toolSchemaTokens: number
   contextWindowTokens?: number | null
+  outputReserveTokens?: number | null
 }): ContextPlan => {
   const capacity = input.contextWindowTokens
   const window = Math.floor((capacity && Number.isInteger(capacity) && capacity > 0
     ? capacity : contextWindowForModel(input.model)) * CONTEXT_ESTIMATE_SAFETY_FACTOR)
   // A pathological tool-schema payload must never produce a negative or absurd
   // transcript budget; keep at least a usable floor for the conversation.
-  const availableTokens = Math.max(Math.floor(window * 0.25), window - input.toolSchemaTokens)
+  const reserve = input.outputReserveTokens
+  const usable = Math.max(1, window - (reserve && Number.isInteger(reserve) && reserve > 0 ? reserve : 0))
+  const availableTokens = Math.max(Math.floor(usable * 0.25), usable - input.toolSchemaTokens)
   return {
     availableTokens,
     targetTokens: Math.floor(availableTokens * COMPACTION_TARGET_FRACTION),

@@ -8,6 +8,11 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:local-openai": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:sms": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
