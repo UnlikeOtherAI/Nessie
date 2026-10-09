@@ -5,14 +5,17 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-const output = resolve(REPO_ROOT, 'e2e/screenshots/task-dialog-overflow')
+const output = process.env.NESSIE_TASK_DIALOG_ARTIFACTS_DIR
+  ?? resolve(REPO_ROOT, 'e2e/screenshots/task-dialog-overflow')
 await mkdir(output, { recursive: true })
 process.env.NESSIE_TASK_DIALOG_E2E_FIXTURE = '1'
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const width of [1024, 390, 1280]) {
-    const context = await browser.newContext({ viewport: { width, height: 954 }, deviceScaleFactor: 2 })
+    const context = await browser.newContext({
+      viewport: { width, height: width === 390 ? 844 : 954 }, deviceScaleFactor: 2,
+    })
     const page = await context.newPage()
     page.on('pageerror', (error) => console.error(error.message))
     page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()) })
@@ -32,7 +35,37 @@ try {
         throw error
       })
       const dialog = page.getByRole('dialog', { name: 'Task details' })
-      await dialog.getByTestId('task-documents').waitFor()
+      const documents = dialog.getByTestId('task-documents')
+      await documents.waitFor()
+      for (const name of ['Upload file', 'New spreadsheet', 'New note']) {
+        const action = documents.getByRole('button', { name, exact: true })
+        await action.waitFor()
+        assert.equal(await action.isEnabled(), true, `${name} remains available`)
+      }
+      const published = documents.getByRole('button', { name: /Statistics exports:.*Published/ })
+      await published.waitFor()
+      const documentGeometry = await documents.evaluate((node) => {
+        const bounds = node.getBoundingClientRect()
+        return {
+          overflow: node.scrollWidth > node.clientWidth,
+          escaping: [...node.querySelectorAll('button')].filter((button) => {
+            const box = button.getBoundingClientRect()
+            return box.left < bounds.left - 1 || box.right > bounds.right + 1
+          }).map((button) => button.textContent),
+        }
+      })
+      await documents.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: resolve(output, `documents-${width}.png`), fullPage: true })
+      assert.equal(documentGeometry.overflow, false, `Documents stays in its column at ${width}px`)
+      assert.deepEqual(documentGeometry.escaping, [], 'all actions and document rows stay inside Documents')
+      assert.equal(await published.getByText('Published', { exact: true }).isVisible(), true)
+      assert.equal(await published.evaluate((button) => {
+        const bounds = button.getBoundingClientRect()
+        return [...button.children].every((child) => {
+          const box = child.getBoundingClientRect()
+          return box.left >= bounds.left && box.right <= bounds.right + 1
+        })
+      }), true, 'the readable status stays beside the contained title')
       assert.equal(await dialog.getByTestId('task-source-issue').getByRole('link', { name: 'Open' })
         .getAttribute('href'), 'https://linear.app/acme/issue/ENG-142')
       assert.equal(await dialog.getByTestId('task-source-issue').getByRole('link', { name: 'Open' })
@@ -98,7 +131,7 @@ try {
         'the read-only source warning wraps inside the original issue row')
       await page.getByTestId('task-source-issue').scrollIntoViewIfNeeded()
       await page.screenshot({ path: resolve(output, `ticket-source-readonly-${width}.png`), fullPage: true })
-      console.log(`ok ticket overflow ${width}×954`)
+      console.log(`ok ticket overflow ${width}×${width === 390 ? 844 : 954}`)
     } finally { await context.close() }
   }
   for (const width of [1220, 390]) {
