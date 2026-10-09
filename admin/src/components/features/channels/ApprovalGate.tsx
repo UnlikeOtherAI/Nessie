@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useNavigate } from 'react-router-dom'
@@ -8,6 +8,7 @@ import {
   useApprovalRequest,
   useMailSendApprovalDraft,
   useResolveApproval,
+  useTicketPublicationDraft,
 } from '../../../facades/approvals/hooks'
 import {
   useGrantFromApproval,
@@ -18,6 +19,7 @@ import { TabBar } from '../../primitives/TabBar'
 import { Dialog } from '../../shared/Dialog'
 import { DeepCrmApprovalCard } from '../deep-crm/DeepCrmApprovalCard'
 import { MailboxSendApprovalPreview } from './MailboxSendApprovalPreview'
+import { TicketPublicationApprovalPreview } from './TicketPublicationApprovalPreview'
 import type { ApprovalGateMetadata } from '@nessie/schemas'
 import { ActorName, useActorNames } from '../../shared/ActorName'
 
@@ -92,6 +94,19 @@ export const ApprovalGate = ({
   const mailDraft = useMailSendApprovalDraft(
     mailSendTool, isMailSend ? gate?.approvalId : undefined, Boolean(active),
   )
+  const isTicketPublication = gate?.toolName === 'ticket_comment_add'
+    && approval.data?.context?.['publicationPreview'] === true
+  const ticketDraft = useTicketPublicationDraft(isTicketPublication ? gate?.approvalId : undefined,
+    Boolean(isTicketPublication && ['pending', 'approved'].includes(approval.data?.status ?? '')))
+  const [readyFiles, setReadyFiles] = useState<{ approvalId?: string; ids: string[] }>({ ids: [] })
+  const onFileState = useCallback((id: string, ready: boolean) => {
+    setReadyFiles((previous) => {
+      const ids = previous.approvalId === gate?.approvalId ? previous.ids : []
+      if (previous.approvalId === gate?.approvalId && ids.includes(id) === ready) return previous
+      const next = ready ? [...new Set([...ids, id])] : ids.filter((value) => value !== id)
+      return { approvalId: gate?.approvalId, ids: next }
+    })
+  }, [gate?.approvalId])
   const resolve = useResolveApproval()
   const { pushToast } = useToasts()
   const grant = useGrantFromApproval()
@@ -131,10 +146,13 @@ export const ApprovalGate = ({
   // audience line is what the person is really being asked about.
   const headline = readString(context, 'headline')
   const audience = readString(context, 'audience')
-  const details = isMailSend ? null : readString(context, 'inputSummary')
+  const details = isMailSend || isTicketPublication ? null : readString(context, 'inputSummary')
   const boundaryReason = readString(context, 'boundaryReason')
   const reason = approval.data?.reason
-  const canApprove = !isMailSend || Boolean(mailDraft.data)
+  const canApprove = (!isMailSend || Boolean(mailDraft.data))
+    && (!isTicketPublication || (ticketDraft.isSuccess && ticketDraft.data.state === 'pending'
+      && ticketDraft.data.files.every((file) => readyFiles.approvalId === gate?.approvalId
+        && readyFiles.ids.includes(file.id))))
   // Which agent is asking. The same resolution the audit trail uses, for the
   // same reason: an id answers nothing about whether to say yes.
   const asker = approval.data?.agentId
@@ -172,7 +190,8 @@ export const ApprovalGate = ({
       data-testid="approval-gate"
     >
       <p className="text-[11px] font-semibold uppercase text-[color:var(--tx3)]">
-        {t('child.approvalGate.needsApproval')}
+        {t(isTicketPublication && approval.data?.status === 'approved'
+          ? 'child.approvalGate.actionApproved' : 'child.approvalGate.needsApproval')}
         {asker ? <span className="ml-1 normal-case font-normal">· <ActorName actor={asker} /></span> : null}
       </p>
       <p className="mt-1 text-sm font-semibold text-[color:var(--tx)]">
@@ -222,6 +241,25 @@ export const ApprovalGate = ({
       ) : null}
       {active && isMailSend && mailDraft.data ? (
         <MailboxSendApprovalPreview draft={mailDraft.data} />
+      ) : null}
+      {isTicketPublication && context?.['publicationUnconfirmed'] === true && !ticketDraft.isSuccess ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]" role="status">
+          {t('child.approvalGate.publicationUnknown')}
+        </p>
+      ) : null}
+      {isTicketPublication && context?.['publicationPosted'] === true && !ticketDraft.isSuccess ? (
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">
+          {t(context?.['publicationNotCopied'] === true
+            ? 'child.approvalGate.publicationNotCopied' : 'child.approvalGate.publicationPosted')}
+        </p>
+      ) : null}
+      {isTicketPublication && ticketDraft.isSuccess
+        ? <TicketPublicationApprovalPreview draft={ticketDraft.data} onFileState={onFileState} /> : null}
+      {active && isTicketPublication && ticketDraft.isLoading ? (
+        <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.ticketDraftLoading')}</p>
+      ) : null}
+      {active && isTicketPublication && ticketDraft.isError ? (
+        <p className="mt-2 text-xs text-[color:var(--danger-text)]">{t('child.approvalGate.ticketDraftUnavailable')}</p>
       ) : null}
       {active && isMailSend && mailDraft.isLoading ? (
         <p className="mt-2 text-xs text-[color:var(--tx3)]">{t('child.approvalGate.loadingFullEmail')}</p>

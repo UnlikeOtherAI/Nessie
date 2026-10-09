@@ -1,3 +1,4 @@
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import type { Prisma } from '@prisma/client'
 import {
   canReadKnowledgePageVersion,
@@ -66,6 +67,18 @@ export const resolveKnowledgeAccessViewers = async (
     buildSpaceViewerPrincipal(context),
     liveEntitlements ? { liveEntitlements, effectiveUserId, teamId } : { teamId },
   )
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork) {
+    const projects = new Set([privateWork.projectId])
+    viewer.projectIds = projects
+    viewer.visibleAgentIds = new Set([context.agentId])
+    if (viewer.team) viewer.team = { ...viewer.team, projectIds: projects, agentIds: new Set([context.agentId]) }
+    if (viewer.agent) viewer.agent = { ...viewer.agent, projectIds: projects }
+    if (disclosureViewer.kind === 'agent') {
+      disclosureViewer.scopes = [...disclosureViewer.scopes.filter(scope => scope.scopeType !== 'project'),
+        { scopeType: 'project', scopeId: privateWork.projectId }]
+    }
+  }
   return { disclosureViewer, viewer }
 }
 

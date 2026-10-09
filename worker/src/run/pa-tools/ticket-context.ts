@@ -1,7 +1,9 @@
+import { privateTicketAuthorityFor } from './private-ticket-authority.js'
 import { isAdminRole } from '@nessie/schemas'
 
 import type { ProjectTaskRecord } from '@nessie/team-admin'
-import { getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
+import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis,
+  getProjectTask, isAgentAccessibleToActor, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 
@@ -49,6 +51,9 @@ export const ticketProjectIdFor = (
   projectId: string | undefined,
 ): string => {
   if (projectId) return projectId
+  if (isTicketWorkRun(context.actorContext) && context.actorContext.tenant.projectId) {
+    return context.actorContext.tenant.projectId
+  }
   if (context.agentKind === 'shared' && context.channel.projectId) return context.channel.projectId
   throw new Error(
     context.agentKind === 'shared'
@@ -62,6 +67,11 @@ export const projectFor = async (
   member: TicketMember,
   projectId: string,
 ): Promise<void> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork) {
+    if (privateWork.projectId !== projectId) throw new Error('This work is limited to its assigned ticket project.')
+    return
+  }
   if (context.agentKind === 'shared' && context.channel.projectId !== projectId) {
     throw new Error(
       'This agent may work only on the project that owns this channel. '
@@ -124,6 +134,8 @@ export const projectTicketFor = async (
   member: TicketMember,
   ticketId: string,
 ): Promise<ProjectTaskRecord> => {
+  const privateWork = await privateTicketAuthorityFor(context)
+  if (privateWork && privateWork.taskId !== ticketId) throw new Error('This work is limited to its assigned ticket.')
   const ticket = await getProjectTask(context.prisma, ticketId, member.organizationId)
   if (!ticket?.projectId || !(await canTicketMemberReadRunDerived(context, member, ticket.runId ?? null))) {
     throw new Error('Ticket not found. Resolve it with ticket_list first.')
@@ -223,6 +235,19 @@ export const assertProjectWriteDestination = async (
     if (!work || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== work.taskId) {
       throw new Error(TICKET_WORK_HOST_OUTPUT_REFUSAL)
     }
+  }
+  const receipt = context.ticketPublicationReceipt
+  if (receipt) {
+    const draft = await assertConsumedTicketPublication(context.prisma, receipt)
+    if (context.agentId !== draft.agentId || context.run.id !== receipt.runId
+      || input.destination?.kind !== 'ticket_comment' || input.destination.taskId !== draft.ticketId
+      || input.organizationId !== draft.organizationId || input.projectId !== draft.projectId || input.agentId) {
+      throw new Error('This approval is limited to its exact ticket comment.')
+    }
+    assertTicketPublicationInvocationBasis(draft,
+      [...(context.consumedSources?.list() ?? []), ...(context.consumedSources?.organizationWideReads() ?? [])],
+      context.consumedSources?.privateConversationSources() ?? [])
+    return
   }
   const members = await context.prisma.projectMember.findMany({
     where: { projectId: input.projectId },

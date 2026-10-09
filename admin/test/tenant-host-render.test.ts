@@ -24,6 +24,10 @@ test('a settled team address renders the app', () => {
   assert.equal(renderOf({}), 'app')
 })
 
+test('an unavailable public host resolver never opens the previous team shell', () => {
+  assert.equal(tenantHostRender({ ...settled, hostKind: null, hostFailed: true }), 'unavailable')
+})
+
 /**
  * The defect: "I was taken to the correct URL, but I was still on the
  * UnlikeOtherAI organisation."

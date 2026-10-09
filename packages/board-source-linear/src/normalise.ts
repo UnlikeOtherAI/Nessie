@@ -57,6 +57,7 @@ export type LinearIssue = {
   updatedAt: string
   archivedAt: string | null
   state: { id: string; name: string; type: string } | null
+  project?: { id: string } | null
   assignee: { id: string; name: string; email: string | null } | null
   labels: { nodes: LinearLabel[] } | null
   attachments?: { nodes: LinearAttachment[] } | null
@@ -233,5 +234,7 @@ const normaliseLinearIssueFields = (issue: LinearIssue): NormalisedItem => ({
   },
   createdAt: issue.createdAt,
   updatedAt: issue.updatedAt,
-  archived: Boolean(issue.archivedAt) || issue.state?.type === 'canceled',
+  ...(issue.project !== undefined ? { externalProjectId: issue.project?.id ?? null } : {}),
+  archived: Boolean(issue.archivedAt) || issue.state?.type === 'canceled' || issue.state?.type === 'duplicate',
+  providerArchived: Boolean(issue.archivedAt),
 })

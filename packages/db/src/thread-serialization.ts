@@ -222,10 +222,20 @@ export const drainPendingThreadMessages = async (
         })
       : null
 
+    const actorContext = AuthorizedActionContextSchema.parse(latest.actorContext)
+    const ticketWorkId = actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
+      ? actorContext.actionContext.ticketWorkId : null
+    if (actorContext.actionContext.purpose === TICKET_WORK_PURPOSE
+      && (!ticketWorkId || actorContext.actor.actorType !== 'agent' || actorContext.actor.actorId !== input.agentId
+        || actorContext.actionContext.effectiveUserId || !await tx.agentTicketWork.findFirst({
+          where: { id: ticketWorkId, agentId: input.agentId, threadId: input.threadId,
+            organizationId: thread.channel.organizationId, triggerId: latest.triggerId }, select: { id: true },
+        }))) throw new Error('TICKET_WORK_INVALID_RUN_LINEAGE')
     const run = await tx.run.create({
       data: {
         promptOverride: latest.promptOverride ?? null,
         agentId: input.agentId,
+        ...(ticketWorkId ? { ticketWorkId } : {}),
         principalUserId: latest.principalUserId,
         threadId: input.threadId,
         // A batched follow-up whose kickoff is hidden still posts to the room
@@ -276,7 +286,6 @@ export const drainPendingThreadMessages = async (
       select: { id: true },
     })
 
-    const actorContext = AuthorizedActionContextSchema.parse(latest.actorContext)
     // A capped pending row drains alone, so its captured authorizer and exact
     // credit limit stay bound to the same physical/root run.
     const selectedCap = latest.creditBudgetIntent

@@ -1503,6 +1503,7 @@ model Organization {
   taskChecklists                        TaskChecklist[]
   budgets                               Budget[]
   plans                                 Plan[]
+  ticketCommentPublications              TicketCommentPublication[]
   approvalRequests                      ApprovalRequest[]
   resourceLocks                         ResourceLock[]
   userStatuses                          UserStatus[]
@@ -1967,6 +1968,8 @@ model Board {
   /// BoardFilter (packages/schemas/src/boards.ts) — strict and closed:
   /// { sources: 'all' | 'native' | uuid[]; field?: { fieldId, optionIds[] } }.
   filter         Json       @default("{}")
+  /// Provider-owned columns, with canonical homes or an explicitly authorized aggregate view.
+  managedSourceId String? @map("managed_source_id") @db.Uuid
 
   createdByUserId String?  @map("created_by_user_id") @db.Uuid
   createdAt       DateTime @default(now()) @map("created_at")
@@ -1979,6 +1982,7 @@ model Board {
   placements       TaskBoardPlacement[]
   tasks            Task[]
   sources          BoardSource[]
+  managedSource BoardSource? @relation("SourceManagedBoards", fields: [managedSourceId], references: [id], onDelete: SetNull)
   resourceShares   ResourceShare[]
   sharePublication BoardSharePublication?
   labels           TaskLabel[]
@@ -2202,6 +2206,7 @@ model BoardColumn {
   /// BoardColumnStateBinding[] — [{ sourceId, externalStateId }]. The external
   /// states this column shows and writes back to; empty when unbound.
   stateBindings  Json           @default("[]") @map("state_bindings")
+  sourceStateRetired Boolean    @default(false) @map("source_state_retired")
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
 
@@ -2225,10 +2230,13 @@ model TaskBoardPlacement {
   boardId   String   @map("board_id") @db.Uuid
   columnId  String   @map("column_id") @db.Uuid
   position  Int      @default(0)
+  /// Source-managed membership; ordinary local pins never broaden a task's home.
+  sourceId String? @map("source_id") @db.Uuid
   updatedAt DateTime @updatedAt @map("updated_at")
 
   task   Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
   board  Board       @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  source BoardSource? @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   // COMPOSITE, on (columnId, boardId): the storage layer, not the one writer,
   // is what guarantees a placement's column belongs to the placement's board.
   // Cascade rather than the SetNull default for the reason spelled out on
@@ -2238,6 +2246,7 @@ model TaskBoardPlacement {
 
   @@id([taskId, boardId])
   @@index([columnId, position])
+  @@index([sourceId, boardId])
   @@map("task_board_placements")
 }
 
@@ -2338,6 +2347,8 @@ model BoardSource {
   /// BoardSourceFieldMapping[] — external field → a native task field or a
   /// `field:<taskFieldDefinitionId>`.
   fieldMappings  Json                 @default("[]") @map("field_mappings")
+  /// LinearBoardConfig — canonical destinations plus an authorized aggregate view.
+  linearBoardConfig Json?             @map("linear_board_config")
   /// Done and archived items older than this are not imported on a first sync.
   syncWindowDays Int                  @default(30) @map("sync_window_days")
 
@@ -2384,6 +2395,8 @@ model BoardSource {
   labels       TaskLabel[]
   comments     TaskComment[]
   assets       TaskExternalAsset[]
+  managedBoards Board[] @relation("SourceManagedBoards")
+  placements TaskBoardPlacement[]
 
   @@unique([projectId, provider, containerKey])
   @@index([nextRunAt, claimedAt])
@@ -2405,15 +2418,24 @@ model TaskExternalLink {
 
   remoteStateId            String? @map("remote_state_id")
   remoteStateName          String? @map("remote_state_name")
+  remoteProjectId          String? @map("remote_project_id")
+  /// Older mirrors learn their provider project during the safe backfill.
+  remoteProjectKnown       Boolean @default(false) @map("remote_project_known")
   /// What the card shows for an assignee no identity link resolves — the
   /// provider's own data about the provider's own user, never a Nessie person.
   remoteAssigneeExternalId String? @map("remote_assignee_external_id")
   remoteAssigneeDisplay    String? @map("remote_assignee_display")
+  /// Product-owned worker assignment; provider identity remains unchanged.
+  localAgentAssignment Boolean @default(false) @map("local_agent_assignment")
 
   externalUpdatedAt   DateTime? @map("external_updated_at")
   remoteDeletedAt     DateTime? @map("remote_deleted_at")
   inboundFingerprint  String?   @map("inbound_fingerprint")
   outboundFingerprint String?   @map("outbound_fingerprint")
+  /// Exact managed write attempt, independent of provider echo reconciliation.
+  managedWriteAttemptId String? @map("managed_write_attempt_id") @db.Uuid
+  /// Confirmed effect audit/recovery data, never an authority or a public DTO.
+  managedWriteOutcome Json? @map("managed_write_outcome")
   lastInboundAt       DateTime? @map("last_inbound_at")
   lastOutboundAt      DateTime? @map("last_outbound_at")
   createdAt           DateTime  @default(now()) @map("created_at")
@@ -2734,6 +2756,8 @@ model Team {
   enteredSessions            AuthSession[]             @relation("AuthSessionOrganizationWideTeam")
 
   @@unique([id, externalOrgId, externalTeamId])
+  ticketCommentPublications TicketCommentPublication[]
+
   @@map("teams")
 }
 
@@ -4280,6 +4304,8 @@ model Run {
   goalRevision Int? @map("goal_revision")
   goalBudgetRootRunId String? @map("goal_budget_root_run_id") @db.Uuid
   goalBudgetState Json? @map("goal_budget_state")
+  // Server-only last refusal evidence; never participates in accounting or member DTOs.
+  inferenceAllowanceDenial Json? @map("inference_allowance_denial")
   // Immutable working-context strategy and policy pins; a checkpoint keeps these.
   contextStrategy                     String?                         @map("context_strategy")
   contextPolicyRevision               String?                         @map("context_policy_revision")
@@ -4298,6 +4324,8 @@ model Run {
   // across queue redelivery and pending-message drains.
   principalUserId                     String?                         @map("principal_user_id") @db.Uuid
   triggerId                           String?                         @map("trigger_id") @db.Uuid
+  /// Canonical ticket-work lineage, written only by server admission and retained on continuation.
+  ticketWorkId                        String?                         @map("ticket_work_id") @db.Uuid
   triggerDeliveryId                   String?                         @unique @map("trigger_delivery_id") @db.Uuid
   status                              RunStatus                       @default(pending)
   startedAt                           DateTime?                       @map("started_at")
@@ -4384,6 +4412,7 @@ model Run {
   agent                               Agent                           @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread                              Thread                          @relation(fields: [threadId], references: [id], onDelete: Cascade)
   trigger                             AgentTrigger?                   @relation(fields: [triggerId], references: [id], onDelete: SetNull)
+  ticketWork                          AgentTicketWork?                @relation(fields: [ticketWorkId], references: [id], onDelete: SetNull)
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
@@ -4444,6 +4473,7 @@ model Run {
   @@index([agentId, threadId], map: "runs_agent_id_thread_id_history_idx")
   @@index([threadId, createdAt])
   @@index([triggerId, createdAt])
+  @@index([ticketWorkId])
   @@index([restartOfRunId])
   @@index([continuationOfRunId])
   @@index([delegationRootRunId])
@@ -5204,6 +5234,7 @@ model AgentTicketWork {
   startedByEvent   TaskEvent?              @relation(fields: [startedByEventId], references: [id], onDelete: SetNull)
   reminders        AgentReminder[]
   executorBindings ExecutorBinding[]
+  runs             Run[]
 
   @@index([triggerId, taskId])
   @@index([taskId, status])
@@ -7374,6 +7405,8 @@ model ApprovalRequest {
   @@index([agentId, status])
   @@index([agentAccessCredentialId, status])
   @@index([status, expiresAt])
+  ticketCommentPublication TicketCommentPublication?
+
   @@map("approval_requests")
 }
 
@@ -12795,4 +12828,40 @@ model RunWorkerContext {
   run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
   @@id([runId, workerKey])
   @@map("run_worker_contexts")
+}
+
+/// Lifecycle evidence for one exact tool.invoke approval, not an authority or reusable disclosure grant.
+/// The frozen draft is ApprovalRequest.resumeState; mutable fields never replace those approved bytes.
+model TicketCommentPublication {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  projectId      String @map("project_id") @db.Uuid
+  ownerUserId    String @map("owner_user_id") @db.Uuid
+  agentId        String @map("agent_id") @db.Uuid
+  runId          String @map("run_id") @db.Uuid
+  taskId         String @map("task_id") @db.Uuid
+  sourceId       String @map("source_id") @db.Uuid
+  approvalId     String? @unique @map("approval_id") @db.Uuid
+  /// staging | staged | uploading | posting | posted | completed | unknown | discarded
+  state          String @default("staging")
+  /// Private staging inventory, written before copying bytes so interrupted preparation can be cleaned.
+  files          Json @default("[]")
+  /// Only validated unsigned provider asset URLs; never signed upload URLs, credentials, or headers.
+  uploadedAssets Json @default("[]") @map("uploaded_assets")
+  /// A successfully returned comment echo. Null after an ambiguous external outcome.
+  providerComment Json? @map("provider_comment")
+  commentId      String? @map("comment_id") @db.Uuid
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  approval ApprovalRequest? @relation(fields: [approvalId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, teamId, ownerUserId])
+  @@index([state, expiresAt])
+  @@index([organizationId, taskId, state])
+  @@index([organizationId, sourceId, state])
+  @@map("ticket_comment_publications")
 }

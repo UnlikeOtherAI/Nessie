@@ -3,7 +3,9 @@
     "invalidField": "Zkontrolujte toto pole.",
     "actionFailed": "Něco se nepovedlo. Zkuste to znovu.",
     "signInAgain": "Platnost relace vypršela. Přihlaste se znovu.",
-    "forbidden": "K této akci nemáte oprávnění."
+    "forbidden": "K této akci nemáte oprávnění.",
+    "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
+    "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },
   "draft": {
     "saveFailed": "Nepodařilo se uložit. Koncept zůstal zachován."
@@ -296,5 +298,11 @@
     "hide": "Skrýt nápovědu",
     "show": "Zobrazit nápovědu",
     "guide": "Přečíst celý průvodce"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Bývalý člen",
+    "explanation": "{{name}} delegoval(a) tuto práci. Agent a jeho konverzace zůstávají soukromé.",
+    "label": "{{name}} ★ (delegováno)"
   }
 }

@@ -7,8 +7,9 @@ import {
   TaskCommentRecordSchema,
   UpdateTaskCommentBodySchema,
 } from '@nessie/schemas'
-import { projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
+import { projectTicketComments, projectOwningTeamId, publishTaskActivity } from '@nessie/team-admin'
 
+import { ticketDisplayViewer } from '../services/ticket-display-viewer.js'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import {
   createTaskComment,
@@ -33,6 +34,8 @@ const ListQuerySchema = z.object({
 export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   const { prisma, realtimeHub } = deps
   const gate = createTaskActivityGate(deps)
+  const display = (access: NonNullable<Awaited<ReturnType<typeof gate>>>) =>
+    ticketDisplayViewer(prisma, access.actorContext)
 
   // The ticket's own team: the gate admitted it inside the caller's team.
   const publish = async (organizationId: string, taskId: string, projectId: string | null) => {
@@ -51,7 +54,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       sendTaskActivityError(reply, result)
       return reply
     }
-    return createApiResponse(TaskCommentListSchema.parse(result))
+    return createApiResponse(TaskCommentListSchema.parse({ ...result, comments:
+      await projectTicketComments(prisma, result.comments, display(access)) }))
   })
 
   app.post('/api/tasks/:taskId/comments', async (request, reply) => {
@@ -68,7 +72,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     await publish(access.actor.organizationId, taskId, result.projectId)
-    return reply.code(201).send(createApiResponse(TaskCommentRecordSchema.parse(result.comment)))
+    return reply.code(201).send(createApiResponse(TaskCommentRecordSchema.parse(
+      (await projectTicketComments(prisma, [result.comment], display(access)))[0])))
   })
 
   app.patch('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {
@@ -85,7 +90,8 @@ export const registerTaskCommentRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     await publish(access.actor.organizationId, taskId, result.projectId)
-    return createApiResponse(TaskCommentRecordSchema.parse(result.comment))
+    return createApiResponse(TaskCommentRecordSchema.parse(
+      (await projectTicketComments(prisma, [result.comment], display(access)))[0]))
   })
 
   app.delete('/api/tasks/:taskId/comments/:commentId', async (request, reply) => {

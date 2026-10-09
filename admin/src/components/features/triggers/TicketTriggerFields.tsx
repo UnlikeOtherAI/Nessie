@@ -1,6 +1,7 @@
 import { useEffect, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useProjects } from '../../../facades/projects/hooks'
 import { useBoardTaskTypes } from '../../../facades/task-types/hooks'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { PROVIDER_LABEL, useProjectSources } from '../../../facades/board-sources/hooks'
@@ -32,6 +33,7 @@ type TicketTriggerFieldsProps = {
   form: TriggerFormState
   /** The project of the chosen channel: the only project whose boards this trigger may work. */
   projectId: string | null
+  privateHome?: boolean
   setForm: Dispatch<SetStateAction<TriggerFormState>>
 }
 
@@ -44,9 +46,13 @@ const Section = TriggerFieldSection
 const startColumnsOf = (board: { columns: { category: string; id: string }[] } | undefined): string[] =>
   (board?.columns ?? []).filter((column) => column.category === 'in_progress').map((column) => column.id)
 
-export const TicketTriggerFields = ({ errors, form, projectId, setForm }: TicketTriggerFieldsProps) => {
+export const TicketTriggerFields = ({
+  errors, form, projectId: channelProjectId, privateHome = false, setForm,
+}: TicketTriggerFieldsProps) => {
   const { t } = useTranslation('triggers')
   const ticket = form.ticket ?? getDefaultTicketState()
+  const { data: projects = [] } = useProjects(privateHome)
+  const projectId = privateHome ? ticket.projectId ?? null : channelProjectId
   const { data: boards = [] } = useProjectBoards(projectId ?? undefined)
   const board = boards.find((candidate) => candidate.id === ticket.boardId)
   const { data: types = [] } = useBoardTaskTypes(projectId, board?.id)
@@ -70,15 +76,33 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
         boardId: fallback.id,
         typeIds: [],
         endOnColumnIds: [],
-        pickupColumnIds: startColumnsOf(fallback),
+        pickupColumnIds: privateHome ? [] : startColumnsOf(fallback),
       },
     }))
-  }, [boards, setForm, ticket.boardId])
+  }, [boards, privateHome, setForm, ticket.boardId])
+
+  useEffect(() => {
+    if (!privateHome || (ticket.onAssignment && ticket.pickupColumnIds.length === 0)) return
+    setForm(current => ({ ...current, ticket: { ...(current.ticket ?? getDefaultTicketState()),
+      onAssignment: true, pickupColumnIds: [] } }))
+  }, [privateHome, setForm, ticket.onAssignment, ticket.pickupColumnIds.length])
 
   const columns = board?.columns ?? []
 
   return (
     <div className="grid gap-5 md:grid-cols-2">
+      {privateHome ? (
+        <div className="grid gap-1.5 md:col-span-2">
+          <label className={fieldLabelClass} htmlFor="ticket-trigger-project">{t('ticket.workProject')}</label>
+          <select className="admin-input" id="ticket-trigger-project" value={ticket.projectId ?? ''}
+            onChange={event => patch({ projectId: event.target.value, boardId: '',
+              typeIds: [], endOnColumnIds: [], pickupColumnIds: [] })}>
+            <option value="">{t('ticket.chooseWorkProject')}</option>
+            {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+          </select>
+          <p className="text-xs text-[color:var(--tx3)]">{t('ticket.privateAssignmentHint')}</p>
+        </div>
+      ) : null}
       <div className="grid gap-1.5 md:col-span-2">
         <label className={fieldLabelClass} htmlFor="ticket-trigger-board">{t('ticket.board')}</label>
         <select
@@ -88,7 +112,8 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
             boardId: event.target.value,
             typeIds: [],
             endOnColumnIds: [],
-            pickupColumnIds: startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
+            pickupColumnIds: privateHome ? []
+              : startColumnsOf(boards.find((candidate) => candidate.id === event.target.value)),
           })}
           value={ticket.boardId}
         >
@@ -112,9 +137,10 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
       <SwitchRow
         checked={ticket.onAssignment}
         label={t('ticket.onAssignment')}
+        disabled={privateHome}
         onChange={(onAssignment) => patch({ onAssignment })}
       />
-      <Section
+      {!privateHome ? <Section
         hint={t('ticket.startWorkHint')}
         title={t('ticket.startWorkTitle')}
       >
@@ -151,7 +177,7 @@ export const TicketTriggerFields = ({ errors, form, projectId, setForm }: Ticket
           {t('ticket.assignDescription')}
         </label>
         <FieldError field="pickup" message={errors.pickup} />
-      </Section>
+      </Section> : null}
 
       <Section hint={t('ticket.wakeHint')} title={t('ticket.wakeTitle')}>
         <div className="grid gap-2 sm:grid-cols-2">

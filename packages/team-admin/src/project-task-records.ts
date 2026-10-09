@@ -6,8 +6,15 @@ import {
   parseTaskId,
   parseUserId,
   TaskTypeIconSchema,
+  BoardSourceStateMappingsSchema, parseLinearBoardConfig,
   type TaskTypeSummary,
 } from '@nessie/schemas'
+
+const managedStateIds = (value: unknown): string[] => {
+  const parsed = BoardSourceStateMappingsSchema.safeParse(value)
+  return parsed.success ? parsed.data.filter(row => !row.retired && row.category !== null)
+    .map(row => row.externalStateId) : []
+}
 
 export type ProjectTaskRecord = {
   id: string
@@ -29,6 +36,7 @@ export type ProjectTaskRecord = {
     remoteAssigneeDisplay: string | null
     lastInboundAt: string | null
     writeMode: 'read_only' | 'read_write'
+    validStateIds?: string[]
   } | null
   storyPoints: number | null
   agentId: string | null
@@ -47,6 +55,7 @@ export type ProjectTaskRecord = {
   assigneeUserId: string | null
   assigneeAgentId: string | null
   assigneeName: string | null
+  assigneeDelegated?: boolean
   ownerUserId: string | null
   ownerName: string | null
   createdByUserId: string | null
@@ -87,7 +96,7 @@ export const projectTaskInclude = {
       remoteAssigneeExternalId: true,
       remoteAssigneeDisplay: true,
       lastInboundAt: true,
-      source: { select: { provider: true, writeMode: true } },
+      source: { select: { provider: true, writeMode: true, stateMapping: true, linearBoardConfig: true } },
     },
   },
   labels: {
@@ -189,6 +198,9 @@ export const mapProjectTaskWithContext = (
         remoteAssigneeDisplay: task.externalLink.remoteAssigneeDisplay,
         lastInboundAt: task.externalLink.lastInboundAt?.toISOString() ?? null,
         writeMode: task.externalLink.source.writeMode,
+        ...(parseLinearBoardConfig(task.externalLink.source.linearBoardConfig) ? {
+          validStateIds: task.archivedAt ? [] : managedStateIds(task.externalLink.source.stateMapping),
+        } : {}),
       }
     : null,
   iterationId: task.iterationId ?? null,

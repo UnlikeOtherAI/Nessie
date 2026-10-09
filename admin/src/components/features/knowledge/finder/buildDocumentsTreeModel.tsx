@@ -63,6 +63,8 @@ export type DocumentsTreeInput = {
   rootState: ReadState
   rowsIn: (parentPageId: string | null) => KnowledgePageRecord[]
   selectedSpaceId?: string
+  /** A private scoped tree reads its selected space, never the org root. */
+  scopedSpaceId?: string
   t: TFunction<'knowledgeFinder'>
   token: string | null
 }
@@ -197,6 +199,19 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
   const { activeRootRowId, openSpaceId, picture, root, selectedSpaceId, t, token } = input
   const frame = { frame: 'pane', id: 'documents', label: t('documents') } as const
   const selectedPageId = input.activePageId ?? input.pagePath.at(-1)
+
+  if (input.scopedSpaceId) {
+    const rowsIn = (parentId: string | null) => input.rowsIn(parentId)
+      .filter((page) => page.spaceId === input.scopedSpaceId)
+    const state: SidebarMenuChildren = input.pagesState === 'loading'
+      ? { label: t('loadingDocuments'), status: 'loading' }
+      : input.pagesState === 'failed'
+        ? { message: t('couldNotLoadTheseDocuments'), onRetry: input.onRetryPages,
+          retryLabel: input.retryLabel, status: 'error' }
+        : { items: documentsTreePages({ ...input, rowsIn, selectedPageId })([], `space:${input.scopedSpaceId}`),
+          status: 'ready' }
+    return { ...frame, groups: [{ id: 'scoped-documents', items: state }] }
+  }
 
   if (!root) {
     const state: SidebarMenuChildren = input.rootState === 'failed'

@@ -41,7 +41,9 @@
     "openResearch": "Forschung öffnen",
     "readDescription": "Die Tools und verbundenen Apps, die dieser Agent verwenden darf. Nur wer es schafft, kann sie verändern.",
     "researchGrant": "Recherchen werden auf der Seite des Recherchedienstes gewährt.",
-    "toolsAndApps": "Tools und Apps"
+    "toolsAndApps": "Tools und Apps",
+    "accountGrant": "Verbinde deine Konten oder verbinde sie erneut, damit der Agent sie auf deine Bitte verwenden kann.",
+    "openAccounts": "Verbundene Konten öffnen"
   },
   "activity": {
     "conversations": "Unterhaltungen",

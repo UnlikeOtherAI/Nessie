@@ -40,12 +40,13 @@ const USER = 'user-one'
  */
 
 /** UOA holds one organisation, `acme`, with the teams `design` and `research`. */
-const uoaFetch = (calls: string[]) => async (url: URL): Promise<Response> => {
+const uoaFetch = (calls: string[], unavailable: boolean) => async (url: URL): Promise<Response> => {
   calls.push(url.pathname)
   const json = (status: number, body: unknown): Response =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
   if (url.pathname === '/domain/organisations/resolve') {
+    if (unavailable) return json(503, { error: 'private upstream detail' })
     return url.searchParams.get('org') === 'acme'
       ? json(200, { ok: true, org_id: 'uoa-org-acme', org_name: 'Acme', org_slug: 'acme' })
       : json(404, { ok: false, error: 'NOT_FOUND' })
@@ -57,7 +58,7 @@ const uoaFetch = (calls: string[]) => async (url: URL): Promise<Response> => {
   return json(404, { ok: false, error: 'NOT_FOUND' })
 }
 
-const buildApp = ({ calls = [] as string[], uoa = true } = {}): FastifyInstance => {
+const buildApp = ({ calls = [] as string[], uoa = true, unavailable = false } = {}): FastifyInstance => {
   const app = Fastify({ logger: false })
   registerTeamProvisioningRoutes(
     app,
@@ -86,7 +87,7 @@ const buildApp = ({ calls = [] as string[], uoa = true } = {}): FastifyInstance 
       tlsCheckKey: undefined,
     } as never,
     {
-      fetchImpl: uoaFetch(calls) as never,
+      fetchImpl: uoaFetch(calls, unavailable) as never,
       resolveHost: (async () => ['93.184.216.34']) as never,
     },
     { settings: null },
@@ -130,6 +131,19 @@ test('an organisation address is the team of somebody with exactly one team ther
       externalOrgId: 'uoa-org-acme',
       externalTeamId: 'uoa-team-design',
     })
+  })
+})
+
+test('an upstream outage is retryable and never becomes a cached no-team answer', async () => {
+  holds([['uoa-org-acme', 'uoa-team-design']])
+  await withApp({ unavailable: true }, async (app) => {
+    const response = await teamBehind(app, `acme.${BASE}`)
+    assert.equal(response.statusCode, 503)
+    assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
+    assert.equal(response.body.includes('private upstream detail'), false)
+    const publicResolution = await app.inject({ url: `/api/hosts/resolve?host=acme.${BASE}` })
+    assert.equal(publicResolution.statusCode, 503)
+    assert.equal(publicResolution.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
   })
 })
 

@@ -10,6 +10,8 @@ import { inlineAttachmentPath } from '@nessie/schemas'
 import type { ResolvedIdentity } from './board-source-identity.js'
 import { sourceEventAuthorship } from './board-source-apply-events.js'
 import { recordTaskEvent } from './task-event-dispatch.js'
+import { createLinearSourceAuthorityReader } from './linear-source-authority-snapshot.js'
+import { withSourceActivityTask } from './board-source-activity-authority.js'
 
 /**
  * The parts of an upstream issue that are not the issue: its comments and its
@@ -203,24 +205,35 @@ export const applyInboundComments = async (
   const mirrored = visible.filter((comment) => taskByIssue.has(comment.issueExternalId))
   if (mirrored.length === 0) return touched
 
-  const existingRows = await prisma.taskComment.findMany({
-    where: { sourceId: source.id, externalId: { in: mirrored.map((comment) => comment.externalId) } },
-    select: { id: true, externalId: true, body: true, externalUpdatedAt: true, deletedAt: true },
-  })
-  const existing = new Map(existingRows.map((row) => [row.externalId as string, row]))
   const stored = await loadStoredAssetUrls(prisma, source.id, [...new Set(taskByIssue.values())])
 
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
   for (const comment of mirrored) {
     const taskId = taskByIssue.get(comment.issueExternalId) as string
     const body = rewriteProviderUrls(comment.body, stored.get(taskId) ?? [])
-    const author = commentAuthorColumns(comment, source.identityByExternalUserId)
     const updatedAt = new Date(comment.updatedAt)
-    const row = existing.get(comment.externalId)
-
-    if (!row) {
-      let created: { id: string }
-      try {
-        created = await prisma.taskComment.create({
+    try {
+      const changed = await withSourceActivityTask(prisma, source, taskId, async (tx, scope, liveUserIds) => {
+        const identities = liveUserIds ? new Map([...source.identityByExternalUserId]
+          .filter(([, identity]) => identity.userId && liveUserIds.has(identity.userId)))
+          : source.identityByExternalUserId
+        const author = commentAuthorColumns(comment, identities)
+        const row = await tx.taskComment.findUnique({ where: { sourceId_externalId: {
+          sourceId: source.id, externalId: comment.externalId } }, select: {
+          id: true, body: true, externalUpdatedAt: true, deletedAt: true, authorUserId: true, authorAgentId: true } })
+        if (row?.deletedAt || row?.externalUpdatedAt && row.externalUpdatedAt >= updatedAt) return false
+        if (row) {
+          await tx.taskComment.update({ where: { id: row.id }, data: {
+            // Preserve actual Nessie authorship against the provider service-account echo.
+            ...(row.authorUserId || row.authorAgentId ? {} : author), body,
+            externalUrl: comment.url ?? null, externalUpdatedAt: updatedAt,
+            editedAt: comment.editedAt ? new Date(comment.editedAt) : null } })
+          if (row.body === body) return false
+          await recordTaskEvent(tx, { taskId, eventType: 'comment_edited', scope,
+            payload: { by: sourceActor(source.id), commentId: row.id, bySourceId: source.id } })
+          return true
+        }
+        const created = await tx.taskComment.create({
           data: {
             organizationId: source.organizationId,
             taskId,
@@ -238,16 +251,6 @@ export const applyInboundComments = async (
           },
           select: { id: true },
         })
-      } catch (cause) {
-        // A sweep page and a webhook applied the same comment at once; the
-        // other writer's row is the row.
-        if (isUniqueViolation(cause)) continue
-        throw cause
-      }
-      // Its own transaction with its dispatch job: a provider's comment can
-      // wake live work when the trigger opts in to source events. Whoever
-      // wrote it there, it answers a question the ticket's agent asked.
-      await prisma.$transaction(async (tx) => {
         const answeredWorkIds = await answerTicketWorkQuestions(tx, { taskId })
         await recordTaskEvent(tx, {
           taskId,
@@ -259,34 +262,13 @@ export const applyInboundComments = async (
             externalId: comment.externalId,
             ...(answeredWorkIds.length > 0 ? { answeredWorkIds } : {}),
           },
-          scope: source,
+          scope,
         })
-      })
-      touched.add(taskId)
-      continue
-    }
-
-    if (row.deletedAt) continue
-    if (row.externalUpdatedAt && row.externalUpdatedAt >= updatedAt) continue
-    await prisma.taskComment.update({
-      where: { id: row.id },
-      data: {
-        ...author,
-        body,
-        externalUrl: comment.url ?? null,
-        externalUpdatedAt: updatedAt,
-        editedAt: comment.editedAt ? new Date(comment.editedAt) : null,
-      },
-    })
-    if (row.body !== body) {
-      await prisma.taskEvent.create({
-        data: {
-          taskId,
-          eventType: 'comment_edited',
-          payload: { by: sourceActor(source.id), commentId: row.id, bySourceId: source.id },
-        },
-      })
-      touched.add(taskId)
+        return true
+      }, readAuthority)
+      if (changed) touched.add(taskId)
+    } catch (cause) {
+      if (!isUniqueViolation(cause)) throw cause
     }
   }
   return touched
@@ -308,20 +290,17 @@ export const removeInboundComments = async (
     where: { sourceId: source.id, externalId: { in: [...externalIds] }, deletedAt: null },
     select: { id: true, taskId: true },
   })
+  const readAuthority = createLinearSourceAuthorityReader(prisma, source.id)
   for (const row of rows) {
-    const result = await prisma.taskComment.updateMany({
-      where: { id: row.id, deletedAt: null },
-      data: { deletedAt: new Date(), body: '' },
-    })
-    if (result.count === 0) continue
-    await prisma.taskEvent.create({
-      data: {
-        taskId: row.taskId,
-        eventType: 'comment_deleted',
-        payload: { by: sourceActor(source.id), commentId: row.id, bySourceId: source.id },
-      },
-    })
-    touched.add(row.taskId)
+    const changed = await withSourceActivityTask(prisma, source, row.taskId, async (tx, scope) => {
+      const result = await tx.taskComment.updateMany({ where: { id: row.id, deletedAt: null },
+        data: { deletedAt: new Date(), body: '' } })
+      if (result.count === 0) return false
+      await recordTaskEvent(tx, { taskId: row.taskId, scope, eventType: 'comment_deleted',
+        payload: { by: sourceActor(source.id), commentId: row.id, bySourceId: source.id } })
+      return true
+    }, readAuthority)
+    if (changed) touched.add(row.taskId)
   }
   return touched
 }

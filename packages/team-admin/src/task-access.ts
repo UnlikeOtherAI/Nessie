@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { agentBoundProjectWhere, taskInTeamWhere } from '@nessie/db'
 export { agentBoundProjectWhere } from '@nessie/db'
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
 import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
@@ -124,6 +125,17 @@ const accessibleTaskWhere = async (
   taskId: string,
 ): Promise<Prisma.TaskWhereInput> => {
   if (viewer.userId === null) {
+    const agent = await prisma.agent.findUnique({ where: { id: viewer.agentId }, select: { visibility: true } })
+    if (agent?.visibility === 'private') {
+      const run = await prisma.run.findUnique({ where: { id: viewer.origin.runId },
+        select: { threadId: true, ticketWorkId: true } })
+      const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
+        organizationId: viewer.organizationId, agentId: viewer.agentId, runId: viewer.origin.runId,
+        threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId, mode: 'mutate',
+      })
+      return authority ? { id: taskId, organizationId: viewer.organizationId,
+        projectId: authority.projectId, archivedAt: null } : { id: { in: [] } }
+    }
     return {
       id: taskId,
       organizationId: viewer.organizationId,

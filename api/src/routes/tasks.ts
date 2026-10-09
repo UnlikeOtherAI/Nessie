@@ -236,6 +236,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
         deps.authSecret,
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
+        selectedTeamIdOf(actorContext.tenant),
         {
           embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
           mode,
@@ -319,6 +320,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
 
     if ('error' in result) {
       if (sendTaskActivityError(reply, result)) return reply
+      if (result.error === 'BOARD_MANAGED') {
+        sendApiError(reply, 409, result.error, 'Create native tickets on a regular board; this board is managed by its source.')
+        return reply
+      }
       if (
         result.error === 'PROJECT_NOT_FOUND' ||
         result.error === 'ITERATION_NOT_FOUND' ||
@@ -410,6 +415,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       columnId: body.columnId,
       actorId: actorContext.actor.actorId,
       position: body.position,
+      actorContext,
       origin: taskEventOriginFor(request),
     }, deps.encryptionKeyRing)
 
@@ -502,6 +508,7 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
       organizationId: actorContext.tenant.organizationId,
       fields,
       actorId: actorContext.actor.actorId,
+      actorContext,
       embedding: taskEmbeddingFor(actorContext),
       origin: taskEventOriginFor(request),
       parentReadable: canReadTask(actorContext),
@@ -547,6 +554,10 @@ export const registerTaskRoutes = (app: FastifyInstance, deps: RouteDeps): void 
     if ('error' in result) {
       if (result.error === 'NOT_FOUND') {
         sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
+        return reply
+      }
+      if (result.error === 'SOURCE_MANAGED_COLUMN_REQUIRED') {
+        sendApiError(reply, 409, result.error, 'Choose a managed Linear column to change this ticket state.')
         return reply
       }
       sendApiError(

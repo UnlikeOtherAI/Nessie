@@ -8,6 +8,7 @@
  * functions live here and `api/src/services/*` re-exports them.
  */
 export * from './access-checks.js'
+export * from './ticket-actor-display.js'
 export * from './agent-avatar-generation.js'
 export * from './agent-avatar-style.js'
 export * from './agent-bindings.js'
@@ -433,6 +434,31 @@ export * from './goal-resume.js'
 export * from './run-resume-core.js'
 
 export * from './run-continuation-context.js'
+
+export * from './board-source-remove.js'
+export * from './ticket-comment-display.js'
+
+export * from './ticket-publication-content.js'
+export * from './ticket-publication-authority.js'
+export * from './ticket-publication-files.js'
+export * from './ticket-publication-stage.js'
+export * from './ticket-publication-cleanup.js'
+
+export * from './ticket-publication-approval.js'
+
+export * from './ticket-publication-route-fence.js'
+
+export * from './linear-board-configuration.js'
+export * from './linear-source-authority.js'
+export * from './linear-source-schema.js'
+export * from './linear-board-projection.js'
+export * from './linear-board-reader.js'
+export * from './linear-source-records.js'
+export * from './ticket-publication-receipt.js'
+export * from './ticket-publication-effects.js'
+export * from './ticket-publication-publish.js'
+
+export { LinearSourceContentionError } from './linear-source-retry.js'
 export * from './sms-provider-request.js'
 export * from './sms-provider-pricing.js'
 export * from './sms-provider-numbers.js'

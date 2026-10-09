@@ -5,6 +5,7 @@ import type { AgenticToolResult } from '../tools.js'
 import type { AutoReviewResult, ReviewableToolSurface } from './auto-review.js'
 import type { emitWorkerAuditEvent } from './policy.js'
 import type { RunContext } from './types.js'
+import type { TicketPublicationReceipt } from '@nessie/team-admin'
 
 export type ToolActorContext = AuthorizedActionContext
 export type ToolAuthorizationDecision =
@@ -12,6 +13,7 @@ export type ToolAuthorizationDecision =
       decision: 'allow'
       executionArgs?: Record<string, unknown>
       gmailDraftSendApproved?: true
+      ticketPublicationReceipt?: TicketPublicationReceipt
       gmailDraftSendStandingAuthorized?: true
       disclosureShareAuthorized?: true
       toolActorContext: ToolActorContext

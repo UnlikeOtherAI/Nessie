@@ -14,6 +14,7 @@ export type GmailSendAuthorization = {
   expiresBy?: Date
   disclosureShareAuthorized?: true
   gmailDraftSendApproved?: true
+  ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
   gmailDraftSendStandingAuthorized?: true
 }
 
@@ -130,6 +131,7 @@ export const createBuiltinToolExecutor = ({
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
+        ticketPublicationReceipt: authorization.ticketPublicationReceipt,
         gmailDraftSendStandingAuthorized: authorization.gmailDraftSendStandingAuthorized,
         disclosureShareAuthorized: authorization.disclosureShareAuthorized,
         signal: execution?.signal, expiresBy: execution?.expiresBy,

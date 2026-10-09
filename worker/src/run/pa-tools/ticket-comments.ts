@@ -3,18 +3,23 @@ import {
   createTaskCommentWriteBackFromSource,
   deleteTaskComment,
   listTaskComments,
+  projectTicketComments,
   projectOwningTeamId,
   publishTaskActivity,
   updateTaskComment,
+  publishApprovedTicketComment,
   type TaskActor,
   type TaskCommentWriteBack,
 } from '@nessie/team-admin'
-import { TASK_COMMENT_MAX_CHARS, type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
+import { TASK_COMMENT_MAX_CHARS, TICKET_PUBLICATION_FILE_MAX,
+  type TaskCommentAuthor, type TaskCommentRecord } from '@nessie/schemas'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember, resolveEffectiveUserId } from './access.js'
 import { agentTaskActorFor, resolveTicketMember, type TicketMember } from './ticket-member.js'
+import { ticketDisplayViewer } from './ticket-display.js'
+import { fileServiceFor } from '../file-service.js'
 import {
   assertProjectWriteDestination,
   IdSchema,
@@ -117,7 +122,11 @@ const authorText = (author: TaskCommentAuthor): string => {
       return `person userId=${author.userId}`
     case 'agent':
       return `agent agentId=${author.agentId}`
-    default:
+    case 'delegated':
+      return `person userId=${author.owner.userId} (delegated)`
+    case 'unavailable':
+      return 'unavailable author'
+    case 'external':
       return `provider user "${author.displayName}" (${author.provider}, externalUserId=${author.externalUserId})`
   }
 }
@@ -148,7 +157,9 @@ export const runTicketCommentListTool = async (
     ...(args.limit ? { limit: args.limit } : {}),
   })
   if ('error' in listed) return refuse(listed)
-  const page = listed
+  const page = { ...listed, comments: await projectTicketComments(
+    context.prisma, listed.comments, ticketDisplayViewer(member),
+  ) }
   // Comments are project material: reading them into the run is a read of
   // the project, stamped exactly as ticket_read stamps it.
   recordProjectRead(context, member, ticket.projectId!)
@@ -168,6 +179,7 @@ const AddInput = z.object({
   // Structural, never read from the words: the agent says its comment asks
   // the people on the ticket something (docs/standards/ticket-work.md).
   awaitsAnswer: z.boolean().optional(),
+  attachmentIds: z.array(z.string().uuid()).max(TICKET_PUBLICATION_FILE_MAX).optional(),
 })
 
 export const runTicketCommentAddTool = async (
@@ -183,13 +195,28 @@ export const runTicketCommentAddTool = async (
     projectId: ticket.projectId!,
     taskUserIds: [ticket.assigneeUserId, ticket.ownerUserId],
   })
-  const created = await createTaskComment(
+  const receipt = context.ticketPublicationReceipt
+  const created = receipt
+    ? await publishApprovedTicketComment(context.prisma, receipt, ticketActorFor(context, member), {
+        files: fileServiceFor(context.prisma),
+        realtime: context.realtimeTransport ?? undefined,
+        encryptionSecret: context.boardSourceEncryptionSecret!,
+        currentBasis: () => ({ basis: [...(context.consumedSources?.list() ?? []),
+          ...(context.consumedSources?.organizationWideReads() ?? [])],
+          privateSources: context.consumedSources?.privateConversationSources() ?? [] }),
+      })
+    : await createTaskComment(
     context.prisma,
     ticketActorFor(context, member),
-    { taskId: ticket.id, body: args.body, ...(args.awaitsAnswer ? { awaitsAnswer: true } : {}) },
+    { taskId: ticket.id, body: args.body, attachmentIds: args.attachmentIds,
+      ...(args.awaitsAnswer ? { awaitsAnswer: true } : {}) },
     { writeBack: commentWriteBackFor(context) },
   )
   if ('error' in created) return refuse(created)
+  if ('publishedOnly' in created) return result(
+    'ticket_comment_add', `ticketId=${args.ticketId}`,
+    'The comment was posted to Linear. It was not added to this ticket in Nessie. Check Linear to view it.',
+  )
   const { comment, projectId, propagated } = created
   await announceTicketActivity(context, { organizationId: member.organizationId, taskId: ticket.id, projectId })
   const link = ticket.externalLink

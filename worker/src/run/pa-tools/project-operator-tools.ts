@@ -89,6 +89,7 @@ export const runTicketBoardColumnCreateTool = async (
     ...(args.iconEmoji === undefined ? {} : { iconEmoji: args.iconEmoji }),
     ...(args.position === undefined ? {} : { position: args.position }),
   })
+  if (isBoardMutationError(column)) throw new Error(column.error)
   recordProjectRead(context, member, board.projectId)
   await publishProjectBoardUpdated(context.realtimeTransport, {
     organizationId: member.organizationId,

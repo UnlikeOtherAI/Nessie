@@ -38,6 +38,7 @@ import { registerTaskLabelRoutes } from './routes/task-labels.js'
 import { registerTaskTypeRoutes } from './routes/task-types.js'
 import { registerBoardSourceConnectionRoutes } from './routes/board-sources/connections.js'
 import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
+import { registerLinearBoardRoutes } from './routes/board-sources/linear-boards.js'
 import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
 import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
@@ -66,6 +67,7 @@ import { registerCustomerCommsReplyRoutes } from './routes/customer-comms-replie
 import { registerCustomerCommsDispositionRoutes } from './routes/customer-comms-dispositions.js'
 import { registerCustomerCommsMessageRoutes } from './routes/customer-comms-messages.js'
 import { registerAgentEmailDraftRoutes } from './routes/agent-email-draft.js'
+import { registerTicketPublicationPreviewRoutes } from './routes/ticket-publication-preview.js'
 import { registerAgentEmailInboundRoutes } from './routes/agent-email-inbound.js'
 import { registerAgentMailboxRoutes } from './routes/agent-mailbox.js'
 import { registerMailboxConnectionRoutes } from './routes/mailbox-connections.js'
@@ -241,6 +243,7 @@ export const registerApiRoutes = (
   registerCommsMetaWebhookRoutes(app, deps, commsMeta)
   registerAgentEmailInboundRoutes(app, deps)
   registerAgentEmailDraftRoutes(app, deps)
+  registerTicketPublicationPreviewRoutes(app, deps)
   registerAgentMailboxRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
@@ -297,6 +300,7 @@ export const registerApiRoutes = (
   registerTaskAttachmentRoutes(app, deps)
   registerBoardSourceConnectionRoutes(app, deps)
   registerBoardSourceRoutes(app, deps)
+  registerLinearBoardRoutes(app, deps)
   registerBoardSourceWebhookRoutes(app, deps)
   registerIterationRoutes(app, deps)
   registerTeamRoutes(app, deps)

@@ -4,8 +4,10 @@ import {
   type AuthorizedActionContext,
   type TaskEmbedOrigin,
   type TaskEventOrigin,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
 import { isAgentAccessibleToActor } from './access-checks.js'
+import { ticketAssigneeUserWhere } from './ticket-assignee-filter.js'
 import { projectTaskInclude, type ProjectTaskRecord } from './project-task-records.js'
 import {
   isUuid,
@@ -38,6 +40,7 @@ import {
 } from './task-hierarchy.js'
 import { isProjectTaskTransitionValid } from './project-task-status.js'
 import { dropStalePlacements } from './project-task-move.js'
+import { lockTicketForWork } from './ticket-work-lock.js'
 import {
   boardTaskPoolWhere,
   resolveProjectTaskDetailPlacement,
@@ -86,11 +89,13 @@ export const listProjectTasks = async (
     where: {
       organizationId,
       ...(filters.ids ? { id: { in: [...filters.ids] } } : {}),
-      ...(filters.assigneeUserId ? { assigneeUserId: filters.assigneeUserId } : {}),
       ...(filters.ownerUserId ? { ownerUserId: filters.ownerUserId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.projectId ? { projectId: filters.projectId } : {}),
-      ...(visibility ? projectTaskVisibilityWhere(visibility) : {}),
+      AND: [
+        ...(filters.assigneeUserId ? [ticketAssigneeUserWhere(filters.assigneeUserId)] : []),
+        ...(visibility ? [projectTaskVisibilityWhere(visibility)] : []),
+      ],
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -160,7 +165,7 @@ export type CreateProjectTaskInput = {
 }
 
 export type ProjectTaskCreateError = {
-  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND'
+  error: 'ASSIGNEE_NOT_MEMBER' | 'ASSIGNEE_AGENT_NOT_FOUND' | 'OWNER_NOT_MEMBER' | 'PROJECT_NOT_FOUND' | 'ITERATION_NOT_FOUND' | 'BOARD_NOT_FOUND' | 'BOARD_MANAGED'
 } | TaskLabelSetError | TaskTypeSetError | TaskHierarchyError
 
 export const createProjectTask = async (
@@ -187,6 +192,10 @@ export const createProjectTask = async (
     })
     if (!input.projectId || !board) return { error: 'BOARD_NOT_FOUND' }
   }
+  const landingBoard = await resolveTaskHomeBoard(prisma, {
+    projectId: input.projectId ?? null, boardId: input.boardId ?? null })
+  if (landingBoard && (await prisma.board.findUnique({ where: { id: landingBoard.id },
+    select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' }
   if (input.assigneeUserId && !(await isOrganizationMember(prisma, input.organizationId, input.assigneeUserId))) return { error: 'ASSIGNEE_NOT_MEMBER' }
   if (input.assigneeAgentId && !(await isAgentAccessibleToActor(prisma, input.actorContext, input.assigneeAgentId))) return { error: 'ASSIGNEE_AGENT_NOT_FOUND' }
   if (input.ownerUserId && !(await isOrganizationMember(prisma, input.organizationId, input.ownerUserId))) return { error: 'OWNER_NOT_MEMBER' }
@@ -244,6 +253,12 @@ export const createProjectTask = async (
     catchTaskTypeOffBoard(input.typeId, () => prisma.$transaction(async (tx) => {
     // The project row before the insert, and the epic judged again under it.
     if (hierarchy) await lockAndCheckTaskHierarchy(tx, hierarchy)
+    if (input.projectId) {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${input.projectId}::uuid FOR UPDATE`
+      const home = await resolveTaskHomeBoard(tx, { projectId: input.projectId, boardId: input.boardId ?? null })
+      if (home && (await tx.board.findUnique({ where: { id: home.id },
+        select: { managedSourceId: true } }))?.managedSourceId) return { error: 'BOARD_MANAGED' as const }
+    }
     const created = await tx.task.create({
       data: {
         organizationId: input.organizationId, projectId: input.projectId ?? null,
@@ -318,7 +333,9 @@ export const createProjectTask = async (
   return mapProjectTaskWithCount(prisma, task)
 }
 
-export type ProjectTaskTransitionError = { error: 'NOT_FOUND' | 'INVALID_TRANSITION'; from?: TaskStatus }
+export type ProjectTaskTransitionError = {
+  error: 'NOT_FOUND' | 'INVALID_TRANSITION' | 'SOURCE_MANAGED_COLUMN_REQUIRED'; from?: TaskStatus
+}
 
 export const transitionProjectTask = async (
   prisma: PrismaClient,
@@ -340,9 +357,13 @@ export const transitionProjectTask = async (
     select: {
       id: true, status: true, projectId: true, boardId: true, archivedAt: true,
       assigneeUserId: true, assigneeAgentId: true,
+      externalLink: { select: { source: { select: { linearBoardConfig: true } } } },
     },
   })
   if (!existing) return { error: 'NOT_FOUND' }
+  if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
+    return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' }
+  }
   if (!isProjectTaskTransitionValid(existing.status, input.status)) return { error: 'INVALID_TRANSITION', from: existing.status }
   const authorship = taskEventAuthorship({ ...input, userId: input.actorId })
   const scope = { organizationId: input.organizationId, projectId: existing.projectId }
@@ -358,6 +379,14 @@ export const transitionProjectTask = async (
       })
     : null
   const task = await prisma.$transaction(async (tx) => {
+    if (existing.externalLink) {
+      await lockTicketForWork(tx, input.taskId)
+      const source = await tx.taskExternalLink.findUnique({ where: { taskId: input.taskId },
+        select: { source: { select: { linearBoardConfig: true } } } })
+      if (parseLinearBoardConfig(source?.source.linearBoardConfig)) {
+        return { error: 'SOURCE_MANAGED_COLUMN_REQUIRED' as const }
+      }
+    }
     const fromColumnId = await resolveHomeColumnId(tx, existing)
     const { count } = await tx.task.updateMany({
       where: { id: input.taskId, organizationId: input.organizationId, status: existing.status },
@@ -387,6 +416,7 @@ export const transitionProjectTask = async (
     })
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
+  if (task && 'error' in task) return task
   return task ? mapProjectTaskWithCount(prisma, task) : { error: 'INVALID_TRANSITION', from: existing.status }
 }
 

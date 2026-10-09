@@ -62,6 +62,17 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     await prisma.$disconnect()
   })
 
+  const ticketTrigger = purpose === TICKET_WORK_PURPOSE
+    ? await prisma.agentTrigger.create({ data: { agentId: agent.id, type: 'ticket_changed',
+        targetChannelId: channel.id, scopeProjectId: project.id, config: {} } }) : null
+  const ticketTask = ticketTrigger ? await prisma.task.create({ data: {
+    organizationId: organization.id, projectId: project.id, title: 'Fix login redirect', assigneeAgentId: agent.id,
+  } }) : null
+  const ticketWork = ticketTask && ticketTrigger ? await prisma.agentTicketWork.create({ data: {
+    organizationId: organization.id, projectId: project.id, agentId: agent.id, taskId: ticketTask.id,
+    threadId: thread.id, triggerId: ticketTrigger.id, status: 'active',
+  } }) : null
+
   const tenant = { organizationId: parseOrganizationId(organization.id) }
   const personContext = (): AuthorizedActionContext => ({
     actor: { actorType: 'user', actorId: person.id, roles: ['member'] },
@@ -71,7 +82,8 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
   const wakeContext = (): AuthorizedActionContext => ({
     actor: { actorType: 'agent', actorId: agent.id, roles: ['system'] },
     tenant,
-    actionContext: { purpose, requestId: randomUUID() },
+    actionContext: { purpose, requestId: randomUUID(),
+      ...(ticketWork ? { ticketWorkId: ticketWork.id, threadId: thread.id } : {}) },
   })
 
   // The agent is mid-run, so everything below pends.
@@ -104,6 +116,7 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
         channelId: channel.id,
         interactive: arrival.interactive,
         messageId: message.id,
+        ...(arrival.context.actionContext.ticketWorkId ? { triggerId: ticketTrigger!.id } : {}),
         ...('creditBudgetIntent' in arrival
           ? { creditBudgetIntent: arrival.creditBudgetIntent } : {}),
       },
@@ -127,10 +140,13 @@ runDatabaseTest(`a ${name} pended between people's messages drains as a run of i
     assert.ok(runId, 'each terminal drain starts exactly one follow-up')
 
     const run = await prisma.run.findUniqueOrThrow({ where: { id: runId }, select: {
-      replyPlacement: true, triggerMessageId: true,
+      replyPlacement: true, triggerMessageId: true, ticketWorkId: true, triggerId: true,
     } })
     assert.equal(run.triggerMessageId, turn.batch[turn.batch.length - 1])
     assert.equal(run.replyPlacement, turn.replyPlacement)
+    const ticketWake = turn.purpose === TICKET_WORK_PURPOSE
+    assert.equal(run.ticketWorkId, ticketWake ? ticketWork!.id : null)
+    assert.equal(run.triggerId, ticketWake ? ticketTrigger!.id : null)
 
     const job = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: `run:batch:${runId}` } })
     const payload = job.payload as RunExecuteJobPayload

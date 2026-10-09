@@ -37,6 +37,17 @@ export type ConnectionContext = {
   externalAccountId: string
   externalTenantId: string
   credential: CredentialBundle
+  /** A caller's bounded effect window; adapters still use the shared egress envelope. */
+  signal?: AbortSignal
+}
+
+/** Already reviewed screenshot bytes; publication authority stays with the caller. */
+export type UploadAssetInput = {
+  filename: string
+  mime: string
+  bytes: Uint8Array
+  /** Revalidate publication authority before each external effect. */
+  beforeEffect?: () => Promise<void>
 }
 
 /** What `searchItems` is asked. Text is the provider's own relevance, not ours. */
@@ -82,6 +93,8 @@ export type ContainerMember = {
 
 export type ContainerDescription = {
   states: ContainerState[]
+  /** Provider projects inside this container; identifiers, never another ingest source. */
+  projects?: { id: string; name: string; archived: boolean; state?: string }[]
   fields: ContainerField[]
   members: ContainerMember[]
   /**
@@ -295,6 +308,7 @@ export interface BoardSourceAdapter {
     container: Record<string, unknown>,
     item: { externalId: string; externalKey: string },
     change: OutboundChange,
+    options?: { beforeEffect?: () => Promise<void> },
   ): Promise<NormalisedItem>
 
   // ─── Optional capabilities ────────────────────────────────────────────────
@@ -314,12 +328,16 @@ export interface BoardSourceAdapter {
   /** Stream one provider file. `null` means it is gone upstream (404). */
   fetchAsset?(ctx: ConnectionContext, asset: { url: string }): Promise<AssetStream | null>
 
+  /** Upload screenshot bytes to the provider's private storage, never a Nessie URL. */
+  uploadAsset?(ctx: ConnectionContext, asset: UploadAssetInput): Promise<{ assetUrl: string }>
+
   /** Post a comment upstream and return the provider's echo. */
   createComment?(
     ctx: ConnectionContext,
     container: Record<string, unknown>,
     item: { externalId: string; externalKey: string },
     body: string,
+    options?: { beforeEffect?: () => Promise<void> },
   ): Promise<NormalisedComment>
 
   /** Edit a comment upstream and return the provider's echo. */

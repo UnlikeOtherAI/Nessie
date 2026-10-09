@@ -113,6 +113,10 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
   ]
   const prisma = {
     agent: {
+      findUnique: async (args: { where: { id: string } }) => {
+        const agent = agents.find((candidate) => candidate.id === args.where.id)
+        return agent ? { ...agent, visibility: 'shared', ownerUserId: null } : null
+      },
       findFirst: async (args: {
         where: { id: string; organizationId: string }
       }) => {

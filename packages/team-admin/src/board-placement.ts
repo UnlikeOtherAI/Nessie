@@ -5,6 +5,9 @@ import {
   type BoardRecord,
   type ColumnCategory,
   statusToCategory,
+  BoardColumnStateBindingsSchema,
+  linearIssueDestination,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
 
 import {
@@ -13,6 +16,7 @@ import {
   projectTaskInclude,
   type ProjectTaskRecord,
 } from './project-task-records.js'
+import { readLinearBoardProjection } from './linear-board-projection.js'
 import type { BoardRef } from './task-labels.js'
 
 /**
@@ -151,15 +155,31 @@ export const resolveProjectTaskDetailPlacement = async (
     },
     select: {
       id: true,
-      columns: { select: { id: true, category: true, position: true } },
+      managedSourceId: true,
+      managedSource: { select: { linearBoardConfig: true } },
+      columns: { select: { id: true, category: true, position: true, stateBindings: true } },
     },
   })
   if (!board) return null
 
   const pin = await prisma.taskBoardPlacement.findUnique({
     where: { taskId_boardId: { taskId: task.id, boardId: board.id } },
-    select: { columnId: true, position: true },
+    select: { columnId: true, position: true, sourceId: true,
+      task: { select: { externalLink: { select: { sourceId: true, remoteStateId: true,
+        remoteProjectKnown: true, remoteProjectId: true } } } } },
   })
+  const config = parseLinearBoardConfig(board.managedSource?.linearBoardConfig)
+  if (board.managedSourceId && config) {
+    const link = pin?.task.externalLink
+    const route = link?.remoteProjectKnown ? linearIssueDestination(config, link.remoteProjectId) : null
+    const exact = link?.remoteProjectKnown && link.sourceId === board.managedSourceId
+      && pin?.sourceId === link.sourceId
+      && route?.projectId === task.projectId && route.boardId === board.id
+      && board.columns.some(column => column.id === pin.columnId
+        && BoardColumnStateBindingsSchema.parse(column.stateBindings).some(binding =>
+          binding.sourceId === link.sourceId && binding.externalStateId === link.remoteStateId))
+    return { boardId: board.id, columnId: exact ? pin!.columnId : null, position: exact ? pin!.position : null }
+  }
   const placement = resolveBoardPlacement(task, board.columns, pin ?? undefined)
   return {
     boardId: board.id,
@@ -238,15 +258,17 @@ export const boardTaskPoolWhere = (board: {
 export const listBoardTasks = async (
   prisma: PrismaClient,
   board: BoardRecord,
-  options: { limit: number; iterationId?: string | null },
+  options: { limit: number; iterationId?: string | null; accessibleProjectIds?: readonly string[] },
 ): Promise<{ tasks: BoardTaskRecord[]; truncated: boolean }> => {
+  const managed = board.managedSourceId ? await readLinearBoardProjection(prisma, board.id,
+    options.accessibleProjectIds) : null
   const tasks = await prisma.task.findMany({
     where: {
-      projectId: board.projectId,
+      ...(managed ? {} : { projectId: board.projectId }),
       ...(options.iterationId !== undefined
         ? { iterationId: options.iterationId }
         : {}),
-      AND: [boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
+      AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     include: projectTaskInclude,
     orderBy: { updatedAt: 'desc' },
@@ -267,6 +289,11 @@ export const listBoardTasks = async (
 
   const placed: BoardTaskRecord[] = []
   for (const task of page) {
+    const pin = pinByTask.get(task.id)
+    if (managed && pin && board.columns.some(column => column.id === pin.columnId)) {
+      placed.push({ ...mapProjectTask(task), columnId: pin.columnId, position: pin.position })
+      continue
+    }
     const archived = Boolean(task.archivedAt) || statusToCategory(task.status) === null
     if (archived) {
       placed.push({ ...mapProjectTask(task), columnId: null, position: null })
@@ -298,13 +325,15 @@ export const listBoardTasks = async (
 export const listBoardSourceIds = async (
   prisma: PrismaClient,
   board: BoardRecord,
-  options: { iterationId?: string | null },
+  options: { iterationId?: string | null; accessibleProjectIds?: readonly string[] },
 ): Promise<string[]> => {
+  const managed = board.managedSourceId ? await readLinearBoardProjection(prisma, board.id,
+    options.accessibleProjectIds) : null
   const tasks = await prisma.task.findMany({
     where: {
-      projectId: board.projectId,
+      ...(managed ? {} : { projectId: board.projectId }),
       ...(options.iterationId !== undefined ? { iterationId: options.iterationId } : {}),
-      AND: [boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
+      AND: [managed?.where ?? boardTaskPoolWhere(board), boardFilterWhere(board.filter)],
     },
     select: { externalLink: { select: { sourceId: true } } },
   })

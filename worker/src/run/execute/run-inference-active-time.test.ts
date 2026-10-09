@@ -23,8 +23,8 @@ test('a worker waiting for sibling capacity charges only its admitted provider t
     goalOwnerKind: null, goalOwnerId: null, goalBudgetState: budget })
   const tx = { $executeRaw: async () => 1, run: {
     findUniqueOrThrow: async () => root(),
-    update: async ({ data }: { data: { goalBudgetState: GoalBudgetState } }) => {
-      budget = data.goalBudgetState
+    update: async ({ data }: { data: { goalBudgetState?: GoalBudgetState; inferenceAllowanceDenial?: unknown } }) => {
+      if (data.goalBudgetState !== undefined) budget = data.goalBudgetState
       return root()
     },
   } }

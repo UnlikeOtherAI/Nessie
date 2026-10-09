@@ -2,6 +2,7 @@ import { z } from 'zod'
 
 import { BoardSourceProviderSchema } from './board-sources.js'
 import { AgentIdSchema, TaskIdSchema, UserIdSchema } from './ids.js'
+import { DelegatedTicketOwnerSchema } from './delegated-ticket.js'
 import { TimestampSchema } from './schema-primitives.js'
 
 /**
@@ -32,6 +33,7 @@ export const TaskAttachmentRemovalSchema = z.object({
   at: TimestampSchema,
   byUserId: UserIdSchema.nullable(),
   byAgentId: AgentIdSchema.nullable(),
+  delegatedOwner: DelegatedTicketOwnerSchema.optional(),
   reason: z.string().max(TASK_ATTACHMENT_REMOVE_REASON_MAX_CHARS).nullable(),
 })
 export type TaskAttachmentRemoval = z.infer<typeof TaskAttachmentRemovalSchema>

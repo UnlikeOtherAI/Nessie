@@ -367,6 +367,9 @@ const parsed = (value: unknown, schema?: Schema): unknown => {
 const notFound = () => new ApiClientError('Not in fixture', 'NOT_FOUND', 404)
 
 const read = (rawPath: string): unknown => {
+  if (rawPath === '/api/accounts/access-check-capability') return { allowed: params.get('system-admin') === '1' }
+  if (rawPath.startsWith('/api/accounts?')) return { accounts: [] }
+  if (rawPath === '/api/channels') return []
   const url = new URL(rawPath, window.location.origin)
   const path = url.pathname
   if (path === '/api/integrations/products') {

@@ -60,6 +60,13 @@ test('"me" matches nothing while the session is still unknown', () => {
   assert.equal(matchesAssigneeFilter(task({ assigneeUserId: ME }), 'me', null), false)
 })
 
+test('a projected private worker stays under its owner and is never unassigned', () => {
+  const delegated = task({ assigneeUserId: COLLEAGUE, assigneeAgentId: null, assigneeDelegated: true })
+  assert.equal(matchesAssigneeFilter(delegated, `user:${COLLEAGUE}`, ME), true)
+  assert.equal(matchesAssigneeFilter(delegated, 'me', COLLEAGUE), true)
+  assert.equal(matchesAssigneeFilter(delegated, 'unassigned', ME), false)
+})
+
 test('a provider person nobody is mapped to is not "unassigned"', () => {
   // The card already names them, so treating them as unassigned would claim
   // the work has no owner when the provider says otherwise.

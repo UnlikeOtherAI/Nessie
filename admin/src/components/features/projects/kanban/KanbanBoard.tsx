@@ -162,7 +162,8 @@ export const KanbanBoard = ({
     }
     return {
       pickupsByColumn: byColumn,
-      workByTask: new Map((ticketWork?.cards ?? []).map((card) => [card.taskId as string, card])),
+      workByTask: new Map([...(ticketWork?.cards ?? []), ...(ticketWork?.delegatedCards ?? [])]
+        .map((card) => [card.taskId as string, card] as const)),
     }
   }, [ticketWork])
 

@@ -8,7 +8,10 @@ import {
   itemFingerprint,
   resolveBoardSourceAdapter,
 } from '@nessie/board-sources'
-import type { ColumnCategory } from '@nessie/schemas'
+import { parseLinearBoardConfig, type ColumnCategory } from '@nessie/schemas'
+import type { ManagedTaskMoveActor } from './linear-managed-move-authority.js'
+import { moveManagedLinearTask, type ManagedTaskMoveInput } from './linear-managed-move.js'
+import type { ProjectTaskMoveError, ProjectTaskMoveResult } from './project-task-move.js'
 
 import {
   applyInboundItem,
@@ -56,6 +59,7 @@ export const isWriteBackError = <T>(
  * gets exactly the refusal a person's drag gets.
  */
 export type BoardSourceWriteBack = {
+  moveToManagedColumn?: (input: ManagedTaskMoveInput) => Promise<ProjectTaskMoveResult | ProjectTaskMoveError>
   /**
    * Ask the provider to change one item and apply its echo. Returns null when
    * the task is not mirrored, so a native task costs nothing.
@@ -67,6 +71,7 @@ export type BoardSourceWriteBack = {
     category?: ColumnCategory
     /** Set when a specific column asked for a specific external state. */
     boundStateId?: string | null
+    actor?: ManagedTaskMoveActor
   }) => Promise<{ ok: true } | BoardSourceWriteBackError | null>
 }
 
@@ -84,12 +89,13 @@ export type WriteBackDeps = {
 }
 
 export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWriteBack => ({
-  apply: async ({ taskId, change, category, boundStateId }) => {
+  moveToManagedColumn: input => moveManagedLinearTask(deps, input),
+  apply: async ({ taskId, change, category, boundStateId, actor }) => {
     const { prisma } = deps
     const link = await prisma.taskExternalLink.findUnique({
       where: { taskId },
       include: {
-        task: { select: { board: { select: { archivedAt: true } } } },
+        task: { select: { boardId: true, board: { select: { archivedAt: true } } } },
         source: { include: { connection: { select: { externalTenantId: true } } } },
       },
     })
@@ -100,6 +106,27 @@ export const createBoardSourceWriteBack = (deps: WriteBackDeps): BoardSourceWrit
     }
 
     const source = link.source
+    if (parseLinearBoardConfig(source.linearBoardConfig)) {
+      if (category || change.stateId !== undefined) return { error: 'SOURCE_REJECTED',
+        code: 'SOURCE_MANAGED_COLUMN_REQUIRED', detail: 'Choose an exact managed Linear column to change its workflow.' }
+      const column = link.remoteStateId && link.task.boardId ? await prisma.boardColumn.findFirst({ where: {
+        boardId: link.task.boardId, sourceStateRetired: false,
+        stateBindings: { array_contains: [{ sourceId: source.id, externalStateId: link.remoteStateId }] },
+      }, select: { id: true } }) : null
+      if (!actor || !column) return { error: 'SOURCE_UNAVAILABLE',
+        detail: 'Sync the managed source and retry this ticket change with current access.' }
+      const outbound = { ...change }
+      if (typeof outbound.description === 'string') {
+        const stored = await loadStoredAssetUrls(prisma, source.id, [taskId])
+        outbound.description = rewriteForProvider(outbound.description, stored.get(taskId) ?? [], deps.appOrigin)
+      }
+      const result = await moveManagedLinearTask(deps, { ...actor, taskId,
+        organizationId: link.organizationId, columnId: column.id, change: outbound })
+      if (!('error' in result)) return { ok: true }
+      return result.error === 'SOURCE_READ_ONLY' || result.error === 'SOURCE_REJECTED'
+        || result.error === 'SOURCE_UNAVAILABLE' || result.error === 'ASSIGNEE_NOT_LINKED'
+        ? result : { error: 'SOURCE_UNAVAILABLE', detail: 'Current access no longer permits this managed ticket change.' }
+    }
     const stateMapping = parseStateMapping(source.stateMapping)
     const fieldMappings = parseFieldMappings(source.fieldMappings)
 

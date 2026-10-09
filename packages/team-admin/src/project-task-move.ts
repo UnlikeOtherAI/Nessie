@@ -1,3 +1,4 @@
+import { resolvePrivateTicketWorkAuthority } from '@nessie/runtime'
 import type { Prisma, PrismaClient, TaskStatus } from '@prisma/client'
 import {
   BoardColumnStateBindingsSchema,
@@ -6,6 +7,8 @@ import {
   statusToCategory,
   compareEpicChildren,
   type TaskEventOrigin,
+  type AuthorizedActionContext,
+  parseLinearBoardConfig,
 } from '@nessie/schemas'
 
 import type { BoardSourceWriteBack, BoardSourceWriteBackError } from './board-source-writeback.js'
@@ -123,6 +126,7 @@ export const moveProjectTaskToColumn = async (
     unattended?: boolean
     /** The authenticated door, stamped by the caller's auth layer; absent ⇒ `system`. */
     origin?: TaskEventOrigin
+    actorContext?: AuthorizedActionContext
   },
   /**
    * Injected by the API and the worker alike. Absent means "no source can be
@@ -141,15 +145,16 @@ export const moveProjectTaskToColumn = async (
       status: true,
       projectId: true,
       archivedAt: true,
+      externalLink: { select: { source: { select: { linearBoardConfig: true } } } },
     },
   })
   if (!existing) return { error: 'NOT_FOUND' }
   if (!existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
 
-  // The column names its board, and the board names its project — so a column
-  // id from another project is a 404 rather than a cross-project move.
+  // Managed All may display a different canonical project. Native moves below
+  // still require the task's own project; no column move changes ownership.
   const column = await prisma.boardColumn.findFirst({
-    where: { id: input.columnId, board: { projectId: existing.projectId } },
+    where: { id: input.columnId, organizationId: input.organizationId },
     select: {
       id: true,
       category: true,
@@ -160,12 +165,35 @@ export const moveProjectTaskToColumn = async (
           projectId: true,
           organizationId: true,
           isDefault: true,
+          managedSourceId: true,
           columns: { select: { id: true, category: true, position: true } },
         },
       },
     },
   })
   if (!column) return { error: 'COLUMN_NOT_FOUND' }
+
+  if (input.actorId === null && input.agentId) {
+    const agent = await prisma.agent.findUnique({ where: { id: input.agentId }, select: { visibility: true } })
+    if (agent?.visibility === 'private') {
+      if (input.origin?.kind !== 'agent') return { error: 'NOT_FOUND' }
+      const run = await prisma.run.findUnique({ where: { id: input.origin.runId },
+        select: { threadId: true, ticketWorkId: true } })
+      const authority = run?.ticketWorkId && await resolvePrivateTicketWorkAuthority(prisma, {
+        organizationId: input.organizationId, agentId: input.agentId, runId: input.origin.runId,
+        threadId: run.threadId, ticketWorkId: run.ticketWorkId, taskId: input.taskId, mode: 'mutate',
+      })
+      if (!authority) return { error: 'NOT_FOUND' }
+      if (column.board.id !== authority.boardId) return { error: 'COLUMN_NOT_FOUND' }
+    }
+  }
+
+  if (parseLinearBoardConfig(existing.externalLink?.source.linearBoardConfig)) {
+    return writeBack?.moveToManagedColumn ? writeBack.moveToManagedColumn(input)
+      : { error: 'SOURCE_UNAVAILABLE', detail: 'Reconnect the saved source before moving this managed ticket.' }
+  }
+  if (column.board.managedSourceId) return { error: 'COLUMN_NOT_FOUND' }
+  if (column.board.projectId !== existing.projectId) return { error: 'COLUMN_NOT_FOUND' }
 
   const target = CATEGORY_TO_STATUS[column.category]
   const needsTransition = existing.status !== target
@@ -236,6 +264,9 @@ export const moveProjectTaskToColumn = async (
     // board moves with it. So a board change is decided on the resolved home
     // board, under the ticket's row lock, never on the raw ids — which differ
     // for exactly that ticket.
+    const destination = await tx.board.findUnique({ where: { id: column.board.id },
+      select: { managedSourceId: true } })
+    if (!destination || destination.managedSourceId) return { error: 'COLUMN_NOT_FOUND' as const }
     const leaving = await lockTaskHomeBoard(tx, existing.id)
     const changesBoard = leaving.home?.id !== column.board.id
     const materializesBoard = leaving.boardId !== column.board.id
@@ -334,7 +365,7 @@ export const moveProjectTaskToColumn = async (
     const row = await tx.task.findFirst({ where: { id: existing.id }, include: projectTaskInclude })
     return row ? { row, leftEpicId: detached.leftEpicId } : null
   }))
-  if (moved && 'error' in moved) return moved
+  if (moved && 'error' in moved && moved.error) return moved
   if (!moved) return { error: 'INVALID_TRANSITION', from: existing.status }
   return { ...mapProjectTask(moved.row), leftEpicId: moved.leftEpicId }
 }

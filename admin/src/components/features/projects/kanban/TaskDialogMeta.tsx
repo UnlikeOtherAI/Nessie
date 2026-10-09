@@ -1,7 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { faCircleInfo } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { AgentVisibility } from '@nessie/schemas'
 import { AssigneePicker, type AssigneeOption } from '../../../shared/AssigneePicker'
+import { DelegatedTicketIdentity, delegatedTicketName } from '../../../shared/DelegatedTicketIdentity'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
@@ -85,6 +88,8 @@ export const TaskDialogMeta = ({
   // The project's boards answer which board a ticket's labels live on.
   const boardsQuery = useProjectBoards(fieldsProjectId ?? undefined)
   const { assignee, due, fieldValues, labelIds, parentTaskId, priority, typeId } = draft
+  const delegatedOwner = task?.assigneeDelegated && assignee?.kind === 'user' && assignee.id === task.assigneeUserId
+    ? { name: task.assigneeName } : null
   // A type's role decides the tree: an epic is in no epic (H3).
   const { data: boardTypes = [] } = useBoardTaskTypes(fieldsProjectId, hierarchy.boardId)
   const becomesEpic = hierarchy.draftIsEpic && task?.type?.role !== 'epic'
@@ -191,12 +196,18 @@ export const TaskDialogMeta = ({
 
       <div className="grid gap-1.5">
         <FieldLabel htmlFor="task-assignee">{t('taskDialog.assignee')}</FieldLabel>
-        <AssigneePicker
-          id="task-assignee"
-          onChange={(next) => patchDraft({ assignee: next })}
-          options={assigneeOptions}
-          value={assignee}
-        />
+        <div className="flex items-center gap-2">
+          <AssigneePicker
+            id="task-assignee"
+            onChange={(next) => patchDraft({ assignee: next, assigneeTouched: true })}
+            options={assigneeOptions}
+            selectedLabel={delegatedOwner ? delegatedTicketName(delegatedOwner) : undefined}
+            value={assignee}
+          />
+          {delegatedOwner ? <DelegatedTicketIdentity owner={delegatedOwner}>
+            <FontAwesomeIcon aria-hidden icon={faCircleInfo} />
+          </DelegatedTicketIdentity> : null}
+        </div>
         {remoteAssignee ? (
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-[color:var(--tx3)]">
             <RemotePersonPill

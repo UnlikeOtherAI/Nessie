@@ -1,6 +1,8 @@
+import { ticketDisplayViewer } from './ticket-display.js'
 import {
   linkTaskAttachments,
   listTaskAttachments,
+  projectTicketAttachments,
   removeTaskAttachment,
 } from '@nessie/team-admin'
 import {
@@ -81,14 +83,15 @@ export const runTicketAttachmentListTool = async (
   if ('error' in listed) return refuse(listed, REFUSALS)
   // File names and links are project material, stamped as ticket_read is.
   recordProjectRead(context, member, ticket.projectId!)
-  const removedCount = listed.attachments.filter((file) => file.removed).length
-  const liveCount = listed.attachments.length - removedCount
+  const attachments = await projectTicketAttachments(context.prisma, listed.attachments, ticketDisplayViewer(member))
+  const removedCount = attachments.filter((file) => file.removed).length
+  const liveCount = attachments.length - removedCount
   return result(
     'ticket_attachment_list',
     `ticketId=${ticketId}`,
-    listed.attachments.length
+    attachments.length
       ? `Files (${liveCount})${removedCount > 0 ? ` (${removedCount} removed)` : ''}\n`
-        + listed.attachments.map(fileLine).join('\n')
+        + attachments.map(fileLine).join('\n')
       : 'This ticket has no files.',
   )
 }

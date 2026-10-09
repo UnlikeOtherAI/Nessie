@@ -3,7 +3,9 @@
     "invalidField": "Check this field.",
     "actionFailed": "Something went wrong. Try again.",
     "signInAgain": "Your session has expired. Sign in again.",
-    "forbidden": "You do not have permission to do that."
+    "forbidden": "You do not have permission to do that.",
+    "accessUnavailable": "Your access could not be checked right now. Try again in a moment.",
+    "serviceUnavailable": "The service is temporarily unavailable. Try again in a moment."
   },
   "draft": {
     "saveFailed": "Couldn't save this. Your draft is safe."
@@ -296,5 +298,11 @@
     "hide": "Hide help",
     "show": "Show help",
     "guide": "Read the full guide"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Former member",
+    "explanation": "{{name}} delegated this work. Their agent and its conversation stay private.",
+    "label": "{{name}} ★ (delegated)"
   }
 }
