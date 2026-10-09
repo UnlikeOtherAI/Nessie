@@ -13,6 +13,14 @@ connection to the vetted IPs, re-checks each address as it dials, and
 re-validates every redirect hop. `assertSafeUrl` alone is only enough where
 nothing is fetched afterwards.
 
+The default pinned transport imports both `fetch` and `Agent` from the same
+`undici` dependency. Never pass that dispatcher to Node's global `fetch`:
+their handler protocols can differ. Undici 8 with Node's bundled fetch failed
+before connecting (`invalid onRequestStart method`), making UOA session
+verification return 503 and leaving the web shell on “Loading team…”. The
+transport regression must exercise a real HTTP response, not only injected
+fetches or assertions that any rejection occurred.
+
 Current callers: MCP OAuth exchange/refresh/discovery/registration, the MCP
 SDK HTTP+SSE transports, FCM `token_uri`, `web_fetch` and `http_fetch`.
 Inference provider `baseUrl` is validated at write time as well as use time.
