@@ -1,5 +1,9 @@
 name: Desktop CI
 
+permissions:
+  contents: read
+  actions: read
+
 on:
   push:
     branches: ["**"]
@@ -42,10 +46,13 @@ jobs:
       # saves the pnpm store in a post step, and on a cache miss that post step
       # FAILS the job when the store was never created — which is exactly what
       # a skipped install leaves behind. Only the runner's preinstalled Node is
-      # needed to resolve the scope; ci-scope.mjs shells out to git and nothing
-      # else.
+      # needed alongside gh to resolve the scope against a verified ancestor
+      # Desktop CI run on main.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: desktop-ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -111,6 +118,9 @@ jobs:
       # successful, explicit skip so the required check does not disappear.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: desktop-ci.yml
         run: node scripts/ci-scope.mjs
 
       # Also the release components' inputs and build numbers, which decide
