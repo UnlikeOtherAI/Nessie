@@ -1,5 +1,5 @@
-import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
@@ -57,8 +57,8 @@ test('direct and personal routes use their own native capacity, without a Ledger
 
 
 test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
-  const pinnedHttp = createRequire(new URL('../../../packages/runtime/package.json', import.meta.url))('undici') as { fetch: typeof globalThis.fetch }
-  t.mock.method(pinnedHttp, 'fetch', (input: Parameters<typeof globalThis.fetch>[0], init?: Parameters<typeof globalThis.fetch>[1]) => globalThis.fetch(input, init))
+  const transport = createRequire(import.meta.resolve('@nessie/runtime'))('undici') as { fetch: typeof fetch }
+  t.mock.method(transport, 'fetch', (url: URL, init?: RequestInit) => globalThis.fetch(url, init))
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   let lookups = 0
@@ -82,4 +82,3 @@ test('native Kimi metadata is discovered once per call and never shared across c
   assert.equal(lookups, 2, 'another physical call requires fresh account-specific evidence')
   assert.throws(() => createStageInferenceService({ ...native, baseUrl: 'https://other.example' }, admitted), /does not match/)
 })
-

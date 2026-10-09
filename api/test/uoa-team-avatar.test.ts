@@ -1,4 +1,7 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../packages/runtime/test/pinned-fetch-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
@@ -11,8 +14,6 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerTeamAvatarRoutes } from '../src/routes/team-avatar.js'
 import { resolveUoaTeam } from '../src/services/uoa-avatar.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const otherOrganizationId = '00000000-0000-4000-8000-000000000099'

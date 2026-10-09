@@ -1,5 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
-
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import dns from 'node:dns/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import assert from 'node:assert/strict'
@@ -7,8 +6,6 @@ import test from 'node:test'
 
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ModelProviderConfig, ProviderMessage } from '../src/inference/types.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const correction = 'Continue the authorized unfinished work. Do not repeat completed actions.'
 const messages: ProviderMessage[] = [
@@ -31,6 +28,9 @@ const routes: Array<{ name: string; config: ModelProviderConfig }> = [
 for (const { name, config } of routes) {
   for (const streaming of [false, true]) {
     test(`${name} keeps continuation order and tool availability (stream=${streaming})`, async (t) => {
+      if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
+        mockPinnedFetch(t)
+      }
       t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
       syncBuiltinESMExports()
       let body: Record<string, unknown> | undefined

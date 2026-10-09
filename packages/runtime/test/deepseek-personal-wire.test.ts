@@ -1,5 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
-
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -10,8 +9,6 @@ import type {
   ProviderInvocationResult,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const sse = (chunks: unknown[]): Response => {
   const body = [...chunks, '[DONE]']
@@ -228,7 +225,8 @@ test('DeepSeek thinking quotes persisted assistant history but keeps current too
   assert.equal(disabled[1]!.role, 'assistant', 'non-thinking DeepSeek history keeps its original role')
 })
 
-test('Kimi derives its required Messages max_tokens from provider model metadata', async () => {
+test('Kimi derives its required Messages max_tokens from provider model metadata', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   const requests: Array<{ url: string; body?: Record<string, unknown> }> = []
   globalThis.fetch = async (input, init) => {
@@ -248,7 +246,8 @@ test('Kimi derives its required Messages max_tokens from provider model metadata
   }
 })
 
-test('a transient Kimi metadata lookup is not cached and later resolves its provider limit', async () => {
+test('a transient Kimi metadata lookup is not cached and later resolves its provider limit', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   let modelLookups = 0
   globalThis.fetch = async (input) => {
@@ -274,7 +273,8 @@ test('a transient Kimi metadata lookup is not cached and later resolves its prov
 })
 
 
-test('Kimi rejects malformed and missing model metadata without caching the failure', async () => {
+test('Kimi rejects malformed and missing model metadata without caching the failure', async (t) => {
+  mockPinnedFetch(t)
   const originalFetch = globalThis.fetch
   const payloads = [
     'null',

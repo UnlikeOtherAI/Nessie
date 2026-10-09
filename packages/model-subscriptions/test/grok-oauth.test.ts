@@ -1,4 +1,7 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../runtime/test/pinned-fetch-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import dns from 'node:dns/promises'
@@ -6,8 +9,6 @@ import { syncBuiltinESMExports } from 'node:module'
 import { test } from 'node:test'
 import { createGrokDeviceFlow, requireSubscriptionAdapter } from '../src/index.js'
 import { XAI_OAUTH_CLIENT_ID, XAI_OAUTH_SCOPES } from '../src/device-auth.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 test('Grok device consent, polling and rotating refresh use the xAI OAuth contract', async (t) => {
   t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
