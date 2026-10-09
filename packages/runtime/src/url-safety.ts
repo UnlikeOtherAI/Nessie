@@ -253,6 +253,8 @@ export const pinnedFetch = async (
   const targetUrl = rawUrl instanceof Request ? rawUrl.url : rawUrl
   const { addresses, url } = await resolveAndValidate(targetUrl, options)
   const fetchImpl: PinnedFetch =
+    // The dispatcher and fetch must share Undici's handler protocol. Node's
+    // bundled fetch can lag behind our dependency and reject every request.
     options?.fetchImpl ?? ((target, requestInit) =>
       undici.fetch(target, requestInit as UndiciRequestInit) as unknown as Promise<Response>)
   const headers = normalizeFetchHeaders(rawUrl, init)

@@ -1,4 +1,7 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../packages/runtime/test/pinned-fetch-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -14,8 +17,6 @@ import {
   infisicalSecretPath,
   type InfisicalSecretNamespace,
 } from '../src/services/infisical-vault.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const ORGANIZATION_ID = '10000000-0000-4000-8000-000000000001'
 const OTHER_ORGANIZATION_ID = '10000000-0000-4000-8000-000000000002'

@@ -1,5 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
-
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import assert from 'node:assert/strict'
 import dns from 'node:dns/promises'
 import { syncBuiltinESMExports } from 'node:module'
@@ -7,9 +6,8 @@ import { test } from 'node:test'
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ProviderStreamEvent } from '../src/inference/types.js'
 
-mirrorGlobalFetchForPinnedRequests()
-
 test('Grok streams Responses reasoning and text and replays tool results with its own bearer', async (t) => {
+  mockPinnedFetch(t)
   t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
   syncBuiltinESMExports()
   const connector = createConnectorRegistry().getConfigured({
@@ -61,6 +59,7 @@ test('Grok streams Responses reasoning and text and replays tool results with it
 })
 
 test('Grok entitlement refusal stays a personal-provider failure', async (t) => {
+  mockPinnedFetch(t)
   t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
   syncBuiltinESMExports()
   t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({

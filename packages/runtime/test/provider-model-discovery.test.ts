@@ -1,5 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
-
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseProviderModelList, fetchProviderModelList, parseCodexModelList } from '../src/inference/connectors/provider-model-list.js'
@@ -7,11 +6,10 @@ import { fetchKimiModelList, kimiModelCapacity } from '../src/inference/connecto
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import { providerHttpError } from '../src/inference/connectors/connector-invocations.js'
 
-mirrorGlobalFetchForPinnedRequests()
-
 const listing = () => ({ data: [{ id: 'kimi-for-coding', display_name: 'Coding', context_length: 1_048_576 }] })
 
-test('Kimi discovery follows provider additions, removals, aliases and capacities without fixed metadata', async () => {
+test('Kimi discovery follows provider additions, removals, aliases and capacities without fixed metadata', async (t) => {
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   let body: unknown = listing()
   globalThis.fetch = async () => Response.json(body)
@@ -49,7 +47,8 @@ test('model listing rejects malformed capacities and does not fabricate unknown 
   }
 })
 
-test('metadata uses pinned safe fetch with no redirect following or credential-bearing diagnostics', async () => {
+test('metadata uses pinned safe fetch with no redirect following or credential-bearing diagnostics', async (t) => {
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   const urls: string[] = []
   globalThis.fetch = async (url, init) => {
@@ -65,7 +64,8 @@ test('metadata uses pinned safe fetch with no redirect following or credential-b
   } finally { globalThis.fetch = original }
 })
 
-test('Kimi lists once and resolves K3 capacities without routing it to the coding alias', async () => {
+test('Kimi lists once and resolves K3 capacities without routing it to the coding alias', async (t) => {
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   const requests: Record<string, unknown>[] = []
   let lookups = 0
@@ -120,7 +120,8 @@ test('Codex native account metadata exposes visible models and their reported st
 })
 
 
-test('metadata bounds response bytes and never exposes malformed provider text', async () => {
+test('metadata bounds response bytes and never exposes malformed provider text', async (t) => {
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   try {
     for (const text of ['credential-bearing-text', 'x'.repeat(1048577)]) {

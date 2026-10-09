@@ -1,4 +1,7 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../runtime/test/pinned-fetch-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -9,8 +12,6 @@ import { resolveSubscriptionModels,
   recordSubscriptionModelRestriction } from '../src/model-catalog.js'
 import { createInMemorySubscriptionSecretStore } from '../src/secret-store.js'
 import { requireSubscriptionAdapter, classifyKimiFailure } from '../src/adapters.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const fixture = async () => {
   const row = { id: randomUUID(), userId: 'owner', organizationId: 'org', provider: 'kimi', status: 'active', credentialEpoch: 1 }

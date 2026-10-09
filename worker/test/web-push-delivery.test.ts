@@ -1,4 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../packages/runtime/test/pinned-fetch-fixture.js'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
 
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -193,7 +193,8 @@ test('a thrown sender is recorded as a non-dead failure, not pruned', async () =
   assert.equal(state.deliveries[0]!.errorCode, 'network down')
 })
 
-test('a cross-origin 307 redirect is never followed and fails the delivery', async () => {
+test('a cross-origin 307 redirect is never followed and fails the delivery', async (t) => {
+  mockPinnedFetch(t)
   // The default sender dials through safeFetch with redirect following refused:
   // a push service answering a redirect must not cause the credentialed POST to
   // be replayed at another origin. Exercise the real seam end-to-end by
@@ -272,5 +273,3 @@ test('no-ops when there are no recipients or no subscriptions', async () => {
   assert.deepEqual(b, { sent: 0, failed: 0, pruned: 0 })
   assert.equal(calls.length, 0)
 })
-
-mirrorGlobalFetchForPinnedRequests()

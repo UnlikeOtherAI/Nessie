@@ -132,15 +132,23 @@ data live in named Docker volumes outside the synced tree.
 
 ### Images are built on GitHub, never on the production host
 
-CI's `Production Image` matrix builds all three images on `main`, because Deploy
-needs all three exact-SHA artifacts for each verified main revision. On a branch,
-each matrix leg builds only when its image inputs changed; a required check for
-an unaffected image reports an explicit skip. Built images are exported with an
+CI's `Production Image` matrix builds only images whose inputs changed, on
+branches and main. Main compares with a trusted successful ancestor CI run;
+for an unchanged image, `scripts/reuse-ci-image.mjs` downloads that baseline's
+artifact, verifies its revision label, and performs a metadata-only Docker
+build to set the current revision label and tag. It runs no source compilation
+or dependency installation. The resulting archive is saved in the current CI
+run, so Deploy still receives all three exact-SHA artifacts without changing
+its gate or needing an older run's artifacts at deploy time. Missing or expired
+baseline artifacts cause that CI image leg to build afresh; mismatched labels
+or failed downloads fail the leg. Root inputs, nightly audits, and an
+unavailable verified baseline force fresh builds. On a branch, an unaffected
+image reports an explicit skip. Built images are exported with an
 exact-SHA tag and OCI revision label and saved as `production-image-{app,admin,web}`
 artifacts for 3 days on `main` or 1 day on a branch — a ceiling only;
 [the purge](#artifact-storage) deletes them much sooner. A branch run can take the
 identical-tree promotion path only when it saved **all three** images; otherwise
-Deploy waits for the full main CI run. Nothing from a branch is pushed to a
+Deploy waits for main CI to save all three built or reused artifacts. Nothing from a branch is pushed to a
 registry. Only main refreshes the per-image `type=gha` build cache.
 
 The admin image receives `NESSIE_SENTRY_DSN` from the repository Actions secret

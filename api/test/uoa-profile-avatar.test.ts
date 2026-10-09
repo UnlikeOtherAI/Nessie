@@ -1,4 +1,7 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../packages/runtime/test/pinned-fetch-fixture.js'
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../packages/runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -9,8 +12,6 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import { registerProfileAvatarRoutes } from '../src/routes/profile-avatar.js'
-
-mirrorGlobalFetchForPinnedRequests()
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
