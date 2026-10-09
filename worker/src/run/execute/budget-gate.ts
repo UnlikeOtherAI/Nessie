@@ -2,7 +2,7 @@ import { admitRunToBudget, type BudgetReservationEstimate, evaluateBudget } from
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { maybeEmitBudgetAlerts } from './budget-alert.js'
-import { resolveRunBackstop } from '../run-budget.js'
+import { resolveEffectiveRunBudget } from '../run-budget.js'
 import { buildScopes } from './scopes.js'
 import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkeeping } from './lifecycle.js'
 import { publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
@@ -100,16 +100,13 @@ export const terminalizeBudgetBlockedRun = async (
  * moment the run's real spend is recorded, so the pessimism lasts only as long
  * as the uncertainty does.
  */
-const runReservationEstimate = (context: RunContext): BudgetReservationEstimate => {
-  // The same `agent.runLimits?.[dim] ?? backstop[dim]` rule
-  // `resolveEffectiveRunBudget` applies, taken from `resolveRunBackstop`
-  // because that one's fields are all present — `BudgetLimits` marks the two
-  // dimensions a reservation needs optional.
-  const backstop = resolveRunBackstop()
-  const limits = context.agent.runLimits
+const runReservationEstimate = (context: RunContext): Partial<BudgetReservationEstimate> => {
+  // Omitted dimensions are resolved under the governing scope budget lock.
+  const limits = resolveEffectiveRunBudget(context.agent.runLimits)
   return {
-    costUsd: (limits?.maxCostCents ?? backstop.maxCostCents) / 100,
-    tokens: limits?.maxTokens ?? backstop.maxTokens,
+    costUsd: limits.maxCostCents === undefined ? undefined
+      : limits.maxCostCents / 100,
+    tokens: limits.maxTokens,
   }
 }
 

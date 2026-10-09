@@ -26,7 +26,7 @@ runDatabaseTest('policy promotion revalidates disjoint training, frozen dev spen
     ownerUserId: user.id, visibility: 'private', name: 'Policy', contextLearningEnabled: true, contextStrategy: 'agent_managed' } })
   const root = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
     status: 'completed', contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
-    goalBudgetState: initialGoalBudget() } })
+    goalBudgetState: initialGoalBudget({ maxCalls: 2000 }) } })
   const actor = { organizationId: org.id, teamId: team.id, userId: user.id }
   const config = { configurationHash: hashJsonValue({ route: 'fixture-v1' }), route: { provider: 'kimi', model: 'k3',
     reasoningEffort: 'high', protocol: 'messages' }, billingBasis: 'provider_charge', measurementMode: 'priced',
@@ -79,10 +79,13 @@ runDatabaseTest('policy promotion revalidates disjoint training, frozen dev spen
       data: { trainingRunIds: [] } }), /immutable/)
     rejectHeldout = true
     await assert.rejects(verifyContextPolicyExperiment(prisma, actor, experimentId), /promotion gates/)
-    await assert.rejects(activateContextPolicy(prisma, actor, { agentId: agent.id, revision, expectedRevision: null }), /promotion gates/)
+    await assert.rejects(activateContextPolicy(prisma, actor, {
+      agentId: agent.id, revision, expectedRevision: null,
+    }), /promotion gates/)
     rejectHeldout = false
     await activateContextPolicy(prisma, actor, { agentId: agent.id, revision, expectedRevision: null })
-    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).activeContextPolicyRevision, revision)
+    const activated = await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })
+    assert.equal(activated.activeContextPolicyRevision, revision)
     await rollbackContextPolicy(prisma, actor, { agentId: agent.id, expectedRevision: revision })
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agent.id } })).activeContextPolicyRevision, null)
     assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).contextPolicyRevision, 'agent-managed:1')

@@ -337,3 +337,109 @@ test('refusal snapshot does not overwrite usage admitted before its diagnostic l
   assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'sibling-settled')
   assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 5)
 })
+
+
+test('uncapped root admits the former 500k refusal and preserves usage through JSON and continuation', async () => {
+  const f = fixture()
+  f.root.goalBudgetState = initialGoalBudget()
+  f.root.goalBudgetState.reservations.push({ invocationId: 'earlier', state: 'confirmed',
+    tokens: 361895, calls: 17, toolCalls: 31, activeMs: 54453 })
+  const invocationId = randomUUID()
+  const admitted = await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId,
+    inputTokens: 138105, child: true })
+  assert.equal(admitted.maxOutputTokens, undefined)
+  assert.equal(admitted.maxActiveMs, undefined)
+  f.root.goalBudgetState = JSON.parse(JSON.stringify(f.root.goalBudgetState)) as GoalBudgetState
+  assert.deepEqual(f.root.goalBudgetState.limits, {})
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 138105, outputTokens: 8192, activeMs: 90000 })
+  assert.equal(f.root.goalBudgetState.reservations.at(-1)?.state, 'confirmed')
+  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 508192)
+  await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId: 'continued', toolCallId: 'tool' })
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(), inputTokens: 150000 })
+})
+
+test('uncapped roots still retain unknown usage and enforce explicit per-invocation envelopes', async () => {
+  const f = fixture()
+  f.root.goalBudgetState = initialGoalBudget()
+  const invocationId = randomUUID()
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId, inputTokens: 10,
+    maxOutputTokens: 20, activeMs: 1000 })
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 10, outputTokens: 21, activeMs: 1000 })
+  assert.equal(f.root.goalBudgetState.reservations.at(-1)?.state, 'unknown')
+  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: randomUUID(), inputTokens: 1 }), { code: 'GOAL_USAGE_UNKNOWN' })
+})
+
+test('partial root caps constrain omitted output and time; no other default cap is added', async () => {
+  const f = fixture()
+  f.root.goalBudgetState = initialGoalBudget({ maxTokens: 100, maxActiveMs: 1000 })
+  const admitted = await reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: randomUUID(), inputTokens: 60 })
+  assert.equal(admitted.maxOutputTokens, 40)
+  assert.equal(admitted.maxActiveMs, 1000)
+  assert.deepEqual(f.root.goalBudgetState.limits, { maxTokens: 100, maxActiveMs: 1000 })
+})
+
+test('goal activation retains captured limits, age and unknown liabilities without widening', () => {
+  const prior = initialGoalBudget({ maxTokens: 100, maxWallMs: 1000 })
+  prior.createdAt = '2026-01-01T00:00:00.000Z'
+  prior.reservations.push({ invocationId: 'unknown', state: 'unknown', tokens: 10, calls: 1,
+    toolCalls: 0, activeMs: 10 })
+  for (const supplied of [undefined, { maxCalls: 7, maxTokens: 200 }, { maxTokens: 50 }]) {
+    const admitted = admitInitialGoalBudget(prior, supplied)
+    assert.equal(admitted.createdAt, prior.createdAt)
+    assert.equal(admitted.limits.maxTokens, supplied?.maxTokens === 50 ? 50 : 100)
+    assert.equal(admitted.limits.maxWallMs, 1000)
+    assert.deepEqual(admitted.reservations, prior.reservations)
+  }
+  assert.deepEqual(initialGoalBudget().limits, {}, 'admission never mutates the shared default')
+})
+
+
+test('a partial Goal cap waits for outstanding unbounded child liability to settle', async () => {
+  const f = fixture()
+  f.root.goalBudgetState = initialGoalBudget()
+  const invocationId = randomUUID()
+  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId, inputTokens: 10, child: true })
+  for (const limits of [{ maxTokens: 100 }, { maxActiveMs: 1000 }, { maxWallMs: 1000 }]) {
+    assert.throws(() => admitInitialGoalBudget(f.root.goalBudgetState, limits), { code: 'GOAL_CAPACITY_HELD' })
+  }
+  assert.deepEqual(admitInitialGoalBudget(f.root.goalBudgetState, { maxCalls: 4 }).limits, { maxCalls: 4 })
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
+    inputTokens: 10, outputTokens: 20, activeMs: 100 })
+  const admitted = admitInitialGoalBudget(f.root.goalBudgetState,
+    { maxTokens: 100, maxActiveMs: 1000, maxWallMs: 1000 })
+  assert.equal(admitted.reservations[0]?.tokens, 30)
+  assert.deepEqual(admitted.limits, { maxTokens: 100, maxActiveMs: 1000, maxWallMs: 1000 })
+})
+
+
+test('a wall-only Goal cap bounds in-flight inference and tool deadlines', async () => {
+  const f = fixture()
+  f.root.goalBudgetState = initialGoalBudget({ maxWallMs: 10000 })
+  f.root.goalBudgetState.createdAt = new Date(Date.now() - 2000).toISOString()
+  const inference = await reserveRootInference(f.prisma, {
+    rootRunId: f.rootId, invocationId: 'wall-inference', inputTokens: 1,
+  })
+  assert.equal(inference.maxOutputTokens, undefined)
+  assert.ok(inference.maxActiveMs !== undefined && inference.maxActiveMs > 0 && inference.maxActiveMs <= 8000)
+  const tool = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
+    runId: f.rootId, toolCallId: 'wall-tool', activeMs: 60000 })
+  assert.ok(tool.maxActiveMs > 0 && tool.maxActiveMs <= 8000)
+})
+
+
+test('uncapped ordinary roots still deny inference and tools while paused or cancelled', async () => {
+  for (const state of ['pauseRequestedAt', 'cancelRequestedAt'] as const) {
+    const f = fixture()
+    Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, status: 'running', [state]: new Date() })
+    f.root.goalBudgetState = initialGoalBudget()
+    await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
+      invocationId: 'stopped-inference', inputTokens: 1 }), { code: 'GOAL_NOT_ACTIVE' })
+    await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
+      runId: f.rootId, toolCallId: 'stopped-tool' }), { code: 'GOAL_NOT_ACTIVE' })
+    assert.deepEqual(f.root.goalBudgetState.reservations, [])
+  }
+})

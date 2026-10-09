@@ -13,6 +13,7 @@ test('CFO uses ordinary defaults and normal explicit grants', () => {
   assert.deepEqual(CFO_BLUEPRINT.toolPolicy, {})
   assert.equal(CFO_BLUEPRINT.home, 'per_user_dm')
   assert.equal(CFO_BLUEPRINT.allowsSelfTriggers, false)
+  assert.equal(CFO_BLUEPRINT.runLimits, undefined, 'new CFO agents have no automatic technical caps')
   assert.deepEqual(CFO_BLUEPRINT.identityToolIds, [])
   for (const tool of BUILTIN_TOOL_DEFINITIONS.filter((entry) => entry.requiresExplicitGrant)) {
     assert.equal(CFO_BLUEPRINT.toolPolicy[tool.id], undefined)
@@ -34,6 +35,9 @@ dbTest('CFO bootstrap preserves explicit grants without introducing financial to
   const agent = await prisma.agent.findUniqueOrThrow({ where: { id } })
   assert.equal(agent.systemSlug, 'cfo')
   assert.deepEqual(agent.toolPolicy, {})
+  assert.equal(agent.runLimits, null, 'fresh persisted CFO limits are unset')
+  const explicitLimits = { maxTokens: 125000, maxIterations: 12 }
+  await prisma.agent.update({ where: { id }, data: { runLimits: explicitLimits } })
   const granted = await mutateAgentToolPolicy(prisma, {
     agentId: id, organizationId: organization.id,
     update: (policy) => ({ ...policy, browser_open: true, workflow_run: true }),
@@ -45,7 +49,7 @@ dbTest('CFO bootstrap preserves explicit grants without introducing financial to
   assert.equal((reloaded.toolPolicy as Record<string, boolean>).browser_open, true, 'bootstrap preserves grants')
   assert.notEqual((reloaded.toolPolicy as Record<string, boolean>).workflow_run, false,
     'normal blueprint defaults do not impose a financial workflow ban')
-  assert.deepEqual(agent.runLimits, CFO_BLUEPRINT.runLimits)
+  assert.deepEqual(reloaded.runLimits, explicitLimits, 'bootstrap preserves explicitly stored technical caps')
   assert.equal(await prisma.agent.count({
     where: { organizationId: organization.id, systemSlug: 'cfo' },
   }), 1)
