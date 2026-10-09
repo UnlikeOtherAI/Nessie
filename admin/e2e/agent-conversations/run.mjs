@@ -495,7 +495,7 @@ const main = async () => {
     }
     if (process.env.NESSIE_COMMUNICATION_ONLY === '1') {
       await exerciseCommunications()
-      console.log('[agent-conversations e2e] PASS: persisted communication browser and Tree doorway')
+      console.log('[agent-conversations e2e] PASS: persisted communication browser and direct history')
       return
     }
     // Agent X's own room with A: one agent, so the rail names it without a

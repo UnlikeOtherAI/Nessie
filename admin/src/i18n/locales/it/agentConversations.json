@@ -36,8 +36,7 @@
     "collapse": "Comprimi le conversazioni con {{name}}",
     "expand": "Espandi le conversazioni con {{name}}",
     "newWith": "Nuova conversazione con {{name}}",
-    "loadMoreWith": "Carica altre conversazioni con {{name}}",
-    "otherConversations": "Altre conversazioni"
+    "loadMoreWith": "Carica altre conversazioni con {{name}}"
   },
   "room": {
     "personalAssistant": "Assistente personale",
