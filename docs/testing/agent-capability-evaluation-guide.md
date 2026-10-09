@@ -234,6 +234,43 @@ Select only relevant families; add new families as the product grows.
 - [ ] Retries do not duplicate agents, tasks, artifacts, external writes or charges.
 - [ ] Tool/provider failure remains actionable and does not erase useful saved results.
 
+### Optional: private ticket work and Linear
+
+Select this evaluation only when requested. Use the [ticket-work contract](../standards/ticket-work.md)
+and [managed Linear evidence](../evidence/2026-10-08-linear-managed-boards.md)
+for setup boundaries and focused engineering coverage. Those controlled checks
+do not establish deployment or live acceptance. Interactive managed-board setup,
+drag/keyboard destination presentation and live grants remain **pending in this
+delivery**, not passed.
+
+- [ ] With explicitly authorized project/board and other required grants, assign a ticket
+  to the private agent and verify an actual `AgentTicketWork` and admitted run in its owner home.
+- [ ] Another entitled ticket reader sees the live UOA owner with the accessible delegated
+  star, without private agent identity, conversation, instructions or work metadata.
+- [ ] One canonical ticket retains its ID, history and owning project across authorized
+  Linear projections; aggregate All reveals only underlying projects the reader can access.
+- [ ] Automatic columns retain exact provider state IDs, including duplicate names and
+  retired states; invalid destinations are refused by the server. When the pending UI is
+  available, also verify disabled drag targets and keyboard/move-picker equivalents.
+- [ ] Review the exact approved comment, screenshot bytes, destination and audience before
+  publication; independently read the resulting comment and image back in Linear.
+- [ ] Lost responses, uncertain delivery and late confirmation never duplicate the effect,
+  revive ended work/access or promise a local copy that was not made.
+- [ ] Pause, retry or continuation preserves the original root allowance and accounting;
+  exhausted allowance cannot be reset by restarting work or creating another continuation.
+- [ ] Record deployed SHA, actual grants, task/work/run IDs, provider readback and durable
+  screenshots in the dated evaluation; distinguish controlled, deployed and live results.
+
+Verified focused commands include `test:ticket-source-work`, `test:linear-managed`
+and `test:ticket-publication` in their owning packages. The combined engineering
+gate uses `pnpm exec turbo run test:ticket-source-work test:linear-managed
+test:ticket-publication --filter=@nessie/runtime --filter=@nessie/team-admin
+--filter=@nessie/dashboard --filter=@nessie/api --filter=@nessie/worker
+--filter=@nessie/admin --concurrency=1`; database cases require the isolated test
+database and hosted test ring described in the [testing standard](../standards/testing.md).
+`pnpm --filter @nessie/admin test:e2e:ticket-publication` verifies the approval
+preview at desktop/phone widths using synthetic data, not a live Linear write.
+
 ## Close the requested evaluation
 
 - [ ] Report passed, partial, failed, blocked, unrun and out-of-scope cases separately.
