@@ -8,6 +8,11 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:sms": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
     "build": {
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]

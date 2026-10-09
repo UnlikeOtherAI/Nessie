@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ModelTierChoice } from '../../../../facades/inference-models/model-tiers'
-import { Checkbox } from '../../../primitives/Checkbox'
 import { Notice } from '../../../primitives/Notice'
 import { Switch } from '../../../primitives/Switch'
 import { ChoiceGroup } from '../../../shared/ChoiceGroup'
@@ -11,6 +10,7 @@ import {
 } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { SwitchRow } from '../../../shared/SwitchRow'
 import { draftProblem, sameDraft, type LevelDraft, type TiersDraft } from '../../model-tiers/model-tiers-draft'
 import { ModelTierLadder } from '../../model-tiers/ModelTierLadder'
 import { PageIcon } from './ModelsHome'
@@ -200,7 +200,7 @@ export const ModelChoicesScreen = ({
                 <p className="text-xs text-[color:var(--tx3)]" role="status">{t('choices.needsOne')}</p>
               ) : null}
               {team ? null : (
-                <Checkbox
+                <SwitchRow
                   checked={draft.locked}
                   description={t('choices.lockDetail')}
                   label={t('choices.lock')}

@@ -23,6 +23,11 @@ Historical attempts below retain
 their original results. An unchecked box is not silently converted to a pass by
 a source fix, fixture, prerequisite disposition or the instruction to finish.
 
+Follow-on PR #1162 merged as `18bb2f355` and deployed successfully through
+`37789203930`; all four runtime images were independently verified on that tag.
+Live spinner transitions and saved-preference review/correction/recall results
+are in the [post-release acceptance record](post1162-live-acceptance.md).
+
 ### Primary acceptance: the agent chooses how to do the work
 
 The user's priority is spontaneous, useful feature use from ordinary employee
@@ -166,7 +171,22 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [x] Create, display and update durable to-dos; the corrected opening case
   persisted one completed linen-volume step and eleven pending steps, verified
   in the reopened To-dos UI. Spontaneous creation on the initial request failed.
-- [ ] Save/reuse a to-do template in a fresh conversation.
+- [x] Show animated running steps, static waiting steps and completion ticks in
+  live to-do detail and conversation cards; completing maintenance updated the
+  mounted card to two of five and then Open without reload on `18bb2f355`.
+  Incorrect checklist-wide per-step counts remain a separate repair.
+- [x] Save a fresh handover note, correct unsupported repair wording in place,
+  and reopen version 2 of the same page through its card. See the
+  [post-release receipt](post1162-live-acceptance.md).
+- [x] Reuse the saved Duty Manager checklist document in a fresh conversation:
+  Saturday's independent five-step instance is all pending; Friday remains two
+  done/three pending (`abae81fe`, source page `74f916da`).
+- [x] Instantiate a manually saved native template in a fresh conversation:
+  `b8842bfb` retains template `8a536ece` version 1 and five pending steps.
+  This proves persistence only; the full dated-reuse conversation failed.
+- [ ] Save a shared native template through the agent and finish dated reuse
+  without duplicates. Clean-chat proposal was refused; dated instantiation
+  triggered a redundant child conversation and a separate provenance failure.
 - [x] Manually create/reopen a private template, persist user step changes after reload, and cancel an unchanged copy (supporting UI proof only).
 - [x] Discover the existing Linear account from an ordinary work request;
   workspace/team/project reads were then refused before provider dispatch.
@@ -193,7 +213,8 @@ blocker, not evidence that the agent chose or failed to choose a feature.
 - [ ] Exercise applicable projects, tickets, memory, schedules and communication tools.
 - [x] Cancel the new test reminder through ordinary chat, then independently
   verify its cancelled state and zero pending reminders across all five trial
-  researchers. The separate Details navigation defect remains open.
+  researchers. A fresh live Details/reload/manual-cancellation trial also passed
+  on `18bb2f355`; delivery remains untested.
 
 A separate manager-dashboard baseline in thread
 `671d12f9-74bd-41fd-aab7-c36abb041327`, run
@@ -252,13 +273,19 @@ request created `639cdb81-c93b-43ee-9a79-b8ba6cf0219c` in run `cfb7fcb8`, due
 Independent inspection confirmed status `cancelled`, reason `person`, and zero
 pending reminders across the five trial researchers. This time no administrative
 cleanup was needed. Delivery remains untested because cancellation preceded it.
-The Details doorway still loses the thread route and therefore hides the new
-reminder section; a rendered fixture alone did not catch that live route defect.
+That earlier Details route defect is now closed by the fresh `18bb2f355`
+production trial: header entry, section changes, reload, direct cancellation
+and return all retained the same conversation. The independent persisted result
+was cancelled/person with no firing; see the post-release acceptance record.
 
 ### Explicit goals and context
 
 - [x] Reach and submit Set goal from the real composer; record the billing refusal.
 - [x] Activate an explicit assignment with a persisted Goal owner (`34bad232`).
+- [ ] Make the explicit Set goal doorway reliably bind a Goal before doing work.
+  Fresh bakery run `c190977b` researched without creating a Goal and stopped at
+  its technical allowance. Typed composer intent and admission are under repair;
+  the earlier successful assignment does not erase this regression.
 - [x] Verify the ordinary Hotel job and spreadsheet request have no Goal owner.
 - [x] Persist objective, five required criteria, original source and immutable
   assignment bytes; independently recompute the saved SHA-256.
@@ -349,7 +376,8 @@ paid DeepWater job is authorized by this receipt.
 - [ ] Explicitly request DeepWater in a separate ordinary product-level case if needed.
 - [x] Verify a real DeepWater job was created with the expected user/team scope.
 - [x] Show coarse running status and elapsed time in the Nessie card; detailed
-  stage progress and early summary have passed local checks but are not deployed.
+  stage progress and early summary are deployed in `18bb2f355` with local proof,
+  but their active-provider acceptance remains open.
 - [x] Reopen the conversation mid-job and recover the same running card.
 - [x] Show the completed report and source count in the card; independently
   download and check the report and source CSV, including matching source URLs.
@@ -382,14 +410,18 @@ paid DeepWater job is authorized by this receipt.
 - [x] Explicitly retrieve a preference in a fresh conversation and identify
   the actual saved memory used: Market run `3f2451df` called `memory_search`
   and recalled Thought `b628baa9`, then corrected its answer.
-- [ ] Apply that preference spontaneously in a fresh conversation; initial
-  Market run `9aef5ce1` ignored the three-decision limit and had no recall rows.
+- [x] Apply that preference spontaneously in a fresh conversation. Initial
+  Market run `9aef5ce1` failed; post-release `454cb816` used three decisions,
+  correct arithmetic and an injected recall receipt for Thought `b628baa9`.
 - [ ] Repeat across a verified compaction boundary; retain source and scope.
 - [x] Inspect the memory-review doorway; Market's Memories tab says the service
   is disconnected and does not expose the successfully saved local Thought.
-- [ ] Make the saved preference reachable for review and correction from its
-  owning memory surface; the observed doorway is not a usability pass.
-- [ ] Correct an outdated saved fact and prove later answers use its replacement.
+- [x] Make the saved preference reachable for review and correction from its
+  owning memory surface. Production Docs → Market Scout → Memories exposes it
+  while Remember remains disconnected; the correction saved successfully.
+- [x] Correct an outdated saved preference and prove later answers use its
+  replacement. Thought `3f58bed0` replaced `b628baa9`; a different fresh printer
+  task (`df03017e`) recalled only the replacement and used two decisions.
 - [ ] Remove a synthetic saved preference and verify it is no longer recalled.
 - [ ] Verify private feedback stays inside its intended person/agent/team scope.
 - [ ] Verify workers receive relevant approved guidance without changing the Goal.

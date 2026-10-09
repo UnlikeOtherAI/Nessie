@@ -10,13 +10,12 @@ import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 
 /**
  * Counted to-do steps (docs/plans/2026-10-05-finance-agent §3). `progress` is
- * stored beside the note and returned on the step. A count is a structural
- * fact, so a private checklist records it whatever the run has read; what is
- * counted (`unit`) is words, and is refused exactly where a note is.
+ * stored beside the note and returned on the step. The model's count is a
+ * payload, so it follows the same source restriction as the note and unit.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('todo_step_update records counts, refuses counts past their total, and a private unit only from own material', async () => {
+dbTest('todo_step_update records bounded counts and refuses private measurements from mixed sources', async () => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -70,20 +69,36 @@ dbTest('todo_step_update records counts, refuses counts past their total, and a 
     await assert.rejects(update(context, { progress: { done: 1, percent: 2 }, status: 'running' }), /progress/)
     assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
 
-    // After reading somebody else's material: the count is still recorded,
-    // the words about it are not.
+    // After reading somebody else's material, neither counts nor words can
+    // enter this owner's private checklist.
     const foreign = createConsumedSourceSink()
     foreign.add({ scopeType: 'project', scopeId: project.id })
     const restricted = { ...context, consumedSources: foreign } as BuiltinToolRuntimeContext
-    await update(restricted, { progress: { done: 40, failed: 3, total: 61 }, status: 'running' })
-    assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+    await assert.rejects(update(restricted, {
+      progress: { done: 40, failed: 3, total: 61 }, status: 'running',
+    }), /Private checklist text/)
+    assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
     await assert.rejects(update(restricted, { progress: { done: 41, total: 61, unit: 'orders' }, status: 'running' }),
       /Private checklist text/)
-    assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+    assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
 
     // Without a count the step keeps the last one.
     await update(context, { status: 'completed' })
-    assert.deepEqual(await stored(), { done: 40, failed: 3, total: 61 })
+    assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
+
+    const otherRun = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    await assert.rejects(update({ ...context, run: { ...context.run, id: otherRun.id } }, {
+      progress: null, status: 'completed',
+    }), /not actively owned/)
+    assert.deepEqual(await stored(), { done: 37, failed: 3, total: 61, unit: 'orders' })
+
+    // Clearing is structural too; it carries no private words and retains the existing ownership fence.
+    const cleared = JSON.parse((await update(restricted, { progress: null, status: 'completed' })).outputPreview)
+    assert.equal(cleared.steps[0].progress, null)
+    assert.equal(await stored(), null)
+    assert.equal(cleared.steps[0].status, 'completed')
+    await update(context, { status: 'completed' })
+    assert.equal(await stored(), null, 'omission preserves the explicit clear')
   } finally {
     await prisma.organization.deleteMany({ where: { id: organizationId } })
     await prisma.user.deleteMany({ where: { id: userId } })

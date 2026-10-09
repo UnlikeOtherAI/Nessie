@@ -11,6 +11,7 @@ import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { Row, RowList } from '../../components/shared/RowList'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { SettingsGroup, SettingsLinkRow } from '../../components/shared/SettingsRows'
 import { Notice } from '../../components/primitives/Notice'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
 import { crmObjectsPath, crmProfilePath, useCrmCatalog } from '../../facades/comms-crm/profiles'
@@ -55,20 +56,6 @@ const CommsCrmFieldsBody = () => {
         actions={
           schema?.canConfigure
             ? [
-                {
-                  id: 'profile-model',
-                  kind: 'link',
-                  href: crmProfilePath(schema),
-                  label: t('profiles.setup.title'),
-                  priority: 40,
-                },
-                {
-                  id: 'objects',
-                  kind: 'link',
-                  href: crmObjectsPath(schema),
-                  label: t('profiles.objects'),
-                  priority: 50,
-                },
                 {
                   id: 'add-field',
                   label: t('fields.add'),
@@ -193,6 +180,12 @@ const CommsCrmFieldsBody = () => {
                         ) : (
                           <EmptyState>{t('fields.empty')}</EmptyState>
                         )}
+                        {schema.canConfigure ? (
+                          <SettingsGroup title={t('settings.title')}>
+                            <SettingsLinkRow title={t('profiles.setup.title')} to={crmProfilePath(schema)} />
+                            <SettingsLinkRow title={t('profiles.objects')} to={crmObjectsPath(schema)} />
+                          </SettingsGroup>
+                        ) : null}
                       </>
                     ) : null
                   }

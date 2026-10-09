@@ -132,7 +132,7 @@
      on a utility because the unlayered `button { font: inherit }` reset beats
      Tailwind's layered utilities, so a `text-*` class on a header button
      silently does nothing; `.admin-page-action` sets it where it wins. */
-  --page-header-action-height: 31px;
+  --page-header-action-height: 36px;
   /* Breathing room above and below the action row. The bar is derived from it
      rather than given its own number, so an action can never come within a
      hair of the rule under it — which is what a hand-set bar height allowed. */
@@ -141,7 +141,7 @@
     var(--page-header-action-height) + 2 * var(--page-header-action-gutter)
   );
   --page-header-gap: 8px;
-  --page-header-action-font-size: 0.75rem;
+  --page-header-action-font-size: 0.875rem;
   --page-header-title-font-size: 0.9375rem;
   --page-header-toggle-height: 22px;
   --duration-fast: 120ms;
@@ -180,7 +180,7 @@
   :root {
     /* Only the action height is restated — the bar derives from it, so the
        gutter above and below is the same under a finger as under a cursor. */
-    --page-header-action-height: 44px;
+    --page-header-action-height: 48px;
     --page-header-gap: 12px;
     --page-header-toggle-height: 32px;
   }
@@ -3639,14 +3639,16 @@ html[data-desktop-platform='linux'] #root {
 .tabbar-md .tabbar-item {
   height: 32px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
-/* A board settings strip sits above a scrollable work editor. It opts into
-   this shared larger target rather than creating a second tab treatment. */
-.tabbar-touch .tabbar-item,
-.tabbar-trigger-touch {
-  min-height: 44px;
+@media (pointer: coarse) {
+  .tabbar .tabbar-item,
+  .tabbar-trigger,
+  .tabbar-touch .tabbar-item,
+  .tabbar-trigger-touch {
+    min-height: 48px;
+  }
 }
 
 .tabbar-count {
@@ -3677,6 +3679,328 @@ html[data-desktop-platform='linux'] #root {
    a sliver. The block size belongs to the strip, never to the leftover space. */
 .tabbar-shell-full {
   width: 100%;
+}
+
+.admin-screen-navigation {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.admin-screen-navigation-page-tabs {
+  min-width: 0;
+  margin-left: 0;
+}
+
+.admin-section-links {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.admin-screen-scope-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--tx2);
+  font-size: 0.8125rem;
+}
+
+.admin-screen-scope-value {
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.settings-panel-content {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px clamp(16px, 3vw, 48px) 32px;
+  container-type: inline-size;
+}
+
+.settings-page > header h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.admin-content-screen-header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.admin-content-page-body {
+  min-width: 0;
+}
+
+.admin-content-page-stack {
+  min-width: 0;
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.admin-content-page-body > :not(.settings-panel-content) {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.admin-content-page-footer > .admin-content-page-stack {
+  padding-top: 0;
+}
+
+.admin-content-screen-header > div:not([aria-hidden="true"]) {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 3vw, 48px);
+  box-sizing: border-box;
+}
+
+.settings-content-stack {
+  display: grid;
+  gap: 32px;
+}
+
+.settings-group {
+  display: grid;
+  gap: 12px;
+}
+
+.settings-group-heading h2 {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+}
+
+.settings-group-heading p,
+.settings-row-description {
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.settings-group-heading p {
+  margin-top: 4px;
+}
+
+.settings-group-rows {
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 0;
+}
+
+.settings-row {
+  display: flex;
+  min-width: 0;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 20px;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--sep);
+}
+
+.settings-row-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-row-title {
+  color: var(--tx);
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-medium);
+  line-height: 1.4;
+}
+
+.settings-row-description {
+  margin-top: 4px;
+}
+
+.settings-row-control {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.settings-theme-preview {
+  --theme-preview-page: var(--panel);
+}
+
+.settings-row-icon-action,
+.settings-choice-button {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  color: var(--tx2);
+}
+
+.settings-theme-preview {
+  display: inline-flex;
+  width: 72px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 8px;
+  background: var(--theme-preview-page);
+}
+
+.settings-theme-preview-rail {
+  width: 17px;
+  flex: 0 0 auto;
+  background: var(--theme-preview-rail);
+}
+
+.settings-theme-preview-page {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 4px;
+  padding: 5px;
+  background: var(--theme-preview-page);
+}
+
+.settings-theme-preview-line {
+  width: 100%;
+  height: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--theme-preview-text) 55%, transparent);
+}
+
+.settings-theme-preview-line.short {
+  width: 65%;
+}
+
+.settings-theme-preview-action {
+  width: 18px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--theme-preview-accent);
+}
+
+.settings-group-inset,
+.settings-group-feedback {
+  padding: 16px 20px;
+}
+
+.settings-group-feedback:empty {
+  display: none;
+}
+
+.admin-content-page-body .admin-section-heading,
+.admin-content-settings .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.form-field-label {
+  color: var(--tx2);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.admin-form-surface {
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.admin-content-page-body .settings-group-rows,
+.admin-content-settings .settings-group-rows {
+  border-radius: 14px;
+}
+
+.record-list-frame {
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.settings-row-icon-action:hover,
+.settings-choice-button:hover {
+  background: var(--main-hover);
+  color: var(--tx);
+}
+
+.settings-choice-button.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--tx);
+}
+
+@container (max-width: 620px) {
+  .settings-row:not(.settings-row-compact-action) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .settings-row:not(.settings-row-compact-action) .settings-row-control {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 639px) {
+  .settings-panel-content {
+    padding: 8px 0 24px;
+  }
+
+  .admin-content-settings .settings-panel-content,
+  .admin-content-page-body .settings-panel-content {
+    padding-inline: 16px;
+  }
+
+  .settings-content-stack {
+    gap: 24px;
+  }
+
+  .settings-row {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .settings-group-inset,
+  .settings-group-feedback {
+    padding: 14px 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .settings-row-icon-action,
+  .settings-choice-button {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 /* Below the width its labels need, the strip is a dropdown naming the current
@@ -3804,25 +4128,11 @@ html[data-desktop-platform='linux'] #root {
   text-overflow: ellipsis;
 }
 
-/* Agents list table: zebra striping over the row-hover highlight. The `:hover`
-   rule follows both stripe rules at equal specificity so it always wins for the
-   hovered row; all three reference theme tokens so every theme picks them up. */
-/* Zebra striping, hover and focus for every dense data table in the admin.
-   `.agents-table` is the original name; `.admin-table` is the generic alias so
-   a new table reuses these rules instead of forking a look-alike. */
+/* One quiet row treatment for the shared data tables. `.agents-table` is the
+   legacy alias for `.admin-table`, so neither gets a separate visual system. */
 .agents-table tbody tr,
 .admin-table tbody tr {
   transition: background var(--duration-fast) var(--easing-standard);
-}
-
-.agents-table tbody tr:nth-child(odd),
-.admin-table tbody tr:nth-child(odd) {
-  background: var(--panel);
-}
-
-.agents-table tbody tr:nth-child(even),
-.admin-table tbody tr:nth-child(even) {
-  background: var(--overlay);
 }
 
 .agents-table tbody tr:hover,
@@ -3834,6 +4144,30 @@ html[data-desktop-platform='linux'] #root {
 .admin-table tbody tr:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+}
+
+.agents-table tbody tr,
+.admin-table tbody tr {
+  background: transparent;
+}
+
+.agents-table thead tr,
+.admin-table thead tr {
+  height: 40px;
+}
+
+.agents-table thead th,
+.admin-table thead th {
+  height: 40px;
+  padding-block: 0;
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx2);
+}
+
+.agents-table tbody td,
+.admin-table tbody td {
+  height: 56px;
+  border-bottom: 1px solid var(--sep);
 }
 
 /* The reply panel leaves as a layout move rather than a fade: it is the
@@ -4401,6 +4735,11 @@ button.reaction-pill-active:focus-visible {
   border: 1px solid var(--sep);
   border-radius: 12px;
   background: var(--panel);
+}
+
+.admin-content-page-body .admin-card,
+.admin-content-settings .admin-card {
+  border-radius: 14px;
 }
 
 /* The `tone="attention"` card, for a block waiting on the person reading it.
@@ -5121,7 +5460,16 @@ button.reaction-pill-active:focus-visible {
   background: var(--panel);
   color: var(--tx);
   outline: none;
-  padding: 10px 12px;
+  min-height: 36px;
+  padding: 8px 12px;
+  line-height: 20px;
+}
+
+input.admin-input:not([type='color']),
+select.admin-input {
+  box-sizing: border-box;
+  height: 36px;
+  padding-block: 0;
 }
 
 /* A control a screen draws itself into the header's action row — a `custom`
@@ -5170,8 +5518,12 @@ button.reaction-pill-active:focus-visible {
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 13px;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
   transition: opacity 120ms ease;
 }
@@ -5224,13 +5576,29 @@ button.reaction-pill-active:focus-visible {
    button align in one row. */
 .admin-input.admin-input-compact,
 .admin-button.admin-button-compact {
-  padding: 5px 10px;
-  font-size: 13px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 14px;
   line-height: 18px;
 }
 
 .admin-input.admin-input-compact {
   width: auto;
+  min-height: 32px;
+}
+
+input.admin-input.admin-input-compact:not([type='color']),
+select.admin-input.admin-input-compact {
+  box-sizing: border-box;
+  height: 32px;
+  padding-block: 0;
+}
+
+.admin-button.admin-button-compact {
+  box-sizing: border-box;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 10px;
 }
 
 /* The swatch half of `ColourField`. A native `<input type="color">` paints its
@@ -5278,6 +5646,10 @@ button.reaction-pill-active:focus-visible {
   .admin-dialog-close {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .admin-button {
+    height: auto;
   }
 }
 
@@ -5591,6 +5963,13 @@ button.reaction-pill-active:focus-visible {
 .admin-expandable-table {
   position: relative;
   min-width: 0;
+}
+
+.admin-table-frame {
+  overflow: hidden;
+  border: 1px solid var(--sep);
+  border-radius: 14px;
+  background: var(--panel);
 }
 
 .admin-expandable-table__viewport {
@@ -7859,4 +8238,513 @@ button.reaction-pill-active:focus-visible {
     height: 56px;
     width: 56px;
   }
+}
+
+/* ==========================================================================
+   One control system.
+
+   Everything below is the single statement of how a form control, a button, a
+   framed list and an Admin page frame look. It sits last so it wins on source
+   order over the per-surface rules above, and it is written against the
+   shared class names (`.admin-input`, `.admin-button`, `.admin-card`,
+   `.record-list-frame`, `.admin-table-frame`, `.settings-row`), never against
+   a page — so a dropdown in a dialog, a table footer and a settings row is the
+   same dropdown. A surface that needs to differ gets a modifier here, not a
+   utility at the call site (these rules are unlayered and would beat it).
+   ========================================================================== */
+:root {
+  --control-height: 36px;
+  --control-height-compact: 32px;
+  --control-radius: 8px;
+  --surface-radius: 14px;
+  --admin-content-max: 1120px;
+  --admin-content-pad: clamp(16px, 3vw, 48px);
+  /* A neutral mid-grey that reads on every theme's panel; a `<select>` cannot
+     take `currentColor` through a background image. */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23868b94' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* --- Text fields and dropdowns ------------------------------------------ */
+.admin-input {
+  border-radius: var(--control-radius);
+  font-size: 14px;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.admin-input:hover:not(:disabled):not(:focus):not(:focus-within) {
+  border-color: var(--border-strong);
+}
+
+.admin-input:focus,
+.admin-input.admin-token-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.admin-input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+/* The one dropdown. A native `<select>` draws its own arrow, differently on
+   every platform and at a different inset from the field's text; this draws
+   the same chevron at the same place for all of them. */
+select.admin-input:not([multiple]),
+select.admin-input.admin-input-compact:not([multiple]),
+select.admin-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+select.admin-input:disabled {
+  cursor: not-allowed;
+}
+
+/* --- Buttons ------------------------------------------------------------ */
+.admin-button {
+  gap: 8px;
+  border-radius: var(--control-radius);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+
+.admin-button-primary {
+  border: 1px solid transparent;
+}
+
+.admin-button-secondary {
+  border-color: var(--sep);
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-button-secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--border-strong);
+  background: var(--main-hover);
+  opacity: 1;
+}
+
+.admin-button.admin-button-danger:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.admin-button:focus-visible,
+.settings-row-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.admin-page-action {
+  border-radius: var(--control-radius);
+}
+
+.admin-page-action-secondary {
+  background: var(--panel);
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+.admin-page-action-secondary:hover:not(:disabled),
+.admin-page-action-secondary:focus-visible:not(:disabled) {
+  background: var(--main-hover);
+}
+
+/* --- Framed surfaces: card, list, table --------------------------------- */
+.admin-card,
+.record-list-frame,
+.admin-table-frame,
+.admin-form-surface {
+  border-radius: var(--surface-radius);
+}
+
+/* --- The Admin page frame ----------------------------------------------- */
+/* One column: the title, the tab row, the body and the footer share a left
+   edge and a width. The eyebrow is gone from these screens — the sidebar
+   already says where the person is, and a title that moves down 15px on the
+   pages that had one is what made two neighbouring pages read as two apps. */
+.admin-content-screen-header .page-header-eyebrow,
+.settings-page > header .page-header-eyebrow {
+  display: none;
+}
+
+.admin-content-screen-header .page-header-leading:empty,
+.settings-page > header .page-header-leading:empty {
+  display: none;
+}
+
+.settings-page > header > div:not([aria-hidden='true']),
+.admin-content-screen-header > div:not([aria-hidden='true']) {
+  width: 100%;
+  max-width: var(--admin-content-max);
+  margin-inline: auto;
+  padding-inline: var(--admin-content-pad);
+  box-sizing: border-box;
+}
+
+.admin-content-screen-header .page-header-row,
+.settings-page > header .page-header-row {
+  height: auto;
+  min-height: 72px;
+  padding-top: 12px;
+}
+
+.admin-content-screen-header h1:not(.sr-only),
+.settings-page > header h1:not(.sr-only) {
+  font-size: 1.75rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.01em;
+  line-height: 2.125rem;
+}
+
+.admin-content-screen-header .page-header-below,
+.settings-page > header .page-header-below {
+  padding-bottom: 12px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.admin-content-screen-header .page-header-below > div,
+.settings-page > header .page-header-below > div {
+  gap: 12px;
+}
+
+.settings-page > .admin-page-body,
+.admin-page-body.admin-content-page-body {
+  padding: 24px 0 32px;
+}
+
+.settings-panel-content,
+.admin-content-page-stack,
+.admin-content-page-body > :not(.settings-panel-content) {
+  max-width: var(--admin-content-max);
+  padding-inline: var(--admin-content-pad);
+}
+
+.settings-panel-content {
+  padding-block: 0;
+}
+
+/* A page that composes one frame inside another keeps the outer gutter only. */
+:is(.settings-panel-content, .admin-content-page-stack) :is(.settings-panel-content, .admin-content-page-stack) {
+  max-width: none;
+  padding-inline: 0;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --admin-content-pad: 16px;
+  }
+
+  .admin-content-screen-header .page-header-row,
+  .settings-page > header .page-header-row {
+    min-height: 56px;
+    padding-top: 4px;
+  }
+
+  .admin-content-screen-header h1:not(.sr-only),
+  .settings-page > header h1:not(.sr-only) {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+  }
+}
+
+/* --- Settings rows ------------------------------------------------------ */
+.settings-group-rows {
+  border-radius: var(--surface-radius);
+}
+
+.settings-row {
+  min-height: 64px;
+  padding: 14px 20px;
+}
+
+.settings-row-title {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.settings-row-description {
+  margin-top: 2px;
+  color: var(--tx3);
+  font-size: 0.8125rem;
+}
+
+.settings-row-control .admin-input {
+  min-width: 10rem;
+}
+
+/* A row that is itself the way in: the whole row is the link and a chevron
+   says so, the list-row pattern, instead of a button parked at its end. */
+.settings-row-link {
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.settings-row-link:hover {
+  background: var(--main-hover);
+}
+
+.settings-row-link .settings-row-control {
+  color: var(--tx3);
+}
+
+.settings-row-leading {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--tx3);
+}
+
+.admin-section-links {
+  margin-top: 0;
+}
+
+/* --- Empty state -------------------------------------------------------- */
+/* The frame a list would have had, with the sentence where its rows would be:
+   solid and on the page's own surface, so "nothing here yet" reads as the
+   list's resting state rather than as a dashed drop target. */
+.admin-empty-state {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+  padding: 20px;
+}
+
+/* --- Dialog ------------------------------------------------------------- */
+.create-channel-header {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.create-channel-header h2 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.create-channel-header h2 + div {
+  margin-top: 4px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* --- A choice shown as previews ----------------------------------------- */
+.settings-row.settings-row-stacked {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-row-stacked .settings-row-control {
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.settings-theme-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 12px;
+}
+
+.settings-theme-choice {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+  gap: 6px;
+  border-radius: 10px;
+  padding: 4px;
+  text-align: left;
+}
+
+.settings-theme-choice .settings-theme-preview {
+  width: 100%;
+  height: 60px;
+  border-radius: var(--control-radius);
+  transition: box-shadow 120ms ease;
+}
+
+.settings-theme-choice:hover .settings-theme-preview {
+  box-shadow: 0 0 0 2px var(--border-strong);
+}
+
+.settings-theme-choice[aria-checked='true'] .settings-theme-preview {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent);
+}
+
+.settings-theme-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.settings-theme-choice-label {
+  max-width: 100%;
+  overflow: hidden;
+  padding-inline: 2px;
+  color: var(--tx2);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-theme-choice[aria-checked='true'] .settings-theme-choice-label {
+  color: var(--tx);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The preview is drawn from the theme's own rail and accent alone: the page is
+   the rail colour, the side strip and the text lines are that colour pulled
+   toward mid-grey, so they stay visible on a light theme and a dark one
+   without knowing which it is. */
+.settings-theme-preview {
+  --theme-preview-page: var(--theme-preview-rail);
+}
+
+.settings-theme-preview-rail {
+  width: 22%;
+  background: color-mix(in srgb, var(--theme-preview-rail), #808080 16%);
+}
+
+.settings-theme-preview-page {
+  gap: 5px;
+  padding: 8px;
+}
+
+.settings-theme-preview-line {
+  background: color-mix(in srgb, var(--theme-preview-rail), #808080 42%);
+}
+
+.settings-theme-preview-action {
+  width: 34%;
+  height: 6px;
+}
+
+.settings-row-control input.admin-input:not([type='color']):not([type='checkbox']):not([type='radio']) {
+  min-width: min(16rem, 100%);
+}
+
+/* A row's controls wrap under its words on a narrow screen rather than
+   running off the frame's edge. */
+.record-list-frame .finder-row-trailing {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* `.admin-select` is the chevron alone, for a dropdown on a surface that keeps
+   its own palette — a chat card, the workflow designer's settings panel. It is
+   the same arrow at the same place; only the field's paint is the surface's. */
+
+/* A field with a leading glyph and a trailing clear button over it. */
+.admin-input.admin-input-search {
+  padding-inline: 36px;
+}
+
+/* --- The modal panel ---------------------------------------------------- */
+/* What `Dialog` draws, for the full-height viewers that lay themselves out:
+   one frame for every modal, whichever component builds its inside. */
+.admin-dialog-panel {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
+  background: var(--panel);
+}
+
+/* A home's child destinations follow its own content at the page's group
+   rhythm; a grid body already supplies that gap. */
+.settings-panel-content > .admin-section-links {
+  margin-top: 32px;
+}
+
+/* A body or footer that follows an Admin header without the shared frame's
+   own wrapper still sits in the same column: the gutter is computed so its
+   content starts under the title and is no wider than the column. */
+.admin-content-screen-header ~ .admin-page-body:not(.admin-content-page-body),
+.admin-content-screen-header ~ .admin-page-footer:not(.admin-content-page-footer) {
+  padding-inline: max(
+    var(--admin-content-pad),
+    calc((100% - var(--admin-content-max)) / 2 + var(--admin-content-pad))
+  );
+}
+
+.settings-row-icon-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* --- A picture a person can replace ------------------------------------- */
+.settings-row.settings-row-media {
+  gap: 16px;
+}
+
+.settings-row-media-preview {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.settings-row-media .settings-row-control {
+  flex-wrap: wrap;
+}
+
+@container (max-width: 620px) {
+  .settings-row.settings-row-media {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  .settings-row.settings-row-media .settings-row-copy {
+    flex: 1 1 0;
+  }
+
+  .settings-row.settings-row-media .settings-row-control {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* Section headings read the same on Your settings as in Admin, and in an
+   Admin body that builds its own column. */
+.settings-page .admin-section-heading,
+.admin-content-page-stack .admin-section-heading {
+  color: var(--tx);
+  font-size: 1rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+/* The row's overflow menu button, at the compact control height so it lines
+   up with a compact dropdown beside it. */
+.settings-row-icon-action.settings-row-icon-action-compact {
+  width: var(--control-height-compact);
+  height: var(--control-height-compact);
+  background: var(--panel);
+}
+
+/* A sticky bar pins to its scroller's content box, so inside the Admin body's
+   24px top padding it stopped that far down and the rows scrolled through the
+   gap above it. Pulled up by the same amount, it pins at the body's edge. */
+.admin-page-body.admin-content-page-body .catalogue-toolbar {
+  top: -24px;
+}
+
+/* A form that is one row of a settings group sits on the group's own rule. */
+.settings-group-rows > .settings-group-inset + .settings-row {
+  border-top: 1px solid var(--sep);
 }

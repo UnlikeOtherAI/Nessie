@@ -8,6 +8,7 @@ import {
 } from '../../../facades/announcements/hooks'
 import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { Switch } from '../../primitives/Switch'
 
 const NewsArticleItem = ({ article }: { article: NewsArticle }) => {
   const { t, i18n } = useTranslation('announcements')
@@ -89,11 +90,11 @@ export const NewsContent = () => {
       <div className="mb-4 flex items-center justify-between gap-4 border-b border-[color:var(--sep)] pb-4">
         <span className="text-sm text-[color:var(--tx2)]">{t('newsSubtitle')}</span>
         <label className="flex shrink-0 items-center gap-2 text-sm text-[color:var(--tx)]">
-          <input
+          <Switch
             checked={pendingMute ?? news.data.notificationsMuted}
             disabled={mute.isPending}
-            onChange={(event) => {
-              const next = event.target.checked
+            label={t('muteNotifications')}
+            onChange={(next) => {
               setError(null)
               setPendingMute(next)
               mute.mutate(next, {
@@ -101,7 +102,6 @@ export const NewsContent = () => {
                 onSettled: () => setPendingMute(null),
               })
             }}
-            type="checkbox"
           />
           {t('muteNotifications')}
         </label>

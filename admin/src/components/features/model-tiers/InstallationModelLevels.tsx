@@ -8,13 +8,13 @@ import {
   useSaveInstallationModelTiers,
   type InstallationModelTiersSettings,
 } from '../../../facades/inference-models/model-tiers'
-import { Checkbox } from '../../primitives/Checkbox'
 import { Notice } from '../../primitives/Notice'
 import { Switch } from '../../primitives/Switch'
 import { Input } from '../../shared/FormControls'
 import { FormError, FormSuccess } from '../../shared/FormActions'
 import { FormField } from '../../shared/FormField'
 import { QueryState } from '../../shared/QueryState'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { estimateLine } from './estimate-copy'
 import {
   draftFromInstallation,
@@ -151,7 +151,7 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         />
       </div>
 
-      <Checkbox
+      <SwitchRow
         checked={draft.locked}
         description={t('installation.lockDetail')}
         disabled={save.isPending}

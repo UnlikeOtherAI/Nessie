@@ -64,7 +64,6 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
         canNext={messageList.canNext}
         canPrevious={messageList.canPrevious}
         className="pt-4"
-        hideWhenSinglePage
         label={messageList.query.isPending
           ? t('activity.loadingMessagesLabel')
           : messages.length === 0

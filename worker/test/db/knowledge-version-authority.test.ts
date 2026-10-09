@@ -9,7 +9,7 @@ import type { FileService } from '@nessie/runtime'
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
 import type { ExecutionDependencies, RunContext } from '../../src/run/execute/types.js'
-import { runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
+import { runKbListTool, runKbPageReadTool } from '../../src/run/pa-tools/knowledge.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { runDatabaseTest } from './support.js'
@@ -97,6 +97,59 @@ runDatabaseTest('an admitted Markdown report retains its canonical source hash t
       pipeline.deps, seeded.payload, siblingContext, [receipt],
     ), /revoked|authority/)
     await authorize()
+  } finally {
+    try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
+    finally { await pipeline.stop() }
+  }
+})
+
+runDatabaseTest('listing legacy drafts retains their real body hashes without showing their bodies', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const scope = await seedScope(pipeline.prisma, 'legacy-list-authority')
+  const seeded = await seedRun(pipeline.prisma, scope, 'Find our handover checklist.')
+  try {
+    const home = await ensureAgentDocsSpace(pipeline.prisma, {
+      agentId: scope.agentId, agentName: 'Hotel assistant', organizationId: scope.organizationId,
+      projectId: scope.projectId,
+    })
+    const provider = createNativeKnowledgeProvider(pipeline.prisma)
+    const body = '<p>Check arrivals and room readiness.</p>'
+    const page = await provider.createPage({
+      authorId: scope.agentId, authorType: 'agent', body, createdBy: scope.agentId,
+      organizationId: scope.organizationId, projectId: scope.projectId,
+      spaceId: home.spaceId, title: 'Duty manager handover',
+    })
+    const version = await pipeline.prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id } })
+    assert.equal(version.sourceContentHash, null)
+    const tree = await provider.listPages({ organizationId: scope.organizationId, spaceId: home.spaceId })
+    const listed = tree.find(item => item.id === page.id)
+    assert(listed?.latestVersion)
+    assert.equal(listed.latestVersion.body, null)
+    assert.equal(listed.latestVersion.bodyIntegrityHash, hashJsonValue(body))
+
+    const consumedSources = createConsumedSourceSink()
+    const channel = await pipeline.prisma.channel.findUniqueOrThrow({ where: { id: scope.channelId } })
+    const context = { agent: { id: scope.agentId }, channel, consumedSources,
+      run: { id: seeded.runId } } as unknown as RunContext
+    const toolContext = {
+      actorContext: seeded.payload.actorContext, agentId: scope.agentId, agentKind: 'shared',
+      channel, consumedSources, prisma: pipeline.prisma, run: { id: seeded.runId },
+    } as unknown as BuiltinToolRuntimeContext
+    const result = await runKbListTool(toolContext, { spaceId: home.spaceId })
+    assert.match(result.outputPreview, /Duty manager handover/)
+    assert.doesNotMatch(result.outputPreview, /Check arrivals/)
+    const receipt = currentContextSourceReceipt(context)
+    assert(receipt.versions.some(source => source.id === version.id && source.hash === hashJsonValue(body)))
+    const authorize = () => authorizeContextSources(
+      pipeline.deps as ExecutionDependencies, seeded.payload, context, [receipt],
+    )
+    await authorize()
+    await pipeline.prisma.knowledgePageVersion.update({ where: { id: version.id },
+      data: { body: '<p>Changed after listing.</p>' } })
+    await assert.rejects(authorize(), /document version was revoked/)
+    await pipeline.prisma.knowledgePageVersion.update({ where: { id: version.id }, data: { body } })
+    await pipeline.prisma.knowledgePage.update({ where: { id: page.id }, data: { deletedAt: new Date() } })
+    await assert.rejects(authorize(), /document version was revoked/)
   } finally {
     try { await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId]) }
     finally { await pipeline.stop() }

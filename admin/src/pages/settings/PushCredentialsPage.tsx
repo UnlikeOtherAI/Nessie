@@ -3,6 +3,7 @@ import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAd
 import { ApnsCard } from './push/ApnsCard'
 import { FcmCard } from './push/FcmCard'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
+import { Section } from '../../components/shared/PageBody'
 import { useTranslation } from 'react-i18next'
 
 /**
@@ -18,9 +19,13 @@ export const PushCredentialsPage = () => {
   return (
     <SettingsPanel eyebrow={t('push.advanced')} title={t('push.title')}>
       <SuperAdminGate>
-        <div className="grid gap-4 xl:grid-cols-2">
-          <ApnsCard status={status?.apns} />
-          <FcmCard status={status?.fcm} />
+        <div className="grid gap-8">
+          <Section title={t('push.apple')}>
+            <ApnsCard status={status?.apns} />
+          </Section>
+          <Section title={t('push.google')}>
+            <FcmCard status={status?.fcm} />
+          </Section>
         </div>
       </SuperAdminGate>
     </SettingsPanel>

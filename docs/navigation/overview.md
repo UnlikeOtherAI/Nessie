@@ -62,10 +62,30 @@ where it belongs and listed here so nothing hides:
 
 Channels (`/comms/accounts`, including details and the connect flow), Saved
 replies (`/comms/saved-replies`) and Customer records (`/comms/crm-settings`)
-belong to Admin's Clients group. Existing URLs remain valid; their registry
+belong to Admin's Client tools group. Existing URLs remain valid; their registry
 rows use the Admin root and section, so cold links and reloads seed Admin,
 top-level Back returns to Admin, and rail/native tab selection follows Admin.
 Businesses, Locations, contact lists and merge suggestions remain Clients.
 The settings sidebar and rail derive this ownership from the same registry.
+
+Admin uses flat, direct content homes: Agents, Computers, Usage + Billing,
+Security, Access keys, Apps and connections, Preferences, Appearance, People,
+AI models, Client tools and Advanced. Each home has one stable shared-library
+icon. Its other destinations are vertical sections in the owning home body,
+with headings, short descriptions, and actions; they do not become a second
+route-tab strip. Agents keeps the agent list as its primary surface and places
+Agent Store and Automations below it. Security and key scope choices retain a
+labelled Personal/Organisation selector beside the page's own data tabs.
+Usage, customer billing and operational telemetry keep their existing
+separate routes, data and entitlement gates under the combined home.
+Computers is one shared Admin doorway because Admin and Your settings show the
+same set of computers the reader can use; the existing
+`/admin/personal/computers` route remains available and activates that shared
+Computers home. The AI models home keeps its own model scope switch, while
+Agent Store review remains a super-admin-only Advanced destination. HubSpot
+sync settings remain in Your settings and are limited to super-admins; the
+Client CRM doorway to them is shown only to those same viewers. The menu
+retains existing routes and entitlement gates, so reorganization does not
+grant access or change what a page displays.
 
 Modal-owned phone action sheets read the enclosing overlay owner just as popovers do. They keep sheet motion and a focus trap, and use the modal-owned menu layer and Back precedence so the dialog underneath cannot intercept a menu choice.

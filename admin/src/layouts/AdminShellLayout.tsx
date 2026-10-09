@@ -1,3 +1,5 @@
+import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
+import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -110,7 +112,11 @@ export const AdminShellLayout = () => {
           route-history ledger, the shared Back doorway, the web tab bar, and
           the native phone bridge must never fork per-route state. */}
       <PhoneNavigationProvider>
-        <AuthenticatedAdminShellLayout />
+        {/* The shell owns the Admin menu, so it answers the shared page
+            frame's questions about it (components/shared/AdminContentFrame). */}
+        <AdminContentFrameProvider value={adminContentFrame}>
+          <AuthenticatedAdminShellLayout />
+        </AdminContentFrameProvider>
       </PhoneNavigationProvider>
     </LocalBackProvider>
     </TeamQueryProvider>

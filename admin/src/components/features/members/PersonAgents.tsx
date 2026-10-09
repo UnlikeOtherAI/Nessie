@@ -15,22 +15,26 @@ import { AgentVisibilityPill } from '../../shared/AgentVisibilityPill'
  */
 export const PersonAgents = ({
   agents,
+  flush = false,
   token,
 }: {
   agents: AgentRecord[]
+  /** Already under the person's name (a shared list row), so no avatar-width inset. */
+  flush?: boolean
   token: string | null
 }) => {
   const { t } = useTranslation('agents')
+  const inset = flush ? '' : ' pl-[52px]'
   if (agents.length === 0) {
     return (
-      <div className="mt-2 pl-[52px] text-xs text-[color:var(--tx3)]">
+      <div className={`mt-2${inset} text-xs text-[color:var(--tx3)]`}>
         {t('members.noAgents')}
       </div>
     )
   }
 
   return (
-    <ul className="mt-2 grid gap-1 pl-[52px]">
+    <ul className={`mt-2 grid gap-1${inset}`}>
       {agents.map((agent) => (
         <li key={agent.id}>
           <Link

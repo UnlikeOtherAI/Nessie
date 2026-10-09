@@ -172,7 +172,7 @@ export const CommsContactsPage = () => {
 
   const toolbar = (
     <>
-      {teams.length > 1 || (view !== 'suggestions' && !stage) ? (
+      {teams.length > 1 || view !== 'suggestions' ? (
         <ListToolbar
           count={
             view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
@@ -214,6 +214,18 @@ export const CommsContactsPage = () => {
               <option value="name">{t('contacts.sort.name')}</option>
             </Select>
           ) : null}
+          {view !== 'suggestions' ? (
+            <>
+              <button className="admin-button admin-button-secondary admin-button-compact"
+                onClick={() => setImporting(true)} type="button">
+                {t('import.action')}
+              </button>
+              <Link className="admin-button admin-button-secondary admin-button-compact"
+                to={crmFieldsPath('contacts', teamId)}>
+                {t('fields.title')}
+              </Link>
+            </>
+          ) : null}
         </ListToolbar>
       ) : null}
       <FilterChipList chips={chips} onRemove={(key) => update({ [key]: null })} />
@@ -227,24 +239,11 @@ export const CommsContactsPage = () => {
           view !== 'suggestions'
             ? [
                 {
-                  id: 'contact-fields',
-                  kind: 'link',
-                  href: crmFieldsPath('contacts', teamId),
-                  label: t('fields.title'),
-                  priority: 60,
-                },
-                {
                   id: 'add-client',
                   label: t('create.title'),
                   onSelect: () => setCreating(true),
                   primary: true,
                   priority: 100,
-                },
-                {
-                  id: 'import-clients',
-                  label: t('import.action'),
-                  onSelect: () => setImporting(true),
-                  priority: 90,
                 },
               ]
             : undefined

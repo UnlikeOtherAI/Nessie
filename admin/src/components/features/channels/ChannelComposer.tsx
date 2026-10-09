@@ -39,7 +39,7 @@ interface ChannelComposerProps {
   attachments: ComposerAttachmentsState
   onChangeMessage: (value: string) => void
   onOversizePaste: (paste: string) => void
-  onSubmitText: (text: string, agentMentions: AgentMention[]) => void
+  onSubmitText: (text: string, agentMentions: AgentMention[], options?: { explicitGoalIntent?: true }) => void
   onSubmitForm: (event?: FormEvent<HTMLFormElement>) => void
   onInsertHashSign: () => void
   onInsertAtSign: () => void
@@ -263,7 +263,7 @@ export const ChannelComposer = ({
             </button>
             {canSetGoal ? <button className={toolbarButtonClass} disabled={!canSend || composerLocked} type="button"
               data-testid="set-goal" onClick={() => onSubmitText(t('composer.goalRequest', { objective: message }),
-                mentionRef.current?.getAgentMentions() ?? [])}
+                mentionRef.current?.getAgentMentions() ?? [], { explicitGoalIntent: true })}
               title={t('composer.setGoal')} aria-label={t('composer.setGoal')}><FontAwesomeIcon icon={faBullseye} aria-hidden /></button> : null}
             {researchButton ? (
               <button

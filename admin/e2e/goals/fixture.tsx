@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client'
+import { createRef } from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -6,6 +7,9 @@ import type { GoalView } from '@nessie/schemas'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { OutcomeJobMessage } from '../../src/components/features/channels/OutcomeJobMessage'
 import { GoalControls } from '../../src/components/features/channels/GoalControls'
+import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
+import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
+import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { TicketGoalControls } from '../../src/components/features/ticket-work/TicketGoalControls'
 import { useGoalView } from '../../src/facades/outcome-jobs/goal-hooks'
 import '../../src/styles.css'
@@ -20,8 +24,11 @@ const goals = new Map<string, GoalView>([id, ticket, revoked].map((key) => [key,
   state: 'active', blocker: key === revoked ? 'Assignment source access was revoked' : null,
   canPause: true, canResume: false, canStop: true,
 }]))
-declare global { interface Window { __goalPosts: Array<{ path: string; body: unknown }> } }
+declare global { interface Window { __goalPosts: Array<{ path: string; body: unknown }>;
+  __goalComposerSends: Array<{ content: string; explicitGoalIntent: boolean }> } }
 window.__goalPosts = []
+window.__goalComposerSends = []
+const mentionRef = createRef<MentionInputHandle>()
 const client = {
   get: async (path: string) => {
     if (path.endsWith('/graph')) return null
@@ -54,4 +61,20 @@ createRoot(document.getElementById('root')!).render(<MemoryRouter><ApiClientProv
     <section data-testid="revoked"><h2>Source access revoked</h2><Case goalId={revoked} /></section>
     <section data-testid="ticket"><h2>Ticket goal</h2><TicketGoalControls id={ticket} enabled canEdit />
       <div data-testid="ticket-activation"><TicketGoalControls id={ticket} enabled={false} canEdit /></div></section>
+    <section data-testid="set-goal-composer"><h2>Set goal doorway</h2>
+      <ChannelComposer canSetGoal mentionRef={mentionRef} mentionEntities={[]} placeholder="Ask"
+        message="Find cake boxes" isSendPending={false} hasUnresolvedAttempt={false} sendError={null}
+        attachments={{ staged: [], error: null, isUploading: false, attachmentIds: [],
+          addFiles: () => undefined, removeStaged: () => undefined,
+          clearStaged: () => undefined, restoreStaged: () => undefined }}
+        onChangeMessage={() => undefined} onOversizePaste={() => undefined}
+        onSubmitText={(content, _mentions, options) => window.__goalComposerSends.push({
+          content, explicitGoalIntent: options?.explicitGoalIntent === true,
+        })} onSubmitForm={() => undefined} onInsertHashSign={() => undefined}
+        onInsertAtSign={() => undefined} onInsertEmoji={() => undefined}
+        pendingAgentInvites={[]} invitingAgentId={null} inviteErrors={{}}
+        onInvitePendingAgent={() => undefined} onDismissPendingAgent={() => undefined}
+        secretCapture={null} onConfirmSecretCapture={async () => undefined}
+        onDismissSecretCapture={() => undefined} mentionInvite={NO_MENTION_INVITE} />
+    </section>
   </main></QueryClientProvider></ApiClientProvider></MemoryRouter>)

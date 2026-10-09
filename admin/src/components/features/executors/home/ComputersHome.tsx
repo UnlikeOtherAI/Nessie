@@ -1,25 +1,18 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useTabParam } from '../../../../navigation/useTabParam'
 import { useScrollMemory } from '../../../../hooks/useScrollMemory'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
-import { TabBar } from '../../../primitives/TabBar'
 import { HelpButton, HelpRailLayout, useHelpRail } from '../../../shared/HelpRail'
 import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
-import { CommandLineTab } from './CommandLineTab'
+import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { ComputersHelpRail } from './ComputersHelpRail'
 import { ComputersTable } from './ComputersTable'
-import {
-  publishedTerminalChannels, type ComputersHomeData, type ComputersShell, type DownloadsManifest,
-} from './computers-home-model'
-import { InstallTab } from './InstallTab'
+import type { ComputersHomeData, ComputersShell, DownloadsManifest } from './computers-home-model'
+import { ComputerSetupGuide } from './ComputerSetupGuide'
 
 const GUIDE_HREF = 'https://nessie.works/docs/executors'
-
-export const HOME_TABS = ['install', 'cli', 'computers'] as const
-export type HomeTab = (typeof HOME_TABS)[number]
 
 export type ComputersHomeProps = {
   data: ComputersHomeData
@@ -48,12 +41,12 @@ export type ComputersHomeProps = {
 }
 
 /**
- * Admin › Computers as three tabs rather than one long page: Install (the
- * app, as the two desktops), Command line (the terminal, while a terminal
- * install is published), Computers (one table). A person who has set nothing
- * up lands on Install; a person who has lands on Computers. Machines others
- * shared never count as "set up" — someone else did that. The help rail is
- * open by default and folds to one button.
+ * Admin › Computers: one list, and no tabs. A person with no computer of
+ * their own reads the two setup steps where the table would be — install the
+ * app, then connect it — and "Add a computer" in the header starts the same
+ * thing for everybody else. Machines other people shared never count as "set
+ * up", so their list is followed by the steps. The help rail is open by
+ * default and folds to one button.
  */
 export const ComputersHome = ({
   data, footer, initialHelpOpen, loading = false, manifest, nessieAddress, now = Date.now(), onAddComputer,
@@ -61,16 +54,17 @@ export const ComputersHome = ({
   title,
 }: ComputersHomeProps) => {
   const { t } = useTranslation('computersHome')
-  const hasTerminal = publishedTerminalChannels(manifest).length > 0
-  const tabs = hasTerminal ? HOME_TABS : HOME_TABS.filter((value) => value !== 'cli')
-  const [tab, setTab] = useTabParam('tab', tabs, data.firstTime ? 'install' : 'computers')
+  const { t: te } = useTranslation('executors')
   const scroll = useScrollMemory(scrollKey)
   const help = useHelpRail('computers-home', initialHelpOpen)
   const actions: PageHeaderAction[] = [
-    ...(sessionsHref ? [{ href: sessionsHref, id: 'sessions', kind: 'link' as const, label: t('sessions'), priority: 60 }] : []),
     { icon: 'plus', id: 'add-computer', label: t('addComputer'), onSelect: onAddComputer, primary: true, priority: 100 },
   ]
   const drafts = data.drafts
+  const hasComputers = data.computers.length > 0
+  // The steps stand in for the table until this person has a computer of
+  // their own, and follow a list that is only other people's.
+  const showGuide = !loading && (!hasComputers || data.firstTime)
   return (
     <HelpRailLayout
       onClose={() => help.setOpen(false)}
@@ -78,84 +72,59 @@ export const ComputersHome = ({
       rail={<ComputersHelpRail guideHref={GUIDE_HREF} onClose={() => help.setOpen(false)} />}
       wide={help.wide}
     >
-      <ScreenHeader actions={actions} title={title} />
-      <div className="admin-page-body min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5" onScroll={scroll.onScroll}
+      <ScreenHeader
+        actions={actions}
+        subtitle={t('description')}
+        tabs={help.open ? undefined : (
+          <div className="flex justify-end"><HelpButton onClick={() => help.setOpen(true)} /></div>
+        )}
+        title={title}
+      />
+      <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-5" onScroll={scroll.onScroll}
         ref={scroll.ref}>
-        {/* Below the header's rule, like every page: the sentence that says what this is, then the strip,
-            with the help icon at the strip's right end once the rail is closed. */}
-        <div className="mb-6 grid gap-3">
-          <p className="max-w-3xl text-sm text-[color:var(--tx3)]">{t('description')}</p>
-          <div className="flex items-center justify-between gap-3">
-            <TabBar
-              ariaLabel={t('tabs.label')}
-              items={[
-                { label: t('tabs.install'), value: 'install' as const },
-                ...(hasTerminal ? [{ label: t('tabs.cli'), value: 'cli' as const }] : []),
-                { count: data.total, label: t('tabs.computers'), value: 'computers' as const },
-              ]}
-              onChange={setTab}
-              value={tab}
-            />
-            {help.open ? null : <HelpButton onClick={() => help.setOpen(true)} />}
-          </div>
-        </div>
         <div className="grid min-w-0 grid-cols-1 content-start gap-6">
-            {tab === 'install' ? (
-              <InstallTab manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
-                onShowCommandLine={() => setTab('cli')} shell={shell}
-                {...(onConnectThisComputer ? { onConnectThisComputer } : {})} />
+            {drafts && drafts.count > 0 ? (
+              <Notice role="status" tone="info">
+                <span className="flex flex-wrap items-center justify-between gap-3">
+                  <span>
+                    {drafts.computer
+                      ? t('drafts.notice', { computer: drafts.computer, count: drafts.count })
+                      : t('drafts.noticeAnywhere', { count: drafts.count })}
+                  </span>
+                  <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
+                    onClick={onReviewDrafts} type="button">
+                    <Icon name="eye" size="sm" />
+                    {t('drafts.review')}
+                  </button>
+                </span>
+              </Notice>
             ) : null}
-            {tab === 'cli' ? (
-              <CommandLineTab manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
-                shell={shell} />
+            {hasComputers || loading ? (
+              <ComputersTable
+                computers={data.computers}
+                empty={null}
+                loading={loading}
+                now={now}
+                onOpen={onOpenComputer}
+                onPrewarm={onPrewarmComputer}
+                teamName={teamName}
+              />
             ) : null}
-            {tab === 'computers' ? (
-              <>
-                {drafts && drafts.count > 0 ? (
-                  <Notice role="status" tone="info">
-                    <span className="flex flex-wrap items-center justify-between gap-3">
-                      <span>
-                        {drafts.computer
-                          ? t('drafts.notice', { computer: drafts.computer, count: drafts.count })
-                          : t('drafts.noticeAnywhere', { count: drafts.count })}
-                      </span>
-                      <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5"
-                        onClick={onReviewDrafts} type="button">
-                        <Icon name="eye" size="sm" />
-                        {t('drafts.review')}
-                      </button>
-                    </span>
-                  </Notice>
-                ) : null}
-                <ComputersTable
-                  computers={data.computers}
-                  empty={
-                    <p className="grid justify-items-center gap-3 py-12 text-center text-sm text-[color:var(--tx3)]">
-                      <span>{t('empty.body')}</span>
-                      <button className="admin-button admin-button-secondary" onClick={() => setTab('install')} type="button">
-                        {t('empty.action')}
-                      </button>
-                    </p>
-                  }
-                  loading={loading}
-                  now={now}
-                  onOpen={onOpenComputer}
-                  onPrewarm={onPrewarmComputer}
-                  teamName={teamName}
-                />
-                {data.firstTime && data.computers.length > 0 ? (
-                  <p className="text-sm text-[color:var(--tx2)]">
-                    {t('othersSetUp')}{' '}
-                    <button className="text-[color:var(--lnk)] hover:underline" onClick={() => setTab('install')} type="button">
-                      {t('tabs.install')}
-                    </button>
-                  </p>
-                ) : null}
-              </>
+            {hasComputers && data.firstTime ? (
+              <p className="text-sm text-[color:var(--tx2)]">{t('othersSetUp')}</p>
+            ) : null}
+            {showGuide ? (
+              <ComputerSetupGuide manifest={manifest} nessieAddress={nessieAddress} onAddComputer={onAddComputer}
+                shell={shell} {...(onConnectThisComputer ? { onConnectThisComputer } : {})} />
+            ) : null}
+            {sessionsHref ? (
+              <SettingsGroup title={t('sessions')}>
+                <SettingsLinkRow description={te('sessions.subtitle')} title={te('sessions.list')} to={sessionsHref} />
+              </SettingsGroup>
             ) : null}
         </div>
       </div>
-      {tab === 'computers' ? footer : null}
+      {hasComputers ? footer : null}
     </HelpRailLayout>
   )
 }
