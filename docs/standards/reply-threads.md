@@ -173,8 +173,9 @@ opens the existing chat. Historical specialist briefs and peer requests open a
 read-only exchange, rendered by the same chat feed with each sender's name,
 full text and time. Copy is available; projected messages have no reaction,
 reply, edit or delete actions. Activity's Conversations section and the existing
-Conversations tool reuse this same list. In Tree, the existing DM branch's Other conversations link opens a clean history
-page with the agent's name, Back, search and this same browser. It excludes empty
+Conversations tool reuse this same list. Direct history links open a clean history
+page with the agent's name, Back, search and this same browser. The Channels menu
+lists the DM's own conversations without a separate history link. History excludes empty
 room placeholders and administrative status/designer panels.
 No second DM panel or new agent tab is added. Search and Show more reach the server's authorized history. Hidden
 system instructions remain outside this view. Exchange Back returns to the

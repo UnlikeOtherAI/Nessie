@@ -36,8 +36,7 @@
     "collapse": "Sbalit konverzace s {{name}}",
     "expand": "Rozbalit konverzace s {{name}}",
     "newWith": "Nová konverzace s {{name}}",
-    "loadMoreWith": "Načíst další konverzace s {{name}}",
-    "otherConversations": "Další konverzace"
+    "loadMoreWith": "Načíst další konverzace s {{name}}"
   },
   "room": {
     "personalAssistant": "Osobní asistent",

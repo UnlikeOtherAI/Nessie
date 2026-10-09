@@ -73,17 +73,15 @@ export const exerciseAgentCommunicationHistory = async ({
   })
 
   await setNavigationStyle('tree')
-  await gallery.capture('communications-tree-doorway', async (page) => {
+  await gallery.capture('communications-tree-history', async (page) => {
     await goto(page, activePath)
     await page.locator('form.admin-compose:visible [contenteditable="true"]').last()
       .waitFor({ timeout: 60_000 })
-    if (await page.locator('[data-testid="agent-other-conversations"]:visible').count() === 0) {
-      await openTreeMenu(page, fixture.agent)
-    }
-    const doorway = page.locator('[data-testid="agent-other-conversations"]:visible').last()
-    await doorway.waitFor()
-    await doorway.click()
-    await page.waitForURL(new RegExp(`/admin/agents/${fixture.agent.id}/communications$`, 'u'))
+    await openTreeMenu(page, fixture.agent)
+    await page.getByTestId('agent-session-sidebar-row').first().waitFor()
+    assert.equal(await page.getByTestId('agent-other-conversations').count(), 0,
+      'the Channels menu has no separate history link')
+    await goto(page, `/admin/agents/${fixture.agent.id}/communications`)
     const history = page.getByTestId('agent-communication-history').last()
     await history.waitFor()
     for (const label of ['Right now', 'Idle and ready for its next request.', 'Runs that failed',
