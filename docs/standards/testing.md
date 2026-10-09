@@ -43,14 +43,22 @@ POSIX `sh` on Windows or spawn a `pnpm.cmd` shim as an executable. The launcher
 regression check starts a real child in a path containing spaces and verifies
 argument quoting and nonzero exit propagation.
 
-On a branch, `scripts/ci-scope.mjs` checks the changed paths before installing
+On branches and main, `scripts/ci-scope.mjs` checks changed paths before installing
 dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
 `packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared
 packages. The other-packages leg runs for its own source trees and Prisma schema
 changes. Every leg still reports a successful explicit skip when it has no
 relevant inputs, so the required `Test` check remains present. Root-level
-workflow and build inputs force all legs. Main still runs the full suite for
-the production verification gate.
+workflow and build inputs force all legs. Main compares against a trusted,
+successful push run on an ancestor of the current commit, using the same
+workflow (`ci.yml` for server checks, `desktop-ci.yml` for native checks).
+It selects from the latest 100 successful main push runs. This keeps failed
+and pending changes in the diff, rather than trusting the immediate parent.
+The resolver sets `TURBO_SCM_BASE` to that verified SHA for downstream tasks.
+No verified baseline, unavailable history/API, and nightly audits force a full
+run. Ordinary main pushes skip unaffected suites and native builds, retaining
+all required check names. Unchanged production images are reused as described
+in [redeploying](../deployment/redeploying.md).
 
 Without `CI_TEST_GROUP`, `node scripts/ci-tests.mjs` is the one-runner path:
 it requires both `DATABASE_URL` and `WORKER_TEST_DATABASE_URL`, with distinct
@@ -142,8 +150,7 @@ mechanisms, all in `.github/workflows/ci.yml`:
   packages it depends on, its declared environment and `api/prisma/**`
   (`turbo.json`). CI migrates a new database on every run, so that is
   everything a suite reads, and an unchanged package's pass is replayed. This
-  is why a push to `main`, which runs unfiltered, no longer re-tests packages
-  nobody touched.
+  also avoids re-testing unchanged inputs when root changes require full scope.
 - **The API and worker legs** run a package script Turbo does not, so they are
   skipped by the same hash with the script and shard added
   (`scripts/ci-tests.mjs`: `legPassKey`), recorded as a `test-pass-<key>` cache

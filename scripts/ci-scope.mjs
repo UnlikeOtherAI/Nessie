@@ -15,9 +15,9 @@
 // touching tsconfig.base.json selects the same. So any root-level change here
 // forces `full` and the `--affected` filter is dropped for that run.
 //
-// The same rule covers `main`: a push to main always runs everything, because
-// its comparison base is itself (zero packages selected) and the Deploy
-// workflow ships every main commit.
+// Main compares with a successful ancestor run of this workflow, never itself
+// or an unverified parent. Pending/failed changes stay in the diff. Nightly
+// audits and root inputs still require full scope.
 //
 // Outputs (also printed to stderr for local debugging):
 //   full          '1' when the whole repo must run; '' otherwise
@@ -168,15 +168,45 @@ export function scopesForFiles(files, full = false) {
   };
 }
 
+export function verifiedBase(runs, { workflow, repository, head, isAncestor }) {
+  return runs.filter((run) => run.conclusion === 'success' && run.event === 'push'
+    && run.head_branch === 'main' && run.path === `.github/workflows/${workflow}`
+    && run.head_repository?.full_name?.toLowerCase() === repository.toLowerCase()
+    && /^[a-f0-9]{40}$/.test(run.head_sha) && run.head_sha !== head)
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .find((run) => isAncestor(run.head_sha));
+}
+
+function mainBase() {
+  const repository = process.env.GITHUB_REPOSITORY;
+  const workflow = process.env.CI_SCOPE_WORKFLOW || 'ci.yml';
+  if (!repository || !process.env.GH_TOKEN) return { base: null, ref: null };
+  try {
+    const response = execFileSync('gh', ['api',
+      `repos/${repository}/actions/workflows/${workflow}/runs?branch=main&event=push&status=success&per_page=100`,
+    ], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+    const run = verifiedBase(JSON.parse(response).workflow_runs, {
+      workflow, repository, head: git(['rev-parse', 'HEAD']),
+      isAncestor: (sha) => tryGit(['merge-base', '--is-ancestor', sha, 'HEAD']) !== null,
+    });
+    return run ? { base: run.head_sha, ref: `verified main run ${run.id}`, runId: run.id }
+      : { base: null, ref: null };
+  } catch {
+    return { base: null, ref: null };
+  }
+}
+
 function decide() {
   const ref = process.env.GITHUB_REF ?? '';
-  if (ref === 'refs/heads/main') {
-    return { full: true, reason: 'push to main — every commit is deployed, so nothing is narrowed' };
+  if (process.env.GITHUB_EVENT_NAME === 'schedule') {
+    return { full: true, reason: 'nightly audit — no scope or cache skips' };
   }
 
-  const { base, ref: baseRef } = resolveBase();
+  const onMain = ref === 'refs/heads/main';
+  const { base, ref: baseRef, runId } = onMain ? mainBase() : resolveBase();
   if (!base) {
-    return { full: true, reason: 'no merge-base against origin/main or main (shallow checkout?)' };
+    return { full: true, reason: onMain ? 'no trusted successful main ancestor run'
+      : 'no merge-base against origin/main or main (shallow checkout?)' };
   }
 
   const diff = tryGit(['diff', '--name-only', base, 'HEAD']);
@@ -185,7 +215,7 @@ function decide() {
   }
 
   const files = diff.split('\n').filter(Boolean);
-  if (files.length === 0) {
+  if (files.length === 0 && !onMain) {
     return { full: true, reason: `no files differ from ${baseRef}` };
   }
 
@@ -201,6 +231,8 @@ function decide() {
   return {
     full: false,
     files,
+    base,
+    runId,
     reason: `${files.length} file(s) changed since ${baseRef}, all inside package directories`,
   };
 }
@@ -217,7 +249,13 @@ function run() {
       'worker-db': scopes.test_worker, executors: scopes.test_other,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full ? '' : '--affected',
+    base: decision.base || '',
+    base_run_id: decision.runId ? String(decision.runId) : '',
   };
+
+  if (decision.base && process.env.GITHUB_ENV) {
+    fs.appendFileSync(process.env.GITHUB_ENV, `TURBO_SCM_BASE=${decision.base}\n`);
+  }
 
   process.stderr.write(`CI scope: ${decision.reason}\n`);
   for (const [key, value] of Object.entries(outputs)) {

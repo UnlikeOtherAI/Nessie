@@ -1,5 +1,9 @@
 name: CI
 
+permissions:
+  contents: read
+  actions: read
+
 on:
   push:
     branches: ["**"]
@@ -40,8 +44,8 @@ env:
   # package everything depends on had every job compile the workspace again.
   # See docs/standards/testing.md → "Turbo's cache in CI".
   # The ref `--affected` compares against. Every job checks out full history so
-  # this merge-base resolves; on a shallow checkout Turbo silently treats every
-  # package as changed.
+  # this merge-base resolves; main scope overrides it with a verified ancestor.
+  # On a shallow checkout Turbo silently treats every package as changed.
   TURBO_SCM_BASE: origin/main
   # The nightly run executes everything; see `schedule` above.
   TURBO_FORCE: ${{ github.event_name == 'schedule' }}
@@ -77,9 +81,12 @@ jobs:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
 
       # Root structure and migration lint still scan the whole repository.
-      # Package lint follows the affected graph on branches.
+      # Package lint follows the affected graph on branches and main.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Lint repository rules and affected packages
@@ -98,6 +105,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -168,6 +178,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -219,8 +232,8 @@ jobs:
   # `failed to load config from /app/admin/vite.config.ts`. The gap was
   # structural, not a fluke — the merge gate could not see the thing that ships.
   #
-  # Branch legs build only when that image's inputs changed. Main builds all
-  # three because Deploy needs all three exact-SHA artifacts for each revision.
+  # Image legs build only changed inputs. Main re-saves unchanged verified
+  # images with current revision metadata so Deploy still has all three artifacts.
   # Only main refreshes the image cache; branch builds cannot evict it.
   #
   # Branch runs save changed images for a day at most — the hourly purge
@@ -256,10 +269,26 @@ jobs:
           fetch-depth: 0
 
       # Resolved before Buildx so a docs-only run sets nothing up. Only the
-      # runner's preinstalled Node is needed; ci-scope.mjs shells out to git.
+      # runner's preinstalled Node and gh are needed to resolve a verified baseline.
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
+
+      - name: Reuse verified unchanged image on main
+        id: reuse
+        if: >-
+          github.ref == 'refs/heads/main'
+          && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_NAME: ${{ matrix.name }}
+          IMAGE_BASE: ${{ steps.scope.outputs.base }}
+          IMAGE_BASE_RUN_ID: ${{ steps.scope.outputs.base_run_id }}
+          IMAGE_ARCHIVE: ${{ runner.temp }}/image.tar
+        run: node scripts/reuse-ci-image.mjs
 
       # The app image compiles the 36 packages every other job compiles. Its
       # build reaches the cache those jobs share through the runner's own
@@ -269,17 +298,17 @@ jobs:
         id: turbo
         if: >-
           matrix.name == 'app' && github.event_name != 'schedule'
-          && steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+          && (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
 
       - name: Set up Buildx
-        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: docker/setup-buildx-action@v3
         with:
           driver-opts: network=host
 
       - name: Build ${{ matrix.name }} image
-        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false')
         uses: docker/build-push-action@v6
         env:
           DOCKER_BUILD_RECORD_UPLOAD: false
@@ -304,7 +333,7 @@ jobs:
           cache-to: ${{ github.ref == 'refs/heads/main' && format('type=gha,mode=max,scope={0}', matrix.name) || '' }}
 
       - name: Save production image for gated promotion
-        if: steps.scope.outputs[format('image_{0}', matrix.name)] == '1'
+        if: (steps.scope.outputs[format('image_{0}', matrix.name)] == '1' || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: production-image-${{ matrix.name }}
@@ -316,7 +345,7 @@ jobs:
 
       # The job still reports success, which is what a required check needs.
       - name: Report skip
-        if: steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
+        if: github.ref != 'refs/heads/main' && steps.scope.outputs[format('image_{0}', matrix.name)] != '1'
         run: echo "No production image input changed — ${{ matrix.name }} image not rebuilt."
 
   # The package suites, split across runners by what dominated the one job
@@ -373,6 +402,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
         env:
           CI_TEST_GROUP: ${{ matrix.group }}
@@ -402,7 +434,7 @@ jobs:
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
           node --test scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
-          scripts/turbo-scoped.test.mjs
+          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/reuse-ci-image.test.mjs
 
       # The macOS installer's plan: the refusals that keep an unsigned image from
       # being called installable, and its agreement with the release workflow.
@@ -524,6 +556,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -629,6 +664,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
@@ -717,6 +755,9 @@ jobs:
 
       - name: Determine CI scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
