@@ -15,6 +15,8 @@ Verification runs on Minis in the isolated checkout:
 
 - `node admin/e2e/task-dialog/overflow-run.mjs`: ticket cases at 1024×954,
   390×844 and 1280×954; existing embedded document readers at 1220 and 390.
+- `node admin/e2e/task-dialog/run.mjs`: existing full Task dialog browser
+  suite passed, including document uploads, retries and details at 1280/390.
 - Admin task-dialog layout and knowledge-document path tests: 12 passed,
   zero skipped.
 - Changed-file ESLint and Admin typecheck passed.
