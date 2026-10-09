@@ -156,7 +156,7 @@ runDatabaseTest('our own write coming back is an echo, not a change', async () =
   const prisma = new PrismaClient()
   const seeded = await seed(prisma)
   try {
-    await applyInboundItem(prisma, context(seeded), item())
+    const created = await applyInboundItem(prisma, context(seeded), item())
     const moved = item({ stateId: 'state-done', stateName: 'Done' })
 
     // Stamp the outbound fingerprint the way a write-back does.
@@ -166,11 +166,12 @@ runDatabaseTest('our own write coming back is an echo, not a change', async () =
       },
       data: { outboundFingerprint: itemFingerprint(moved, []) },
     })
-    const eventsBefore = await prisma.taskEvent.count()
+    const eventScope = { where: { taskId: created.taskId } }
+    const eventsBefore = await prisma.taskEvent.count(eventScope)
 
     const outcome = await applyInboundItem(prisma, context(seeded), moved)
     assert.equal(outcome.applied, 'echo')
-    assert.equal(await prisma.taskEvent.count(), eventsBefore)
+    assert.equal(await prisma.taskEvent.count(eventScope), eventsBefore)
   } finally {
     await cleanup(prisma, seeded)
     await prisma.$disconnect()

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
@@ -56,6 +57,8 @@ test('direct and personal routes use their own native capacity, without a Ledger
 
 
 test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
+  const transport = createRequire(import.meta.resolve('@nessie/runtime'))('undici') as { fetch: typeof fetch }
+  t.mock.method(transport, 'fetch', (url: URL, init?: RequestInit) => globalThis.fetch(url, init))
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   let lookups = 0
