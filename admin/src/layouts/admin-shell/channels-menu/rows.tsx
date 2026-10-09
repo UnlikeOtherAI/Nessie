@@ -1,3 +1,5 @@
+import { AgentAvailability } from '../../../components/features/agents/AgentAvailability'
+import type { AgentRecord } from '../../../lib/api-client'
 import type { ReactNode } from 'react'
 
 import {
@@ -81,6 +83,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
     /** What the row is called, where that is not the agent's name. */
     label?: string
     labelNode?: ReactNode
+    localInference?: Pick<AgentRecord, 'provider' | 'localInferenceBindingId'>
     leading: SidebarMenuRow['leading']
     name: string
     onSelect: () => void
@@ -104,6 +107,10 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       kind: 'row',
       label: options.label ?? name,
       labelNode: options.labelNode,
+      labelSuffix: agentId && options.localInference ? <AgentAvailability
+        agentId={agentId} canRepair={false} compact
+        provider={options.localInference.provider} localBindingId={options.localInference.localInferenceBindingId}
+      /> : undefined,
       leading: options.leading,
       onSelect: options.onSelect,
       prewarm: channelId ? `/channels/${channelId}` : options.prewarm,
@@ -251,6 +258,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       agentId: agent?.id,
       channelId: input.personalAssistantChannelId,
       id: 'assistant',
+      localInference: agent ?? undefined,
       label: assistantTitle,
       // Drawn in the same box before the assistant's own record has loaded,
       // so the row does not change shape as it resolves.
@@ -307,6 +315,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       agentId: agent.agentId,
       channelId: agent.dmChannelId,
       id: `agent:${agent.id}`,
+      localInference: agent.localInference,
       leading: (
         <AgentAvatar
           agent={{ id: agent.id, name, role: '' }}
@@ -374,6 +383,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         agentId: channelId ? agent.id : null,
         channelId,
         id: `starred:agent:${agent.id}`,
+        localInference: agent,
         leading: <AgentAvatar agent={{ ...agent, name }} size={picture} token={token} />,
         name,
         onSelect: () => (channelId ? input.onNavigateChannel(channelId) : input.onNavigateAgent(agent.id)),

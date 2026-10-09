@@ -91,6 +91,36 @@ try {
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 
+  // The real chat header and Channels menu share authoritative model readiness.
+  // Cached green cannot survive authority failure or the server's expiry.
+  const surfaces = page.getByTestId('availability-surfaces')
+  const markers = surfaces.locator('[data-local-model-state]')
+  const assertMarkers = async (state) => {
+    await page.waitForFunction(({ state }) => {
+      const dots = document.querySelectorAll('[data-testid="availability-surfaces"] [data-local-model-state]')
+      return dots.length === 2 && [...dots].every(dot => dot.getAttribute('data-local-model-state') === state)
+    }, { state })
+    assert.equal(await markers.count(), 2)
+  }
+  await assertMarkers('online')
+  await surfaces.getByRole('heading', { name: 'Maxis', exact: true }).waitFor()
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-online-header-and-menu.png') })
+  await surfaces.getByRole('button', { name: 'Set model offline', exact: true }).click()
+  await assertMarkers('offline')
+  const redColors = await markers.locator('span[aria-hidden]').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
+  assert.equal(new Set(redColors).size, 1)
+  assert.notEqual(redColors[0], 'rgba(0, 0, 0, 0)')
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'local-model-offline-header-and-menu.png') })
+  for (const mode of ['unknown', 'expired', 'unavailable']) {
+    await surfaces.getByRole('button', { name: `Set model ${mode}`, exact: true }).click()
+    await assertMarkers('unknown')
+  }
+  await surfaces.getByRole('button', { name: 'Set model short-lived', exact: true }).click()
+  await assertMarkers('online')
+  await assertMarkers('unknown')
+  await surfaces.getByRole('button', { name: 'Set model online', exact: true }).click()
+  await assertMarkers('online')
+
   // An administrator may enable the team, while the more specific user view
   // correctly names the inherited lock and has no writable raw-key control.
   const policy = page.getByTestId('policy')
