@@ -340,3 +340,28 @@ the session-renewal API case at `8c723df0e`. API and worker typechecks passed.
 The six API line-length issues found by CI were corrected at `0bbb24d1d` and both
 API and team-admin package-local lint passed. Producer financial verification
 and final CI remain separate delivery gates.
+
+### Final prepaid financial gate — 9 October 2026
+
+UOA's integrated billing source at `a508c2851bc842581cac64a266a520834e776ede`
+passed 13 migrated PostgreSQL financial tests on Minis. These cover exact paid
+monthly admission, actual-cash verification, one-winner dispatch, duplicate
+settlement, insufficient-credit refusal without a reservation or budget hold,
+immutable accepted terms, settlement after configuration changes, per-segment
+overcharge reconciliation, inbound funding and shared-wallet contention.
+The providers and Stripe responses were synthetic throughout.
+
+The focused producer unit gate passed 38 tests and the public billing protocol
+passed 53 tests. All four UOA operator browser cases passed in Chrome at desktop
+and mobile widths, including evidence acceptance retries and existing-refund
+verification. The workspace build, API/Admin typechecks and changed-file lint
+were exercised separately. The final Nessie vendor verification confirms that
+the complete official protocol package matches that UOA source byte for byte.
+
+This verification does not enable live SMS. Production still requires private
+commercial configuration, dedicated credentials, accepted FX/route evidence and
+the independent destination-permission integration. Country pricing alone does
+not establish permission to send. Twilio's
+[Message resource](https://www.twilio.com/docs/messaging/api/message-resource)
+was rechecked for actual segment counts and delayed message-price availability;
+an absent price remains unresolved rather than being treated as free usage.
