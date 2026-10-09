@@ -92,9 +92,13 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.ok(dockerfile.includes('ARG TURBO_API=""'))
   assert.ok(dockerfile.includes('unset TURBO_API TURBO_TEAM'))
   assert.ok(!dockerfile.includes('ARG TURBO_TOKEN'))
-  // Each built image is saved. Main always builds all three; a branch can
-  // provide tree-verification artifacts only when all three inputs changed.
-  assert.equal(upload.if, "steps.scope.outputs[format('image_{0}', matrix.name)] == '1'")
+  // Main saves built and reused images; branches save changed images only.
+  assert.equal(upload.if, "(steps.scope.outputs[format('image_{0}', matrix.name)] == '1'"
+    + " || steps.reuse.outputs.reused == 'false') || steps.reuse.outputs.reused == 'true'")
+  const reuse = ci.jobs.images.steps.find((step) => step.id === 'reuse')
+  assert.ok(reuse.if.includes("github.ref == 'refs/heads/main'"))
+  assert.equal(reuse.env.IMAGE_BASE_RUN_ID, '${{ steps.scope.outputs.base_run_id }}')
+  assert.equal(reuse.run, 'node scripts/reuse-ci-image.mjs')
   assert.equal(upload.with['retention-days'], "${{ github.ref == 'refs/heads/main' && 3 || 1 }}")
   assert.equal(upload.with.name, download.with.name)
   assert.equal(upload.with.overwrite, true) // full and failed-job reruns both work
