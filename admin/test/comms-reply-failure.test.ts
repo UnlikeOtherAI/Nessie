@@ -87,3 +87,13 @@ test('email refusals and unknown failures keep their branches', () => {
   // A code that happens to name an object property is still unknown.
   assert.equal(classifyReplyFailure(refusal('constructor', 409)).message, 'replyChanged')
 })
+
+test('verified prepaid refusal preserves editable text and offers billing recovery only for the typed shortage', () => {
+  const { draft, failure, submitted } = apply('BILLING_SMS_INSUFFICIENT_CREDITS', 402)
+  assert.equal(failure.billingRecovery, true)
+  assert.equal(draft.submitted, null)
+  assert.equal(draft.body, 'Your order ships on Friday.')
+  assert.notEqual(draft.idempotencyKey, submitted.idempotencyKey)
+  assert.equal(classifyReplyFailure(refusal('OTHER_PAYMENT_FAILURE', 402)).billingRecovery, undefined)
+  assert.equal(classifyReplyFailure(refusal('BILLING_SMS_INSUFFICIENT_CREDITS', 503)).billingRecovery, undefined)
+})

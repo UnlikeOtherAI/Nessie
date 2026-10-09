@@ -15,6 +15,7 @@ import {
   sendCommsMetaReply,
   type AgentClientChannel,
   sendCommsSmsReply, smsReplyDependencies, resolveCommsSmsRuntime, SmsDomainError, smsAgentGrantAuthorized,
+  smsAgentPrepaidAuthority,
 } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -226,7 +227,10 @@ export const runClientsReplyTool = async (
     if (target.channel.provider === 'sms' ? !sms : !client) throw new Error(
       'This messaging provider is not configured on this deployment, so nothing can be sent.')
     const sent = target.channel.provider === 'sms'
-      ? await sendCommsSmsReply(context.prisma, replyInput, smsReplyDependencies(sms!, replyInput))
+      ? await sendCommsSmsReply(context.prisma, { ...replyInput,
+        prepaid: await smsAgentPrepaidAuthority(context.prisma, { organizationId: context.channel.organizationId,
+          endpointId: target.channel.endpointId, agentId: context.agentId, provider: sms!.provider }),
+      }, smsReplyDependencies(sms!, replyInput))
       : await sendCommsMetaReply(context.prisma, replyInput, {
       encryptionSecret: context.atRestEncryptionKeyRing ?? resolveWorkerAtRestKeyRing(),
       client: client!,

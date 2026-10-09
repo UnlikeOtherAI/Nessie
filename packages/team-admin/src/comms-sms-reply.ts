@@ -1,4 +1,8 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { createHash } from 'node:crypto'
+import { stableStringify, enqueueQueueJob } from '@nessie/db'
+import { SMS_FINANCIAL_RECOVERY_TOPIC } from './sms-financial-recovery.js'
+import { smsOutboundSegments, type SmsDispatchBinding, type SmsPrepaidAuthority } from './sms-prepaid.js'
 import { claimCommsReply } from './comms-reply-admission.js'
 import type { CommsReplyClaimInput } from './comms-reply-admission.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
@@ -13,12 +17,14 @@ import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
 
 export type CommsSmsReplyInput = Omit<CommsReplyClaimInput, 'endpointId'> & {
   authorize: () => Promise<boolean>
+  prepaid?: SmsPrepaidAuthority
 }
 export type CommsSmsReplyDeps = {
   provider: SmsProviderContext
   publicStatusUrl: string
   /** Verified destination selection/permission, independent of inbound delivery or phone prefix guesses. */
   authorizeDestination: (input: { numberId: string; address: string; countries: string[] }) => Promise<boolean>
+  prepaid?: SmsPrepaidAuthority
 }
 
 const authorStillSends = async (tx: Prisma.TransactionClient, input: CommsSmsReplyInput, endpointId: string,
@@ -59,6 +65,18 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
   const number = allocation.number
   if (number.status !== 'active' || !number.routingReady || !number.registrationReady || !number.serviceSid
     || number.accountSid !== deps.provider.config.accountSid) throw new SmsDomainError('REPLY_UNAVAILABLE')
+  const prepaid = input.prepaid ?? deps.prepaid
+  if (!prepaid) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+  const acquisition = await prisma.smsOperation.findFirst({ where: { numberId: number.id,
+    kind: 'acquire', state: 'succeeded' } })
+  if (!acquisition) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+  const captured = { dispatchId: input.idempotencyKey, resourceId: acquisition.id,
+    allocationId: allocation.id, accountSid: number.accountSid, from: number.number, to: stream.customerAddress,
+    teamId: stream.endpoint.teamId, maxSegments: smsOutboundSegments(input.body, number.smartEncoding),
+    grantId: prepaid.grantScope?.grantId ?? null, delegateId: prepaid.grantScope?.delegateId ?? null }
+  const binding: SmsDispatchBinding = { ...captured, fingerprint: createHash('sha256').update(stableStringify({
+    ...captured, body: input.body, smartEncoding: number.smartEncoding,
+  })).digest('hex') }
   const claim = await claimCommsReply(prisma, { ...input, endpointId: stream.endpointId,
     // The caller cannot remove the agent's existing limits.
     ...(input.author.kind === 'agent' ? { limits: { perHour: 8, perDay: 30 } } : {}),
@@ -79,12 +97,34 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     await fail('REPLY_UNAVAILABLE')
     throw error
   }
+  await prisma.$transaction(async (tx) => {
+    const operation = await tx.smsOperation.create({ data: { organizationId: input.organizationId, numberId: number.id,
+      actorUserId: input.author.kind === 'person' ? input.author.userId : acquisition.actorUserId,
+      key: input.idempotencyKey, kind: 'send', state: 'reserving', input: binding } })
+    await enqueueQueueJob(tx, { topic: SMS_FINANCIAL_RECOVERY_TOPIC, payload: { operationId: operation.id },
+      idempotencyKey: `sms-financial:${operation.id}`, delayMs: 90000, maxAttempts: 24 })
+  })
+  try {
+    await prepaid.reserve(binding)
+    const updated = await prisma.smsOperation.updateMany({ where: {
+      organizationId: input.organizationId, key: input.idempotencyKey, state: 'reserving',
+    }, data: { state: 'reserved' } })
+    if (updated.count !== 1) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
+  } catch (error) {
+    await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
+      key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
+    await fail('PREPAID_UNAVAILABLE')
+    throw error
+  }
   const admitted = await prisma.$transaction(async (tx) => {
     // Number first, then endpoint/stream/conversation: every allocation mutation uses this same order.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-number:${number.id}`}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.endpointId}))`
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
     await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${input.conversationId}::uuid FOR UPDATE`
+    const operation = await tx.smsOperation.updateMany({ where: { organizationId: input.organizationId,
+      key: input.idempotencyKey, state: 'reserved' }, data: { state: 'claiming' } })
+    if (operation.count !== 1) return false
     const [currentNumber, currentAllocation, currentStream, conversation, message, optOut] = await Promise.all([
       tx.smsNumber.findUnique({ where: { id: number.id } }),
       tx.smsAllocation.findUnique({ where: { id: allocation.id }, include: { endpoint: true } }),
@@ -110,7 +150,27 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     } })
     return true
   })
-  if (!admitted) throw new SmsDomainError('REPLY_UNAVAILABLE')
+  if (!admitted) {
+    await prisma.smsOperation.update({ where: { organizationId_key: { organizationId: input.organizationId,
+      key: input.idempotencyKey } }, data: { state: 'no_dispatch' } })
+    await prepaid.release(binding, null)
+    throw new SmsDomainError('REPLY_UNAVAILABLE')
+  }
+  const financialClaim = await prepaid.claim(binding).catch(async (error: unknown) => {
+    await prisma.smsOperation.update({ where: { organizationId_key: {
+      organizationId: input.organizationId, key: input.idempotencyKey,
+    } }, data: { state: 'uncertain' } })
+    await prisma.$transaction((tx) => settleCommsReply(tx, { clientRequestId: input.idempotencyKey,
+      deliveryState: 'delivery_unknown', deliveryErrorCode: 'PREPAID_CLAIM_UNKNOWN' }))
+    throw error
+  })
+  if (financialClaim.state !== 'dispatching' || !financialClaim.dispatch_token) {
+    await fail('PREPAID_DISPATCH_UNAVAILABLE')
+    throw new SmsDomainError('PREPAID_DISPATCH_UNAVAILABLE')
+  }
+  await prisma.smsOperation.update({ where: { organizationId_key: {
+    organizationId: input.organizationId, key: input.idempotencyKey,
+  } }, data: { state: 'dispatching' } })
   let response
   try {
     response = await smsSendText(deps.provider, { from: number.number, to: stream.customerAddress,
@@ -119,6 +179,10 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     })
   } catch (error) {
     const uncertain = !(error instanceof SmsProviderError) || error.uncertain
+    // Even a rejected request can have a billable provider record. Without a SID, keep the hold uncertain.
+    await prisma.smsOperation.update({ where: { organizationId_key: {
+      organizationId: input.organizationId, key: input.idempotencyKey,
+    } }, data: { state: 'uncertain' } })
     await prisma.$transaction(async (tx) => {
       await settleCommsReply(tx, { clientRequestId: input.idempotencyKey,
         deliveryState: uncertain ? 'delivery_unknown' : 'failed',
@@ -136,6 +200,15 @@ export const sendCommsSmsReply = async (prisma: PrismaClient, input: CommsSmsRep
     accountSid: response.account_sid, messageSid: response.sid, status: response.status,
     errorCode: response.error_code === null ? null : `TWILIO_${response.error_code}`,
   }))
+  await prisma.smsOperation.update({ where: { organizationId_key: {
+    organizationId: input.organizationId, key: input.idempotencyKey,
+  } }, data: { state: 'receipt_pending' } })
+  try {
+    const settlement = await prepaid.receipt(binding, response.sid)
+    if (settlement.state === 'settled') await prisma.smsOperation.update({ where: { organizationId_key: {
+      organizationId: input.organizationId, key: input.idempotencyKey,
+    } }, data: { state: 'succeeded' } })
+  } catch { /* Durable recovery job retries the exact Message SID; provider acceptance remains recorded. */ }
   const message = await prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey },
     select: { id: true, deliveryState: true },
   })

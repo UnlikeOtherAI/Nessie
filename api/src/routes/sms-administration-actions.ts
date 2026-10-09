@@ -4,12 +4,13 @@ import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
   createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
-  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError,
+  reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
   submitSmsApplication, resumeSmsApplicationSubmission,
   setSmsDestinationPermission,
 } from '@nessie/team-admin'
 import { parseInput } from '../lib/api.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 const Id = z.object({ id: z.string().uuid() }).strict()
 const Revision = z.object({ revision: z.number().int().nonnegative() })
@@ -17,6 +18,43 @@ const Key = Revision.extend({ idempotencyKey: z.string().uuid() })
 
 export const registerSmsAdministrationActions = (app: FastifyInstance, context: SmsAdministrationContext) => {
   const { admit, operation, deps } = context
+  for (const action of ['payment-status', 'continue', 'cancel-payment'] as const) app.post(`/api/sms/operations/:id/${action}`, async (request, reply) => {
+    const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')
+    if (!actor || !params) return reply
+    return operation(reply, async (sms) => {
+      const persisted = await sms.prisma.smsOperation.findFirst({ where: {
+        id: params.id, organizationId: actor.organizationId, kind: 'acquire',
+      } })
+      if (!persisted || !actor.billing) throw new SmsDomainError('NOT_FOUND', 404)
+      if (action === 'cancel-payment') {
+        if (!sms.cancelNumberPayment) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        return cancelSmsNumberPayment(sms, actor, persisted.id, sms.cancelNumberPayment)
+      }
+      if (action === 'continue') return purchaseSmsNumber(sms, actor,
+        persisted.input as Parameters<typeof purchaseSmsNumber>[2])
+      const billing = await actor.billing()
+      const payment = await billing.numberStatus(persisted.id).catch(async (error: unknown) => {
+        if (!(error instanceof UoaBillingError) || error.statusCode !== 404) throw error
+        const machine = createUoaSmsRuntime()
+        if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        const proof = await machine.numberStatus(persisted.id)
+        if (proof) throw error // Human visibility refusal is never bypassed with machine data.
+        return null
+      })
+      if (!payment) {
+        if (persisted.state === 'cancelled') return { id: persisted.numberId, operationId: persisted.id,
+          state: 'cancelled', paymentState: 'ended', checkoutUrl: null }
+        if (persisted.state !== 'awaiting_payment') throw new SmsDomainError('RECONCILIATION_REQUIRED')
+        const frozen = z.object({ number: z.string() }).parse(persisted.input)
+        // This only permits replay of the same frozen begin; it never proves cancellation.
+        return { id: persisted.numberId, operationId: persisted.id, state: 'payment_not_started',
+          checkoutUrl: null, phoneNumber: frozen.number }
+      }
+      return { id: persisted.numberId, operationId: persisted.id, state: persisted.state,
+        paymentState: payment.state, checkoutUrl: payment.checkout_url, phoneNumber: payment.phone_number,
+        paymentQuote: payment.paymentQuote }
+    })
+  })
   app.post('/api/sms/applications', async (request, reply) => {
     const actor = await admit(request, reply, true)
     const input = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/),

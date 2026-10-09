@@ -267,3 +267,101 @@ all 11 tasks and the team-admin build passed all 16 tasks. The served fixture
 closed successfully through its stdin cleanup command, and the mock preview
 was restored on the same ports. Backend unit/database checks are recorded in
 the [production boundary ledger](clients-sms-production-provider.md).
+
+## UOA pricing and prepaid extension — 8 October 2026
+
+This extension supersedes the earlier payment-collection deferral. The full
+mock Admin browser suite passed on Minis at `71b8f6620`, including the original
+application and assignment journeys, regional final prices, payment return and
+team prepaid controls. Evidence is in
+`C:/Users/ondre/.nessie/testing/sms-prepaid-consumer`. These browser fixtures do
+not prove UOA settlement or a live Stripe/Twilio transaction.
+
+At `30f26826a`, the focused `--billing-only` browser run passed all four groups
+at 390 and 1280 px. It covered frozen number/price display, unpaid and processing
+returns, explicit paid continuation, missing billing initiation, cancellation
+surviving reload, and choosing again only after confirmed cancellation. Incoming
+funding survived reload; a lost response reused its request key and increased
+the reservation once. A typed insufficient-credit refusal preserved the entered
+amount and exposed the existing Manage credits doorway. Artifacts and
+`results.json` are in
+`C:/Users/ondre/.nessie/testing/sms-prepaid-billing-final`.
+
+At that revision, focused ESLint, all seven locale checks, the raw UI-string
+gate and Admin typecheck passed on Minis. The six composer reply-failure unit
+tests subsequently passed at `bf1f3dd10`, including the distinction between a
+verified prepaid refusal and an uncertain generic failure: only the former
+restores an editable draft with a fresh send key.
+
+The first Opus screenshot review identified hidden accepted number/price,
+confusing paid/processing headings, mobile pricing below the initial viewport,
+and unclear team funding context. The changes show the accepted number and
+monthly price before payment, use separate state headings, place prices directly
+after the number selector, and explain prepaid team funding. The consent remains
+in the scrollable form with reachable footer actions. Text prices remain visible
+because they are an explicit customer requirement; a suggestion to omit them was
+not adopted. No number-hold or guaranteed-refund wording was added without
+provider evidence. Cancellation must complete before a different number is
+selected. Final rendered review and producer financial tests remain separate
+delivery gates; the passes above do not claim those gates completed.
+
+### Integrated Admin and payment verification
+
+At `d833a9791`, after integrating the current shared Admin design, all 20 mock
+browser groups passed at 390 and 1280 px with no browser errors or provider
+requests. The immutable run evidence is
+`C:/Users/ondre/.nessie/testing/sms-prepaid-admin-integrated/results.json`.
+Admin typecheck, package-local Admin lint, all seven locale catalogues and the
+raw UI-string gate also passed on Minis.
+
+The visual review of 19 billing screenshots caught a payment recovery button
+clipped by the new shared footer layout and unclear pending-cancellation copy.
+At `2d234d78a`, the footer wraps within the dialog and all seven locales explain
+that payment or required refund confirmation must precede a replacement request.
+The four focused billing groups passed again; their durable evaluation checks
+the already-paid action's viewport bounds. Evidence is
+`C:/Users/ondre/.nessie/testing/sms-prepaid-footer-final`. Opus reviewed all eight
+changed payment screenshots and reported both blockers resolved with no new
+blockers. Optional cosmetic changes were not required; no automatic refund or
+timing guarantee was added.
+
+The actual-API paid browser at `e6fdcfa08` passed on Minis, using the real session,
+CSRF, database, routing and number adapter with synthetic billing/provider
+transports. It proved zero acquisitions before payment, one acquisition after
+explicit paid continuation, one payment resource throughout reload, and durable
+organisation-to-team assignment. Browser errors and external requests were
+empty. Evidence is `C:/Users/ondre/.nessie/testing/sms-paid-actual-sol/results.json`.
+The dedicated servers, synthetic records and authentication metadata were cleaned.
+This browser run does not prove agent financial delegation or UOA settlement;
+those have separate API and producer database tests.
+
+Consumer verification passed 45 SMS tests and 18 API tests at `486a26237`, plus
+the session-renewal API case at `8c723df0e`. API and worker typechecks passed.
+The six API line-length issues found by CI were corrected at `0bbb24d1d` and both
+API and team-admin package-local lint passed. Producer financial verification
+and final CI remain separate delivery gates.
+
+### Final prepaid financial gate — 9 October 2026
+
+UOA's integrated billing source at `a508c2851bc842581cac64a266a520834e776ede`
+passed 13 migrated PostgreSQL financial tests on Minis. These cover exact paid
+monthly admission, actual-cash verification, one-winner dispatch, duplicate
+settlement, insufficient-credit refusal without a reservation or budget hold,
+immutable accepted terms, settlement after configuration changes, per-segment
+overcharge reconciliation, inbound funding and shared-wallet contention.
+The providers and Stripe responses were synthetic throughout.
+
+The focused producer unit gate passed 38 tests and the public billing protocol
+passed 53 tests. All four UOA operator browser cases passed in Chrome at desktop
+and mobile widths, including evidence acceptance retries and existing-refund
+verification. The workspace build, API/Admin typechecks and changed-file lint
+were exercised separately. The final Nessie vendor verification confirms that
+the complete official protocol package matches that UOA source byte for byte.
+
+This verification does not enable live SMS. Production still requires private
+commercial configuration, dedicated credentials, accepted FX/route evidence and
+the independent destination-permission integration. Country pricing alone does
+not establish permission to send. Twilio's
+[Message resource](https://www.twilio.com/docs/messaging/api/message-resource)
+was rechecked for actual segment counts and delayed message-price availability;
+an absent price remains unresolved rather than being treated as free usage.

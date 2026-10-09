@@ -729,3 +729,50 @@ only the review record's explicit passes establish their execution status.
 After an isolated recovery-control change, `test:e2e:clients-sms --recovery-only`
 runs just the durable interrupted-submission and routing-resume browser cases.
 Its result is one focused group and must not be reported as the full suite.
+
+## Prepaid billing extension
+
+The request to add pricing and prepaid text costs to UOA supersedes the earlier
+deferral of payment collection. These are acceptance cases, not a report of
+passing tests. The existing Admin wizard, number details, team assignment, and
+Clients composer remain the owning screens. Credits, top-ups, subscriptions,
+settlement and final prices remain UOA-owned.
+
+| ID | Journey or failure | Required result |
+| --- | --- | --- |
+| PAY-01 | Select a mobile number and accept the displayed monthly price | Save one exact number operation and show its payment step; no provider purchase before paid proof |
+| PAY-02 | Close checkout unpaid; reload the wizard | The same operation and reusable payment page remain available; no new subscription or number request |
+| PAY-03 | Return from checkout without a confirmed payment | Explain processing or unpaid status; never show success from the return URL alone |
+| PAY-04 | Receive delayed payment confirmation | Bounded status checks followed by explicit Check status; Continue appears only after UOA confirms payment |
+| PAY-05 | Continue after payment; double-click or retry | Buy the exact accepted number at most once and attach its provider identity to that paid resource |
+| PAY-06 | Price display expires after payment | Honour the frozen accepted terms; do not request payment again or silently change the price |
+| PAY-07 | Number becomes unavailable after payment | Explain cancellation/refund recovery; never substitute another number without a new choice |
+| PAY-08 | Payment page cannot open in a native shell | Use the existing translated hosted-payment error and preserve the saved operation |
+| PAY-09 | Payment succeeds, then provider response is lost | Preserve uncertain acquisition; reconcile exact number and operation marker before another side effect |
+| PAY-10 | Provider release succeeds while billing is unavailable | Released number detail still shows cancellation recovery; no hidden continuing subscription |
+| PAY-11 | Pause sending on an owned number | Explain that the recurring number charge continues until verified release/cancellation |
+| PAY-12 | Final quote has private fields, another organisation, country, number or quote ID | Refuse it; no private cost, markup, tariff, FX or machine dispatch token reaches the browser |
+| PAY-13 | Switch organisation/team or sign out during checkout/status read | Retire the old presentation and callbacks; never apply an old response to the new selection |
+| PAY-14 | Cancel an unpaid or processing number request; reload while cancellation is pending | Preserve the saved request and show cancellation status; hide payment and new-number selection until UOA confirms the resource ended |
+| PAY-15 | A saved number request exists before billing initiation completed | Continue the same operation explicitly; do not infer absence from an arbitrary HTTP 404 or create a replacement request |
+| PRE-01 | Send a short text with available prepaid credit | Reserve before provider dispatch, settle from independently verified provider evidence |
+| PRE-02 | Send with insufficient credit | Explain that credit is needed; no provider send, no hidden overdraft |
+| PRE-03 | Send a long, Unicode, emoji or Smart Encoding message | Use the actual encoding/segment rules for reservation; explain that multiple segments are charged |
+| PRE-04 | Simultaneous SMS and AI usage share the same credit account | Combined holds cannot exceed the same available credit; no separate SMS balance |
+| PRE-05 | Retry after a timeout or lose the single-winner claim response | Recover the saved dispatch; never send or deduct twice |
+| PRE-06 | Provider price is delayed, failed delivery still has a charge, or a no-delivery-report route is priced | Hold/reconcile until verified evidence; do not assume failed means free or wait for an impossible delivery callback |
+| PRE-07 | Enable an agent's automatic replies | Disclose prepaid charging beside the existing control; use a revocable, exact team/number delegation |
+| PRE-08 | Revoke a user, change agent, reallocate number or disable automation | New automated sends lose authority; existing receipts retain their historical allocation |
+| PRE-09 | Receive SMS while incoming funding is exhausted | Keep the message and history; show funding/recovery accurately without pretending webhook rejection prevents provider cost |
+| PRE-10 | Receive a late duplicate event after reallocation | Deduplicate and settle against the captured former allocation; do not charge the new team |
+| PRE-11 | Provider price/fee evidence or currency policy is missing/stale | Explain unavailable pricing, refuse new paid dispatch and retain outstanding reconciliation |
+| PRE-12 | Set aside additional incoming credits and lose the response | Retry the same request key; reserve the addition once, preserve the input on refusal, and offer the existing billing doorway for a typed credit shortage |
+| PRE-13 | Fund incoming texts without changing the assigned agent | Add to incoming funding only; agent authorization is granted through the existing assignment control |
+| PRE-14 | An operator resolves an incoming collection issue | An explicit Check status request reconciles saved receipts and refreshes the displayed result; an ordinary GET does not collect charges |
+
+Run payment states at 390 and 1280 CSS pixels with synthetic checkout responses.
+Check all seven locales for visible wording and reachable controls. The existing
+`admin/e2e/clients-sms/payments.mjs` adds unpaid-return, reload, processing,
+explicit paid continuation and single-request assertions to the ordinary Admin
+browser suite. Financial concurrency, authority and provider settlement need
+separate producer/consumer tests; browser screenshots cannot establish them.

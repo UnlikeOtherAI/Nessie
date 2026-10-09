@@ -1,4 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
+import { isSmsCreditRefusal } from '../../../facades/sms/errors'
 
 /*
  * What a refused reply means for the person and for their draft. Each code the
@@ -31,6 +32,7 @@ export type ReplyFailure = {
   draft: 'reset' | 'failed' | 'delivery_unknown'
   /** The sentence sends the person to the channel's page to repair it. */
   channelLink: boolean
+  billingRecovery?: boolean
 }
 
 const byCode = new Map<string, ReplyFailure>([
@@ -46,6 +48,8 @@ const byCode = new Map<string, ReplyFailure>([
 ])
 
 export const classifyReplyFailure = (cause: unknown): ReplyFailure => {
+  if (isSmsCreditRefusal(cause)) return { message: 'replyError', draft: 'reset',
+    channelLink: false, billingRecovery: true }
   if (!(cause instanceof ApiClientError)) {
     return { message: 'deliveryUnknown', draft: 'delivery_unknown', channelLink: false }
   }

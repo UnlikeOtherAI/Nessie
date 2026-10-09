@@ -162,12 +162,20 @@ Final sample quotes vary by country: GB 5.50/month and 0.046/domestic outbound
 segment, CZ 8.50 and 0.069, DE 7.50 and 0.092, all EUR. These are illustrative
 customer prices, not authenticated Twilio prices. The mock returns only these
 final quotes and does not retrieve or calculate provider costs.
-This UI change contains only the notice and sample quote; tariff administration
-and collection of recurring payments are deferred. The production handoff must
-preserve the agreed formula in UOA and explicitly convert non-EUR provider costs
-using UOA's verified currency policy before adding the EUR 3. Missing
+The subsequent prepaid-billing request brings tariff administration and recurring
+payment collection into scope in UOA. The integration must preserve the agreed
+formula in UOA and use its dated, accepted currency policy for the fixed EUR
+component and any conversion of provider costs. Missing
 FX data cannot silently become a 1:1 conversion. Taxes, rounding and settlement
 policy must remain explicit; no refund or proration terms have been agreed.
+
+Number acquisition waits for UOA's verified payment of the exact monthly number
+resource. Display quote expiry does not invalidate already paid terms. Browser
+return, an open checkout, and a refreshed balance do not prove payment. An
+unavailable paid number enters cancellation/refund recovery rather than silently
+switching to another number. SMS uses UOA's existing prepaid credit account;
+Nessie retains only operational references, never a balance or tariff copy.
+Incoming messages remain readable even if charging or funding needs recovery.
 
 Twilio's authenticated `GET /v1/PhoneNumbers/Countries/{Country}` on
 `pricing.twilio.com` returns account-specific monthly prices by number type.

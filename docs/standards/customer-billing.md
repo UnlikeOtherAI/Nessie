@@ -25,9 +25,9 @@ file is the rule**.
   linked UOA user/org/team, rejects local team drift, and lets UOA
   independently recheck billing-manager membership. The public
   protocol is consumed from the MIT-licensed
-  `@unlikeotherai/billing-statement-protocol` 5.1.0 package, vendored
+  `@unlikeotherai/billing-statement-protocol` 5.2.0 package, vendored
   byte-for-byte from UOA commit
-  `a598ecc8cc0dfb7d89ab71b52e443e578e63bde0` and protected by a root SHA-256
+  `a508c2851bc842581cac64a266a520834e776ede` and protected by a root SHA-256
   verification gate. Vendored conformance tests retain upstream formatting and
   intentional rest omissions; local lint keeps their remaining correctness checks.
   API validation uses its exported JSON Schemas and the

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
 import { Section } from '../../shared/PageBody'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { RecipientBar } from '../../shared/RecipientBar'
 import { SettingsPanel, type SettingsTabHostProps } from '../../shared/SettingsPanel'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
@@ -12,6 +13,7 @@ import { useAgents } from '../../../facades/agents/hooks'
 import { useSmsAction, useSmsDirectory, useSmsAgentCandidates } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
+import { TeamNumberPrepaid } from './TeamNumberPrepaid'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -56,15 +58,16 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
       recipients={agentId ? [{ kind: 'agent', id: agentId }] : []}
       onChange={(recipients) => setAgentId(recipients.at(-1)?.id ?? null)} label={t('responsibleAgent')}
       placeholder={t('chooseAgent')} autoFocus={false} closeAfterSelection disabled={!number.canManage} />}</SmsQuery>}</SmsQuery>
-    <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={automaticReplies}
-      disabled={!agentId || !number.canManage} onChange={(event) => setAutomaticReplies(event.target.checked)} />
-      {t('automaticReplies')}</label>
-    <p className="text-sm text-[color:var(--tx2)]">{t('automaticRepliesExplanation')}</p>
+    <SwitchRow checked={automaticReplies} disabled={!agentId || !number.canManage}
+      onChange={setAutomaticReplies} label={t('automaticReplies')} description={t('automaticRepliesExplanation')} />
+    <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
+    {agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
-        body: { agentId, mode: agentId && automaticReplies ? 'auto' : 'on_request', revision: number.revision } })}>
+        body: { agentId, mode: agentId && automaticReplies ? 'auto' : 'on_request', revision: number.revision,
+          prepaidConsent: Boolean(agentId) } })}>
       {t('saveAssignment')}
     </button></div>
   </Section>
@@ -83,8 +86,9 @@ export const SelectedTeamNumber = ({ teamId, numberId }: { teamId: string; numbe
     </Section>
     {number.canManage ? <AgentAssignment key={number.id} number={number} />
       : <Section title={t('responsibleAgent')}><p>{number.agentName ?? t('unassigned')}</p>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" disabled
-          checked={number.automaticReplies} />{t('automaticReplies')}</label>
+        <SwitchRow checked={number.automaticReplies} disabled onChange={() => undefined}
+          label={t('automaticReplies')} />
       </Section>}
+    {number.canManage && number.teamId && <TeamNumberPrepaid key={number.id + '-prepaid'} number={number} />}
   </>}</SmsQuery>
 }

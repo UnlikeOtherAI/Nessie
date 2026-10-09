@@ -265,8 +265,8 @@
   "applicationSubmitted": "Richiesta inviata",
   "individualNumberCharge": "Ogni numero di telefono viene addebitato separatamente ogni mese. Gli SMS comportano costi aggiuntivi.",
   "monthlyFinalPrice": "{{currency}} {{price}} per numero / mese.",
-  "messageFinalPrice": "{{country}} · {{direction}}: {{currency}} {{price}} / segmento SMS.",
-  "regionalMessageRates": "Le tariffe SMS dipendono dalla destinazione, dall’operatore e dalla direzione. I messaggi lunghi possono usare più segmenti.",
+  "messageFinalPrice": "{{country}} · {{direction}}: fino a {{currency}} {{price}} / segmento SMS.",
+  "regionalMessageRates": "Le tariffe SMS dipendono dalla destinazione, dall’operatore e dalla direzione. Il costo effettivo può essere inferiore. I messaggi lunghi possono usare più segmenti.",
   "quoteValidUntil": "Prezzo valido fino al {{time}}.",
   "quoteExpired": "Questo prezzo è scaduto. Aggiorna i prezzi e conferma quello nuovo prima di aggiungere il numero.",
   "pricingUnavailable": "I prezzi sono temporaneamente non disponibili. Seleziona Aggiorna prezzi per riprovare. È possibile aggiungere un numero solo quando viene mostrato il prezzo finale.",
@@ -307,5 +307,57 @@
     "none": "Nessun indirizzo richiesto.",
     "local": "È richiesto un indirizzo nel paese del numero.",
     "foreign": "È richiesto un indirizzo fuori dal paese del numero."
+  },
+  "prepaidMessages": "Gli SMS usano i crediti prepagati del team assegnato. Aggiungi credito prima di inviare messaggi. I testi lunghi possono contenere più segmenti SMS a pagamento.",
+  "payment": {
+    "title": "Paga questo numero",
+    "next": "Vai al pagamento",
+    "pay": "Apri il pagamento sicuro",
+    "continue": "Completa l’aggiunta del numero",
+    "acquired": "Il numero è stato aggiunto. Ora puoi assegnarlo a un team.",
+    "states": {
+      "payment_required": "Paga il costo mensile per aggiungere questo numero. La pagina di pagamento sicura mostra l’importo finale prima della conferma.",
+      "payment_pending": "Il pagamento è in elaborazione. Controlla di nuovo tra poco; non occorre un altro pagamento.",
+      "paid": "Pagamento confermato. Continua per aggiungere il numero scelto.",
+      "active": "Il pagamento mensile è attivo. La configurazione del numero è in fase di conferma.",
+      "ending": "L’annullamento è in corso. Eventuali pagamenti o rimborsi necessari sono ancora in fase di verifica.",
+      "ended": "Il pagamento mensile è terminato.",
+      "recovery_required": "Questo numero richiede assistenza per la fatturazione. Controlla lo stato prima di pagare di nuovo.",
+      "refund_required": "Non è stato possibile aggiungere il numero scelto. L’annullamento o il rimborso deve essere confermato prima di riprovare.",
+      "unavailable": "Lo stato del pagamento non è disponibile. Controlla di nuovo prima di continuare."
+    },
+    "paidTitle": "Pagamento ricevuto",
+    "pendingTitle": "Conferma del pagamento",
+    "completeTitle": "Numero aggiunto",
+    "alreadyPaid": "Ho già pagato",
+    "teamAfterPurchase": "Dopo aver aggiunto il numero, sceglierai il team che paga i messaggi. I messaggi usano i crediti prepagati di quel team.",
+    "cancel": "Annulla richiesta del numero",
+    "cancelConfirm": "Annullare questa richiesta del numero? Potrai scegliere un altro numero dopo la conferma dell’annullamento e di eventuali rimborsi necessari.",
+    "cancelledTitle": "Richiesta del numero annullata",
+    "cancellingTitle": "Annullamento della richiesta",
+    "cancelExplanation": "L’annullamento interrompe l’aggiunta di questo numero. Eventuali pagamenti o rimborsi necessari devono essere confermati prima di scegliere un altro numero."
+  },
+  "prepaid": {
+    "agentConsent": "Salvando, autorizzi questo agente a usare i crediti prepagati del team per i messaggi in uscita da questo numero.",
+    "title": "Messaggi prepagati",
+    "explanation": "I messaggi sono pagati con i crediti prepagati di {{team}}. Per inviare serve credito disponibile sufficiente.",
+    "reserved": "Crediti riservati: {{credits}}",
+    "additionalCredits": "Crediti aggiuntivi per i messaggi in entrata",
+    "reserveHelp": "Riserva crediti esistenti del team per i messaggi in entrata su questo numero.",
+    "reserve": "Riserva crediti",
+    "saved": "I crediti sono stati riservati.",
+    "agentActive": "L’agente responsabile è autorizzato a usare crediti prepagati per i messaggi in uscita.",
+    "agentUnavailable": "Salva l’assegnazione dell’agente per autorizzare gli addebiti dei messaggi in uscita.",
+    "incoming": {
+      "active": "I messaggi in entrata usano i crediti riservati per questo numero.",
+      "retired": "Il finanziamento dei messaggi in entrata per questa assegnazione è terminato.",
+      "reconciliation": "Gli addebiti in entrata sono in verifica. I crediti restano riservati fino alla conferma.",
+      "unavailable": "Il finanziamento dei messaggi in entrata non è stato confermato. Controlla lo stato prima di riservare altri crediti."
+    },
+    "insufficient": "Non ci sono abbastanza crediti prepagati disponibili per riservare questo importo.",
+    "recovery": {
+      "pending": "Gli addebiti dei messaggi in entrata sono in verifica. I messaggi ricevuti restano disponibili.",
+      "uncollected": "Alcuni addebiti dei messaggi in entrata richiedono una verifica della fatturazione. I messaggi ricevuti restano disponibili."
+    }
   }
 }
