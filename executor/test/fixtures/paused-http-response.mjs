@@ -4,8 +4,6 @@ import { createServer } from 'node:net'
 import { createRequire } from 'node:module'
 import { setTimeout } from 'node:timers/promises'
 
-import { localOpenAiFetch } from '../../src/openai-local-observed.ts'
-
 // Resolve the runtime's own dependency, which powers its pinned public agents.
 const requireRuntime = createRequire(new URL('../../../packages/runtime/package.json', import.meta.url))
 const { Agent, request } = requireRuntime('undici')
@@ -29,7 +27,7 @@ const agent = new Agent()
 try {
   const url = `http://127.0.0.1:${server.address().port}/`
   const response = transport === 'local'
-    ? await localOpenAiFetch(url, { signal: AbortSignal.timeout(5000) })
+    ? await (await import('../../src/openai-local-observed.ts')).localOpenAiFetch(url, { signal: AbortSignal.timeout(5000) })
     : await request(url, { dispatcher: agent, signal: AbortSignal.timeout(5000) })
   if (transport === 'runtime') response.body.on('error', () => {})
   const consume = () => transport === 'local' ? response.text() : response.body.text()
