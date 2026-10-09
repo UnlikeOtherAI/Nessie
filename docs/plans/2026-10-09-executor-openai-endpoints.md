@@ -1,0 +1,87 @@
+# Executor OpenAI-compatible inference endpoints
+
+## Outcome and owning surfaces
+
+An owner can select an installed Strata, llama.cpp, LM Studio, vLLM or other
+OpenAI Chat Completions server on the paired executor computer as an agent's
+main inference model. The hosted worker retains context construction, tool
+authorization, disclosure, consent, cancellation, shared physical admissions
+and receipt replay. It never opens a TCP connection to the computer, receives
+the endpoint URL or obtains the model API credential.
+
+The existing signed executor host polls Nessie's authenticated daemon API and
+returns its signed response frames. This is an application inference proxy,
+with one fixed model-list and chat-completions transport, not a general HTTP
+or SSH proxy. No inbound internet listener is required.
+
+The existing agent Settings → Model and limits picker owns model selection.
+The executor's computer detail and the shared local host status show availability
+and repair. The local CLI owns endpoint configuration because only the computer
+owner may choose a URL or credential. The hosted browser cannot configure it.
+
+## Identity and trust
+
+An OpenAI-compatible model list generally reports model IDs, not weight hashes
+or trustworthy cloud/local routing evidence. Its endpoint therefore requires
+the owner's explicit local-service confirmation, immutable model revision and
+declared context/tools/thinking capabilities. The owner is responsible for
+using an actual local inference server, not a loopback cloud relay.
+
+The published identitySource is owner_configuration. Its manifestDigest is
+SHA256 of the canonical protocol/base URL/model revision/capabilities/context
+configuration. It is a consent pin over the owner's manifest, not a weight
+hash or cryptographic proof of locality. Credentials are excluded. Changes
+to endpoint, revision, model or capabilities require new model consent.
+Changing weights behind an unchanged model ID requires the owner to update
+revision. It cannot be detected generically through the OpenAI API.
+
+Endpoint configuration is owner-only, atomic and outside repositories. Requests
+accept literal IPv4/IPv6 loopback, with localhost canonicalized without DNS.
+They refuse userinfo, query/fragment URLs, unsafe path segments and redirects.
+No arbitrary request path, URL, header or credential is accepted from an agent
+or the Nessie server. No failed generation falls back to another provider.
+
+## Local setup
+
+On the executor computer, feed this JSON on stdin to the installed CLI:
+
+```json
+{
+  "baseUrl": "http://localhost:8080/v1",
+  "localServiceConfirmed": true,
+  "models": [{
+    "id": "qwen3.8-flash-next-gsq-rco-iq3_s",
+    "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09-IQ3_S",
+    "contextLength": 262144,
+    "tools": true,
+    "thinking": true
+  }]
+}
+```
+
+```text
+nessie-executor local-inference endpoint configure --state-dir <paired-executor-directory> --config-stdin
+nessie-executor local-inference endpoint status --state-dir <paired-executor-directory>
+nessie-executor local-inference endpoint remove --state-dir <paired-executor-directory>
+```
+
+An optional apiKey is accepted only inside that private stdin document; never
+put credentials on a command line. Restart the selected executor connection
+after changing backend configuration. This replaces Ollama for that paired
+host; it does not stop or alter Ollama or the inference server.
+
+After its fresh heartbeat, select the local model in the existing agent picker,
+complete exact machine consent, then Save. The inference.localAgents.enabled
+setting and owner-host restriction still apply. An online executor with an
+offline model API cannot authorize a generation.
+
+The endpoint may support 256K but the existing Nessie local-attempt contract
+still admits at most 8192 input-context tokens. This change does not claim
+256K agent runs; increasing that product limit needs its own context-budget
+and disclosure verification.
+
+## Verification and remaining work
+
+Verification evidence is recorded after execution. Main-model inference takes
+priority. Callable local-model consultation remains part of the requested
+scope and must use the same transport and shared resource controls.

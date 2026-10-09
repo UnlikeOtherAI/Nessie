@@ -116,6 +116,8 @@ export const ObservedLocalModelSchema = z.object({
   // `thinking` is Ollama's own advertised capability, read from `/api/show`;
   // it is the only per-model reasoning discovery any provider offers.
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
+  /** Owner-authored endpoint manifest; absent identifies an observed Ollama weights manifest. */
+  identitySource: z.literal('owner_configuration').optional(),
   manifestDigest: z.string().regex(/^[a-f0-9]{64}$/),
   name: NonEmptyStringSchema.max(200),
   numCtxCap: z.number().int().positive().max(1_000_000).nullable(),
