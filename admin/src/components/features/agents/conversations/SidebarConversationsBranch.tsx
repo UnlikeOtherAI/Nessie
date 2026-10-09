@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
 
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { communicationHistoryPath } from '../../../../facades/agents/communications'
 import { useStartAgentConversation } from '../../../../facades/agents/hooks'
 import { parseThreadIdFromPath } from '../../../../lib/channel-route'
 import type {
@@ -156,15 +155,6 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       text: t('list.loadFailed'),
       tone: 'error' as const,
     }] : []),
-    {
-      id: 'other-conversations',
-      kind: 'row',
-      label: t('sidebar.otherConversations'),
-      onSelect: () => void navigate(communicationHistoryPath(agentId)),
-      prewarm: communicationHistoryPath(agentId),
-      testId: 'agent-other-conversations',
-      tone: 'quiet',
-    },
     ...list.others.map(row),
     ...(list.tickets.length > 0 ? [{
       children: { items: list.tickets.map(row), status: 'ready' as const },
