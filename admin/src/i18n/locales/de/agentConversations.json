@@ -36,8 +36,7 @@
     "collapse": "Unterhaltungen mit {{name}} einklappen",
     "expand": "Unterhaltungen mit {{name}} ausklappen",
     "newWith": "Neue Unterhaltung mit {{name}}",
-    "loadMoreWith": "Weitere Unterhaltungen mit {{name}} laden",
-    "otherConversations": "Weitere Unterhaltungen"
+    "loadMoreWith": "Weitere Unterhaltungen mit {{name}} laden"
   },
   "room": {
     "personalAssistant": "Persönlicher Assistent",
