@@ -10,6 +10,7 @@ import { exchangeExternalAuthCode } from '../src/services/external-auth.js'
 // following); stub DNS at that seam so tests stay hermetic while the pinned
 // transport itself still runs.
 const safeFetchTestOptions: SafeFetchOptions = {
+  fetchImpl: (input, init) => globalThis.fetch(input, init as RequestInit),
   resolveHost: async () => ['93.184.216.34'],
 }
 

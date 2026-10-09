@@ -1,3 +1,5 @@
+import { mirrorGlobalFetchForPinnedRequests } from '../../runtime/test/pinned-fetch-fixture.js'
+
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
@@ -42,6 +44,8 @@ import {
  * Authorization/token URLs keep their hostnames — those checks take
  * `publicResolver`.
  */
+
+mirrorGlobalFetchForPinnedRequests()
 
 const ORG_A = '00000000-0000-4000-8000-00000000000a'
 const USER_A = '00000000-0000-4000-8000-00000000000c'
