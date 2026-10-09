@@ -11,6 +11,7 @@ import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
 import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
+import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
 import { isMetaProvider } from './provider-names'
 import { classifyReplyFailure, type ReplyFailure } from './reply-failure'
@@ -31,7 +32,7 @@ import {
 } from './reply-draft-state'
 
 type ComposerMode = 'reply' | 'note'
-type ComposerError = { message: string; endpointId: string | null }
+type ComposerError = { message: string; endpointId: string | null; billingRecovery?: boolean }
 
 /** The window line counts down without a request: re-read the clock every 30 seconds. */
 const WINDOW_TICK_MS = 30_000
@@ -132,6 +133,7 @@ export const CommsConversationComposer = ({
   const fail = (failure: ReplyFailure) => setError({
     message: t(`reader.${failure.message}`),
     endpointId: failure.channelLink ? displayStream?.endpointId ?? null : null,
+    billingRecovery: failure.billingRecovery,
   })
   const savedReplies = activeMode === 'reply' && selectedEndpoint ? selectedEndpoint.teamId : ''
   const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
@@ -396,7 +398,7 @@ export const CommsConversationComposer = ({
           )}
         </div>
       ) : null}
-      {error ? (
+      {error?.billingRecovery ? <BillingRecoveryNotice /> : error ? (
         <p role="alert" className="comms-compose-status text-[color:var(--danger-text)]">
           {error.message}
           {error.endpointId ? (

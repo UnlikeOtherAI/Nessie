@@ -2,7 +2,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { normalizeArtifactLineEndings, serializeArtifact } from './artifact-text.mjs';
+
 import {
+  billingSmsProtocolV1JsonSchema,
+  billingSmsV1OpenApiDocument,
   billingCreditBudgetV1ConformanceFixture,
   billingCreditBudgetV1JsonSchema,
   billingCreditBudgetV1OpenApiDocument,
@@ -38,6 +42,8 @@ import {
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const artifacts = new Map([
+  [resolve(packageRoot, 'schema/billing-sms-v1.json'), billingSmsProtocolV1JsonSchema],
+  [resolve(packageRoot, 'openapi/billing-sms-v1.openapi.json'), billingSmsV1OpenApiDocument],
   [resolve(packageRoot, 'schema/billing-credit-funding-request-v1.json'), billingCreditFundingRequestV1JsonSchema],
   [resolve(packageRoot, 'schema/billing-credit-purchase-status-v1.json'), billingCreditPurchaseStatusV1JsonSchema],
   [resolve(packageRoot, 'schema/billing-customer-invoices-v1.json'), billingCustomerInvoicesProtocolV1JsonSchema],
@@ -113,14 +119,14 @@ if (mode !== '--write' && mode !== '--check') {
 }
 
 for (const [path, value] of artifacts) {
-  const expected = `${JSON.stringify(value, null, 2)}\n`;
+  const expected = serializeArtifact(value);
   if (mode === '--write') {
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, expected, 'utf8');
     continue;
   }
   const actual = await readFile(path, 'utf8').catch(() => '');
-  if (actual !== expected) {
+  if (normalizeArtifactLineEndings(actual) !== expected) {
     throw new Error(
       `${path} has drifted from the TypeScript source. Run pnpm --filter @unlikeotherai/billing-statement-protocol generate.`,
     );

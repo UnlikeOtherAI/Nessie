@@ -12,6 +12,7 @@ import {
   BILLING_LOCALE_HEADER,
   BILLING_PRESENTATION_HEADER,
   BILLING_PRESENTATION_VERSION,
+  BILLING_SMS_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
 import {
@@ -116,7 +117,8 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_RESPONSE_INVALID'
       | 'UOA_BILLING_SSO_REQUIRED'
       | 'UOA_BILLING_UNCONFIGURED'
-      | 'UOA_BILLING_UPSTREAM_REJECTED',
+      | 'UOA_BILLING_UPSTREAM_REJECTED'
+      | 'BILLING_SMS_INSUFFICIENT_CREDITS',
     message: string,
     public readonly statusCode: number,
   ) {
@@ -286,6 +288,21 @@ const requestBilling = async (
   // Validate the path first: the assertion's audience is exactly the
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
+  let appKey = settings.appKey
+  if (path.startsWith('/billing/v1/sms/')) {
+    const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
+      BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
+    const lifecycle = [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
+      BILLING_SMS_PATHS.grant].includes(path as never)
+    if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
+      'This SMS action requires its dedicated machine authority.', 502)
+    const name = entitlement ? 'UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE' : 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE'
+    const key = envValue(deps.env ?? process.env, name)
+    if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this SMS action.`, 503)
+    }
+    appKey = key
+  }
   if (query) url.search = new URLSearchParams(query).toString()
   const nowSeconds = deps.now?.() ?? Math.floor(Date.now() / 1000)
   const actor = signBillingActor(
@@ -307,7 +324,7 @@ const requestBilling = async (
           'Cache-Control': 'no-store',
           'Content-Type': 'application/json',
           'X-UOA-Actor': actor,
-          'X-UOA-App-Key': settings.appKey,
+          'X-UOA-App-Key': appKey,
           ...(deps.presentationLocale ? {
             [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
             [BILLING_LOCALE_HEADER]: deps.presentationLocale,
@@ -333,6 +350,16 @@ const requestBilling = async (
     )
   }
   if (!response.ok) {
+    if (response.status === 402 && path.startsWith('/billing/v1/sms/')) {
+      const value = await readJson(response) as Record<string, unknown> | null
+      if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 3
+        && value.code === 'BILLING_SMS_INSUFFICIENT_CREDITS'
+        && value.reason === 'insufficient_prepaid_credits' && value.can_dispatch === false) {
+        throw new UoaBillingError('BILLING_SMS_INSUFFICIENT_CREDITS',
+          'There are not enough prepaid credits for this SMS operation.', 402)
+      }
+      return invalidUoaBillingResponse('an invalid SMS prepaid refusal')
+    }
     const reauthRequired = response.status === 401
     const forbidden = response.status === 403
     const relayedStatus = [400, 404, 409, 410, 422, 503].includes(

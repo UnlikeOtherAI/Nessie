@@ -84,15 +84,27 @@ customer money from provider cost. A final quote needs a verified UOA contract;
 an absent contract is an explicit integration dependency, never a local fallback
 or an invented endpoint. Currency conversion must use UOA's established policy.
 
-For now the UI contains the individual-monthly-charge notice and sample final
-quotes in the isolated review harness; production displays final quotes only
-when its authority is configured. The user deferred tariff administration and payment collection; do not
-invent a new subscription/billing workflow. Implement verified provider price
-retrieval and the agreed internal final-quote calculation as part of the real
-adapter, with the final calculation owned by UOA, preserving decimal precision
-and quote changes requiring confirmation. The current recurring-add-on protocol
-does not by itself establish a country-specific SMS quote contract; verify the
-upstream capability before using it. Do not modify the vendored protocol locally.
+The 8 October request to add pricing and prepaid text costs to UOA supersedes
+the earlier payment-collection deferral. Each number has its own UOA monthly
+subscription, tied to the exact accepted number operation. Only verified paid
+status permits acquisition; returning from checkout is not payment proof.
+Uncertain purchase and cancellation outcomes retain the same operation for
+recovery. Cancellation must finish before another number can be selected.
+
+Texts use the existing UOA prepaid team wallet. Outgoing dispatch reserves its
+maximum before sending and settles against verified provider cost; incoming
+funding sets aside existing team credits and does not itself authorize an agent.
+The agent assignment provides that separate consent. Insufficient credit blocks
+outgoing dispatch, while incoming messages remain available with unresolved
+charges recorded honestly. Customer quotes preserve decimal precision and show
+only final prices, with changed quotes requiring confirmation. The official UOA
+SMS protocol is vendored byte-for-byte from its producer; no local alternative
+pricing or payment authority is permitted. Mock data stays in the review harness.
+
+Deployment alone does not enable paid traffic. UOA needs its provider/payment
+credentials, accepted currency and route-fee evidence, and dedicated product
+keys. Nessie's verified destination-permission boundary is still a separate
+live-enablement prerequisite; a price quote never proves permission to send.
 
 A generic mobile-number QR/hosted identity API is not verified. The current QR is
 explicitly a mock. Offer a live handoff only when the provider adapter can return

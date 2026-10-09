@@ -49,6 +49,10 @@ test('failure callback before delayed HTTP sent response stays failed and leaves
       expectedSendFenceRevision: conversation.sendFenceRevision, idempotencyKey: key, body: 'Ti aiuto subito.',
       author: { kind: 'person', userId: user.id }, authorize: async () => true }, {
       provider: f.deps.provider, publicStatusUrl: f.deps.publicStatusUrl, authorizeDestination: async () => true,
+      prepaid: { reserve: async () => {}, claim: async (binding) => ({ dispatch_id: binding.dispatchId,
+        state: 'dispatching', dispatch_token: 'test-fence', message_sid: null }),
+      receipt: async (binding, sid) => ({ dispatch_id: binding.dispatchId,
+        state: 'settled', dispatch_token: null, message_sid: sid }), release: async () => {} },
     })
     await requested.promise
     const failed = await captureSmsReceipt(f.prisma, { kind: 'delivery', accountSid: f.number.accountSid, sendKey: key,

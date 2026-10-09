@@ -6,6 +6,7 @@ import { createSmsActor } from '../services/comms/sms-authority.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 
 export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime | null) => ({
   deps, sms,
@@ -15,6 +16,7 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     if (!context || !deps.requireUserActor(context, reply)) return null
     if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody })) return null
     const actor = await createSmsActor(deps, context)
+    if (sms?.billingForActor) actor.billing = () => sms.billingForActor!(context)
     const access = await actor.authorizeAdministration()
     if (access === 'allowed') return actor
     sendApiError(reply, access === 'unavailable' ? 503 : 403, 'SMS_ADMIN_UNAVAILABLE',
@@ -25,6 +27,7 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     if (!sms) return sendApiError(reply, 503, 'SMS_NOT_CONFIGURED', 'SMS provider is not configured')
     try { return createApiResponse(await run(sms)) } catch (error) {
       if (error instanceof SmsDomainError) return sendApiError(reply, error.status, error.code, error.message)
+      if (error instanceof UoaBillingError) return sendApiError(reply, error.statusCode, error.code, error.message)
       return sendApiError(reply, 503, 'SMS_OPERATION_UNAVAILABLE', 'Phone number operation unavailable')
     }
   },
