@@ -226,7 +226,8 @@ const cachedPinnedAgent = (addresses: string[]): Agent => {
   return agent
 }
 
-type DispatcherRequestInit = RequestInit & { dispatcher?: Dispatcher }
+// Node's ambient fetch types name its older dispatcher; use the pinned transport's type here.
+type DispatcherRequestInit = Omit<RequestInit, 'dispatcher'> & { dispatcher?: Dispatcher }
 
 // The transport safeFetch dials through, already carrying the pinned dispatcher.
 // Overridable for the same reason resolveHost is: so the redirect contract can
