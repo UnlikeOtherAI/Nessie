@@ -3,13 +3,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import { initializeLocalization } from '../../src/i18n/i18n'
 
 import { ChannelHeader } from '../../src/components/features/channels/ChannelHeader'
 import { SidebarMenu, nothingFolds } from '../../src/components/shared/sidebar-menu'
 import { channelsMenuRows } from '../../src/layouts/admin-shell/channels-menu/rows'
-import type { ChannelsMenuInput } from '../../src/layouts/admin-shell/channels-menu/input'
+import { useFixtureMenuInput } from './fixture-menu'
 import type { AgentRecord } from '../../src/lib/api-client'
 import { AgentAvailability } from '../../src/components/features/agents/AgentAvailability'
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
@@ -191,11 +190,7 @@ const localAgent = {
 } as AgentRecord
 
 const AvailabilitySurfaces = () => {
-  const { t } = useTranslation('agents')
-  const rows = channelsMenuRows({
-    currentChannelId: 'local-chat', navigationStyle: 'classic', picture: 20, token: null,
-    t: { agents: t }, unreadCountByChannelId: new Map(), onNavigateChannel: () => undefined,
-  } as ChannelsMenuInput)
+  const rows = channelsMenuRows(useFixtureMenuInput())
   const row = rows.agentDmRow({
     id: localAgent.id, agentId: localAgent.id, dmChannelId: 'local-chat', label: 'Maxis',
     localInference: localAgent,
@@ -216,7 +211,8 @@ const AvailabilitySurfaces = () => {
     /></div>
     <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable'] as const)
       .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
-        onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>Set model {mode}</button>)}</div>
+        onClick={() => { availabilityMode = mode; void queryClient.invalidateQueries() }}>
+        Set model {mode}</button>)}</div>
   </section>
 }
 
