@@ -1,5 +1,4 @@
-import { mirrorGlobalFetchForPinnedRequests } from '../../../packages/runtime/test/pinned-fetch-fixture.js'
-
+import { createRequire } from 'node:module'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
@@ -58,6 +57,8 @@ test('direct and personal routes use their own native capacity, without a Ledger
 
 
 test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
+  const pinnedHttp = createRequire(new URL('../../../packages/runtime/package.json', import.meta.url))('undici') as { fetch: typeof globalThis.fetch }
+  t.mock.method(pinnedHttp, 'fetch', (input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init))
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   let lookups = 0
@@ -82,4 +83,3 @@ test('native Kimi metadata is discovered once per call and never shared across c
   assert.throws(() => createStageInferenceService({ ...native, baseUrl: 'https://other.example' }, admitted), /does not match/)
 })
 
-mirrorGlobalFetchForPinnedRequests()

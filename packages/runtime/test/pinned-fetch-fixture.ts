@@ -6,7 +6,7 @@ export const mirrorGlobalFetchForPinnedRequests = (): void => {
   const originalGlobalFetch = globalThis.fetch
   let restore: (() => void) | undefined
   before(() => {
-    const fixture = mock.method(undici, 'fetch', async (input, init) => {
+    const fixture = mock.method(undici, 'fetch', async (input: Parameters<typeof undici.fetch>[0], init?: Parameters<typeof undici.fetch>[1]) => {
       if (globalThis.fetch === originalGlobalFetch) {
         throw new Error('A pinned wire fixture requires an explicit scripted fetch response')
       }
