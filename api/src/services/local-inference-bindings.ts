@@ -198,7 +198,7 @@ export const prepareLocalInferenceBinding = async (
           capabilities: model.capabilities,
           reportedAt: model.reportedAt,
           ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
-          ...(model.identitySource ? { identitySource: model.identitySource } : {}),
+          ...(model.identitySource ? { identitySource: model.identitySource, modelRevision: model.modelRevision } : {}),
         },
         hostAuthorizationRevision: host.authorizationRevision,
         hostConnectionEpoch: host.connectionEpoch,

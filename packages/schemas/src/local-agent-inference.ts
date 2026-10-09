@@ -118,6 +118,7 @@ export const ObservedLocalModelSchema = z.object({
   capabilities: z.array(z.enum(['text', 'tools', 'json_schema', 'thinking'])).max(16),
   /** Owner-authored endpoint manifest; absent identifies an observed Ollama weights manifest. */
   identitySource: z.literal('owner_configuration').optional(),
+  modelRevision: NonEmptyStringSchema.max(256).optional(),
   manifestDigest: z.string().regex(/^[a-f0-9]{64}$/),
   name: NonEmptyStringSchema.max(200),
   numCtxCap: z.number().int().positive().max(1_000_000).nullable(),
@@ -126,6 +127,12 @@ export const ObservedLocalModelSchema = z.object({
   remoteModel: z.string().max(512).nullable(),
   reportedAt: TimestampSchema,
   sizeBytes: z.number().int().nonnegative().nullable(),
+}).superRefine((model, ctx) => {
+  if (model.identitySource === 'owner_configuration'
+    && (!model.modelRevision || model.numCtxCap === null || model.maxOutputTokens === undefined
+      || model.maxOutputTokens >= model.numCtxCap)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Owner-configured model needs revision, context and output limits' })
+  }
 })
 export type ObservedLocalModel = z.infer<typeof ObservedLocalModelSchema>
 

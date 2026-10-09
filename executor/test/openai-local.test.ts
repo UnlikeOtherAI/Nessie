@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { ObservedLocalModelSchema, LocalInferenceAttemptRequestSchema } from '@nessie/schemas'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { localOpenAiBaseUrl, localOpenAiManifestDigest, parseLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { createLocalOpenAiBackend, observeLocalOpenAiModels, type LocalOpenAiFetch } from '../src/openai-local-observed.js'
@@ -59,6 +60,14 @@ test('discovery publishes only configured models and marks owner-derived identit
   assert.equal(models.length, 1)
   assert.equal(models[0]?.identitySource, 'owner_configuration')
   assert.equal(models[0]?.numCtxCap, 262144)
+  assert.equal(models[0]?.maxOutputTokens, 8192)
+  assert.equal(models[0]?.modelRevision, 'weights-revision-1')
+  assert.ok(ObservedLocalModelSchema.safeParse({ ...models[0], capabilities: ['text', 'tools'],
+    reportedAt: new Date().toISOString() }).success)
+  assert.equal(ObservedLocalModelSchema.safeParse({ ...models[0], capabilities: ['text'],
+    maxOutputTokens: 262144, reportedAt: new Date().toISOString() }).success, false)
+  assert.ok(LocalInferenceAttemptRequestSchema.safeParse({ ...attempt(), numCtx: 262144 }).success)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...attempt(), numCtx: 1000001 }).success, false)
   assert.deepEqual(await observeLocalOpenAiModels(config(), async () =>
     new Response(JSON.stringify({ data: [{ id: 'other' }] }))), [])
   await assert.rejects(observeLocalOpenAiModels(config(), async () => new Response('bad')))

@@ -21,8 +21,8 @@ const textContent = (message: ProviderMessage): string | null => {
 export const messageForLocalOpenAi = (message: ProviderMessage): Record<string, unknown> => ({
   role: message.role, content: textContent(message),
   ...(message.role === 'tool' ? { tool_call_id: message.toolCallId } : {}),
-  ...(message.reasoning ? { reasoning_content: message.reasoning } : {}),
-  ...(message.toolCalls ? { tool_calls: message.toolCalls.map((call) => ({
+  ...(message.role === 'assistant' && message.reasoning ? { reasoning_content: message.reasoning } : {}),
+  ...(message.role === 'assistant' && message.toolCalls ? { tool_calls: message.toolCalls.map((call) => ({
     id: call.toolCallId, type: 'function',
     function: { name: call.toolName, arguments: JSON.stringify(call.arguments) },
   })) } : {}),
