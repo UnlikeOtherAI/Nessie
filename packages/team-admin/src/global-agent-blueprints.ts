@@ -390,10 +390,6 @@ export const CFO_BLUEPRINT: GlobalAgentBlueprint = {
   provider: null,
   model: null,
   effort: 'high',
-  runLimits: {
-    maxWallclockMs: 7_200_000, maxToolCalls: 4000, maxIterations: 2000,
-    maxTokens: 4_000_000, maxCostCents: 4000,
-  },
   home: 'per_user_dm',
   allowsSelfTriggers: false,
   avatarBackgroundColor: '#3d5a80',

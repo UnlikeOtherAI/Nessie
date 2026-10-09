@@ -399,3 +399,46 @@ runIfDatabase("admission waits for the governing scope's advisory lock", async (
     await holder.$disconnect()
   }
 })
+
+
+runIfDatabase('uncapped runs reserve the governing finite scope cap before concurrent admission', async () => {
+  const prisma = new PrismaClient()
+  const holder = new PrismaClient()
+  const f = await seed(prisma, CONTENDERS)
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  let acquired!: () => void
+  const ready = new Promise<void>(resolve => { acquired = resolve })
+  let holding: Promise<void> | undefined
+  try {
+    await prisma.budget.create({ data: { costLimitUsd: 6, tokenLimit: 100, mode: 'enforce',
+      organizationId: f.organizationId, period: 'monthly', scopeId: f.organizationId, scopeType: 'organization' } })
+    const lockName = `budget:organization:${f.organizationId}`
+    holding = holder.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${lockName}::text, 0))`
+      acquired()
+      await held
+    }, { timeout: 30_000 })
+    const holderEnded = holding.then(() => 'ended' as const, () => 'failed' as const)
+    assert.equal(await Promise.race([ready.then(() => 'acquired' as const), holderEnded]), 'acquired')
+    const admissions = Promise.all(f.runIds.map(runId => admitRunToBudget(prisma,
+      { organizationId: f.organizationId }, { estimate: {}, isHuman: false, runId })))
+    const pending = Symbol('pending')
+    assert.equal(await Promise.race([admissions.then(() => 'settled' as const),
+      new Promise<typeof pending>(resolve => setTimeout(() => resolve(pending), 1_000))]), pending)
+    release()
+    await holding
+    const results = await admissions
+    assert.equal(results.filter(result => result.decision.action === 'allow').length, 1)
+    const reservations = await prisma.budgetReservation.findMany({ where: { organizationId: f.organizationId } })
+    assert.equal(reservations.length, 1)
+    assert.equal(reservations[0]?.reservedCostUsd.toNumber(), 6)
+    assert.equal(reservations[0]?.reservedTokens, 100)
+  } finally {
+    release()
+    await holding?.catch(() => undefined)
+    await cleanup(prisma, f)
+    await prisma.$disconnect()
+    await holder.$disconnect()
+  }
+})

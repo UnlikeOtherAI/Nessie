@@ -13,10 +13,9 @@ import {
   resolveEffectiveRunBudget,
   resolveMaxDelegatesPerRun,
   RUN_BACKSTOP_DEFAULTS,
-  TICKET_WORK_RUN_CEILING,
 } from './run-budget.js'
 
-test('an agent with no explicit limits runs on the deployment backstop', () => {
+test('an agent with no configured limits has no technical execution caps', () => {
   const budget = resolveEffectiveRunBudget(null, {})
   assert.equal(budget.maxTokens, RUN_BACKSTOP_DEFAULTS.maxTokens)
   assert.equal(budget.maxToolCalls, RUN_BACKSTOP_DEFAULTS.maxToolCalls)
@@ -33,28 +32,23 @@ test('explicit run limits win per dimension; absent keys keep the backstop', () 
   assert.equal(budget.maxCostCents, RUN_BACKSTOP_DEFAULTS.maxCostCents)
 })
 
-test('a ticket.work run is clamped to the platform ceiling, whatever the agent\'s own limits say', () => {
-  const generous = { maxCostCents: 100_000, maxTokens: 9_000_000, maxWallclockMs: 36_000_000 }
-  const clamped = resolveEffectiveRunBudget(generous, {}, 'ticket.work')
-  assert.equal(clamped.maxCostCents, TICKET_WORK_RUN_CEILING.maxCostCents)
-  assert.equal(clamped.maxTokens, TICKET_WORK_RUN_CEILING.maxTokens)
-  assert.equal(clamped.maxWallclockMs, TICKET_WORK_RUN_CEILING.maxWallclockMs)
-  assert.equal(clamped.maxToolCalls, TICKET_WORK_RUN_CEILING.maxToolCalls)
-  assert.equal(clamped.maxIterations, TICKET_WORK_RUN_CEILING.maxIterations)
-  // A tighter limit of the agent's own still wins; other purposes are untouched.
-  assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, 'ticket.work').maxTokens, 10_000)
-  assert.equal(resolveEffectiveRunBudget(generous, {}, 'agent.peer_delegation').maxCostCents, 100_000)
+test('ordinary and ticket work have the same uncapped defaults and retain explicit limits', () => {
+  for (const purpose of [undefined, 'ticket.work', 'agent.peer_delegation']) {
+    const defaults = resolveEffectiveRunBudget(null, {}, purpose)
+    assert.deepEqual(JSON.parse(JSON.stringify(defaults)), { toolTimeoutMs: 75_000 })
+    assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, purpose).maxTokens, 10_000)
+  }
 })
 
-test('backstop env overrides are applied, and junk values fall back to defaults', () => {
-  const configured = resolveEffectiveRunBudget(null, {
-    NESSIE_RUN_BACKSTOP_MAX_TOKENS: '900000',
-    NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS: 'not-a-number',
-    NESSIE_RUN_BACKSTOP_MAX_ITERATIONS: '0',
-  })
-  assert.equal(configured.maxTokens, 900_000)
-  assert.equal(configured.maxToolCalls, RUN_BACKSTOP_DEFAULTS.maxToolCalls)
-  assert.equal(configured.maxIterations, RUN_BACKSTOP_DEFAULTS.maxIterations)
+test('configured deployment caps remain exact and cannot be widened by an agent', () => {
+  const env = { NESSIE_RUN_BACKSTOP_MAX_TOKENS: '900000', NESSIE_RUN_BACKSTOP_MAX_COST_CENTS: '1200' }
+  assert.equal(resolveEffectiveRunBudget(null, env).maxTokens, 900_000)
+  assert.equal(resolveEffectiveRunBudget({ maxTokens: 1_000_000 }, env).maxTokens, 900_000)
+  assert.equal(resolveEffectiveRunBudget({ maxTokens: 100 }, env).maxTokens, 100)
+  for (const raw of ['not-a-number', '0', '-1', 'Infinity', '1.5', '']) {
+    assert.throws(() => resolveEffectiveRunBudget(null, { NESSIE_RUN_BACKSTOP_MAX_TOKENS: raw }),
+      /positive finite integers/)
+  }
 })
 
 test('effort no longer feeds the run budget: identical agents resolve identically', () => {
@@ -64,10 +58,10 @@ test('effort no longer feeds the run budget: identical agents resolve identicall
   )
 })
 
-test('malformed Agent.runLimits is treated as "no explicit limits"', () => {
+test('malformed configured Agent.runLimits fails closed', () => {
   assert.equal(parseAgentRunLimits(null), null)
-  assert.equal(parseAgentRunLimits({ maxTokens: -5 }), null)
-  assert.equal(parseAgentRunLimits({ nope: 1 }), null)
+  assert.throws(() => parseAgentRunLimits({ maxTokens: -5 }), /invalid/)
+  assert.throws(() => parseAgentRunLimits({ nope: 1 }), /invalid/)
   assert.deepEqual(parseAgentRunLimits({ maxTokens: 10 }), { maxTokens: 10 })
 })
 

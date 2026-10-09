@@ -83,11 +83,13 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     provider's reasoning control; it never implies a spend cap. `none` is the
     off switch each dialect spells its own way, and whether a turn also
     carries the provider's thinking switch is the connector dialect's
-    decision, made per turn ([inference-reasoning.md](inference-reasoning.md)). Per-dimension budget = `Agent.runLimits` (Agent
-    Designer "Run limits") `??` the deployment backstop
+    decision, made per turn ([inference-reasoning.md](inference-reasoning.md)). Per-dimension technical caps are optional `Agent.runLimits` and explicit deployment limits
     (`NESSIE_RUN_BACKSTOP_MAX_{TOKENS,TOOL_CALLS,ITERATIONS,WALLCLOCK_MS,COST_CENTS}`,
-    defaults 500k / 2000 / 1000 / 45 min / 2000¢ — a safety envelope, not a
-    user budget; `worker/src/run/run-budget.ts`).
+    unset by default; the tighter explicitly configured value governs each
+    dimension (`worker/src/run/run-budget.ts`). Malformed configured values fail
+    closed. Ticket work has no additional automatic cumulative ceiling. New
+    built-in CFO agents do not receive technical run limits; stored agent limits
+    and captured root budgets remain unchanged.
   - A stop is classified `iteration_limit` / `tool_call_limit` / `time_limit` /
     `token_limit` / `cost_limit` / `repeated_tool_calls` / `org_budget_blocked`
     (`budget-stop.ts`); member-visible copy carries **no currency figures**.
@@ -399,8 +401,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   not `evaluateBudget`: for an `enforce`/`degrade` budget with a limit it takes
   `pg_advisory_xact_lock` on the governing scope, reads recorded spend **plus
   the ceilings of runs already admitted and not yet settled**
-  (`budget_reservations`, written from the run's `Agent.runLimits` ?? backstop
-  envelope), and reserves inside one transaction. The guarantee is that
+  (`budget_reservations`, written from the tighter configured agent/deployment
+  envelope or the governing policy's finite dimension), and reserves inside one transaction. The guarantee is that
   admissions for one scope are serialised and a run that has recorded nothing
   yet is counted at its **full ceiling**, so two runs that fit one at a time but
   not together can never both be admitted, however many replicas are admitting.
@@ -777,7 +779,7 @@ A live executor drain can return its lease before a provider response settles.
 The retained root reservation prevents a successor from dispatching while that
 response still owns the capacity. Only its authoritative usage settlement makes
 that capacity reusable; a process kill or lost receipt never becomes zero usage.
-Pause/Continue fixtures must carry the same finite root admission and observed
+Pause/Continue fixtures must carry the same admitted technical state and observed
 usage as a real worker, and a legacy checkpoint without that allowance fails closed.
 Crash-takeover fixtures also hold the outstanding provider receipt explicitly:
 the first takeover receives the existing delayed queue retry without dispatch,
@@ -835,3 +837,33 @@ usage and cannot mask the original refusal. Chat exposes only the safe reason
 that the next model request cannot fit the remaining allowance, never root IDs,
 internal counts or a claim about monetary cost. Context compaction remains a
 paid utility request admitted against the same root; it is not a budget reset.
+
+## Optional technical execution caps
+
+New ordinary, Goal and ticket-work roots keep durable reservations and usage
+accounting with omitted technical limit dimensions. No large numeric sentinel,
+`Infinity` or `null` represents an uncapped dimension. Partial explicit caps
+constrain only their dimensions. Goal activation keeps the original root age,
+all reservations and the tighter of existing/supplied limits; neither a new
+physical continuation nor an omitted goal field replenishes captured capacity.
+Existing captured finite roots are not rewritten based on their numeric values.
+
+Unbounded inference output/time envelopes are recorded explicitly on their
+reservation. Verified actual usage remains counted; missing authoritative usage
+still retains unknown liability and blocks dispatch. A finite caller/provider
+output envelope or configured root cap remains finite and overruns retain their
+liability. Omitted root time caps do not install an abort deadline; transport,
+network, tool timeouts, finite classifiers and disposable delegate/history
+lookup envelopes remain in place. Provider-required output bounds still come
+from verified provider metadata. Cancellation, pause and authority are unchanged.
+
+UOA credits and configured organization/team/project budgets remain independent.
+An uncapped run holds the governing scope policy's full finite cost/token cap
+for an unspecified estimate dimension under the existing advisory admission
+lock. It does not reserve zero against that policy. First recorded usage releases
+the estimate as before; the policy remains a soft recorded-spend gate with the
+same human/degrade rules, not a new hard per-run ceiling or an exact spend promise.
+
+The JSON schema change applies to new accounting states. Older workers cannot
+interpret omitted dimensions/unbounded reservation flags and fail closed;
+promotion must use the updated worker before admitting new uncapped work.

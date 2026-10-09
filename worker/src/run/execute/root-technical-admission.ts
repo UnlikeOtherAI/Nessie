@@ -24,7 +24,6 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
   ])
   if (ledger || physicalTools || checkpoint) throw new ContextDurabilityError('Prior root work cannot be admitted as zero usage')
   const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
-  if (!budget.maxTokens) throw new ContextDurabilityError('A root requires a finite technical token envelope')
   await initializeRootBudget(deps.prisma, { rootRunId,
     initialLimits: { maxTokens: budget.maxTokens, maxCalls: budget.maxIterations,
       maxToolCalls: budget.maxToolCalls, maxActiveMs: budget.maxWallclockMs, maxWallMs: budget.maxWallclockMs },

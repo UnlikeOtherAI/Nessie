@@ -226,3 +226,8 @@ was posted to Linear but was not added to the Nessie ticket. The original files
 and accounted evidence copies remain private; this settlement adds no disclosure
 authority. A timely confirmed post still uses the existing bounded local-copy
 reconciliation without another provider post.
+
+Ticket-work runs have no automatic cumulative token/call/tool/time/cost ceiling
+by default. Explicit agent, deployment and Goal limits remain enforced on the
+same captured root. Finite individual tool/helper deadlines and all ticket-work
+standing authority, lifecycle and cancellation checks are unchanged.

@@ -13,8 +13,9 @@ is retained and current source access is rechecked before assignment admission.
 An amendment requires a new authenticated source turn and advances the revision;
 old revisions remain immutable. It never replenishes execution allowance.
 
-Customer credit limits remain UOA-owned. Technical allowances live on the root
-Run and are independent of customer credits. Each provider invocation reserves
+Customer credit limits remain UOA-owned. Optional technical allowances live on the root
+Run and are independent of customer credits. New roots have no automatic caps;
+only explicitly configured dimensions are bounded. Each provider invocation reserves
 its bounded input, output, call and execution allowance under the owner and root
 locks before dispatch. Settled and outstanding reservations both consume the
 cap. Unknown dispatch outcomes retain liability and block new spending until
@@ -71,9 +72,9 @@ committed suspension, inserts Run/Task/run.execute and advances the cursor in
 one transaction. Cursor/revision keys deduplicate replay. Paused/blocked work
 owns the unfinished thread until explicitly stopped or completed.
 
-Pre-inference callbacks return both `maxOutputTokens` and `maxActiveMs`; the
-inference adapter must enforce the former as a provider output bound and the
-latter as an abort deadline. Helpers use `child:true` to retain a small parent
+Pre-inference callbacks return configured `maxOutputTokens` and `maxActiveMs`
+bounds when present; the inference adapter enforces a returned output bound
+and abort deadline. Omitted dimensions install no cumulative technical cap. Helpers use `child:true` to retain a small parent
 completion reserve. `reserveGoalToolCall` runs at the effect dispatch boundary
 and counts a tool call once by physical run/call identity. These are technical
 limits, never a promise of an exact dollar ceiling. Missing authoritative usage
@@ -123,7 +124,7 @@ introduced. Completed conversation goals record the owning job completion time.
 Ordinary delegated work and goals share `reserveRootInference`,
 `settleRootInference` and `reserveRootToolCall`; the goal names refer to that
 same implementation. No Goal is assigned to ordinary chat or helpers. The
-ordinary root's existing Run stores its finite resolved allowance and known
+ordinary root's existing Run stores its configured optional limits and known
 prior usage once. Missing prior usage refuses admission; later callers cannot
 raise the captured limits. UOA retains all financial authority.
 
@@ -197,3 +198,11 @@ Member notices identify a next request which cannot fit the remaining token
 allowance without exposing root identifiers or
 technical telemetry. Replies do not replenish that captured root. Compaction uses
 the existing paid utility admission; it cannot bypass a root reservation refusal.
+
+Goal limits may specify any subset of positive finite dimensions. Omitted limits
+preserve captured dimensions and all prior/unknown reservations; supplied limits
+may tighten but never widen them. Activation also preserves root `createdAt`, so
+an existing finite wall-clock cap cannot renew. New uncapped roots still use the
+same live owner/root locks, continuation identity, authoritative usage settlement,
+cancellation and pause admission. Disposable helper/classifier/tool deadlines
+remain per-operation bounds rather than automatic cumulative Goal defaults.

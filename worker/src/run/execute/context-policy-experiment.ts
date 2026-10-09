@@ -63,7 +63,7 @@ export const startContextPolicyExperiment = async (prisma: PrismaClient, actor: 
   if (required > config.maxTrials) throw new Error('Finite trial allowance cannot cover the declared paired protocol')
   const root = await requirePolicyRunReadable(prisma, actor, input.rootRunId)
   const budget = z.object({ limits: GoalLimitsSchema }).passthrough().parse(root.goalBudgetState)
-  if (budget.limits.maxCalls < required || root.agentId !== agent.id) throw new Error('Experiment requires its finite admitted agent root')
+  if (budget.limits.maxCalls === undefined || budget.limits.maxCalls < required || root.agentId !== agent.id) throw new Error('Experiment requires its finite admitted agent root')
   const baselineRevision = agent.activeContextPolicyRevision ?? DEFAULT_CONTEXT_POLICY.revision
   const training = await admitPolicyTraining(prisma, actor, { rootRunId: root.id, fixtures, config,
     baselineRevision, receipts: input.trainingReceipts })
