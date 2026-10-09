@@ -1,7 +1,4 @@
-import { beforeEach as beforeTransportTest } from 'node:test'
 import { mockPinnedFetch } from '../../../packages/runtime/test/mock-pinned-fetch.js'
-
-beforeTransportTest(mockPinnedFetch)
 
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -61,6 +58,7 @@ test('direct and personal routes use their own native capacity, without a Ledger
 
 
 test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
+  mockPinnedFetch(t)
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   let lookups = 0
