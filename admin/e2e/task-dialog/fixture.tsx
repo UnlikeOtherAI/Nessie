@@ -275,7 +275,7 @@ const projects = [
 ]
 
 const checklistFixture = createChecklistFixture(TASK)
-const documentsFixture = createTaskDocumentsFixture(TASK, calls)
+const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1')
 Object.assign(window, { taskDialogDocumentUploaded: documentsFixture.uploaded })
 let commentPostFailed = false
 
