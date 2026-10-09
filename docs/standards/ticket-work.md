@@ -146,13 +146,20 @@ Assigning an agent chooses a Nessie worker, not a provider person. The provider
 assignee remains in `TaskExternalLink.remoteAssigneeExternalId` and its canonical
 source identity mapping; `localAgentAssignment` records only the product-owned
 provenance of `Task.assigneeAgentId`. Existing links migrate with this flag false,
-so historical provider mappings retain their meaning. No mapping to the worker's
-human owner is created. The worker uses the existing `AgentTicketWork` admission,
-live binding and private-agent access gates.
+so historical provider mappings retain their meaning. No identity mapping to the
+worker or its human owner is created. The worker uses the existing
+`AgentTicketWork` admission, live binding and private-agent access gates.
 
-Local assignment and clearing local work need no provider write. They therefore
-work with a read-only or temporarily unavailable source; status, comments and
-human assignment retain their existing source write-back gates. Clearing local
+A private worker answers to its owner, so the provider shows that person.
+Assigning one first writes the owner's linked provider account as the issue's
+assignee through the ordinary assignment write-back
+(`handProviderIssueToWorkerOwner`), then records the local worker against what
+the provider's echo left. A refused write leaves the ticket unchanged. Nothing is
+written when the source is read-only, the owner has no linked provider account,
+or the provider already shows them; shared workers never change the provider
+assignee. Otherwise local assignment and clearing local work need no provider
+write, so they work with a read-only source; status, comments and human
+assignment retain their existing source write-back gates. Clearing local
 work ends it and restores the provider's current mapped assignee, without
 clearing that person upstream or admitting new work for a historical agent map.
 An unchanged provider assignee preserves local work through polling, item edits
