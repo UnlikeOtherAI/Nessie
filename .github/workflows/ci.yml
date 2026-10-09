@@ -405,9 +405,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
-        env:
           CI_TEST_GROUP: ${{ matrix.group }}
+        run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
         if: steps.scope.outputs.test_leg == '1'
