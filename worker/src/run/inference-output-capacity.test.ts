@@ -58,7 +58,7 @@ test('direct and personal routes use their own native capacity, without a Ledger
 
 test('native Kimi metadata is discovered once per call and never shared across calls', async (t) => {
   const pinnedHttp = createRequire(new URL('../../../packages/runtime/package.json', import.meta.url))('undici') as { fetch: typeof globalThis.fetch }
-  t.mock.method(pinnedHttp, 'fetch', (input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init))
+  t.mock.method(pinnedHttp, 'fetch', (input: Parameters<typeof globalThis.fetch>[0], init?: Parameters<typeof globalThis.fetch>[1]) => globalThis.fetch(input, init))
   const fetch = globalThis.fetch
   t.after(() => { globalThis.fetch = fetch })
   let lookups = 0
