@@ -89,6 +89,28 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
   return { root: current, budget: Budget.parse(current.goalBudgetState), owner, metadata }
 }
 
+/** Existing opaque identity carries physical ownership without changing the budget JSON shape. */
+export const rootInferenceInvocationId = (runId: string, invocationId: string): string =>
+  `inference:${runId}:${invocationId}`
+
+/** A takeover cannot repeat its predecessor's unfinished inference or effect, even without caps. */
+export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input: {
+  rootRunId: string; runId: string; includeAnonymous: boolean
+}): Promise<void> => prisma.$transaction(async tx => {
+  const { budget } = await lockedRoot(tx, input.rootRunId)
+  const owned = budget.reservations.filter(reservation =>
+    reservation.invocationId.startsWith(`inference:${input.runId}:`)
+      || reservation.invocationId.startsWith(`tool:${input.runId}:`)
+      || (input.includeAnonymous && !reservation.invocationId.startsWith('inference:')
+        && !reservation.invocationId.startsWith('tool:')))
+  if (owned.some(reservation => reservation.state === 'unknown')) {
+    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Prior physical execution usage must be reconciled before resume')
+  }
+  if (owned.some(reservation => reservation.state === 'reserved')) {
+    throw new GoalBudgetError('GOAL_CAPACITY_HELD', 'Prior physical execution must settle before resume')
+  }
+})
+
 /** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
 export const initializeRootBudget = async (prisma: PrismaClient, input: {
   rootRunId: string; initialLimits: GoalLimits; initialUsage: RootUsage
