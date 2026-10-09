@@ -1,6 +1,6 @@
 import { lookup } from 'node:dns/promises'
 import { connect, isIP, type Socket } from 'node:net'
-import { Agent, type Dispatcher } from 'undici'
+import { Agent, fetch as undiciFetch, type Dispatcher, type RequestInit as UndiciRequestInit } from 'undici'
 
 import {
   isCredentialHeaderName,
@@ -253,7 +253,8 @@ export const pinnedFetch = async (
   const targetUrl = rawUrl instanceof Request ? rawUrl.url : rawUrl
   const { addresses, url } = await resolveAndValidate(targetUrl, options)
   const fetchImpl: PinnedFetch =
-    options?.fetchImpl ?? ((target, requestInit) => fetch(target, requestInit as RequestInit))
+    options?.fetchImpl ?? ((target, requestInit) =>
+      undiciFetch(target, requestInit as UndiciRequestInit) as unknown as Promise<Response>)
   const headers = normalizeFetchHeaders(rawUrl, init)
   return fetchImpl(url, {
     ...init,
