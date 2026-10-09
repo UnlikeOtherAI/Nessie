@@ -374,3 +374,46 @@ runDatabaseTest('a task outside the credential\'s reach is refused before any wr
     await prisma.$disconnect()
   }
 })
+
+runDatabaseTest('MCP ticket reads and field updates project private actors just like the REST views', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const owner = contextFor(prisma, s, [])
+    const colleague = contextFor(prisma, s, [], s.otherUserId)
+    const taskId = await createTask(owner, s.projectId, 'Public delivery')
+    const agent = await prisma.agent.create({ data: { organizationId: s.organizationId, teamId: s.teamId,
+      ownerUserId: s.userId, visibility: 'private', name: 'PRIVATE-WORKER-SENTINEL' } })
+    await prisma.task.update({ where: { id: taskId }, data: { assigneeAgentId: agent.id, agentId: agent.id } })
+    const comment = await prisma.taskComment.create({ data: { organizationId: s.organizationId,
+      taskId, authorAgentId: agent.id, body: 'The requested public update.' } })
+    const uploaded = await tool('nessie_task_attachment_add').run(owner, { taskId, filename: 'review.txt',
+      mime: 'text/plain', contentBase64: Buffer.from('Approved evidence').toString('base64') }) as {
+        attachment: { id: string }
+      }
+    await prisma.attachment.update({ where: { id: uploaded.attachment.id }, data: {
+      removedAt: new Date(), removedByAgentId: agent.id, removedByUserId: null, removedReason: 'PRIVATE-REMINDER-SENTINEL',
+    } })
+    for (const [name, input] of [
+      ['nessie_task_get', { taskId }],
+      ['nessie_task_update', { taskId, title: 'Clarified delivery' }],
+      ['nessie_task_comment_list', { taskId }],
+      ['nessie_task_attachment_list', { taskId }],
+      ['nessie_task_attachment_get', { taskId, attachmentId: uploaded.attachment.id }],
+    ] as const) {
+      const result = await tool(name).run(colleague, input)
+      const json = JSON.stringify(result)
+      assert.ok(!json.includes(agent.id), `${name} leaked the private agent id`)
+      assert.ok(!json.includes(agent.name), `${name} leaked the private agent name`)
+      assert.ok(!json.includes('PRIVATE-REMINDER-SENTINEL'), `${name} leaked private removal text`)
+      assert.ok(json.includes(s.userId), `${name} must attribute to the canonical owner reference`)
+    }
+    const owned = await tool('nessie_task_comment_list').run(owner, { taskId })
+    assert.ok(JSON.stringify(owned).includes(agent.id))
+    assert.equal((await prisma.taskComment.findUniqueOrThrow({ where: { id: comment.id } })).authorAgentId, agent.id)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).assigneeAgentId, agent.id)
+  } finally {
+    await cleanup(prisma, s)
+    await prisma.$disconnect()
+  }
+})

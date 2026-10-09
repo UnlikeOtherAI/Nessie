@@ -20,6 +20,7 @@ export const linearGraphQl = async <T>(
   accessToken: string,
   query: string,
   variables: Record<string, unknown> = {},
+  options: { signal?: AbortSignal } = {},
 ): Promise<T> => {
   const payload = await sourceFetchJson<GraphQlResponse<T>>({
     url: GRAPHQL_URL,
@@ -30,6 +31,7 @@ export const linearGraphQl = async <T>(
       'content-type': 'application/json',
     },
     body: JSON.stringify({ query, variables }),
+    signal: options.signal,
   })
   if (payload.errors && payload.errors.length > 0) {
     const first = payload.errors[0]

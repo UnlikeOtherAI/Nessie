@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ApiClientError } from '@nessie/client-core'
+import { ApiClientError, AuthSessionApiError } from '@nessie/client-core'
 
 import { formErrorMessage, toFormErrors } from '../src/facades/forms/form-errors.js'
 
@@ -59,4 +59,21 @@ test('single-message forms keep the translated action fallback for unknown failu
   const server = new ApiClientError('Untranslated server text', 'UNKNOWN', 500)
   assert.equal(formErrorMessage(server, 'Could not save.'), 'Could not save.')
   assert.equal(formErrorMessage(new TypeError('Failed to fetch'), 'Could not save.'), 'Could not save.')
+})
+
+test('a temporary access-check outage never tells the person their key is invalid', () => {
+  for (const ErrorClass of [ApiClientError, AuthSessionApiError]) {
+    const error = new ErrorClass('private upstream details', 'UOA_AUTHORIZATION_UNAVAILABLE', 503)
+    const expected = 'Your access could not be checked right now. Try again in a moment.'
+    assert.equal(formErrorMessage(error, 'Could not use that key.'), expected)
+    assert.equal(toFormErrors(error).formError, expected)
+  }
+})
+
+test('upstream outages have actionable localized copy without exposing server data', () => {
+  for (const status of [502, 503, 504]) {
+    const error = new ApiClientError('private provider error', 'UPSTREAM_ERROR', status)
+    assert.equal(formErrorMessage(error, 'Could not use that key.'),
+      'The service is temporarily unavailable. Try again in a moment.')
+  }
 })

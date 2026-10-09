@@ -1,3 +1,4 @@
+import { ROOT_ALLOWANCE_NOTICE, ROOT_INPUT_ALLOWANCE_NOTICE } from '../root-allowance-stop.js'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetExhaustionReason } from '../agentic-loop.js'
 
@@ -31,6 +32,7 @@ export type RunEndReason =
   | 'capability_required'
 
 export type BudgetStopStats = {
+  rootInputAllowanceDenied?: boolean
   iterations: number
   toolCallsUsed: number
   /** Raw provider-reported tokens. Reported as `rawTokensUsed`, never metered. */
@@ -128,11 +130,8 @@ export const buildBudgetStopNotice = (
   const next = continuationSentence(continuation, hadPartialText)
 
   if (stop === 'root_allowance') {
-    return hadPartialText
-      ? '_⚠️ I stopped here because the shared execution allowance for this work is exhausted. '
-        + 'The answer above may be incomplete. This work cannot continue under the same allowance._'
-      : '⚠️ This run stopped before I could finish because the shared execution allowance '
-        + 'for this work is exhausted. This work cannot continue under the same allowance.'
+    const notice = `⚠️ ${stats.rootInputAllowanceDenied ? ROOT_INPUT_ALLOWANCE_NOTICE : ROOT_ALLOWANCE_NOTICE}`
+    return hadPartialText ? `_${notice}_` : notice
   }
 
   if (stop === 'org_budget_blocked') {
@@ -168,6 +167,7 @@ export const recordBudgetStopEvent = async (
         // `tokensUsed` is the metered number the limit was judged against;
         // `rawTokensUsed` + `cacheReadTokens` show why the two differ, so a
         // cache-heavy stop is diagnosable from the event alone.
+        ...(stats.rootInputAllowanceDenied ? { rootInputAllowanceDenied: true } : {}),
         cacheReadTokens: stats.cacheReadTokens ?? 0,
         checkpointId: checkpointId ?? null,
         costCents: stats.totalCostCents,

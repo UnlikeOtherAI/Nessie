@@ -41,7 +41,9 @@
     "openResearch": "Otevřený výzkum",
     "readDescription": "Nástroje a připojené aplikace, které může tento agent používat. Změnit je může jen ten, kdo to řídí.",
     "researchGrant": "Výzkum je poskytován na stránce výzkumné služby.",
-    "toolsAndApps": "Nástroje a aplikace"
+    "toolsAndApps": "Nástroje a aplikace",
+    "accountGrant": "Připojte nebo znovu připojte své účty, aby je agent mohl použít, když ho o to požádáte.",
+    "openAccounts": "Otevřít připojené účty"
   },
   "activity": {
     "conversations": "Konverzace",

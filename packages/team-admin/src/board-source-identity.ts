@@ -2,6 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import type { NormalisedComment, NormalisedItem } from '@nessie/board-sources'
 import type { BoardSourceProvider } from '@nessie/schemas'
 
+import { lockTicketForWork } from './ticket-work-lock.js'
+
 /**
  * Who a provider's user is here.
  *
@@ -289,21 +291,28 @@ export const reprojectIdentityLinks = async (
     const rows = await prisma.taskExternalLink.findMany({
       where: { sourceId: { in: sourceIds }, remoteAssigneeExternalId: link.externalUserId },
       select: { id: true, taskId: true },
+      orderBy: { taskId: 'asc' },
     })
     if (rows.length === 0) continue
-    const taskIds = rows.map((row) => row.taskId)
     const resolved = Boolean(link.userId || link.agentId)
-
-    await prisma.task.updateMany({
-      where: { id: { in: taskIds } },
-      data: { assigneeUserId: link.userId, assigneeAgentId: link.agentId },
-    })
-    // `todo` is the one category whose status depends on whether anybody is on
-    // the item, and `inbox`/`assigned` are the only two statuses it produces —
-    // the same rule `statusForItem` applies on the way in.
-    await prisma.task.updateMany({
-      where: { id: { in: taskIds }, status: resolved ? 'inbox' : 'assigned' },
-      data: { status: resolved ? 'assigned' : 'inbox' },
+    await prisma.$transaction(async (tx) => {
+      for (const row of rows) {
+        await lockTicketForWork(tx, row.taskId)
+        // Assignment and reprojection use the same lock. A mapping still
+        // updates provider metadata, but it cannot replace a local worker.
+        const current = await tx.taskExternalLink.findUnique({
+          where: { id: row.id }, select: { localAgentAssignment: true },
+        })
+        if (!current || current.localAgentAssignment) continue
+        await tx.task.update({
+          where: { id: row.taskId },
+          data: { assigneeUserId: link.userId, assigneeAgentId: link.agentId },
+        })
+        await tx.task.updateMany({
+          where: { id: row.taskId, status: resolved ? 'inbox' : 'assigned' },
+          data: { status: resolved ? 'assigned' : 'inbox' },
+        })
+      }
     })
 
     // The upstream name is what the card falls back to, so it is cleared when

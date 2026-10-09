@@ -187,3 +187,13 @@ The existing ordinary auto-continuation preserves the authoritative technical ro
 An ordinary auto-continuation job queued before Goal activation is refused once its stopped Run has an explicit Goal owner. The existing Goal dispatcher remains the sole claimant of that checkpoint.
 
 `inheritRunContextFields` is the shared typed projection for physical continuations: technical root, immutable context policy pins and actual provider/model/subscription/local binding pins come from the admitted source Run. It copies no Goal owner, human credential or second identity record.
+
+Inference admission refusals retain one sanitized `inferenceAllowanceDenial` snapshot
+on the existing private root Run diagnostic column: observed token limit and usage,
+next input bound, requested output bound, minimum completion reserve, code and
+observation time. Recording it takes the same root lock and preserves current
+usage and limits; diagnostic storage failure cannot replace the original refusal.
+Member notices identify a next request which cannot fit the remaining token
+allowance without exposing root identifiers or
+technical telemetry. Replies do not replenish that captured root. Compaction uses
+the existing paid utility admission; it cannot bypass a root reservation refusal.

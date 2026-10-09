@@ -104,6 +104,7 @@ const makePrisma = (
   task: TaskFixture,
   columns: ColumnFixture[],
   siblings: TaskFixture[] = [],
+  managedSourceId: string | null = null,
 ) => {
   const events: TaskEventFixture[] = []
   const placements: PlacementFixture[] = []
@@ -150,6 +151,8 @@ const makePrisma = (
     // The home board and its pin: where the ticket rendered before the move,
     // for the `column_entered` event every column change writes.
     board: {
+      findUnique: async ({ where }: { where: { id: string } }) =>
+        where.id === boardId ? { id: boardId, managedSourceId } : null,
       findFirst: async () => ({ id: boardId, projectId, organizationId, isDefault: true, columns }),
       findMany: async ({ where }: { where: { id: { in: string[] }; projectId: string; organizationId: string } }) =>
         where.id.in.includes(boardId) && where.projectId === projectId && where.organizationId === organizationId
@@ -245,14 +248,14 @@ const makePrisma = (
       findFirst: async ({
         where,
       }: {
-        where: { id: string; board: { projectId: string } }
+        where: { id: string; organizationId: string }
       }) => {
         const column = columns.find((candidate) => candidate.id === where.id)
-        if (!column || where.board.projectId !== task.projectId) return null
+        if (!column || where.organizationId !== organizationId) return null
         return {
           id: column.id,
           category: column.category,
-          board: { id: boardId, projectId, organizationId, isDefault: true, columns },
+          board: { id: boardId, projectId, organizationId, isDefault: true, managedSourceId, columns },
         }
       },
     },
@@ -372,4 +375,16 @@ test('an omitted position appends after cards already in the destination column'
     { taskId: existingCard.id, boardId, columnId: todoColumnId, position: 0 },
     { taskId, boardId, columnId: todoColumnId, position: 1 },
   ])
+})
+
+
+test('a native ticket cannot enter a provider-managed column and creates no status or placement changes', async () => {
+  const task = makeTask()
+  const { events, placements, prisma } = makePrisma(task, inProgressBoard, [], 'managed-source')
+  assert.deepEqual(await moveTaskToColumn(prisma, { actorId, columnId: inProgressColumnId,
+    organizationId, taskId }), { error: 'COLUMN_NOT_FOUND' })
+  assert.equal(task.status, 'inbox')
+  assert.equal(task.assigneeUserId, null)
+  assert.deepEqual(events, [])
+  assert.deepEqual(placements, [])
 })

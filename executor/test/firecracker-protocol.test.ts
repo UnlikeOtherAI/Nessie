@@ -216,9 +216,22 @@ test('a process that ignores SIGTERM is killed once the stop window has passed',
   const { spawn } = await import('node:child_process')
   const child = spawn(process.execPath, [
     '-e',
-    "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)",
-  ], { stdio: 'ignore' })
-  await new Promise<void>((resolvePromise) => { setTimeout(resolvePromise, 200) })
-  await stopChildProcess(child, 250)
-  assert.equal(child.signalCode, 'SIGKILL')
+    "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000); process.send('ready')",
+  ], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] })
+  try {
+    await new Promise<void>((resolvePromise, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Signal fixture did not become ready.')), 10_000)
+      child.once('message', (message) => {
+        clearTimeout(timeout)
+        if (message === 'ready') resolvePromise()
+        else reject(new Error('Unexpected signal fixture readiness message.'))
+      })
+      child.once('error', (error) => { clearTimeout(timeout); reject(error) })
+      child.once('exit', () => { clearTimeout(timeout); reject(new Error('Signal fixture exited before readiness.')) })
+    })
+    await stopChildProcess(child, 250)
+    assert.equal(child.signalCode, 'SIGKILL')
+  } finally {
+    await stopChildProcess(child, 0)
+  }
 })

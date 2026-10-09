@@ -10,6 +10,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkKickoffMetadata,
 } from '@nessie/schemas'
+import { insertMessageBasis } from '@nessie/runtime'
 import { channelRoomTeamId } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
@@ -192,6 +193,13 @@ export const queueTicketWorkRun = async (
     ? { text: (await tx.task.findUnique({ where: { id: work.taskId }, select: { detail: true } }))?.detail ?? null }
     : undefined
 
+  const privateAgent = await tx.agent.findUnique({ where: { id: trigger.agentId }, select: { visibility: true } })
+  const stampKickoff = (messageId: string) => insertMessageBasis(tx, {
+    messageId, organizationId: trigger.organizationId,
+    basis: [{ scopeType: 'project', scopeId: work.projectId },
+      ...(privateAgent?.visibility === 'private' ? [{ scopeType: 'agent' as const, scopeId: trigger.agentId }] : [])],
+  })
+
   const pending = await findPendingKickoff(tx, { agentId: trigger.agentId, threadId: work.threadId, workId: work.id })
   if (pending) {
     const events = [...kickoffEvents(pending.metadata), kickoffEvent(input.event)]
@@ -208,6 +216,7 @@ export const queueTicketWorkRun = async (
         } as Prisma.InputJsonValue,
       },
     })
+    await stampKickoff(pending.messageId)
     await tx.agentTicketWork.update({ where: { id: work.id }, data: touch })
     await row()
     return { kind: 'folded', messageId: pending.messageId }
@@ -230,6 +239,8 @@ export const queueTicketWorkRun = async (
     },
     select: { id: true },
   })
+
+  await stampKickoff(kickoff.id)
 
   const thread = await tx.thread.findUniqueOrThrow({
     where: { id: work.threadId },

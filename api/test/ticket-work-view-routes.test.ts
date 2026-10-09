@@ -56,7 +56,7 @@ const seed = async (prisma: PrismaClient) => {
     },
   })))
   const [cto, reviewer] = await Promise.all(['CTO', 'Reviewer'].map((name) =>
-    prisma.agent.create({ data: { name, organizationId: organization.id } })))
+    prisma.agent.create({ data: { name, organizationId: organization.id, teamId: team.id } })))
   const ticketConfig = (columnIds: string[], wakesPerTicket = 30) => ({
     boardId: board.id,
     pickup: { assignOnPickup: true, columnIds },
@@ -440,5 +440,40 @@ dbTest('the chip names the pending reminder and the open question, and only a bo
     } finally {
       await prisma.user.delete({ where: { id: reader.id } })
     }
+  })
+})
+
+dbTest('members and org admins see delegation without private work or actor metadata', async () => {
+  await withRoutes(async ({ app, as, s, prisma }) => {
+    await prisma.agent.update({ where: { id: s.cto.id }, data: {
+      visibility: 'private', ownerUserId: s.editor.id, name: 'PRIVATE-CTO-SENTINEL',
+    } })
+    await prisma.taskEvent.create({ data: { taskId: s.working.id, eventType: 'work_started', payload: {
+      workId: s.workingRecord.id, agentId: s.cto.id, triggerId: s.trigger.id,
+      status: 'active', reason: null, origin: { kind: 'system' }, by: `agent:${s.cto.id}`,
+    } } })
+    for (const roles of [['member'], ['admin'], ['owner']]) {
+      as(s.member.id, roles)
+      const response = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+      assert.equal(response.status, 200)
+      assert.deepEqual(response.data.records, [])
+      assert.deepEqual(response.data.delegated, [{ owner: { userId: s.editor.id, name: 'Ondrej' }, status: 'active' }])
+      assert.deepEqual(response.data.history[0]?.delegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
+      assert.deepEqual(response.data.history[0]?.byDelegatedOwner, { userId: s.editor.id, name: 'Ondrej' })
+      const board = await read<BoardTicketWorkRecord>(app, `/api/projects/${s.project.id}/boards/${s.board.id}/ticket-work`)
+      assert.equal(board.status, 200)
+      assert.deepEqual(board.data.pickups, [])
+      assert.deepEqual(board.data.cards, [])
+      assert.equal(board.data.delegatedCards?.[0]?.owner.userId, s.editor.id)
+      const json = JSON.stringify([response.data, board.data])
+      for (const privateValue of [s.cto.id, s.trigger.id, s.workingRecord.id, s.workingRecord.threadId,
+        'PRIVATE-CTO-SENTINEL', 'Triage it.']) assert.ok(!json.includes(privateValue), privateValue)
+    }
+    as(s.editor.id)
+    const owner = await read<TaskTicketWorkRecord>(app, `/api/tasks/${s.working.id}/work`)
+    assert.equal(owner.data.records[0]?.agent.id, s.cto.id)
+    assert.equal(owner.data.records[0]?.id, s.workingRecord.id)
+    assert.deepEqual(owner.data.delegated, [])
+    assert.equal(owner.data.history[0]?.agentName, 'PRIVATE-CTO-SENTINEL')
   })
 })

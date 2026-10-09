@@ -343,7 +343,8 @@
     "typeEpicHolds_other": "Rimuovi prima i suoi {{count}} ticket",
     "typeLeavesEpic": "Lascerà “{{title}}”",
     "typeLeavesEpicAndSprint": "Lascerà “{{title}}” e il suo sprint",
-    "typeLeavesSprint": "Lascerà il suo sprint"
+    "typeLeavesSprint": "Lascerà il suo sprint",
+    "assigneeNotLinked": "Impossibile confermare l’assegnazione: questo account non è collegato alla fonte. Controlla l’assegnatario attuale, poi scegli una persona collegata oppure chiedi al proprietario della connessione di controllare Impostazioni → Fonti → Persone."
   },
   "comments": {
     "connectionOwner": "il proprietario della connessione",

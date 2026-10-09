@@ -343,7 +343,8 @@
     "typeEpicHolds_other": "Remove its {{count}} tickets first",
     "typeLeavesEpic": "It will leave “{{title}}”",
     "typeLeavesEpicAndSprint": "It will leave “{{title}}” and its sprint",
-    "typeLeavesSprint": "It will leave its sprint"
+    "typeLeavesSprint": "It will leave its sprint",
+    "assigneeNotLinked": "The assignment could not be confirmed: this account is not linked to the source. Check the current assignee, then choose a linked person or ask the source connection owner to check Settings → Sources → People."
   },
   "comments": {
     "connectionOwner": "the connection owner",

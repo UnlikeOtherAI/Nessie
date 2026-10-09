@@ -41,7 +41,9 @@
     "openResearch": "Open research",
     "readDescription": "The tools and connected apps this agent may use. Only someone who manages it can change them.",
     "researchGrant": "Research is granted on the research service’s page.",
-    "toolsAndApps": "Tools and apps"
+    "toolsAndApps": "Tools and apps",
+    "accountGrant": "Connect or reconnect your accounts to let the agent use them when you ask.",
+    "openAccounts": "Open connected accounts"
   },
   "activity": {
     "conversations": "Conversations",

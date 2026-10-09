@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TenantOrganisation } from '../../facades/team/tenant-host'
+import { ADD_ACCOUNT_LOGIN_PATH } from '../../lib/signed-in-accounts'
 import { TENANT_RETURN_PARAM } from '../../lib/tenant-return'
 
 /**
@@ -56,12 +57,18 @@ export const OrgMark = ({ org, size }: { org: TenantOrganisation; size: number }
  * canonical origin and returns here afterwards, which is why `return` carries
  * the full current URL rather than just a path.
  */
-export const startTenantSignIn = (signInOrigin: string | null): void => {
+export const startTenantSignIn = (signInOrigin: string | null, returnToTenant = true): void => {
   const target = signInOrigin?.replace(/\/+$/, '')
   // Without a configured canonical origin there is nowhere safe to send
   // somebody, so fall back to this host's own login route rather than guessing.
   if (!target) {
     window.location.href = '/login'
+    return
+  }
+  if (!returnToTenant) {
+    // This team has no address here. Let the person choose its UOA team on
+    // the canonical sign-in screen rather than restoring that origin's team.
+    window.location.href = `${target}${ADD_ACCOUNT_LOGIN_PATH}`
     return
   }
   const back = encodeURIComponent(window.location.href)
@@ -92,7 +99,10 @@ export const TenantBrandFrame = ({
   </main>
 )
 
-export const TenantSignInButton = ({ signInOrigin }: { signInOrigin: string | null }) => {
+export const TenantSignInButton = ({ signInOrigin, returnToTenant = true }: {
+  signInOrigin: string | null
+  returnToTenant?: boolean
+}) => {
   const { t } = useTranslation('shell')
   return (
     <button
@@ -100,7 +110,7 @@ export const TenantSignInButton = ({ signInOrigin }: { signInOrigin: string | nu
         'rounded-[var(--radius-md)] bg-[color:var(--accent)] px-5 py-2.5',
         'text-sm font-medium text-[color:var(--accent-tx)]',
       ].join(' ')}
-      onClick={() => startTenantSignIn(signInOrigin)}
+      onClick={() => startTenantSignIn(signInOrigin, returnToTenant)}
       type="button"
     >
       {t('tenantPortal.signIn')}

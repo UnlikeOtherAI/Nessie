@@ -58,6 +58,24 @@ const PAGES = [
   page('empty', 'folder'),
 ]
 
+test('an agent tree uses only its loaded private space, without waiting for the disabled org root', () => {
+  const calls: Calls = []
+  const overrides: Partial<DocumentsTreeInput> = {
+    root: undefined, rootState: 'loading', scopedSpaceId: 'home-cto',
+    rowsIn: () => [page('runbook', 'document', null, { spaceId: 'home-cto' }),
+      page('other-private-agent-secret', 'document', null, { spaceId: 'other-agent' })],
+  }
+  const model = build(overrides, calls)
+  assert.deepEqual(rowsOf(listed(model.groups[0]!.items)).map((row) => row.label), ['runbook'])
+  const empty = build({ ...overrides, rowsIn: () => [] })
+  assert.equal(empty.groups[0]!.items.status, 'ready', 'verified empty is never loading')
+  assert.equal(build({ ...overrides, pagesState: 'loading' }).groups[0]!.items.status, 'loading')
+  const failed = build({ ...overrides, pagesState: 'failed' }, calls).groups[0]!.items
+  assert.equal(failed.status, 'error')
+  if (failed.status === 'error') failed.onRetry()
+  assert.deepEqual(calls, [['retryPages']])
+})
+
 type Calls = Array<[string, ...unknown[]]>
 
 const build = (overrides: Partial<DocumentsTreeInput> = {}, calls: Calls = []): SidebarMenuModel => {

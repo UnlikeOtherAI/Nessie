@@ -289,7 +289,9 @@
     "addAgentToPublicChannel": "Füge diesen Agenten zuerst einem öffentlichen Projektkanal hinzu",
     "documentChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Der Agent prüft jede Änderung hier in einem Thread. Deshalb müssen alle, die den Kanal lesen können, auch die überwachten Dokumente lesen können.",
     "ticketChannelHint": "Es werden nur öffentliche Projektkanäle angezeigt: Jedes Ticket erhält hier einen eigenen Arbeitsthread, und alle, die ein Ticket lesen können, müssen es auch öffnen können.",
-    "internalEventChannelHint": "Nur öffentliche Projektkanäle werden angezeigt: Der Agent öffnet hier für jede(n) {{subject}} einen Thread, und alle, die den Kanal lesen können, können ihn öffnen."
+    "internalEventChannelHint": "Nur öffentliche Projektkanäle werden angezeigt: Der Agent öffnet hier für jede(n) {{subject}} einen Thread, und alle, die den Kanal lesen können, können ihn öffnen.",
+    "privateHomeUnavailable": "Privater Agentenbereich nicht verfügbar",
+    "privateTicketHomeHint": "Die Arbeit läuft in Ihrem privaten Agentenbereich. Ticketleser sehen den delegierten Fortschritt, nicht diese Unterhaltung."
   },
   "errors": {
     "nameRequired": "Der Name des Auslösers ist erforderlich.",
@@ -758,7 +760,10 @@
     },
     "onAssignment": "Starten, wenn diesem Agenten ein Ticket zugewiesen wird",
     "typesTitle": "Tickettypen",
-    "typesHint": "Ohne Auswahl werden alle Tickettypen einbezogen."
+    "typesHint": "Ohne Auswahl werden alle Tickettypen einbezogen.",
+    "workProject": "Arbeitsprojekt",
+    "chooseWorkProject": "Arbeitsprojekt auswählen",
+    "privateAssignmentHint": "Die Arbeit beginnt erst, wenn eine Person diesen Agenten ausdrücklich einem Ticket zuweist."
   },
   "document": {
     "space": "Bereich",

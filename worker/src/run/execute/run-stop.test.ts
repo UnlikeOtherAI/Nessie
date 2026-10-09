@@ -229,7 +229,7 @@ test('shared root exhaustion saves a mechanical checkpoint but cannot auto-conti
       loopResult: { ...loopResult(), exhaustedBudget: 'root_allowance' }, priorGeneration: 0 })
     assert.equal(plan.continuation.kind, 'none')
     assert.equal(plan.runStopMetadata.continuable, false)
-    assert.match(plan.notice, /shared execution allowance/)
+    assert.match(plan.notice, /execution allowance/)
     assert.doesNotMatch(plan.notice, /Reply to continue|Continuing automatically/)
   }
   assert.equal(upserts.length, 2)

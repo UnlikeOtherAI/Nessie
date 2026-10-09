@@ -728,7 +728,16 @@
       "statusApproved": "Approvata",
       "statusRejected": "Rifiutata",
       "statusExpired": "Scaduta",
-      "statusCancelled": "Annullata"
+      "statusCancelled": "Annullata",
+      "ticketCommentToPublish": "Commento da pubblicare",
+      "ticketAwaitsAnswer": "Questo commento richiede una risposta.",
+      "publicationUnknown": "Non è stato possibile confermare se il commento è stato pubblicato. Controlla Linear prima di riprovare.",
+      "publicationPosted": "Il commento è stato pubblicato su Linear.",
+      "publicationNotCopied": "Il commento è stato pubblicato su Linear. Non è stato aggiunto a questo ticket in Nessie. Puoi vederlo su Linear.",
+      "screenshotLoading": "Caricamento dello screenshot…",
+      "screenshotUnavailable": "Screenshot non disponibile. Il commento non può essere approvato.",
+      "ticketDraftLoading": "Caricamento del commento esatto…",
+      "ticketDraftUnavailable": "Questa bozza non è disponibile o l’accesso al lavoro è terminato. Prepara una nuova bozza."
     },
     "documentStream": {
       "errBudget": "Il processo ha raggiunto il limite prima di salvare il documento.",

@@ -9,4 +9,5 @@ export const approvalKeys = {
   mailSendDraft: (toolName: 'gmail_draft_send' | 'mailbox_send', approvalId?: string) =>
     ['approvals', approvalId ?? null, 'mail-send-draft', toolName] as const,
   pendingCount: ['approvals', 'pending-count'] as const,
+  ticketPublication: (approvalId?: string) => ['approvals', approvalId ?? null, 'ticket-publication'] as const,
 }

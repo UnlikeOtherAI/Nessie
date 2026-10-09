@@ -29,6 +29,20 @@ import { accountKeys } from './keys'
 
 const path = (accountId: string): string => `/api/accounts/${encodeURIComponent(accountId)}`
 
+/** UOA platform authority, rechecked live by the diagnostic API itself. */
+export const useAccessCheckCapability = () => {
+  const client = useApiClient()
+  return useQuery({
+    queryKey: accountKeys.diagnosticCapability,
+    queryFn: () => client.get('/api/accounts/access-check-capability', z.object({ allowed: z.boolean() })),
+    placeholderData: undefined,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: false,
+  })
+}
+
 /** `me`, `organisation` or `team:<id>`; `enabled` is the page's own gate for the scope. */
 export const useAccounts = (scope: string, enabled = true) => {
   const client = useApiClient()

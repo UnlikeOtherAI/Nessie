@@ -1,6 +1,6 @@
 import { CLIENTS_REPLY_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { APPROVAL_ACTIONS, type AuthorizedActionContext } from '@nessie/schemas'
+import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
   APPROVAL_EXPIRY_EXTERNAL_ACCOUNT_MS,
   APPROVAL_EXPIRY_SUSPENDED_RUN_MS,
@@ -136,7 +136,18 @@ export const createToolApprovalRequest = async (
   prisma: PrismaClient,
   input: CreateToolApprovalRequestInput,
 ): Promise<{ id: string }> => {
-  const approvalContext = input.toolName === 'mailbox_send'
+  const publication = input.toolName === 'ticket_comment_add'
+    ? FrozenTicketCommentPublicationSchema.safeParse(input.args) : null
+  const exactPublication = publication?.success === true
+  if (exactPublication && (publication.data.ownerUserId !== input.requiredApproverUserId
+    || publication.data.agentId !== input.context.agent.id || publication.data.runId !== input.context.run.id)) {
+    throw new Error('This ticket publication has no exact accountable approver.')
+  }
+  const approvalContext = exactPublication
+    ? { publicationPreview: true, toolName: input.toolName,
+        headline: 'Post a comment to this ticket',
+        audience: 'People who can read this ticket in Nessie or Linear will see the comment and screenshots.' }
+    : input.toolName === 'mailbox_send'
     ? {
         audience: mailboxSendAudience(input.args),
         externalDisclosureSources: Array.isArray(input.contextExtra?.externalDisclosureSources)
@@ -214,7 +225,7 @@ export const createToolApprovalRequest = async (
           ? 'Approval is required before replying to a customer.'
           : input.reason ?? `Tool ${input.toolName} requires approval before it can run.`,
       requiredApproverUserId:
-        STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
+        exactPublication || STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(input.toolName)
           ? input.requiredApproverUserId
             ?? input.actorContext.actionContext.effectiveUserId
             ?? null

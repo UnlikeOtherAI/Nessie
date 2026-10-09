@@ -3,7 +3,9 @@
     "invalidField": "Prüfen Sie dieses Feld.",
     "actionFailed": "Etwas ist schiefgelaufen. Versuchen Sie es erneut.",
     "signInAgain": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an.",
-    "forbidden": "Sie haben keine Berechtigung für diese Aktion."
+    "forbidden": "Sie haben keine Berechtigung für diese Aktion.",
+    "accessUnavailable": "Dein Zugriff konnte gerade nicht geprüft werden. Versuche es in einem Moment erneut.",
+    "serviceUnavailable": "Der Dienst ist vorübergehend nicht verfügbar. Versuche es in einem Moment erneut."
   },
   "draft": {
     "saveFailed": "Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten."
@@ -296,5 +298,11 @@
     "hide": "Hilfe ausblenden",
     "show": "Hilfe anzeigen",
     "guide": "Vollständige Anleitung lesen"
+  },
+  "delegatedTicket": {
+    "identity": "{{name}} ★",
+    "formerMember": "Ehemaliges Mitglied",
+    "explanation": "{{name}} hat diese Arbeit delegiert. Der Agent und seine Unterhaltung bleiben privat.",
+    "label": "{{name}} ★ (delegiert)"
   }
 }

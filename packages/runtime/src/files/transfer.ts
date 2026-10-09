@@ -41,6 +41,8 @@ export type FileTransferOps = {
       scope: FileScope
       knowledgePageId?: string | null
       attribution: LedgerAttribution
+      /** Register the fresh row in the caller's lifecycle inventory atomically with storage accounting. */
+      admit?: StoreFileInput['admit']
     },
   ): Promise<{ attachment: Attachment; bytesWritten: number } | null>
   /**
@@ -147,6 +149,7 @@ export const createFileTransferOps = (deps: {
       knowledgePageId: input.knowledgePageId ?? null,
       width: source.width,
       height: source.height,
+      admit: input.admit,
     })
   }
 

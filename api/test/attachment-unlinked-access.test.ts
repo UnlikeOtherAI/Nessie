@@ -258,3 +258,26 @@ test('bound legal evidence never uses a stale local admin role without fresh UOA
   assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, boundOrganization: true, role: 'owner' }),
     unlinked, { organizationId, userId: uploaderId, teamId: '00000000-0000-4000-8000-000000000005' }), false)
 })
+
+test('legal management access preserves the exact preview reader proof before every legal shortcut', async () => {
+  const teamId = '00000000-0000-4000-8000-000000000005'
+  const input = { organizationId, userId: otherMemberId, teamId }
+  const proof = { kind: 'local' as const, organizationId, userId: otherMemberId }
+  const admin = makePrisma({ legalDocument: true, role: 'admin', userAvatar: true })
+  assert.equal(await canAccessAttachment(admin, unlinked, { ...input, liveEntitlements: proof }), true)
+  for (const liveEntitlements of [
+    { kind: 'denied' as const },
+    { ...proof, userId: uploaderId },
+    { ...proof, organizationId: '00000000-0000-4000-8000-000000000099' },
+    { kind: 'uoa' as const, organizationId, userId: otherMemberId, organizationRole: 'owner',
+      teamIds: [], teamRoles: {} },
+  ]) {
+    assert.equal(await canAccessAttachment(admin, unlinked, { ...input, liveEntitlements }), false)
+  }
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, role: 'member' }), unlinked,
+    { ...input, liveEntitlements: proof }), false, 'an exact reader receipt is not organization management authority')
+  assert.equal(await canAccessAttachment(makePrisma({ legalDocument: true, boundOrganization: true, role: 'owner' }),
+    unlinked, { ...input, liveEntitlements: { kind: 'uoa', organizationId, userId: otherMemberId,
+      organizationRole: 'owner', teamIds: [teamId], teamRoles: { [teamId]: 'admin' } } }), false,
+  'bound legal management still requires the canonical current UOA identity read')
+})

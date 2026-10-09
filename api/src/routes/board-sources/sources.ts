@@ -8,6 +8,7 @@ import {
 import {
   BOARD_SOURCE_SYNC_INITIAL_TOPIC,
   isAdminActor,
+  parseLinearBoardConfig,
   BoardSourceDetailRecordSchema,
   BoardSourceRecordSchema,
   CreateBoardSourceBodySchema,
@@ -31,9 +32,11 @@ import {
   putBoardSourceMappings,
   updateBoardSource,
   describeSourceLabels,
+  linearReadableProjectIds, readLinearSourceAuthority,
 } from '@nessie/team-admin'
 
 import { createApiResponse, parseInput, sendApiError } from '../../lib/api.js'
+import { boardSourceRecordsForViewer } from '../../services/linear-source-records.js'
 import type { RouteDeps } from '../types.js'
 import { unregisterBoardSourceWebhook, webhookRemovalSelect } from '../../services/board-source-webhook-removal.js'
 
@@ -62,6 +65,10 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     switch (result.error) {
       case 'SOURCE_NOT_FOUND':
         sendApiError(reply, 404, 'SOURCE_NOT_FOUND', 'Source not found')
+        return
+      case 'SOURCE_MANAGED_COLUMN_REQUIRED':
+        sendApiError(reply, 409, 'SOURCE_MANAGED_COLUMN_REQUIRED',
+          'Linear manages these workflow states automatically. Refresh the source settings before saving.')
         return
       case 'CONNECTION_NOT_FOUND':
         sendApiError(reply, 404, 'CONNECTION_NOT_FOUND', 'Connection not found')
@@ -134,7 +141,8 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     const { boardId } = request.query as { boardId?: string }
     if (!boardId) {
       return createApiResponse(
-        BoardSourceRecordSchema.array().parse(await listBoardSources(prisma, project.id)),
+        BoardSourceRecordSchema.array().parse(await boardSourceRecordsForViewer(prisma, actorContext,
+          await listBoardSources(prisma, project.id))),
       )
     }
 
@@ -152,17 +160,25 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
       })
       iterationId = active?.id ?? null
     }
-    const represented = await listBoardSourceIds(prisma, board, { iterationId })
+    const projectIds = board.managedSourceId ? await linearReadableProjectIds(prisma, board.id, {
+      organizationId: actorContext.tenant.organizationId, userId: actorContext.actor.actorId,
+      teamId: selectedTeamIdOf(actorContext.tenant), isOrganizationAdmin: isAdminActor(actorContext),
+    }) : undefined
+    const represented = await listBoardSourceIds(prisma, board, { iterationId,
+      ...(projectIds ? { accessibleProjectIds: projectIds } : {}) })
     const owned = await prisma.boardSource.findMany({
       where: { boardId: board.id }, select: { id: true },
     })
-    const candidates = [...new Set([...represented, ...owned.map((source) => source.id)])]
+    const candidates = [...new Set([...represented, ...owned.map((source) => source.id),
+      ...(board.managedSourceId ? [board.managedSourceId] : [])])]
     const filterSources = board.filter.sources
     const sourceIds = Array.isArray(filterSources)
         ? candidates.filter((id) => filterSources.includes(id))
         : candidates
     return createApiResponse(
-      BoardSourceRecordSchema.array().parse(await listBoardSources(prisma, project.id, sourceIds)),
+      BoardSourceRecordSchema.array().parse(await boardSourceRecordsForViewer(prisma, actorContext,
+        await listBoardSources(prisma, project.id, sourceIds),
+        board.managedSourceId && !sourceIds.includes(board.managedSourceId) ? undefined : board)),
     )
   })
 
@@ -328,11 +344,23 @@ export const registerBoardSourceRoutes = (app: FastifyInstance, deps: RouteDeps)
     }
     const source = await prisma.boardSource.findFirst({
       where: { id: sourceId, projectId: project.id },
-      select: { connectionId: true, provider: true, container: true },
+      select: { connectionId: true, provider: true, container: true, linearBoardConfig: true },
     })
     if (!source) {
       sendApiError(reply, 404, 'SOURCE_NOT_FOUND', 'Source not found')
       return reply
+    }
+    if (parseLinearBoardConfig(source.linearBoardConfig)) {
+      try { await readLinearSourceAuthority(prisma, sourceId, { userId: actorContext.actor.actorId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity }) } catch (error) {
+        if (error instanceof Error && error.message === 'UOA_AUTHORIZATION_UNAVAILABLE') {
+          sendApiError(reply, 503, 'UOA_AUTHORIZATION_UNAVAILABLE', 'Access could not be verified. Try again shortly.')
+          return reply
+        }
+        sendApiError(reply, 403, 'CONNECTION_NOT_OWNED',
+          'Only the connection owner can read managed source configuration.')
+        return reply
+      }
     }
     const description = await describe(
       source.connectionId,

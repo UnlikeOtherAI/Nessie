@@ -4,6 +4,7 @@ import { AgentIdSchema, ChannelIdSchema, TaskIdSchema, ThreadIdSchema } from './
 import { TimestampSchema } from './schema-primitives.js'
 import { TICKET_WORK_ACTIVITY_EVENT_TYPES } from './task-events.js'
 import { TicketTriggerSkipReasonSchema } from './ticket-triggers.js'
+import { DelegatedTicketCardSchema, DelegatedTicketOwnerSchema, DelegatedTicketWorkSchema } from './delegated-ticket.js'
 import {
   StandingPolicyBindRefusalReasonSchema,
   TICKET_WORK_LIVE_STATUSES,
@@ -105,11 +106,13 @@ export const TicketWorkHistoryEntrySchema = z.object({
   eventType: z.enum(TICKET_WORK_ACTIVITY_EVENT_TYPES),
   agentName: z.string(),
   status: TicketWorkStatusSchema,
+  delegatedOwner: DelegatedTicketOwnerSchema.optional(),
   reason: TicketWorkStateReasonSchema.nullable(),
   /** Why it was where it left, when the row says (T5): `machine_offline`, its machine back or gone too long. */
   previousReason: TicketWorkStateReasonSchema.nullable().optional(),
   /** Who caused it, by name: a person, an agent; null when the platform acted on its own. */
   byName: z.string().nullable(),
+  byDelegatedOwner: DelegatedTicketOwnerSchema.optional(),
   at: TimestampSchema,
 })
 export type TicketWorkHistoryEntry = z.infer<typeof TicketWorkHistoryEntrySchema>
@@ -122,6 +125,8 @@ export const TICKET_WORK_REMINDER_READ_ONLY_SENTENCE =
 export const TaskTicketWorkRecordSchema = z.object({
   /** The newest record of each trigger, live ones first. */
   records: z.array(TicketWorkChipRecordSchema),
+  /** Private workers have only public owner attribution and a finite work status. */
+  delegated: z.array(DelegatedTicketWorkSchema).optional(),
   lastSkip: TicketWorkSkipNoticeSchema.nullable(),
   /** The ticket's `work_*` activity, newest first and bounded. */
   history: z.array(TicketWorkHistoryEntrySchema),
@@ -176,6 +181,7 @@ export const BoardTicketWorkRecordSchema = z.object({
   pickups: z.array(TicketWorkPickupColumnSchema),
   /** The board's cards whose newest work is live, or stopped at a limit. */
   cards: z.array(TicketWorkCardRecordSchema),
+  delegatedCards: z.array(DelegatedTicketCardSchema).optional(),
   /**
    * Whether the viewer may create a trigger — the Triggers routes' own gate,
    * decided on the server — so the column menu offers "Start work with an

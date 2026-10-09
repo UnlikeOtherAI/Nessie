@@ -1,5 +1,6 @@
 import {
   BUILTIN_TOOL_DEFINITIONS,
+  resolvePrivateTicketWorkAuthority,
   DEEP_WATER_START_FAILURE_DETAIL,
   isEmailAccountTool,
   parseEmailAccountToolArgs,
@@ -10,6 +11,7 @@ import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
+import { PRIVATE_TICKET_HISTORY_TOOL_IDS } from './run-tool-admission.js'
 import { ticketWorkStandingRefusal } from './ticket-work-standing-gate.js'
 import { clientsReplyRunRefusal } from './clients-reply-setup.js'
 import { internalEventRunRefusal } from './internal-event-run-setup.js'
@@ -36,6 +38,7 @@ import {
   resolveFrozenGmailSendApproval,
 } from './gmail-send-approval.js'
 import type { RunContext } from './types.js'
+import { resolveFrozenTicketPublicationApproval, suspendTicketPublication } from './ticket-publication-approval.js'
 export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
   ToolAuthorizationAuditEmitter, ToolAuthorizationHooks } from './tool-authorization-contract.js'
 import type { ToolAuthorizationDecision, ToolAuthorizationContext,
@@ -90,6 +93,22 @@ export const authorizeToolExecution = async (
   const toolActorContext = buildToolActorContext(baseActorContext, context, toolName)
   const emitAudit: ToolAuthorizationAuditEmitter =
     hooks.emitAudit ?? ((actorContext, input) => emitWorkerAuditEvent(prisma, actorContext, input))
+
+  if (context.agent.visibility === 'private' && baseActorContext.actionContext.purpose === 'ticket.work') {
+    const run = await prisma.run.findUnique({ where: { id: context.run.id },
+      select: { ticketWorkId: true, ticketWork: { select: { taskId: true } } } })
+    const authority = run?.ticketWorkId && run.ticketWork && await resolvePrivateTicketWorkAuthority(prisma, {
+      organizationId: context.channel.organizationId, agentId: context.agent.id, runId: context.run.id,
+      threadId: context.run.threadId, ticketWorkId: run.ticketWorkId, taskId: run.ticketWork.taskId, mode: 'mutate',
+    })
+    if (!authority || PRIVATE_TICKET_HISTORY_TOOL_IDS.has(toolName)
+      || (typeof args.ticketId === 'string' && args.ticketId !== authority.taskId)
+      || (typeof args.projectId === 'string' && args.projectId !== authority.projectId)) {
+      const message = 'Private ticket work authority is no longer live or this tool targets another ticket.'
+      await auditDenial(emitAudit, toolActorContext, context, toolName, { source: 'private_ticket_work' }, 'ticket_work_standing')
+      return { decision: 'deny', result: toolDeniedResult(toolName, args, { message, reason: 'ticket_work_standing' }) }
+    }
+  }
 
   // The email lifecycle tools are a credential boundary, so their arguments are
   // narrowed before anything downstream can make them durable: `args` is what
@@ -254,8 +273,13 @@ export const authorizeToolExecution = async (
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
-  const executionArgs = resumedGmail?.executionArgs ?? args
+  const privatePublication = toolName === 'ticket_comment_add' && context.agent.visibility === 'private'
+    && baseActorContext.actionContext.purpose === 'ticket.work'
+  const resumedPublication = privatePublication
+    ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
+  if (resumedPublication) args = resumedPublication.authorizationArgs
 
   const rawPolicyDecision = await evaluateToolInvokePolicy(
     prisma,
@@ -267,6 +291,17 @@ export const authorizeToolExecution = async (
   const verifiedApprovalId = rawPolicyDecision.allowed
     ? rawPolicyDecision.verifiedApprovalId
     : undefined
+  if (privatePublication && !resumedPublication
+    && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')) {
+    return suspendTicketPublication(prisma, context, toolActorContext, args, toolCallId, auth)
+  }
+  if (resumedPublication && (rawPolicyDecision.allowed || rawPolicyDecision.reason === 'approval_required')
+    && (verifiedApprovalId !== resumedPublication.receipt.approvalId
+    || auth.consumeApprovalProof === false)) {
+    return { decision: 'deny', result: toolDeniedResult(toolName, {}, {
+      message: 'This comment needs its exact owner approval before it can be posted.', reason: 'approval_required',
+    }) }
+  }
 
   const { policyDecision, boundaryReason, gmailDraftSendStandingAuthorized, structuralApprover, structuralContext } =
     await applyToolStandingConsent({
@@ -404,6 +439,7 @@ export const authorizeToolExecution = async (
       decision: 'allow',
       executionArgs,
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
+      ...(resumedPublication ? { ticketPublicationReceipt: resumedPublication.receipt } : {}),
       ...(gmailDraftSendStandingAuthorized ? { gmailDraftSendStandingAuthorized: true as const } : {}),
       toolActorContext,
     }

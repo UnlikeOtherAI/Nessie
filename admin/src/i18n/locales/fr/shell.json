@@ -6,7 +6,9 @@
     "addressUnavailable": "Cette adresse ne peut pas être ouverte avec votre session actuelle.",
     "openNessie": "Ouvrir Nessie",
     "tryAgain": "Réessayer",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+    "signInToOpen": "Connectez-vous pour ouvrir cette équipe dans Nessie.",
+    "openFailed": "Cette équipe n’a pas pu être ouverte. Réessayez dans un instant."
   },
   "navigation": {
     "comms": "Clients",

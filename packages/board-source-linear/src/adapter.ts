@@ -3,12 +3,10 @@ import {
   type BoardSourceAdapter,
   type ConnectResult,
   type ConnectionContext,
-  type ContainerDescription,
   type ContainerDescriptor,
   type CredentialBundle,
   type NormalisedComment,
   type NormalisedItem,
-  type NormalisedItemLabel,
   type OAuthExchangeInput,
   type OAuthMethod,
   type CredentialForm,
@@ -17,7 +15,6 @@ import {
   type SyncCheckpoint,
   type SyncPage,
   SourceAuthError,
-  SourceContainerGoneError,
   SourceCredentialRejectedError,
   SourceHttpError,
   SourceRejectedError,
@@ -42,13 +39,12 @@ import {
   LINEAR_ASSET_HOSTS,
   type LinearComment,
   type LinearIssue,
-  type LinearLabel,
-  linearStateCategory,
   normaliseLinearComment,
   normaliseLinearIssue,
-  normaliseLinearLabel,
 } from './normalise.js'
 import { parseLinearWebhook } from './webhook-parse.js'
+import { uploadLinearAsset } from './upload.js'
+import { describeLinearTeam } from './describe.js'
 import {
   COMMENT_CREATE_MUTATION,
   COMMENT_DELETE_MUTATION,
@@ -57,11 +53,9 @@ import {
   ISSUE_SEARCH_QUERY,
   ISSUE_UPDATE_MUTATION,
   TEAMS_QUERY,
-  TEAM_DESCRIPTION_QUERY,
   VIEWER_QUERY,
   WEBHOOK_CREATE_MUTATION,
   WEBHOOK_DELETE_MUTATION,
-  WORKSPACE_LABELS_QUERY,
 } from './queries.js'
 
 export type LinearAdapterConfig = {
@@ -267,6 +261,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
   const gql: LinearGraphQl = config.graphQl ?? linearGraphQl
   return {
     provider: 'linear',
+    uploadAsset: (ctx, asset) => uploadLinearAsset(gql, ctx, asset),
 
     // Webhooks are the fast path; this is the floor, so a missed delivery costs
     // freshness rather than correctness.
@@ -310,50 +305,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       return containers
     },
 
-    describeContainer: async (
-      ctx: ConnectionContext,
-      container: Record<string, unknown>,
-    ): Promise<ContainerDescription> => {
-      const teamId = String(container.teamId ?? '')
-      const data = await gql<{
-        team: {
-          states: { nodes: { id: string; name: string; type: string; position: number }[] }
-          members: { nodes: { id: string; name: string; email: string | null; active: boolean }[] }
-          labels: { nodes: LinearLabel[] }
-        } | null
-      }>(ctx.credential.accessToken, TEAM_DESCRIPTION_QUERY, { teamId })
-      if (!data.team) throw new SourceContainerGoneError('That Linear team is no longer reachable')
-      // A team's issues may carry workspace labels as well as the team's own.
-      const workspace = await gql<{ issueLabels: { nodes: LinearLabel[] } }>(
-        ctx.credential.accessToken,
-        WORKSPACE_LABELS_QUERY,
-      )
-      const labels = new Map<string, NormalisedItemLabel>()
-      for (const label of [...data.team.labels.nodes, ...workspace.issueLabels.nodes]) {
-        labels.set(label.id, normaliseLinearLabel(label))
-      }
-
-      return {
-        states: [...data.team.states.nodes]
-          .sort((a, b) => a.position - b.position)
-          .map((state) => ({
-            id: state.id,
-            name: state.name,
-            suggestedCategory: linearStateCategory(state.type),
-          })),
-        // Labels are first-class (`labels` below), so they are no longer a
-        // custom field the attach would create a *Labels* definition for.
-        fields: [{ key: 'estimate', label: 'Estimate', type: 'number' }],
-        labels: [...labels.values()],
-        members: data.team.members.nodes
-          .filter((member) => member.active)
-          .map((member) => ({
-            externalUserId: member.id,
-            displayName: member.name,
-            ...(member.email ? { email: member.email } : {}),
-          })),
-      }
-    },
+    describeContainer: (ctx, container) => describeLinearTeam(gql, ctx, container),
 
     /**
      * Two lanes over one checkpoint. Lane `items` pages issues exactly as it
@@ -382,6 +334,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
         ctx.credential.accessToken,
         ISSUES_BY_ID_QUERY,
         { ids: externalIds.slice(0, 100), teamId: String(container.teamId ?? '') },
+        { signal: ctx.signal },
       )
       return data.issues.nodes.map(normaliseLinearIssue)
     },
@@ -477,6 +430,7 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       item: { externalId: string; externalKey: string },
       change: OutboundChange,
+      options?: { beforeEffect?: () => Promise<void> },
     ): Promise<NormalisedItem> => {
       const input: Record<string, unknown> = {}
       if (change.stateId !== undefined) input.stateId = change.stateId
@@ -496,9 +450,10 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
         throw new SourceRejectedError('NOTHING_TO_APPLY', 'No mapped field changed')
       }
 
+      await options?.beforeEffect?.()
       const data = await gql<{
         issueUpdate: { success: boolean; issue: LinearIssue | null }
-      }>(ctx.credential.accessToken, ISSUE_UPDATE_MUTATION, { id: item.externalId, input })
+      }>(ctx.credential.accessToken, ISSUE_UPDATE_MUTATION, { id: item.externalId, input }, { signal: ctx.signal })
 
       if (!data.issueUpdate.success || !data.issueUpdate.issue) {
         throw new SourceRejectedError(
@@ -538,7 +493,9 @@ export const createLinearAdapter = (config: LinearAdapterConfig): BoardSourceAda
       _container: Record<string, unknown>,
       item: { externalId: string; externalKey: string },
       body: string,
+      options?: { beforeEffect?: () => Promise<void> },
     ): Promise<NormalisedComment> => {
+      await options?.beforeEffect?.()
       const data = await gql<{
         commentCreate: { success: boolean; comment: LinearComment | null }
       }>(ctx.credential.accessToken, COMMENT_CREATE_MUTATION, {

@@ -62,6 +62,7 @@ export const parseLinearWebhook = (request: WebhookRequest): WebhookDelivery => 
     containerKey: parsed.data?.team?.id ?? parsed.data?.teamId ?? null,
     externalIds: id ? [id] : [],
     resource: 'item',
+    ...(parsed.type === 'Issue' && parsed.action === 'remove' && id ? { removedItemExternalIds: [id] } : {}),
   }
 }
 

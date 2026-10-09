@@ -1,3 +1,5 @@
+import { projectTicketAttachments } from '@nessie/team-admin'
+import { ticketDisplayViewer } from '../../services/ticket-display-viewer.js'
 import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
@@ -24,6 +26,7 @@ import {
   listBoardTasksForUser,
   moveTaskToColumn,
   taskViewerOf,
+  projectTaskForViewer,
   updateTask,
 } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
@@ -285,7 +288,8 @@ export const boardTools = (): McpToolDefinition[] => [
         origin: describeOrigin(task.externalLink),
         task: { ...task, ...placed },
         labels: task.labels ?? [],
-        attachments: 'error' in files ? [] : files.attachments,
+        attachments: 'error' in files ? [] : await projectTicketAttachments(context.prisma, files.attachments,
+          ticketDisplayViewer(context.prisma, context.actorContext)),
         commentCount: task.commentCount ?? 0,
       }
     },
@@ -341,7 +345,7 @@ export const boardTools = (): McpToolDefinition[] => [
       } as Parameters<typeof createHumanTask>[1])
 
       if ('error' in result) return describeWriteFailure(result)
-      return { task: result }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
     },
   },
   {
@@ -393,6 +397,7 @@ export const boardTools = (): McpToolDefinition[] => [
         context.prisma,
         {
           actorId: context.actorContext.actor.actorId,
+          actorContext: context.actorContext,
           fields,
           organizationId: context.actorContext.tenant.organizationId,
           taskId: input.taskId as string,
@@ -411,7 +416,7 @@ export const boardTools = (): McpToolDefinition[] => [
           fallbackTeamId: selectedTeamIdOf(context.actorContext.tenant),
         })], result.id, result.status as TaskStatus)
       }
-      return { task: result }
+      return { task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)) }
     },
   },
   {
@@ -436,6 +441,7 @@ export const boardTools = (): McpToolDefinition[] => [
         context.prisma,
         {
           actorId: context.actorContext.actor.actorId,
+          actorContext: context.actorContext,
           columnId: input.columnId as string,
           organizationId: context.actorContext.tenant.organizationId,
           taskId: input.taskId as string,
@@ -446,7 +452,7 @@ export const boardTools = (): McpToolDefinition[] => [
       )
       if ('error' in result) return describeWriteFailure(result)
       return {
-        task: result,
+        task: await projectTaskForViewer(context.prisma, result, taskViewerOf(context.actorContext)),
         ...(result.leftEpicId ? { note: 'The task left its epic, which stays on its own board.' } : {}),
       }
     },

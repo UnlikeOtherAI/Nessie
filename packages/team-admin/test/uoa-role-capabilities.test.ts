@@ -6,6 +6,7 @@ import type { PinnedFetch } from '@nessie/runtime'
 
 import {
   readUoaOrganizationRoleContext,
+  readUoaSystemAdminCapability,
   uoaRoleHoldsCapability,
 } from '../src/uoa-role-capabilities.js'
 import { UoaRosterIdentityError, UoaRosterRejectedError } from '../src/uoa-org-roster.js'
@@ -98,6 +99,25 @@ test('without a current session for the organisation the read never reaches UOA'
         readUoaOrganizationRoleContext('org_acme', session, deps),
         UoaRosterIdentityError,
       )
+    }
+  })
+})
+
+test('system diagnostic authority comes only from a live matching UOA platform verdict', async () => {
+  await withUoaEnv(async () => {
+    for (const [role, systemAdmin, organization, expected] of [
+      ['owner', undefined, 'org_acme', false],
+      ['administrator', false, 'org_acme', false],
+      ['member', true, 'org_acme', true],
+      ['owner', 'true', 'org_acme', false],
+      ['owner', true, 'org_other', false],
+    ] as const) {
+      const value = await readUoaSystemAdminCapability('org_acme', identity, {
+        fetchImpl: (async () => json({ ok: true, system_admin: systemAdmin,
+          org: { org_id: organization, org_role: role } })) as PinnedFetch,
+        resolveHost: async () => ['93.184.216.34'],
+      })
+      assert.equal(value, expected)
     }
   })
 })

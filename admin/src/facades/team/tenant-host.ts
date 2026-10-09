@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import type { OrganizationTheme } from '@nessie/schemas'
 
 import { tenantHostKeys } from './keys'
@@ -90,11 +91,8 @@ export const useTenantHost = () => {
     // for the document — so never refetch it.
     staleTime: Infinity,
     gcTime: Infinity,
-    // One retry, because this answer is cached for the life of the page and
-    // everything downstream reads a failure as "not a tenant host". A single
-    // dropped request would otherwise leave the whole document believing it is
-    // on the canonical origin: the branding never appears and a team switch
-    // stays put instead of leaving for an origin that can serve it.
+    // Retry one dropped read before the gate offers recovery. A failed public
+    // lookup never establishes that the browser is on the ordinary host.
     retry: 1,
     placeholderData: keepPreviousData,
     queryFn: () =>
@@ -116,7 +114,9 @@ export const useTenantTeam = (enabled: boolean) => {
     enabled: enabled && couldBeTenantHost(hostname),
     staleTime: Infinity,
     gcTime: Infinity,
-    retry: false,
+    // An unavailable resolver is different from a verified no-team answer.
+    // One bounded retry recovers a dropped upstream read on a cold link.
+    retry: (failureCount, error) => failureCount < 1 && error instanceof ApiClientError && error.status === 503,
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiClient.get<{ team: TenantTeam | null }>(
@@ -128,22 +128,21 @@ export const useTenantTeam = (enabled: boolean) => {
 /**
  * Where a team lives, as a URL, or null.
  *
- * Null covers every case a caller should treat identically: this deployment
- * does not route tenants by hostname, UOA could not be reached, or the team has
- * no address. Callers navigate when they get one and stay put when they do not,
- * so host mode being off is not a special case they have to know about.
+ * Null means that no address was returned. Unavailable reads throw so a caller
+ * can offer retry without treating an outage as a verified absence.
  */
 export const fetchTeamHostUrl = async (
   apiClient: { get: <T>(path: string) => Promise<T> },
   teamId: string,
+  options: { throwOnError?: boolean } = {},
 ): Promise<string | null> => {
   try {
     const { url } = await apiClient.get<{ url: string | null }>(
       `/api/hosts/address?teamId=${encodeURIComponent(teamId)}`,
     )
     return url ?? null
-  } catch {
+  } catch (error) {
+    if (options.throwOnError) throw error
     return null
   }
 }
-

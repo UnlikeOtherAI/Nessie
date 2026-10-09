@@ -5,6 +5,7 @@
 
 export const accountKeys = {
   all: ['accounts'] as const,
+  diagnosticCapability: ['accounts', 'diagnostic-capability'] as const,
   /** `me`, `organisation` or `team:<id>` — the address's own scope, never the session's. */
   list: (scope: string) => ['accounts', 'list', scope] as const,
   detail: (accountId: string) => ['accounts', 'detail', accountId] as const,

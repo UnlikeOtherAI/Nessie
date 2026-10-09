@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { useAccessCheckCapability } from '../../../../facades/accounts/hooks'
 import {
   CRM_SETTINGS_PATH,
   DEEP_CRM_APP_PATH,
@@ -119,23 +120,20 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
   // Claiming, changing and deleting an agent's address are the organisation
   // owner's (the mailbox routes' `requireOrgAdmin`), whoever else may edit it.
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
+  const diagnosticCapability = useAccessCheckCapability()
+  const canCheckAccess = diagnosticCapability.data?.allowed === true && !diagnosticCapability.isError
   const [checkOpen, setCheckOpen] = useState(false)
+  const hasCapabilityGrants = !builtIn || agent.systemSlug === 'dashboard-designer' || agent.systemSlug === 'cfo'
   return (
     <PageBody>
       {builtIn && !hasCapabilityGrants ? <BuiltInAgentNote /> : null}
       <Section
-        // "Why can't it reach …?" answered step by step, with the page that fixes each.
-        actions={(
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            data-testid="agent-check-access"
-            onClick={() => setCheckOpen(true)}
-            type="button"
-          >
+        actions={canCheckAccess ? (
+          <button className="admin-button admin-button-secondary admin-button-compact"
+            data-testid="agent-check-access" onClick={() => setCheckOpen(true)} type="button">
             {t('access.checkAccess')}
           </button>
-        )}
+        ) : undefined}
         description={canEdit
           ? t('access.editDescription')
           : t('access.readDescription')}
@@ -145,7 +143,9 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
             a reader and an editor never see two different catalogues. */}
         <AgentAvailableTools agent={agent} editable={!builtIn} />
       </Section>
-      <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+      {canCheckAccess ? (
+        <CheckAccessDialog agentId={agent.id} onClose={() => setCheckOpen(false)} open={checkOpen} />
+      ) : null}
 
       {!hasCapabilityGrants ? null : (
         <Section title={t('access.cloudBrowser')}>
@@ -177,6 +177,10 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
             <li>
               {t('access.appGrant')}{' '}
               <Link className={linkClass} to="/admin/apps">{t('access.openApps')}</Link>
+            </li>
+            <li>
+              {t('access.accountGrant')}{' '}
+              <Link className={linkClass} to="/settings/accounts">{t('access.openAccounts')}</Link>
             </li>
             <li>
               {t('access.researchGrant')}{' '}

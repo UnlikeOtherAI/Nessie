@@ -211,10 +211,10 @@ test('a session with no UOA identity learns nothing', async () => {
 
 /**
  * A cold cache — a fresh process, or another replica — must not open the door.
- * The fallback is the person's own local `TeamMember` rows, so it fails closed
- * for an outsider and still admits a member.
+ * Local rows cannot establish current UOA membership. With no verified
+ * directory, both callers receive a retryable unavailable response.
  */
-test('a cold directory falls back to local membership, both ways', async () => {
+test('a cold unavailable directory never falls back to local membership', async () => {
   clearUoaTeamDirectoryCache()
   const localTeams: LocalTeamRow[] = [{
     externalOrgId: 'uoa-org-acme',
@@ -224,17 +224,16 @@ test('a cold directory falls back to local membership, both ways', async () => {
 
   const outsiderApp = buildApp({ localTeams, userId: OUTSIDER })
   try {
-    assert.equal((await ask(outsiderApp, `design.acme.${BASE}`)).json().data.team, null)
+    assert.equal((await ask(outsiderApp, `design.acme.${BASE}`)).statusCode, 503)
   } finally {
     await outsiderApp.close()
   }
 
   const memberApp = buildApp({ localTeams, userId: MEMBER })
   try {
-    assert.deepEqual((await ask(memberApp, `design.acme.${BASE}`)).json().data.team, {
-      externalOrgId: 'uoa-org-acme',
-      externalTeamId: 'uoa-team-design',
-    })
+    const response = await ask(memberApp, `design.acme.${BASE}`)
+    assert.equal(response.statusCode, 503)
+    assert.equal(response.json().error.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
   } finally {
     clearUoaTeamDirectoryCache()
     await memberApp.close()

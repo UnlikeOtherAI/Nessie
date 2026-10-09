@@ -6,7 +6,7 @@ import {
 } from '@nessie/board-sources'
 import { AT_REST_SECRET_PURPOSE, openSecret } from '@nessie/runtime'
 import {
-  applyInboundItem,
+  createInboundItemApplier,
   autoMatchItemAssignees,
   type BoardWatchEvent,
   externalTenantKeyFor,
@@ -16,6 +16,7 @@ import {
   parseFieldMappings,
   parseStateMapping,
   removeInboundComments,
+  removeInboundItems,
 } from '@nessie/team-admin'
 
 import {
@@ -112,6 +113,14 @@ export const processBoardSourceWebhook = async (
       delivery.externalIds.length > 0
         ? await adapter.fetchItems(context, container, delivery.externalIds)
         : []
+    // Signature grants removal authority, not freshness. Re-read first: a
+    // restored live item wins over an older remove delivery. Failed reads
+    // never reach mutation, and absence without explicit removal does nothing.
+    const present = new Set(items.map((item) => item.externalId))
+    const removed = await removeInboundItems(prisma, source,
+      (delivery.removedItemExternalIds ?? []).filter((id) => !present.has(id)))
+    applied += removed.size
+    for (const taskId of removed) touched.add(taskId)
     if (items.length === 0) {
       if (touched.size > 0) {
         await finishActivity(deps, { ...source, identityByExternalUserId: new Map() }, adapter, context, touched)
@@ -142,8 +151,9 @@ export const processBoardSourceWebhook = async (
     await autoMatchItemAssignees(prisma, tenant, items, applyContext.identityByExternalUserId)
 
     const events: BoardWatchEvent[] = []
+    const applyItem = createInboundItemApplier(prisma, applyContext)
     for (const item of items) {
-      const outcome = await applyInboundItem(prisma, applyContext, item)
+      const outcome = await applyItem(item)
       if (outcome.applied === 'created' || outcome.applied === 'updated') {
         applied += 1
         if (outcome.changes.length > 0) {

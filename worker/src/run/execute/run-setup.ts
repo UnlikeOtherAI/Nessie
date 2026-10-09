@@ -143,6 +143,7 @@ export const prepareRunExecution = async (
     interactive: payload.interactive === true,
     purpose: payload.actorContext.actionContext.purpose,
     ticketWorkProjectId: ticketWork?.projectId ?? null,
+    privateTicketWorkAuthority: context.ticketWorkScope?.privateAuthority === true,
   })
     && (await deps.prisma.agentBinding.count({
       where: { agentId: context.agent.id, channelId: context.channel.id },
@@ -198,6 +199,7 @@ export const prepareRunExecution = async (
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,
+        privateTicketWork: context.ticketWorkScope?.privateAuthority === true,
         clientsChannels,
         clientsReply,
         internalEvent,

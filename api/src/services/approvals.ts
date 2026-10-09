@@ -9,7 +9,7 @@ import {
   type PaginationDirection,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { mapApprovalRequest } from '@nessie/team-admin'
+import { assertTicketPublicationApprovable, mapApprovalRequest } from '@nessie/team-admin'
 import { approvalResumeNote, deepCrmApprovalPresser, runApprovalEffect } from './approval-effects.js'
 import {
   drainTerminalizedRun,
@@ -83,6 +83,19 @@ export const approvalVisibilityWhere = (
   }
 }
 
+/** Fixed status only; the pinned preview owns all draft and screenshot disclosure. */
+const withTicketPublicationStatus = <T extends { context: Prisma.JsonValue }>(
+  row: T & { ticketCommentPublication?: { state: string; commentId: string | null } | null },
+): T => row.ticketCommentPublication?.state === 'unknown' ? {
+  ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
+    ? row.context : {}), publicationUnconfirmed: true },
+} : ['posted', 'completed'].includes(row.ticketCommentPublication?.state ?? '') ? {
+  ...row, context: { ...(row.context && typeof row.context === 'object' && !Array.isArray(row.context)
+    ? row.context : {}), publicationPosted: true,
+    ...(row.ticketCommentPublication?.state === 'completed' && row.ticketCommentPublication.commentId === null
+      ? { publicationNotCopied: true } : {}) },
+} : row
+
 export const listApprovalRequests = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -124,6 +137,7 @@ export const listApprovalRequests = async (
       ? [{ createdAt: 'asc' }, { id: 'asc' }]
       : [{ createdAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
+    include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
 
   const page = buildPage({
@@ -135,7 +149,7 @@ export const listApprovalRequests = async (
   })
 
   return {
-    data: page.data.map(mapApprovalRequest),
+    data: page.data.map(row => mapApprovalRequest(withTicketPublicationStatus(row))),
     meta: page.meta,
   }
 }
@@ -151,8 +165,9 @@ export const getApprovalRequest = async (
       organizationId: actorContext.tenant.organizationId,
       AND: [approvalVisibilityWhere(actorContext)],
     },
+    include: { ticketCommentPublication: { select: { state: true, commentId: true } } },
   })
-  return approval ? mapApprovalRequest(approval) : null
+  return approval ? mapApprovalRequest(withTicketPublicationStatus(approval)) : null
 }
 
 /** A rejection's follow-up, appended to the resolution note — or its failure, where a person looks. */
@@ -193,12 +208,12 @@ export const resolveApprovalRequest = async (
 
   if (!approval) return null
   if (approval.status !== 'pending') {
-    return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(approval) }
+    return { error: 'ALREADY_RESOLVED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
   // Requester cannot approve their own request
   if (approval.requesterId === actorContext.actor.actorId) {
-    return { error: 'SELF_APPROVAL' as const, approval: mapApprovalRequest(approval) }
+    return { error: 'SELF_APPROVAL' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
   // An exact required approver outranks every other visibility rule. Approval
@@ -208,7 +223,7 @@ export const resolveApprovalRequest = async (
     approval.requiredApproverUserId
     && approval.requiredApproverUserId !== actorContext.actor.actorId
   ) {
-    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
   // DeepCRM decides who may answer each of its elicitations, and the
@@ -216,7 +231,7 @@ export const resolveApprovalRequest = async (
   // run acted for; an approval is a different team admin or owner.
   if (approval.action === APPROVAL_ACTIONS.deepCrmToolContinue) {
     const refusal = deepCrmApproverRefusal(approval, actorContext)
-    if (refusal) return { error: refusal, approval: mapApprovalRequest(approval) }
+    if (refusal) return { error: refusal, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
   }
 
   // When the approval is routed to a role, only an actor holding that role may
@@ -257,7 +272,7 @@ export const resolveApprovalRequest = async (
         ? isAdminActor(actorContext)
         : actorContext.actor.roles?.includes(approval.requiredApproverRole))
     ) {
-      return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+      return { error: 'ROLE_REQUIRED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
     }
   }
 
@@ -276,6 +291,17 @@ export const resolveApprovalRequest = async (
       error: 'EXPIRED' as const,
       approval: mapApprovalRequest({ ...approval, status: 'expired' }),
     }
+  }
+
+  if (resolution === 'approved' && approval.toolName === 'ticket_comment_add'
+    && await prisma.ticketCommentPublication.count({ where: { approvalId: approval.id,
+      organizationId: actorContext.tenant.organizationId } })) {
+    const teamId = selectedTeamIdOf(actorContext.tenant)
+    if (!teamId) return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) }
+    try {
+      await assertTicketPublicationApprovable(prisma, { approvalId: approval.id,
+        organizationId: actorContext.tenant.organizationId, teamId, ownerUserId: actorContext.actor.actorId })
+    } catch { return { error: 'PUBLICATION_CHANGED' as const, approval: mapApprovalRequest(withTicketPublicationStatus(approval)) } }
   }
 
   // Atomic claim: only the first resolver of a still-`pending` request wins.
@@ -312,7 +338,7 @@ export const resolveApprovalRequest = async (
     }
     return {
       error: 'ALREADY_RESOLVED' as const,
-      approval: current ? mapApprovalRequest(current) : mapApprovalRequest(approval),
+      approval: current ? mapApprovalRequest(current) : mapApprovalRequest(withTicketPublicationStatus(approval)),
     }
   }
 
