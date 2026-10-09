@@ -273,6 +273,7 @@ export type RunContext = {
     modelSubscriptionModel?: string | null
     modelSubscriptionEpoch?: number | null
     modelContextWindowTokens?: number | null
+    modelMaxOutputTokens?: number | null
   }
   task: {
     id: string

@@ -8,6 +8,7 @@ export type ObservedInferenceModel = {
   manifestDigest: string
   name: string
   numCtxCap: number | null
+  maxOutputTokens?: number
   remoteHost: string | null
   remoteModel: string | null
   sizeBytes: number | null
