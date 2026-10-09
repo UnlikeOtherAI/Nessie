@@ -94,11 +94,12 @@ try {
   // The real chat header and Channels menu share authoritative model readiness.
   // Cached green cannot survive authority failure or the server's expiry.
   const surfaces = page.getByTestId('availability-surfaces')
-  const markers = surfaces.locator('[data-local-model-state]')
+  const markers = surfaces.locator('[data-local-model-state]:visible')
   const assertMarkers = async (state) => {
     await page.waitForFunction(({ state }) => {
-      const dots = document.querySelectorAll('[data-testid="availability-surfaces"] [data-local-model-state]')
-      return dots.length === 2 && [...dots].every(dot => dot.getAttribute('data-local-model-state') === state)
+      const dots = [...document.querySelectorAll('[data-testid="availability-surfaces"] [data-local-model-state]')]
+        .filter(dot => dot.getBoundingClientRect().width > 0)
+      return dots.length === 2 && dots.every(dot => dot.getAttribute('data-local-model-state') === state)
     }, { state })
     assert.equal(await markers.count(), 2)
   }
@@ -137,6 +138,7 @@ try {
   // Narrow rendering must preserve the browser's honest doorway and keyboard
   // reachability instead of hiding the repair beneath horizontal overflow.
   await page.setViewportSize({ height: 844, width: 390 })
+  await assertMarkers('online')
   await page.getByRole('link', { name: 'Open paired executors', exact: true }).focus()
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Open paired executors')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'phone-doorways-and-policy.png') })
