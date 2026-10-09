@@ -33,10 +33,11 @@ import {
 // the admitted run's reservation inside ONE transaction. Precisely:
 //
 //   Every admitter for one scope is serialised, and each one reads recorded
-//   spend PLUS the full ceiling of every run admitted this period that has not
+//   spend PLUS a conservative finite reservation for each run that has not
 //   yet recorded any usage. Once that total reaches the cap, every later
 //   admission is refused. So a run that has spent nothing yet is counted at
-//   everything it COULD spend, and two runs that fit one at a time but not
+//   its explicit ceiling or the governing policy cap for an unspecified dimension.
+//   Two runs that fit one at a time but not
 //   together can never both be admitted — whatever the number of replicas.
 //
 // That is what changed. It used to be a SOFT cap in the worst way: the gate read
@@ -53,10 +54,11 @@ import {
 // below their combined ceilings, and admission can let further work in. "Past
 // the cap by at most one ceiling" is exact while the competing runs have not
 // started spending; across a period of long, partially-recorded runs the excess
-// is bounded by their unrecorded headroom, not by a single ceiling.
+// depends on unrecorded spending. Without an explicit run ceiling there is no
+// finite per-run overshoot guarantee; the recorded-spend recheck remains a soft gate.
 //
 // What is NOT promised at all, and never was this gate's job: an individual run
-// finishing over cap. A run's own spend is bounded by its envelope
+// finishing over cap. An explicitly capped run is bounded by its envelope
 // (docs/standards/tech-and-run-budgets.md) and stopped mid-flight by the
 // periodic recheck, which deliberately judges recorded spend only.
 //
@@ -437,7 +439,7 @@ export const checkBudget = async (
 export const admitRunToBudget = async (
   prisma: PrismaClient,
   scope: BudgetScope,
-  opts: { isHuman: boolean; runId: string; estimate: BudgetReservationEstimate },
+  opts: { isHuman: boolean; runId: string; estimate: Partial<BudgetReservationEstimate> },
 ): Promise<BudgetEvaluation> => {
   // Resolved outside the transaction because the lock's NAME depends on which
   // scope governs. Two admitters racing each other read the same configuration
@@ -459,7 +461,10 @@ export const admitRunToBudget = async (
     )
     if (decision.action !== 'block') {
       await reserveRunBudget(tx, {
-        estimate: opts.estimate,
+        // An uncapped run still holds the governing policy's full finite dimension
+        // until first recorded usage. Never substitute zero for a configured scope cap.
+        estimate: { costUsd: opts.estimate.costUsd ?? budget.costLimitUsd ?? 0,
+          tokens: opts.estimate.tokens ?? budget.tokenLimit ?? 0 },
         runId: opts.runId,
         target: {
           organizationId: budget.organizationId,

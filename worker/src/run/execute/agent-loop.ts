@@ -107,7 +107,8 @@ export const runExecutionAgentLoop = async (
   // wind-down, so the agent still has time to say where the session stands.
   const executeExecutorTool = createExecutorToolExecution(deps, context, input.executorToolset, {
     onProgress: (toolName, line) => input.thinkingRecorder.replaceToolLine(toolName, line),
-    runWindDownAt: Date.now() - (input.resumeState?.elapsedMs ?? 0) + input.budget.maxWallclockMs * WIND_DOWN_FRACTION,
+    runWindDownAt: input.budget.maxWallclockMs === undefined ? undefined
+      : Date.now() - (input.resumeState?.elapsedMs ?? 0) + input.budget.maxWallclockMs * WIND_DOWN_FRACTION,
     ...(input.drainSignal ? { signal: input.drainSignal } : {}),
   })
   const toolImages = createToolImageInference({
