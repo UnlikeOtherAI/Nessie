@@ -36,6 +36,8 @@ import {
   AgentEmailRetentionJobPayloadSchema,
   AgentEmailSendJobPayloadSchema,
   TICKET_WORK_SESSION_TOPIC,
+  TERMINAL_SESSION_STOPPED_TOPIC,
+  TerminalSessionStoppedJobPayloadSchema,
   TICKET_WORK_SWEEP_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema,
@@ -69,6 +71,7 @@ import { dispatchDocumentChange } from './control/document-trigger-dispatch.js'
 import { dispatchTicketEvent } from './control/ticket-trigger-dispatch.js'
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
+import { dispatchTerminalSessionStopped } from './control/terminal-session-wake.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
 import { registerExecutionRunners } from './control/execution.js'
@@ -228,6 +231,11 @@ subscribe(
   },
   { signal: abortSignal },
 )
+
+// A generic CLI's process exit wakes its launching agent, including after that run ended.
+subscribe(TERMINAL_SESSION_STOPPED_TOPIC, async (job) => {
+  await dispatchTerminalSessionStopped(prisma, TerminalSessionStoppedJobPayloadSchema.parse(job.payload).watchId)
+}, { signal: abortSignal })
 
 // One ticket-work sweep per minute recovers lost deliveries and drains the
 // historical machine queue. Old machinesOnly jobs remain valid recovery jobs.

@@ -31,6 +31,7 @@ export type AgentDriverContext = {
 }
 
 export type AgentDriver = {
+  setVisibility?: (visible: boolean) => Promise<void>
   /** The first message starts (or resumes) the agent; later ones follow up. */
   send: (text: string, uuid: string) => Promise<void>
   /** Stops the running turn; `reason` becomes the interrupted status's reason. */

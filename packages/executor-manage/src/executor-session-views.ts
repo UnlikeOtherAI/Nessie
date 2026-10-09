@@ -5,6 +5,7 @@ import { ExecutorSessionScreenSchema, type AuthorizedActionContext, type Executo
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
 import { requireHostSession, sessionSummary, type HostSessionId } from './executor-session-access.js'
+import { enqueueTerminalSessionCallback } from './executor-terminal-callbacks.js'
 
 const VIEW_TTL_MS = 30_000
 
@@ -37,7 +38,8 @@ export const exchangeExecutorSessionViews = async (
   }, async (tx) => {
     for (const session of input.sessions ?? []) {
       const { sessionId, ownerKey, title, root, agent, status } = session
-      const metadata = { title, root, agent, status, reportedAt: new Date(session.updatedAt) }
+      const metadata = { title, root, agent, status, reason: session.reason ?? null,
+        exitCode: session.exitCode ?? null, reportedAt: new Date(session.updatedAt) }
       // A UUID's owner is immutable; an unrelated report cannot redirect an existing share.
       await tx.executorHostSession.createMany({
         data: [{ executorId: input.executorId, sessionId, ownerKey, ...metadata, requestedUntil: new Date(0) }],
@@ -47,6 +49,7 @@ export const exchangeExecutorSessionViews = async (
         where: { executorId: input.executorId, sessionId, ownerKey, reportedAt: { lte: metadata.reportedAt } },
         data: metadata,
       })
+      await enqueueTerminalSessionCallback(tx, input.executorId, sessionId)
     }
     await tx.executorHostSession.updateMany({
       where: { executorId: input.executorId, requestedUntil: { lte: now }, screenCiphertext: { not: null } },

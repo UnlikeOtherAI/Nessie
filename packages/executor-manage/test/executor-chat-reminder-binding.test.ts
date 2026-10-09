@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { AGENT_REMINDER_PURPOSE, AuthorizedActionContextSchema } from '@nessie/schemas'
-import { assertExecutorCommandBindingCurrent, bindChatExecutors, bindChatReminderExecutors } from '../src/index.js'
+import { assertExecutorCommandBindingCurrent, bindChatExecutors, bindChatContinuationExecutors } from '../src/index.js'
 import { withChatMachines } from './chat-machine-fixture.js'
 import { createRun, jobFor, postMessage, type LeaseWorld } from './lease-fixture.js'
 
@@ -41,7 +41,7 @@ dbTest('a self-reminder and its next wake retain three chat machines without imp
     let source = await chatRun(world)
     for (let wake = 0; wake < 2; wake += 1) {
       const input = await reminderRun(world, source)
-      assert.equal(await bindChatReminderExecutors(world.prisma, input), true)
+      assert.equal(await bindChatContinuationExecutors(world.prisma, input), true)
       assert.equal(input.job.actorContext.actor.actorType, 'agent')
       assert.equal(input.job.actorContext.actionContext.effectiveUserId, undefined)
       const bindings = await world.prisma.executorBinding.findMany({ where: { runId: input.runId } })
@@ -52,7 +52,7 @@ dbTest('a self-reminder and its next wake retain three chat machines without imp
         const current = await world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id))
         assert.equal(current.owner.actorUserId, world.holderId)
       }
-      assert.equal(await bindChatReminderExecutors(world.prisma, input), false, 'redelivery does not bind again')
+      assert.equal(await bindChatContinuationExecutors(world.prisma, input), false, 'redelivery does not bind again')
       await world.prisma.run.update({ where: { id: input.runId }, data: { status: 'completed' } })
       source = input.runId
     }
@@ -63,7 +63,7 @@ dbTest('a bound reminder cannot dispatch after its audience changes or its creat
   await withChatMachines(async (world) => {
     const source = await chatRun(world)
     const input = await reminderRun(world, source)
-    assert.equal(await bindChatReminderExecutors(world.prisma, input), true)
+    assert.equal(await bindChatContinuationExecutors(world.prisma, input), true)
     const binding = await world.prisma.executorBinding.findFirstOrThrow({ where: { runId: input.runId } })
     const dispatch = () => world.prisma.$transaction((tx) => assertExecutorCommandBindingCurrent(tx, binding.id))
     await dispatch()
@@ -84,7 +84,7 @@ dbTest('reminders recheck current access and cannot acquire machines absent from
       where: { executorId: machines[1], agentId: world.agentId }, data: { state: 'denied' },
     })
     const input = await reminderRun(world, source)
-    assert.equal(await bindChatReminderExecutors(world.prisma, input), true)
+    assert.equal(await bindChatContinuationExecutors(world.prisma, input), true)
     const bindings = await world.prisma.executorBinding.findMany({ where: { runId: input.runId } })
     assert.deepEqual(new Set(bindings.map((binding) => binding.executorId)), new Set([machines[0]]))
   })
@@ -96,7 +96,7 @@ dbTest('cancelled, failed or still-running source work does not authorize a mach
     const input = await reminderRun(world, source)
     for (const status of ['cancelled', 'failed', 'running'] as const) {
       await world.prisma.run.update({ where: { id: source }, data: { status } })
-      assert.equal(await bindChatReminderExecutors(world.prisma, input), false)
+      assert.equal(await bindChatContinuationExecutors(world.prisma, input), false)
     }
     assert.equal(await world.prisma.executorBinding.count({ where: { runId: input.runId } }), 0)
   })
@@ -106,7 +106,7 @@ dbTest('reminder provenance, private audience and original human must all still 
   await withChatMachines(async (world) => {
     const source = await chatRun(world)
     const input = await reminderRun(world, source)
-    const refuse = async () => assert.equal(await bindChatReminderExecutors(world.prisma, input), false)
+    const refuse = async () => assert.equal(await bindChatContinuationExecutors(world.prisma, input), false)
     await world.prisma.channelMember.create({ data: { channelId: world.channelId, userId: world.memberId } })
     await refuse()
     await world.prisma.channelMember.deleteMany({ where: { channelId: world.channelId, userId: world.holderId } })

@@ -13,6 +13,7 @@ import {
   executorCommandDigest,
 } from './executor-command-codec.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { registerTerminalSessionCallback } from './executor-terminal-callbacks.js'
 
 const MAX_RESULT_BYTES = 65_536
 
@@ -72,6 +73,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
       binding: {
         select: {
           executorId: true,
+          runId: true,
           operationKey: true,
           sessionId: true,
           session: { select: { profile: true } },
@@ -120,6 +122,9 @@ export const recordExecutorCommandReceiptInTransaction = async (
     },
   })
   let terminalSessionState: 'attention' | 'failed' | 'stopped' | null = null
+  if (receipt.state === 'result_acknowledged' && command.binding.operationKey === 'mcp.call') {
+    await registerTerminalSessionCallback(tx, encryptionSecret, command, result)
+  }
   const sessionId = command.binding.sessionId
   if (receipt.state === 'result_acknowledged' && sessionId) {
     if (command.binding.operationKey === 'sandbox.stop') {

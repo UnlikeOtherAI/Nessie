@@ -48,7 +48,8 @@ import {
   type CommandRecord,
 } from './session-requests.js'
 import { composeCodingStatus, deriveCodingStatus } from './status.js'
-import { readSessionScreen, sessionScreenText } from './session-view.js'
+import { terminalWindowVisible } from './terminal-window.js'
+import { readTerminalPage } from './terminal-read.js'
 import { terminalLaunch } from './terminal-launch.js'
 import {
   codingSessionIsLive,
@@ -123,7 +124,7 @@ const exitOf = (state: CodingSessionState | undefined): { exitCode?: number } =>
 )
 
 /** Where a new session runs and what it is first given. */
-type StartTarget = { rootName: string; path: string; title: string; prompt: string; command?: string[]; cwd?: string }
+type StartTarget = { rootName: string; path: string; title: string; prompt: string; command?: string[]; cwd?: string; visible?: boolean }
 
 export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Promise<CodingBridge> => {
   const reviewed = codingSessionsDigestMatches(loaded)
@@ -198,6 +199,8 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     const derived = await deriveCodingStatus(paths, state)
     return {
       status: derived.status, ...(derived.reason ? { reason: derived.reason } : {}), ...costOf(state), ...exitOf(state),
+      ...(state?.terminalVisible === undefined ? {} : { visible: await terminalWindowVisible(paths) }),
+      ...(state?.terminalWindowError ? { windowError: state.terminalWindowError } : {}),
     }
   }
 
@@ -237,7 +240,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
   /** A terminal: the program the agent names, when this computer's command rules permit it, in any folder. */
   const terminalTarget = async (value: unknown, commandRules: LocalCommandPolicy | undefined): Promise<StartTarget> => {
     const launch = await terminalLaunch(value, commandRules)
-    return { rootName: 'terminal', path: '.', title: launch.title, prompt: '', command: launch.command, cwd: launch.cwd }
+    return { rootName: 'terminal', path: '.', prompt: '', ...launch }
   }
 
   const start = async (
@@ -278,7 +281,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     const { rootName, path, title } = target
     const meta: CodingSessionMeta = {
       version: 1, sessionId, ownerKey, agent, rootName, path, title, createdAt: new Date().toISOString(),
-      ...(target.command ? { command: target.command, cwd: target.cwd! } : {}),
+      ...(target.command ? { command: target.command, cwd: target.cwd!, visible: target.visible } : {}),
     }
     await createJsonExclusive(paths.meta, meta)
     await writeRequest(paths, { id: commandId, kind: 'start', text: target.prompt, at: meta.createdAt })
@@ -288,17 +291,21 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
 
   /** send, interrupt and close: one request per executor command, then a live host. */
   const request = async (
-    kind: 'send' | 'interrupt' | 'close', value: unknown, ownerKey: string, commandId: string,
+    kind: 'send' | 'interrupt' | 'close' | 'visibility', value: unknown, ownerKey: string, commandId: string,
   ): Promise<Record<string, unknown>> => {
-    const args = argumentsFor(value, kind === 'send' ? ['sessionId', 'message', 'terminal'] : ['sessionId'])
+    const keys = kind === 'visibility' ? ['sessionId', 'visible'] : ['sessionId']
+    const args = argumentsFor(value, kind === 'send' ? ['sessionId', 'message', 'terminal'] : keys)
     const { paths, meta } = await owned(args.sessionId, ownerKey)
+    if (kind === 'visibility' && (meta.agent !== 'terminal' || typeof args.visible !== 'boolean')) {
+      invalidArguments('A terminal visibility request needs visible: true or false.')
+    }
     if (args.terminal === true && meta.agent !== 'terminal') invalidArguments('This is not a terminal session.')
     const raw = kind === 'send' && meta.agent === 'terminal'
     if (raw && (typeof args.message !== 'string' || !args.message.length || args.message.length > 32_000)) {
       invalidArguments('Terminal input must contain 1 to 32000 characters.')
     }
     const text = kind === 'send' ? raw ? args.message as string : requiredText(args.message, 'message', 32_000) : undefined
-    if (kind === 'send') requireReviewedConfig()
+    if (kind === 'send' || kind === 'visibility') requireReviewedConfig()
     if (await replayed(commandId, ownerKey)) {
       return { sessionId: meta.sessionId, ...await briefStatus(paths), replayed: true }
     }
@@ -308,7 +315,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
       if (kind === 'close') return { sessionId: meta.sessionId, status: 'closed' }
       throw new CodingBridgeError('coding_session_closed', 'That session is closed. Start a new one.')
     }
-    if (kind === 'send' && derived.status === 'failed') {
+    if ((kind === 'send' || kind === 'visibility') && derived.status === 'failed') {
       throw new CodingBridgeError(
         'coding_session_failed',
         `That session failed (${derived.reason ?? 'unknown'}) and cannot continue. Start a new one once the cause is fixed.`,
@@ -320,7 +327,8 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     }
     await claimCommand(stateDir, { commandId, ownerKey, tool: `session_${kind}`, sessionId: meta.sessionId, at: new Date().toISOString() })
     const at = new Date().toISOString()
-    await writeRequest(paths, { id: commandId, kind, ...(text === undefined ? {} : { text }), at })
+    await writeRequest(paths, { id: commandId, kind, ...(text === undefined ? {} : { text }), at,
+      ...(kind === 'visibility' ? { visible: args.visible as boolean } : {}) })
     await ensureHost(paths, meta.sessionId, true)
     return {
       sessionId: meta.sessionId,
@@ -434,7 +442,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
         title: clipTitle(rootSet.rewriter.rewrite(session.title)), status: derived.status,
         ...(derived.reason ? { reason: derived.reason } : {}),
         agent: session.agent, root: session.rootName, updatedAt: state?.updatedAt ?? session.createdAt,
-        turn: state?.turn ?? 0, lastTurnEndedAt: state?.lastTurnEndedAt ?? null, ...costOf(state),
+        turn: state?.turn ?? 0, lastTurnEndedAt: state?.lastTurnEndedAt ?? null, ...costOf(state), ...exitOf(state),
       })
     }
     sessions.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
@@ -452,12 +460,11 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
         if (tool === 'session_inventory') return await listAll(args, meta, true)
         const ownerKey = owner(meta)
         if (tool === 'terminal_read') {
-          const view = argumentsFor(args, ['sessionId'])
+          const view = argumentsFor(args, ['sessionId', 'scrollOffset'])
           const session = await owned(view.sessionId, ownerKey)
-          const screen = await readSessionScreen(session.paths, session.meta)
           return {
             sessionId: session.meta.sessionId, ...await briefStatus(session.paths),
-            text: await sessionScreenText(screen),
+            ...await readTerminalPage(session.paths, session.meta, args),
           }
         }
         if (tool === 'session_list') {
@@ -469,6 +476,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
         if (tool === 'session_send') return await request('send', args, ownerKey, commandId)
         if (tool === 'session_interrupt') return await request('interrupt', args, ownerKey, commandId)
         if (tool === 'session_close') return await request('close', args, ownerKey, commandId)
+        if (tool === 'terminal_visibility') return await request('visibility', args, ownerKey, commandId)
         if (tool === 'session_review') return await review(args, ownerKey)
         throw new CodingBridgeError('coding_session_unknown_tool', 'That is not a coding-sessions tool.')
       } catch (error) {

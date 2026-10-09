@@ -17,6 +17,9 @@ import { TimestampSchema } from './schema-primitives.js'
 /** Reserved: the executor refuses a hand-named server of this name. */
 export const EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME = 'coding-sessions'
 
+export const TERMINAL_SESSION_STOPPED_TOPIC = 'terminal.session_stopped'
+export const TerminalSessionStoppedJobPayloadSchema = z.object({ watchId: z.string().uuid() }).strict()
+
 /** OS-account sessions belong to the pairing owner, rather than an agent/run owner hash. */
 export const EXISTING_CODING_SESSION_OWNER_KEY = `sha256:${'0'.repeat(64)}`
 
@@ -139,6 +142,7 @@ export const ExecutorCodingSessionsFactsSchema = z
      * the terminal tools are offered only when this is present.
      */
     terminalCommands: z.literal('commandRules').optional(),
+    terminalControls: z.literal(1).optional(),
   })
   .strict()
   .refine((facts) => facts.existingSessions || (facts.agents.length > 0 && facts.rootNames.length > 0),
@@ -313,6 +317,7 @@ export const ExecutorCodingSessionSummarySchema = z
     title: z.string().min(1).max(120),
     status: ExecutorCodingSessionStatusSchema,
     reason: CodingReasonSchema.optional(),
+    exitCode: z.number().int().optional(),
     agent: ExecutorCodingAgentNameSchema,
     root: CodingRootNameSchema,
     updatedAt: TimestampSchema,

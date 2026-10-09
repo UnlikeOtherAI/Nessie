@@ -123,6 +123,8 @@ const leadFor = (toolName: CodingSessionToolName, body: Record<string, unknown>,
       return 'The terminal screen as last captured on the machine.'
     case CODING_SESSION_TOOL_NAMES.terminalWrite:
       return 'Input queued. Read the terminal screen to see what the application did.'
+    case CODING_SESSION_TOOL_NAMES.terminalVisibility:
+      return 'Window visibility change queued. Read the session for visible and any windowError.'
     case CODING_SESSION_TOOL_NAMES.start:
       if (ticket) {
         return body.replayed === true

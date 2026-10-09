@@ -1,3 +1,4 @@
+import { EXECUTOR_TERMINAL_SCROLLBACK } from '@nessie/schemas'
 import { offeredCodingAgents, type LoadedCodingSessionsConfig } from './config.js'
 import { CODING_SESSION_ID_PATTERN } from './types.js'
 
@@ -70,6 +71,7 @@ export const codingBridgeTools = (loaded: LoadedCodingSessionsConfig) => {
           },
           cwd: { type: 'string', maxLength: 4_096, description: 'terminal only: an absolute folder.' },
           title: { type: 'string', maxLength: 120 },
+          visible: { type: 'boolean', description: 'terminal only: open a native window (default true).' },
         },
       },
     },
@@ -110,7 +112,23 @@ export const codingBridgeTools = (loaded: LoadedCodingSessionsConfig) => {
       },
     },
     session('End the session and every process it started. Its history stays readable.', 'session_close'),
-    session('Read the current interactive terminal screen as text.', 'terminal_read'),
+    {
+      ...session('Show or hide the native terminal window without stopping its process.', 'terminal_visibility'),
+      inputSchema: {
+        type: 'object' as const, additionalProperties: false, required: ['sessionId', 'visible'],
+        properties: { sessionId: sessionIdSchema, visible: { type: 'boolean' } },
+      },
+    },
+    {
+      ...session('Read a terminal screen or a page of retained scrollback as text.', 'terminal_read'),
+      inputSchema: {
+        type: 'object' as const, additionalProperties: false, required: ['sessionId'],
+        properties: {
+          sessionId: sessionIdSchema,
+          scrollOffset: { type: 'integer', minimum: 0, maximum: EXECUTOR_TERMINAL_SCROLLBACK },
+        },
+      },
+    },
   ]
 }
 

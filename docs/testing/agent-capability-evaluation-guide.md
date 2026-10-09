@@ -271,6 +271,30 @@ database and hosted test ring described in the [testing standard](../standards/t
 `pnpm --filter @nessie/admin test:e2e:ticket-publication` verifies the approval
 preview at desktop/phone widths using synthetic data, not a live Linear write.
 
+## Optional: interactive executor terminals
+
+Use a fresh browser conversation with an agent assigned a private executor.
+Record the Nessie agent's inference model separately from the CLI it controls.
+
+- [ ] Ask it to start installed Claude and Codex interactively through that
+  executor and exchange two messages with each, checking retained context.
+- [ ] Interrupt input with Ctrl+C, navigate a menu with arrows/Escape, and
+  read earlier output without disturbing the running CLI.
+- [ ] Confirm a native terminal window opens by default on the computer;
+  hide and show the same session, then start a separate hidden session.
+- [ ] Detach a local tmux client without killing the session and reconnect
+  the executor transport; verify the session remains usable.
+- [ ] Exit one CLI normally while the other remains usable. Verify status
+  and exit code, including when the final screen does not change.
+- [ ] Have the agent end its turn with a delayed generic CLI still running.
+  Verify its stop callback wakes the same conversation without a new user
+  message and does not repeat on a subsequent inventory report.
+- [ ] Close only the evaluation sessions; record any unavailable native
+  desktop, missing CLI login or platform-specific limit separately.
+
+See [terminal sessions](../executor-protocol/terminal-sessions.md). A transport
+harness pass alone does not satisfy the browser-conversation checks.
+
 ## Close the requested evaluation
 
 - [ ] Report passed, partial, failed, blocked, unrun and out-of-scope cases separately.

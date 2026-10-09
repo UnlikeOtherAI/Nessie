@@ -14,7 +14,7 @@ import { absoluteDirectory } from './program-path.js'
  * reach the bridge only from the daemon, in reserved `_meta` the model cannot
  * write, so a start without them is refused rather than read as permitted.
  */
-export type TerminalLaunch = { command: string[]; cwd: string; title: string }
+export type TerminalLaunch = { command: string[]; cwd: string; title: string; visible: boolean }
 
 /** The guest command lane's own argv bounds: a program and 64 arguments, 24 KiB in all. */
 const COMMAND_ENTRIES = 65
@@ -39,7 +39,8 @@ const programTitle = (program: string): string => {
 export const terminalLaunch = async (
   value: unknown, rules: LocalCommandPolicy | undefined,
 ): Promise<TerminalLaunch> => {
-  const args = argumentsFor(value, ['agent', 'command', 'cwd', 'title'])
+  const args = argumentsFor(value, ['agent', 'command', 'cwd', 'title', 'visible'])
+  if (args.visible !== undefined && typeof args.visible !== 'boolean') invalidArguments('visible must be a boolean.')
   const command = args.command
   if (!Array.isArray(command) || command.length === 0 || command.length > COMMAND_ENTRIES
     || command.some((entry) => typeof entry !== 'string' || entry.length > ENTRY_MAX || entry.includes('\0'))
@@ -65,5 +66,5 @@ export const terminalLaunch = async (
     throw new CodingBridgeError('coding_session_cwd_unavailable', 'cwd is not an existing folder on this computer.')
   }
   const title = args.title === undefined ? programTitle(argv[0]!) : requiredText(args.title, 'title', 120).trim()
-  return { command: argv, cwd, title }
+  return { command: argv, cwd, title, visible: args.visible !== false }
 }

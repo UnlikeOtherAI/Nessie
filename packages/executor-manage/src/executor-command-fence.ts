@@ -10,7 +10,7 @@ import { resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { resolveExecutorScopeFacts } from './executor-scope-facts.js'
 import { assertStandingPolicyBindingCurrent, isStandingBinding } from './executor-standing-policy-fence.js'
 import { assertTicketMachineBindingCurrent } from './executor-ticket-binding.js'
-import { resolveChatReminderMachines } from './executor-chat-reminder-binding.js'
+import { resolveChatContinuationMachines } from './executor-chat-continuation-binding.js'
 
 const CODING_SESSION_OPERATION_KEYS = new Set([
   'coding.launch',
@@ -272,7 +272,7 @@ export const assertExecutorCommandBindingCurrent = async (
       : null
   const reminder = !standing && !lockedBinding.leaseId && run?.triggerMessage?.userId === null
     && (binding.operationKey === 'mcp.tools' || binding.operationKey === 'mcp.call')
-    ? await resolveChatReminderMachines(tx, binding.runId) : null
+    ? await resolveChatContinuationMachines(tx, binding.runId) : null
   const reminderAuthorized = reminder?.userId === candidate.actorUserId
     && reminder?.agentId === candidate.agentId && reminder?.executorIds.includes(binding.executorId)
   if (

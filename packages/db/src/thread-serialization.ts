@@ -16,6 +16,7 @@ import {
   RunCreditBudgetIntentSchema,
   TASK_SET_DELIVERY_PURPOSE,
   TICKET_WORK_PURPOSE,
+  TERMINAL_SESSION_STOPPED_TOPIC,
   withActionContext,
 } from '@nessie/schemas'
 import {
@@ -111,6 +112,7 @@ const DRAINS_ALONE_PURPOSES: ReadonlySet<string> = new Set([
   AGENT_REMINDER_PURPOSE,
   DEEP_WATER_DELIVERY_PURPOSE,
   CLIENTS_REPLY_PURPOSE,
+  TERMINAL_SESSION_STOPPED_TOPIC,
 ])
 
 /**

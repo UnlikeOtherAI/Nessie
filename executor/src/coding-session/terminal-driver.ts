@@ -8,8 +8,21 @@ import { AgentStartError, startAgentProcess, type AgentDriver, type AgentDriverC
 import { resolveExecutorEntry } from './host-spawn.js'
 import { createDebouncedJsonWriter, writeJsonAtomic } from './session-files.js'
 import { packagedJobHelper } from './process-control.js'
+import { createTerminalWindow } from './terminal-window.js'
 
-export const createTerminalDriver = (context: AgentDriverContext): AgentDriver => {
+export const createTerminalDriver = (context: AgentDriverContext, initiallyVisible = true): AgentDriver => {
+  const window = createTerminalWindow(context.paths, context.env)
+  const setVisibility = async (visible: boolean) => {
+    try {
+      if (visible) await window.show()
+      else await window.hide()
+      if (visible && !process?.alive()) await window.hide()
+      context.update({ terminalVisible: visible && process?.alive() === true, terminalWindowError: undefined })
+    } catch {
+      context.update({ terminalVisible: false,
+        terminalWindowError: process?.alive() ? 'terminal_window_unavailable' : undefined })
+    }
+  }
   let process: AgentProcess | undefined
   let screen: ExecutorSessionScreen = {
     ansi: '', cols: 120, rows: 36, capturedAt: new Date().toISOString(), kind: 'terminal',
@@ -62,25 +75,30 @@ export const createTerminalDriver = (context: AgentDriverContext): AgentDriver =
     child.write(`${JSON.stringify(argv)}\n`)
     settled = false
     void child.exited.then(async ({ code }) => {
+      await window.hide()
+      context.update({ terminalVisible: false })
       await writer.flush()
       if (!ending) context.update({
         status: code === 0 ? 'closed' : 'failed', reason: code === 0 ? undefined : 'terminal_process_ended',
         ...(code === null ? {} : { exitCode: code }), agentIdentity: undefined, turnStartedAt: undefined,
       })
     }).finally(() => { settled = true })
+    await setVisibility(initiallyVisible)
     return child
   }
   const stop = async (): Promise<void> => {
     ending = true
+    await window.hide()
     if (process) {
       const descendants = await context.control.descendants(process.identity)
       await context.control.killTree(process.identity, descendants)
       await process.exited
     }
     await writer.flush()
-    context.update({ agentIdentity: undefined, turnStartedAt: undefined })
+    context.update({ agentIdentity: undefined, turnStartedAt: undefined, terminalVisible: false })
   }
   return {
+    setVisibility,
     send: async (data) => {
       const child = process?.alive() ? process : await start()
       if (data) child.write(`${JSON.stringify(data)}\n`)

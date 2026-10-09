@@ -5,6 +5,7 @@ import { AGENT_GUARD_COMMAND, AGENT_GUARD_USAGE, runCodingAgentGuard } from './c
 import { serveCodingSessionMcp } from './coding-session/bridge-server.js'
 import { runCodingSessionHost } from './coding-session/host.js'
 import { runTerminalProcess } from './coding-session/terminal-process.js'
+import { runTerminalWindowClient } from './coding-session/terminal-window-client.js'
 import { serveOllamaSearchMcp } from './ollama-search-mcp.js'
 
 /**
@@ -24,6 +25,12 @@ const configPath = (args: readonly string[], usage: string): string => {
 }
 
 export const runBuiltinMcpCli = async (args: string[]): Promise<boolean> => {
+  if (args[0] === 'terminal-session-window') {
+    if (args.length !== 5 || args[1] !== '--directory' || !isAbsolute(args[2] ?? '') || args[3] !== '--token'
+      || !/^nessie-terminal-[0-9a-f-]{36}$/u.test(args[4] ?? '')) throw new Error('Invalid terminal window arguments.')
+    await runTerminalWindowClient(args[2]!, args[4]!)
+    process.exit(0)
+  }
   if (args[0] === 'serve-existing-claude-channel') {
     if (args.length !== 3 || args[1] !== '--state-dir' || !args[2] || !isAbsolute(args[2])) {
       throw new Error('Usage: nessie-executor serve-existing-claude-channel --state-dir <absolute-pairing-directory>')

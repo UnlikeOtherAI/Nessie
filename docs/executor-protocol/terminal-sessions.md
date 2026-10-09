@@ -27,6 +27,47 @@ idle limits never apply, and an interrupt only presses Ctrl-C: a shell that
 handles it stays open. A killed terminal process is never silently restarted
 or replayed; start a new session. A reboot does not preserve a live PTY.
 
+An agent start opens a **native terminal window on the executor computer by
+default**. Set `visible: false` to start hidden; `terminal_session_visibility`
+shows or hides the same running session later. This is independent of the
+read-only web viewer. The local window forwards keyboard input to the same
+PTY; Ctrl+] detaches the window without ending the program. Closing or hiding
+the window does not kill its session. Explicit session close ends the process.
+Read `visible` and `windowError` after a visibility request: a headless desktop
+or an unavailable terminal application does not masquerade as a visible window.
+Windows uses a user-session PowerShell window, macOS Terminal.app, and Linux
+`x-terminal-emulator` with a graphical desktop. The signed descriptor's
+`terminalControls: 1` advertises window controls and paged reads; workers do
+not offer these arguments to older executors.
+
+`terminal_session_read` accepts `scrollOffset`: zero reads the live screen,
+36 reads the previous page, and `maxScrollOffset` identifies the oldest
+retained page (at most 500 lines behind). Reading history never scrolls or
+types into the application. Named PageUp/PageDown keys instead reach the CLI
+and have whatever meaning that program assigns them. Arrow keys, Home, End,
+Delete, ShiftTab, Escape, CtrlC and CtrlD are also available; arbitrary raw
+control sequences can be sent through `data`.
+
+## Stop callbacks
+
+A successful generic terminal start registers an `ExecutorTerminalWatch`
+in the same transaction as its executor command receipt. The machine's signed
+session inventory triggers one `terminal.session_stopped` job when that exact
+session and owner explicitly report closed, failed or interrupted. A fast
+exit reported before the start receipt is also delivered. Missing reports,
+network silence and a CLI waiting for input are not process exits.
+
+The worker wakes the launching agent in its original conversation once,
+or durably queues the callback behind that agent's active turn. The callback
+contains session identity, status, categorical reason and exit code, never
+CLI output or inferred meaning. The agent decides what the result means.
+Replayed reports and worker retries cannot produce a second callback.
+Current conversation membership and the executor's owner are rechecked.
+A private-chat callback may rebind only its originating machine, with current
+assignment and command fences checked again. It acts as the agent, not as a
+new message from the person. Ticket-work sessions retain their existing
+ticket-work wake mechanism.
+
 On macOS and Linux each terminal host owns a separate foreground **tmux**
 server, socket and session named `nessie`. It never changes the user's own
 tmux configuration or server. The private

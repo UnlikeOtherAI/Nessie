@@ -12,9 +12,20 @@ test('terminal keys become actual control bytes while command text stays exact',
   assert.equal(send({ key: 'Submit' }).message, '\u001b[13;1u')
   assert.equal(send({ key: 'Enter' }).message, '\r')
   assert.equal(send({ key: 'CtrlC' }).message, '\u0003')
+  for (const [key, bytes] of Object.entries({
+    Escape: '\u001b', Tab: '\t', Backspace: '\u007f', Up: '\u001b[A', Down: '\u001b[B',
+    Left: '\u001b[D', Right: '\u001b[C', Home: '\u001b[H', End: '\u001b[F',
+    PageUp: '\u001b[5~', PageDown: '\u001b[6~', Delete: '\u001b[3~', CtrlD: '\u0004', ShiftTab: '\u001b[Z',
+  })) assert.equal(send({ key }).message, bytes, key)
   const command = 'Write-Output "C:\\reports\\new"'
   assert.deepEqual(send({ data: command }), { message: command, sessionId: 'session', terminal: true })
   assert.equal(send({ data: '\\r' }).message, '\\r', 'literal escapes in commands are never rewritten')
+})
+
+test('terminal reads preserve a requested history page and default to the live screen', () => {
+  assert.deepEqual(codingBridgeArguments('terminal_session_read', { sessionId: 'a', scrollOffset: 144 }, facts),
+    { sessionId: 'a', scrollOffset: 144 })
+  assert.deepEqual(codingBridgeArguments('terminal_session_read', { sessionId: 'a' }, facts), { sessionId: 'a' })
 })
 
 test('ambiguous or unsupported key input cannot reach the executor', () => {

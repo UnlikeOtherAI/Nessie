@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import headless from '@xterm/headless'
 
 import {
-  EXECUTOR_TERMINAL_COLS, EXECUTOR_TERMINAL_ROWS,
+  EXECUTOR_TERMINAL_COLS, EXECUTOR_TERMINAL_ROWS, EXECUTOR_TERMINAL_SCROLLBACK,
   ExecutorSessionScreenSchema, type ExecutorSessionScreen,
 } from '@nessie/schemas'
 
@@ -11,19 +11,24 @@ import { readJson, type CodingSessionPaths } from './session-files.js'
 import type { CodingSessionMeta } from './types.js'
 
 /** A bounded text observation for the model; only the viewer receives ANSI. */
-export const sessionScreenText = async (screen: ExecutorSessionScreen | null): Promise<string> => {
-  if (!screen) return 'No screen has been captured yet.'
+export const sessionScreenPage = async (screen: ExecutorSessionScreen | null, scrollOffset = 0): Promise<{
+  text: string; scrollOffset: number; maxScrollOffset: number
+}> => {
+  if (!screen) return { text: 'No screen has been captured yet.', scrollOffset: 0, maxScrollOffset: 0 }
   const terminal = new headless.Terminal({
-    cols: screen.cols, rows: screen.rows, allowProposedApi: true, scrollback: 80,
+    cols: screen.cols, rows: screen.rows, allowProposedApi: true, scrollback: EXECUTOR_TERMINAL_SCROLLBACK,
   })
   try {
     await new Promise<void>((resolve) => terminal.write(screen.ansi, resolve))
     const buffer = terminal.buffer.active
+    const maxScrollOffset = Math.max(0, buffer.length - screen.rows)
+    const offset = Math.min(scrollOffset, maxScrollOffset)
+    const start = maxScrollOffset - offset
     const lines = []
-    for (let index = Math.max(0, buffer.length - screen.rows); index < buffer.length; index += 1) {
+    for (let index = start; index < Math.min(buffer.length, start + screen.rows); index += 1) {
       lines.push(buffer.getLine(index)?.translateToString(true) ?? '')
     }
-    return lines.join('\n')
+    return { text: lines.join('\n'), scrollOffset: offset, maxScrollOffset }
   } finally { terminal.dispose() }
 }
 

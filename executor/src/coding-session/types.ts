@@ -53,6 +53,8 @@ export type CodingSessionMeta = {
   command?: string[]
   /** A terminal session's absolute working directory. */
   cwd?: string
+  /** New terminal sessions open a native window unless explicitly hidden. */
+  visible?: boolean
 }
 
 export type CodingPermissionDenial = { tool: string; summary: string }
@@ -120,6 +122,8 @@ export type CodingSessionState = {
   backgroundTasks?: number
   /** How a terminal session's program exited, once it has. */
   exitCode?: number
+  terminalVisible?: boolean
+  terminalWindowError?: string
 }
 
 /**
@@ -148,8 +152,9 @@ export type CodingSessionEvent = CodingEventBody & { seq: number; at: string }
 /** A request the bridge leaves for the host, named after the executor command that caused it. */
 export type CodingSessionRequest = {
   id: string
-  kind: 'start' | 'send' | 'interrupt' | 'close' | 'retire'
+  kind: 'start' | 'send' | 'interrupt' | 'close' | 'retire' | 'visibility'
   text?: string
+  visible?: boolean
   reason?: string
   at: string
 }

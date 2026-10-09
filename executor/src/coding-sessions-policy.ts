@@ -106,6 +106,7 @@ export const codingSessionsFacts = (
     // Standing machine access needs its author's "run any command" tick for `any`.
     unaskedCommands: claudeUnaskedCommands(config.agents.claude),
     terminalCommands: 'commandRules',
+    terminalControls: 1,
   })
 }
 

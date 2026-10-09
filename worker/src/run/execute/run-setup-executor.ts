@@ -1,5 +1,5 @@
 import {
-  bindChatExecutors, bindChatReminderExecutors, carryForwardExecutorBindings, publishExecutorLeaseChanges,
+  bindChatExecutors, bindChatContinuationExecutors, carryForwardExecutorBindings, publishExecutorLeaseChanges,
 } from '@nessie/executor-manage'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -37,7 +37,7 @@ export const prepareRunExecutorToolset = async (
   const chatBound = !input.ticketWork
     && await (async () => {
       const request = { job: payload, runId: context.run.id }
-      return await bindChatExecutors(deps.prisma, request) || await bindChatReminderExecutors(deps.prisma, request)
+      return await bindChatExecutors(deps.prisma, request) || await bindChatContinuationExecutors(deps.prisma, request)
     })()
       .catch((error: unknown) => {
         console.warn('[worker] chat executor binding failed for run', context.run.id, error)

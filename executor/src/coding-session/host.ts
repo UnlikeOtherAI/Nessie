@@ -212,7 +212,7 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
       stillOwner: lock.stillOurs,
       ...(loaded.config.maxBudgetUsd === undefined ? {} : { maxBudgetUsd: loaded.config.maxBudgetUsd }),
     }
-    driver = terminal ? createTerminalDriver(driverContext)
+    driver = terminal ? createTerminalDriver(driverContext, meta.visible !== false)
       : meta.agent === 'claude' ? createClaudeDriver(driverContext) : createCodexDriver(driverContext)
     return driver
   }
@@ -253,6 +253,8 @@ const serveSession = async (context: HostContext, lock: HeldHostLock): Promise<S
       // The daemon's close carries its categorical reason; an owner's carries none.
       if (driver) await driver.close(request.reason)
       else update({ status: 'closed', reason: request.reason, turnStartedAt: undefined })
+    } else if (request.kind === 'visibility') {
+      if (driver?.running()) await driver.setVisibility?.(request.visible === true)
     } else if (request.kind === 'interrupt') {
       await driver?.interrupt()
       // Ctrl-C is a key the terminal's program handles as it likes: a shell stays open, so it never ends one.

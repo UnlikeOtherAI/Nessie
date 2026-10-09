@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:terminal": "node --test --test-concurrency=1 --import tsx src/run/coding-session-tools.test.ts test/db/terminal-session-wake.test.ts",
     "test:deepwater-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/deep-water-*.test.ts\"",
     "test:sheet-export": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/message-delivery.test.ts test/db/spreadsheet-export-delivery.test.ts test/db/spreadsheet-format-literals.test.ts",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/app-setup.test.ts src/run/tool-loop-detection.test.ts",

@@ -196,7 +196,9 @@ export const createCodingHarness = async (options: {
       ...(callOptions.commandRules === null ? {}
         : { 'nessie/command-rules': callOptions.commandRules ?? { mode: 'all', allowlist: [], denylist: [] } }),
     }
-    const result = await manager.callTool('coding-sessions', tool, args, meta) as {
+    // Automated tests must explicitly opt in to opening a window on the developer's desktop.
+    const requestArgs = tool === 'session_start' && args.agent === 'terminal' ? { visible: false, ...args } : args
+    const result = await manager.callTool('coding-sessions', tool, requestArgs, meta) as {
       code?: string; content?: { text?: string }[]; success: boolean
     }
     const text = result.content?.[0]?.text

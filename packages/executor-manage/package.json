@@ -14,13 +14,14 @@
     "lint": "eslint src test --max-warnings 0",
     "test": "node --test --test-concurrency=4 --import tsx test/**/*.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
-    "test:terminal": "node --test --import tsx test/executor-session-views.test.ts"
+    "test:terminal": "node --test --import tsx test/executor-session-views.test.ts test/executor-terminal-callbacks.test.ts test/executor-chat-reminder-binding.test.ts"
   },
   "dependencies": {
     "@nessie/db": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@prisma/client": "^6.17.1"
+    "@prisma/client": "^6.17.1",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"
