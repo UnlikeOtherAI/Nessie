@@ -94,13 +94,13 @@ try {
   // An administrator may enable the team, while the more specific user view
   // correctly names the inherited lock and has no writable raw-key control.
   const policy = page.getByTestId('policy')
-  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch', { name: 'Enable local Ollama for this team', exact: true })
+  const teamSwitch = policy.getByTestId('local-inference-policy-team').getByRole('switch', { name: /^(Enable|Disable) local Ollama for this team$/ })
   await teamSwitch.click()
   assert.equal(await teamSwitch.getAttribute('aria-checked'), 'true')
   const writes = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.ok(writes.some((call) => call.method === 'PUT' && call.path.endsWith('/inference.localAgents.enabled')))
   await policy.getByText('This is set at the team level and cannot be changed here.').waitFor()
-  assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').isDisabled(), true)
+  assert.equal(await policy.getByTestId('local-inference-policy-user').getByRole('switch').count(), 0)
   assert.equal(await policy.getByText(/raw key|host inventory|team offer/i).count(), 0)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'team-policy-and-user-lock.png') })
 
