@@ -1,6 +1,6 @@
 import { loadConfig } from '@nessie/config'
 import { randomUUID } from 'node:crypto'
-import { reserveRootInference, settleRootInference } from '@nessie/team-admin'
+import { reserveRootInference, rootInferenceInvocationId, settleRootInference } from '@nessie/team-admin'
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
@@ -377,7 +377,7 @@ export const createRunInference = (
       args[6]?.throwIfAborted()
     }
     const rootRunId = context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id
-    const reservationId = randomUUID()
+    const reservationId = rootInferenceInvocationId(context.run.id, randomUUID())
     let reserved = false
     if (rootRunId) {
       const hasImages = args[0].some((message) => message.role === 'user' && Boolean(message.images?.length))
