@@ -56,7 +56,8 @@ export const observeLocalOpenAiModels = async (
     name: model.id, manifestDigest: localOpenAiManifestDigest(config, model),
     identitySource: 'owner_configuration', modelRevision: model.revision,
     capabilities: ['completion', ...(model.tools ? ['tools'] : []), ...(model.thinking ? ['thinking'] : [])],
-    numCtxCap: model.contextLength, maxOutputTokens: model.maxOutputTokens, remoteHost: null, remoteModel: null, sizeBytes: null,
+    numCtxCap: model.contextLength, maxOutputTokens: model.maxOutputTokens,
+    remoteHost: null, remoteModel: null, sizeBytes: null,
   }))
 }
 
