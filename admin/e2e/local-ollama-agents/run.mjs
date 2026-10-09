@@ -66,6 +66,24 @@ try {
   assert.equal(await save.isDisabled(), false)
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-gated.png') })
 
+  // Generic OpenAI-compatible models use the same exact-host consent doorway.
+  // Selecting another manifest cannot reuse the previous model's approval.
+  await designer.getByRole('combobox').fill('Qwen')
+  await page.getByRole('option', { name: /Qwen Flash-Next IQ3_S/ }).click()
+  assert.equal(await save.isDisabled(), true)
+  await designer.getByRole('button', { name: 'Approve local model', exact: true }).click()
+  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).waitFor()
+  assert.equal(await save.isDisabled(), true)
+  const openAiCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  assert.deepEqual(openAiCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
+    hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'c'.repeat(64),
+    modelName: 'qwen3.8-flash-next-gsq-rco-iq3_s',
+  })
+  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).click()
+  await designer.getByText('This computer approved the selected local model. Save the agent to activate it.').waitFor()
+  assert.equal(await save.isDisabled(), false)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-gated.png') })
+
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.
   await page.getByTestId('agent-list').getByText('Local model online').waitFor()

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { useState } from 'react'
+import { initializeLocalization } from '../../src/i18n/i18n'
 
 import { AgentAvailability } from '../../src/components/features/agents/AgentAvailability'
 import { AgentModelField } from '../../src/components/features/agents/designer/AgentModelField'
@@ -60,7 +61,15 @@ const localOption: AgentModelOption = {
   source: 'local',
 }
 
-let statusReads = 0
+const openAiOption: AgentModelOption = {
+  ...localOption,
+  displayName: 'Qwen Flash-Next IQ3_S',
+  localManifestDigest: 'c'.repeat(64),
+  model: 'qwen3.8-flash-next-gsq-rco-iq3_s',
+  providerDisplayName: 'OpenAI API',
+}
+
+const statusReads = new Map<string, number>()
 let teamEnabled = false
 const calls: Array<{ body?: unknown; method: string; path: string }> = []
 
@@ -79,8 +88,10 @@ const client = {
     if (path === '/api/local-inference/hosts') return { hosts, meta: { total: hosts.length } }
     if (path.includes('/availability')) return availability(path.split('/')[3] ?? '')
     if (path.includes('/local-inference/bindings/')) {
-      statusReads += 1
-      return { bindingId: 'binding-exact', status: statusReads > 1 ? 'consented_pending_activation' : 'pending' }
+      const reads = (statusReads.get(path) ?? 0) + 1
+      statusReads.set(path, reads)
+      return { bindingId: path.includes('binding-openai') ? 'binding-openai' : 'binding-exact',
+        status: reads > 1 ? 'consented_pending_activation' : 'pending' }
     }
     if (path.startsWith('/api/settings/scoped?')) {
       const params = new URLSearchParams(path.split('?')[1])
@@ -96,7 +107,9 @@ const client = {
   post: async (path: string, body: unknown) => {
     calls.push({ body, method: 'POST', path })
     if (path.endsWith('/local-inference/prepare')) {
-      return { bindingId: 'binding-exact', challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
+      const model = body && typeof body === 'object' && 'modelName' in body ? body.modelName : null
+      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact',
+        challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
     if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
@@ -130,7 +143,7 @@ const Designer = () => {
         model={selected.model}
         onLocalBindingChange={setBindingId}
         onSelect={setSelected}
-        options={[localOption]}
+        options={[localOption, openAiOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
@@ -179,6 +192,8 @@ const Fixture = () => (
     </section>
   </main>
 )
+
+await initializeLocalization()
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
