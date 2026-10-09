@@ -1,4 +1,4 @@
-# Source: UnlikeOtherAI/UnlikeOtherAuthenticator commit 6114b70309c7013cb3a0f61f346ed7dc2d16f910
+# Source: UnlikeOtherAI/UnlikeOtherAuthenticator commit a508c2851bc842581cac64a266a520834e776ede
 # Package: @unlikeotherai/billing-statement-protocol 5.2.0
 fb75c4d3203db49b55bde57f5720cd6bfa3d81a61baa97abb9f95578b57567d2  LICENSE
 b3ae32cde83a9e85b9ce0faa06b42e4ec24f7f73944349ff185dc26616de447f  README.md
@@ -88,6 +88,6 @@ d9a1db817e1e1144aee66c9be91bd9fcc6800d8e155d92e6d5ff7f5d0d7687bf  tests/cycles-p
 887c12f630459498fc9321c6c3f98fbf01a2f81cca1805e6fbd716acc12114c6  tests/presentation-protocol.test.ts
 91507fe5ff02890e5f5903742aa599ed79f0537b6588be90767e2c2cf9a0f6c2  tests/protocol.test.ts
 69ee3962d083d970919c709de9e8e2f68609066a16890f402d22ed017287da91  tests/recurring-addon-protocol.test.ts
-f408dd3c645e9d119617ae0301b269c19a83144d93a37cb57807f7fc7a3a08e3  tests/sms-protocol.test.ts
+f3f9858be6fe3627c0420b2ee166021c593812ecfc44f98c21870c891893fa86  tests/sms-protocol.test.ts
 333b70d411cb9caa01adf0f218d640329d4a56f06da2ecae3c2ec46a3c5c5919  tsconfig.build.json
 a25593240b0e80a5b5c183d91c87ce0c9e26a1c6ef1064438e5948ed91261200  tsconfig.json
