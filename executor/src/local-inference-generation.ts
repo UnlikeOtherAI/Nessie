@@ -4,6 +4,7 @@ import { LocalInferenceFrameDeliveryError } from './local-inference-frame-delive
 import type { LocalInferenceStreamFrameType } from './local-inference-frames.js'
 import type { OllamaFetch } from './ollama-client.js'
 import { OllamaChatError, streamOllamaChat } from './ollama-chat.js'
+import type { LocalInferenceBackend } from './local-inference-backend.js'
 
 const MAX_OUTPUT_BYTES = 512 * 1024
 
@@ -15,6 +16,7 @@ export const runLocalInferenceGeneration = async (input: {
   origin: string
   signal: AbortSignal
   think: boolean
+  stream?: LocalInferenceBackend['stream']
   publish: (type: LocalInferenceStreamFrameType, text: string) => Promise<void>
   terminal: () => Promise<void>
 }): Promise<LocalInferenceResult> => {
@@ -36,7 +38,7 @@ export const runLocalInferenceGeneration = async (input: {
     }
   }
   try {
-    for await (const event of streamOllamaChat(input)) {
+    for await (const event of (input.stream ?? streamOllamaChat)(input)) {
       if (event.thinking !== undefined) {
         if (Buffer.byteLength(reasoning + event.thinking, 'utf8') > MAX_OUTPUT_BYTES) {
           throw new OllamaChatError('protocol_error')

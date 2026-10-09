@@ -15,15 +15,7 @@ import {
  * edits a model.  Locality is structural; a loopback address or a friendly
  * tag is never sufficient evidence.
  */
-export type ObservedOllamaModel = {
-  capabilities: string[]
-  manifestDigest: string
-  name: string
-  numCtxCap: number | null
-  remoteHost: string | null
-  remoteModel: string | null
-  sizeBytes: number | null
-}
+export type ObservedOllamaModel = import('./local-inference-backend.js').ObservedInferenceModel
 
 export type OllamaInventory = {
   models: ObservedOllamaModel[]
