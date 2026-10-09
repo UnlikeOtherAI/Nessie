@@ -1,4 +1,4 @@
-import { usePinnedHttpFixture } from './pinned-http-fixture.js'
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import dns from 'node:dns/promises'
 import { syncBuiltinESMExports } from 'node:module'
 import assert from 'node:assert/strict'
@@ -29,7 +29,7 @@ for (const { name, config } of routes) {
   for (const streaming of [false, true]) {
     test(`${name} keeps continuation order and tool availability (stream=${streaming})`, async (t) => {
       if (['codex-subscription', 'grok-subscription'].includes(config.provider)) {
-        await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
+        mockPinnedFetch(t)
       }
       t.mock.method(dns, 'lookup', async () => [{ address: '93.184.216.34', family: 4 }])
       syncBuiltinESMExports()
