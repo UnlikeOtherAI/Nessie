@@ -212,7 +212,7 @@ const AvailabilitySurfaces = () => {
       voiceCallActive={false} voiceCallSupported={false}
     /></div>
     <div className="w-72" data-testid="local-channels-menu"><SidebarMenu expansion={nothingFolds}
-      model={{ id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
+      model={{ frame: 'aside', id: 'channels', label: 'Channels', groups: [{ id: 'dms', items: { status: 'ready', items: [row] } }] }}
     /></div>
     <div className="flex flex-wrap gap-2">{(['online', 'offline', 'unknown', 'expired', 'short-lived', 'unavailable'] as const)
       .map(mode => <button className="admin-button admin-button-secondary" key={mode} type="button"
