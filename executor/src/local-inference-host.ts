@@ -96,7 +96,8 @@ const capabilityFor = (
   discoveredAt: now.toISOString(),
   lastVerifiedAt: now.toISOString(),
   ...(model.numCtxCap === null ? {} : { maxInputTokens: model.numCtxCap }),
-  ...(model.maxOutputTokens === undefined ? {} : { maxOutputTokens: model.maxOutputTokens }),
+  ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
+    : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
   model: attempt.modelName,
   provider: 'local_device',
   source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
