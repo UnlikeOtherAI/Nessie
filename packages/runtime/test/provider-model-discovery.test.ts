@@ -1,4 +1,4 @@
-import { usePinnedHttpFixture } from './pinned-http-fixture.js'
+import { mockPinnedFetch } from './mock-pinned-fetch.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseProviderModelList, fetchProviderModelList, parseCodexModelList } from '../src/inference/connectors/provider-model-list.js'
@@ -9,7 +9,7 @@ import { providerHttpError } from '../src/inference/connectors/connector-invocat
 const listing = () => ({ data: [{ id: 'kimi-for-coding', display_name: 'Coding', context_length: 1_048_576 }] })
 
 test('Kimi discovery follows provider additions, removals, aliases and capacities without fixed metadata', async (t) => {
-  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   let body: unknown = listing()
   globalThis.fetch = async () => Response.json(body)
@@ -48,11 +48,12 @@ test('model listing rejects malformed capacities and does not fabricate unknown 
 })
 
 test('metadata uses pinned safe fetch with no redirect following or credential-bearing diagnostics', async (t) => {
-  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   const urls: string[] = []
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, init) => {
     urls.push(url.toString())
+    assert.equal(init?.redirect, 'manual')
     return new Response('', { status: 302, headers: { location: 'https://example.com/steal' } })
   }
   try {
@@ -64,7 +65,7 @@ test('metadata uses pinned safe fetch with no redirect following or credential-b
 })
 
 test('Kimi lists once and resolves K3 capacities without routing it to the coding alias', async (t) => {
-  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   const requests: Record<string, unknown>[] = []
   let lookups = 0
@@ -120,7 +121,7 @@ test('Codex native account metadata exposes visible models and their reported st
 
 
 test('metadata bounds response bytes and never exposes malformed provider text', async (t) => {
-  await usePinnedHttpFixture(t, (url, init) => globalThis.fetch(url, init))
+  mockPinnedFetch(t)
   const original = globalThis.fetch
   try {
     for (const text of ['credential-bearing-text', 'x'.repeat(1048577)]) {

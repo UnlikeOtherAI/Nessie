@@ -1,3 +1,8 @@
+import { beforeEach as beforeTransportTest } from 'node:test'
+import { mockPinnedFetch } from '../../runtime/test/mock-pinned-fetch.js'
+
+beforeTransportTest(mockPinnedFetch)
+
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
