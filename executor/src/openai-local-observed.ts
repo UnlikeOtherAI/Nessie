@@ -47,11 +47,24 @@ export const observeLocalOpenAiModels = async (
   }
   const data = (body as { data?: unknown } | null)?.data
   if (!Array.isArray(data) || data.length > 100) throw new LocalOpenAiError('endpoint_response_invalid')
+  const servedLimits = new Map<string, number | undefined>()
   const ids = new Set(data.map((entry: unknown) => {
     const id = (entry as { id?: unknown } | null)?.id
     if (typeof id !== 'string' || !id || id.length > 200) throw new LocalOpenAiError('endpoint_response_invalid')
+    if (servedLimits.has(id)) throw new LocalOpenAiError('endpoint_response_invalid')
+    const meta = (entry as { meta?: { n_ctx?: unknown } }).meta
+    const limit = meta?.n_ctx
+    if (limit !== undefined && (typeof limit !== 'number' || !Number.isSafeInteger(limit)
+      || limit < 1 || limit > 1_000_000)) throw new LocalOpenAiError('endpoint_response_invalid')
+    servedLimits.set(id, typeof limit === 'number' ? limit : undefined)
     return id
   }))
+  for (const model of config.models) {
+    const limit = servedLimits.get(model.id)
+    if (limit !== undefined && model.contextLength > limit) {
+      throw new LocalOpenAiError('endpoint_context_exceeds_served')
+    }
+  }
   return config.models.filter((model) => ids.has(model.id)).map((model) => ({
     name: model.id, manifestDigest: localOpenAiManifestDigest(config, model),
     identitySource: 'owner_configuration', modelRevision: model.revision,
