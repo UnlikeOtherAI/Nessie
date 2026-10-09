@@ -1,3 +1,5 @@
+import { fetch as undiciFetch, type RequestInit as UndiciRequestInit } from 'undici'
+
 import type { LocalInferenceBackend, ObservedInferenceModel } from './local-inference-backend.js'
 import { LocalOpenAiError, localOpenAiManifestDigest, type LocalOpenAiConfig } from './openai-local-config.js'
 import { streamLocalOpenAiChat } from './openai-local-chat.js'
@@ -6,8 +8,8 @@ export type LocalOpenAiFetch = (url: string, init: RequestInit) => Promise<Respo
 
 /** Literal loopback only, no redirect can move a body or credential off this computer. */
 export const localOpenAiFetch: LocalOpenAiFetch = (url, init) =>
-  // eslint-disable-next-line no-restricted-globals -- owner-configured literal loopback; redirects are refused
-  fetch(url, { ...init, redirect: 'error' })
+  // Use the bundled transport: older Node fetch parsers can crash on FIN while a body is paused.
+  undiciFetch(url, { ...init, redirect: 'error' } as UndiciRequestInit) as unknown as Promise<Response>
 
 export const localOpenAiHeaders = (config: LocalOpenAiConfig): Record<string, string> => ({
   'content-type': 'application/json', ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
