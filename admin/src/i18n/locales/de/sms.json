@@ -265,8 +265,8 @@
   "applicationSubmitted": "Antrag eingereicht",
   "individualNumberCharge": "Jede Telefonnummer wird monatlich separat berechnet. Die SMS-Nutzung wird zusätzlich berechnet.",
   "monthlyFinalPrice": "{{currency}} {{price}} pro Nummer / Monat.",
-  "messageFinalPrice": "{{country}} · {{direction}}: {{currency}} {{price}} / SMS-Segment.",
-  "regionalMessageRates": "SMS-Preise hängen von Zielland, Mobilfunkanbieter und Richtung ab. Längere Nachrichten können mehrere Segmente umfassen.",
+  "messageFinalPrice": "{{country}} · {{direction}}: bis zu {{currency}} {{price}} / SMS-Segment.",
+  "regionalMessageRates": "SMS-Preise hängen von Zielland, Mobilfunkanbieter und Richtung ab. Die tatsächlichen Kosten können niedriger sein. Längere Nachrichten können mehrere Segmente umfassen.",
   "quoteValidUntil": "Preis gültig bis {{time}}.",
   "quoteExpired": "Dieser Preis ist abgelaufen. Aktualisieren und bestätigen Sie den neuen Preis vor dem Hinzufügen.",
   "pricingUnavailable": "Preise sind vorübergehend nicht verfügbar. Versuchen Sie es mit Preise aktualisieren erneut. Eine Nummer kann erst hinzugefügt werden, wenn der Endpreis angezeigt wird.",
@@ -307,5 +307,57 @@
     "none": "Keine Adresse erforderlich.",
     "local": "Eine Adresse im Land der Nummer ist erforderlich.",
     "foreign": "Eine Adresse außerhalb des Landes der Nummer ist erforderlich."
+  },
+  "prepaidMessages": "SMS werden mit vorausbezahltem Guthaben des zugewiesenen Teams bezahlt. Laden Sie vor dem Senden Guthaben auf. Längere Texte können aus mehreren kostenpflichtigen SMS-Segmenten bestehen.",
+  "payment": {
+    "title": "Diese Nummer bezahlen",
+    "next": "Weiter zur Zahlung",
+    "pay": "Sichere Zahlung öffnen",
+    "continue": "Nummer fertig hinzufügen",
+    "acquired": "Die Nummer wurde hinzugefügt. Sie können sie jetzt einem Team zuweisen.",
+    "states": {
+      "payment_required": "Bezahlen Sie die monatliche Gebühr, um diese Nummer hinzuzufügen. Die sichere Zahlungsseite zeigt den Endbetrag vor Ihrer Bestätigung.",
+      "payment_pending": "Ihre Zahlung wird verarbeitet. Prüfen Sie den Status in Kürze erneut; eine weitere Zahlung ist nicht nötig.",
+      "paid": "Zahlung bestätigt. Fahren Sie fort, um die gewählte Nummer hinzuzufügen.",
+      "active": "Die monatliche Zahlung ist aktiv. Die Einrichtung der Nummer wird bestätigt.",
+      "ending": "Die Stornierung wird bearbeitet. Eine etwaige Zahlung oder erforderliche Rückerstattung wird noch geprüft.",
+      "ended": "Die monatliche Zahlung wurde beendet.",
+      "recovery_required": "Für diese Nummer ist Hilfe bei der Abrechnung nötig. Prüfen Sie den Status, bevor Sie erneut bezahlen.",
+      "refund_required": "Die gewählte Nummer konnte nicht hinzugefügt werden. Vor einem weiteren Versuch muss die Kündigung oder Rückerstattung bestätigt werden.",
+      "unavailable": "Der Zahlungsstatus ist nicht verfügbar. Prüfen Sie ihn erneut, bevor Sie fortfahren."
+    },
+    "paidTitle": "Zahlung erhalten",
+    "pendingTitle": "Ihre Zahlung wird bestätigt",
+    "completeTitle": "Nummer hinzugefügt",
+    "alreadyPaid": "Ich habe bereits bezahlt",
+    "teamAfterPurchase": "Nach dem Hinzufügen der Nummer wählen Sie das Team, das die SMS bezahlt. SMS werden mit dem Prepaid-Guthaben dieses Teams bezahlt.",
+    "cancel": "Nummernanfrage stornieren",
+    "cancelConfirm": "Diese Nummernanfrage stornieren? Sobald die Stornierung und eine gegebenenfalls erforderliche Erstattung bestätigt sind, können Sie eine andere Nummer wählen.",
+    "cancelledTitle": "Nummernanfrage storniert",
+    "cancellingTitle": "Ihre Anfrage wird storniert",
+    "cancelExplanation": "Mit dem Abbrechen wird diese Nummer nicht hinzugefügt. Bevor Sie eine andere Nummer wählen können, muss eine etwaige Zahlung oder erforderliche Rückerstattung bestätigt werden."
+  },
+  "prepaid": {
+    "agentConsent": "Mit dem Speichern erlauben Sie diesem Agenten, das Prepaid-Guthaben des Teams für ausgehende SMS von dieser Nummer zu verwenden.",
+    "title": "Prepaid-SMS",
+    "explanation": "SMS werden mit dem Prepaid-Guthaben von {{team}} bezahlt. Für den Versand muss ausreichend Guthaben verfügbar sein.",
+    "reserved": "Reserviertes Guthaben: {{credits}}",
+    "additionalCredits": "Zusätzliches Guthaben für eingehende SMS",
+    "reserveHelp": "Reservieren Sie vorhandenes Team-Guthaben für eingehende SMS auf dieser Nummer.",
+    "reserve": "Guthaben reservieren",
+    "saved": "Das Guthaben wurde reserviert.",
+    "agentActive": "Der zuständige Agent darf Prepaid-Guthaben für ausgehende SMS verwenden.",
+    "agentUnavailable": "Speichern Sie die Agentenzuweisung, um die Bezahlung ausgehender SMS zu erlauben.",
+    "incoming": {
+      "active": "Eingehende SMS verwenden das für diese Nummer reservierte Guthaben.",
+      "retired": "Die Finanzierung eingehender SMS für diese Zuweisung wurde beendet.",
+      "reconciliation": "Eingehende Gebühren werden geprüft. Das Guthaben bleibt bis zur Bestätigung reserviert.",
+      "unavailable": "Die Finanzierung eingehender SMS ist nicht bestätigt. Prüfen Sie den Status, bevor Sie weiteres Guthaben reservieren."
+    },
+    "insufficient": "Es ist nicht genug Prepaid-Guthaben verfügbar, um diesen Betrag zu reservieren.",
+    "recovery": {
+      "pending": "Gebühren für eingehende SMS werden geprüft. Ihre empfangenen Nachrichten bleiben verfügbar.",
+      "uncollected": "Einige Gebühren für eingehende SMS müssen von der Abrechnung geprüft werden. Ihre empfangenen Nachrichten bleiben verfügbar."
+    }
   }
 }

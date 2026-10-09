@@ -265,8 +265,8 @@
   "applicationSubmitted": "Demande envoyée",
   "individualNumberCharge": "Chaque numéro de téléphone est facturé séparément chaque mois. Les SMS sont facturés en supplément.",
   "monthlyFinalPrice": "{{currency}} {{price}} par numéro / mois.",
-  "messageFinalPrice": "{{country}} · {{direction}} : {{currency}} {{price}} / segment SMS.",
-  "regionalMessageRates": "Les tarifs SMS dépendent du pays de destination, de l’opérateur et du sens. Les messages longs peuvent utiliser plusieurs segments.",
+  "messageFinalPrice": "{{country}} · {{direction}} : jusqu’à {{currency}} {{price}} / segment SMS.",
+  "regionalMessageRates": "Les tarifs SMS dépendent du pays de destination, de l’opérateur et du sens. Le coût réel peut être inférieur. Les messages longs peuvent utiliser plusieurs segments.",
   "quoteValidUntil": "Prix valable jusqu’au {{time}}.",
   "quoteExpired": "Ce prix a expiré. Actualisez les prix et confirmez le nouveau prix avant d’ajouter le numéro.",
   "pricingUnavailable": "Les prix sont temporairement indisponibles. Sélectionnez Actualiser les prix pour réessayer. Un numéro ne peut être ajouté que lorsque son prix final est affiché.",
@@ -307,5 +307,57 @@
     "none": "Aucune adresse requise.",
     "local": "Une adresse dans le pays du numéro est requise.",
     "foreign": "Une adresse hors du pays du numéro est requise."
+  },
+  "prepaidMessages": "Les SMS utilisent les crédits prépayés de l’équipe affectée. Ajoutez du crédit avant d’envoyer des messages. Les textes longs peuvent comporter plusieurs segments SMS facturés.",
+  "payment": {
+    "title": "Payer ce numéro",
+    "next": "Passer au paiement",
+    "pay": "Ouvrir le paiement sécurisé",
+    "continue": "Terminer l’ajout du numéro",
+    "acquired": "Le numéro a été ajouté. Vous pouvez maintenant l’affecter à une équipe.",
+    "states": {
+      "payment_required": "Payez les frais mensuels pour ajouter ce numéro. La page de paiement sécurisée affiche le montant final avant votre confirmation.",
+      "payment_pending": "Votre paiement est en cours de traitement. Vérifiez à nouveau dans un instant ; aucun autre paiement n’est nécessaire.",
+      "paid": "Paiement confirmé. Continuez pour ajouter le numéro choisi.",
+      "active": "Le paiement mensuel est actif. La configuration du numéro est en cours de confirmation.",
+      "ending": "L’annulation est en cours. Tout paiement ou remboursement nécessaire est encore en cours de vérification.",
+      "ended": "Le paiement mensuel a pris fin.",
+      "recovery_required": "Ce numéro nécessite une assistance pour la facturation. Vérifiez son statut avant de payer à nouveau.",
+      "refund_required": "Le numéro choisi n’a pas pu être ajouté. L’annulation ou le remboursement doit être confirmé avant une nouvelle tentative.",
+      "unavailable": "Le statut du paiement est indisponible. Vérifiez à nouveau avant de continuer."
+    },
+    "paidTitle": "Paiement reçu",
+    "pendingTitle": "Confirmation de votre paiement",
+    "completeTitle": "Numéro ajouté",
+    "alreadyPaid": "J’ai déjà payé",
+    "teamAfterPurchase": "Après avoir ajouté le numéro, vous choisirez l’équipe qui paiera les SMS. Les SMS utilisent les crédits prépayés de cette équipe.",
+    "cancel": "Annuler la demande de numéro",
+    "cancelConfirm": "Annuler cette demande de numéro ? Vous pourrez choisir un autre numéro après confirmation de l’annulation et de tout remboursement nécessaire.",
+    "cancelledTitle": "Demande de numéro annulée",
+    "cancellingTitle": "Annulation de votre demande",
+    "cancelExplanation": "L’annulation empêche l’ajout de ce numéro. Tout paiement ou remboursement nécessaire doit être confirmé avant de pouvoir choisir un autre numéro."
+  },
+  "prepaid": {
+    "agentConsent": "En enregistrant, vous autorisez cet agent à utiliser les crédits prépayés de l’équipe pour les SMS envoyés depuis ce numéro.",
+    "title": "SMS prépayés",
+    "explanation": "Les SMS sont payés avec les crédits prépayés de {{team}}. Un crédit disponible suffisant est nécessaire pour envoyer des SMS.",
+    "reserved": "Crédits réservés : {{credits}}",
+    "additionalCredits": "Crédits supplémentaires pour les SMS entrants",
+    "reserveHelp": "Réservez des crédits existants de l’équipe pour les SMS entrants sur ce numéro.",
+    "reserve": "Réserver des crédits",
+    "saved": "Les crédits ont été réservés.",
+    "agentActive": "L’agent responsable est autorisé à utiliser les crédits prépayés pour les SMS sortants.",
+    "agentUnavailable": "Enregistrez l’attribution de l’agent pour autoriser les frais des SMS sortants.",
+    "incoming": {
+      "active": "Les SMS entrants utilisent les crédits réservés pour ce numéro.",
+      "retired": "Le financement des SMS entrants est terminé pour cette attribution.",
+      "reconciliation": "Les frais entrants sont en cours de vérification. Les crédits restent réservés jusqu’à leur confirmation.",
+      "unavailable": "Le financement des SMS entrants n’a pas été confirmé. Vérifiez le statut avant de réserver davantage de crédits."
+    },
+    "insufficient": "Le crédit prépayé disponible est insuffisant pour réserver ce montant.",
+    "recovery": {
+      "pending": "Les frais des SMS entrants sont en cours de vérification. Vos messages reçus restent disponibles.",
+      "uncollected": "Certains frais des SMS entrants nécessitent une vérification de facturation. Vos messages reçus restent disponibles."
+    }
   }
 }

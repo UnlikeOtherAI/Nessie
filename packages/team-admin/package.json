@@ -27,6 +27,10 @@
     "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts test/ticket-publication-settlement-db.test.ts"
   },
   "dependencies": {
+    "@unlikeotherai/billing-statement-protocol": "workspace:*",
+    "ajv": "^8.18.0",
+    "ajv-formats": "^3.0.1",
+    "sms-segments-calculator": "1.3.0",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-sources": "workspace:*",
     "@nessie/comms-connect": "workspace:*",

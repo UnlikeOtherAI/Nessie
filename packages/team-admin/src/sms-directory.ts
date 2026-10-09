@@ -18,7 +18,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     ...(teamId ? { allocations: { some: { endedAt: null, endpoint: { teamId } } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
     endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
-  } }, operations: { orderBy: { createdAt: 'desc' }, take: 1 } } })
+  } }, operations: { where: { kind: { in: ['acquire', 'release', 'routing'] } },
+    orderBy: { createdAt: 'desc' }, take: 1 } } })
   const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const business = strings.parse(number.business.details)

@@ -6,10 +6,14 @@ export const withSmsNumber = async (run: (fixture: Awaited<ReturnType<typeof cre
   const prisma = new PrismaClient()
   const fixture = await createFixture(prisma)
   try { await run(fixture) } finally {
+    const operations = await prisma.smsOperation.findMany({ where: { organizationId: fixture.organizationId },
+      select: { id: true } })
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: operations.map((operation) =>
+      `sms-financial:${operation.id}`) } } })
     const receipts = await prisma.smsReceipt.findMany(
       { where: { allocation: { numberId: fixture.number.id } }, select: { id: true } })
     for (const item of receipts) await prisma.queueJob.deleteMany(
-      { where: { idempotencyKey: `sms-receipt:${item.id}` } })
+      { where: { idempotencyKey: { in: [`sms-receipt:${item.id}`, `sms-inbound-financial:${item.id}`] } } })
     await prisma.smsReceipt.deleteMany({ where: { allocation: { numberId: fixture.number.id } } })
     await prisma.commsConversation.deleteMany({ where: { organizationId: fixture.organizationId } })
     await prisma.smsAllocation.deleteMany({ where: { numberId: fixture.number.id } })
@@ -39,10 +43,14 @@ const createFixture = async (prisma: PrismaClient) => {
   const actor: SmsActor = { organizationId: organization.id, userId: randomUUID(),
     authorizeAdministration: async () => 'allowed', authorizeTargetTeam: async (id) => teams.some((
       team) => team.id === id) }
+  await prisma.smsOperation.create({ data: { organizationId: organization.id, actorUserId: actor.userId,
+    numberId: number.id, applicationId: application.id, kind: 'acquire', state: 'succeeded',
+    key: randomUUID(), input: {} } })
   const deps: SmsDomainDeps = { prisma, provider: { config: { accountSid, apiKeySid: 'SK' + 'b'.repeat(32),
     apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' }, fetchImpl: async (
       ) => { throw new Error('Unexpected provider call') } },
     quoteAuthority: null, noBundleRequired: async () => false, publicInboundUrl: 'https://api.example.test/sms/inbound',
+    attachNumberBilling: async () => {}, endNumberBilling: async () => {},
     publicStatusUrl: 'https://api.example.test/sms/status',
       publicRegulatoryUrl: 'https://api.example.test/sms/regulatory' }
   return { prisma, organizationId: organization.id, businessId: business.id, number, teams, actor, deps }

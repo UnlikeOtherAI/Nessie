@@ -25,7 +25,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const [footer, setFooter] = useState<HTMLDivElement | null>(null)
   const [params, setParams] = useSearchParams()
   const [country, setCountry] = useTabParam('country', ['', ...(options.data?.map((row) => row.country) ?? [])], '',
-    { clears: ['business', 'application', 'step'] })
+    { clears: ['business', 'application', 'step', 'operation'] })
   const focus = useRef<HTMLParagraphElement>(null)
   const requirements = useSmsCountry(country)
   const selected = requirements.data

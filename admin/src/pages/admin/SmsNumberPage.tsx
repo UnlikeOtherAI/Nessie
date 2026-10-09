@@ -7,6 +7,7 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { MessagingSettings, NumberSettings } from '../../components/features/sms/NumberSettings'
 import { NumberDestinations } from '../../components/features/sms/NumberDestinations'
+import { SmsOperation } from '../../components/features/sms/SmsOperation'
 
 const tabs = ['details', 'destinations', 'messaging'] as const
 
@@ -22,7 +23,10 @@ export const SmsNumberPage = () => {
       items={tabs.map((value) => ({ value, label: t(value) }))} />}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory} empty={!number}>{() => number && <>
       <div><SmsStatus status={number.status} /></div>
-      {number.status === 'released' ? <p>{t('releasedExplanation')}</p> : <>
+      {number.status === 'released' ? <>
+        <p>{t('releasedExplanation')}</p>
+        {number.operation && <SmsOperation operation={number.operation} />}
+      </> : <>
         {tab === 'details' && <NumberSettings key={number.id} number={number} teams={directory.data?.teams ?? []} />}
         {tab === 'destinations' && <NumberDestinations number={number} />}
         {tab === 'messaging' && <MessagingSettings key={number.id} number={number} />}

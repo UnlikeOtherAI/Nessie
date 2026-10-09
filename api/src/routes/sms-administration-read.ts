@@ -37,7 +37,13 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
   app.get('/api/sms/status', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
-    return createApiResponse({ configured: sms !== null, quotation: sms?.quoteAuthority ? 'available' : 'unavailable',
+    let quotation = 'unavailable'
+    try {
+      const billing = sms?.billingForActor ? () => sms.billingForActor!(actor)
+        : (await createSmsActor(deps, actor)).billing
+      if (billing) { await billing(); quotation = 'available' }
+    } catch { /* Unavailable authority. */ }
+    return createApiResponse({ configured: sms !== null, quotation,
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
   })
   app.get('/api/sms/directory', async (request, reply) => {
@@ -106,8 +112,9 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       if (!application) throw new SmsDomainError('NOT_FOUND', 404)
       const numbers = await smsMobileInventory(runtime.provider, application.country)
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
-      if (runtime.quoteAuthority) {
-        try { quotes = await smsCustomerQuotes({ provider: runtime.provider, authority: runtime.quoteAuthority,
+      if (actor.billing) {
+        try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
+          authority: (await actor.billing()).authority,
           organizationId: actor.organizationId, country: application.country })
         } catch { /* Honest quotation unavailable. */ }
       }

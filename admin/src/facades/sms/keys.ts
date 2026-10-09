@@ -6,4 +6,7 @@ export const smsKeys = {
   status: ['sms', 'status'] as const,
   candidates: (teamId: string, numberId: string) => ['sms', 'candidates', teamId, numberId] as const,
   inventory: (applicationId: string) => ['sms', 'inventory', applicationId] as const,
+  payment: (generation: string, operationId: string) => ['sms', 'payment', generation, operationId] as const,
+  prepaid: (generation: string, teamId: string, numberId: string) =>
+    ['sms', 'prepaid', generation, teamId, numberId] as const,
 }

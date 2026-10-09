@@ -60,6 +60,8 @@ export const useSmsAction = () => {
   const api = useApiClient()
   const cache = useQueryClient()
   return useMutation({
+    // Every SMS action renders its own inline error beside the affected controls.
+    onError: () => undefined,
     mutationFn: async ({ path, body }: { path: string; body?: unknown }) =>
       SmsActionResultSchema.parse(await api.post('/api/sms/' + path, body ?? {})),
     onSettled: async () => {

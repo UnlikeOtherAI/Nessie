@@ -56,6 +56,7 @@ import { registerCustomerCommsEndpointLifecycleRoutes } from './routes/customer-
 import { registerCommsMetaConnectRoutes } from './routes/comms/meta-connect.js'
 import { resolveCommsMetaRuntime } from './routes/comms/meta-runtime.js'
 import { resolveCommsSmsRuntime } from './routes/comms/sms-runtime.js'
+import { createUoaSmsRuntime } from '@nessie/team-admin'
 import type { CommsSmsRuntime } from './routes/comms/sms-runtime.js'
 import { registerSmsAdministrationRoutes } from './routes/sms-administration.js'
 import { registerCommsSmsWebhookRoutes } from './routes/comms-sms-webhooks.js'
@@ -221,8 +222,14 @@ export const registerApiRoutes = (
   const commsMeta = resolveCommsMetaRuntime(process.env, {
     warn: (message) => app.log.warn(message),
   })
+  const smsBillingRecovery = createUoaSmsRuntime()
   const commsSms = overrides.smsRuntime !== undefined ? overrides.smsRuntime : resolveCommsSmsRuntime({
     prisma: deps.prisma, env: process.env,
+    attachNumberBilling: smsBillingRecovery?.attachNumber,
+    endNumberBilling: smsBillingRecovery?.endNumber,
+    cancelNumberPayment: smsBillingRecovery
+      ? (resourceId) => smsBillingRecovery.cancelNumber(resourceId, 'acquisition_unavailable')
+      : undefined,
     warn: (message) => app.log.warn(message) })
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)

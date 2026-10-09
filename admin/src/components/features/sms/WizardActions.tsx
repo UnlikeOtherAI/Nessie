@@ -15,7 +15,7 @@ export const WizardActions = ({ children, onBack, busy = false, active = true, b
   const actions = <div aria-busy={busy}>
     {beforeActions}
     {busy && <p role="status" className="pt-2 text-sm text-[color:var(--tx2)]">{t('saving')}</p>}
-    <FormActions className="border-t border-[color:var(--sep)] pt-3 [&_button]:min-h-11">
+    <FormActions className="border-t border-[color:var(--sep)] pt-3 [&>div]:min-w-0 [&>div]:flex-wrap [&>div]:justify-end">
     {onBack && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
       onClick={onBack}>{t('back')}</button>}
     {children}
