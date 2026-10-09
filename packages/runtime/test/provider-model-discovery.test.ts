@@ -1,9 +1,13 @@
+import { mirrorGlobalFetchForPinnedRequests } from './pinned-fetch-fixture.js'
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseProviderModelList, fetchProviderModelList, parseCodexModelList } from '../src/inference/connectors/provider-model-list.js'
 import { fetchKimiModelList, kimiModelCapacity } from '../src/inference/connectors/kimi-model-catalog.js'
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import { providerHttpError } from '../src/inference/connectors/connector-invocations.js'
+
+mirrorGlobalFetchForPinnedRequests()
 
 const listing = () => ({ data: [{ id: 'kimi-for-coding', display_name: 'Coding', context_length: 1_048_576 }] })
 

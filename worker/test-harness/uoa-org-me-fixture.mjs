@@ -1,4 +1,8 @@
 import { createPublicKey, verify } from 'node:crypto'
+import { createRequire } from 'node:module'
+
+const undici = createRequire(new URL('../../packages/runtime/package.json', import.meta.url))('undici')
+const originalPinnedFetch = undici.fetch
 
 const fixtureOrigin = process.env.SMOKE_UOA_BASE_URL
 const expectedDomain = process.env.SMOKE_UOA_DOMAIN
@@ -53,7 +57,7 @@ const validAssertion = (value) => {
   )
 }
 
-globalThis.fetch = async (input, init) => {
+const fixtureFetch = async (input, init) => {
   const url = requestUrl(input)
   if (url.origin !== fixtureOrigin) return originalFetch(input, init)
   if (url.pathname !== '/org/me') return orgMeResponse(404, { code: 'NOT_FOUND' })
@@ -69,3 +73,10 @@ globalThis.fetch = async (input, init) => {
     },
   })
 }
+
+globalThis.fetch = fixtureFetch
+// The smoke assertion remains signature-checked; only its fixture origin is
+// scripted. Other pinned requests retain the matching Undici dispatcher.
+undici.fetch = (input, init) => requestUrl(input).origin === fixtureOrigin
+  ? fixtureFetch(input, init)
+  : originalPinnedFetch(input, init)
