@@ -232,6 +232,12 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/comms/endpoints') return json({ endpoints: [], availableMailboxes: [] })
     if (pathname === '/api/comms/crm-authorities') return json({ catalogEntryId: 'deepcrm', teams: [], authorities: [] })
     if (pathname.startsWith('/api/channels/') && pathname.endsWith('/call')) return json(null)
+    // A room opened by its address is read on its own until the channel list
+    // answers. The reader is a member of the one room here, so the directory
+    // entry is the full record; any other id stays unhandled and fails the run.
+    if (pathname === `/api/channels/${ids.channel}` && method === 'GET') return json({
+      access: 'full', channel, viewerIsMember: true,
+    })
     if (pathname.startsWith('/api/messages/') && pathname.endsWith('/attachments')) return json([])
     if (pathname === '/api/events/stream') return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
@@ -327,6 +333,11 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     }
     if (pathname === `/api/threads/${ids.thread}/thinking`) return json({ runs: [] })
     if (pathname === `/api/threads/${ids.thread}/document-streams`) return json([])
+    // The room header reads the conversation's pending check-backs to decide
+    // whether to show their doorway. Nothing is scheduled in this suite.
+    if (pathname === `/api/threads/${ids.thread}/reminders` && method === 'GET') return json({
+      nextCursor: null, reminders: [],
+    })
     if (pathname === `/api/threads/${ids.thread}/stream`) return route.fulfill({
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })
