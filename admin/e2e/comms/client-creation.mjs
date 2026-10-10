@@ -135,7 +135,7 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
     })
     const empty = await createPage(browser, noCrm, 1024, 800)
     try {
-      await empty.page.goto(, { waitUntil: 'domcontentloaded' })
+      await empty.page.goto(`${adminUrl}/comms/customers?view=records`, { waitUntil: 'domcontentloaded' })
       await empty.page.getByText('Customer records are not set up for this team yet.').waitFor()
       assert(await empty.page.getByRole('main').getByRole('button', { name: 'Add contact', exact: true }).count() === 0,
         'No-records state offered a dead Add contact')
@@ -148,7 +148,7 @@ export const walkClientCreation = async ({ adminUrl, browser, createCommsFixture
       if (canConfigure) {
         const setup = dialog.getByRole('link', { name: 'Set up records' })
         await setup.waitFor()
-        assert(await setup.getAttribute('href') === ,
+        assert(await setup.getAttribute('href') === `/comms/crm-settings?team=${noCrm.ids.team}`,
           'Records setup lost the active team')
       }
       else await dialog.getByText('Ask a team owner or admin to set up customer records.').waitFor()
