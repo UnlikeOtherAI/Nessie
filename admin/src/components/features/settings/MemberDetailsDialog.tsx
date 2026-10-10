@@ -4,10 +4,10 @@ import type { MemberRosterPermissions, TeamMemberRecord } from '@nessie/schemas'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { OwnershipTransferDialog } from '../people/OwnershipTransferDialog'
-import { Checkbox } from '../../primitives/Checkbox'
 import { Dialog } from '../../shared/Dialog'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { QueryState } from '../../shared/QueryState'
+import { SwitchRow } from '../../shared/SwitchRow'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Select } from '../../shared/FormControls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -199,10 +199,7 @@ export const MemberDetailsDialog = ({
         )}
         {scope === 'organization' ? (
           <div className="space-y-3">
-            <div>
-              <p className="text-sm font-medium text-[color:var(--tx)]">{t('members.details.teamAccess')}</p>
-              <p className="text-xs text-[color:var(--tx3)]">{t('members.details.managedTeamsOnly')}</p>
-            </div>
+            <p className="text-sm font-medium text-[color:var(--tx)]">{t('members.details.teamAccess')}</p>
             <QueryState
               className="py-2"
               emptyLabel={t('members.details.noManagedTeams')}
@@ -211,10 +208,11 @@ export const MemberDetailsDialog = ({
               loadingLabel={t('members.details.loadingTeams')}
               query={teamAccess}
             >
-            {() => <div className="grid max-h-64 gap-1 overflow-y-auto">
+            {/* In a team or not: one switch per team, like every other on/off. */}
+            {() => <div className="record-list-frame max-h-64 divide-y divide-[color:var(--sep)] overflow-y-auto">
               {teams.map((team) => (
-                <div className="rounded px-1.5 py-1 hover:bg-[color:var(--overlay)]" key={team.id}>
-                  <Checkbox
+                <div className="px-4 py-2.5" key={team.id}>
+                  <SwitchRow
                     checked={teamIds.includes(team.id)}
                     disabled={!canChangeTeams || busy}
                     label={team.name}
