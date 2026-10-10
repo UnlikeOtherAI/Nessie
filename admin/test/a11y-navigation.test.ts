@@ -165,5 +165,5 @@ test('the channel list and the Finder columns carry a stable scroll-memory key',
 
 test('the agents list already remembers its scroll position per tab', () => {
   const agentsList = source('../src/components/features/agents/AgentsList.tsx')
-  assert.match(agentsList, /useScrollMemory\(`agents:list:\$\{activeTab\}`\)/)
+  assert.match(agentsList, /useScrollMemory\(`agents:list:\$\{scope\}`\)/)
 })
