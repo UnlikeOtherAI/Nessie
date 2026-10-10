@@ -128,6 +128,35 @@ export const createPhoneNavigationStack = <Payload>(
   return { currentIndex: ancestors.length, entries: [...ancestors, landed] }
 }
 
+// The retained entry beneath the current position that holds `layerKey`, or
+// -1. Layer keys are React keys, so a route whose layer is still retained
+// down here is a return to that layer, never a second copy of it.
+const retainedLayerIndex = <Payload>(
+  stack: PhoneNavigationStack<Payload>,
+  layerKey: string,
+): number => stack.entries.findIndex(
+  (entry, index) => index < stack.currentIndex && entry.layerKey === layerKey,
+)
+
+// Returns to the retained entry at `index`: its payload refreshes under the
+// same React layer key, so its DOM and component state (a half-written reply)
+// survive; everything above stays retained until the Back animation releases
+// it. A route that had stages open when it was left returns to the topmost of
+// them — the document the person was reading, not the list under it.
+const returnToRetained = <Payload>(
+  stack: PhoneNavigationStack<Payload>,
+  index: number,
+  entry: PhoneNavigationStackEntry<Payload>,
+): PhoneNavigationStack<Payload> => {
+  const entries = stack.entries.slice()
+  entries[index] = entry
+  let currentIndex = index
+  while (currentIndex + 1 < stack.currentIndex && isPhoneNavigationStageEntry(entries[currentIndex + 1]!)) {
+    currentIndex += 1
+  }
+  return { ...stack, currentIndex, entries }
+}
+
 // Advances the stack to a committed route. Never rebuilds a lower entry's
 // payload: once a screen is captured it is only ever dropped, never
 // recreated from a later route's children.
@@ -173,17 +202,15 @@ export const advancePhoneNavigationStack = <Payload>(
   const fromOrigin = matchSurface(current.pathname)?.surface.parent === 'origin'
   const retainedOrigin = fromOrigin ? stack.entries.findIndex((entry, index) =>
     index < routeIndex && entry.pathname === pathname) : -1
-  if (retainedOrigin !== -1) {
-    const entries = stack.entries.slice()
-    entries[retainedOrigin] = nextEntry
-    let currentIndex = retainedOrigin
-    while (currentIndex + 1 < stack.currentIndex && isPhoneNavigationStageEntry(entries[currentIndex + 1]!)) {
-      currentIndex += 1
-    }
-    return { ...stack, currentIndex, entries }
-  }
+  if (retainedOrigin !== -1) return returnToRetained(stack, retainedOrigin, nextEntry)
   const toOrigin = matchSurface(pathname)?.surface.parent === 'origin'
   if (toOrigin && screen.depth <= current.depth && nextEntry.layerKey !== current.layerKey) {
+    // Coming back to an origin screen the stack still holds (Customer details
+    // → its conversation) is a return to that layer, not a new opening: a
+    // second copy would mount a fresh screen under the same React key and
+    // hide the retained one, with the reply typed into it, beneath.
+    const retained = retainedLayerIndex(stack, nextEntry.layerKey)
+    if (retained !== -1) return returnToRetained(stack, retained, nextEntry)
     const entries = stack.entries.slice(0, stack.currentIndex + 1)
     entries.push(nextEntry)
     return { currentIndex: entries.length - 1, entries }
@@ -229,22 +256,8 @@ export const advancePhoneNavigationStack = <Payload>(
   // Shallower: search by layer identity across the retained lower entries,
   // never by an absolute depth index — position and depth only coincide for
   // a stack grown one screen at a time from a root.
-  const retainedIndex = stack.entries.findIndex(
-    (entry, index) => index < stack.currentIndex
-      && entry.layerKey === nextEntry.layerKey,
-  )
-  if (retainedIndex !== -1) {
-    const entries = stack.entries.slice()
-    entries[retainedIndex] = nextEntry
-    // A route that had stages open when it was left returns to the topmost
-    // of them — the document the person was reading, not the list under it.
-    let currentIndex = retainedIndex
-    while (
-      currentIndex + 1 < stack.currentIndex
-      && isPhoneNavigationStageEntry(stack.entries[currentIndex + 1]!)
-    ) currentIndex += 1
-    return { ...stack, currentIndex, entries }
-  }
+  const retainedIndex = retainedLayerIndex(stack, nextEntry.layerKey)
+  if (retainedIndex !== -1) return returnToRetained(stack, retainedIndex, nextEntry)
 
   // No retained screen to return to: replace at the first stack position
   // holding this depth and release everything deeper — nothing below changes

@@ -386,3 +386,10 @@ phone stack retains that predecessor rather than replacing it as a sibling.
 On return it selects the retained route and keeps the outgoing screen available
 for the reverse transition. Mail thread-to-compose is covered by the stack
 regression and the actual connected-mail Back/Forward browser journey.
+
+Arriving at an origin-owned route whose layer the stack still retains beneath
+the current screen is a return, not a new opening: Back from a Clients
+conversation's Customer details selects the retained conversation layer, so
+its component state — the reply being written — is the one on screen, and no
+two layers ever share a React key. The stack regression and the phone step of
+the Clients browser suite (`test:e2e:comms`) cover it.

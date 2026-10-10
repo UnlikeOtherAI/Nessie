@@ -374,3 +374,23 @@ test('a reply flow retains the same-depth mail thread and returns to its capture
   assert.equal(returned.currentIndex, 0)
   assert.equal(returned.entries[1]?.pathname, compose, 'outgoing flow survives until its Back transition settles')
 })
+
+test('Back onto a retained origin screen returns to its layer rather than pushing a second copy', () => {
+  // The conversation is `parent: 'origin'`; Customer details is its nested
+  // child. Back must land on the conversation layer that holds the draft.
+  const conversation = '/comms/conversations/conversation_a'
+  const details = stackAt('/comms', '/comms/inbox', conversation, `${conversation}/client`)
+  assert.equal(details.currentIndex, 3)
+  const conversationLayer = details.entries[2]?.layerKey
+  const back = advancePhoneNavigationStack(details, conversation, 'payload:conversation-refreshed')
+  assert.equal(back.currentIndex, 2)
+  assert.equal(back.entries.length, 4, 'Customer details stays retained until its slide-out completes')
+  assert.equal(back.entries[2]?.layerKey, conversationLayer)
+  assert.equal(back.entries[2]?.payload, 'payload:conversation-refreshed')
+  assert.equal(new Set(layers(back)).size, back.entries.length, 'two layers share one React key')
+  assert.deepEqual(dropPhoneNavigationEntriesAboveCurrent(back).entries.map((entry) => entry.pathname), [
+    '/comms',
+    '/comms/inbox',
+    conversation,
+  ])
+})
