@@ -118,8 +118,8 @@
     "model": "Modèle",
     "name": "Nom",
     "namePlaceholder": "e.g. Réviseur de code",
-    "role": "Rôle",
-    "rolePlaceholder": "Affiché à côté du nom, p. ex. Relecteur de code",
+    "role": "Brève description",
+    "rolePlaceholder": "Affichée à côté du nom, p. ex. Relecteur de code",
     "todosHelp": "Donnez à cet agent des listes de contrôle réutilisables avec lesquelles il peut travailler. Leurs pas sont visibles par tous ceux qui peuvent voir l'agent, alors gardez les secrets hors d'eux.",
     "todosOwnerOnly": "Seul le propriétaire ou administrateur d'une organisation peut activer ou désactiver les tâches.",
     "contextStrategy": "Contexte de travail",
@@ -167,10 +167,14 @@
     "openTodos": "Ouvrir les tâches"
   },
   "save": {
+    "discard": "Abandonner les modifications",
+    "leaveBody": "Vos modifications de cet agent ne sont pas enregistrées.",
+    "leaveTitle": "Abandonner vos modifications ?",
+    "stay": "Rester",
     "allSaved": "Toutes les modifications enregistrées.",
     "saveChanges": "Enregistrer les modifications",
     "saving": "Enregistrement…",
-    "unsavedChanges": "Modifications non enregistrées sur les instructions ou les paramètres."
+    "unsavedChanges": "Modifications non enregistrées"
   },
   "settings": {
     "aiModels": "Modèles d'IA",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Modèle et limites",
     "modelMissing": "Il vous manque un modèle ? Demandez à un administrateur de l'organisation de l'activer.",
     "modelsAdminPrefix": "Les modèles proposés par l’organisation sont définis dans",
-    "nameAndRole": "Nom et rôle",
+    "nameAndRole": "Nom et description",
     "ownership": "Possession",
     "planHelpPrefix": "Pour l'exécuter sur un forfait IA que vous payez, associez le forfait dans",
     "todos": "Tâches",

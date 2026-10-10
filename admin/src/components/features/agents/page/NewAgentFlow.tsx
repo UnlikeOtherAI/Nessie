@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -13,6 +13,7 @@ import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
 import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
 import { DesignerChat } from '../designer/DesignerChat'
 import { NewAgentTools } from './AgentAccessTab'
+import { AgentLeaveGuard } from './AgentLeaveGuard'
 import {
   AgentInstructionsField,
   AgentMannerFields,
@@ -78,6 +79,8 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       : undefined)
   }
 
+  // Create leaves the flow itself; that departure is not one to ask about.
+  const leaving = useRef(false)
   const startOver = () => {
     assistant.clearConversation()
     form.discardDraft()
@@ -90,6 +93,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       if (!agent) return
       // The next New agent starts with no conversation, as it starts with no form.
       assistant.clearConversation()
+      leaving.current = true
       onCreated(agent)
     })
   }
@@ -120,6 +124,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
         tabs={<AgentCreationModeTabs onChange={selectMode} value={mode} />}
         title={t('create.newAgent')}
       />
+      <AgentLeaveGuard active={started} leaving={leaving} onDiscard={startOver} />
       {form.saveError ? (
         <Notice className="mx-[var(--page-gutter)] mt-3 flex-shrink-0" role="alert" size="sm" tone="danger">
           {form.saveError}

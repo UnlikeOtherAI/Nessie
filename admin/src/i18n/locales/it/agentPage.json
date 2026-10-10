@@ -118,7 +118,7 @@
     "model": "Modello",
     "name": "Nome",
     "namePlaceholder": "es. Revisore del codice",
-    "role": "Ruolo",
+    "role": "Breve descrizione",
     "rolePlaceholder": "Compare accanto al nome, ad es. Revisore del codice",
     "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
     "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare.",
@@ -167,10 +167,14 @@
     "openTodos": "Apri le attività"
   },
   "save": {
+    "discard": "Scarta le modifiche",
+    "leaveBody": "Le modifiche a questo agente non sono state salvate.",
+    "leaveTitle": "Scartare le modifiche?",
+    "stay": "Resta",
     "allSaved": "Tutte le modifiche salvate.",
     "saveChanges": "Salva modifiche",
     "saving": "Salvataggio…",
-    "unsavedChanges": "Modifiche non salvate nelle Istruzioni o nelle Impostazioni."
+    "unsavedChanges": "Modifiche non salvate"
   },
   "settings": {
     "aiModels": "Modelli di intelligenza artificiale",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Modello e limiti",
     "modelMissing": "Manca un modello? Chiedi a un amministratore dell'organizzazione di attivarlo.",
     "modelsAdminPrefix": "I modelli offerti dall’organizzazione si scelgono in",
-    "nameAndRole": "Nome e ruolo",
+    "nameAndRole": "Nome e descrizione",
     "ownership": "Proprietà",
     "planHelpPrefix": "Per eseguirlo su un piano AI a pagamento, collega il piano",
     "todos": "Attività",

@@ -118,7 +118,7 @@
     "model": "Modelo",
     "name": "Nombre",
     "namePlaceholder": "p. ej., Revisor de código",
-    "role": "Rol",
+    "role": "Descripción breve",
     "rolePlaceholder": "Se muestra junto al nombre, p. ej. Revisor de código",
     "todosHelp": "Entregue a este agente listas de verificación reutilizables con las que pueda trabajar. Sus pasos son visibles para todos los que pueden ver al agente, así que mantén los secretos fuera de ellos.",
     "todosOwnerOnly": "Solo el propietario o administrador de una organización puede activar o desactivar las tareas pendientes.",
@@ -167,10 +167,14 @@
     "openTodos": "Abrir tareas"
   },
   "save": {
+    "discard": "Descartar cambios",
+    "leaveBody": "Los cambios de este agente no se han guardado.",
+    "leaveTitle": "¿Descartar los cambios?",
+    "stay": "Quedarse",
     "allSaved": "Todos los cambios guardados.",
     "saveChanges": "Guardar cambios",
     "saving": "Guardando…",
-    "unsavedChanges": "Cambios no guardados en Instrucciones o Configuración."
+    "unsavedChanges": "Cambios sin guardar"
   },
   "settings": {
     "aiModels": "Modelos de IA",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Modelo y límites",
     "modelMissing": "¿Falta un modelo? Pídale a un administrador de la organización que lo active.",
     "modelsAdminPrefix": "¿Qué modelos ofrece la organización se elige en",
-    "nameAndRole": "Nombre y rol",
+    "nameAndRole": "Nombre y descripción",
     "ownership": "Propiedad",
     "planHelpPrefix": "Para ejecutarlo en un plan de IA que paga, vincule el plan en",
     "todos": "Tareas",

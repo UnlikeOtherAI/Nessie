@@ -8885,3 +8885,48 @@ select.admin-input:disabled {
   border-top: 1px solid var(--sep);
   border-radius: 0;
 }
+
+/* --- To-do step editor --------------------------------------------------- */
+.todo-step-editor {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.todo-step-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--sep);
+  background: var(--panel);
+  padding: 6px 8px 6px 16px;
+}
+
+.todo-step-editor-title {
+  color: var(--tx);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.todo-step-editor-action {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--control-radius);
+  color: var(--tx2);
+}
+
+.todo-step-editor-action:hover:not(:disabled) {
+  background: var(--overlay-weak);
+  color: var(--tx);
+}
+
+.todo-step-editor-action:disabled {
+  opacity: 0.35;
+}
+
+.todo-step-editor-remove:hover:not(:disabled) {
+  color: var(--danger-text);
+}

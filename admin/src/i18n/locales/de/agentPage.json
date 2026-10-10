@@ -118,7 +118,7 @@
     "model": "Modell",
     "name": "Name",
     "namePlaceholder": "z. B. Codeprüfung",
-    "role": "Rolle",
+    "role": "Kurzbeschreibung",
     "rolePlaceholder": "Steht neben dem Namen, z. B. Code-Reviewer",
     "todosHelp": "Geben Sie diesem Agenten wiederverwendbare Checklisten, die er abarbeiten kann. Ihre Schritte sind für jeden sichtbar, der den Agenten sehen kann. Halten Sie daher Geheimnisse vor ihnen fern.",
     "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administrator kann Aufgaben aktivieren oder deaktivieren.",
@@ -167,10 +167,14 @@
     "openTodos": "To-dos öffnen"
   },
   "save": {
+    "discard": "Änderungen verwerfen",
+    "leaveBody": "Deine Änderungen an diesem Agenten sind nicht gespeichert.",
+    "leaveTitle": "Änderungen verwerfen?",
+    "stay": "Bleiben",
     "allSaved": "Alle Änderungen gespeichert.",
     "saveChanges": "Änderungen speichern",
     "saving": "Wird gespeichert…",
-    "unsavedChanges": "Nicht gespeicherte Änderungen an Anweisungen oder Einstellungen."
+    "unsavedChanges": "Nicht gespeicherte Änderungen"
   },
   "settings": {
     "aiModels": "KI-Modelle",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Modell und Grenzen",
     "modelMissing": "Fehlt Ihnen ein Modell? Bitten Sie einen Organisationsadministrator, es zu aktivieren.",
     "modelsAdminPrefix": "Welche Modelle die Organisation anbietet, wird unter",
-    "nameAndRole": "Name und Rolle",
+    "nameAndRole": "Name und Beschreibung",
     "ownership": "Eigentum",
     "planHelpPrefix": "Um es mit einem von Ihnen bezahlten AI-Plan auszuführen, verknüpfen Sie den Plan",
     "todos": "Aufgaben",

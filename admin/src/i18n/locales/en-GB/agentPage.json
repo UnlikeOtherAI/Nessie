@@ -118,7 +118,7 @@
     "model": "Model",
     "name": "Name",
     "namePlaceholder": "e.g. Code Reviewer",
-    "role": "Role",
+    "role": "Short description",
     "rolePlaceholder": "Shown beside its name, e.g. Code reviewer",
     "todosHelp": "Give this agent reusable checklists it can work through. Their steps are visible to everyone who can see the agent, so keep secrets out of them.",
     "todosOwnerOnly": "Only an organisation owner or admin can turn to-dos on or off.",
@@ -167,10 +167,14 @@
     "openTodos": "Open to-dos"
   },
   "save": {
+    "discard": "Discard changes",
+    "leaveBody": "Your changes to this agent have not been saved.",
+    "leaveTitle": "Discard your changes?",
+    "stay": "Stay",
     "allSaved": "All changes saved.",
     "saveChanges": "Save changes",
     "saving": "Saving…",
-    "unsavedChanges": "Unsaved changes on Instructions or Settings."
+    "unsavedChanges": "Unsaved changes"
   },
   "settings": {
     "aiModels": "AI models",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Model and limits",
     "modelMissing": "Missing a model? Ask an organisation administrator to turn it on.",
     "modelsAdminPrefix": "Which models the organisation offers is chosen in",
-    "nameAndRole": "Name and role",
+    "nameAndRole": "Name and description",
     "ownership": "Ownership",
     "planHelpPrefix": "To run it on an AI plan you pay for, link the plan in",
     "todos": "To-dos",
