@@ -1,10 +1,11 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import type { AgentDocumentsResponse } from '@nessie/schemas'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { Notice } from '../../../primitives/Notice'
+import { Disclosure } from '../../../shared/Disclosure'
 import { PageBody, Section } from '../../../shared/PageBody'
+import { SettingsGroup, SettingsLinkRow } from '../../../shared/SettingsRows'
 import { AgentDocumentsTab } from '../AgentDocumentsTab'
 import { AgentInstructionsField, AgentMannerFields } from './AgentConfigFields'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
@@ -32,6 +33,7 @@ export const AgentInstructionsTab = ({
   form,
 }: AgentInstructionsTabProps) => {
   const { t } = useTranslation('agentPage')
+  const { t: setupT } = useTranslation('agentSetup')
   const space = documents?.data?.space
   // Documents can be narrower than the agent: a reader who cannot open the
   // agent's own space sees that, never its instructions by another road.
@@ -49,31 +51,39 @@ export const AgentInstructionsTab = ({
 
   return (
     <PageBody>
-      {builtIn ? <BuiltInAgentNote /> : null}
-      {core?.state === 'oversized' ? (
-        <Notice tone="warning">
-          {t('instructions.overTokenLimit')}
-        </Notice>
-      ) : null}
-      <AgentInstructionsField form={form} readOnly={readOnly} />
-      <AgentMannerFields form={form} readOnly={readOnly} />
-      {agent.todosEnabled ? (
-        <Section description={t('instructions.checklistsDescription')} title={t('instructions.checklists')}>
-          <Link className="text-sm text-[color:var(--lnk)] hover:underline" to={`/admin/agents/${agent.id}?tab=todos`}>
-            {t('instructions.openTodos')}
-          </Link>
-        </Section>
-      ) : null}
-      {builtIn ? null : (
-        <Section
-          description={t('instructions.documentsDescription')}
-          title={t('instructions.documents')}
-        >
-          <div className="h-[min(70dvh,640px)] min-h-[360px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]">
-            <AgentDocumentsTab agent={agent} />
+      <div className="agent-form-terse settings-content-stack">
+        {builtIn ? <BuiltInAgentNote /> : null}
+        {core?.state === 'oversized' ? (
+          <Notice tone="warning">
+            {t('instructions.overTokenLimit')}
+          </Notice>
+        ) : null}
+        <SettingsGroup title={setupT('advancedForm.behaviour')}>
+          <div className="settings-group-inset grid gap-4">
+            <AgentInstructionsField form={form} readOnly={readOnly} />
+            <Disclosure label={setupT('advancedForm.more')}>
+              <AgentMannerFields form={form} readOnly={readOnly} />
+            </Disclosure>
           </div>
-        </Section>
-      )}
+          {agent.todosEnabled ? (
+            <SettingsLinkRow
+              description={t('instructions.checklistsDescription')}
+              title={t('instructions.checklists')}
+              to={`/admin/agents/${agent.id}?tab=todos`}
+            />
+          ) : null}
+        </SettingsGroup>
+        {builtIn ? null : (
+          <Section
+            description={t('instructions.documentsDescription')}
+            title={t('instructions.documents')}
+          >
+            <div className="h-[min(70dvh,640px)] min-h-[360px] overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--sep)]">
+              <AgentDocumentsTab agent={agent} />
+            </div>
+          </Section>
+        )}
+      </div>
     </PageBody>
   )
 }

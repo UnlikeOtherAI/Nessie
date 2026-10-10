@@ -1,84 +1,106 @@
-import { useCallback, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { useTabParam } from '../../../../navigation/useTabParam'
+import { Notice } from '../../../primitives/Notice'
+import { Switch } from '../../../primitives/Switch'
+import { Disclosure } from '../../../shared/Disclosure'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
-import { PageBody, Section } from '../../../shared/PageBody'
+import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentAvatarDraftPanel } from '../AgentAvatarDraftPanel'
 import { AgentCreationModeTabs, CREATION_MODE_VALUES, type CreationMode } from '../designer/AgentCreationModeTabs'
-import { DesignerAssistantDock } from '../designer/DesignerAssistantDock'
 import { DesignerChat } from '../designer/DesignerChat'
 import { NewAgentTools } from './AgentAccessTab'
+import { AgentLeaveGuard } from './AgentLeaveGuard'
 import {
   AgentInstructionsField,
   AgentMannerFields,
   AgentModelFields,
   AgentNameRoleFields,
-  AgentTodosSetting,
-  AgentVisibilityField,
 } from './AgentConfigFields'
 import { newAgentAssistantContext } from './agent-page-tabs'
 import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
-import { SimpleAgentSetup } from '../setup/SimpleAgentSetup'
-import { useQuickSetup } from '../setup/useQuickSetup'
+import { AgentDraftSummary } from '../setup/AgentDraftSummary'
+import { CapabilitySection } from '../setup/CapabilitySection'
+import { webAccessState, webAccessTools, withWebAccess } from '../setup/web-access'
 
 type NewAgentFlowProps = {
   /** Leaves the flow for wherever the person came from. */
   onBack: () => void
-  /** The agent exists: its own page takes over. */
+  /** The agent exists: its preview takes over. */
   onCreated: (agent: AgentRecord) => void
 }
 
 /**
- * New agent, at `/admin/agents/new`: the agent page before there is an agent.
+ * New agent, at `/admin/agents/new`: the agent before there is one.
  *
- * Simple asks what the agent is for, how capable it must be, whether it needs
- * the web and who may use it. Advanced is the same draft as the page's own
- * fields, in the order a new agent needs them: who it is, what runs it, what
- * it is told, and what it may use. Assistant is prompt-first — the Design
- * Assistant asks what the agent is for and fills the draft in. All three are
- * one form and one conversation held here, so moving between them never loses
- * a word; Create agent saves it, and the new agent's page opens on the very
- * tabs these fields live on afterwards.
+ * Two modes over one draft. **Create** is a conversation — say what the agent
+ * is for and the Agent Designer names it and fills the rest, shown beside the
+ * chat as it takes shape. **Advanced** is that same draft as fields, grouped
+ * by what they decide — who it is, what it does, what runs it, what it may
+ * reach — with what most people never change folded away. Nothing exists
+ * until Create agent is pressed, and nothing is lost moving between the two.
  *
- * The tab a person lands on is the setup they last used, and choosing Simple
- * or Advanced records it (docs/plans/2026-10-05-agent-setup-modes.md).
+ * The mode a person lands on is the one they last used
+ * (docs/plans/2026-10-05-agent-setup-modes.md).
  */
 export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
   const { t } = useTranslation('agentPage')
+  const { t: setupT } = useTranslation('agentSetup')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const setupMode = useAgentSetupModeSetting()
   const [mode, selectTab] = useTabParam(
-    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'simple',
+    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'create',
   )
   const { setMode: rememberSetupMode } = setupMode
   const selectMode = (next: CreationMode) => {
-    if (next !== 'create') rememberSetupMode(next === 'configure' ? 'advanced' : 'simple')
+    rememberSetupMode(next === 'configure' ? 'advanced' : 'simple')
     selectTab(next)
   }
   const form = useAgentConfigForm({})
-  // No tab to switch to: in Create the conversation stays on screen while the
-  // draft fills in behind it, which is what Configure then reviews.
-  const pageContext = newAgentAssistantContext(t)
-  // Which tools the Design Assistant has called, so Simple marks a level
-  // Suggested only when the assistant chose one.
-  const designerCalls = useRef<string[]>([])
-  const onToolCallSeen = useCallback((name: string) => { designerCalls.current.push(name) }, [])
-  const assistant = useAgentDesignAssistant({ form, onToolCallSeen, pageContext })
-  const quickSetup = useQuickSetup(assistant.chat, form, designerCalls)
-  const [dockOpen, setDockOpen] = useState(true)
+  const assistant = useAgentDesignAssistant({ form, pageContext: newAgentAssistantContext(t) })
+  const webTools = useMemo(() => webAccessTools(form.toolCatalog.groups), [form.toolCatalog.groups])
+  const { dispatch } = form.actions
+  const [modelOptionsOpen, setModelOptionsOpen] = useState(false)
+
+  // The first thing said is the description: the Agent Designer drafts the
+  // whole agent from it in one turn — name included — choosing among the
+  // levels where there are any. Which turn it is is the conversation's own
+  // length, never a reading of the message.
+  const describe = (message: string) => {
+    const first = assistant.chat.messages.length === 0
+    const levels = form.capabilityChoices.map((level) => level.option)
+    void assistant.chat.send(message, first
+      ? { quickSetup: true, ...(levels.length > 0 ? { availableModels: levels } : {}) }
+      : undefined)
+  }
+
+  // Create leaves the flow itself; that departure is not one to ask about.
+  const leaving = useRef(false)
+  const startOver = () => {
+    assistant.clearConversation()
+    form.discardDraft()
+  }
+  const started = assistant.chat.messages.length > 0
+    || Boolean(form.state.name.trim() || form.state.systemPrompt.trim())
 
   const create = () => {
     void form.save().then((agent) => {
-      if (agent) onCreated(agent)
+      if (!agent) return
+      // The next New agent starts with no conversation, as it starts with no form.
+      assistant.clearConversation()
+      leaving.current = true
+      onCreated(agent)
     })
   }
 
+  // The one thing this page makes. What is still missing is said on the
+  // button itself, not in a strip that appears and disappears above the form.
   const actions: PageHeaderAction[] = [
-    { id: 'cancel', label: t('create.cancel'), onSelect: onBack, priority: 60 },
     {
       disabled: form.blocker !== null || form.isSaving,
       id: 'create-agent',
@@ -86,28 +108,9 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       onSelect: create,
       primary: true,
       priority: 100,
-      ...(form.blocker && mode !== 'create' ? { title: form.blocker } : {}),
+      ...(form.blocker ? { title: form.blocker } : {}),
     },
   ]
-
-  const chat = (guided: boolean, onClose?: () => void) => (
-    <DesignerChat
-      continuingInChat={assistant.continuingInChat}
-      error={assistant.chat.error}
-      guidedCreation={guided}
-      messages={assistant.chat.messages}
-      input={assistant.chat.input}
-      {...(onClose ? { onClose } : {})}
-      {...(guided ? { onConfigure: () => selectMode('configure') } : {})}
-      onContinueInChat={assistant.onContinueInChat}
-      onInputChange={assistant.chat.setInput}
-      onSend={(message) => void assistant.chat.send(message)}
-      onStop={assistant.chat.stop}
-      status={assistant.chat.status}
-      streaming={assistant.chat.streaming}
-      thinking={assistant.chat.thinking}
-    />
-  )
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -121,86 +124,141 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
         tabs={<AgentCreationModeTabs onChange={selectMode} value={mode} />}
         title={t('create.newAgent')}
       />
-      {/* The manual form explains missing fields; the prompt-first mode asks
-          for the work instead. Save errors remain visible in either mode. */}
-      {(mode !== 'create' && form.blocker) || form.saveError ? (
-        <p
-          className={[
-            'flex-shrink-0 border-b border-[color:var(--sep)] bg-[color:var(--overlay-weak)]',
-            'px-[var(--page-gutter)] py-2 text-xs',
-            form.saveError ? 'text-[color:var(--danger-text)]' : 'text-[color:var(--tx2)]',
-          ].join(' ')}
-          role={form.saveError ? 'alert' : 'status'}
-        >
-          {form.saveError ?? form.blocker}
-        </p>
+      <AgentLeaveGuard active={started} leaving={leaving} onDiscard={startOver} />
+      {form.saveError ? (
+        <Notice className="mx-[var(--page-gutter)] mt-3 flex-shrink-0" role="alert" size="sm" tone="danger">
+          {form.saveError}
+        </Notice>
       ) : null}
+      {/* The conversation only hides: it is the page's one conversation, and
+          what was said in it must still be there after a look at Advanced. */}
       <div
         aria-labelledby="agent-creation-mode-tab-create"
-        className="min-h-0 flex-1"
+        className="agent-create-chat min-h-0 flex-1"
         hidden={mode !== 'create'}
         id="agent-creation-mode-tabpanel-create"
         role="tabpanel"
       >
-        {chat(true)}
-      </div>
-      {/* The two form panels share the field ids the assistant's reveal looks
-          up, so only the one on screen is mounted; the form itself lives above. */}
-      {mode === 'simple' ? (
-        <div
-          aria-labelledby="agent-creation-mode-tab-simple"
-          className="flex min-h-0 flex-1 flex-col"
-          id="agent-creation-mode-tabpanel-simple"
-          role="tabpanel"
-        >
-          <SimpleAgentSetup
-            form={form}
-            onOpenAdvanced={() => selectMode('configure')}
-            quickSetup={quickSetup}
+        <div className="agent-create-chat-conversation">
+          <DesignerChat
+            error={assistant.chat.error}
+            guidedCreation
+            messages={assistant.chat.messages}
+            input={assistant.chat.input}
+            onConfigure={() => selectMode('configure')}
+            onInputChange={assistant.chat.setInput}
+            onSend={describe}
+            onStop={assistant.chat.stop}
+            status={assistant.chat.status}
+            streaming={assistant.chat.streaming}
+            thinking={assistant.chat.thinking}
           />
         </div>
-      ) : null}
+        <AgentDraftSummary
+          form={form}
+          onEdit={() => selectMode('configure')}
+          onStartOver={started ? startOver : undefined}
+        />
+      </div>
+      {/* The fields carry the fixed ids the Agent Designer writes to, so they
+          are mounted only while they are the mode on screen. */}
       {mode === 'configure' ? (
-      <div
-        aria-labelledby="agent-creation-mode-tab-configure"
-        className="flex min-h-0 flex-1 flex-col lg:flex-row"
-        id="agent-creation-mode-tabpanel-configure"
-        role="tabpanel"
-      >
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div
+          aria-labelledby="agent-creation-mode-tab-configure"
+          className="agent-form-terse flex min-h-0 flex-1 flex-col"
+          id="agent-creation-mode-tabpanel-configure"
+          role="tabpanel"
+        >
           <PageBody>
-            <AgentAvatarDraftPanel
-              avatarAttachmentId={form.avatarAttachmentId}
-              name={form.state.name}
-              onAvatarAttachmentChange={form.setAvatarAttachmentId}
-              role={form.state.role.trim() || 'assistant'}
-            />
-            <Section title={t('settings.nameAndRole')}>
-              <AgentNameRoleFields form={form} readOnly={false} />
-            </Section>
-            <Section title={t('settings.visibility')}>
-              <AgentVisibilityField form={form} readOnly={false} />
-            </Section>
-            <Section title={t('settings.modelAndLimits')}>
-              <AgentModelFields form={form} readOnly={false} />
-            </Section>
-            <AgentInstructionsField form={form} readOnly={false} />
-            <AgentMannerFields form={form} readOnly={false} />
-            <Section
-              description={t('create.toolsDescription')}
-              title={t('access.toolsAndApps')}
-            >
-              <NewAgentTools form={form} />
-            </Section>
-            <Section title={t('settings.todos')}>
-              <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={false} />
-            </Section>
+            <div className="settings-content-stack">
+              <SettingsGroup title={setupT('advancedForm.identity')}>
+                <AgentAvatarDraftPanel
+                  avatarAttachmentId={form.avatarAttachmentId}
+                  inGroup
+                  name={form.state.name}
+                  onAvatarAttachmentChange={form.setAvatarAttachmentId}
+                  role={form.state.role.trim() || 'assistant'}
+                />
+                <div className="settings-group-inset">
+                  <AgentNameRoleFields form={form} readOnly={false} sideBySide />
+                </div>
+              </SettingsGroup>
+
+              <SettingsGroup title={setupT('advancedForm.behaviour')}>
+                <div className="settings-group-inset grid gap-4">
+                  <AgentInstructionsField form={form} readOnly={false} />
+                  <Disclosure label={setupT('advancedForm.more')}>
+                    <AgentMannerFields form={form} readOnly={false} />
+                  </Disclosure>
+                </div>
+              </SettingsGroup>
+
+              <SettingsGroup title={setupT('advancedForm.model')}>
+                <div className="settings-group-inset grid gap-4">
+                  <CapabilitySection form={form} onOpenAdvanced={() => setModelOptionsOpen(true)} />
+                  <Disclosure
+                    data-testid="agent-model-more"
+                    label={setupT('advancedForm.more')}
+                    onOpenChange={setModelOptionsOpen}
+                    open={modelOptionsOpen}
+                  >
+                    <AgentModelFields form={form} readOnly={false} />
+                  </Disclosure>
+                </div>
+              </SettingsGroup>
+
+              <SettingsGroup title={setupT('advancedForm.access')}>
+                {webTools.length > 0 ? (
+                  <SettingsRow layout="compact-action" title={setupT('web.label')}>
+                    <Switch
+                      checked={webAccessState(webTools, form.state.tools)}
+                      label={setupT('web.label')}
+                      onChange={(enabled) => dispatch({
+                        toolState: withWebAccess(webTools, form.state.tools, enabled),
+                        type: 'set_tool_selection',
+                      })}
+                    />
+                  </SettingsRow>
+                ) : null}
+                <SettingsRow
+                  description={setupT('advancedForm.sharedHelp')}
+                  layout="compact-action"
+                  title={setupT('advancedForm.shared')}
+                >
+                  <Switch
+                    checked={form.state.visibility !== 'private'}
+                    label={setupT('advancedForm.shared')}
+                    onChange={(shared) => form.actions.setVisibility(shared ? 'team' : 'private')}
+                  />
+                </SettingsRow>
+                <SettingsRow layout="compact-action" title={t('settings.todos')}>
+                  <Switch
+                    checked={form.state.todosEnabled}
+                    disabled={!isOrganizationAdmin}
+                    label={t('config.enableTodos')}
+                    onChange={form.actions.setTodosEnabled}
+                  />
+                </SettingsRow>
+                <div className="settings-group-inset">
+                  <Disclosure data-testid="agent-tools-more" label={setupT('advancedForm.tools')}>
+                    <NewAgentTools form={form} />
+                  </Disclosure>
+                </div>
+              </SettingsGroup>
+              {started ? (
+                <div>
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    onClick={startOver}
+                    type="button"
+                  >
+                    {setupT('draft.startOver')}
+                  </button>
+                </div>
+              ) : null}
+            </div>
           </PageBody>
         </div>
-        <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>
-          {chat(false, () => setDockOpen(false))}
-        </DesignerAssistantDock>
-      </div>
       ) : null}
     </div>
   )

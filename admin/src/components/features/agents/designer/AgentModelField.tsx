@@ -89,7 +89,7 @@ export const AgentModelField = ({
           option={selected}
         />
       ) : null}
-      <p className="text-xs leading-5 text-[color:var(--tx3)]">
+      <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>
         {t('overhaul.localNoCloud')}

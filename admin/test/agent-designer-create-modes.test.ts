@@ -6,66 +6,64 @@ import { fileURLToPath } from 'node:url'
 const readSource = (relativePath: string): string =>
   readFileSync(fileURLToPath(new URL(relativePath, import.meta.url)), 'utf8')
 
-test('New agent offers Simple, Advanced and Assistant through the shared tab bar', () => {
+test('New agent offers Create and Advanced through the shared tab bar', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
   const modes = readSource(
     '../src/components/features/agents/designer/AgentCreationModeTabs.tsx',
   )
 
-  // `configure` and `create` keep their addresses; only their names changed
+  // `create` and `configure` keep their addresses
   // (docs/plans/2026-10-05-agent-setup-modes.md → "New agent").
-  assert.match(modes, /CREATION_MODE_VALUES: CreationMode\[\] = \['simple', 'configure', 'create'\]/)
-  assert.match(modes, /label: t\('newAgent\.simple'\), title: t\('newAgent\.simpleTitle'\), value: 'simple'/)
+  assert.match(modes, /CREATION_MODE_VALUES: CreationMode\[\] = \['create', 'configure'\]/)
+  assert.match(modes, /label: t\('newAgent\.create'\), title: t\('newAgent\.createTitle'\), value: 'create'/)
   assert.match(modes, /label: t\('newAgent\.advanced'\), title: t\('newAgent\.advancedTitle'\), value: 'configure'/)
-  assert.match(modes, /label: t\('newAgent\.assistant'\), title: t\('newAgent\.assistantTitle'\), value: 'create'/)
   assert.match(modes, /<TabBar/)
   assert.match(modes, /idPrefix="agent-creation-mode"/)
   // The mode is the flow's one strip, in the URL; with none there it is the
-  // setup the person last used — Simple unless that was Advanced.
+  // one the person last used — Create unless that was Advanced.
   assert.ok(flow.includes(
-    "useTabParam(\n    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'simple',\n  )",
+    "useTabParam(\n    'mode', CREATION_MODE_VALUES, setupMode.mode === 'advanced' ? 'configure' : 'create',\n  )",
   ))
   assert.match(flow, /tabs=\{<AgentCreationModeTabs onChange=\{selectMode\} value=\{mode\} \/>\}/)
-  // Choosing Simple or Advanced records it; choosing Assistant records nothing.
-  assert.match(
-    flow,
-    /if \(next !== 'create'\) rememberSetupMode\(next === 'configure' \? 'advanced' : 'simple'\)/,
-  )
+  assert.match(flow, /rememberSetupMode\(next === 'configure' \? 'advanced' : 'simple'\)/)
 })
 
-test('one draft sits above the modes, and only one of the two forms is mounted', () => {
+test('one draft sits above the modes, and the conversation is only in Create', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
 
-  // The two form panels share the fixed field ids the assistant's reveal looks
-  // up, so they never share the page; the conversation panel only hides.
-  assert.match(flow, /\{mode === 'simple' \? \(/)
+  // The fields carry the fixed ids the assistant's reveal looks up, so they
+  // mount only as the mode on screen; the conversation panel only hides.
   assert.match(flow, /\{mode === 'configure' \? \(/)
   assert.match(flow, /hidden=\{mode !== 'create'\}/)
+  assert.equal(flow.match(/<DesignerChat/g)?.length, 1)
+  assert.doesNotMatch(flow, /DesignerAssistantDock|onContinueInChat|SimpleAgentSetup/)
+  // What is missing is the Create button's own title, never a strip above the form.
+  assert.doesNotMatch(flow, /form\.blocker \? \(\s*<Notice/)
   assert.equal(
     flow.match(/useAgentConfigForm\(/g)?.length,
     1,
     'the modes must not fork the form reducer or its persisted draft',
   )
-  assert.equal(
-    flow.match(/useAgentDesignAssistant\(/g)?.length,
-    1,
-    'Suggest a setup and the Assistant tab are the page\'s one conversation',
-  )
+  assert.equal(flow.match(/useAgentDesignAssistant\(/g)?.length, 1)
+  // The first message drafts the whole agent; which turn it is is structural.
+  assert.match(flow, /const first = assistant\.chat\.messages\.length === 0/)
 })
 
-test('Configure is the agent page’s own fields, so a new agent opens on the tabs it filled', () => {
+test('Advanced is the agent page’s own fields, and Create opens the new agent’s preview', () => {
   const flow = readSource('../src/components/features/agents/page/NewAgentFlow.tsx')
   const page = readSource('../src/pages/AgentDetailPage.tsx')
+  const surface = readSource('../src/components/features/channels/workspace/ChannelConversationSurface.tsx')
 
-  for (const field of ['AgentNameRoleFields', 'AgentVisibilityField', 'AgentModelFields', 'AgentInstructionsField', 'AgentMannerFields', 'NewAgentTools']) {
+  for (const field of ['AgentNameRoleFields', 'AgentModelFields', 'AgentInstructionsField', 'AgentMannerFields', 'NewAgentTools', 'CapabilitySection']) {
     assert.match(flow, new RegExp(`<${field} form=\\{form\\}`), `${field} is the page's own field`)
   }
-  // Create replaces the flow with the new agent's page, so Back from there
-  // lands wherever New agent was pressed.
-  assert.match(
-    page,
-    /onCreated=\{\(agent\) => void navigate\(`\$\{AGENTS_PATH\}\/\$\{agent\.id\}`, \{ replace: true \}\)\}/,
-  )
+  // Yes/no settings are switches, visibility included.
+  assert.match(flow, /form\.actions\.setVisibility\(shared \? 'team' : 'private'\)/)
+  // Create opens the agent's conversation marked as its preview; if that
+  // cannot open, the agent's page replaces the flow as before.
+  assert.match(page, /onCreated=\{\(agent\) => openPreview\(/)
+  assert.match(page, /\(\) => void navigate\(`\$\{AGENTS_PATH\}\/\$\{agent\.id\}`, \{ replace: true \}\)/)
+  assert.match(surface, /<AgentPreviewBanner \/>/)
 })
 
 test('the prompt-first tab explains that Configure reviews the inferred draft', () => {

@@ -13,7 +13,9 @@
     "advanced": "Avancé",
     "advancedTitle": "Définissez vous-même toutes les options de l’agent",
     "assistant": "Assistant",
-    "assistantTitle": "Décrivez l’agent au fil d’une conversation avec le concepteur d’agents"
+    "assistantTitle": "Décrivez l’agent au fil d’une conversation avec le concepteur d’agents",
+    "create": "Créer",
+    "createTitle": "Décrivez l’agent et laissez l’Agent Designer le configurer"
   },
   "simple": {
     "what": {
@@ -109,5 +111,32 @@
     "previewNow": "Affiché actuellement : {{estimate}}",
     "previewAfterSave": "L’estimation apparaîtra une fois l’enregistrement effectué.",
     "previewNoPrice": "Aucun prix n’est publié pour ce modèle, aucune estimation n’est donc affichée."
+  },
+  "draft": {
+    "startOver": "Recommencer",
+    "title": "Brouillon",
+    "empty": "Décrivez l’agent et son brouillon se remplit ici.",
+    "edit": "Modifier les détails",
+    "untitled": "Agent sans nom",
+    "webOn": "Utilise le web",
+    "webOff": "Pas d’accès au web",
+    "shared": "Partagé avec l’équipe",
+    "private": "Vous seul"
+  },
+  "advancedForm": {
+    "identity": "Identité",
+    "behaviour": "Ce qu’il fait",
+    "model": "Modèle",
+    "access": "Accès",
+    "more": "Plus d’options",
+    "shared": "Partagé avec l’équipe",
+    "sharedHelp": "Désactivé : vous seul pouvez l’utiliser.",
+    "tools": "Outils et applications"
+  },
+  "preview": {
+    "title": "Aperçu",
+    "body": "Vous essayez {{name}}. Rien ici ne modifie sa configuration.",
+    "edit": "Modifier l’agent",
+    "done": "Terminé"
   }
 }

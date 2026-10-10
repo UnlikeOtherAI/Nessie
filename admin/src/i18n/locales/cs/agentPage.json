@@ -118,8 +118,8 @@
     "model": "Model",
     "name": "Název",
     "namePlaceholder": "např. Kontrola kódu",
-    "role": "Role",
-    "rolePlaceholder": "např. asistent, recenzent, analytik",
+    "role": "Krátký popis",
+    "rolePlaceholder": "Zobrazí se u jména, např. Revizor kódu",
     "todosHelp": "Poskytněte tomuto agentovi opakovaně použitelné kontrolní seznamy, se kterými může pracovat. Jejich kroky vidí každý, kdo agenta vidí, takže před nimi držte tajemství.",
     "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník nebo správce organizace.",
     "contextStrategy": "Pracovní kontext",
@@ -167,10 +167,14 @@
     "openTodos": "Otevřít úkoly"
   },
   "save": {
+    "discard": "Zahodit změny",
+    "leaveBody": "Změny u tohoto agenta nejsou uložené.",
+    "leaveTitle": "Zahodit změny?",
+    "stay": "Zůstat",
     "allSaved": "Všechny změny uloženy.",
     "saveChanges": "Uložit změny",
     "saving": "Ukládání…",
-    "unsavedChanges": "Neuložené změny v Pokynech nebo Nastavení."
+    "unsavedChanges": "Neuložené změny"
   },
   "settings": {
     "aiModels": "AI modely",
@@ -183,7 +187,7 @@
     "modelAndLimits": "Model a limity",
     "modelMissing": "Chybí vám modelka? Požádejte správce organizace, aby jej zapnul.",
     "modelsAdminPrefix": "Vybírá se, v jakých modelech organizace nabízí",
-    "nameAndRole": "Jméno a role",
+    "nameAndRole": "Jméno a popis",
     "ownership": "Vlastnictví",
     "planHelpPrefix": "Chcete-li jej spustit na plánu AI, za který platíte, propojte plán",
     "todos": "Úkoly",

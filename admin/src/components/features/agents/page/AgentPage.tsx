@@ -16,6 +16,7 @@ import { AgentAboutTab } from './AgentAboutTab'
 import { AgentAccessTab } from './AgentAccessTab'
 import { AgentActivityTab } from './AgentActivityTab'
 import { AgentInstructionsTab } from './AgentInstructionsTab'
+import { AgentLeaveGuard } from './AgentLeaveGuard'
 import { AgentPageHeader } from './AgentPageHeader'
 import { AgentSaveBar } from './AgentSaveBar'
 import { AgentSettingsTab } from './AgentSettingsTab'
@@ -115,8 +116,9 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
             />
           }
         />
-        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
         <div className="flex min-h-0 flex-1 flex-col" data-testid={`agent-tab-${tab}`}>{body}</div>
+        {(manages && formTab) || (modelOnly && tab === 'settings') ? <AgentSaveBar form={form} onSave={() => void form.save()} /> : null}
+        <AgentLeaveGuard active={form.isDirty} onDiscard={form.discardDraft} />
       </div>
       {manages ? (
         <DesignerAssistantDock onOpen={() => setDockOpen(true)} open={dockOpen}>

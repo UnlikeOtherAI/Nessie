@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "Delete {{name}}",
+    "builtInNote": "Provided by Nessie, the same in every team.",
     "tabs": {
       "ariaLabel": "Whose agents",
       "built-in": {
@@ -400,7 +401,7 @@
       "continue": "Continue in chat",
       "close": "Close {{name}}",
       "guidedIntro": "Tell me what you want the agent to do and I’ll build the draft for you.",
-      "guidedDetails": "Describe the work in your own words. You can review the draft in Configure before creating the agent.",
+      "guidedDetails": "I’ll name it and fill in the rest. Press Create agent when it looks right.",
       "configureIntro": "Tell me what you want the agent to do and I’ll prepare the draft.",
       "configureDetails": "You can adjust the draft here, or continue our conversation in chat with your request and draft carried over.",
       "placeholder": "Describe your agent…",
