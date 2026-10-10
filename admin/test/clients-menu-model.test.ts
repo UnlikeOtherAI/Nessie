@@ -213,7 +213,7 @@ const LIFECYCLE = {
 test('Lifecycle owns its stage rows and defaults open', () => {
   const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle'])
+  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle', 'contacts:suggestions'])
   const fold = held[2]
   assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
   assert.equal(fold.startsOpen, true)
