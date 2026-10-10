@@ -201,6 +201,23 @@ batch, deliver businesses and dossiers), the source pin on a business record,
 and the Dossier tab; the home and doorways are named above so the build
 starts from them.
 
+## 6a. The Inbox beside Respond.io's
+
+The user opened their Respond.io workspace in the pane with the instruction
+that the Inbox is to be as close to it as possible, and that the lifecycle
+stages seen there (New trial, Onboarding, …) are that team's own
+configuration, as Nessie's are the team's CRM's. Read side by side at the
+same width:
+
+| Respond.io | Nessie today | Decision |
+| --- | --- | --- |
+| Inbox nav: All, Mine, Collaborations, Unassigned, Incoming calls; Lifecycle stages as conversation filters; Team inbox per team; Custom inbox per channel and saved views | Clients menu: All, Mine, Unassigned; Teams; Accounts (one queue per channel); Lifecycle stages under Contacts | Same shape. **Changed:** nothing here. **Proposed:** lifecycle stages as Inbox filters need `GET /api/comms/conversations?stage=` (the stage lives in the CRM, not locally); saved views were always a later slice; Collaborations and Calls have no Nessie concept. |
+| List header: Chats/Calls tabs; one **Open, Newest** menu; an **Unreplied** switch; search | `Inbox · All`; a state menu; a sort icon; search | **Changed:** one *Open, Newest* control whose menu holds the state and the sort, and an *Unreplied* switch (the Needs reply state), beside search. |
+| Row: avatar with channel badge; name; time; ↙/↗ preview; **lifecycle pill** (emoji + stage); unread badge; assignee avatar | The same, with the **topic pill** and the reply wait where the stage is | **Proposed:** the row's contact lifecycle (`lifecycle` on the conversation summary, joined through the contact's record link, as the Contacts list already does) and an unread count. Both are API additions; the topic pill stays until then. |
+| Conversation header: avatar, name, lifecycle chip, assignee picker, collaborators, search, snooze, call, ⋯ | avatar, name, topic · state · wait, assignee picker, Resolve, customer details, ⋯ | Equivalent for what Nessie supports; the chip joins when the row carries the stage. |
+| Composer: channel selector top-left, **AI Assist** top-right, "/ snippets, $ variables, : emoji", toolbar, send; **Add comment** and **Summarize** under it | Reply / Internal note tabs, sender and recipient, `/` saved replies, send | Equivalent; AI Assist and Summarize are the agent-reply slice ([inbox](2026-09-28-comms/inbox.md) §1 Out of scope), Add comment is the Internal note tab. |
+| Empty reader: an illustration, "Looks like your inbox is empty", "You can respond here once new messages arrive" | "Select a conversation", or nothing beside a queue that explains itself | Kept: the sentence that says *why* belongs in the list. |
+
 ## 7. Verification
 
 Everything ran on Maxis (the user's build host), on a worktree of this
