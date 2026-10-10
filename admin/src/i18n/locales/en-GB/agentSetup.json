@@ -13,7 +13,9 @@
     "advanced": "Advanced",
     "advancedTitle": "Set every agent option yourself",
     "assistant": "Assistant",
-    "assistantTitle": "Describe the agent in a conversation with the Agent Designer"
+    "assistantTitle": "Describe the agent in a conversation with the Agent Designer",
+    "create": "Create",
+    "createTitle": "Describe the agent and let the Agent Designer set it up"
   },
   "simple": {
     "what": {
@@ -109,5 +111,31 @@
     "previewNow": "Shown to people now: {{estimate}}",
     "previewAfterSave": "The estimate appears once this is saved.",
     "previewNoPrice": "No price is published for this model, so people see no estimate."
+  },
+  "draft": {
+    "title": "Draft",
+    "empty": "Describe the agent and its draft fills in here.",
+    "edit": "Edit details",
+    "untitled": "Untitled agent",
+    "webOn": "Uses the web",
+    "webOff": "No web access",
+    "shared": "Shared with the team",
+    "private": "Only you"
+  },
+  "advancedForm": {
+    "identity": "Identity",
+    "behaviour": "What it does",
+    "model": "Model",
+    "access": "Access",
+    "more": "More options",
+    "shared": "Shared with the team",
+    "sharedHelp": "Off, only you can use it.",
+    "tools": "Tools and apps"
+  },
+  "preview": {
+    "title": "Preview",
+    "body": "You are trying out {{name}}. Nothing here changes how it is set up.",
+    "edit": "Edit agent",
+    "done": "Done"
   }
 }

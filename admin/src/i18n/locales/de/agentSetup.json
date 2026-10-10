@@ -13,7 +13,9 @@
     "advanced": "Erweitert",
     "advancedTitle": "Legen Sie alle Optionen des Agenten selbst fest",
     "assistant": "Assistent",
-    "assistantTitle": "Beschreiben Sie den Agenten im Gespräch mit dem Agenten-Designer"
+    "assistantTitle": "Beschreiben Sie den Agenten im Gespräch mit dem Agenten-Designer",
+    "create": "Erstellen",
+    "createTitle": "Beschreiben Sie den Agenten, der Agent Designer richtet ihn ein"
   },
   "simple": {
     "what": {
@@ -109,5 +111,31 @@
     "previewNow": "Wird jetzt angezeigt: {{estimate}}",
     "previewAfterSave": "Die Schätzung erscheint nach dem Speichern.",
     "previewNoPrice": "Für dieses Modell ist kein Preis veröffentlicht, daher sehen Personen keine Schätzung."
+  },
+  "draft": {
+    "title": "Entwurf",
+    "empty": "Beschreiben Sie den Agenten, sein Entwurf füllt sich hier.",
+    "edit": "Details bearbeiten",
+    "untitled": "Unbenannter Agent",
+    "webOn": "Nutzt das Web",
+    "webOff": "Kein Webzugriff",
+    "shared": "Mit dem Team geteilt",
+    "private": "Nur Sie"
+  },
+  "advancedForm": {
+    "identity": "Identität",
+    "behaviour": "Was er tut",
+    "model": "Modell",
+    "access": "Zugriff",
+    "more": "Weitere Optionen",
+    "shared": "Mit dem Team geteilt",
+    "sharedHelp": "Aus: Nur Sie können ihn nutzen.",
+    "tools": "Tools und Apps"
+  },
+  "preview": {
+    "title": "Vorschau",
+    "body": "Sie probieren {{name}} aus. Nichts hier ändert seine Einrichtung.",
+    "edit": "Agent bearbeiten",
+    "done": "Fertig"
   }
 }

@@ -400,7 +400,7 @@
       "continue": "Continuar en el chat",
       "close": "Cerrar {{name}}",
       "guidedIntro": "Dime qué quieres que haga el agente y prepararé un borrador.",
-      "guidedDetails": "Describe el trabajo con tus propias palabras. Puedes revisar el borrador en Configurar antes de crear el agente.",
+      "guidedDetails": "Le pondré nombre y completaré el resto. Cuando te convenza, pulsa Crear agente.",
       "configureIntro": "Dime qué quieres que haga el agente y prepararé un borrador.",
       "configureDetails": "Puedes ajustar el borrador aquí o continuar en el chat; tu solicitud y el borrador se conservarán.",
       "placeholder": "Describe tu agente…",
