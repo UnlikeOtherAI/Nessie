@@ -69,7 +69,7 @@ export const UoaBillingPlanSummary = () => {
 
   return (
     <section data-testid="uoa-billing-plan-summary">
-      <SectionLabel as="h2" className="mb-3" size="sm">{t('statement.yourPlan')}</SectionLabel>
+      <SectionLabel as="h2" className="admin-section-heading mb-3" size="sm">{t('statement.yourPlan')}</SectionLabel>
       <Card className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <div>
           <div className="text-xl font-semibold tracking-tight text-[color:var(--tx)]">
