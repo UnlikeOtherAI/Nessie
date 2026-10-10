@@ -52,10 +52,6 @@ export const formatShare = (count: number, total: number, locale: string): strin
   new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
     .format(total === 0 ? 0 : count / total)
 
-/** "GMT+02:00" for the zone at `now`; plain "GMT" for UTC itself. */
-export const timeZoneOffsetLabel = (timeZone: string, now: Date): string =>
-  new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
-    .formatToParts(now).find((part) => part.type === 'timeZoneName')?.value ?? 'GMT'
 
 /** A trend day ("2026-09-15") as the axis reads it ("15 Sep"). */
 export const formatTrendDay = (date: string, locale: string): string =>

@@ -260,7 +260,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     id: 'clients',
-    heading: 'Client tools',
+    heading: 'Clients',
     leading: { icon: 'channel' },
     collapsedByDefault: true,
     doorwayTitleKey: 'adminNav.adminNavigation.doorways.clientsTitle',

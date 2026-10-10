@@ -1,30 +1,30 @@
 {
   "loading": "Chargement des clients…",
   "settings": {
-    "back": "Retour aux canaux",
-    "title": "CRM clients",
-    "subtitle": "Choisissez un CRM pour l’équipe actuelle.",
+    "back": "Retour",
+    "title": "Fiches clients",
+    "subtitle": "Où cette équipe tient ses contacts et ses entreprises.",
     "team": "Équipe",
-    "adminRequired": "Le propriétaire ou un administrateur de l’équipe doit choisir le CRM.",
-    "uoaRequired": "Terminez l’association de cette organisation et de cette équipe avant de choisir DeepCRM.",
-    "deepCrm": "DeepCRM",
+    "adminRequired": "Le propriétaire ou un administrateur de l’équipe choisit où les fiches sont tenues.",
+    "uoaRequired": "Terminez la liaison de cette organisation et de cette équipe avant de choisir les fiches Nessie.",
+    "deepCrm": "Fiches Nessie",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "DeepCRM utilise votre connexion UnlikeOtherAI : il n'y a rien à connecter. L'enregistrement configure le DeepCRM de cette équipe, et chaque membre l'ouvre avec son propre compte.",
+    "deepCrmDescription": "Tenues dans Nessie et prêtes tout de suite ; il n’y a rien à connecter. Chacun dans l’équipe y accède avec sa propre connexion.",
     "objectType": "Type d’objet client",
     "objectTypeHelp": "L’objet DeepCRM dans lequel vos clients sont enregistrés. Le modèle CRM standard utilise person.",
     "displayNameAttribute": "Attribut du nom affiché",
     "displayNameAttributeHelp": "L’attribut qui contient le nom du client. Le modèle standard utilise name.",
     "emailAttribute": "Attribut e-mail (facultatif)",
     "emailAttributeHelp": "Laissez vide sauf si votre objet client a un seul attribut e-mail.",
-    "deepCrmConnected": "Connecté. Chaque membre de cette équipe accède à DeepCRM avec sa propre connexion UnlikeOtherAI.",
-    "hubSpotDescription": "Utilisez un portail HubSpot dédié et un jeton de service pour les clients de cette équipe.",
+    "deepCrmConnected": "En service. Chacun dans cette équipe accède aux fiches avec sa propre connexion.",
+    "hubSpotDescription": "Continuez avec votre HubSpot. Collez un jeton de service d’un portail réservé à cette équipe.",
     "serviceToken": "Jeton de service HubSpot",
     "dedicatedScope": "Je confirme que ce jeton appartient à un portail dédié à cette équipe.",
-    "save": "Enregistrer le choix du CRM",
-    "saved": "Choix du CRM enregistré.",
-    "deepCrmReady": "DeepCRM est prêt pour cette équipe.",
-    "saveFailed": "Impossible d’enregistrer le choix du CRM.",
-    "loadFailed": "Impossible de charger les paramètres du CRM.",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "deepCrmReady": "Les fiches Nessie sont prêtes pour cette équipe.",
+    "saveFailed": "Le choix n’a pas pu être enregistré.",
+    "loadFailed": "Les réglages des fiches clients n’ont pas pu être chargés.",
     "noTeams": "L’équipe actuelle n’est pas disponible. Changez d’équipe et réessayez.",
     "portalId": "ID du portail HubSpot",
     "errors": {
@@ -46,7 +46,9 @@
     "phoneAttributeHelp": "L'attribut qui contient le numéro de téléphone d'un client. Sans lui, les numéros WhatsApp ne sont pas rapprochés des fiches DeepCRM.",
     "deepCrmReadyAgents": "Les agents l’utilisent au nom de la personne pour laquelle ils agissent — choisissez les outils dans l’onglet Accès de chaque agent.",
     "openAgents": "Ouvrir les agents",
-    "hubSpotSync": "Synchronisation HubSpot"
+    "hubSpotSync": "Synchronisation HubSpot",
+    "advanced": "Noms des champs des fiches",
+    "advancedHelp": "Seulement pour un DeepCRM doté de ses propres types de fiches. La configuration standard n’a rien à changer ici."
   },
   "detail": {
     "title": "Client",
@@ -107,7 +109,7 @@
       "endpoint": "Joint via {{name}}",
       "unknownAccount": "un compte que vous ne voyez pas"
     },
-    "empty": "Aucun contact pour l'instant. Les contacts apparaissent quand quelqu'un écrit à un canal connecté.",
+    "empty": "Pas encore de contact. Un contact est quelqu’un qui écrit à un canal connecté, ou quelqu’un que vous ajoutez.",
     "connectChannel": "Connecter un canal",
     "noMatch": "Aucun contact ne correspond. La recherche porte sur les noms des canaux, les adresses et les numéros.",
     "loadFailed": "Impossible de charger les contacts.",
@@ -281,27 +283,27 @@
     "standingAny": "Seul un gestionnaire des canaux de ce contact peut fusionner des contacts"
   },
   "create": {
-    "title": "Ajouter un client",
+    "title": "Ajouter un contact",
     "team": "Équipe",
     "chooseTeam": "Choisir une équipe",
     "name": "Nom",
     "email": "E-mail (facultatif)",
-    "submit": "Ajouter un client",
+    "submit": "Ajouter un contact",
     "pending": "Ajout…",
     "cancel": "Annuler",
     "required": "Choisissez une équipe et saisissez un nom.",
-    "failed": "Impossible d’ajouter ce client. Vérifiez le CRM avant de réessayer.",
+    "failed": "Ce contact n’a pas pu être ajouté. Vérifiez les fiches avant de réessayer.",
     "loadFailed": "Impossible de charger vos équipes CRM.",
-    "noCrm": "Configurez le CRM de cette équipe avant d’ajouter des clients.",
-    "configure": "Configurer le CRM",
-    "askAdmin": "Demandez au propriétaire ou à un administrateur de l’équipe de configurer le CRM."
+    "noCrm": "Les fiches clients ne sont pas encore configurées pour cette équipe.",
+    "configure": "Configurer les fiches",
+    "askAdmin": "Demandez au propriétaire ou à un administrateur de l’équipe de configurer les fiches clients."
   },
   "records": {
-    "title": "Fiches CRM",
-    "empty": "Aucune fiche CRM. Ajoutez un client pour commencer.",
-    "loadFailed": "Impossible de charger les fiches CRM.",
-    "unavailable": "Fiches CRM indisponibles pour : {{teams}}.",
-    "chooseTeamToContinue": "Choisissez une équipe pour consulter les pages suivantes de ses fiches CRM."
+    "title": "Fiches",
+    "empty": "Pas encore de fiche. Ajoutez un contact ou importez une liste.",
+    "loadFailed": "Les fiches n’ont pas pu être chargées.",
+    "unavailable": "Fiches indisponibles pour : {{teams}}.",
+    "chooseTeamToContinue": "Choisissez une équipe pour voir les pages suivantes de ses fiches."
   },
   "businesses": {
     "title": "Entreprises",
@@ -310,7 +312,8 @@
     "detail": "Entreprise",
     "search": "Rechercher des entreprises",
     "empty": "Aucune entreprise trouvée.",
-    "failed": "Impossible de charger les entreprises."
+    "failed": "Impossible de charger les entreprises.",
+    "noneYet": "Pas encore d’entreprise. Une entreprise est une société à laquelle vous vendez, un prospect ou un client. Ajoutez-en une, ou elles arriveront avec un import."
   },
   "fields": {
     "title": "Champs",
@@ -769,6 +772,8 @@
       "current_turnover": "Chiffre d’affaires sélectionné"
     },
     "invalidValues": "Vérifiez les champs obligatoires et le format des valeurs saisies.",
-    "forRecord": "Pour {{name}}"
+    "forRecord": "Pour {{name}}",
+    "noLocations": "Pas encore de site. Un site est un lieu d’une entreprise : une boutique, un bureau, un site. Ajoutez-le depuis la page de l’entreprise.",
+    "noMatch": "Aucune fiche ne correspond."
   }
 }

@@ -10,7 +10,6 @@ import {
   readMemberStatus,
   readPage,
   sortTeamMembers,
-  timeZoneOffsetLabel,
   trendDelta,
 } from '../src/components/features/comms/dashboard/dashboard-format.js'
 import { inboxQueuePath } from '../src/components/features/comms/dashboard/InboxCard.js'
@@ -40,11 +39,6 @@ test('the delta badge compares with the preceding period and says nothing over z
   assert.equal(formatDelta(-0.72, 'en-GB'), '-72.00%')
   assert.equal(formatDelta(0.125, 'en-GB'), '+12.50%')
   assert.equal(trendDelta(4, 0), null)
-})
-
-test('the zone line names its offset', () => {
-  assert.equal(timeZoneOffsetLabel('Europe/Prague', new Date('2026-01-15T12:00:00Z')), 'GMT+01:00')
-  assert.equal(timeZoneOffsetLabel('Europe/Prague', new Date('2026-07-15T12:00:00Z')), 'GMT+02:00')
 })
 
 test('team members sort online, away, offline, then by open work, then by name', () => {

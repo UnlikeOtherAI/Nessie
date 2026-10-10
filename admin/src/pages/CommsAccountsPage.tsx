@@ -8,7 +8,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
-import { AddChannelDialog } from './comms/AddChannelDialog'
+import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 
@@ -26,6 +26,9 @@ export const CommsAccountsPage = () => {
   const endpoints = useCommsEndpoints()
   const [adding, setAdding] = useState(false)
   const showList = !id || layout === 'split'
+  // With no channel there is nothing to select: the list column alone says
+  // what a channel is and offers the one way to get one.
+  const none = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const actions: PageHeaderAction[] = isAdmin && showList ? [{
     icon: 'plus',
     id: 'add-channel',
@@ -43,8 +46,10 @@ export const CommsAccountsPage = () => {
       <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0">
         <div className="admin-content-page-stack grid gap-8">
           <div className="record-list-frame flex min-h-[26rem]">
-            {showList ? <ChannelList selectedId={id} /> : null}
-            {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' ? (
+            {showList ? (
+              <ChannelList onAdd={isAdmin ? () => setAdding(true) : undefined} selectedId={id} wide={none} />
+            ) : null}
+            {id ? <ChannelDetail id={id} key={id} /> : layout === 'split' && !none ? (
               <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('accounts.select')}</div>
             ) : null}
           </div>

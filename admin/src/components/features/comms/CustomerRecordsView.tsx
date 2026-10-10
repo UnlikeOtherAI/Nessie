@@ -30,9 +30,12 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolba
     seed: `${record.key.provider}:${record.key.teamId}:${record.key.recordId}`,
   }))
 
+  // A toolbar over no records searches nothing; it waits for a first record,
+  // unless a search is what emptied the list.
+  const bareList = !query.trim() && list.query.isSuccess && list.items.length === 0
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-    <PageBody className="gap-4">{toolbar}
+    <PageBody className="gap-4">{bareList ? null : toolbar}
     <QueryState errorLabel={t('records.loadFailed')} loadingLabel={t('loading')} query={list.query}>
       {() => <div className="grid gap-3">
         {unavailable.length > 0 ? <Notice tone="warning">
@@ -44,7 +47,9 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolba
           <EmptyState action={teams.length === 0 && canConfigure ? (
             <Link className="admin-button admin-button-secondary" to="/comms/crm-settings">{t('create.configure')}</Link>
           ) : undefined}
-          >{t(query.trim() ? 'contacts.noMatch' : teams.length === 0 ? 'create.noCrm' : 'records.empty')}</EmptyState>
+          >{query.trim() ? t('contacts.noMatch')
+            : teams.length === 0 ? `${t('create.noCrm')}${canConfigure ? '' : ` ${t('create.askAdmin')}`}`
+              : t('records.empty')}</EmptyState>
         )} loading={false} rows={rows} teams={teams.map((team) => ({
           id: team.externalTeamId ?? team.id, name: team.name,
         }))}

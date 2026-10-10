@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Icon } from '../../../primitives/icons'
+import { SetupStep } from '../../../shared/SetupStep'
 import { useComputerWords } from './computer-presentation'
 import { publishedTerminalChannels, type ComputersShell, type DownloadsManifest } from './computers-home-model'
 import { CopyAddress } from './CopyAddress'
@@ -16,26 +16,6 @@ type ComputerSetupGuideProps = {
 }
 
 const strong = <strong className="text-[color:var(--tx)]" />
-
-/** One numbered step: its number, what to do, and the thing to do it with. */
-const Step = ({ children, number, title }: { children: ReactNode; number: number; title: string }) => {
-  const { t } = useTranslation('computersHome')
-  return (
-    <section className="grid gap-4" data-testid={`computer-setup-step-${number}`}>
-      <div className="flex items-center gap-3">
-        <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[color:var(--accent)]
-          text-sm font-semibold text-[color:var(--on-accent)]">
-          {number}
-        </span>
-        <div className="min-w-0">
-          <div className="text-xs font-medium text-[color:var(--tx3)]">{t('steps.number', { number })}</div>
-          <h2 className="text-base font-semibold text-[color:var(--tx)]">{title}</h2>
-        </div>
-      </div>
-      <div className="grid gap-4 sm:pl-11">{children}</div>
-    </section>
-  )
-}
 
 /**
  * How a computer gets connected, as the two things a person does: install the
@@ -80,7 +60,7 @@ export const ComputerSetupGuide = ({
         </div>
       ) : null}
 
-      <Step number={1} title={t('steps.install')}>
+      <SetupStep number={1} testId="computer-setup-step-1" title={t('steps.install')}>
         <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
           <Trans components={{ strong }} i18nKey="install.intro.app" ns="computersHome" />
         </p>
@@ -108,9 +88,9 @@ export const ComputerSetupGuide = ({
             </div>
           </details>
         ) : null}
-      </Step>
+      </SetupStep>
 
-      <Step number={2} title={t('steps.connect')}>
+      <SetupStep number={2} testId="computer-setup-step-2" title={t('steps.connect')}>
         <p className="max-w-2xl text-sm leading-7 text-[color:var(--tx2)]">
           <Trans
             components={{ addr: <CopyAddress address={nessieAddress} />, strong }}
@@ -124,7 +104,7 @@ export const ComputerSetupGuide = ({
             {t('addComputer')}
           </button>
         </div>
-      </Step>
+      </SetupStep>
     </div>
   )
 }

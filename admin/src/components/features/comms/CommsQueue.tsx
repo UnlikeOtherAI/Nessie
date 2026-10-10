@@ -3,8 +3,11 @@ import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationSort } from '@nessie/schemas'
 
+import { AddChannelDialog } from './AddChannelDialog'
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../shared/ColumnEdgeResizer'
+import { EmptyState } from '../../shared/EmptyState'
 import { QueryState } from '../../shared/QueryState'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import {
   useCommsConversations,
   useCommsEndpoints,
@@ -70,6 +73,31 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   // reads "Inbox", so the row names only the view there — and the reader does
   // once a conversation is open beside the queue.
   const layout = useNavigationLayout()
+  // Why the queue is empty is three different facts with three different next
+  // moves: no channel exists yet, the narrowing excluded everything, or there
+  // is simply nothing waiting (interface.md §4).
+  const isAdmin = useIsOrganizationAdmin()
+  const [addingChannel, setAddingChannel] = useState(false)
+  const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
+  const narrowed = Boolean(
+    criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.search
+    || (criteria.state && criteria.state !== 'open') || view !== 'all',
+  )
+  const empty = noChannels ? (
+    <EmptyState
+      action={isAdmin ? (
+        <button className="admin-button admin-button-primary admin-button-compact"
+          onClick={() => setAddingChannel(true)} type="button">
+          {t('queue.noChannelsAction')}
+        </button>
+      ) : undefined}
+      className="m-3"
+    >
+      {isAdmin ? t('queue.noChannels') : `${t('queue.noChannels')} ${t('queue.noChannelsAskAdmin')}`}
+    </EmptyState>
+  ) : (
+    <EmptyState className="m-3">{narrowed ? t('queue.empty') : t('queue.nothingWaiting')}</EmptyState>
+  )
 
   return (
     <aside
@@ -112,13 +140,11 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
-          emptyLabel={t('queue.empty')}
           errorLabel={t('queue.error')}
-          isEmpty={rows.length === 0}
           loadingLabel={t('queue.loading')}
           query={conversations}
         >
-          {() => <>
+          {() => rows.length === 0 ? empty : <>
             {rows.map((conversation) => (
               <CommsQueueRow
                 conversation={conversation}
@@ -142,6 +168,11 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
         </QueryState>
       </div>
       {resize ? <ColumnEdgeResizer edge="end" label={t('queue.resize')} {...resize} /> : null}
+      <AddChannelDialog
+        availableMailboxes={endpoints.data?.availableMailboxes ?? []}
+        onClose={() => setAddingChannel(false)}
+        open={addingChannel}
+      />
     </aside>
   )
 }

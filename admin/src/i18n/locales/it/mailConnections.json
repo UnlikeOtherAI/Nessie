@@ -164,7 +164,7 @@
     "accountMissing": "Questo account email non è disponibile.",
     "chooseAccount": "Scegli un account",
     "openSettings": "Apri impostazioni casella",
-    "noAccounts": "Non hai account email collegati disponibili.",
+    "noAccounts": "Nessuna casella è collegata per te. Collega la tua casella per leggerla e rispondere qui come te stesso. I canali condivisi dal team sono nella Posta.",
     "loadAccountsError": "Impossibile caricare gli account collegati.",
     "aboutResults": "Circa {{count}} risultati",
     "providerResults": "Risultati del provider",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Le immagini remote sono bloccate per impedire al mittente di sapere che hai aperto il messaggio.",
     "loadImages": "Carica immagini",
     "checkMailboxSettings": "Controlla le impostazioni della casella",
-    "openMail": "Apri la posta"
+    "openMail": "Apri la posta",
+    "connectOwn": "Collega una casella"
   },
   "compose": {
     "conversation": "Conversazione",

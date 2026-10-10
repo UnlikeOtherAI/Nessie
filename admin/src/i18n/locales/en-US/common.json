@@ -304,5 +304,9 @@
     "formerMember": "Former member",
     "explanation": "{{name}} delegated this work. Their agent and its conversation stay private.",
     "label": "{{name}} ★ (delegated)"
+  },
+  "setupStep": {
+    "number": "Step {{number}}",
+    "done": "Done"
   }
 }

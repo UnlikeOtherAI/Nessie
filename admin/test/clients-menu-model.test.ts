@@ -32,6 +32,7 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
       { id: 'sales', label: 'Sales line', provider: 'whatsapp' },
     ],
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
+    mailboxes: 1,
     onCreateContact: () => undefined,
     pathname: '/comms/inbox',
     search: '?view=mine',
@@ -70,14 +71,14 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'suggestions'])
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses'])
   assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
     [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]])
   const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))
   }
-  for (const id of ['inbox', 'contacts']) {
+  for (const id of ['inbox', 'contacts', 'businesses']) {
     assert.ok(group(model, id).header)
     assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
@@ -177,6 +178,13 @@ test('one team lists no Teams heading, and no account no Accounts heading', () =
   )
 })
 
+test('Mailboxes is drawn only for a reader with a mailbox of their own', () => {
+  const ids = (mailboxes: number | undefined) => items(build({ mailboxes }), 'inbox').map((item) => item.id)
+  assert.ok(!ids(0).includes('mailboxes'))
+  assert.ok(!ids(undefined).includes('mailboxes'))
+  assert.ok(ids(2).includes('mailboxes'))
+})
+
 test('only destinations matching the current URL are selected', () => {
   const at = (pathname: string, search: string) =>
     build({ pathname, search })
@@ -205,7 +213,7 @@ const LIFECYCLE = {
 test('Lifecycle owns its stage rows and defaults open', () => {
   const model = build({ contactCounts: { all: 12, suggestions: 3 }, lifecycle: LIFECYCLE })
   const held = items(model, 'contacts')
-  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle'])
+  assert.deepEqual(held.map((item) => item.id), ['contacts:all', 'contacts:records', 'lifecycle', 'contacts:suggestions'])
   const fold = held[2]
   assert.ok(fold?.kind === 'fold' && fold.children.status === 'ready')
   assert.equal(fold.startsOpen, true)
@@ -221,15 +229,15 @@ test('Lifecycle owns its stage rows and defaults open', () => {
   }
 })
 
-test('merge suggestions follows Businesses and Locations and mutes only confirmed empty results', () => {
-  const empty = build({ contactCounts: { all: 12, suggestions: 0 } })
-  assert.equal(empty.groups.at(-1)?.id, 'suggestions')
-  assert.equal(rows(empty, 'suggestions')[0]?.tone, 'quiet')
-  assert.equal(rows(build({ contactCounts: undefined }), 'suggestions')[0]?.tone, undefined)
-  const populated = rows(build({ contactCounts: { all: 12, suggestions: 3 } }), 'suggestions')[0]
-  assert.equal(populated?.tone, undefined)
-  assert.deepEqual(populated?.count, { label: '3 open merge suggestions', text: '3' })
-  assert.equal(populated?.to, '/comms/customers?view=suggestions')
+test('merge suggestions stands under Contacts only while there is one to answer', () => {
+  const ids = (contactCounts: ClientsMenuInput['contactCounts']) =>
+    items(build({ contactCounts }), 'contacts').map((item) => item.id)
+  assert.ok(!ids({ all: 12, suggestions: 0 }).includes('contacts:suggestions'))
+  assert.ok(!ids(undefined).includes('contacts:suggestions'))
+  const populated = named(rows(build({ contactCounts: { all: 12, suggestions: 3 } }), 'contacts'), 'contacts:suggestions')
+  assert.deepEqual(populated.count, { label: '3 open merge suggestions', text: '3' })
+  assert.equal(populated.to, '/comms/customers?view=suggestions')
+  assert.equal(ids({ all: 12, suggestions: 3 }).at(-1), 'contacts:suggestions')
 })
 
 test('without one team’s stages there is no Lifecycle heading or counts', () => {
@@ -246,8 +254,7 @@ test('without one team’s stages there is no Lifecycle heading or counts', () =
 
 test('the visible Contacts list alone is selected; its section header never navigates', () => {
   const at = (pathname: string, search: string) =>
-    [...rows(build({ lifecycle: LIFECYCLE, pathname, search }), 'contacts'),
-      ...rows(build({ pathname, search }), 'suggestions')]
+    rows(build({ contactCounts: { all: 12, suggestions: 1 }, lifecycle: LIFECYCLE, pathname, search }), 'contacts')
       .filter((row) => row.selection === 'current')
       .map((row) => row.id)
   assert.deepEqual(at('/comms/customers', ''), ['contacts:all'])
@@ -262,13 +269,12 @@ test('the visible Contacts list alone is selected; its section header never navi
   assert.deepEqual(at('/comms/inbox', '?view=all'), [])
 })
 
-test('the Businesses doorway remains available beside the contact section', () => {
-  const held = rows(build({ pathname: '/comms/businesses', search: '' }), 'businesses')
-  assert.deepEqual(
-    held.map((row) => [row.to, row.selection]),
-    [
-      ['/comms/businesses', 'current'],
-      ['/comms/locations', undefined],
-    ],
-  )
+test('Businesses is a section like Contacts: every business, then their locations', () => {
+  const at = (pathname: string) => {
+    const model = build({ pathname, search: '' })
+    assert.equal(group(model, 'businesses').header?.label, 'Businesses')
+    return rows(model, 'businesses').map((row) => [row.label, row.to, row.selection])
+  }
+  assert.deepEqual(at('/comms/businesses'), [['All', '/comms/businesses', 'current'], ['Locations', '/comms/locations', undefined]])
+  assert.deepEqual(at('/comms/locations'), [['All', '/comms/businesses', undefined], ['Locations', '/comms/locations', 'current']])
 })

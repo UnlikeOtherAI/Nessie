@@ -102,6 +102,13 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   chip list is `FilterChipList`, which Contacts draws its criteria with too.
 - The sync control for a selected account stays, as one compact line under
   the chips.
+  **As built (first-run review, 2026-10-10):** the state button and the sort
+  icon are one control, as Respond.io's list has it — its text reads the
+  state and the order ("Open, Newest"), its menu holds both as two radio
+  groups, and its name for assistive tech is "Show: {state}, sorted by
+  {order}" — and an **Unreplied** switch beside it is the Needs reply state:
+  on narrows to it, off returns to Open. Search is unchanged
+  ([review](../2026-10-10-clients-first-run-review.md) §6a).
 
 **Row**, about 76px, the whole row one link:
 

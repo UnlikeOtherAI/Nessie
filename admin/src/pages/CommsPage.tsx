@@ -16,6 +16,7 @@ import {
   storedColumnWidth,
   THREE_COLUMN_MIN,
 } from '../components/features/comms/inbox-columns'
+import { useCommsEndpoints } from '../facades/comms/hooks'
 import { getStoredJson, setStoredJson } from '../lib/storage'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../navigation/useOptionalColumnFit'
@@ -36,6 +37,8 @@ export const CommsPage = () => {
   const layout = useNavigationLayout()
   const navigation = usePhoneNavigation()
   const columnFit = useOptionalColumnFit(QUEUE_AND_READER_MIN)
+  const endpoints = useCommsEndpoints()
+  const hasChannels = (endpoints.data?.endpoints.length ?? 0) > 0
   const [queueWidth, setQueueWidth] = useState(() =>
     storedColumnWidth(getStoredJson(QUEUE_WIDTH_KEY), QUEUE_WIDTH.fallback))
   const [contextWidth, setContextWidth] = useState(() =>
@@ -87,9 +90,11 @@ export const CommsPage = () => {
             selectedId={id}
           />
         ) : null}
-        {id ? <CommsReader id={id} key={id} /> : adjacentReader ? (
+        {/* "Select a conversation" beside a queue that explains why it has
+            none would contradict it, so the reader's lane stays blank then. */}
+        {id ? <CommsReader id={id} key={id} /> : adjacentReader && hasChannels ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('queue.selectConversation')}</div>
-        ) : null}
+        ) : adjacentReader ? <div className="flex-1" /> : null}
         {customerContextOpen && id ? (
           <aside
             className="relative shrink-0 border-l border-[color:var(--sep)] bg-[color:var(--panel)]"

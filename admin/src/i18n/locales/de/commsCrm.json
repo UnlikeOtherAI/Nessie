@@ -1,30 +1,30 @@
 {
   "loading": "Kunden werden geladen…",
   "settings": {
-    "back": "Zurück zu Kanälen",
-    "title": "Kunden-CRM",
-    "subtitle": "Wählen Sie ein CRM für das aktuelle Team.",
+    "back": "Zurück",
+    "title": "Kundendaten",
+    "subtitle": "Wo dieses Team seine Kontakte und Unternehmen führt.",
     "team": "Team",
-    "adminRequired": "Ein Teaminhaber oder Administrator muss das CRM auswählen.",
-    "uoaRequired": "Schließen Sie die Verknüpfung der Organisation und des Teams ab, bevor Sie DeepCRM auswählen.",
-    "deepCrm": "DeepCRM",
+    "adminRequired": "Wo die Daten geführt werden, wählt die Teaminhaberin, der Teaminhaber oder ein Admin.",
+    "uoaRequired": "Schließen Sie die Verknüpfung dieser Organisation und dieses Teams ab, bevor Sie Nessie-Daten wählen.",
+    "deepCrm": "Nessie-Daten",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "DeepCRM nutzt Ihre UnlikeOtherAI-Anmeldung, es gibt also nichts zu verbinden. Beim Speichern wird DeepCRM für dieses Team eingerichtet, und alle im Team öffnen es mit ihrem eigenen Konto.",
+    "deepCrmDescription": "In Nessie geführt und sofort bereit; es gibt nichts zu verbinden. Jedes Teammitglied erreicht sie mit der eigenen Anmeldung.",
     "objectType": "Kundenobjekttyp",
     "objectTypeHelp": "Das DeepCRM-Objekt, in dem Ihre Kunden gespeichert sind. Die Standard-CRM-Vorlage verwendet person.",
     "displayNameAttribute": "Attribut für den Anzeigenamen",
     "displayNameAttributeHelp": "Das Attribut mit dem Namen des Kunden. Die Standardvorlage verwendet name.",
     "emailAttribute": "E-Mail-Attribut (optional)",
     "emailAttributeHelp": "Leer lassen, sofern Ihr Kundenobjekt nicht genau ein E-Mail-Attribut hat.",
-    "deepCrmConnected": "Verbunden. Alle in diesem Team erreichen DeepCRM mit ihrer eigenen UnlikeOtherAI-Anmeldung.",
-    "hubSpotDescription": "Verwenden Sie ein eigenes HubSpot-Portal und Diensttoken für die Kunden dieses Teams.",
+    "deepCrmConnected": "In Gebrauch. Jedes Mitglied dieses Teams erreicht die Daten mit der eigenen Anmeldung.",
+    "hubSpotDescription": "Nutzen Sie weiter Ihr HubSpot. Fügen Sie ein Service-Token für ein diesem Team vorbehaltenes Portal ein.",
     "serviceToken": "HubSpot-Diensttoken",
     "dedicatedScope": "Ich bestätige, dass dieses Token zu einem eigenen Portal für dieses Team gehört.",
-    "save": "CRM-Auswahl speichern",
-    "saved": "CRM-Auswahl gespeichert.",
-    "deepCrmReady": "DeepCRM ist für dieses Team bereit.",
-    "saveFailed": "CRM-Auswahl konnte nicht gespeichert werden.",
-    "loadFailed": "CRM-Einstellungen konnten nicht geladen werden.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "deepCrmReady": "Die Nessie-Daten sind für dieses Team bereit.",
+    "saveFailed": "Die Wahl konnte nicht gespeichert werden.",
+    "loadFailed": "Die Einstellungen der Kundendaten konnten nicht geladen werden.",
     "noTeams": "Das aktuelle Team ist nicht verfügbar. Wechseln Sie das Team und versuchen Sie es erneut.",
     "portalId": "HubSpot-Portal-ID",
     "errors": {
@@ -46,7 +46,9 @@
     "phoneAttributeHelp": "Das Attribut mit der Telefonnummer eines Kunden. Ohne es werden WhatsApp-Nummern keinen DeepCRM-Datensätzen zugeordnet.",
     "deepCrmReadyAgents": "Agenten nutzen es im Namen der Person, für die sie handeln – die Tools wählen Sie im Tab Zugriff jedes Agenten.",
     "openAgents": "Agenten öffnen",
-    "hubSpotSync": "HubSpot-Synchronisierung"
+    "hubSpotSync": "HubSpot-Synchronisierung",
+    "advanced": "Feldnamen der Datensätze",
+    "advancedHelp": "Nur für ein DeepCRM mit eigenen Datensatztypen. Die Standardeinrichtung braucht hier keine Änderung."
   },
   "detail": {
     "title": "Kunde",
@@ -107,7 +109,7 @@
       "endpoint": "Erreicht über {{name}}",
       "unknownAccount": "ein Konto, das Sie nicht sehen"
     },
-    "empty": "Noch keine Kontakte. Kontakte erscheinen, sobald jemand an einen verbundenen Kanal schreibt.",
+    "empty": "Noch keine Kontakte. Ein Kontakt ist, wer an einen verbundenen Kanal schreibt, oder jemand, den Sie hinzufügen.",
     "connectChannel": "Kanal verbinden",
     "noMatch": "Keine passenden Kontakte. Die Suche umfasst Namen aus den Kanälen, Adressen und Nummern.",
     "loadFailed": "Kontakte konnten nicht geladen werden.",
@@ -281,27 +283,27 @@
     "standingAny": "Nur wer die Kanäle dieses Kontakts verwaltet, kann Kontakte zusammenführen"
   },
   "create": {
-    "title": "Kunden hinzufügen",
+    "title": "Kontakt hinzufügen",
     "team": "Team",
     "chooseTeam": "Team auswählen",
     "name": "Name",
     "email": "E-Mail (optional)",
-    "submit": "Kunden hinzufügen",
+    "submit": "Kontakt hinzufügen",
     "pending": "Wird hinzugefügt…",
     "cancel": "Abbrechen",
     "required": "Wählen Sie ein Team und geben Sie einen Namen ein.",
-    "failed": "Der Kunde konnte nicht hinzugefügt werden. Prüfen Sie das CRM vor einem weiteren Versuch.",
+    "failed": "Dieser Kontakt konnte nicht hinzugefügt werden. Prüfen Sie die Daten, bevor Sie es erneut versuchen.",
     "loadFailed": "Ihre CRM-Teams konnten nicht geladen werden.",
-    "noCrm": "Richten Sie für dieses Team ein CRM ein, bevor Sie Kunden hinzufügen.",
-    "configure": "CRM einrichten",
-    "askAdmin": "Bitten Sie einen Teaminhaber oder Administrator, das CRM einzurichten."
+    "noCrm": "Für dieses Team sind noch keine Kundendaten eingerichtet.",
+    "configure": "Daten einrichten",
+    "askAdmin": "Bitten Sie die Teaminhaberin, den Teaminhaber oder einen Admin, die Kundendaten einzurichten."
   },
   "records": {
-    "title": "CRM-Einträge",
-    "empty": "Noch keine CRM-Einträge. Fügen Sie einen Kunden hinzu.",
-    "loadFailed": "CRM-Einträge konnten nicht geladen werden.",
-    "unavailable": "CRM-Einträge sind nicht verfügbar für: {{teams}}.",
-    "chooseTeamToContinue": "Wählen Sie ein Team, um weitere Seiten seiner CRM-Einträge anzuzeigen."
+    "title": "Daten",
+    "empty": "Noch keine Daten. Fügen Sie einen Kontakt hinzu oder importieren Sie eine Liste.",
+    "loadFailed": "Die Daten konnten nicht geladen werden.",
+    "unavailable": "Daten nicht verfügbar für: {{teams}}.",
+    "chooseTeamToContinue": "Wählen Sie ein Team, um weitere Seiten seiner Daten zu sehen."
   },
   "businesses": {
     "title": "Unternehmen",
@@ -310,7 +312,8 @@
     "detail": "Unternehmen",
     "search": "Unternehmen suchen",
     "empty": "Keine Unternehmen gefunden.",
-    "failed": "Unternehmen konnten nicht geladen werden."
+    "failed": "Unternehmen konnten nicht geladen werden.",
+    "noneYet": "Noch keine Unternehmen. Ein Unternehmen ist eine Firma, an die Sie verkaufen, ein Interessent oder ein Kunde. Fügen Sie eines hinzu, oder sie kommen mit einem Import."
   },
   "fields": {
     "title": "Felder",
@@ -769,6 +772,8 @@
       "current_turnover": "Ausgewählter Umsatz"
     },
     "invalidValues": "Prüfen Sie die Pflichtfelder und das Format der eingegebenen Werte.",
-    "forRecord": "Für {{name}}"
+    "forRecord": "Für {{name}}",
+    "noLocations": "Noch keine Standorte. Ein Standort ist ein Ort eines Unternehmens: ein Laden, ein Büro, eine Betriebsstätte. Fügen Sie ihn auf der Seite des Unternehmens hinzu.",
+    "noMatch": "Keine passenden Datensätze."
   }
 }

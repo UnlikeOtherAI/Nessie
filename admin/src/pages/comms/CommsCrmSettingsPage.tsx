@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { EmptyState } from '../../components/shared/EmptyState'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
@@ -11,6 +11,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
+import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   useCustomerAuthorities,
@@ -21,6 +22,15 @@ import {
   type DeepCrmMappingField,
 } from '../../facades/comms-crm/setup-errors'
 
+type Provider = 'deepcrm' | 'hubspot'
+
+/**
+ * Admin › Clients › Customer records: where the active team keeps its
+ * contacts and businesses. Two choices, said in a person's words — Nessie's
+ * own records, ready without connecting anything, or the team's HubSpot. The
+ * DeepCRM field names stay available under a fold for the one team on a
+ * custom schema; nobody else reads them.
+ */
 export const CommsCrmSettingsPage = () => {
   const { me } = useAuthSession()
   const teamId = me?.context.teamId ?? ''
@@ -28,12 +38,35 @@ export const CommsCrmSettingsPage = () => {
   return <TeamCrmSettingsPage isSuperAdmin={me?.user.superAdmin ?? false} key={draftScope} teamId={teamId} />
 }
 
+/** One radio with its name and the sentence that says what choosing it means. */
+const ProviderChoice = ({ checked, description, disabled, label, onChoose, value }: {
+  checked: boolean
+  description: string
+  disabled: boolean
+  label: string
+  onChoose: () => void
+  value: Provider
+}) => (
+  <label className="flex items-start gap-3 text-sm text-[var(--tx)]">
+    <input checked={checked} className="mt-1" disabled={disabled} name="crm-provider" onChange={onChoose}
+      type="radio" value={value} />
+    <span className="grid gap-0.5">
+      <span className="font-medium">{label}</span>
+      <span className="text-[var(--tx2)]">{description}</span>
+    </span>
+  </label>
+)
+
 const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
-  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const navigation = usePhoneNavigation()
   const authorities = useCustomerAuthorities()
   const select = useSelectCustomerAuthority()
-  const [requestedProvider, setRequestedProvider] = useState<'deepcrm' | 'hubspot' | null>(null)
+  // The Clients home's "Connect HubSpot" arrives with the choice already made.
+  const [requestedProvider, setRequestedProvider] = useState<Provider | null>(
+    params.get('provider') === 'hubspot' ? 'hubspot' : null,
+  )
   const [mappingEdits, setMappingEdits] = useState<Partial<Record<DeepCrmMappingField, string>>>({})
   const [invalidFields, setInvalidFields] = useState<DeepCrmMappingField[]>([])
   const [fieldMessageKey, setFieldMessageKey] = useState('errors.mappingField')
@@ -46,9 +79,10 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
   const data = authorities.data
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
-  const provider = requestedProvider ?? current?.provider ?? 'deepcrm'
+  const provider: Provider = requestedProvider ?? current?.provider ?? 'deepcrm'
   // Older servers did not say; only an explicit `false` means DeepCRM is absent.
   const deepCrmAvailable = data?.deepCrmAvailable !== false
+  const canConfigure = team?.canConfigure ?? false
   // What the field shows: the person's edit, else the team's saved mapping,
   // else DeepCRM's standard template — so a team on the template can save
   // without knowing its keys.
@@ -61,11 +95,22 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
     phoneAttribute: mappingEdits.phoneAttribute
       ?? current?.phoneAttribute ?? DEEPCRM_DEFAULT_MAPPING.phoneAttribute,
   }
+  // The fold opens itself when a saved mapping departs from the template or a
+  // refusal landed on a field: the person then needs to see the names.
+  const customMapping = Boolean(current && (
+    (current.objectType && current.objectType !== DEEPCRM_DEFAULT_MAPPING.objectType)
+    || (current.displayNameAttribute && current.displayNameAttribute !== DEEPCRM_DEFAULT_MAPPING.displayNameAttribute)
+    || current.emailAttribute || current.phoneAttribute
+  ))
 
   const clearMessages = () => {
     setError(null)
     setSaved(null)
     setSavedAgents(false)
+  }
+  const choose = (next: Provider) => {
+    setRequestedProvider(next)
+    clearMessages()
   }
   // The DeepCRM agent-tools verdict is for the team this session acts in, so
   // its line — and Sync as me — belongs under that team's saved choice only.
@@ -77,7 +122,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
   }
 
   const save = async () => {
-    if (!team?.canConfigure) return
+    if (!canConfigure) return
     clearMessages()
     if (provider === 'deepcrm') {
       const invalid = invalidMappingFields(mapping)
@@ -125,7 +170,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
       label={t(`settings.${field}`)}
       required={required}
     >
-      <Input autoCapitalize="off" autoComplete="off" disabled={!team?.canConfigure} mono
+      <Input autoCapitalize="off" autoComplete="off" disabled={!canConfigure} mono
         onChange={(event) => editMapping(field, event.target.value)}
         spellCheck={false} value={mapping[field]} />
     </FormField>
@@ -133,11 +178,13 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
 
   return (
     <div className="flex h-full min-h-0 flex-col">
+      {/* Back dispatches through the shared resolver: the screen that opened
+          this page when there is one, else the registry's parent, Admin. */}
       <ScreenHeader
         backLabel={t('settings.back')}
-        onBack={() => void navigate('/comms/accounts')}
-        title={t('settings.title')}
+        onBack={() => navigation?.performRouteBack()}
         subtitle={t('settings.subtitle')}
+        title={t('settings.title')}
       />
       <PageBody>
         <QueryState
@@ -153,61 +200,72 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                   {t('settings.hubSpotSync')}
                 </Link>
               ) : null}
-              {team && !team.canConfigure ? (
+              {!canConfigure ? (
                 <p className="text-sm text-[var(--tx2)]">{t('settings.adminRequired')}</p>
               ) : null}
-              {team && !team.externalTeamId && provider === 'deepcrm' ? (
-                <p className="text-sm text-[var(--danger-text)]">{t('settings.uoaRequired')}</p>
-              ) : null}
-              <section className="admin-form-surface grid gap-4 p-5">
-                <fieldset className="grid gap-2">
+              <section className="admin-form-surface grid gap-5 p-5">
+                <fieldset className="grid gap-3">
                   <legend className="form-field-label">{t('detail.provider')}</legend>
-                  <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
-                    <input checked={provider === 'deepcrm'} disabled={!team?.canConfigure}
-                      name="crm-provider" onChange={() => { setRequestedProvider('deepcrm'); clearMessages() }} type="radio" />
-                    {t('settings.deepCrm')}
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-[var(--tx)]">
-                    <input checked={provider === 'hubspot'} disabled={!team?.canConfigure}
-                      name="crm-provider" onChange={() => { setRequestedProvider('hubspot'); clearMessages() }} type="radio" />
-                    {t('settings.hubSpot')}
-                  </label>
+                  <ProviderChoice
+                    checked={provider === 'deepcrm'}
+                    description={t('settings.deepCrmDescription')}
+                    disabled={!canConfigure}
+                    label={t('settings.deepCrm')}
+                    onChoose={() => choose('deepcrm')}
+                    value="deepcrm"
+                  />
+                  <ProviderChoice
+                    checked={provider === 'hubspot'}
+                    description={t('settings.hubSpotDescription')}
+                    disabled={!canConfigure}
+                    label={t('settings.hubSpot')}
+                    onChoose={() => choose('hubspot')}
+                    value="hubspot"
+                  />
                 </fieldset>
                 {provider === 'deepcrm' ? (
-                <div className="grid gap-3">
-                  <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmDescription')}</p>
-                  {mappingField('objectType', true)}
-                  {mappingField('displayNameAttribute', true)}
-                  {mappingField('emailAttribute', false)}
-                  {mappingField('phoneAttribute', false)}
-                  {!deepCrmAvailable ? (
-                    <p className="text-sm text-[var(--danger-text)]">{t('settings.errors.deepCrmNotInstalled')}</p>
-                  ) : current?.provider === 'deepcrm' ? (
-                    <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmConnected')}</p>
-                  ) : null}
-                  {deepCrmAvailable && agentLine ? <DeepCrmTeamControls surface="crm_settings" /> : null}
-                </div>
+                  <div className="grid gap-3">
+                    {!team.externalTeamId ? (
+                      <p className="text-sm text-[var(--danger-text)]">{t('settings.uoaRequired')}</p>
+                    ) : null}
+                    {!deepCrmAvailable ? (
+                      <p className="text-sm text-[var(--danger-text)]">{t('settings.errors.deepCrmNotInstalled')}</p>
+                    ) : current?.provider === 'deepcrm' ? (
+                      <p className="text-sm text-[var(--tx2)]">{t('settings.deepCrmConnected')}</p>
+                    ) : null}
+                    {deepCrmAvailable && agentLine ? <DeepCrmTeamControls surface="crm_settings" /> : null}
+                    <details className="grid gap-3" open={customMapping || invalidFields.length > 0 || undefined}>
+                      <summary className="cursor-pointer text-sm font-medium text-[color:var(--lnk)] hover:underline">
+                        {t('settings.advanced')}
+                      </summary>
+                      <p className="text-sm text-[var(--tx2)]">{t('settings.advancedHelp')}</p>
+                      {mappingField('objectType', true)}
+                      {mappingField('displayNameAttribute', true)}
+                      {mappingField('emailAttribute', false)}
+                      {mappingField('phoneAttribute', false)}
+                    </details>
+                  </div>
                 ) : (
-                <div className="grid gap-3">
-                  <p className="text-sm text-[var(--tx2)]">{t('settings.hubSpotDescription')}</p>
-                  {current?.provider === 'hubspot' && current.providerAccountId ? (
-                    <p className="text-sm text-[var(--tx2)]">
-                      {t('settings.portalId')}: {current.providerAccountId}
-                    </p>
-                  ) : null}
-                  <FormField label={t('settings.serviceToken')}>
-                    <input autoComplete="off" className="admin-input" disabled={!team?.canConfigure}
-                      onChange={(event) => setAccessToken(event.target.value)} type="password" value={accessToken} />
-                  </FormField>
-                  <label className="flex items-start gap-2 text-sm text-[var(--tx2)]">
-                    <input checked={dedicatedScopeConfirmed} disabled={!team?.canConfigure}
-                      onChange={(event) => setDedicatedScopeConfirmed(event.target.checked)} type="checkbox" />
-                    {t('settings.dedicatedScope')}
-                  </label>
-                </div>
+                  <div className="grid gap-3">
+                    {current?.provider === 'hubspot' && current.providerAccountId ? (
+                      <p className="text-sm text-[var(--tx2)]">
+                        {t('settings.portalId')}: {current.providerAccountId}
+                      </p>
+                    ) : null}
+                    <FormField label={t('settings.serviceToken')}>
+                      <input autoComplete="off" className="admin-input" disabled={!canConfigure}
+                        onChange={(event) => setAccessToken(event.target.value)} type="password" value={accessToken} />
+                    </FormField>
+                    <label className="flex items-start gap-2 text-sm text-[var(--tx2)]">
+                      <input checked={dedicatedScopeConfirmed} disabled={!canConfigure}
+                        onChange={(event) => setDedicatedScopeConfirmed(event.target.checked)} type="checkbox" />
+                      {t('settings.dedicatedScope')}
+                    </label>
+                  </div>
                 )}
-                {team?.canConfigure ? (
-                  <button className="admin-button admin-button-primary justify-self-start" disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
+                {canConfigure ? (
+                  <button className="admin-button admin-button-primary justify-self-start"
+                    disabled={select.isPending || (provider === 'deepcrm' && (!team.externalTeamId || !deepCrmAvailable))}
                     onClick={() => void save()} type="button">{t('settings.save')}</button>
                 ) : null}
                 <FormError>{error}</FormError>

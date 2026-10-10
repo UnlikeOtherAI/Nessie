@@ -130,7 +130,6 @@
     "title": "Terminál — instalace Nessie Computer"
   },
   "steps": {
-    "number": "Krok {{number}}",
     "install": "Nainstalujte Nessie Computer",
     "connect": "Připojte ho k Nessie"
   },

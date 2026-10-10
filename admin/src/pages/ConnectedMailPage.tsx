@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { ConnectedMailAccountRecord, ConnectedMailMessage, ConnectedMailSource, ConnectedMailThreadSummary } from '@nessie/schemas'
 
 import {
@@ -13,6 +13,7 @@ import { useAgentCard } from '../facades/agent-cards/hooks'
 import { ConnectedMailConversationView } from '../components/features/connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../components/features/mailbox/MailboxWorkspace'
 import { TabBar } from '../components/primitives/TabBar'
+import { EmptyState } from '../components/shared/EmptyState'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
@@ -346,14 +347,35 @@ const MailUnavailable = ({ account, message }: {
   return <section className="px-[var(--page-gutter)] py-6"><p className="text-sm text-[color:var(--tx2)]">{message ?? mailAccountError(account.status, t)}</p><button className="mt-3 admin-button admin-button-secondary" onClick={() => openMailSettings(account)} type="button">{t('mail.openSettings')}</button></section>
 }
 
+/**
+ * The mailbox chooser, and — with nothing connected — the one sentence that
+ * tells a mailbox read as yourself apart from a channel the team shares, with
+ * the doorway to connecting one.
+ */
 const ConnectedMailAccounts = () => {
   const { t } = useTranslation('mailConnections')
   const accounts = useConnectedMailAccounts()
   return (
     <div className="flex h-full flex-col">
       <ScreenHeader title={t('mail.mail')} />
-      <QueryState emptyLabel={t('mail.noAccounts')} errorLabel={t('mail.loadAccountsError')} isEmpty={(accounts.data?.length ?? 0) === 0} loadingLabel={t('mail.loadingAccounts')} query={accounts}>
-        {() => <ul className="divide-y divide-[color:var(--sep)] px-[var(--page-gutter)]">{accounts.data?.map((account) => <ConnectedMailAccountRow account={account} key={`${account.source}:${account.id}`} />)}</ul>}
+      <QueryState errorLabel={t('mail.loadAccountsError')} loadingLabel={t('mail.loadingAccounts')} query={accounts}>
+        {() => (accounts.data?.length ?? 0) === 0 ? (
+          <div className="px-[var(--page-gutter)] py-5">
+            <EmptyState
+              action={(
+                <Link className="admin-button admin-button-primary admin-button-compact" to="/settings/accounts">
+                  {t('mail.connectOwn')}
+                </Link>
+              )}
+            >
+              {t('mail.noAccounts')}
+            </EmptyState>
+          </div>
+        ) : (
+          <ul className="divide-y divide-[color:var(--sep)] px-[var(--page-gutter)]">
+            {accounts.data?.map((account) => <ConnectedMailAccountRow account={account} key={`${account.source}:${account.id}`} />)}
+          </ul>
+        )}
       </QueryState>
     </div>
   )

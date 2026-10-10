@@ -1,30 +1,30 @@
 {
   "loading": "Cargando clientes…",
   "settings": {
-    "back": "Volver a los canales",
-    "title": "CRM de clientes",
-    "subtitle": "Elige un CRM para el equipo actual.",
+    "back": "Atrás",
+    "title": "Fichas de clientes",
+    "subtitle": "Dónde guarda este equipo sus contactos y empresas.",
     "team": "Equipo",
-    "adminRequired": "El propietario o un administrador del equipo debe elegir el CRM.",
-    "uoaRequired": "Termina de vincular esta organización y este equipo antes de elegir DeepCRM.",
-    "deepCrm": "DeepCRM",
+    "adminRequired": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo.",
+    "uoaRequired": "Termina de vincular esta organización y este equipo antes de elegir las fichas de Nessie.",
+    "deepCrm": "Fichas de Nessie",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "DeepCRM usa tu inicio de sesión de UnlikeOtherAI, así que no hay nada que conectar. Al guardar se configura el DeepCRM de este equipo y cada miembro lo abre con su propia cuenta.",
+    "deepCrmDescription": "Guardadas en Nessie y listas ya; no hay nada que conectar. Todo el equipo accede a ellas con su propio inicio de sesión.",
     "objectType": "Tipo de objeto de cliente",
     "objectTypeHelp": "El objeto de DeepCRM en el que se guardan tus clientes. La plantilla CRM estándar usa person.",
     "displayNameAttribute": "Atributo del nombre visible",
     "displayNameAttributeHelp": "El atributo que contiene el nombre del cliente. La plantilla estándar usa name.",
     "emailAttribute": "Atributo de correo (opcional)",
     "emailAttributeHelp": "Déjalo vacío salvo que tu objeto de cliente tenga un único atributo de correo.",
-    "deepCrmConnected": "Conectado. Todos en este equipo acceden a DeepCRM con su propio inicio de sesión de UnlikeOtherAI.",
-    "hubSpotDescription": "Usa un portal HubSpot dedicado y un token de servicio para los clientes del equipo.",
+    "deepCrmConnected": "En uso. Todo el equipo accede a las fichas con su propio inicio de sesión.",
+    "hubSpotDescription": "Sigue usando tu HubSpot. Pega un token de servicio de un portal dedicado a este equipo.",
     "serviceToken": "Token de servicio de HubSpot",
     "dedicatedScope": "Confirmo que este token pertenece a un portal dedicado a este equipo.",
-    "save": "Guardar elección de CRM",
-    "saved": "Elección de CRM guardada.",
-    "deepCrmReady": "DeepCRM está listo para este equipo.",
-    "saveFailed": "No se pudo guardar la elección de CRM.",
-    "loadFailed": "No se pudieron cargar los ajustes de CRM.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "deepCrmReady": "Las fichas de Nessie están listas para este equipo.",
+    "saveFailed": "No se pudo guardar la elección.",
+    "loadFailed": "No se pudo cargar la configuración de las fichas de clientes.",
     "noTeams": "El equipo actual no está disponible. Cambia de equipo e inténtalo de nuevo.",
     "portalId": "ID del portal de HubSpot",
     "errors": {
@@ -46,7 +46,9 @@
     "phoneAttributeHelp": "El atributo que guarda el número de teléfono de un cliente. Sin él, los números de WhatsApp no se relacionan con las fichas de DeepCRM.",
     "deepCrmReadyAgents": "Los agentes lo usan en nombre de la persona para la que actúan: elige las herramientas en la pestaña Acceso de cada agente.",
     "openAgents": "Abrir agentes",
-    "hubSpotSync": "Sincronización de HubSpot"
+    "hubSpotSync": "Sincronización de HubSpot",
+    "advanced": "Nombres de campo de las fichas",
+    "advancedHelp": "Solo para un DeepCRM con tipos de ficha propios. La configuración estándar no necesita cambios aquí."
   },
   "detail": {
     "title": "Cliente",
@@ -107,7 +109,7 @@
       "endpoint": "Llegó por {{name}}",
       "unknownAccount": "una cuenta que no puedes ver"
     },
-    "empty": "Aún no hay contactos. Los contactos aparecen cuando alguien escribe a un canal conectado.",
+    "empty": "Todavía no hay contactos. Un contacto es cualquiera que escriba a un canal conectado, o alguien que añadas.",
     "connectChannel": "Conectar un canal",
     "noMatch": "Ningún contacto coincide. La búsqueda incluye los nombres de los canales, las direcciones y los números.",
     "loadFailed": "No se pudieron cargar los contactos.",
@@ -281,27 +283,27 @@
     "standingAny": "Solo quien gestiona los canales de este contacto puede fusionar contactos"
   },
   "create": {
-    "title": "Añadir cliente",
+    "title": "Añadir contacto",
     "team": "Equipo",
     "chooseTeam": "Elegir equipo",
     "name": "Nombre",
     "email": "Correo electrónico (opcional)",
-    "submit": "Añadir cliente",
+    "submit": "Añadir contacto",
     "pending": "Añadiendo…",
     "cancel": "Cancelar",
     "required": "Elige un equipo e introduce un nombre.",
-    "failed": "No se pudo añadir este cliente. Revisa el CRM antes de volver a intentarlo.",
+    "failed": "No se pudo añadir este contacto. Revisa las fichas antes de volver a intentarlo.",
     "loadFailed": "No se pudieron cargar tus equipos CRM.",
-    "noCrm": "Configure un CRM para este equipo antes de añadir clientes.",
-    "configure": "Configurar CRM",
-    "askAdmin": "Pide al propietario o a un administrador del equipo que configure el CRM."
+    "noCrm": "Las fichas de clientes todavía no están configuradas para este equipo.",
+    "configure": "Configurar fichas",
+    "askAdmin": "Pide al propietario o a un administrador del equipo que configure las fichas de clientes."
   },
   "records": {
-    "title": "Registros CRM",
-    "empty": "Aún no hay registros CRM. Añade un cliente para empezar.",
-    "loadFailed": "No se pudieron cargar los registros CRM.",
-    "unavailable": "Registros CRM no disponibles para: {{teams}}.",
-    "chooseTeamToContinue": "Elige un equipo para ver más páginas de sus registros CRM."
+    "title": "Fichas",
+    "empty": "Todavía no hay fichas. Añade un contacto o importa una lista.",
+    "loadFailed": "No se pudieron cargar las fichas.",
+    "unavailable": "Las fichas no están disponibles para: {{teams}}.",
+    "chooseTeamToContinue": "Elige un equipo para ver más páginas de sus fichas."
   },
   "businesses": {
     "title": "Empresas",
@@ -310,7 +312,8 @@
     "detail": "Empresa",
     "search": "Buscar empresas",
     "empty": "No se encontraron empresas.",
-    "failed": "No se pudieron cargar las empresas."
+    "failed": "No se pudieron cargar las empresas.",
+    "noneYet": "Todavía no hay empresas. Una empresa es una compañía a la que vendes, un prospecto o un cliente. Añade una, o llegarán con una importación."
   },
   "fields": {
     "title": "Campos",
@@ -769,6 +772,8 @@
       "current_turnover": "Facturación seleccionada"
     },
     "invalidValues": "Compruebe los campos obligatorios y el formato de los valores introducidos.",
-    "forRecord": "Para {{name}}"
+    "forRecord": "Para {{name}}",
+    "noLocations": "Todavía no hay ubicaciones. Una ubicación es un lugar de una empresa: una tienda, una oficina, una sede. Añádela desde la página de la empresa.",
+    "noMatch": "Ninguna ficha coincide."
   }
 }

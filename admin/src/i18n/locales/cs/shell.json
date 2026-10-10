@@ -171,7 +171,7 @@
         "preferences": "Profil",
         "people": "Lidé",
         "models": "Modely AI",
-        "clients": "Nástroje pro klienty",
+        "clients": "Klienti",
         "advanced": "Pokročilé",
         "appearance": "Vzhled"
       },
@@ -221,7 +221,7 @@
         "preferencesDescription": "Upravte svůj profil a předvolby komunikace.",
         "peopleTitle": "Lidé a organizace",
         "peopleDescription": "Spravujte lidi a strukturu organizace.",
-        "clientsTitle": "Nástroje pro klienty",
+        "clientsTitle": "Klienti",
         "clientsDescription": "Spravujte připojené kanály, uložené odpovědi a záznamy klientů.",
         "advancedTitle": "Pokročilé nástroje",
         "advancedDescription": "Otevřete správu nastavení a provozu systému."

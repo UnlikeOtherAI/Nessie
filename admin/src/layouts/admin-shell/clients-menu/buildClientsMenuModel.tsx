@@ -33,6 +33,9 @@ export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
 
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
+
+/** Businesses' section id, likewise. */
+export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
 
 export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
@@ -55,6 +58,8 @@ export type ClientsMenuInput = {
   lifecycle?: ClientsMenuLifecycle | null
   /** Open conversations per Inbox view; absent until the read lands. */
   counts: CommsConversationCounts | undefined
+  /** Mailboxes connected as the reader that they may read; absent until the read lands. */
+  mailboxes?: number | undefined
   onCreateContact: () => void
   pathname: string
   search: string
@@ -64,12 +69,18 @@ export type ClientsMenuInput = {
   teams: readonly CommsTeam[]
 }
 
-/** Clients' work destinations; configuration lives in Admin's Clients group. */
+/**
+ * Clients' work destinations; configuration lives in Admin's Clients group.
+ * A row is drawn only where it opens onto something: Mailboxes once the
+ * reader has a mailbox of their own, Merge suggestions while there is one to
+ * answer, Locations under the Businesses they belong to (dashboard.md §3).
+ */
 export const buildClientsMenuModel = ({
   accounts,
   contactCounts,
   counts,
   lifecycle,
+  mailboxes,
   onCreateContact,
   pathname,
   search,
@@ -157,11 +168,16 @@ export const buildClientsMenuModel = ({
           ),
         ]
       : []),
-    page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail),
+    // A mailbox read as oneself is a door only for somebody who has one; for
+    // everyone else the row opened onto "nothing is connected".
+    ...(mailboxes && mailboxes > 0
+      ? [page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail)]
+      : []),
   ]
 
-  // Contacts' own lists: everyone, the merge suggestions, and one team's
-  // lifecycle stages (contact-identities/surfaces.md §1).
+  // Contacts' own lists: everyone, the CRM's records, one team's lifecycle
+  // stages, and the merge suggestions waiting for an answer
+  // (contact-identities/surfaces.md §1).
   const contacts = (
     id: string,
     label: string,
@@ -216,7 +232,19 @@ export const buildClientsMenuModel = ({
           },
         ]
       : []),
+    // News, not furniture: the row stands while there is a suggestion to
+    // answer, and its count is the reason to open it.
+    ...(suggested > 0
+      ? [contacts(
+          'contacts:suggestions',
+          t.comms('navigation.mergeSuggestions'),
+          'merge',
+          { view: 'suggestions' },
+          { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested },
+        )]
+      : []),
   ]
+
   const groups: SidebarMenuGroup[] = [
     {
       id: 'top',
@@ -251,16 +279,19 @@ export const buildClientsMenuModel = ({
       id: 'contacts',
       items: { items: underContacts, status: 'ready' },
     },
+    // Businesses mirrors Contacts: its own header, every business, and the
+    // places they have. A location is a business's, so its list hangs here.
     {
+      header: { label: t.comms('navigation.businesses') },
       id: 'businesses',
       items: {
         items: [
           page(
             'businesses',
-            t.comms('navigation.businesses'),
+            t.comms('navigation.businessesAll'),
             'organisation',
             '/comms/businesses',
-            section === 'businesses',
+            section === 'businesses' && pathname !== '/comms/locations',
           ),
           page(
             'locations',
@@ -270,23 +301,6 @@ export const buildClientsMenuModel = ({
             pathname === '/comms/locations',
           ),
         ],
-        status: 'ready',
-      },
-    },
-    {
-      id: 'suggestions',
-      items: {
-        items: [{
-          ...contacts(
-            'contacts:suggestions',
-            t.comms('navigation.mergeSuggestions'),
-            'merge',
-            { view: 'suggestions' },
-            { label: t.comms('menu.suggestionCount', { count: suggested }), value: suggested },
-          ),
-          // Keep dismissed history reachable even when there is no open work.
-          tone: contactCounts !== undefined && suggested === 0 ? 'quiet' : undefined,
-        }],
         status: 'ready',
       },
     },
