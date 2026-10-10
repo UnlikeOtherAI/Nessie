@@ -25,6 +25,8 @@ The main menu names recurring user jobs. It does not mirror the feature inventor
 
 Each main section leads with its line icon, and Inbox and Contacts each open and close their own submenu, both open to start with, on a phone's menu page as on a wide layout. There is no AI Agents section, because agents are present everywhere in Nessie. Broadcasts and Reports join the menu when they ship, not before (Rule zero).
 
+**As built (first-run review, 2026-10-10):** a first-time team — one with no channel the reader can see — meets an introduction overlay and then the three setup steps on the Dashboard, with a help rail that explains the section's words; the menu draws Mailboxes only for a reader with a mailbox of their own and Merge suggestions only while one is open, and Locations hangs under Businesses ([dashboard](dashboard.md) §3 and §7, [review](../2026-10-10-clients-first-run-review.md)).
+
 The persistent Clients menu nests All, Mine and Unassigned under Inbox with their open counts, then one row per team when the reader sees more than one Clients team, one row per account with its provider mark, and Mailboxes; deliberately saved views follow when those exist. Ownership selection lives here once; the compact queue header holds search, state and account filters, and shows every other narrowing — Open, a team, an assignee — as a removable chip. Following is available for explicit subscriptions when implemented.
 Ownership views and handling-state filters are separate: Needs reply, Waiting on customer, Snoozed, Resolved and Closed for inactivity never masquerade as people or teams.
 Workload is a supervisor view reached from Inbox when the person can manage assignments, not a second permanent destination for every operator.
