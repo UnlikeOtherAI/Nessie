@@ -2,29 +2,29 @@
   "loading": "Načítání zákazníků…",
   "settings": {
     "back": "Zpět na kanály",
-    "title": "CRM zákazníků",
-    "subtitle": "Vyberte CRM pro aktuální tým.",
+    "title": "Záznamy o zákaznících",
+    "subtitle": "Kde tento tým vede své kontakty a firmy.",
     "team": "Tým",
-    "adminRequired": "CRM musí vybrat vlastník nebo správce týmu.",
-    "uoaRequired": "Před výběrem DeepCRM dokončete propojení organizace a týmu.",
-    "deepCrm": "DeepCRM",
+    "adminRequired": "Kde se záznamy vedou, volí vlastník nebo správce týmu.",
+    "uoaRequired": "Před volbou záznamů Nessie dokončete propojení této organizace a týmu.",
+    "deepCrm": "Záznamy Nessie",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "DeepCRM používá vaše přihlášení UnlikeOtherAI, takže není co připojovat. Uložením se DeepCRM pro tento tým nastaví a každý člen týmu ho otevírá pod svým účtem.",
+    "deepCrmDescription": "Vedené v Nessie a připravené hned; není co připojovat. Každý v týmu se k nim dostane svým vlastním přihlášením.",
     "objectType": "Typ zákaznického objektu",
     "objectTypeHelp": "Objekt DeepCRM, ve kterém jsou uloženi vaši zákazníci. Standardní šablona CRM používá person.",
     "displayNameAttribute": "Atribut zobrazovaného jména",
     "displayNameAttributeHelp": "Atribut se jménem zákazníka. Standardní šablona používá name.",
     "emailAttribute": "E-mailový atribut (volitelné)",
     "emailAttributeHelp": "Nechte prázdné, pokud váš zákaznický objekt nemá jeden e-mailový atribut.",
-    "deepCrmConnected": "Připojeno. Každý v tomto týmu se do DeepCRM dostane vlastním přihlášením UnlikeOtherAI.",
-    "hubSpotDescription": "Pro zákazníky tohoto týmu použijte vyhrazený portál HubSpot a servisní token.",
+    "deepCrmConnected": "Používá se. Každý v tomto týmu se k záznamům dostane svým vlastním přihlášením.",
+    "hubSpotDescription": "Používejte dál svůj HubSpot. Vložte servisní token portálu vyhrazeného tomuto týmu.",
     "serviceToken": "Servisní token HubSpot",
     "dedicatedScope": "Potvrzuji, že token patří vyhrazenému portálu tohoto týmu.",
-    "save": "Uložit výběr CRM",
-    "saved": "Výběr CRM byl uložen.",
-    "deepCrmReady": "DeepCRM je pro tento tým připravené.",
-    "saveFailed": "Výběr CRM se nepodařilo uložit.",
-    "loadFailed": "Nastavení CRM se nepodařilo načíst.",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "deepCrmReady": "Záznamy Nessie jsou pro tento tým připravené.",
+    "saveFailed": "Volbu se nepodařilo uložit.",
+    "loadFailed": "Nastavení záznamů o zákaznících se nepodařilo načíst.",
     "noTeams": "Aktuální tým není dostupný. Přepněte tým a zkuste to znovu.",
     "portalId": "ID portálu HubSpot",
     "errors": {
@@ -46,7 +46,9 @@
     "phoneAttributeHelp": "Atribut s telefonním číslem zákazníka. Bez něj se čísla z WhatsAppu nepárují se záznamy v DeepCRM.",
     "deepCrmReadyAgents": "Agenti ho používají jménem osoby, za kterou jednají — nástroje vyberete na kartě Přístup u každého agenta.",
     "openAgents": "Otevřít agenty",
-    "hubSpotSync": "Synchronizace HubSpotu"
+    "hubSpotSync": "Synchronizace HubSpotu",
+    "advanced": "Názvy polí záznamů",
+    "advancedHelp": "Jen pro DeepCRM s vlastními typy záznamů. Standardní nastavení tu nic měnit nemusí."
   },
   "detail": {
     "title": "Zákazník",
@@ -109,7 +111,7 @@
       "endpoint": "Přišlo přes {{name}}",
       "unknownAccount": "účet, který nevidíte"
     },
-    "empty": "Zatím žádné kontakty. Kontakty se objeví, když někdo napíše do připojeného kanálu.",
+    "empty": "Zatím žádné kontakty. Kontakt je každý, kdo napíše na připojený kanál, nebo někdo, koho přidáte.",
     "connectChannel": "Připojit kanál",
     "noMatch": "Žádné kontakty neodpovídají. Hledá se ve jménech z kanálů, adresách a číslech.",
     "loadFailed": "Kontakty se nepodařilo načíst.",
@@ -285,27 +287,27 @@
     "standingAny": "Kontakty může sloučit jen správce kanálů tohoto kontaktu"
   },
   "create": {
-    "title": "Přidat klienta",
+    "title": "Přidat kontakt",
     "team": "Tým",
     "chooseTeam": "Vyberte tým",
     "name": "Jméno",
     "email": "E-mail (nepovinné)",
-    "submit": "Přidat klienta",
+    "submit": "Přidat kontakt",
     "pending": "Přidávání…",
     "cancel": "Zrušit",
     "required": "Vyberte tým a zadejte jméno.",
-    "failed": "Klienta se nepodařilo přidat. Před dalším pokusem zkontrolujte CRM.",
+    "failed": "Tento kontakt se nepodařilo přidat. Než to zkusíte znovu, zkontrolujte záznamy.",
     "loadFailed": "Týmy CRM se nepodařilo načíst.",
-    "noCrm": "Před přidáním klientů nastavte CRM pro tento tým.",
-    "configure": "Nastavit CRM",
-    "askAdmin": "Požádejte vlastníka nebo správce týmu o nastavení CRM."
+    "noCrm": "Záznamy o zákaznících zatím nejsou pro tento tým nastavené.",
+    "configure": "Nastavit záznamy",
+    "askAdmin": "Požádejte vlastníka nebo správce týmu, aby záznamy o zákaznících nastavil."
   },
   "records": {
-    "title": "Záznamy CRM",
-    "empty": "Zatím žádné záznamy CRM. Začněte přidáním klienta.",
-    "loadFailed": "Záznamy CRM se nepodařilo načíst.",
-    "unavailable": "Záznamy CRM nejsou dostupné pro: {{teams}}.",
-    "chooseTeamToContinue": "Vyberte tým a zobrazte další stránky jeho záznamů CRM."
+    "title": "Záznamy",
+    "empty": "Zatím žádné záznamy. Přidejte kontakt nebo naimportujte seznam.",
+    "loadFailed": "Záznamy se nepodařilo načíst.",
+    "unavailable": "Záznamy nejsou dostupné pro: {{teams}}.",
+    "chooseTeamToContinue": "Vyberte tým, abyste viděli další stránky jeho záznamů."
   },
   "businesses": {
     "title": "Firmy",
@@ -314,7 +316,8 @@
     "detail": "Firma",
     "search": "Hledat firmy",
     "empty": "Nebyly nalezeny žádné firmy.",
-    "failed": "Firmy se nepodařilo načíst."
+    "failed": "Firmy se nepodařilo načíst.",
+    "noneYet": "Zatím žádné firmy. Firma je společnost, které prodáváte, potenciální nebo stávající klient. Přidejte ji, nebo přijde s importem."
   },
   "fields": {
     "title": "Pole",
@@ -773,6 +776,8 @@
       "current_turnover": "Vybraný obrat"
     },
     "invalidValues": "Zkontrolujte povinná pole a formát zadaných hodnot.",
-    "forRecord": "Pro {{name}}"
+    "forRecord": "Pro {{name}}",
+    "noLocations": "Zatím žádné pobočky. Pobočka je místo, které firma má: obchod, kancelář, provozovna. Přidejte ji ze stránky firmy.",
+    "noMatch": "Žádné záznamy neodpovídají."
   }
 }

@@ -164,7 +164,7 @@
     "accountMissing": "Tento poštovní účet pro vás není dostupný.",
     "chooseAccount": "Vybrat účet",
     "openSettings": "Otevřít nastavení schránky",
-    "noAccounts": "Nemáte k dispozici žádné připojené e-mailové účty.",
+    "noAccounts": "Žádná schránka pro vás není připojená. Připojte svou vlastní schránku, abyste ji tu četli a odpovídali sami za sebe. Kanály sdílené týmem jsou ve Schránce.",
     "loadAccountsError": "Připojené účty se nepodařilo načíst.",
     "aboutResults": "Přibližně {{count}} výsledků",
     "providerResults": "Výsledky poskytovatele",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Vzdálené obrázky jsou blokované, aby se odesílatel nedozvěděl, že jste zprávu otevřeli.",
     "loadImages": "Načíst obrázky",
     "checkMailboxSettings": "Zkontrolovat nastavení schránky",
-    "openMail": "Otevřít poštu"
+    "openMail": "Otevřít poštu",
+    "connectOwn": "Připojit schránku"
   },
   "compose": {
     "conversation": "Konverzace",

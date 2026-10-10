@@ -14,13 +14,13 @@
     "contactsAll": "Všechny",
     "mergeSuggestions": "Návrhy sloučení",
     "lifecycle": "Životní cyklus",
-    "crmRecords": "Záznamy CRM"
+    "crmRecords": "Záznamy"
   },
   "accounts": {
     "title": "Kanály",
     "loading": "Načítání kanálů…",
     "error": "Kanály se nepodařilo načíst.",
-    "empty": "Nejsou připojeny žádné sdílené kanály.",
+    "empty": "Zatím žádné kanály.",
     "chooseMailbox": "Vyberte schránku",
     "enrollConsequence": "Přidáním této schránky zpřístupníte historii sdílených zpráv členům týmu. Osobní pošta zůstane soukromá.",
     "enroll": "Přidat schránku",
@@ -140,7 +140,8 @@
       "title": "Odpojit {{label}}?",
       "body": "Nessie přestane pro {{label}} přijímat a odesílat zprávy. Konverzace, které už jsou v Doručených, zůstanou.",
       "error": "Kanál se nepodařilo odpojit. Zkuste to znovu."
-    }
+    },
+    "emptyHelp": "Kanál je adresa, na kterou zákazníci píší. Přidejte jeden a jeho zprávy přijdou do Schránky Klientů."
   },
   "sync": {
     "action": "Synchronizovat",
@@ -183,7 +184,11 @@
     "accountUnavailable": "Účet není dostupný",
     "selectConversation": "Vyberte konverzaci",
     "resize": "Změnit šířku seznamu konverzací",
-    "agentNeedsHelp": "{{agent}} žádá o pomoc"
+    "agentNeedsHelp": "{{agent}} žádá o pomoc",
+    "noChannels": "Zatím není připojený žádný kanál. Jakmile bude, zprávy od zákazníků přijdou sem.",
+    "noChannelsAction": "Přidat kanál",
+    "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
+    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady."
   },
   "reader": {
     "title": "Konverzace",
@@ -296,8 +301,7 @@
     "allTeams": "Všechny týmy",
     "teamLabel": "Tým",
     "chooseTeam": "Vyberte tým",
-    "lastUpdated": "Naposledy aktualizováno {{time}}",
-    "timeZone": "Časové pásmo · {{zone}} ({{offset}})",
+    "lastUpdated": "Aktualizováno {{time}}",
     "updatedLabel": "Naposledy aktualizováno",
     "refresh": "Obnovit",
     "refreshing": "Obnovuji…",
@@ -322,7 +326,6 @@
         "unassigned": "Nepřiřazené"
       },
       "empty": "Žádné otevřené konverzace",
-      "connect": "Připojit kanál",
       "viewAll": "Zobrazit vše",
       "waiting": "Čeká na odpověď od {{date}}",
       "customerWroteLast": "Naposledy psal zákazník",
@@ -529,5 +532,120 @@
     "within_other": "Odpovězte do {{count}} minut",
     "personOnly": "Odpovědět teď může jen člověk — agenti už ne.",
     "within": "Odpovězte do {{count}} minut"
+  },
+  "setup": {
+    "intro": {
+      "title": "Klienti",
+      "lead": "Každá konverzace se zákazníkem na jednom místě, odpovídá váš tým nebo vaši agenti.",
+      "inbox": {
+        "title": "Jedna schránka",
+        "body": "Zprávy z e-mailu, Facebooku, Instagramu, SMS a WhatsAppu přicházejí společně, každá s celou historií toho, kdo píše."
+      },
+      "agents": {
+        "title": "Agenti, kteří odpovídají",
+        "body": "Agent si přečte dokumenty a uložené odpovědi vašeho týmu a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám. U každého kanálu rozhodujete vy."
+      },
+      "records": {
+        "title": "S kým mluvíte",
+        "body": "Kontakty, firmy a to, kde v obchodním cyklu každý je, uložené v Nessie nebo ve vašem HubSpotu."
+      },
+      "trial": "Vyzkoušet Klienty měsíc zdarma",
+      "later": "Teď ne"
+    },
+    "guide": {
+      "lead": "Tři kroky a Klienti fungují.",
+      "channel": {
+        "title": "Připojte kanál",
+        "body": "Kanál je adresa, na kterou zákazníci píší: sdílená schránka, vaše facebooková stránka a instagramový účet, SMS číslo nebo WhatsApp číslo. Jeho zprávy přistávají ve Schránce.",
+        "add": "Přidat kanál",
+        "askAdmin": "Kanály přidává administrátor. Požádejte svého, aby jeden připojil.",
+        "mailboxFirst": "Pro e-mail nejdřív připojte sdílenou schránku v",
+        "companyConnections": "Firemní připojení"
+      },
+      "answer": {
+        "title": "Rozhodněte, kdo odpovídá",
+        "body": "Lidé z týmu odpovídají ze Schránky. Může pomoct i agent: přečte si vaše dokumenty a uložené odpovědi a pak pomáhá na požádání, připravuje návrhy ke schválení nebo odpovídá sám.",
+        "open": "Zvolit, kdo odpovídá na {{channel}}",
+        "docs": "Napsat, co mají agenti vědět",
+        "replies": "Uložené odpovědi",
+        "perChannel": "Tohle zvolíte u každého kanálu, jakmile je připojený."
+      },
+      "records": {
+        "title": "Veďte záznamy o zákaznících",
+        "body": "Nessie za vás vede kontakty, firmy a fáze obchodního cyklu. Už používáte HubSpot? Připojte místo toho ten.",
+        "useNessie": "Použít záznamy Nessie",
+        "useHubSpot": "Připojit HubSpot",
+        "saving": "Nastavuje se…",
+        "ready": "Záznamy: {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Záznamy o zákaznících",
+        "failed": "Záznamy se nepodařilo nastavit.",
+        "askAdmin": "Kde se záznamy vedou, volí vlastník nebo správce týmu."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "K čemu Klienti slouží",
+        "body": "Konverzace se zákazníky ze všech kanálů, lidé a firmy za nimi a agenti, kteří pomáhají odpovídat."
+      },
+      "who": {
+        "title": "Kdo co dělá",
+        "body": "Administrátoři připojují kanály a volí, kde se vedou záznamy. Kdokoli z týmu odpovídá, přiřazuje a uzavírá konverzace. Agent jedná v rámci role nastavené u každého kanálu."
+      },
+      "terms": {
+        "title": "Co znamenají slova",
+        "channel": {
+          "term": "Kanál",
+          "meaning": "adresa, na kterou zákazníci píší, připojená k Nessie."
+        },
+        "inbox": {
+          "term": "Schránka",
+          "meaning": "každá otevřená konverzace na vašich kanálech."
+        },
+        "mine": {
+          "term": "Moje",
+          "meaning": "konverzace přiřazené vám."
+        },
+        "unassigned": {
+          "term": "Nepřiřazené",
+          "meaning": "konverzace, které si ještě nikdo nevzal."
+        },
+        "contact": {
+          "term": "Kontakt",
+          "meaning": "člověk, který napsal na kanál, nebo někdo, koho jste přidali."
+        },
+        "records": {
+          "term": "Záznamy",
+          "meaning": "kontakty vedené ve vašem CRM, ať už napsali, nebo ne."
+        },
+        "business": {
+          "term": "Firma",
+          "meaning": "společnost, které prodáváte: potenciální nebo stávající klient."
+        },
+        "location": {
+          "term": "Pobočka",
+          "meaning": "místo, které firma má: obchod, kancelář, provozovna."
+        },
+        "lifecycle": {
+          "term": "Obchodní cyklus",
+          "meaning": "fáze, ve které kontakt je, od zájemce po klienta, tak jak ji pojmenovává vaše CRM."
+        },
+        "mergeSuggestions": {
+          "term": "Návrhy sloučení",
+          "meaning": "dva kontakty, které můžou být tatáž osoba."
+        },
+        "savedReplies": {
+          "term": "Uložené odpovědi",
+          "meaning": "krátké odpovědi, které tým používá opakovaně. V odpovědi napište / a vložíte ji."
+        },
+        "mailboxes": {
+          "term": "Schránky",
+          "meaning": "schránka připojená jako vy, kterou tu čtete a odpovídáte sami za sebe. Kanály sdílené týmem jsou ve Schránce."
+        }
+      }
+    }
   }
 }

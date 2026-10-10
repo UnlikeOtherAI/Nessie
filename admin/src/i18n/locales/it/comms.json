@@ -14,13 +14,13 @@
     "contactsAll": "Tutti",
     "mergeSuggestions": "Suggerimenti di unione",
     "lifecycle": "Ciclo di vita",
-    "crmRecords": "Record CRM"
+    "crmRecords": "Schede"
   },
   "accounts": {
     "title": "Canali",
     "loading": "Caricamento dei canali…",
     "error": "Impossibile caricare i canali.",
-    "empty": "Nessun canale condiviso collegato.",
+    "empty": "Ancora nessun canale.",
     "chooseMailbox": "Scegli una casella",
     "enrollConsequence": "Aggiungendo questa casella, la cronologia dei messaggi condivisi diventa visibile ai membri del team. La posta personale resta privata.",
     "enroll": "Aggiungi casella",
@@ -140,7 +140,8 @@
       "title": "Disconnettere {{label}}?",
       "body": "Nessie smette di ricevere e inviare messaggi per {{label}}. Le conversazioni già nella posta in arrivo restano.",
       "error": "Impossibile disconnettere il canale. Riprova."
-    }
+    },
+    "emptyHelp": "Un canale è un indirizzo a cui scrivono i clienti. Aggiungine uno e i suoi messaggi arriveranno nella Posta di Clienti."
   },
   "sync": {
     "action": "Sincronizza",
@@ -183,7 +184,11 @@
     "accountUnavailable": "Account non disponibile",
     "selectConversation": "Seleziona una conversazione",
     "resize": "Ridimensiona l’elenco delle conversazioni",
-    "agentNeedsHelp": "{{agent}} ha chiesto aiuto"
+    "agentNeedsHelp": "{{agent}} ha chiesto aiuto",
+    "noChannels": "Nessun canale è ancora collegato. Appena ce ne sarà uno, i messaggi dei clienti arriveranno qui.",
+    "noChannelsAction": "Aggiungi canale",
+    "noChannelsAskAdmin": "Chiedi a un amministratore di aggiungerne uno.",
+    "nothingWaiting": "Niente in attesa. I nuovi messaggi sui tuoi canali compariranno qui."
   },
   "reader": {
     "title": "Conversazione",
@@ -292,8 +297,7 @@
     "allTeams": "Tutti i team",
     "teamLabel": "Team",
     "chooseTeam": "Scegli un team",
-    "lastUpdated": "Ultimo aggiornamento {{time}}",
-    "timeZone": "Fuso orario · {{zone}} ({{offset}})",
+    "lastUpdated": "Aggiornato {{time}}",
     "updatedLabel": "Ultimo aggiornamento",
     "refresh": "Aggiorna",
     "refreshing": "Aggiornamento…",
@@ -318,7 +322,6 @@
         "unassigned": "Non assegnate"
       },
       "empty": "Nessuna conversazione aperta",
-      "connect": "Collega un canale",
       "viewAll": "Mostra tutto",
       "waiting": "In attesa di risposta dal {{date}}",
       "customerWroteLast": "Il cliente ha scritto per ultimo",
@@ -521,5 +524,120 @@
     "within_other": "Rispondi entro {{count}} minuti",
     "personOnly": "Ora può rispondere solo una persona, non gli agenti.",
     "within": "Rispondi entro {{count}} minuti"
+  },
+  "setup": {
+    "intro": {
+      "title": "Clienti",
+      "lead": "Ogni conversazione con i clienti in un unico posto, gestita dal tuo team o dai tuoi agenti.",
+      "inbox": {
+        "title": "Una sola casella",
+        "body": "I messaggi da email, Facebook, Instagram, SMS e WhatsApp arrivano insieme, ognuno con tutta la storia di chi scrive."
+      },
+      "agents": {
+        "title": "Agenti che rispondono",
+        "body": "Un agente legge i documenti e le risposte salvate del tuo team, poi aiuta su richiesta, prepara bozze da approvare o risponde da solo. Decidi tu per ogni canale."
+      },
+      "records": {
+        "title": "Con chi stai parlando",
+        "body": "Contatti, aziende e la fase in cui si trova ciascuno, conservati in Nessie o nel tuo HubSpot."
+      },
+      "trial": "Prova Clienti gratis per un mese",
+      "later": "Non ora"
+    },
+    "guide": {
+      "lead": "Tre passi e Clienti è operativo.",
+      "channel": {
+        "title": "Collega un canale",
+        "body": "Un canale è un indirizzo a cui scrivono i clienti: una casella condivisa, la tua pagina Facebook e il tuo account Instagram, un numero SMS o un numero WhatsApp. I suoi messaggi arrivano nella Posta.",
+        "add": "Aggiungi canale",
+        "askAdmin": "I canali li aggiunge un amministratore. Chiedi al tuo di collegarne uno.",
+        "mailboxFirst": "Per l’email, collega prima una casella condivisa in",
+        "companyConnections": "Connessioni aziendali"
+      },
+      "answer": {
+        "title": "Decidi chi risponde",
+        "body": "Le persone del team rispondono dalla Posta. Può aiutare anche un agente: legge i tuoi documenti e le risposte salvate, poi aiuta su richiesta, prepara bozze da approvare o risponde da solo.",
+        "open": "Scegli chi risponde su {{channel}}",
+        "docs": "Scrivi cosa devono sapere gli agenti",
+        "replies": "Risposte salvate",
+        "perChannel": "Lo scegli su ogni canale una volta collegato."
+      },
+      "records": {
+        "title": "Tieni le schede clienti",
+        "body": "Nessie tiene per te contatti, aziende e fasi del ciclo di vita. Usi già HubSpot? Collega quello, invece.",
+        "useNessie": "Usa le schede di Nessie",
+        "useHubSpot": "Collega HubSpot",
+        "saving": "Configurazione…",
+        "ready": "Schede: {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Schede clienti",
+        "failed": "Non è stato possibile configurare le schede.",
+        "askAdmin": "Dove tenere le schede lo sceglie il proprietario o un amministratore del team."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "A cosa serve Clienti",
+        "body": "Le conversazioni con i clienti da ogni canale, le persone e le aziende dietro di esse e gli agenti che aiutano a rispondere."
+      },
+      "who": {
+        "title": "Chi fa cosa",
+        "body": "Gli amministratori collegano i canali e scelgono dove tenere le schede. Chiunque nel team risponde, assegna e risolve le conversazioni. Un agente agisce entro il ruolo impostato su ogni canale."
+      },
+      "terms": {
+        "title": "Cosa significano le parole",
+        "channel": {
+          "term": "Canale",
+          "meaning": "un indirizzo a cui scrivono i clienti, collegato a Nessie."
+        },
+        "inbox": {
+          "term": "Posta",
+          "meaning": "ogni conversazione aperta sui tuoi canali."
+        },
+        "mine": {
+          "term": "Mie",
+          "meaning": "conversazioni assegnate a te."
+        },
+        "unassigned": {
+          "term": "Non assegnate",
+          "meaning": "conversazioni che nessuno ha ancora preso."
+        },
+        "contact": {
+          "term": "Contatto",
+          "meaning": "una persona che ha scritto a un canale, o qualcuno che hai aggiunto."
+        },
+        "records": {
+          "term": "Schede",
+          "meaning": "contatti tenuti nel tuo CRM, che abbiano scritto o no."
+        },
+        "business": {
+          "term": "Azienda",
+          "meaning": "una società a cui vendi: un potenziale cliente o un cliente."
+        },
+        "location": {
+          "term": "Sede",
+          "meaning": "un luogo di un’azienda: un negozio, un ufficio, uno stabilimento."
+        },
+        "lifecycle": {
+          "term": "Ciclo di vita",
+          "meaning": "la fase in cui si trova un contatto, da potenziale cliente a cliente, come la chiama il tuo CRM."
+        },
+        "mergeSuggestions": {
+          "term": "Suggerimenti di unione",
+          "meaning": "due contatti che potrebbero essere la stessa persona."
+        },
+        "savedReplies": {
+          "term": "Risposte salvate",
+          "meaning": "risposte brevi che il team riusa. Digita / in una risposta per inserirne una."
+        },
+        "mailboxes": {
+          "term": "Caselle",
+          "meaning": "una casella collegata a tuo nome, che leggi e a cui rispondi qui come te stesso. I canali condivisi dal team sono nella Posta."
+        }
+      }
+    }
   }
 }

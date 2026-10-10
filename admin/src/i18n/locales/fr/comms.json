@@ -14,13 +14,13 @@
     "contactsAll": "Tous",
     "mergeSuggestions": "Suggestions de fusion",
     "lifecycle": "Cycle de vie",
-    "crmRecords": "Fiches CRM"
+    "crmRecords": "Fiches"
   },
   "accounts": {
     "title": "Canaux",
     "loading": "Chargement des canaux…",
     "error": "Impossible de charger les canaux.",
-    "empty": "Aucun canal partagé connecté.",
+    "empty": "Pas encore de canal.",
     "chooseMailbox": "Choisir une boîte mail",
     "enrollConsequence": "L’ajout de cette boîte mail rend l’historique des messages partagés visible aux membres de l’équipe. Les courriels personnels restent privés.",
     "enroll": "Ajouter la boîte mail",
@@ -140,7 +140,8 @@
       "title": "Déconnecter {{label}} ?",
       "body": "Nessie cesse de recevoir et d’envoyer des messages pour {{label}}. Les conversations déjà présentes dans la boîte de réception sont conservées.",
       "error": "Impossible de déconnecter le canal. Réessayez."
-    }
+    },
+    "emptyHelp": "Un canal est une adresse à laquelle les clients écrivent. Ajoutez-en un et ses messages arriveront dans la boîte de réception de Clients."
   },
   "sync": {
     "action": "Synchroniser",
@@ -183,7 +184,11 @@
     "accountUnavailable": "Compte indisponible",
     "selectConversation": "Sélectionnez une conversation",
     "resize": "Redimensionner la liste des conversations",
-    "agentNeedsHelp": "{{agent}} demande de l’aide"
+    "agentNeedsHelp": "{{agent}} demande de l’aide",
+    "noChannels": "Aucun canal n’est encore connecté. Dès qu’il y en aura un, les messages des clients arriveront ici.",
+    "noChannelsAction": "Ajouter un canal",
+    "noChannelsAskAdmin": "Demandez à un administrateur d’en ajouter un.",
+    "nothingWaiting": "Rien n’attend. Les nouveaux messages de vos canaux apparaîtront ici."
   },
   "reader": {
     "title": "Conversation",
@@ -292,8 +297,7 @@
     "allTeams": "Toutes les équipes",
     "teamLabel": "Équipe",
     "chooseTeam": "Choisir une équipe",
-    "lastUpdated": "Dernière mise à jour {{time}}",
-    "timeZone": "Fuseau horaire · {{zone}} ({{offset}})",
+    "lastUpdated": "Mis à jour {{time}}",
     "updatedLabel": "Dernière mise à jour",
     "refresh": "Actualiser",
     "refreshing": "Actualisation…",
@@ -318,7 +322,6 @@
         "unassigned": "Non attribuées"
       },
       "empty": "Aucune conversation ouverte",
-      "connect": "Connecter un canal",
       "viewAll": "Tout afficher",
       "waiting": "En attente d'une réponse depuis le {{date}}",
       "customerWroteLast": "Le client a écrit en dernier",
@@ -521,5 +524,120 @@
     "within_other": "Répondre dans les {{count}} minutes",
     "personOnly": "Seule une personne peut répondre maintenant, pas les agents.",
     "within": "Répondre dans les {{count}} minutes"
+  },
+  "setup": {
+    "intro": {
+      "title": "Clients",
+      "lead": "Chaque conversation client au même endroit, traitée par votre équipe ou par vos agents.",
+      "inbox": {
+        "title": "Une seule boîte de réception",
+        "body": "Les messages venus de l’e-mail, de Facebook, d’Instagram, des SMS et de WhatsApp arrivent ensemble, chacun avec tout l’historique de la personne qui écrit."
+      },
+      "agents": {
+        "title": "Des agents qui répondent",
+        "body": "Un agent lit les documents et les réponses enregistrées de votre équipe, puis aide à la demande, prépare des brouillons à approuver ou répond seul. Vous décidez pour chaque canal."
+      },
+      "records": {
+        "title": "À qui vous parlez",
+        "body": "Contacts, entreprises et l’étape où chacun se trouve, conservés dans Nessie ou dans votre HubSpot."
+      },
+      "trial": "Essayer Clients gratuitement pendant un mois",
+      "later": "Pas maintenant"
+    },
+    "guide": {
+      "lead": "Trois étapes et Clients fonctionne.",
+      "channel": {
+        "title": "Connecter un canal",
+        "body": "Un canal est une adresse à laquelle les clients écrivent : une boîte partagée, votre page Facebook et votre compte Instagram, un numéro SMS ou un numéro WhatsApp. Ses messages arrivent dans la boîte de réception.",
+        "add": "Ajouter un canal",
+        "askAdmin": "Les canaux sont ajoutés par un administrateur. Demandez au vôtre d’en connecter un.",
+        "mailboxFirst": "Pour l’e-mail, connectez d’abord une boîte partagée dans",
+        "companyConnections": "Connexions de l’entreprise"
+      },
+      "answer": {
+        "title": "Décider qui répond",
+        "body": "Les membres de l’équipe répondent depuis la boîte de réception. Un agent peut aider aussi : il lit vos documents et vos réponses enregistrées, puis aide à la demande, prépare des brouillons à approuver ou répond seul.",
+        "open": "Choisir qui répond sur {{channel}}",
+        "docs": "Écrire ce que les agents doivent savoir",
+        "replies": "Réponses enregistrées",
+        "perChannel": "Vous le choisissez sur chaque canal une fois connecté."
+      },
+      "records": {
+        "title": "Tenir les fiches clients",
+        "body": "Nessie tient pour vous les contacts, les entreprises et les étapes du cycle de vie. Déjà sur HubSpot ? Connectez-le à la place.",
+        "useNessie": "Utiliser les fiches Nessie",
+        "useHubSpot": "Connecter HubSpot",
+        "saving": "Configuration…",
+        "ready": "Fiches : {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Fiches clients",
+        "failed": "Les fiches n’ont pas pu être configurées.",
+        "askAdmin": "Le propriétaire ou un administrateur de l’équipe choisit où les fiches sont tenues."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "À quoi sert Clients",
+        "body": "Les conversations clients de tous les canaux, les personnes et les entreprises derrière elles, et les agents qui aident à répondre."
+      },
+      "who": {
+        "title": "Qui fait quoi",
+        "body": "Les administrateurs connectent les canaux et choisissent où les fiches sont tenues. N’importe qui dans l’équipe répond, attribue et résout les conversations. Un agent agit dans le rôle défini sur chaque canal."
+      },
+      "terms": {
+        "title": "Ce que veulent dire les mots",
+        "channel": {
+          "term": "Canal",
+          "meaning": "une adresse à laquelle les clients écrivent, connectée à Nessie."
+        },
+        "inbox": {
+          "term": "Boîte de réception",
+          "meaning": "toutes les conversations ouvertes sur vos canaux."
+        },
+        "mine": {
+          "term": "À moi",
+          "meaning": "les conversations qui vous sont attribuées."
+        },
+        "unassigned": {
+          "term": "Non attribuées",
+          "meaning": "les conversations que personne n’a encore prises."
+        },
+        "contact": {
+          "term": "Contact",
+          "meaning": "une personne qui a écrit à un canal, ou quelqu’un que vous avez ajouté."
+        },
+        "records": {
+          "term": "Fiches",
+          "meaning": "les contacts tenus dans votre CRM, qu’ils aient écrit ou non."
+        },
+        "business": {
+          "term": "Entreprise",
+          "meaning": "une société à laquelle vous vendez : un prospect ou un client."
+        },
+        "location": {
+          "term": "Site",
+          "meaning": "un lieu d’une entreprise : une boutique, un bureau, un site."
+        },
+        "lifecycle": {
+          "term": "Cycle de vie",
+          "meaning": "l’étape où se trouve un contact, du prospect au client, telle que votre CRM la nomme."
+        },
+        "mergeSuggestions": {
+          "term": "Suggestions de fusion",
+          "meaning": "deux contacts qui pourraient être la même personne."
+        },
+        "savedReplies": {
+          "term": "Réponses enregistrées",
+          "meaning": "de courtes réponses que votre équipe réutilise. Tapez / dans une réponse pour en insérer une."
+        },
+        "mailboxes": {
+          "term": "Boîtes mail",
+          "meaning": "une boîte connectée en votre nom, lue et traitée ici en tant que vous. Les canaux partagés par l’équipe sont dans la boîte de réception."
+        }
+      }
+    }
   }
 }

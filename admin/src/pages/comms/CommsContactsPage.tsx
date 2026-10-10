@@ -53,6 +53,9 @@ export const CommsContactsPage = () => {
         ? 'records'
         : 'all'
   const teams = view === 'records' ? recordTeams : contactTeams
+  // Adding, importing and fields all write to a CRM: without one chosen for
+  // any visible team, the controls would open onto a refusal, so they wait.
+  const hasCrm = recordTeams.length > 0
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(() => Boolean(params.get('importId')))
   const writeImportId = (id: string | null) =>
@@ -157,10 +160,17 @@ export const CommsContactsPage = () => {
   ) : filtered ? (
     <EmptyState>{t('contacts.noMatch')}</EmptyState>
   ) : (
+    // No contact yet: the way to get one is a channel somebody writes to, or
+    // adding a person by hand once there is somewhere to keep them.
     <EmptyState
       action={
-        canAddChannel ? (
-          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/accounts">
+        hasCrm ? (
+          <button className="admin-button admin-button-primary admin-button-compact"
+            onClick={() => setCreating(true)} type="button">
+            {t('create.title')}
+          </button>
+        ) : canAddChannel ? (
+          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/dashboard">
             {t('contacts.connectChannel')}
           </Link>
         ) : undefined
@@ -214,7 +224,7 @@ export const CommsContactsPage = () => {
               <option value="name">{t('contacts.sort.name')}</option>
             </Select>
           ) : null}
-          {view !== 'suggestions' ? (
+          {view !== 'suggestions' && hasCrm ? (
             <>
               <button className="admin-button admin-button-secondary admin-button-compact"
                 onClick={() => setImporting(true)} type="button">
@@ -236,7 +246,7 @@ export const CommsContactsPage = () => {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         actions={
-          view !== 'suggestions'
+          view !== 'suggestions' && hasCrm
             ? [
                 {
                   id: 'add-client',

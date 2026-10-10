@@ -164,7 +164,7 @@
     "accountMissing": "Esta cuenta de correo no está disponible para ti.",
     "chooseAccount": "Elegir una cuenta",
     "openSettings": "Abrir ajustes del buzón",
-    "noAccounts": "No tienes cuentas de correo conectadas disponibles.",
+    "noAccounts": "No tienes ningún buzón conectado. Conecta tu propio buzón para leerlo y responder aquí en tu nombre. Los canales que comparte el equipo están en la Bandeja.",
     "loadAccountsError": "No se pudieron cargar las cuentas conectadas.",
     "aboutResults": "Aproximadamente {{count}} resultados",
     "providerResults": "Resultados del proveedor",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Las imágenes remotas están bloqueadas para que el remitente no sepa que has abierto el mensaje.",
     "loadImages": "Cargar imágenes",
     "checkMailboxSettings": "Comprobar la configuración del buzón",
-    "openMail": "Abrir correo"
+    "openMail": "Abrir correo",
+    "connectOwn": "Conectar un buzón"
   },
   "compose": {
     "conversation": "Conversación",

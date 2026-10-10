@@ -171,7 +171,7 @@
         "preferences": "Profil",
         "people": "Personen",
         "models": "KI-Modelle",
-        "clients": "Kundenwerkzeuge",
+        "clients": "Kunden",
         "advanced": "Erweitert",
         "appearance": "Erscheinungsbild"
       },
@@ -221,7 +221,7 @@
         "preferencesDescription": "Aktualisieren Sie Ihr Profil und Ihre Kommunikationseinstellungen.",
         "peopleTitle": "Personen und Organisation",
         "peopleDescription": "Verwalten Sie Personen und die Organisationsstruktur.",
-        "clientsTitle": "Kundentools",
+        "clientsTitle": "Kunden",
         "clientsDescription": "Verwalten Sie verbundene Kanäle, gespeicherte Antworten und Kundendatensätze.",
         "advancedTitle": "Erweiterte Werkzeuge",
         "advancedDescription": "Öffnen Sie administrative Konfiguration und Systembetrieb."

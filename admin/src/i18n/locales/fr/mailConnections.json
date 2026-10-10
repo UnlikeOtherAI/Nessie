@@ -164,7 +164,7 @@
     "accountMissing": "Ce compte de messagerie ne vous est pas accessible.",
     "chooseAccount": "Choisir un compte",
     "openSettings": "Ouvrir les paramètres de la boîte",
-    "noAccounts": "Aucun compte de messagerie connecté ne vous est accessible.",
+    "noAccounts": "Aucune boîte mail n’est connectée pour vous. Connectez votre propre boîte pour la lire et y répondre ici en tant que vous. Les canaux partagés par l’équipe sont dans la boîte de réception.",
     "loadAccountsError": "Impossible de charger les comptes connectés.",
     "aboutResults": "Environ {{count}} résultats",
     "providerResults": "Résultats du fournisseur",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Les images distantes sont bloquées pour empêcher l’expéditeur de savoir que vous avez ouvert ce message.",
     "loadImages": "Charger les images",
     "checkMailboxSettings": "Vérifier les paramètres de la boîte mail",
-    "openMail": "Ouvrir les e-mails"
+    "openMail": "Ouvrir les e-mails",
+    "connectOwn": "Connecter une boîte mail"
   },
   "compose": {
     "conversation": "Conversation",

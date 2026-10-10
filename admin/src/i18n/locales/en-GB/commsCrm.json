@@ -2,29 +2,29 @@
   "loading": "Loading customers…",
   "settings": {
     "back": "Back to Channels",
-    "title": "Customer CRM",
-    "subtitle": "Choose a CRM for the current team.",
+    "title": "Customer records",
+    "subtitle": "Where this team keeps its contacts and businesses.",
     "team": "Team",
-    "adminRequired": "A team owner or admin must select the CRM.",
-    "uoaRequired": "Finish linking this organisation and team before selecting DeepCRM.",
-    "deepCrm": "DeepCRM",
+    "adminRequired": "A team owner or admin chooses where records are kept.",
+    "uoaRequired": "Finish linking this organisation and team before choosing Nessie records.",
+    "deepCrm": "Nessie records",
     "hubSpot": "HubSpot",
-    "deepCrmDescription": "DeepCRM uses your UnlikeOtherAI sign-in, so there is nothing to connect. Saving sets up this team's DeepCRM, and everyone in the team opens it as themselves.",
+    "deepCrmDescription": "Kept in Nessie and ready now; there is nothing to connect. Everyone in the team reaches them with their own sign-in.",
     "objectType": "Customer object type",
     "objectTypeHelp": "The DeepCRM object your customers are stored as. The standard CRM template uses person.",
     "displayNameAttribute": "Display name attribute",
     "displayNameAttributeHelp": "The attribute that holds a customer's name. The standard template uses name.",
     "emailAttribute": "Email attribute (optional)",
     "emailAttributeHelp": "Leave empty unless your customer object has a single email attribute.",
-    "deepCrmConnected": "Connected. Everyone in this team reaches DeepCRM with their own UnlikeOtherAI sign-in.",
-    "hubSpotDescription": "Use a dedicated HubSpot portal and service token for this team's customers.",
+    "deepCrmConnected": "In use. Everyone in this team reaches the records with their own sign-in.",
+    "hubSpotDescription": "Keep using your HubSpot. Paste a service token for a portal dedicated to this team.",
     "serviceToken": "HubSpot service token",
     "dedicatedScope": "I confirm this token belongs to a dedicated portal for this team.",
-    "save": "Save CRM choice",
-    "saved": "CRM choice saved.",
-    "deepCrmReady": "DeepCRM is ready for this team.",
-    "saveFailed": "Could not save the CRM choice.",
-    "loadFailed": "Could not load CRM settings.",
+    "save": "Save",
+    "saved": "Saved.",
+    "deepCrmReady": "Nessie records are ready for this team.",
+    "saveFailed": "The choice could not be saved.",
+    "loadFailed": "Customer records settings could not be loaded.",
     "noTeams": "The current team is not available. Switch teams and try again.",
     "portalId": "HubSpot portal ID",
     "errors": {
@@ -46,7 +46,9 @@
     "phoneAttributeHelp": "The attribute that holds a customer's phone number. Without it, WhatsApp numbers are not matched to DeepCRM records.",
     "deepCrmReadyAgents": "Agents use it as the person they act for — choose which tools on each agent's Access tab.",
     "openAgents": "Open agents",
-    "hubSpotSync": "Configure HubSpot ↔ DeepCRM sync"
+    "hubSpotSync": "Configure HubSpot ↔ DeepCRM sync",
+    "advanced": "Record field names",
+    "advancedHelp": "Only for a DeepCRM set up with its own record types. The standard set-up needs no change here."
   },
   "detail": {
     "title": "Customer",
@@ -107,7 +109,7 @@
       "endpoint": "Reached through {{name}}",
       "unknownAccount": "an account you cannot see"
     },
-    "empty": "No contacts yet. Contacts appear when someone writes to a connected channel.",
+    "empty": "No contacts yet. A contact is anyone who writes to a connected channel, or someone you add.",
     "connectChannel": "Connect a channel",
     "noMatch": "No contacts match. Search matches channel names, addresses and numbers.",
     "loadFailed": "Could not load contacts.",
@@ -281,27 +283,27 @@
     "standingAny": "Only a manager of this contact's channels can merge contacts"
   },
   "create": {
-    "title": "Add client",
+    "title": "Add contact",
     "team": "Team",
     "chooseTeam": "Choose a team",
     "name": "Name",
     "email": "Email (optional)",
-    "submit": "Add client",
+    "submit": "Add contact",
     "pending": "Adding…",
     "cancel": "Cancel",
     "required": "Choose a team and enter a name.",
-    "failed": "Could not add this client. Check the CRM before trying again.",
+    "failed": "Could not add this contact. Check the records before trying again.",
     "loadFailed": "Could not load your CRM teams.",
-    "noCrm": "Set up a CRM for this team before adding clients.",
-    "configure": "Set up CRM",
-    "askAdmin": "Ask a team owner or administrator to set up the CRM."
+    "noCrm": "Customer records are not set up for this team yet.",
+    "configure": "Set up records",
+    "askAdmin": "Ask a team owner or admin to set up customer records."
   },
   "records": {
-    "title": "CRM records",
-    "empty": "No CRM records yet. Add a client to get started.",
-    "loadFailed": "Could not load CRM records.",
-    "unavailable": "CRM records are unavailable for: {{teams}}.",
-    "chooseTeamToContinue": "Choose a team to see further pages of its CRM records."
+    "title": "Records",
+    "empty": "No records yet. Add a contact, or import a list.",
+    "loadFailed": "Could not load the records.",
+    "unavailable": "Records are unavailable for: {{teams}}.",
+    "chooseTeamToContinue": "Choose a team to see further pages of its records."
   },
   "businesses": {
     "title": "Businesses",
@@ -310,7 +312,8 @@
     "detail": "Business",
     "search": "Search businesses",
     "empty": "No businesses found.",
-    "failed": "Businesses could not be loaded."
+    "failed": "Businesses could not be loaded.",
+    "noneYet": "No businesses yet. A business is a company you sell to, a prospect or a client. Add one, or they arrive with an import."
   },
   "fields": {
     "title": "Fields",
@@ -769,6 +772,8 @@
       "current_turnover": "Selected turnover"
     },
     "invalidValues": "Check the required fields and the format of the entered values.",
-    "forRecord": "For {{name}}"
+    "forRecord": "For {{name}}",
+    "noLocations": "No locations yet. A location is a place a business has: a shop, an office, a site. Add it from the business's page.",
+    "noMatch": "No records match."
   }
 }

@@ -164,7 +164,7 @@
     "accountMissing": "This mail account is not available to you.",
     "chooseAccount": "Choose an account",
     "openSettings": "Open mailbox settings",
-    "noAccounts": "No connected email accounts are available to you.",
+    "noAccounts": "No mailbox is connected for you. Connect your own mailbox to read and answer it here as yourself. Channels the team shares are in the Inbox.",
     "loadAccountsError": "Could not load connected accounts.",
     "aboutResults": "About {{count}} results",
     "providerResults": "Provider results",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Remote images are blocked so the sender cannot tell you opened this.",
     "loadImages": "Load images",
     "checkMailboxSettings": "Check mailbox settings",
-    "openMail": "Open mail"
+    "openMail": "Open mail",
+    "connectOwn": "Connect a mailbox"
   },
   "compose": {
     "conversation": "Conversation",

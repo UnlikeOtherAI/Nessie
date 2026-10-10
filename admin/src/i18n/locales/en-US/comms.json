@@ -14,13 +14,13 @@
     "contactsAll": "All",
     "mergeSuggestions": "Merge suggestions",
     "lifecycle": "Lifecycle",
-    "crmRecords": "CRM records"
+    "crmRecords": "Records"
   },
   "accounts": {
     "title": "Channels",
     "loading": "Loading channels…",
     "error": "Channels could not be loaded.",
-    "empty": "No shared channels are connected.",
+    "empty": "No channels yet.",
     "chooseMailbox": "Choose a mailbox",
     "enrollConsequence": "Adding this mailbox makes its shared message history visible to team members. Personal mail stays private.",
     "enroll": "Add mailbox",
@@ -140,7 +140,8 @@
       "title": "Disconnect {{label}}?",
       "body": "Nessie stops receiving and sending messages for {{label}}. Conversations already in the Inbox stay.",
       "error": "The channel couldn't be disconnected. Try again."
-    }
+    },
+    "emptyHelp": "A channel is an address customers write to. Add one and its messages arrive in the Clients Inbox."
   },
   "sync": {
     "action": "Sync",
@@ -183,7 +184,11 @@
     "accountUnavailable": "Account unavailable",
     "selectConversation": "Select a conversation",
     "resize": "Resize the conversation list",
-    "agentNeedsHelp": "{{agent}} asked for help"
+    "agentNeedsHelp": "{{agent}} asked for help",
+    "noChannels": "No channels are connected yet. Customer messages arrive here once one is.",
+    "noChannelsAction": "Add channel",
+    "noChannelsAskAdmin": "Ask an administrator to add one.",
+    "nothingWaiting": "Nothing is waiting. New messages on your channels show up here."
   },
   "reader": {
     "title": "Conversation",
@@ -292,8 +297,7 @@
     "allTeams": "All teams",
     "teamLabel": "Team",
     "chooseTeam": "Choose a team",
-    "lastUpdated": "Last updated {{time}}",
-    "timeZone": "Time zone · {{zone}} ({{offset}})",
+    "lastUpdated": "Updated {{time}}",
     "updatedLabel": "Last updated",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
@@ -318,7 +322,6 @@
         "unassigned": "Unassigned"
       },
       "empty": "No open conversations",
-      "connect": "Connect a channel",
       "viewAll": "View all",
       "waiting": "Waiting for a reply since {{date}}",
       "customerWroteLast": "Customer wrote last",
@@ -521,5 +524,120 @@
     "within_other": "Reply within {{count}} minutes",
     "personOnly": "Only a person can reply now — agents can't.",
     "within": "Reply within {{count}} minutes"
+  },
+  "setup": {
+    "intro": {
+      "title": "Clients",
+      "lead": "Every customer conversation in one place, answered by your team or your agents.",
+      "inbox": {
+        "title": "One inbox",
+        "body": "Email, Facebook, Instagram, SMS and WhatsApp messages arrive together, each with the whole history of the person writing."
+      },
+      "agents": {
+        "title": "Agents that answer",
+        "body": "An agent reads your team's documents and saved replies, then helps when asked, drafts for approval or replies on its own. You decide per channel."
+      },
+      "records": {
+        "title": "Who you are talking to",
+        "body": "Contacts, businesses and where each one is in your pipeline, kept in Nessie or in your HubSpot."
+      },
+      "trial": "Try Clients free for a month",
+      "later": "Not now"
+    },
+    "guide": {
+      "lead": "Three steps and Clients is working.",
+      "channel": {
+        "title": "Connect a channel",
+        "body": "A channel is an address customers write to: a shared mailbox, your Facebook Page and Instagram account, an SMS number or a WhatsApp number. Its messages land in the Inbox.",
+        "add": "Add channel",
+        "askAdmin": "An administrator adds channels. Ask yours to connect one.",
+        "mailboxFirst": "To use email, connect a shared mailbox first in",
+        "companyConnections": "Company connections"
+      },
+      "answer": {
+        "title": "Decide who answers",
+        "body": "People on the team answer from the Inbox. An agent can help too: it reads your documents and saved replies, then helps when asked, drafts for approval or replies on its own.",
+        "open": "Choose who answers {{channel}}",
+        "docs": "Write what agents should know",
+        "replies": "Saved replies",
+        "perChannel": "You choose this on each channel once it is connected."
+      },
+      "records": {
+        "title": "Keep customer records",
+        "body": "Nessie keeps contacts, businesses and lifecycle stages for you. Already on HubSpot? Connect it instead.",
+        "useNessie": "Use Nessie records",
+        "useHubSpot": "Connect HubSpot",
+        "saving": "Setting up…",
+        "ready": "Records: {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Customer records",
+        "failed": "Records could not be set up.",
+        "askAdmin": "A team owner or admin chooses where records are kept."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "What Clients is for",
+        "body": "Customer conversations from every channel, the people and businesses behind them, and the agents that help answer."
+      },
+      "who": {
+        "title": "Who does what",
+        "body": "Administrators connect channels and choose where records are kept. Anyone on the team answers, assigns and resolves conversations. An agent acts within the role set on each channel."
+      },
+      "terms": {
+        "title": "What the words mean",
+        "channel": {
+          "term": "Channel",
+          "meaning": "an address customers write to, connected to Nessie."
+        },
+        "inbox": {
+          "term": "Inbox",
+          "meaning": "every open conversation on your channels."
+        },
+        "mine": {
+          "term": "Mine",
+          "meaning": "conversations assigned to you."
+        },
+        "unassigned": {
+          "term": "Unassigned",
+          "meaning": "conversations nobody has taken yet."
+        },
+        "contact": {
+          "term": "Contact",
+          "meaning": "a person who wrote to a channel, or someone you added."
+        },
+        "records": {
+          "term": "Records",
+          "meaning": "contacts kept in your CRM, whether or not they have written in."
+        },
+        "business": {
+          "term": "Business",
+          "meaning": "a company you sell to: a prospect or a client."
+        },
+        "location": {
+          "term": "Location",
+          "meaning": "a place a business has: a shop, an office, a site."
+        },
+        "lifecycle": {
+          "term": "Lifecycle",
+          "meaning": "the stage a contact is at, from prospect to client, as your CRM names it."
+        },
+        "mergeSuggestions": {
+          "term": "Merge suggestions",
+          "meaning": "two contacts that may be the same person."
+        },
+        "savedReplies": {
+          "term": "Saved replies",
+          "meaning": "short answers your team reuses. Type / in a reply to insert one."
+        },
+        "mailboxes": {
+          "term": "Mailboxes",
+          "meaning": "a mailbox connected as you, read and answered here as yourself. Channels the team shares are in the Inbox."
+        }
+      }
+    }
   }
 }

@@ -120,7 +120,8 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       ) : null}
       <PageBody>
         <div className="grid gap-4">
-          {!fixed ? (
+          {/* One team is the whole directory: a select of one chooses nothing. */}
+          {!fixed && teams.length > 1 ? (
             <CrmTeamSelect allowAll onChange={(id) => update('team', id)} teams={teams} value={teamId} />
           ) : null}
           {objectIndex ? (
@@ -169,20 +170,35 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                         />
                       ))}
                     </RowList>
-                  ) : (
+                  ) : search.trim() ? (
+                    <EmptyState>{t('profiles.noMatch')}</EmptyState>
+                  ) : !authorityScope ? (
+                    // Nowhere to keep a record yet: the one doorway is where
+                    // records are kept, for whoever may choose it.
                     <EmptyState
                       action={
-                        authorityScope ? (
-                          <Link
-                            className="admin-button admin-button-secondary"
-                            to={crmProfilePath(authorityScope)}
-                          >
-                            {t('profiles.setup.title')}
+                        authorities.data?.teams.some((team) => team.canConfigure) ? (
+                          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+                            {t('create.configure')}
                           </Link>
                         ) : undefined
                       }
                     >
-                      {t('profiles.noRecords')}
+                      {t('create.noCrm')}
+                    </EmptyState>
+                  ) : (
+                    <EmptyState
+                      action={
+                        !objectIndex && (kind === 'businesses' || createScope) ? (
+                          <button className="admin-button admin-button-primary admin-button-compact"
+                            onClick={() => setCreating(true)} type="button">
+                            {t(kind === 'businesses' ? 'businesses.add' : 'profiles.createRecord')}
+                          </button>
+                        ) : undefined
+                      }
+                    >
+                      {t(kind === 'businesses' ? 'businesses.noneYet'
+                        : role === 'location' ? 'profiles.noLocations' : 'profiles.noRecords')}
                     </EmptyState>
                   )
                 }
