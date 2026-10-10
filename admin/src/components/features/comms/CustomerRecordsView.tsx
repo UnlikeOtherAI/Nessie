@@ -47,7 +47,9 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolba
           <EmptyState action={teams.length === 0 && canConfigure ? (
             <Link className="admin-button admin-button-secondary" to="/comms/crm-settings">{t('create.configure')}</Link>
           ) : undefined}
-          >{t(query.trim() ? 'contacts.noMatch' : teams.length === 0 ? 'create.noCrm' : 'records.empty')}</EmptyState>
+          >{query.trim() ? t('contacts.noMatch')
+            : teams.length === 0 ? `${t('create.noCrm')}${canConfigure ? '' : ` ${t('create.askAdmin')}`}`
+              : t('records.empty')}</EmptyState>
         )} loading={false} rows={rows} teams={teams.map((team) => ({
           id: team.externalTeamId ?? team.id, name: team.name,
         }))}

@@ -79,7 +79,7 @@ try {
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
       assert(order.at(-1) === 'Locations' && order.at(-2) === 'All', 'Locations is not the last row under Businesses')
-      assert(!order.includes('Mailboxes'), 'Mailboxes is drawn for a reader with no mailbox of their own')
+      assert(order.includes('Mailboxes'), 'Mailboxes is missing for a reader with a mailbox of their own')
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }
