@@ -327,7 +327,7 @@ const run = async () => {
     assert(await phone.page.getByRole('textbox', { name: 'Reply' }).inputValue() ===
       'Phone draft stays with this conversation.', 'Reply draft was lost after Back')
     await phone.page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
-    await phone.page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await phone.page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
     await shot(phone.page, 'saved-replies-phone-320')
     assert(!await phone.page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth),
       '320px Saved replies directory overflows horizontally')
