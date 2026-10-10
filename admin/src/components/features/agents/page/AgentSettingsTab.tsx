@@ -2,20 +2,21 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDeleteAgent } from '../../../../facades/agents/mutations'
-import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useCurrentOrganization } from '../../../../facades/organization/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
-import { PageBody, Section } from '../../../shared/PageBody'
+import { Switch } from '../../../primitives/Switch'
+import { Disclosure } from '../../../shared/Disclosure'
+import { PageBody } from '../../../shared/PageBody'
+import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentOwnershipState } from '../AgentOwnershipState'
-import { AgentSetupModeSwitch } from '../setup/AgentSetupModeSwitch'
-import { SimpleAgentSettings } from '../setup/SimpleAgentSettings'
+import { CapabilitySection } from '../setup/CapabilitySection'
 import {
   AgentModelFields,
   AgentNameRoleFields,
   AgentTodosSetting,
-  AgentVisibilityField,
 } from './AgentConfigFields'
 import { BuiltInAgentNote } from './BuiltInAgentNote'
 import type { AgentConfigForm } from './useAgentConfigForm'
@@ -95,77 +96,90 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
   )
 }
 
-/** Every setting, as the tab has always shown them. */
-const AdvancedSettings = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
-  const { t } = useTranslation('agentPage')
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const readOnly = builtIn || !canEdit
-  return (
-    <>
-      {builtIn ? <BuiltInAgentNote /> : null}
-      <Section title={t('settings.nameAndRole')}>
-        <AgentNameRoleFields form={form} readOnly={readOnly} />
-      </Section>
-      <Section title={t('settings.visibility')}>
-        <AgentVisibilityField form={form} readOnly />
-      </Section>
-      <Section title={t('settings.modelAndLimits')}>
-        <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
-        <ModelDoorways />
-      </Section>
-      {builtIn ? null : (
-        <Section title={t('settings.todos')}>
-          <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={readOnly} />
-        </Section>
-      )}
-      {builtIn ? null : (
-        <Section title={t('settings.ownership')}>
-          <AgentOwnershipState agent={agent} />
-        </Section>
-      )}
-      {canEdit && !builtIn ? (
-        <Section title={t('settings.deleteThisAgent')}>
-          <DeleteAgent agent={agent} />
-        </Section>
-      ) : null}
-    </>
-  )
-}
-
 /**
- * Settings: how the agent is set up — its name and role, its visibility
- * (chosen once), its model with the doorways to a plan or an administrator,
- * effort and run limits, voice, to-dos, who owns it, and deleting it. The
- * form fields save with Instructions through the page's one Save.
+ * Settings: how the agent is set up, in the groups New agent's Advanced uses —
+ * who it is, what runs it, who may use it — then who owns it and deleting it.
+ * The form fields save with Instructions through the page's one Save.
  *
- * Whoever may change an agent that is not built in chooses how much of that
- * is on screen: Simple is its name, how capable it is and whether it may use
- * the web; Advanced is all of it. Both are this one form, and the choice is
- * the person's own (docs/plans/2026-10-05-agent-setup-modes.md).
+ * Whoever may change the agent chooses a level, with the exact model, effort
+ * and limits folded under More options; a built-in agent, or one a person may
+ * only fund, shows those fields as they stand.
  */
 export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
-  const setupMode = useAgentSetupModeSetting()
+  const { t } = useTranslation('agentPage')
+  const { t: setupT } = useTranslation('agentSetup')
+  const { t: agentsT } = useTranslation('agents')
+  const isOrganizationAdmin = useIsOrganizationAdmin()
+  const [modelOptionsOpen, setModelOptionsOpen] = useState(false)
   const readOnly = builtIn || !canEdit
-  if (!readOnly) {
-    return (
-      <PageBody>
-        <AgentSetupModeSwitch onChange={setupMode.setMode} value={setupMode.mode} />
-        {setupMode.mode === 'simple' ? (
-          <SimpleAgentSettings
-            agent={agent}
-            form={form}
-            modelDoorways={<ModelDoorways />}
-            onOpenAdvanced={() => setupMode.setMode('advanced')}
-          />
-        ) : (
-          <AdvancedSettings agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} />
-        )}
-      </PageBody>
-    )
-  }
   return (
     <PageBody>
-      <AdvancedSettings agent={agent} builtIn={builtIn} canEdit={canEdit} form={form} />
+      <div className="agent-form-terse settings-content-stack">
+        {builtIn ? <BuiltInAgentNote /> : null}
+        <SettingsGroup title={setupT('advancedForm.identity')}>
+          <div className="settings-group-inset">
+            <AgentNameRoleFields form={form} readOnly={readOnly} sideBySide />
+          </div>
+        </SettingsGroup>
+
+        <SettingsGroup title={setupT('advancedForm.model')}>
+          <div className="settings-group-inset grid gap-4">
+            {readOnly ? (
+              <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
+            ) : (
+              <>
+                <CapabilitySection
+                  agentId={agent.id}
+                  form={form}
+                  onOpenAdvanced={() => setModelOptionsOpen(true)}
+                />
+                <Disclosure
+                  data-testid="agent-model-more"
+                  label={setupT('advancedForm.more')}
+                  onOpenChange={setModelOptionsOpen}
+                  open={modelOptionsOpen}
+                >
+                  <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
+                </Disclosure>
+              </>
+            )}
+            <ModelDoorways />
+          </div>
+        </SettingsGroup>
+
+        <SettingsGroup title={setupT('advancedForm.access')}>
+          <SettingsRow
+            description={agentsT('visibility.lockedHelp')}
+            layout="compact-action"
+            title={setupT('advancedForm.shared')}
+          >
+            <Switch
+              checked={form.state.visibility !== 'private'}
+              disabled
+              label={setupT('advancedForm.shared')}
+              onChange={() => undefined}
+            />
+          </SettingsRow>
+          {builtIn ? null : (
+            <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={readOnly} />
+          )}
+        </SettingsGroup>
+
+        {builtIn ? null : (
+          <SettingsGroup title={t('settings.ownership')}>
+            <div className="settings-group-inset">
+              <AgentOwnershipState agent={agent} />
+            </div>
+          </SettingsGroup>
+        )}
+        {canEdit && !builtIn ? (
+          <SettingsGroup title={t('settings.deleteThisAgent')}>
+            <SettingsRow layout="compact-action" title={t('settings.deleteBody', { name: agent.name })}>
+              <DeleteAgent agent={agent} />
+            </SettingsRow>
+          </SettingsGroup>
+        ) : null}
+      </div>
     </PageBody>
   )
 }

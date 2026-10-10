@@ -1,6 +1,7 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
 import { AgentContextStrategySchema } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
+import { SettingsRow } from '../../../shared/SettingsRows'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -183,23 +184,22 @@ export const AgentTodosSetting = ({
 }: FieldsProps & { canManageTodos: boolean }) => {
   const { t } = useTranslation('agentPage')
   return (
-  <div className="flex items-start justify-between gap-4">
-    <div className="min-w-0">
-      <p className="text-sm leading-6 text-[color:var(--tx2)]">
-        {t('config.todosHelp')}
-      </p>
-      {!canManageTodos && !readOnly ? (
-        <p className="mt-1 text-xs leading-5 text-[color:var(--tx3)]">
-          {t('config.todosOwnerOnly')}
-        </p>
-      ) : null}
-    </div>
-    <Switch
-      checked={form.state.todosEnabled}
-      disabled={!canManageTodos || readOnly}
-      label={t('config.enableTodos')}
-      onChange={form.actions.setTodosEnabled}
-    />
-  </div>
+    <SettingsRow
+      description={(
+        <>
+          {t('config.todosHelp')}
+          {!canManageTodos && !readOnly ? <span className="block">{t('config.todosOwnerOnly')}</span> : null}
+        </>
+      )}
+      layout="compact-action"
+      title={t('settings.todos')}
+    >
+      <Switch
+        checked={form.state.todosEnabled}
+        disabled={!canManageTodos || readOnly}
+        label={t('config.enableTodos')}
+        onChange={form.actions.setTodosEnabled}
+      />
+    </SettingsRow>
   )
 }

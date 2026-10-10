@@ -239,7 +239,7 @@ message.
 | Screen | Element | Goes to |
 |---|---|---|
 | New agent (`/admin/agents/new`) | header tabs **Create · Advanced** (`?mode=create\|configure`) | Create is the landing tab unless the person's preference is Advanced; pressing Create agent opens the new agent's conversation as its **Preview** |
-| An agent's page › Settings | **Setup: Simple \| Advanced** switch, first row, for whoever may edit a non-built-in agent | the same tab, redrawn |
+| An agent's page › Settings | the same groups as New agent's Advanced | — |
 | Advanced sidebar group | **Default model levels**, instance operator only | `/admin/advanced/model-levels` — home of the installation's ladder and estimates |
 | Admin › AI models, organisation scope | Simple model choices gains **Use the installation's defaults / Set this organisation's own** when the installation has a ladder | — |
 | Simple setup, no ladder anywhere | the ordinary model field, and for the operator a link to Default model levels (for an organisation admin, AI models) | — |
@@ -325,20 +325,31 @@ entry, in both modes).
 
 ### An agent's Settings tab
 
-The switch is offered when the viewer may edit and the agent is not built-in;
-everyone else gets today's tab unchanged. Advanced is today's tab, unchanged.
-Simple:
+Revised 2026-10-10: the tab has no Simple | Advanced switch. It is the groups
+New agent's Advanced uses, so an agent reads the same before and after it is
+created:
 
-1. **Name and role** — saved by the page's Save bar.
-2. **How capable should it be?** — the cards, bound to the form's model; saved
-   by the Save bar. The model doorways line stays under it.
-3. **Web access** — the switch saves at once through the Access tab's own
-   ordinary-policy writer (the generic agent `PUT` over the catalogue's
-   ordinary options, never a protected key), says "Saved" or the refusal, and
-   puts itself back on a refusal. Mixed (some of the three on) reads as on,
-   with "Some web tools are off — see Access".
-4. A closing line: instructions are on Instructions, tools on Access; effort,
-   run limits, voice, to-dos, ownership and deleting are in Advanced.
+1. **Identity** — Name and Short description, side by side from `md`.
+2. **Model** — the level cards, with the exact model, effort, working context,
+   run limits and voice under **More options**; for a built-in agent, or one a
+   person may only fund, those fields as they stand. The doorway line to
+   Connected accounts or AI models follows.
+3. **Access** — Shared with the team, a fixed switch (visibility is chosen at
+   creation), and To-dos.
+4. **Ownership**, then **Delete this agent**.
+
+Instructions is one group, **What it does**: the instructions, manner under
+**More options**, and the Checklists link row; the agent's documents follow.
+
+**Saving and leaving.** `AgentSaveBar` closes the page only while there is
+something to save or a refusal to read, with **Discard changes** beside Save.
+`AgentLeaveGuard` asks before a person leaves an agent with unsaved changes —
+New agent included — with **Stay** and a destructive **Discard changes**,
+which throws the changes away and leaves. Moving between the agent's own tabs
+never asks. This is the one sanctioned exception to navigation §15.
+
+The field once labelled Role is **Short description**: free text shown beside
+the agent's name; it steers nothing.
 
 ### Advanced › Default model levels
 
@@ -387,7 +398,7 @@ Verification cases 1–10 and photographs every screen.
 | Web question as tool policy | `setup/web-access.ts`, `WebAccessSwitch.tsx`, `useAgentWebAccess.ts` (existing agent; uses `ordinaryToolOptions` from `facades/designer/tool-catalog.ts`, shared with the Access tab) |
 | First-message draft | `page/NewAgentFlow.tsx` `describe`; `facades/designer/hooks.ts` `send(message, { quickSetup, availableModels })` |
 | New agent | `page/NewAgentFlow.tsx`, `setup/AgentDraftSummary.tsx`, `setup/AgentPreviewBanner.tsx`, `designer/AgentCreationModeTabs.tsx`, `facades/channels/dm-navigation.ts` |
-| Settings tab | `page/AgentSettingsTab.tsx`, `setup/SimpleAgentSettings.tsx`, `setup/AgentSetupModeSwitch.tsx` |
+| Settings tab | `page/AgentSettingsTab.tsx`, `page/AgentSaveBar.tsx`, `page/AgentLeaveGuard.tsx` |
 | Form | `page/useAgentConfigForm.ts`: `capabilityChoices`, `hasModelLadder`, `modelLadderSettled`, `referenceCredits`; the leading model prefers the ladder |
 | Preference | `facades/auth/hooks.ts` `useAgentSetupModeSetting` |
 | Installation | `pages/admin/ModelLevelsPage.tsx`, `features/model-tiers/InstallationModelLevels.tsx`, `installation-tiers-draft.ts`; `ModelTierLadder` `renderExtra`; the preview line `installation-model-levels-preview-<n>` |

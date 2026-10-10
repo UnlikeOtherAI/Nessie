@@ -13,6 +13,7 @@ import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Icon } from '../../../primitives/icons'
 import { Switch } from '../../../primitives/Switch'
 
 type TodoItemEditorProps = {
@@ -68,6 +69,9 @@ export const TodoItemEditor = ({
   templateModeLocked = false,
 }: TodoItemEditorProps) => {
   const { t } = useTranslation('agents')
+  // A limit is worth a line only once it is close.
+  const counter = (length: number, max: number) =>
+    length >= max * 0.8 ? t('todos.editor.counter', { length, max }) : undefined
   const [name, setName] = useState(initialName ?? template?.name ?? '')
   const [description, setDescription] = useState(initialDescription ?? template?.description ?? '')
   const [saveAsTemplate, setSaveAsTemplate] = useState(templateMode || Boolean(template))
@@ -130,10 +134,7 @@ export const TodoItemEditor = ({
           void save()
         }}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-[color:var(--tx2)]">
-            {t('todos.editor.stepCount', { count: steps.length, max: AGENT_TODO_MAX_STEPS })}
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex items-center gap-3">
             <span className="text-sm text-[color:var(--tx2)]">{t('todos.editor.saveAsTemplate')}</span>
             <Switch
@@ -162,7 +163,7 @@ export const TodoItemEditor = ({
         ) : null}
         <FormField
           error={formErrors.fieldErrors.name ?? formErrors.fieldErrors.title}
-          help={t('todos.editor.counter', { length: name.length, max: AGENT_TODO_TEMPLATE_NAME_MAX })}
+          help={counter(name.length, AGENT_TODO_TEMPLATE_NAME_MAX)}
           label={t(saveAsTemplate ? 'todos.editor.name' : 'todos.editor.todoTitle')}
           required
         >
@@ -177,7 +178,7 @@ export const TodoItemEditor = ({
         {saveAsTemplate ? (
           <FormField
             error={formErrors.fieldErrors.description}
-            help={t('todos.editor.counter', { length: description.length, max: AGENT_TODO_TEMPLATE_DESCRIPTION_MAX })}
+            help={counter(description.length, AGENT_TODO_TEMPLATE_DESCRIPTION_MAX)}
             label={t('todos.editor.description')}
           >
             <Textarea
@@ -192,10 +193,67 @@ export const TodoItemEditor = ({
           </FormField>
         ) : null}
         <div className="grid gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-              {t('todos.editor.orderedSteps')}
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="admin-section-heading">{t('todos.editor.orderedSteps')}</h3>
+            <span className="text-xs text-[color:var(--tx3)]">
+              {t('todos.editor.stepCount', { count: steps.length, max: AGENT_TODO_MAX_STEPS })}
+            </span>
+          </div>
+          {steps.map(({ id, step }, index) => (
+            <div
+              aria-label={t('todos.editor.step', { number: index + 1 })}
+              className="record-list-frame todo-step-editor"
+              key={id}
+              role="group"
+            >
+              <div className="todo-step-editor-head">
+                <span className="todo-step-editor-title">
+                  {t('todos.editor.step', { number: index + 1 })}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    aria-label={t('todos.editor.moveStepUp', { number: index + 1 })}
+                    className="todo-step-editor-action"
+                    disabled={saving || index === 0}
+                    onClick={() => moveStep(index, -1)}
+                    title={t('todos.editor.moveUp')}
+                    type="button"
+                  >
+                    <Icon name="arrowUp" size="sm" />
+                  </button>
+                  <button
+                    aria-label={t('todos.editor.moveStepDown', { number: index + 1 })}
+                    className="todo-step-editor-action"
+                    disabled={saving || index === steps.length - 1}
+                    onClick={() => moveStep(index, 1)}
+                    title={t('todos.editor.moveDown')}
+                    type="button"
+                  >
+                    <Icon name="arrowDown" size="sm" />
+                  </button>
+                  <button
+                    aria-label={`${t('todos.editor.remove')} — ${t('todos.editor.step', { number: index + 1 })}`}
+                    className="todo-step-editor-action todo-step-editor-remove"
+                    disabled={saving || steps.length === 1}
+                    onClick={() => setSteps((current) => current.filter((_, rowIndex) => rowIndex !== index))}
+                    title={t('todos.editor.remove')}
+                    type="button"
+                  >
+                    <Icon name="trash" size="sm" />
+                  </button>
+                </div>
+              </div>
+              <div className="grid gap-3 p-4">
+                <FormField help={counter(step.title.length, AGENT_TODO_STEP_TITLE_MAX)} label={t('todos.editor.title')} required>
+                  <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX} onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
+                </FormField>
+                <FormField help={counter(step.instructions.length, AGENT_TODO_STEP_INSTRUCTIONS_MAX)} label={t('todos.editor.instructions')} required>
+                  <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX} onChange={(event) => updateStep(index, 'instructions', event.target.value)} required rows={3} size="compact" value={step.instructions} />
+                </FormField>
+              </div>
             </div>
+          ))}
+          <div>
             <button
               className="admin-button admin-button-secondary"
               disabled={saving || steps.length >= AGENT_TODO_MAX_STEPS}
@@ -205,24 +263,6 @@ export const TodoItemEditor = ({
               {t('todos.editor.addStep')}
             </button>
           </div>
-          {steps.map(({ id, step }, index) => (
-          <fieldset className="grid gap-3 border-b border-[color:var(--sep)] pb-4 last:border-0" key={id}>
-              <legend className="px-1 text-xs font-semibold text-[color:var(--tx2)]">
-                {t('todos.editor.step', { number: index + 1 })}
-              </legend>
-              <div className="flex flex-wrap justify-end gap-2">
-                <button aria-label={t('todos.editor.moveStepUp', { number: index + 1 })} className="admin-button admin-button-secondary" disabled={saving || index === 0} onClick={() => moveStep(index, -1)} type="button">{t('todos.editor.moveUp')}</button>
-                <button aria-label={t('todos.editor.moveStepDown', { number: index + 1 })} className="admin-button admin-button-secondary" disabled={saving || index === steps.length - 1} onClick={() => moveStep(index, 1)} type="button">{t('todos.editor.moveDown')}</button>
-                <button className="admin-button admin-button-danger" disabled={saving || steps.length === 1} onClick={() => setSteps((current) => current.filter((_, rowIndex) => rowIndex !== index))} type="button">{t('todos.editor.remove')}</button>
-              </div>
-              <FormField help={t('todos.editor.counter', { length: step.title.length, max: AGENT_TODO_STEP_TITLE_MAX })} label={t('todos.editor.title')} required>
-                <Input disabled={saving} maxLength={AGENT_TODO_STEP_TITLE_MAX} onChange={(event) => updateStep(index, 'title', event.target.value)} required value={step.title} />
-              </FormField>
-              <FormField help={t('todos.editor.counter', { length: step.instructions.length, max: AGENT_TODO_STEP_INSTRUCTIONS_MAX })} label={t('todos.editor.instructions')} required>
-                <Textarea className="resize-y max-w-full" disabled={saving} maxLength={AGENT_TODO_STEP_INSTRUCTIONS_MAX} onChange={(event) => updateStep(index, 'instructions', event.target.value)} required rows={3} size="compact" value={step.instructions} />
-              </FormField>
-            </fieldset>
-          ))}
         </div>
         <FormError>{formErrors.formError}</FormError>
         <FormActions>
