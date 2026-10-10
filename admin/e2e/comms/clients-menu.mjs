@@ -36,7 +36,7 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      assert(headerStyle.length === 2 && headerStyle.every((header) => header.chevrons === 1
+      assert(headerStyle.length === 3 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
@@ -70,14 +70,16 @@ try {
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
       assert(new Set(colours).size === 2, 'Lead and Customer icons have the same colour')
-      const emptySuggestions = menu.getByRole('link', { name: 'Merge suggestions', exact: true })
-      assert(await emptySuggestions.locator('..').getAttribute('data-tone') === 'quiet',
-        'Empty suggestions are not greyed out')
-      assert(await emptySuggestions.getAttribute('href') === '/comms/customers?view=suggestions',
-        'Empty suggestions lose the doorway to dismissed history')
+      // At zero there is no Merge suggestions row: the menu lists news, not furniture
+      // (dashboard.md §3 As built, 2026-10-10). Locations hangs under Businesses, its own section.
+      assert(await menu.getByRole('link', { name: /Merge suggestions/ }).count() === 0,
+        'An empty suggestions feed still has a menu row')
+      const businesses = menu.getByRole('button', { name: 'Businesses', exact: true })
+      assert(await businesses.getAttribute('aria-expanded') === 'true', 'Businesses does not start open')
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
-      assert(order.indexOf('Merge suggestions') > order.indexOf('Locations'), 'Suggestions precede client records')
+      assert(order.at(-1) === 'Locations' && order.at(-2) === 'All', 'Locations is not the last row under Businesses')
+      assert(!order.includes('Mailboxes'), 'Mailboxes is drawn for a reader with no mailbox of their own')
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }
@@ -114,7 +116,7 @@ try {
       await contacts.waitFor()
       assert(await contacts.getAttribute('aria-expanded') === 'false', 'Reload reopened Contacts')
       await menu.getByRole('button', { name: 'Add contact', exact: true }).click()
-      const dialog = page.getByRole('dialog', { name: 'Add client', exact: true })
+      const dialog = page.getByRole('dialog', { name: 'Add contact', exact: true })
       await dialog.waitFor()
       await dialog.getByLabel(/^Name\s*\*?$/).waitFor()
       assert(await dialog.getByRole('combobox').count() === 0, 'Creation asks for a team already selected in the shell')

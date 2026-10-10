@@ -80,7 +80,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
     'Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
     'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-    'Client tools', 'Advanced',
+    'Clients', 'Advanced',
   ])
   assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['admin-homes'])
   const current = row(model, 'admin-homes', '/admin/agents')
@@ -188,7 +188,7 @@ test('a settings page stays current on the records opened from it', () => {
 
 test('Admin Clients keeps the former settings destinations accessible to members', () => {
   const model = admin({ viewer: member, pathname: '/comms/accounts/a1' })
-  assert.equal(row(model, 'admin-homes', '/comms/accounts').label, 'Client tools')
+  assert.equal(row(model, 'admin-homes', '/comms/accounts').label, 'Clients')
   assert.equal(row(model, 'admin-homes', '/comms/accounts').selection, 'current')
 })
 
