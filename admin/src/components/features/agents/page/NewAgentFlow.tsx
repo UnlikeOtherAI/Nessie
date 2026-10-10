@@ -78,9 +78,19 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
       : undefined)
   }
 
+  const startOver = () => {
+    assistant.clearConversation()
+    form.discardDraft()
+  }
+  const started = assistant.chat.messages.length > 0
+    || Boolean(form.state.name.trim() || form.state.systemPrompt.trim())
+
   const create = () => {
     void form.save().then((agent) => {
-      if (agent) onCreated(agent)
+      if (!agent) return
+      // The next New agent starts with no conversation, as it starts with no form.
+      assistant.clearConversation()
+      onCreated(agent)
     })
   }
 
@@ -139,7 +149,11 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
             thinking={assistant.chat.thinking}
           />
         </div>
-        <AgentDraftSummary form={form} onEdit={() => selectMode('configure')} />
+        <AgentDraftSummary
+          form={form}
+          onEdit={() => selectMode('configure')}
+          onStartOver={started ? startOver : undefined}
+        />
       </div>
       {/* The fields carry the fixed ids the Agent Designer writes to, so they
           are mounted only while they are the mode on screen. */}
@@ -226,6 +240,17 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                   </Disclosure>
                 </div>
               </SettingsGroup>
+              {started ? (
+                <div>
+                  <button
+                    className="admin-button admin-button-secondary admin-button-compact"
+                    onClick={startOver}
+                    type="button"
+                  >
+                    {setupT('draft.startOver')}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </PageBody>
         </div>

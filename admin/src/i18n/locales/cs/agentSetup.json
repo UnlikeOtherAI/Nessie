@@ -117,6 +117,7 @@
     "previewNoPrice": "Pro tento model není zveřejněna žádná cena, proto lidé žádný odhad neuvidí."
   },
   "draft": {
+    "startOver": "Začít znovu",
     "title": "Návrh",
     "empty": "Popište agenta a jeho návrh se vyplní tady.",
     "edit": "Upravit podrobnosti",

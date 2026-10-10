@@ -119,7 +119,7 @@
     "name": "Nombre",
     "namePlaceholder": "p. ej., Revisor de código",
     "role": "Rol",
-    "rolePlaceholder": "p. ej., asistente, revisor, analista",
+    "rolePlaceholder": "Se muestra junto al nombre, p. ej. Revisor de código",
     "todosHelp": "Entregue a este agente listas de verificación reutilizables con las que pueda trabajar. Sus pasos son visibles para todos los que pueden ver al agente, así que mantén los secretos fuera de ellos.",
     "todosOwnerOnly": "Solo el propietario o administrador de una organización puede activar o desactivar las tareas pendientes.",
     "contextStrategy": "Contexto de trabajo",

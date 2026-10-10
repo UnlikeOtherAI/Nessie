@@ -8877,3 +8877,11 @@ select.admin-input:disabled {
   gap: 8px;
   margin-left: auto;
 }
+
+/* Inside a settings group the tool sections are that frame's own rows, not
+   frames of their own. */
+.settings-group-rows .tool-picker-group {
+  border: 0;
+  border-top: 1px solid var(--sep);
+  border-radius: 0;
+}

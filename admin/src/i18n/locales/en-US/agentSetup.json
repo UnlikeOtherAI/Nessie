@@ -113,6 +113,7 @@
     "previewNoPrice": "No price is published for this model, so people see no estimate."
   },
   "draft": {
+    "startOver": "Start over",
     "title": "Draft",
     "empty": "Describe the agent and its draft fills in here.",
     "edit": "Edit details",

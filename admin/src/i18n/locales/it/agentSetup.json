@@ -113,6 +113,7 @@
     "previewNoPrice": "Per questo modello non è pubblicato alcun prezzo, quindi le persone non vedono alcuna stima."
   },
   "draft": {
+    "startOver": "Ricomincia",
     "title": "Bozza",
     "empty": "Descrivi l’agente e la sua bozza si compila qui.",
     "edit": "Modifica dettagli",

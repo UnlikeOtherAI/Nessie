@@ -99,8 +99,17 @@ export const useAgentDesignAssistant = ({
     )
   }, [agentId, chat.messages, continueInChat, form.state, navigate, pushToast])
 
+  const { stop } = chat
+  const { clear: clearChatDraft } = draft
+  /** Ends the page's conversation and forgets it, stored copy included. */
+  const clearConversation = useCallback(() => {
+    stop()
+    clearChatDraft()
+  }, [clearChatDraft, stop])
+
   return {
     chat,
+    clearConversation,
     continuingInChat: continueInChat.isPending,
     onContinueInChat: handleContinueInChat,
   }

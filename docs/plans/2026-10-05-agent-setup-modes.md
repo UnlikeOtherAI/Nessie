@@ -280,6 +280,11 @@ Create agent is the header's primary action in both modes. While
 `form.blocker` holds, the button is disabled and carries the reason as its
 title; no strip appears above the form. A failed save is a danger notice.
 
+**Start over.** The draft and the conversation are kept across visits
+(navigation §15: nothing asks "discard changes?"), so throwing them away is an
+explicit act: **Start over**, in the draft panel and at the foot of Advanced,
+shown once something has been typed or said. Creating the agent clears both.
+
 **Preview.** On create, `useAgentPreviewDoorway` opens the agent's one-to-one
 conversation with router state `agentPreview`, and `AgentPreviewBanner` — in
 `ChannelConversationSurface`, above the call banner — marks that visit: an
