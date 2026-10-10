@@ -11,7 +11,7 @@ import { TabBar } from '../../primitives/TabBar'
 import { EmptyState } from '../../shared/EmptyState'
 import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
-import { Row } from '../../shared/RowList'
+import { Row, RowList } from '../../shared/RowList'
 import {
   useMemberInvitations,
   useMemberRoster,
@@ -224,11 +224,12 @@ export const MembersRosterPanel = ({
               invitationsRows.length === 0 ? (
                 <EmptyState title={t('members.noPendingInvitations')}>{t('members.pendingHelp')}</EmptyState>
               ) : (
-                <ul aria-label={t('members.pendingInvitations')} className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
+                <RowList label={t('members.pendingInvitations')}>
                   {invitationsRows.map((invite) => {
                     const name = memberDisplayName(invite.name, invite.email) ?? t('members.invitation')
                     return (
                       <Row
+                        className="px-5 py-3"
                         ariaLabel={t('members.openInvitation', { name: invite.name ?? invite.email ?? t('members.member') })}
                         key={invite.inviteId}
                         onClick={() => setSelectedInvitation(invite)}
@@ -238,7 +239,7 @@ export const MembersRosterPanel = ({
                       />
                     )
                   })}
-                </ul>
+                </RowList>
               )
             ) : (
               members.length === 0 ? (
@@ -246,13 +247,13 @@ export const MembersRosterPanel = ({
                   {tab === 'active' ? t('members.inviteFirst') : t('members.deactivatedHelp')}
                 </EmptyState>
               ) : (
-                <ul aria-label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}
-                  className="divide-y divide-[color:var(--sep)] border-y border-[color:var(--sep)]">
+                <RowList label={t(tab === 'active' ? 'members.activeMembers' : 'members.deactivatedMembers')}>
                   {members.map((member) => {
                     const name = memberDisplayName(member.displayName, member.email) ?? t('members.unnamed')
                     return (
                       <Row
                         ariaLabel={t('members.openMember', { name })}
+                        className="px-5 py-3"
                         key={member.uoaSub}
                         leading={(
                           <UserAvatar
@@ -273,7 +274,7 @@ export const MembersRosterPanel = ({
                       />
                     )
                   })}
-                </ul>
+                </RowList>
               )
             )}
           </QueryState>

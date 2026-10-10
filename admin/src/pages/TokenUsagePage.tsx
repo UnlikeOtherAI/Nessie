@@ -11,6 +11,7 @@ import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
+import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
 import {
@@ -115,19 +116,23 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
           )}
           {view === 'usage' ? (
             <>
+              {/* The prototype's order: balance, then the plan and what is
+                  subscribed, then where the credits went, then the paperwork. */}
               <UoaBillingCreditsPanel
+                afterBalance={(
+                  <>
+                    {canReadStatement && <UoaBillingPlanSummary />}
+                    <UoaBillingRecurringAddonsPanel />
+                  </>
+                )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
-              {canReadStatement && <UoaBillingPlanSummary />}
               {canReadStatement && (
-                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
-                  to="/admin/billing/cycles">{t('cycles.view')}</Link>
+                <SettingsGroup title={t('invoices.title')}>
+                  <SettingsLinkRow title={t('cycles.view')} to="/admin/billing/cycles" />
+                  <SettingsLinkRow title={t('invoices.view')} to="/admin/billing/invoices" />
+                </SettingsGroup>
               )}
-              {canReadStatement && (
-                <Link className="w-fit text-sm font-semibold text-[color:var(--lnk)] hover:underline"
-                  to="/admin/billing/invoices">{t('invoices.view')}</Link>
-              )}
-              <UoaBillingRecurringAddonsPanel />
             </>
           ) : (
             canReadStatement && <UoaBillingStatementPanel />

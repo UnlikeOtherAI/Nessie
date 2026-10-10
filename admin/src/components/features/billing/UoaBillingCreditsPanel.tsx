@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import type {
@@ -9,10 +9,13 @@ import type {
 
 import { useUoaBillingCredits, useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
 import { SectionLabel } from '../../primitives/SectionLabel'
+import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { Notice } from '../../primitives/Notice'
 import { QueryState } from '../../shared/QueryState'
-import { Row } from '../../shared/RowList'
+import { EmptyState } from '../../shared/EmptyState'
+import { Section } from '../../shared/PageBody'
+import { Row, RowList } from '../../shared/RowList'
 import { UoaBillingAutoTopUpDialog } from './UoaBillingAutoTopUpDialog'
 import { UoaBillingBuyCreditsDialog } from './UoaBillingBuyCreditsDialog'
 
@@ -21,13 +24,6 @@ const isManagerCredits = (
 ): credits is BillingCreditsManagerV1 =>
   credits.viewer.role === 'billing_manager'
 
-// A flat divider-only list — deliberately not `RowList`, which draws its own
-// bordered box outside a Card. The prototype has no boxes here, only thin
-// row dividers.
-const FlatList = ({ children }: { children: React.ReactNode }) => (
-  <ul className="divide-y divide-[color:var(--sep)]">{children}</ul>
-)
-
 const ManagerServiceBreakdown = ({
   credits,
 }: {
@@ -35,12 +31,11 @@ const ManagerServiceBreakdown = ({
 }) => {
   const { t } = useTranslation('billing')
   return (
-  <div>
-    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
+  <Section title={t('credits.usedByService')}>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
+      <EmptyState>{t('credits.noneUsed')}</EmptyState>
     ) : (
-      <FlatList>
+      <RowList>
         {credits.credit_summary.consumed_breakdown.map((item) => (
           <Row
             key={item.service.id}
@@ -62,9 +57,9 @@ const ManagerServiceBreakdown = ({
             )}
           </Row>
         ))}
-      </FlatList>
+      </RowList>
     )}
-  </div>
+  </Section>
   )
 }
 
@@ -75,12 +70,11 @@ const MemberServiceBreakdown = ({
 }) => {
   const { t } = useTranslation('billing')
   return (
-  <div>
-    <SectionLabel as="h2" size="sm">{t('credits.usedByService')}</SectionLabel>
+  <Section title={t('credits.usedByService')}>
     {credits.credit_summary.consumed_breakdown.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noneUsed')}</p>
+      <EmptyState>{t('credits.noneUsed')}</EmptyState>
     ) : (
-      <FlatList>
+      <RowList>
         {credits.credit_summary.consumed_breakdown.map((item) => (
           <Row
             key={item.service.id}
@@ -93,9 +87,9 @@ const MemberServiceBreakdown = ({
             trailing={<span className="text-[color:var(--tx)]">{item.credits_consumed.display}</span>}
           />
         ))}
-      </FlatList>
+      </RowList>
     )}
-  </div>
+  </Section>
   )
 }
 
@@ -107,12 +101,11 @@ const ServiceBreakdown = ({ credits }: { credits: BillingCreditsV1 }) =>
 const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
   const { t, i18n } = useTranslation('billing')
   return (
-  <div>
-    <SectionLabel as="h2" size="sm">{t('credits.recentActivity')}</SectionLabel>
+  <Section title={t('credits.recentActivity')}>
     {credits.recent_entries.length === 0 ? (
-      <p className="mt-3 text-sm text-[color:var(--tx2)]">{t('credits.noRecentActivity')}</p>
+      <EmptyState>{t('credits.noRecentActivity')}</EmptyState>
     ) : (
-      <FlatList>
+      <RowList>
         {credits.recent_entries.map((entry) => (
           <Row
             key={entry.id}
@@ -130,9 +123,9 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
             }
           />
         ))}
-      </FlatList>
+      </RowList>
     )}
-  </div>
+  </Section>
   )
 }
 
@@ -146,9 +139,9 @@ const AutoTopUpRow = ({
   const { t } = useTranslation('billing')
   if (!isManagerCredits(credits)) {
     return (
-      <div className="mt-5 border-y border-[color:var(--sep)] py-4">
-        <div className="font-medium text-[color:var(--tx)]">{t('credits.autoTopUp')}</div>
-        <div className="mt-0.5 text-sm text-[color:var(--tx2)]">
+      <div className="record-list-frame mt-6 px-5 py-3.5">
+        <div className="text-sm font-medium text-[color:var(--tx)]">{t('credits.autoTopUp')}</div>
+        <div className="mt-0.5 text-[13px] text-[color:var(--tx3)]">
           {t(`paymentMethod.${credits.automatic_top_up.payment_method.status}`)}
         </div>
         <p className="mt-1 text-xs text-[color:var(--tx2)]">
@@ -160,17 +153,18 @@ const AutoTopUpRow = ({
 
   const automatic = credits.automatic_top_up
   return (
-    <button
-      className="mt-5 flex w-full items-center justify-between gap-4 border-y border-[color:var(--sep)] py-4 text-left"
-      onClick={onOpen}
-      type="button"
-    >
-      <div className="min-w-0">
-        <div className="font-medium text-[color:var(--tx)]">{automatic.display_status}</div>
-        <div className="mt-0.5 text-sm text-[color:var(--tx2)]">{automatic.description}</div>
-      </div>
-      <span className="flex-none text-[color:var(--tx3)]">›</span>
-    </button>
+    // The row that opens the top-up settings, framed and chevroned like every
+    // other row that leads somewhere.
+    <div className="record-list-frame mt-6">
+      <button className="settings-row settings-row-compact-action settings-row-link w-full text-left"
+        onClick={onOpen} type="button">
+        <span className="settings-row-copy">
+          <span className="settings-row-title block">{t('credits.autoTopUp')} · {automatic.display_status}</span>
+          <span className="settings-row-description block">{automatic.description}</span>
+        </span>
+        <span aria-hidden="true" className="settings-row-control"><Icon name="chevronRight" size="sm" /></span>
+      </button>
+    </div>
   )
 }
 
@@ -209,8 +203,11 @@ const BalanceActions = ({
 }
 
 export const UoaBillingCreditsPanel = ({
+  afterBalance,
   onViewStatement,
 }: {
+  /** What the page shows between the balance and the usage: the plan and its add-ons. */
+  afterBalance?: ReactNode
   /** Omitted when the viewer's capability grant has no readable statement. */
   onViewStatement?: () => void
 } = {}) => {
@@ -231,8 +228,8 @@ export const UoaBillingCreditsPanel = ({
         {() => data && (
           <div className="grid min-w-0 grid-cols-1 gap-8">
             <div>
-              <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-                <SectionLabel as="h2" size="sm">{t('credits.balance')}</SectionLabel>
+              <div className="mb-3 flex flex-wrap items-center gap-2.5">
+                <SectionLabel as="h2" className="admin-section-heading" size="sm">{t('credits.balance')}</SectionLabel>
                 <Pill size="sm" tone="outline">
                   {data.viewer.role === 'billing_manager'
                     ? t('credits.fullTeamDetail')
@@ -247,18 +244,15 @@ export const UoaBillingCreditsPanel = ({
                   >
                     {data.credit_balance.display}
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[color:var(--tx)]">
-                    {data.credit_balance.label}
-                  </div>
-                  <p className="mt-1 max-w-2xl text-[color:var(--tx2)]">
-                    {data.credit_balance.description}
+                  <p className="mt-1 max-w-2xl text-sm text-[color:var(--tx2)]">
+                    {data.credit_balance.label} · {data.credit_balance.description}
                   </p>
                   {data.billing_status && (
-                    <p className="mt-2 max-w-2xl text-sm text-[color:var(--tx2)]" data-testid="billing-reconciliation-status">
+                    <p className="mt-2 max-w-2xl text-[13px] text-[color:var(--tx3)]" data-testid="billing-reconciliation-status">
                       {data.billing_status.message}
                     </p>
                   )}
-                  <p className="mt-2 text-sm text-[color:var(--tx3)]">
+                  <p className="mt-2 text-sm font-medium text-[color:var(--tx)]">
                     {t('credits.summary', {
                       added: data.credit_summary.credits_added.display,
                       used: data.credit_summary.credits_consumed.display,
@@ -316,6 +310,7 @@ export const UoaBillingCreditsPanel = ({
               </p>
             </div>
 
+            {afterBalance}
             <ServiceBreakdown credits={data} />
             <RecentActivity credits={data} />
 

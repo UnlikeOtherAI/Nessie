@@ -43,23 +43,23 @@ export const UoaBillingRecurringAddonsPanel = () => {
 
   return (
     <section data-testid="uoa-billing-recurring-addons">
-      <h3 className="mb-1 text-sm font-medium text-[color:var(--tx3)]">
+      <h2 className="admin-section-heading mb-3">
         {t('addons.title')}
-      </h3>
-      <ul className="divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
+      </h2>
+      <ul className="record-list-frame divide-y divide-[color:var(--sep)]" aria-label={t('addons.title')}>
         {capability.isError ? (
-          <li className="py-3 text-sm text-[color:var(--tx3)]">
+          <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">
             {t('addons.capabilityUnavailable')}{' '}
             <button className="underline" onClick={() => void capability.refetch()} type="button">
               {t('addons.retry')}
             </button>
           </li>
         ) : addons.isLoading ? (
-          <li className="py-3 text-sm text-[color:var(--tx3)]">
+          <li className="px-5 py-4 text-sm text-[color:var(--tx3)]">
             {t('addons.loading')}
           </li>
         ) : addons.isError ? (
-          <li className="py-3 text-sm text-[color:var(--danger-text)]">
+          <li className="px-5 py-4 text-sm text-[color:var(--danger-text)]">
             {t('addons.unavailable')}{' '}
             <button className="underline" onClick={() => void addons.refetch()} type="button">
               {t('addons.retry')}
