@@ -33,6 +33,9 @@ export const INBOX_EXPANSION_ID = groupExpansionId('inbox')
 
 /** Contacts' section id, likewise. */
 export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
+
+/** Businesses' section id, likewise. */
+export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
 
 export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
@@ -276,31 +279,27 @@ export const buildClientsMenuModel = ({
       id: 'contacts',
       items: { items: underContacts, status: 'ready' },
     },
+    // Businesses mirrors Contacts: its own header, every business, and the
+    // places they have. A location is a business's, so its list hangs here.
     {
+      header: { label: t.comms('navigation.businesses') },
       id: 'businesses',
       items: {
         items: [
-          {
-            ...page(
-              'businesses',
-              t.comms('navigation.businesses'),
-              'organisation',
-              '/comms/businesses',
-              section === 'businesses' && pathname !== '/comms/locations',
-            ),
-            // A location is a business's place, so its list hangs under Businesses.
-            children: {
-              items: [page(
-                'locations',
-                t.comms('navigation.locations'),
-                'organisation',
-                '/comms/locations',
-                pathname === '/comms/locations',
-              )],
-              status: 'ready',
-            },
-            expansion: { mode: 'open' },
-          },
+          page(
+            'businesses',
+            t.comms('navigation.businessesAll'),
+            'organisation',
+            '/comms/businesses',
+            section === 'businesses' && pathname !== '/comms/locations',
+          ),
+          page(
+            'locations',
+            t.comms('navigation.locations'),
+            'organisation',
+            '/comms/locations',
+            pathname === '/comms/locations',
+          ),
         ],
         status: 'ready',
       },

@@ -78,7 +78,7 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))
   }
-  for (const id of ['inbox', 'contacts']) {
+  for (const id of ['inbox', 'contacts', 'businesses']) {
     assert.ok(group(model, id).header)
     assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
@@ -269,17 +269,12 @@ test('the visible Contacts list alone is selected; its section header never navi
   assert.deepEqual(at('/comms/inbox', '?view=all'), [])
 })
 
-test('Locations hangs under Businesses, and only the open list is current', () => {
+test('Businesses is a section like Contacts: every business, then their locations', () => {
   const at = (pathname: string) => {
-    const held = items(build({ pathname, search: '' }), 'businesses')
-    const business = held[0]
-    assert.ok(business?.kind === 'row' && business.children && !isSidebarBranch(business.children)
-      && business.children.status === 'ready')
-    assert.equal(business.expansion?.mode, 'open')
-    const location = business.children.items[0]
-    assert.ok(location?.kind === 'row')
-    return [[business.to, business.selection], [location.to, location.selection]]
+    const model = build({ pathname, search: '' })
+    assert.equal(group(model, 'businesses').header?.label, 'Businesses')
+    return rows(model, 'businesses').map((row) => [row.label, row.to, row.selection])
   }
-  assert.deepEqual(at('/comms/businesses'), [['/comms/businesses', 'current'], ['/comms/locations', undefined]])
-  assert.deepEqual(at('/comms/locations'), [['/comms/businesses', undefined], ['/comms/locations', 'current']])
+  assert.deepEqual(at('/comms/businesses'), [['All', '/comms/businesses', 'current'], ['Locations', '/comms/locations', undefined]])
+  assert.deepEqual(at('/comms/locations'), [['All', '/comms/businesses', undefined], ['Locations', '/comms/locations', 'current']])
 })
