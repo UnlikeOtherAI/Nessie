@@ -183,7 +183,9 @@ const run = async () => {
     await shot(page, 'crm-settings-desktop')
     // Choosing DeepCRM used to post empty mapping keys, and every refusal
     // surfaced only as the generic "Something went wrong" toast.
-    await page.getByRole('radio', { name: 'DeepCRM' }).check()
+    await page.getByRole('radio', { name: 'Nessie records' }).check()
+    // The field names wait under a fold nobody on the standard template opens.
+    await page.getByText('Record field names', { exact: true }).click()
     const objectType = page.getByRole('textbox', { name: 'Customer object type' })
     const displayName = page.getByRole('textbox', { name: 'Display name attribute' })
     assert(await objectType.inputValue() === 'person', 'DeepCRM object type is not prefilled from the standard template')
@@ -191,7 +193,7 @@ const run = async () => {
     const crmSaves = () => fixture.calls.filter((call) => call.method === 'PUT'
       && call.pathname === `/api/comms/crm-authorities/${fixture.ids.team}`)
     fixture.setCrmSaveRefusal({ status: 503, code: 'CRM_CONNECTOR_UNAVAILABLE', message: 'DeepCRM connector is not installed.' })
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByRole('alert').filter({ hasText: 'DeepCRM isn\'t set up on this Nessie instance yet' }).waitFor()
     assert(await page.getByText('Something went wrong').count() === 0,
       'A named CRM refusal was covered by the generic toast')
@@ -199,7 +201,7 @@ const run = async () => {
     // The refusal was deliberate; it is not a browser error.
     errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
     await objectType.fill('')
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByText('Use the DeepCRM key').waitFor()
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The empty object type is not marked invalid')
     assert(crmSaves().length === 1, 'An empty DeepCRM mapping was posted instead of being caught on the page')
@@ -208,33 +210,33 @@ const run = async () => {
     fixture.setCrmSaveRefusal({ status: 409, code: 'CRM_MAPPING_NOT_FOUND', message: 'DeepCRM has no "lead" object type.',
       details: { fields: ['objectType'] } })
     await objectType.fill('lead')
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByText('This team\'s DeepCRM has no such object or attribute').waitFor()
     assert(await objectType.getAttribute('aria-invalid') === 'true', 'The unknown object type is not marked invalid')
     await shot(page, 'crm-settings-deepcrm-unknown-object')
     errors.splice(0, errors.length, ...errors.filter((line) => !line.includes('/api/comms/crm-authorities/')))
     fixture.setCrmSaveRefusal(null)
     await objectType.fill('person')
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
-    await page.getByRole('status').filter({ hasText: 'DeepCRM is ready for this team.' }).waitFor()
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByRole('status').filter({ hasText: 'Nessie records are ready for this team.' }).waitFor()
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still asks each person to connect an account')
     const saved = JSON.parse(crmSaves().at(-1).body)
     assert(saved.provider === 'deepcrm' && saved.objectType === 'person' && saved.displayNameAttribute === 'name'
       && !('emailAttribute' in saved), `DeepCRM save posted ${JSON.stringify(saved)}`)
     await shot(page, 'crm-settings-deepcrm-saved')
-    // The wide layout's Back follows the navigation registry parent.
-    await page.getByRole('button', { name: 'Back to Channels' }).click()
-    await page.waitForURL('**/comms/accounts')
-    await page.getByRole('heading', { level: 1, name: 'Channels' }).waitFor()
+    // The wide layout's Back follows the navigation registry: on a cold link
+    // the page's declared parent, Admin.
+    await page.getByRole('button', { name: 'Back to Admin' }).click()
+    await page.waitForURL((url) => url.pathname.startsWith('/admin'))
     await shot(page, 'crm-settings-back-desktop')
     await page.goto(`${adminUrl}/comms/crm-settings`, { waitUntil: 'domcontentloaded' })
     await page.getByText('HubSpot').first().waitFor()
-    await page.getByRole('radio', { name: 'DeepCRM' }).check()
-    // DeepCRM rides each person's UnlikeOtherAI sign-in: nothing to connect.
-    await page.getByText('DeepCRM uses your UnlikeOtherAI sign-in, so there is nothing to connect.').waitFor()
-    assert(await page.getByRole('button', { name: 'Save CRM choice' }).isVisible(),
-      'DeepCRM team setup action is missing')
+    await page.getByRole('radio', { name: 'Nessie records' }).check()
+    // Nessie records ride each person's UnlikeOtherAI sign-in: nothing to connect.
+    await page.getByText(/there is nothing to connect/).first().waitFor()
+    assert(await page.getByRole('button', { name: 'Save', exact: true }).isVisible(),
+      'Records team setup action is missing')
     assert(await page.getByRole('button', { name: /Connect my account/ }).count() === 0,
       'DeepCRM still offers a per-person account connection')
     await shot(page, 'crm-settings-deepcrm-desktop')
@@ -251,7 +253,7 @@ const run = async () => {
     await shot(page, 'saved-reply-import-dialog-desktop')
     await page.keyboard.press('Escape')
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
-    await page.getByText('This team has no Knowledge space for replies.').waitFor()
+    await page.getByText('Saved replies live in a Docs space of this team. Create it to start.').waitFor()
     assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
       'A saved reply from another team remained visible after switching team')
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)

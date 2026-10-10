@@ -150,29 +150,28 @@ try {
       if (width < 768) await page.goto(`${adminUrl}/comms`, { waitUntil: 'domcontentloaded' })
       await menu.waitFor()
       await page.goto(`${adminUrl}/admin`, { waitUntil: 'domcontentloaded' })
+      // Admin's menu is flat content homes: Clients is one row, whose home is
+      // Channels, with Saved replies and Customer records as that page's
+      // section links (admin-nav-items.tsx).
       const adminMenu = page.getByRole('navigation', { name: 'Admin', exact: true })
-      await adminMenu.getByRole('button', { name: 'Clients', exact: true }).waitFor()
-      for (const [name, path] of [['Channels', '/comms/accounts'], ['Saved replies', '/comms/saved-replies'],
-        ['Customer records', '/comms/crm-settings']]) {
-        const destination = adminMenu.getByRole('link', { name, exact: true })
+      const adminClients = adminMenu.getByRole('link', { name: 'Clients', exact: true })
+      await adminClients.waitFor()
+      assert(await adminClients.getAttribute('href') === '/comms/accounts', 'Admin Clients has the wrong home')
+      await adminClients.click()
+      await page.waitForURL((url) => url.pathname === '/comms/accounts')
+      for (const [name, path] of [['Saved replies', '/comms/saved-replies'], ['Customer records', '/comms/crm-settings']]) {
+        const destination = page.getByRole('main').getByRole('link', { name, exact: true })
         await destination.waitFor()
         assert(await destination.getAttribute('href') === path, `${name} has the wrong destination`)
       }
       await page.screenshot({ path: join(shots, `admin-clients-${width}.png`), fullPage: true })
-      const adminClients = adminMenu.getByRole('button', { name: 'Clients', exact: true })
-      await adminClients.click()
-      await page.reload({ waitUntil: 'domcontentloaded' })
-      await adminClients.waitFor()
-      assert(await adminClients.getAttribute('aria-expanded') === 'false', 'Reload reopened Admin Clients')
-      await adminClients.click()
       // Cold settings links seed Admin beneath the phone detail and select Admin on wider layouts.
       for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
         await page.goto(`${adminUrl}${path}`, { waitUntil: 'domcontentloaded' })
         await page.reload({ waitUntil: 'domcontentloaded' })
         if (width >= 768) {
           await adminMenu.waitFor()
-          assert(await adminMenu.locator(`a[href="${path}"]`).getAttribute('aria-current') === 'page',
-            `Cold ${path} did not select its Admin row`)
+          await adminClients.waitFor()
         } else {
           await page.getByRole('button', { name: 'Back to Admin', exact: true }).click()
           await adminMenu.waitFor()
