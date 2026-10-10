@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CommsEndpoint } from '@nessie/schemas'
+import { Select } from '../../components/shared/FormControls'
+import { FormField } from '../../components/shared/FormField'
 import { QueryState } from '../../components/shared/QueryState'
 import {
   useCommsGrantCandidates,
@@ -8,8 +11,15 @@ import {
   type CommsGrant,
 } from '../../facades/comms/management'
 
-/** Who may read, answer and manage a channel, and who watches its inbox. */
-export const ChannelPeopleSection = ({ endpointId }: { endpointId: string }) => {
+/**
+ * Who may read, answer and manage a channel, as a short list with a role
+ * beside each name, and the one way to add somebody. A shared mailbox also
+ * names whose access Nessie reads it with.
+ */
+export const ChannelPeopleSection = ({ endpointId, provider }: {
+  endpointId: string
+  provider: CommsEndpoint['provider']
+}) => {
   const { t } = useTranslation('comms')
   const grants = useCommsGrants(endpointId)
   const management = useCommsManagement(endpointId)
@@ -22,47 +32,64 @@ export const ChannelPeopleSection = ({ endpointId }: { endpointId: string }) => 
     setActionError('')
     try { await action() } catch { setActionError(t('accounts.changeError')) }
   }
+  const roleOptions = (
+    <>
+      <option value="responder">{t('accounts.roles.responder')}</option>
+      <option value="manager">{t('accounts.roles.manager')}</option>
+    </>
+  )
   return (
     <section aria-labelledby="comms-channel-people" className="space-y-3 border-t border-[color:var(--sep)] py-4">
-      <h3 className="text-sm font-semibold text-[color:var(--tx)]" id="comms-channel-people">{t('accounts.access')}</h3>
+      <div>
+        <h3 className="text-sm font-semibold text-[color:var(--tx)]" id="comms-channel-people">{t('accounts.access')}</h3>
+        <p className="text-sm text-[color:var(--tx3)]">{t('accounts.accessHelp')}</p>
+      </div>
       <QueryState errorLabel={t('accounts.grantsError')} loadingLabel={t('accounts.grantsLoading')} query={grants}>
         {() => (
           <>
-            {(grants.data?.grants ?? []).map((grant) => (
-              <div className="flex flex-wrap items-center justify-between gap-2 py-1 text-sm" key={grant.userId}>
-                <span className="min-w-0 [overflow-wrap:anywhere]">{grant.displayName} · {t(`accounts.roles.${grant.role}`)}</span>
-                {grants.data?.canManage ? (
-                  <div className="flex items-center gap-2">
-                    <select
-                      aria-label={t('accounts.roleFor', { name: grant.displayName })}
-                      className="admin-input"
-                      onChange={(event) => void run(() => management.grant.mutateAsync({
-                        userId: grant.userId,
-                        role: event.target.value as CommsGrant['role'],
-                      }))}
-                      value={grant.role}
-                    >
-                      <option value="responder">{t('accounts.roles.responder')}</option>
-                      <option value="manager">{t('accounts.roles.manager')}</option>
-                    </select>
-                    <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))} type="button">
-                      {t('accounts.remove')}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            ))}
+            <ul className="divide-y divide-[color:var(--sep)]">
+              {(grants.data?.grants ?? []).map((grant) => (
+                <li className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm" key={grant.userId}>
+                  <span className="min-w-0 font-medium text-[color:var(--tx)] [overflow-wrap:anywhere]">{grant.displayName}</span>
+                  {grants.data?.canManage ? (
+                    <span className="flex items-center gap-2">
+                      <Select
+                        aria-label={t('accounts.roleFor', { name: grant.displayName })}
+                        onChange={(event) => void run(() => management.grant.mutateAsync({
+                          userId: grant.userId,
+                          role: event.target.value as CommsGrant['role'],
+                        }))}
+                        size="compact"
+                        value={grant.role}
+                      >
+                        {roleOptions}
+                      </Select>
+                      <button className="admin-button admin-button-secondary admin-button-compact"
+                        onClick={() => void run(() => management.removeGrant.mutateAsync(grant.userId))} type="button">
+                        {t('accounts.remove')}
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="text-[color:var(--tx3)]">{t(`accounts.roles.${grant.role}`)}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
             {grants.data?.canManage ? (
-              <>
-                <div className="flex flex-wrap items-center gap-2 pt-2">
-                  <select aria-label={t('accounts.addPerson')} className="admin-input" onChange={(event) => setSelectedUserId(event.target.value)} value={selectedUserId}>
-                    <option value="">{t('accounts.addPerson')}</option>
-                    {people.map((person) => <option key={person.id} value={person.id}>{person.displayName}</option>)}
-                  </select>
-                  <select aria-label={t('accounts.grantRole')} className="admin-input" onChange={(event) => setSelectedRole(event.target.value as CommsGrant['role'])} value={selectedRole}>
-                    <option value="responder">{t('accounts.roles.responder')}</option>
-                    <option value="manager">{t('accounts.roles.manager')}</option>
-                  </select>
+              <div className="grid gap-3">
+                <div className="flex flex-wrap items-end gap-2">
+                  <FormField className="min-w-0 flex-[1_1_12rem]" label={t('accounts.addPerson')}>
+                    <Select onChange={(event) => setSelectedUserId(event.target.value)} size="compact" value={selectedUserId}>
+                      <option value="">{t('accounts.choosePerson')}</option>
+                      {people.map((person) => <option key={person.id} value={person.id}>{person.displayName}</option>)}
+                    </Select>
+                  </FormField>
+                  <FormField className="min-w-0 flex-[1_1_8rem] sm:flex-none" label={t('accounts.grantRole')}>
+                    <Select onChange={(event) => setSelectedRole(event.target.value as CommsGrant['role'])}
+                      size="compact" value={selectedRole}>
+                      {roleOptions}
+                    </Select>
+                  </FormField>
                   <button
                     className="admin-button admin-button-secondary admin-button-compact"
                     disabled={!selectedUserId}
@@ -75,19 +102,20 @@ export const ChannelPeopleSection = ({ endpointId }: { endpointId: string }) => 
                   </button>
                 </div>
                 {candidates.isError ? <p role="alert" className="text-xs text-[color:var(--danger-text)]">{t('accounts.grantsError')}</p> : null}
-                <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-monitor">{t('accounts.monitor')}</label>
-                <select
-                  className="admin-input"
-                  id="comms-monitor"
-                  onChange={(event) => void run(() => management.monitor.mutateAsync(event.target.value))}
-                  value={grants.data?.monitorUserId ?? ''}
-                >
-                  <option value="">{t('accounts.chooseMonitor')}</option>
-                  {(grants.data?.grants ?? []).map((grant) => (
-                    <option key={grant.userId} value={grant.userId}>{grant.displayName}</option>
-                  ))}
-                </select>
-              </>
+                {provider === 'email' ? (
+                  <FormField help={t('accounts.monitorHelp')} id="comms-monitor" label={t('accounts.monitor')}>
+                    <Select
+                      onChange={(event) => void run(() => management.monitor.mutateAsync(event.target.value))}
+                      value={grants.data?.monitorUserId ?? ''}
+                    >
+                      <option value="">{t('accounts.chooseMonitor')}</option>
+                      {(grants.data?.grants ?? []).map((grant) => (
+                        <option key={grant.userId} value={grant.userId}>{grant.displayName}</option>
+                      ))}
+                    </Select>
+                  </FormField>
+                ) : null}
+              </div>
             ) : null}
           </>
         )}

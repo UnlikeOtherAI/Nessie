@@ -27,11 +27,11 @@ export const useInboxStateLabel = () => {
 }
 
 /**
- * The Inbox's one header row (docs/plans/2026-09-28-comms/inbox.md §2): its
- * name and view, one "Open, Newest" control whose menu holds the state and
- * the sort, an Unreplied switch, and search — the arrangement Respond.io's
- * list has. Search takes the row's right side while it is open, and stays
- * open while a search applies.
+ * The Inbox's header (docs/plans/2026-09-28-comms/inbox.md §2), in the two
+ * rows Respond.io's list has: the queue's name and view with search on the
+ * right, then one "Open, Newest" control whose menu holds the state and the
+ * sort, beside an Unreplied switch. Search takes the first row while it is
+ * open, and stays open while a search applies.
  */
 export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, state, titleTag, view }: {
   onSearch: (value: string) => void
@@ -79,70 +79,74 @@ export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, stat
   }
 
   return (
-    <div className="comms-queue-header flex h-11 shrink-0 items-center gap-1 border-b border-[color:var(--sep)] px-3">
-      <div className="flex min-w-0 shrink-0 items-baseline gap-1.5">
-        {titleTag === null ? null : <>
-          <Title className="text-sm font-semibold text-[color:var(--tx)]" tag={titleTag}>{t('navigation.inbox')}</Title>
-          <span aria-hidden="true" className="text-sm text-[color:var(--tx3)]">·</span>
-        </>}
-        <span className="truncate text-sm text-[color:var(--tx3)]">{view}</span>
-      </div>
-      {searchOpen ? (
-        <form className="ml-2 flex min-w-0 flex-1 items-center gap-1" onSubmit={submit} role="search">
-          <input
-            aria-label={t('search.placeholder')}
-            autoFocus={searching}
-            className="admin-input admin-input-compact comms-search-input min-w-0 flex-1"
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape') return
-              event.preventDefault()
-              event.stopPropagation()
-              closeSearch()
-            }}
-            placeholder={t('search.placeholder')}
-            type="search"
-            value={draft}
-          />
-          <button aria-label={t('search.close')} className="comms-icon-button" onClick={closeSearch} title={t('search.close')} type="button">
-            <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-          </button>
-        </form>
-      ) : (
-        <div className="ml-auto flex min-w-0 items-center gap-1.5">
-          <button
-            aria-expanded={listMenu.anchor !== null}
-            aria-haspopup="menu"
-            aria-label={listLabel}
-            className="comms-compact-button min-w-0"
-            onClick={(event) => listMenu.openFor(event.currentTarget)}
-            ref={listButton}
-            title={listLabel}
-            type="button"
-          >
-            <span className="truncate">{t('filters.listSummary', { state: stateLabel(state), order: t(`sort.${sort}`) })}</span>
-            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
-          </button>
-          <span className="flex shrink-0 items-center gap-1 text-xs text-[color:var(--tx2)]">
-            <Switch
-              checked={unreplied}
-              label={t('filters.unreplied')}
-              onChange={(on) => onState(on ? 'needs_reply' : 'open')}
+    <div className="comms-queue-header shrink-0 border-b border-[color:var(--sep)] px-3">
+      <div className="flex h-11 items-center gap-1">
+        {searchOpen ? (
+          <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={submit} role="search">
+            <input
+              aria-label={t('search.placeholder')}
+              autoFocus={searching}
+              className="admin-input admin-input-compact comms-search-input min-w-0 flex-1"
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return
+                event.preventDefault()
+                event.stopPropagation()
+                closeSearch()
+              }}
+              placeholder={t('search.placeholder')}
+              type="search"
+              value={draft}
             />
-            <span aria-hidden="true">{t('filters.unreplied')}</span>
-          </span>
-          <button
-            aria-label={t('search.label')}
-            className="comms-icon-button"
-            onClick={() => setSearching(true)}
-            ref={searchButton}
-            title={t('search.label')}
-            type="button"
-          >
-            <Search aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
-          </button>
-        </div>
-      )}
+            <button aria-label={t('search.close')} className="comms-icon-button" onClick={closeSearch} title={t('search.close')} type="button">
+              <X aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            </button>
+          </form>
+        ) : (
+          <>
+            <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
+              {titleTag === null ? null : <>
+                <Title className="text-sm font-semibold text-[color:var(--tx)]" tag={titleTag}>{t('navigation.inbox')}</Title>
+                <span aria-hidden="true" className="text-sm text-[color:var(--tx3)]">·</span>
+              </>}
+              <span className="truncate text-sm text-[color:var(--tx3)]">{view}</span>
+            </div>
+            <button
+              aria-label={t('search.label')}
+              className="comms-icon-button shrink-0"
+              onClick={() => setSearching(true)}
+              ref={searchButton}
+              title={t('search.label')}
+              type="button"
+            >
+              <Search aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
+            </button>
+          </>
+        )}
+      </div>
+      <div className="flex h-9 items-center gap-3 pb-1">
+        <button
+          aria-expanded={listMenu.anchor !== null}
+          aria-haspopup="menu"
+          aria-label={listLabel}
+          className="comms-compact-button -ml-2 min-w-0"
+          onClick={(event) => listMenu.openFor(event.currentTarget)}
+          ref={listButton}
+          title={listLabel}
+          type="button"
+        >
+          <span className="truncate">{t('filters.listSummary', { state: stateLabel(state), order: t(`sort.${sort}`) })}</span>
+          <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+        </button>
+        <span className="flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx2)]">
+          <Switch
+            checked={unreplied}
+            label={t('filters.unreplied')}
+            onChange={(on) => onState(on ? 'needs_reply' : 'open')}
+          />
+          <span aria-hidden="true">{t('filters.unreplied')}</span>
+        </span>
+      </div>
       <ContextMenu
         anchor={listMenu.anchor}
         items={[

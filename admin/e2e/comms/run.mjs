@@ -135,7 +135,7 @@ const run = async () => {
     // A shared mailbox is added from the one Add channel doorway.
     await page.getByRole('button', { name: 'Add channel' }).click()
     const addChannel = page.getByRole('dialog', { name: 'Add a channel' })
-    await addChannel.getByRole('button', { name: /Shared mailbox/ }).click()
+    await addChannel.getByRole('button', { name: 'Choose mailbox' }).click()
     await addChannel.getByRole('combobox', { name: 'Mailbox' }).selectOption(fixture.ids.mailbox)
     await addChannel.getByRole('button', { name: 'Add mailbox' }).click()
     await addChannel.waitFor({ state: 'detached' })
@@ -148,7 +148,7 @@ const run = async () => {
     }
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
-    await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
+    await page.getByLabel('Reads incoming mail as').selectOption(fixture.ids.user)
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
     await shot(page, 'account-activation-evidence')
@@ -245,7 +245,7 @@ const run = async () => {
     await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
     await shot(page, 'saved-replies-desktop')
     await page.getByRole('button', { name: 'New reply', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
+    await page.getByRole('dialog', { name: 'Save reply' }).waitFor()
     await shot(page, 'saved-reply-new-dialog-desktop')
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     await page.getByRole('button', { name: 'Import', exact: true }).click()

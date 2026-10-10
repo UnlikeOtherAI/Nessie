@@ -86,13 +86,16 @@ export const ImportSourceStep = ({ busy, initialTeam, onClose, onCreate, scope }
 
   return (
     <form className="grid min-w-0 gap-4" onSubmit={(event) => void submit(event)}>
-      <FormField label={t('import.team')} required>
-        <Select disabled={pending}
-          onChange={(event) => { setSelectedTeam(event.target.value); setConfirmed(false) }} value={teamId}>
-          <option value="">{t('import.chooseTeam')}</option>
-          {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-        </Select>
-      </FormField>
+      {/* One team is the only destination: the consent line below names it. */}
+      {teams.length > 1 ? (
+        <FormField label={t('import.team')} required>
+          <Select disabled={pending}
+            onChange={(event) => { setSelectedTeam(event.target.value); setConfirmed(false) }} value={teamId}>
+            <option value="">{t('import.chooseTeam')}</option>
+            {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+          </Select>
+        </FormField>
+      ) : null}
       <ChoiceGroup label={t('import.sourceKind')} labelHidden options={[
         { value: 'upload', label: t('import.upload'), disabled: pending },
         { value: 'document', label: t('import.documents'), disabled: pending },

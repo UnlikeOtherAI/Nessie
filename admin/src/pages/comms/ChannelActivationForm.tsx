@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Input } from '../../components/shared/FormControls'
+import { FormField } from '../../components/shared/FormField'
 import { useCommsManagement } from '../../facades/comms/management'
 import { draftKey, useDraft } from '../../navigation/useDraft'
 
@@ -31,24 +33,22 @@ export const ChannelActivationForm = ({ endpointId }: { endpointId: string }) =>
     <form className="space-y-3 border-t border-[color:var(--sep)] py-4" onSubmit={(event) => void activate(event)}>
       <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('accounts.activateTitle')}</h3>
       <p className="text-sm text-[color:var(--tx3)]">{t('accounts.activateHelp')}</p>
-      <label className="block text-sm" htmlFor="comms-prior-sender-stopped">{t('accounts.priorSenderStopped')}</label>
-      <input
-        className="admin-input"
-        id="comms-prior-sender-stopped"
-        onChange={(event) => draft.setDraft({ ...draft.draft, priorSenderStoppedAt: event.target.value })}
-        required
-        type="datetime-local"
-        value={draft.draft.priorSenderStoppedAt}
-      />
-      <label className="block text-sm" htmlFor="comms-handover-reference">{t('accounts.handoverReference')}</label>
-      <input
-        className="admin-input w-full"
-        id="comms-handover-reference"
-        minLength={8}
-        onChange={(event) => draft.setDraft({ ...draft.draft, handoverReference: event.target.value })}
-        required
-        value={draft.draft.handoverReference}
-      />
+      <FormField help={t('accounts.priorSenderStoppedHelp')} label={t('accounts.priorSenderStopped')} required>
+        <Input
+          onChange={(event) => draft.setDraft({ ...draft.draft, priorSenderStoppedAt: event.target.value })}
+          required
+          type="datetime-local"
+          value={draft.draft.priorSenderStoppedAt}
+        />
+      </FormField>
+      <FormField help={t('accounts.handoverReferenceHelp')} label={t('accounts.handoverReference')} required>
+        <Input
+          minLength={8}
+          onChange={(event) => draft.setDraft({ ...draft.draft, handoverReference: event.target.value })}
+          required
+          value={draft.draft.handoverReference}
+        />
+      </FormField>
       <button className="admin-button admin-button-primary" disabled={management.activate.isPending} type="submit">{t('accounts.activate')}</button>
       {error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{error}</p> : null}
     </form>

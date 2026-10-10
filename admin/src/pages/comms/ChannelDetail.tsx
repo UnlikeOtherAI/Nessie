@@ -41,7 +41,7 @@ const EmailChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
       />
       <ChannelIncomingSection endpoint={endpoint} />
       {!endpoint.historyComplete ? <p className="mt-3 text-sm text-[color:var(--tx3)]">{t('accounts.historyIncomplete')}</p> : null}
-      {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} /> : null}
+      {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {endpoint.status === 'read_only' && endpoint.canManage ? <ChannelActivationForm endpointId={endpoint.id} /> : null}
     </>
   )
@@ -100,7 +100,7 @@ const MetaChannel = ({ endpoint }: { endpoint: CommsEndpoint }) => {
         reconnecting={connect.busy}
       />
       {live && endpoint.canManage ? <ChannelRepliesSection endpoint={endpoint} /> : null}
-      {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} /> : null}
+      {endpoint.canManage ? <ChannelPeopleSection endpointId={endpoint.id} provider={endpoint.provider} /> : null}
       {live && endpoint.canManageAgents ? <ChannelAgentsSection endpoint={endpoint} /> : null}
       {live && endpoint.canDisconnect ? <ChannelDisconnectSection endpoint={endpoint} /> : null}
     </>
