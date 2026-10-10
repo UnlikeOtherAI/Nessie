@@ -10,7 +10,8 @@ import { CommsProviderMark } from '../CommsProviderMark'
 export type ClientsRecordsState = {
   /** Whether Nessie's own records can be chosen in one press from here. */
   canUseNessie: boolean
-  failed: boolean
+  /** Why the last press was refused, in a sentence, or nothing. */
+  failure: string | null
   pending: boolean
   provider: 'deepcrm' | 'hubspot' | null
 }
@@ -132,9 +133,9 @@ export const ClientsSetupGuide = ({
                 {t('setup.guide.records.useHubSpot')}
               </Link>
             </div>
-            {records.failed ? (
+            {records.failure ? (
               <Notice role="alert" size="sm" tone="danger">
-                {t('setup.guide.records.failed')}{' '}
+                {records.failure}{' '}
                 <Link className="underline" to="/comms/crm-settings">{t('setup.guide.records.open')}</Link>
               </Notice>
             ) : null}

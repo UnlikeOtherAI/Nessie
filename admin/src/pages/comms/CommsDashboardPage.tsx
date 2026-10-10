@@ -17,7 +17,7 @@ import { HelpButton, HelpRailLayout, useHelpRail } from '../../components/shared
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { useCustomerAuthorities, useSelectCustomerAuthority } from '../../facades/comms-crm/hooks'
-import { DEEPCRM_DEFAULT_MAPPING } from '../../facades/comms-crm/setup-errors'
+import { crmSaveFailure, DEEPCRM_DEFAULT_MAPPING } from '../../facades/comms-crm/setup-errors'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsOverviewFetching, useCommsOverviewLifecycle, useCommsOverviewQueue, useCommsOverviewTeam, useCommsOverviewTrend, useRefreshCommsOverview } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
@@ -39,6 +39,7 @@ const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
  */
 export const CommsDashboardPage = () => {
   const { t, i18n } = useTranslation('comms')
+  const { t: tCrm } = useTranslation('commsCrm')
   const single = useNavigationLayout() === 'single'
   const [params, setParams] = useSearchParams()
   const { me } = useAuthSession()
@@ -76,9 +77,12 @@ export const CommsDashboardPage = () => {
 
   // One press sets the active team's records up on DeepCRM's standard template;
   // the Customer records page keeps the field names for a team that needs them.
+  // A refusal is named in the step with the same sentence that page would use.
   const selectRecords = useSelectCustomerAuthority()
+  const [recordsFailure, setRecordsFailure] = useState<string | null>(null)
   const useNessieRecords = () => {
     if (!activeTeam?.canConfigure) return
+    setRecordsFailure(null)
     selectRecords.mutate({
       body: {
         displayNameAttribute: DEEPCRM_DEFAULT_MAPPING.displayNameAttribute,
@@ -86,6 +90,8 @@ export const CommsDashboardPage = () => {
         provider: 'deepcrm',
       },
       teamId: activeTeamId,
+    }, {
+      onError: (cause) => setRecordsFailure(tCrm(`settings.${crmSaveFailure(cause, 'deepcrm').messageKey}`)),
     })
   }
 
@@ -223,7 +229,7 @@ export const CommsDashboardPage = () => {
               onUseNessieRecords={useNessieRecords}
               records={{
                 canUseNessie: Boolean(activeTeam?.externalTeamId) && authorities.data?.deepCrmAvailable !== false,
-                failed: selectRecords.isError,
+                failure: recordsFailure,
                 pending: selectRecords.isPending,
                 provider: setup.recordsProvider,
               }}

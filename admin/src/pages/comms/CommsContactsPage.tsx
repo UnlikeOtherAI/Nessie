@@ -140,6 +140,9 @@ export const CommsContactsPage = () => {
     })
   }
   const filtered = Boolean(q || endpointId || stage)
+  // Search and sort over nothing search and sort nothing: the toolbar waits
+  // for a first contact, unless a narrowing is what emptied the list.
+  const bareList = view === 'all' && !filtered && !list.query.isLoading && list.items.length === 0
 
   const empty = noAuthority ? (
     <EmptyState
@@ -182,7 +185,7 @@ export const CommsContactsPage = () => {
 
   const toolbar = (
     <>
-      {teams.length > 1 || view !== 'suggestions' ? (
+      {(teams.length > 1 || view !== 'suggestions') && !bareList ? (
         <ListToolbar
           count={
             view === 'all' && !stage && list.total ? t('contacts.count', { count: list.total }) : undefined
