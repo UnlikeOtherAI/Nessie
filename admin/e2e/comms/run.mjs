@@ -252,12 +252,10 @@ const run = async () => {
     await page.getByRole('dialog', { name: 'Import source export' }).waitFor()
     await shot(page, 'saved-reply-import-dialog-desktop')
     await page.keyboard.press('Escape')
-    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.otherTeam)
-    await page.getByText('Saved replies live in a Docs space of this team. Create it to start.').waitFor()
-    assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
-      'A saved reply from another team remained visible after switching team')
-    await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
-    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
+    // The page follows the shell's active team and offers no team select of
+    // its own, so another team's replies are never on it.
+    assert(await page.getByRole('combobox', { name: 'Team' }).count() === 0,
+      'Saved replies grew a team select beside the shell\'s own')
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
     // At rest the composer is one line; its toolbar unfolds once it has focus.
     await page.getByRole('textbox', { name: 'Reply' }).click()
