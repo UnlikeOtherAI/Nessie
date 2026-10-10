@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "Delete {{name}}",
+    "builtInNote": "Provided by Nessie, the same in every team.",
     "tabs": {
       "ariaLabel": "Whose agents",
       "built-in": {
