@@ -12,13 +12,20 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { QueryState } from '../../shared/QueryState'
 import { ContactsTable } from './contacts/ContactsTable'
 
-/** The same Contacts table, with live CRM rows rather than channel traffic. */
-export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolbar }: {
-  toolbar?: ReactNode
+/**
+ * The same Contacts table, with live CRM rows rather than channel traffic.
+ * A record is added to the active team's CRM, so "not set up yet" and its
+ * doorway speak of that team, whatever other teams the directory lists.
+ */
+export const CustomerRecordsView = ({ activeHasCrm, canConfigure, query, teamId, teams, toolbar }: {
+  /** The active team has a CRM chosen; another team's does not count. */
+  activeHasCrm: boolean
+  /** The reader may choose the active team's CRM. */
   canConfigure: boolean
   query: string
   teamId: string
   teams: Array<CommsTeam & { externalTeamId: string | null }>
+  toolbar?: ReactNode
 }) => {
   const { t } = useTranslation('commsCrm')
   const list = useCustomerDirectory(teamId, query)
@@ -44,11 +51,13 @@ export const CustomerRecordsView = ({ canConfigure, query, teamId, teams, toolba
         </Notice> : null}
         {moreTeams ? <Notice tone="info">{t('records.chooseTeamToContinue')}</Notice> : null}
         <ContactsTable empty={(
-          <EmptyState action={teams.length === 0 && canConfigure ? (
-            <Link className="admin-button admin-button-secondary" to="/comms/crm-settings">{t('create.configure')}</Link>
+          <EmptyState action={!activeHasCrm && canConfigure ? (
+            <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+              {t('create.configure')}
+            </Link>
           ) : undefined}
           >{query.trim() ? t('contacts.noMatch')
-            : teams.length === 0 ? `${t('create.noCrm')}${canConfigure ? '' : ` ${t('create.askAdmin')}`}`
+            : !activeHasCrm ? `${t('create.noCrm')}${canConfigure ? '' : ` ${t('create.askAdmin')}`}`
               : t('records.empty')}</EmptyState>
         )} loading={false} rows={rows} teams={teams.map((team) => ({
           id: team.externalTeamId ?? team.id, name: team.name,

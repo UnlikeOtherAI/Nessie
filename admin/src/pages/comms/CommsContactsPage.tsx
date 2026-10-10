@@ -17,6 +17,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useContactList } from '../../facades/comms-contacts/hooks'
 import { crmFieldsPath } from '../../facades/comms-crm/records'
 import { useCustomerAuthorities } from '../../facades/comms-crm/hooks'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useCommsOverviewLifecycle } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 
@@ -43,6 +44,7 @@ export const CommsContactsPage = () => {
     teams: contactTeams,
   } = useCommsTeams()
   const authorities = useCustomerAuthorities()
+  const { me } = useAuthSession()
   const recordTeams = (authorities.data?.teams ?? []).filter((team) =>
     authorities.data?.authorities.some((authority) => authority.teamId === team.id),
   )
@@ -53,9 +55,14 @@ export const CommsContactsPage = () => {
         ? 'records'
         : 'all'
   const teams = view === 'records' ? recordTeams : contactTeams
-  // Adding, importing and fields all write to a CRM: without one chosen for
-  // any visible team, the controls would open onto a refusal, so they wait.
-  const hasCrm = recordTeams.length > 0
+  // Adding, importing and fields all write to the active team's CRM — never
+  // to the directory filter's — so without one chosen for that team the
+  // controls would open onto a refusal, and they wait. Another team's CRM
+  // does not count.
+  const activeTeamId = me?.context.teamId ?? ''
+  const activeTeam = authorities.data?.teams.find((team) => team.id === activeTeamId)
+  const hasCrm = recordTeams.some((team) => team.id === activeTeamId)
+  const canConfigureActive = activeTeam?.canConfigure ?? false
   const [creating, setCreating] = useState(false)
   const [importing, setImporting] = useState(() => Boolean(params.get('importId')))
   const writeImportId = (id: string | null) =>
@@ -274,8 +281,8 @@ export const CommsContactsPage = () => {
       {view === 'suggestions' ? (
           <SuggestionsView teamId={teamId} toolbar={toolbar} />
         ) : view === 'records' ? (
-          <CustomerRecordsView toolbar={toolbar} canConfigure={canConfigureCrm}
-            query={q} teamId={teamId} teams={recordTeams} />
+          <CustomerRecordsView activeHasCrm={hasCrm} canConfigure={canConfigureActive}
+            query={q} teamId={teamId} teams={recordTeams} toolbar={toolbar} />
         ) : (
           <>
           <PageBody className="gap-4">
