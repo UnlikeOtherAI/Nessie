@@ -11,6 +11,7 @@ import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
+import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   useCustomerAuthorities,
@@ -59,6 +60,7 @@ const ProviderChoice = ({ checked, description, disabled, label, onChoose, value
 const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
   const [params] = useSearchParams()
+  const navigation = usePhoneNavigation()
   const authorities = useCustomerAuthorities()
   const select = useSelectCustomerAuthority()
   // The Clients home's "Connect HubSpot" arrives with the choice already made.
@@ -176,7 +178,14 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader subtitle={t('settings.subtitle')} title={t('settings.title')} />
+      {/* Back dispatches through the shared resolver: the screen that opened
+          this page when there is one, else the registry's parent, Admin. */}
+      <ScreenHeader
+        backLabel={t('settings.back')}
+        onBack={() => navigation?.performRouteBack()}
+        subtitle={t('settings.subtitle')}
+        title={t('settings.title')}
+      />
       <PageBody>
         <QueryState
           query={authorities}
