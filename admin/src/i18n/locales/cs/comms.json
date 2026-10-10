@@ -166,7 +166,10 @@
     "allStates": "Všechny stavy",
     "open": "Otevřené",
     "stateButton": "Stav: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Zobrazit: {{state}}, řazení {{order}}",
+    "unreplied": "Bez odpovědi"
   },
   "states": {
     "needs_reply": "Čeká na odpověď",

@@ -166,7 +166,10 @@
     "allStates": "Alle Status",
     "open": "Offen",
     "stateButton": "Status: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Anzeigen: {{state}}, sortiert nach {{order}}",
+    "unreplied": "Unbeantwortet"
   },
   "states": {
     "needs_reply": "Antwort erforderlich",

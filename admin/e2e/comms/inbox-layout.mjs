@@ -39,33 +39,35 @@ const assertBehaviour = async ({ adminUrl, browser, createCommsFixtures, createP
   await openInbox(page, adminUrl)
   assert((await page.locator('.comms-queue-header').innerText()).replace(/\s+/gu, ' ').startsWith('Inbox · All'),
     'a wide queue does not name itself "Inbox · All"')
-  const sort = page.getByRole('button', { name: /^Sort: / })
-  assert(await sort.getAttribute('aria-label') === 'Sort: Waiting longest', 'a first visit is not Waiting longest')
+  // One control carries the state and the sort, as Respond.io's list does.
+  const sort = page.getByRole('button', { name: /^Show: / })
+  assert(await sort.getAttribute('aria-label') === 'Show: Open, sorted by Waiting longest',
+    'a first visit is not Waiting longest')
   assert(lastList(fixture).get('sort') === 'waiting' && lastList(fixture).get('state') === 'open',
     `the default list asked for ${lastList(fixture)}`)
-  assert(await sort.innerText() === '', 'the sort control carries words')
+  assert((await sort.innerText()).includes('Waiting longest'), 'the list control does not say its order')
   await sort.click()
   await page.getByRole('menuitemradio', { name: 'Newest' }).click()
-  await page.waitForFunction(() => document.querySelector('[aria-label^="Sort: "]')?.getAttribute('aria-label')
-    === 'Sort: Newest')
+  await page.waitForFunction(() => document.querySelector('[aria-label^="Show: "]')?.getAttribute('aria-label')
+    === 'Show: Open, sorted by Newest')
   await page.waitForFunction(() => document.querySelector('aside a[href^="/comms/conversations/"]')
     ?.textContent?.includes('Casey Morgan'))
   assert(lastList(fixture).get('sort') === 'newest', 'Newest did not reach the list request')
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Sort: Newest' }).waitFor()
+  await page.getByRole('button', { name: 'Show: Open, sorted by Newest' }).waitFor()
   assert(await page.evaluate((key) => localStorage.getItem(key), SORT_KEY) === '"newest"',
     'the sort is not stored under its one key')
   assert(lastList(fixture).get('sort') === 'newest', 'the remembered sort was not used after a reload')
   await page.evaluate((key) => localStorage.removeItem(key), SORT_KEY)
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: 'Sort: Waiting longest' }).waitFor()
+  await page.getByRole('button', { name: 'Show: Open, sorted by Waiting longest' }).waitFor()
 
-  await page.getByRole('button', { name: /^State: / }).click()
+  await page.getByRole('button', { name: /^Show: / }).click()
   await page.getByRole('menuitemradio', { name: 'All states' }).click()
   await page.waitForURL((url) => url.searchParams.get('state') === 'all')
   await page.getByRole('list', { name: 'Active filters' }).getByText('All states').waitFor()
   assert(!lastList(fixture).has('state'), 'All states still sent a state')
-  await page.getByRole('button', { name: 'State: All states' }).click()
+  await page.getByRole('button', { name: /^Show: / }).click()
   await page.getByRole('menuitemradio', { name: 'Open' }).click()
   await page.waitForURL((url) => !url.searchParams.has('state'))
 
@@ -138,7 +140,7 @@ const photograph = async ({ adminUrl, browser, createCommsFixtures, createPage, 
       }
       await openInbox(page, adminUrl)
       await shot('list')
-      await page.getByRole('button', { name: /^Sort: / }).click()
+      await page.getByRole('button', { name: /^Show: / }).click()
       await page.getByRole('menuitemradio', { name: 'Waiting longest' }).waitFor()
       await page.waitForTimeout(250)
       await page.screenshot({ path: join(shots, `inbox-sort-menu-${tag}.png`) })

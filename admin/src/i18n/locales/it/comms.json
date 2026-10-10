@@ -166,7 +166,10 @@
     "allStates": "Tutti gli stati",
     "open": "Aperte",
     "stateButton": "Stato: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Mostra: {{state}}, ordinato per {{order}}",
+    "unreplied": "Senza risposta"
   },
   "states": {
     "needs_reply": "Richiede risposta",
