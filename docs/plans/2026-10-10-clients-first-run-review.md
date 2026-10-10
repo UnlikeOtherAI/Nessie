@@ -247,15 +247,23 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
 - **Browser suites, headless on Maxis.** `test:e2e:clients-menu` passes at
   320, 820 and 1280 px. `test:e2e:comms` passes every step through the
   Dashboard, the Inbox list and its new list control, the conversation, the
-  Customer records page, Saved replies and the phone Inbox, and fails at one
-  step — the phone's reply draft after Back from Customer details — which
-  fails identically at this branch's merge base (`589a21478`, run on a
-  patched copy of the suite that skips steps already stale on `main`), so it
-  is a defect on `main`, not of this change, and is filed separately. Both
-  suites were stale on `main` in several places (the Admin menu's old
-  collapsible Clients group, the old CRM page's Back, a Saved replies team
-  select that no longer exists, saved replies as links) and were brought up to
-  date here.
+  Customer records page, Saved replies and the phone Inbox. The phone's reply
+  draft after Back from Customer details failed here and at this branch's
+  merge base (`589a21478`); it was a navigation defect on `main` — Back onto
+  the conversation pushed a second copy of its layer — and is fixed in the
+  phone stack ([Same-depth origin screens](../navigation/stacks-and-layout.md#same-depth-origin-screens)).
+  With that fixed the suite's later steps were reached for the first time
+  since this change and had three stale lookups (the reader's *Back to Inbox*,
+  Locations as the menu's last row, the page's *Add contact* beside the
+  menu's), now brought up to date. That also surfaced a defect in this
+  review's own change: the Records page judged "has a CRM" by any visible
+  team, while a contact is always added to the active team's, so a team
+  without one was offered *Add contact* over "No records yet". It now judges
+  the active team, and the whole suite passes end to end. Both suites were
+  also stale on `main` in several places (the
+  Admin menu's old collapsible Clients group, the old CRM page's Back, a Saved
+  replies team select that no longer exists, saved replies as links) and were
+  brought up to date here.
 - **Not run.** The API and worker suites (no server code changed), the
   native shells, and a live channel: no Facebook Page, mailbox or number was
   connected.

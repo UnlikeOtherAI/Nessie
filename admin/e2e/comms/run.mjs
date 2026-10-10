@@ -415,14 +415,14 @@ const run = async () => {
       assert(await reply.inputValue() === `Tablet ${width} draft stays with this conversation.`,
         `${width}px tablet lost its reply draft after customer details`)
       await tablet.page.locator('#admin-shell-main')
-        .getByRole('button', { name: 'Inbox', exact: true }).click()
+        .getByRole('button', { name: 'Back to Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine')
       await tablet.page.getByText('Casey Morgan').first().waitFor()
       await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
         '?view=mine&state=needs_reply&ignored=private', { waitUntil: 'domcontentloaded' })
       await reply.waitFor()
       await tablet.page.locator('#admin-shell-main')
-        .getByRole('button', { name: 'Inbox', exact: true }).click()
+        .getByRole('button', { name: 'Back to Inbox', exact: true }).click()
       await tablet.page.waitForURL('**/comms/inbox?view=mine&state=needs_reply')
       if (width === 686) {
         await tablet.page.goto(`${adminUrl}/comms/conversations/${tabletFixture.ids.conversation}` +
@@ -462,10 +462,11 @@ const run = async () => {
     // The app injects its tab bar's height (49pt bar + 34pt home indicator);
     // the menu's last rows must end above it, not under the glass.
     await ios.page.addStyleTag({ content: ':root { --nessie-native-phone-tabbar-clearance: 83px; }' })
-    const customerRecords = iosMenu.getByRole('link', { name: 'Customer records' })
-    await customerRecords.scrollIntoViewIfNeeded()
-    const rowBottom = (await customerRecords.boundingBox()).y + (await customerRecords.boundingBox()).height
-    assert(rowBottom <= 844 - 83, `Customer records ends at ${rowBottom}px, under the iPhone tab bar`)
+    // Businesses' Locations is the menu's last row.
+    const lastRow = iosMenu.getByRole('link', { name: 'Locations', exact: true })
+    await lastRow.scrollIntoViewIfNeeded()
+    const rowBottom = (await lastRow.boundingBox()).y + (await lastRow.boundingBox()).height
+    assert(rowBottom <= 844 - 83, `Locations ends at ${rowBottom}px, under the iPhone tab bar`)
     await shot(ios.page, 'clients-tab-iphone-app')
     await iosMenu.locator('a[href="/comms/inbox?view=all"]').click()
     await ios.page.waitForURL((url) => url.pathname === '/comms/inbox')
