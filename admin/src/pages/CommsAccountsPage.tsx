@@ -8,7 +8,7 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
 import { useCommsEndpoints } from '../facades/comms/hooks'
 import { useNavigationLayout } from '../navigation/mobile-shell'
-import { AddChannelDialog } from './comms/AddChannelDialog'
+import { AddChannelDialog } from '../components/features/comms/AddChannelDialog'
 import { ChannelDetail } from './comms/ChannelDetail'
 import { ChannelList } from './comms/ChannelList'
 

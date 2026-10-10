@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ApiClientError } from '@nessie/client-core'
-import { useStartCommsMetaConnect } from '../../facades/comms/meta'
-import { isReactNativeWebView } from '../../lib/native-shell'
-import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
+import { useStartCommsMetaConnect } from '../../../facades/comms/meta'
+import { isReactNativeWebView } from '../../../lib/native-shell'
+import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 
 export const META_CONNECT_PATH = '/comms/accounts/connect'
 

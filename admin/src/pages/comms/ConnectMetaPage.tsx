@@ -8,7 +8,7 @@ import { useCommsMetaConnectSession } from '../../facades/comms/meta'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 import { useRedirect } from '../../navigation/redirect'
 import { ConnectMetaForm } from './ConnectMetaForm'
-import { useMetaConnectFlow } from './useMetaConnectFlow'
+import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 
 const CHANNELS_PATH = '/comms/accounts'
 

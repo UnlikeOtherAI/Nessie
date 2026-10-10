@@ -25,7 +25,7 @@ import { formatRelativeTime } from '../../i18n/formatters'
 import { useNavigationLayout } from '../../navigation/mobile-shell'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useNow } from '../../hooks/useNow'
-import { AddChannelDialog } from './AddChannelDialog'
+import { AddChannelDialog } from '../../components/features/comms/AddChannelDialog'
 
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 

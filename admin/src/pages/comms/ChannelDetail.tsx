@@ -14,7 +14,7 @@ import { ChannelDisconnectSection } from './ChannelDisconnectSection'
 import { ChannelIncomingSection } from './ChannelIncomingSection'
 import { ChannelPeopleSection } from './ChannelPeopleSection'
 import { ChannelRepliesSection } from './ChannelRepliesSection'
-import { useMetaConnectFlow } from './useMetaConnectFlow'
+import { useMetaConnectFlow } from '../../components/features/comms/useMetaConnectFlow'
 
 const ChannelHeading = ({ endpoint, status }: { endpoint: CommsEndpoint; status: ReactNode }) => (
   <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
