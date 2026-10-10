@@ -8748,3 +8748,185 @@ select.admin-input:disabled {
 .settings-group-rows > .settings-group-inset + .settings-row {
   border-top: 1px solid var(--sep);
 }
+
+/* --- Options folded away ------------------------------------------------ */
+.settings-disclosure-summary {
+  display: flex;
+  min-height: var(--control-height);
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--tx2);
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+}
+
+.settings-disclosure-summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-disclosure-summary:hover {
+  color: var(--tx);
+}
+
+.settings-disclosure-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--control-radius);
+}
+
+.settings-disclosure-chevron {
+  display: inline-flex;
+  color: var(--tx3);
+  transition: transform 120ms ease;
+}
+
+.settings-disclosure[open] > .settings-disclosure-summary .settings-disclosure-chevron {
+  transform: rotate(90deg);
+}
+
+.settings-disclosure-readout {
+  color: var(--tx3);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-normal);
+}
+
+.settings-disclosure-body {
+  display: grid;
+  gap: 20px;
+  padding-top: 12px;
+}
+
+/* --- New agent ---------------------------------------------------------- */
+/* Advanced says what a field is in its label; the longer explanation stays
+   for assistive tech and leaves the page. */
+.agent-form-terse .form-field-help {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A settings row followed by an inset block shares the group's rule. */
+.settings-group-rows > .settings-row + .settings-group-inset,
+.settings-group-rows > .settings-group-inset + .settings-group-inset {
+  border-top: 1px solid var(--sep);
+}
+
+.agent-create-chat:not([hidden]) {
+  display: flex;
+  min-height: 0;
+}
+
+.agent-create-chat-conversation {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.agent-draft-summary {
+  display: none;
+  width: 18rem;
+  flex: 0 0 auto;
+  align-content: start;
+  gap: 16px;
+  border-left: 1px solid var(--sep);
+  background: var(--panel);
+  padding: 20px;
+}
+
+@media (min-width: 64rem) {
+  .agent-draft-summary {
+    display: grid;
+  }
+}
+
+.agent-draft-summary-label {
+  color: var(--tx3);
+  font-size: 0.75rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+/* --- Trying out a new agent --------------------------------------------- */
+/* The conversation is real, but the person is here to try the agent they just
+   made: a tinted strip with a dashed rule says so for as long as it shows. */
+.agent-preview-banner {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  border-bottom: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  padding: 10px var(--page-gutter);
+  color: var(--tx);
+  font-size: 0.875rem;
+}
+
+.agent-preview-banner-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.agent-preview-banner-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Inside a settings group the tool sections are that frame's own rows, not
+   frames of their own. */
+.settings-group-rows .tool-picker-group {
+  border: 0;
+  border-top: 1px solid var(--sep);
+  border-radius: 0;
+}
+
+/* --- To-do step editor --------------------------------------------------- */
+.todo-step-editor {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.todo-step-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--sep);
+  background: var(--panel);
+  padding: 6px 8px 6px 16px;
+}
+
+.todo-step-editor-title {
+  color: var(--tx);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.todo-step-editor-action {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--control-radius);
+  color: var(--tx2);
+}
+
+.todo-step-editor-action:hover:not(:disabled) {
+  background: var(--overlay-weak);
+  color: var(--tx);
+}
+
+.todo-step-editor-action:disabled {
+  opacity: 0.35;
+}
+
+.todo-step-editor-remove:hover:not(:disabled) {
+  color: var(--danger-text);
+}

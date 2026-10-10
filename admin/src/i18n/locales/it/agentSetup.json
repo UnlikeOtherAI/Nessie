@@ -13,7 +13,9 @@
     "advanced": "Avanzata",
     "advancedTitle": "Imposta tu ogni opzione dell’agente",
     "assistant": "Assistente",
-    "assistantTitle": "Descrivi l’agente in una conversazione con il Designer degli agenti"
+    "assistantTitle": "Descrivi l’agente in una conversazione con il Designer degli agenti",
+    "create": "Crea",
+    "createTitle": "Descrivi l’agente e lascia che Agent Designer lo configuri"
   },
   "simple": {
     "what": {
@@ -109,5 +111,32 @@
     "previewNow": "Mostrato ora alle persone: {{estimate}}",
     "previewAfterSave": "La stima comparirà dopo il salvataggio.",
     "previewNoPrice": "Per questo modello non è pubblicato alcun prezzo, quindi le persone non vedono alcuna stima."
+  },
+  "draft": {
+    "startOver": "Ricomincia",
+    "title": "Bozza",
+    "empty": "Descrivi l’agente e la sua bozza si compila qui.",
+    "edit": "Modifica dettagli",
+    "untitled": "Agente senza nome",
+    "webOn": "Usa il web",
+    "webOff": "Nessun accesso al web",
+    "shared": "Condiviso con il team",
+    "private": "Solo tu"
+  },
+  "advancedForm": {
+    "identity": "Identità",
+    "behaviour": "Cosa fa",
+    "model": "Modello",
+    "access": "Accesso",
+    "more": "Altre opzioni",
+    "shared": "Condiviso con il team",
+    "sharedHelp": "Disattivato: puoi usarlo solo tu.",
+    "tools": "Strumenti e app"
+  },
+  "preview": {
+    "title": "Anteprima",
+    "body": "Stai provando {{name}}. Niente qui modifica la sua configurazione.",
+    "edit": "Modifica agente",
+    "done": "Fine"
   }
 }

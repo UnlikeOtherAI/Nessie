@@ -199,7 +199,11 @@ answers. The audit and limits are recorded in
 
 ## 15. Drafts — **built** (step 12)
 
-Nothing in the admin asks a person "discard changes?" about their own draft.
+Nothing in the admin asks a person "discard changes?" about their own draft. The one
+exception is an agent's form — New agent and an agent's Instructions and
+Settings — where `AgentLeaveGuard` asks (Stay / Discard changes) before a
+person leaves with unsaved changes, by product decision on 2026-10-10; the
+draft is still persisted underneath.
 Leaving a screen is safe because the draft is already persisted. One
 primitive, `admin/src/navigation/useDraft.ts`, is the only way a surface holds
 unsent state.

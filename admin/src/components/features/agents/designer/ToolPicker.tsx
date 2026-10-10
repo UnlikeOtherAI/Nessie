@@ -281,7 +281,7 @@ const ToolGroupSection = ({
 
   if (level === 1) {
     return (
-      <div className="rounded-lg border border-[color:var(--sep)]" id={sectionAnchor(group)}>
+      <div className="tool-picker-group rounded-lg border border-[color:var(--sep)]" id={sectionAnchor(group)}>
         <button
           aria-controls={panelId}
           aria-expanded={expanded}

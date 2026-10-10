@@ -13,7 +13,9 @@
     "advanced": "Pokročilé",
     "advancedTitle": "Nastavte všechny možnosti agenta sami",
     "assistant": "Asistent",
-    "assistantTitle": "Popište agenta v rozhovoru s návrhářem agentů"
+    "assistantTitle": "Popište agenta v rozhovoru s návrhářem agentů",
+    "create": "Vytvořit",
+    "createTitle": "Popište agenta a Agent Designer ho nastaví"
   },
   "simple": {
     "what": {
@@ -113,5 +115,32 @@
     "previewNow": "Lidé teď vidí: {{estimate}}",
     "previewAfterSave": "Odhad se zobrazí po uložení.",
     "previewNoPrice": "Pro tento model není zveřejněna žádná cena, proto lidé žádný odhad neuvidí."
+  },
+  "draft": {
+    "startOver": "Začít znovu",
+    "title": "Návrh",
+    "empty": "Popište agenta a jeho návrh se vyplní tady.",
+    "edit": "Upravit podrobnosti",
+    "untitled": "Agent bez názvu",
+    "webOn": "Používá web",
+    "webOff": "Bez přístupu na web",
+    "shared": "Sdílený s týmem",
+    "private": "Jen vy"
+  },
+  "advancedForm": {
+    "identity": "Identita",
+    "behaviour": "Co dělá",
+    "model": "Model",
+    "access": "Přístup",
+    "more": "Další možnosti",
+    "shared": "Sdílený s týmem",
+    "sharedHelp": "Když je vypnuto, může ho používat jen vy.",
+    "tools": "Nástroje a aplikace"
+  },
+  "preview": {
+    "title": "Náhled",
+    "body": "Zkoušíte agenta {{name}}. Nic z toho nemění jeho nastavení.",
+    "edit": "Upravit agenta",
+    "done": "Hotovo"
   }
 }
