@@ -255,11 +255,12 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
   With that fixed the suite's later steps were reached for the first time
   since this change and had three stale lookups (the reader's *Back to Inbox*,
   Locations as the menu's last row, the page's *Add contact* beside the
-  menu's), now brought up to date. One step still fails: the no-records case
-  in `client-creation.mjs` expects a Records page whose active team has no
-  CRM to say so and offer no *Add contact*, but the page counts a CRM on any
-  visible team, so it offers *Add contact* over "No records yet". Every other
-  step passes. Both suites were also stale on `main` in several places (the
+  menu's), now brought up to date. That also surfaced a defect in this
+  review's own change: the Records page judged "has a CRM" by any visible
+  team, while a contact is always added to the active team's, so a team
+  without one was offered *Add contact* over "No records yet". It now judges
+  the active team, and the whole suite passes end to end. Both suites were
+  also stale on `main` in several places (the
   Admin menu's old collapsible Clients group, the old CRM page's Back, a Saved
   replies team select that no longer exists, saved replies as links) and were
   brought up to date here.
