@@ -400,7 +400,7 @@
       "continue": "Im Chat fortfahren",
       "close": "{{name}} schließen",
       "guidedIntro": "Sag mir, was der Agent tun soll, dann erstelle ich den Entwurf.",
-      "guidedDetails": "Beschreibe die Aufgabe in deinen eigenen Worten. Vor dem Erstellen kannst du den Entwurf unter „Einrichten“ prüfen.",
+      "guidedDetails": "Ich gebe ihm einen Namen und fülle den Rest aus. Wenn alles passt, drücke auf Agenten erstellen.",
       "configureIntro": "Sag mir, was der Agent tun soll, dann bereite ich einen Entwurf vor.",
       "configureDetails": "Du kannst den Entwurf hier anpassen oder im Chat fortfahren; deine Anfrage und der Entwurf kommen mit.",
       "placeholder": "Beschreibe deinen Agenten…",

@@ -13,7 +13,9 @@
     "advanced": "Avanzada",
     "advancedTitle": "Define tú mismo todas las opciones del agente",
     "assistant": "Asistente",
-    "assistantTitle": "Describe el agente en una conversación con el Diseñador de agentes"
+    "assistantTitle": "Describe el agente en una conversación con el Diseñador de agentes",
+    "create": "Crear",
+    "createTitle": "Describe el agente y deja que Agent Designer lo configure"
   },
   "simple": {
     "what": {
@@ -109,5 +111,31 @@
     "previewNow": "Lo que se muestra ahora: {{estimate}}",
     "previewAfterSave": "La estimación aparecerá una vez guardado.",
     "previewNoPrice": "No hay ningún precio publicado para este modelo, así que no se muestra ninguna estimación."
+  },
+  "draft": {
+    "title": "Borrador",
+    "empty": "Describe el agente y su borrador se completa aquí.",
+    "edit": "Editar detalles",
+    "untitled": "Agente sin nombre",
+    "webOn": "Usa la web",
+    "webOff": "Sin acceso a la web",
+    "shared": "Compartido con el equipo",
+    "private": "Solo tú"
+  },
+  "advancedForm": {
+    "identity": "Identidad",
+    "behaviour": "Qué hace",
+    "model": "Modelo",
+    "access": "Acceso",
+    "more": "Más opciones",
+    "shared": "Compartido con el equipo",
+    "sharedHelp": "Desactivado: solo tú puedes usarlo.",
+    "tools": "Herramientas y aplicaciones"
+  },
+  "preview": {
+    "title": "Vista previa",
+    "body": "Estás probando {{name}}. Nada de esto cambia su configuración.",
+    "edit": "Editar agente",
+    "done": "Listo"
   }
 }

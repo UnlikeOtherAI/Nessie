@@ -400,7 +400,7 @@
       "continue": "Continuer dans la conversation",
       "close": "Fermer {{name}}",
       "guidedIntro": "Dites-moi ce que l’agent doit faire et je vais préparer une ébauche.",
-      "guidedDetails": "Décrivez le travail avec vos propres mots. Vous pourrez vérifier l’ébauche dans Configurer avant de créer l’agent.",
+      "guidedDetails": "Je lui donne un nom et je complète le reste. Quand tout vous convient, appuyez sur Créer un agent.",
       "configureIntro": "Dites-moi ce que l’agent doit faire et je préparerai une ébauche.",
       "configureDetails": "Vous pouvez ajuster l’ébauche ici ou poursuivre la conversation ; votre demande et l’ébauche seront conservées.",
       "placeholder": "Décrivez votre agent…",

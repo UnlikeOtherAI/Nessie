@@ -5,6 +5,7 @@ import { NewAgentFlow } from '../components/features/agents/page/NewAgentFlow'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useAgents } from '../facades/agents/hooks'
+import { useAgentPreviewDoorway } from '../facades/channels/dm-navigation'
 import { usePhoneNavigation } from '../layouts/admin-shell/PhoneNavigationProvider'
 import { useTranslation } from 'react-i18next'
 
@@ -72,6 +73,7 @@ export const NewAgentPage = () => {
   const location = useLocation()
   const navigate = useNavigate()
   const navigation = usePhoneNavigation()
+  const openPreview = useAgentPreviewDoorway()
   const returnTo = useMemo(() => {
     const state: unknown = location.state
     return state && typeof state === 'object' && 'returnTo' in state && typeof state.returnTo === 'string'
@@ -88,7 +90,10 @@ export const NewAgentPage = () => {
   return (
     <NewAgentFlow
       onBack={onBack}
-      onCreated={(agent) => void navigate(`${AGENTS_PATH}/${agent.id}`, { replace: true })}
+      onCreated={(agent) => openPreview(
+        agent,
+        () => void navigate(`${AGENTS_PATH}/${agent.id}`, { replace: true }),
+      )}
     />
   )
 }

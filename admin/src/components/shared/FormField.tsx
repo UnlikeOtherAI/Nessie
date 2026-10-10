@@ -87,7 +87,7 @@ export const FormField = ({
       </FormFieldContext.Provider>
 
       {help ? (
-        <div className="text-xs text-[color:var(--tx3)]" id={helpId}>
+        <div className="form-field-help text-xs text-[color:var(--tx3)]" id={helpId}>
           {help}
         </div>
       ) : null}

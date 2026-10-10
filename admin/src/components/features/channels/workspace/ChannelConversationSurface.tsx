@@ -10,6 +10,7 @@ import type {
   UserRecord,
 } from '../../../../lib/api-client'
 import { CallBanner } from '../../../shared/CallBanner'
+import { AgentPreviewBanner } from '../../agents/setup/AgentPreviewBanner'
 import { DropZoneOverlay } from '../../../shared/DropZoneOverlay'
 import { ChannelComposer } from '../ChannelComposer'
 import { channelRoomControls } from '../channel-room-controls'
@@ -267,6 +268,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
           }}
         />
       ) : null}
+
+      <AgentPreviewBanner />
 
       {activeCall?.meetingUri && callerName ? (
         <CallBanner callerName={callerName} meetingUri={activeCall.meetingUri} />

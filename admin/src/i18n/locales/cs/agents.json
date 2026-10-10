@@ -400,7 +400,7 @@
       "continue": "Pokračovat v chatu",
       "close": "Zavřít {{name}}",
       "guidedIntro": "Řekněte mi, co má agent dělat, a připravím jeho návrh.",
-      "guidedDetails": "Popište práci vlastními slovy. Návrh si před vytvořením agenta můžete prohlédnout v části Nastavit.",
+      "guidedDetails": "Pojmenuji ho a doplním zbytek. Až bude návrh sedět, stiskněte Vytvořit agenta.",
       "configureIntro": "Řekněte mi, co má agent dělat, a připravím návrh.",
       "configureDetails": "Návrh můžete upravit zde nebo pokračovat v chatu; vaše zadání i návrh se přenesou.",
       "placeholder": "Popište svého agenta…",

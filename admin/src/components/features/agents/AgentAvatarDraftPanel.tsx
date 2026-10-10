@@ -8,6 +8,8 @@ import { AvatarUploadPanel } from '../../shared/AvatarUploadPanel'
 
 type AgentAvatarDraftPanelProps = {
   avatarAttachmentId: string | undefined
+  /** The row alone, inside a group the page already draws. */
+  inGroup?: boolean
   name: string
   onAvatarAttachmentChange: (attachmentId: string | undefined) => void
   role: string
@@ -16,6 +18,7 @@ type AgentAvatarDraftPanelProps = {
 /** Upload before creation so the ordinary create route can publish the image atomically. */
 export const AgentAvatarDraftPanel = ({
   avatarAttachmentId,
+  inGroup,
   name,
   onAvatarAttachmentChange,
   role,
@@ -51,6 +54,7 @@ export const AgentAvatarDraftPanel = ({
       error={error}
       hasCustom={Boolean(avatarAttachmentId)}
       hint={t('avatar.draftHint')}
+      inGroup={inGroup}
       preview={
         <AgentAvatar
           agent={draftAgent}

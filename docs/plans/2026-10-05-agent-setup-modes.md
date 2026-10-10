@@ -238,7 +238,7 @@ message.
 
 | Screen | Element | Goes to |
 |---|---|---|
-| New agent (`/admin/agents/new`) | header tabs **Simple · Advanced · Assistant** (`?mode=simple\|configure\|create`) | Simple is the landing tab unless the person's preference is Advanced |
+| New agent (`/admin/agents/new`) | header tabs **Create · Advanced** (`?mode=create\|configure`) | Create is the landing tab unless the person's preference is Advanced; pressing Create agent opens the new agent's conversation as its **Preview** |
 | An agent's page › Settings | **Setup: Simple \| Advanced** switch, first row, for whoever may edit a non-built-in agent | the same tab, redrawn |
 | Advanced sidebar group | **Default model levels**, instance operator only | `/admin/advanced/model-levels` — home of the installation's ladder and estimates |
 | Admin › AI models, organisation scope | Simple model choices gains **Use the installation's defaults / Set this organisation's own** when the installation has a ladder | — |
@@ -246,35 +246,48 @@ message.
 
 ### New agent
 
-`CREATION_MODE_VALUES = ['simple', 'configure', 'create']`. `configure` and
-`create` keep their addresses; their labels become **Advanced** and
-**Assistant**. With no `?mode=`, the tab is `simple`, or `configure` when the
-preference is `advanced`. Choosing Simple or Advanced writes the preference;
-choosing Assistant writes nothing. Only one of the two form panels is mounted
-at a time (they share the fixed field ids the assistant's reveal looks up);
-the form and the conversation live above both, so nothing is lost.
+Revised 2026-10-10 (Jakub): New agent has **two** modes over the one draft, and
+the Simple form is folded into Advanced. An existing agent's Settings tab keeps
+its Simple | Advanced switch as described below.
 
-Simple, top to bottom, one column:
+`CREATION_MODE_VALUES = ['create', 'configure']`, labelled **Create** and
+**Advanced**. With no `?mode=`, the tab is `create`, or `configure` when the
+preference is `advanced`; choosing a tab writes the preference (`simple` for
+Create). The form and the conversation live above both tabs, so nothing is
+lost moving between them, and nothing exists until Create agent is pressed.
 
-1. **What should it do?** — the instructions field itself (`agent-system-prompt`),
-   five rows, with help "Say it in your own words. This becomes the agent's
-   instructions." Under it **Suggest a setup** (secondary; disabled while empty
-   or streaming) and "The Agent Designer fills in the rest. Uses credits."
-   While it runs: "Setting it up…" and **Stop**. When it ends: the assistant's
-   closing sentences as a note, and its level marked **Suggested**. A refusal
-   uses the Designer's existing typed errors (`CREDITS_EXHAUSTED`,
-   `BUDGET_EXCEEDED`, unavailable) in one line.
-2. **Name and role** — the Advanced fields, side by side from `md`.
-3. **How capable should it be?** — the level cards (below).
-4. **Does it need the web?** — one switch, "Search and read public web pages",
-   with "Off: it works only from what it is given and what it can reach in
-   Nessie."
-5. **Who can use it?** — the visibility picker, as Advanced.
-6. A closing line that names what is not asked — effort, run limits, voice,
-   tools, to-dos — and opens Advanced.
+**Create** is the page's one conversation with the Agent Designer, and the
+only place it appears. The first message is the description: it is sent with
+`quickSetup` and the levels, so the whole draft — name included — is filled in
+one turn. Which message is the first is the conversation's length, never a
+reading of its content. Beside the chat from `64rem`, `AgentDraftSummary`
+shows the draft taking shape — avatar tile, name, role, level, web on or off,
+private or shared — with **Edit details**, which opens Advanced.
 
-Create agent is the header's primary action in every mode, blocked by the same
-`form.blocker`.
+**Advanced** is four groups, each one frame, with long field help left to
+assistive tech (`.agent-form-terse`):
+
+1. **Identity** — avatar row; Name and Role side by side from `md`.
+2. **What it does** — Instructions; manner under **More options**.
+3. **Model** — the level cards (below); exact model, effort, working context,
+   run limits and voice under **More options**, which a card's "exact model"
+   link opens.
+4. **Access** — three switches (public web, Shared with the team, To-dos) and
+   the tool picker under **Tools and apps**. Every yes/no here is a switch;
+   visibility is no longer a segmented choice on this page.
+
+Create agent is the header's primary action in both modes. While
+`form.blocker` holds, the button is disabled and carries the reason as its
+title; no strip appears above the form. A failed save is a danger notice.
+
+**Preview.** On create, `useAgentPreviewDoorway` opens the agent's one-to-one
+conversation with router state `agentPreview`, and `AgentPreviewBanner` — in
+`ChannelConversationSurface`, above the call banner — marks that visit: an
+accent-tinted strip with a dashed rule, "Preview · You are trying out {name}",
+**Edit agent** (the agent's page) and **Done** (clears the state). The
+conversation is the agent's real one; there is no server capability to run an
+unsaved draft. If the conversation cannot open, the agent's page replaces the
+flow as before. "Continue in chat" is not offered while creating.
 
 ### The level cards (`CapabilityChoice`)
 
@@ -367,8 +380,8 @@ Verification cases 1–10 and photographs every screen.
 |---|---|
 | Level cards, their options and estimate wording | `admin/src/components/features/agents/setup/CapabilityChoice.tsx`, `capability-options.ts`, `CapabilitySection.tsx` |
 | Web question as tool policy | `setup/web-access.ts`, `WebAccessSwitch.tsx`, `useAgentWebAccess.ts` (existing agent; uses `ordinaryToolOptions` from `facades/designer/tool-catalog.ts`, shared with the Access tab) |
-| Suggest a setup | `setup/useQuickSetup.ts`; `facades/designer/hooks.ts` `send(message, { quickSetup, availableModels })` |
-| New agent | `page/NewAgentFlow.tsx`, `setup/SimpleAgentSetup.tsx`, `designer/AgentCreationModeTabs.tsx` |
+| First-message draft | `page/NewAgentFlow.tsx` `describe`; `facades/designer/hooks.ts` `send(message, { quickSetup, availableModels })` |
+| New agent | `page/NewAgentFlow.tsx`, `setup/AgentDraftSummary.tsx`, `setup/AgentPreviewBanner.tsx`, `designer/AgentCreationModeTabs.tsx`, `facades/channels/dm-navigation.ts` |
 | Settings tab | `page/AgentSettingsTab.tsx`, `setup/SimpleAgentSettings.tsx`, `setup/AgentSetupModeSwitch.tsx` |
 | Form | `page/useAgentConfigForm.ts`: `capabilityChoices`, `hasModelLadder`, `modelLadderSettled`, `referenceCredits`; the leading model prefers the ladder |
 | Preference | `facades/auth/hooks.ts` `useAgentSetupModeSetting` |
@@ -401,8 +414,7 @@ Deviations from the sections above, all deliberate:
 - "A level with one figure prints one" is pinned by `estimate-copy`'s unit
   test, and the setup page's "No price is published" line is not exercised:
   no fixture level produces either now that the figures are computed.
-- New agent, Simple, has no avatar panel: an avatar is generated on create, as
-  it is when Advanced's panel is left blank.
+- A new agent left without an avatar gets a generated one on create.
 
 As built — the server (wave 1 and 2): the walk is
 `packages/team-admin/src/model-tiers-cascade.ts`, composed in front of
@@ -428,8 +440,9 @@ not executed), and the six translated languages at real control widths.
 
 Fixture suite cases (wave 3), each at both widths unless said:
 
-1. New agent lands on Simple; with the preference `advanced`, on Advanced;
-   switching writes the preference once per change and never for Assistant.
+1. New agent lands on Create; with the preference `advanced`, on Advanced;
+   switching writes the preference once per change. (The `e2e/agent-setup`
+   new-agent journey still drives the retired Simple tab and needs rewriting.)
 2. Three levels with estimates: cards in level order, the estimate line per
    card, the footnote; a level with one figure prints one; a level whose model
    has no published price prints no line; an installation with no conversion

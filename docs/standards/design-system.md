@@ -645,6 +645,11 @@ rules.
   the sidebar does not list them. A body that follows an Admin header without
   `PageBody` is still centred in the column by the stylesheet.
 
+- **Options most people never change fold away in place.**
+  `components/shared/Disclosure.tsx` is the one fold — a native `<details>`
+  row with the shared chevron — used inside a group for "More options". It
+  never hides something a person must fill in, and it is not a second page.
+
 ### List pagination and scroll ownership
 
 Full-page lists place `PaginationFooter` inside `PageFooter`, after `PageBody`,

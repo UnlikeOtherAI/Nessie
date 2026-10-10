@@ -400,7 +400,7 @@
       "continue": "Continua nella chat",
       "close": "Chiudi {{name}}",
       "guidedIntro": "Dimmi cosa deve fare l’agente e ne preparerò la bozza.",
-      "guidedDetails": "Descrivi il lavoro con parole tue. Puoi rivedere la bozza in Configura prima di creare l’agente.",
+      "guidedDetails": "Gli do un nome e compilo il resto. Quando ti convince, premi Crea agente.",
       "configureIntro": "Dimmi cosa deve fare l’agente e preparerò una bozza.",
       "configureDetails": "Puoi modificare la bozza qui o continuare nella chat; la tua richiesta e la bozza verranno conservate.",
       "placeholder": "Descrivi l’agente…",
