@@ -203,8 +203,37 @@ starts from them.
 
 ## 7. Verification
 
-Filled in from the browser run on the Maxis dev servers against a fresh
-database; see the pull request for the pictures.
+Everything ran on Maxis (the user's build host), on a worktree of this
+branch, against a fresh migrated Postgres reached over an SSH tunnel; the
+browser pane on Minis reached Maxis's dev servers over the same tunnel.
+
+- **Typecheck, unit tests, lint, translations.** The admin typecheck passes;
+  the full admin unit suite through Turbo passes (every file, including the
+  menu model, the menu render, the Admin menu model, the dashboard formatters
+  and the mutation-feedback ratchet, which the one-press records set-up now
+  satisfies with its own `onError`); admin lint passes; `pnpm
+  lint:translations` passes for all seven locales.
+- **Browser, by hand, signed in as a fresh owner on a team with nothing set
+  up.** At 1280×800: the introduction over the Dashboard, *Try Clients free
+  for a month* landing on the three steps beside the open help rail, *Not now*
+  landing on the same steps and staying dismissed after a reload; the Inbox
+  with its no-channel sentence and *Add channel* and no "Select a
+  conversation" beside it; Contacts, Records, Businesses and Locations each
+  with their sentence and doorway and no dead search, sort, Fields or Add;
+  Mailboxes with *Connect a mailbox*; Customer records in plain words with
+  the field names folded; Saved replies with its line and *Create the replies
+  space*; Admin › Clients › Channels with its explanation and *Add channel*;
+  the menu as drawn in §3. At 390 px: the Clients menu as the root page, the
+  introduction fitting the dialog, the steps stacked under the header, and
+  the help rail as a drawer. On this instance, which has no UOA link, the
+  records step rightly offers HubSpot only.
+- **Browser suites, headless on Maxis.** `test:e2e:clients-menu` and
+  `test:e2e:comms` were updated for *Add contact*, *Records*, the Businesses
+  section, the conditional Mailboxes and Merge suggestions rows and the
+  no-records doorways; their result is recorded in the pull request.
+- **Not run.** The API and worker suites (no server code changed), the
+  native shells, and a live channel: no Facebook Page, mailbox or number was
+  connected.
 
 ## 8. What was left and why
 
