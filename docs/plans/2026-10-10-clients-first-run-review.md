@@ -244,10 +244,18 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
   introduction fitting the dialog, the steps stacked under the header, and
   the help rail as a drawer. On this instance, which has no UOA link, the
   records step rightly offers HubSpot only.
-- **Browser suites, headless on Maxis.** `test:e2e:clients-menu` and
-  `test:e2e:comms` were updated for *Add contact*, *Records*, the Businesses
-  section, the conditional Mailboxes and Merge suggestions rows and the
-  no-records doorways; their result is recorded in the pull request.
+- **Browser suites, headless on Maxis.** `test:e2e:clients-menu` passes at
+  320, 820 and 1280 px. `test:e2e:comms` passes every step through the
+  Dashboard, the Inbox list and its new list control, the conversation, the
+  Customer records page, Saved replies and the phone Inbox, and fails at one
+  step — the phone's reply draft after Back from Customer details — which
+  fails identically at this branch's merge base (`589a21478`, run on a
+  patched copy of the suite that skips steps already stale on `main`), so it
+  is a defect on `main`, not of this change, and is filed separately. Both
+  suites were stale on `main` in several places (the Admin menu's old
+  collapsible Clients group, the old CRM page's Back, a Saved replies team
+  select that no longer exists, saved replies as links) and were brought up to
+  date here.
 - **Not run.** The API and worker suites (no server code changed), the
   native shells, and a live channel: no Facebook Page, mailbox or number was
   connected.
