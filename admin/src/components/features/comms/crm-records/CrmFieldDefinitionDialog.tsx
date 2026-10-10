@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CrmFieldDefinitionSchema, clientJsonForm, type CrmField, type CrmObject } from '@nessie/schemas'
 import { useCrmAction } from '../../../../facades/comms-crm/records'
+import { Checkbox } from '../../../primitives/Checkbox'
 import { Dialog } from '../../../shared/Dialog'
 import { FormField } from '../../../shared/FormField'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
@@ -10,25 +11,39 @@ import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
 import { CrmJsonSchemaBuilder } from './CrmJsonSchemaBuilder'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
 
+/** The everyday types first, then the structured ones a person rarely needs. */
 const TYPES = [
-  'text',
-  'textarea',
-  'number',
-  'boolean',
-  'date',
-  'datetime',
-  'email',
-  'phone',
-  'url',
-  'select',
-  'personal_name',
-  'location',
-  'currency',
-  'hours',
-  'json',
-  'reference',
-  'decimal',
+  'text', 'textarea', 'number', 'boolean', 'date', 'datetime', 'email', 'phone', 'url', 'select',
+  'personal_name', 'location', 'currency', 'hours', 'decimal', 'reference', 'json',
 ] as const
+type FieldType = (typeof TYPES)[number]
+
+/** A key the CRM accepts, made from what a person typed: letters, digits and underscores, starting with a letter. */
+export const fieldKeyFromLabel = (label: string, maxLength = 63): string => {
+  const slug = label
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/gu, '')
+    .toLocaleLowerCase()
+    .replace(/[^a-z0-9]+/gu, '_')
+    .replace(/^_+|_+$/gu, '')
+  const keyed = /^[a-z]/u.test(slug) ? slug : slug ? `f_${slug}` : ''
+  return keyed.slice(0, maxLength).replace(/_+$/u, '')
+}
+
+/** Choice keys from their labels, each unique among the choices already there. */
+const choiceKey = (label: string, taken: Set<string>, maxLength: number): string => {
+  const base = fieldKeyFromLabel(label, maxLength - 3) || 'choice'
+  let key = base
+  for (let count = 2; taken.has(key); count++) key = `${base}_${count}`
+  return key
+}
+
+/**
+ * Add or edit a custom field as a person thinks of it: what it is called,
+ * what kind of value it holds, and its choices by name. The key the CRM
+ * stores the field under is made from the label and shown under Technical
+ * details for the one person who needs it; it never changes afterwards.
+ */
 export const CrmFieldDefinitionDialog = ({
   schema,
   field,
@@ -39,12 +54,13 @@ export const CrmFieldDefinitionDialog = ({
   onClose: () => void
 }) => {
   const { t } = useTranslation('commsCrm')
-  const [key, setKey] = useState(field?.key ?? '')
+  const deepcrm = schema.provider === 'deepcrm'
+  const keyLength = 63
   const [label, setLabel] = useState(field?.label ?? '')
+  const [keyEdited, setKeyEdited] = useState(Boolean(field))
+  const [key, setKey] = useState(field?.key ?? '')
   const [description, setDescription] = useState(field?.description ?? '')
-  const [type, setType] = useState<(typeof TYPES)[number]>(
-    field?.type === 'unsupported' ? 'text' : (field?.type ?? 'text'),
-  )
+  const [type, setType] = useState<FieldType>(field?.type === 'unsupported' ? 'text' : (field?.type ?? 'text'))
   const [multiple, setMultiple] = useState(field?.multiple ?? false)
   const [options, setOptions] = useState(field?.options ?? [])
   const catalog = useCrmCatalog(schema)
@@ -58,11 +74,27 @@ export const CrmFieldDefinitionDialog = ({
   const [invalid, setInvalid] = useState(false)
   const action = useCrmAction(schema, onClose)
   const availableTypes = TYPES.filter((value) =>
-    schema.provider === 'deepcrm'
-      ? value !== 'textarea' && value !== 'decimal'
-      : value !== 'reference' && value !== 'json',
+    deepcrm ? value !== 'textarea' && value !== 'decimal' : value !== 'reference' && value !== 'json',
   )
   const frozen = action.pending || action.result?.state === 'confirmation'
+  const optionKeyLength = deepcrm ? 63 : 200
+  const fixedOption = (value: string) => Boolean(field?.options.some((item) => item.value === value))
+  const canBeMultiple = !['hours', 'json'].includes(type)
+    && (deepcrm || !['number', 'boolean', 'date', 'datetime'].includes(type))
+
+  const changeLabel = (next: string) => {
+    setLabel(next)
+    if (!keyEdited) setKey(fieldKeyFromLabel(next, keyLength))
+  }
+  const changeOptionLabel = (index: number, next: string) =>
+    setOptions((current) => {
+      const taken = new Set(current.filter((_, position) => position !== index).map((item) => item.value))
+      return current.map((item, position) => position !== index ? item : {
+        label: next,
+        value: fixedOption(item.value) ? item.value : choiceKey(next, taken, optionKeyLength),
+      })
+    })
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (frozen) return
@@ -71,7 +103,7 @@ export const CrmFieldDefinitionDialog = ({
       label,
       description,
       type,
-      multiple,
+      multiple: canBeMultiple && multiple,
       options,
       ...(type === 'reference' ? { targetObjectIds: targets } : {}),
       ...(type === 'json' ? { config: field?.config ?? { schema: jsonSchema } } : {}),
@@ -114,35 +146,17 @@ export const CrmFieldDefinitionDialog = ({
         <fieldset className="grid gap-4" disabled={frozen}>
           <FormField label={t('fields.label')} required>
             <Input
-              maxLength={schema.provider === 'deepcrm' ? 120 : 200}
-              onChange={(event) => setLabel(event.target.value)}
+              maxLength={deepcrm ? 120 : 200}
+              onChange={(event) => changeLabel(event.target.value)}
               required
               value={label}
             />
           </FormField>
-          <FormField help={t('fields.keyHelp')} label={t('fields.key')} required>
-            <Input
-              disabled={Boolean(field)}
-              maxLength={63}
-              onChange={(event) => setKey(event.target.value)}
-              pattern="[a-z][a-z0-9_]+"
-              required
-              value={key}
-            />
-          </FormField>
-          <FormField label={t('fields.description')}>
-            <Textarea
-              maxLength={schema.provider === 'deepcrm' ? 500 : 2000}
-              onChange={(event) => setDescription(event.target.value)}
-              rows={2}
-              value={description}
-            />
-          </FormField>
-          <FormField label={t('fields.type')}>
+          <FormField help={field ? t('fields.typeFixed') : undefined} label={t('fields.type')}>
             <Select
               disabled={Boolean(field)}
               onChange={(event) => {
-                setType(event.target.value as (typeof TYPES)[number])
+                setType(event.target.value as FieldType)
                 setMultiple(false)
               }}
               value={type}
@@ -154,54 +168,36 @@ export const CrmFieldDefinitionDialog = ({
               ))}
             </Select>
           </FormField>
-          {!['hours', 'json'].includes(type) &&
-          (schema.provider === 'deepcrm' || !['number', 'boolean', 'date', 'datetime'].includes(type)) ? (
-            <FormField label={t('fields.multiple')}>
-              <Select
-                disabled={Boolean(field)}
-                onChange={(event) => setMultiple(event.target.value === 'true')}
-                value={String(multiple)}
-              >
-                <option value="false">{t('fields.no')}</option>
-                <option value="true">{t('fields.yes')}</option>
-              </Select>
-            </FormField>
+          {canBeMultiple ? (
+            <Checkbox
+              checked={multiple}
+              disabled={Boolean(field)}
+              label={t('fields.multipleLabel')}
+              onChange={setMultiple}
+            />
           ) : null}
           {type === 'select' ? (
-            <div className="grid gap-3">
+            <div className="grid gap-2">
               <p className="text-sm font-semibold text-[color:var(--tx)]">{t('fields.options')}</p>
               {options.map((option, index) => (
-                <div className="grid gap-2 sm:grid-cols-2" key={index}>
-                  <FormField label={t('fields.optionKey', { number: index + 1 })} required>
-                    <Input
-                      disabled={Boolean(field?.options.some((item) => item.value === option.value))}
-                      maxLength={schema.provider === 'deepcrm' ? 63 : 200}
-                      pattern={schema.provider === 'deepcrm' ? '[a-z][a-z0-9_]{1,62}' : undefined}
-                      onChange={(event) =>
-                        setOptions(
-                          options.map((item, position) =>
-                            position === index ? { ...item, value: event.target.value } : item,
-                          ),
-                        )
-                      }
-                      required
-                      value={option.value}
-                    />
-                  </FormField>
-                  <FormField label={t('fields.optionLabel', { number: index + 1 })} required>
-                    <Input
-                      maxLength={schema.provider === 'deepcrm' ? 120 : 200}
-                      onChange={(event) =>
-                        setOptions(
-                          options.map((item, position) =>
-                            position === index ? { ...item, label: event.target.value } : item,
-                          ),
-                        )
-                      }
-                      required
-                      value={option.label}
-                    />
-                  </FormField>
+                <div className="flex items-center gap-2" key={index}>
+                  <Input
+                    aria-label={t('fields.optionLabel', { number: index + 1 })}
+                    maxLength={deepcrm ? 120 : 200}
+                    onChange={(event) => changeOptionLabel(index, event.target.value)}
+                    required
+                    value={option.label}
+                  />
+                  {fixedOption(option.value) ? null : (
+                    <button
+                      aria-label={t('fields.removeValue', { number: index + 1 })}
+                      className="admin-button admin-button-secondary admin-button-compact"
+                      onClick={() => setOptions(options.filter((_, position) => position !== index))}
+                      type="button"
+                    >
+                      {t('fields.remove')}
+                    </button>
+                  )}
                 </div>
               ))}
               <button
@@ -214,7 +210,7 @@ export const CrmFieldDefinitionDialog = ({
             </div>
           ) : null}
           {type === 'reference' ? (
-            <FormField label={t('profiles.targetObjects')} required>
+            <FormField help={t('fields.targetObjectsHelp')} label={t('profiles.targetObjects')} required>
               <Select
                 disabled={Boolean(field)}
                 multiple
@@ -237,6 +233,41 @@ export const CrmFieldDefinitionDialog = ({
               onChange={(value) => setJsonSchema(value as typeof jsonSchema)}
             />
           ) : null}
+          <FormField help={t('fields.descriptionHelp')} label={t('fields.description')}>
+            <Textarea
+              maxLength={deepcrm ? 500 : 2000}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={2}
+              value={description}
+            />
+          </FormField>
+          <details className="grid gap-3" open={field ? undefined : invalid || undefined}>
+            <summary className="cursor-pointer text-sm font-medium text-[color:var(--lnk)] hover:underline">
+              {t('fields.technical')}
+            </summary>
+            <FormField help={t(field ? 'fields.keyFixed' : 'fields.keyHelp')} label={t('fields.key')} required>
+              <Input
+                autoCapitalize="off"
+                autoComplete="off"
+                disabled={Boolean(field)}
+                maxLength={keyLength}
+                mono
+                onChange={(event) => {
+                  setKeyEdited(true)
+                  setKey(event.target.value)
+                }}
+                pattern="[a-z][a-z0-9_]+"
+                required
+                spellCheck={false}
+                value={key}
+              />
+            </FormField>
+            {type === 'select' && options.length > 0 ? (
+              <p className="text-xs text-[color:var(--tx3)]">
+                {t('fields.optionKeys', { keys: options.map((option) => option.value).filter(Boolean).join(', ') })}
+              </p>
+            ) : null}
+          </details>
         </fieldset>
         <div className="flex justify-end gap-2">
           <button

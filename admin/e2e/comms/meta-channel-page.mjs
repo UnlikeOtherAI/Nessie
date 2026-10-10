@@ -27,7 +27,7 @@ const channelStates = async (h) => {
   await region(page, 'Incoming messages').getByText('Receiving messages').waitFor()
   await region(page, 'Incoming messages').getByText(/Last checked/).waitFor()
   await region(page, 'Replies').getByText("Meta allows a reply for 24 hours after a customer's last message.").waitFor()
-  await region(page, 'People with access').getByText('Alex Example · Manager').waitFor()
+  await region(page, 'Who can answer').getByText('Alex Example').waitFor()
   await region(page, 'Agents').getByText('No agents answer this channel yet.').waitFor()
   await page.getByRole('button', { name: 'Disconnect channel' }).waitFor()
   await h.shot('channel-facebook', 'healthy')

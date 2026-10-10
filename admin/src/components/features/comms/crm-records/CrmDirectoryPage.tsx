@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import type { CrmRecordKind, ClientProfileRole } from '@nessie/schemas'
+import type { CrmRecordKind, ClientProfileRole, CrmObject } from '@nessie/schemas'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
-import { crmFieldsPath, crmRecordPath, useCrmDirectory } from '../../../../facades/comms-crm/records'
-import { crmProfilePath, crmObjectsPath, useCrmCatalog } from '../../../../facades/comms-crm/profiles'
+import { crmFieldsPath, useCrmDirectory, useCrmRecordSchemas } from '../../../../facades/comms-crm/records'
+import { crmObjectsPath, useCrmCatalog } from '../../../../facades/comms-crm/profiles'
 import { CreateCrmRecordDialog } from './CreateCrmRecordDialog'
-import { CrmTeamSelect } from './CrmTeamSelect'
-import { Input } from '../../../shared/FormControls'
+import { directoryColumns, directoryScopeKey, type DirectoryRecord } from './directory-columns'
+import { DataTable } from '../../../shared/DataTable'
+import { Select } from '../../../shared/FormControls'
 import { EmptyState } from '../../../shared/EmptyState'
+import { ListToolbar } from '../../../shared/ListToolbar'
 import { Notice } from '../../../primitives/Notice'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -17,9 +19,14 @@ import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Row, RowList } from '../../../shared/RowList'
 
-/** One directory serves businesses, mapped places and arbitrary provider objects. */
+/**
+ * One directory serves businesses, locations and any other record type the
+ * CRM keeps: a table that says the few things worth knowing about each
+ * record beside its name, with search and Add above it from the first
+ * visit, and the one explanation in its body until the first record exists.
+ */
 export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: ClientProfileRole }) => {
-  const { t } = useTranslation('commsCrm')
+  const { t, i18n } = useTranslation('commsCrm')
   const navigate = useNavigate()
   const { me } = useAuthSession()
   const route = useParams()
@@ -55,6 +62,18 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
     creationAuthority && createObjectId
       ? { ...creationAuthority, kind: 'objects' as const, objectId: createObjectId }
       : undefined
+  const canAdd = Boolean(authorityScope && (kind === 'businesses' || createScope))
+  // The rows' schemas, one read per object type on the page, so a choice
+  // reads as its label rather than its key.
+  const scopes = [...new Map(list.items.map((record) => [directoryScopeKey(record), record])).values()]
+    .map((record) => ({
+      authorityId: record.authorityId, authorityVersion: record.authorityVersion, kind: 'objects' as const,
+      objectId: record.objectId, provider: record.provider, teamId: record.teamId,
+    }))
+  const schemaQueries = useCrmRecordSchemas(scopes)
+  const schemas = new Map<string, CrmObject | undefined>(
+    scopes.map((scope, index) => [directoryScopeKey(scope), schemaQueries[index]?.data]),
+  )
   const update = (key: string, value: string) =>
     setParams(
       (previous) => {
@@ -66,30 +85,55 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
       },
       { replace: true },
     )
+  const shape = kind === 'businesses' ? 'business' : role === 'location' ? 'location' : 'other'
   const title =
     kind === 'businesses'
       ? t('businesses.title')
       : role
         ? t(`profiles.roles.${role}`)
         : (object?.label ?? t('profiles.objects'))
+  const addLabel = t(kind === 'businesses' ? 'businesses.add' : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord')
   const failures = list.query.data?.data.scopes.filter((scope) => scope.status !== 'ready') ?? []
   const objectIndex = kind === 'objects' && !role && !route.objectId
+  const columns = directoryColumns({
+    locale: i18n.resolvedLanguage ?? i18n.language,
+    schemas,
+    shape,
+    t,
+    teamName: (id) => (teams.length > 1 ? teams.find((team) => team.id === id)?.name : undefined),
+  })
+  const addButton = canAdd ? (
+    <button className="admin-button admin-button-primary admin-button-compact" onClick={() => setCreating(true)} type="button">
+      {addLabel}
+    </button>
+  ) : undefined
+  const empty = search.trim() ? (
+    <EmptyState>{t('profiles.noMatch')}</EmptyState>
+  ) : !authorityScope ? (
+    // Nowhere to keep a record yet: the one doorway is where records are
+    // kept, for whoever may choose it.
+    <EmptyState
+      action={
+        authorities.data?.teams.some((team) => team.canConfigure) ? (
+          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
+            {t('create.configure')}
+          </Link>
+        ) : undefined
+      }
+    >
+      {t('create.noCrm')}
+    </EmptyState>
+  ) : (
+    <EmptyState action={addButton}>
+      {t(kind === 'businesses' ? 'businesses.noneYet'
+        : role === 'location' ? 'profiles.noLocations' : 'profiles.noRecords')}
+    </EmptyState>
+  )
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         onBack={fixed ? () => void navigate('/comms/businesses') : undefined}
         actions={[
-          ...(authorityScope
-            ? [
-                {
-                  id: 'profile-model',
-                  kind: 'link' as const,
-                  href: crmProfilePath(authorityScope),
-                  label: t('profiles.setup.title'),
-                  priority: 40,
-                },
-              ]
-            : []),
           // Fields and Add write to the CRM: without one chosen they would open
           // onto a refusal, so the header waits for it.
           ...(authorityScope && (object || kind === 'businesses')
@@ -103,29 +147,17 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                 },
               ]
             : []),
-          ...(authorityScope && !objectIndex && (kind === 'businesses' || createScope)
-            ? [
-                {
-                  id: 'add-record',
-                  onSelect: () => setCreating(true),
-                  label: t(kind === 'businesses' ? 'businesses.add' : 'profiles.createRecord'),
-                  primary: true,
-                  priority: 100,
-                },
-              ]
+          ...(canAdd && !objectIndex
+            ? [{ id: 'add-record', label: addLabel, onSelect: () => setCreating(true), primary: true, priority: 100 }]
             : []),
         ]}
         title={title}
       />
       {creating ? (
-        <CreateCrmRecordDialog kind={kind} scope={createScope} onClose={() => setCreating(false)} />
+        <CreateCrmRecordDialog kind={kind} onClose={() => setCreating(false)} role={role} scope={createScope} />
       ) : null}
       <PageBody>
         <div className="grid gap-4">
-          {/* One team is the whole directory: a select of one chooses nothing. */}
-          {!fixed && teams.length > 1 ? (
-            <CrmTeamSelect allowAll onChange={(id) => update('team', id)} teams={teams} value={teamId} />
-          ) : null}
           {objectIndex ? (
             <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={catalog}>
               {() => (
@@ -138,16 +170,24 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
             </QueryState>
           ) : (
             <>
-              {/* A search over no records searches nothing: it waits for a
-                  first record, unless a search is what emptied the list. */}
-              {search.trim() || list.items.length > 0 || list.query.isLoading ? (
-                <Input
-                  aria-label={t('profiles.searchRecords')}
-                  onChange={(event) => update('q', event.target.value)}
-                  placeholder={t('profiles.searchRecords')}
-                  type="search"
-                  value={search}
-                />
+              {authorityScope ? (
+                <ListToolbar
+                  search={{
+                    label: t(kind === 'businesses' ? 'businesses.search'
+                      : role === 'location' ? 'directory.searchLocations' : 'profiles.searchRecords'),
+                    onChange: (value) => update('q', value),
+                    value: search,
+                  }}
+                >
+                  {/* One team is the whole directory: a select of one chooses nothing. */}
+                  {!fixed && teams.length > 1 ? (
+                    <Select aria-label={t('settings.team')} onChange={(event) => update('team', event.target.value)}
+                      size="compact" value={teamId}>
+                      <option value="">{t('contacts.allTeams')}</option>
+                      {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+                    </Select>
+                  ) : null}
+                </ListToolbar>
               ) : null}
               {failures.map((failure) => (
                 <Notice key={failure.teamId} tone="warning">
@@ -155,69 +195,30 @@ export const CrmDirectoryPage = ({ kind, role }: { kind: CrmRecordKind; role?: C
                   {t(`fields.errors.${failure.status}`, { defaultValue: t('fields.loadFailed') })}
                 </Notice>
               ))}
-              <QueryState errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={list.query}>
-                {() =>
-                  list.items.length ? (
-                    <RowList label={title}>
-                      {list.items.map((record) => (
-                        <Row
-                          href={crmRecordPath(
-                            {
-                              kind: 'objects',
-                              teamId: record.teamId,
-                              provider: record.provider,
-                              objectId: record.objectId,
-                            },
-                            record.id,
-                          )}
-                          key={`${record.authorityId}:${record.objectId}:${record.id}`}
-                          subtitle={teams.find((team) => team.id === record.teamId)?.name}
-                          title={record.displayName}
-                        />
-                      ))}
-                    </RowList>
-                  ) : search.trim() ? (
-                    <EmptyState>{t('profiles.noMatch')}</EmptyState>
-                  ) : !authorityScope ? (
-                    // Nowhere to keep a record yet: the one doorway is where
-                    // records are kept, for whoever may choose it.
-                    <EmptyState
-                      action={
-                        authorities.data?.teams.some((team) => team.canConfigure) ? (
-                          <Link className="admin-button admin-button-primary admin-button-compact" to="/comms/crm-settings">
-                            {t('create.configure')}
-                          </Link>
-                        ) : undefined
-                      }
-                    >
-                      {t('create.noCrm')}
-                    </EmptyState>
-                  ) : (
-                    <EmptyState
-                      action={
-                        !objectIndex && (kind === 'businesses' || createScope) ? (
-                          <button className="admin-button admin-button-primary admin-button-compact"
-                            onClick={() => setCreating(true)} type="button">
-                            {t(kind === 'businesses' ? 'businesses.add' : 'profiles.createRecord')}
-                          </button>
-                        ) : undefined
-                      }
-                    >
-                      {t(kind === 'businesses' ? 'businesses.noneYet'
-                        : role === 'location' ? 'profiles.noLocations' : 'profiles.noRecords')}
-                    </EmptyState>
-                  )
-                }
-              </QueryState>
+              {list.query.isError ? (
+                <EmptyState>{t('fields.loadFailed')}</EmptyState>
+              ) : !authorityScope && authorities.isSuccess ? (
+                empty
+              ) : (
+                <DataTable<DirectoryRecord>
+                  columns={columns}
+                  emptyRow={empty}
+                  expandable={false}
+                  label={t('directory.tableLabel')}
+                  layout="fixed"
+                  loading={authorities.isLoading || list.query.isLoading}
+                  rowKey={(record) => `${record.authorityId}:${record.objectId}:${record.id}`}
+                  rows={list.items}
+                />
+              )}
               {!teamId && list.query.data?.data.scopes.some((scope) => scope.nextCursor) ? (
                 <p className="text-sm text-[color:var(--tx3)]">{t('fields.chooseTeamToContinue')}</p>
               ) : null}
-
             </>
           )}
         </div>
       </PageBody>
-      {!objectIndex ? <PageFooter><PaginationFooter
+      {!objectIndex && list.items.length > 0 ? <PageFooter><PaginationFooter
                 canNext={list.canNext}
                 canPrevious={list.canPrevious}
                 label={list.label}

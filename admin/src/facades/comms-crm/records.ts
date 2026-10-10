@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiClientError } from '@nessie/client-core'
 import {
   CrmDirectorySchema,
@@ -57,6 +57,23 @@ export const useCrmRecordSchema = (scope: CrmScope | null) => {
     enabled: Boolean(scope),
     placeholderData: undefined,
     queryFn: async () => CrmObjectSchema.parse(await api.get(`${crmScopeBase(scope!)}/schema`)),
+  })
+}
+/**
+ * The schemas behind a directory's rows, one query per distinct scope and
+ * shared with `useCrmRecordSchema` through the same key, so a table can read
+ * an option's label rather than print its key.
+ */
+export const useCrmRecordSchemas = (scopes: CrmScope[]) => {
+  const api = useApiClient()
+  const identity = useCrmIdentity()
+  return useQueries({
+    queries: scopes.map((scope) => ({
+      queryKey: commsCrmKeys.recordFields(
+        identity, scope.kind, scope.provider, scope.teamId, scope.objectId, scope.authorityId, scope.authorityVersion,
+      ),
+      queryFn: async () => CrmObjectSchema.parse(await api.get(`${crmScopeBase(scope)}/schema`)),
+    })),
   })
 }
 export const useCrmRecordDetail = (scope: CrmScope | null, id: string) => {
