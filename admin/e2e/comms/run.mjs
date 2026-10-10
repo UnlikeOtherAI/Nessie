@@ -242,7 +242,7 @@ const run = async () => {
     await shot(page, 'crm-settings-deepcrm-desktop')
     await page.goto(`${adminUrl}/comms/saved-replies`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Saved replies' }).waitFor()
-    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
     await shot(page, 'saved-replies-desktop')
     await page.getByRole('button', { name: 'New reply', exact: true }).click()
     await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
@@ -257,7 +257,7 @@ const run = async () => {
     assert(await page.getByRole('link', { name: 'Launch update' }).count() === 0,
       'A saved reply from another team remained visible after switching team')
     await page.getByRole('combobox', { name: 'Team' }).selectOption(fixture.ids.team)
-    await page.getByRole('link', { name: 'Launch update' }).waitFor()
+    await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
     await page.goto(`${adminUrl}/comms/conversations/${fixture.ids.conversation}`, { waitUntil: 'domcontentloaded' })
     // At rest the composer is one line; its toolbar unfolds once it has focus.
     await page.getByRole('textbox', { name: 'Reply' }).click()
