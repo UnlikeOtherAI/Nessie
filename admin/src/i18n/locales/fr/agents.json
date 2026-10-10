@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "Supprimer {{name}}",
+    "builtInNote": "Fournis par Nessie, identiques dans chaque équipe.",
     "tabs": {
       "ariaLabel": "Groupes d’agents",
       "built-in": {

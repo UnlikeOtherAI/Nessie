@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "Eliminar {{name}}",
+    "builtInNote": "Proporcionados por Nessie, iguales en todos los equipos.",
     "tabs": {
       "ariaLabel": "Grupos de agentes",
       "built-in": {

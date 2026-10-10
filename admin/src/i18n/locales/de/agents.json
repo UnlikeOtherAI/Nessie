@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "{{name}} löschen",
+    "builtInNote": "Von Nessie bereitgestellt, in jedem Team gleich.",
     "tabs": {
       "ariaLabel": "Agentengruppen",
       "built-in": {

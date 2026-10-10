@@ -1,4 +1,4 @@
-import { PageFooter } from '../../shared/PageBody'
+import { PageFooter, Section } from '../../shared/PageBody'
 
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -22,6 +22,8 @@ import { useAgentDmDoorway } from '../../../facades/channels/dm-navigation'
 import { privateAgentHomeChannelId } from './PrivateAgentHomeLink'
 import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 
+const SCOPE_TABS = ['mine', 'shared'] as const
+
 export const AgentsList = () => {
   const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
@@ -38,7 +40,11 @@ export const AgentsList = () => {
     AGENT_LIST_TABS,
     initialState.activeTab,
   )
-  const list = useAgentList(activeTab)
+  // Built-in agents are not a scope to switch to: they are listed under
+  // whichever scope is showing. An old `?scope=built-in` lands on Mine.
+  const scope = activeTab === 'built-in' ? 'mine' : activeTab
+  const list = useAgentList(scope)
+  const builtIn = useAgentList('built-in')
   const isPending = list.query.isPending
   // Agents → Admin is the owning surface for deleting an agent (Rule zero: it
   // is where a person already stands when the question arises). The row draws
@@ -72,7 +78,7 @@ export const AgentsList = () => {
     }))
   }
 
-  const scroll = useScrollMemory(`agents:list:${activeTab}`)
+  const scroll = useScrollMemory(`agents:list:${scope}`)
 
   return (
     <div className="settings-page agents-admin-home flex h-full flex-col">
@@ -90,7 +96,7 @@ export const AgentsList = () => {
         }]}
         subtitleContent={
           <p className="text-sm text-[color:var(--tx3)]" data-testid="agents-tab-note">
-            {tabCopy(activeTab).description}
+            {tabCopy(scope).description}
           </p>
         }
         tabs={
@@ -98,8 +104,8 @@ export const AgentsList = () => {
             <ScopeSelect
               label={shellT('adminNav.adminNavigation.scopeLabel')}
               onChange={setActiveTab}
-              options={AGENT_LIST_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
-              value={activeTab}
+              options={SCOPE_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
+              value={scope}
             />
           </div>
         }
@@ -114,7 +120,7 @@ export const AgentsList = () => {
         <div className="settings-panel-content">
           <AgentsTable
             agents={list.items}
-            emptyMessage={tabCopy(activeTab).empty}
+            emptyMessage={tabCopy(scope).empty}
             isLoading={isPending}
             onDelete={(agent) => {
               setDeleteError(null)
@@ -124,6 +130,21 @@ export const AgentsList = () => {
             onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
             token={token}
           />
+          {builtIn.items.length > 0 ? (
+            <div className="mt-8" data-testid="agents-built-in">
+              <Section description={t('list.builtInNote')} title={tabCopy('built-in').label}>
+                <AgentsTable
+                  agents={builtIn.items}
+                  emptyMessage={tabCopy('built-in').empty}
+                  isLoading={false}
+                  onDelete={() => undefined}
+                  onMessage={openConversation}
+                  onOpen={(agentId) => void navigate(`/admin/agents/${agentId}`)}
+                  token={token}
+                />
+              </Section>
+            </div>
+          ) : null}
           <div className="mt-8">
             <SectionLinks pathname="/admin/agents" />
           </div>

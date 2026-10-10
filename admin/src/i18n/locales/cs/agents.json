@@ -53,6 +53,7 @@
       }
     },
     "deleteNamed": "Smazat {{name}}",
+    "builtInNote": "Poskytuje Nessie, v každém týmu stejní.",
     "tabs": {
       "ariaLabel": "Skupiny agentů",
       "built-in": {
