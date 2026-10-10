@@ -113,6 +113,7 @@
     "previewNoPrice": "No hay ningún precio publicado para este modelo, así que no se muestra ninguna estimación."
   },
   "draft": {
+    "startOver": "Empezar de nuevo",
     "title": "Borrador",
     "empty": "Describe el agente y su borrador se completa aquí.",
     "edit": "Editar detalles",

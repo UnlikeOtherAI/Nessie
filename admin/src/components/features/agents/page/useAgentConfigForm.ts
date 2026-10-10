@@ -285,9 +285,17 @@ export const useAgentConfigForm = ({
     }
   }
 
+  /** Throws the unsaved draft away: the form is the stored entity again. */
+  const discardDraft = () => {
+    clearDraft()
+    setAvatarAttachmentId(undefined)
+    setSaveError(null)
+  }
+
   return {
     actions,
     avatarAttachmentId,
+    discardDraft,
     blocker,
     canSave,
     /** Simple setup's level cards: the ladder in force, cut to what may be chosen here. */

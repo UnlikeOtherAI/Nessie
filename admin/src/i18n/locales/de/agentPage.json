@@ -119,7 +119,7 @@
     "name": "Name",
     "namePlaceholder": "z. B. Codeprüfung",
     "role": "Rolle",
-    "rolePlaceholder": "z. B. Assistent, Prüfer, Analyst",
+    "rolePlaceholder": "Steht neben dem Namen, z. B. Code-Reviewer",
     "todosHelp": "Geben Sie diesem Agenten wiederverwendbare Checklisten, die er abarbeiten kann. Ihre Schritte sind für jeden sichtbar, der den Agenten sehen kann. Halten Sie daher Geheimnisse vor ihnen fern.",
     "todosOwnerOnly": "Nur ein Organisationsinhaber oder Administrator kann Aufgaben aktivieren oder deaktivieren.",
     "contextStrategy": "Arbeitskontext",

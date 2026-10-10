@@ -113,6 +113,7 @@
     "previewNoPrice": "Für dieses Modell ist kein Preis veröffentlicht, daher sehen Personen keine Schätzung."
   },
   "draft": {
+    "startOver": "Neu beginnen",
     "title": "Entwurf",
     "empty": "Beschreiben Sie den Agenten, sein Entwurf füllt sich hier.",
     "edit": "Details bearbeiten",

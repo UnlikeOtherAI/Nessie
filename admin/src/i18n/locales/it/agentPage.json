@@ -119,7 +119,7 @@
     "name": "Nome",
     "namePlaceholder": "es. Revisore del codice",
     "role": "Ruolo",
-    "rolePlaceholder": "es. assistente, revisore, analista",
+    "rolePlaceholder": "Compare accanto al nome, ad es. Revisore del codice",
     "todosHelp": "Fornisci a questo agente elenchi di controllo riutilizzabili con cui può funzionare. I loro passi sono visibili a tutti coloro che possono vedere l'agente, quindi tieni lontani i loro segreti.",
     "todosOwnerOnly": "Solo il proprietario o amministratore di un'organizzazione può attivare o disattivare le cose da fare.",
     "contextStrategy": "Contesto di lavoro",

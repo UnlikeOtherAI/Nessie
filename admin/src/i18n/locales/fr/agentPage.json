@@ -119,7 +119,7 @@
     "name": "Nom",
     "namePlaceholder": "e.g. Réviseur de code",
     "role": "Rôle",
-    "rolePlaceholder": "e.g. assistant, réviseur, analyste",
+    "rolePlaceholder": "Affiché à côté du nom, p. ex. Relecteur de code",
     "todosHelp": "Donnez à cet agent des listes de contrôle réutilisables avec lesquelles il peut travailler. Leurs pas sont visibles par tous ceux qui peuvent voir l'agent, alors gardez les secrets hors d'eux.",
     "todosOwnerOnly": "Seul le propriétaire ou administrateur d'une organisation peut activer ou désactiver les tâches.",
     "contextStrategy": "Contexte de travail",

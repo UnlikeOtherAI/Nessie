@@ -119,7 +119,7 @@
     "name": "Name",
     "namePlaceholder": "e.g. Code Reviewer",
     "role": "Role",
-    "rolePlaceholder": "e.g. assistant, reviewer, analyst",
+    "rolePlaceholder": "Shown beside its name, e.g. Code reviewer",
     "todosHelp": "Give this agent reusable checklists it can work through. Their steps are visible to everyone who can see the agent, so keep secrets out of them.",
     "todosOwnerOnly": "Only an organisation owner or admin can turn to-dos on or off.",
     "contextStrategy": "Working context",

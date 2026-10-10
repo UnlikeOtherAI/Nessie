@@ -12,6 +12,8 @@ type AgentDraftSummaryProps = {
   form: AgentConfigForm
   /** Opens the same draft as fields. */
   onEdit: () => void
+  /** Throws the draft and the conversation away; absent while there is nothing to throw away. */
+  onStartOver?: (() => void) | undefined
 }
 
 /**
@@ -20,7 +22,7 @@ type AgentDraftSummaryProps = {
  * draft the Agent Designer fills and Advanced edits. Nothing here is a second
  * copy — it is the form, said in five lines.
  */
-export const AgentDraftSummary = ({ form, onEdit }: AgentDraftSummaryProps) => {
+export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSummaryProps) => {
   const { t } = useTranslation('agentSetup')
   const { t: tiersT } = useTranslation('modelTiers')
   const webTools = useMemo(() => webAccessTools(form.toolCatalog.groups), [form.toolCatalog.groups])
@@ -65,6 +67,12 @@ export const AgentDraftSummary = ({ form, onEdit }: AgentDraftSummaryProps) => {
       ) : (
         <p className="text-sm text-[color:var(--tx3)]">{t('draft.empty')}</p>
       )}
+      {onStartOver ? (
+        <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
+          onClick={onStartOver} type="button">
+          {t('draft.startOver')}
+        </button>
+      ) : null}
     </aside>
   )
 }

@@ -119,7 +119,7 @@
     "name": "Název",
     "namePlaceholder": "např. Kontrola kódu",
     "role": "Role",
-    "rolePlaceholder": "např. asistent, recenzent, analytik",
+    "rolePlaceholder": "Zobrazí se u jména, např. Revizor kódu",
     "todosHelp": "Poskytněte tomuto agentovi opakovaně použitelné kontrolní seznamy, se kterými může pracovat. Jejich kroky vidí každý, kdo agenta vidí, takže před nimi držte tajemství.",
     "todosOwnerOnly": "Zapnout nebo vypnout úkoly může pouze vlastník nebo správce organizace.",
     "contextStrategy": "Pracovní kontext",

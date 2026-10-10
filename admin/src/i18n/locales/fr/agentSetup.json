@@ -113,6 +113,7 @@
     "previewNoPrice": "Aucun prix n’est publié pour ce modèle, aucune estimation n’est donc affichée."
   },
   "draft": {
+    "startOver": "Recommencer",
     "title": "Brouillon",
     "empty": "Décrivez l’agent et son brouillon se remplit ici.",
     "edit": "Modifier les détails",
