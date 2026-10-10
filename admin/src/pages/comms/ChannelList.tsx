@@ -4,6 +4,7 @@ import type { CommsEndpoint } from '@nessie/schemas'
 import { channelState } from '../../components/features/comms/channel-state'
 import { isMetaProvider } from '../../components/features/comms/provider-names'
 import { CommsProviderMark } from '../../components/features/comms/CommsProviderMark'
+import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { EndpointHealthLabel } from './ChannelIncomingSection'
@@ -21,21 +22,39 @@ const ChannelStateLine = ({ endpoint }: { endpoint: CommsEndpoint }) => {
   )
 }
 
-/** Every channel the reader can see, each marked with where its messages come from. */
-export const ChannelList = ({ selectedId }: { selectedId?: string }) => {
+/**
+ * Every channel the reader can see, each marked with where its messages come
+ * from. With none, the column widens into the page's one explanation of what
+ * a channel is, ending in Add channel for whoever may press it.
+ */
+export const ChannelList = ({ onAdd, selectedId, wide = false }: {
+  onAdd?: () => void
+  selectedId?: string
+  wide?: boolean
+}) => {
   const { t } = useTranslation('comms')
   const endpoints = useCommsEndpoints()
   const rows = endpoints.data?.endpoints ?? []
   return (
-    <aside className="min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] md:w-[280px] md:shrink-0">
+    <aside className={`min-h-0 w-full overflow-y-auto border-r border-[color:var(--sep)] ${wide ? '' : 'md:w-[280px] md:shrink-0'}`}>
       <QueryState
-        emptyLabel={t('accounts.empty')}
         errorLabel={t('accounts.error')}
-        isEmpty={rows.length === 0}
         loadingLabel={t('accounts.loading')}
         query={endpoints}
       >
-        {() => rows.map((endpoint) => (
+        {() => rows.length === 0 ? (
+          <EmptyState
+            action={onAdd ? (
+              <button className="admin-button admin-button-primary admin-button-compact" onClick={onAdd} type="button">
+                {t('accounts.add.action')}
+              </button>
+            ) : undefined}
+            className="m-3"
+            title={t('accounts.empty')}
+          >
+            {t('accounts.emptyHelp')}
+          </EmptyState>
+        ) : rows.map((endpoint) => (
           <Link
             aria-current={selectedId === endpoint.id ? 'page' : undefined}
             className={`block border-b border-[color:var(--sep)] px-3 py-3 hover:bg-[color:var(--overlay)] ${selectedId === endpoint.id ? 'bg-[color:var(--overlay)]' : ''}`}

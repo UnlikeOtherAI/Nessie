@@ -171,7 +171,7 @@
         "preferences": "Profile",
         "people": "People",
         "models": "AI models",
-        "clients": "Client tools",
+        "clients": "Clients",
         "advanced": "Advanced",
         "appearance": "Appearance"
       },
@@ -221,7 +221,7 @@
         "preferencesDescription": "Update your profile and communication preferences.",
         "peopleTitle": "People and organisation",
         "peopleDescription": "Manage people and organisation structure.",
-        "clientsTitle": "Client tools",
+        "clientsTitle": "Clients",
         "clientsDescription": "Manage connected channels, saved replies, and customer records.",
         "advancedTitle": "Advanced tools",
         "advancedDescription": "Open administrative configuration and system operations."

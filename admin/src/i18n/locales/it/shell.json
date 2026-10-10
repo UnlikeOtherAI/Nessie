@@ -171,7 +171,7 @@
         "preferences": "Profilo",
         "people": "Persone",
         "models": "Modelli IA",
-        "clients": "Strumenti clienti",
+        "clients": "Clienti",
         "advanced": "Avanzate",
         "appearance": "Aspetto"
       },
@@ -221,7 +221,7 @@
         "preferencesDescription": "Aggiorna il profilo e le preferenze di comunicazione.",
         "peopleTitle": "Persone e organizzazione",
         "peopleDescription": "Gestisci le persone e la struttura dell’organizzazione.",
-        "clientsTitle": "Strumenti per i clienti",
+        "clientsTitle": "Clienti",
         "clientsDescription": "Gestisci i canali collegati, le risposte salvate e i record cliente.",
         "advancedTitle": "Strumenti avanzati",
         "advancedDescription": "Apri la configurazione amministrativa e le operazioni di sistema."

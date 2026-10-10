@@ -12,6 +12,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { commsContactKeys } from '../src/facades/comms-contacts/keys.js'
 import { commsCrmKeys } from '../src/facades/comms-crm/keys.js'
 import { customerCommsKeys } from '../src/facades/comms/keys.js'
+import { connectedMailKeys } from '../src/facades/mail/keys.js'
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 import { CommsSidebarNav } from '../src/layouts/admin-shell/CommsSidebarNav.js'
 import { commsInboxPath } from '../src/components/features/comms/inbox-criteria.js'
@@ -79,6 +80,11 @@ const renderMenu = (path: string, teams: number) => {
     availableMailboxes: [],
   })
   client.setQueryData(commsContactKeys.counts(''), { all: 12, suggestions: 3 })
+  // The reader's own mailbox: the Mailboxes row is drawn for somebody who has one.
+  client.setQueryData(connectedMailKeys.accounts(), [{
+    id: '00000000-0000-4000-8000-0000000000a1', source: 'gmail', scope: 'personal', label: 'Me',
+    address: 'me@example.test', status: 'active', canRead: true, canCompose: true,
+  }])
   client.setQueryData(customerCommsKeys.overviewLifecycle(''), {
     state: 'ready', teamId: TEAM_A, provider: 'hubspot', total: 7,
     stages: [{ key: 'lead', label: 'Lead', count: 7 }, { key: 'customer', label: 'Customer', count: 0 }],
@@ -104,17 +110,18 @@ const renderMenu = (path: string, teams: number) => {
 test('the phone menu page shows every section with its open counts', () => {
   const markup = renderMenu('/comms', 2)
   for (const label of ['Dashboard', 'Inbox', 'All', 'Mine', 'Unassigned', 'Teams', 'CS', 'Sales',
-    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts']) {
+    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts', 'Businesses', 'Merge suggestions']) {
     assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
   }
   assert.match(markup, /href="\/comms\/inbox\?view=all&amp;team=00000000-0000-4000-8000-00000000000a"/)
   assert.match(markup, />148</, 'the Inbox counts every open conversation')
   assert.match(markup, />101</, 'a team row counts its own queue')
   assert.doesNotMatch(markup, /AI Agents/)
-  // Only Inbox and Contacts are section headers; destinations stay ordinary links.
-  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 2)
+  // Inbox, Contacts and Businesses are section headers; destinations stay ordinary links.
+  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 3)
   assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
+  assert.match(markup, /data-menu-label="Businesses"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /aria-label="Add contact"/)
   assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)
 })

@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { DataTable } from '../../components/shared/DataTable'
+import { EmptyState } from '../../components/shared/EmptyState'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { Dialog } from '../../components/shared/Dialog'
 import { FormActions } from '../../components/shared/FormActions'
@@ -101,8 +102,9 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
     </button>
   ) : undefined}>
       <div className="grid w-full gap-4">
+        <p className="text-sm text-[var(--tx2)]">{t('intro')}</p>
         <QueryState query={teams} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
-          {() => selectedTeam ? <p className="text-sm text-[var(--tx2)]">{selectedTeam.name}</p> : <p className="text-sm text-[var(--tx2)]">{t('noTeams')}</p>}
+          {() => selectedTeam ? null : <p className="text-sm text-[var(--tx2)]">{t('noTeams')}</p>}
         </QueryState>
         {selectedTeam ? <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => <>
@@ -124,11 +126,18 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
                   {t('openKnowledge')}
                 </Link> : null}
               </div>
-            </> : <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span>{t('noSpaces')}</span>
-              <button className="admin-button admin-button-primary" onClick={() => { setNotice(''); setDialog('space') }}
-                type="button">{t('createSpace')}</button>
-            </div>}
+            </> : (
+              <EmptyState
+                action={(
+                  <button className="admin-button admin-button-primary admin-button-compact"
+                    onClick={() => { setNotice(''); setDialog('space') }} type="button">
+                    {t('createSpace')}
+                  </button>
+                )}
+              >
+                {t('noSpaces')}
+              </EmptyState>
+            )}
             {selectedSpace ? <section className="grid gap-3">
               <label className="grid gap-1 text-sm">
                 <span>{t('search')}</span>

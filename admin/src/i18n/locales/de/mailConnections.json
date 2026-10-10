@@ -164,7 +164,7 @@
     "accountMissing": "Dieses E-Mail-Konto ist für dich nicht verfügbar.",
     "chooseAccount": "Konto auswählen",
     "openSettings": "Postfacheinstellungen öffnen",
-    "noAccounts": "Für dich sind keine E-Mail-Konten verbunden.",
+    "noAccounts": "Für Sie ist kein Postfach verbunden. Verbinden Sie Ihr eigenes Postfach, um es hier als Sie selbst zu lesen und zu beantworten. Vom Team geteilte Kanäle sind im Posteingang.",
     "loadAccountsError": "Verbundene Konten konnten nicht geladen werden.",
     "aboutResults": "Etwa {{count}} Ergebnisse",
     "providerResults": "Ergebnisse des Anbieters",
@@ -196,7 +196,8 @@
     "remoteImagesBlocked": "Externe Bilder sind blockiert, damit der Absender nicht erfährt, dass du die Nachricht geöffnet hast.",
     "loadImages": "Bilder laden",
     "checkMailboxSettings": "Postfacheinstellungen prüfen",
-    "openMail": "E-Mail öffnen"
+    "openMail": "E-Mail öffnen",
+    "connectOwn": "Postfach verbinden"
   },
   "compose": {
     "conversation": "Unterhaltung",

@@ -80,7 +80,7 @@ additional title. Dashboard is an ordinary destination. Inbox and Contacts
 are uppercase collapsible section headers, as in Channels: pressing either
 header only opens or closes its own list and never changes the route.
 Contacts has a separate plus button that opens the same `CreateCustomerDialog`
-as the Contacts page's Add client action, over the current screen.
+as the Contacts page's Add contact action, over the current screen.
 Both entry points create in the active UOA team's CRM and ask for no team
 selection inside the popup.
 
@@ -95,15 +95,17 @@ selection inside the popup.
     ACCOUNTS
     [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
     [provider] Support WhatsApp
-    Mailboxes                       /mail
+    Mailboxes      (only for a reader with a connected mailbox of their own)
+                                    /mail
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
-    CRM records                     /comms/customers?view=records
+    Records                         /comms/customers?view=records
     ⌄ LIFECYCLE      (one team's configured CRM stages, when available)
         [stage]                     /comms/customers?view=all&stage=<key>&team=<teamId>
+    Merge suggestions           4   (only while there is one to answer)
+                                    /comms/customers?view=suggestions
   Businesses                        /comms/businesses
-  Locations                         /comms/locations
-  Merge suggestions                 /comms/customers?view=suggestions
+      Locations                     /comms/locations
 
 Admin:
 ⌄ CLIENTS
@@ -130,6 +132,20 @@ Merge suggestions follows Businesses and Locations and stays in Clients. A
 successful zero open count greys out the row, while it remains clickable to
 reach dismissed history. Loading or failed reads do not assert an empty feed.
 Its count is fetched even when Contacts is closed.
+
+**As built (first-run review, 2026-10-10):** a row is drawn only where it
+opens onto something, so a first-time person meets no dead ends in the menu
+(skills/ui-design/SKILL.md §2; [review](../2026-10-10-clients-first-run-review.md)).
+**Mailboxes** stands under Inbox only for a reader who has a connected mailbox
+of their own that they may read (`GET /api/mail/accounts`); for everyone else
+it opened onto "nothing is connected". **Merge suggestions** is news, not
+furniture: it stands as the last Contacts row while there is an open
+suggestion, with its count, and is not drawn at zero — dismissed history stays
+reachable at `/comms/customers?view=suggestions&status=dismissed`, which the
+Dashboard card's View all and a contact's notices still open. **Locations**
+hangs under Businesses as its always-open child, because a location is a
+business's place. **CRM records** is labelled **Records**, and the help rail
+(§7) says what the word means.
 
 On a phone this same menu is the `/comms` root page. Inbox, Contacts and
 Lifecycle start open before a reader has chosen otherwise, and their independent
@@ -170,6 +186,14 @@ system's header rule is that re-reading a screen is never primary, and this
 header has no other action to outrank. The page body uses
 `.comms-dashboard-surface` — the work surface one step toward the text colour —
 because no `--bg` token exists.
+
+**As built (first-run review, 2026-10-10):** the two stacked lines are one
+quiet "Updated {relative time}" beside the team select and Refresh. The time
+zone line told a person their own time zone and drove no decision, so it is
+gone; the day buckets still use the browser's zone. A card's pager draws
+nothing on a single page, and the Team members status select is the card's
+only control. The header's tab-strip row holds the help button while the
+Clients help rail (§7) is closed.
 
 **Row 1: Lifecycle** (full width). A section heading, **Lifecycle** (18px
 semibold), sits outside the cards. On the right is a gear icon button to
@@ -397,7 +421,82 @@ house rounded-square shape rather than Respond.io's circles
 picks the avatar up: Inbox rows, the reader header, the customer context panel
 and the Contacts directory. The accessible label stays the customer's name.
 
-## 7. Verification
+## 7. First visit: introduction, setup steps and help rail
+
+Added by the first-run review of 2026-10-10
+([review](../2026-10-10-clients-first-run-review.md)). The Dashboard is the
+section's home, so it is where a team that has set nothing up is met.
+
+**What "first time" means.** A structural fact, never a guess from content:
+the reader can see no Clients channel at all (`useCommsEndpoints` answers an
+empty list). A chosen CRM alone does not end it, because without a channel
+the Inbox is still empty and the steps are still the page. The decision lives
+in `components/features/comms/setup/clients-setup-state.ts`.
+
+**The introduction** (`ClientsIntroDialog`) is the shared `Dialog` over the
+Dashboard the first time a first-time section is opened in this browser: the
+three things Clients does — one inbox across email, Facebook, Instagram, SMS
+and WhatsApp; agents that answer from the team's documents and saved replies
+within the role set per channel; the people and businesses behind the
+conversations, kept in Nessie or HubSpot — and one choice, **Try Clients free
+for a month** or **Not now**. Both close it and land on the steps; the choice
+is remembered under `nessie.admin.clients.intro-seen` in this browser and the
+overlay is never shown twice. The trial wording is the product direction (the
+section is to become a paid add-on with a month's trial); no entitlement,
+billing or gating exists yet, and pressing the button changes nothing but the
+overlay. That gap is deliberate and recorded in the review.
+
+**The setup steps** (`ClientsSetupGuide`, on the shared `SetupStep` the
+Computers page also uses) stand where the cards will be while the section is
+first-time, each ending in the control that does it, or the sentence saying
+who can:
+
+1. **Connect a channel.** What a channel is, in a person's words; the
+   connected channels listed with their marks once any exist; **Add channel**
+   for an organisation administrator, opening the same `AddChannelDialog` as
+   Admin › Clients › Channels in place rather than sending the person to
+   Admin; "An administrator adds channels" for anyone else; and, while no
+   shared mailbox is waiting, the one line that email needs a shared mailbox
+   connected in Company connections first.
+2. **Decide who answers.** People from the Inbox, or an agent that reads the
+   team's documents and saved replies and then helps when asked, drafts for
+   approval or replies on its own — the three roles the channel page already
+   offers. Doorways: **Choose who answers {first channel}** (the channel's own
+   page), **Write what agents should know** (Docs), **Saved replies**.
+3. **Keep customer records.** **Use Nessie records** sets the active team's
+   DeepCRM up on the standard template in one press (the same mutation the
+   Customer records page saves, with `person`/`name`), and **Connect
+   HubSpot** opens Customer records with HubSpot chosen (`?provider=hubspot`).
+   A team whose UOA link or DeepCRM app key is missing gets HubSpot only; a
+   reader who may not configure reads who can. Once chosen, the step is done
+   and names the provider.
+
+A step that is done keeps its place and shows a check instead of its number.
+Step 2 is never marked done: nothing structural says a team has decided, and
+a false tick would be worse than none.
+
+**The help rail** (`ClientsHelpRail`, the shared `HelpRail`) is beside the
+Dashboard in both states, open by default on a wide screen and a drawer
+below `lg`, remembered per browser as `nessie.help.clients-home`. It says
+what Clients is for, who does what, and what the words mean — Channel,
+Inbox, Mine, Unassigned, Contact, Records, Business, Location, Lifecycle,
+Merge suggestions, Saved replies, Mailboxes — and never repeats the page.
+
+**Empty states elsewhere follow the same rule** — say why it is empty and
+what to do, through the shared `EmptyState`, and draw no control that opens
+onto a refusal: the Inbox tells no-channel, narrowed-away and nothing-waiting
+apart and offers Add channel in place; Contacts hides Add contact, Import and
+Fields until a CRM exists and offers Add contact once one does; Records,
+Businesses and Locations explain the word and offer the next step; Mailboxes
+explains a mailbox read as yourself and offers Connect a mailbox; Admin ›
+Clients › Channels widens its list column into the explanation and Add
+channel. Customer records (`/comms/crm-settings`) asks one question in plain
+words — Nessie records or HubSpot — and keeps the DeepCRM field names under a
+fold that opens only for a custom mapping or a refused field. The set-up
+pages under Admin declare `parent: 'origin'`, so Back from one of them
+returns to the screen that opened it, Dashboard or Admin.
+
+## 8. Verification
 
 - **API tests on Postgres.** For each view, the counts equal the list's totals.
   A conversation on an endpoint the caller cannot see is never counted or

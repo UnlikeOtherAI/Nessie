@@ -14,13 +14,14 @@
     "contactsAll": "Todos",
     "mergeSuggestions": "Sugerencias de fusión",
     "lifecycle": "Ciclo de vida",
-    "crmRecords": "Registros CRM"
+    "crmRecords": "Fichas",
+    "businessesAll": "Todas"
   },
   "accounts": {
     "title": "Canales",
     "loading": "Cargando canales…",
     "error": "No se pudieron cargar los canales.",
-    "empty": "No hay canales compartidos conectados.",
+    "empty": "Todavía no hay canales.",
     "chooseMailbox": "Elegir un buzón",
     "enrollConsequence": "Al añadir este buzón, el historial de mensajes compartidos será visible para los miembros del equipo. El correo personal seguirá siendo privado.",
     "enroll": "Añadir buzón",
@@ -140,7 +141,8 @@
       "title": "¿Desconectar {{label}}?",
       "body": "Nessie deja de recibir y enviar mensajes para {{label}}. Las conversaciones que ya están en la bandeja de entrada se conservan.",
       "error": "No se pudo desconectar el canal. Inténtalo de nuevo."
-    }
+    },
+    "emptyHelp": "Un canal es una dirección a la que escriben los clientes. Añade uno y sus mensajes llegarán a la Bandeja de Clientes."
   },
   "sync": {
     "action": "Sincronizar",
@@ -164,7 +166,10 @@
     "allStates": "Todos los estados",
     "open": "Abiertas",
     "stateButton": "Estado: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Mostrar: {{state}}, ordenado por {{order}}",
+    "unreplied": "Sin responder"
   },
   "states": {
     "needs_reply": "Necesita respuesta",
@@ -183,7 +188,11 @@
     "accountUnavailable": "Cuenta no disponible",
     "selectConversation": "Selecciona una conversación",
     "resize": "Cambiar el ancho de la lista de conversaciones",
-    "agentNeedsHelp": "{{agent}} ha pedido ayuda"
+    "agentNeedsHelp": "{{agent}} ha pedido ayuda",
+    "noChannels": "Todavía no hay ningún canal conectado. En cuanto lo haya, los mensajes de clientes llegarán aquí.",
+    "noChannelsAction": "Añadir canal",
+    "noChannelsAskAdmin": "Pide a un administrador que añada uno.",
+    "nothingWaiting": "No hay nada esperando. Los mensajes nuevos de tus canales aparecerán aquí."
   },
   "reader": {
     "title": "Conversación",
@@ -292,8 +301,7 @@
     "allTeams": "Todos los equipos",
     "teamLabel": "Equipo",
     "chooseTeam": "Elegir un equipo",
-    "lastUpdated": "Última actualización {{time}}",
-    "timeZone": "Zona horaria · {{zone}} ({{offset}})",
+    "lastUpdated": "Actualizado {{time}}",
     "updatedLabel": "Última actualización",
     "refresh": "Actualizar",
     "refreshing": "Actualizando…",
@@ -318,7 +326,6 @@
         "unassigned": "Sin asignar"
       },
       "empty": "No hay conversaciones abiertas",
-      "connect": "Conectar un canal",
       "viewAll": "Ver todo",
       "waiting": "Esperando respuesta desde el {{date}}",
       "customerWroteLast": "El cliente escribió por última vez",
@@ -521,5 +528,120 @@
     "within_other": "Responde en los próximos {{count}} minutos",
     "personOnly": "Ahora solo puede responder una persona, no los agentes.",
     "within": "Responde en los próximos {{count}} minutos"
+  },
+  "setup": {
+    "intro": {
+      "title": "Clientes",
+      "lead": "Cada conversación con un cliente en un solo lugar, respondida por tu equipo o por tus agentes.",
+      "inbox": {
+        "title": "Una sola bandeja",
+        "body": "Los mensajes de correo, Facebook, Instagram, SMS y WhatsApp llegan juntos, cada uno con todo el historial de quien escribe."
+      },
+      "agents": {
+        "title": "Agentes que responden",
+        "body": "Un agente lee los documentos y las respuestas guardadas de tu equipo y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo. Tú decides por canal."
+      },
+      "records": {
+        "title": "Con quién hablas",
+        "body": "Contactos, empresas y en qué fase está cada uno, guardados en Nessie o en tu HubSpot."
+      },
+      "trial": "Probar Clientes gratis durante un mes",
+      "later": "Ahora no"
+    },
+    "guide": {
+      "lead": "Tres pasos y Clientes está en marcha.",
+      "channel": {
+        "title": "Conecta un canal",
+        "body": "Un canal es una dirección a la que escriben los clientes: un buzón compartido, tu página de Facebook y tu cuenta de Instagram, un número de SMS o un número de WhatsApp. Sus mensajes llegan a la Bandeja.",
+        "add": "Añadir canal",
+        "askAdmin": "Los canales los añade un administrador. Pídele al tuyo que conecte uno.",
+        "mailboxFirst": "Para usar el correo, conecta primero un buzón compartido en",
+        "companyConnections": "Conexiones de la empresa"
+      },
+      "answer": {
+        "title": "Decide quién responde",
+        "body": "Las personas del equipo responden desde la Bandeja. Un agente también puede ayudar: lee tus documentos y respuestas guardadas y después ayuda cuando se le pide, redacta borradores para aprobar o responde por sí mismo.",
+        "open": "Elegir quién responde en {{channel}}",
+        "docs": "Escribir lo que los agentes deben saber",
+        "replies": "Respuestas guardadas",
+        "perChannel": "Esto lo eliges en cada canal una vez conectado."
+      },
+      "records": {
+        "title": "Guarda las fichas de clientes",
+        "body": "Nessie guarda por ti contactos, empresas y fases del ciclo de vida. ¿Ya usas HubSpot? Conéctalo en su lugar.",
+        "useNessie": "Usar las fichas de Nessie",
+        "useHubSpot": "Conectar HubSpot",
+        "saving": "Configurando…",
+        "ready": "Fichas: {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Fichas de clientes",
+        "failed": "No se pudieron configurar las fichas.",
+        "askAdmin": "Dónde se guardan las fichas lo elige el propietario o un administrador del equipo."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "Para qué sirve Clientes",
+        "body": "Las conversaciones con clientes de todos los canales, las personas y empresas detrás de ellas y los agentes que ayudan a responder."
+      },
+      "who": {
+        "title": "Quién hace qué",
+        "body": "Los administradores conectan canales y eligen dónde se guardan las fichas. Cualquiera del equipo responde, asigna y resuelve conversaciones. Un agente actúa dentro del rol fijado en cada canal."
+      },
+      "terms": {
+        "title": "Qué significan las palabras",
+        "channel": {
+          "term": "Canal",
+          "meaning": "una dirección a la que escriben los clientes, conectada a Nessie."
+        },
+        "inbox": {
+          "term": "Bandeja",
+          "meaning": "todas las conversaciones abiertas en tus canales."
+        },
+        "mine": {
+          "term": "Mías",
+          "meaning": "conversaciones asignadas a ti."
+        },
+        "unassigned": {
+          "term": "Sin asignar",
+          "meaning": "conversaciones que nadie ha tomado todavía."
+        },
+        "contact": {
+          "term": "Contacto",
+          "meaning": "una persona que escribió a un canal, o alguien que añadiste."
+        },
+        "records": {
+          "term": "Fichas",
+          "meaning": "contactos guardados en tu CRM, hayan escrito o no."
+        },
+        "business": {
+          "term": "Empresa",
+          "meaning": "una compañía a la que vendes: un prospecto o un cliente."
+        },
+        "location": {
+          "term": "Ubicación",
+          "meaning": "un lugar de una empresa: una tienda, una oficina, una sede."
+        },
+        "lifecycle": {
+          "term": "Ciclo de vida",
+          "meaning": "la fase en la que está un contacto, de prospecto a cliente, con el nombre que le da tu CRM."
+        },
+        "mergeSuggestions": {
+          "term": "Sugerencias de fusión",
+          "meaning": "dos contactos que pueden ser la misma persona."
+        },
+        "savedReplies": {
+          "term": "Respuestas guardadas",
+          "meaning": "respuestas cortas que tu equipo reutiliza. Escribe / en una respuesta para insertar una."
+        },
+        "mailboxes": {
+          "term": "Buzones",
+          "meaning": "un buzón conectado como tú, que lees y respondes aquí en tu propio nombre. Los canales que comparte el equipo están en la Bandeja."
+        }
+      }
+    }
   }
 }

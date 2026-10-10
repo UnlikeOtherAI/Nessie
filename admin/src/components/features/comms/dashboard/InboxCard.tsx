@@ -91,10 +91,8 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
 }
 
 export const InboxCard = ({
-  canAddChannel, hasAccounts, now, onPage, onTab, queue, tab, teamId,
+  now, onPage, onTab, queue, tab, teamId,
 }: {
-  canAddChannel: boolean
-  hasAccounts: boolean
   now: number
   onPage: (page: number) => void
   onTab: (tab: CommsOverviewQueueTab) => void
@@ -140,11 +138,6 @@ export const InboxCard = ({
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-sm text-[color:var(--tx3)]">
               <span>{t('dashboard.inbox.empty')}</span>
-              {canAddChannel && !hasAccounts ? (
-                <Link className="text-[color:var(--lnk)] hover:underline" to="/comms/accounts">
-                  {t('dashboard.inbox.connect')}
-                </Link>
-              ) : null}
             </div>
           )}
         </QueryState>

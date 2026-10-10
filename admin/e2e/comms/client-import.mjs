@@ -124,7 +124,7 @@ export const walkClientImport = async ({ adminUrl, browser, createCommsFixtures,
   try {
     const { page } = desktop
     const dialog = await openImport(page, adminUrl)
-    assert(await page.getByRole('button', { name: 'Add client', exact: true }).count() === 1,
+    assert(await page.getByRole('button', { name: 'Add contact', exact: true }).count() === 1,
       'Import displaced the manual Add client doorway')
     await screenshot(page, shots, 'source-desktop')
     await upload(dialog, fixture)

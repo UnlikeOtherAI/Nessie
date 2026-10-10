@@ -6,6 +6,7 @@ import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
+import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
 import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 
@@ -31,6 +32,8 @@ export const CommsSidebarNav = () => {
   const contactCounts = useContactCounts('')
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
+  // The Mailboxes row is drawn for a reader with a mailbox of their own.
+  const mailAccounts = useConnectedMailAccounts()
 
   return (
     <>
@@ -42,6 +45,7 @@ export const CommsSidebarNav = () => {
           counts: counts.data,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
+          mailboxes: mailAccounts.data?.filter((account) => account.canRead).length,
           onCreateContact: () => setCreating(true),
           pathname,
           search,

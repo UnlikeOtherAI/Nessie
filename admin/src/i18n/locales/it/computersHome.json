@@ -127,7 +127,6 @@
     "title": "Terminale — installa Nessie Computer"
   },
   "steps": {
-    "number": "Passaggio {{number}}",
     "install": "Installa Nessie Computer",
     "connect": "Collegalo a Nessie"
   },

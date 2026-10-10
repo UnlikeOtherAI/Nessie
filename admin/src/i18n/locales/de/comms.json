@@ -14,13 +14,14 @@
     "contactsAll": "Alle",
     "mergeSuggestions": "Zusammenführungsvorschläge",
     "lifecycle": "Lebenszyklus",
-    "crmRecords": "CRM-Einträge"
+    "crmRecords": "Daten",
+    "businessesAll": "Alle"
   },
   "accounts": {
     "title": "Kanäle",
     "loading": "Kanäle werden geladen…",
     "error": "Kanäle konnten nicht geladen werden.",
-    "empty": "Keine gemeinsamen Kanäle verbunden.",
+    "empty": "Noch keine Kanäle.",
     "chooseMailbox": "Postfach auswählen",
     "enrollConsequence": "Wenn Sie dieses Postfach hinzufügen, wird der Verlauf gemeinsamer Nachrichten für Teammitglieder sichtbar. Persönliche E-Mails bleiben privat.",
     "enroll": "Postfach hinzufügen",
@@ -140,7 +141,8 @@
       "title": "{{label}} trennen?",
       "body": "Nessie empfängt und sendet keine Nachrichten mehr für {{label}}. Unterhaltungen, die bereits im Posteingang sind, bleiben erhalten.",
       "error": "Der Kanal konnte nicht getrennt werden. Versuchen Sie es erneut."
-    }
+    },
+    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an."
   },
   "sync": {
     "action": "Synchronisieren",
@@ -164,7 +166,10 @@
     "allStates": "Alle Status",
     "open": "Offen",
     "stateButton": "Status: {{state}}",
-    "endpointOption": "{{provider}} · {{label}}"
+    "endpointOption": "{{provider}} · {{label}}",
+    "listSummary": "{{state}}, {{order}}",
+    "listButton": "Anzeigen: {{state}}, sortiert nach {{order}}",
+    "unreplied": "Unbeantwortet"
   },
   "states": {
     "needs_reply": "Antwort erforderlich",
@@ -183,7 +188,11 @@
     "accountUnavailable": "Konto nicht verfügbar",
     "selectConversation": "Konversation auswählen",
     "resize": "Breite der Unterhaltungsliste ändern",
-    "agentNeedsHelp": "{{agent}} bittet um Hilfe"
+    "agentNeedsHelp": "{{agent}} bittet um Hilfe",
+    "noChannels": "Noch ist kein Kanal verbunden. Sobald einer verbunden ist, kommen Kundennachrichten hier an.",
+    "noChannelsAction": "Kanal hinzufügen",
+    "noChannelsAskAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen hinzuzufügen.",
+    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier."
   },
   "reader": {
     "title": "Konversation",
@@ -292,8 +301,7 @@
     "allTeams": "Alle Teams",
     "teamLabel": "Team",
     "chooseTeam": "Team auswählen",
-    "lastUpdated": "Zuletzt aktualisiert {{time}}",
-    "timeZone": "Zeitzone · {{zone}} ({{offset}})",
+    "lastUpdated": "Aktualisiert {{time}}",
     "updatedLabel": "Zuletzt aktualisiert",
     "refresh": "Aktualisieren",
     "refreshing": "Wird aktualisiert…",
@@ -318,7 +326,6 @@
         "unassigned": "Nicht zugewiesen"
       },
       "empty": "Keine offenen Konversationen",
-      "connect": "Kanal verbinden",
       "viewAll": "Alle anzeigen",
       "waiting": "Wartet seit {{date}} auf eine Antwort",
       "customerWroteLast": "Der Kunde hat zuletzt geschrieben",
@@ -521,5 +528,120 @@
     "within_other": "Antworten innerhalb von {{count}} Minuten",
     "personOnly": "Jetzt kann nur noch eine Person antworten – Agenten nicht.",
     "within": "Antworten innerhalb von {{count}} Minuten"
+  },
+  "setup": {
+    "intro": {
+      "title": "Kunden",
+      "lead": "Jede Kundenunterhaltung an einem Ort, beantwortet von Ihrem Team oder Ihren Agenten.",
+      "inbox": {
+        "title": "Ein Posteingang",
+        "body": "Nachrichten aus E-Mail, Facebook, Instagram, SMS und WhatsApp kommen zusammen an, jede mit dem ganzen Verlauf der schreibenden Person."
+      },
+      "agents": {
+        "title": "Agenten, die antworten",
+        "body": "Ein Agent liest die Dokumente und gespeicherten Antworten Ihres Teams und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst. Sie entscheiden pro Kanal."
+      },
+      "records": {
+        "title": "Mit wem Sie sprechen",
+        "body": "Kontakte, Unternehmen und die Phase, in der jeder steht, gespeichert in Nessie oder in Ihrem HubSpot."
+      },
+      "trial": "Kunden einen Monat kostenlos testen",
+      "later": "Jetzt nicht"
+    },
+    "guide": {
+      "lead": "Drei Schritte, und Kunden ist einsatzbereit.",
+      "channel": {
+        "title": "Kanal verbinden",
+        "body": "Ein Kanal ist eine Adresse, an die Kunden schreiben: ein geteiltes Postfach, Ihre Facebook-Seite und Ihr Instagram-Konto, eine SMS-Nummer oder eine WhatsApp-Nummer. Seine Nachrichten landen im Posteingang.",
+        "add": "Kanal hinzufügen",
+        "askAdmin": "Kanäle fügt eine Administratorin oder ein Administrator hinzu. Bitten Sie darum, einen zu verbinden.",
+        "mailboxFirst": "Für E-Mail verbinden Sie zuerst ein geteiltes Postfach unter",
+        "companyConnections": "Unternehmensverbindungen"
+      },
+      "answer": {
+        "title": "Entscheiden, wer antwortet",
+        "body": "Teammitglieder antworten aus dem Posteingang. Ein Agent kann mithelfen: Er liest Ihre Dokumente und gespeicherten Antworten und hilft dann auf Nachfrage, entwirft zur Freigabe oder antwortet selbst.",
+        "open": "Wählen, wer auf {{channel}} antwortet",
+        "docs": "Aufschreiben, was Agenten wissen sollen",
+        "replies": "Gespeicherte Antworten",
+        "perChannel": "Das wählen Sie auf jedem Kanal, sobald er verbunden ist."
+      },
+      "records": {
+        "title": "Kundendaten führen",
+        "body": "Nessie führt Kontakte, Unternehmen und Lebenszyklusphasen für Sie. Schon bei HubSpot? Dann verbinden Sie stattdessen das.",
+        "useNessie": "Nessie-Daten verwenden",
+        "useHubSpot": "HubSpot verbinden",
+        "saving": "Wird eingerichtet…",
+        "ready": "Daten: {{provider}}",
+        "providers": {
+          "nessie": "Nessie",
+          "hubspot": "HubSpot"
+        },
+        "open": "Kundendaten",
+        "failed": "Die Kundendaten konnten nicht eingerichtet werden.",
+        "askAdmin": "Wo die Daten geführt werden, wählt die Teaminhaberin, der Teaminhaber oder ein Admin."
+      }
+    },
+    "help": {
+      "what": {
+        "title": "Wofür Kunden da ist",
+        "body": "Kundenunterhaltungen aus jedem Kanal, die Personen und Unternehmen dahinter und die Agenten, die beim Antworten helfen."
+      },
+      "who": {
+        "title": "Wer was tut",
+        "body": "Administratoren verbinden Kanäle und wählen, wo die Daten geführt werden. Jedes Teammitglied antwortet, weist zu und löst Unterhaltungen. Ein Agent handelt in der Rolle, die auf jedem Kanal festgelegt ist."
+      },
+      "terms": {
+        "title": "Was die Wörter bedeuten",
+        "channel": {
+          "term": "Kanal",
+          "meaning": "eine Adresse, an die Kunden schreiben, verbunden mit Nessie."
+        },
+        "inbox": {
+          "term": "Posteingang",
+          "meaning": "jede offene Unterhaltung auf Ihren Kanälen."
+        },
+        "mine": {
+          "term": "Meine",
+          "meaning": "Ihnen zugewiesene Unterhaltungen."
+        },
+        "unassigned": {
+          "term": "Nicht zugewiesen",
+          "meaning": "Unterhaltungen, die noch niemand übernommen hat."
+        },
+        "contact": {
+          "term": "Kontakt",
+          "meaning": "eine Person, die an einen Kanal geschrieben hat, oder jemand, den Sie hinzugefügt haben."
+        },
+        "records": {
+          "term": "Daten",
+          "meaning": "Kontakte in Ihrem CRM, ob sie geschrieben haben oder nicht."
+        },
+        "business": {
+          "term": "Unternehmen",
+          "meaning": "eine Firma, an die Sie verkaufen: ein Interessent oder ein Kunde."
+        },
+        "location": {
+          "term": "Standort",
+          "meaning": "ein Ort eines Unternehmens: ein Laden, ein Büro, eine Betriebsstätte."
+        },
+        "lifecycle": {
+          "term": "Lebenszyklus",
+          "meaning": "die Phase, in der ein Kontakt steht, vom Interessenten bis zum Kunden, so wie Ihr CRM sie nennt."
+        },
+        "mergeSuggestions": {
+          "term": "Zusammenführungsvorschläge",
+          "meaning": "zwei Kontakte, die dieselbe Person sein könnten."
+        },
+        "savedReplies": {
+          "term": "Gespeicherte Antworten",
+          "meaning": "kurze Antworten, die Ihr Team wiederverwendet. Tippen Sie / in eine Antwort, um eine einzufügen."
+        },
+        "mailboxes": {
+          "term": "Postfächer",
+          "meaning": "ein als Sie verbundenes Postfach, das Sie hier als Sie selbst lesen und beantworten. Vom Team geteilte Kanäle sind im Posteingang."
+        }
+      }
+    }
   }
 }

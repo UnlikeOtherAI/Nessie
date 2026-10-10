@@ -105,8 +105,11 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
     type: 'detail',
   },
   {
+    // Set-up pages live in Admin but are opened from the Clients home and its
+    // empty states too, so Back pops to whichever screen opened them.
     fillsViewport: true,
     depth: 1,
+    parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/crm-settings$/,
     root: adminRoot,
@@ -116,6 +119,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   {
     fillsViewport: true,
     depth: 1,
+    parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/saved-replies$/,
     root: adminRoot,
@@ -162,6 +166,7 @@ export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Sur
   {
     depth: 1,
     intent: { state: ['cursor', 'direction', 'page', 'pageSize'] },
+    parent: 'origin',
     parentOf: () => ({ label: 'Back to Admin', pathname: adminRoot }),
     pattern: /^\/comms\/accounts$/,
     root: adminRoot,

@@ -32,7 +32,7 @@ export const DashboardCard = ({
 /**
  * The card pager: ‹ › and "Page 1 of 30". A card is a five-row preview, and
  * its full, paged list is the queue its View all opens; so it offers no
- * page-size choice of its own.
+ * page-size choice of its own. One page needs no pager, so it draws nothing.
  */
 export const DashboardPager = ({ onPage, page, pageCount }: {
   onPage: (page: number) => void
@@ -40,6 +40,7 @@ export const DashboardPager = ({ onPage, page, pageCount }: {
   pageCount: number
 }) => {
   const { t } = useTranslation('common')
+  if (pageCount <= 1) return null
   return (
     <div className="flex items-center gap-1.5">
       <button
