@@ -54,6 +54,10 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   globalThis.fetch = async () => new Response(JSON.stringify({ org: { org_id: externalOrgId,
     org_role: 'member', teams: [externalTeamId], team_roles: { [externalTeamId]: 'member' } } }),
   { status: 200, headers: { 'content-type': 'application/json' } })
+  const actorContext = { ...f.input.resumeState.actorContext,
+    actionContext: { ...f.input.resumeState.actorContext.actionContext,
+      uoaIdentity: { subject: f.owner.subject, organizationId: externalOrgId,
+        teamId: externalTeamId, tokenVersion: 1 } } }
   t.after(async () => {
     globalThis.fetch = originalFetch
     for (const name of envNames) {
@@ -90,8 +94,8 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     prisma: f.prisma,
     agentId: f.agent.id,
     agentKind: 'shared' as const,
-    actorContext: f.input.resumeState.actorContext,
-    channel: { id: f.input.resumeState.actorContext.tenant.channelId!, organizationId: f.org.id,
+    actorContext,
+    channel: { id: actorContext.tenant.channelId!, organizationId: f.org.id,
       owningTeamId: f.team.id },
     run: { id: runId, threadId: f.thread.id, messageId: f.run.messageId, interactive: true },
     toolCallId: randomUUID(),
