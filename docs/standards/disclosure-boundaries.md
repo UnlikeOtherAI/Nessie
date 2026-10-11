@@ -928,7 +928,13 @@ Facts not restated there:
   Missing lineage fails closed for sharing. Transcript, attachment, checkpoint,
   memory and conversation-search reads carry known lineage forward and mark an
   older/agent-derived source with no durable author as unknown; a known turn in
-  the same channel cannot re-attribute it. `RunCheckpointDisclosureSource` and
+  the same channel cannot re-attribute it. An unknown private author does not
+  revoke an entitled reader's access to conversation history. Context receipts
+  retain that marker and require its channel in the currently readable basis;
+  sharing and external writes still require the original author's consent.
+  The source sink snapshots only channel and author, so database join fields
+  such as `messageId` cannot change a receipt's hash after schema validation.
+  `RunCheckpointDisclosureSource` and
   `ThoughtDisclosureSource` retain only server-derived channel-and-author
   provenance; a checkpoint writes its body, basis, and source rows atomically,
   while a legacy checkpoint or thought without source rows remains unknown on
