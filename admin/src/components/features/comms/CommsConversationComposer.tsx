@@ -16,6 +16,8 @@ import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyConte
 import { isMetaProvider } from './provider-names'
 import { classifyReplyFailure, type ReplyFailure } from './reply-failure'
 import { isReplyWindowClosed, measureReply } from './reply-window'
+import { typingAllowed } from './customer-typing'
+import { useCustomerTyping } from './useCustomerTyping'
 import { SavedReplyPicker, type SavedReplyKeyboard } from './SavedReplyPicker'
 import { SaveAsReply } from './SaveAsReply'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -136,6 +138,9 @@ export const CommsConversationComposer = ({
     billingRecovery: failure.billingRecovery,
   })
   const savedReplies = activeMode === 'reply' && selectedEndpoint ? selectedEndpoint.teamId : ''
+  // A Facebook or Instagram customer sees the person typing; never an agent, never a note.
+  const typing = useCustomerTyping(conversation.id,
+    activeMode === 'reply' && !submitted && typingAllowed(selectedStream, now) ? selectedStream.id : null)
   const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
 
   useLayoutEffect(() => {
@@ -219,6 +224,7 @@ export const CommsConversationComposer = ({
       inReplyToMessageId: replyTo.id,
     })
     replyDraft.setDraft(started)
+    typing.stop()
     try {
       replyOutcome(await mutation.reply.mutateAsync(replyRequest(started.submitted!)))
     } catch (cause) {
@@ -311,8 +317,10 @@ export const CommsConversationComposer = ({
           disabled={activeMode === 'reply' && submitted}
           onChange={(event) => {
             setNotice('')
-            if (activeMode === 'reply') replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value })
-            else noteDraft.setDraft(event.target.value)
+            if (activeMode === 'reply') {
+              replyDraft.setDraft({ ...replyDraft.draft, body: event.target.value })
+              typing.edited(event.target.value)
+            } else noteDraft.setDraft(event.target.value)
             readSlash(event.target)
           }}
           onClick={(event) => readSlash(event.currentTarget)}

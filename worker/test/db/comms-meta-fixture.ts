@@ -106,6 +106,7 @@ export const fakeWorkerMetaClient = (overrides: Partial<MetaGraphClient> = {}) =
     verifyPage: record('verifyPage', async () => ({ name: 'Harbour Books', subscribed: true })),
     customerProfile: record('customerProfile', async () => ({ displayName: null })),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
+    senderAction: record('senderAction', async () => undefined),
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
     setCommentHidden: record('setCommentHidden', async () => undefined),
