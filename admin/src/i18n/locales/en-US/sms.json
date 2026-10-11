@@ -289,7 +289,18 @@
   "continueSetup": "Continue setup",
   "setUpMessaging": "Set up messaging",
   "registrationUnverified": "Messaging registration has not been verified. Sending stays unavailable until the required checks pass.",
-  "providerNotConfigured": "Phone number setup is not connected yet. An administrator must configure the SMS provider.",
+  "notConfigured": {
+    "title": "SMS isn’t set up on this Nessie server yet",
+    "body": "Phone numbers, number applications and SMS channels in Clients all need this server’s connection to Twilio, the SMS provider. Whoever runs your Nessie server adds it; until then there is nothing to set up here.",
+    "settingsLead": "They set these five settings for both the API and the worker, then restart both:",
+    "settingsLabel": "Server settings for SMS",
+    "guide": "Step by step: “Clients SMS runtime” in {{path}}.",
+    "team": "SMS isn’t set up on this Nessie server yet, so no phone number can be allocated to this team. Whoever runs your Nessie server can finish setting it up."
+  },
+  "channel": {
+    "notConfigured": "SMS isn’t set up on this Nessie server yet.",
+    "adminOnly": "An organization owner or admin adds phone numbers in Admin › Phone numbers."
+  },
   "quoteDirection": {
     "outbound": "Outgoing",
     "inbound": "Incoming"

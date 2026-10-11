@@ -7,6 +7,7 @@ import { useTabParam } from '../../navigation/useTabParam'
 import { useSmsDirectory, useSmsStatus } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
+import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
 
 const tabs = ['numbers', 'applications'] as const
 
@@ -17,13 +18,14 @@ export const SmsNumbersPage = () => {
   const status = useSmsStatus()
   const [tab, setTab] = useTabParam('tab', tabs, 'numbers')
   const canManage = useIsOrganizationAdmin()
-  return <SmsPage title={t('phoneNumbers')} help="help.numbers" actions={canManage && status.data?.configured !== false ? [{
+  const configured = status.data?.configured
+  return <SmsPage title={t('phoneNumbers')} help="help.numbers" actions={canManage && configured ? [{
     id: 'add-number', label: t('addNumber'), priority: 1, primary: true,
     onSelect: () => void navigate('/admin/phone-numbers/new'),
-  }] : []} tabs={<TabBar ariaLabel={t('numberSections')} items={tabs.map((value) => ({ value, label: t(value) }))}
-    value={tab} onChange={setTab} />}>
-    {canManage && status.data?.configured === false && <p role="status">{t('providerNotConfigured')}</p>}
-    {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory}>{() => tab === 'numbers'
+  }] : []} tabs={configured === false ? undefined : <TabBar ariaLabel={t('numberSections')}
+    items={tabs.map((value) => ({ value, label: t(value) }))} value={tab} onChange={setTab} />}>
+    {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
+      <SmsQuery query={directory}>{() => tab === 'numbers'
       ? <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.numbers.filter((row) => row.status !== 'released') ?? []} empty={t('noNumbers')}
         rowActionLabel={(row) => row.name}
@@ -45,6 +47,6 @@ export const SmsNumbersPage = () => {
             <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name
               || t('businessDetailsNeeded')}</p></div> },
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
-        ]} />}</SmsQuery>}
+        ]} />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

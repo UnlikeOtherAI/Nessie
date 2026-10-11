@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SMS_PROVIDER_SETTINGS } from '@nessie/schemas'
 import type { SmsDomainDeps } from './sms-domain.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
@@ -24,9 +25,8 @@ export const resolveCommsSmsRuntime = (input: {
   cancelNumberPayment?: SmsDomainDeps['cancelNumberPayment']
   billingForActor?: SmsDomainDeps['billingForActor']
 }): CommsSmsRuntime | null => {
-  const values = { accountSid: input.env.TWILIO_ACCOUNT_SID, apiKeySid: input.env.TWILIO_API_KEY_SID,
-    apiKeySecret: input.env.TWILIO_API_KEY_SECRET, webhookAuthToken: input.env.TWILIO_AUTH_TOKEN,
-    publicOrigin: input.env.NESSIE_SMS_PUBLIC_ORIGIN }
+  const values = Object.fromEntries(Object.entries(SMS_PROVIDER_SETTINGS)
+    .map(([field, name]) => [field, input.env[name]]))
   const parsed = Config.safeParse(values)
   if (!parsed.success) {
     if (Object.values(values).some(Boolean)) input.warn('SMS provider configuration is incomplete or invalid')
