@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
 import { selectedKelpieDevice, exactKelpieSelection } from '../src/run/kelpie-selection.js'
+import { kelpieResultForModel } from '../src/run/kelpie-result.js'
 
 const device = '0cc01d2f-cd03-45e7-96d4-e6aba57b5f79'
 test('a composer selection stays exact even when the model proposes a different ready browser', () => {
@@ -25,4 +26,14 @@ test('selection is loaded only from the triggering requester’s live person-aut
   assert.equal(await selectedKelpieDevice(context as never, 'person'), undefined)
   metadata = { authorship: PERSON_MESSAGE_AUTHORSHIP, kelpieDeviceId: 'malformed' }
   await assert.rejects(selectedKelpieDevice(context as never, 'person'), /invalid/)
+})
+
+test('native snapshot pixels never become base64 prose in model context', () => {
+  for (const image of [{ screenshot: { data: 'encoded-pixels' } }, { image: 'encoded-pixels' }]) {
+    const result = kelpieResultForModel({ operation: 'snapshot', output: {
+      ...image, page: { elements: [{ selector: '#booking', label: 'Reserve' }] },
+    } } as never)
+    assert.ok(!JSON.stringify(result).includes('encoded-pixels'))
+    assert.deepEqual(result.output?.page, { elements: [{ selector: '#booking', label: 'Reserve' }] })
+  }
 })

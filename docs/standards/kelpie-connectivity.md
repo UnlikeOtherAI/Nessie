@@ -97,6 +97,12 @@ work; automatic connection grants neither. Raw browser input, extraction output,
 errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
 domain and included in the existing at-rest rotation inventory.
 
+Agent snapshots currently use bounded page structure and observed selectors.
+Optional native screenshot pixels stay in the encrypted receipt; the worker
+removes their encoding from textual model context and reports that limitation.
+The account gateway does not yet attach these images to the existing executor
+image-reference pipeline.
+
 The conversation composer may send an exact `kelpieDeviceId`. The message route
 checks that installation against the caller's current UOA account, stamps it in
 person-authored message metadata and refuses a retry with a different selection.
