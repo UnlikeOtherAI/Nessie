@@ -773,7 +773,7 @@
     "help": "Das sind Adressen, die dein Team bereits nutzt, etwa support@ oder hello@, hinzugefügt mit ihrem Passwort. Jede gehört zu dem Team, in dem du gerade arbeitest. Agents, die du zulässt, können sie lesen und Antworten entwerfen, und jede E-Mail, die sie senden, wartet auf deine Freigabe. Füge sie zu Kunden hinzu, um Kunden aus einem gemeinsamen Posteingang zu antworten.",
     "wizard": {
       "agentsTitle": "Welche Agents dürfen sie nutzen?",
-      "agentsLead": "Schalte die Agents ein, die {{address}} lesen und Antworten entwerfen dürfen. Jeder braucht außerdem seine eigenen Postfach-Tools; seine Zeile zeigt, ob sie eingeschaltet sind. Jede E-Mail, die sie senden, wartet auf deine Freigabe.",
+      "agentsLead": "Schalte die Agents ein, die {{address}} lesen und Antworten entwerfen dürfen. Jede E-Mail, die sie senden, wartet auf deine Freigabe.",
       "continue": "Weiter",
       "clientsTitle": "Kunden darüber antworten?",
       "clientsLead": "Füge {{address}} zu Kunden hinzu, und dein Team sieht die E-Mails seiner Kunden in einem gemeinsamen Posteingang, in dem jede Unterhaltung übernommen, zugewiesen und beantwortet werden kann.",

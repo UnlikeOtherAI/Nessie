@@ -17,6 +17,7 @@ import { chromium } from 'playwright-core'
 
 import { createEmailAddressFixtures } from './fixtures.mjs'
 import { adminUrl, FIRST_PAGE_TIMEOUT_MS, startAdmin } from '../connected-mail/servers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const screenshots = resolve(here, '..', '..', '..', 'e2e', 'screenshots', 'email-addresses')
@@ -105,6 +106,7 @@ const run = async () => {
           await openList(page)
           await page.getByText('No email addresses yet.', { exact: false }).waitFor()
           await page.getByText('For Support').waitFor()
+          await waitForStackSettled(page)
           await shot('01-empty')
 
           await connectThroughWizard(page, fixture)
@@ -128,11 +130,13 @@ const run = async () => {
           await page.getByRole('dialog').waitFor({ state: 'detached' })
           await page.getByText('support@example.com').first().waitFor()
           assert(fixture.enrolments.length === 0, 'Not now still added the address to Clients')
+          await waitForStackSettled(page)
           await shot('04-listed')
 
           await page.getByText('support@example.com').first().click()
           await page.waitForURL(/\/admin\/email-addresses\/mailbox:/)
           await page.getByText('Agents with access').first().waitFor()
+          await waitForStackSettled(page)
           await shot('05-address')
         } finally {
           await close()

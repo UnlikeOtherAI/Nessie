@@ -773,7 +773,7 @@
     "help": "Sono indirizzi che il tuo team usa già, come support@ o hello@, aggiunti con la loro password. Ognuno appartiene al team in cui stai lavorando. Gli agenti che autorizzi possono leggerlo e preparare risposte, e ogni email che inviano attende la tua approvazione. Aggiungilo a Clienti per rispondere ai clienti da un’unica casella condivisa.",
     "wizard": {
       "agentsTitle": "Quali agenti possono usarlo?",
-      "agentsLead": "Attiva gli agenti che possono leggere {{address}} e preparare risposte. Ognuno deve avere attivi anche i propri strumenti per la casella; la sua riga mostra se lo sono. Ogni email che inviano attende la tua approvazione.",
+      "agentsLead": "Attiva gli agenti che possono leggere {{address}} e preparare risposte. Ogni email che inviano attende la tua approvazione.",
       "continue": "Continua",
       "clientsTitle": "Rispondere ai clienti da questo indirizzo?",
       "clientsLead": "Aggiungi {{address}} a Clienti e il tuo team vedrà le email dei clienti in un’unica casella condivisa, dove ogni conversazione può essere presa in carico, assegnata e gestita.",

@@ -773,7 +773,7 @@
     "help": "Son direcciones que tu equipo ya usa, como support@ o hello@, añadidas con su contraseña. Cada una pertenece al equipo en el que estás trabajando. Los agentes que permitas pueden leerla y preparar respuestas, y cada correo que envíen espera tu aprobación. Añádela a Clientes para responder a los clientes desde una bandeja compartida.",
     "wizard": {
       "agentsTitle": "¿Qué agentes pueden usarla?",
-      "agentsLead": "Activa los agentes que pueden leer {{address}} y preparar respuestas. Cada uno necesita además sus propias herramientas de buzón activadas; su fila muestra si lo están. Cada correo que envíen espera tu aprobación.",
+      "agentsLead": "Activa los agentes que pueden leer {{address}} y preparar respuestas. Cada correo que envíen espera tu aprobación.",
       "continue": "Continuar",
       "clientsTitle": "¿Responder a clientes desde ella?",
       "clientsLead": "Añade {{address}} a Clientes y tu equipo verá los correos de sus clientes en una bandeja compartida, donde cada conversación se puede asumir, asignar y responder.",

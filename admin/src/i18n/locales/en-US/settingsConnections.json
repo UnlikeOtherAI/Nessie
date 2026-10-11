@@ -773,7 +773,7 @@
     "help": "These are addresses your team already uses, like support@ or hello@, added with their password. Each belongs to the team you are working in. Agents you allow can read it and draft replies, and every email they send waits for your approval. Add it to Clients to answer customers from one shared inbox.",
     "wizard": {
       "agentsTitle": "Which agents can use it?",
-      "agentsLead": "Switch on the agents that may read {{address}} and draft replies. Each also needs its own mailbox tools turned on; its row shows whether they are. Every email they send waits for your approval.",
+      "agentsLead": "Switch on the agents that may read {{address}} and draft replies. Every email they send waits for your approval.",
       "continue": "Continue",
       "clientsTitle": "Answer customers from it?",
       "clientsLead": "Add {{address}} to Clients and your team sees its customer emails in one shared inbox, where each conversation can be claimed, assigned and answered.",
