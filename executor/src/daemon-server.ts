@@ -22,10 +22,10 @@ import {
 } from './command-attachments.js'
 import { createExecutorCommandRecoveryStore } from './command-recovery.js'
 import { acquireExecutorDaemonLease } from './daemon-lease.js'
-import { stopKelpieDescribes } from './kelpie-detect.js'
 import { createLocalMcpReporter } from './local-mcp-report.js'
 import { startExecutorLocalInferenceSupervisor } from './local-inference-supervisor.js'
 import { createExecutorMcpSessionManager } from './mcp-session-manager.js'
+import { withPlaywrightBrowserRuntime } from './playwright-browser-runtime.js'
 import type { ExecutorLocalState } from './state-store.js'
 import { createSessionViewRelay } from './session-view-relay.js'
 
@@ -51,7 +51,8 @@ export const serveExecutor = async (
     const browserSessions = createExecutorBrowserSessionManager(stateDir, live)
     const commandSessions = createExecutorCommandSessionManager(stateDir, live)
     const codingSessions = createExecutorCodingSessionManager(stateDir, live)
-    const namedMcpServers = withDaemonSupervisor(withBridgeOnRuntime(live.mcpServers ?? [], options.runtime))
+    const namedMcpServers = withPlaywrightBrowserRuntime(
+      withDaemonSupervisor(withBridgeOnRuntime(live.mcpServers ?? [], options.runtime)), stateDir, options.runtime)
     const mcpSessions = createExecutorMcpSessionManager(namedMcpServers, live.descriptor.limits)
     // Coding sessions outlive runs and daemon restarts, so the daemon ends
     // them itself wherever it ends its other sessions.
@@ -87,6 +88,7 @@ export const serveExecutor = async (
         await browserSessions.stopAll()
         await commandSessions.stopAll()
         await codingSessions.stopAll()
+        await mcpSessions.stopAll()
         // Host coding sessions outlive a failed poll; only a definitive or lasting failure closes them.
         await codingBridge.connectionFailed('command_poll_failed', error).catch(() => undefined)
       }
@@ -102,6 +104,7 @@ export const serveExecutor = async (
         await browserSessions.stopAll()
         await commandSessions.stopAll()
         await codingSessions.stopAll()
+        await mcpSessions.stopAll()
         await codingBridge.connectionFailed('heartbeat_failed', error).catch(() => undefined)
         if (!shuttingDown) {
           try {
@@ -152,8 +155,6 @@ export const serveExecutor = async (
       ])
       await Promise.allSettled([
         browserSessions.stopAll(), commandSessions.stopAll(), codingSessions.stopAll(),
-        // Describe leads its own process group, which a supervisor's stop of the daemon's group misses.
-        stopKelpieDescribes(),
         // The bridge answers through the MCP session, so it closes before that session stops.
         withinShutdownBudget(codingBridge.shutdown()).then(() => mcpSessions.stopAll()),
       ])

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ExecutorBrowserTargetsSchema } from './browser-target.js'
 
 import {
   AgentIdSchema,
@@ -659,6 +660,7 @@ export const ExecutorCapabilityDescriptorSchema = z
     // revision a person reviews. Only the names travel; how the daemon starts
     // each server stays on the host. Absent means this executor fronts none.
     mcpServers: ExecutorMcpServerNamesSchema.optional(),
+    browserTargets: ExecutorBrowserTargetsSchema.optional(),
     // What the built-in coding-sessions bridge may do — agents, permission
     // modes, pre-allowed tool count, root names and the digest of its host-local
     // configuration — so offering it, or widening it, is a revision a person
@@ -673,7 +675,12 @@ export const ExecutorCapabilityDescriptorSchema = z
       })
       .strict(),
   })
-  .strict()
+  .strict().superRefine((descriptor, ctx) => {
+    if (descriptor.browserTargets?.some(browser => !descriptor.mcpServers?.includes(browser.handle))) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['browserTargets'],
+        message: 'Each configured browser must name a reviewed MCP server.' })
+    }
+  })
 export type ExecutorCapabilityDescriptor = z.infer<
   typeof ExecutorCapabilityDescriptorSchema
 >
@@ -1209,6 +1216,7 @@ export const ExecutorDescriptorReviewResponseSchema = z.object({
   // approves, and a reviewer should read which servers they are approving.
   // Names only — how each one starts stays on the host.
   mcpServers: ExecutorMcpServerNamesSchema.optional(),
+  browserTargets: ExecutorBrowserTargetsSchema.optional(),
   operationKeys: z.array(ImplementedExecutorOperationKeySchema).min(1).max(100),
   profiles: z.array(ExecutorProfileSchema).min(1).max(10),
   reviewStatus: z.enum(['pending_review', 'active', 'disabled']),

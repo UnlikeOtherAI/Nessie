@@ -45,6 +45,7 @@ export type ExecutorDescription = {
     codingSessions?: ExecutorCodingSessionsFacts
   }
   reach: {
+    playwrightBrowsers: Array<Omit<import('./playwright-browser-configuration.js').PlaywrightBrowserConfiguration, 'headers'>>
     /** HTTPS origins the guest browser may open; empty until one is configured. */
     allowedOrigins: string[]
     /**
@@ -92,6 +93,12 @@ export const describeExecutor = (state: ExecutorLocalState): ExecutorDescription
       ...(bridge ? { codingSessions: bridge.facts } : {}),
     },
     reach: {
+      playwrightBrowsers: (state.mcpServers ?? []).flatMap(server => {
+        if (!server.browser) return []
+        const { headers, ...configuration } = server.browser
+        void headers
+        return [configuration]
+      }),
       allowedOrigins: [...(state.browserSandbox?.allowedOrigins ?? [])],
       folders: [...state.workspaceFolders]
         .sort((left, right) => left.name.localeCompare(right.name))

@@ -20,6 +20,7 @@ import { chmod, copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promise
 import { dirname, resolve } from 'node:path'
 
 import { build } from 'esbuild'
+import { prepareBrowserDependencies } from './prepare-browser-dependencies.mjs'
 
 /** The files present in every package, whatever the host. */
 export const EXECUTOR_RUNTIME_FIXED_FILES = ['nessie-executor.cjs', 'manifest.json', 'NODE_LICENSE']
@@ -120,13 +121,17 @@ export const prepareExecutorRuntime = async ({
   await rm(runtimeDirectory, { force: true, recursive: true })
   await mkdir(runtimeDirectory, { recursive: true })
 
+  const browserDependencies = await prepareBrowserDependencies(runtimeDirectory, resolve(entryPoint), platform)
+
   await build({
     bundle: true,
     define: {
       __NESSIE_EXECUTOR_VERSION__: JSON.stringify(executorVersion),
       __NESSIE_EXECUTOR_APPLE_TEAM_ID__: JSON.stringify(executorAppleTeamId),
+      __NESSIE_BROWSER_DEPENDENCIES__: JSON.stringify(browserDependencies),
     },
     entryPoints: [resolve(entryPoint)],
+    external: ['@playwright/mcp', 'playwright', 'playwright-core'],
     format: 'cjs',
     outfile: executorBundlePath,
     platform: 'node',

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { BrowserMcpAuthoritySchema } from './browser-target.js'
 import { CapabilityPurposeDescriptorSchema } from './capability-purpose.js'
 
 import {
@@ -59,9 +60,8 @@ export const ExecutorMcpServerNamesSchema = z
   .refine(distinctMcpServerNames, 'Each MCP server is named once.')
 
 /**
- * Kelpie's CLI MCP server, the one local server this release knows how to
- * detect and describe by itself. Every other named server is opaque to the
- * control plane: it is a name, a tool catalog, and nothing more.
+ * Legacy report name retained only for rolling-upgrade wire admission.
+ * A configured program with this name is opaque ordinary MCP.
  */
 export const EXECUTOR_KELPIE_MCP_SERVER_NAME = 'kelpie'
 
@@ -106,6 +106,7 @@ export const ExecutorMcpCallPayloadSchema = z
   .object({
     args: ExecutorMcpCallArgumentsSchema,
     owner: ExecutorMcpCallOwnerSchema.optional(),
+    browserAuthority: BrowserMcpAuthoritySchema.optional(),
     runId: RunIdSchema,
   })
   .strict()
@@ -279,3 +280,7 @@ export const ExecutorLocalMcpReportSchema = z
     'Each MCP server reports once.',
   )
 export type ExecutorLocalMcpReport = z.infer<typeof ExecutorLocalMcpReportSchema>
+
+/** Old daemons may send LAN inventory, but hosted views and durable state do not retain it. */
+export const withoutLegacyBrowserDiscovery = (report: ExecutorLocalMcpReport): ExecutorLocalMcpReport =>
+  report.map(({ kelpieDevices, ...status }) => { void kelpieDevices; return status })

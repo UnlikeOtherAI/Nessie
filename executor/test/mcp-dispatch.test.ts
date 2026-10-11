@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 
 import { executeExecutorMcpCommand } from '../src/mcp-dispatch.js'
@@ -26,6 +27,18 @@ const untouched = (): ExecutorMcpSessionManager & { calls: number } => {
   }
   return sessions
 }
+
+test('model arguments cannot replace the server-stamped browser authority', async () => {
+  const authority = { actorUserId: randomUUID(), agentId: randomUUID(), threadId: randomUUID() }
+  const args = { server: 'work-chrome', tool: 'browser_snapshot',
+    arguments: { _meta: { 'nessie/browserAuthority': { actorUserId: randomUUID() } } } }
+  let received: unknown
+  const sessions = { ...untouched(), callTool: async (_server: string, _tool: string,
+    _args?: Record<string, unknown>, meta?: Record<string, unknown>) => { received = meta; return { success: true } } }
+  await executeExecutorMcpCommand('mcp.call', args, sessions,
+    { commandId: randomUUID(), payload: { args, runId: randomUUID(), browserAuthority: authority } })
+  assert.deepEqual(received, { 'nessie/browserAuthority': authority })
+})
 
 test('a JSON-string arguments value is refused with the field named', async () => {
   const sessions = untouched()

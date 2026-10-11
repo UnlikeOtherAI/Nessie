@@ -8,6 +8,7 @@ import { secureApiUrl } from './pairing-origin.js'
 import { claimExecutor, heartbeatExecutor } from './daemon.js'
 import { serveExecutor } from './daemon-server.js'
 import { describeExecutor } from './describe.js'
+import { withConfiguredPlaywrightBrowsers } from './playwright-browser-configuration.js'
 import { runDistributionCli } from './distribution-cli.js'
 import { runMacServiceCli } from './service-macos.js'
 import { runServiceRestartCli } from './service-restart-cli.js'
@@ -533,7 +534,8 @@ export const run = async (args: string[]): Promise<void> => {
       undefined,
       input.workspaceFolders,
       input.commandAllowlist,
-      input.mcpServers,
+      input.playwrightBrowsers === undefined ? input.mcpServers
+        : withConfiguredPlaywrightBrowsers(input.mcpServers ?? state.mcpServers ?? [], input.playwrightBrowsers),
       'codingSessions' in input ? { requested: input.codingSessions } : {},
       input.commandPolicy,
     )

@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto'
+import { channelInTeamWhere } from '@nessie/db'
+import { assertExecutorBrowserAuthority } from './executor-browser-authority.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
@@ -145,7 +147,8 @@ export const assertExecutorMcpCallPayload = async (
     select: {
       candidateHandleDigest: true,
       capabilityRevision: { select: { descriptor: true } },
-      executor: { select: { pairingOwnerUserId: true, scopeKind: true } },
+      executor: { select: { pairingOwnerUserId: true, scopeKind: true, pairingTeamId: true } },
+      run: { select: { threadId: true } },
       operationKey: true,
       standingPolicyId: true,
       ticketWorkId: true,
@@ -165,6 +168,15 @@ export const assertExecutorMcpCallPayload = async (
   })
   if (!candidate) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED, 'Executor binding provenance is no longer available.')
+  }
+  const browserCall = assertExecutorBrowserAuthority({ descriptor: binding.capabilityRevision.descriptor,
+    operationKey: binding.operationKey, owner: candidate, threadId: binding.run?.threadId }, payload)
+  if (browserCall && (!binding.executor.pairingTeamId || !await prisma.executorBinding.findFirst({
+    where: { id: bindingId, run: { thread: { channel: channelInTeamWhere(binding.executor.pairingTeamId) } } },
+    select: { id: true },
+  }))) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID,
+      'This browser belongs to a different paired team. Choose its connection in the local console.')
   }
   // The ticket's own context, for a binding a standing policy made; none
   // otherwise. Its starts keep to the host profile the author confirmed.

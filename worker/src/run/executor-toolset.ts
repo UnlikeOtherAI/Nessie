@@ -2,7 +2,8 @@ import {
   ensureExecutorLogicalTools,
   reviewedCodingSessionsServer,
 } from '@nessie/executor-manage'
-import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema } from '@nessie/schemas'
+import { EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME, ExecutorMcpServerNamesSchema,
+  ExecutorBrowserTargetsSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
@@ -282,6 +283,9 @@ export const buildExecutorToolset = async (
     const descriptor = descriptorFor(binding.operationKey, { mcpServers })
     if (!registryId || input.agentToolPolicy?.[registryId] !== true || !descriptor) return []
     return [{
+      browserHandles: ExecutorBrowserTargetsSchema.parse(
+        (binding.capabilityRevision?.descriptor as { browserTargets?: unknown } | undefined)?.browserTargets ?? []
+      ).map(browser => browser.handle),
       bindingId: binding.id,
       codingBridgeNames: bridgeNames,
       codingSessionsServer: reviewedCodingSessionsServer(binding.capabilityRevision?.descriptor),

@@ -15,6 +15,7 @@ import {
 import { detectExecutorHost, sandboxRemedyForHost, type ExecutorHost } from './host-platform.js'
 
 type LocalDescriptorConfig = {
+  browserTargets?: import('@nessie/schemas').ExecutorBrowserTargetFacts[]
   /**
    * What the built-in coding-sessions bridge may do, including the digest of
    * its host-local configuration. Part of the digest, so offering or widening
@@ -88,6 +89,7 @@ export const buildSignedDescriptor = (
     // schema refuses it rather than letting the two readings blur.
     ...(config.commandAllowlist?.length ? { commandAllowlist: config.commandAllowlist } : {}),
     ...(config.mcpServers?.length ? { mcpServers: config.mcpServers } : {}),
+    ...(config.browserTargets?.length ? { browserTargets: config.browserTargets } : {}),
     ...(config.codingSessions ? { codingSessions: config.codingSessions } : {}),
     ...(config.workspaceFolders?.length ? { workspaceFolders: config.workspaceFolders } : {}),
     limits: config.limits,

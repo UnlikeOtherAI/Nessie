@@ -1,17 +1,13 @@
-import { createHash } from 'node:crypto'
-
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 import {
-  canonicalExecutorJson,
   EXECUTOR_MCP_CALL_TIMEOUT_MS,
   EXECUTOR_MCP_START_TIMEOUT_MS,
-  EXECUTOR_MCP_TOOL_MAXIMUM,
-  type ExecutorMcpTool,
-  type ExecutorMcpToolCatalog,
   type ExecutorMcpUnavailableReason,
 } from '@nessie/schemas'
+
+import { catalogPage, readMcpCatalog, PROBE_YIELDED, type SessionCatalog } from './mcp-catalog.js'
 
 import { settleExecutorMcpImages, type ExecutorMcpImageSink } from './mcp-images.js'
 import {
@@ -56,7 +52,7 @@ const MCP_RESULT_MAX_BYTES = 65_536
 const MCP_PROBE_MAX_YIELDS = 10
 
 // A probe that stepped back for a command, and will queue again behind it.
-const PROBE_YIELDED = Symbol('probe yielded')
+// The catalog reader returns a sentinel when a command preempts a probe.
 
 export type ExecutorMcpFailure = {
   code: string
@@ -100,11 +96,6 @@ export type ExecutorMcpSessionManager = {
   ) => Promise<Record<string, unknown>>
   probe: (server: string) => Promise<ExecutorMcpProbeOutcome>
   stopAll: () => Promise<void>
-}
-
-type SessionCatalog = {
-  content: { server: string; serverVersion?: string; tools: ExecutorMcpTool[] }
-  digest: string
 }
 
 type ActiveSession = {
@@ -363,103 +354,11 @@ export const createExecutorMcpSessionManager = (
     }
   }
 
-  const loadCatalog = async (
-    session: ActiveSession,
-    server: string,
-    yieldTo?: AbortSignal,
-  ): Promise<SessionCatalog | ExecutorMcpFailure | typeof PROBE_YIELDED> => {
+  const loadCatalog = async (session: ActiveSession, server: string, yieldTo?: AbortSignal) => {
     if (session.catalog) return session.catalog
-    const tools: ExecutorMcpTool[] = []
-    let cursor: string | undefined
-    // The daemon walks the server's own pagination so the digest below covers
-    // the whole catalog and stays identical across the pages it then serves.
-    // The walk has one deadline, not one per page: the command's expiry holds
-    // one call's worth of time for it (`@nessie/schemas` executor-timing.ts),
-    // and a server that split its catalog into many slow pages used to spend
-    // a call timeout on each and outlive the command.
-    const deadline = Date.now() + callTimeoutMs
-    do {
-      const remaining = deadline - Date.now()
-      if (remaining <= 0) {
-        return unavailable(`The MCP server "${server}" did not finish tools/list in time.`)
-      }
-      let page
-      try {
-        page = await session.client.listTools(
-          cursor === undefined ? undefined : { cursor },
-          { timeout: remaining, ...(yieldTo === undefined ? {} : { signal: yieldTo }) },
-        )
-      } catch (error) {
-        if (yieldTo?.aborted) return PROBE_YIELDED
-        log(`local MCP server "${server}" refused tools/list`, error)
-        return unavailable(`The MCP server "${server}" did not answer tools/list.`)
-      }
-      for (const tool of page.tools) {
-        tools.push({
-          name: tool.name,
-          ...(tool.description === undefined ? {} : { description: tool.description }),
-          inputSchema: tool.inputSchema as Record<string, unknown>,
-        })
-      }
-      if (tools.length > EXECUTOR_MCP_TOOL_MAXIMUM) {
-        return failure(
-          'EXECUTOR_MCP_CATALOG_TOO_LARGE',
-          `The MCP server "${server}" offers more than ${EXECUTOR_MCP_TOOL_MAXIMUM} tools.`,
-        )
-      }
-      cursor = typeof page.nextCursor === 'string' && page.nextCursor ? page.nextCursor : undefined
-    } while (cursor !== undefined)
-    const serverVersion = session.client.getServerVersion()?.version
-    const content: SessionCatalog['content'] = {
-      server,
-      ...(serverVersion === undefined ? {} : { serverVersion }),
-      tools,
-    }
-    const catalog: SessionCatalog = {
-      content,
-      digest: `sha256:${createHash('sha256').update(canonicalExecutorJson(content)).digest('hex')}`,
-    }
-    session.catalog = catalog
-    return catalog
-  }
-
-  /**
-   * One page of the full catalog, sized so the result document fits the
-   * terminal-result budget; `cursor` is the opaque offset a previous page
-   * returned. The digest never changes between pages of one catalog.
-   */
-  const catalogPage = (
-    catalog: SessionCatalog,
-    cursor: string | undefined,
-  ): Record<string, unknown> => {
-    const offset = cursor === undefined ? 0 : Number.parseInt(cursor, 10)
-    if (!Number.isSafeInteger(offset) || offset < 0 || offset > catalog.content.tools.length) {
-      return failure('EXECUTOR_MCP_CURSOR_INVALID', 'The catalog cursor does not name a page.')
-    }
-    // The 1 KiB reserve covers the success flag, the catalog envelope and the
-    // cursor inside the terminal-result budget.
-    const budget = Math.max(1_024, maxResultBytes - 1_024)
-    const fixed = Buffer.byteLength(JSON.stringify({
-      server: catalog.content.server,
-      serverVersion: catalog.content.serverVersion,
-      digest: catalog.digest,
-    }))
-    let used = fixed
-    const tools: ExecutorMcpTool[] = []
-    for (const tool of catalog.content.tools.slice(offset)) {
-      const size = Buffer.byteLength(JSON.stringify(tool)) + 1
-      if (tools.length > 0 && used + size > budget) break
-      used += size
-      tools.push(tool)
-    }
-    const nextOffset = offset + tools.length
-    const document: ExecutorMcpToolCatalog = {
-      ...catalog.content,
-      tools,
-      digest: catalog.digest,
-      ...(nextOffset < catalog.content.tools.length ? { nextCursor: String(nextOffset) } : {}),
-    }
-    return { catalog: document, success: true }
+    const result = await readMcpCatalog(session.client, server, callTimeoutMs, log, yieldTo)
+    if (result !== PROBE_YIELDED && !('code' in result)) session.catalog = result
+    return result
   }
 
   return {
@@ -468,7 +367,7 @@ export const createExecutorMcpSessionManager = (
       // Unreachable: only a probe passes the signal that yields.
       if (catalog === PROBE_YIELDED) return failure('EXECUTOR_MCP_UNAVAILABLE', 'The catalog read was interrupted.')
       if ('code' in catalog) return catalog
-      return catalogPage(catalog, cursor)
+      return catalogPage(catalog, cursor, maxResultBytes)
     }),
     callTool: (server, tool, args, meta, images) => withSession(server, async (session) => {
       let result

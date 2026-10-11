@@ -33,23 +33,6 @@ export const formatExecutorLocalMcp = (
         status.serverVersion ? ` version=${status.serverVersion}` : ''
       }${status.toolCount === undefined ? '' : ` tools=${status.toolCount}`}`
       : `- ${status.server}=unavailable reason=${status.reason ?? 'unstated'}`
-    if (status.kelpieDevices === undefined) return [head]
-    if (status.kelpieDevices.length === 0) {
-      return [head, '  instances: none announced on that network']
-    }
-    return [
-      head,
-      // Bounded: a model-facing answer is read, not scrolled, and the wire
-      // contract already allows up to 32.
-      ...status.kelpieDevices.slice(0, 8).map((device) => (
-        `  - ${device.name}${device.model ? ` (${device.model})` : ''} ${device.platform}`
-        + `${device.version ? ` v${device.version}` : ''} at ${device.address}:${device.port}`
-        + ` ${device.paired ? 'paired' : 'NOT paired — a person must pair on the device'}`
-        + ` last seen ${device.lastSeenAt}`
-      )),
-      ...(status.kelpieDevices.length > 8
-        ? [`  - …and ${status.kelpieDevices.length - 8} more`]
-        : []),
-    ]
+    return [head]
   })].join('\n')
 }

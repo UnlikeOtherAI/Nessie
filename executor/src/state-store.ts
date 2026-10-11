@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { browserFacts, PlaywrightBrowserConfigurationSchema } from './playwright-browser-configuration.js'
 import { open, readFile, readdir, unlink } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, resolve } from 'node:path'
 
@@ -65,6 +66,7 @@ export type ExecutorLocalState = {
   apiBaseUrl: string
   connectionEpoch?: string
   descriptor: {
+    browserTargets?: import('@nessie/schemas').ExecutorBrowserTargetFacts[]
     /**
      * The programs `command.run` may start. Absent means the policy has never
      * named one, which permits nothing — see `executorCommandAllowlistPermits`.
@@ -304,7 +306,7 @@ const parseLocalMcpServers = (value: unknown): ExecutorLocalMcpServer[] | null =
     if (
       !keys.includes('name')
       || !keys.includes('command')
-      || keys.some((key) => !['name', 'command', 'cwd', 'env'].includes(key))
+      || keys.some((key) => !['name', 'command', 'cwd', 'env', 'browser'].includes(key))
       || typeof candidate.name !== 'string'
       || !Array.isArray(candidate.command)
       || candidate.command.some((part) => typeof part !== 'string')
@@ -317,6 +319,7 @@ const parseLocalMcpServers = (value: unknown): ExecutorLocalMcpServer[] | null =
       ))
     ) return null
     servers.push({
+      ...(candidate.browser === undefined ? {} : { browser: PlaywrightBrowserConfigurationSchema.parse(candidate.browser) }),
       name: candidate.name,
       command: [...candidate.command] as string[],
       ...(candidate.cwd === undefined ? {} : { cwd: candidate.cwd as string }),
@@ -637,6 +640,10 @@ export const loadExecutorState = async (stateDir: string): Promise<ExecutorLocal
     throw new Error('Executor state is malformed.')
   }
   if (!codingSessionsStateIsConsistent(descriptor.codingSessions, mcpServers)) throw new Error('Executor state is malformed.')
+  const browserTargets = (mcpServers ?? []).flatMap(server => browserFacts(server) ?? [])
+  if (canonicalExecutorJson(descriptor.browserTargets ?? []) !== canonicalExecutorJson(browserTargets)) {
+    throw new Error('Browser configuration does not match its signed capability facts.')
+  }
   // The single legacy root becomes one named folder here and nowhere else, and
   // `workspaceRoot` is dropped so no later save can write both spellings.
   const rest = { ...(parsed as ExecutorLocalState) } as ExecutorLocalState & { workspaceRoot?: string }

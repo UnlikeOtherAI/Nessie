@@ -22,6 +22,7 @@ import {
 } from '@nessie/schemas'
 
 import { executorApi } from './api-client.js'
+import { browserFacts } from './playwright-browser-configuration.js'
 import { localCommandPolicyOf, parseLocalCommandPolicy, type LocalCommandPolicy } from './command-policy.js'
 import { planCodingSessions, type CodingSessionsRequest } from './coding-sessions-policy.js'
 import { assertHostSupportsOperations, buildSignedDescriptor } from './descriptor.js'
@@ -325,6 +326,8 @@ export const configureExecutorLocalPolicy = async (
     // Local edits migrate legacy command rules out of the public descriptor.
     // The server receives capability facts, never the machine's launch rules.
     descriptor: {
+      ...(namedMcpServers.some(server => server.browser)
+        ? { browserTargets: namedMcpServers.flatMap(server => browserFacts(server) ?? []) } : {}),
       ...(bridge.facts ? { codingSessions: bridge.facts } : {}),
       limits: state.descriptor.limits,
       ...(namedMcpServers.length > 0

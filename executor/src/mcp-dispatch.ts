@@ -99,5 +99,7 @@ export const executeExecutorMcpCommand = async (
     commandId: bridge.commandId,
     ...(owner ? { owner } : {}),
   })
-  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments, meta, images)
+  const authority = payload?.data.browserAuthority
+  return sessions.callTool(parsed.data.server, parsed.data.tool, parsed.data.arguments,
+    authority ? { ...meta, 'nessie/browserAuthority': authority } : meta, images)
 }

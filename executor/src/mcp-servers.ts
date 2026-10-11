@@ -1,4 +1,5 @@
 import { isAbsolute } from 'node:path'
+import { PlaywrightBrowserConfigurationSchema, type PlaywrightBrowserConfiguration } from './playwright-browser-configuration.js'
 
 import {
   EXECUTOR_MCP_SERVER_MAXIMUM,
@@ -15,6 +16,7 @@ import {
  * reason category, never from these fields.
  */
 export type ExecutorLocalMcpServer = {
+  browser?: PlaywrightBrowserConfiguration
   /** The policy's handle for the server, e.g. `kelpie`. */
   name: string
   /** argv: program plus its arguments, exactly as passed to spawn. */
@@ -53,6 +55,11 @@ export const assertExecutorLocalMcpServers = (
     )
   }
   for (const server of servers) {
+    if (server.browser) {
+      PlaywrightBrowserConfigurationSchema.parse(server.browser)
+      if (server.browser.handle !== server.name) throw new ExecutorMcpServerError(
+        'EXECUTOR_MCP_POLICY_INVALID', 'A configured browser must retain its exact program handle.')
+    }
     if (!ExecutorMcpServerNameSchema.safeParse(server.name).success) {
       throw new ExecutorMcpServerError(
         'EXECUTOR_MCP_POLICY_INVALID',

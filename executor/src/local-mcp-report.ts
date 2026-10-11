@@ -1,13 +1,11 @@
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
-  EXECUTOR_KELPIE_MCP_SERVER_NAME,
   ExecutorLocalMcpReportSchema,
   type ExecutorCodingSessionSummary,
   type ExecutorLocalMcpReport,
   type ExecutorLocalMcpStatus,
 } from '@nessie/schemas'
 
-import { describeKelpie } from './kelpie-detect.js'
 import type { ExecutorLocalMcpServer } from './mcp-servers.js'
 import type { ExecutorMcpSessionManager } from './mcp-session-manager.js'
 
@@ -21,7 +19,7 @@ import type { ExecutorMcpSessionManager } from './mcp-session-manager.js'
  * reading it wrong, and the timestamp is there so it does not have to.
  */
 
-/** How often the daemon re-probes. Kelpie instances come and go on a network. */
+/** How often the daemon refreshes its configured programs� MCP catalogs. */
 export const LOCAL_MCP_REFRESH_INTERVAL_MS = 120_000
 
 export type LocalMcpReporter = {
@@ -34,13 +32,10 @@ export type LocalMcpReporter = {
 /** The built-in coding-sessions bridge's open sessions; see `CodingSessionsDaemon.report`. */
 export type CodingSessionsReport = () => Promise<ExecutorCodingSessionSummary[] | undefined>
 
-type DescribeKelpie = typeof describeKelpie
-
 const statusForServer = async (
   spec: ExecutorLocalMcpServer,
   sessions: ExecutorMcpSessionManager,
   codingSessions: CodingSessionsReport | undefined,
-  describe: DescribeKelpie,
 ): Promise<ExecutorLocalMcpStatus> => {
   const observedAt = new Date().toISOString()
   const probe = await sessions.probe(spec.name)
@@ -61,27 +56,7 @@ const statusForServer = async (
     const open = await codingSessions().catch(() => undefined)
     return open === undefined ? base : { ...base, codingSessions: open }
   }
-  if (spec.name !== EXECUTOR_KELPIE_MCP_SERVER_NAME) return base
-  // Only Kelpie is enumerated, because only Kelpie states a contract for what
-  // is on the network. A Kelpie too old to answer `describe` leaves the field
-  // absent, which the wire contract reads as "not probed for instances" —
-  // never as "no instances".
-  //
-  // A describe that throws — a program that cannot even be spawned — is this
-  // server's problem alone: the sweep reports every server together, so one
-  // uncaught throw here used to cost every other server its report.
-  let description: Awaited<ReturnType<DescribeKelpie>>
-  try {
-    description = await describe(spec)
-  } catch {
-    description = undefined
-  }
-  if (!description) return base
-  return {
-    ...base,
-    kelpieDevices: description.devices,
-    ...(description.cliVersion === undefined ? {} : { serverVersion: description.cliVersion }),
-  }
+  return base
 }
 
 export const createLocalMcpReporter = (
@@ -89,21 +64,18 @@ export const createLocalMcpReporter = (
   sessions: ExecutorMcpSessionManager,
   options: {
     codingSessions?: CodingSessionsReport
-    describe?: DescribeKelpie
     intervalMs?: number
     now?: () => number
   } = {},
 ): LocalMcpReporter => {
-  const describe = options.describe ?? describeKelpie
   let last: ExecutorLocalMcpReport | undefined
   let timer: NodeJS.Timeout | undefined
   let inFlight: Promise<ExecutorLocalMcpReport> | undefined
 
   const sweep = async (): Promise<ExecutorLocalMcpReport> => {
-    // Servers are probed in parallel: one Kelpie taking its full discovery
-    // timeout must not delay the answer about an unrelated server.
+    // Independent programs are probed in parallel; no network discovery runs here.
     const statuses = await Promise.all(
-      servers.map(async (spec) => statusForServer(spec, sessions, options.codingSessions, describe)),
+      servers.map(async (spec) => statusForServer(spec, sessions, options.codingSessions)),
     )
     const report = ExecutorLocalMcpReportSchema.parse(statuses)
     last = report

@@ -24,6 +24,14 @@ const configPath = (args: readonly string[], usage: string): string => {
 }
 
 export const runBuiltinMcpCli = async (args: string[]): Promise<boolean> => {
+  if (args[0] === 'serve-playwright-browser-mcp') {
+    if (args.length !== 1) throw new Error('Usage: nessie-executor serve-playwright-browser-mcp')
+    const { verifyBrowserDependencies } = await import('./playwright-browser-integrity.js')
+    await verifyBrowserDependencies()
+    const { servePlaywrightBrowserMcp } = await import('./playwright-browser-mcp.js')
+    await servePlaywrightBrowserMcp()
+    return true
+  }
   if (args[0] === 'serve-existing-claude-channel') {
     if (args.length !== 3 || args[1] !== '--state-dir' || !args[2] || !isAbsolute(args[2])) {
       throw new Error('Usage: nessie-executor serve-existing-claude-channel --state-dir <absolute-pairing-directory>')

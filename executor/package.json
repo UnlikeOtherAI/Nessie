@@ -7,13 +7,14 @@
     "nessie-executor": "./dist/index.js"
   },
   "scripts": {
+    "test:browser-providers": "node --test --test-concurrency=2 --import tsx test/playwright-browser-*.test.ts test/mcp-dispatch.test.ts test/mcp-session-manager.test.ts test/local-mcp-report.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "prepare:chrome-cookie-import": "node scripts/prepare-chrome-cookie-import.mjs",
     "start": "tsx src/index.ts",
     "smoke:local-ollama": "tsx scripts/local-ollama-smoke.ts",
     "test": "node --test packaging/cli/*.test.mjs && node scripts/run-tests.mjs test/**/*.test.ts",
-    "test:mcp": "node --test --test-force-exit --import tsx test/mcp-session-manager.test.ts test/mcp-dispatch.test.ts test/mcp-images.test.ts test/command-attachments.test.ts test/kelpie-detect.test.ts test/local-mcp-report.test.ts test/ollama-search-mcp.test.ts test/coding-session-config.test.ts test/coding-session-projection.test.ts test/coding-session-claude.test.ts test/coding-session-codex.test.ts test/coding-session-env.test.ts test/coding-session-capabilities.test.ts test/coding-session-store.test.ts test/coding-session-review.test.ts test/coding-session-bridge.test.ts test/coding-session-owners.test.ts test/coding-session-limits.test.ts test/coding-session-containment.test.ts test/coding-session-guard.test.ts test/coding-session-systemd.test.ts test/coding-session-policy.test.ts test/coding-session-merge-commands.test.ts test/coding-session-daemon.test.ts test/coding-session-teardown.test.ts",
+    "test:mcp": "node --test --test-force-exit --import tsx test/mcp-session-manager.test.ts test/mcp-dispatch.test.ts test/mcp-images.test.ts test/command-attachments.test.ts test/local-mcp-report.test.ts test/ollama-search-mcp.test.ts test/coding-session-config.test.ts test/coding-session-projection.test.ts test/coding-session-claude.test.ts test/coding-session-codex.test.ts test/coding-session-env.test.ts test/coding-session-capabilities.test.ts test/coding-session-store.test.ts test/coding-session-review.test.ts test/coding-session-bridge.test.ts test/coding-session-owners.test.ts test/coding-session-limits.test.ts test/coding-session-containment.test.ts test/coding-session-guard.test.ts test/coding-session-systemd.test.ts test/coding-session-policy.test.ts test/coding-session-merge-commands.test.ts test/coding-session-daemon.test.ts test/coding-session-teardown.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:terminal": "node --test --import tsx test/terminal-session.test.ts test/session-view-relay.test.ts",
     "test:local-openai": "node --test --test-concurrency=2 --import tsx test/openai-local.test.ts test/local-inference-host.test.ts test/ollama-observed.test.ts"
@@ -23,10 +24,13 @@
     "@nessie/local-inference-host": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
+    "@playwright/mcp": "0.0.83",
     "@xterm/addon-serialize": "0.13.0",
     "@xterm/headless": "5.5.0",
     "cross-spawn": "^7.0.6",
-    "undici": "^8.11.2"
+    "playwright": "1.64.0-alpha-1790635538000",
+    "undici": "^8.11.2",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@types/node": "^20.19.24"

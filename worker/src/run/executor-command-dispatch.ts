@@ -29,6 +29,7 @@ export const EXECUTOR_COMMAND_TOPIC = 'executor.command'
 
 /** What a command is sent through: one of the run's bindings. */
 export type ExecutorCommandTarget = {
+  browserHandles?: readonly string[]
   bindingId: string
   /** The reviewed coding-sessions bridge's server name, when the bound revision offers it. */
   codingSessionsServer: string | null
@@ -68,11 +69,17 @@ const executorCommandPayload = (
   args: Record<string, unknown>,
   runId: string,
   binding: ExecutorCommandBindingFacts,
+  threadId?: string,
 ): Record<string, unknown> => {
   const bridgeCall = target.operationKey === 'mcp.call'
     && target.codingSessionsServer !== null
     && args.server === target.codingSessionsServer
-  return { args, ...(bridgeCall ? { owner: binding.owner } : {}), runId }
+  const browserCall = target.operationKey === 'mcp.call'
+    && typeof args.server === 'string' && target.browserHandles?.includes(args.server)
+  if (browserCall && !threadId) throw new Error('A browser command requires its exact conversation.')
+  return { args, ...(bridgeCall ? { owner: binding.owner } : {}), runId,
+    ...(browserCall ? { browserAuthority: { actorUserId: binding.owner.actorUserId,
+      agentId: binding.owner.agentId, threadId } } : {}) }
 }
 
 export type ExecutorCommandDispatchOptions = {
@@ -213,7 +220,10 @@ export const createExecutorCommandDispatch = (input: {
       commandId,
       encryptionSecret,
       expiresAt,
-      payload: executorCommandPayload(target, args, input.runId, binding),
+      payload: executorCommandPayload(target, args, input.runId, binding,
+        target.browserHandles?.includes(String(args.server))
+          ? (await tx.run.findUnique({ where: { id: input.runId }, select: { threadId: true } }))?.threadId
+          : undefined),
       queueJobId: queueJob.id,
       toolCallId: toolCall.id,
     })

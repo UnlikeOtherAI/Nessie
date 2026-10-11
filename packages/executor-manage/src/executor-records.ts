@@ -11,6 +11,7 @@ import { descriptorRevisionViews, localMcpFor } from './executor-view-projection
 import type {
   AuthorizedActionContext,
   ExecutorCodingSessionsFacts,
+  ExecutorBrowserTargetFacts,
   ExecutorProfile,
 } from '@nessie/schemas'
 
@@ -54,6 +55,7 @@ export type ExecutorAccessView = {
      * the same fact as a list of none.
      */
     mcpServers?: string[]
+    browserTargets?: ExecutorBrowserTargetFacts[]
     operationKeys: string[]
     profiles: ExecutorProfile[]
     reviewStatus: 'pending_review' | 'active' | 'disabled'

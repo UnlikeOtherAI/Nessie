@@ -1,5 +1,4 @@
 import { executorLogicalToolDefinitions } from '@nessie/executor-manage'
-import { EXECUTOR_KELPIE_MCP_SERVER_NAME } from '@nessie/schemas'
 import type { ToolSchemaDescriptor } from '@nessie/runtime'
 
 /**
@@ -24,7 +23,6 @@ export type ExecutorDescriptorOptions = {
 // One line for the programs this release knows by name. Any other named
 // program is listed by its name alone: the name is all the policy says.
 const WELL_KNOWN_MCP_SERVERS: Readonly<Record<string, string>> = {
-  [EXECUTOR_KELPIE_MCP_SERVER_NAME]: 'a real browser on that machine',
   'ollama-search': 'web search through the owner\'s Ollama account',
 }
 

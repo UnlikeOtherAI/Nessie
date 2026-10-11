@@ -269,6 +269,9 @@ before changing role gates or their UI and assistant mirrors.
 
 ## Architecture
 
+Account Kelpie and configured computer browser references, local endpoint privacy,
+MCP transport and document fences follow [browser providers](docs/standards/browser-providers.md).
+
 **The codebase.**
 
 - **API** (`api/`, default port 5454) — multi-tenant REST control plane: auth (OIDC/session), channels, tasks, approvals, triggers, MCP connector management, token ledger, audit log

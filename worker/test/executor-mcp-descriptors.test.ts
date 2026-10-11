@@ -78,7 +78,8 @@ test('the mcp descriptions list the programs, with a line for the ones this rele
     const descriptor = descriptorFor(operationKey, { mcpServers: ['kelpie', 'ollama-search', 'label-printer'] })
     assert.ok(descriptor)
     const lines = descriptor.description.split('\n')
-    assert.ok(lines.includes('- kelpie: a real browser on that machine'), descriptor.description)
+    assert.ok(lines.includes('- kelpie'), descriptor.description)
+    assert.ok(!descriptor.description.includes('a real browser on that machine'))
     assert.ok(lines.includes('- ollama-search: web search through the owner\'s Ollama account'))
     // Any other named program is its name and nothing more.
     assert.ok(lines.includes('- label-printer'))

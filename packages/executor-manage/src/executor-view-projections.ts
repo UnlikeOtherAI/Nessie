@@ -2,6 +2,7 @@ import {
   EXISTING_CODING_SESSION_OWNER_KEY,
   ExecutorCapabilityDescriptorSchema,
   ExecutorLocalMcpReportSchema,
+  withoutLegacyBrowserDiscovery,
   type ExecutorLocalMcpReport,
 } from '@nessie/schemas'
 
@@ -46,6 +47,7 @@ export const descriptorRevisionViews = (
             ...(descriptor.data.mcpServers
               ? { mcpServers: descriptor.data.mcpServers }
               : {}),
+            ...(descriptor.data.browserTargets ? { browserTargets: descriptor.data.browserTargets } : {}),
             // And once more: absent is how a descriptor that does not offer
             // the coding bridge says so.
             ...(descriptor.data.codingSessions
@@ -74,7 +76,7 @@ export const localMcpFor = (
   if (!parsed.success) return {}
   return {
     // External metadata is available through the pairing-owner session routes only.
-    localMcp: parsed.data.map((entry) => ({ ...entry,
+    localMcp: withoutLegacyBrowserDiscovery(parsed.data).map((entry) => ({ ...entry,
       ...(entry.codingSessions ? { codingSessions: entry.codingSessions.filter((session) => (
         session.ownerKey !== EXISTING_CODING_SESSION_OWNER_KEY
       )) } : {}),

@@ -4,6 +4,7 @@ import { createHash, createPublicKey, verify } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   ExecutorPlatformFactsSchema,
+  withoutLegacyBrowserDiscovery,
   type ExecutorLocalMcpReport,
   type ExecutorSignedDescriptor,
 } from '@nessie/schemas'
@@ -294,7 +295,7 @@ export const reportExecutorHeartbeat = async (
         ...(input.localMcp === undefined
           ? {}
           : {
-              localMcp: withLastKnownCodingSessions(previousLocalMcp, input.localMcp),
+              localMcp: withoutLegacyBrowserDiscovery(withLastKnownCodingSessions(previousLocalMcp, input.localMcp)),
               localMcpObservedAt: observedAt,
             }),
         status: executor.status === 'offline' ? 'online' : executor.status,

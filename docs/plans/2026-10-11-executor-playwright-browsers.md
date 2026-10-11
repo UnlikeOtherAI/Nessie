@@ -3,6 +3,14 @@
 Status: implementation authorized on 2026-10-11. This is the implementation
 brief, not a claim that the change has shipped.
 
+Implementation is in progress on `codex/browser-provider-sol`. The transport
+foundation uses the existing MCP catalog/command engine, explicit reviewed
+browser facts, private per-team configuration and adapter-owned contexts.
+The pinned upstream version and privacy/lifecycle contract are recorded in
+[browser providers](../standards/browser-providers.md). Unified inventory,
+composer selection, local console, real-mode journeys and full acceptance
+checks remain pending. No release or live-route verification is claimed here.
+
 ## Outcome and boundary
 
 Kelpie has one first-party Nessie connection: its authenticated outbound
