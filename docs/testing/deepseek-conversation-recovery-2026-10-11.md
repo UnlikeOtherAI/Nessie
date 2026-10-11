@@ -14,6 +14,8 @@ interactive transactions expired after their 5,000 ms deadline. Later sampled
 `/org/me` calls at 21:55 UTC returned 200 in about 0.2 seconds. The available
 evidence establishes transaction expiry, but does not establish what made those
 transactions slow.
+Job-grant renewal and membership-directory requests also returned HTTP 500
+in the same two-minute window; the incident affected multiple UOA endpoints.
 
 The 22:46 BST follow-up failed at 21:47:03 UTC with
 `A retained context source was revoked or cannot be traced`.
@@ -49,5 +51,6 @@ pnpm exec turbo run test:context-evidence --filter=@nessie/worker --concurrency=
 
 The original implementation failed both new regressions. The repair passed
 all 11 context-evidence tests, with zero skips. Worker build, lint and type checking,
-explicit lint of the database regression, and the test-discovery gate passed.
+explicit lint of the database regression, the test-discovery gate and the
+Markdown structure gate passed.
 This change affects server context admission and has no UI changes.
