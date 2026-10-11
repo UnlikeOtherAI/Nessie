@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import { smsMessageSid } from './sms-provider-media.js'
 
 const Message = z.object({
   sid: smsSid('SM'), account_sid: smsSid('AC'), from: SmsE164, to: SmsE164,
@@ -32,10 +33,10 @@ export const smsReadMessage = async (context: SmsProviderContext, sid: string) =
 export const smsReadInboundCreation = async (context: SmsProviderContext, input: {
   messageSid: string; from: string; to: string
 }): Promise<Date> => {
-  const value = Message.extend({ direction: z.literal('inbound'),
+  const value = Message.extend({ sid: smsMessageSid, direction: z.literal('inbound'),
     date_created: z.string().refine((date) => Number.isFinite(Date.parse(date))) }).parse(
     await smsProviderRequest(context, 'api',
-      `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsSid('SM').parse(input.messageSid)}.json`))
+      `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsMessageSid.parse(input.messageSid)}.json`))
   if (value.account_sid !== context.config.accountSid || value.sid !== input.messageSid
     || value.from !== input.from || value.to !== input.to) throw new SmsProviderError('RECEIPT_MISMATCH')
   return new Date(value.date_created)

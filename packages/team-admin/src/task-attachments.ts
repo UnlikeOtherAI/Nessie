@@ -133,6 +133,7 @@ export const linkUploadsToTask = async (
     messageId: null,
     knowledgePageId: null,
     emailMessageId: null,
+    commsMessageId: null,
     taskId: null,
     taskCommentId: null,
     // An executor command's image is the run's, never a pending upload.

@@ -25,6 +25,9 @@ export type ReplyFailureMessage =
   | 'replyUnavailable'
   | 'replyChanged'
   | 'replyError'
+  | 'filesUnavailable'
+  | 'filesTooLarge'
+  | 'filesUnsupported'
 
 export type ReplyFailure = {
   /** The sentence's key under `reader`. */
@@ -45,6 +48,10 @@ const byCode = new Map<string, ReplyFailure>([
   ['REPLY_UNAVAILABLE', { message: 'replyUnavailable', draft: 'reset', channelLink: true }],
   // The request key was already used for other words: a fresh key and a fresh read.
   ['SEND_KEY_REUSED', { message: 'replyChanged', draft: 'reset', channelLink: false }],
+  // Refused before the claim: nothing was sent, and the files can be changed.
+  ['ATTACHMENTS_UNAVAILABLE', { message: 'filesUnavailable', draft: 'reset', channelLink: false }],
+  ['ATTACHMENTS_TOO_LARGE', { message: 'filesTooLarge', draft: 'reset', channelLink: false }],
+  ['ATTACHMENTS_UNSUPPORTED', { message: 'filesUnsupported', draft: 'reset', channelLink: false }],
 ])
 
 export const classifyReplyFailure = (cause: unknown): ReplyFailure => {

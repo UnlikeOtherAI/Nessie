@@ -344,14 +344,15 @@ export class ImapSession {
 
   /**
    * A portable partial section fetch.  `BODY.PEEK` preserves read state, while
-   * `<0.n>` gives the wire reader a hard bound even when an attachment is huge.
+   * `<offset.n>` gives the wire reader a hard bound even when an attachment is
+   * huge; a part longer than one literal is read in consecutive ranges.
    */
-  async fetchBodySection(uid: number, section: string, maxBytes: number): Promise<Buffer | null> {
+  async fetchBodySection(uid: number, section: string, maxBytes: number, offset = 0): Promise<Buffer | null> {
     if (!Number.isSafeInteger(uid) || uid < 1 || !/^(?:TEXT|\d+(?:\.\d+)*)$/.test(section)
-      || !Number.isSafeInteger(maxBytes) || maxBytes < 1) {
+      || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || !Number.isSafeInteger(offset) || offset < 0) {
       throw new ImapError('The mail server request was invalid.', 'protocol')
     }
-    const result = await this.run([`UID FETCH ${uid} (UID BODY.PEEK[${section}]<0.${maxBytes}>)`])
+    const result = await this.run([`UID FETCH ${uid} (UID BODY.PEEK[${section}]<${offset}.${maxBytes}>)`])
     const response = result.untagged.find((item) => /\bFETCH\b/i.test(item.text)
       && new RegExp(`\\bUID\\s+${uid}\\b`, 'i').test(item.text))
     const payload = response?.literals[0] ?? null

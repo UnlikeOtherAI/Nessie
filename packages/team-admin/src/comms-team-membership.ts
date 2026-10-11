@@ -1,0 +1,45 @@
+import type { PrismaClient } from '@prisma/client'
+
+/**
+ * Whether a person reads Clients inside this team: a live member of it. In an
+ * organisation bound to UnlikeOtherAI the authority is the team roles UOA
+ * returned for this request (`uoaTeamRoles`, fetched at admission) against
+ * the team's stable binding — never a local membership copy; a caller without
+ * those roles is refused there. An unbound install asks its own membership.
+ * The API's Clients reads and the Clients arm of `canAccessAttachment` both
+ * ask this, so a conversation and its files close together
+ * (docs/standards/team-model.md).
+ */
+export const isLiveCommsTeamMember = async (
+  prisma: PrismaClient,
+  input: {
+    organizationId: string
+    teamId: string
+    userId: string
+    uoaTeamRoles?: Record<string, string> | undefined
+  },
+): Promise<boolean> => {
+  const org = await prisma.organization.findUnique({
+    where: { id: input.organizationId },
+    select: { externalOrgId: true },
+  })
+  if (!org) return false
+  if (org.externalOrgId) {
+    const externalTeamIds = Object.keys(input.uoaTeamRoles ?? {})
+    if (externalTeamIds.length === 0) return false
+    const team = await prisma.team.findFirst({
+      where: { id: input.teamId, externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds } },
+      select: { id: true },
+    })
+    return team !== null
+  }
+  const membership = await prisma.teamMember.findFirst({
+    where: {
+      teamId: input.teamId,
+      userId: input.userId,
+      team: { project: { organizationId: input.organizationId } },
+    },
+    select: { teamId: true },
+  })
+  return membership !== null
+}
