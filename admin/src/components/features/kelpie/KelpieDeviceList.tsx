@@ -18,7 +18,7 @@ export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDis
         <div className="text-xs">{t(`status.${device.status}`)} · {t(device.modelReady ? 'aiReady'
           : device.modelInstalled ? 'aiLoading' : 'aiAbsent')}</div>
       </div> },
-      { key: 'action', header: t('action'), headerSrOnly: true, width: '100px', compact: true,
+      { key: 'action', header: t('action'), headerSrOnly: true, width: '136px', compact: true,
         render: device => onSelect ? <button type="button" className="admin-button admin-button-secondary min-h-11 w-full"
           style={{ minHeight: 44 }} disabled={device.status !== 'ready' || pending} aria-pressed={device.id === selectedId}
           onClick={() => onSelect(device)} aria-label={t('useNamed', { name: device.label })}>
@@ -27,7 +27,9 @@ export const KelpieDeviceList = ({ devices, loading, selectedId, onSelect, onDis
           className="admin-button admin-button-secondary min-h-11 w-full" style={{ minHeight: 44 }} disabled={pending}
           aria-label={t(device.status === 'revoked' ? 'allowNamed' : 'disconnectNamed', { name: device.label })}
           onClick={() => device.status === 'revoked' ? onAllow?.(device) : onDisconnect(device)}>
-          {t(device.status === 'revoked' ? 'allow' : 'disconnect')}
+          <span className="whitespace-normal text-center leading-4">
+            {t(device.status === 'revoked' ? 'allow' : 'disconnect')}
+          </span>
         </button> : null },
     ]} />
 }
