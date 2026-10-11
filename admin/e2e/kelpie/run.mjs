@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+
+const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/kelpie')
+await mkdir(screenshots, { recursive: true })
+const server = await startAdmin()
+const browser = await launchBrowser()
+try {
+  for (const width of [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html`)
+    await page.locator('[data-ready="true"]').waitFor()
+    await page.getByText('Local AI ready').waitFor()
+    assert.equal(await page.getByText('Paused in Kelpie', { exact: false }).count(), 1)
+    await page.screenshot({ path: resolve(screenshots, `home-${width}.png`), fullPage: true })
+    await page.getByRole('button', { name: 'Choose your Kelpie browser', exact: true }).click()
+    const picker = page.getByRole('dialog')
+    await picker.waitFor()
+    assert.equal(await picker.getByRole('button', { name: 'Use Travel phone', exact: true }).isDisabled(), true)
+    assert.equal(await picker.getByRole('button', { name: 'Use Home Windows PC', exact: true }).isDisabled(), true)
+    assert.ok((await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).boundingBox()).height >= 44)
+    await page.screenshot({ path: resolve(screenshots, `picker-${width}.png`), fullPage: true })
+    await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).click()
+    await picker.waitFor({ state: 'hidden' })
+    assert.equal(await page.getByTestId('selection').textContent(), 'Selected browser: Studio Mac')
+    await page.getByRole('button', { name: 'Stop Extract with local AI', exact: true }).click()
+    await page.getByRole('button', { name: 'Stop Extract with local AI', exact: true }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Stop Extract with local AI', exact: true }).isDisabled(), true)
+    await page.getByRole('button', { name: 'Allow Old Linux laptop to connect', exact: true }).click()
+    await page.getByRole('button', { name: 'Disconnect Old Linux laptop', exact: true }).waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
+    for (const state of ['empty', 'loading', 'error']) {
+      await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
+      await page.locator('[data-ready="true"]').waitFor()
+      if (state === 'empty') await page.getByText('Open Kelpie and sign in', { exact: false }).waitFor()
+      if (state === 'error') await page.getByText('Could not load your browsers. Try again.').waitFor()
+      await page.screenshot({ path: resolve(screenshots, `${state}-${width}.png`), fullPage: true })
+    }
+    assert.deepEqual(errors, [])
+    await context.close()
+  }
+  console.log('Kelpie home, selection, readiness, stop and empty/error/loading journeys passed at1280/390.')
+} finally {
+  await browser.close()
+  await stopProcess(server)
+}

@@ -31,6 +31,7 @@ import { useChannelMentions } from './useChannelMentions'
 import { useChannelMessageSearch } from './useChannelMessageSearch'
 import { useMessageJump } from '../useMessageJump'
 import { useExecutorRunLauncher } from './useExecutorRunLauncher'
+import { useKelpieComposer } from '../../kelpie/useKelpieComposer'
 
 type ChannelMessageSurfaceInput = {
   activeChannel: ChannelRecord | null
@@ -139,12 +140,14 @@ export const useChannelMessageSurface = ({
     visibleActiveTab,
   })
 
+  const kelpieComposer = useKelpieComposer(activeThreadId)
   const composer = useChannelComposer({
     activeChannel,
     activeThreadId,
     threadMessages,
     currentUserId,
     draftKey: channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
+    getSendExtras: kelpieComposer.getSendExtras,
   })
   const chatDrop = useFileDrop(
     composer.attachments.addFiles,
@@ -256,6 +259,7 @@ export const useChannelMessageSurface = ({
     documentSessions,
     documentStore,
     executorLauncher,
+    kelpieComposer,
     feedItems: buildFeedItems(threadMessages),
     feedScroll,
     fetchOlderThreadMessages,

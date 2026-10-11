@@ -1,4 +1,6 @@
 import { z } from 'zod'
+import { KelpieOperationInputSchema } from './kelpie-input.js'
+export { KelpieOperationInputSchema } from './kelpie-input.js'
 
 export const KELPIE_PROTOCOL = 1
 export const KELPIE_MAX_FRAME_BYTES = 1024 * 1024
@@ -47,6 +49,9 @@ export const KelpieCommandSchema = z.object({
   tabId: z.string().min(1).max(200).nullable(), tabVersion: z.string().min(1).max(200).nullable(),
   input: JsonObjectSchema,
 }).strict().superRefine((value, ctx) => {
+  if (!KelpieOperationInputSchema.safeParse({ operation: value.operation, input: value.input }).success) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid arguments for this Kelpie operation.', path: ['input'] })
+  }
   if (value.operation !== 'tabs' && value.operation !== 'open' && (!value.tabId || !value.tabVersion)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A tab and its document version are required.' })
   }
@@ -79,3 +84,7 @@ export const KelpieJobSchema = z.object({
   createdAt: z.string().datetime(), finishedAt: z.string().datetime().nullable(),
 }).strict()
 export type KelpieJob = z.infer<typeof KelpieJobSchema>
+export const KelpieJobSummarySchema = KelpieJobSchema.pick({
+  id: true, deviceId: true, threadId: true, operation: true, state: true, createdAt: true, finishedAt: true,
+}).extend({ cancelling: z.boolean() }).strict()
+export type KelpieJobSummary = z.infer<typeof KelpieJobSummarySchema>
