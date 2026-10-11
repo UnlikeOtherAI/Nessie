@@ -1,3 +1,19 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { ToolCatalog, type InferenceResult, type ProviderMessage } from '@nessie/runtime'
+import {
+  EMPTY_OUTPUT_FINALIZATION_INSTRUCTION,
+  EMPTY_OUTPUT_TERMINAL_MESSAGE,
+  OUTPUT_LENGTH_FINALIZATION_INSTRUCTION,
+  OUTPUT_LENGTH_UNFINISHED_WORK_INSTRUCTION,
+  runAgenticLoop,
+  type BudgetLimits,
+} from './agentic-loop.js'
+import { classifyBudgetStop } from './execute/budget-stop.js'
+import type { LoopResumeState } from './loop-resume.js'
+import { restoreRunCatalog } from './tool-catalog-adapter.js'
+
 const resumeStateFrom = (over: Partial<LoopResumeState> = {}): LoopResumeState => ({
   budgetRecoveryAttempted: false,
   compactionAttempts: 0,
@@ -21,22 +37,6 @@ const resumeStateFrom = (over: Partial<LoopResumeState> = {}): LoopResumeState =
   ...over,
 })
 
-import assert from 'node:assert/strict'
-import test from 'node:test'
-
-import { ToolCatalog, type InferenceResult, type ProviderMessage } from '@nessie/runtime'
-import {
-  EMPTY_OUTPUT_FINALIZATION_INSTRUCTION,
-  EMPTY_OUTPUT_TERMINAL_MESSAGE,
-  OUTPUT_LENGTH_FINALIZATION_INSTRUCTION,
-  OUTPUT_LENGTH_UNFINISHED_WORK_INSTRUCTION,
-  runAgenticLoop,
-  type BudgetLimits,
-} from './agentic-loop.js'
-import { classifyBudgetStop } from './execute/budget-stop.js'
-import type { LoopResumeState } from './loop-resume.js'
-import { restoreRunCatalog } from './tool-catalog-adapter.js'
-
 const HIGH = 1_000_000
 
 const budget = (over: Partial<BudgetLimits>): BudgetLimits => ({
@@ -49,8 +49,7 @@ const budget = (over: Partial<BudgetLimits>): BudgetLimits => ({
   ...over,
 })
 
-// Always asks for one tool call so the loop never terminates naturally, and
-// carries a bit of assistant text so we can assert it survives the cap stop.
+// One scripted tool turn; each fixture owns its eventual completion or cancellation.
 const toolCallInference = (outputText: string): InferenceResult => ({
   correlationId: undefined,
   finishReason: undefined,
@@ -152,8 +151,7 @@ test('a resumed legacy compaction note is demoted before a below-threshold infer
   assert.equal(observed.some((message) => message.role === 'system' && message.content.includes('restricted.example')), false)
 })
 
-// The reserved headroom is what pays for the checkpoint note: the loop must
-// stop with budget still on the table, not after burning all of it.
+// Tiny effort suggestions must still permit the complete authorized request.
 test('a tiny effort target leaves completion to the model', async () => {
   const result = await runCapped({ maxIterations: 1, maxToolCalls: 1, maxTokens: 1, maxWallclockMs: 1 })
   assert.equal(result.exhaustedBudget, null)
@@ -352,7 +350,7 @@ test('oversized tool results are truncated before entering the loop context', as
     runInference: async (messages) => {
       turn += 1
       if (turn === 2) capturedMessages = messages
-      return toolCallInference('working')
+      return turn < 3 ? toolCallInference('working') : finalAnswerInference('done')
     },
     tools: [],
   })
@@ -946,7 +944,7 @@ test('a resumed run inherits the breaker counts its earlier executions earned', 
     initialMessages: initial,
     // Two failures already, on an executor that has since died.
     resume: resumeStateFrom({ toolFailureCounts: { flaky: 2 } }),
-    runInference: async () => ({
+    runInference: async () => call >= 3 ? finalAnswerInference('tool unavailable') : ({
       ...toolCallInference('trying again'),
       // Distinct ids and arguments: a repeated call would be answered from the
       // recorder or stopped by loop detection, and neither is what is on trial.
@@ -1014,7 +1012,7 @@ test('the retries an execution spends are carried in its checkpoints', async () 
     runInference: async () => {
       attempts += 1
       if (attempts === 1) throw new Error('json parse error: unexpected token')
-      return toolCallInference('recovered')
+      return attempts < 3 ? toolCallInference('recovered') : finalAnswerInference('done')
     },
     tools: [],
   })
