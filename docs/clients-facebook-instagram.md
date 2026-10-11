@@ -54,6 +54,11 @@ are words only.
 A message sent from Meta Business Suite or the Instagram app appears in the
 conversation too, marked "Sent from Facebook" or "Sent from Instagram".
 
+Each reply shows ticks: one when Meta accepted it, two when it reached the
+customer, two in colour when they opened it — hover them for the time. When
+the conversation is yours and open, the customer sees that their messages
+were seen; somebody only looking at it, and agents, do not mark them seen.
+
 ### Add an agent
 
 On the channel's page, under **Agents**, add an agent and choose its role:
@@ -153,7 +158,14 @@ objects:
 | --- | --- |
 | Callback URL | `<NESSIE_API_PUBLIC_URL>/api/comms/webhooks/meta` |
 | Verify token | the value of `NESSIE_META_WEBHOOK_VERIFY_TOKEN` |
-| Fields | Page: `messages`, `message_echoes`, `feed`. Instagram: `messages`, `comments` |
+| Fields | Page: `messages`, `message_echoes`, `message_deliveries`, `message_reads`, `feed`. Instagram: `messages`, `messaging_seen`, `comments` |
+
+`message_deliveries`, `message_reads` and `messaging_seen` are the
+customer's delivery and read receipts: without them a reply shows one tick
+and never "Delivered" or "Seen". Nessie subscribes each connected Page to its
+fields itself, and a Page connected before receipts were asked for is
+subscribed again by the next verification (every fifteen minutes); the
+app-level fields above are yours to tick.
 
 Set the environment variables and restart Nessie **before** pressing Verify:
 Meta calls the address immediately, and Nessie answers only when it is
@@ -210,7 +222,7 @@ what it found.
 ## What is not here yet
 
 A screen for comments, sending files on Instagram, Instagram accounts with
-no Facebook Page, message reactions and read receipts, and WhatsApp. Instagram
+no Facebook Page, message reactions, and WhatsApp. Instagram
 tells Nessie about new comments only: an edit or a deletion there is not seen
 until a reply to it is refused. Agents
 answer on Facebook and Instagram channels; on email channels people do.

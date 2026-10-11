@@ -14,9 +14,14 @@ const requireSuccess = (body: unknown): void => {
 
 /**
  * Webhook deliveries for this Page: its messages, the echoes of what it sends,
- * and its `feed`, where public comments arrive. Instagram's comments are an
+ * the customer's delivery and read receipts, and its `feed`, where public
+ * comments arrive. Instagram's messages, seen receipts and comments are an
  * app-level subscription on the `instagram` object, set in the app.
  */
+export const META_PAGE_SUBSCRIBED_FIELDS = [
+  'messages', 'message_echoes', 'message_deliveries', 'message_reads', 'feed',
+] as const
+
 export const subscribePage = async (
   { config, fetchImpl }: MetaCallContext,
   input: { pageId: string; pageToken: string },
@@ -24,7 +29,7 @@ export const subscribePage = async (
   requireSuccess(await graphRequest(fetchImpl, config.graphVersion, {
     method: 'POST',
     path: `/${graphId(input.pageId)}/subscribed_apps`,
-    query: { subscribed_fields: 'messages,message_echoes,feed' },
+    query: { subscribed_fields: META_PAGE_SUBSCRIBED_FIELDS.join(',') },
     token: input.pageToken,
   }))
 }
@@ -40,7 +45,12 @@ export const unsubscribePage = async (
   }))
 }
 
-/** The Page still answers to its token, and whether this app still receives its webhooks. */
+/**
+ * The Page still answers to its token, and whether this app still receives its
+ * webhooks — every field `subscribePage` asks for, so a Page subscribed before
+ * a field was added is subscribed again by the next verify. A listing that
+ * names no fields is taken at its word.
+ */
 export const verifyPage = async (
   { config, fetchImpl }: MetaCallContext,
   input: { pageId: string; pageToken: string },
@@ -54,8 +64,12 @@ export const verifyPage = async (
   const apps = await graphRequest(fetchImpl, config.graphVersion, {
     method: 'GET', path: `/${pageId}/subscribed_apps`, token: input.pageToken,
   })
-  const subscribed = isRecord(apps) && arrayOf(apps.data).some((app) =>
-    isRecord(app) && stringOf(app.id) === config.appId)
+  const subscribed = isRecord(apps) && arrayOf(apps.data).some((app) => {
+    if (!isRecord(app) || stringOf(app.id) !== config.appId) return false
+    if (!Array.isArray(app.subscribed_fields)) return true
+    const fields = new Set(app.subscribed_fields)
+    return META_PAGE_SUBSCRIBED_FIELDS.every((field) => fields.has(field))
+  })
   return { name, subscribed }
 }
 

@@ -2,15 +2,19 @@ import type { PrismaClient } from '@prisma/client'
 import {
   MetaGraphError,
   normalizeMetaCommentWebhook,
+  normalizeMetaReceiptWebhook,
   normalizeMetaWebhook,
   type MetaGraphClient,
   type MetaInboundEvent,
+  type MetaProvider,
+  type MetaReceiptEvent,
 } from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput, FileService } from '@nessie/runtime'
 import type { CommsMetaWebhookJobPayload } from '@nessie/schemas'
 import {
   claimCommsEndpointHealth,
   importCommsMetaEvents,
+  importCommsMetaReceipts,
   openCommsMetaPageToken,
   settleCommsCustomerPicture,
 } from '@nessie/team-admin'
@@ -47,14 +51,19 @@ export const processCommsMetaWebhookJob = async (
   const { client, prisma } = deps
   if (!client) return
   const body = parseBody(payload.rawBody)
-  const events = normalizeMetaWebhook(body)
-  const groups = new Map<string, MetaInboundEvent[]>()
-  for (const event of events) {
-    const key = `${event.provider}:${event.accountId}`
-    groups.set(key, [...(groups.get(key) ?? []), event])
+  // A delivery's messages and receipts, by the account they are for.
+  type Group = { provider: MetaProvider; accountId: string; events: MetaInboundEvent[]; receipts: MetaReceiptEvent[] }
+  const groups = new Map<string, Group>()
+  const groupOf = ({ provider, accountId }: { provider: MetaProvider; accountId: string }): Group => {
+    const key = `${provider}:${accountId}`
+    const group = groups.get(key) ?? { provider, accountId, events: [], receipts: [] }
+    groups.set(key, group)
+    return group
   }
+  for (const event of normalizeMetaWebhook(body)) groupOf(event).events.push(event)
+  for (const receipt of normalizeMetaReceiptWebhook(body)) groupOf(receipt).receipts.push(receipt)
   for (const group of groups.values()) {
-    const { provider, accountId } = group[0]!
+    const { provider, accountId } = group
     // One live endpoint per account per deployment: the single-owner index.
     const endpoint = await prisma.commsEndpoint.findFirst({
       where: {
@@ -71,7 +80,7 @@ export const processCommsMetaWebhookJob = async (
     let refused = false
     await importCommsMetaEvents(prisma, {
       endpointId: endpoint.id,
-      events: group,
+      events: group.events,
       mode: 'live',
       // In the transaction that stored the customer's message: the message and
       // its wake commit together (docs/plans/2026-09-28-comms/meta-channel-agents.md §6).
@@ -110,6 +119,8 @@ export const processCommsMetaWebhookJob = async (
         endpointId: endpoint.id, next: 'provider_needs_reauthorization',
       })
     }
+    // After the messages: an echo in this delivery settles a send before the receipt that covers it.
+    await importCommsMetaReceipts(prisma, { endpointId: endpoint.id, receipts: group.receipts })
   }
   // The same delivery's public comments: a Page's `feed`, an Instagram
   // account's `comments` (docs/plans/2026-09-28-comms/event-triggers.md §8).

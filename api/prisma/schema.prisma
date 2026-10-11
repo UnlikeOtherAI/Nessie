@@ -12069,6 +12069,9 @@ model CommsStream {
   customerPictureAttachmentId String? @unique @map("customer_picture_attachment_id") @db.Uuid
   /// When the picture was last stored or found absent; refreshed weekly.
   customerPictureCheckedAt DateTime? @map("customer_picture_checked_at")
+  /// The newest customer message the provider was told a person has seen
+  /// (Meta `mark_seen`): one claim per batch of customer messages.
+  seenMarkedThroughAt DateTime? @map("seen_marked_through_at")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -12180,6 +12183,10 @@ model CommsMessage {
   deliveryErrorCode  String?           @map("delivery_error_code")
   /// Set in the transaction that admits the provider call.
   dispatchedAt       DateTime?         @map("dispatched_at")
+  /// The provider reported a `sent` reply reached the customer's device, and
+  /// that they opened it. Set once, never cleared; `readAt` implies delivery.
+  deliveredAt        DateTime?         @map("delivered_at")
+  readAt             DateTime?         @map("read_at")
   /// What arrived beside the text, in order: `CommsStoredAttachmentSchema`
   /// entries — a kind, and once its bytes are kept the `Attachment` linked by
   /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "…" }]`).

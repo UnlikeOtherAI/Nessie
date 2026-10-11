@@ -253,7 +253,11 @@
       "dispatching": "Odesílá se",
       "sent": "Odesláno",
       "delivery_unknown": "Doručení nepotvrzeno",
-      "failed": "Odeslání selhalo"
+      "failed": "Odeslání selhalo",
+      "sentAt": "Odesláno {{time}}",
+      "sentNoReceipt": "Odesláno {{time}} · e-mail doručení nepotvrzuje",
+      "deliveredAt": "Doručeno {{time}}",
+      "readAt": "Zobrazeno {{time}}"
     },
     "resolve": "Vyřešit",
     "assignToMe": "Přiřadit mně",

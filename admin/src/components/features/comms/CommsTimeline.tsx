@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
+import { useMarkCommsSeen } from '../../../facades/comms/seen'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './comms-attachment-actions'
@@ -26,6 +27,7 @@ export const CommsTimeline = ({
   const { t, i18n } = useTranslation('comms')
   const history = useCommsEarlierMessages(conversation.id, nextMessagesCursor)
   const mutation = useCommsMutation(conversation.id)
+  useMarkCommsSeen(conversation, latestMessages)
   const scroller = useRef<HTMLDivElement | null>(null)
   const previousHeight = useRef<number | null>(null)
   const renderedConversation = useRef<string | null>(null)

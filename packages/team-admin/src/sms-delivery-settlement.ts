@@ -1,9 +1,16 @@
 import type { Prisma } from '@prisma/client'
+import { applyCommsMessageReceipt } from './comms-delivery-receipts.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 
-/** One status progression invariant for both HTTP responses and asynchronous receipts. */
+/**
+ * One status progression invariant for both HTTP responses and asynchronous receipts.
+ * `delivered`, and `read` where the channel reports it, settle the reply as sent and
+ * stamp its receipt (`comms-delivery-receipts.ts`); a terminal failure stays terminal.
+ */
 export const settleSmsProviderStatus = async (tx: Prisma.TransactionClient, input: {
   clientRequestId: string; accountSid: string; messageSid: string; status: string; errorCode?: string | null
+  /** When the provider reported this status; a receipt is stamped with it. */
+  at?: Date
 }) => {
   const message = await tx.commsMessage.findUnique({ where: { clientRequestId: input.clientRequestId },
     include: { stream: true } })
@@ -19,9 +26,14 @@ export const settleSmsProviderStatus = async (tx: Prisma.TransactionClient, inpu
     current.providerDeliveryStatus ?? ''))) return
   const finalSuccess = ['delivered', 'read'].includes(current.providerDeliveryStatus ?? '')
   if (finalSuccess && !['delivered', 'read'].includes(input.status)) return
+  // A late `delivered` never lowers a `read` the provider already reported.
+  if (current.providerDeliveryStatus === 'read' && input.status === 'delivered') return
   await tx.commsMessage.update({ where: { id: message.id }, data: { providerDeliveryStatus: input.status } })
   await settleCommsReply(tx, { clientRequestId: input.clientRequestId, providerMessageId: input.messageSid,
     deliveryState: failure ? 'failed' : ['sent', 'delivered', 'read'].includes(input.status) ? 'sent' : 'dispatching',
     confirmedDeliveryFailure: failure, deliveryErrorCode: failure ? input.errorCode ?? 'SMS_DELIVERY_FAILED' : null,
   })
+  if (input.status === 'delivered' || input.status === 'read') {
+    await applyCommsMessageReceipt(tx, { messageId: message.id, kind: input.status, at: input.at ?? new Date() })
+  }
 }

@@ -1,12 +1,15 @@
 import type { FastifyInstance } from 'fastify'
-import { CommsReplyInputSchema, CommsTypingInputSchema } from '@nessie/schemas'
+import {
+  CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
+import { loadCommsConversationAccess } from '../services/comms/access.js'
+import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
-import type { CommsSmsRuntime } from '@nessie/team-admin'
+import { markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { RouteDeps } from './types.js'
 
@@ -43,6 +46,29 @@ export const registerCustomerCommsReplyRoutes = (
       }
       throw error
     }
+  })
+
+  // The reader has a customer's newest message on screen. Telling the customer
+  // it was seen is an act on the channel, so it takes the same authority a
+  // reply does; anyone else's view, and every agent, tells nobody
+  // (docs/standards/clients-meta-channels.md, "Receipts").
+  app.post('/api/comms/conversations/:id/seen', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    const input = parseInput(CommsMarkSeenInputSchema, request.body, reply)
+    if (!params || !input) return reply
+    const access = await loadCommsConversationAccess(deps.prisma, actor, params.id)
+    if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
+    const outcome = meta && access.permissions.canReply
+      ? await markCommsMetaSeen(deps.prisma, {
+        organizationId: actor.tenant.organizationId, conversationId: params.id, messageId: input.messageId,
+        // Asked again with the channel's team, exactly as a reply asks before Meta is called.
+        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId)(),
+      }, { client: meta.client, encryptionSecret: deps.encryptionKeyRing })
+      : { marked: false }
+    return createApiResponse(CommsMarkSeenResponseSchema.parse(outcome))
   })
 
   // The typing bubble a Facebook or Instagram customer sees while the person
