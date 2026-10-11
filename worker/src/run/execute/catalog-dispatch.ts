@@ -1,4 +1,5 @@
 import { TOOL_CATALOG_NAME, type ToolCatalog } from '@nessie/runtime'
+import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY } from '@nessie/schemas'
 import type { AgenticToolResult } from '../tools.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildApprovalSuspensionResult } from './builtin-runtime-context.js'
@@ -28,6 +29,23 @@ const unloadedOperation = (args: Record<string, unknown>, name: string) => ({
   success: false,
 })
 
+/**
+ * A local host relays a model's tool call whose arguments were not a JSON
+ * object under one reserved key, so the slip is answered here as a result the
+ * model can correct on its next turn rather than as a failed generation.
+ */
+const malformedArguments = (args: Record<string, unknown>, name: string): AgenticToolResult | null => {
+  const raw = args[LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]
+  if (typeof raw !== 'string') return null
+  return {
+    correctable: true,
+    inputSummary: summarizeToolInput({ [LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]: raw.slice(0, 200) }),
+    output: `The arguments for ${name} were not a JSON object. Call it again with a JSON object that `
+      + 'matches its input schema.',
+    success: false,
+  }
+}
+
 /** The only model-call dispatch gate over one mutable catalog snapshot. */
 export const createCatalogDispatch = (input: {
   authorize: Authorize
@@ -51,6 +69,8 @@ export const createCatalogDispatch = (input: {
     if (input.catalog.hasOperation(name) && !input.catalog.isActive(name)) {
       return unloadedOperation(args, name)
     }
+    const malformed = malformedArguments(args, name)
+    if (malformed) return malformed
     const invocation = input.canonical(name, args)
     const authorization = await input.authorize(invocation.name, invocation.args, callId)
     if (authorization.decision === 'deny') return authorization.result

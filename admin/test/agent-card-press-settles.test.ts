@@ -51,7 +51,11 @@ const pressWith = async (post: () => Promise<unknown>): Promise<unknown[]> => {
     const { ApiClientProvider } = await import('@nessie/client-core')
     const { useRespondToAgentCard } = await import('../src/facades/agent-cards/hooks')
 
-    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+    // No cache time: a finished mutation is otherwise collected on a
+    // five-minute timer that holds the process open after the test.
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { gcTime: Infinity, retry: false }, queries: { gcTime: Infinity } },
+    })
     const invalidate = queryClient.invalidateQueries.bind(queryClient)
     queryClient.invalidateQueries = ((filters?: { queryKey?: unknown }) => {
       invalidated.push(filters?.queryKey)

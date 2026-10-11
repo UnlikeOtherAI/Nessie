@@ -11,11 +11,7 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
   url: 'http://localhost:5455/admin',
 })
-const React = await import('react')
-const { act, createElement: h } = React
-const { createRoot } = await import('react-dom/client')
-;(globalThis as typeof globalThis & { React: typeof React }).React = React
-Object.assign(globalThis, {
+const domGlobals = {
   document: dom.window.document,
   Element: dom.window.Element,
   Event: dom.window.Event,
@@ -25,7 +21,33 @@ Object.assign(globalThis, {
   MouseEvent: dom.window.MouseEvent,
   Node: dom.window.Node,
   window: dom.window,
-})
+}
+
+// Installed for as long as they are needed and then put back. The suite runs
+// every file in one process, and a JSDOM `Event` left on the global breaks a
+// later file that dispatches one on Node's own EventTarget.
+const installDom = (): (() => void) => {
+  const previous = new Map<string, PropertyDescriptor | undefined>()
+  for (const [key, value] of Object.entries(domGlobals)) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key))
+    Object.defineProperty(globalThis, key, { configurable: true, value, writable: true })
+  }
+  return () => {
+    for (const [key, descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
+      else Reflect.deleteProperty(globalThis, key)
+    }
+  }
+}
+
+// react-dom decides what the DOM supports when it is first evaluated, so it is
+// imported with the globals in place.
+const restoreAfterImport = installDom()
+const React = await import('react')
+const { act, createElement: h } = React
+const { createRoot } = await import('react-dom/client')
+;(globalThis as typeof globalThis & { React: typeof React }).React = React
+restoreAfterImport()
 
 const tool: McpToolRegistryRecord = {
   bundleId: null,
@@ -55,7 +77,8 @@ const tool: McpToolRegistryRecord = {
   version: '1',
 }
 
-test('tool selection stays separate from row opening; the row remains keyboard-openable', async () => {
+test('tool selection stays separate from row opening; the row remains keyboard-openable', async (t) => {
+  t.after(installDom())
   const { ToolsTable } = await import('../src/components/features/workflow-tools/ToolsTable.js')
   const opened: string[] = []
   const selected: string[] = []
@@ -94,7 +117,8 @@ test('tool selection stays separate from row opening; the row remains keyboard-o
   }
 })
 
-test('paired-agent revoke cannot also open its row and respects its pending state', async () => {
+test('paired-agent revoke cannot also open its row and respects its pending state', async (t) => {
+  t.after(installDom())
   const { PairedAgentsTable } = await import('../src/components/features/paired-agents/PairedAgentsTable.js')
   const opened: string[] = []
   const revoked: string[] = []

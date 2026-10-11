@@ -63,9 +63,9 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
       // Add number is a flow over the list, so the list's screen stays mounted beneath it.
       const state = shown(page.getByTestId('sms-not-configured')).last()
       await state.waitFor()
-      await state.getByText('SMS isn’t set up on this Nessie server yet', { exact: true }).waitFor()
-      for (const name of SETTINGS) await state.getByText(name, { exact: true }).waitFor()
-      await state.getByText('docs/deployment/configuration.md', { exact: false }).waitFor()
+      await state.getByText('SMS is not available yet.', { exact: false }).waitFor()
+      for (const name of SETTINGS) assert.equal(await state.getByText(name, { exact: true }).count(), 0)
+      assert.equal(await state.getByText('docs/deployment/configuration.md', { exact: false }).count(), 0)
       assert.equal(await shown(page.getByText('Loading…', { exact: true })).count(), 0, path)
       assert.equal(await shown(page.getByRole('button', { name: 'Add number', exact: true })).count(), 0, path)
       assert.equal(await shown(page.getByRole('dialog')).count(), 0, path + ' opens no wizard')
@@ -83,7 +83,12 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
     await noOverflow(page)
     await page.screenshot({ path: join(artifacts, 'unconfigured-team-' + width + '.png'), fullPage: true })
   }
-  await control({ teamId: otherTeamId })
+  await control({ superAdmin: true })
+  await page.goto(origin + '/admin/phone-numbers')
+  const operatorState = shown(page.getByTestId('sms-not-configured')).last()
+  for (const name of SETTINGS) await operatorState.getByText(name, { exact: true }).waitFor()
+  await operatorState.getByText('docs/deployment/configuration.md', { exact: false }).waitFor()
+  await control({ superAdmin: false, teamId: otherTeamId })
   await resize(page, 1280)
   const card = await openSmsCard(page, origin)
   await card.getByText('SMS isn’t set up on this Nessie server yet.', { exact: true }).waitFor()
@@ -93,5 +98,45 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
   await page.waitForTimeout(11000)
   const { calls } = await control({})
   assert.deepEqual(smsReads(calls), [], 'Only the status read reaches the server')
+  await control({ reset: true, role: 'owner', teamId })
+}
+
+/** Ordinary organisation owners manage numbers without being sent to the provider's console. */
+export const verifyOperatorBoundary = async ({ page, origin, artifacts, control }) => {
+  await control({ reset: true, role: 'owner', teamId })
+  const number = '/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735'
+  for (const width of widths) {
+    await resize(page, width)
+    for (const superAdmin of [false, true]) {
+      await control({ superAdmin })
+      await page.goto(origin + number + '?tab=destinations')
+      await page.getByText('Allow outbound destinations for this number', { exact: false }).waitFor()
+      assert.equal(await page.getByText('SMS geo permissions affect', { exact: false }).count(), superAdmin ? 1 : 0)
+      if (!superAdmin) {
+        const country = page.getByLabel('Allow sending to United Kingdom', { exact: true })
+        const saved = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
+        await country.click()
+        await saved
+        await page.reload()
+        await country.waitFor()
+        assert.equal(await country.isChecked(), false)
+        assert.equal(await country.isDisabled(), false, 'A verified candidate can be enabled before a permission exists')
+        const enabled = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
+        await country.click()
+        await enabled
+        await page.reload()
+        await country.waitFor()
+        assert.equal(await country.isChecked(), true)
+      }
+      await noOverflow(page)
+      await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+      await page.goto(origin + number + '?tab=messaging')
+      await page.getByLabel('Queue validity (seconds)', { exact: true }).waitFor()
+      assert.equal(await page.getByText('Advanced Opt-Out keywords', { exact: false }).count(), superAdmin ? 1 : 0)
+      assert.equal(await page.getByRole('link', { name: 'Twilio Messaging Service settings', exact: true }).count(), superAdmin ? 1 : 0)
+      await noOverflow(page)
+      await page.screenshot({ path: join(artifacts, `messaging-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+    }
+  }
   await control({ reset: true, role: 'owner', teamId })
 }

@@ -6,6 +6,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   AGENT_TODO_MAX_STEPS,
   AGENT_TODO_STEP_INSTRUCTIONS_MAX,
@@ -23,8 +25,12 @@ import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItem
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
 import type { AgentRecord } from '../src/lib/api-client.js'
 import { fakeAgentConfigForm } from './support/agent-config-form.js'
+import { initializeTestLocalization } from './support/localization-assertions.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The words asserted below are the app's own, so this file loads them itself
+// rather than relying on whichever file ran before it.
+await initializeTestLocalization()
 
 test('Settings renders the persisted to-dos switch and its caveat', () => {
   const html = renderToStaticMarkup(
@@ -292,17 +298,21 @@ test('template cards let owners edit and archive but refuse the same buttons to 
 })
 
 test('to-do cards render sane step copy and only expose changes to entitled people', () => {
+  // The card links to the to-do's conversation, which it reads for itself; this
+  // to-do has none, so nothing is fetched and the providers only have to exist.
   const renderTodoCard = (currentUserId: string, isOrganizationAdmin: boolean): string =>
     renderToStaticMarkup(
-      createElement(TodoInstanceCard, {
-        agent,
-        currentUserId,
-        isOrganizationAdmin,
-        onCancel: () => undefined,
-        onRun: () => undefined,
-        onUpdateStep: () => undefined,
-        todo,
-      }),
+      createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(ApiClientProvider, { client: {} as ApiClient },
+          createElement(MemoryRouter, null, createElement(TodoInstanceCard, {
+            agent,
+            currentUserId,
+            isOrganizationAdmin,
+            onCancel: () => undefined,
+            onRun: () => undefined,
+            onUpdateStep: () => undefined,
+            todo,
+          })))),
     )
 
   assert.equal(canChangeTodo(todo, agent, creatorId, false), true)

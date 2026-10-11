@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useState } from 'react'
@@ -93,6 +94,7 @@ export const NumberSettings = ({ number, teams }: {
 }
 
 export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
+  const isOperator = useIsSuperAdmin()
   const { t } = useTranslation('sms')
   const [smartEncoding, setSmartEncoding] = useState(number.smartEncoding)
   const [validityPeriod, setValidityPeriod] = useState(number.validityPeriod)
@@ -124,7 +126,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
           disabled={busy || !number.canManage}>{t('saveService')}</button></div>
       </form>
     </Section>
-    <Section title={t('managedSettings')} description={t('managedExplanation')}>
+    {isOperator && <Section title={t('managedSettings')} description={t('managedExplanation')}>
       <dl className="grid gap-4">
         {['webhooks', 'senderSelection', 'optOut', 'voice'].map((key) => <div key={key}>
           <dt className="font-medium">{t(`settings.${key}`)}</dt>
@@ -133,6 +135,6 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
       </dl>
       <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/services"
         target="_blank" rel="noreferrer">{t('providerSettingsGuide')}</a>
-    </Section>
+    </Section>}
   </>
 }

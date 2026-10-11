@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { stableStringify } from '@nessie/db'
 import { SmsDomainError, lockSmsNumber, ownSmsNumber, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
+import { configureSmsNumberRegion } from './sms-provider-region.js'
 import { SmsProviderError } from './sms-provider-request.js'
 import { smsConfigureNumber, smsReadNumberRouting } from './sms-provider-numbers.js'
 import { smsCreateMessagingService, smsFindMessagingService, smsAddServiceNumber, smsReadServiceMembership,
@@ -67,9 +68,13 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     state: claim.operation.state }
   const url = inboundUrl(deps, claim.allocation.id)
   let serviceSid = claim.number.serviceSid
+  let serviceCreateAttempted = false
   try {
+    await continueRouting(deps, actor, claim.number.id, claim.number.revision, claim.allocation.id)
+    await configureSmsNumberRegion(deps.provider, claim.number.number, Boolean(serviceSid))
     if (!serviceSid) {
       await continueRouting(deps, actor, claim.number.id, claim.number.revision, claim.allocation.id)
+      serviceCreateAttempted = true
       serviceSid = await smsCreateMessagingService(deps.provider, { name: `Nessie ${claim.operation.id}`,
         inboundUrl: url, statusCallback: deps.publicStatusUrl })
       await deps.prisma.smsNumber.update({ where: { id: input.numberId }, data: { serviceSid } })
@@ -84,7 +89,10 @@ export const configureSmsNumberRouting = async (deps: SmsDomainDeps, actor: SmsA
     return { id: input.numberId, operationId: claim.operation.id,
       ...await reconcileSmsNumberRouting(deps, actor, claim.operation.id) }
   } catch (error) {
-    const state = !serviceSid && error instanceof SmsProviderError && !error.uncertain ? 'failed' : 'uncertain'
+    // Setting the region is idempotent and read back on a fresh routing attempt. Only a service
+    // create may have produced an unknown resource; never strand a pre-service region timeout.
+    const state = !serviceSid && (!serviceCreateAttempted
+      || error instanceof SmsProviderError && !error.uncertain) ? 'failed' : 'uncertain'
     await deps.prisma.smsOperation.updateMany({ where: { id: claim.operation.id, state: { not: 'succeeded' } },
       data: { state,
         errorCode: error instanceof SmsProviderError ? error.code : 'ROUTING_UNAVAILABLE' } })

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createHmac } from 'node:crypto'
 import test from 'node:test'
 import { smsMonthlyCost, smsMessageCosts, smsCustomerQuotes } from '../src/sms-provider-pricing.js'
-import { smsMobileInventory } from '../src/sms-provider-numbers.js'
+import { smsMobileCountries, smsMobileInventory } from '../src/sms-provider-numbers.js'
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import { SmsProviderError, smsProviderRequest } from '../src/sms-provider-request.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
@@ -12,6 +12,39 @@ const context = (body: unknown, status = 200): SmsProviderContext => ({
   config: { accountSid: 'AC' + 'a'.repeat(32), apiKeySid: 'SK' + 'b'.repeat(32),
     apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' },
   fetchImpl: async () => new Response(JSON.stringify(body), { status }),
+})
+
+test('country discovery accepts the live unpaginated response and preserves IE1 mobile filtering', async () => {
+  const countries = [
+    { country_code: 'GB', country: 'United Kingdom', subresource_uris: { mobile: '/GB/Mobile.json' } },
+    { country_code: 'CZ', country: 'Czech Republic', subresource_uris: { mobile: '/CZ/Mobile.json' } },
+    { country_code: 'US', country: 'United States', subresource_uris: { mobile: '/US/Mobile.json' } },
+    { country_code: 'FR', country: 'France', subresource_uris: { local: '/FR/Local.json' } },
+  ]
+  for (const pagination of [{}, { next_page_uri: null }]) {
+    const provider = context({ countries, uri: '/2010-04-01/Accounts/test/AvailablePhoneNumbers.json', ...pagination })
+    provider.config.region = 'ie1'
+    provider.config.us1 = { apiKeySid: 'SK' + 'c'.repeat(32), apiKeySecret: 'test-us1-key',
+      webhookAuthToken: 'test-us1-token' }
+    const original = provider.fetchImpl
+    provider.fetchImpl = async (url, init) => {
+      assert.equal(new URL(String(url)).hostname, 'api.twilio.com')
+      assert.match(String(url), /\/AvailablePhoneNumbers.json\?PageSize=1000$/)
+      assert.equal(new Headers(init?.headers).get('Authorization'),
+        'Basic ' + Buffer.from(`${provider.config.us1!.apiKeySid}:test-us1-key`).toString('base64'))
+      return original(url, init)
+    }
+    assert.deepEqual(await smsMobileCountries(provider), [
+      { country: 'GB', name: 'United Kingdom' }, { country: 'CZ', name: 'Czech Republic' },
+    ])
+  }
+})
+
+test('country discovery still refuses an incomplete or malformed provider list', async () => {
+  await assert.rejects(smsMobileCountries(context({ countries: [], next_page_uri: '/next-page' })),
+    { code: 'COUNTRIES_INCOMPLETE' })
+  await assert.rejects(smsMobileCountries(context({ countries: [], next_page_uri: 1 })))
+  await assert.rejects(smsMobileCountries(context({ uri: '/AvailablePhoneNumbers.json' })))
 })
 
 test('monthly pricing preserves decimal precision and selects current mobile account price', async () => {

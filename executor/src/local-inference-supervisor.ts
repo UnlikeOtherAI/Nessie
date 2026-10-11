@@ -23,6 +23,16 @@ export const startExecutorLocalInferenceSupervisor = async (
   let desiredState = state
   let connected: Awaited<ReturnType<typeof connectExecutorLocalInference>> | null = null
   let pump: LocalInferencePollPump | null = null
+  // The daemon's stderr is the only place a lost local host says why, so each
+  // distinct reason is written once, not every twenty seconds; the server's
+  // Offline state is what the person sees, this is what the operator reads.
+  let lastFailure: string | null = null
+  const diagnose = (stage: 'connect' | 'heartbeat', error: unknown): void => {
+    const reason = error instanceof Error ? error.message : String(error)
+    if (reason === lastFailure) return
+    lastFailure = reason
+    console.error(`[nessie-executor] local inference ${stage} failed:`, reason)
+  }
   const connect = async (nextState: ExecutorLocalState): Promise<ExecutorLocalState> => {
     await pump?.stop()
     desiredState = nextState
@@ -35,22 +45,29 @@ export const startExecutorLocalInferenceSupervisor = async (
   }
   try {
     await connect(state)
-  } catch {
+  } catch (error) {
     // Local inference is an optional sibling of the paired executor. Its
     // policy/route may be unavailable while browser, command and MCP work must
     // remain live; the regular daemon loop will retry this bounded operation.
+    diagnose('connect', error)
     connected = null
   }
   return {
     state: desiredState,
     supervisor: {
       heartbeat: async () => {
+        const stage = connected ? 'heartbeat' : 'connect'
         try {
           if (!connected) await connect(desiredState)
           const live = connected
           if (!live) return
           await live.loop.heartbeat()
-        } catch {
+          if (lastFailure !== null) {
+            lastFailure = null
+            console.error('[nessie-executor] local inference host recovered.')
+          }
+        } catch (error) {
+          diagnose(stage, error)
           await pump?.stop()
           pump = null
           connected = null

@@ -38,6 +38,33 @@ const filesystemBuiltinRefusal = (): string | null => {
     : localOnlyCapabilityMessage(mode, FILESYSTEM_BUILTIN_TOOLS)
 }
 
+const FILESYSTEM_TOOL_IDS = ['file_read', 'file_write', 'file_glob'] as const
+
+const hasAllowedRoots = (transportConfig: unknown): boolean => {
+  const roots = (transportConfig as { allowedRoots?: unknown } | null)?.allowedRoots
+  return Array.isArray(roots) && roots.length > 0
+}
+
+/**
+ * The filesystem builtins this deployment and organisation cannot run: every
+ * one outside local mode, and in local mode each whose registry entry names
+ * no `allowedRoots`. Run setup withholds these from the catalog, because a
+ * tool that refuses by construction is a turn spent for nothing — a small
+ * model asked to read "a folder" tried all three before it found the machine.
+ */
+export const unusableFilesystemBuiltinIds = async (
+  prisma: PrismaClient,
+  organizationId: string,
+): Promise<ReadonlySet<string>> => {
+  if (filesystemBuiltinRefusal() !== null) return new Set(FILESYSTEM_TOOL_IDS)
+  const entries = await prisma.toolRegistryEntry.findMany({
+    where: { organizationId, scopeKey: BUILTIN_REGISTRY_SCOPE_KEY, toolId: { in: [...FILESYSTEM_TOOL_IDS] } },
+    select: { toolId: true, transportConfig: true },
+  })
+  const usable = new Set(entries.filter((entry) => hasAllowedRoots(entry.transportConfig)).map((entry) => entry.toolId))
+  return new Set(FILESYSTEM_TOOL_IDS.filter((toolId) => !usable.has(toolId)))
+}
+
 const loadTransportConfig = async (
   prisma: PrismaClient,
   organizationId: string,

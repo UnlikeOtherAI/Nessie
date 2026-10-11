@@ -136,11 +136,20 @@ answers. The audit and limits are recorded in
   switching projects clears the preceding role list until the destination
   project's entitlement read resolves, so a prior project's role can never
   briefly reveal board or sprint administration controls.
+  Phone numbers (`admin/src/facades/sms`) are exempt as billing is: a number is
+  bought, paid for and assigned per team and per number, so the previous
+  team's, number's or country's prepaid status, inventory, requirements or
+  agent candidates must never offer a purchase or an assignment against
+  another.
   A single read opts out in place instead, with `placeholderData: undefined`
   and its reason beside it: an approval's private email, a machine's consent,
   and an executor conversation lease (`admin/src/facades/executors/leases.ts`),
   which reaches one conversation — a previous room's lease beside this
   composer would claim a reach the room lacks, and its End would act from here.
+  A custom app's saved connection (`facades/apps/transport-hooks.ts`) and a
+  goal's view (`facades/outcome-jobs/goal-hooks.ts`) opt out the same way:
+  each is what a control beside it saves or posts back, so another app's
+  address or another owner's goal revision must never stand in.
   Executor sharing and project inventory also clear on identity changes: old
   roles must never become edit controls for another machine or team, and a
   project's inventory must not briefly include another project's machines.

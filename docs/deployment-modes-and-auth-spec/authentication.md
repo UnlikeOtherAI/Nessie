@@ -439,6 +439,16 @@ Claims:
   expiry, and reuse detection erase matching local families and encrypted UOA
   credentials atomically. UOA sessions additionally carry immutable
   `uoaIdentity { subject, organizationId, teamId, tokenVersion }` proof.
+- **signed out stays signed out:** the browser sets a marker beside its token
+  store the moment a sign-out (or a refused foreign session) begins, before any
+  revocation is awaited, and nothing renews automatically behind it — not the
+  startup restore, the proactive rotation or a `401` retry — so a revocation
+  that never landed cannot bring the session back. Only an explicit sign-in
+  that applies clears it: the login screen, an added account, first-run setup,
+  dev login, a one-off login code, or continuing as an account still signed in
+  on the device. A page loaded behind the marker opens on the sign-in screen
+  at once instead of waiting on a restore; a bearer still saved beside it is
+  discarded, and the screen says the device was signed out.
 - **credential retention:** startup and five-minute bounded sweeps take each
   candidate's family lock, retain hash-only local token history, revoke any
   remaining live row, and erase encrypted UOA state once either the upstream

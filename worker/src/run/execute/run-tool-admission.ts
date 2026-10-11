@@ -150,7 +150,13 @@ export const resolveWithheldRunToolIds = (input: {
    * never enter the catalog; every call re-resolves the reach all the same.
    */
   socialReach?: boolean
+  /**
+   * The filesystem builtins that would refuse by construction here
+   * (`unusableFilesystemBuiltinIds`): not offered, so no turn is spent on them.
+   */
+  filesystemToolsWithoutRoots?: ReadonlySet<string>
 }): ReadonlySet<string> => new Set([
+  ...(input.filesystemToolsWithoutRoots ?? []),
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),

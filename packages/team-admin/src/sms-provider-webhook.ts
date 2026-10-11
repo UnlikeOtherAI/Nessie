@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { z } from 'zod'
-import { SmsE164, smsSid } from './sms-provider-request.js'
+import { SmsE164, smsSid, SmsProviderError, type SmsProviderConfig } from './sms-provider-request.js'
 import { smsMessageSid } from './sms-provider-media.js'
 
 /** Validate all original form fields against the exact configured public URL, including its query. */
@@ -29,3 +29,10 @@ export const SmsDeliveryWebhook = z.object({
     'undelivered', 'failed', 'canceled', 'read']),
   ErrorCode: z.string().regex(/^\d+$/).optional(),
 })
+
+/** Regulatory events originate in US1; SMS events are signed by the messaging region. */
+export const smsWebhookAuthToken = (config: SmsProviderConfig, kind: 'inbound' | 'status' | 'regulatory') => {
+  if (kind !== 'regulatory' || config.region !== 'ie1') return config.webhookAuthToken
+  if (!config.us1) throw new SmsProviderError('US1_CONTROL_PLANE_UNCONFIGURED')
+  return config.us1.webhookAuthToken
+}

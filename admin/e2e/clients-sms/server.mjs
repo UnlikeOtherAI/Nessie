@@ -10,7 +10,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   const sms = createSmsApi()
   let clients = createClientsFixture(sms)
   const sessions = new Map()
-  const initialSession = { teamId, role: 'owner' }
+  const initialSession = { teamId, role: 'owner', superAdmin: false }
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
@@ -49,7 +49,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.reset) {
           sms.reset(body.scenario); clients = createClientsFixture(sms)
-          Object.assign(initialSession, { teamId, role: 'owner' })
+          Object.assign(initialSession, { teamId, role: 'owner', superAdmin: false })
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
         if (body.failNext) sms.failNext(body.failNext)
@@ -60,6 +60,10 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.role) for (const value of sessions.values()) value.role = body.role
         if (body.teamId) for (const value of sessions.values()) value.teamId = body.teamId
+        if (typeof body.superAdmin === 'boolean') {
+          initialSession.superAdmin = body.superAdmin
+          for (const value of sessions.values()) value.superAdmin = body.superAdmin
+        }
         if (body.role) initialSession.role = body.role
         if (body.teamId) initialSession.teamId = body.teamId
         return json({ calls: sms.calls })
@@ -76,7 +80,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           { ...request, method: () => 'GET', url: () => 'http://localhost/api/auth/me' })
         me.context.teamId = session.teamId
         me.user.roleIds = [session.role]
-        me.user.superAdmin = false
+        me.user.superAdmin = session.superAdmin
         return me
       }
       if (path === '/api/auth/refresh' || path === '/api/auth/switch-context') {
