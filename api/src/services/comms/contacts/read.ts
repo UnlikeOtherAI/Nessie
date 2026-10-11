@@ -145,21 +145,36 @@ const contactPictureUrl = (newestFirstRows: IdentityWithEndpoints[]): string | n
   commsCustomerPictureUrl(newestFirstRows.flatMap((row) => row.streams)
     .find((stream) => stream.customerPictureAttachmentId)?.customerPictureAttachmentId ?? null)
 
-/** Display names only, for the Inbox and Dashboard rows. */
-export const loadContactLabels = async (
+/** What a list row says of a contact: its name, and its linked record's lifecycle stage key. */
+export type ContactRowFacts = { label: string; stage: string | null }
+
+/** Names and stages for the Inbox rows, from one read of each linked record. */
+export const loadContactRowFacts = async (
   deps: ContactReadDeps,
   actor: AuthorizedActionContext,
   contactIds: string[],
-): Promise<Map<string, string>> => {
+): Promise<Map<string, ContactRowFacts>> => {
   const ids = [...new Set(contactIds)]
   const [identities, records] = await Promise.all([
     identityRows(deps.prisma, ids), loadContactRecords(deps, actor, ids),
   ])
   return new Map(ids.map((id) => {
     const read = records.get(id)?.read
-    return [id, read?.status === 'ready' ? read.record.displayName : contactLocalLabel(identities.get(id) ?? [])]
+    const record = read?.status === 'ready' ? read.record : null
+    return [id, {
+      label: record?.displayName ?? contactLocalLabel(identities.get(id) ?? []),
+      stage: record?.lifecycle ?? null,
+    }]
   }))
 }
+
+/** Display names only, for the Dashboard's rows. */
+export const loadContactLabels = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  contactIds: string[],
+): Promise<Map<string, string>> => new Map([...await loadContactRowFacts(deps, actor, contactIds)]
+  .map(([id, facts]) => [id, facts.label]))
 
 /** A contact's identities as the wire shows them, newest first. */
 export const loadContactIdentities = async (

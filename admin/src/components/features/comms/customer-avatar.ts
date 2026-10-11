@@ -1,3 +1,5 @@
+import { seedHash } from './seed-hash'
+
 /**
  * The generated customer avatar (docs/plans/2026-09-28-comms/dashboard.md §6).
  * A seed — the contact's id, else the customer's normalised address — always
@@ -18,21 +20,11 @@ export type CustomerAvatarFace = {
   face: CustomerAvatarFaceName
 }
 
-/** 32-bit FNV-1a: small, stable across engines, and well spread for short strings. */
-const fnv1a = (value: string): number => {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash
-}
-
 /** The same normalisation the server applies to an address seed. */
 export const normaliseCustomerSeed = (seed: string): string => seed.trim().toLowerCase()
 
 export const customerAvatarFace = (seed: string): CustomerAvatarFace => {
-  const hash = fnv1a(normaliseCustomerSeed(seed))
+  const hash = seedHash(normaliseCustomerSeed(seed))
   return {
     tone: hash % CUSTOMER_AVATAR_TONES,
     face: CUSTOMER_AVATAR_FACES[Math.floor(hash / CUSTOMER_AVATAR_TONES) % CUSTOMER_AVATAR_FACES.length]!,

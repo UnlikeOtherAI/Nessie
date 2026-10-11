@@ -33,6 +33,10 @@ export type MailboxConnectionFormProps = {
   /** Explicit administrative scope; ordinary team doorways use the authenticated team. */
   teamId?: string
   onConnected?: () => void
+  /** Opens straight onto the address step, for a flow chosen in another dialog. */
+  startOpen?: boolean
+  /** Every way the dialog closes: cancel, connected, or handed to Google. */
+  onClose?: () => void
 }
 
 /**
@@ -118,7 +122,9 @@ const discoveryKey = (input: {
  * decides where credentials may go; this component never promotes an inferred
  * host to a password form on its own.
  */
-export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }: MailboxConnectionFormProps) => {
+export const useMailboxConnection = ({
+  scope, teamId: namedTeamId, onConnected, onClose, startOpen = false,
+}: MailboxConnectionFormProps) => {
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
   const { t } = useTranslation('mailConnections')
@@ -126,7 +132,11 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   const { mutateAsync: discoverMailbox } = useDiscoverMailbox()
   const startComms = useStartCommsConnection()
   const commsProviders = useCommsProviders()
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(startOpen)
+  const setOpen = useCallback((next: boolean) => {
+    setOpenState(next)
+    if (!next) onClose?.()
+  }, [onClose])
   const [form, setForm] = useState<FormValues>(() => createFormValues(namedTeamId))
   const [screen, setScreen] = useState<MailboxOnboardingStep>('start')
   const [discovery, setDiscovery] = useState<MailboxDiscoveryResult | null>(null)
@@ -192,7 +202,7 @@ export const useMailboxConnection = ({ scope, teamId: namedTeamId, onConnected }
   const close = useCallback(() => {
     setOpen(false)
     reset()
-  }, [reset])
+  }, [reset, setOpen])
 
   const discoverAddress = useCallback((address: string): Promise<MailboxDiscoveryResult | null> => {
     const teamId = scope === 'team' ? form.teamId || undefined : undefined

@@ -161,6 +161,23 @@ test('a Messenger reply carries its send key; an Instagram one does not', async 
   })
 })
 
+test('a sender action names the customer and the action and nothing else', async () => {
+  const graph = fakeGraph([json({ recipient_id: '6152483720011' }), json({ recipient_id: '9001' }), json('ok')])
+  const client = createMetaGraphClient({ config, fetchImpl: graph.fetchImpl })
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '6152483720011', action: 'typing_on' })
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_off' })
+  const [on, off] = graph.requests
+  assert.ok(on && off)
+  assert.equal(on.url.toString(), 'https://graph.facebook.com/v26.0/101/messages')
+  assert.equal(bearer(on), 'Bearer page-token')
+  assert.deepEqual(JSON.parse(on.body ?? ''), { recipient: { id: '6152483720011' }, sender_action: 'typing_on' })
+  assert.deepEqual(JSON.parse(off.body ?? ''), { recipient: { id: '9001' }, sender_action: 'typing_off' })
+  await assert.rejects(
+    client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_on' }),
+    (error: unknown) => error instanceof MetaGraphError && error.code === 'PROVIDER_REJECTED',
+  )
+})
+
 test('subscribing, unsubscribing and verifying a Page', async () => {
   const graph = fakeGraph([
     json({ success: true }),
@@ -262,6 +279,7 @@ test('a token never reaches a requested URL or a thrown error', async () => {
     () => client.customerProfile({ provider: 'facebook', customerId: '9001', pageToken: secret }),
     () => client.sendText({ ...page, provider: 'facebook', customerId: '9001', text: 'hi', humanAgent: false,
       metadata: 'k' }),
+    () => client.senderAction({ ...page, customerId: '9001', action: 'typing_on' }),
     () => client.listConversations({ ...page, provider: 'facebook', conversations: 20, messagesEach: 20 }),
     () => client.replyToComment({ provider: 'facebook', commentId: '101_202', pageToken: secret, text: 'hi' }),
     () => client.setCommentHidden({ provider: 'instagram', commentId: '303', pageToken: secret, hidden: true }),

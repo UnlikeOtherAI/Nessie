@@ -158,6 +158,7 @@ export const fakeMetaClient = (overrides: Partial<MetaGraphClient> = {}) => {
     customerProfile: record('customerProfile', async () => ({ displayName: null, pictureUrl: null })),
     customerPicture: record('customerPicture', async () => null),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
+    senderAction: record('senderAction', async () => undefined),
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
     setCommentHidden: record('setCommentHidden', async () => undefined),

@@ -15,6 +15,7 @@ export {
   type MetaPage,
   type MetaProvider,
 } from './client.js'
+export type { MetaSenderAction } from './client-messaging.js'
 export { META_LOGIN_PERMISSIONS } from './client-oauth.js'
 export {
   META_PICTURE_MAX_BYTES,

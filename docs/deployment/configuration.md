@@ -70,6 +70,8 @@ production settings:
 | Clients SMS: API secret | `TWILIO_API_KEY_SECRET` | Secret for API-key authentication; never a webhook signing token or customer payload. |
 | Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
 | Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
+| Clients SMS: UOA prices and payment | `UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE`, `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE` (secrets) | Optional; dedicated `uoa_app_` keys for UOA's SMS billing routes, used with the commercial billing boundary above. The entitlement key signs final quotes, quote verification, a number's payment status and prepaid reservations; the customer-lifecycle key starts a number's subscription, the standing incoming hold and an agent's sending grant. Without them the SMS action that needs one refuses with `UOA_BILLING_UNCONFIGURED`, naming the missing key. |
+| Clients SMS: UOA billing recovery | `UOA_SMS_RUNTIME_APP_KEY_NESSIE` (secret) | Optional; the machine key API and worker use, with no person present, to attach or end a number's billing, read and retire standing holds and grants, and claim, settle or release text charges. Without it buying a number refuses with `BILLING_UNAVAILABLE` and the prepaid controls report billing as unavailable. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
 | Call ring timeout | `NESSIE_CALL_RING_TIMEOUT_MS` | optional; delayed durable queue timeout for an unanswered call. Defaults to `45000` (45 seconds). Never implemented with an API-process timer. |
 | Active-call expiry | `NESSIE_CALL_MAX_ACTIVE_HOURS` | optional; worker sweep backstop for a call that remains active without an explicit end. Defaults to `8` hours. |
@@ -95,11 +97,23 @@ storage configuration.
 
 All five values are required. Missing or invalid configuration leaves SMS
 unconfigured; format validation does not establish provider account entitlement.
+The runtime reads the names from `SMS_PROVIDER_SETTINGS` in `@nessie/schemas`,
+and the API logs one warning at startup when some are set but the set is
+incomplete or invalid.
 `GET /api/sms/status` reports configured capability separately from quotation
 availability. Fresh provider reads still determine inventory, regulatory and
 owned-number readiness. Org administrators reach assets and applications through
-Phone numbers; the selected team's phone-number controls assign its responsible
-agent, and inbound messages appear in the existing Clients inbox.
+the Admin menu's Phone numbers row; the selected team's phone-number controls
+assign its responsible agent, and inbound messages appear in the existing
+Clients inbox.
+
+Without the provider, every SMS administration route answers
+`503 SMS_NOT_CONFIGURED` before the organisation-administration check, the
+status read answers without probing billing, and the Admin shows one settled
+explanation naming the five settings (never their values) and this section. A
+team's Phone numbers tab and the Clients Add channel SMS card say only that SMS
+is not set up on this server. Setting the values and restarting `nessie-api`
+and `nessie-worker` is the whole remedy.
 
 The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
 allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and

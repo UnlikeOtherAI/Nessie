@@ -188,8 +188,10 @@ test('compose and reply keep draft references structural and provider-owned', ()
   assert.match(page, /threadId=.*reply=/)
   assert.doesNotMatch(page, /searchParams\.get\('query'\)/)
   assert.match(page, /Search phrases are provider content/)
-  assertTranslationCall(page, 'mailConnections', 'mail.itemsPerPage', /page/)
-  assertTranslationCall(page, 'mailConnections', 'mail.mailAccount', /Mail account/)
+  // The menu lists the mailboxes, so the page holds no account switcher, and
+  // the provider pages behind one fixed page size.
+  assert.doesNotMatch(page, /mail\.mailAccount|mail\.itemsPerPage|searchParams\.get\('pageSize'\)/)
+  assertTranslationCall(page, 'mailConnections', 'mail.selectConversation', /Select an email/)
   assert.match(page, /onBack=\{layout === 'single' && threadId/)
   assert.match(page, /navigation\?\.performRouteBack\(\)/)
   assert.doesNotMatch(page, /flowOwnsBack=\{layout === 'single' && Boolean\(threadId\)\}/)
@@ -205,11 +207,22 @@ test('mail content queries never retain a prior account, thread, or draft', () =
 
 test('unavailable account rows name their remedy instead of offering a dead-end control', () => {
   const page = source('../src/pages/ConnectedMailPage.tsx')
+  const accounts = source('../src/components/features/connected-mail/ConnectedMailAccounts.tsx')
 
-  assert.match(page, /ConnectedMailAccountRow/)
-  assert.match(page, /!account\.canRead \? <p/)
-  assert.match(page, /t\('mail\.openSettings'\)/)
+  assert.match(accounts, /ConnectedMailAccountRow/)
+  assert.match(accounts, /const problem = mailboxProblem\(account\)/)
+  assert.match(accounts, /mailboxProblemAction\(problem, t\)/)
   // A shared mailbox's settings open at its team's scope, found on the press.
+  assert.match(accounts, /openMailSettings\(account\)/)
   assert.match(page, /openMailSettings\(account\)/)
   assert.match(page, /!account\.canCompose/)
+  assertTranslationCall(page, 'mailConnections', 'mail.openSettings', /settings/)
+})
+
+test('a mailbox that cannot be read offers its fix, never New email beside it', () => {
+  const page = source('../src/pages/ConnectedMailPage.tsx')
+  assert.match(page, /const problem = account \? mailboxProblem\(account\) : null/)
+  assert.match(page, /account && threadQuery\.isError \?/)
+  assert.match(page, /const compose = account\?\.canCompose && !problemPanel/)
+  assert.match(page, /const reader = problemPanel \?\?/)
 })

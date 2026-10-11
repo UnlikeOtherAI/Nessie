@@ -9,3 +9,14 @@ export const smsPriceAmount = (amount: string, locale?: string): string => {
   const separator = new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.'
   return whole + separator + fraction.padEnd(2, '0')
 }
+
+/**
+ * What the SMS card in Clients › Add channel offers. A server without the provider says so to
+ * everyone; otherwise only an organisation owner or admin can open Phone numbers, so a member is
+ * told who adds numbers instead of being sent to a page that would refuse them. While the server
+ * has not answered yet, an administrator keeps the link: Phone numbers explains itself.
+ */
+export type SmsChannelDoorway = 'open' | 'notConfigured' | 'adminOnly'
+export const smsChannelDoorway = ({ configured, canManage }: {
+  configured: boolean | undefined; canManage: boolean
+}): SmsChannelDoorway => configured === false ? 'notConfigured' : canManage ? 'open' : 'adminOnly'

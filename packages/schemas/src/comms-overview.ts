@@ -23,6 +23,23 @@ export const CommsConversationCountsSchema = z.object({
 }).strict()
 export type CommsConversationCounts = z.infer<typeof CommsConversationCountsSchema>
 
+export const CommsConversationStageCountsQuerySchema = z.object(TeamQuery).strict()
+
+/**
+ * Open conversations per lifecycle stage of their contact, the stage read live
+ * from the team's CRM as the caller; a stage with none is absent. A count is
+ * exact or not given: `unavailable` when the CRM did not answer for every
+ * linked contact, or there were more of them than one read may ask it about.
+ */
+export const CommsConversationStageCountsSchema = z.discriminatedUnion('state', [
+  z.object({
+    state: z.literal('ready'),
+    stages: z.array(z.object({ key: z.string().min(1), count }).strict()),
+  }).strict(),
+  z.object({ state: z.literal('unavailable') }).strict(),
+])
+export type CommsConversationStageCounts = z.infer<typeof CommsConversationStageCountsSchema>
+
 export const CommsOverviewQueueTabSchema = z.enum(['open', 'assigned', 'unassigned'])
 export type CommsOverviewQueueTab = z.infer<typeof CommsOverviewQueueTabSchema>
 
