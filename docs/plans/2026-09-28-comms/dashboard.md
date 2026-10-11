@@ -394,32 +394,54 @@ follow `query-keys.ts`:
 
 ## 6. Customer avatars
 
-`components/features/comms/CustomerIdentityTile.tsx` becomes the only customer
-avatar and takes a `seed`. For now the seed is the normalised customer address;
-the contact-identity work replaces it with a contact id. The seed is hashed to
-pick three things:
+`components/features/comms/CustomerIdentityTile.tsx` is the only customer
+avatar. It takes a `seed` and, where one exists, a `pictureUrl`.
 
-- one of eight background tones, which are design tokens defined for both
-  themes;
-- an eye variant (dots, arcs or closed);
-- a mouth variant (smile, open or flat).
+**A network picture first.** A Facebook or Instagram customer's profile
+picture is fetched by the stream's one profile lookup and stored through the
+FileService ([the Meta channels standard](../../standards/clients-meta-channels.md),
+"Receiving"). The wire carries it as `pictureUrl` — the stored file's
+thumbnail path — on the conversation summary (its first stream's picture), the
+Dashboard queue row and the contact summary (its newest identity whose stream
+has one). The tile loads it with the session's bearer through
+`useAuthedObjectUrlFromPath`, the path every stored image takes, and draws it
+over the generated face, which is also what shows while it loads and if it
+fails. Email and SMS customers have no network picture, nor does a CRM record
+no contact holds, so they wear the generated face.
 
-The face is inline SVG in a contrasting ink, rendered through `IdentityTile`'s
-`{ kind: 'icon' }` fallback so size and shape stay the house tile.
+**The generated face.** The seed is the contact id, else the customer's
+normalised address, else a CRM record's scoped key, and it is hashed (FNV-1a,
+`customer-avatar.ts`) to pick two things, so one person wears one face
+everywhere and for good:
 
-**As built:** the eight tones are fixed hues (`.customer-avatar-tone-0`…`7` in
-`styles.css`); each tile mixes its hue into `--panel` and its ink toward `--tx`
-on the element itself, so every theme block, the navy chrome and an
-organisation palette get a pale tile with a deep face or a deep tile with a
-light face without declaring anything. A CRM record in Contacts and the
-customer context has no address to seed from yet, so its seed is its scoped
-record key; until contact identities land, the same person can wear a
-different face in the Inbox and in Contacts. The Contacts page title now reads
-**Contacts** to match the menu. Keep the
-house rounded-square shape rather than Respond.io's circles
-([design system](../../standards/design-system.md)). Every existing call site
-picks the avatar up: Inbox rows, the reader header, the customer context panel
-and the Contacts directory. The accessible label stays the customer's name.
+- one of twelve vivid tones — teal, orange, blue, violet, green, pink, yellow,
+  coral, sky, lime, periwinkle and orchid;
+- one of eight dark line-drawn faces (`CustomerAvatarFace.tsx`): smile, grin,
+  glasses, fringe, freckles, wink, surprised and calm — two eyes, a mouth and
+  at most one detail.
+
+The tones are tokens in `styles.css` (`--customer-avatar-tone-0`…`11`), each a
+light-theme value and a slightly deeper dark-theme one chosen by
+`light-dark()` from the element's own colour scheme, which every theme
+declares; a browser without `light-dark()` keeps the light values. The face is
+drawn in `--customer-avatar-ink`, a near-black that keeps at least 4.5:1
+against both values of every tone — a unit test reads the tokens and checks
+each pair with the WCAG formula. The face is inline SVG rendered through
+`IdentityTile`'s `{ kind: 'icon' }` fallback, so size and shape stay the house
+tile: the rounded square, not Respond.io's circle
+([design system](../../standards/design-system.md)).
+
+**As built:** every call site passes what it has — the Inbox row, the reader
+header and its message tiles, the customer panel, the Dashboard's Inbox card,
+the Contacts table, the contact page, the contact picker, and the merge and
+suggestion rows pass `pictureUrl`; the CRM records directory and a record side
+of a link or suggestion have none. A Facebook or Instagram customer has no
+contact until Meta intake creates their identity
+([the Meta channels standard](../../standards/clients-meta-channels.md)), so
+their picture shows in the Inbox, the reader and the Dashboard, and reaches
+the customer panel and Contacts through the contact once one exists. The
+Contacts page title reads **Contacts** to match the menu. The accessible label
+stays the customer's name.
 
 ## 7. First visit: introduction, setup steps and help rail
 
