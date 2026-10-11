@@ -141,7 +141,7 @@ dbTest('source ownership contains registry, credentials, bindings and material p
     assert.equal((await getDashboardWithWidgets(context, report.id)).title, 'Delivery count 12')
     await ensureDashboardConversation(context, report.id)
     const attachment = { id: attachmentId, organizationId, uploaderId: userId, messageId: null,
-      knowledgePageId: null, emailMessageId: null, taskId: null, executorCommandId: null }
+      knowledgePageId: null, emailMessageId: null, commsMessageId: null, taskId: null, executorCommandId: null }
     assert.equal(await canAccessAttachment(prisma, attachment, {
       organizationId, teamId: a.team.id, userId,
     }), true)
