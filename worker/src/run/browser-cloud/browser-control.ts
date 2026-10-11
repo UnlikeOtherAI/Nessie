@@ -8,6 +8,7 @@ import {
   actInBrowser,
   attachedPageChannel,
   closeLiveTab,
+  CloudBrowserUnknownOutcomeError,
   liveTabs,
   observeBrowser,
   openLiveTab,
@@ -148,5 +149,6 @@ export const runBrowserControl = async (
     isFatalError: isFatalToolExecutionError,
   })
   const response = await proxy.call(request)
+  if (!response.ok && response.error.mayHaveCompleted) throw new CloudBrowserUnknownOutcomeError()
   return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok }
 }
