@@ -1,5 +1,10 @@
 import type { PrismaClient } from '@prisma/client'
-import { PROJECT_OPERATOR_CAPABILITY_ID, PROJECT_OPERATOR_TOOL_IDS } from '@nessie/runtime'
+import {
+  PROJECT_CREATOR_CAPABILITY_ID,
+  PROJECT_CREATOR_TOOL_IDS,
+  PROJECT_OPERATOR_CAPABILITY_ID,
+  PROJECT_OPERATOR_TOOL_IDS,
+} from '@nessie/runtime'
 import { isPersonAuthoredMessageMetadata, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import type { AgentKind } from './tool-policy.js'
@@ -62,6 +67,15 @@ export type LiveRequesterRunFacts = {
  * turn itself is checked by `isPersonsOwnTurn`.
  */
 export const isLiveRequesterRun = (facts: LiveRequesterRunFacts): boolean =>
+  isLiveRequesterTurn(facts) && !facts.channel.systemChannelType && !facts.channel.dmKey
+
+/**
+ * Every condition of {@link isLiveRequesterRun} but where it is: the person's
+ * own direct conversation with the agent qualifies too. `project_creator`
+ * reads it, since a person with no project for the work yet has no project
+ * room to ask in; a system conversation still never qualifies.
+ */
+export const isLiveRequesterTurn = (facts: LiveRequesterRunFacts): boolean =>
   facts.agentKind === 'shared'
   && !facts.systemManaged
   && !facts.systemSlug
@@ -71,7 +85,6 @@ export const isLiveRequesterRun = (facts: LiveRequesterRunFacts): boolean =>
   && (facts.purpose === undefined || facts.purpose === null)
   && (!facts.effectiveUserId || facts.effectiveUserId === facts.actorId)
   && !facts.channel.systemChannelType
-  && !facts.channel.dmKey
 
 /** A message as the turn check reads it. */
 export type RequesterMessage = {
@@ -176,7 +189,7 @@ export const loadProjectOperatorFacts = async (
   input: ProjectOperatorRunInput,
 ) => {
   const ids = [...new Set([input.messageId, ...(input.batchMessageIds ?? [])])]
-  const [agent, channel, bindings, capabilityEnabled, run, messages] = await Promise.all([
+  const [agent, channel, bindings, switchedOff, run, messages] = await Promise.all([
     prisma.agent.findFirst({
       where: { deletedAt: null, id: input.agentId, organizationId: input.organizationId },
       select: { agentKind: true, parentAgentId: true, systemManaged: true, systemSlug: true, toolPolicy: true },
@@ -189,14 +202,23 @@ export const loadProjectOperatorFacts = async (
       },
     }),
     prisma.agentBinding.count({ where: { agentId: input.agentId, channelId: input.channelId } }),
-    isProjectOperatorCapabilityEnabled(prisma, input.organizationId),
+    switchedOffCapabilities(prisma, input.organizationId),
     prisma.run.findUnique({
       where: { id: input.runId },
       select: { continuationOfRunId: true, restartOfRunId: true, triggerMessageId: true },
     }),
     prisma.message.findMany({ where: { id: { in: ids } }, select: MESSAGE_SELECT }),
   ])
-  return { agent, bindings, capabilityEnabled, channel, input, messages, run }
+  return {
+    agent,
+    bindings,
+    capabilityEnabled: !switchedOff.has(PROJECT_OPERATOR_CAPABILITY_ID),
+    channel,
+    creatorCapabilityEnabled: !switchedOff.has(PROJECT_CREATOR_CAPABILITY_ID),
+    input,
+    messages,
+    run,
+  }
 }
 
 export type ProjectOperatorFacts = Awaited<ReturnType<typeof loadProjectOperatorFacts>>
@@ -213,20 +235,32 @@ export type ProjectOperatorRefusal =
 const policyOf = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
 
-export const projectOperatorRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+type FactsChannel = NonNullable<ProjectOperatorFacts['channel']>
+
+/**
+ * A live, ordinary room of a real project: not a system conversation, not a
+ * DM, and not an organisation-wide channel, which lives in the invisible
+ * `channelRoot` container that is no project anybody is in.
+ */
+const isProjectRoom = (channel: FactsChannel): boolean =>
+  channel.type === 'standard' && !channel.archivedAt && !channel.deletedAt
+  && !channel.systemChannelType && !channel.dmKey
+  && !channel.project.channelRoot && !channel.project.deletedAt
+
+/** A live direct conversation that is no system one — the person's own with the agent, once bound. */
+const isDirectConversation = (channel: FactsChannel): boolean =>
+  channel.type === 'dm' && Boolean(channel.dmKey) && !channel.archivedAt && !channel.deletedAt
+  && !channel.systemChannelType
+
+/** The run, the agent and the turn — everything after the grant and the room. */
+const turnRefusal = (
+  facts: ProjectOperatorFacts,
+  live: (facts: LiveRequesterRunFacts) => boolean,
+): ProjectOperatorRefusal | null => {
   const { agent, channel, input } = facts
-  if (!agent || policyOf(agent.toolPolicy)[PROJECT_OPERATOR_CAPABILITY_ID] !== true) return 'no_grant'
-  if (!facts.capabilityEnabled) return 'switched_off'
-  // A live, ordinary room of a real project: not a system conversation, not a
-  // DM, and not an organisation-wide channel, which lives in the invisible
-  // `channelRoot` container that is no project anybody is in.
-  if (
-    !channel || channel.type !== 'standard' || channel.archivedAt || channel.deletedAt
-    || channel.systemChannelType || channel.dmKey
-    || channel.project.channelRoot || channel.project.deletedAt
-  ) return 'not_a_project_room'
+  if (!agent || !channel) return 'no_grant'
   if (facts.bindings === 0) return 'not_bound'
-  if (!isLiveRequesterRun({
+  if (!live({
     actorId: input.actorId,
     actorType: input.actorType,
     agentKind: agent.agentKind,
@@ -248,6 +282,38 @@ export const projectOperatorRefusal = (facts: ProjectOperatorFacts): ProjectOper
     threadId: input.threadId,
   })) return 'not_the_persons_own_turn'
   return null
+}
+
+export const projectOperatorRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+  const { agent, channel } = facts
+  if (!agent || policyOf(agent.toolPolicy)[PROJECT_OPERATOR_CAPABILITY_ID] !== true) return 'no_grant'
+  if (!facts.capabilityEnabled) return 'switched_off'
+  if (!channel || !isProjectRoom(channel)) return 'not_a_project_room'
+  return turnRefusal(facts, isLiveRequesterRun)
+}
+
+/**
+ * The `project_creator` arm: the operator's verdict for the one verb that
+ * needs no project to stand in, so the person's own direct conversation with
+ * the agent is a room too. Every other condition is the operator's.
+ */
+export const projectCreatorRefusal = (facts: ProjectOperatorFacts): ProjectOperatorRefusal | null => {
+  const { agent, channel } = facts
+  if (!agent || policyOf(agent.toolPolicy)[PROJECT_CREATOR_CAPABILITY_ID] !== true) return 'no_grant'
+  if (!facts.creatorCapabilityEnabled) return 'switched_off'
+  if (!channel || !(isProjectRoom(channel) || isDirectConversation(channel))) return 'not_a_project_room'
+  return turnRefusal(facts, isLiveRequesterTurn)
+}
+
+/**
+ * The verbs these facts admit: every operator verb when the operator arm
+ * opens, else the creator's when that one does, else none. Run setup and every
+ * call read this one answer.
+ */
+export const admittedProjectOperatorToolIds = (facts: ProjectOperatorFacts): ReadonlySet<string> => {
+  if (projectOperatorRefusal(facts) === null) return PROJECT_OPERATOR_TOOL_IDS
+  if (projectCreatorRefusal(facts) === null) return PROJECT_CREATOR_TOOL_IDS
+  return NO_OPERATOR_TOOLS
 }
 
 /**
@@ -274,39 +340,48 @@ export const liveTurnDenialMessage = (
   run: { liveRequester: boolean; toolPolicy: Record<string, boolean> | null },
 ): string | null =>
   reason === 'live_requester_required'
-  || (!run.liveRequester && PROJECT_OPERATOR_TOOL_IDS.has(toolName)
-    && run.toolPolicy?.[PROJECT_OPERATOR_CAPABILITY_ID] === true)
+  || (!run.liveRequester && (
+    (PROJECT_OPERATOR_TOOL_IDS.has(toolName) && run.toolPolicy?.[PROJECT_OPERATOR_CAPABILITY_ID] === true)
+    || (PROJECT_CREATOR_TOOL_IDS.has(toolName) && run.toolPolicy?.[PROJECT_CREATOR_CAPABILITY_ID] === true)))
     ? PROJECT_OPERATOR_LIVE_TURN_REFUSAL
     : null
 
 const NO_OPERATOR_TOOLS: ReadonlySet<string> = new Set<string>()
 
 /**
- * An owner can switch any builtin off for the whole organisation, and the
+ * An owner can switch any builtin off for the whole organisation, and each
  * capability is a registry entry like one: an absent row is on (the registry
  * is seeded lazily), a row that says `enabled: false` is off.
  */
-export const isProjectOperatorCapabilityEnabled = async (
+const switchedOffCapabilities = async (
   prisma: Pick<PrismaClient, 'toolRegistryEntry'>,
   organizationId: string,
-): Promise<boolean> => {
-  const entry = await prisma.toolRegistryEntry.findFirst({
-    where: { builtin: true, organizationId, scopeKey: 'builtin', toolId: PROJECT_OPERATOR_CAPABILITY_ID },
-    select: { enabled: true },
+): Promise<ReadonlySet<string>> => {
+  const entries = await prisma.toolRegistryEntry.findMany({
+    where: {
+      builtin: true,
+      enabled: false,
+      organizationId,
+      scopeKey: 'builtin',
+      toolId: { in: [PROJECT_OPERATOR_CAPABILITY_ID, PROJECT_CREATOR_CAPABILITY_ID] },
+    },
+    select: { toolId: true },
   })
-  return entry?.enabled !== false
+  return new Set(entries.map((entry) => entry.toolId))
 }
 
 /**
- * Run setup's one call. An agent without the grant — nearly every run — costs
- * no query at all; one with it reads the same facts every call re-reads.
+ * Run setup's one call. An agent with neither grant — nearly every run — costs
+ * no query at all; one with either reads the same facts every call re-reads.
  */
 export const resolveRunProjectOperatorToolIds = async (
   prisma: Parameters<typeof loadProjectOperatorFacts>[0],
   input: ProjectOperatorRunInput & { toolPolicy: Record<string, boolean> | null },
 ): Promise<ReadonlySet<string>> => {
-  if (input.toolPolicy?.[PROJECT_OPERATOR_CAPABILITY_ID] !== true) return NO_OPERATOR_TOOLS
+  if (
+    input.toolPolicy?.[PROJECT_OPERATOR_CAPABILITY_ID] !== true
+    && input.toolPolicy?.[PROJECT_CREATOR_CAPABILITY_ID] !== true
+  ) return NO_OPERATOR_TOOLS
   if (input.actorType !== 'user' || !input.interactive) return NO_OPERATOR_TOOLS
-  const refusal = projectOperatorRefusal(await loadProjectOperatorFacts(prisma, input))
-  return refusal === null ? PROJECT_OPERATOR_TOOL_IDS : NO_OPERATOR_TOOLS
+  return admittedProjectOperatorToolIds(await loadProjectOperatorFacts(prisma, input))
 }

@@ -159,11 +159,12 @@
     "protectedAccessOwnerOnly": "Solo los propietarios y administradores de la organización pueden cambiar el acceso al navegador en la nube y a otras herramientas protegidas.",
     "personalAssistantAllTools": "El asistente personal siempre tiene todas las herramientas integradas, incluidas las que se añadan más adelante, así que no hay nada que activar.",
     "personalAssistantAllToolsExceptTodos": "El asistente personal siempre tiene todas las herramientas integradas, incluidas las que se añadan más adelante, salvo las listas de tareas: un agente lleva una sola lista de tareas y el asistente personal de todas las personas es el mismo agente.",
-    "protectedToolsLoading": "Las herramientas protegidas todavía se están cargando. Espera a que termine el catálogo y vuelve a guardar.",
-    "missingRegistryEntry": "Falta la entrada de registro de la herramienta protegida {{tool}}.",
     "saveFailed": "No se pudo guardar el acceso a las herramientas.",
     "saving": "Guardando…",
-    "saveChanges": "Guardar cambios"
+    "assistantProposed_one": "El asistente cambió {{count}} herramienta. Aplícala para guardarla o descártala.",
+    "assistantProposed_other": "El asistente cambió {{count}} herramientas. Aplícalas para guardarlas o descártalas.",
+    "applyProposed": "Aplicar",
+    "discardProposed": "Descartar"
   },
   "subAgents": {
     "title": "Árbol de subagentes",
@@ -340,7 +341,10 @@
       "loadFailed": "No se pudieron cargar las herramientas.",
       "loading": "Cargando herramientas…",
       "search": "Buscar herramientas…",
-      "noMatches": "Ninguna herramienta coincide con «{{query}}»."
+      "noMatches": "Ninguna herramienta coincide con «{{query}}».",
+      "enableSection": "Activar todas las herramientas de la sección {{section}}",
+      "disableSection": "Desactivar todas las herramientas de la sección {{section}}",
+      "sectionState": "{{enabled}} de {{total}} herramientas de la sección {{section}} activadas"
     },
     "model": "Modelo",
     "noModelMatches": "Ningún modelo coincide con esa búsqueda",
@@ -843,9 +847,6 @@
   },
   "deepCrm": {
     "sectionDescription": "Registros de clientes en DeepCRM, en nombre de la persona para la que actúa este agente. Activa un grupo entero o una sola herramienta; cada herramienta es la propia de DeepCRM.",
-    "enableGroup": "Activar todas las herramientas del grupo {{group}}",
-    "disableGroup": "Desactivar todas las herramientas del grupo {{group}}",
-    "groupState": "{{enabled}} de {{total}} herramientas del grupo {{group}} activadas",
     "groupOwnerOnly_one": "Solo un propietario o administrador puede activar la herramienta que necesita el permiso de un propietario o administrador.",
     "groupOwnerOnly_other": "Solo un propietario o administrador puede activar las {{count}} herramientas que necesitan el permiso de un propietario o administrador.",
     "explicitCaption": "Desactivada hasta que un propietario o administrador la autorice.",
