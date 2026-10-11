@@ -367,13 +367,6 @@
       "configure": "Configurar",
       "configureTitle": "Establece tú todas las opciones del agente"
     },
-    "runLimits": {
-      "creditTitle": "Presupuesto de créditos predeterminado por ejecución",
-      "creditLabel": "Créditos por ejecución",
-      "creditHelp": "Cada ejecución nueva espera hasta que se aplique este presupuesto de créditos. También se aplica un límite menor elegido al iniciarla.",
-      "creditInvalid": "Introduce un importe no negativo con hasta seis decimales.",
-      "noLimit": "—"
-    },
     "speech": {
       "title": "Voz y estilo",
       "description": "La voz de las llamadas y cómo se comunica este agente con las personas.",

@@ -374,13 +374,6 @@
   },
   "composer": {
     "creditCapInvalid": "Saisissez un montant de crédits positif ou nul avec au plus six décimales.",
-    "creditCapLabel": "Plafond de crédits (facultatif)",
-    "creditCapPlaceholder": "Crédits",
-    "creditCapDescription": "Nous vérifions ce plafond avant de commencer le travail payant.",
-    "creditCapAccessRenewal": "L’accès à la facturation doit être renouvelé.",
-    "creditCapSendRenewal": "Renouvelez votre accès à la facturation avant de lancer cette exécution.",
-    "creditCapExecutorLabel": "Plafond de crédits pour cette exécution (facultatif)",
-    "creditCapExecutorDescription": "Le travail payant commence une fois ce plafond confirmé.",
     "inviteAgent": "{{name}} ne fait pas encore partie de ce canal. Invitez-le à répondre à ce message.",
     "inviting": "Invitation…",
     "inviteAndReply": "Inviter et répondre",

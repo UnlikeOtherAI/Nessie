@@ -367,13 +367,6 @@
       "configure": "Einrichten",
       "configureTitle": "Lege alle Optionen selbst fest"
     },
-    "runLimits": {
-      "creditTitle": "Standard-Kreditbudget pro Lauf",
-      "creditLabel": "Kredite pro Lauf",
-      "creditHelp": "Jeder neue Lauf dieses Agenten wartet, bis dieses Kreditbudget durchgesetzt wird. Ein niedrigeres Limit beim Start gilt weiterhin.",
-      "creditInvalid": "Geben Sie einen nicht negativen Kreditbetrag mit höchstens sechs Dezimalstellen ein.",
-      "noLimit": "—"
-    },
     "speech": {
       "title": "Stimme und Ausdruck",
       "description": "Die Stimme bei Anrufen und die Ausdrucksweise dieses Agenten.",

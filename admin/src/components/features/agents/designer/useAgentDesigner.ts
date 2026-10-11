@@ -25,7 +25,6 @@ const DEFAULT_STATE: AgentFormState = {
   name: '',
   provider: '',
   role: 'assistant',
-  defaultRunCreditCap: '',
   speakingStyle: '',
   streamingField: null,
   systemPrompt: '',
@@ -58,8 +57,6 @@ const reducer = (state: AgentFormState, action: AgentDesignerAction): AgentFormS
       return { ...state, contextStrategy: action.value }
     case 'set_effort':
       return { ...state, effort: action.effort }
-    case 'set_default_run_credit_cap':
-      return { ...state, defaultRunCreditCap: action.value }
     case 'set_todos_enabled':
       return { ...state, todosEnabled: action.enabled }
     case 'set_speaking_style':
@@ -201,9 +198,6 @@ export const useAgentDesigner = (
     (effort: AgentEffortValue) => dispatch({ type: 'set_effort', effort }),
     [],
   )
-  const setDefaultRunCreditCap = useCallback(
-    (value: string) => dispatch({ type: 'set_default_run_credit_cap', value }), [],
-  )
   const toggleTool = useCallback(
     (toolId: string, enabled: boolean) => dispatch({ type: 'toggle_tool', toolId, enabled }),
     [],
@@ -286,7 +280,6 @@ export const useAgentDesigner = (
     setModelSelection,
     setName,
     setRole,
-    setDefaultRunCreditCap,
     setSpeakingStyle,
     setSystemPrompt,
     setVisibility,

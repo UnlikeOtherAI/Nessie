@@ -165,7 +165,6 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         status: 'done',
       }]))
       await settle(act)
-      await act(async () => composer?.setCreditCap('4.25'))
 
       let firstSend!: Promise<void>
       let duplicateSend!: Promise<void>
@@ -180,10 +179,10 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       const sentBody = calls[0]?.body as Record<string, unknown>
       const storedAfterStart = JSON.parse(dom.window.localStorage.getItem(draftKey) ?? 'null')
       assert.equal(sentBody.content, 'submitted text')
-      assert.deepEqual(sentBody.creditBudgetIntent, { limitCredits: '4.25' })
+      assert.equal(sentBody.creditBudgetIntent, undefined)
       assert.equal(storedAfterStart.text, 'submitted text')
       assert.equal(storedAfterStart.sendAttempt.clientMessageId, sentBody.clientMessageId)
-      assert.deepEqual(storedAfterStart.sendAttempt.creditBudgetIntent, { limitCredits: '4.25' })
+      assert.equal(storedAfterStart.sendAttempt.creditBudgetIntent, undefined)
       assert.deepEqual(sentBody.attachmentIds, ['uploaded-attachment'])
       assert.equal(storedAfterStart.attachments[0].attachmentId, 'uploaded-attachment')
       assert.equal(composer?.isSendPending, true, 'draft flush and the pending request are one active send')
@@ -203,7 +202,6 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       composer = undefined
       await act(async () => root.render(wrapper(h(Probe))))
       await settle(act)
-      assert.equal(composer?.creditCap, '4.25', 'reload restores the immutable cap with the unresolved attempt')
       assert.equal(composer?.hasUnresolvedAttempt, true)
       assert.deepEqual(composer?.attachments.attachmentIds, ['uploaded-attachment'])
 
@@ -234,7 +232,6 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       })
       await act(async () => { await confirmedRetry })
       assert.equal(composer?.hasUnresolvedAttempt, false)
-      assert.equal(composer?.creditCap, '', 'acknowledgement clears the one-run cap')
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
 
       await act(async () => composer?.setMessage('refused text'))

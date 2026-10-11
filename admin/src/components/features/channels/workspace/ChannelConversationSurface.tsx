@@ -92,9 +92,6 @@ export interface ChannelConversationSurfaceProps {
   composer: Pick<
     ReturnType<typeof useChannelComposer>,
     | 'attachments'
-    | 'creditCap'
-    | 'canSetCreditCap'
-    | 'setCreditCap'
     | 'confirmSecretCapture'
     | 'dismissPendingAgent'
     | 'dismissSecretCapture'
@@ -411,9 +408,6 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   </label>
                 ) : null}
             <ChannelComposer canSetGoal={Boolean(conversationAgent)}
-              creditCap={composer.creditCap}
-              canSetCreditCap={composer.canSetCreditCap}
-              onCreditCapChange={composer.setCreditCap}
               attachments={composer.attachments}
               inviteErrors={composer.inviteErrors}
               invitingAgentId={composer.invitingAgentId}

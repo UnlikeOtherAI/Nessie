@@ -374,13 +374,6 @@
   },
   "composer": {
     "creditCapInvalid": "Introduzca una cantidad de créditos no negativa con hasta seis decimales.",
-    "creditCapLabel": "Límite de créditos de ejecución (opcional)",
-    "creditCapPlaceholder": "Créditos",
-    "creditCapDescription": "Comprobamos el límite antes de iniciar el trabajo de pago.",
-    "creditCapAccessRenewal": "Debe renovar su acceso a la facturación.",
-    "creditCapSendRenewal": "Renueve su acceso a la facturación antes de iniciar esta ejecución.",
-    "creditCapExecutorLabel": "Límite de créditos para esta ejecución (opcional)",
-    "creditCapExecutorDescription": "El trabajo de pago solo comienza cuando se confirma este límite.",
     "inviteAgent": "{{name}} aún no está en este canal. Invítalo para que responda a este mensaje.",
     "inviting": "Enviando invitación…",
     "inviteAndReply": "Invitar y responder",

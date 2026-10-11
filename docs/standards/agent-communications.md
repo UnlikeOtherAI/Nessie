@@ -45,10 +45,9 @@ The human channel composer keeps its text and finished upload references in the
 entity draft until the message API acknowledges the send. An uncertain result
 keeps the same `clientMessageId` and locks that draft for an explicit retry;
 the API returns the existing message for that key instead of creating a
-duplicate. An explicitly selected per-run credit cap is frozen into that same
-attempt before the first request and survives draft restoration; retries never
-read a changed or newly authorized cap from the live editor. A later run
-failure is separate from message delivery and never automatically resends the
+duplicate. Composers do not offer a credit cap control or attach a cap to new
+sends. An older persisted attempt retains its frozen credit intent across
+restoration and retry. A later run failure is separate from message delivery and never automatically resends the
 accepted post. A definitive HTTP refusal unlocks the same text and uploaded
 files for correction; the corrected send gets a fresh `clientMessageId` and
 removes the refused optimistic message. Attachment synchronization cannot
@@ -57,9 +56,9 @@ this also covers a long message sent as an uploaded file.
 
 The first message in a new conversation follows the same rule. Its draft keeps
 the selected recipient set, exact masked message, finished upload references,
-and `clientMessageId` until the message endpoint acknowledges it. Its optional
-credit cap is stored on the exact send attempt before conversation creation and
-is reused unchanged on retry. Conversation creation reuses the existing
+and `clientMessageId` until the message endpoint acknowledges it. Older attempts
+with a frozen credit cap reuse it unchanged on retry; new sends omit that
+setting. Conversation creation reuses the existing
 recipient-set identity, so retrying an uncertain create finds the same
 conversation; retrying an uncertain message reuses the saved thread and message
 key. A failed retry stays unresolved even if that retry returns a 4xx, because

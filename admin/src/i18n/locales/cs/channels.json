@@ -376,13 +376,6 @@
   },
   "composer": {
     "creditCapInvalid": "Zadejte nezáporný počet kreditů s nejvýše šesti desetinnými místy.",
-    "creditCapLabel": "Limit kreditů pro spuštění (volitelně)",
-    "creditCapPlaceholder": "Kredity",
-    "creditCapDescription": "Limit ověříme před zahájením placené práce.",
-    "creditCapAccessRenewal": "Je třeba obnovit přístup k účtování.",
-    "creditCapSendRenewal": "Před spuštěním s limitem obnovte přístup k účtování.",
-    "creditCapExecutorLabel": "Limit kreditů pro toto spuštění (volitelně)",
-    "creditCapExecutorDescription": "Placená práce začne až po ověření tohoto limitu.",
     "inviteAgent": "{{name}} zatím není v tomto kanálu. Pozvěte ho, aby odpověděl na tuto zprávu.",
     "inviting": "Odesílání pozvánky…",
     "inviteAndReply": "Pozvat a odpovědět",
