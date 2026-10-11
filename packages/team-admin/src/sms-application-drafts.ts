@@ -4,7 +4,7 @@ import { SmsCountryCode } from './sms-provider-request.js'
 import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
-import { smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -30,8 +30,9 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
     if (prior) return prior
     const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
-      fields: Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
-        .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key))),
+      fields: regulation ? smsApplicationFields(regulation,
+        Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
+          .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key)))) : {},
       issues: [], status: mapped ? 'draft' : 'approved', checkedAt: new Date(),
     } })
     await smsAudit(tx, actor, 'application.create', application.id)
@@ -51,10 +52,12 @@ export const saveSmsApplicationDraft = async (
     const regulation = (await smsRegulations(deps.provider, observed.country))
       .find((entry) => entry.sid === observed.regulationSid)
     if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
-    const fields = smsRegulatoryRequirements(regulation).requirements.filter((entry) => entry.type !== 'document')
-    if (Object.keys(input.fields).some((key) => !fields.some((field) => field.key === key))) {
+    const mapped = smsRegulatoryRequirements(regulation)
+    const fields = mapped.requirements.filter((entry) => entry.type !== 'document')
+    if (Object.keys(input.fields).some((key) => !mapped.metadata.end_user.some((entity) => entity.fields.includes(key)))) {
       throw new SmsDomainError('APPLICATION_FIELD_UNAVAILABLE', 400)
     }
+    input.fields = smsApplicationFields(regulation, input.fields)
     if (validateFields && fields.some((field) => field.required && !input.fields[field.key]?.trim())) {
       throw new SmsDomainError('APPLICATION_FIELDS_REQUIRED', 400)
     }

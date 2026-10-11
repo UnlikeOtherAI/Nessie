@@ -313,7 +313,7 @@
     "city": "Město",
     "region": "Kraj / stát",
     "postalCode": "PSČ",
-    "country": "Kód země (dvě písmena)"
+    "country": "Země"
   },
   "addressRequirement": {
     "any": "Vyberte adresu patřící této firmě.",
@@ -373,5 +373,24 @@
       "pending": "Ověřujeme poplatky za příchozí zprávy. Přijaté zprávy zůstávají dostupné.",
       "uncollected": "Některé poplatky za příchozí zprávy vyžadují kontrolu fakturace. Přijaté zprávy zůstávají dostupné."
     }
-  }
+  },
+  "requirementLabels": {
+    "business_name": "Právní název firmy",
+    "business_id": "Registrační číslo firmy",
+    "business_registration_number": "Registrační číslo firmy",
+    "business_registration_identifier": "Země registrace",
+    "business_website": "Web firmy",
+    "first_name": "Jméno zástupce",
+    "last_name": "Příjmení zástupce",
+    "phone_number": "Mobilní číslo zástupce",
+    "email": "Pracovní e-mail zástupce",
+    "address_sids": "Adresa firmy"
+  },
+  "registrationCountryHelp": "Vyberte zemi, ve které je firma registrována.",
+  "representativePhoneHelp": "Použijte dostupné mobilní číslo se SIM kartou včetně mezinárodní předvolby. Virtuální telefonní číslo nelze použít.",
+  "anotherCountry": "Jiná země",
+  "draftSaved": "Koncept se automaticky uložil.",
+  "draftOnDevice": "Koncept je uložen v tomto zařízení.",
+  "retrySave": "Zkusit uložit znovu",
+  "businessVerificationDocument": "Doklad k ověření firmy"
 }

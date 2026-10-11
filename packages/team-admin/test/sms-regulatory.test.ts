@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { smsRegulatoryRequirements, smsValidateApplicationEvidence } from '../src/sms-regulatory-requirements.js'
+import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from '../src/sms-regulatory-requirements.js'
 import { smsCreateAddress } from '../src/sms-provider-addresses.js'
 import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
@@ -38,6 +38,28 @@ test('successful malformed or mismatched acquisition receipts are uncertain', as
     await assert.rejects(smsAcquireNumber(context(body), { number: '+447700900123', operationId: 'test-operation',
       bundleSid: null, inboundUrl: 'https://api.example.test/sms/inbound' }), { uncertain: true })
   }
+})
+test('regular Nessie businesses cannot classify themselves as resellers and optional comments do not block approval', () => {
+  const keys = ['business_name', 'business_identity', 'is_subassigned', 'comments', 'business_registration_identifier']
+  const uk = { ...regulation, iso_country: 'GB', requirements: { ...regulation.requirements,
+    end_user: [{ fields: keys, detailed_fields: keys.map((key) => ({ machine_name: key,
+      friendly_name: key === 'comments' ? 'Comments (Optional)' : key, description: '' })) }],
+  } }
+  const visible = smsRegulatoryRequirements(uk).requirements
+  assert.deepEqual(visible.filter((field) => field.type !== 'document').map((field) => field.key),
+    ['business_name', 'business_registration_identifier'])
+  assert.equal(visible.find((field) => field.key === 'business_registration_identifier')?.type, 'select')
+  assert.deepEqual(smsApplicationFields(uk, { business_identity: 'INDEPENDENT_SOFTWARE_VENDOR',
+    is_subassigned: 'YES', business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER' }), {
+    business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER',
+    business_identity: 'DIRECT_CUSTOMER', is_subassigned: 'NO', comments: '',
+  })
+  assert.deepEqual(smsValidateApplicationEvidence(uk, { business_name: 'UnlikeOtherAI s.r.o.',
+    business_registration_identifier: 'OTHER' }, [
+    { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
+  ]), [])
+  // Unrelated country metadata is never given undeclared provider fields.
+  assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }), { business_name: 'Example' })
 })
 test('structured address creation disables automatic correction and binds response', async () => {
   const details = { customerName: 'Example company', street: '1 Example Street', city: 'Berlin', region: 'Berlin',

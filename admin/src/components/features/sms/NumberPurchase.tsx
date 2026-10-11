@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
-import { useSmsAction, useSmsInventory } from '../../../facades/sms/hooks'
+import { useSmsAction, useSmsDirectory, useSmsInventory } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsError, SmsQuery } from './SmsPage'
@@ -14,6 +14,11 @@ import { NumberPrices } from './NumberPrices'
 import { BusinessAddress } from './BusinessAddress'
 import { smsPriceAmount } from '../../../facades/sms/display'
 import { NumberPayment } from './NumberPayment'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { z } from 'zod'
+
+const PurchaseDraft = z.object({ number: z.string(), name: z.string(), description: z.string(), addressId: z.string(),
+  attempt: z.object({ signature: z.string(), key: z.string().uuid() }).nullable() })
 
 export const NumberPurchase = ({ application, business, onBack, active = true }: {
   application: SmsApplication; business: SmsBusiness; onBack?: () => void; active?: boolean
@@ -22,15 +27,23 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const operationId = params.get('operation')
+  const directory = useSmsDirectory()
   const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationId)
-  const [number, setNumber] = useState('')
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [addressId, setAddressId] = useState('')
+  const recovery = useDraft<z.infer<typeof PurchaseDraft>>(draftKey('sms-purchase', application.id), {
+    initial: { number: '', name: '', description: '', addressId: '', attempt: null },
+    revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
+  })
+  const { number, name, description, addressId, attempt } = recovery.draft
+  const heldOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
+    && row.status === 'unacquired' && (!number || row.number === number)
+    && row.operation?.kind === 'acquire' && row.operation.state !== 'cancelled')?.operation?.id
+  const paymentOperationId = operationId ?? heldOperation
+  const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
+    recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()
+  }
   const [consent, setConsent] = useState('')
   const [confirmedPrices, setConfirmedPrices] = useState('')
   const [clock, setClock] = useState(Date.now)
-  const [attempt, setAttempt] = useState<{ signature: string; key: string }>()
   const action = useSmsAction()
   const formId = useId()
   const monthly = inventory.data?.monthlyQuote ?? null
@@ -51,9 +64,9 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     return () => window.clearInterval(interval)
   }, [])
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
-  if (operationId) return <NumberPayment operationId={operationId} active={active}
+  if (paymentOperationId) return <NumberPayment operationId={paymentOperationId} active={active}
     onDone={(id) => { void navigate('/admin/phone-numbers/' + id) }} onCancelled={() => {
-      setNumber(''); setConsent(''); setAttempt(undefined)
+      recovery.clear(); setConsent('')
       setParams((current) => { const next = new URLSearchParams(current); next.delete('operation'); return next })
     }} />
   return <Section title={t('chooseNumber')} description={t(smsReviewEnabled ? 'inventoryExplanation' : 'liveInventoryExplanation')}>
@@ -61,7 +74,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
       event.preventDefault()
       if (!canPurchase || !accepted || Date.parse(monthly.expiresAt) <= Date.now()) return
       const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
-      setAttempt({ signature, key })
+      change('attempt', { signature, key })
       action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
         number, name, description, quoteId: monthly.id,
         addressId: addressRequired ? addressId : null, idempotencyKey: key,
@@ -71,11 +84,11 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
           updated.set('operation', result.operationId!)
           return updated
         }, { replace: true })
-        else if (result.id) void navigate('/admin/phone-numbers/' + result.id)
+        else if (result.id) { recovery.clear(); void navigate('/admin/phone-numbers/' + result.id) }
       } })
     }}>
       <FormField label={t('availableNumber')} required><Select required value={number}
-        onChange={(event) => { setNumber(event.target.value); setConsent('') }}>
+        onChange={(event) => { change('number', event.target.value); setConsent('') }}>
         <option value="">{t('selectNumber')}</option>
         {inventory.data?.numbers.map((row) =>
           <option value={row.number} key={row.number}>{row.number} · {t('mobileSms')}</option>)}
@@ -85,11 +98,11 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         busy={inventory.isFetching || action.isPending}
         onRefresh={() => { setConsent(''); void inventory.refetch() }} />
       <FormField label={t('numberName')} required><Input value={name} required
-        placeholder={t('nameExample')} onChange={(event) => setName(event.target.value)} /></FormField>
+        placeholder={t('nameExample')} onChange={(event) => change('name', event.target.value)} /></FormField>
       <FormField label={t('description')}><Textarea value={description}
-        onChange={(event) => setDescription(event.target.value)} /></FormField>
+        onChange={(event) => change('description', event.target.value)} /></FormField>
       {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
-        onChange={setAddressId} restriction={selected.addressRequirements} />}
+        onChange={(value) => change('addressId', value)} restriction={selected.addressRequirements} />}
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       {monthly && !expired && inventory.data?.quotation === 'available'
           && <div className="border-t border-[color:var(--sep)] pt-3">

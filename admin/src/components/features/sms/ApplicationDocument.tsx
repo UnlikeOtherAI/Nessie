@@ -9,10 +9,16 @@ import { smsDocumentContent, smsDocumentMatches } from '../../../facades/sms/doc
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsError } from './SmsPage'
 import { BusinessAddress } from './BusinessAddress'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { z } from 'zod'
+import type { SmsApplicationDraft } from '../../../facades/sms/application-draft'
+import { smsRequirementHint, smsRequirementLabel } from '../../../facades/sms/requirement-display'
 
-export const ApplicationDocument = ({ application, business, requirement, value, onChange }: {
+const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string()) })
+
+export const ApplicationDocument = ({ application, business, requirement, value, onChange, run }: {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
-  value: string; onChange: (id: string) => void
+  value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
 }) => {
   const { t } = useTranslation('sms')
   const upload = useSmsAction()
@@ -20,9 +26,16 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   const [reading, setReading] = useState(false)
   const [adding, setAdding] = useState(false)
   const [file, setFile] = useState<File | null>(null)
-  const [kind, setKind] = useState(requirement.documentTypes[0]?.value ?? '')
-  const [attributes, setAttributes] = useState<Record<string, string>>({})
+  const recovery = useDraft(draftKey('sms-document', application.id + ':' + requirement.key), {
+    initial: { kind: requirement.documentTypes[0]?.value ?? '', attributes: {} as Record<string, string> },
+    revive: (value) => { const parsed = EvidenceDraft.safeParse(value); return parsed.success ? parsed.data : null },
+  })
+  const kind = recovery.draft.kind
   const type = requirement.documentTypes.find((row) => row.value === kind)
+  const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key,
+    recovery.draft.attributes[field.key] ?? application.fields[field.key]
+      ?? (field.key === 'business_name' ? business.name : '')]))
+  const setAttributes = (values: Record<string, string>) => { recovery.setDraft({ kind, attributes: values }); void recovery.flush() }
   const ready = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
   const save = async () => {
     if (!ready || !type || error) return
@@ -30,18 +43,18 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     try {
       const values = Object.fromEntries(type.fields.map((field) =>
         [field.key, field.type === 'address' ? [attributes[field.key]].filter(Boolean) : attributes[field.key] ?? '']))
-      const common = { revision: application.revision, name: file?.name ?? type.label, kind, attributes: values }
-      const body = smsReviewEnabled ? { ...common, size: file?.size ?? 0, type: file?.type ?? null }
-        : { ...common, ...(file ? { contentType: file.type, contentBase64: await smsDocumentContent(file) } : {}) }
-      upload.mutate({ path: 'applications/' + application.id + '/documents', body }, {
-        onSuccess: (result) => {
-          if (result.id) { onChange(result.id); setAdding(false); setFile(null); setAttributes({}) }
-        },
+      const bytes = file && !smsReviewEnabled ? await smsDocumentContent(file) : undefined
+      await run(async (row) => {
+        const common = { revision: row.revision, name: file?.name ?? type.label, kind, attributes: values }
+        const body = smsReviewEnabled ? { ...common, size: file?.size ?? 0, type: file?.type ?? null }
+          : { ...common, ...(file ? { contentType: file.type, contentBase64: bytes } : {}) }
+        const result = await upload.mutateAsync({ path: 'applications/' + row.id + '/documents', body })
+        if (result.id) { onChange(result.id); setAdding(false); setFile(null); recovery.clear() }
       })
     } catch { setError(t('documentReadFailed')) } finally { setReading(false) }
   }
-  return <fieldset aria-label={requirement.label} className="grid gap-3">
-    <Select aria-label={requirement.label} required={requirement.required} value={value}
+  return <fieldset aria-label={smsRequirementLabel(requirement, t)} className="grid gap-3">
+    <Select aria-label={smsRequirementLabel(requirement, t)} required={requirement.required} value={value}
       onChange={(event) => onChange(event.target.value)}>
       <option value="">{t('selectDocument')}</option>
       {business.documents.filter((document) => smsDocumentMatches(requirement, document.kind)).map((document) =>
@@ -53,7 +66,9 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       onClick={() => setAdding(true)}>{t('newEvidenceFor', { document: requirement.label })}</button></div> : <>
     <p className="font-medium">{t('newEvidenceFor', { document: requirement.label })}</p>
     {requirement.documentTypes.length > 1 && <FormField label={t('documentType')}>
-      <Select value={kind} onChange={(event) => { setKind(event.target.value); setAttributes({}) }}>
+      <Select value={kind} onChange={(event) => {
+        recovery.setDraft({ kind: event.target.value, attributes: {} }); void recovery.flush()
+      }}>
         {requirement.documentTypes.map((row) => <option key={row.value} value={row.value}>{row.label}</option>)}
       </Select>
     </FormField>}
@@ -67,10 +82,10 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         }} />
     </FormField>
     <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
-    {type?.fields.map((field) => field.type === 'address'
-      ? <BusinessAddress key={field.key} application={application} business={business} label={field.label}
+    {type?.fields.filter((field) => field.type === 'address' || !application.fields[field.key]).map((field) => field.type === 'address'
+      ? <BusinessAddress key={field.key} application={application} business={business} label={smsRequirementLabel(field, t)}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
-      : <FormField key={field.key} label={field.label} help={field.hint}>
+      : <FormField key={field.key} label={smsRequirementLabel(field, t)} help={smsRequirementHint(field, t)}>
         <Input value={attributes[field.key] ?? ''}
           onChange={(event) => setAttributes({ ...attributes, [field.key]: event.target.value })} />
       </FormField>)}
