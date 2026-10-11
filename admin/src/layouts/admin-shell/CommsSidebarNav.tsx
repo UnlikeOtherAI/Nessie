@@ -35,9 +35,12 @@ export const CommsSidebarNav = () => {
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
   // The Inbox's stage queues are the selected team's CRM stages, read while
-  // the Inbox is open; their counts only once there are stages to count.
-  const inboxLifecycle = useCommsOverviewLifecycle('', inboxExpanded)
-  const inboxStageList = inboxExpanded && inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
+  // the Inbox is open and has an account to hold conversations; their counts
+  // only once there are stages to count.
+  const accounts = endpoints.filter((endpoint) => endpoint.canRead)
+  const stagesListed = inboxExpanded && accounts.length > 0
+  const inboxLifecycle = useCommsOverviewLifecycle('', stagesListed)
+  const inboxStageList = stagesListed && inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
   const stageCounts = useCommsStageCounts('', Boolean(inboxStageList?.length))
   const openInStage = new Map(stageCounts.data?.state === 'ready'
     ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
@@ -49,7 +52,7 @@ export const CommsSidebarNav = () => {
       <SidebarMenu
         expansion={controller}
         model={buildClientsMenuModel({
-          accounts: endpoints.filter((endpoint) => endpoint.canRead),
+          accounts,
           contactCounts: contactCounts.data,
           counts: counts.data,
           inboxStages: inboxStageList
