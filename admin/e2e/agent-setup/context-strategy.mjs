@@ -3,7 +3,9 @@ import { SETTLE_MS, agentWrites, fixtureState } from './harness.mjs'
 
 /** Reuses the real Advanced Settings and canonical save surface over the fixture API. */
 export const contextStrategyCases = async (harness) => {
-  const page = await harness.open('scenario=settings&pref=advanced')
+  const page = await harness.open('scenario=settings')
+  const moreOptions = page.getByTestId('agent-model-more').getByRole('button')
+  await moreOptions.click()
   const choice = page.getByLabel('Working context', { exact: true })
   await choice.waitFor({ timeout: SETTLE_MS })
   assert.equal(await choice.inputValue(), 'standard')
@@ -14,9 +16,8 @@ export const contextStrategyCases = async (harness) => {
   assert.equal((await agentWrites(page)).at(-1).body.contextStrategy, 'agent_managed')
   assert.equal((await agentWrites(page)).at(-1).body.defaultRunCreditCap, undefined)
   assert.equal((await fixtureState(page)).agent.contextStrategy, 'agent_managed')
-  await page.getByTestId('agent-setup-mode-simple').click()
-  await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
-  await page.getByTestId('agent-setup-mode-advanced').click()
+  await moreOptions.click()
+  await moreOptions.click()
   assert.equal(await choice.inputValue(), 'agent_managed', 'canonical saved agent redraw retains its strategy')
   await harness.shoot(page, 'context-agent-managed')
   await choice.selectOption('standard')

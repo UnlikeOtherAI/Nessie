@@ -102,7 +102,7 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
  * The form fields save with Instructions through the page's one Save.
  *
  * Whoever may change the agent chooses a level, with the exact model, effort
- * and limits folded under More options; a built-in agent, or one a person may
+ * folded under More options; a built-in agent, or one a person may
  * only fund, shows those fields as they stand.
  */
 export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSettingsTabProps) => {
