@@ -24,7 +24,8 @@ export const listConfiguredExecutorBrowsers = async (
     where: { organizationId: actor.tenant.organizationId, pairingTeamId: actor.tenant.teamId, removedAt: null },
     include: { capabilityRevisions: { orderBy: { revision: 'desc' }, take: 1 },
       privateAssignments: true,
-      operationGrants: { where: { agentId: conversation?.agentId ?? '', operationKey: { in: ['mcp.tools', 'mcp.call'] } } } },
+      operationGrants: { where: { agentId: conversation?.agentId ?? { in: [] },
+        operationKey: { in: ['mcp.tools', 'mcp.call'] } } } },
     orderBy: { label: 'asc' }, take: 100,
   })
   const agent = conversation ? await prisma.agent.findFirst({
