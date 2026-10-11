@@ -25,10 +25,20 @@ dbTest('v1 native hello receives the canonical request and its durable terminal 
     t.after(() => app.close())
     const socket = new WebSocket(`${origin.replace('http:', 'ws:')}/api/kelpie/connect`)
     t.after(() => socket.close())
+    // The global WebSocket is an EventTarget: a frame arrives as a MessageEvent
+    // whose payload is `data`. Queue every frame so none is lost between reads.
+    const frames: Record<string, unknown>[] = []
+    const waiters: Array<(frame: Record<string, unknown>) => void> = []
+    socket.addEventListener('message', event => {
+      const frame = JSON.parse(String(event.data)) as Record<string, unknown>
+      const waiter = waiters.shift()
+      if (waiter) waiter(frame)
+      else frames.push(frame)
+    })
     await once(socket, 'open')
-    const nextFrame = async (): Promise<Record<string, unknown>> => {
-      const [raw] = await once(socket, 'message')
-      return JSON.parse(raw.toString()) as Record<string, unknown>
+    const nextFrame = (): Promise<Record<string, unknown>> => {
+      const queued = frames.shift()
+      return queued ? Promise.resolve(queued) : new Promise(resolve => { waiters.push(resolve) })
     }
     socket.send(JSON.stringify({ ...f.hello, capabilities: ['browser.control.v1', 'page.extract'] }))
     const welcome = await nextFrame()
