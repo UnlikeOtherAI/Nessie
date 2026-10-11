@@ -119,6 +119,7 @@ export interface ChannelConversationSurfaceProps {
   documentSessions: DocumentStreamEntry[]
   documentStore: DocumentStreamStore
   executorLauncher: ReturnType<typeof useExecutorRunLauncher>
+  kelpieControl?: ReactNode
   externalAgentIdentity: ExternalAgentIdentity | null
   feedItems: ReturnType<typeof buildFeedItems>
   feedScroll: ReturnType<typeof useStickToBottom>
@@ -194,6 +195,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   documentSessions,
   documentStore,
   executorLauncher,
+  kelpieControl,
   externalAgentIdentity,
   feedItems,
   feedScroll,
@@ -432,6 +434,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
               researchButton={researchButton}
               onOpenExecutorRun={executorLauncher.open}
               executorLeaseIndicator={executorLauncher.leaseIndicator}
+              kelpieControl={kelpieControl}
               onOversizePaste={composer.setOversizePaste}
               onSubmitForm={(event) => {
                 feedScroll.pinToBottom()

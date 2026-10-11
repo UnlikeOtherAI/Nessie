@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
+import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runtime/kelpie'
 
 import {
   CHAT_MESSAGE_MAX_CHARS,
@@ -99,6 +100,19 @@ export const registerCreateThreadMessageRoute = (
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
+    if (body.kelpieDeviceId) {
+      try {
+        const owner = await resolveKelpieOwner(prisma, actorContext)
+        const devices = await listKelpieDevices(prisma, owner)
+        if (!devices.some(device => device.id === body.kelpieDeviceId)) {
+          throw new KelpieError('KELPIE_NOT_FOUND', 404, 'That Kelpie browser is not available on your account.')
+        }
+      } catch (error) {
+        if (!(error instanceof KelpieError)) throw error
+        sendApiError(reply, error.statusCode, error.code, error.message)
+        return reply
+      }
+    }
 
     // A ticket's work thread: only people who can edit its board write there,
     // asked live on every post, because what they write steers the agent's
@@ -159,6 +173,7 @@ export const registerCreateThreadMessageRoute = (
       actorContext,
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
+      ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
@@ -209,6 +224,13 @@ export const registerCreateThreadMessageRoute = (
         return reply
       }
       const originalMetadata = result.message.metadata
+      const originalKelpieDevice = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata) ? originalMetadata.kelpieDeviceId : undefined
+      if (originalKelpieDevice !== body.kelpieDeviceId) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
+          'This send already exists with a different Kelpie browser. Check the conversation before sending again.')
+        return reply
+      }
       const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null
         && !Array.isArray(originalMetadata)
         && (originalMetadata as Record<string, unknown>).explicitGoalIntent === true

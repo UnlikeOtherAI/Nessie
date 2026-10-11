@@ -6,6 +6,7 @@ import {
   type RunCreditBudgetIntent,
 } from '@nessie/schemas'
 import { ApiClientError } from '@nessie/client-core'
+import { z } from 'zod'
 
 import { draftKey } from '../../../navigation/useDraft'
 import type { SendMessageThreadExtras } from '../../../facades/messages/hooks'
@@ -121,6 +122,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       ...(typeof rawExtras.alsoSendToChannel === 'boolean'
         ? { alsoSendToChannel: rawExtras.alsoSendToChannel } : {}),
       ...(rawExtras.requiresConfirmation === true ? { requiresConfirmation: true } : {}),
+      ...(z.string().uuid().safeParse(rawExtras.kelpieDeviceId).success
+        ? { kelpieDeviceId: rawExtras.kelpieDeviceId as string } : {}),
     }
     : null
   const sendAttempt = rawAttempt

@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
+import { ChatToolDock } from '../tool-rail/ChatToolDock'
 import { useNavigate } from 'react-router-dom'
 import { CHAT_MESSAGE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
 import type {
@@ -39,6 +40,9 @@ import { ChannelInfoDrawers } from './ChannelInfoDrawers'
 import type { useReplyThread } from '../useReplyThread'
 
 interface ChannelOverlaysProps {
+  chatToolDock?: ComponentProps<typeof ChatToolDock> | null
+  composerDialogs?: ReactNode
+  detailsSheet?: ReactNode
   dashboardId?: string
   activeCall: CallRecord | null | undefined
   activeChannel: ChannelRecord | null
@@ -104,6 +108,9 @@ interface ChannelOverlaysProps {
  * callbacks and renders, with no state of its own.
  */
 export const ChannelOverlays = ({
+  chatToolDock,
+  composerDialogs,
+  detailsSheet,
   dashboardId,
   activeCall,
   activeChannel,
@@ -234,6 +241,9 @@ export const ChannelOverlays = ({
       open={Boolean(startCallFailureCode)}
     />
 
+    {chatToolDock ? <ChatToolDock {...chatToolDock} /> : null}
+    {detailsSheet}
+    {composerDialogs}
     <ChannelInfoDrawers
       activeChannel={activeChannel}
       activeThreadId={activeThreadId}

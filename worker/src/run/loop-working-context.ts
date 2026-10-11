@@ -10,6 +10,16 @@ import { MAX_COMPACTIONS_PER_RUN, type ContextPlan, type CompactionGovernor } fr
 import { coverCompactedProviderInput, coverProviderInputComponent, deriveProviderInputComponent }
   from './execute/provenanced-provider-input.js'
 
+/** A machine wait captures the settled exchange before its durable continuation can wake. */
+export const persistMachineWaitContext = async (input: AgenticLoopInput,
+  messages: ProviderMessage[], checkpoint: () => Promise<void>): Promise<void> => {
+  if (input.contextController) {
+    const prepared = await input.contextController.prepare(messages)
+    messages.splice(0, messages.length, ...prepared)
+  }
+  await checkpoint()
+}
+
 /** Transcript transformations stay beside one canonical maintenance adapter. */
 export const createLoopTranscript = (input: AgenticLoopInput): ProviderMessage[] => {
   const messages = normalizeLegacyCompactionNotes(

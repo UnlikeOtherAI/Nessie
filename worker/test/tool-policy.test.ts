@@ -4,6 +4,7 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
   CALL_START_TOOL_ID,
+  CLOUD_BROWSER_TOOL_IDS,
   MEETING_LINK_CREATE_TOOL_ID,
   type BuiltinToolDefinition,
 } from '@nessie/runtime'
@@ -146,20 +147,23 @@ test('authorizeToolCall reports structured denial reasons', () => {
   )
 })
 
-test('one browser grant covers every browser verb, and its absence refuses them all', () => {
-  const verbs = BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.category === 'browser')
+test('one cloud-browser grant covers every cloud-browser verb, and its absence refuses them all', () => {
+  const verbs = BUILTIN_TOOL_DEFINITIONS.filter((tool) =>
+    (CLOUD_BROWSER_TOOL_IDS as readonly string[]).includes(tool.id))
   assert.ok(verbs.length >= 6)
   const granted = new Set(verbs.map((tool) => tool.id))
   for (const verb of verbs) {
     assert.deepEqual(
-      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS, { browser_open: true }, null, 'shared'),
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS,
+        { browser_open: true }, null, 'shared', { liveRequester: true }),
       { allowed: true },
       verb.id,
     )
     // A verb's own key grants nothing without the browser grant.
     const policy = { [verb.id]: true, browser_open: false }
     assert.equal(
-      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS, policy, null, 'shared').allowed,
+      authorizeToolCall(verb.id, granted, BUILTIN_TOOL_DEFINITIONS,
+        policy, null, 'shared', { liveRequester: true }).allowed,
       false,
       verb.id,
     )
