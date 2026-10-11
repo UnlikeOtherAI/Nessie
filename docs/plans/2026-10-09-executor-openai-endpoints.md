@@ -138,6 +138,21 @@ that computer (`LocalInferenceDispatchError.notice`).
 
 ## Verification
 
+Product path on 2026-10-11, on a local stack on Minis (fresh database, this
+worktree's API, admin and worker, the worktree's own executor packaged with
+the native helper and paired by code through the admin, the Strata endpoint
+reached through an SSH forward to Maxis on a loopback port): a private agent
+on `effort: low` answered a plain question in about five seconds end to end;
+a tool-catalogue question took two tool rounds and an answer in under thirty
+seconds; a computer run reading a workspace file through `executor_file_read`
+took eleven model turns before the catalog fixes and one after. Per model
+call, Strata's monitor showed 2.4 to 7.6 seconds (prefill at about 2,000
+tokens/s over 5,000 to 9,400 prompt tokens, decode at 80 to 102 tokens/s) and
+Nessie's attempt rows 3.2 to 8.0 seconds from pickup to receipt, plus about
+one second of pickup from the executor's poll tick. The relay is no longer the
+pace; prompt size and the follow-up review's uncached prefix are. Frames per
+attempt fell to between one and seventeen.
+
 On Minis, 27 focused executor tests and 46 focused worker tests passed. All
 38 build tasks and the API, worker and executor typechecks passed. The worker
 checks cover compaction, main and inline inference, delegation, local dispatch
