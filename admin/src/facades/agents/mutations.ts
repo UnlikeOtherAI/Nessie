@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
+import { cacheSentThreadMessage } from '../messages/sent-message-cache'
 import { AgentRecordSchema } from '@nessie/schemas'
 import type {
   AgentAvatarBackgroundColor,
@@ -209,7 +210,8 @@ export const useStartAgentConversation = () => {
         body,
       )
     },
-    onSuccess: (_result, input) => {
+    onSuccess: (result, input) => {
+      if (result.message) cacheSentThreadMessage(queryClient, result.message)
       void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(input.agentId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
       void queryClient.invalidateQueries({ queryKey: channelKeys.all })

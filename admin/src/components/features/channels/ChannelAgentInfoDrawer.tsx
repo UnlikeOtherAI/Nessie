@@ -156,7 +156,6 @@ export const ChannelAgentInfoDrawer = ({
     activeThreadId: activeThreadId ?? undefined,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(activeChannel?.id),
-    threadMessages,
   })
   const {
     addReaction,

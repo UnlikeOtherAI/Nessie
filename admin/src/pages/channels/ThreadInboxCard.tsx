@@ -71,10 +71,6 @@ export const ThreadInboxCard = ({
     channels,
     mentionUsers,
   })
-  const messages = useMemo(
-    () => (rootQuery.data?.message ? [rootQuery.data.message, ...(repliesQuery.data ?? [])] : []),
-    [repliesQuery.data, rootQuery.data],
-  )
   const inboxMessages = useMemo(
     () => splitThreadInboxMessages(
       rootQuery.data?.message,
@@ -95,7 +91,6 @@ export const ThreadInboxCard = ({
     currentUserId: currentUser.id,
     draftKey: replyComposerDraftKey(activity.rootMessageId),
     getSendExtras,
-    threadMessages: messages,
   })
   // Research started from this card's composer comes back under its reply thread.
   const researchButton = useResearchComposerButton(composer.message, {

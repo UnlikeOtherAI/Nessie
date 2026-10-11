@@ -4,6 +4,11 @@ import { JSDOM } from 'jsdom'
 import type { ApiClient } from '@nessie/client-core'
 import type { ChannelRecord, ThreadMessageRecord } from '../src/lib/api-client'
 
+const acceptedMessage = (id: string, content: string): ThreadMessageRecord => ({
+  id, content, threadId: 'thread-id', userId: 'user', role: 'user', rootMessageId: null,
+  createdAt: '2026-10-11T22:38:00.000Z', attachmentCount: 0,
+})
+
 const installDom = (dom: JSDOM) => {
   const values = {
     document: dom.window.document,
@@ -133,7 +138,6 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         activeThreadId: 'thread-id',
         currentUserId: 'user',
         draftKey,
-        threadMessages: [] as ThreadMessageRecord[],
       })
       return h('p', null, composer.message)
     }
@@ -231,7 +235,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       assert.deepEqual(calls[2]?.body, sentBody)
       assert.equal(composer?.hasUnresolvedAttempt, false)
       calls[2]?.response.resolve({
-        message: { id: 'message-id', content: 'submitted text' },
+        message: acceptedMessage('message-id', 'submitted text'),
         pendingAgentInvites: [],
       })
       await act(async () => { await confirmedRetry })
@@ -259,7 +263,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       const correctedBody = calls[4]?.body as Record<string, unknown>
       assert.notEqual(correctedBody.clientMessageId, refusedBody.clientMessageId)
       calls[4]?.response.resolve({
-        message: { id: 'corrected-message', content: 'corrected text' },
+        message: acceptedMessage('corrected-message', 'corrected text'),
         pendingAgentInvites: [],
       })
       await act(async () => { await correctedSend })
@@ -285,7 +289,7 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.deepEqual(calls[6]?.body, fileBody)
       calls[6]?.response.resolve({
-        message: { id: 'file-message', content: 'Shared file: pasted-text.txt' },
+        message: acceptedMessage('file-message', 'Shared file: pasted-text.txt'),
         pendingAgentInvites: [],
       })
       await act(async () => { await fileRetry })
@@ -306,13 +310,13 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       await settle(act)
       assert.deepEqual(calls[7]?.body, { ...sentBody, creditBudgetIntent: { limitCredits: '4.25' } })
       calls[7]?.response.resolve({
-        message: { id: 'legacy-message', content: 'submitted text' }, pendingAgentInvites: [],
+        message: acceptedMessage('legacy-message', 'submitted text'), pendingAgentInvites: [],
       })
       await act(async () => { await legacyRetry })
       assert.equal(dom.window.localStorage.getItem(draftKey), null)
     } finally {
       for (const call of calls) {
-        call.response.resolve({ message: { id: 'cleanup', content: 'cleanup' }, pendingAgentInvites: [] })
+        call.response.resolve({ message: acceptedMessage('cleanup', 'cleanup'), pendingAgentInvites: [] })
       }
       await act(async () => root.unmount())
       queryClient.clear()
