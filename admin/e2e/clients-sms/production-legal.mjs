@@ -60,17 +60,25 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   return applicationId
 }
 
+/**
+ * The fixture has no UOA SMS machine authority, so the agent's prepaid consent cannot be recorded: the
+ * save is refused before anything is written and says why. The accepted path is the mock journey's J09.
+ */
 export const verifyActualAgentAssignment = async ({ page, origin, metadata, shot }) => {
   await page.goto(origin + '/admin/teams/' + metadata.teamId + '/phone-numbers/' + metadata.numberId)
   await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
   const picker = page.getByPlaceholder('Choose an agent')
   await picker.fill('Customer assistant')
   await page.getByRole('button', { name: /Customer assistant/ }).click()
-  const saved = page.waitForResponse((response) => response.url().endsWith('/numbers/' + metadata.numberId)
-    && response.request().method() === 'POST' && response.status() === 200)
+  const refused = page.waitForResponse((response) => response.url().endsWith('/numbers/' + metadata.numberId)
+    && response.request().method() === 'POST')
   await page.getByRole('button', { name: 'Save assignment', exact: true }).click()
-  await saved
+  const response = await refused
+  assert.equal(response.status(), 503)
+  assert.equal((await response.json()).error.code, 'PREPAID_UNAVAILABLE')
+  await page.getByText('Prepaid texts aren’t set up on this Nessie server yet', { exact: false }).waitFor()
+  await shot(page, 'production-agent-prepaid-unavailable')
   await page.reload()
-  await page.getByText('Customer assistant', { exact: true }).waitFor()
-  await shot(page, 'production-agent-assignment')
+  await page.getByRole('heading', { name: 'Responsible agent', exact: true }).waitFor()
+  assert.equal(await page.getByText('Customer assistant', { exact: true }).count(), 0)
 }

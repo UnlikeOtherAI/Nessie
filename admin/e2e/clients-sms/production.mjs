@@ -63,7 +63,8 @@ try {
       await next.click()
       await page.getByText('Pricing is temporarily unavailable.', { exact: false }).waitFor()
       const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-      assert.equal(await dialog.getByRole('button', { name: 'Add number', exact: true }).isDisabled(), true)
+      // A number is paid for before it is bought, so the step's one action is the way to payment.
+      assert.equal(await dialog.getByRole('button', { name: 'Continue to payment', exact: true }).isDisabled(), true)
       assert.equal(await dialog.getByText(/EUR [0-9]/).count(), 0)
       await shot(page, 'production-quotes-unavailable-' + width)
       await page.goto(origin + '/admin/phone-numbers/' + number.id)
@@ -91,8 +92,8 @@ try {
       if (width === 1280) {
         await verifyActualAgentAssignment({ page, origin, metadata, shot })
         const team = await read('/api/sms/teams/' + metadata.teamId, metadata.ownerToken)
-        assert.equal(team.numbers.find((row) => row.id === metadata.numberId).agentId, metadata.agentIds[0])
-        results.push('Responsible agent assignment persists through actual selected-team API')
+        assert.equal(team.numbers.find((row) => row.id === metadata.numberId).agentId, null)
+        results.push('Without UOA’s SMS authority a responsible agent is refused, said so, and nothing is half-saved')
       }
     } catch (error) {
       await page.screenshot({ path: join(artifacts, 'failure-' + width + '.png'), fullPage: true })
