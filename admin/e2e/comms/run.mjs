@@ -78,7 +78,9 @@ const run = async () => {
     assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
       'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
-    assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
+    // Mailboxes is a section of its own; its All row is the doorway to /mail.
+    assert(await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/mail"]').count() > 0,
+      'Mailboxes doorway is missing')
     await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
