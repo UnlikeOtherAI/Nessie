@@ -33,7 +33,7 @@ func TestCommonSnapshotRealChromiumEditableAX(t *testing.T) {
 		}
 		names = append(names, name)
 	}
-	for _, marker := range []string{"input-secret-marker", "textarea-secret-marker", "editor-secret-marker", "unlabelled-editor-secret-marker"} {
+	for _, marker := range []string{"input-secret-marker", "textarea-secret-marker", "editor-secret-marker", "unlabelled-editor-secret-marker", "related-editor-secret-marker"} {
 		if !strings.Contains(strings.Join(raw, "\n"), marker) {
 			t.Fatalf("fixture does not reproduce %s", marker)
 		}
@@ -41,7 +41,7 @@ func TestCommonSnapshotRealChromiumEditableAX(t *testing.T) {
 			t.Fatalf("common name leaks %s", marker)
 		}
 	}
-	for _, label := range []string{"Input label", "Textarea label", "Editor label", "Password label", "Public explanation", "Continue"} {
+	for _, label := range []string{"Input label", "Textarea label", "Editor label", "Password label", "Public explanation", "Public partial", "Continue"} {
 		found := false
 		for _, name := range names {
 			if name == label {
