@@ -13,7 +13,8 @@ import { countryOptions } from '../../../lib/countries'
 import { z } from 'zod'
 
 const AddressDraft = z.object({ fields: z.object({ customerName: z.string(), street: z.string(), city: z.string(),
-  region: z.string(), postalCode: z.string(), country: z.string() }), idempotencyKey: z.string().uuid(), held: z.boolean() })
+  region: z.string(), postalCode: z.string(), country: z.string() }),
+idempotencyKey: z.string().uuid(), held: z.boolean() })
 
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
@@ -22,7 +23,8 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const [creating, setCreating] = useState(false)
-  const [initial] = useState(() => ({ fields: { customerName: business.name, street: business.address, city: business.city,
+  const [initial] = useState(() => ({ fields: { customerName: business.name, street: business.address,
+    city: business.city,
     region: '', postalCode: business.postalCode, country: business.country
       || business.addresses.find((row) => row.state === 'ready')?.country || application.country },
   idempotencyKey: crypto.randomUUID(), held: false }))

@@ -33,7 +33,9 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const draft = useSmsApplicationDraft(application)
   const contactEmail = draft.contactEmail ?? draft.fields.email ?? business.email
   const submission = useDraft<z.infer<typeof SubmissionKey>>(draftKey('sms-submission', application.id), {
-    initial: null, revive: (value) => { const parsed = SubmissionKey.safeParse(value); return parsed.success ? parsed.data : null },
+    initial: null, revive: (value) => {
+      const parsed = SubmissionKey.safeParse(value); return parsed.success ? parsed.data : null
+    },
   })
   const editable = ['draft', 'rejected'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
@@ -51,7 +53,8 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     </Section>
   }
   if (step === 'requirements') return editable
-    ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack} draft={draft}
+    ? <ApplicationRequirements key={application.id} application={application} business={business}
+      onBack={onBack} draft={draft}
       onSaved={() => onStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
     : <Section title={t('submittedDetails')}>
       <div><SmsStatus status={application.status} /></div>
@@ -97,7 +100,8 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     </div>}
     {editable && <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
       : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>}
-    <SmsError error={draft.error ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
+    <SmsError error={draft.error
+      ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
     {!editable && <p role="status">{t(statusExplanation)}</p>}
     <ol className="grid gap-4">{application.history.map((event, index) => <li key={index}
       className="border-l-2 border-[color:var(--sep)] pl-4"><SmsStatus status={event.status} />
