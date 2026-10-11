@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SmsE164, SmsProviderError, smsSid, smsProviderRequest, parseSmsMutation } from './sms-provider-request.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
+import { assertSmsRegionNumber } from './sms-provider-region.js'
 import { smsMessageSid } from './sms-provider-media.js'
 
 const Message = z.object({
@@ -10,7 +11,9 @@ const Message = z.object({
 export const smsSendText = async (context: SmsProviderContext, input: {
   from: string; to: string; text: string; statusCallback: string; serviceSid: string
 }) => {
-  const result = parseSmsMutation(Message, await smsProviderRequest(context, 'api',
+  assertSmsRegionNumber(context, input.from)
+  assertSmsRegionNumber(context, input.to)
+  const result = parseSmsMutation(Message, await smsProviderRequest(context, 'api-messaging',
   `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages.json`, {
     method: 'POST', fields: {
       From: SmsE164.parse(input.from), To: SmsE164.parse(input.to), Body: input.text,
@@ -25,7 +28,7 @@ export const smsSendText = async (context: SmsProviderContext, input: {
 }
 
 export const smsReadMessage = async (context: SmsProviderContext, sid: string) => Message.parse(
-  await smsProviderRequest(context, 'api',
+  await smsProviderRequest(context, 'api-messaging',
     `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsSid('SM').parse(sid)}.json`),
 )
 
@@ -35,7 +38,7 @@ export const smsReadInboundCreation = async (context: SmsProviderContext, input:
 }): Promise<Date> => {
   const value = Message.extend({ sid: smsMessageSid, direction: z.literal('inbound'),
     date_created: z.string().refine((date) => Number.isFinite(Date.parse(date))) }).parse(
-    await smsProviderRequest(context, 'api',
+    await smsProviderRequest(context, 'api-messaging',
       `/2010-04-01/Accounts/${smsSid('AC').parse(context.config.accountSid)}/Messages/${smsMessageSid.parse(input.messageSid)}.json`))
   if (value.account_sid !== context.config.accountSid || value.sid !== input.messageSid
     || value.from !== input.from || value.to !== input.to) throw new SmsProviderError('RECEIPT_MISMATCH')

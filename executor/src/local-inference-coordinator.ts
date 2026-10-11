@@ -21,11 +21,27 @@ type Slot = {
   pid: number
   state: 'reserved' | 'running' | 'confirmed' | 'uncertain'
   termination: LocalInferenceTermination | null
+  /** When the poll token was issued; absent on a slot written before it was recorded. */
+  reservedAt?: number
 }
 
 type PollIntent = { hostId: string; pid: number; expiresAt: number }
 const POLL_INTENT_TTL_MS = 5_000
 const MAX_POLL_INTENTS = 256
+/**
+ * A reservation is a poll token, not a generation: nothing has been invoked
+ * before `bind`. The server settles a never-accepted lease within a minute
+ * and an attempt within five, so a token another host still holds after this
+ * long is settled or stuck on the server either way, and it may not keep the
+ * machine's one slot from the host that is polling.
+ */
+export const STALE_RESERVATION_MS = 5 * 60_000
+
+/** The slot a lease pointed at was reclaimed or settled by another transport. */
+export class LocalInferenceSlotFencedError extends Error {
+  override readonly name = 'LocalInferenceSlotFencedError'
+  constructor() { super('Local inference slot was fenced.') }
+}
 
 const pollIntentsAreValid = (value: unknown): value is PollIntent[] => {
   if (!Array.isArray(value) || value.length > MAX_POLL_INTENTS) return false
@@ -66,6 +82,7 @@ const slotIsValid = (value: unknown): value is Slot => {
     && (slot.hostId === null || typeof slot.hostId === 'string')
     && ['reserved', 'running', 'confirmed', 'uncertain'].includes(slot.state)
     && (slot.termination === null || LocalInferenceTerminationSchema.safeParse(slot.termination).success)
+    && (slot.reservedAt === undefined || Number.isSafeInteger(slot.reservedAt) && slot.reservedAt >= 0)
 }
 
 const processIsAlive = (pid: number): boolean => {
@@ -192,17 +209,20 @@ export class LocalInferenceCoordinator {
 
   async acquire(hostId?: string): Promise<LocalInferenceCoordinatorLease | null> {
     return this.mutate(async () => {
-      // A dead process with a reserved slot has never invoked Ollama: bind is
-      // durable before invocation. Reuse that poll token to learn whether the
-      // server committed its admission before the response was interrupted.
-      for (let index = 0; hostId && index < 16; index += 1) {
+      for (let index = 0; index < 16; index += 1) {
         const name = `slot-${index}.json`
         const slot = await this.read(name)
-        if (slotIsValid(slot) && slot.state === 'reserved' && slot.hostId === hostId
-          && (slot.pid === 0 || !processIsAlive(slot.pid))) {
+        if (!slotIsValid(slot) || slot.state !== 'reserved' || slot.termination) continue
+        // A dead process with a reserved slot has never invoked Ollama: bind is
+        // durable before invocation. Reuse that poll token to learn whether the
+        // server committed its admission before the response was interrupted.
+        if (hostId && slot.hostId === hostId && (slot.pid === 0 || !processIsAlive(slot.pid))) {
           await this.replace(name, { ...slot, pid: process.pid })
           return this.lease(name, slot.owner)
         }
+        // Another host's token that was never bound in all this time is not
+        // being reconciled by anyone; its lease is fenced from here on.
+        if (await this.reservationIsStale(name, slot)) await unlink(join(this.directory, name))
       }
       const control = await this.control()
       if (control.paused || await this.healthReason()) return null
@@ -219,9 +239,16 @@ export class LocalInferenceCoordinator {
       if (index === undefined) return null
       const name = `slot-${index}.json`
       const owner = randomUUID()
-      await this.replace(name, { owner, hostId: hostId ?? null, pid: process.pid, state: 'reserved', termination: null } satisfies Slot)
+      await this.replace(name, { owner, hostId: hostId ?? null, pid: process.pid, state: 'reserved',
+        termination: null, reservedAt: this.now() } satisfies Slot)
       return this.lease(name, owner)
     })
+  }
+
+  /** A slot written before `reservedAt` existed is dated by its last write. */
+  private async reservationIsStale(name: string, slot: Slot): Promise<boolean> {
+    const reservedAt = slot.reservedAt ?? (await lstat(join(this.directory, name))).mtimeMs
+    return this.now() - reservedAt > STALE_RESERVATION_MS
   }
 
   /** Only unserved scheduling intent expires; a physical reservation never does. */
@@ -255,7 +282,7 @@ export class LocalInferenceCoordinator {
   private lease(name: string, owner: string): LocalInferenceCoordinatorLease {
     const update = async (fn: (slot: Slot) => Promise<void>): Promise<void> => this.mutate(async () => {
       const slot = await this.read(name)
-      if (!slotIsValid(slot) || slot.owner !== owner) throw new Error('Local inference slot was fenced.')
+      if (!slotIsValid(slot) || slot.owner !== owner) throw new LocalInferenceSlotFencedError()
       await fn(slot)
     })
     return {

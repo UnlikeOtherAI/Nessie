@@ -7,6 +7,7 @@ import { clearStoredToken, loadStoredAccountSlot, loadStoredToken, loadStoredTok
 import { retireTeamContent } from '../lib/team-content-context'
 import { setActiveWebPushUser } from '../lib/web-push'
 import type { createImportedSessionApplyTracker } from '../lib/imported-session-policy'
+import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 type StoredSession = { accountSlot: string | null; mode: StoredTokenMode; token: string | null }
 const storedSession = (): StoredSession => ({
@@ -16,6 +17,7 @@ const storedSession = (): StoredSession => ({
 /** A storage event is an invalidation signal. Only /auth/me or refresh proves its replacement. */
 export const useCrossTabSessionRecovery = (input: {
   accountSlotRef: { current: string | null }
+  ambientRefreshGate: AmbientRefreshGateHost
   applySession: (payload: SessionPayload) => void
   authApi: AuthSessionApi
   clearTenantQueries: () => Promise<void>
@@ -30,9 +32,9 @@ export const useCrossTabSessionRecovery = (input: {
   setToken: (value: string | null) => void
   tokenRef: { current: string | null }
 }): void => {
-  const { accountSlotRef, applySession, authApi, clearTenantQueries, importedApplyTracker,
-    importedSessionTokenRef, invalidate, meRef, setBootstrapState, setCoordinatorGeneration,
-    setMe, setSessionState, setToken, tokenRef } = input
+  const { accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
+    importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
+    setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef } = input
   useEffect(() => {
     let generation = 0
     let retry: ReturnType<typeof setTimeout> | null = null
@@ -71,6 +73,9 @@ export const useCrossTabSessionRecovery = (input: {
         try { applySession(payload) } finally {
           if (imported) importedApplyTracker.delete(payload.token)
         }
+        // The tab that signed in reopened the persisted fence; this one's
+        // in-memory copy follows, or the session adopted here never renews.
+        ambientRefreshGate.followPeerSignIn()
         complete()
       }
       let attempt = 0
@@ -124,7 +129,7 @@ export const useCrossTabSessionRecovery = (input: {
       if (retry) clearTimeout(retry)
       window.removeEventListener('storage', onStorage)
     }
-  }, [accountSlotRef, applySession, authApi, clearTenantQueries, importedApplyTracker,
-    importedSessionTokenRef, invalidate, meRef, setBootstrapState, setCoordinatorGeneration,
-    setMe, setSessionState, setToken, tokenRef])
+  }, [accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
+    importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
+    setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef])
 }

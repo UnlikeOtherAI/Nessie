@@ -101,6 +101,18 @@ reading each other. Ollama's per-model levels are not sent: too few models
 accept them and nothing discovers which, so on this lane effort collapses to
 on or off ([local-ollama-agents.md](local-ollama-agents.md)).
 
+An owner-configured OpenAI-compatible endpoint on the executor (Strata,
+llama.cpp, vLLM) is the one local server that *does* take a level, and it
+thinks at its own default unless told — Strata's Qwen chat template defaults
+to `xhigh`, which on a tool-using turn ran out the attempt's five minutes. So
+the sealed attempt also carries `reasoningEffort` (`low | medium | high`, the
+connector mapping of `Agent.effort`) beside `thinking`, and the host sends an
+endpoint whose owner declared the model `thinking: true` either
+`reasoning_effort` on a shown turn or `chat_template_kwargs: { enable_thinking:
+false }` on a silent one; a model not declared as thinking gets neither, since
+its server may refuse the fields. Both are the executor transport's decision
+(`openai-local-chat.ts`), never the worker's.
+
 ## Provider-specific behavior
 
 ### Kimi continuation ordering

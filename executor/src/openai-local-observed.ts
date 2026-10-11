@@ -98,6 +98,6 @@ export const createLocalOpenAiBackend = (
     }
     yield* streamLocalOpenAiChat({ ...input,
       attempt: { ...input.attempt, maxOutputTokens: input.attempt.maxOutputTokens ?? selected.maxOutputTokens },
-      config, fetchImpl })
+      config, fetchImpl, thinkingModel: selected.thinking })
   },
 })

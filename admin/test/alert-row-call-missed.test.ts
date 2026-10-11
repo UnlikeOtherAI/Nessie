@@ -58,8 +58,11 @@ test('an announcement alert opens its exact post even without a root reference',
   }
   const html = renderToStaticMarkup(createElement(AlertRow, { alert: announcement }))
   assert.match(html, /Alice posted an announcement in design/)
+  // Its own message is the reply root, and `?messageId=` is what the feed
+  // jumps to and highlights on arrival (mention-alert-link.test.ts).
   assert.deepEqual(getAlertLink(announcement), {
-    to: `/channels/${announcement.channelId}/threads/${announcement.threadId}/replies/${announcement.messageId}`,
+    to: `/channels/${announcement.channelId}/threads/${announcement.threadId}/replies/${announcement.messageId}`
+      + `?messageId=${announcement.messageId}`,
   })
   assert.deepEqual(getAlertLink({ ...announcement, rootMessageId: announcement.messageId }),
     getAlertLink(announcement))

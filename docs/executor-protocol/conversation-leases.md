@@ -274,11 +274,19 @@ its server-authored prompt stays byte-identical. The fact is one of:
   apps again from the composer". A run whose bindings were made under a lease
   that has since ended is told the session ended, and one whose toolset dropped
   a carried pair is told the machine is unavailable.
+- **Another bundle is bound.** A run a person started with files, a command or
+  the browser is told its own tools, and those tools enter the model's tool
+  list already loaded (`launchedExecutorOperationIds`, so no catalogue walk
+  stands between the launch and the first call): "The person started this run
+  on the person's machine with `executor_file_read`, already loaded: use them
+  for anything on that computer, which no other tool here reaches." It says
+  nothing about local apps. Told nothing, a small local model read "folder",
+  spent eleven turns in the knowledge base and the sandbox file tools, and
+  only then found the machine; told this, it read the file on its first call.
 - **The agent is granted local apps and nothing binds them.** "You have no
   machine tools this turn. A person starts them from the composer: Run on
   executor → Local apps on this machine." Said only when the agent holds both
-  keys `allowed` on one executor that is not revoked; any other bundle bound to
-  the run says nothing about local apps.
+  keys `allowed` on one executor that is not revoked.
 
 **The executor's own name appears only in a DM that nobody but the person
 reads** — a `dm` channel with no other human member. Anywhere else the fact

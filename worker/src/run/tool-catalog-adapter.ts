@@ -122,6 +122,18 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
   })),
 ]
 
+/**
+ * The machine operations a person launched this run with that the catalog
+ * holds and has not loaded: the point of the run, so they enter the model's
+ * tool list loaded rather than behind a catalogue walk. The local-apps pair
+ * is not a catalog operation and never appears here.
+ */
+export const launchedExecutorOperationIds = (
+  catalog: Pick<ToolCatalog, 'hasOperation' | 'isActive'>,
+  descriptors: readonly ToolSchemaDescriptor[],
+): string[] => descriptors.map((descriptor) => descriptor.toolName)
+  .filter((name) => catalog.hasOperation(name) && !catalog.isActive(name))
+
 export const executorCatalogOperations = (
   descriptors: readonly ToolSchemaDescriptor[],
 ): CatalogOperation[] => descriptors.filter((descriptor) =>

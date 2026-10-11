@@ -113,3 +113,16 @@ test('a guessed prepared prefix cannot bypass catalog activation; the claimed ca
   assert.equal(executed, 1)
   assert.equal(authorized, 2)
 })
+
+test('a local host\'s relayed malformed arguments are answered as a correctable result, unauthorized and unexecuted', async () => {
+  const { catalog, dispatch, counts } = diagnosticsHarness()
+  catalog.execute({ action: 'load', operationIds: ['example_change'] })
+  const failure = await dispatch.executeTool('example_change', { _malformedArguments: '{"value": 1,,}' }, 'direct-call')
+  assert.equal(failure.success, false)
+  assert.ok('correctable' in failure && failure.correctable)
+  assert.match(failure.output, /were not a JSON object/)
+  assert.match(failure.output, /input schema/)
+  assert.deepEqual(counts(), { authorized: 0, executed: 0 })
+  const ok = await dispatch.executeTool('example_change', { value: 'x' }, 'direct-call-2')
+  assert.equal(ok.success, true)
+})

@@ -53,3 +53,37 @@ test('routing resumes lost service receipt and definite membership failure witho
   assert.equal(number.registrationReady, false)
   assert.equal(number.status, 'setup')
 }))
+
+
+test('region response loss before service creation leaves number inactive and allows a safe fresh attempt', async () => withSmsNumber(async (f) => {
+  f.deps.noBundleRequired = async () => true
+  await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
+    teamId: f.teams[0]!.id, name: 'SMS', description: '' })
+  await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { serviceSid: null } })
+  Object.assign(f.deps.provider.config, { region: 'ie1', us1: { apiKeySid: 'SK' + 'c'.repeat(32),
+    apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' } })
+  let region = 'us1', regionWrites = 0, serviceCreates = 0
+  f.deps.provider.fetchImpl = async (target, init) => {
+    const url = new URL(String(target))
+    if (url.hostname === 'routes.twilio.com') {
+      if (init?.method === 'POST') {
+        regionWrites++; region = 'ie1'
+        throw new Error('region response loss')
+      }
+      return new Response(JSON.stringify({ phoneNumber: f.number.number, messagingRegion: region }))
+    }
+    if (url.pathname === '/v1/Services') {
+      serviceCreates++
+      return new Response(JSON.stringify({ code: 20001 }), { status: 400 })
+    }
+    throw new Error('unexpected provider call')
+  }
+  const route = () => configureSmsNumberRouting(f.deps, f.actor, {
+    numberId: f.number.id, revision: 1, idempotencyKey: randomUUID() })
+  assert.equal((await route()).state, 'failed')
+  assert.equal(serviceCreates, 0)
+  assert.equal((await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })).routingReady, false)
+  assert.equal((await route()).state, 'failed')
+  assert.equal(regionWrites, 1)
+  assert.equal(serviceCreates, 1)
+}))

@@ -158,6 +158,10 @@ export const LocalInferenceHostListSchema = z.object({
 
 export const LocalInferenceMessageSchema = ProviderMessageSchema
 
+/** The effort vocabulary OpenAI-compatible servers accept for `reasoning_effort`. */
+export const LocalInferenceReasoningEffortSchema = z.enum(['low', 'medium', 'high'])
+export type LocalInferenceReasoningEffort = z.infer<typeof LocalInferenceReasoningEffortSchema>
+
 export const LocalInferenceAttemptRequestSchema = z.object({
   attemptId: z.string().uuid(),
   bindingId: z.string().uuid(),
@@ -182,9 +186,21 @@ export const LocalInferenceAttemptRequestSchema = z.object({
   // model that advertises the `thinking` capability. Optional so an older
   // host reads the request unchanged.
   thinking: z.boolean().optional(),
+  // How hard the model should think on a turn that asked for thinking: the
+  // agent's effort as a connector receives it. An owner-configured OpenAI
+  // endpoint passes it on as `reasoning_effort`; Ollama has no per-model
+  // levels and ignores it. Optional so an older worker's request still parses.
+  reasoningEffort: LocalInferenceReasoningEffortSchema.optional(),
   tools: z.array(ToolSchemaDescriptorSchema).max(128),
 })
 export type LocalInferenceAttemptRequest = z.infer<typeof LocalInferenceAttemptRequestSchema>
+
+/**
+ * A model's tool-call arguments that were not a JSON object arrive under this
+ * one key, so the worker's tool gate answers the slip with a correctable tool
+ * result the model can read, instead of the host failing the whole attempt.
+ */
+export const LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY = '_malformedArguments'
 
 export const LocalInferenceResultSchema = z.object({
   capability: ModelCapabilitySnapshotSchema,

@@ -99,7 +99,11 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
       },
       put: async () => undefined,
     } as unknown as ApiClient
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    // No cache time: a finished mutation is otherwise collected on a
+    // five-minute timer that holds the process open after the test.
+    const queryClient = new QueryClient({
+      defaultOptions: { mutations: { gcTime: Infinity }, queries: { gcTime: Infinity, retry: false } },
+    })
     const draftKey = channelComposerDraftKey('channel-id') as string
     dom.window.localStorage.setItem(draftKey, JSON.stringify({
       attachments: [{

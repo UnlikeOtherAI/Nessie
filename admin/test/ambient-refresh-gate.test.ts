@@ -31,7 +31,7 @@ const {
   isAmbientRefreshBlocked,
   unblockAmbientRefresh,
 } = await import('../src/providers/ambient-refresh-gate')
-const { createAmbientRefreshGateHost } = await import(
+const { applyExplicitSignIn, createAmbientRefreshGateHost } = await import(
   '../src/providers/ambient-refresh-gate-host'
 )
 
@@ -45,7 +45,7 @@ const sessionPayload = (token: string): SessionPayload => ({
 // persisted marker and hands the ref-backed reader to a fresh coordinator
 // generation; the coordinator's onTerminalStart hook sets the ref AND the
 // persisted marker synchronously at terminal begin, and only a successfully
-// applied explicit login reopens both.
+// applied explicit sign-in — through the provider's own doorway — reopens both.
 const createMountedProvider = (input?: {
   onForeignSession?: () => Promise<void>
   onRefresh?: () => Promise<SessionPayload | null>
@@ -64,11 +64,12 @@ const createMountedProvider = (input?: {
       return input?.onRefresh?.() ?? Promise.resolve(sessionPayload('renewed-token'))
     },
   })
+  const signIn = (request: () => Promise<SessionPayload>): Promise<SessionPayload> =>
+    applyExplicitSignIn({ ambientRefreshGate: gate, sessionMutations: coordinator }, request)
   const login = async (): Promise<void> => {
-    await coordinator.run(async () => sessionPayload('login-token'))
-    gate.reopen()
+    await signIn(async () => sessionPayload('login-token'))
   }
-  return { coordinator, login, get refreshCalls() { return refreshCalls } }
+  return { coordinator, gate, login, signIn, get refreshCalls() { return refreshCalls } }
 }
 
 test.beforeEach(() => {
@@ -241,6 +242,52 @@ test('a successful explicit login after remount clears the marker and reopens am
   const thirdMount = createMountedProvider()
   assert.equal(await thirdMount.coordinator.refresh(), 'renewed-token')
   assert.equal(thirdMount.refreshCalls, 1)
+})
+
+test('a sign-in that never applies leaves the fence set', async () => {
+  const first = createMountedProvider()
+  await first.coordinator.terminate(async () => undefined)
+
+  const remounted = createMountedProvider()
+  await assert.rejects(
+    remounted.signIn(async () => {
+      throw new Error('This code expired, was renewed, or was already used.')
+    }),
+    /code expired/,
+  )
+
+  // A refused login code proves no new explicit session: still fenced.
+  assert.equal(isAmbientRefreshBlocked(), true)
+  await assert.rejects(remounted.coordinator.refresh(), /ambient refresh is blocked/)
+  assert.equal(remounted.refreshCalls, 0)
+})
+
+test('a tab that adopts a sign-in made in a peer tab drops its in-memory fence with the marker', async () => {
+  // Two tabs. The person signs out in one and back in in the other.
+  const signedOutHere = createMountedProvider()
+  const peer = createMountedProvider()
+  await signedOutHere.coordinator.terminate(async () => undefined)
+  assert.equal(signedOutHere.gate.ref.current, true)
+
+  await peer.login()
+  assert.equal(isAmbientRefreshBlocked(), false)
+  // The peer could clear the marker, never this mount's own ref: without the
+  // follow-up the session adopted from it would never renew in this tab.
+  assert.equal(signedOutHere.gate.isBlocked(), true)
+
+  signedOutHere.gate.followPeerSignIn()
+  assert.equal(signedOutHere.gate.isBlocked(), false)
+})
+
+test('a session adopted while the marker is still persisted stays fenced', async () => {
+  const signedOutHere = createMountedProvider()
+  await signedOutHere.coordinator.terminate(async () => undefined)
+
+  // Nothing signed in explicitly: a peer's late ambient refresh, say.
+  signedOutHere.gate.followPeerSignIn()
+
+  assert.equal(signedOutHere.gate.isBlocked(), true)
+  assert.equal(isAmbientRefreshBlocked(), true)
 })
 
 test('the persisted gate module alone: block survives a reload, unblock clears it', () => {

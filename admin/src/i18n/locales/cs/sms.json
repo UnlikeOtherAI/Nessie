@@ -14,6 +14,7 @@
   "priceConsent": "Souhlasím s cenou {{price}} {{currency}} měsíčně za toto číslo a samostatnými poplatky za SMS.",
   "samplePriceConsent": "Souhlasím s cenou {{currency}} {{price}} měsíčně za toto číslo a s poplatky za SMS. Pouze ukázka — nic se neúčtuje.",
   "allowSending": "Povolit odesílání",
+  "approvalExpiredClient": "Platnost tohoto schválení vypršela. Požádejte správce Nessie o zajištění obnovení a před přidáním dalšího čísla zde zkontrolujte stav.",
   "approvalExpired": "Platnost schválení vypršela. Nessie zatím nepodporuje jeho obnovení. Po dokončení obnovení u Twilia zde zkontrolujte stav, než přidáte další číslo.",
   "applicationContactEmail": "Kontaktní e-mail žádosti",
   "applicationContactEmailHelp": "Twilio na tuto adresu posílá informace o stavu žádosti.",
@@ -290,6 +291,7 @@
   "setUpMessaging": "Nastavit zprávy",
   "registrationUnverified": "Registrace pro zasílání zpráv není ověřena. Odesílání se zpřístupní po úspěšných kontrolách.",
   "notConfigured": {
+    "client": "SMS zatím nejsou k dispozici. Požádejte správce Nessie o povolení telefonních čísel a textových zpráv.",
     "title": "Odesílání SMS zatím na tomto serveru Nessie není nastavené",
     "body": "Telefonní čísla, žádosti o čísla i SMS kanály v Klientech potřebují připojení tohoto serveru k Twilio, poskytovateli SMS. Přidá ho ten, kdo váš server Nessie spravuje; do té doby tu není co nastavovat.",
     "settingsLead": "Nastaví těchto pět hodnot pro API i worker a obě služby restartuje:",

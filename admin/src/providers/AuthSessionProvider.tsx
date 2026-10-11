@@ -2,6 +2,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from './auth-session
 export { useAuthSession, useOptionalAuthSession } from './auth-session-context'
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -12,7 +13,6 @@ import {
   createAuthSessionApi,
   createSessionMutationCoordinator,
   type AuthSessionState,
-  type BootstrapInput,
   type BootstrapModeResponse,
   type LoginInput,
   type SessionPayload,
@@ -20,14 +20,10 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import {
   clearStoredToken,
-  loadStoredAccountSlot,
-  loadStoredToken,
-  loadStoredTokenMode,
   storeAccountSlot,
   storeToken,
   type StoredTokenMode,
 } from '../lib/storage'
-import { mintAccountSlot } from '../lib/account-slots'
 import { getBaseUrl } from '../lib/api-client'
 import { setActiveWebPushUser } from '../lib/web-push'
 import { activateTeamContent, retireTeamContent } from '../lib/team-content-context'
@@ -45,13 +41,13 @@ import {
   resolveSessionRefreshAction,
   type SessionCredentialSnapshot,
 } from '../lib/imported-session-policy'
-import { redeemSessionDebugCode } from '../lib/session-debug-import'
 import { createAmbientRefreshGateHost } from './ambient-refresh-gate-host'
 import {
   createSessionQueryBoundary,
   isCurrentSessionResponse,
 } from './auth-session-query-reset'
 import { isSameMeResponse } from './me-response-identity'
+import { readStartupSession } from './session-startup'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
 import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
@@ -62,13 +58,16 @@ import { authKeys } from '../facades/auth/keys'
 
 export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const queryClient = useQueryClient()
-  const [sessionState, setSessionState] = useState<AuthSessionState>('loading')
-  const [token, setToken] = useState<string | null>(() => loadStoredToken())
+  // Decided once, before the first render: a mount behind the terminal fence
+  // starts signed out instead of waiting on a restore the fence refuses.
+  const [startup] = useState(readStartupSession)
+  const [sessionState, setSessionState] = useState<AuthSessionState>(startup.sessionState)
+  const [signedOutReason, setSignedOutReason] = useState(startup.signedOutReason)
+  const [token, setToken] = useState<string | null>(startup.token)
   // Which of this device's sign-ins the session is (lib/account-slots.ts).
   // Every cookie-bearing auth call reads it at call time, so a switch applied
   // by the coordinator is what the very next refresh renews.
-  const [initialAccountSlot] = useState(loadStoredAccountSlot)
-  const accountSlotRef = useRef<string | null>(initialAccountSlot)
+  const accountSlotRef = useRef<string | null>(startup.accountSlot)
   // Admin (web) supplies the Vite-resolved base URL; @nessie/client-core stays
   // env-agnostic. localStorage is the web TokenStore backing.
   const authApi = useMemo(() => createAuthSessionApi(getBaseUrl(), {
@@ -80,7 +79,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const tokenRef = useRef(token)
   tokenRef.current = token
   const importedSessionTokenRef = useRef<string | null>(
-    token && loadStoredTokenMode() === 'imported' ? token : null,
+    startup.token && startup.mode === 'imported' ? startup.token : null,
   )
   const importedMutationsInFlightRef = useRef(0)
   const importedApplyTracker = useMemo(() => createImportedSessionApplyTracker(), [])
@@ -135,6 +134,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     setToken(payload.token)
     setMe(payload.me)
     setBootstrapState(null)
+    setSignedOutReason(null)
     setSessionState('authenticated')
   }, [importedApplyTracker])
 
@@ -158,6 +158,12 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     // instead of reading the original cookie as whoever that might be.
     storeAccountSlot(null, accountSlotRef.current)
   }, [])
+
+  // The bearer a fenced startup would not resume leaves storage as well, which
+  // is also what tells this device's other tabs.
+  useEffect(() => {
+    if (startup.signedOutReason) commitSessionClear()
+  }, [commitSessionClear, startup])
 
   const clearSession = useCallback((): Promise<void> => {
     // Start cancelling tenant work, then synchronously remove every local
@@ -233,7 +239,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [ambientRefreshGate, applySession, authApi, clearSession, coordinatorGeneration, sessionQueryBoundary],
   )
-  useCrossTabSessionRecovery({ accountSlotRef, applySession, authApi,
+  useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
     importedSessionTokenRef, invalidate: sessionMutations.invalidate, meRef,
     setBootstrapState, setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef })
@@ -364,31 +370,12 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     setSessionState('authenticated')
   }, [])
 
-  const bootstrap = useCallback(async (input: BootstrapInput): Promise<void> => {
-    await sessionMutations.run(() => authApi.bootstrap(input, { accountSlot: mintAccountSlot() }))
-    // Applied explicit session creation reopens ambient refresh.
-    ambientRefreshGate.reopen()
-  }, [ambientRefreshGate, authApi, sessionMutations])
-
-  const devLogin = useCallback(async (): Promise<void> => {
-    await sessionMutations.run(() => authApi.devLogin({ accountSlot: mintAccountSlot() }))
-    ambientRefreshGate.reopen()
-  }, [ambientRefreshGate, authApi, sessionMutations])
-
-  const redeemLoginCode = useCallback(async (code: string): Promise<void> => {
-    importedMutationsInFlightRef.current += 1
-    try {
-      await sessionMutations.run(
-        () => redeemSessionDebugCode(code),
-      )
-    } finally {
-      importedMutationsInFlightRef.current -= 1
-    }
-  }, [sessionMutations])
-
-  const { listSignedInAccounts, signInToNewSlot, switchAccount } = useAccountSessions({
+  const {
+    bootstrap, devLogin, listSignedInAccounts, redeemLoginCode, signInToNewSlot, switchAccount,
+  } = useAccountSessions({
     ambientRefreshGate,
     authApi,
+    importedMutationsInFlightRef,
     sessionMutations,
   })
 
@@ -461,6 +448,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       setUoaLocale,
       sessionMode,
       sessionState,
+      signedOutReason,
       switchAccount: switchToAccount,
       switchContext,
       switchUoaTeam,
@@ -485,6 +473,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       setUoaLocale,
       sessionMode,
       sessionState,
+      signedOutReason,
       switchToAccount,
       switchContext,
       switchUoaTeam,

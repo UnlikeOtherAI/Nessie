@@ -78,6 +78,12 @@ local-device lane identifier; it does not select the executor transport.
 - Local text uses the same disclosure gate, secret redaction and durable final
   message path as hosted inference. Stream frames are ordered and acknowledged;
   the final receipt must not duplicate already streamed text.
+  The host coalesces a stream's deltas into frames (a 150 ms window or 8 KiB,
+  whichever first, and a new frame at every reasoning/text switch) and delivers
+  them beside the model stream rather than inside it, so a token is never a
+  signed round trip to the server; every frame is delivered before the
+  terminal proof. A frame per token had made the relay, not the model, the
+  pace of every answer, and a thinking turn ran out its five minutes.
   One host serializes its signed frame lane across active generations. An
   ambiguous frame delivery retries at most three transmissions, preserving the
   exact attempt, dispatch fence, frame sequence and bytes while signing a fresh
@@ -98,10 +104,24 @@ local-device lane identifier; it does not select the executor transport.
   run's thought log and rides the receipt as `reasoning`. Silent utility calls
   never ask, so a bounded `num_predict` is never spent on hidden thinking.
   Ollama's per-model thinking levels are not used: nothing discovers which
-  models accept them ([inference-reasoning.md](inference-reasoning.md)).
+  models accept them ([inference-reasoning.md](inference-reasoning.md)). An
+  owner-configured OpenAI endpoint declared as a thinking model is different:
+  a shown turn carries the agent's effort as `reasoning_effort` and a silent
+  one switches thinking off through `chat_template_kwargs`, because such a
+  server thinks at its own default (Strata's is `xhigh`) unless told.
 - Model-returned tool calls are hostile input. They use invocation-scoped IDs
   and enter the ordinary schema, authorization, approval and effect-ledger
   path. The host never receives a tool credential or executes a Nessie tool.
+  The host is a relay, not a judge: a call naming a tool the catalog does not
+  hold, or whose arguments are not a JSON object (relayed under
+  `_malformedArguments`), reaches the worker's catalog gate, which answers it
+  with a correctable result the model reads on its next turn. Only a nameless
+  call, or a `tool_calls` finish with no call, is the server's protocol error.
+- A local failure is surfaced with the sentence that names what to check on
+  that computer, never as "an unexpected error": the computer never picked the
+  request up within five minutes, it took it and did not finish, its server
+  answered in a form Nessie could not read, or its configuration changed. Only
+  a server that may have been restarting is retried as transient.
 - Usage is recorded as `local_device` with stable invocation identity and no
   currency cost. Token, tool, time and paid-tool gates still apply.
 
@@ -118,8 +138,19 @@ local-device lane identifier; it does not select the executor transport.
   reservations. Host Pause/Resume applies to the whole resource. Local
   `local-inference pause` persists before contacting the server, and resume
   remains pending until an authenticated acknowledgement arrives.
-- Physical slots never expire. A process exit or an aborted HTTP request does
-  not prove Ollama stopped generating. Such slots report `termination_uncertain`
+- A bound physical slot never expires. A process exit or an aborted HTTP
+  request does not prove Ollama stopped generating. A reservation is a poll
+  token, not a generation — nothing is invoked before `bind` — so it is held
+  only as long as its owner may still reconcile it: a poll the server refused
+  outright (a 4xx) admitted nothing and releases its token at once, while a
+  lost or timed-out answer keeps the token for exact replay. A token another
+  host left unbound for five minutes is reclaimed by the host that is polling;
+  the server settles a never-accepted lease within a minute, and an answer
+  that still arrives for a reclaimed token is terminated as never invoked, so
+  the admission the server committed for it is released. Two paired
+  executors on one machine once left the configured model's host waiting a
+  day behind a token the other executor, with no model behind it, never
+  settled. Such bound slots report `termination_uncertain`
   and admit nothing further. After independently confirming that generation
   stopped, the owner can run `local-inference confirm-stopped
   --confirm-ollama-stopped`; persisted terminal proofs must still be acknowledged
