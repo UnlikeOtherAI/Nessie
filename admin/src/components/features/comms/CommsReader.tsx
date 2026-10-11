@@ -67,14 +67,15 @@ export const CommsReader = ({ id }: { id: string }) => {
                   <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="reader-via">
                     {[
                       t('reader.via', { provider: providerName(t, conversation.provider), channel }),
+                      // Second, so a narrow header still says whether the customer is around.
+                      lastActive
+                        ? t('reader.lastActive', { time: formatRelativeTime(lastActive, i18n.language) }) : null,
                       topic && topic !== name ? topic : null,
                       t(`states.${conversation.state}`),
                       conversation.oldestNeedsReplyAt
                         ? t('reader.waitingFor', {
                           wait: formatWaitShort(conversation.oldestNeedsReplyAt, now, i18n.language),
                         }) : null,
-                      lastActive
-                        ? t('reader.lastActive', { time: formatRelativeTime(lastActive, i18n.language) }) : null,
                     ].filter(Boolean).join(' · ')}
                   </div>
                 </div>
