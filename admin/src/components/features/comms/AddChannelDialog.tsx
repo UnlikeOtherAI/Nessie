@@ -10,8 +10,8 @@ import { useMetaConnectFlow } from './useMetaConnectFlow'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useSmsStatus } from '../../../facades/sms/hooks'
 import { smsChannelDoorway } from '../../../facades/sms/display'
+import { ADD_EMAIL_ADDRESS_PATH } from '../email-addresses/email-address-paths'
 
-const COMPANY_CONNECTIONS_PATH = '/admin/connections'
 const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
 
 /**
@@ -44,7 +44,8 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
  * The one doorway for adding a Clients channel, laid out as the catalogue a
  * person knows from other inboxes: a card per network. Facebook & Instagram
  * leaves for Facebook's sign-in; Email chooses a mailbox the team already
- * connected and opens its new channel once it is added; SMS goes to the
+ * connected and opens its new channel once it is added — or, with none yet,
+ * starts Add email address, whose last step adds it here; SMS goes to the
  * organisation's phone numbers, for the people who can open them on a server
  * that has its SMS provider; WhatsApp says it is not here yet.
  */
@@ -128,7 +129,7 @@ export const AddChannelDialog = ({
             </button>
           ) : (
             <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
-              onClick={onClose} to={COMPANY_CONNECTIONS_PATH}>
+              onClick={onClose} to={ADD_EMAIL_ADDRESS_PATH}>
               {t('accounts.add.mailboxConnect')}
             </Link>
           )}

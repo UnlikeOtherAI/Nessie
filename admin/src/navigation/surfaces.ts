@@ -22,6 +22,7 @@
 import type { Surface, SurfaceIntent } from './page-types'
 import { createAdminOrganizationSurfaces } from './admin-organization-surfaces'
 import { createSmsSurfaces } from './sms-surfaces'
+import { createEmailAddressSurfaces } from './email-address-surfaces'
 import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
 import { createConnectedMailSurfaces } from './connected-mail-surfaces'
@@ -414,6 +415,7 @@ export const SURFACES: Surface[] = [
   ...createAdminSurfaces(ADMIN_ROOT),
   ...createAdminOrganizationSurfaces(ADMIN_ROOT),
   ...createSmsSurfaces(ADMIN_ROOT),
+  ...createEmailAddressSurfaces(ADMIN_ROOT),
 
   // ── Your settings ────────────────────────────────────────────────────────
   ...createSettingsSurfaces(SETTINGS_ROOT),

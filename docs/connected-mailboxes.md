@@ -54,7 +54,7 @@ Two scopes, and the difference matters:
 
 | | **Your mailbox** | **A team's shared mailbox** |
 |---|---|---|
-| Where | `/settings/accounts` → *Mail and calendar*, or **Connect a mailbox** in Mail (`/mail`, or the plus beside Clients › Mailboxes) | `/admin/connections` → *Shared mailboxes* |
+| Where | `/settings/accounts` → *Mail and calendar*, or **Connect a mailbox** in Mail (`/mail`, or the plus beside Clients › Mailboxes) | Admin › **Email addresses** → *Add address* (`/admin/email-addresses`), for the team you are working in; also `/admin/connections` → *Shared mailboxes* |
 | Who can connect it | Anybody | An owner or an admin |
 | Which runs reach it | Only ones acting **as you** — you asking directly, or a schedule you set up under your own account | Any run by an agent you gave access to |
 | Who can manage it | You. Not your org owner, not an admin | An owner or an admin |
@@ -174,7 +174,9 @@ Two separate switches, and an agent needs both:
 1. **The tools**, on the agent itself (Agent → Tools → *Email & calendar*):
    `mailbox_search`, `mailbox_read`, `mailbox_send`. These are off by default.
 2. **The mailbox**, on the mailbox's own page (open its row on Connected
-   accounts, or on Company connections for a shared one): *Agents with access*.
+   accounts, or on Email addresses or Company connections for a shared one):
+   *Agents with access*. Adding a shared address through Email addresses asks
+   this straight after connecting, with the same switches.
    Each agent's row there shows its mailbox tools as they stand, so the two
    switches are read side by side and neither turns the other on.
 
