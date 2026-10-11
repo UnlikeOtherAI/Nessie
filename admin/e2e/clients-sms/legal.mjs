@@ -47,9 +47,13 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
   const added = page.waitForResponse((response) => response.url().endsWith('/documents') && response.status() === 200)
   await identity.getByRole('button', { name: 'Add document', exact: true }).click()
   const id = (await (await added).json()).data.id
+  await page.waitForFunction((documentId) => document.querySelector('select[aria-label="Representative’s identity"]')?.value === documentId, id)
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   const directory = (await (await page.request.get(origin + '/api/sms/directory')).json()).data
   const document = directory.businesses.flatMap((business) => business.documents).find((row) => row.id === id)
   assert.equal(document.hasFile, false, 'Metadata-only evidence does not fabricate an uploaded file')
+  assert.ok(directory.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6').documentIds.includes(id),
+    'The selected document is saved before the isolated server fixture is reset')
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })
 }
