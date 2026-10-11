@@ -5,7 +5,7 @@
   "loadFailed": "No se pudieron cargar las respuestas guardadas.",
   "team": "Equipo",
   "noTeams": "No hay ningún equipo disponible.",
-  "space": "Espacio de Documentos",
+  "space": "Espacio de respuestas",
   "spacesTitle": "Fuentes de respuestas",
   "spacesHelp": "Elige el espacio de Conocimiento del equipo que contiene estas respuestas.",
   "noSpaces": "Las respuestas guardadas viven en un espacio de Documentos de este equipo. Créalo para empezar.",
@@ -19,11 +19,11 @@
   "importAction": "Importar",
   "importSummary": "Elige una exportación JSON para este espacio de Conocimiento. Las respuestas importadas quedan como borradores.",
   "importFormat": "Formato de exportación",
-  "newReply": "Título de la nueva respuesta",
-  "createReply": "Crear borrador de respuesta",
+  "newReply": "Título",
+  "createReply": "Guardar respuesta",
   "replyCreateFailed": "No se pudo crear el borrador de respuesta.",
   "search": "Buscar respuestas",
-  "empty": "Todavía no hay respuestas guardadas.",
+  "empty": "Aún no hay respuestas guardadas. Escribe las respuestas que más tecleas.",
   "published": "Publicado",
   "draft": "Borrador",
   "more": "Cargar más",
@@ -46,5 +46,8 @@
   "importTitle": "Importar exportación de origen",
   "importHelp": "Elige una exportación JSON con sourceId, title, body y topic por respuesta. Se conservan los campos opcionales HTTPS sourceUrl, author, sourceVersion e importedAt. Los ID existentes crean nuevas versiones de borrador. Nada se publica automáticamente.",
   "importDone": "Importación terminada: {{created}} creadas, {{updated}} actualizadas, {{unchanged}} sin cambios.",
-  "importFailed": "No se pudo importar la exportación. Revisa el formato y los permisos y vuelve a intentarlo; los ID existentes se concilian."
+  "importFailed": "No se pudo importar la exportación. Revisa el formato y los permisos y vuelve a intentarlo; los ID existentes se concilian.",
+  "createReplyLead": "Una respuesta corta que tu equipo reutiliza. Escribe / en una respuesta para insertarla; los agentes también pueden usarla.",
+  "newReplyHelp": "Así se encuentra la respuesta al escribir /.",
+  "replyCreated": "«{{title}}» está lista para usar."
 }
