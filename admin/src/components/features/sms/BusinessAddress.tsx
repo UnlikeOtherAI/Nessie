@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -12,9 +12,11 @@ import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { countryOptions } from '../../../lib/countries'
 import { z } from 'zod'
 
-const AddressDraft = z.object({ fields: z.object({ customerName: z.string(), street: z.string(), city: z.string(),
-  region: z.string(), postalCode: z.string(), country: z.string() }),
-idempotencyKey: z.string().uuid(), held: z.boolean() })
+const AddressFields = z.object({ customerName: z.string(), street: z.string(), city: z.string(),
+  region: z.string(), postalCode: z.string(), country: z.string() })
+const AddressDraft = z.object({ fields: AddressFields,
+  submittedFields: AddressFields.nullable().default(null),
+  idempotencyKey: z.string().uuid(), held: z.boolean() })
 
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
@@ -27,11 +29,13 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     city: business.city,
     region: '', postalCode: business.postalCode, country: business.country
       || business.addresses.find((row) => row.state === 'ready')?.country || application.country },
-  idempotencyKey: crypto.randomUUID(), held: false }))
+  idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null as z.infer<typeof AddressFields> | null }))
   const recovery = useDraft(draftKey('sms-address', application.id), { initial,
     revive: (value) => { const parsed = AddressDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const { fields, idempotencyKey } = recovery.draft
+  const currentDraft = useRef(recovery.draft)
+  currentDraft.current = recovery.draft
   const setFields = (values: typeof fields) => {
     recovery.setDraft({ ...recovery.draft, fields: values }); void recovery.flush()
   }
@@ -66,12 +70,21 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
         disabled={action.isPending} onClick={() => setCreating(false)}>{t('cancelAddress')}</button>
         <button type="button" className="admin-button admin-button-primary" disabled={!valid || action.isPending}
           onClick={() => {
-            recovery.setDraft({ ...recovery.draft, held: true }); void recovery.flush()
+            const submittedFields = recovery.draft.held && recovery.draft.submittedFields
+              ? recovery.draft.submittedFields : fields
+            const sentSignature = JSON.stringify(submittedFields)
+            recovery.setDraft({ ...recovery.draft, held: true, submittedFields }); void recovery.flush()
             action.mutate({ path: 'applications/' + application.id + '/addresses',
-            body: { ...fields, idempotencyKey } }, { onSuccess: (result) => {
+            body: { ...submittedFields, idempotencyKey } }, { onSuccess: (result) => {
             if (result.id && result.state !== 'uncertain' && result.state !== 'dispatching') {
-              onChange(result.id); setCreating(false)
-              recovery.clear({ fields: initial.fields, idempotencyKey: crypto.randomUUID(), held: false })
+              const next = { idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null }
+              if (JSON.stringify(currentDraft.current.fields) === sentSignature) {
+                onChange(result.id); setCreating(false)
+                recovery.clear({ fields: initial.fields, ...next })
+              } else {
+                // Retire only the accepted request; newer address edits own a fresh attempt.
+                recovery.setDraft({ fields: currentDraft.current.fields, ...next }); void recovery.flush()
+              }
             }
           } })
           }}>{t('saveAddress')}</button></div>
