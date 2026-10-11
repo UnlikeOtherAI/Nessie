@@ -46,7 +46,7 @@ framework's — [docs/navigation/overview.md](../../navigation/overview.md) §9.
 
 | Import | Use |
 |---|---|
-| `shared/DataTable` — `DataTable` | Genuinely tabular data. Column definitions carry `header`, `align`, `width`, `render`, `sortable`, `secondary` (hidden below `sm`). Handles skeletons (`loading`, `skeletonRows`) and `empty`. Owns its frame; never place it in a `Card`. |
+| `shared/DataTable` — `DataTable` | Genuinely tabular data. Column definitions carry `header`, `align`, `width`, `render`, `sortable`, `secondary` (hidden below `sm`), `hideWhenNarrow` (hidden while the table itself is under 48rem, folded by the caller under `@3xl:hidden`). Handles skeletons (`loading`, `skeletonRows`) and `empty`. Owns its frame; never place it in a `Card`. |
 | `shared/RowList` — `RowList`, `Row` | A list of records that is not tabular. `Row` takes `leading`, `title`, `subtitle`, `trailing`, `selected`, `depth`, and `href` **or** `onClick` — a row that does nothing renders as a plain row, not a button. |
 | `shared/SectionOverflowHint` | "…and 12 more" closing a deliberately capped summary list. Not pagination. |
 

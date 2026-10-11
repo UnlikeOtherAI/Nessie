@@ -88,6 +88,47 @@ try {
     assert.deepEqual(errors, [])
     await context.close()
   }
+
+  // Provider and In use fold under the model's name by the table's own width, not the
+  // window's: 900 px with the help rail open is wider than a phone yet leaves the table
+  // narrow — the case that wrapped "Deepseek" a syllable a line beside the admin sidebar.
+  const tableLayout = (page) => page.evaluate(() => {
+    const table = document.querySelector('main table')
+    const shown = (element) => element.checkVisibility()
+    const headers = [...table.querySelectorAll('thead th')].filter(shown).map((th) => th.textContent.trim())
+    const row = [...table.querySelectorAll('tbody tr')].find((tr) => tr.querySelector('td:first-child button'))
+    const [nameCell, providerCell] = row.querySelectorAll('td')
+    const provider = providerCell.querySelector('span').textContent.trim()
+    const providerLine = [...nameCell.querySelectorAll('span')].find((span) => span.textContent.startsWith(provider))
+    const inUse = nameCell.querySelector('button')
+    const below = (lower, upper) => lower.getBoundingClientRect().top >= upper.getBoundingClientRect().bottom - 1
+    return {
+      folded: shown(inUse) && providerLine !== undefined && nameCell.innerText.includes(provider),
+      headers,
+      linesApart: providerLine ? below(inUse, providerLine) : false,
+      tableWidth: table.closest('.admin-table-frame').getBoundingClientRect().width,
+    }
+  })
+  for (const { help, name, width } of [
+    { help: '0', name: 'home-org-table-wide', width: 1280 },
+    { help: '1', name: 'home-org-table-narrow', width: 900 },
+    { help: '0', name: 'home-org-table-phone', width: 390 },
+  ]) {
+    const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB', viewport: { height: 900, width } })
+    const page = await context.newPage()
+    await page.goto(`${ADMIN_URL}/e2e/models-home/index.html?state=some&help=${help}`, { timeout: 120_000 })
+    await page.locator('main').getByText('Deep work', { exact: false }).first().waitFor({ timeout: 60_000 })
+    await page.waitForTimeout(400)
+    await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${name}-${width}.png`) })
+    const layout = await tableLayout(page)
+    const narrow = layout.tableWidth < 768
+    console.log(`${name}: table ${Math.round(layout.tableWidth)} px, ${narrow ? 'folded' : 'columns'}`)
+    assert.equal(layout.headers.includes('Provider'), !narrow, `${name}: Provider is a column exactly when the table is wide`)
+    assert.equal(layout.headers.includes('In use'), !narrow, `${name}: In use is a column exactly when the table is wide`)
+    assert.equal(layout.folded, narrow, `${name}: provider and in use read under the name exactly when the table is narrow`)
+    if (narrow) assert.ok(layout.linesApart, `${name}: the folded provider and in use sit on separate lines`)
+    await context.close()
+  }
   console.log(`AI models pictures taken: ${output}`)
 } finally {
   await browser.close()
