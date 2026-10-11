@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-resume-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-*.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
