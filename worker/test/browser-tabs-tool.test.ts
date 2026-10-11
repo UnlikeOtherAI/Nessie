@@ -342,3 +342,24 @@ test('common screenshot refuses a filled document before capture or persistence'
   assert.equal(responseOf(result!.output).error?.code, 'SECURE_ENTRY_DOCUMENT')
   assert.ok(!captures.includes('Page.captureScreenshot'))
 })
+
+
+test('common failures mask secure-entry values before JSON escaping', async () => {
+  __testing.pool.clear()
+  const canary = 'Canary-"quoted\\value'
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: { 'tab-a': 'tab_aaaaaaaa' },
+    sealedValues: [sealSecureEntry(ENCRYPTION_RING, canary).sealedValue] })
+  const browser = fakeCdp(['tab-a'], { call: async (method) => {
+    if (method === 'Accessibility.getFullAXTree') throw new Error(`Observation failed: ${canary}`)
+    return {}
+  } })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const context = commonContext(prisma)
+  context.cloudBrowser = { ...context.cloudBrowser, encryptionSecret: ENCRYPTION_RING } as never
+  const result = await cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+    request: { version: 1, method: 'tab.snapshot', tabId: 'tab_aaaaaaaa', params: {} },
+  }, context as never)
+  assert.equal(result?.success, false)
+  assert.ok(!result!.output.includes('Canary'))
+  assert.ok(responseOf(result!.output).error?.message.includes('[secure entry]'))
+})
