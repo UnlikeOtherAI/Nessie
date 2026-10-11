@@ -18,6 +18,7 @@ import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { z } from 'zod'
 
 const PurchaseDraft = z.object({ number: z.string(), name: z.string(), description: z.string(), addressId: z.string(),
+  settledOperationId: z.string().nullable().default(null),
   attempt: z.object({ signature: z.string(), key: z.string().uuid() }).nullable() })
 
 export const NumberPurchase = ({ application, business, onBack, active = true }: {
@@ -30,15 +31,26 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const directory = useSmsDirectory()
   const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationId)
   const recovery = useDraft<z.infer<typeof PurchaseDraft>>(draftKey('sms-purchase', application.id), {
-    initial: { number: '', name: '', description: '', addressId: '', attempt: null },
+    initial: { number: '', name: '', description: '', addressId: '', attempt: null, settledOperationId: null },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const { number, name, description, addressId, attempt } = recovery.draft
   const heldOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
     && ['setup', 'unacquired'].includes(row.status) && (!number || row.number === number)
     && row.operation?.kind === 'acquire'
-    && !['cancelled', 'succeeded'].includes(row.operation.state))?.operation?.id
+    && !['cancelled', 'succeeded'].includes(row.operation.state)
+    // The server only records this pair after billing confirms it has ended.
+    && !(row.status === 'unacquired' && row.operation.state === 'failed'))?.operation?.id
   const paymentOperationId = operationId ?? heldOperation
+  const failedOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
+    && row.number === number && row.status === 'unacquired' && row.operation?.kind === 'acquire'
+    && row.operation.state === 'failed')?.operation?.id
+  // Retire an ended attempt once, without discarding a newer unresolved retry.
+  useEffect(() => {
+    if (!failedOperation || recovery.draft.settledOperationId === failedOperation) return
+    recovery.setDraft((value) => ({ ...value, attempt: null, settledOperationId: failedOperation }))
+    void recovery.flush()
+  }, [failedOperation, recovery.draft.settledOperationId, recovery.setDraft, recovery.flush])
   const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
     recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()
   }

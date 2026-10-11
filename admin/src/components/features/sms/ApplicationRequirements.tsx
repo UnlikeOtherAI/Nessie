@@ -45,7 +45,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
           requirement={requirement} run={draft.run}
           value={documents.find((id) => business.documents.some((document) =>
             document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
-          onChange={(selectedId) => draft.setDocumentIds([...documents.filter((id) =>
+          onChange={(selectedId) => draft.setDocumentIds((current) => [...current.filter((id) =>
             !business.documents.some((document) => document.id === id
               && smsDocumentMatches(requirement, document.kind))),
           selectedId].filter(Boolean))}
