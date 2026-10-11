@@ -46,6 +46,13 @@ export type DataTableColumn<T> = {
   width?: string
   /** Hide the column below this responsive breakpoint while retaining the data in the row. */
   hideBelow?: 'sm' | 'md' | 'lg'
+  /**
+   * Drops the column while the table itself is narrower than 48rem — beside a
+   * sidebar or a help rail as well as on a phone, which a viewport breakpoint
+   * cannot see. The caller folds the value into the primary cell under
+   * `@3xl:hidden`, which reads the same width.
+   */
+  hideWhenNarrow?: boolean
   /** Uses the narrower shared spacing for a checkbox or action column. */
   compact?: boolean
   /** Keeps an action-column heading available to assistive technology only. */
@@ -109,6 +116,11 @@ const hiddenBelowClass = {
   md: 'hidden md:table-cell',
   lg: 'hidden lg:table-cell',
 } as const
+
+const hiddenClass = <T,>(column: DataTableColumn<T>) =>
+  column.hideWhenNarrow ? 'hidden @3xl:table-cell'
+    : column.hideBelow ? hiddenBelowClass[column.hideBelow]
+      : column.secondary ? hiddenBelowClass.sm : ''
 
 const cellClass = 'px-4 py-3 align-middle text-sm text-[color:var(--tx)]'
 const compactCellClass = 'px-2 py-3 align-middle text-sm text-[color:var(--tx)]'
@@ -174,7 +186,7 @@ export const DataTable = <T,>({
                 className={[
                   column.compact ? compactHeadCellClass : headCellClass,
                   column.align === 'right' ? 'text-right' : '',
-                  column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '',
+                  hiddenClass(column),
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -218,7 +230,7 @@ export const DataTable = <T,>({
             <tr key={`skeleton-${rowIndex}`}>
               {columns.map((column) => (
                 <td
-                  className={[column.compact ? compactCellClass : cellClass, column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '']
+                  className={[column.compact ? compactCellClass : cellClass, hiddenClass(column)]
                     .filter(Boolean)
                     .join(' ')}
                   key={column.key}
@@ -262,7 +274,7 @@ export const DataTable = <T,>({
                     className={[
                       column.compact ? compactCellClass : cellClass,
                       column.align === 'right' ? 'text-right tabular-nums' : '',
-                      column.hideBelow ? hiddenBelowClass[column.hideBelow] : column.secondary ? hiddenBelowClass.sm : '',
+                      hiddenClass(column),
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -303,7 +315,8 @@ export const DataTable = <T,>({
 
   return (
     <ExpandableTable
-      className="admin-table-frame"
+      // The frame is the width a narrow-hidden column and its fold both read.
+      className={columns.some((column) => column.hideWhenNarrow) ? 'admin-table-frame @container' : 'admin-table-frame'}
       expandable={expandable}
       label={label}
     >
