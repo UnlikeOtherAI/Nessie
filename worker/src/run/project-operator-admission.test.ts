@@ -5,6 +5,8 @@ import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
   findProtectedExplicitToolPolicyKeys,
+  PROJECT_CREATOR_CAPABILITY_ID,
+  PROJECT_CREATOR_TOOL_IDS,
   PROJECT_OPERATOR_CAPABILITY_ID,
   PROJECT_OPERATOR_TOOL_IDS,
   SYSTEM_TOOL_DEFINITIONS,
@@ -12,10 +14,13 @@ import {
 import { TICKET_WORK_PURPOSE } from '@nessie/schemas'
 
 import {
+  admittedProjectOperatorToolIds,
   isLiveRequesterRun,
+  isLiveRequesterTurn,
   isPersonsOwnTurn,
   liveTurnDenialMessage,
   PROJECT_OPERATOR_LIVE_TURN_REFUSAL,
+  projectCreatorRefusal,
   projectOperatorRefusal,
   type LiveRequesterRunFacts,
   type ProjectOperatorFacts,
@@ -144,6 +149,7 @@ const facts = (overrides: Partial<ProjectOperatorFacts> = {}): ProjectOperatorFa
   },
   bindings: 1,
   capabilityEnabled: true,
+  creatorCapabilityEnabled: true,
   channel: {
     archivedAt: null, deletedAt: null, dmKey: null, projectId: 'project', systemChannelType: null, type: 'standard',
     project: { channelRoot: false, deletedAt: null },
@@ -327,3 +333,97 @@ test('the Personal Assistant keeps the workflow verbs on its own arm, on its own
       kind === 'personal_assistant')
   }
  })
+
+// The same person in their own direct conversation with the agent.
+const directFacts = (overrides: Partial<ProjectOperatorFacts> = {}): ProjectOperatorFacts => {
+  const base = facts()
+  return facts({
+    agent: { ...base.agent!, toolPolicy: { [PROJECT_CREATOR_CAPABILITY_ID]: true } },
+    channel: { ...base.channel!, dmKey: 'agent:cto:person', type: 'dm' },
+    ...overrides,
+  })
+}
+
+test('Create projects opens in the person\'s direct conversation or a project room, on their own turn only', () => {
+  assert.equal(projectCreatorRefusal(directFacts()), null)
+  const base = directFacts()
+  const channel = base.channel!
+  // A project room is a room for it too.
+  assert.equal(projectCreatorRefusal(facts({ agent: base.agent })), null)
+  const refused: Array<[string, Partial<ProjectOperatorFacts>, string]> = [
+    ['no grant', { agent: { ...base.agent!, toolPolicy: {} } }, 'no_grant'],
+    // Project operator is not this grant: its holder is admitted by its own verdict.
+    ['only the operator grant', {
+      agent: { ...base.agent!, toolPolicy: { [PROJECT_OPERATOR_CAPABILITY_ID]: true } },
+    }, 'no_grant'],
+    ['switched off for the organisation', { creatorCapabilityEnabled: false }, 'switched_off'],
+    ['a system conversation', { channel: { ...channel, systemChannelType: 'system_agent' } }, 'not_a_project_room'],
+    ['an archived conversation', { channel: { ...channel, archivedAt: new Date() } }, 'not_a_project_room'],
+    ['a direct message with no key', { channel: { ...channel, dmKey: null } }, 'not_a_project_room'],
+    ['not bound', { bindings: 0 }, 'not_bound'],
+    ['a worker continuation', { input: { ...base.input, interactive: false } }, 'not_a_live_turn'],
+    ['ticket work', { input: { ...base.input, purpose: TICKET_WORK_PURPOSE } }, 'not_a_live_turn'],
+    ['a trigger fire', { input: { ...base.input, actorType: 'agent' } }, 'not_a_live_turn'],
+    ['a global agent', { agent: { ...base.agent!, systemSlug: 'agent-designer' } }, 'not_a_live_turn'],
+    [
+      'somebody else\'s replayed message',
+      { messages: [composed({ userId: OTHER })] as ProjectOperatorFacts['messages'] },
+      'not_the_persons_own_turn',
+    ],
+  ]
+  for (const [name, override, reason] of refused) {
+    assert.equal(projectCreatorRefusal(directFacts(override)), reason, name)
+  }
+  // A direct conversation is a live turn for this grant alone.
+  assert.equal(isLiveRequesterTurn({ ...live, channel: { dmKey: 'agent:cto:person' } }), true)
+  assert.equal(isLiveRequesterRun({ ...live, channel: { dmKey: 'agent:cto:person' } }), false)
+  assert.equal(isLiveRequesterTurn({ ...live, channel: { systemChannelType: 'personal_assistant' } }), false)
+})
+
+test('each grant admits its own verbs: Create projects only creating, Project operator everything', () => {
+  assert.deepEqual([...PROJECT_CREATOR_TOOL_IDS].sort(), ['project_create', 'project_list'])
+  for (const id of PROJECT_CREATOR_TOOL_IDS) assert.equal(PROJECT_OPERATOR_TOOL_IDS.has(id), true, id)
+  assert.equal(admittedProjectOperatorToolIds(directFacts()), PROJECT_CREATOR_TOOL_IDS)
+  assert.equal(admittedProjectOperatorToolIds(facts()), PROJECT_OPERATOR_TOOL_IDS)
+  // Both grants in a project room: the operator's superset.
+  const both = { [PROJECT_CREATOR_CAPABILITY_ID]: true, [PROJECT_OPERATOR_CAPABILITY_ID]: true }
+  assert.equal(admittedProjectOperatorToolIds(facts({ agent: { ...facts().agent!, toolPolicy: both } })),
+    PROJECT_OPERATOR_TOOL_IDS)
+  // Both grants in a direct conversation: the operator's room rule still holds.
+  assert.equal(admittedProjectOperatorToolIds(directFacts({ agent: { ...facts().agent!, toolPolicy: both } })),
+    PROJECT_CREATOR_TOOL_IDS)
+  assert.equal(admittedProjectOperatorToolIds(directFacts({ bindings: 0 })).size, 0)
+  // The creator arm opens project_create and nothing that builds inside a project.
+  const creator = { liveRequester: true, projectOperatorToolIds: PROJECT_CREATOR_TOOL_IDS }
+  assert.equal(allowed('project_create', creator), true)
+  assert.equal(allowed('project_list', creator), true)
+  for (const toolId of ['channel_create', 'team_create', 'ticket_board_create', 'workflow_create', 'kb_space_create']) {
+    assert.equal(allowed(toolId, creator), false, toolId)
+  }
+  // Registered and protected like an explicit grant, offered to no model.
+  const capability = SYSTEM_TOOL_DEFINITIONS.find((tool) => tool.id === PROJECT_CREATOR_CAPABILITY_ID)
+  assert.equal(capability?.requiresExplicitGrant, true)
+  assert.equal(capability?.category, 'projects')
+  assert.equal(BUILTIN_TOOL_IDS.has(PROJECT_CREATOR_CAPABILITY_ID), false)
+  // project_create itself stays the identity arms' verb: never an explicit grant.
+  assert.notEqual(BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === 'project_create')?.requiresExplicitGrant, true)
+})
+
+test('Create projects off the person\'s own turn says to ask them to repeat it', () => {
+  const granted = { [PROJECT_CREATOR_CAPABILITY_ID]: true }
+  assert.equal(
+    liveTurnDenialMessage('project_create', 'personal_assistant_only', { liveRequester: false, toolPolicy: granted }),
+    PROJECT_OPERATOR_LIVE_TURN_REFUSAL,
+  )
+  // Its grant speaks for its own verbs only.
+  assert.equal(
+    liveTurnDenialMessage('channel_create', 'personal_assistant_only', { liveRequester: false, toolPolicy: granted }),
+    null,
+  )
+})
+
+test('a generic agent write can never grant project_creator', async () => {
+  const prisma = {} as Parameters<typeof findProtectedExplicitToolPolicyKeys>[0]
+  const protectedKeys = await findProtectedExplicitToolPolicyKeys(prisma, { [PROJECT_CREATOR_CAPABILITY_ID]: true })
+  assert.deepEqual([...protectedKeys], [PROJECT_CREATOR_CAPABILITY_ID])
+})

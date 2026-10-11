@@ -1,7 +1,9 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PushQuietHours, UserPreferences } from '@nessie/schemas'
+import type { UserPreferences } from '@nessie/schemas'
 import { useIsOrganizationAdmin, type useUpdatePreferences } from '../../../facades/auth/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { usePatchQueue } from '../../../hooks/usePatchQueue'
 import { requestNotificationPermission } from '../../../facades/notifications/permission'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import { Switch } from '../../../components/primitives/Switch'
@@ -43,34 +45,80 @@ const getTimeZoneOptions = (selectedTimeZone: string, browserTimeZone: string): 
   )
 }
 
-// The preferences PATCH merges per-key, so this owns only the push slice:
-// `pushQuietHours: null` clears quiet hours; sibling keys (theme, fontScale,
-// starred) are preserved server-side.
-const buildPreferencesPayload = (
-  input: {
-    pushBudgetAlerts: boolean
-    pushClientsAttention: boolean
-    pushTriggerHealth: boolean
-    pushAssignedWork: boolean
-    pushEnabled: boolean
-    pushMentions: boolean
-    pushMessages: boolean
-    pushShowMessagePreviews: boolean
-    pushPublishedKnowledge: boolean
-    quietHours: PushQuietHours | null
-  },
-): UserPreferences => ({
-  pushBudgetAlerts: input.pushBudgetAlerts,
-  pushClientsAttention: input.pushClientsAttention,
-  pushTriggerHealth: input.pushTriggerHealth,
-  pushAssignedWork: input.pushAssignedWork,
-  pushEnabled: input.pushEnabled,
-  pushMentions: input.pushMentions,
-  pushMessages: input.pushMessages,
-  pushShowMessagePreviews: input.pushShowMessagePreviews,
-  pushPublishedKnowledge: input.pushPublishedKnowledge,
-  pushQuietHours: input.quietHours,
+type PreferenceValues = {
+  pushAssignedWork: boolean
+  pushBudgetAlerts: boolean
+  pushClientsAttention: boolean
+  pushEnabled: boolean
+  pushMentions: boolean
+  pushMessages: boolean
+  pushPublishedKnowledge: boolean
+  pushShowMessagePreviews: boolean
+  pushTriggerHealth: boolean
+  quietEnd: string
+  quietHoursEnabled: boolean
+  quietStart: string
+  quietTimezone: string
+}
+
+const QUIET_FIELDS = ['quietEnd', 'quietHoursEnabled', 'quietStart', 'quietTimezone'] as const
+
+const valuesOf = (preferences: UserPreferences, browserTimeZone: string): PreferenceValues => ({
+  pushAssignedWork: preferences.pushAssignedWork ?? true,
+  pushBudgetAlerts: preferences.pushBudgetAlerts ?? true,
+  pushClientsAttention: preferences.pushClientsAttention ?? true,
+  pushEnabled: preferences.pushEnabled ?? true,
+  pushMentions: preferences.pushMentions ?? true,
+  pushMessages: preferences.pushMessages ?? true,
+  pushPublishedKnowledge: preferences.pushPublishedKnowledge ?? true,
+  pushShowMessagePreviews: preferences.pushShowMessagePreviews ?? true,
+  pushTriggerHealth: preferences.pushTriggerHealth ?? true,
+  quietEnd: preferences.pushQuietHours?.end ?? DEFAULT_QUIET_END,
+  quietHoursEnabled: Boolean(preferences.pushQuietHours),
+  quietStart: preferences.pushQuietHours?.start ?? DEFAULT_QUIET_START,
+  quietTimezone: preferences.pushQuietHours?.timezone ?? browserTimeZone,
 })
+
+// The preferences PATCH merges per key, so a change sends only the keys it
+// touched: a switch its own, any quiet-hours field the whole `pushQuietHours`
+// (`null` clears it). Sibling keys (theme, fontScale, starred) are untouched.
+// Null while a quiet-hours time is still being typed: nothing to send yet.
+export const preferencesPatch = (
+  values: PreferenceValues,
+  changed: readonly (keyof PreferenceValues)[],
+): UserPreferences | null => {
+  const patch: UserPreferences = {}
+  for (const key of changed) {
+    if ((QUIET_FIELDS as readonly string[]).includes(key)) continue
+    patch[key as Exclude<keyof PreferenceValues, typeof QUIET_FIELDS[number]>] = values[key] as boolean
+  }
+  if (changed.some((key) => (QUIET_FIELDS as readonly string[]).includes(key))) {
+    if (values.quietHoursEnabled && (!values.quietStart || !values.quietEnd || !values.quietTimezone)) return null
+    patch.pushQuietHours = values.quietHoursEnabled
+      ? { end: values.quietEnd, start: values.quietStart, timezone: values.quietTimezone }
+      : null
+  }
+  return patch
+}
+
+/** The values a saved patch leaves behind: what the server holds after it. */
+const withSavedPatch = (values: PreferenceValues, patch: UserPreferences): PreferenceValues => {
+  const next = { ...values }
+  for (const [key, value] of Object.entries(patch)) {
+    if (key !== 'pushQuietHours' && typeof value === 'boolean') {
+      Object.assign(next, { [key]: value })
+    }
+  }
+  if (patch.pushQuietHours !== undefined) {
+    next.quietHoursEnabled = patch.pushQuietHours !== null
+    if (patch.pushQuietHours) {
+      next.quietEnd = patch.pushQuietHours.end
+      next.quietStart = patch.pushQuietHours.start
+      next.quietTimezone = patch.pushQuietHours.timezone
+    }
+  }
+  return next
+}
 
 type NotificationPreferencesFormProps = {
   browserTimeZone: string
@@ -78,21 +126,20 @@ type NotificationPreferencesFormProps = {
    * Required, never `| undefined`: the parent mounts this only once `me` has
    * loaded, keyed on `me.user.id`, and passes `me.user.preferences ?? {}` —
    * every field of `UserPreferences` is itself optional, so the empty object
-   * is a valid "nothing saved yet" value. Every field below reads its
-   * `useState` initializer straight from this prop, so a user switch (a new
-   * `key`) remounts the form with the new user's values instead of needing a
-   * hydration effect to copy them in after the fact.
+   * is a valid "nothing saved yet" value. The fields read their initial state
+   * straight from this prop, so a user switch (a new `key`) remounts the form
+   * with the new user's values instead of needing a hydration effect to copy
+   * them in after the fact.
    */
   preferences: UserPreferences
   updatePreferences: ReturnType<typeof useUpdatePreferences>
 }
 
 /**
- * The saved notification-preferences form: push toggles, quiet hours, and
- * browser (Web Push) notifications. Split out of `NotificationsPage.tsx`
- * (05-F9 / 06-F4), which hydrated these eleven fields into `useState` via a
- * ref-guarded effect — remounting on `key={me.user.id}` replaces that with
- * plain `useState(() => …)` initializers.
+ * The notification preferences: push toggles, quiet hours, and browser (Web
+ * Push) notifications. Each change saves as it is made — a switch when it is
+ * pressed, a quiet-hours time once it is a whole time — through the one
+ * queued PATCH, and a refusal draws the fields back to what was last saved.
  */
 export const NotificationPreferencesForm = ({
   browserTimeZone,
@@ -101,135 +148,82 @@ export const NotificationPreferencesForm = ({
 }: NotificationPreferencesFormProps) => {
   const { t } = useTranslation('settings')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [pushEnabled, setPushEnabled] = useState(() => preferences.pushEnabled ?? true)
-  const [pushMessages, setPushMessages] = useState(() => preferences.pushMessages ?? true)
-  const [pushShowMessagePreviews, setPushShowMessagePreviews] = useState(
-    () => preferences.pushShowMessagePreviews ?? true,
-  )
-  const [pushMentions, setPushMentions] = useState(() => preferences.pushMentions ?? true)
-  const [pushBudgetAlerts, setPushBudgetAlerts] = useState(
-    () => preferences.pushBudgetAlerts ?? true,
-  )
-  const [pushTriggerHealth, setPushTriggerHealth] = useState(
-    () => preferences.pushTriggerHealth ?? true,
-  )
-  const [pushClientsAttention, setPushClientsAttention] = useState(
-    () => preferences.pushClientsAttention ?? true,
-  )
-  const [pushAssignedWork, setPushAssignedWork] = useState(
-    () => preferences.pushAssignedWork ?? true,
-  )
-  const [pushPublishedKnowledge, setPushPublishedKnowledge] = useState(
-    () => preferences.pushPublishedKnowledge ?? true,
-  )
-  const [quietHoursEnabled, setQuietHoursEnabled] = useState(
-    () => Boolean(preferences.pushQuietHours),
-  )
-  const [quietStart, setQuietStart] = useState(
-    () => preferences.pushQuietHours?.start ?? DEFAULT_QUIET_START,
-  )
-  const [quietEnd, setQuietEnd] = useState(
-    () => preferences.pushQuietHours?.end ?? DEFAULT_QUIET_END,
-  )
-  const [quietTimezone, setQuietTimezone] = useState(
-    () => preferences.pushQuietHours?.timezone ?? browserTimeZone,
-  )
+  const [values, setValues] = useState(() => valuesOf(preferences, browserTimeZone))
+  // What the server holds as far as this form knows: read once, then every
+  // change that saved.
+  const saved = useRef(values)
   const [preferenceFeedback, setPreferenceFeedback] = useState<SettingsFeedback | null>(null)
-
-  const timeZoneOptions = useMemo(
-    () => getTimeZoneOptions(quietTimezone, browserTimeZone),
-    [browserTimeZone, quietTimezone],
-  )
-
-  const savePreferences = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    // Submitting the form is a user gesture, so this is a safe point to ask for
-    // native notification permission when push is on (Safari rejects off-gesture
-    // requests). No-op once permission is already granted or denied.
-    //
-    // Not inside the native shell: there the save is a bar button, and the
-    // submit is driven by `requestSubmit()` from a bridge message, which
-    // carries no transient activation — so the request would be refused rather
-    // than shown. The shell registers for push through its own native path
-    // (`nessie:request-push-registration`), which is where that belongs.
-    if (pushEnabled && !isReactNativeWebView()) {
-      requestNotificationPermission()
-    }
-    setPreferenceFeedback(null)
-
-    const quietHours = quietHoursEnabled
-      ? {
-          end: quietEnd,
-          start: quietStart,
-          timezone: quietTimezone,
-        }
-      : null
-
-    try {
-      await updatePreferences.mutateAsync(buildPreferencesPayload({
-        pushBudgetAlerts,
-        pushClientsAttention,
-        pushTriggerHealth,
-        pushAssignedWork,
-        pushEnabled,
-        pushMentions,
-        pushMessages,
-        pushShowMessagePreviews,
-        pushPublishedKnowledge,
-        quietHours,
-      }))
-      setPreferenceFeedback({ kind: 'success', message: 'Notification preferences saved.' })
-    } catch (error) {
+  const { mutateAsync: updatePreferencesAsync } = updatePreferences
+  const queue = usePatchQueue<UserPreferences>(
+    async (patch) => {
+      await updatePreferencesAsync(patch)
+      saved.current = withSavedPatch(saved.current, patch)
+      setPreferenceFeedback(null)
+    },
+    (_failed, error) => {
+      setValues(saved.current)
       setPreferenceFeedback({
         kind: 'error',
-        message: error instanceof Error ? error.message : 'Failed to save notification preferences.',
+        message: formErrorMessage(error, t('notifications.preferencesSaveFailed')),
       })
-    }
+    },
+  )
+
+  const change = (next: Partial<PreferenceValues>) => {
+    const merged = { ...values, ...next }
+    setValues(merged)
+    const patch = preferencesPatch(merged, Object.keys(next) as (keyof PreferenceValues)[])
+    if (patch) queue.save(patch)
   }
+  const switchTo = (key: keyof PreferenceValues) => (next: boolean) => change({ [key]: next })
+
+  const timeZoneOptions = useMemo(
+    () => getTimeZoneOptions(values.quietTimezone, browserTimeZone),
+    [browserTimeZone, values.quietTimezone],
+  )
 
   return (
-    <form
-      className="settings-content-stack"
-      id="notification-preferences-form"
-      onSubmit={savePreferences}
-    >
+    <div className="settings-content-stack" id="notification-preferences-form">
       <PushPreferenceCard
-        disabled={updatePreferences.isPending}
-        pushAssignedWork={pushAssignedWork}
-        pushBudgetAlerts={pushBudgetAlerts}
-        pushClientsAttention={pushClientsAttention}
-        pushTriggerHealth={pushTriggerHealth}
-        pushEnabled={pushEnabled}
-        pushMentions={pushMentions}
-        pushMessages={pushMessages}
-        pushShowMessagePreviews={pushShowMessagePreviews}
-        pushPublishedKnowledge={pushPublishedKnowledge}
-        setPushAssignedWork={setPushAssignedWork}
-        setPushBudgetAlerts={setPushBudgetAlerts}
-        setPushClientsAttention={setPushClientsAttention}
+        disabled={false}
+        pushAssignedWork={values.pushAssignedWork}
+        pushBudgetAlerts={values.pushBudgetAlerts}
+        pushClientsAttention={values.pushClientsAttention}
+        pushTriggerHealth={values.pushTriggerHealth}
+        pushEnabled={values.pushEnabled}
+        pushMentions={values.pushMentions}
+        pushMessages={values.pushMessages}
+        pushShowMessagePreviews={values.pushShowMessagePreviews}
+        pushPublishedKnowledge={values.pushPublishedKnowledge}
+        setPushAssignedWork={switchTo('pushAssignedWork')}
+        setPushBudgetAlerts={switchTo('pushBudgetAlerts')}
+        setPushClientsAttention={switchTo('pushClientsAttention')}
         showBudgetAlerts={isOrganizationAdmin}
-        setPushTriggerHealth={setPushTriggerHealth}
+        setPushTriggerHealth={switchTo('pushTriggerHealth')}
         setPushEnabled={(next) => {
-          setPushEnabled(next)
-          // A real tap on the switch, so this one keeps its gesture on
-          // every surface.
-          if (next) {
+          change({ pushEnabled: next })
+          // A real tap on the switch, so it carries the gesture the browser's
+          // permission prompt needs, on every surface but the native shell,
+          // which registers for push through its own native path.
+          if (next && !isReactNativeWebView()) {
             requestNotificationPermission()
           }
         }}
-        setPushMentions={setPushMentions}
-        setPushMessages={setPushMessages}
-        setPushShowMessagePreviews={setPushShowMessagePreviews}
-        setPushPublishedKnowledge={setPushPublishedKnowledge}
+        setPushMentions={switchTo('pushMentions')}
+        setPushMessages={switchTo('pushMessages')}
+        setPushShowMessagePreviews={switchTo('pushShowMessagePreviews')}
+        setPushPublishedKnowledge={switchTo('pushPublishedKnowledge')}
       />
 
       <SettingsGroup title={t('notifications.quietHours')}>
-        <SettingsRow description={quietHoursEnabled ? t('common.enabled') : t('common.disabled')} title={t('notifications.quietHours')}>
+        <SettingsRow
+          description={values.quietHoursEnabled ? t('common.enabled') : t('common.disabled')}
+          title={t('notifications.quietHours')}
+        >
           <Switch
-            checked={quietHoursEnabled}
-            disabled={updatePreferences.isPending}
+            checked={values.quietHoursEnabled}
             label={t('notifications.toggleQuietHours')}
-            onChange={setQuietHoursEnabled}
+            onChange={switchTo('quietHoursEnabled')}
           />
         </SettingsRow>
         <SettingsRow title={t('notifications.schedule')}>
@@ -238,35 +232,35 @@ export const NotificationPreferencesForm = ({
             {t('notifications.start')}
             <input
               className="admin-input"
-              disabled={!quietHoursEnabled || updatePreferences.isPending}
+              disabled={!values.quietHoursEnabled}
               id="notification-quiet-start"
-              onChange={(event) => setQuietStart(event.target.value)}
-              required={quietHoursEnabled}
+              onChange={(event) => change({ quietStart: event.target.value })}
+              required={values.quietHoursEnabled}
               type="time"
-              value={quietStart}
+              value={values.quietStart}
             />
           </FieldLabel>
           <FieldLabel className="grid gap-1" htmlFor="notification-quiet-end">
             {t('notifications.end')}
             <input
               className="admin-input"
-              disabled={!quietHoursEnabled || updatePreferences.isPending}
+              disabled={!values.quietHoursEnabled}
               id="notification-quiet-end"
-              onChange={(event) => setQuietEnd(event.target.value)}
-              required={quietHoursEnabled}
+              onChange={(event) => change({ quietEnd: event.target.value })}
+              required={values.quietHoursEnabled}
               type="time"
-              value={quietEnd}
+              value={values.quietEnd}
             />
           </FieldLabel>
           <FieldLabel className="grid gap-1" htmlFor="notification-quiet-timezone">
             {t('notifications.timezone')}
             <select
               className="admin-input"
-              disabled={!quietHoursEnabled || updatePreferences.isPending}
+              disabled={!values.quietHoursEnabled}
               id="notification-quiet-timezone"
-              onChange={(event) => setQuietTimezone(event.target.value)}
-              required={quietHoursEnabled}
-              value={quietTimezone}
+              onChange={(event) => change({ quietTimezone: event.target.value })}
+              required={values.quietHoursEnabled}
+              value={values.quietTimezone}
             >
               {timeZoneOptions.map((timeZone) => (
                 <option key={timeZone} value={timeZone}>
@@ -281,7 +275,10 @@ export const NotificationPreferencesForm = ({
 
       <BrowserNotificationsSection />
 
+      <p className="h-4 text-xs text-[color:var(--tx3)]" role="status">
+        {queue.saving ? t('common.saving') : ''}
+      </p>
       <FeedbackBanner feedback={preferenceFeedback} />
-    </form>
+    </div>
   )
 }

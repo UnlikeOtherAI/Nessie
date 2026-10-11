@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -51,8 +51,10 @@ const levelPreview = (
 
 /**
  * The editor once the setup has loaded. Like a scope's ladder it is saved as
- * one decision: the levels, the two numbers an estimate is stated in, whether
- * the picker offers only these, and the lock.
+ * one decision: the levels and the two numbers an estimate is stated in. Its
+ * two switches — whether the picker offers only these, and the lock — save as
+ * they are pressed: the saved setup with that switch moved, whatever else is
+ * mid-edit.
  */
 const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const { i18n, t } = useTranslation('agentSetup')
@@ -69,6 +71,20 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
   const update = (next: Partial<InstallationDraft>) => {
     setSuccess(null)
     setEdited({ ...draft, ...next })
+  }
+  // Once what is stored says what the draft says, there is no draft left.
+  useEffect(() => {
+    setEdited((current) => current && sameInstallationDraft(current, draftFromInstallation(settings)) ? null : current)
+  }, [settings])
+  const press = (next: Pick<InstallationDraft, 'enabled'> | Pick<InstallationDraft, 'locked'>) => {
+    update(next)
+    const write = { ...saved, ...next }
+    if (installationDraftProblem(write) !== null) return
+    setError(null)
+    save.mutate(installationDraftWrite(write), {
+      onError: (cause) => setError(formErrorMessage(cause, t('installation.saveFailed'))),
+      onSuccess: () => setSuccess(t('installation.saved')),
+    })
   }
 
   const onSave = () => {
@@ -147,16 +163,15 @@ const Editor = ({ settings }: { settings: InstallationModelTiersSettings }) => {
         <Switch
           checked={draft.enabled}
           label={t('installation.restrict')}
-          onChange={(enabled) => update({ enabled })}
+          onChange={(enabled) => press({ enabled })}
         />
       </div>
 
       <SwitchRow
         checked={draft.locked}
         description={t('installation.lockDetail')}
-        disabled={save.isPending}
         label={t('installation.lock')}
-        onChange={(locked) => update({ locked })}
+        onChange={(locked) => press({ locked })}
       />
 
       <div className="flex flex-wrap items-center gap-3">

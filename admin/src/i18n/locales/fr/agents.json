@@ -159,11 +159,12 @@
     "protectedAccessOwnerOnly": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier l’accès au navigateur cloud et aux autres outils protégés.",
     "personalAssistantAllTools": "L’assistant personnel dispose toujours de tous les outils intégrés, y compris ceux ajoutés plus tard : il n’y a donc rien à activer.",
     "personalAssistantAllToolsExceptTodos": "L’assistant personnel dispose toujours de tous les outils intégrés, y compris ceux ajoutés plus tard, sauf les listes de tâches : un agent tient une seule liste de tâches, et l’assistant personnel de chacun est le même agent.",
-    "protectedToolsLoading": "Les outils protégés sont encore en cours de chargement. Attendez le chargement du catalogue, puis réessayez.",
-    "missingRegistryEntry": "L’outil protégé {{tool}} est absent du registre.",
     "saveFailed": "Impossible d’enregistrer l’accès aux outils.",
     "saving": "Enregistrement…",
-    "saveChanges": "Enregistrer les modifications"
+    "assistantProposed_one": "L’assistant a basculé {{count}} outil. Appliquez-le pour l’enregistrer, ou annulez-le.",
+    "assistantProposed_other": "L’assistant a basculé {{count}} outils. Appliquez-les pour les enregistrer, ou annulez-les.",
+    "applyProposed": "Appliquer",
+    "discardProposed": "Annuler"
   },
   "subAgents": {
     "title": "Arborescence des sous-agents",
@@ -340,7 +341,10 @@
       "loadFailed": "Impossible de charger les outils.",
       "loading": "Chargement des outils…",
       "search": "Rechercher des outils…",
-      "noMatches": "Aucun outil ne correspond à « {{query}} »."
+      "noMatches": "Aucun outil ne correspond à « {{query}} ».",
+      "enableSection": "Activer tous les outils de la section {{section}}",
+      "disableSection": "Désactiver tous les outils de la section {{section}}",
+      "sectionState": "{{enabled}} outils sur {{total}} activés dans la section {{section}}"
     },
     "model": "Modèle",
     "noModelMatches": "Aucun modèle ne correspond à cette recherche",
@@ -843,9 +847,6 @@
   },
   "deepCrm": {
     "sectionDescription": "Fiches clients dans DeepCRM, au nom de la personne pour laquelle cet agent agit. Activez un groupe entier ou un seul outil ; chaque outil vient directement de DeepCRM.",
-    "enableGroup": "Activer tous les outils du groupe {{group}}",
-    "disableGroup": "Désactiver tous les outils du groupe {{group}}",
-    "groupState": "{{enabled}} outils sur {{total}} activés dans le groupe {{group}}",
     "groupOwnerOnly_one": "Seul un propriétaire ou administrateur peut activer l’outil qui demande l’autorisation d’un propriétaire ou administrateur.",
     "groupOwnerOnly_other": "Seul un propriétaire ou administrateur peut activer les {{count}} outils qui demandent l’autorisation d’un propriétaire ou administrateur.",
     "explicitCaption": "Désactivé jusqu’à ce qu’un propriétaire ou administrateur l’autorise.",

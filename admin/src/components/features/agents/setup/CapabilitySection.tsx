@@ -39,6 +39,13 @@ const LevelsDoorway = () => {
 }
 
 /**
+ * Whether the section is itself the model field: settled, with no level to
+ * offer. Its "More options" must not draw the field a second time beside it.
+ */
+export const capabilityIsModelField = (form: AgentConfigForm): boolean =>
+  !form.modelsLoading && form.modelLadderSettled && form.capabilityChoices.length === 0
+
+/**
  * The body of "How capable should it be?" in every state Simple setup can be
  * in: the level cards; and, where there is no card to offer — nobody has set
  * levels yet, or none of their models may be used here, which is said — the

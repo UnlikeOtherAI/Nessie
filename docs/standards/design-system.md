@@ -640,6 +640,19 @@ rules.
 - **A single on/off setting is a `Switch`.** A checkbox is for picking items
   out of a set — row selection, a multi-pick list, a checklist, a consent tick
   in a submitted form — never for one setting that is on or off.
+- **A switch saves when it is pressed.** Pressing a switch — or a checkbox
+  picking an existing thing's settings — is the change; there is no Save to
+  press after it. It sends only what it moved: its own field, or the saved
+  record with only that switch moved, so a half-typed field beside it never
+  rides along, and fields a person types keep their Save. Presses on one
+  record go one request at a time, merged while one is in flight
+  (`admin/src/hooks/usePatchQueue.ts`), because the routes merge into the
+  stored row by reading it first. A refused save draws the switch back to what
+  the server holds and says why beside it. A list of switches with a header
+  switch (the agent's Tools and apps, every section) moves the whole list in
+  one save. Three places keep a Save: a dialog, where the person may still
+  Cancel the lot; a form creating something that does not exist yet; and an
+  assistant's switching, which waits for the person to apply it.
 - **A group's home is the page its sidebar entry is named for**, and its other
   destinations are link rows under it. Each of those pages draws a Back to the
   home in its header on a wide layout (`AdminContentFrame.useHome`), because

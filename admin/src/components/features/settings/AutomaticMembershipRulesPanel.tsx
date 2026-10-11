@@ -195,7 +195,13 @@ export const AutomaticMembershipRulesPanel = ({
                           onReconcile: (id) => run(startRun, { id }),
                           onRevoke: setPendingRevoke,
                           onRotate: (id) => run(rotateChallenge, { id }),
-                          onSaveTeams: (id, teamIds) => run(setTeams, { id, teamIds }),
+                          onSaveTeams: (id, teamIds) => {
+                            setError(null)
+                            return setTeams.mutateAsync({ id, teamIds }).then(() => true, (cause: unknown) => {
+                              setError(formErrorMessage(cause, t('automaticMembership.actionFailed')))
+                              return false
+                            })
+                          },
                           onSetStatus: (id, status) => {
                             // Activation places people, so it is confirmed and
                             // names what it is about to do. Pausing is not: it
