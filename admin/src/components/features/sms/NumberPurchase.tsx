@@ -35,8 +35,9 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   })
   const { number, name, description, addressId, attempt } = recovery.draft
   const heldOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
-    && row.status === 'unacquired' && (!number || row.number === number)
-    && row.operation?.kind === 'acquire' && row.operation.state !== 'cancelled')?.operation?.id
+    && ['setup', 'unacquired'].includes(row.status) && (!number || row.number === number)
+    && row.operation?.kind === 'acquire'
+    && !['cancelled', 'succeeded'].includes(row.operation.state))?.operation?.id
   const paymentOperationId = operationId ?? heldOperation
   const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
     recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()

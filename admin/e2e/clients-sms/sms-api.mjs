@@ -231,7 +231,6 @@ export const createSmsApi = () => {
         state.numbers.push(number)
         purchases.set(body.idempotencyKey, number.id)
         if (requiresPayment) {
-          number.status = 'unacquired'
           number.operation = { id: randomUUID(), kind: 'acquire', state: 'awaiting_payment' }
           payments.set(number.operation.id, 'payment_required')
           return paymentResult(number)
