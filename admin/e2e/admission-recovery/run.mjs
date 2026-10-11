@@ -122,6 +122,22 @@ try {
     refreshRefusal = null
   }
   const currentBearer = () => page.evaluate(() => window.localStorage.getItem('nessie.admin.token'))
+  // A bearer a renewal minted is on probation until the API first admits it
+  // (request-admission.ts), so a case starts only once the current bearer has
+  // been admitted — otherwise its refusal is rightly final without a renewal.
+  const admitted = new Set()
+  page.on('response', (response) => {
+    const bearer = response.request().headers().authorization?.replace(/^Bearer /u, '')
+    if (bearer && response.ok() && new URL(response.url()).pathname.startsWith('/api/')) admitted.add(bearer)
+  })
+  const settled = async () => {
+    const bearer = await currentBearer()
+    const deadline = Date.now() + 60_000
+    while (!admitted.has(bearer)) {
+      if (Date.now() > deadline) throw new Error('the current bearer was never admitted')
+      await page.waitForTimeout(250)
+    }
+  }
   const shot = async (name) => {
     await mkdir(SHOTS, { recursive: true })
     await page.screenshot({ fullPage: true, path: resolve(SHOTS, `${name}.png`) })
@@ -155,6 +171,7 @@ try {
   check(await inShell(240_000), 'the member is in the app')
 
   console.log('1. UnlikeOtherAI refuses the bearer mid-session')
+  await settled()
   reset()
   let refused = await currentBearer()
   refuse = (bearer) => (bearer === refused ? 'UOA_ACCESS_REVOKED' : null)
@@ -165,6 +182,7 @@ try {
   await shot('01-renewed-mid-session')
 
   console.log('2. The refusal meets the startup session read')
+  await settled()
   reset()
   refused = await currentBearer()
   refuse = (bearer) => (bearer === refused ? 'UOA_ACCESS_REVOKED' : null)
@@ -174,6 +192,7 @@ try {
   check(traffic.refresh === 1, `exactly one renewal (saw ${traffic.refresh})`)
 
   console.log('3. UnlikeOtherAI refuses the renewal as well')
+  await settled()
   reset()
   refuse = () => 'UOA_ACCESS_REVOKED'
   refreshRefusal = { code: 'REFRESH_REAUTH_REQUIRED', message: 'Sign in again to renew this UnlikeOtherAI session.' }
@@ -189,6 +208,7 @@ try {
   check(await continueAsMember(), 'Continue as … opens the app once the sign-in is admitted')
 
   console.log('4. The renewed bearer is refused too')
+  await settled()
   reset()
   refuse = () => 'UOA_ACCESS_REVOKED'
   await visit('/projects')
@@ -201,6 +221,7 @@ try {
   check(await continueAsMember(), 'once UnlikeOtherAI admits them, Continue as … opens the app')
 
   console.log('5. The organisation membership is deactivated (real admission)')
+  await settled()
   reset()
   await setDeactivated(true)
   await visit('/projects')
@@ -220,6 +241,7 @@ try {
   check(await continueAsMember(), 'reactivated, Continue as … opens the app')
 
   console.log('6. UnlikeOtherAI no longer holds the membership')
+  await settled()
   reset()
   refuse = () => 'ORGANIZATION_MEMBERSHIP_REQUIRED'
   await visit('/channels')
