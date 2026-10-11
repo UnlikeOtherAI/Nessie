@@ -23,9 +23,15 @@ const grants = new Map()
 const slots = []
 const pageErrors = []
 const consoleErrors = []
-const setup = async authenticated => {
+const setup = async (authenticated, signedOutEarlier = false) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 844 },
     permissions: ['clipboard-read', 'clipboard-write'] })
+  // The fence an earlier sign-out on this device left, set on the first document only.
+  if (signedOutEarlier) await context.addInitScript(() => {
+    if (sessionStorage.getItem('fence-seeded')) return
+    sessionStorage.setItem('fence-seeded', '1')
+    localStorage.setItem('nessie.admin.ambient-refresh-blocked', '1')
+  })
   if (authenticated) await context.addInitScript(token => localStorage.setItem('nessie.admin.token', token), jwt('source-session'))
   let currentMe = authenticated ? me : null
   await context.route('**/api/**', async route => {
@@ -102,7 +108,8 @@ try {
   assert.deepEqual(Object.keys(grant).sort(), ['token','url'])
   assert.equal(grants.has(before.token),false)
   await dialog.getByRole('button', { name: 'Copy to clipboard', exact:true }).click()
-  assert.equal(await source.page.evaluate(() => navigator.clipboard.readText()),json)
+  // Windows hands the clipboard text back with CRLF line endings.
+  assert.equal((await source.page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n'),json)
   await source.page.screenshot({ path: `${shots}/admin-code.png`, fullPage: true })
   await dialog.getByRole('button', { name: 'Cancel', exact:true }).click()
   await source.page.getByRole('button', { name: 'Switch account', exact:true }).click()
@@ -112,7 +119,7 @@ try {
   await source.context.close()
   for (const raw of [json, Buffer.alloc(32, ++serial).toString('base64url')]) {
     if (!raw.startsWith('{')) grants.set(raw,true)
-    const recipient = await setup(false)
+    const recipient = await setup(false, true)
     await recipient.page.goto(`${origin}/e2e/debug-login/fixture.html`, { waitUntil: 'domcontentloaded' })
     await recipient.page.getByRole('button',{name:'One-off login code',exact:true}).click()
     dialog = recipient.page.getByRole('dialog')
@@ -125,6 +132,11 @@ try {
     assert.notEqual(stored.token,jwt('source-session'))
     assert.ok(slots.at(-1))
     assert.equal(JSON.parse(stored.mode).mode, 'renewable')
+    // The code is a sign-in, so it clears the fence: the next page load
+    // restores the session instead of waiting behind it.
+    assert.equal(await recipient.page.evaluate(() => localStorage.getItem('nessie.admin.ambient-refresh-blocked')), null)
+    await recipient.page.reload({ waitUntil: 'domcontentloaded' })
+    await recipient.page.getByRole('button', { name: 'Account menu', exact: true }).waitFor()
     await recipient.context.close()
   }
   assert.notEqual(slots[0], slots[1])
