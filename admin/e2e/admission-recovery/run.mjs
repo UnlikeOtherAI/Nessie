@@ -13,11 +13,14 @@
 //   2. The same refusal meets the startup /api/auth/me after a reload.
 //   3. UnlikeOtherAI refuses the renewal too; the sign-in screen says why.
 //   4. The renewed bearer is refused as well: one renewal, then the sign-in
-//      screen, nothing retrying behind it, and Continue as … brings them back.
+//      screen with nothing retrying behind it.
 //   5. Their organisation membership is deactivated — the real admission, with
 //      the write UOA's membership projection makes: no renewal, the screen says
-//      so, and once reactivated Continue as … brings them back.
+//      so, and once reactivated signing in again brings them back.
 //   6. UnlikeOtherAI no longer holds their membership: no renewal, said plainly.
+//
+// No refusal screen offers "Continue as" for the sign-in it just refused; each
+// way back is signing in again.
 //
 // UnlikeOtherAI is not reachable from a local stack, so its refusals are the
 // admission's exact 403 envelope, answered at the browser for the bearer
@@ -40,9 +43,9 @@ const SERVER_MESSAGES = {
   UOA_ACCESS_REVOKED: 'Sign in with UnlikeOtherAI to verify your current access.',
 }
 const NOTES = {
-  deactivated: 'Your access to this organisation has been deactivated.',
-  membership: 'UnlikeOtherAI no longer lists you as a member of this organisation.',
-  unverified: 'UnlikeOtherAI could not confirm your access to this team',
+  deactivated: 'Your access to this organisation has been turned off.',
+  membership: 'no longer has you as a member of this organisation',
+  unverified: 'couldn’t confirm your access to this team',
 }
 const SHELL = '[data-phone-navigation-viewport] [data-phone-navigation-layer="current"]'
 
@@ -134,7 +137,8 @@ try {
     const bearer = response.request().headers().authorization?.replace(/^Bearer /u, '')
     if (bearer && response.ok()) admitted.add(bearer)
     const body = path.startsWith('/api/auth/') && !response.ok() ? await response.text().catch(() => '') : ''
-    trace.push(`${response.status()} ${response.request().method()} ${path} ${bearer ? `…${bearer.slice(-6)}` : '-'} ${body}`)
+    const who = bearer ? `…${bearer.slice(-6)}` : '-'
+    trace.push(`${response.status()} ${response.request().method()} ${path} ${who} ${body}`)
     if (trace.length > 60) trace.shift()
   })
   const settled = async () => {
@@ -153,7 +157,7 @@ try {
     window.history.pushState({}, '', next)
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, path)
-  const signInNote = (text) => page.locator('.signin-note[role="status"]', { hasText: text })
+  const signInNote = (text) => page.locator('.signin-notice[role="status"]', { hasText: text })
   // A cold dev server compiles the whole shell on its first visit.
   const inShell = async (timeout = 60_000) => {
     await page.locator(SHELL).first().waitFor({ timeout })
@@ -165,17 +169,19 @@ try {
     await page.waitForTimeout(QUIET_MS)
     return traffic.bearer === before
   }
-  const continueAsMember = async () => {
-    await page.getByRole('button', { name: `Continue as ${member.email}` }).click()
-    return inShell()
+  const signIn = async (timeout) => {
+    await page.getByLabel('Email', { exact: true }).fill(member.email)
+    await page.getByLabel('Password', { exact: true }).fill(member.password)
+    await page.getByRole('button', { exact: true, name: 'Sign in' }).click()
+    return inShell(timeout)
   }
+  /** Checked after staysQuiet, once the chooser has had its list. */
+  const refusedSignInNotOffered = async () =>
+    (await page.getByRole('button', { name: `Continue as ${member.email}` }).count()) === 0
 
   console.log('Sign in through the sign-in screen')
   await page.goto(`${ADMIN_URL}/login`, { waitUntil: 'domcontentloaded' })
-  await page.getByLabel('Email', { exact: true }).fill(member.email)
-  await page.getByLabel('Password', { exact: true }).fill(member.password)
-  await page.getByRole('button', { exact: true, name: 'Sign in' }).click()
-  check(await inShell(240_000), 'the member is in the app')
+  check(await signIn(240_000), 'the member is in the app')
 
   console.log('1. UnlikeOtherAI refuses the bearer mid-session')
   await settled()
@@ -208,11 +214,10 @@ try {
   check(page.url().includes('/login'), 'the sign-in screen replaces the app')
   check(traffic.refresh === 1, `one renewal was tried (saw ${traffic.refresh})`)
   check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  check(await refusedSignInNotOffered(), 'the refused sign-in is not offered as Continue as …')
   await shot('03-renewal-refused')
-  // The real server would have ended that sign-in; this one only refused it,
-  // so the sign-in it kept is the way back once it is admitted again.
   reset()
-  check(await continueAsMember(), 'Continue as … opens the app once the sign-in is admitted')
+  check(await signIn(), 'signing in again opens the app')
 
   console.log('4. The renewed bearer is refused too')
   await settled()
@@ -223,9 +228,10 @@ try {
   check(traffic.refresh === 1, `one renewal, never a loop (saw ${traffic.refresh})`)
   check(await staysQuiet(), 'nothing retries behind the sign-in screen')
   check(traffic.refresh === 1, 'and no renewal after it')
+  check(await refusedSignInNotOffered(), 'the refused sign-in is not offered as Continue as …')
   await shot('04-renewed-bearer-refused')
   reset()
-  check(await continueAsMember(), 'once UnlikeOtherAI admits them, Continue as … opens the app')
+  check(await signIn(), 'once UnlikeOtherAI admits them, signing in again opens the app')
 
   console.log('5. The organisation membership is deactivated (real admission)')
   await settled()
@@ -235,6 +241,7 @@ try {
   await signInNote(NOTES.deactivated).waitFor()
   check(traffic.refresh === 0, `no renewal is spent on a membership refusal (saw ${traffic.refresh})`)
   check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  check(await refusedSignInNotOffered(), 'the refused sign-in is not offered as Continue as …')
   await shot('05-deactivated')
   await page.setViewportSize({ height: 844, width: 390 })
   check(
@@ -245,7 +252,7 @@ try {
   await page.setViewportSize({ height: 800, width: 1280 })
   await setDeactivated(false)
   reset()
-  check(await continueAsMember(), 'reactivated, Continue as … opens the app')
+  check(await signIn(), 'reactivated, signing in again opens the app')
 
   console.log('6. UnlikeOtherAI no longer holds the membership')
   await settled()
@@ -255,6 +262,7 @@ try {
   await signInNote(NOTES.membership).waitFor()
   check(traffic.refresh === 0, `no renewal is spent on a membership refusal (saw ${traffic.refresh})`)
   check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  check(await refusedSignInNotOffered(), 'the refused sign-in is not offered as Continue as …')
   await shot('06-membership-ended')
 
   check(pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`)

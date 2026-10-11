@@ -14,9 +14,9 @@ session coordinator.
 
 | Code | What refused | Client answer |
 | --- | --- | --- |
-| `UOA_ACCESS_REVOKED` | UnlikeOtherAI's live `/org/me` check of the bearer's UOA identity | One renewal, which re-binds the session with UnlikeOtherAI; if it is refused, or the renewed bearer is refused too, the session ends with "sign in with UnlikeOtherAI" |
-| `ACCOUNT_DEACTIVATED` | The person's membership of the organisation is deactivated | No renewal; the session ends with "ask an owner or admin to reactivate you, or sign in with another account" |
-| `ORGANIZATION_MEMBERSHIP_REQUIRED` | A UOA-bound organisation holds no membership for the person | No renewal; the session ends with "no longer a member — sign in again to open one you belong to, or use another account" |
+| `UOA_ACCESS_REVOKED` | UnlikeOtherAI's live `/org/me` check of the bearer's UOA identity | One renewal, which re-binds the session with UnlikeOtherAI; if it is refused, or the renewed bearer is refused too, the session ends with "UnlikeOtherAI, the service you sign in with, couldn't confirm your access — sign in again" |
+| `ACCOUNT_DEACTIVATED` | The person's membership of the organisation is deactivated | No renewal; the session ends with "your access has been turned off — ask an owner or admin, or sign in with a different account" |
+| `ORGANIZATION_MEMBERSHIP_REQUIRED` | A UOA-bound organisation holds no membership for the person | No renewal; the session ends with "no longer a member — ask an owner or admin, or sign in again to open another organisation" |
 
 - **One rule, in client-core.** `createAdmissionRecovery`
   (`packages/client-core/src/request-admission.ts`) decides; the admin's
@@ -41,10 +41,13 @@ session coordinator.
   otherwise reuse the old client.
 - **Ending is local, never a revocation.** A refusal that stands clears the
   tab's session (the account slot is kept) and sets `signedOutReason`; the
-  sign-in screen states it above its Sign in button and the
-  "Signed in on this device" chooser. The kept sign-in is the doorway back:
-  pressing "Continue as …" renews it and is admitted again once access
-  returns. A renewal the server itself refuses (`REFRESH_REAUTH_REQUIRED`)
+  sign-in screen states it in a notice (`.signin-notice`) above its Sign in
+  button. The refused sign-in is left out of "Signed in on this device" —
+  continuing as it would only bring the person back — and Sign in opens the
+  provider's account chooser (the add-account flow), so "sign in with a
+  different account" is a choice the screen really offers; signing in again as
+  the same person retires the refused sign-in. A reload re-checks the kept
+  sign-in once. A renewal the server itself refuses (`REFRESH_REAUTH_REQUIRED`)
   has already revoked that sign-in server-side.
 - **An outage is not a refusal.** `UOA_AUTHORIZATION_UNAVAILABLE` (`503`) and
   a renewal that fails transiently leave the session untouched; restoration
@@ -62,4 +65,5 @@ session coordinator.
   real API; UnlikeOtherAI's refusals are the admission's exact envelope
   answered at the browser, and deactivation is the real admission. Each case
   checks the renewal count, the reason on the sign-in screen, that no bearer
-  request follows it for five seconds, and the way back in.
+  request follows it for five seconds, that the refused sign-in is not offered
+  as "Continue as …", and the way back in.
