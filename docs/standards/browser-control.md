@@ -85,6 +85,11 @@ at the shared tool-admission boundary. These
 checks prove the translation and Nessie fences; they do not establish a live
 Browserbase account, a real paired machine or live-model task completion.
 
+Executor MCP SDK compatibility is verified separately through
+`DATABASE_URL=… pnpm exec turbo run test:mcp --filter=@nessie/executor
+--concurrency=1`. This exercises the published SDK's schema peer resolution,
+server discovery, command dispatch and image presentation with fixture servers.
+
 
 ## Catalogue measurement
 
