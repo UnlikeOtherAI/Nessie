@@ -289,7 +289,18 @@
   "continueSetup": "Pokračovat v nastavení",
   "setUpMessaging": "Nastavit zprávy",
   "registrationUnverified": "Registrace pro zasílání zpráv není ověřena. Odesílání se zpřístupní po úspěšných kontrolách.",
-  "providerNotConfigured": "Nastavení telefonních čísel zatím není připojeno. Správce musí nastavit poskytovatele SMS.",
+  "notConfigured": {
+    "title": "Odesílání SMS zatím na tomto serveru Nessie není nastavené",
+    "body": "Telefonní čísla, žádosti o čísla i SMS kanály v Klientech potřebují připojení tohoto serveru k Twilio, poskytovateli SMS. Přidá ho ten, kdo váš server Nessie spravuje; do té doby tu není co nastavovat.",
+    "settingsLead": "Nastaví těchto pět hodnot pro API i worker a obě služby restartuje:",
+    "settingsLabel": "Nastavení serveru pro SMS",
+    "guide": "Postup krok za krokem: „Clients SMS runtime“ v {{path}}.",
+    "team": "Odesílání SMS zatím na tomto serveru Nessie není nastavené, takže tomuto týmu nelze přidělit žádné telefonní číslo. Nastavení může dokončit správce serveru Nessie."
+  },
+  "channel": {
+    "notConfigured": "Odesílání SMS zatím na tomto serveru Nessie není nastavené.",
+    "adminOnly": "Telefonní čísla přidává vlastník nebo správce organizace v sekci Správa › Telefonní čísla."
+  },
   "quoteDirection": {
     "outbound": "Odchozí",
     "inbound": "Příchozí"

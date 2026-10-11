@@ -14,6 +14,7 @@ import { useSmsAction, useSmsDirectory, useSmsAgentCandidates } from '../../../f
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
 import { TeamNumberPrepaid } from './TeamNumberPrepaid'
+import { SmsAvailability } from './SmsAvailability'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -39,7 +40,8 @@ export const TeamNumbersPanel = ({ teamId, host }: { teamId: string; host: Setti
   const { t } = useTranslation('sms')
   const { me } = useAuthSession()
   return <SettingsPanel title={t('phoneNumbers')} host={host}>
-    {me?.context.teamId === teamId ? <TeamNumberList teamId={teamId} /> : <p>{t('selectTeamFirst')}</p>}
+    {me?.context.teamId === teamId ? <SmsAvailability audience="team">{() => <TeamNumberList teamId={teamId} />}
+    </SmsAvailability> : <p>{t('selectTeamFirst')}</p>}
   </SettingsPanel>
 }
 

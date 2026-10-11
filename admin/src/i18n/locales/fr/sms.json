@@ -289,7 +289,18 @@
   "continueSetup": "Continuer la configuration",
   "setUpMessaging": "Configurer la messagerie",
   "registrationUnverified": "L’enregistrement de messagerie n’a pas été vérifié. L’envoi reste indisponible jusqu’à la réussite des vérifications.",
-  "providerNotConfigured": "La configuration des numéros n’est pas encore connectée. Un administrateur doit configurer le fournisseur SMS.",
+  "notConfigured": {
+    "title": "Les SMS ne sont pas encore configurés sur ce serveur Nessie",
+    "body": "Les numéros de téléphone, les demandes de numéro et les canaux SMS dans Clients ont tous besoin de la connexion de ce serveur à Twilio, le fournisseur SMS. La personne qui gère votre serveur Nessie l’ajoute ; d’ici là, il n’y a rien à configurer ici.",
+    "settingsLead": "Elle définit ces cinq paramètres pour l’API et le worker, puis redémarre les deux :",
+    "settingsLabel": "Paramètres du serveur pour les SMS",
+    "guide": "Pas à pas : « Clients SMS runtime » dans {{path}}.",
+    "team": "Les SMS ne sont pas encore configurés sur ce serveur Nessie : aucun numéro de téléphone ne peut donc être attribué à cette équipe. La personne qui gère votre serveur Nessie peut terminer la configuration."
+  },
+  "channel": {
+    "notConfigured": "Les SMS ne sont pas encore configurés sur ce serveur Nessie.",
+    "adminOnly": "Un propriétaire ou un administrateur de l’organisation ajoute les numéros dans Admin › Numéros de téléphone."
+  },
   "quoteDirection": {
     "outbound": "Sortant",
     "inbound": "Entrant"

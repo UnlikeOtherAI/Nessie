@@ -289,7 +289,18 @@
   "continueSetup": "Einrichtung fortsetzen",
   "setUpMessaging": "Nachrichten einrichten",
   "registrationUnverified": "Die Nachrichtenregistrierung ist noch nicht verifiziert. Der Versand bleibt bis zum Abschluss der Prüfungen gesperrt.",
-  "providerNotConfigured": "Die Rufnummerneinrichtung ist noch nicht verbunden. Ein Administrator muss den SMS-Anbieter konfigurieren.",
+  "notConfigured": {
+    "title": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet",
+    "body": "Telefonnummern, Nummernanträge und SMS-Kanäle in Kunden brauchen die Verbindung dieses Servers zu Twilio, dem SMS-Anbieter. Die Person, die Ihren Nessie-Server betreibt, richtet sie ein; bis dahin gibt es hier nichts einzurichten.",
+    "settingsLead": "Dazu setzt sie diese fünf Einstellungen für die API und den Worker und startet beide neu:",
+    "settingsLabel": "Servereinstellungen für SMS",
+    "guide": "Schritt für Schritt: „Clients SMS runtime“ in {{path}}.",
+    "team": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet, daher kann diesem Team keine Telefonnummer zugewiesen werden. Die Person, die Ihren Nessie-Server betreibt, kann die Einrichtung abschließen."
+  },
+  "channel": {
+    "notConfigured": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet.",
+    "adminOnly": "Telefonnummern fügt ein Eigentümer oder Administrator der Organisation unter Admin › Telefonnummern hinzu."
+  },
   "quoteDirection": {
     "outbound": "Ausgehend",
     "inbound": "Eingehend"
