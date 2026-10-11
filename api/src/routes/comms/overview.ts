@@ -30,6 +30,16 @@ import type { RouteDeps } from '../types.js'
 import { deepCrmConnectionFor } from './customer-read.js'
 
 /**
+ * The one lifecycle reader an API instance shares: the Dashboard, the Clients
+ * menu and the Inbox rows read stages through it, so they share its cache.
+ */
+export const commsLifecycleReaderFor = (deps: RouteDeps): CommsLifecycleReader => createCommsLifecycleReader({
+  prisma: deps.prisma,
+  secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+  deepCrm: deepCrmConnectionFor(deps),
+})
+
+/**
  * The Clients menu counts and the Dashboard's four reads
  * (docs/plans/2026-09-28-comms/dashboard.md §5). Scope is always the caller's
  * entitlement — the teams and accounts they may read — never the session's
@@ -38,11 +48,7 @@ import { deepCrmConnectionFor } from './customer-read.js'
 export const registerCommsOverviewRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  lifecycle: CommsLifecycleReader = createCommsLifecycleReader({
-    prisma: deps.prisma,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm: deepCrmConnectionFor(deps),
-  }),
+  lifecycle: CommsLifecycleReader = commsLifecycleReaderFor(deps),
 ): void => {
   const { prisma } = deps
   // Queue rows name a contact as the Inbox does (contact-identities/surfaces.md §7).

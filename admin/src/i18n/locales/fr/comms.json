@@ -209,7 +209,12 @@
     "noChannels": "Aucun canal n’est encore connecté. Dès qu’il y en aura un, les messages des clients arriveront ici.",
     "noChannelsAction": "Ajouter un canal",
     "noChannelsAskAdmin": "Demandez à un administrateur d’en ajouter un.",
-    "nothingWaiting": "Rien n’attend. Les nouveaux messages de vos canaux apparaîtront ici."
+    "nothingWaiting": "Rien n’attend. Les nouveaux messages de vos canaux apparaîtront ici.",
+    "unread_one": "{{count}} message non lu",
+    "unread_other": "{{count}} messages non lus",
+    "unread": "{{count}} messages non lus",
+    "stageTitle": "Étape du cycle de vie : {{stage}}",
+    "stageError": "L’étape n’a pas pu être lue dans vos fiches clients. Retirez le filtre d’étape ou réessayez dans une minute."
   },
   "reader": {
     "title": "Conversation",
@@ -312,7 +317,9 @@
     "accountUnknown": "Un compte",
     "search": "Recherche : {{query}}",
     "contact": "Contact : {{name}}",
-    "contactUnknown": "Un contact"
+    "contactUnknown": "Un contact",
+    "stage": "Étape : {{name}}",
+    "stageUnknown": "Une étape"
   },
   "dashboard": {
     "title": "Tableau de bord",

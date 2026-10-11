@@ -209,7 +209,12 @@
     "noChannels": "No channels are connected yet. Customer messages arrive here once one is.",
     "noChannelsAction": "Add channel",
     "noChannelsAskAdmin": "Ask an administrator to add one.",
-    "nothingWaiting": "Nothing is waiting. New messages on your channels show up here."
+    "nothingWaiting": "Nothing is waiting. New messages on your channels show up here.",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "unread": "{{count}} unread messages",
+    "stageTitle": "Lifecycle stage: {{stage}}",
+    "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute."
   },
   "reader": {
     "title": "Conversation",
@@ -312,7 +317,9 @@
     "accountUnknown": "One account",
     "search": "Search: {{query}}",
     "contact": "Contact: {{name}}",
-    "contactUnknown": "One contact"
+    "contactUnknown": "One contact",
+    "stage": "Stage: {{name}}",
+    "stageUnknown": "One stage"
   },
   "dashboard": {
     "title": "Dashboard",

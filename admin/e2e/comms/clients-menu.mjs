@@ -45,9 +45,14 @@ try {
           'A standalone destination is styled as a section heading')
       }
       const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
-      const lead = menu.locator('a[href*="stage=lead"]')
+      const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       await lead.waitFor()
-      assert(await lead.locator('[data-stage="lead"]').count() === 1, 'Lifecycle stage has no coloured icon')
+      assert(await lead.locator('[data-stage-tone="info"]').count() === 1, 'Lifecycle stage has no coloured icon')
+      // The Inbox lists the same stages as queues, under its accounts (inbox.md §2).
+      const inboxLead = menu.locator('a[href="/comms/inbox?view=all&stage=lead"]')
+      await inboxLead.waitFor()
+      assert(await inboxLead.locator('[data-stage-tone="info"]').count() === 1,
+        'An Inbox stage queue is not drawn in its stage tone')
       const indentation = await lifecycle.evaluate((fold) => {
         const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
         const guide = fold.parentElement.querySelector('.sidebar-menu-children')
@@ -70,7 +75,8 @@ try {
         'Lifecycle stages are not indented under their category')
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
-      assert(new Set(colours).size === 2, 'Lead and Customer icons have the same colour')
+      assert(colours.length === 4 && new Set(colours).size === 2,
+        `Lead and Customer are not one colour each in both lists: ${JSON.stringify(colours)}`)
       // At zero there is no Merge suggestions row: the menu lists news, not furniture
       // (dashboard.md §3 As built, 2026-10-10). Locations hangs under Businesses, its own section.
       assert(await menu.getByRole('link', { name: /Merge suggestions/ }).count() === 0,

@@ -209,7 +209,12 @@
     "noChannels": "Noch ist kein Kanal verbunden. Sobald einer verbunden ist, kommen Kundennachrichten hier an.",
     "noChannelsAction": "Kanal hinzufügen",
     "noChannelsAskAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen hinzuzufügen.",
-    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier."
+    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier.",
+    "unread_one": "{{count}} ungelesene Nachricht",
+    "unread_other": "{{count}} ungelesene Nachrichten",
+    "unread": "{{count}} ungelesene Nachrichten",
+    "stageTitle": "Lebenszyklusphase: {{stage}}",
+    "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut."
   },
   "reader": {
     "title": "Konversation",
@@ -312,7 +317,9 @@
     "accountUnknown": "Ein Konto",
     "search": "Suche: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Ein Kontakt"
+    "contactUnknown": "Ein Kontakt",
+    "stage": "Phase: {{name}}",
+    "stageUnknown": "Eine Phase"
   },
   "dashboard": {
     "title": "Übersicht",

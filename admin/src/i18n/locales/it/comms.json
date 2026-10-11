@@ -209,7 +209,12 @@
     "noChannels": "Nessun canale è ancora collegato. Appena ce ne sarà uno, i messaggi dei clienti arriveranno qui.",
     "noChannelsAction": "Aggiungi canale",
     "noChannelsAskAdmin": "Chiedi a un amministratore di aggiungerne uno.",
-    "nothingWaiting": "Niente in attesa. I nuovi messaggi sui tuoi canali compariranno qui."
+    "nothingWaiting": "Niente in attesa. I nuovi messaggi sui tuoi canali compariranno qui.",
+    "unread_one": "{{count}} messaggio non letto",
+    "unread_other": "{{count}} messaggi non letti",
+    "unread": "{{count}} messaggi non letti",
+    "stageTitle": "Fase del ciclo di vita: {{stage}}",
+    "stageError": "Non è stato possibile leggere la fase dai record dei clienti. Rimuovi il filtro della fase o riprova tra un minuto."
   },
   "reader": {
     "title": "Conversazione",
@@ -312,7 +317,9 @@
     "accountUnknown": "Un account",
     "search": "Ricerca: {{query}}",
     "contact": "Contatto: {{name}}",
-    "contactUnknown": "Un contatto"
+    "contactUnknown": "Un contatto",
+    "stage": "Fase: {{name}}",
+    "stageUnknown": "Una fase"
   },
   "dashboard": {
     "title": "Panoramica",
