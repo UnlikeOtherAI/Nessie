@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core'
 import { createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
+import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { createCommsPage as createPage } from './page.mjs'
@@ -484,6 +485,7 @@ const run = async () => {
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkPresence({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })

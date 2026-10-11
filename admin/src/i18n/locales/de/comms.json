@@ -254,6 +254,7 @@
     "replyFirst": "Antworten Sie zuerst dem Kunden oder markieren Sie seine Nachricht als „keine Antwort nötig“.",
     "stateMenu": "Status ändern",
     "waitingFor": "wartet seit {{wait}}",
+    "lastActive": "Zuletzt aktiv {{time}}",
     "more": "Weitere Aktionen",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert",
@@ -360,6 +361,8 @@
         "away": "Abwesend",
         "offline": "Offline"
       },
+      "since": "Seit {{time}}",
+      "stateSince": "{{state}} seit {{time}}",
       "open_one": "{{count}} offene Konversation",
       "open_other": "{{count}} offene Konversationen",
       "none": "Keine offenen Konversationen",
