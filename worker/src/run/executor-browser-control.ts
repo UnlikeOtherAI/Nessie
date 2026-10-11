@@ -18,7 +18,9 @@ import type { ExecutorToolset } from './executor-toolset.js'
 
 export const EXECUTOR_BROWSER_CONTROL_TOOL_NAME = 'executor_browser_control'
 const Observation = z.object({
-  accessibilityTree: z.array(z.object({ nodeId: z.number().int(), role: z.string(), name: z.string() })).max(200),
+  snapshotVersion: z.literal(1).optional(),
+  accessibilityTree: z.array(z.object({ nodeId: z.number().int(), role: z.string(), name: z.string(),
+    snapshotExcluded: z.boolean().optional(), snapshotName: z.string().optional() })).max(200),
   targets: z.array(z.object({ url: z.string(), title: z.string() })).max(12),
 })
 
@@ -43,6 +45,7 @@ export const createExecutorBrowserControl = (input: {
     description: BROWSER_CONTROL_DESCRIPTION + ' This isolated executor exposes one implicit page, '
       + 'identified by its session handle. tabs.new requires an approved HTTPS URL and opens it once '
       + 'per run. Multi-tab selection, locators, scripts and horizontal scrolling are unavailable. '
+      + 'Value-free tab.snapshot requires a rebuilt guest bundle with snapshotVersion 1; older guests return GUEST_UPGRADE_REQUIRED. '
       + 'Call executor_sandbox_stop to close the session.',
     inputSchema: browserControlInputSchema({ methods, compact: true }),
   }
@@ -100,7 +103,8 @@ export const createExecutorBrowserControl = (input: {
         const page = parsed.data.targets[0]
         if (!page) throw new BrowserControlError('TAB_NOT_FOUND', 'The executor browser has no page.')
         if (current.method === 'tabs.list') return [{ id: tabId, url: page.url, title: page.title }]
-        return refs.snapshot(tabId, { ...page, nodes: parsed.data.accessibilityTree, truncated: false }, current.params)
+        return refs.snapshot(tabId, { ...page, snapshotVersion: parsed.data.snapshotVersion,
+          nodes: parsed.data.accessibilityTree, truncated: false }, current.params)
       }
       const nodeId = current.method === 'tab.click' || current.method === 'tab.type'
         ? refs.nodeId(tabId, current.params.ref) : undefined

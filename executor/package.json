@@ -7,6 +7,7 @@
     "nessie-executor": "./dist/index.js"
   },
   "scripts": {
+    "test:browser-control": "node --test --test-concurrency=1 --import tsx test/browser-snapshot-payload.test.ts test/guest-vm-control.test.ts test/browser-session-manager.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "prepare:chrome-cookie-import": "node scripts/prepare-chrome-cookie-import.mjs",

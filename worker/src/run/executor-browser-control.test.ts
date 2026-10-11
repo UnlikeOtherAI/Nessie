@@ -20,7 +20,7 @@ test('common executor operations call one signed command with the original provi
   const controller = create(async (...args) => {
     calls.push(args)
     const document = args[0] === 'executor_browser_observe' ? {
-      success: true, accessibilityTree: [{ nodeId: 7, role: 'textbox', name: 'Comment', value: 'secret' }],
+      success: true, snapshotVersion: 1, accessibilityTree: [{ nodeId: 7, role: 'textbox', name: 'Comment', value: 'secret' }],
       targets: [{ url: 'https://example.test', title: 'Page' }],
     } : { success: true, status: 'acted' }
     return { inputSummary: '', output: JSON.stringify(document), success: true, toolCallRecordId: 'durable-row' }
@@ -90,4 +90,21 @@ test('common screenshots issue one signed observe and reject unsupported screens
   const refused = await controller.execute(request('tab.screenshot', { format: 'png' }, tab), 'unsupported')
   assert.equal(refused.success, false)
   assert.equal(calls.length, 1)
+})
+
+test('older guest snapshots refuse with an upgrade code while tab metadata remains usable', async () => {
+  let calls = 0
+  const controller = create(async () => {
+    calls++
+    return { inputSummary: '', success: true, output: JSON.stringify({ success: true,
+      accessibilityTree: [{ nodeId: 7, role: 'StaticText', name: 'existing-editable-private-text' }],
+      targets: [{ url: 'https://example.test', title: 'Page' }],
+    }) }
+  })
+  const tabs = await controller.execute(request('tabs.list'), 'list')
+  assert.equal(outputOf(tabs.output).ok, true)
+  const snapshot = await controller.execute(request('tab.snapshot', {}, tabId), 'snapshot')
+  assert.equal(outputOf(snapshot.output).error?.code, 'GUEST_UPGRADE_REQUIRED')
+  assert.ok(!snapshot.output.includes('existing-editable-private-text'))
+  assert.equal(calls, 2)
 })

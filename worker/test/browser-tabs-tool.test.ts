@@ -310,6 +310,7 @@ test('product extensions resolve common refs only on the owned selected tab and 
   const browser = fakeCdp(['tab-a', 'tab-b', 'foreign-tab'])
   await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
   const snapshot = refsFor(browser.cdp).snapshot('tab_aaaaaaaa', {
+    snapshotVersion: 1,
     url: 'https://example.test', title: '', nodes: [{ nodeId: 7, role: 'textbox', name: 'Password' }],
   }, {})
   const ref = snapshot.elements![0]!.ref

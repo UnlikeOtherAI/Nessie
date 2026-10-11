@@ -59,13 +59,20 @@ export class ObservedBrowserReferences {
   snapshot(
     tabId: string,
     observation: {
-      url: string; title: string; nodes: Array<{ nodeId: number; role: string; name: string }>; truncated?: boolean
+      snapshotVersion?: number; url: string; title: string
+      nodes: Array<{ nodeId: number; role: string; name: string; snapshotExcluded?: boolean; snapshotName?: string }>
+      truncated?: boolean
     },
     limits: { maxElements?: number; maxChars?: number },
   ): BrowserSnapshot {
+    if (observation.snapshotVersion !== 1) {
+      this.invalidate(tabId)
+      throw new BrowserControlError('GUEST_UPGRADE_REQUIRED', 'This guest cannot provide a value-free snapshot. Rebuild and update the guest bundle, reconfigure it, then reconnect the executor.')
+    }
+    const nodes = observation.nodes.filter((node) => !node.snapshotExcluded)
     const prefix = randomBytes(8).toString('hex')
-    const source = observation.nodes.map((node, index) => ({
-      ref: `${prefix}_${index + 1}`, role: node.role, name: node.name,
+    const source = nodes.map((node, index) => ({
+      ref: `${prefix}_${index + 1}`, role: node.role, name: node.snapshotName ?? node.name,
     }))
     // Keep the response below the model's JSON result cap, including both text and elements.
     const snapshot = browserSnapshot({ ...observation, elements: source }, {
@@ -73,7 +80,7 @@ export class ObservedBrowserReferences {
     })
     this.tabs.set(tabId, { expiresAt: Date.now() + 5 * 60_000,
       nodes: new Map((snapshot.elements ?? []).map((element, index) =>
-        [element.ref, observation.nodes[index]!.nodeId])),
+        [element.ref, nodes[index]!.nodeId])),
     })
     return snapshot
   }
