@@ -49,8 +49,14 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
 
   const grants = () => ({
     agents: [
-      { agentId: ids.agentA, name: 'Support Bot', role: 'Answers customer email', visibility: 'team', allowed: allowed.get(ids.agentA), tools: 'on' },
-      { agentId: ids.agentB, name: 'Sales Bot', role: null, visibility: 'team', allowed: allowed.get(ids.agentB), tools: 'off' },
+      {
+        agentId: ids.agentA, allowed: allowed.get(ids.agentA), name: 'Support Bot',
+        role: 'Answers customer email', tools: 'on', visibility: 'team',
+      },
+      {
+        agentId: ids.agentB, allowed: allowed.get(ids.agentB), name: 'Sales Bot',
+        role: null, tools: 'off', visibility: 'team',
+      },
     ],
     canManage: true,
     manageReason: null,

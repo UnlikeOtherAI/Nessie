@@ -27,8 +27,8 @@ export const AddEmailAddressPage = () => {
       <EmailAddressWizard
         onCancel={toList}
         onFinished={({ clientsChannelId }) => {
-          if (clientsChannelId) void navigate(`/comms/accounts/${encodeURIComponent(clientsChannelId)}`, { replace: true })
-          else toList()
+          if (!clientsChannelId) toList()
+          else void navigate(`/comms/accounts/${encodeURIComponent(clientsChannelId)}`, { replace: true })
         }}
         teamId={teamId}
       />

@@ -69,7 +69,11 @@ export const EmailAddressesPage = () => {
         {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
           : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>
           : (
-            <QueryState errorLabel={t('emailAddresses.loadError')} loadingLabel={t('emailAddresses.loading')} query={accounts}>
+            <QueryState
+              errorLabel={t('emailAddresses.loadError')}
+              loadingLabel={t('emailAddresses.loading')}
+              query={accounts}
+            >
               {() => (
                 <AccountsList
                   accounts={addresses}

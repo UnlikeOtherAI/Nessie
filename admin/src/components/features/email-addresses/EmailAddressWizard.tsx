@@ -96,7 +96,12 @@ export const EmailAddressWizard = ({ onCancel, onFinished, teamId }: {
       dismissDisabled={enroll.isPending}
       footer={(
         <FormActions>
-          <button className="admin-button admin-button-secondary" disabled={enroll.isPending} onClick={finish} type="button">
+          <button
+            className="admin-button admin-button-secondary"
+            disabled={enroll.isPending}
+            onClick={finish}
+            type="button"
+          >
             {t('emailAddresses.wizard.notNow')}
           </button>
           <button
