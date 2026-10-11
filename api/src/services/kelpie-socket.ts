@@ -49,7 +49,7 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
     if (++queued > 32) { close(1008); return }
     chain = chain.then(async () => { if (!closed) await action() }).catch(() => close(1008)).finally(() => { queued-- })
   }
-  socket.on('message', (raw, binary) => {
+  socket.on('message', (raw: Buffer | ArrayBuffer | Buffer[], binary: boolean) => {
     const bytes = Array.isArray(raw) ? Buffer.concat(raw) : Buffer.from(raw as Buffer)
     if (binary || bytes.byteLength > KELPIE_MAX_FRAME_BYTES) { close(1009); return }
     enqueue(async () => {
