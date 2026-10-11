@@ -292,6 +292,15 @@ so it checks before repeating the call.
 
 ## Timing: the command outlives everything that can happen to it
 
+Local-program discovery supports `tool_catalog` `search` with
+`capabilityId: "local-computers"`, the reviewed `server`, and optional literal
+tool keywords. The same authorized catalog read returns a compact operation
+index in that call, so a large program need not be paged as full descriptions
+before selecting tools. Opening a server returns the compact index too;
+opening its discovered group still reads the full guides. Loading several
+exact IDs together keeps the existing 24 KB / 6k-token active-schema budget.
+No catalog or selection is shared across runs; restored sources are rechecked.
+
 The daemon bounds a session start at `EXECUTOR_MCP_START_TIMEOUT_MS` (10 s) and
 one tool call at `EXECUTOR_MCP_CALL_TIMEOUT_MS` (60 s). Reading a server's
 catalog walks the server's own `tools/list` pages under that one deadline,
@@ -336,6 +345,12 @@ still finish the call. A listing is a catalog walk of up to sixteen `mcp.tools`
 pages, one command each, so local-program inspection is timed as sixteen commands
 rather than one: a second page queued behind another run's call on the same
 machine used to outlast one command's backstop and abort the run.
+
+The root active-time reservation resolves a discovered operation to
+`executor_mcp_call`, and a program catalog read to `executor_mcp_tools`, before
+choosing that timeout. Reserving the generic 60 seconds for an opaque program
+name used to abort a legitimate command before its receipt could settle.
+The shared root's remaining allowance and all transport deadlines still apply.
 
 Executor calls in one model batch are dispatched one after another, since the
 machine runs one command at a time and each command's TTL starts when the

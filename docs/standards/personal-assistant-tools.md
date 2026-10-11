@@ -515,7 +515,7 @@ the scrub, the withheld password values, the download refusal — is in
 Every inference boundary carries the same execution-scoped `tool_catalog`
 snapshot: bounded capability briefs, paginated guides, and only the exact
 operations the model selected. Builtins, connected apps and local computers
-use the same list/open/load/release gateway. A guide comes from the operation's
+use the same list/open/search/load/release gateway. A guide comes from the operation's
 authoritative definition and grants no access; the per-call route and approval
 gates still decide execution. The model chooses structured capability and
 operation IDs, without code reading the user's wording. A Personal Assistant
@@ -524,6 +524,16 @@ uses `agent_handoff` to the Agent Designer; the Designer's protected verbs do
 not become direct PA authority. Existing email, communication, app, secret and
 permission cards remain the in-conversation doors; Settings remains their
 owning surface.
+
+`search` accepts short literal tool-name/description keywords chosen by the
+model, with optional capability and group filters. It returns a compact,
+byte-bounded index of exact operation IDs, individual schema costs and active
+state; it never searches the person's message or chooses/activates tools for
+them. An omitted query pages the compact index. Full descriptions and exact
+schemas enter context only after `load`; references remain available through
+`open`. Search result metadata records the same connector disclosure sources
+as an opened guide. This is a machine-only improvement to the existing chat
+tool gateway, with no new user surface or grant.
 
 Reference entries can belong to a catalogue group. Opening a capability lists
 its ungrouped references and group doorways; opening a group pages its references
