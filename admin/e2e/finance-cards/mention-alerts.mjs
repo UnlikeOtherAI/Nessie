@@ -42,6 +42,13 @@ export const verifyMentionAlerts = async (page, width, screenshots) => {
   assert.equal(await page.getByTestId('background-root').evaluate((element) =>
     element.classList.contains('admin-msg-highlight')), false, 'duplicate root cannot steal the highlight')
   await page.screenshot({ path: resolve(screenshots, `mention-root-${width}.png`) })
+  if (width === 1280) {
+    for (let repeat = 0; repeat < 5; repeat += 1) {
+      await page.getByRole('button', { name: 'Back to channel', exact: true }).last().click()
+      await alerts.nth(1).click({ position: { x: 20, y: 10 } })
+      await panel.locator(`[data-message-id="${id('30')}"].admin-msg-highlight`).waitFor()
+    }
+  }
   await page.getByRole('button', { name: 'Back to channel', exact: true }).last().click()
   if (width === 390) await panel.waitFor({ state: 'detached' })
   await alerts.nth(2).click({ position: { x: 20, y: 10 } })

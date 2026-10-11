@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom'
 import {
   useThreadMessage,
   useThreadReplies,
@@ -31,6 +31,7 @@ export const useReplyThread = ({
 }: UseReplyThreadParams) => {
   const navigate = useNavigate()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const phoneLayout = usePhoneLayout()
   const phoneNavigation = usePhoneNavigation()
   const reducedMotion = useReducedMotion()
@@ -66,7 +67,12 @@ export const useReplyThread = ({
   }, [])
 
   // A different conversation or root retires any pending close of the old panel.
-  useEffect(cancelPendingClose, [activeThreadId, openRootMessageId, location.key, cancelPendingClose])
+  useLayoutEffect(cancelPendingClose, [activeThreadId, openRootMessageId, cancelPendingClose])
+  // A new alert can reopen the same root. Cancel before a closing timer can
+  // run; a replacing intent-strip is not a new arrival and must not undo Back.
+  useLayoutEffect(() => {
+    if (navigationType !== 'REPLACE') cancelPendingClose()
+  }, [location.key, navigationType, cancelPendingClose])
 
   // The route reached the channel, so whatever started the close is finished.
   // Resetting here rather than beside the navigate keeps the panel from

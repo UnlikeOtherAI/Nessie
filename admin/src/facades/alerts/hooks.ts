@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
+import type { NavigateFunction } from 'react-router-dom'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
 import { buildChannelMessagePath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
@@ -274,4 +275,11 @@ export const getAlertLink = (
     }
   }
   return null
+}
+
+// Commit a person's selection before an outgoing panel's close timer can
+// replace it. Both alert surfaces share this router entry point.
+export const navigateToAlert = (navigate: NavigateFunction, alert: UserAlertRecord): void => {
+  const link = getAlertLink(alert)
+  if (link) void navigate(link.to, { flushSync: true, state: link.state })
 }

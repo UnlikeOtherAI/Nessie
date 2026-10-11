@@ -8,7 +8,7 @@ import { UnreadBadge } from '../../components/primitives/UnreadBadge'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { notifyMutationError } from '../../providers/ToastProvider'
 import {
-  getAlertLink,
+  navigateToAlert,
   useAlertEvents,
   useAlerts,
   useAttentionSummary,
@@ -66,10 +66,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
         onError: () => notifyMutationError(t('alerts.markReadFailed')),
       })
     }
-    const link = getAlertLink(alert)
-    if (link) {
-      navigate(link.to, { state: link.state })
-    }
+    navigateToAlert(navigate, alert)
   }
 
   return (
