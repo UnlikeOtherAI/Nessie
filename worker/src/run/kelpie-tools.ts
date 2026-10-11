@@ -20,6 +20,16 @@ const CollectArgs = z.object({ ...Selection, deviceId: z.string().uuid(), tabId:
   maxOutputCharacters: z.number().int().min(64).max(6000).default(4000) }).strict()
 const JobArgs = z.object({ jobId: z.string().uuid(), action: z.enum(['read', 'wait', 'cancel']) }).strict()
 
+/** Typed page content may be a password or private value regardless of its selector. */
+export const summarizeKelpieInput = (args: Record<string, unknown>): string => {
+  const input = args.input
+  if (!input || typeof input !== 'object' || Array.isArray(input) || !('text' in input)) {
+    return summarizeToolInput(args)
+  }
+  return summarizeToolInput({ ...args, input: { ...input, text: '[withheld]',
+    ...(typeof input.text === 'string' ? { characters: input.text.length } : {}) } })
+}
+
 const requesterId = (context: BuiltinToolRuntimeContext): string => {
   const actor = context.actorContext
   const id = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
@@ -66,7 +76,7 @@ const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwn
 export const kelpieTool = (toolName: string, args: Record<string, unknown>, context: BuiltinToolRuntimeContext,
 ): Promise<AgenticToolResult> | null => {
   if (!KELPIE_TOOL_IDS.has(toolName)) return null
-  return wrapTool(summarizeToolInput(args), async () => {
+  return wrapTool(summarizeKelpieInput(args), async () => {
     const requesterUserId = requesterId(context)
     const teamId = teamIdFor(context)
     if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
