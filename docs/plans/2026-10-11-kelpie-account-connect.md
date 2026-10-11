@@ -140,9 +140,41 @@ preserves its working context, and claims an ordinary continuation after the
 terminal receipt; the prepared result read runs before inference. Queued work
 rechecks UOA standing and the current Kelpie tool policy before delivery.
 
-These commits remain under verification. The person-facing browser surface,
-all native adapters, deployed UOA configuration and physical travel scenario
-are still required before delivery can be called complete.
+Connected accounts and the conversation composer now expose the same personal
+browser directory, explicit device selection and current work controls in all
+seven UI locales. Headless Playwright passed the home, picker and real composer
+flows at 1280 and 390 pixels, including loading, empty, failed and unavailable
+states. Screenshots are preserved outside the worktrees.
+
+On Maxis, the integrated Nessie revision `bc0dae794` passed all 85 Turbo build,
+typecheck and focused-test tasks with a dedicated migrated Postgres database:
+schemas 3 tests, runtime 10, API 6, team administration 8, worker 16 and composer
+send persistence 1. No focused database tests skipped. These cover private
+assistant channels, requester isolation, cancellation, encrypted receipts,
+completion-before-wait, duplicate wakes and fair recovery past denied waiters.
+The subsequent per-command ticket revalidation regression is being verified.
+
+UOA's scoped ticket, live validation and consent changes are in
+[PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94).
+Its focused nine-test database suite, existing native-auth regressions, builds
+and local consent/operator browser checks passed. The full PR gate remains the
+merge requirement. The registered production Kelpie application still needs
+the new consent scope and a fresh hosted sign-in after policy activation.
+
+All five native adapters are implemented. Windows and Linux release builds
+and focused protocol tests passed on their native hosts; macOS Debug, iOS
+simulator and Android builds/tests passed on Mac and Ubuntu respectively.
+Native Settings doorways were rendered on iOS and Android. Final review found
+an additional navigation/document transition issue in mobile adapters; its
+fix and platform checks are still in progress. Kelpie's
+`docs/nessie-connect-verification.md` records the exact native revisions and
+evidence rather than treating a build as live browser proof.
+
+Production gateway configuration, signed native release installation, real
+account-to-device commands and local-model extraction remain unverified.
+The Mac reports a paired iPhone 16 Pro Max and iPad Air; the separate-network
+travel scenario has not been performed. This is implementation and test
+progress, not a claim that the feature is deployed or fully delivered.
 
 ## Existing identity-authority conflict
 
