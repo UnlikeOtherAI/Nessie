@@ -34,9 +34,9 @@ try {
   const address = dialog.getByRole('group', { name: 'Add a business address', exact: true })
   for (const [label, value] of [['Business name', 'Fixture company'], ['Street address', '1 Synthetic Road'],
     ['City', 'London'], ['Region / state', 'London'], ['Postcode', 'SW1A 1AA']]) {
-    await address.getByLabel(label, { exact: true }).fill(value)
+    await address.getByLabel(new RegExp('^' + label)).fill(value)
   }
-  await address.getByLabel('Country', { exact: true }).selectOption('GB')
+  await address.getByLabel(/^Country/).selectOption('GB')
   await address.getByRole('button', { name: 'Save address', exact: true }).click()
   await address.waitFor({ state: 'hidden' })
   await dialog.getByRole('checkbox').check()
