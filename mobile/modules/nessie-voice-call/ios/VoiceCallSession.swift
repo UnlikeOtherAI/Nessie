@@ -250,6 +250,25 @@ final class VoiceCallSession: AgentCallSession {
         }
     }
 
+    private func submitRecord(session: VoiceSessionCredential, durationMs: Int) async {
+        let lines = collector.lines
+        do {
+            if lines.isEmpty {
+                try await api.endSession(session.voiceSessionId)
+            } else {
+                try await api.submitTranscript(
+                    voiceSessionId: session.voiceSessionId,
+                    lines: lines,
+                    durationMs: durationMs
+                )
+            }
+        } catch {
+            // The call is over either way. A record that could not be written
+            // is worth a diagnostic, never holding the hang-up.
+            VoiceLog.failure("call record not written: \(error.localizedDescription)")
+        }
+    }
+
     /// Records tool activity without enforcing the session's advisory target.
     func claimToolCall() {
         toolCallCount += 1

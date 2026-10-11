@@ -376,7 +376,8 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       assert.equal(waiting.topic, 'run.auto_continuation')
 
       await prisma.run.update({ where: { id: holder.id }, data: { finishedAt: new Date(), status: 'completed' } })
-      const resumedRunId = await startAutoContinuation(prisma, RunAutoContinuationJobPayloadSchema.parse(waiting.payload))
+      const resumedRunId = await startAutoContinuation(prisma,
+        RunAutoContinuationJobPayloadSchema.parse(waiting.payload))
       assert.ok(resumedRunId)
       assert.equal(await consumedBy(checkpointId), resumedRunId)
       assert.equal(
