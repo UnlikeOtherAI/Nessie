@@ -95,10 +95,10 @@ selection inside the popup.
     ACCOUNTS
     [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
     [provider] Support WhatsApp
-    LIFECYCLE      (the selected team's CRM stages, while Inbox is open)
-    [stage] Customer            9   /comms/inbox?view=all&stage=<key>
     Mailboxes      (only for a reader with a connected mailbox of their own)
                                     /mail
+    LIFECYCLE      (the selected team's CRM stages, while Inbox is open)
+    [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
     Records                         /comms/customers?view=records
@@ -125,7 +125,8 @@ does not add a role gate to reading it, and existing mutation gates still apply.
 
 **As built (inbox rows, 2026-10-11):** the Inbox lists the same stages as
 queues, as Respond.io's Inbox does: a LIFECYCLE heading under the Accounts
-rows, one row per stage of the selected team's CRM in its own order, each
+rows and Mailboxes — last, so Mailboxes never reads as a stage — then one row
+per stage of the selected team's CRM in its own order, each
 opening `/comms/inbox?view=all&stage=<key>` with its open conversations as
 the count (`GET /api/comms/conversations/stage-counts`, [inbox](inbox.md) §6).
 They are drawn only while Inbox is open and the team's stage list reads
