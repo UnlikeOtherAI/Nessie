@@ -880,6 +880,10 @@ Facts not restated there:
   was read. No arm exempts the Personal Assistant, and a target that cannot be
   resolved is closed. The target is read from the database before any browser
   code runs (`browserWriteTarget`).
+- A private source closes every project-operator write but `project_create`,
+  which, like a personal browser session, takes only the asker's own private
+  words (`blocksOperatorWrite`;
+  [Create projects](personal-assistant-tools.md#create-projects-project_creator)).
 - **A password entered through a secure-entry card is never a source and
   never reaches a model.** It is not something a run read, so it feeds no
   disclosure sink and stamps no basis; it is held out of every run's context

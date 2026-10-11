@@ -17,6 +17,9 @@ export * from './builtin-internal-event-tools.js'
 export * from './tool-catalog.js'
 export {
   CAPABILITY_GRANT_DEFINITIONS,
+  PROJECT_CREATOR_CAPABILITY_DEFINITION,
+  PROJECT_CREATOR_CAPABILITY_ID,
+  PROJECT_CREATOR_TOOL_IDS,
   PROJECT_OPERATOR_CAPABILITY_DEFINITION,
   PROJECT_OPERATOR_CAPABILITY_ID,
 } from './builtin-project-operator-tools.js'

@@ -159,11 +159,12 @@
     "protectedAccessOwnerOnly": "Nur Organisationsinhaber oder Administratoren können den Cloud-Browser und weitere geschützte Tool-Berechtigungen ändern.",
     "personalAssistantAllTools": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, daher gibt es nichts einzuschalten.",
     "personalAssistantAllToolsExceptTodos": "Der Persönliche Assistent hat immer alle integrierten Tools, auch später hinzugefügte, außer Aufgabenlisten: Ein Agent führt eine einzige Aufgabenliste, und der Persönliche Assistent aller Personen ist derselbe Agent.",
-    "protectedToolsLoading": "Geschützte Tools werden noch geladen. Warte auf den Katalog und speichere dann erneut.",
-    "missingRegistryEntry": "Für das geschützte Tool {{tool}} fehlt der Registrierungseintrag.",
     "saveFailed": "Der Tool-Zugriff konnte nicht gespeichert werden.",
     "saving": "Wird gespeichert…",
-    "saveChanges": "Änderungen speichern"
+    "assistantProposed_one": "Der Assistent hat {{count}} Tool umgeschaltet. Übernehmen Sie es, um es zu speichern, oder verwerfen Sie es.",
+    "assistantProposed_other": "Der Assistent hat {{count}} Tools umgeschaltet. Übernehmen Sie sie, um sie zu speichern, oder verwerfen Sie sie.",
+    "applyProposed": "Übernehmen",
+    "discardProposed": "Verwerfen"
   },
   "subAgents": {
     "title": "Unteragentenbaum",
@@ -340,7 +341,10 @@
       "loadFailed": "Tools konnten nicht geladen werden.",
       "loading": "Tools werden geladen…",
       "search": "Tools suchen…",
-      "noMatches": "Keine Tools passen zu „{{query}}“."
+      "noMatches": "Keine Tools passen zu „{{query}}“.",
+      "enableSection": "Alle Tools der Rubrik {{section}} aktivieren",
+      "disableSection": "Alle Tools der Rubrik {{section}} deaktivieren",
+      "sectionState": "{{enabled}} von {{total}} Tools der Rubrik {{section}} aktiviert"
     },
     "model": "Modell",
     "noModelMatches": "Keine Modelle passen zu dieser Suche",
@@ -843,9 +847,6 @@
   },
   "deepCrm": {
     "sectionDescription": "Kundendatensätze in DeepCRM, im Namen der Person, für die dieser Agent handelt. Schalten Sie eine ganze Gruppe oder ein einzelnes Tool; jedes Tool stammt direkt aus DeepCRM.",
-    "enableGroup": "Alle Tools der Gruppe {{group}} aktivieren",
-    "disableGroup": "Alle Tools der Gruppe {{group}} deaktivieren",
-    "groupState": "{{enabled}} von {{total}} Tools der Gruppe {{group}} aktiviert",
     "groupOwnerOnly_one": "Nur ein Inhaber oder Administrator schaltet das Tool hier, das die Freigabe eines Inhabers oder Administrators braucht.",
     "groupOwnerOnly_other": "Nur ein Inhaber oder Administrator schaltet die {{count}} Tools hier, die die Freigabe eines Inhabers oder Administrators brauchen.",
     "explicitCaption": "Aus, bis ein Inhaber oder Administrator es freigibt.",
