@@ -141,6 +141,11 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   `0aa986f05` also put the account's mark beside its label on the row's last
   line, and the row keeps only the badge rather than drawing the network
   twice.
+  **As built (presence):** the assignee's 18px avatar wears the shared
+  presence mark (`UserAvatar showPresence`, which is `AvatarBadges` over
+  `PresenceBadge`, with a 1.5px separating ring), so a glance down the list
+  says which conversations sit with someone who is not there. The customer's
+  picture never wears one; §3 says why.
 
 ## 3. Conversation header (`CommsReader.tsx`)
 
@@ -153,6 +158,14 @@ One row, 56px, with a bottom border:
 
 - The avatar is 32px. The subtitle joins the topic, the state label and the
   wait (when `oldestNeedsReplyAt` is set) with middle dots.
+  **As built (presence):** the subtitle ends with "Last active {relative
+  time}", and the customer panel repeats it under the customer's name
+  (`customer-activity.ts`): the newest of the customer's messages the reader
+  holds, the summary's latest message when it is theirs, and their contact's
+  newest sighting on any channel. That is all that can honestly be said:
+  no network Clients connects — Facebook Messenger, Instagram, email, SMS —
+  tells a business whether a customer is online or typing, so a customer
+  never gets a presence mark, green or otherwise. Our own people do.
 - **Assignee picker**: a compact button with a 20px avatar, name and chevron,
   or "Unassigned". It opens a `Popover` list of eligible assignees from
   `useCommsAssignees`, each with its avatar. **Assign to me** comes first when
@@ -167,6 +180,12 @@ One row, 56px, with a bottom border:
   unassigned one. Below a 560px header the holder's name is visually hidden
   and the picture stays; below 420px the chevron goes too, so a phone's
   header keeps the customer's name readable on one row.
+  **As built (presence):** every avatar in the control and its menu wears
+  the shared presence mark, and the eligible people are listed online first,
+  then away, then offline, each group in the API's name order
+  (`lib/presence-order.ts`, which the Dashboard's team card sorts with too).
+  The decision it serves is handing a customer to someone who can answer
+  now; a screen reader hears each person's state before their name.
 - **State split button**: the main part performs **Resolve**. The chevron
   opens exactly the transitions the API allows: Resolve and Waiting on
   customer. An option the server would refuse because a customer reply is

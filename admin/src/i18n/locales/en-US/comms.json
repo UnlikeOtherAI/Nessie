@@ -252,6 +252,7 @@
     "replyFirst": "Reply to the customer or mark their message as not needing a reply first.",
     "stateMenu": "Change state",
     "waitingFor": "waiting {{wait}}",
+    "lastActive": "Last active {{time}}",
     "more": "More actions",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
@@ -358,6 +359,8 @@
         "away": "Away",
         "offline": "Offline"
       },
+      "since": "Since {{time}}",
+      "stateSince": "{{state}} since {{time}}",
       "open_one": "{{count}} open conversation",
       "open_other": "{{count}} open conversations",
       "none": "No open conversations",

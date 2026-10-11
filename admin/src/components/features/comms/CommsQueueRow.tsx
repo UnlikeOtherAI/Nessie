@@ -100,6 +100,8 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
             <span className="ml-auto shrink-0" title={t('reader.assignedTo', { name: conversation.assignedUserLabel ?? '' })}>
               <UserAvatar
                 displayName={conversation.assignedUserLabel ?? ''}
+                presenceRingWidth={1.5}
+                showPresence
                 size={18}
                 token={token}
                 userId={conversation.assignedUserId}
