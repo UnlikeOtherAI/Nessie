@@ -15,6 +15,8 @@ export type SmsPurchaseInput = z.infer<typeof Input>
 
 export const requireSmsAcquisitionApproval = async (deps: SmsDomainDeps, actor: SmsActor, applicationId: string) => {
   const application = await ownSmsApplication(deps.prisma, actor, applicationId)
+  // A cancelled application's review may still finish at Twilio; its approval is never used.
+  if (application.status === 'cancelled') throw new SmsDomainError('APPROVAL_REQUIRED')
   if (!application.regulationSid && await deps.noBundleRequired(application.country)) return application
   if (!application.bundleSid) throw new SmsDomainError('APPROVAL_REQUIRED')
   const bundle = await smsReadBundle(deps.provider, application.bundleSid)

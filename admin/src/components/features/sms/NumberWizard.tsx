@@ -57,7 +57,8 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   }, { replace: true })
   // One business, or none, leaves nothing to decide: resume its application for this country or start one.
   const startFor = (businessId: string | null) => {
-    const existing = directory.data?.applications.find((row) => row.country === country && (businessId
+    const existing = directory.data?.applications.find((row) => row.country === country
+      && row.status !== 'cancelled' && (businessId
       ? row.businessId === businessId
       : row.status === 'draft' && directory.data?.businesses.some((entry) => entry.id === row.businessId && !entry.name)))
     if (existing) { begin(existing.id, resumeStep(existing)); return }

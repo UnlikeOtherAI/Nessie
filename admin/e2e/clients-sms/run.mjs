@@ -16,6 +16,7 @@ import { verifyDraftHardening } from './draft-hardening.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
 import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 import { verifyWizardJourneys } from './wizard.mjs'
+import { verifyApplicationCancellation } from './cancellation.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -289,6 +290,8 @@ try {
   pass('Pending document and address requests preserve newer metadata')
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
+  await verifyApplicationCancellation({ page, origin, artifacts, control })
+  pass('An application under review is cancelled in Nessie, kept read-only, and started again prefilled')
   }
   await control({ reset: true, role: 'owner', teamId })
   assert.deepEqual(errors, [], 'No browser runtime errors')

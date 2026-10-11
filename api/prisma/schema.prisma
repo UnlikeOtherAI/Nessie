@@ -11920,12 +11920,16 @@ model SmsApplication {
   submittedAt DateTime? @map("submitted_at")
   validUntil DateTime? @map("valid_until")
   checkedAt DateTime? @map("checked_at")
+  // Set when the application was cancelled (status `cancelled`); the row stays as read-only history.
+  cancelledAt DateTime? @map("cancelled_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
   numbers SmsNumber[]
   operations SmsOperation[]
-  @@unique([businessId, country])
+  // One open application per business and country: a partial unique index in the migration
+  // (`sms_applications_open_business_country_key`, WHERE status <> 'cancelled'), which Prisma cannot express.
+  @@index([businessId, country])
   @@map("sms_applications")
 }
 
