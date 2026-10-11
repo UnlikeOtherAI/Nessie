@@ -26,7 +26,7 @@
     }
   },
   "scripts": {
-    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts",
+    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts test/browser-control-tool.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-*.test.ts\"",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/builtin-sheet-tools.test.ts",

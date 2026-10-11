@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { ZodError } from 'zod'
 import { retainToolOriginalOutput, ToolOriginalEvidenceError } from './tool-original-output.js'
+import type { ToolImageRef } from './tool-images.js'
 
 import type { AgenticToolResult, ToolExecutionUsage, AgentCardSuspension } from './tool-types.js'
 
@@ -78,6 +79,7 @@ export const wrapTool = async (
   fn: () => Promise<{
     connectorUsage?: ToolExecutionUsage
     deliveredToConversation?: boolean
+    imageRefs?: ToolImageRef[]
     outputPreview: string
     pendingInput?: AgentCardSuspension
   }>,
@@ -87,6 +89,7 @@ export const wrapTool = async (
     return {
       connectorUsage: result.connectorUsage,
       ...(result.deliveredToConversation ? { deliveredToConversation: true } : {}),
+      ...(result.imageRefs?.length ? { imageRefs: result.imageRefs } : {}),
       inputSummary,
       output: truncateToolResult(result.outputPreview),
       // Only a successful post may suspend the run: a card nobody can see is

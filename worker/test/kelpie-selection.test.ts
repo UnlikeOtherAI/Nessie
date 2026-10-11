@@ -3,14 +3,13 @@ import test from 'node:test'
 import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
 import { selectedKelpieDevice, exactKelpieSelection } from '../src/run/kelpie-selection.js'
 import { kelpieResultForModel } from '../src/run/kelpie-result.js'
-import { summarizeKelpieInput } from '../src/run/kelpie-tools.js'
+import { requireKelpieCapability, summarizeKelpieInput } from '../src/run/kelpie-tools.js'
 
 const device = '0cc01d2f-cd03-45e7-96d4-e6aba57b5f79'
 test('typed page values never enter a durable tool input summary', () => {
   for (const text of ['hunter2', '739215', 'soukromá poznámka']) {
-    const summary = summarizeKelpieInput({ operation: 'type', input: { selector: '#field', text } })
+    const summary = summarizeKelpieInput({ request: { version: 1, method: 'tab.type', tabId: 'tab-1', params: { text } } })
     assert.ok(!summary.includes(text))
-    assert.ok(summary.includes('#field'))
     assert.ok(summary.includes('[withheld]'))
   }
 })
@@ -20,6 +19,12 @@ test('a composer selection stays exact even when the model proposes a different 
   assert.equal(exactKelpieSelection(device, device), device)
   assert.throws(() => exactKelpieSelection(device, 'another-device'), /different Kelpie/)
   assert.equal(exactKelpieSelection(undefined, device), device)
+})
+
+test('an old protocol capability is never treated as browser-control v1', () => {
+  const old = { capabilities: ['browser.control', 'page.extract'] }
+  assert.throws(() => requireKelpieCapability(old, 'browser.control.v1'), /needs an update/u)
+  assert.equal(requireKelpieCapability(old, 'page.extract'), old)
 })
 
 test('selection is loaded only from the triggering requester’s live person-authored message', async () => {

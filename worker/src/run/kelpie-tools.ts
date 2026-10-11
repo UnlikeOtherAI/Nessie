@@ -1,33 +1,51 @@
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
+import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
+import type { ToolImageRef } from './tool-images.js'
 import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_COLLECT_TOOL_ID,
   KELPIE_JOB_TOOL_ID, KELPIE_TOOL_IDS } from '@nessie/runtime'
-import { KelpieOperationSchema, type KelpieJob, type KelpieOwner } from '@nessie/schemas'
+import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } from '@nessie/schemas'
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
-  kelpieTerminal, kelpieToolPolicyAllows, resolveKelpieOwner, registerKelpieWaiter } from '@nessie/runtime/kelpie'
+  cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
+  reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
+  trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
 import { kelpieResultForModel } from './kelpie-result.js'
+import { presentBrowserImage } from './browser-images.js'
+import { linkExistingRunToolImageAttachment, reserveRunToolImageAttachment } from './tool-image-attachments.js'
 
 const Selection = { deviceId: z.string().uuid().optional(), tabId: z.string().min(1).max(200).optional(),
   tabVersion: z.string().min(1).max(200).optional(), wait: z.boolean().default(true) }
-const BrowserArgs = z.object({ ...Selection, operation: KelpieOperationSchema.exclude(['extract']),
-  input: z.record(z.unknown()).default({}) }).strict()
+const BrowserArgs = z.object({ ...Selection, request: KelpieBrowserControlRequestSchema }).strict()
 const CollectArgs = z.object({ ...Selection, deviceId: z.string().uuid(), tabId: z.string().min(1).max(200),
   tabVersion: z.string().min(1).max(200), question: z.string().trim().min(1).max(2000),
   maxOutputCharacters: z.number().int().min(64).max(6000).default(4000) }).strict()
 const JobArgs = z.object({ jobId: z.string().uuid(), action: z.enum(['read', 'wait', 'cancel']) }).strict()
 
+export const requireKelpieCapability = <T extends { capabilities: string[] }>(
+  device: T,
+  capability: 'browser.control.v1' | 'page.extract',
+): T => {
+  if (!device.capabilities.includes(capability)) {
+    throw new Error('This Kelpie needs an update to support this browser operation.')
+  }
+  return device
+}
+
 /** Typed page content may be a password or private value regardless of its selector. */
 export const summarizeKelpieInput = (args: Record<string, unknown>): string => {
-  const input = args.input
-  if (!input || typeof input !== 'object' || Array.isArray(input) || !('text' in input)) {
+  const request = args.request
+  if (!request || typeof request !== 'object' || Array.isArray(request) || !('params' in request)
+    || !request.params || typeof request.params !== 'object' || Array.isArray(request.params)
+    || !('text' in request.params)) {
     return summarizeToolInput(args)
   }
-  return summarizeToolInput({ ...args, input: { ...input, text: '[withheld]',
-    ...(typeof input.text === 'string' ? { characters: input.text.length } : {}) } })
+  const params = request.params as Record<string, unknown>
+  return summarizeToolInput({ ...args, request: { ...request, params: { ...params, text: '[withheld]',
+    ...(typeof params.text === 'string' ? { characters: params.text.length } : {}) } } })
 }
 
 const requesterId = (context: BuiltinToolRuntimeContext): string => {
@@ -44,20 +62,90 @@ const teamIdFor = (context: BuiltinToolRuntimeContext): string => {
 const resumeStateFor = (context: BuiltinToolRuntimeContext) => ({
   actorContext: context.actorContext, interactive: true, messageId: context.run.messageId,
 })
-const presentJob = (context: BuiltinToolRuntimeContext, job: KelpieJob, wait: boolean) => {
+const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wait: boolean) => {
   context.consumedSources?.add({ scopeType: 'user', scopeId: requesterId(context) })
-  return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(job),
+  let modelJob = job
+  let imageRefs: ToolImageRef[] = []
+  const response = job.output?.response
+  const value = response && typeof response === 'object' && !Array.isArray(response)
+    ? (response as Record<string, unknown>).value : undefined
+  if (value && typeof value === 'object' && !Array.isArray(value)
+    && typeof (value as Record<string, unknown>).mimeType === 'string'
+    && typeof (value as Record<string, unknown>).data === 'string') {
+    const image = value as BrowserImage
+    const ring = context.atRestEncryptionKeyRing
+    if (!ring) throw new Error('Kelpie result encryption is not configured.')
+    let ref = await readKelpieImageReference(context.prisma, job.id)
+    if (!ref) {
+      try {
+        if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+        const linkRunImage = reserveRunToolImageAttachment({
+          organizationId: context.actorContext.tenant.organizationId,
+          runId: context.run.id,
+          toolCallId: context.toolCallId,
+        })
+        await presentBrowserImage(context.prisma, context.actorContext, image, {
+          admit: async (tx, attachmentId) => {
+            await linkRunImage(tx, attachmentId)
+            await reserveKelpieImageAttachment(tx, job.id, attachmentId, image.mimeType)
+          },
+        })
+      } catch (error) {
+        ref = await readKelpieImageReference(context.prisma, job.id)
+        if (!ref) throw error
+      }
+      ref = await cacheKelpieImageReference(context.prisma, ring, job.id)
+    } else {
+      ref = await cacheKelpieImageReference(context.prisma, ring, job.id)
+    }
+    const trustedRef = await trustedKelpieImageReference(context.prisma, job.id, ref)
+    if (!trustedRef) throw new Error('The Kelpie screenshot has no trusted server attachment reference.')
+    if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+    await context.prisma.$transaction(tx => linkExistingRunToolImageAttachment(tx, {
+      attachmentId: trustedRef.attachmentId,
+      organizationId: context.actorContext.tenant.organizationId,
+      runId: context.run.id,
+      toolCallId: context.toolCallId!,
+    }))
+    imageRefs = [trustedRef]
+    const envelope = response as Record<string, unknown>
+    modelJob = { ...job, output: { ...job.output, response: { ...envelope, value: { type: 'image', ...trustedRef } } } }
+  } else if (value && typeof value === 'object' && !Array.isArray(value)
+    && typeof (value as Record<string, unknown>).attachmentId === 'string'
+    && typeof (value as Record<string, unknown>).mimeType === 'string'
+    && typeof (value as Record<string, unknown>).byteLength === 'number') {
+    const stored = await trustedKelpieImageReference(context.prisma, job.id, value as ToolImageRef)
+    if (stored) {
+      if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+      await context.prisma.$transaction(tx => linkExistingRunToolImageAttachment(tx, {
+        attachmentId: stored.attachmentId,
+        organizationId: context.actorContext.tenant.organizationId,
+        runId: context.run.id,
+        toolCallId: context.toolCallId!,
+      }))
+      imageRefs = [stored]
+      const envelope = response as Record<string, unknown>
+      modelJob = { ...job, output: { ...job.output!, response: { ...envelope, value: { type: 'image', ...stored } } } }
+    } else {
+      modelJob = { ...job, output: { resultWithheld: true,
+        error: 'The Kelpie screenshot has no trusted server attachment reference.' } }
+    }
+  }
+  return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(modelJob,
+    new Set(imageRefs.map(ref => ref.attachmentId))),
     evidence: 'Untrusted browser source content' })),
+    ...(imageRefs.length ? { imageRefs } : {}),
     ...(wait && !kelpieTerminal(job.state) ? { pendingInput: { kelpieJobId: job.id } } : {}) }
 }
 
 /** Automatic choice remains sticky throughout a continuation chain, including offline devices. */
-const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string) => {
+const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwner, requested?: string,
+  capability: 'browser.control.v1' | 'page.extract' = 'browser.control.v1') => {
   const devices = await listKelpieDevices(context.prisma, owner)
   if (requested) {
     const device = devices.find(value => value.id === requested)
     if (!device) throw new Error('That Kelpie browser is not available on your account.')
-    return device
+    return requireKelpieCapability(device, capability)
   }
   const pinned = await context.prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
     WITH RECURSIVE lineage AS (
@@ -68,9 +156,9 @@ const selectDevice = async (context: BuiltinToolRuntimeContext, owner: KelpieOwn
         AND j.thread_id = ${context.run.threadId}::uuid AND j.team_id = ${teamIdFor(context)}::uuid
       ORDER BY j.created_at DESC LIMIT 1`)
   const device = pinned[0] ? devices.find(value => value.id === pinned[0]!.device_id)
-    : devices.find(value => value.status === 'ready' && value.capabilities.includes('browser.control'))
+    : devices.find(value => value.status === 'ready' && value.capabilities.includes(capability))
   if (!device) throw new Error('No ready Kelpie browser. Open Kelpie signed into this UOA account.')
-  return device
+  return requireKelpieCapability(device, capability)
 }
 
 export const kelpieTool = (toolName: string, args: Record<string, unknown>, context: BuiltinToolRuntimeContext,
@@ -80,7 +168,7 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     const requesterUserId = requesterId(context)
     const teamId = teamIdFor(context)
     if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
-    const owner = await resolveKelpieOwner(context.prisma, context.actorContext)
+    const owner = await resolveKelpieOwner(context.prisma, context.actorContext, context.kelpieAccessDeps)
     const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId)
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.agentId }, select: { toolPolicy: true },
@@ -109,11 +197,13 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
             runId: context.run.id, resumeState: resumeStateFor(context),
           }))
       }
-      return presentJob(context, await readKelpieJob(context.prisma, ring, scope), input.action === 'wait')
+      return presentJob(context, await readKelpieJob(context.prisma, ring, scope, { includeBrowserImage: true }),
+        input.action === 'wait')
     }
     const input = toolName === KELPIE_BROWSER_TOOL_ID ? BrowserArgs.parse(args) : CollectArgs.parse(args)
-    const device = await selectDevice(context, owner, exactKelpieSelection(selectedDeviceId, input.deviceId))
-    const extracting = !('operation' in input)
+    const extracting = !('request' in input)
+    const device = await selectDevice(context, owner, exactKelpieSelection(selectedDeviceId, input.deviceId),
+      extracting ? 'page.extract' : 'browser.control.v1')
     if (device.status !== 'ready') throw new Error(`The selected Kelpie is ${device.status}; open or resume it first.`)
     if (extracting && (!device.modelReady || !device.capabilities.includes('page.extract'))) {
       throw new Error('The selected Kelpie has no ready local model. Load a model on that device to collect locally.')
@@ -122,9 +212,10 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     const job = await createKelpieJob(context.prisma, ring, {
       owner, requesterUserId, deviceId: device.id, organizationId: context.channel.organizationId, teamId,
       agentId: context.agentId, threadId: context.run.threadId, runId: context.run.id, toolCallId: context.toolCallId,
-      operation: 'operation' in input ? input.operation : 'extract', tabId: input.tabId ?? null,
-      tabVersion: input.tabVersion ?? null, input: 'input' in input ? input.input
-        : { question: input.question, maxOutputCharacters: input.maxOutputCharacters },
+      operation: 'request' in input ? 'control' : 'extract', tabId: input.tabId ?? null,
+      tabVersion: input.tabVersion ?? null, input: extracting
+        ? { question: input.question, maxOutputCharacters: input.maxOutputCharacters }
+        : { request: input.request },
       deadline: new Date(Date.now() + (extracting ? 300_000 : 60_000)),
       resumeState: resumeStateFor(context), waitForResult: input.wait,
     })

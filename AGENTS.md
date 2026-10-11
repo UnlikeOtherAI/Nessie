@@ -335,8 +335,8 @@ when one changes, the same turn updates it, not this section.
   Gemini Live socket itself and audio flows device↔Google.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
-- Personal Kelpie account connectivity, outbound gateway authentication, exact-tab
-  jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
+- Personal Kelpie account connectivity, outbound gateway authentication, canonical
+  browser-control requests, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
   run-budget model (metering, wind-down, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.

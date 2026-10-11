@@ -36,6 +36,7 @@ import { scheduleTabCapture } from './tab-capture.js'
 import { refsFor } from './observed-references.js'
 import { presentBrowserImage } from '../browser-images.js'
 import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
+import { reserveRunToolImageAttachment } from '../tool-image-attachments.js'
 
 /** Common protocol, Nessie's existing owned-tab/CDP transport and product fences. */
 export const runBrowserControl = async (
@@ -161,7 +162,14 @@ export const runBrowserControl = async (
   if (response.ok && request.method === 'tab.screenshot') {
     // The backend speaks the canonical image wire contract; presentation stores
     // bytes once and gives the model an attachment, just like executor images.
-    const presented = await presentBrowserImage(deps.prisma, context.actorContext, response.value as BrowserImage)
+    if (!context.toolCallId) throw new Error('A browser screenshot needs a durable tool invocation.')
+    const presented = await presentBrowserImage(deps.prisma, context.actorContext, response.value as BrowserImage, {
+      admit: reserveRunToolImageAttachment({
+        organizationId: context.actorContext.tenant.organizationId,
+        runId: context.run.id,
+        toolCallId: context.toolCallId,
+      }),
+    })
     return { ...presented, success: true, output: untrustedBrowserData(presented.output) }
   }
   return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok }

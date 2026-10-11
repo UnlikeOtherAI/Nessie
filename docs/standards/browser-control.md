@@ -7,6 +7,10 @@ chooses among the run's personal, team and private sessions. The request and
 response protocol, documentation and schema come from
 `@unlikeotherai/kelpie-shared/browser-control`, also used by Kelpie and other
 consumers. `capabilities` names this backend's actual supported methods.
+Kelpie sends this same request through its account-owned connection and negotiates it
+with `browser.control.v1`; legacy `browser.control` never implies the common protocol.
+Its durable tab pins remain transport metadata, and the native gateway owns all tab
+references.
 
 The capability is deliberately machine-only: its home is the agent browser
 catalogue and its doorway is the existing chat's capability discovery. Computers
@@ -108,6 +112,12 @@ preserves the compact schema. Measurements were repeated on Maxis with
 published shared 0.1.7 and its frozen registry lockfile. The separate
 capability-index summary meets the 80-character limit and does not change these
 loaded browser-control descriptors.
+
+The combined current catalogue snapshot, including all four account-connected
+Kelpie tools, measures 13 compatibility operations / 13,531 bytes, 11 common
+operations / 12,595 bytes, and 4 account-tool descriptors / 4,554 bytes. The
+loaded combined catalogue is 13,976 schema bytes, estimated at 3,357 tokens.
+This is a local schema-size estimate, not a live-provider token or cost claim.
 
 ## Editable-value regression
 

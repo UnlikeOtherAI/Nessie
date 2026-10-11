@@ -50,4 +50,28 @@ test('hello accepts supported native metadata only, never caller-owned account i
     modelInstalled: false, modelCapabilities: [], delegatedBrowsing: false }
   assert.equal(KelpieHelloSchema.safeParse(hello).success, true)
   assert.equal(KelpieHelloSchema.safeParse({ ...hello, ownerSubject: 'other-account' }).success, false)
+  assert.equal(KelpieHelloSchema.safeParse({ ...hello, capabilities: ['browser.control.v1'] }).success, true)
+})
+
+test('canonical control requests use explicit v1 framing and separate tab pins', () => {
+  const command = { type: 'command', generation: randomUUID(), jobId: randomUUID(), attemptId: randomUUID(),
+    seq: 1, deadline: new Date().toISOString(), operation: 'control' as const,
+    tabId: null, tabVersion: null, input: { request: { version: 1, method: 'tabs.list', params: {} } } }
+  assert.equal(KelpieCommandSchema.safeParse(command).success, true)
+  assert.equal(KelpieCommandSchema.safeParse({ ...command, operation: 'click', tabId: 'tab-1',
+    tabVersion: 'version-1', input: { selector: '#submit' } }).success, true)
+  const page = { ...command, tabId: 'tab-1', tabVersion: 'version-1', input: {
+    request: { version: 1, method: 'tab.snapshot', tabId: 'tab-1', params: {} },
+  } }
+  assert.equal(KelpieCommandSchema.safeParse(page).success, true)
+  assert.equal(KelpieCommandSchema.safeParse({ ...page, input: {
+    request: { ...page.input.request, tabId: 'tab-2' },
+  } }).success, false)
+  assert.equal(KelpieCommandSchema.safeParse({ ...page, input: {
+    request: { ...page.input.request, method: 'tab.screenshot' },
+  } }).success, true)
+  assert.equal(KelpieCommandSchema.safeParse({ ...command, tabId: 'tab-1' }).success, false)
+  const omittedDefaults = KelpieCommandSchema.parse({ ...command,
+    input: { request: { version: 1, method: 'tabs.list' } } })
+  assert.deepEqual(omittedDefaults.input, { request: { version: 1, method: 'tabs.list', params: {} } })
 })

@@ -1435,6 +1435,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  toolImageAttachments ToolImageAttachment[]
   kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
@@ -4310,6 +4311,7 @@ model AgentBinding {
 }
 
 model Run {
+  toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
   goalOwnerId String? @map("goal_owner_id") @db.Uuid
@@ -8760,6 +8762,8 @@ model Attachment {
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
   commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
+  kelpieJobImage                 KelpieJobImage?
+  toolImageAttachment            ToolImageAttachment?
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])
@@ -12980,10 +12984,47 @@ model KelpieJob {
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
   thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
   run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  image KelpieJobImage?
   @@unique([runId, toolCallId])
   @@index([deviceId, status, createdAt])
   @@index([status, deadline])
   @@index([lastRecoveryAttemptAt, finishedAt, id])
   @@index([teamId, ownerIssuer, ownerSubject, createdAt(sort: Desc)])
   @@map("kelpie_jobs")
+}
+
+/// Account-owned browser screenshots are stored once as accounted attachments; jobs retain only their image ref.
+model KelpieJobImage {
+  jobId String @id @map("job_id") @db.Uuid
+  attachmentId String @unique @map("attachment_id") @db.Uuid
+  mimeType String @map("mime_type")
+  byteLength BigInt? @map("byte_length")
+  job KelpieJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  @@map("kelpie_job_images")
+}
+
+/// A screenshot presented by a built-in tool, scoped to its originating run.
+model ToolImageAttachment {
+  attachmentId String @id @map("attachment_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  runs ToolImageAttachmentRun[]
+  @@map("tool_image_attachments")
+}
+
+/// A run-scoped authorization to render a stored tool image in a later continuation.
+model ToolImageAttachmentRun {
+  attachmentId String @map("attachment_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  image ToolImageAttachment @relation(fields: [attachmentId], references: [attachmentId], onDelete: Cascade)
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([attachmentId, runId])
+  @@index([runId, toolCallId])
+  @@map("tool_image_attachment_runs")
 }

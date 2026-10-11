@@ -1128,6 +1128,9 @@ importers:
 
   packages/schemas:
     dependencies:
+      '@unlikeotherai/kelpie-shared':
+        specifier: 0.1.7
+        version: 0.1.7
       currency-codes:
         specifier: ^2.2.0
         version: 2.2.0
