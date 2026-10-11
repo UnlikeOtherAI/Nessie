@@ -31,7 +31,8 @@ export const SmsNumberPage = () => {
         <p>{t('releasedExplanation')}</p>
         {number.operation && <SmsOperation operation={number.operation} />}
       </> : <>
-        {tab === 'details' && <NumberSettings key={number.id} number={number} teams={directory.data?.teams ?? []} />}
+        {tab === 'details' && <NumberSettings key={number.id + ':' + (number.teamId ?? '')} number={number}
+          teams={directory.data?.teams ?? []} />}
         {tab === 'destinations' && <NumberDestinations number={number} />}
         {tab === 'messaging' && <MessagingSettings key={number.id} number={number} />}
       </>}

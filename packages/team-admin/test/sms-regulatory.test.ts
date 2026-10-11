@@ -26,10 +26,12 @@ test('documented regulatory groups retain alternatives and require detailed fiel
   const mapped = smsRegulatoryRequirements(regulation)
   assert.equal(mapped.requirements[0]?.key, 'business_name')
   assert.deepEqual(mapped.requirements[1]?.alternatives, ['address'])
+  const applicant = { operator: false, registeredCountry: 'DE' }
   assert.deepEqual(smsValidateApplicationEvidence(regulation, { business_name: 'Example' }, [
     { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
-  ]), [])
-  assert.equal(smsValidateApplicationEvidence(regulation, {}, []).length, 2)
+  ], applicant), [])
+  assert.equal(smsValidateApplicationEvidence(regulation, {}, [], applicant).length, 2)
+  assert.equal(mapped.requirements[1]?.key, 'proof_of_address', 'A document slot is keyed by its requirement name')
   assert.throws(() => smsRegulatoryRequirements({ ...regulation, requirements: {} }),
     { code: 'REGULATORY_METADATA_UNSUPPORTED' })
 })
@@ -39,27 +41,71 @@ test('successful malformed or mismatched acquisition receipts are uncertain', as
       bundleSid: null, inboundUrl: 'https://api.example.test/sms/inbound' }), { uncertain: true })
   }
 })
-test('regular Nessie businesses cannot classify themselves as resellers and optional comments do not block approval', () => {
-  const keys = ['business_name', 'business_identity', 'is_subassigned', 'comments', 'business_registration_identifier']
-  const uk = { ...regulation, iso_country: 'GB', requirements: { ...regulation.requirements,
-    end_user: [{ fields: keys, detailed_fields: keys.map((key) => ({ machine_name: key,
-      friendly_name: key === 'comments' ? 'Comments (Optional)' : key, description: '' })) }],
-  } }
-  const visible = smsRegulatoryRequirements(uk).requirements
-  assert.deepEqual(visible.filter((field) => field.type !== 'document').map((field) => field.key),
-    ['business_name', 'business_registration_identifier'])
-  assert.equal(visible.find((field) => field.key === 'business_registration_identifier')?.type, 'select')
+const ukKeys = ['business_name', 'business_identity', 'is_subassigned', 'comments', 'business_registration_identifier',
+  'business_registration_number']
+const uk = { ...regulation, iso_country: 'GB', requirements: { ...regulation.requirements,
+  end_user: [{ fields: ukKeys, detailed_fields: ukKeys.map((key) => ({ machine_name: key,
+    friendly_name: key === 'comments' ? 'Comments (Optional)' : key,
+    description: key === 'business_identity'
+      ? 'Choose any one of the following values: [DIRECT_CUSTOMER, INDEPENDENT_SOFTWARE_VENDOR]. Use ...'
+      : key === 'business_registration_identifier' ? 'Choose one of the following values: UK:CRN, US:EIN, OTHER ' : '' })) }],
+} }
+const operator = { operator: true, registeredCountry: 'CZ' }
+const customer = { operator: false, registeredCountry: 'GB' }
+test('classification, sub-assignment and registration authority are answered from the applicant, never asked', () => {
+  const visible = smsRegulatoryRequirements(uk, customer).requirements.filter((field) => field.type !== 'document')
+  assert.deepEqual(visible.filter((field) => field.internal).map((field) => [field.key, field.value]), [
+    ['business_identity', 'INDEPENDENT_SOFTWARE_VENDOR'], ['is_subassigned', 'YES'],
+    ['business_registration_identifier', 'UK:CRN'],
+  ])
+  assert.ok(visible.every((field) => !field.internal || (field.hint === '' && field.options.length === 0)))
+  assert.equal(visible.find((field) => field.key === 'comments')?.required, false)
+  // A saved or forged answer never overrides Nessie's own.
   assert.deepEqual(smsApplicationFields(uk, { business_identity: 'INDEPENDENT_SOFTWARE_VENDOR',
-    is_subassigned: 'YES', business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER' }), {
-    business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER',
-    business_identity: 'DIRECT_CUSTOMER', is_subassigned: 'NO', comments: '',
+    is_subassigned: 'YES', business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'UK:CRN',
+    business_registration_number: '123' }, operator), {
+    business_name: 'UnlikeOtherAI s.r.o.', business_registration_number: '123', business_identity: 'DIRECT_CUSTOMER',
+    is_subassigned: 'NO', business_registration_identifier: 'OTHER', comments: '',
   })
   assert.deepEqual(smsValidateApplicationEvidence(uk, { business_name: 'UnlikeOtherAI s.r.o.',
-    business_registration_identifier: 'OTHER' }, [
+    business_registration_number: '123' }, [
     { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
-  ]), [])
+  ], operator), [])
+  // Without a registered country the registration authority cannot be answered, so the application is incomplete.
+  assert.deepEqual(smsValidateApplicationEvidence(uk, { business_name: 'Example', business_registration_number: '1' }, [
+    { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
+  ], { operator: false, registeredCountry: '' }).map((issue) => issue.key), ['business_registration_identifier'])
   // Unrelated country metadata is never given undeclared provider fields.
-  assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }), { business_name: 'Example' })
+  assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }, operator), { business_name: 'Example' })
+})
+test('an answer outside the provider\'s current value set is asked instead of sent', () => {
+  const changed = { ...uk, requirements: { ...uk.requirements, end_user: [{ fields: ['business_identity'],
+    detailed_fields: [{ machine_name: 'business_identity', friendly_name: 'Business Classification',
+      description: 'Choose any one of the following values: [RESELLER, END_USER]' }] }] } }
+  const [field] = smsRegulatoryRequirements(changed, customer).requirements
+  assert.equal(field?.internal, false)
+  assert.deepEqual(field?.options.map((option) => option.value), ['RESELLER', 'END_USER'])
+  assert.deepEqual(smsApplicationFields(changed, { business_identity: 'END_USER' }, customer),
+    { business_identity: 'END_USER' })
+  // A registration authority outside the stated set falls back to the provider's own OTHER.
+  const others = { ...uk, requirements: { ...uk.requirements, end_user: [{ fields: ['business_registration_identifier'],
+    detailed_fields: [{ machine_name: 'business_registration_identifier', friendly_name: 'Registration Authority',
+      description: 'Choose one of the following values: US:EIN, OTHER' }] }] } }
+  assert.deepEqual(smsApplicationFields(others, {}, customer), { business_registration_identifier: 'OTHER' })
+})
+test('a closed value set stated only in the provider description becomes a choice for an unknown key', () => {
+  const keys = ['business_type']
+  const other = { ...regulation, requirements: { ...regulation.requirements, end_user: [{ fields: keys,
+    detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
+      description: 'Choose any one of the following values : [CORPORATION, PARTNERSHIP, SOLE_PROPRIETOR]' }] }] } }
+  const [field] = smsRegulatoryRequirements(other).requirements
+  assert.equal(field?.type, 'select')
+  assert.deepEqual(field?.options.map((option) => option.value), ['CORPORATION', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
+  assert.equal(field?.internal, false)
+  const prose = smsRegulatoryRequirements({ ...other, requirements: { ...other.requirements, end_user: [{ fields: keys,
+    detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
+      description: 'Describe the following values of your company: size and sector' }] }] } }).requirements[0]
+  assert.equal(prose?.type, 'text')
 })
 test('structured address creation disables automatic correction and binds response', async () => {
   const details = { customerName: 'Example company', street: '1 Example Street', city: 'Berlin', region: 'Berlin',
@@ -74,4 +120,41 @@ test('structured address creation disables automatic correction and binds respon
   assert.equal(result.iso_country, 'DE')
   assert.equal(new URLSearchParams(String(request?.body)).get('AutoCorrectAddress'), 'false')
   await assert.rejects(smsCreateAddress(context({}), details, 'test-operation'), { uncertain: true })
+})
+const accepted = (type: string, name: string, fields: string[] = []) => ({ name, type,
+  url: 'https://numbers.twilio.com/v2/RegulatoryCompliance/DocumentTypes/' + type, fields,
+  detailed_fields: fields.map((key) => ({ machine_name: key, friendly_name: key, description: '' })) })
+const evidence = (requirementName: string, name: string, documents: ReturnType<typeof accepted>[]) => ({
+  name, type: 'document', requirement_name: requirementName, description: name + ' evidence',
+  accepted_documents: documents })
+test('each supporting-document requirement is its own required slot, as Twilio evaluates it', () => {
+  // The Czech mobile business shape: three requirements in one list, each with its own accepted types.
+  const cz = { ...regulation, iso_country: 'CZ', requirements: { ...regulation.requirements, supporting_document: [[
+    evidence('business_name_info', 'Business Name', [accepted('commercial_registrar_excerpt', 'Excerpt from the'
+      + ' commercial register', ['business_name'])]),
+    evidence('name_of_auth_rep_info', 'Name of Authorized Representative', [
+      accepted('government_issued_document', 'Government-issued ID', ['first_name', 'last_name']),
+      accepted('passport', 'Passport', ['first_name', 'last_name'])]),
+    evidence('auth_of_auth_rep_info', 'Authorization of Authorized Representative',
+      [accepted('power_of_attorney', 'Power of attorney')]),
+  ]] } }
+  const slots = smsRegulatoryRequirements(cz).requirements.filter((field) => field.type === 'document')
+  assert.deepEqual(slots.map((slot) => slot.key), ['business_name_info', 'name_of_auth_rep_info', 'auth_of_auth_rep_info'])
+  assert.deepEqual(slots.map((slot) => slot.documentTypes.map((type) => type.value)),
+    [['commercial_registrar_excerpt'], ['government_issued_document', 'passport'], ['power_of_attorney']])
+  assert.ok(slots.every((slot) => slot.required))
+  const applicant = { operator: true, registeredCountry: 'CZ' }
+  const register = { kind: 'commercial_registrar_excerpt', status: 'ready', attributes: { business_name: 'Example' } }
+  // One document no longer satisfies every requirement: the missing ones are named as Twilio names them.
+  assert.deepEqual(smsValidateApplicationEvidence(cz, { business_name: 'Example' }, [register], applicant)
+    .map((issue) => issue.key), ['name_of_auth_rep_info', 'auth_of_auth_rep_info'])
+  assert.deepEqual(smsValidateApplicationEvidence(cz, { business_name: 'Example' }, [register,
+    { kind: 'passport', status: 'ready', attributes: { first_name: 'Alex', last_name: 'Example' } },
+    { kind: 'power_of_attorney', status: 'ready', attributes: {} }], applicant), [])
+  // The UK shape: one proof-of-address requirement with one accepted type.
+  const gb = { ...uk, requirements: { ...uk.requirements, supporting_document: [[evidence('proof_of_address',
+    'Proof of Address', [accepted('business_address', 'Business address', ['address_sids'])])]] } }
+  const [address] = smsRegulatoryRequirements(gb, customer).requirements.filter((field) => field.type === 'document')
+  assert.equal(address?.key, 'proof_of_address')
+  assert.deepEqual(address?.documentTypes.map((type) => type.fields.map((field) => field.type)), [['address']])
 })

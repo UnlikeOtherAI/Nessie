@@ -28,6 +28,8 @@ export const SmsRequirementSchema = z.object({
   options: z.array(z.object({ value: z.string(), label: z.string() })),
   documentTypes: z.array(SmsDocumentTypeSchema),
   when: z.object({ key: z.string(), equals: z.string() }).optional(),
+  /** Answered by Nessie from the applying organisation and business; never shown or asked. */
+  internal: z.boolean().default(false), value: z.string().nullable().default(null),
 })
 export const SmsDocumentSchema = z.object({
   id: Id, kind: z.string(), name: z.string(), status: z.enum(['ready', 'expired', 'rejected']),

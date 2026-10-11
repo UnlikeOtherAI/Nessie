@@ -1,7 +1,7 @@
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
@@ -9,9 +9,10 @@ import { Section } from '../../shared/PageBody'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { SmsError, SmsStatus } from './SmsPage'
+import { SmsError } from './SmsPage'
 import { SmsOperation } from './SmsOperation'
 import { smsReviewEnabled } from '../../../lib/sms-review'
+import { NumberReadiness, NumberTeamQuestion, smsNumberIsNew, useNumberSetup } from './NumberReadiness'
 
 export const NumberSettings = ({ number, teams }: {
   number: SmsNumber; teams: { id: string; name: string }[]
@@ -23,7 +24,10 @@ export const NumberSettings = ({ number, teams }: {
   const [confirm, setConfirm] = useState<'assign' | 'release' | null>(null)
   const action = useSmsAction()
   const [releaseKey] = useState(() => crypto.randomUUID())
-  const [routingKey] = useState(() => crypto.randomUUID())
+  const teamFieldId = useId()
+  const setup = useNumberSetup(number, teams)
+  // A new number in an organisation with several teams asks which team first, in place of the form's field.
+  const askTeam = smsNumberIsNew(number) && teams.length > 1 && number.canManage
   const busy = action.isPending || Boolean(number.operation
     && ['pending', 'dispatching', 'uncertain', 'reserved', 'awaiting_payment',
       'acquisition_billing_pending', 'released_billing_pending', 'payment_cancellation_pending'].includes(number.operation.state))
@@ -32,6 +36,7 @@ export const NumberSettings = ({ number, teams }: {
   } }, { onSuccess: () => setConfirm(null) })
   return <>
     {number.operation && <SmsOperation operation={number.operation} />}
+    {askTeam && <NumberTeamQuestion teams={teams} setup={setup} />}
     <Section title={t('numberDetails')} description={t('orgAssignmentExplanation')}>
       <p>{number.number} · {smsCountryName(number.country, i18n.resolvedLanguage)} · {t('mobileSms')}</p>
       <p>{t('legalBusiness')}: {number.businessName}</p>
@@ -44,30 +49,18 @@ export const NumberSettings = ({ number, teams }: {
           onChange={(event) => setName(event.target.value)} /></FormField>
         <FormField label={t('description')}><Textarea value={description} disabled={!number.canManage}
           onChange={(event) => setDescription(event.target.value)} /></FormField>
-        <FormField label={t('assignedTeam')}><Select value={teamId} disabled={!number.canManage}
-          onChange={(event) => setTeamId(event.target.value)}>
+        {!askTeam && <FormField id={teamFieldId} label={t('assignedTeam')}><Select value={teamId}
+          disabled={!number.canManage} onChange={(event) => setTeamId(event.target.value)}>
           <option value="">{t('unassigned')}</option>
           {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-        </Select></FormField>
+        </Select></FormField>}
         <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
         <div><button className="admin-button admin-button-primary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           type="submit">{t('saveChanges')}</button></div>
       </form>
     </Section>
-    <Section title={t('readiness')}>
-      {[
-        ['routing', number.routingReady], ['registration', number.registrationReady], ['team', Boolean(number.teamId)],
-      ].map(([label, ready]) => <div key={String(label)} className="flex items-center justify-between gap-3">
-        <span>{t(`readinessItems.${label}`)}</span><SmsStatus status={ready ? 'ready' : 'setup'} />
-      </div>)}
-      {!number.routingReady && number.status !== 'unacquired' && <div>
-        <button type="button" className="admin-button admin-button-primary"
-          disabled={!number.canManage || busy || !number.teamId}
-          onClick={() => action.mutate({ path: 'numbers/' + number.id + '/routing',
-            body: { revision: number.revision, idempotencyKey: routingKey } })}>{t('setUpMessaging')}</button>
-      </div>}
-      {!number.registrationReady && <p className="text-sm">{t('registrationUnverified')}</p>}
-    </Section>
+    <NumberReadiness number={number} setup={setup}
+      onChooseTeam={askTeam ? undefined : () => document.getElementById(teamFieldId)?.focus()} />
     <Section title={t('numberLifecycle')} description={t('releaseExplanation')}>
       <div className="flex flex-wrap gap-3">
         <button className="admin-button admin-button-secondary" disabled={!number.canManage || busy || number.status === 'unacquired'}

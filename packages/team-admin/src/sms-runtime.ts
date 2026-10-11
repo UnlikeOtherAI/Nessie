@@ -55,7 +55,10 @@ export const resolveCommsSmsRuntime = (input: {
   }
   const provider = input.provider ?? { config: { ...parsed.data,
     ...(us1?.success ? { us1: us1.data } : {}) }, fetchImpl: safeFetch }
-  return { prisma: input.prisma, provider,
+  const operator = input.env.NESSIE_SMS_OPERATOR_ORGANIZATION_ID?.trim()
+  const operatorOrganizationId = operator && z.string().uuid().safeParse(operator).success ? operator : null
+  if (operator && !operatorOrganizationId) input.warn('NESSIE_SMS_OPERATOR_ORGANIZATION_ID must be an organisation id')
+  return { prisma: input.prisma, provider, operatorOrganizationId,
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
     verifySenderReadiness: input.verifySenderReadiness ?? configuredSmsSenderReadiness({
       prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE,
