@@ -8,7 +8,8 @@ const czBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
 const assertNoProviderSlop = async (page) => {
   const copy = await page.getByRole('dialog', { name: 'Add number', exact: true }).innerText()
   assert.doesNotMatch(copy, /Choose (any )?one of the following values|DIRECT_CUSTOMER|INDEPENDENT_SOFTWARE_VENDOR/)
-  assert.doesNotMatch(copy, /Registration Authority|Business Classification|assigned to the end customer|Comments \(Optional\)/)
+  assert.doesNotMatch(copy,
+    /Registration Authority|Business Classification|assigned to the end customer|Comments \(Optional\)/)
   assert.doesNotMatch(copy, /Add a new |Proof of Address|Authorization of Authorized Representative/)
 }
 

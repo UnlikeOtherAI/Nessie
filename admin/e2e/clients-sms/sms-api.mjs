@@ -8,16 +8,20 @@ const error = (message, status = 400) => Object.assign(new Error(message), { sta
 const requireRevision = (row, body) => {
   if (row.revision !== body.revision) throw error('This record changed. Refresh before saving again.', 409)
 }
+const missing = (requirement, application, business) => {
+  // Internal keys are answered by the server; the registration authority needs the registered country.
+  if (requirement.internal) return requirement.key === 'business_registration_identifier' && !business.country
+  if (requirement.type === 'document') return !business.documents.some((document) => document.status === 'ready'
+    && requirement.documentTypes.some((type) => type.value === document.kind) && application.documentIds.includes(document.id))
+  if (requirement.type === 'select') {
+    return !requirement.options.some((option) => option.value === application.fields[requirement.key])
+  }
+  return !application.fields[requirement.key]?.trim()
+}
 const validateApplication = (application, business) => {
   const issues = application.requirements.filter((requirement) => (!requirement.when
     || application.fields[requirement.when.key] === requirement.when.equals) && requirement.required
-    // Internal keys are answered by the server; the registration authority needs the registered country.
-    && (requirement.internal ? requirement.key === 'business_registration_identifier' && !business.country
-      : requirement.type === 'document'
-    ? !business.documents.some((document) => requirement.documentTypes.some((type) => type.value === document.kind) && document.status === 'ready'
-      && application.documentIds.includes(document.id)) : requirement.type === 'select'
-      ? !requirement.options.some((option) => option.value === application.fields[requirement.key])
-      : !application.fields[requirement.key]?.trim())))
+    && missing(requirement, application, business))
   if (issues.length) throw error('Complete: ' + issues.map((row) => row.label).join(', '))
 }
 

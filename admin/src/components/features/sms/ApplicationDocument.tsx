@@ -130,7 +130,8 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       ? <BusinessAddress key={field.key} application={application} business={business}
         label={smsRequirementLabel(field, t)}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
-      : <FormField key={field.key} label={smsRequirementLabel(field, t)} help={smsRequirementHint(field, t) || undefined}>
+      : <FormField key={field.key} label={smsRequirementLabel(field, t)}
+        help={smsRequirementHint(field, t) || undefined}>
         <Input value={attributes[field.key] ?? ''}
           onChange={(event) => setAttributes({ ...attributes, [field.key]: event.target.value })} />
       </FormField>)}
