@@ -1,5 +1,5 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -34,6 +34,8 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     initial: { number: '', name: '', description: '', addressId: '', attempt: null, settledOperationIds: [] },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
+  const currentDraft = useRef(recovery.draft)
+  currentDraft.current = recovery.draft
   const { number, name, description, addressId, attempt } = recovery.draft
   const heldOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
     && ['setup', 'unacquired'].includes(row.status) && (!number || row.number === number)
@@ -93,6 +95,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         number, name, description, quoteId: monthly.id,
         addressId: addressRequired ? addressId : null,
       }
+      const sentFields = JSON.stringify({ number, name, description, addressId })
       const requestSignature = JSON.stringify(body)
       const key = attempt?.signature === requestSignature ? attempt.key : crypto.randomUUID()
       change('attempt', { signature: requestSignature, key })
@@ -104,7 +107,13 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
           updated.set('operation', result.operationId!)
           return updated
         }, { replace: true })
-        else if (result.id) { recovery.clear(); void navigate('/admin/phone-numbers/' + result.id) }
+        else if (result.id) {
+          const current = currentDraft.current
+          if (JSON.stringify({ number: current.number, name: current.name, description: current.description,
+            addressId: current.addressId }) === sentFields) recovery.clear()
+          else { recovery.setDraft({ ...current, attempt: null }); void recovery.flush() }
+          void navigate('/admin/phone-numbers/' + result.id)
+        }
       } })
     }}>
       <FormField label={t('availableNumber')} required><Select required value={number}

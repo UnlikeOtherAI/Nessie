@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
@@ -30,6 +30,13 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     initial: { kind: requirement.documentTypes[0]?.value ?? '', attributes: {} as Record<string, string> },
     revive: (value) => { const parsed = EvidenceDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  const currentDraft = useRef(recovery.draft)
+  currentDraft.current = recovery.draft
   const kind = recovery.draft.kind
   const type = requirement.documentTypes.find((row) => row.value === kind)
   const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key,
@@ -42,18 +49,30 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   const save = async () => {
     if (!ready || !type || error) return
     setReading(true)
+    const sentSignature = JSON.stringify(recovery.draft)
     try {
       const values = Object.fromEntries(type.fields.map((field) =>
         [field.key, field.type === 'address' ? [attributes[field.key]].filter(Boolean) : attributes[field.key] ?? '']))
       const bytes = file && !smsReviewEnabled ? await smsDocumentContent(file) : undefined
+      if (!mounted.current) return
       await run(async (row) => {
+        if (!mounted.current) return
         const common = { revision: row.revision, name: file?.name ?? type.label, kind, attributes: values }
         const body = smsReviewEnabled ? { ...common, size: file?.size ?? 0, type: file?.type ?? null }
           : { ...common, ...(file ? { contentType: file.type, contentBase64: bytes } : {}) }
         const result = await upload.mutateAsync({ path: 'applications/' + row.id + '/documents', body })
-        if (result.id) { onChange(result.id); setAdding(false); setFile(null); recovery.clear() }
+        if (!mounted.current || !result.id) return
+        onChange(result.id)
+        if (JSON.stringify(currentDraft.current) === sentSignature) {
+          setAdding(false); setFile(null); recovery.clear()
+        } else {
+          // The accepted upload owns its sent attributes, not edits made meanwhile.
+          setAdding(true)
+        }
       })
-    } catch { setError(t('documentReadFailed')) } finally { setReading(false) }
+    } catch {
+      if (mounted.current) setError(t('documentReadFailed'))
+    } finally { if (mounted.current) setReading(false) }
   }
   return <fieldset aria-label={smsRequirementLabel(requirement, t)} className="grid gap-3">
     <Select aria-label={smsRequirementLabel(requirement, t)} required={requirement.required} value={value}

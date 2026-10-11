@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import {
   createSmsApplication, saveSmsApplicationDraft, refreshSmsApplicationStatus, uploadSmsApplicationDocument,
-  createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
+  SmsLegalAddress, createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
   reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
   submitSmsApplication, resumeSmsApplicationSubmission,
@@ -98,8 +98,7 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   })
   app.post('/api/sms/applications/:id/addresses', async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
-    const body = parseInput(z.object({ idempotencyKey: z.string().uuid(), customerName: z.string(), street: z.string(),
-      city: z.string(), region: z.string(), postalCode: z.string(), country: z.string() }).strict(),
+    const body = parseInput(SmsLegalAddress.extend({ idempotencyKey: z.string().uuid() }).strict(),
         request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, async (sms) => {
