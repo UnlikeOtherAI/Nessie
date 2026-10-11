@@ -14,7 +14,8 @@ const active = () => ({ active: true, iss: env.UOA_BASE_URL, sub: 'account-1', a
 const deps = (body: unknown, status = 200) => ({ resolveHost: async () => ['8.8.8.8'],
   fetchImpl: (async (url: URL | string, init?: RequestInit) => {
     assert.equal(new URL(url).pathname, '/oauth/kelpie/connect/validate')
-    assert.equal(new URL(url).searchParams.get('domain'), 'api.nessie.example.test')
+    // UOA validates this query strictly; an extra config_url rejects a valid ticket before validation.
+    assert.deepEqual([...new URL(url).searchParams], [['domain', 'api.nessie.example.test']])
     assert.equal(new Headers(init?.headers).get('authorization')?.startsWith('Bearer '), true)
     assert.deepEqual(JSON.parse(init?.body as string), { ticket: 'scoped-ticket' })
     return new Response(JSON.stringify(body), { status })

@@ -61,6 +61,9 @@ An absent resource disables the native connection route. Kelpie requests a
 only inside the first `hello` frame. Query credentials and binary frames are refused.
 
 Nessie calls UOA's `/oauth/kelpie/connect/validate` with its product domain credential.
+Its query contains only `domain`; this OAuth route strictly rejects the organisation
+API's `config_url` discovery parameter. The shared signed transport omits that parameter
+explicitly for Kelpie validation while retaining it for ordinary organisation reads.
 UOA validates signature, audience, app, account epoch and active standing; Nessie pins
 the returned issuer, audience and Kelpie app id. Credentials never appear in URLs,
 logs or durable jobs. The native client refreshes before expiry with an `auth` frame.
