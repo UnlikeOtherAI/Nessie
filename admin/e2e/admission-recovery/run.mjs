@@ -64,6 +64,8 @@ const admin = await startAdmin({ reuseExisting: false })
 const prisma = new PrismaClient()
 const browser = await launchBrowser()
 let page = null
+// The last API answers, for a failure dump: which bearer, what it got.
+const trace = []
 try {
   const seed = await seedTeam(api)
   const { context: { organizationId } } = await call('/api/auth/me', { token: seed.token })
@@ -126,9 +128,14 @@ try {
   // (request-admission.ts), so a case starts only once the current bearer has
   // been admitted — otherwise its refusal is rightly final without a renewal.
   const admitted = new Set()
-  page.on('response', (response) => {
+  page.on('response', async (response) => {
+    const path = new URL(response.url()).pathname
+    if (!path.startsWith('/api/')) return
     const bearer = response.request().headers().authorization?.replace(/^Bearer /u, '')
-    if (bearer && response.ok() && new URL(response.url()).pathname.startsWith('/api/')) admitted.add(bearer)
+    if (bearer && response.ok()) admitted.add(bearer)
+    const body = path.startsWith('/api/auth/') && !response.ok() ? await response.text().catch(() => '') : ''
+    trace.push(`${response.status()} ${response.request().method()} ${path} ${bearer ? `…${bearer.slice(-6)}` : '-'} ${body}`)
+    if (trace.length > 60) trace.shift()
   })
   const settled = async () => {
     const bearer = await currentBearer()
@@ -258,7 +265,10 @@ try {
     await mkdir(SHOTS, { recursive: true })
     await page.screenshot({ fullPage: true, path: resolve(SHOTS, 'failure.png') }).catch(() => undefined)
     const text = await page.locator('body').innerText().catch(() => '')
-    console.error(`stopped at ${page.url()}\n${text.slice(0, 2_000)}`)
+    const bearer = await page.evaluate(() => window.localStorage.getItem('nessie.admin.token')).catch(() => null)
+    console.error(`stopped at ${page.url()} with bearer …${bearer?.slice(-6) ?? '-'}`)
+    console.error(`API trace:\n${trace.join('\n')}`)
+    console.error(text.slice(0, 600))
   }
   throw error
 } finally {
