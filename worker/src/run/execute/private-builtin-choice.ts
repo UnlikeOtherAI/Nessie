@@ -33,7 +33,7 @@ export const applyPrivateBuiltInModelChoice = async (
   grant: ModelSubscriptionAgentGrant | null,
 ): Promise<void> => {
   if (!context.agent.systemManaged || !grant || context.run.outcomeModelProvider) return
-  const ledgerChoice = grant.subscriptionId === null && grant.localInferenceBindingId === null
+  const ledgerChoice = !grant.subscriptionId && !grant.localInferenceBindingId
   if (ledgerChoice && !isModelPairSelectableAtScope(
     await loadScopeDisabledModelPairs(deps.prisma, context.channel.organizationId,
       context.channel.owningTeamId ?? null),

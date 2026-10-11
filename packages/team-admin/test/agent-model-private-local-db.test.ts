@@ -55,6 +55,7 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   const now = new Date()
   const hostOf = (custodianUserId: string) => prisma.localInferenceHost.create({ data: {
     organizationId: org.id, custodianUserId, transport: 'desktop', displayLabel: 'Laptop',
+    publicKey: 'test-only-public-key', publicKeyFingerprint: randomUUID(),
     lastSeenAt: now, inventoryObservedAt: now, inventory: [{
       capabilities: ['text'], manifestDigest: digest, name: modelName, numCtxCap: 8192,
       remoteHost: null, remoteModel: null, reportedAt: now.toISOString(), sizeBytes: 1,

@@ -61,8 +61,10 @@ const resolveLocalInferenceBinding = async (
   context: RunContext,
   receiptOnly: boolean,
 ): Promise<RunLocalInferenceResolution> => {
-  // A built-in's own binding is the private choice of its sole reader.
-  await overlayPrivateBuiltInModelChoice(deps, context)
+  // A built-in's own binding is the private choice of its sole reader. Only a
+  // built-in waits for it, so any other agent's binding read still starts at
+  // once beside the dispatch's recipient read.
+  if (context.agent.systemManaged) await overlayPrivateBuiltInModelChoice(deps, context)
   const { ownerUserId, scopeUserId } = runLocalInferenceScope(context)
   const bindingId = context.agent.localInferenceBindingId ?? null
   if (!bindingId && context.agent.provider !== 'local/ollama') {
