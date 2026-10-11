@@ -211,7 +211,7 @@ const commonContext = (prisma: PrismaClient) => ({
   run: { id: RUN_ID, threadId: 'thread' },
 })
 const responseOf = (output: string) => JSON.parse(output.split('\n').slice(1, -1).join('\n')) as {
-  ok: boolean; value: { elements?: Array<{ ref: string }> }; error?: { code: string }
+  ok: boolean; value: { elements?: Array<{ ref: string }> }; error?: { code: string; message: string }
 }
 
 test('common cloud controls retain owned-tab handles, explicit selection, lock and stale-ref boundaries', async () => {
