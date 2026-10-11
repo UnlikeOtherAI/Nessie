@@ -1,10 +1,10 @@
 # Account Kelpie and computer-connected Playwright browsers
 
-Status: winding down at the user's request on 2026-10-11. No new feature work
+Status: wound down at the user's request on 2026-10-11. No new feature work
 is authorized in this close-out. The implementation is an unshipped checkpoint,
 not a completed replacement for the executor's existing browser integration.
 
-The transport foundation and inventory/selection checkpoint through `f7e047b11`
+The transport foundation and inventory/selection checkpoint through `57397214b`
 are integrated and pushed on `codex/browser-provider-integration`. They use the
 existing MCP catalog/command engine, reviewed browser facts, private per-team
 configuration, adapter-owned contexts and a durable exact-provider reference.
@@ -34,10 +34,20 @@ Known defects addressed in the checkpoint include refusal of missing explicit
 browser binaries, browser-only teardown on connection loss, immediate adapter
 retirement after Stop, canonical MCP inventory parsing, catalog freshness,
 selection in channels without a fixed agent, exact-provider dispatch fences and
-deterministic continuation-root locking. The transport foundation passed 45
-executor and two executor-management tests on Maxis. The production query repair
+deterministic continuation-root locking. Close-out checks also caught and fixed
+an invalid empty UUID filter in person-only inventory and a TypeScript narrowing
+error in the cloud/VM provider reference. The production query repair
 passed 19 API and 753 runtime tests, plus API/runtime lint and type checks on
-Maxis. Final checkpoint verification is recorded below when it settles.
+Maxis.
+
+Final checkpoint verification passed on Maxis at `57397214b`: 57/57 focused
+tests (executor 45, executor-management 4, runtime database 2, worker 6), with
+zero failures or skips; 78/78 Turbo tasks passed. API, worker, runtime, executor
+and executor-management type checks/builds passed, including the required worker
+rebuild. Migration 526 was applied to the dedicated verification database.
+Touched-file ESLint, whitespace and 500-line checks passed. This evidence does
+not include rendered flows or real browser-mode acceptance. Sol stopped its
+database tunnel and task-owned test processes after the gate completed.
 
 Remaining work, in delivery order:
 
@@ -68,6 +78,8 @@ Remaining work, in delivery order:
    `browserTarget`; it must fail closed rather than restore automatic selection
    before the new picker is enabled. The composer currently has typed/revived
    reference support, but no unified picker-to-send hookup.
+   Broader regressions for the moved CLI, pairing, state-store and DeepTest grant
+   code also remain to be run; the focused provider gate does not cover them all.
 6. Investigate the isolated Linux shutdown SIGSEGV if reproduced. Five debugger
    journeys passed afterward, but the cause is unresolved; this is not a proven
    CEF limitation or a fixed defect. Connection failure diagnostics and actual
@@ -77,6 +89,9 @@ Artifacts are preserved outside checkouts in
 `C:/Users/ondre/.codex/artifacts/kelpie-connect-20261011`. Unshipped integration
 and native verification worktrees remain available for follow-up. The merged
 query-repair worktree and its local branch were removed after deployment.
+The final checkpoint's gate, generation, migration and earlier failure logs are
+preserved on Maxis in `C:/Users/ondre/.codex/artifacts/browser-provider-sol-20261011`;
+the passing gate log is also copied into the local artifact directory above.
 Earlier UOA worktree/branch cleanup was rejected by automatic approval review
 as "blocked by policy"; its remnants were preserved without retrying a bypass.
 
