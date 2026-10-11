@@ -156,7 +156,8 @@ The subsequent per-command ticket revalidation regression passed at `eac862996`
 on Maxis: 73/73 API and dependency tasks, including 7/7 focused API tests.
 
 UOA's scoped ticket, live validation and consent changes are in
-[PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94).
+[PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94),
+merged after its full Postgres and dependency-audit CI gates passed.
 Its focused nine-test database suite, existing native-auth regressions, builds
 and local consent/operator browser checks passed. The full PR gate remains the
 merge requirement. The registered production Kelpie application still needs
@@ -171,7 +172,9 @@ fix and platform checks are still in progress. Kelpie's
 `docs/nessie-connect-verification.md` records the exact native revisions and
 evidence rather than treating a build as live browser proof.
 
-Production gateway configuration, signed native release installation, real
+The identical production resource is configured in UOA's deployment variable
+and Nessie's host-only environment for their next gated deployments. The native
+app consent policy is still unchanged. Signed native release installation, real
 account-to-device commands and local-model extraction remain unverified.
 The Mac reports a paired iPhone 16 Pro Max and iPad Air; the separate-network
 travel scenario has not been performed. This is implementation and test
