@@ -64,8 +64,13 @@ export const runBrowserControl = async (
       const result = await withLockedLiveSession(deps, context, kind, session.sessionId, async (fresh, tx) => {
         const input = { cdp, sessionId: fresh.sessionId }
         const refs = refsFor(cdp)
+        // Mask before JSON escaping or size bounds, including tab metadata.
+        const scrub = await sessionScrub(deps, tx, fresh.sessionId)
+        const tabInfo = (tab: { handle: string; url: string; title: string }) => ({
+          id: tab.handle, url: scrub(tab.url).slice(0, 4096), title: scrub(tab.title).slice(0, 512),
+        })
         if (command.method === 'tabs.list') {
-          return (await liveTabs(tx, input)).map((tab) => ({ id: tab.handle, url: tab.url, title: tab.title }))
+          return (await liveTabs(tx, input)).map(tabInfo)
         }
         if (command.method === 'tabs.new') {
           acting = true
@@ -78,14 +83,14 @@ export const runBrowserControl = async (
               confirmGateSave = await writeOriginGate({ prisma: tx }, fresh.sessionId, gate)
             }
           }
-          return { id: tab.handle, url: command.params.url ?? tab.url, title: tab.title }
+          return tabInfo({ ...tab, url: command.params.url ?? tab.url })
         }
         const tab = (await liveTabs(tx, input)).find((candidate) => candidate.handle === command.tabId)
         if (!tab) throw new BrowserControlError('TAB_NOT_FOUND', 'This tab is not in your browser. Call tabs.list.')
         if (command.method === 'tabs.select') {
           acting = true
           await selectLiveTab(tx, { ...input, handle: tab.handle })
-          return { id: tab.handle, url: tab.url, title: tab.title }
+          return tabInfo(tab)
         }
         if (command.method === 'tabs.close') {
           acting = true
@@ -100,7 +105,6 @@ export const runBrowserControl = async (
         // The approval hook judges this selected tab; dispatch never silently switches it.
         if (!tab.selected) throw new BrowserControlError('TAB_NOT_SELECTED', 'Call tabs.select for this tab before its page operations.')
         const page = attachedPageChannel(cdp)
-        const scrub = await sessionScrub(deps, tx, fresh.sessionId)
         if (command.method === 'tab.snapshot') {
           const observation = await observeBrowser(page, { scrub })
           return refs.snapshot(tab.handle, {
