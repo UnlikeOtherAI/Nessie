@@ -162,7 +162,8 @@ export const cacheKelpieImageReference = async (prisma: PrismaClient, ring: Encr
       FROM kelpie_job_images i JOIN kelpie_jobs j ON j.id = i.job_id
       LEFT JOIN attachments a ON a.id = i.attachment_id WHERE i.job_id = ${jobId}::uuid FOR UPDATE OF j`)
     const row = refs[0]
-    if (!row || !row.result_ciphertext) kelpieNotFound()
+    if (!row) return kelpieNotFound()
+    if (!row.result_ciphertext) return kelpieNotFound()
     const size = row.byte_length ?? row.size_bytes
     if (size === null || size === undefined || size < 1n || size > BigInt(Number.MAX_SAFE_INTEGER)) {
       throw new Error('The Kelpie screenshot attachment is unavailable.')
