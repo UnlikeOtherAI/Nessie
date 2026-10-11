@@ -8,7 +8,9 @@ import { randomUUID } from 'node:crypto'
 import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient, enqueueQueueJob, getPrismaClient } from '@nessie/db'
 import {
+  createLocalInferenceFrameRelay,
   createModelClient,
+  createPgListener,
   createPgPool,
   PgQueueProvider,
   PgRealtimeTransport,
@@ -202,14 +204,20 @@ export const startMockPipeline = async (
   const databaseUrl = process.env.DATABASE_URL ?? config.database.url
   const pool = createPgPool(databaseUrl, { max: config.database.poolMax, min: 0 })
   const prisma = getPrismaClient({ connectionLimit: config.database.poolMax })
-  const queueProvider = new PgQueueProvider(pool)
+  // The same wake-up wiring a worker process has: one LISTEN connection for
+  // queue claims and attempt facts, and an in-process frame relay standing in
+  // for the API channel a standalone worker would open.
+  const pgListener = createPgListener(databaseUrl)
+  const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
   const modelClient = createModelClient(config.model, {
     systemComponent: input.systemComponent ?? 'mock-llm-harness',
   })
 
   const deps: ExecutionDependencies = {
+    localInferenceFrames: createLocalInferenceFrameRelay().frames,
     modelClient,
+    pgListener,
     prisma,
     queueProvider,
     realtimeTransport,
@@ -233,7 +241,7 @@ export const startMockPipeline = async (
           { signal },
         )
       },
-      { pollIntervalMs: 25, signal: abort.signal },
+      { signal: abort.signal },
     )
   }
 
@@ -249,6 +257,7 @@ export const startMockPipeline = async (
       abort.abort()
       modelClient.close()
       await realtimeTransport.close()
+      await pgListener.close()
       await pool.end()
       await disconnectPrismaClient()
     },
