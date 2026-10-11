@@ -212,23 +212,23 @@ export const ThreadReplyPanel = ({
     hasMore: Boolean(repliesQuery.hasNextPage),
     isLoading: repliesQuery.isFetchingNextPage,
     itemCount: replies.length,
-    loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false }),
+    loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false, throwOnError: true }),
     pageCount: repliesQuery.pageCount,
   })
 
   const messageJump = useMessageJump({
     container: threadScroll.container,
     enabled: Boolean(activeThreadId) && !isClosing,
-    loaded: rootQuery.isSuccess && repliesQuery.isSuccess,
+    loaded: rootQuery.isSuccess && repliesQuery.pageCount > 0,
     messages: threadMessages,
     scopeKey: `${activeThreadId}:${openRootMessageId}`,
     releasePin: threadScroll.releasePin,
     history: {
       failed: repliesQuery.isFetchNextPageError,
       hasMore: Boolean(repliesQuery.hasNextPage),
-      isLoading: repliesQuery.isFetchingNextPage,
+      isLoading: repliesQuery.isFetching,
       itemCount: replies.length,
-      loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false }),
+      loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false, throwOnError: true }),
       pageCount: repliesQuery.pageCount,
     },
   })

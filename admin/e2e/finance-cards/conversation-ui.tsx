@@ -62,6 +62,8 @@ const mentionAlert: UserAlertRecord = { id: id('40'), kind: 'mention', channelId
   actorDisplayName: 'Morning Joke', actorAgentId: agent.id, actorUserId: null,
   createdAt: '2026-10-10T10:00:00Z', readAt: null, projectId: null, taskId: null, knowledgePageId: null,
   triggerId: null, boardSourceId: null, workflowRunId: null, callId: null, metadata: null }
+let failOlder = false
+Object.assign(window, { __mentionFailOlder: (value: boolean) => { failOlder = value } })
 const historyReads: string[] = []
 Object.assign(window, { __mentionHistoryReads: historyReads })
 const calls: Array<{ path: string; body: unknown }> = []
@@ -88,6 +90,7 @@ const client = {
     historyReads.push(path)
     await new Promise((resolve) => setTimeout(resolve, 150))
     const older = new URL(path, 'http://fixture').searchParams.has('before')
+    if (older && failOlder) throw new ApiClientError('Offline', 'NETWORK_ERROR', 503)
     return { data: older ? [oldReply] : recentReplies,
       meta: { hasMore: !older, nextCursor: older ? null : 'older-mentions' } }
   },

@@ -294,5 +294,5 @@ conversation panel's unavailable state.
 Missing or deleted target messages show a translated unavailable notice; a
 failed older-page read asks the person to open the alert again. The local
 headless `pnpm --filter @nessie/admin test:e2e:conversation-ui --mentions-only`
-journey checks named alerts, paginated replies, collapsed dates, repeated
+journey checks named alerts, failed-page retry, paginated replies, collapsed dates, repeated
 arrivals, duplicate roots in two panes and desktop/phone screenshots.

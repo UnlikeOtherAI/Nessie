@@ -161,23 +161,23 @@ export const useChannelMessageSurface = ({
       hasMore: visibleActiveTab === 'messages' && Boolean(hasOlderThreadMessages),
       isLoading: isLoadingOlderThreadMessages,
       itemCount: threadMessages.length,
-      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false }),
+      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false, throwOnError: true }),
       pageCount: threadMessagePageCount,
     },
   )
   const messageJump = useMessageJump({
     container: feedScroll.container,
     enabled: Boolean(activeThreadId) && visibleActiveTab === 'messages' && !replyThread.openRootMessageId,
-    loaded: messagesQuery.isSuccess && !threadMessagesArePlaceholder,
+    loaded: threadMessagePageCount > 0 && !threadMessagesArePlaceholder,
     messages: threadMessages,
     scopeKey: activeThreadId ?? '',
     releasePin: feedScroll.releasePin,
     history: {
       failed: olderThreadMessagesFailed,
       hasMore: Boolean(hasOlderThreadMessages),
-      isLoading: isLoadingOlderThreadMessages,
+      isLoading: messagesQuery.isFetching,
       itemCount: threadMessages.length,
-      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false }),
+      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false, throwOnError: true }),
       pageCount: threadMessagePageCount,
     },
   })

@@ -28,6 +28,8 @@ export const useMessageJump = ({
   const serial = useRef(0)
   const consumed = useRef('')
   const completed = useRef(0)
+  const attemptedPage = useRef('')
+  const [failedPage, setFailedPage] = useState('')
   const [selected, setSelected] = useState<{ element: HTMLElement; serial: number } | null>(null)
   const jumpToMessage = useCallback((id: string) => {
     setRequest({ id, serial: ++serial.current, scope: scopeKey })
@@ -45,22 +47,25 @@ export const useMessageJump = ({
 
   const active = enabled && request?.scope === scopeKey ? request : null
   const revealMessageId = active?.id ?? null
-  const { failed, hasMore, isLoading, loadMore, pageCount } = history
+  const { hasMore, isLoading, loadMore, pageCount } = history
 
   useEffect(() => {
     if (!active || !loaded || !container || completed.current === active.serial) return
     releasePin()
     const message = messages.find((entry) => entry.id === active.id)
-    if (message?.deletedAt || (!message && !isLoading && (failed || !hasMore))) {
+    const pageAttempt = `${active.scope}:${active.serial}:${pageCount}`
+    const attemptFailed = failedPage === pageAttempt
+    if (message?.deletedAt || (!message && !isLoading && (attemptFailed || !hasMore))) {
       completed.current = active.serial
-      notifyMutationError(t(failed ? 'messageFeed.linkLoadFailed' : 'messageFeed.linkUnavailable'))
+      notifyMutationError(t(attemptFailed ? 'messageFeed.linkLoadFailed' : 'messageFeed.linkUnavailable'))
       setRequest(null)
       return
     }
     if (!message) {
-      if (hasMore && !failed && !isLoading) {
+      if (hasMore && !isLoading && attemptedPage.current !== pageAttempt) {
+        attemptedPage.current = pageAttempt
         // The query's cancelRefetch:false deduplicates in-flight page reads.
-        void loadMore().catch(() => undefined)
+        void loadMore().catch(() => setFailedPage(pageAttempt))
       }
       return
     }
@@ -87,7 +92,7 @@ export const useMessageJump = ({
       window.cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [active, container, failed, hasMore, isLoading, loadMore, loaded, messages, pageCount, releasePin, t])
+  }, [active, container, failedPage, hasMore, isLoading, loadMore, loaded, messages, pageCount, releasePin, t])
 
   useEffect(() => {
     if (!selected || !active || selected.serial !== active.serial) return
