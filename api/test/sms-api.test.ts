@@ -139,6 +139,36 @@ test('new business starts a legal draft; partial draft differs from validated co
       { key: 'address_sids', message: 'Choose the accepted business address.' },
     ])
     assert.equal(rejected.status, 'draft', 'A failed evaluation must not submit or approve the bundle')
+    // Cancelling a draft deletes its provider bundle; the business can then apply again for the country.
+    const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/cancel`,
+      headers, payload: { revision: rejected.revision } })
+    assert.equal(cancelDraft.statusCode, 200, cancelDraft.body)
+    const cancelledDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.equal(cancelledDraft.status, 'cancelled')
+    assert.ok(cancelledDraft.cancelledAt)
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE'
+      && row.path.endsWith('/Bundles/' + rejected.bundleSid)).length, rejected.bundleSid ? 1 : 0)
+    const again = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+      payload: { country: 'CZ', businessId: application.businessId } })
+    assert.equal(again.statusCode, 200, again.body)
+    assert.notEqual(again.json().data.id, czId, 'A new application replaces the cancelled one, which stays as history')
+    // A bundle under review can be neither deleted nor withdrawn: the cancellation is Nessie's alone.
+    const pending = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })
+    const deletes = fixture.transport.requests.filter((row) => row.method === 'DELETE').length
+    const cancelPending = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/cancel`,
+      headers, payload: { revision: pending.revision } })
+    assert.equal(cancelPending.statusCode, 200, cancelPending.body)
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE').length, deletes)
+    const refreshed = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/refresh`,
+      headers, payload: {} })
+    assert.equal(refreshed.statusCode, 200, refreshed.body)
+    assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'cancelled',
+      'A later provider decision is no longer applied')
+    // An approval a number still uses is never cancelled.
+    const used = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${fixture.application.id}/cancel`,
+      headers, payload: { revision: fixture.application.revision } })
+    assert.equal(used.statusCode, 409, used.body)
+    assert.equal(used.json().error.code, 'APPLICATION_IN_USE')
   } finally { await fixture.close() }
 })
 
