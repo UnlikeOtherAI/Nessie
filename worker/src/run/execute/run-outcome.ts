@@ -20,7 +20,6 @@ import {
   applyRunStopContinuation,
   prepareRunPause,
   prepareRunStop,
-  prepareWindDownHandover,
 } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { resolveRollingWatch } from './watch-status-gate.js'
@@ -241,19 +240,6 @@ export const handleRunLoopOutcome = async (
     return 'failed'
   }
 
-  const windDownMetadata =
-    input.loopResult.woundDown
-    && !input.handoffLocator
-    && responseText.trim().length > 0
-      ? await prepareWindDownHandover(deps, payload, context, {
-        goal: input.prompt,
-        inference: input.inference,
-        invocationSink: input.invocations,
-        loopResult: input.loopResult,
-        priorGeneration: input.setup.checkpoint?.generation ?? 0,
-        reason: 'wound_down',
-      })
-      : null
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {
     decide: input.inference.decide,
     responseText,
@@ -269,7 +255,6 @@ export const handleRunLoopOutcome = async (
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
-    ...(windDownMetadata ? { messageMetadata: { runStop: windDownMetadata } } : {}),
     responseText,
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),

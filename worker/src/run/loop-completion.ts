@@ -8,32 +8,24 @@ import {
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import { redactMessageContent } from './message-redaction.js'
 import { CompletionReviewFormatError, type FollowUpDecision } from './follow-up-review.js'
-import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 
 type CompletionOutcome =
   | { kind: 'tools' | 'continue' }
-  | { kind: 'budget'; reason: BudgetExhaustionReason }
   | { kind: 'cancelled' }
   | { kind: 'finish'; text: string; incompleteReason?: LoopResult['incompleteReason'] }
 
 /** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {
   allInvocations: InvocationRecord[]
-  budget: BudgetLimits
-  cacheReadWeight: number
   cancelled: () => Promise<boolean>
   deliveredToConversation: boolean
-  elapsed: () => number
   followUp: { attempts: number }
   lastAssistantText: string
   messages: ProviderMessage[]
   outputFinalization: OutputFinalizationState
-  projectedInputTokens: number
-  requestedOutputTokens?: number
   result: InferenceResult
   reviewCompletion?: AgenticLoopInput['reviewCompletion']
   safeOutputText: string
-  woundDown: boolean
 }): Promise<CompletionOutcome> => {
   const { messages, outputFinalization, result, safeOutputText } = input
   const appendAnswer = (): void => {

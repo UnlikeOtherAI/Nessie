@@ -334,11 +334,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       if (await input.checkWorkSettled?.()) return finish(null)
 
       const completion = await drainGate.expiry(resolveLoopCompletion({
-        allInvocations, budget, cacheReadWeight, cancelled: cancellationRequested,
-        deliveredToConversation, elapsed, followUp, lastAssistantText, messages,
-        outputFinalization, result, safeOutputText, woundDown,
-        projectedInputTokens: currentAdmission.projectedInputTokens,
-        requestedOutputTokens: currentAdmission.requestedOutputTokens,
+        allInvocations, cancelled: cancellationRequested,
+        deliveredToConversation, followUp, lastAssistantText, messages,
+        outputFinalization, result, safeOutputText,
         reviewCompletion: input.reviewCompletion,
       })).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
@@ -346,7 +344,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       })
       if (!completion) return stop('root_allowance')
       spend = meterSpend(allInvocations, cacheReadWeight)
-      if (completion.kind === 'budget') return stop(completion.reason)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
       if (completion.kind === 'continue') {
         await checkpoint()
@@ -429,8 +426,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       }, 'loop_instruction'))
     }
 
+    // Cancellation is checked after every completed tool batch.
+    if (await cancellationRequested()) return finish(null, lastAssistantText, true)
 
-    // After the same stop and cancel checks as any batch: a prepared call that
+    // After the same cancellation checks as any batch: a prepared call that
     // is confirmed to have done its job leaves nothing for the model.
     if (preparedBatchPending) {
       preparedBatchPending = false
@@ -444,10 +443,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // What the person sent while the batch ran joins here, beside the loop's
     // own user-role turns, once every stop above has passed — a run about to
     // end takes nothing it would not answer. Never on a re-entry pass, whose
-    // batch was answered from its record, nor once the run is winding down or
-    // owes its no-tools finalisation: the message then waits for a run of its
-    // own, with a budget of its own.
-    if (!reenteredToolCalls && !woundDown && !outputFinalization.pending && input.deliverSteering) {
+    // batch was answered from its record, nor while provider-output recovery
+    // is pending. An advisory effort reminder never withholds new instructions.
+    if (!reenteredToolCalls && !outputFinalization.pending && input.deliverSteering) {
       messages.push(...await drainGate.expiry(input.deliverSteering(
         (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
     }

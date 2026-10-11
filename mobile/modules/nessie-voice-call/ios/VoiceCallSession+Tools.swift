@@ -65,9 +65,7 @@ extension VoiceCallSession {
             }
             return ["ok": true, "status": "working"]
         } catch is NessieVoiceApiError {
-            // A hand-off spends from the same per-call tool budget the relay
-            // enforces, so the model hears the same sentence it would for any
-            // other tool that ran out.
+            // Report the failed hand-off while retaining the active voice call.
             return ["ok": false, "error": "That could not be handed over. Say so and carry on."]
         } catch {
             return ["ok": false, "error": "That could not be handed over. Say so and carry on."]
