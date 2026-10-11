@@ -104,7 +104,54 @@ There is no raw model-URL tool or tool that can bypass those controls.
 Production consultation remains unverified until the target local agent is
 activated and tested.
 
+## As built: reliability pass (2026-10-11)
+
+The first production use on Maxis (Strata 0.1.40.3, Qwen3.8 Flash Next IQ3_S,
+one slot, 262144 context) showed four failures that were Nessie's, not the
+model's — the model tool-called cleanly in two seconds when asked directly:
+
+- **Every delta was a signed round trip.** The host awaited one frame POST per
+  token, and a thinking turn at Strata's default `xhigh` effort produced
+  thousands; the relay, not the model, paced every answer, and tool-using turns
+  ran out the five-minute attempt and surfaced as "an unexpected error". Frames
+  are now coalesced (150 ms or 8 KiB) and delivered beside the stream
+  ([local-ollama-agents.md](../standards/local-ollama-agents.md)).
+- **Nothing told the server how hard to think.** The attempt carries
+  `reasoningEffort`; the transport sends `reasoning_effort` on a shown turn and
+  `chat_template_kwargs.enable_thinking: false` on a silent one, for a model
+  the owner declared `thinking: true`
+  ([inference-reasoning.md](../standards/inference-reasoning.md)).
+- **A model's slip killed the attempt.** A tool name outside the allowlist or
+  arguments that were not a JSON object were `endpoint_protocol_error`. They
+  are now relayed as tool calls; the worker's catalog gate answers them with a
+  correctable result (`_malformedArguments`), and a `stop` finish beside
+  complete tool calls counts as a tool-call turn.
+- **Two executors on one machine starved the one with the model.** Both the
+  tray-session and the service-session executor are local-inference hosts on
+  the shared coordinator; the one without a model held the single reservation
+  for a day. A poll the server refuses outright now releases its token, a
+  token left unbound five minutes is reclaimed, and an answer for a reclaimed
+  token is terminated as never invoked.
+
+Failures on this lane now surface with the sentence naming what to check on
+that computer (`LocalInferenceDispatchError.notice`).
+
 ## Verification
+
+Product path on 2026-10-11, on a local stack on Minis (fresh database, this
+worktree's API, admin and worker, the worktree's own executor packaged with
+the native helper and paired by code through the admin, the Strata endpoint
+reached through an SSH forward to Maxis on a loopback port): a private agent
+on `effort: low` answered a plain question in about five seconds end to end;
+a tool-catalogue question took two tool rounds and an answer in under thirty
+seconds; a computer run reading a workspace file through `executor_file_read`
+took eleven model turns before the catalog fixes and one after. Per model
+call, Strata's monitor showed 2.4 to 7.6 seconds (prefill at about 2,000
+tokens/s over 5,000 to 9,400 prompt tokens, decode at 80 to 102 tokens/s) and
+Nessie's attempt rows 3.2 to 8.0 seconds from pickup to receipt, plus about
+one second of pickup from the executor's poll tick. The relay is no longer the
+pace; prompt size and the follow-up review's uncached prefix are. Frames per
+attempt fell to between one and seventeen.
 
 On Minis, 27 focused executor tests and 46 focused worker tests passed. All
 38 build tasks and the API, worker and executor typechecks passed. The worker

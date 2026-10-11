@@ -3,7 +3,7 @@ import { existingClaudeChannelConfiguration } from './existing-session/setup.js'
 import { dirname } from 'node:path'
 import { existingSessionsEnabled, setExistingSessionsEnabled } from './existing-session/settings.js'
 
-import { approveExecutorPairingOrigin } from '@nessie/schemas'
+import { secureApiUrl } from './pairing-origin.js'
 
 import { claimExecutor, heartbeatExecutor } from './daemon.js'
 import { serveExecutor } from './daemon-server.js'
@@ -257,35 +257,6 @@ const readPairingInput = async (): Promise<{
     challenge: (parsed as { challenge: string }).challenge,
     workspaceFolders: workspaceFoldersFromInput(parsed, 'Pairing input on standard input'),
   }
-}
-
-/**
- * Which Nessie this executor is being paired with. `nessie` and `deeptest`
- * resolve to their pinned origins so the common cases cannot be typo-squatted;
- * anything else is somebody's own server, which Nessie being open source makes
- * an ordinary case rather than an exception. The rule itself lives in
- * `@nessie/schemas` so the CLI, the Mac app and the Windows tray cannot drift
- * into three readings of it.
- */
-const secureApiUrl = (value: string): string => {
-  const configuredPort = process.env.NESSIE_API_PORT?.trim()
-  const localDevelopmentOrigin = configuredPort === undefined || configuredPort === ''
-    ? 'http://127.0.0.1:5454'
-    : (() => {
-      const port = Number(configuredPort)
-      if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-        throw new Error(
-          `NESSIE_API_PORT must be a port number between 1 and 65535, got "${configuredPort}"`,
-        )
-      }
-      return `http://127.0.0.1:${port}`
-    })()
-  const verdict = approveExecutorPairingOrigin(value, {
-    allowLocalDevelopment: process.env.NESSIE_EXECUTOR_ALLOW_LOCAL_API === '1',
-    localDevelopmentOrigin,
-  })
-  if (!verdict.ok) throw new Error(verdict.reason)
-  return verdict.origin
 }
 
 export const parseCommand = (args: string[]): ParsedCommand => {

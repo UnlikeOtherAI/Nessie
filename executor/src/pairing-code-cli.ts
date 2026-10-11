@@ -5,6 +5,7 @@ import { approveExecutorPairingOrigin } from '@nessie/schemas'
 import {
   cancelPairingCode, pairingCodeStatus, startPairingCode, type PairingCodeView,
 } from './pairing-code.js'
+import { localDevelopmentApiOrigin } from './pairing-origin.js'
 import { defaultExecutorWorkspaceFolders } from './default-workspace-folders.js'
 import { workspaceFoldersFromInput, type ExecutorWorkspaceFolder } from './workspace-folder-arguments.js'
 import { acquireDefaultPairingLease, defaultPairingDirectory, promoteDefaultPairing } from './pairing-code-directory.js'
@@ -127,8 +128,10 @@ export const runPairingCodeCli = async (
     if (command === 'pairing-status' || command === 'pairing-confirm') view = await pairingCodeStatus(directory)
     else if (command === 'pairing-cancel') view = await cancelPairingCode(directory)
     else {
+      // The same admission as `pair`: a worktree's own API on its own port.
       const approved = approveExecutorPairingOrigin(value(args, '--api') ?? 'nessie', {
         allowLocalDevelopment: process.env.NESSIE_EXECUTOR_ALLOW_LOCAL_API === '1',
+        localDevelopmentOrigin: localDevelopmentApiOrigin(),
       })
       if (!approved.ok) throw new Error(approved.reason)
       const workspace = value(args, '--workspace')

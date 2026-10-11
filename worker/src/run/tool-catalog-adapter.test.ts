@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, ToolCatalog } from '@nessie/runtime'
 
-import { builtinCatalogOperations, createRunToolCatalog,
+import { builtinCatalogOperations, createRunToolCatalog, launchedExecutorOperationIds,
   restoreRunCatalog } from './tool-catalog-adapter.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { hasDocumentComposeTool } from './execute/run-inference.js'
@@ -165,4 +165,22 @@ test('tool_catalog opens and loads the distinct conversation reminder controls',
   assert.equal(catalog.execute({ action: 'load', operationIds: ['list_check_back_ins', 'cancel_check_back_in'] }).success, true)
   assert.deepEqual(catalog.snapshot().activeIds.filter((id) => ids.includes(id)).sort(),
     ['list_check_back_ins', 'cancel_check_back_in'].sort())
+})
+
+test('the machine operations a person launched a run with are loaded before the first model call', () => {
+  const descriptors = [
+    { toolName: 'executor_file_read', description: 'Read a bounded file.', inputSchema: { type: 'object' } },
+    { toolName: 'executor_mcp_tools', description: 'List program tools.', inputSchema: { type: 'object' } },
+    { toolName: 'executor_mcp_call', description: 'Call a program tool.', inputSchema: { type: 'object' } },
+  ]
+  const catalog = createRunToolCatalog({
+    builtins: [], mcpToolset: { dispatch: async () => ({ inputSummary: '', output: '', success: false }),
+      entries: [], handledNames: new Set(), timeoutErrorFor: () => null } as never,
+    executorDescriptors: descriptors,
+  })
+  // The local-apps pair is never a catalog operation; the launched file tool is, and is not yet active.
+  assert.deepEqual(launchedExecutorOperationIds(catalog, descriptors), ['executor_file_read'])
+  assert.ok(catalog.execute({ action: 'load', operationIds: launchedExecutorOperationIds(catalog, descriptors) }).success)
+  assert.deepEqual(launchedExecutorOperationIds(catalog, descriptors), [])
+  assert.ok(catalog.snapshot().descriptors.some((descriptor) => descriptor.toolName === 'executor_file_read'))
 })

@@ -242,16 +242,17 @@ test('half a pair, or halves on two machines, is no local-apps grant; no grant s
   assert.equal(await load(none, { kind: 'no_lease' }, new Set()), null)
 })
 
-test('another bundle bound, or setup never having run, says nothing about local apps', async () => {
+test('another bundle bound names its own tools and never the grants; setup never having run says nothing', async () => {
   const { calls, prisma } = stubPrisma({
     grants: [
       { executorId, operationKey: 'mcp.tools' },
       { executorId, operationKey: 'mcp.call' },
     ],
   })
-  assert.equal(await load(prisma, { kind: 'already_bound', lease: null }, new Set(['executor_browser_open'])), null)
+  assert.deepEqual(await load(prisma, { kind: 'already_bound', lease: null }, new Set(['executor_browser_open'])),
+    { executorLabel: null, kind: 'operations', toolNames: ['executor_browser_open'] })
   assert.equal(await load(prisma, undefined), null)
-  assert.deepEqual(calls, [])
+  assert.deepEqual(calls.filter((call) => call === 'grants'), [])
   const nothing: ExecutorReachFacts | null = null
   assert.equal(buildExecutorReachBlock(nothing), null)
 })
@@ -443,4 +444,23 @@ test('a terminal-only executor is reachable through its actual descriptors on la
     assert.match(prompt, /coding_session_close/)
     assert.doesNotMatch(prompt, /no machine tools|offline|coding agent on|never write the code yourself/)
   }
+})
+
+test('a bundle other than local apps names its own loaded tools, and the machine only in the person\'s DM', async () => {
+  const fileTools = new Set(['executor_file_read', 'executor_file_list'])
+  const { prisma: shared } = stubPrisma({ channel: { members: [{ id: 'other' }], type: 'standard' } })
+  const facts = await load(shared, { kind: 'already_bound', lease: null }, fileTools)
+  assert.deepEqual(facts, { executorLabel: null, kind: 'operations',
+    toolNames: ['executor_file_list', 'executor_file_read'] })
+  const block = buildExecutorReachBlock(facts)
+  assert.match(block ?? '', /^The person started this run on the person's machine with `executor_file_list` \/ `executor_file_read`, already loaded/)
+  assert.match(block ?? '', /no other tool here reaches/)
+  assert.doesNotMatch(block ?? '', /Minis/)
+
+  const { prisma: dm } = stubPrisma({ channel: { members: [], type: 'dm' } })
+  assert.match(buildExecutorReachBlock(await load(dm, { kind: 'already_bound', lease: null }, fileTools)) ?? '',
+    /the person's machine, "Minis", with/)
+
+  // A bundle whose toolset dropped every operation still says nothing.
+  assert.equal(await load(shared, { kind: 'already_bound', lease: null }, new Set()), null)
 })
