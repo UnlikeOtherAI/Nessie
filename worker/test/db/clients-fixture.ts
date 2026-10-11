@@ -13,6 +13,7 @@ import {
   fakeWorkerMetaClient,
   graphId,
   META_WORKER_ENCRYPTION,
+  NO_PICTURE_FILES,
   withWorkerMetaChannel,
   type WorkerMetaFixture,
 } from './comms-meta-fixture.js'
@@ -86,7 +87,7 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
       data: { name: 'Juno', organizationId: base.organizationId, ownerUserId: base.memberId, visibility: 'team' },
       select: { id: true },
     })
-    const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková' }) })
+    const meta = fakeWorkerMetaClient({ customerProfile: async () => ({ displayName: 'Jana Nováková', pictureUrl: null }) })
     const fixture: ClientsFixture = {
       ...base,
       agentId: agent.id,
@@ -95,7 +96,9 @@ export const withClients = (run: (fixture: ClientsFixture) => Promise<void>): Pr
         organizationId: base.organizationId, endpointId, agentId: agent.id, mode, actorUserId: base.memberId,
       }),
       customerWrites: async (text, customerId = graphId()) => {
-        await processCommsMetaWebhookJob({ prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client }, {
+        await processCommsMetaWebhookJob({
+          prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+        }, {
           rawBody: delivery(base.pageId, customerId, text), receivedAt: new Date().toISOString(),
         })
         const stream = await prisma.commsStream.findUniqueOrThrow({

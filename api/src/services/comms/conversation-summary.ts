@@ -3,7 +3,7 @@ import type {
   CommsLifecycleStage,
 } from '@nessie/schemas'
 
-import { commsCustomerSeed } from './overview.js'
+import { commsCustomerPictureUrl, commsCustomerSeed } from './overview.js'
 
 type SummaryStream = {
   streamId: string
@@ -12,6 +12,8 @@ type SummaryStream = {
     customerAddress: string
     /** A Meta customer's name; their address is a Page-scoped id nobody can read. */
     customerDisplayName: string | null
+    /** Their network picture, stored by the profile lookup (Facebook, Instagram). */
+    customerPictureAttachmentId: string | null
     endpoint: { provider: CommsEndpoint['provider'] }
   }
 }
@@ -57,6 +59,7 @@ export const commsConversationSummary = (
     customerLabel: contact?.label ?? first.customerDisplayName ?? first.customerAddress,
     contactId: contact?.id ?? null,
     customerSeed: contact?.id ?? commsCustomerSeed(first.customerAddress),
+    pictureUrl: commsCustomerPictureUrl(first.customerPictureAttachmentId),
     latestMessage: latest.message,
     latestDelivery: latest.delivery,
     assignedUserId: conversation.assignedUserId,

@@ -9,13 +9,14 @@ import {
   type MetaProvider,
   type MetaReceiptEvent,
 } from '@nessie/comms-meta'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import type { EncryptionKeyRingInput, FileService } from '@nessie/runtime'
 import type { CommsMetaWebhookJobPayload } from '@nessie/schemas'
 import {
   claimCommsEndpointHealth,
   importCommsMetaEvents,
   importCommsMetaReceipts,
   openCommsMetaPageToken,
+  settleCommsCustomerPicture,
 } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from './clients-reply-run.js'
@@ -26,6 +27,8 @@ export type CommsMetaJobDeps = {
   prisma: PrismaClient
   encryptionKeyRing: EncryptionKeyRingInput
   client: MetaGraphClient | null
+  /** Stores a customer's profile picture; the one FileService. */
+  fileService: Pick<FileService, 'store' | 'delete'>
 }
 
 const parseBody = (rawBody: string): unknown => {
@@ -90,11 +93,24 @@ export const processCommsMetaWebhookJob = async (
         })
         if (!pageToken) return null
         try {
-          return (await client.customerProfile({ provider, customerId, pageToken })).displayName
+          const profile = await client.customerProfile({ provider, customerId, pageToken })
+          return { name: profile.displayName, pictureUrl: profile.pictureUrl }
         } catch (error) {
           // The message is still stored; the name stays empty.
           if (error instanceof MetaGraphError && error.code === 'NEEDS_REAUTHORIZATION') refused = true
           return null
+        }
+      },
+      // After the message has committed: a picture that cannot be fetched or
+      // stored leaves the generated face, and the next lookup tries again.
+      onCustomerPicture: async (claim) => {
+        try {
+          await settleCommsCustomerPicture(prisma, {
+            files: deps.fileService,
+            download: (url) => client.customerPicture({ url }),
+          }, claim)
+        } catch (error) {
+          console.warn('[comms-meta] customer picture not stored:', error instanceof Error ? error.name : 'error')
         }
       },
     })
