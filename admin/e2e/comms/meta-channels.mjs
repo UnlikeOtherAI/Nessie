@@ -13,12 +13,16 @@ const sameJson = (actual, expected, message) =>
     `${message}\n  expected ${JSON.stringify(expected)}\n  received ${JSON.stringify(actual)}`)
 
 /** The header's primary action, which a narrow header may fold into More. */
+// The header's own Add channel, or its More menu when the header folded it —
+// scoped to the page, since a phone's tab bar has a More of its own.
 const openAddChannel = async (page) => {
-  const direct = page.getByRole('button', { name: 'Add channel' })
-  await direct.or(page.getByRole('button', { name: 'More' })).first().waitFor()
-  if (await direct.isVisible().catch(() => false)) await direct.click()
+  const main = page.getByRole('main')
+  const direct = main.getByRole('button', { name: 'Add channel' })
+  const more = main.getByRole('button', { name: 'More' })
+  await direct.or(more).first().waitFor()
+  if (await direct.count() > 0) await direct.first().click()
   else {
-    await page.getByRole('button', { name: 'More' }).click()
+    await more.click()
     await page.getByRole('menuitem', { name: 'Add channel' }).click()
   }
   const dialog = page.getByRole('dialog', { name: 'Add a channel' })
