@@ -12,10 +12,10 @@ test('real Chromium AX projection omits editable descendants while keeping label
   const metadata = accessibilitySnapshotMetadata(fixture.nodes)
   const names = fixture.nodes.filter((node) => !metadata.get(node.nodeId)?.snapshotExcluded)
     .map((node) => metadata.get(node.nodeId)?.snapshotName ?? node.name?.value ?? '')
-  for (const name of ['Input label', 'Textarea label', 'Editor label', 'Password label', 'Public explanation', 'Continue']) {
+  for (const name of ['Input label', 'Textarea label', 'Editor label', 'Password label', 'Public explanation', 'Public partial', 'Continue']) {
     assert.ok(names.includes(name), name)
   }
-  for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+  for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {
     assert.ok(!names.join('\n').includes(marker), marker)
     assert.ok(fixture.nodes.some((node) => node.name?.value?.includes(marker)), 'fixture must reproduce raw leak')
   }

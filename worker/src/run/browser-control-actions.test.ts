@@ -63,7 +63,7 @@ test('real AX fixture travels through cloud observation and common refs without 
   assert.ok(observation.nodes.some((node) => node.name.includes('textarea-secret-marker')), 'rich legacy output remains intact')
   const refs = new ObservedBrowserReferences()
   const snapshot = refs.snapshot('own', observation, {})
-  for (const secret of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+  for (const secret of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {
     assert.ok(!JSON.stringify(snapshot).includes(secret), secret)
   }
   const field = snapshot.elements?.find((node) => node.role === 'textbox' && node.name === 'Textarea label')
