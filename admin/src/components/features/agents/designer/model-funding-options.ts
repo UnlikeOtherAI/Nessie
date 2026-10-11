@@ -4,13 +4,15 @@ import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { modelOptionSource } from './model-options'
 
 type Funding = z.infer<typeof AgentModelFundingSchema>
+type ModelPair = Pick<AgentModelOption, 'model' | 'provider'>
 
-const samePair = (left: Pick<AgentModelOption, 'model' | 'provider'>, right: Pick<AgentModelOption, 'model' | 'provider'>) =>
-  left.provider === right.provider && left.model === right.model
+const samePair = (left: ModelPair, right: ModelPair) => left.provider === right.provider && left.model === right.model
 
 /** Whether choosing this option returns a built-in to its shared model, clearing the private choice. */
-export const isSharedDefaultChoice = (option: AgentModelOption, funding: Funding | undefined): boolean =>
-  Boolean(funding?.sharedDefault) && !option.modelSubscriptionId && samePair(option, funding!.sharedDefault!)
+export const isSharedDefaultChoice = (option: AgentModelOption, funding: Funding | undefined): boolean => {
+  const sharedDefault = funding?.sharedDefault
+  return sharedDefault ? !option.modelSubscriptionId && samePair(option, sharedDefault) : false
+}
 
 /**
  * What the model-only picker offers.
