@@ -24,7 +24,8 @@ try {
   const html = await (await fetch(ADMIN_URL)).text()
   if (adminMode() === 'dev') assert.ok(html.includes('@vite/client'), 'verification must use the worktree dev server')
   await mkdir(screenshots, { recursive: true })
-  const page = await browser.newPage({ viewport: { width: 1100, height: 900 } })
+  // The assertions read the en-GB catalogue, whatever the host browser's language.
+  const page = await browser.newPage({ locale: 'en-GB', viewport: { width: 1100, height: 900 } })
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/channel-decisions/index.html`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: 'Details', exact: true }).waitFor({ timeout: 120_000 })

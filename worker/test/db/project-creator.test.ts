@@ -116,7 +116,8 @@ runDatabaseTest('Project operator alone keeps its project-room rule for creating
   const operator = { project_operator: true }
   const direct = await operatorContext(prisma, s, s.ownerId, { channelId: s.dmId })
   assert.equal((await admission(prisma, direct, operator)).size, 0)
-  assert.match(await refusal(runProjectCreateTool(direct, { name: `Sneaky ${randomUUID()}` })), CREATOR_REFUSAL)
+  // Refused in the operator's own words: Create projects is not its grant.
+  assert.match(await refusal(runProjectCreateTool(direct, { name: `Sneaky ${randomUUID()}` })), ARM_REFUSAL)
   // In its project room it still opens every verb.
   const room = await operatorContext(prisma, s, s.ownerId)
   assert.deepEqual([...await admission(prisma, room, operator)].sort(), [...PROJECT_OPERATOR_TOOL_IDS].sort())

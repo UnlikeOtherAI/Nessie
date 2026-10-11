@@ -83,13 +83,19 @@ export const assertProjectOperatorCall = async (
     runId: context.run.id,
     threadId: context.run.threadId,
   })
-  const creatorVerb = toolId !== undefined && PROJECT_CREATOR_TOOL_IDS.has(toolId)
   const operatorRefusal = projectOperatorRefusal(facts)
-  const refusal = operatorRefusal === null || !creatorVerb ? operatorRefusal : projectCreatorRefusal(facts)
+  // The creator's verdict speaks only for its own verbs, and only for an agent
+  // that holds its grant: an agent with Project operator alone is refused in
+  // the operator's words.
+  const creatorRefusal = toolId !== undefined && PROJECT_CREATOR_TOOL_IDS.has(toolId)
+    ? projectCreatorRefusal(facts)
+    : 'no_grant'
+  const creatorArm = creatorRefusal !== 'no_grant'
+  const refusal = operatorRefusal === null ? null : creatorArm ? creatorRefusal : operatorRefusal
   if (refusal === 'not_a_live_turn' || refusal === 'not_the_persons_own_turn') {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
-  if (refusal !== null || !facts.channel) throw new Error(creatorVerb ? CREATOR_REFUSAL : REFUSAL)
+  if (refusal !== null || !facts.channel) throw new Error(creatorArm ? CREATOR_REFUSAL : REFUSAL)
   return { projectId: facts.channel.projectId }
 }
 

@@ -18,67 +18,78 @@ import {
 
 /**
  * New agent (docs/plans/2026-10-05-agent-setup-modes.md → "New agent", "The
- * level cards" and Verification cases 1–5): which tab it lands on and when the
- * choice is remembered, the level cards and what they say credits buy, what
- * Create posts, Suggest a setup end to end, and Simple without usable levels.
+ * level cards" and Verification cases 1–5) as it has been since New agent
+ * became two modes over one draft: Create, a conversation with the Agent
+ * Designer beside the draft it fills, and Advanced, the same draft as grouped
+ * fields. Which mode it lands on and when the choice is remembered, the level
+ * cards and what they say credits buy, what Create agent posts, the Designer
+ * drafting the whole agent from the first message (and Stop, and a refusal),
+ * and Advanced without usable levels.
  */
 
 const DESCRIPTION = 'Answer customers\' questions about delivery times, and hand over to a person when an order has gone missing.'
 const FOOTNOTE = 'Estimates for typical work at today\'s model prices. What an agent actually uses depends on the work.'
 const WEB_TOOLS_OFF = { http_fetch: false, web_fetch: false, web_search: false }
 
+const chatInput = (page) => page.getByPlaceholder('Describe your agent…')
+const draftSummary = (page) => page.getByTestId('agent-draft-summary')
+
+/** Advanced, with the description written. */
 const describe = async (page) => {
   await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   await page.locator('#agent-system-prompt').fill(DESCRIPTION)
 }
 
-/** Case 1: the landing tab, and the preference written once per change and never for Assistant. */
+/** The first message to the Agent Designer, from Create. */
+const tellDesigner = async (page) => {
+  await chatInput(page).waitFor({ timeout: SETTLE_MS })
+  await chatInput(page).fill(DESCRIPTION)
+  await page.getByRole('button', { exact: true, name: 'Send' }).click()
+}
+
+/** Case 1: the landing mode, the preference written once per change, and one draft under both. */
 const landing = async (harness) => {
   const page = await harness.open('scenario=new')
-  await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
-  assert.equal(await creationMode(page), 'simple', 'New agent lands on Simple')
-  await harness.shoot(page, 'new-simple')
+  await chatInput(page).waitFor({ timeout: SETTLE_MS })
+  assert.equal(await creationMode(page), 'create', 'New agent lands on Create')
+  await draftSummary(page).getByText('Describe the agent and its draft fills in here.', { exact: true }).waitFor()
+  await harness.shoot(page, 'new-create')
 
   await chooseCreationMode(page, 'configure')
-  await page.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
+  await page.locator('#agent-name').waitFor({ timeout: SETTLE_MS })
   let writes = await waitForWrites(page, PREFERENCES, 1)
   assert.deepEqual(writes.map((write) => write.body), [{ agentSetupMode: 'advanced' }])
   await harness.shoot(page, 'new-advanced')
 
-  // The Assistant is a way in, not a setup a person works in: nothing is written.
-  await chooseCreationMode(page, 'create')
-  await chooseCreationMode(page, 'configure')
-  await settle(page)
-  assert.equal((await writesTo(page, PREFERENCES)).length, 1, 'Assistant and the setup already chosen write nothing')
-
-  await chooseCreationMode(page, 'simple')
-  writes = await waitForWrites(page, PREFERENCES, 2)
-  await chooseCreationMode(page, 'simple')
-  await settle(page)
-  assert.deepEqual((await writesTo(page, PREFERENCES)).map((write) => write.body), [
-    { agentSetupMode: 'advanced' },
-    { agentSetupMode: 'simple' },
-  ])
-  // The draft is one form under all three: what was typed is still there.
+  // The draft is one form under both: what was typed in Advanced is the draft
+  // Create shows, and it is still there on the way back.
   await page.locator('#agent-system-prompt').fill(DESCRIPTION)
+  await chooseCreationMode(page, 'create')
+  writes = await waitForWrites(page, PREFERENCES, 2)
+  assert.deepEqual(writes.at(-1)?.body, { agentSetupMode: 'simple' })
+  await draftSummary(page).getByText('Untitled agent', { exact: true }).first().waitFor()
+  await chooseCreationMode(page, 'create')
+  await settle(page)
+  assert.equal((await writesTo(page, PREFERENCES)).length, 2, 'the mode already chosen writes nothing')
   await chooseCreationMode(page, 'configure')
   assert.equal(await page.locator('#agent-system-prompt').inputValue(), DESCRIPTION)
   await harness.close(page)
 
   const remembered = await harness.open('scenario=new&pref=advanced')
-  await remembered.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
+  await remembered.locator('#agent-name').waitFor({ timeout: SETTLE_MS })
   assert.equal(await creationMode(remembered), 'configure', 'Advanced, for a person who last used it')
   assert.equal((await writesTo(remembered, PREFERENCES)).length, 0, 'landing writes nothing')
   await harness.close(remembered)
 
-  const assistant = await harness.open('scenario=new&mode=create')
-  await expectEventually(() => creationMode(assistant), 'create', '?mode=create is the Assistant')
-  await harness.close(assistant)
+  const addressed = await harness.open('scenario=new&pref=advanced&mode=create')
+  await expectEventually(() => creationMode(addressed), 'create',
+    '?mode=create is the conversation, whatever was last used')
+  await harness.close(addressed)
 }
 
 /** Case 2: the cards in level order, each with what credits buy on it, and the footnote. */
 const cards = async (harness) => {
-  const three = await harness.open('scenario=new')
+  const three = await harness.open('scenario=new&mode=configure')
   await three.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   assert.deepEqual(await levelCards(three), [
     { estimate: '10,000 credits ≈ 12,000 replies or 540 longer tasks', level: 1, suggested: false },
@@ -93,7 +104,7 @@ const cards = async (harness) => {
   assert.equal(await checkedLevel(three), 2, 'the arrow keys move between levels')
   await harness.close(three)
 
-  const five = await harness.open('scenario=new&levels=five')
+  const five = await harness.open('scenario=new&mode=configure&levels=five')
   await five.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   const fiveCards = await levelCards(five)
   assert.deepEqual(fiveCards.map((card) => card.level), [1, 2, 3, 4, 5])
@@ -101,21 +112,21 @@ const cards = async (harness) => {
   assert.equal(fiveCards[4]?.estimate, null, 'a model with no published price prints no line')
   await five.getByTestId('agent-capability-level-4').getByText('Deep work', { exact: true }).waitFor()
   await five.getByText(FOOTNOTE, { exact: true }).waitFor()
-  await harness.shoot(five, 'new-simple-five-levels')
+  await harness.shoot(five, 'new-advanced-five-levels')
   await harness.close(five)
 
-  const bare = await harness.open('scenario=new&levels=bare')
+  const bare = await harness.open('scenario=new&mode=configure&levels=bare')
   await bare.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   assert.deepEqual((await levelCards(bare)).map((card) => card.estimate), [null, null, null])
   assert.equal(await bare.getByText(FOOTNOTE, { exact: true }).count(), 0, 'no estimate, no footnote')
-  await harness.shoot(bare, 'new-simple-no-conversion')
+  await harness.shoot(bare, 'new-advanced-no-conversion')
   await harness.close(bare)
 }
 
-/** Case 3: Create posts the chosen level's pair, and the web answer as tool policy. */
+/** Case 3: Create agent posts the chosen level's pair, and the web answer as tool policy. */
 const create = async (harness) => {
   for (const web of [false, true]) {
-    const page = await harness.open('scenario=new')
+    const page = await harness.open('scenario=new&mode=configure')
     await describe(page)
     assert.equal(await checkedLevel(page), 1, 'a new agent starts on the lowest level offered')
     await page.locator('#agent-name').fill('Delivery Helper')
@@ -125,8 +136,7 @@ const create = async (harness) => {
     if (!web) {
       await webSwitch(page).click()
       assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
-      await page.getByText('It works only from what it is given and what it can reach in Nessie.').waitFor()
-      await harness.shoot(page, 'new-simple-filled')
+      await harness.shoot(page, 'new-advanced-filled')
     }
     await pressHeaderAction(page, 'Create agent')
     const [created] = await waitForWrites(page, '/api/agents', 1)
@@ -148,79 +158,69 @@ const create = async (harness) => {
 
 const INSTRUCTIONS_START = 'You answer customers\' questions about delivery times for Kilo Mayo.'
 
-/** Case 4: Suggest a setup — the request, the filled form, Suggested, Stop and a refusal. */
-const suggest = async (harness) => {
+/**
+ * Case 4: the Agent Designer drafts the whole agent from the first message —
+ * the request it is sent, the draft beside the conversation, the same draft
+ * as fields — and Stop, and a refusal with a way on.
+ */
+const designer = async (harness) => {
   const page = await harness.open('scenario=new')
-  const button = page.getByTestId('agent-suggest-setup')
-  await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
-  assert.equal(await button.isDisabled(), true, 'nothing to suggest from yet')
-  await describe(page)
-  await button.click()
-  await page.getByRole('button', { exact: true, name: 'Stop' }).waitFor()
-  await page.getByText('Setting it up…', { exact: true }).waitFor()
-  const note = page.getByTestId('agent-suggest-note')
-  await note.waitFor({ timeout: SETTLE_MS })
-  assert.match(await note.innerText(), /^I chose Standard/)
+  await tellDesigner(page)
+  const summary = draftSummary(page)
+  await summary.getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await page.getByText(/^I chose Standard/).waitFor({ timeout: SETTLE_MS })
+  await summary.getByText('Customer support', { exact: true }).waitFor()
+  await summary.getByText('No web access', { exact: true }).waitFor()
 
   const { designerRequests } = await fixtureState(page)
   assert.equal(designerRequests.length, 1)
   const [request] = designerRequests
-  assert.equal(request.quickSetup, true)
+  assert.equal(request.quickSetup, true, 'the first message drafts the whole agent')
   assert.deepEqual(request.availableModels.map((option) => [option.provider, option.model]), [
     ['openai', 'gpt-5-nano'],
     ['openai', 'gpt-5-mini'],
     ['anthropic', 'claude-sonnet-5'],
   ], 'the levels, cheapest first')
   assert.equal(request.messages.at(-1).content, DESCRIPTION)
+  await harness.shoot(page, 'new-create-drafted')
 
+  // Advanced is the same draft, as fields.
+  await draftSummary(page).getByRole('button', { exact: true, name: 'Edit details' }).click()
+  await expectEventually(() => creationMode(page), 'configure', 'Edit details opens Advanced')
+  await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   assert.equal(await page.locator('#agent-name').inputValue(), 'Delivery Helper')
   assert.equal(await page.locator('#agent-role').inputValue(), 'Customer support')
   assert.ok((await page.locator('#agent-system-prompt').inputValue()).startsWith(INSTRUCTIONS_START))
   assert.equal(await checkedLevel(page), 2)
   assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
-  assert.deepEqual((await levelCards(page)).map((card) => card.suggested), [false, true, false])
-  await harness.shoot(page, 'new-simple-suggested')
-
-  // The person's own choice wins, and the suggestion stays marked beside it.
-  await page.getByTestId('agent-capability-level-3').click()
-  assert.equal(await checkedLevel(page), 3)
-  assert.deepEqual((await levelCards(page)).map((card) => card.suggested), [false, true, false])
+  await harness.shoot(page, 'new-advanced-drafted')
   await harness.close(page)
 
   const slow = await harness.open('scenario=new&designer=slow')
-  await describe(slow)
-  const roleBefore = await slow.locator('#agent-role').inputValue()
-  await slow.getByTestId('agent-suggest-setup').click()
-  await slow.getByText('Setting it up…', { exact: true }).waitFor()
-  await expectEventually(() => slow.locator('#agent-name').inputValue(), 'Delivery Helper', 'the run had started')
+  await tellDesigner(slow)
+  await draftSummary(slow).getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
   await slow.getByRole('button', { exact: true, name: 'Stop' }).click()
-  await slow.getByTestId('agent-suggest-setup').waitFor()
-  assert.equal(await slow.getByText('Setting it up…', { exact: true }).count(), 0)
+  await slow.getByRole('button', { exact: true, name: 'Send' }).waitFor({ timeout: SETTLE_MS })
   await settle(slow)
-  assert.equal(await slow.getByTestId('agent-suggest-note').count(), 0, 'a stopped run leaves no note')
-  assert.deepEqual((await levelCards(slow)).map((card) => card.suggested), [false, false, false],
-    'a stopped run suggests no level')
-  assert.equal(await slow.locator('#agent-system-prompt').inputValue(), DESCRIPTION, 'the description is untouched')
-  assert.equal(await slow.locator('#agent-role').inputValue(), roleBefore, 'nothing more arrives after Stop')
-  assert.equal(await slow.getByTestId('agent-suggest-setup').isDisabled(), false, 'it can be asked again')
+  assert.equal(await draftSummary(slow).getByText('Customer support', { exact: true }).count(), 0,
+    'nothing more arrives after Stop')
+  assert.equal(await chatInput(slow).isDisabled(), false, 'it can be asked again')
   await harness.close(slow)
 
   const refused = await harness.open('scenario=new&designer=no-credits')
-  await describe(refused)
-  await refused.getByTestId('agent-suggest-setup').click()
-  // The hidden Assistant panel holds the same conversation, and its refusal too.
-  const notice = refused.locator('#agent-creation-mode-tabpanel-simple').getByTestId('billing-recovery')
+  await tellDesigner(refused)
+  const notice = refused.locator('#agent-creation-mode-tabpanel-create').getByTestId('billing-recovery')
   await notice.waitFor({ timeout: SETTLE_MS })
   await notice.getByText('There aren’t enough credits for the next reply.').waitFor()
-  assert.equal(await refused.getByTestId('agent-suggest-note').count(), 0)
-  assert.equal(await refused.getByTestId('agent-suggest-setup').isDisabled(), false)
-  await harness.shoot(refused, 'new-simple-no-credits')
+  await harness.shoot(refused, 'new-create-no-credits')
+  await refused.getByRole('button', { exact: true, name: 'Configure manually' }).click()
+  await expectEventually(() => creationMode(refused), 'configure', 'a refusal leaves the fields as the way on')
   await harness.close(refused)
 }
 
 /** Case 5: no levels anywhere, and levels none of whose models may be used here. */
 const withoutLevels = async (harness) => {
-  const none = await harness.open('scenario=new&levels=none')
+  const none = await harness.open('scenario=new&mode=configure&levels=none')
   await none.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
   assert.equal(await none.getByTestId('agent-capability').count(), 0, 'the model field stands in for the cards')
   const doorway = none.getByTestId('agent-capability-doorway')
@@ -228,11 +228,11 @@ const withoutLevels = async (harness) => {
     await doorway.getByRole('link', { name: 'Set default model levels' }).getAttribute('href'),
     '/admin/advanced/model-levels',
   )
-  await harness.shoot(none, 'new-simple-no-levels')
+  await harness.shoot(none, 'new-advanced-no-levels')
   await harness.close(none)
 
   // An organisation admin who does not run the installation is sent to AI models.
-  const admin = await harness.open('scenario=new&levels=none&super=0')
+  const admin = await harness.open('scenario=new&mode=configure&levels=none&super=0')
   await admin.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
   assert.equal(
     await admin.getByTestId('agent-capability-doorway').getByRole('link', { name: 'Set them in AI models' }).getAttribute('href'),
@@ -240,7 +240,7 @@ const withoutLevels = async (harness) => {
   )
   await harness.close(admin)
 
-  const unusable = await harness.open('scenario=new&levels=unusable')
+  const unusable = await harness.open('scenario=new&mode=configure&levels=unusable')
   await unusable.getByText('None of your organisation\'s model choices can be used right now. Ask an administrator.')
     .waitFor({ timeout: SETTLE_MS })
   assert.equal(await unusable.locator('[data-testid^="agent-capability-level-"]').count(), 0)
@@ -248,7 +248,7 @@ const withoutLevels = async (harness) => {
   // Custom card for a model the person did not choose.
   await unusable.locator('#agent-model').waitFor({ timeout: SETTLE_MS })
   assert.equal(await unusable.getByTestId('agent-capability-custom').count(), 0)
-  await harness.shoot(unusable, 'new-simple-levels-unusable')
+  await harness.shoot(unusable, 'new-advanced-levels-unusable')
   await harness.close(unusable)
 }
 
@@ -256,6 +256,6 @@ export const newAgentCases = async (harness) => {
   await landing(harness)
   await cards(harness)
   await create(harness)
-  await suggest(harness)
+  await designer(harness)
   await withoutLevels(harness)
 }
