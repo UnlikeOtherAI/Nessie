@@ -75,6 +75,7 @@ test('a Browser switch still on lets the browser call through', async () => {
 test('Kelpie defaults to available on a live request and explicit revocation blocks the next call', async () => {
   for (const toolName of KELPIE_TOOL_IDS) {
     assert.equal((await authorize(toolName, {})).decision, 'allow', toolName)
+    assert.equal((await authorize(toolName, { [BROWSER_OPEN_TOOL_ID]: false })).decision, 'allow', toolName)
     const revoked = await authorize(toolName, { [toolName]: false })
     assert.equal(revoked.decision, 'deny', toolName)
     if (revoked.decision === 'deny') {
