@@ -22,9 +22,11 @@ const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string
  * A document the application needs. A ready document of an accepted type is used without asking and shows as
  * one row; the upload form appears only when nothing matches, or after Replace.
  */
-export const ApplicationDocument = ({ application, business, requirement, value, onChange, run }: {
+export const ApplicationDocument = ({ application, business, requirement, value, onChange, run, fields }: {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
+  /** The application's current answers; a document attribute the application also asks is taken from them. */
+  fields: Record<string, string>
 }) => {
   const { t, i18n } = useTranslation('sms')
   const upload = useSmsAction()
@@ -56,8 +58,10 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   }, [value, firstReady, editable])
   const kind = recovery.draft.kind
   const type = requirement.documentTypes.find((row) => row.value === kind)
-  const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key,
-    recovery.draft.attributes[field.key] ?? application.fields[field.key]
+  // One answer, one input: an attribute that is also one of the application's own fields is never asked twice.
+  const answered = (key: string) => application.requirements.some((row) => row.key === key && row.type !== 'document')
+  const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key, answered(field.key)
+    ? fields[field.key] ?? '' : recovery.draft.attributes[field.key]
       ?? smsRequirementPrefill(field.key, { business, applications: directory.data?.applications ?? [],
         applicationId: application.id }) ?? '']))
   const setAttributes = (values: Record<string, string>) => {
@@ -125,7 +129,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
             || chosen.size > 5_000_000) ? t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument') : undefined)
         }} />
     </FormField>
-    {type?.fields.filter((field) => field.type === 'address' || !application.fields[field.key])
+    {type?.fields.filter((field) => field.type === 'address' || !answered(field.key))
       .map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business}
         label={smsRequirementLabel(field, t)}

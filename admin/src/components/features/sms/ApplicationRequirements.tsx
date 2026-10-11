@@ -64,7 +64,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
         : requirement.type === 'document' ? <FormField key={requirement.key}
           label={smsDocumentLabel(requirement, t, i18n.resolvedLanguage)}
           help={requirement.hint || undefined} required={requirement.required} error={issue(requirement.key)}>
-          <ApplicationDocument application={application} business={business}
+          <ApplicationDocument application={application} business={business} fields={fields}
             requirement={requirement} run={draft.run}
             value={documents.find((id) => business.documents.some((document) =>
               document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
