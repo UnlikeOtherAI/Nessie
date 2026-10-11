@@ -25,7 +25,7 @@ export const claimKelpieConnection = async (prisma: PrismaClient, owner: KelpieO
   const generation = randomUUID()
   return prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(
-      ${`kelpie-device:${owner.issuer}:${owner.subject}:${hello.installationId}`}, 0))`)
+      ${`kelpie-owner:${owner.issuer}:${owner.subject}`}, 0))`)
     const existing = await tx.$queryRaw<DeviceRecord[]>(Prisma.sql`SELECT * FROM kelpie_devices
       WHERE owner_issuer = ${owner.issuer} AND owner_subject = ${owner.subject}
         AND installation_id = ${hello.installationId}::uuid FOR UPDATE`)

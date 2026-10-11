@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, KelpieOwner } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
 import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
@@ -6,7 +6,7 @@ import { KelpieError } from './kelpie-records.js'
 
 /** Trusted session/run identity plus fresh exact-team standing, never a profile/name join. */
 export const resolveKelpieOwner = async (
-  prisma: PrismaClient, actor: AuthorizedActionContext, deps: ResolveLiveEntitlementsDeps = {},
+  prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext, deps: ResolveLiveEntitlementsDeps = {},
 ): Promise<KelpieOwner> => {
   const identity = actor.actionContext.uoaIdentity
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
