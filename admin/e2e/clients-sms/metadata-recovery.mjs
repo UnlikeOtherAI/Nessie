@@ -95,6 +95,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       }
       if (!document && !close) {
         await open()
+        await page.getByLabel(/^Region \/ state/).fill('London')
         for (const code of ['ADDRESS_UNCERTAIN', 'ADDRESS_REFUSED', 'VALIDATION_ERROR']) {
           await field().fill('Correctable address')
           const before = await localDraft(page, 'sms-address')
