@@ -55,7 +55,9 @@ export const KelpieCommandSchema = z.object({
   input: JsonObjectSchema,
 }).strict().superRefine((value, ctx) => {
   const isControl = value.operation === 'control'
-  const controlInput = isControl ? z.object({ request: KelpieBrowserControlRequestSchema }).strict().safeParse(value.input) : null
+  const controlInput = isControl
+    ? z.object({ request: KelpieBrowserControlRequestSchema }).strict().safeParse(value.input)
+    : null
   const legacyInput = !isControl
     ? KelpieOperationInputSchema.safeParse({ operation: value.operation, input: value.input }) : null
   if (!(isControl ? controlInput?.success : legacyInput?.success)) {
