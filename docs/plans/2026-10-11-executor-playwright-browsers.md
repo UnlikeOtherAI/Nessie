@@ -44,7 +44,9 @@ Remaining work, in delivery order:
 1. Complete Apple signed-device installation and configure the proper Android
    release signing identity. The existing Android install uses a different
    debug identity; preserve its data rather than uninstalling it to force an
-   upgrade. Kelpie's `release/2026-10-11.4` remains a draft.
+   upgrade. Kelpie's `release/2026-10-11.4` remains a draft. The Windows ZIP
+   candidate is tested but unsigned; the current packaging has no Authenticode
+   signing step. Apple distribution also lacks a usable Developer ID identity.
 2. Prove the intended iPhone-to-iPad journey over separate networks, including
    same-account discovery across eligible teams, exact device choice, visible
    control, Pause/Stop, reconnect and background/foreground recovery. Then
