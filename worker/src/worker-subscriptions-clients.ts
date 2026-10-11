@@ -51,6 +51,7 @@ export const registerWorkerClientsSubscriptions = (
   const jobDeps: CommsMetaJobDeps = {
     prisma,
     encryptionKeyRing,
+    fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {

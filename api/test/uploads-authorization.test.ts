@@ -116,6 +116,8 @@ const makeApp = (
   const prisma = {
     dashboardDataset: { findMany: async () => [] },
     dashboardSourceMaterial: { findMany: async () => [] },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
         assert.ok(attachments.some((attachment) => attachment.id === query.where.attachmentId))

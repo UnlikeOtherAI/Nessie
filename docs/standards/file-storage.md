@@ -57,6 +57,15 @@ Details beyond the rules above:
   `canAccessAttachment` refuses them; they are read only through the run's
   artifact routes behind its viewer predicate — see
   [deepwater.md](deepwater.md) → "Artifacts".
+- **Clients customer pictures** — a Facebook or Instagram customer's profile
+  picture — are stored through `FileService.store` by the worker after the
+  customer's message commits, scoped to the endpoint's team with no uploader,
+  and linked from `comms_streams.customer_picture_attachment_id`. A replaced or
+  withdrawn picture, and a copy that lost a race, is deleted through
+  `FileService.delete` with the same team scope, so the team's usage nets out.
+  `canAccessAttachment`'s Clients picture arm admits exactly the selected team
+  that owns the stream's endpoint — see
+  [the Meta channels standard](clients-meta-channels.md) → "Receiving".
 - **One deliberate exception:** `agent_browser_tabs.screenshot` holds the
   product's own JPEG of each tab an agent's browser was left on (≤ 400 KB,
   ≤ 12 per agent in a browser, overwritten on every capture). It is a snapshot the

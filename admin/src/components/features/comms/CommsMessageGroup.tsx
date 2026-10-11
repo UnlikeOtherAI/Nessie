@@ -68,7 +68,7 @@ export const CommsMessageGroup = ({ conversation, messages, onDisposition }: {
     >
       <span className="mb-0.5 shrink-0">
         {inbound ? (
-          <CustomerIdentityTile name={authorName} seed={customerSeed} size={28} />
+          <CustomerIdentityTile name={authorName} pictureUrl={conversation.pictureUrl} seed={customerSeed} size={28} />
         ) : (
           <UserAvatar displayName={authorName} size={28} token={token} userId={first.authorUserId ?? undefined} />
         )}

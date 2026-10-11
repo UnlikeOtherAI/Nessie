@@ -1,36 +1,18 @@
+import { useAuthedObjectUrlFromPath } from '../../../lib/uploads'
+import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { IdentityTile } from '../../primitives/IdentityTile'
-import { customerAvatarFace, type CustomerAvatarFace } from './customer-avatar'
-
-const stroke = {
-  fill: 'none',
-  stroke: 'currentColor',
-  strokeLinecap: 'round' as const,
-  strokeLinejoin: 'round' as const,
-  strokeWidth: 2.2,
-}
-
-const Eyes = ({ eyes }: { eyes: CustomerAvatarFace['eyes'] }) => {
-  if (eyes === 'dots') {
-    return <><circle cx="11.5" cy="13.5" fill="currentColor" r="2.1" /><circle cx="20.5" cy="13.5" fill="currentColor" r="2.1" /></>
-  }
-  if (eyes === 'arcs') {
-    return <><path d="M9 14.5 Q11.5 11 14 14.5" {...stroke} /><path d="M18 14.5 Q20.5 11 23 14.5" {...stroke} /></>
-  }
-  return <><path d="M9.2 13.8 H13.8" {...stroke} /><path d="M18.2 13.8 H22.8" {...stroke} /></>
-}
-
-const Mouth = ({ mouth }: { mouth: CustomerAvatarFace['mouth'] }) => {
-  if (mouth === 'smile') return <path d="M11.5 19.5 Q16 24.2 20.5 19.5" {...stroke} />
-  if (mouth === 'open') return <ellipse cx="16" cy="21" fill="currentColor" rx="2.8" ry="2.3" />
-  return <path d="M12.8 21 H19.2" {...stroke} />
-}
+import { CustomerAvatarFace } from './CustomerAvatarFace'
+import { customerAvatarFace } from './customer-avatar'
 
 /**
- * A customer's picture: Nessie's own generated face on one of eight tones,
- * drawn through the house identity tile so the shape and size match every
- * other avatar. The accessible name is the customer's name, never the face.
+ * A customer's picture: the profile picture their network gave (Facebook,
+ * Instagram) when one is stored, otherwise Nessie's generated face — one of
+ * eight dark line faces on one of twelve vivid tones, fixed by the seed. The
+ * face is also what shows while the picture loads and if it fails. Drawn
+ * through the house identity tile, so the shape and size match every other
+ * avatar; the accessible name is the customer's name, never the face.
  */
-export const CustomerIdentityTile = ({ name, seed, size = 30 }: {
+export const CustomerIdentityTile = ({ name, seed, pictureUrl = null, size = 30 }: {
   name: string
   /**
    * The contact's id wherever a contact exists — a list row, the Inbox, a
@@ -39,22 +21,22 @@ export const CustomerIdentityTile = ({ name, seed, size = 30 }: {
    * with its address, and a CRM record no contact holds with its scoped key.
    */
   seed: string
+  /**
+   * The stored network picture's authenticated path (`pictureUrl` on the
+   * conversation, queue row or contact); absent for a CRM record, which has none.
+   */
+  pictureUrl?: string | null
   size?: number
 }) => {
   const face = customerAvatarFace(seed)
+  const token = useOptionalAuthSession()?.token ?? null
+  // The bytes sit behind the bearer, so without one the picture is not asked for.
+  const imageUrl = useAuthedObjectUrlFromPath(token ? pictureUrl : null, token)
   return (
     <IdentityTile
       className={`customer-avatar customer-avatar-tone-${face.tone}`}
-      fallback={{
-        kind: 'icon',
-        icon: (
-          <svg aria-hidden="true" height="100%" viewBox="0 0 32 32" width="100%">
-            <Eyes eyes={face.eyes} />
-            <Mouth mouth={face.mouth} />
-          </svg>
-        ),
-      }}
-      imageUrl={null}
+      fallback={{ kind: 'icon', icon: <CustomerAvatarFace face={face.face} /> }}
+      imageUrl={imageUrl}
       label={name}
       size={size}
     />

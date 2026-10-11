@@ -73,20 +73,38 @@ export const verifyPage = async (
   return { name, subscribed }
 }
 
-/** The customer's name as the provider shows it to the account, when Meta shares it. */
+/** An HTTPS address, or null: a picture is only ever fetched over TLS. */
+const httpsUrlOf = (value: unknown): string | null => {
+  const text = stringOf(value)
+  if (!text) return null
+  try {
+    return new URL(text).protocol === 'https:' ? text : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The customer's name and profile picture as the provider shows them to the
+ * account, when Meta shares them. `pictureUrl` is a signed CDN address that
+ * expires: the caller fetches its bytes at once (`customerPicture`).
+ */
 export const customerProfile = async (
   { config, fetchImpl }: MetaCallContext,
   input: { provider: MetaProvider; customerId: string; pageToken: string },
-): Promise<{ displayName: string | null }> => {
+): Promise<{ displayName: string | null; pictureUrl: string | null }> => {
   const body = await graphRequest(fetchImpl, config.graphVersion, {
     method: 'GET',
     path: `/${graphId(input.customerId)}`,
-    query: { fields: input.provider === 'instagram' ? 'name,username' : 'name' },
+    query: { fields: input.provider === 'instagram' ? 'name,username,profile_pic' : 'name,profile_pic' },
     token: input.pageToken,
   })
-  if (!isRecord(body)) return { displayName: null }
+  if (!isRecord(body)) return { displayName: null, pictureUrl: null }
   const username = stringOf(body.username)
-  return { displayName: stringOf(body.name) ?? (username ? `@${username}` : null) }
+  return {
+    displayName: stringOf(body.name) ?? (username ? `@${username}` : null),
+    pictureUrl: httpsUrlOf(body.profile_pic),
+  }
 }
 
 /**
