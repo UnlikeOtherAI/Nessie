@@ -9,6 +9,22 @@ import { kelpieFixture } from './kelpie-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
+dbTest('terminal receipt racing revocation uses one lock order and never reactivates the installation', async t => {
+  const f = await kelpieFixture(t)
+  const job = await createKelpieJob(f.prisma, f.ring, f.input)
+  const row = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })
+  const outcomes = await Promise.allSettled([
+    recordKelpieEvent(f.prisma, f.ring, f.connection, { type: 'event', generation: f.connection.generation,
+      jobId: job.id, attemptId: row.attemptId, seq: 2, state: 'completed', output: { text: 'Finished' } }, noop),
+    revokeKelpieDevice(f.prisma, f.owner, f.connection.deviceId),
+  ])
+  assert.equal(outcomes[1]!.status, 'fulfilled')
+  if (outcomes[0]!.status === 'rejected') assert.match(String(outcomes[0]!.reason), /not found/)
+  assert.equal((await listKelpieDevices(f.prisma, f.owner))[0]!.status, 'revoked')
+  const settled = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.ok(settled.status === 'completed' || settled.cancelRequestedAt)
+  assert.equal(await pollKelpieCommands(f.prisma, f.ring, f.connection), null)
+})
 dbTest('explicit revoke and allow between sweeps cannot resurrect queued work or an obsolete socket', async t => {
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)
