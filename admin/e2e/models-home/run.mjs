@@ -101,10 +101,11 @@ try {
     const provider = providerCell.querySelector('span').textContent.trim()
     const providerLine = [...nameCell.querySelectorAll('span')].find((span) => span.textContent.startsWith(provider))
     const inUse = nameCell.querySelector('button')
+    const below = (lower, upper) => lower.getBoundingClientRect().top >= upper.getBoundingClientRect().bottom - 1
     return {
       folded: shown(inUse) && providerLine !== undefined && nameCell.innerText.includes(provider),
       headers,
-      linesApart: providerLine ? inUse.getBoundingClientRect().top >= providerLine.getBoundingClientRect().bottom - 1 : false,
+      linesApart: providerLine ? below(inUse, providerLine) : false,
       tableWidth: table.closest('.admin-table-frame').getBoundingClientRect().width,
     }
   })
