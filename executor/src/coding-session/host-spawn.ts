@@ -5,7 +5,7 @@ import { appendFile, open, readFile, unlink } from 'node:fs/promises'
 import { basename } from 'node:path'
 
 import { reachableUserManager, startHostInUserUnit, type UnitRunner, type UserManager } from './host-unit.js'
-import { createJsonExclusive, readJson, rotateLogIfLarge, type CodingSessionPaths } from './session-files.js'
+import { createJsonExclusive, readJson, rotateLogIfLarge, writeJsonAtomic, type CodingSessionPaths } from './session-files.js'
 import { hostLockIsStale, readHostLock } from './session-lock.js'
 import { writeRequest } from './session-requests.js'
 import { CODING_SESSION_PROTOCOL_VERSION } from './types.js'
@@ -26,6 +26,11 @@ const ENTRY_NAMES = ['index.js', 'index.ts', 'nessie-executor.cjs']
 const HOST_LOG_BYTES = 1024 * 1024
 /** A host takes a second or three to start on Windows; the bridge does not start a second one meanwhile. */
 const SPAWN_GRACE_MS = 15_000
+/**
+ * A detached host that is still running has not failed, it is slow: a loaded machine can take longer than the
+ * grace to load the executor. Another host is started only once that process has gone, or after this long.
+ */
+const SLOW_START_LIMIT_MS = 120_000
 
 export const resolveExecutorEntry = (invoked: string | undefined = process.argv[1]): string => {
   if (!invoked) throw new Error('The executor entry point is unknown.')
@@ -64,7 +69,7 @@ export const spawnCodingSessionHost = async (input: {
   entry: string
   paths: CodingSessionPaths
   sessionId: string
-}, options: HostSpawnOptions = {}): Promise<'unit' | 'detached'> => {
+}, options: HostSpawnOptions = {}): Promise<{ mode: 'unit' } | { mode: 'detached'; pid: number | undefined }> => {
   await rotateLogIfLarge(input.paths.hostLog, HOST_LOG_BYTES)
   const log = await open(input.paths.hostLog, 'a', 0o600)
   const argv = [
@@ -78,7 +83,7 @@ export const spawnCodingSessionHost = async (input: {
       argv, hostLog: input.paths.hostLog, sessionId: input.sessionId, manager,
       ...(options.runUnit ? { run: options.runUnit } : {}),
     })
-    if (started) return 'unit'
+    if (started) return { mode: 'unit' }
     // Said in the session's own log: a detached host shares the executor's cgroup, so an executor restart can stop it.
     await appendFile(input.paths.hostLog, `${new Date().toISOString()} systemd-run refused the unit; starting the host detached\n`)
       .catch(() => undefined)
@@ -93,10 +98,10 @@ export const spawnCodingSessionHost = async (input: {
       child.once('error', fail)
     })
     child.unref()
+    return { mode: 'detached', pid: child.pid }
   } finally {
     await log.close()
   }
-  return 'detached'
 }
 
 /**
@@ -109,7 +114,20 @@ export const spawnCodingSessionHost = async (input: {
  * reads `host_failed_to_start` instead of `starting` for ever. A new request
  * (a send, an interrupt, a close) gets fresh attempts of its own.
  */
-type SpawnMarker = { at: number; attempts?: number }
+type SpawnMarker = { at: number; attempts?: number; pid?: number }
+
+const processAlive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'EPERM'
+  }
+}
+
+/** The last requested host may still take the lock: inside the grace, or while its own process still runs. */
+const hostStillStarting = (marker: SpawnMarker, now = Date.now()): boolean => now - marker.at < SPAWN_GRACE_MS
+  || (typeof marker.pid === 'number' && now - marker.at < SLOW_START_LIMIT_MS && processAlive(marker.pid))
 
 export const MAX_HOST_SPAWN_ATTEMPTS = 3
 
@@ -137,7 +155,7 @@ export const ensureCodingSessionHost = async (input: {
   }
   const marker = await readJson<SpawnMarker>(input.paths.spawnMarker)
   const now = Date.now()
-  const requestedRecently = typeof marker?.at === 'number' && now - marker.at < SPAWN_GRACE_MS
+  const requestedRecently = typeof marker?.at === 'number' && hostStillStarting(marker, now)
   const tookOver = lock !== undefined && typeof marker?.at === 'number' && Date.parse(lock.startedAt) >= marker.at
   if (requestedRecently && !tookOver) return 'starting'
   const attempts = options.fresh || typeof marker?.at !== 'number' ? 0 : marker.attempts ?? 1
@@ -145,7 +163,12 @@ export const ensureCodingSessionHost = async (input: {
   await unlink(input.paths.spawnMarker).catch(() => undefined)
   const next: SpawnMarker = { at: now, attempts: attempts + 1 }
   if (!await createJsonExclusive(input.paths.spawnMarker, next)) return 'starting'
-  await spawnCodingSessionHost(input, options)
+  const spawned = await spawnCodingSessionHost(input, options)
+  if (spawned.mode === 'detached' && spawned.pid !== undefined) {
+    // Only while the marker is still this spawn's: a host that already served deleted it.
+    const current = await readJson<SpawnMarker>(input.paths.spawnMarker)
+    if (current?.at === next.at) await writeJsonAtomic(input.paths.spawnMarker, { ...next, pid: spawned.pid })
+  }
   return 'spawned'
 }
 
@@ -153,13 +176,13 @@ export const ensureCodingSessionHost = async (input: {
 export const codingHostSpawnFailed = async (paths: CodingSessionPaths): Promise<boolean> => {
   const marker = await readJson<SpawnMarker>(paths.spawnMarker)
   return typeof marker?.at === 'number' && (marker.attempts ?? 1) >= MAX_HOST_SPAWN_ATTEMPTS
-    && Date.now() - marker.at >= SPAWN_GRACE_MS
+    && !hostStillStarting(marker)
 }
 
 /** A host was asked for and has not had the time to take the lock yet. */
 export const codingHostSpawnPending = async (paths: CodingSessionPaths): Promise<boolean> => {
   const marker = await readJson<SpawnMarker>(paths.spawnMarker)
-  if (typeof marker?.at !== 'number' || Date.now() - marker.at >= SPAWN_GRACE_MS) return false
+  if (typeof marker?.at !== 'number' || !hostStillStarting(marker)) return false
   const lock = await readHostLock(paths.lock)
   return !lock || Date.parse(lock.startedAt) < marker.at
 }
