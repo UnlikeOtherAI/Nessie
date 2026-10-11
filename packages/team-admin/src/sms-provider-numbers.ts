@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest,
   parseSmsMutation } from './sms-provider-request.js'
-import { assertSmsRegionNumber, assertSmsNumberRegion } from './sms-provider-region.js'
+import { assertSmsRegionNumber, assertSmsNumberRegion, smsRegionSupportsCountry } from './sms-provider-region.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
@@ -19,7 +19,8 @@ export const smsMobileCountries = async (context: SmsProviderContext) => {
     subresource_uris: z.object({ mobile: z.string().optional() }) })), next_page_uri: z.string().nullable() })
     .parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/AvailablePhoneNumbers.json?PageSize=1000`))
   if (response.next_page_uri) throw new SmsProviderError('COUNTRIES_INCOMPLETE')
-  return response.countries.filter((country) => country.subresource_uris.mobile)
+  return response.countries.filter((country) => country.subresource_uris.mobile
+    && smsRegionSupportsCountry(context, country.country_code))
     .map((country) => ({ country: country.country_code, name: country.country }))
 }
 

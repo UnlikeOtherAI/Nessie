@@ -2,6 +2,15 @@ import { z } from 'zod'
 import { SmsE164, SmsProviderError, smsProviderRequest, parseSmsMutation,
   type SmsProviderContext } from './sms-provider-request.js'
 
+/** NANPA country/territory inventory, https://www.nanpa.com/about and
+ * https://nanpa.com/resources/area-code-map/territories (checked 2026-10-11).
+ * These ISO territories use +1; operator evidence cannot override the IE1 product exclusion.
+ */
+const nanpCountries = new Set(['US', 'CA', 'AI', 'AG', 'AS', 'BB', 'BM', 'BS', 'DM', 'DO',
+  'GD', 'GU', 'JM', 'KN', 'KY', 'LC', 'MP', 'MS', 'PR', 'SX', 'TC', 'TT', 'VC', 'VG', 'VI'])
+export const smsRegionSupportsCountry = (context: SmsProviderContext, country: string) =>
+  context.config.region !== 'ie1' || !nanpCountries.has(country)
+
 /** IE1 SMS does not support +1 long-code senders or recipients. No US fallback. */
 export const assertSmsRegionNumber = (context: SmsProviderContext, number: string) => {
   SmsE164.parse(number)

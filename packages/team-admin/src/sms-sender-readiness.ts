@@ -3,7 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { SmsDomainDeps } from './sms-domain.js'
 import { smsProviderRequest, smsSid } from './sms-provider-request.js'
 import { SmsOperatorEvidence } from './sms-operator-evidence.js'
-import { assertSmsRegionNumber } from './sms-provider-region.js'
+import { assertSmsRegionNumber, smsRegionSupportsCountry } from './sms-provider-region.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 /** Domestic long-code provisioning N/A, verified 2026-10-08 in official country SMS guidelines.
@@ -38,6 +38,7 @@ export const configuredSmsSenderReadiness = (input: {
   if (!parsed.success) return async () => false
   const evidence = parsed.data, config = input.provider.config
   return async (request) => {
+    if (!smsRegionSupportsCountry(input.provider, request.country)) return false
     const now = (input.now?.() ?? new Date()).getTime()
     const observed = Date.parse(evidence.observedAt), expires = Date.parse(evidence.expiresAt)
     if (evidence.accountSid !== config.accountSid || evidence.region !== (config.region ?? 'us1')
