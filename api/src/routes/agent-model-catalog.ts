@@ -59,8 +59,12 @@ export const registerAgentModelCatalogRoutes = (app: FastifyInstance, deps: Rout
       })
       const personal = funding.options
       const current = funding.current
-      if (current && !personal.some((option) => option.modelSubscriptionId === current.modelSubscriptionId
-        && option.model === current.model)) personal.push(current)
+      // A private Ledger choice is already among the team's options, or is
+      // switched off there and named by the picker's unavailable notice.
+      if (current?.source === 'subscription' && !personal.some((option) =>
+        option.modelSubscriptionId === current.modelSubscriptionId && option.model === current.model)) {
+        personal.push(current)
+      }
       available = [
         ...localOptions, ...options.filter((option) => option.source !== 'subscription'), ...personal,
       ]

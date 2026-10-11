@@ -159,11 +159,12 @@
     "protectedAccessOwnerOnly": "Only organization owners and admins can change cloud-browser and other protected tool grants.",
     "personalAssistantAllTools": "The Personal Assistant always has every built-in tool, including tools added later, so there is nothing to switch on.",
     "personalAssistantAllToolsExceptTodos": "The Personal Assistant always has every built-in tool, including tools added later, except to-dos: an agent keeps one to-do list, and everyone's Personal Assistant is the same agent.",
-    "protectedToolsLoading": "Protected tools are still loading. Wait for the catalog, then save again.",
-    "missingRegistryEntry": "Protected tool {{tool}} is missing its registry entry.",
     "saveFailed": "Could not save tool access.",
     "saving": "Saving…",
-    "saveChanges": "Save changes"
+    "assistantProposed_one": "The assistant switched {{count}} tool. Apply it to save it, or discard it.",
+    "assistantProposed_other": "The assistant switched {{count}} tools. Apply them to save them, or discard them.",
+    "applyProposed": "Apply",
+    "discardProposed": "Discard"
   },
   "subAgents": {
     "title": "Sub-agent tree",
@@ -340,7 +341,10 @@
       "loadFailed": "Tools could not be loaded.",
       "loading": "Loading tools…",
       "search": "Search tools…",
-      "noMatches": "No tools match “{{query}}”."
+      "noMatches": "No tools match “{{query}}”.",
+      "enableSection": "Enable all {{section}} tools",
+      "disableSection": "Disable all {{section}} tools",
+      "sectionState": "{{enabled}} of {{total}} {{section}} tools on"
     },
     "model": "Model",
     "noModelMatches": "No models match that search",
@@ -843,9 +847,6 @@
   },
   "deepCrm": {
     "sectionDescription": "Customer records in DeepCRM, as the person this agent acts for. Switch a group or a single tool; each tool is DeepCRM's own.",
-    "enableGroup": "Enable all {{group}} tools",
-    "disableGroup": "Disable all {{group}} tools",
-    "groupState": "{{enabled}} of {{total}} {{group}} tools on",
     "groupOwnerOnly_one": "Only an owner or admin switches the tool here that needs an owner’s or admin’s grant.",
     "groupOwnerOnly_other": "Only an owner or admin switches the {{count}} tools here that need an owner’s or admin’s grant.",
     "explicitCaption": "Off until an owner or admin grants it.",

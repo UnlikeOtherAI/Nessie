@@ -90,17 +90,18 @@ export const desktopBrowserPushTenant = {
     await gotoPath(page, '/settings/notifications')
     await page.getByText('Enabled for this organization on this browser').waitFor()
     const messageText = page.getByRole('switch', { name: 'Toggle message text in notifications' })
-    // Keep the fixture repeatable after a run that saved the opt-out.
-    if (!(await messageText.isChecked())) {
+    // A preference saves as it is pressed: wait for the PATCH it sends.
+    const pressAndSave = async () => {
+      const saved = page.waitForResponse((response) =>
+        response.url().endsWith('/api/auth/me/preferences') && response.request().method() === 'PATCH')
       await messageText.click()
-      await page.getByRole('button', { name: 'Save preferences' }).click()
-      await page.getByText('Notification preferences saved.').waitFor()
+      checks.equal('the press saved without a Save button', (await saved).ok(), true)
     }
+    // Keep the fixture repeatable after a run that saved the opt-out.
+    if (!(await messageText.isChecked())) await pressAndSave()
     checks.equal('message text previews are enabled before opt-out',
       await messageText.isChecked(), true)
-    await messageText.click()
-    await page.getByRole('button', { name: 'Save preferences' }).click()
-    await page.getByText('Notification preferences saved.').waitFor()
+    await pressAndSave()
     checks.equal('the preview choice is saved for the signed-in person', await page.evaluate(async () => {
       const token = window.localStorage.getItem('nessie.admin.token')
       const response = await fetch('/api/auth/me', {

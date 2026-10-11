@@ -43,7 +43,6 @@
   },
   "notifications": {
     "title": "Notificaciones",
-    "savePreferences": "Guardar preferencias",
     "focusMode": "Modo de concentración",
     "pauseDistractions": "Pausar distracciones",
     "focusEnabledDescription": "Las notificaciones push, las insignias de la aplicación y el énfasis de los mensajes sin leer están pausados en todos los dispositivos Nessie.",
@@ -58,7 +57,6 @@
     "savingChannel": "Guardando la configuración de notificaciones del canal",
     "channelSaved": "Se guardó la configuración de notificaciones del canal.",
     "channelSaveFailed": "No se pudo guardar la configuración del canal.",
-    "preferencesSaved": "Se guardaron las preferencias de notificaciones.",
     "preferencesSaveFailed": "No se pudieron guardar las preferencias de notificaciones.",
     "quietHours": "Horas de silencio",
     "toggleQuietHours": "Alternar horas de silencio",
@@ -995,8 +993,6 @@
     "noTeamsYet": "Aún no hay equipos",
     "createTeamFirst": "Crea un equipo antes de configurar el acceso automático.",
     "teamsToAddPeople": "Equipos a los que añadir personas",
-    "saveTeams": "Guardar equipos",
-    "discard": "Descartar",
     "runStatuses": {
       "cancelled": "Detenido",
       "completed": "Finalizado",

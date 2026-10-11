@@ -12,9 +12,14 @@ restored only after the current session has been verified.
 Content requests, query and mutation callbacks, redirects, streams and fetched
 image bytes retain their initiating generation. A retired generation cannot
 update the replacement team's cache, render a late success or error, trigger a
-toast or navigate to its old destination. The shared session coordinator stays
-outside the keyed product subtree so authentication and account switches remain
-serialised. This browser lifetime does not grant API or database access.
+toast or navigate to its old destination. The one realtime event stream
+(`facades/realtime/event-stream.ts`) belongs to an admitted generation too: it
+is not opened before a session is admitted or while a switch retires one, and
+its subscribers re-attach when the generation is replaced, because retiring
+aborts the old connection and nothing else would open the next. The shared
+session coordinator stays outside the keyed product subtree so authentication
+and account switches remain serialised. This browser lifetime does not grant
+API or database access.
 
 The client generation evaluation is `pnpm --filter @nessie/admin
 test:e2e:team-content`; it drives the existing team picker with held HTTP

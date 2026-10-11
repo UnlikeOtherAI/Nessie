@@ -99,8 +99,8 @@ export const levelCards = (page) => page.locator('[data-testid^="agent-capabilit
     suggested: card.textContent.includes('Suggested'),
   })))
 
-/** The web switch's state as announced: 'true', 'false' or 'mixed'. */
-export const webSwitch = (page) => page.getByTestId('agent-web-access').getByRole('switch')
+/** New agent's web switch, in Advanced › Access: 'true', 'false' or 'mixed'. */
+export const webSwitch = (page) => page.getByRole('switch', { exact: true, name: 'Search and read public web pages' })
 
 /**
  * A header action. A narrow header moves the lower-priority ones into its
@@ -116,14 +116,14 @@ export const pressHeaderAction = async (page, name) => {
   await page.getByRole('menuitem', { exact: true, name }).click()
 }
 
-const CREATION_MODES = { configure: 'Advanced', create: 'Assistant', simple: 'Simple' }
+const CREATION_MODES = { configure: 'Advanced', create: 'Create' }
 
 /**
  * New agent's mode as the strip shows it. A strip with no room becomes one
  * dropdown, whose trigger names the selection, so read whichever is drawn.
  */
 export const creationMode = async (page) => {
-  const tab = page.locator('#agent-creation-mode-tab-simple')
+  const tab = page.locator('#agent-creation-mode-tab-create')
   if (await tab.count() > 0 && await tab.isVisible()) {
     for (const value of Object.keys(CREATION_MODES)) {
       if (await page.locator(`#agent-creation-mode-tab-${value}`).getAttribute('aria-selected') === 'true') return value

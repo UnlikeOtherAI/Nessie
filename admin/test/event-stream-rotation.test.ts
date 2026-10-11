@@ -7,6 +7,7 @@ import {
   attachEventStream,
   forgetEventStreamPosition,
 } from '../src/facades/realtime/event-stream.js'
+import { activateTeamContent } from '../src/lib/team-content-context.js'
 
 // A renewed access token reopens the shared stream, because the bearer is a
 // request header. It used to reopen with no `Last-Event-ID`, so every renewal
@@ -182,6 +183,36 @@ test('sign-out via forgetEventStreamPosition starts the next session cold', asyn
     assert.equal(opened[1]?.lastEventId, null)
     assert.equal(received[1]?.connection.resumed, false)
     leave()
+  } finally {
+    restore()
+    forgetEventStreamPosition()
+  }
+})
+
+// Admitting a session (or switching team) replaces the team content context,
+// which aborts the connection opened under the old one. A subscriber that was
+// already attached kept that dead connection as `active` until its loop
+// unwound, so anybody joining in that window joined nothing — and the hook
+// never joined again while the token stayed the same: the DeepCRM Access tab
+// stopped hearing `integration.product.updated` for the life of the page.
+test('a replaced team content context reopens the stream for the next subscriber', async () => {
+  const { opened, restore } = stubStream()
+  const early: Received = []
+  const late: Received = []
+  try {
+    const token = tokenFor({ ...baseClaims, iat: 1 })
+    const leaveEarly = attachEventStream(token, recorder(early))
+    await waitFor(() => early.length >= 1)
+    assert.equal(opened.length, 1)
+
+    activateTeamContent({
+      apiOrigin: 'http://nessie.test', organizationId: 'org-1', teamId: 'team-1', userId: 'user-1',
+    })
+    const leaveLate = attachEventStream(token, recorder(late))
+    await waitFor(() => late.length >= 1)
+    assert.equal(opened.length, 2, 'the subscriber after admission opened a connection of its own team content')
+    leaveLate()
+    leaveEarly()
   } finally {
     restore()
     forgetEventStreamPosition()
