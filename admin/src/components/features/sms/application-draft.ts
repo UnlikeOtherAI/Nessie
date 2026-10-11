@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
@@ -21,11 +21,14 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const cache = useQueryClient()
   const action = useSmsAction()
   const key = draftKey('sms-application', application.id)
-  const lifetime = useMemo(() => ({ key, active: true }), [key])
+  const mounted = useRef(true)
+  const currentKey = useRef(key)
+  currentKey.current = key
+  const isCurrent = () => mounted.current && currentKey.current === key
   useEffect(() => {
-    lifetime.active = true
-    return () => { lifetime.active = false }
-  }, [lifetime])
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
   const buffer = useDraft(key, {
     initial: empty, revive: (value) => {
       const parsed = Edits.safeParse(value); return parsed.success ? parsed.data : null
@@ -44,7 +47,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const read = () => cache.getQueryData<z.infer<typeof DirectorySchema>>(smsKeys.directory())
     ?.applications.find((row) => row.id === application.id) ?? current.current
   const update = (change: (value: Edits) => Edits) => {
-    if (!lifetime.active) return
+    if (!isCurrent()) return
     buffer.setDraft((value) => { const next = change(value); edits.current = next; return next })
     // Persist before a reload/close can interrupt the debounce. This never
     // claims that a server accepted the edits while the connection is down.
@@ -78,7 +81,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const run = <T,>(operation: (row: SmsApplication) => Promise<T>): Promise<T> => {
     setSaving(true)
     const requireOpen = () => {
-      if (!lifetime.active) throw new DOMException('Application form closed', 'AbortError')
+      if (!isCurrent()) throw new DOMException('Application form closed', 'AbortError')
     }
     const next = (lane.get(key) ?? Promise.resolve()).catch(() => undefined).then(async () => {
       requireOpen()
@@ -89,7 +92,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
         setError(undefined)
         return result
       } catch (cause) {
-        if (!lifetime.active) throw cause
+        if (!isCurrent()) throw cause
         rejected.current = signature(edits.current)
         setError(formErrorMessage(cause, cause instanceof Error ? cause.message : ''))
         throw cause
@@ -99,7 +102,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     latestTask.current = next
     void next.finally(() => {
       if (lane.get(key) === next) lane.delete(key)
-      if (lifetime.active && latestTask.current === next) setSaving(false)
+      if (isCurrent() && latestTask.current === next) setSaving(false)
     }).catch(() => undefined)
     return next
   }
