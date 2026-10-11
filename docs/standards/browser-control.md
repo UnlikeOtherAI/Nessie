@@ -113,6 +113,12 @@ published shared 0.1.7 and its frozen registry lockfile. The separate
 capability-index summary meets the 80-character limit and does not change these
 loaded browser-control descriptors.
 
+The combined current catalogue snapshot, including all four account-connected
+Kelpie tools, measures 13 compatibility operations / 13,531 bytes, 11 common
+operations / 12,595 bytes, and 4 account-tool descriptors / 4,554 bytes. The
+loaded combined catalogue is 13,976 schema bytes, estimated at 3,357 tokens.
+This is a local schema-size estimate, not a live-provider token or cost claim.
+
 ## Editable-value regression
 
 `node scripts/browser-control-ax-fixture.mjs` uses a disposable headless Chromium
