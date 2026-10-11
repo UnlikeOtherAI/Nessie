@@ -27,6 +27,8 @@ type AccountsListProps = {
   empty: ReactNode
   label: string
   loading?: boolean
+  /** Where a row opens, for a home that keeps its own accounts beneath it (Email addresses). */
+  pathFor?: (account: AccountRecord) => string
 }
 
 const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] => [
@@ -80,7 +82,9 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
   },
 ]
 
-export const AccountsList = ({ accounts, empty, label, loading = false }: AccountsListProps) => {
+export const AccountsList = ({
+  accounts, empty, label, loading = false, pathFor = accountPagePath,
+}: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()
@@ -92,7 +96,7 @@ export const AccountsList = ({ accounts, empty, label, loading = false }: Accoun
       label={label}
       layout="fixed"
       loading={loading}
-      onRowClick={(account) => void navigate(settingsPath(accountPagePath(account)))}
+      onRowClick={(account) => void navigate(settingsPath(pathFor(account)))}
       rowActionLabel={(account) => t('accountsPresentation.openAccount', { name: account.label })}
       rowKey={(account) => account.id}
       rows={accounts}

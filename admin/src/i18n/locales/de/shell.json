@@ -39,6 +39,7 @@
       "backWorkflows": "Zurück zu Workflows",
       "backConnections": "Zurück zu verbundenen Konten",
       "backCompanyConnections": "Zurück zu Unternehmensverbindungen",
+      "backEmailAddresses": "Zurück zu E-Mail-Adressen",
       "backPairedAgents": "Zurück zu gekoppelten Agenten",
       "backStatuses": "Zurück zu Statusmeldungen",
       "backMembers": "Zurück zu Mitgliedern",
@@ -173,6 +174,7 @@
         "models": "KI-Modelle",
         "clients": "Kunden",
         "phoneNumbers": "Telefonnummern",
+        "emailAddresses": "E-Mail-Adressen",
         "advanced": "Erweitert",
         "appearance": "Erscheinungsbild"
       },
@@ -209,7 +211,8 @@
         "savedReplies": "Gespeicherte Antworten",
         "customerRecords": "Kundendaten",
         "operationsUsage": "Operative Nutzung",
-        "phoneNumbers": "Telefonnummern"
+        "phoneNumbers": "Telefonnummern",
+        "emailAddresses": "E-Mail-Adressen"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
