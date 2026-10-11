@@ -21,7 +21,7 @@ import { noteVisitedOrigin } from './origin-gate.js'
 import { sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
-import { invalidateCommonBrowserReferences } from './browser-control.js'
+import { invalidateCommonBrowserReferences } from './observed-references.js'
 
 export const runAct = async (
   deps: CloudBrowserDeps,

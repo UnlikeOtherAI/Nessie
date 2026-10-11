@@ -413,7 +413,9 @@ export const buildExecutorToolset = async (
   }
 
   if (hasExactBrowserBundle && browserSessionId && entries.some((entry) => entry.operationKey.startsWith('browser.'))) {
-    browserControl = createExecutorBrowserControl({ sessionId: browserSessionId, allowedNames: new Set(entryByName.keys()), dispatch })
+    browserControl = createExecutorBrowserControl({
+      sessionId: browserSessionId, allowedNames: new Set(entryByName.keys()), dispatch,
+    })
   }
   const timeouts = executorToolTimeouts(
     (toolName) => entryByName.get(toolName)?.operationKey
@@ -424,7 +426,8 @@ export const buildExecutorToolset = async (
   return {
     codingSessions,
     descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
-      .map((entry) => entry.descriptor), ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? [])],
+      .map((entry) => entry.descriptor),
+    ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? [])],
     dispatch,
     handledNames: new Set([
       ...entries.map((entry) => entry.toolName),

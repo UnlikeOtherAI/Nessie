@@ -32,7 +32,9 @@ export const buildBrowserActApprovalHook = (
 
     const common = input.toolName === BROWSER_CONTROL_TOOL_ID ? commonBrowserRequest(input.args) : null
     let action
-    try { action = common ? commonBrowserAction(common) : verbArguments(input.args) } catch { return { escalate: false } }
+    try { action = common ? commonBrowserAction(common) : verbArguments(input.args) } catch {
+      return { escalate: false }
+    }
     const parsed = ExecutorBrowserActArgumentsSchema.safeParse(action)
     if (!parsed.success) return { escalate: false }
 

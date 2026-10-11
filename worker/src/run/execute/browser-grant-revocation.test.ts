@@ -55,7 +55,9 @@ const authorize = (toolName: string, currentPolicy: Record<string, boolean> | nu
   })
 
 test('a Browser switch turned off mid-run refuses the running agent’s next browser call', async () => {
-  for (const toolName of [BROWSER_OPEN_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID]) {
+  for (const toolName of [
+    BROWSER_OPEN_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID,
+  ]) {
     const audited: string[] = []
     const decision = await authorize(toolName, {}, audited)
     assert.equal(decision.decision, 'deny', toolName)

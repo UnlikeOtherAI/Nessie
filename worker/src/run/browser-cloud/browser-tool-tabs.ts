@@ -20,7 +20,7 @@ import {
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { acquireCdp } from './session-pool.js'
 import { scheduleTabCapture } from './tab-capture.js'
-import { invalidateCommonBrowserReferences } from './browser-control.js'
+import { invalidateCommonBrowserReferences } from './observed-references.js'
 
 const describe = (tab: LiveTab): string =>
   `${tab.handle}${tab.selected ? ' (selected)' : ''}  ${tab.title || 'Untitled'} — ${tab.url || 'about:blank'}`

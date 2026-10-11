@@ -54,11 +54,13 @@ export const commonBrowserAction = (
 
 /** Ref handles are tab- and snapshot-scoped; values never enter the common snapshot. */
 export class ObservedBrowserReferences {
-  private readonly tabs = new Map<string, Map<string, number>>()
+  private readonly tabs = new Map<string, { expiresAt: number; nodes: Map<string, number> }>()
 
   snapshot(
     tabId: string,
-    observation: { url: string; title: string; nodes: Array<{ nodeId: number; role: string; name: string }>; truncated?: boolean },
+    observation: {
+      url: string; title: string; nodes: Array<{ nodeId: number; role: string; name: string }>; truncated?: boolean
+    },
     limits: { maxElements?: number; maxChars?: number },
   ): BrowserSnapshot {
     const prefix = randomBytes(8).toString('hex')
@@ -69,12 +71,16 @@ export class ObservedBrowserReferences {
     const snapshot = browserSnapshot({ ...observation, elements: source }, {
       maxElements: Math.min(limits.maxElements ?? 200, 200), maxChars: Math.min(limits.maxChars ?? 8_000, 8_000),
     })
-    this.tabs.set(tabId, new Map((snapshot.elements ?? []).map((element, index) => [element.ref, observation.nodes[index]!.nodeId])))
+    this.tabs.set(tabId, { expiresAt: Date.now() + 5 * 60_000,
+      nodes: new Map((snapshot.elements ?? []).map((element, index) => [element.ref, observation.nodes[index]!.nodeId])),
+    })
     return snapshot
   }
 
   nodeId(tabId: string, ref: string): number {
-    const node = this.tabs.get(tabId)?.get(ref)
+    const snapshot = this.tabs.get(tabId)
+    if (snapshot && snapshot.expiresAt <= Date.now()) this.tabs.delete(tabId)
+    const node = this.tabs.get(tabId)?.nodes.get(ref)
     if (node === undefined) {
       throw new BrowserControlError('STALE_REF', 'Choose a ref from a fresh snapshot of this tab.')
     }

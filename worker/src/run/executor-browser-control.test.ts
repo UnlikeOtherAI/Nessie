@@ -70,3 +70,24 @@ test('executor unknown outcomes retain the fatal fence and durable row, with no 
     assert.equal(commands, 1)
   }
 })
+
+
+test('common screenshots issue one signed observe and reject unsupported screenshot options before dispatch', async () => {
+  const calls: unknown[] = []
+  const controller = createExecutorBrowserControl({ sessionId: 'signed-browser',
+    allowedNames: new Set(['executor_browser_observe']),
+    dispatch: async (...args) => {
+      calls.push(args)
+      return { inputSummary: '', success: true, toolCallRecordId: 'image-row',
+        output: JSON.stringify({ screenshot: { mime: 'image/webp', dataBase64: 'aW1hZ2U=' } }) }
+    },
+  })
+  const tab = 'session_signed-browser'
+  const shot = await controller.execute(request('tab.screenshot', {}, tab), 'image-call')
+  assert.equal(shot.success, true)
+  assert.deepEqual(outputOf(shot.output).value, { type: 'image', mimeType: 'image/webp', data: 'aW1hZ2U=' })
+  assert.deepEqual(calls, [['executor_browser_observe', { includeScreenshot: true }, 'image-call', undefined]])
+  const refused = await controller.execute(request('tab.screenshot', { format: 'png' }, tab), 'unsupported')
+  assert.equal(refused.success, false)
+  assert.equal(calls.length, 1)
+})
