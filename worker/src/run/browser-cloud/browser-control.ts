@@ -30,7 +30,7 @@ import {
   type BrowserToolOutcome,
 } from './browser-tool-access.js'
 import { acquireCdp, originGateFor, writeOriginGate } from './session-pool.js'
-import { filledDocumentRefusal, sessionScrub } from './secure-entry-output.js'
+import { filledDocumentRefusal, scrubVerbOutput, sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 
 import { refsFor } from './observed-references.js'
@@ -156,6 +156,7 @@ export const runBrowserControl = async (
     isFatalError: isFatalToolExecutionError,
   })
   const response = await proxy.call(request)
+  if (!response.ok) response.error.message = await scrubVerbOutput(deps, context, response.error.message)
   if (!response.ok && response.error.mayHaveCompleted) throw new CloudBrowserUnknownOutcomeError()
   if (response.ok && request.method === 'tab.screenshot') {
     // The backend speaks the canonical image wire contract; presentation stores
