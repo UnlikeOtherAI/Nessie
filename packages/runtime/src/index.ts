@@ -1,4 +1,5 @@
 export * from './admission-lock.js'
+export * from './browser-target-binding.js'
 export * from './agent-access.js'
 export * from './agent-edit-authority.js'
 export * from './budget.js'

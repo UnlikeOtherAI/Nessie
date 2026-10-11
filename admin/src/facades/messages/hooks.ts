@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import type { AgentConversationRecord, AgentMention } from '@nessie/schemas'
+import type { AgentConversationRecord, AgentMention, BrowserTargetReference } from '@nessie/schemas'
 import type { MessageSearchResult, ThreadMessageRecord } from '../../lib/api-client'
 import { uploadAttachment, type AttachmentRecord } from '../../lib/uploads'
 import { agentKeys } from '../agents/keys'
@@ -50,6 +50,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 /** Extra routing fields for posting a reply into a message thread (#233). */
 export interface SendMessageThreadExtras {
   kelpieDeviceId?: string
+  browserTarget?: BrowserTargetReference
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean

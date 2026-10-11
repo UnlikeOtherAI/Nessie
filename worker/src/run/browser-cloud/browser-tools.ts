@@ -31,6 +31,7 @@ import {
 } from '@nessie/schemas'
 
 import { isFatalToolExecutionError } from '../tool-execution-errors.js'
+import { assertSelectedBrowserDispatch, selectedRunBrowser } from '../browser-selection.js'
 import type { AgenticToolResult } from '../tool-types.js'
 import { summarizeToolInput, truncateToolResult } from '../tool-util.js'
 import { downloadFromBrowser } from './download.js'
@@ -420,6 +421,7 @@ export const cloudBrowserTool = (
     (deps ? scrubVerbOutput(deps, context, text) : Promise.resolve(text))
   const settle = async (): Promise<AgenticToolResult> => {
     try {
+      assertSelectedBrowserDispatch(await selectedRunBrowser(context.prisma, context.run.id), { provider: 'cloud' })
       const outcome = deps ? await verb(deps, context, args) : unavailable
       return {
         inputSummary,

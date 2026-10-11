@@ -6,6 +6,7 @@ import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   executorCodingSessionOwnerKeyInput,
   ExecutorCodingSessionsFactsSchema,
+  BrowserTargetReferenceSchema,
 } from '@nessie/schemas'
 
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
@@ -147,8 +148,8 @@ export const assertExecutorMcpCallPayload = async (
     select: {
       candidateHandleDigest: true,
       capabilityRevision: { select: { descriptor: true } },
-      executor: { select: { pairingOwnerUserId: true, scopeKind: true, pairingTeamId: true } },
-      run: { select: { threadId: true } },
+      executor: { select: { id: true, pairingOwnerUserId: true, scopeKind: true, pairingTeamId: true } },
+      run: { select: { threadId: true, browserTarget: true } },
       operationKey: true,
       standingPolicyId: true,
       ticketWorkId: true,
@@ -171,6 +172,13 @@ export const assertExecutorMcpCallPayload = async (
   }
   const browserCall = assertExecutorBrowserAuthority({ descriptor: binding.capabilityRevision.descriptor,
     operationKey: binding.operationKey, owner: candidate, threadId: binding.run?.threadId }, payload)
+  if (browserCall && binding.run?.browserTarget) {
+    const pin = BrowserTargetReferenceSchema.parse(binding.run.browserTarget)
+    const server = isRecord(payload.args) ? payload.args.server : undefined
+    if (pin.provider !== 'executor' || pin.executorId !== binding.executor.id || pin.handle !== server) {
+      throw new ExecutorError(EXECUTOR_ERROR_CODES.COMMAND_PAYLOAD_INVALID, 'This run selected another exact browser target.')
+    }
+  }
   if (browserCall && (!binding.executor.pairingTeamId || !await prisma.executorBinding.findFirst({
     where: { id: bindingId, run: { thread: { channel: channelInTeamWhere(binding.executor.pairingTeamId) } } },
     select: { id: true },

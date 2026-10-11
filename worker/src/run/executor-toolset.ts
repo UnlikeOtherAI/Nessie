@@ -37,12 +37,15 @@ import {
 import { summarizeToolInput } from './tool-util.js'
 import { combineExecutorToolsets } from './executor-machine-toolset.js'
 import type { AgenticToolResult } from './tools.js'
+import { claimRunBrowserTarget } from '@nessie/runtime'
+import { assertSelectedBrowserDispatch, selectedRunBrowser } from './browser-selection.js'
 
 // The descriptors and the command machinery live in their own modules; these
 // names stay importable from here.
 export { descriptorFor, EXECUTOR_COMMAND_TOPIC, executorDispatchResult, executorToolName }
 
 type ExecutorEntry = ExecutorCommandTarget & {
+  executorId: string
   /** The bridge's names on the bound revision, which the generic pair never reaches. */
   codingBridgeNames: ReadonlySet<string>
   descriptor: ToolSchemaDescriptor
@@ -287,6 +290,7 @@ export const buildExecutorToolset = async (
         (binding.capabilityRevision?.descriptor as { browserTargets?: unknown } | undefined)?.browserTargets ?? []
       ).map(browser => browser.handle),
       bindingId: binding.id,
+      executorId: binding.executorId,
       codingBridgeNames: bridgeNames,
       codingSessionsServer: reviewedCodingSessionsServer(binding.capabilityRevision?.descriptor),
       descriptor,
@@ -405,6 +409,14 @@ export const buildExecutorToolset = async (
     )
     if (HOST_OUTPUT_OPERATION_KEYS.has(entry.operationKey) && reachesBridge(entry, args.server)) {
       return bridgeViaGenericPair(args)
+    }
+    if (entry.operationKey.startsWith('browser.')) {
+      assertSelectedBrowserDispatch(await selectedRunBrowser(prisma, input.runId), { provider: 'executor_vm' })
+    }
+    if (entry.operationKey === 'mcp.call' && typeof args.server === 'string' && entry.browserHandles?.includes(args.server)) {
+      const target = { provider: 'executor' as const, executorId: entry.executorId, handle: args.server }
+      assertSelectedBrowserDispatch(await selectedRunBrowser(prisma, input.runId), target)
+      await claimRunBrowserTarget(prisma, input.runId, target)
     }
     const outcome = await dispatchCommand(entry, toolName, args, providerToolCallId, { expiresBy: options?.expiresBy })
     if (outcome.kind === 'expired') throw new ExecutorUnknownOutcomeError(outcome.toolCallRecordId)

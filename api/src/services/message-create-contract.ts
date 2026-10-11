@@ -1,5 +1,5 @@
 import type {
-  AgentMention, AuthorizedActionContext, PERSON_MESSAGE_AUTHORSHIP, RunCreditBudgetIntent,
+  AgentMention, AuthorizedActionContext, BrowserTargetReference, PERSON_MESSAGE_AUTHORSHIP, RunCreditBudgetIntent,
 } from '@nessie/schemas'
 import type { ReplyRootMetadata } from '@nessie/runtime'
 import type { MessageWithReactions } from './message-read-model.js'
@@ -67,6 +67,7 @@ export type CreateThreadMessageInput = {
   /** Server-admitted Set goal action, stamped beside the authenticated authorship marker. */
   explicitGoalIntent?: true
   kelpieDeviceId?: string
+  browserTarget?: BrowserTargetReference
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send

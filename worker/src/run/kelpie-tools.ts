@@ -10,6 +10,7 @@ import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
 import { kelpieResultForModel } from './kelpie-result.js'
+import { claimRunBrowserTarget } from '@nessie/runtime'
 
 const Selection = { deviceId: z.string().uuid().optional(), tabId: z.string().min(1).max(200).optional(),
   tabVersion: z.string().min(1).max(200).optional(), wait: z.boolean().default(true) }
@@ -81,7 +82,7 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     const teamId = teamIdFor(context)
     if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
     const owner = await resolveKelpieOwner(context.prisma, context.actorContext)
-    const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId)
+    const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId, owner)
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.agentId }, select: { toolPolicy: true },
     })
@@ -119,6 +120,8 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       throw new Error('The selected Kelpie has no ready local model. Load a model on that device to collect locally.')
     }
     if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+    await claimRunBrowserTarget(context.prisma, context.run.id,
+      { provider: 'kelpie', installationId: device.installationId })
     const job = await createKelpieJob(context.prisma, ring, {
       owner, requesterUserId, deviceId: device.id, organizationId: context.channel.organizationId, teamId,
       agentId: context.agentId, threadId: context.run.threadId, runId: context.run.id, toolCallId: context.toolCallId,

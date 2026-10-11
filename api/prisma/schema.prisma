@@ -4310,6 +4310,8 @@ model AgentBinding {
 }
 
 model Run {
+  /// Product-owned exact browser reference, immutable within its continuation lineage.
+  browserTarget             Json?          @map("browser_target")
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
   goalOwnerId String? @map("goal_owner_id") @db.Uuid

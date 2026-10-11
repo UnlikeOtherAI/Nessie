@@ -4,6 +4,8 @@ import { KelpieError, listKelpieDevices, resolveKelpieOwner } from '@nessie/runt
 
 import {
   CHAT_MESSAGE_MAX_CHARS,
+  BrowserTargetReferenceSchema,
+  browserTargetKey,
   detectSecrets,
   isAdminActor,
   parseAgentId,
@@ -22,6 +24,7 @@ import { ChannelPostForbiddenError } from '../services/channel-posting-policy.js
 import { deliverCreatedMessage } from '../services/message-delivery.js'
 import { UoaBillingError } from '../services/uoa-billing-client.js'
 import { assertRunCreditBudgetAuthorizer } from '../services/run-credit-budget-authorization.js'
+import { assertBrowserSelection } from '../services/browser-inventory.js'
 import {
   mapMessageRecord,
   mapMessageRecordWithAttachments,
@@ -89,6 +92,9 @@ export const registerCreateThreadMessageRoute = (
     }
 
     const { threadId } = request.params as { threadId: string }
+    const headerKey = request.headers['idempotency-key']
+    const clientMessageId = body.clientMessageId
+      ?? (typeof headerKey === 'string' && headerKey.trim().length > 0 ? headerKey.trim().slice(0, 200) : undefined)
     const thread = await findThreadForUser(
       prisma,
       threadId,
@@ -100,12 +106,23 @@ export const registerCreateThreadMessageRoute = (
       sendApiError(reply, 404, 'THREAD_NOT_FOUND', 'Thread not found')
       return reply
     }
-    if (body.kelpieDeviceId) {
+    if (body.kelpieDeviceId || body.browserTarget) {
       try {
-        const owner = await resolveKelpieOwner(prisma, actorContext)
-        const devices = await listKelpieDevices(prisma, owner)
-        if (!devices.some(device => device.id === body.kelpieDeviceId)) {
-          throw new KelpieError('KELPIE_NOT_FOUND', 404, 'That Kelpie browser is not available on your account.')
+        // A retry reads the original immutable intent below; it neither grants
+        // new access nor dispatches again when the selected target went offline.
+        const alreadySent = body.browserTarget && clientMessageId ? await prisma.message.findFirst({
+          where: { threadId: thread.id, clientMessageId, userId: actorContext.actor.actorId, role: 'user' },
+          select: { id: true },
+        }) : null
+        if (body.browserTarget && !alreadySent) {
+          await assertBrowserSelection(prisma, actorContext, thread.id, body.browserTarget)
+        }
+        if (body.kelpieDeviceId) {
+          const owner = await resolveKelpieOwner(prisma, actorContext)
+          const devices = await listKelpieDevices(prisma, owner)
+          if (!devices.some(device => device.id === body.kelpieDeviceId)) {
+            throw new KelpieError('KELPIE_NOT_FOUND', 404, 'That Kelpie browser is not available on your account.')
+          }
         }
       } catch (error) {
         if (!(error instanceof KelpieError)) throw error
@@ -156,13 +173,6 @@ export const registerCreateThreadMessageRoute = (
     // Idempotency key: the body field wins, the `Idempotency-Key` header is the
     // transport-level spelling of the same thing. Either way it scopes to this
     // thread, so one draft retried cannot become two messages.
-    const headerKey = request.headers['idempotency-key']
-    const clientMessageId =
-      body.clientMessageId
-      ?? (typeof headerKey === 'string' && headerKey.trim().length > 0
-        ? headerKey.trim().slice(0, 200)
-        : undefined)
-
     let result
     try {
       result = await createThreadMessage(prisma, {
@@ -174,6 +184,7 @@ export const registerCreateThreadMessageRoute = (
       ...(body.creditBudgetIntent ? { creditBudgetIntent: body.creditBudgetIntent } : {}),
       ...(body.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
       ...(body.kelpieDeviceId ? { kelpieDeviceId: body.kelpieDeviceId } : {}),
+      ...(body.browserTarget ? { browserTarget: body.browserTarget } : {}),
       ...(workThread ? { ticketWorkSteer: true as const } : {}),
       content,
       attachmentIds: body.attachmentIds,
@@ -229,6 +240,17 @@ export const registerCreateThreadMessageRoute = (
       if (originalKelpieDevice !== body.kelpieDeviceId) {
         sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
           'This send already exists with a different Kelpie browser. Check the conversation before sending again.')
+        return reply
+      }
+      const originalBrowser = typeof originalMetadata === 'object' && originalMetadata !== null
+        && !Array.isArray(originalMetadata) ? originalMetadata.browserTarget : undefined
+      const parsedBrowser = originalBrowser === undefined ? undefined
+        : BrowserTargetReferenceSchema.safeParse(originalBrowser)
+      const originalKey = parsedBrowser?.success ? browserTargetKey(parsedBrowser.data) : undefined
+      const requestedKey = body.browserTarget ? browserTargetKey(body.browserTarget) : undefined
+      if (parsedBrowser && !parsedBrowser.success || originalKey !== requestedKey) {
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT',
+          'This send already exists with a different browser. Check the conversation before sending again.')
         return reply
       }
       const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null

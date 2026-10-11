@@ -1,6 +1,10 @@
 # Personal Kelpie and configured computer browsers
 
-Connected accounts → Browsers owns the browser inventory. The conversation
+This is an unshipped implementation checkpoint. The unified home/picker, local
+console configuration, packaged Windows payload and real-mode acceptance journeys
+are unfinished; the existing account Kelpie surface remains the usable UI.
+
+Connected accounts → Browsers is the planned home of the browser inventory. The conversation
 composer's globe is its in-context doorway. A reference identifies either an
 account Kelpie installation or an executor and its reviewed browser handle.
 It contains no endpoint, path, launch command or credential. The adapters retain
@@ -32,15 +36,32 @@ it consumes that observation before execution. Failure instructs reconciliation,
 and uncertain mutation is never automatically replayed. The generic catalog is
 the pinned upstream tools, narrowed to browser operations and augmented with
 these identity fences. It is independent of Kelpie's native operation inputs.
+The checkpoint inventory parses the canonical local MCP report array and uses
+each matching server’s observation time, bounded to 300 seconds (two 120-second
+reporter passes plus a minute of transport headroom), alongside heartbeat liveness.
+Catalog availability means configured, not proof of a launched or reachable browser.
+A fixed conversation agent must hold current access; a channel with no fixed agent
+may express the person’s choice, while actual dispatch still checks that agent.
+
+A server-stamped structured message reference and a durable run intent pin refuse
+provider, computer or handle substitution, including cloud and VM browser calls.
+The pin shares a transaction advisory lock at the structural continuation root for
+the same agent/thread/trigger message. A new human trigger begins another intent;
+query row order cannot choose its lock. Ordinary MCP programs remain unaffected.
+Same-key sends retain the original immutable reference even if the target later
+goes offline. Route/retry acceptance tests and rendered selection evidence remain
+unverified at this checkpoint.
+
 The public executor contract retains its exports while separating identity,
 operation arguments, signed descriptors, daemon transport and management DTOs.
 Local CLI parsing, policy proposals, state validation and DeepTest grant storage
 likewise retain their existing entry points in separate responsibility modules.
 
 The packaged server is official `@playwright/mcp` **0.0.83**, with its exact
-Playwright **1.64.0-alpha-1790635538000** dependency. All three Apache-2.0 packages
-and their upstream LICENSE/NOTICE/assets ship in the executor runtime; installers
-do not download or invoke `npx`. Preparation embeds dependency file hashes in
+Playwright **1.64.0-alpha-1790635538000** dependency. Runtime preparation stages all three Apache-2.0 packages and their upstream
+LICENSE/NOTICE/assets. The Windows MSI still lacks dependency-tree harvesting,
+so installed payload inclusion is not yet verified. The adapter uses the staged
+pinned dependency; it does not download or invoke `npx`. Preparation embeds dependency file hashes in
 the verified CLI bundle, checked before importing the adapter. Native Playwright
 servers must use a compatible client/server version. CDP is Chromium-only.
 Existing-profile extension mode is not offered: its confirmation and ownership

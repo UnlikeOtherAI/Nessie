@@ -1,5 +1,6 @@
 import {
   AgentIdSchema,
+  BrowserTargetReferenceSchema,
   AgentMentionSchema,
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
@@ -244,6 +245,8 @@ export const CreateThreadMessageBodySchema = z
     explicitGoalIntent: z.literal(true).optional(),
     /** Exact account-owned browser selected in the composer. */
     kelpieDeviceId: z.string().uuid().optional(),
+    /** Exact browser identity; each provider retains its own authority. */
+    browserTarget: BrowserTargetReferenceSchema.optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),
@@ -253,6 +256,7 @@ export const CreateThreadMessageBodySchema = z
     // request header; the body field wins when both are present.
     clientMessageId: z.string().min(1).max(200).optional(),
   })
+  .refine(body => !(body.browserTarget && body.kelpieDeviceId), { message: 'Choose one browser reference.' })
   .refine(
     (body) =>
       (body.content?.trim().length ?? 0) > 0 || (body.attachmentIds?.length ?? 0) > 0,

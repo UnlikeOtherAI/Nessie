@@ -1,5 +1,6 @@
 import { registerGoalRoutes } from './routes/goals.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
+import { registerBrowserRoutes } from './routes/browsers.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
@@ -261,6 +262,7 @@ export const registerApiRoutes = (
   registerAccountRoutes(app, deps)
   const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
+  registerBrowserRoutes(app, deps)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
   registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)

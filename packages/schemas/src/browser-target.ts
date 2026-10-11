@@ -28,6 +28,7 @@ export const ExecutorBrowserTargetsSchema = z.array(ExecutorBrowserTargetFactsSc
 export const BrowserTargetSchema = z.object({
   reference: BrowserTargetReferenceSchema, label: z.string().max(120),
   computerLabel: z.string().max(120).optional(),
+  deviceId: z.string().uuid().optional(), platform: z.string().max(40).optional(),
   status: z.enum(['ready', 'configured', 'offline', 'paused', 'signed_out', 'revoked', 'unavailable']),
   usable: z.boolean(), reason: z.enum(['agent_access', 'offline', 'not_ready', 'not_installed']).optional(),
   modelReady: z.boolean(), modelInstalled: z.boolean(),

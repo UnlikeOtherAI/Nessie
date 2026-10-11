@@ -56,7 +56,8 @@
     "test:ticket-source-work": "node --test --test-concurrency=1 --test-timeout=180000 --import tsx test/board-source-webhook-secrets.test.ts test/private-ticket-memory-admission.test.ts test/db/board-source-worker-lifecycle.test.ts test/db/ticket-trigger-dispatch.test.ts test/db/ticket-work-races.test.ts test/db/ticket-work-authority.test.ts test/db/private-ticket-work.test.ts",
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/db/ticket-disclosure-read.test.ts",
     "test:document-links": "node --test --test-concurrency=1 --import tsx src/run/nessie-resource-link.test.ts src/run/nessie-link.test.ts src/run/pa-tools/knowledge-result-links.test.ts src/run/pa-tools/knowledge.test.ts src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts",
-    "test:local-memory": "node --test --test-concurrency=1 --import tsx src/run/execute/memory.test.ts test/db/local-personal-preference-recall.test.ts"
+    "test:local-memory": "node --test --test-concurrency=1 --import tsx src/run/execute/memory.test.ts test/db/local-personal-preference-recall.test.ts",
+    "test:browser-providers": "node --test --test-concurrency=1 --import tsx src/run/browser-selection.test.ts test/kelpie-selection.test.ts"
   },
   "dependencies": {
     "@deep/agent": "github:UnlikeOtherAI/deep.agent#b5b73fecf604efd369b47aa9aa3a40cd74085958&path:packages/agent",

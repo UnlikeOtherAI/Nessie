@@ -1,5 +1,6 @@
 import {
   AgentMentionSchema,
+  BrowserTargetReferenceSchema,
   RunCreditBudgetIntentSchema,
   detectSecrets,
   type AgentMention,
@@ -124,6 +125,8 @@ export const reviveComposerDraft = (stored: unknown): ComposerDraft | null => {
       ...(rawExtras.requiresConfirmation === true ? { requiresConfirmation: true } : {}),
       ...(z.string().uuid().safeParse(rawExtras.kelpieDeviceId).success
         ? { kelpieDeviceId: rawExtras.kelpieDeviceId as string } : {}),
+      ...(BrowserTargetReferenceSchema.safeParse(rawExtras.browserTarget).success
+        ? { browserTarget: BrowserTargetReferenceSchema.parse(rawExtras.browserTarget) } : {}),
     }
     : null
   const sendAttempt = rawAttempt

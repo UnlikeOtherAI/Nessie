@@ -24,11 +24,14 @@ test('a composer selection stays exact even when the model proposes a different 
 
 test('selection is loaded only from the triggering requester’s live person-authored message', async () => {
   let metadata: unknown = { authorship: PERSON_MESSAGE_AUTHORSHIP, kelpieDeviceId: device }
-  const context = { run: { messageId: 'trigger', threadId: 'thread' }, prisma: {
-    message: { findFirst: async (query: unknown) => {
-      assert.deepEqual(query, { where: { id: 'trigger', threadId: 'thread', userId: 'person',
-        role: 'user', deletedAt: null }, select: { metadata: true } })
-      return { metadata }
+  const context = { run: { id: 'run', messageId: 'trigger', threadId: 'thread' }, prisma: {
+    $queryRaw: async () => [],
+    run: { findUnique: async (query: unknown) => {
+      assert.deepEqual(query, { where: { id: 'run' }, select: { threadId: true, triggerMessage: {
+        select: { threadId: true, userId: true, role: true, deletedAt: true, metadata: true },
+      } } })
+      return { threadId: 'thread', triggerMessage: { metadata, threadId: 'thread', userId: 'person',
+        role: 'user', deletedAt: null } }
     } },
   } }
   assert.equal(await selectedKelpieDevice(context as never, 'person'), device)

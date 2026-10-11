@@ -208,6 +208,7 @@ export const assertExecutorCommandBindingCurrent = async (
       where: { id: binding.runId },
       select: {
         agentId: true,
+        browserTarget: true,
         triggerMessage: { select: { userId: true } },
         thread: { select: { channel: { select: { organizationId: true, projectId: true } } } },
       },
@@ -228,6 +229,10 @@ export const assertExecutorCommandBindingCurrent = async (
     ensureExecutorLogicalTools(tx, executor.organizationId),
   ])
   const projectId = run?.thread.channel.projectId ?? null
+  if (run?.browserTarget && binding.operationKey.startsWith('browser.')) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.BINDING_FENCED,
+      'This run selected another browser; its sandbox browser cannot substitute for that target.')
+  }
   const projectMembership = projectId
     ? await tx.projectMember.findFirst({
         where: {

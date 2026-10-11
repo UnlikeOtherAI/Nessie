@@ -273,4 +273,3 @@ if (entry === 'run') {
   process.exitCode = 1
 }
 export { parseCommand } from './executor-cli-input.js'
-
