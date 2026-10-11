@@ -225,7 +225,13 @@ export const dispatchLocalInference = async (input: {
   if (!atRestEncryptionKeyRing) {
     throw new LocalInferenceDispatchError('Local inference secure storage is unavailable.')
   }
-  const current = await resolveRunLocalInferenceBinding(input.deps, input.context)
+  // Independent live checks run together so their identical UOA entitlement
+  // reads can share the existing in-flight request. Both must settle before
+  // any attempt is persisted; no decision survives this admission boundary.
+  const [current, recipientAuthorized] = await Promise.all([
+    resolveRunLocalInferenceBinding(input.deps, input.context),
+    authorizeLocalInferenceRecipient(input.deps, input.context),
+  ])
   // This re-resolves the binding, host and live entitlement immediately before
   // persistence; its owner/custodian equality check is the recipient check,
   // not a fact trusted from the earlier run admission.
@@ -237,7 +243,7 @@ export const dispatchLocalInference = async (input: {
     || current.binding.modelName !== input.binding.modelName
     || current.binding.numCtx !== input.binding.numCtx
   ) throw new LocalInferenceDispatchError('The selected local host needs repair.')
-  if (!(await authorizeLocalInferenceRecipient(input.deps, input.context))) {
+  if (!recipientAuthorized) {
     throw new LocalInferenceDispatchError('source_not_allowed')
   }
 
