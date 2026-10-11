@@ -1,0 +1,108 @@
+import type { PrismaClient } from '@prisma/client'
+import type { WebSocket } from '@fastify/websocket'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { KELPIE_HEARTBEAT_MS, KELPIE_MAX_FRAME_BYTES, KELPIE_LIVENESS_MS,
+  KelpieHelloSchema, KelpieNativeFrameSchema, type KelpieOwner, type KelpieServerFrame } from '@nessie/schemas'
+import { claimKelpieConnection, disconnectKelpieConnection, pollKelpieCommands, recordKelpieEvent,
+  touchKelpieConnection, type KelpieConnection, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
+import { validateKelpieTicket, type KelpieTicketIdentity } from './kelpie-ticket.js'
+
+export type KelpieSocketDeps = {
+  prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput; onTerminal: KelpieTerminalHook;
+  validateTicket?: (ticket: string) => Promise<KelpieTicketIdentity>;
+  authorizeDispatch: (jobId: string) => Promise<boolean>;
+}
+/** Per-socket memory carries only a credential, serialization and liveness; all jobs/fences live in Postgres. */
+export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): void => {
+  const validate = deps.validateTicket ?? validateKelpieTicket
+  let connection: KelpieConnection | null = null
+  let identity: KelpieTicketIdentity | null = null
+  let ticket = ''
+  let validatedAt = 0
+  let lastHeartbeatAt = Date.now()
+  let closed = false
+  let queued = 0
+  let chain: Promise<void> = Promise.resolve()
+  const send = (frame: KelpieServerFrame) => {
+    if (closed || socket.readyState !== 1) return
+    const bytes = JSON.stringify(frame)
+    if (Buffer.byteLength(bytes) > KELPIE_MAX_FRAME_BYTES || socket.bufferedAmount > 2 * KELPIE_MAX_FRAME_BYTES) {
+      close(1009)
+      return
+    }
+    socket.send(bytes)
+  }
+  const close = (code = 1008) => { if (!closed) { closed = true; socket.close(code, 'Kelpie connection ended.') } }
+  const ownerMatches = (next: KelpieOwner) => !identity || next.issuer === identity.issuer && next.subject === identity.subject
+  const revalidate = async (force = false) => {
+    if (!identity || identity.expiresAt <= Date.now()) throw new Error('Expired')
+    if (force || Date.now() - validatedAt >= 25_000) {
+      const next = await validate(ticket)
+      if (!ownerMatches(next)) throw new Error('Changed identity')
+      identity = next
+      validatedAt = Date.now()
+    }
+  }
+  const enqueue = (action: () => Promise<void>) => {
+    if (closed) return
+    if (++queued > 32) { close(1008); return }
+    chain = chain.then(async () => { if (!closed) await action() }).catch(() => close(1008)).finally(() => { queued-- })
+  }
+  socket.on('message', (raw, binary) => {
+    const bytes = Array.isArray(raw) ? Buffer.concat(raw) : Buffer.from(raw as Buffer)
+    if (binary || bytes.byteLength > KELPIE_MAX_FRAME_BYTES) { close(1009); return }
+    enqueue(async () => {
+      const value: unknown = JSON.parse(bytes.toString())
+      if (!connection) {
+        const hello = KelpieHelloSchema.parse(value)
+        const next = await validate(hello.ticket)
+        if (closed) return
+        identity = next; ticket = hello.ticket; validatedAt = Date.now()
+        connection = await claimKelpieConnection(deps.prisma, next, hello)
+        lastHeartbeatAt = Date.now()
+        send({ type: 'welcome', protocol: 1, ...connection, heartbeatMs: KELPIE_HEARTBEAT_MS,
+          maxFrameBytes: KELPIE_MAX_FRAME_BYTES })
+        return
+      }
+      const frame = KelpieNativeFrameSchema.parse(value)
+      if (frame.generation !== connection.generation) throw new Error('Obsolete generation')
+      if (frame.type === 'auth') {
+        const next = await validate(frame.ticket)
+        if (!ownerMatches(next)) throw new Error('Changed identity')
+        identity = next; ticket = frame.ticket; validatedAt = Date.now()
+      } else {
+        await revalidate()
+        if (frame.type === 'heartbeat') {
+          if (!await touchKelpieConnection(deps.prisma, { ...connection,
+            lifecycle: frame.lifecycle, modelReady: frame.modelReady })) throw new Error('Obsolete generation')
+          lastHeartbeatAt = Date.now()
+          if (frame.lifecycle === 'signed_out') close(1000)
+        } else {
+          await recordKelpieEvent(deps.prisma, deps.encryptionKeyRing, connection, frame, deps.onTerminal)
+          send({ type: 'ack', generation: connection.generation, jobId: frame.jobId,
+            attemptId: frame.attemptId, seq: frame.seq })
+        }
+      }
+    })
+  })
+  const interval = setInterval(() => {
+    if (Date.now() - lastHeartbeatAt > (connection ? KELPIE_LIVENESS_MS : 10_000)) { close(); return }
+    enqueue(async () => {
+      if (!connection) return
+      await revalidate()
+      const commands = await pollKelpieCommands(deps.prisma, deps.encryptionKeyRing, connection)
+      if (!commands) { close(); return }
+      if (commands.length) await revalidate(true)
+      for (const command of commands) {
+        if (command.type === 'command' && !await deps.authorizeDispatch(command.jobId)) continue
+        send(command)
+      }
+    })
+  }, 2000)
+  interval.unref()
+  socket.on('error', () => close())
+  socket.on('close', () => {
+    closed = true; ticket = ''; identity = null; clearInterval(interval)
+    if (connection) void disconnectKelpieConnection(deps.prisma, connection.deviceId, connection.generation).catch(() => undefined)
+  })
+}

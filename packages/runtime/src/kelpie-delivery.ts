@@ -49,7 +49,7 @@ export const recordKelpieEvent = async (
       SET state = ${event.state}, event_seq = ${event.seq},
         result_ciphertext = ${sealKelpie(ring, { output: event.output, error: event.error })},
         finished_at = CASE WHEN ${terminal} THEN now() ELSE NULL END WHERE id = ${row.id}::uuid RETURNING *`)
-    if (terminal && next[0]!.waiter_registered_at) await onTerminal(tx, next[0]!)
+    if (terminal && next[0]!.wait_run_id) await onTerminal(tx, next[0]!)
   })
 }
 /** Durable expiry/revocation/cancel sweep is safe on every socket's API instance. */
@@ -71,6 +71,6 @@ export const settleKelpieJobs = async (
         AND j.state IN ('queued', 'accepted', 'progress') AND (j.deadline <= now() OR d.revoked_at IS NOT NULL
           OR d.lifecycle = 'signed_out' OR r.cancel_requested_at IS NOT NULL OR r.status IN ('cancelled', 'failed', 'completed'))
       RETURNING j.*`)
-    if (rows[0]?.waiter_registered_at) await onTerminal(tx, rows[0])
+    if (rows[0]?.wait_run_id) await onTerminal(tx, rows[0])
   })
 }

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KelpieCommandSchema, KelpieOwnerSchema, KELPIE_LIVENESS_MS,
-  type KelpieCommand, type KelpieJob, type KelpieOwner, type AuthorizedActionContext } from '@nessie/schemas'
+  type KelpieCommand, type KelpieJob, type KelpieOwner, type AuthorizedActionContext,
+  AuthorizedActionContextSchema } from '@nessie/schemas'
 import { kelpieJobView, kelpieNotFound, kelpieOwnerMatches, kelpieTerminal, kelpieUnavailable,
   sealKelpie, openKelpie, type KelpieJobRecord, type KelpieStore, type KelpieTerminalHook } from './kelpie-records.js'
 import type { EncryptionKeyRingInput } from './secret-crypto.js'
@@ -10,14 +11,16 @@ export type CreateKelpieJobInput = {
   owner: KelpieOwner; requesterUserId: string; deviceId: string; organizationId: string; teamId: string;
   agentId: string; threadId: string; runId: string; toolCallId: string; operation: KelpieCommand['operation'];
   tabId: string | null; tabVersion: string | null; input: Record<string, unknown>; deadline: Date;
-  resumeState: { actorContext: AuthorizedActionContext; interactive: boolean; messageId: string } | null;
+  resumeState: KelpieResumeState; waitForResult: boolean;
 }
+export type KelpieResumeState = { actorContext: AuthorizedActionContext; interactive: boolean; messageId: string }
 export type KelpieJobScope = { owner: KelpieOwner; teamId: string; jobId: string }
 /** Caller must first authorize personal access through the ordinary tool policy and live team entitlement. */
 export const createKelpieJob = async (
   prisma: PrismaClient, ring: EncryptionKeyRingInput, input: CreateKelpieJobInput,
 ): Promise<KelpieJob> => {
   KelpieOwnerSchema.parse(input.owner)
+  AuthorizedActionContextSchema.parse(input.resumeState.actorContext)
   const id = randomUUID()
   const attemptId = randomUUID()
   KelpieCommandSchema.parse({ type: 'command', generation: randomUUID(), jobId: id, attemptId,
@@ -67,9 +70,9 @@ export const createKelpieJob = async (
         ${input.organizationId}::uuid, ${input.teamId}::uuid, ${input.agentId}::uuid, ${input.threadId}::uuid,
         ${input.runId}::uuid, ${input.toolCallId}, ${input.operation}, ${input.tabId}, ${input.tabVersion},
         ${attemptId}::uuid, ${sealKelpie(ring, input.input)}, ${input.deadline}, ${input.requesterUserId}::uuid,
-        ${input.resumeState ? JSON.stringify(input.resumeState) : null}::jsonb,
-        ${input.resumeState ? input.runId : null}::uuid,
-        CASE WHEN ${Boolean(input.resumeState)} THEN now() ELSE NULL END) RETURNING *`)
+        ${JSON.stringify(input.resumeState)}::jsonb,
+        ${input.waitForResult ? input.runId : null}::uuid,
+        CASE WHEN ${input.waitForResult} THEN now() ELSE NULL END) RETURNING *`)
     return kelpieJobView(ring, rows[0]!)
   })
 }
@@ -89,11 +92,24 @@ export const cancelKelpieJob = async (db: KelpieStore, scope: KelpieJobScope): P
 }
 /** Shares the same job lock as terminal receipt: fast completion cannot lose a waiter. */
 export const registerKelpieWaiter = async (tx: Prisma.TransactionClient, scope: KelpieJobScope,
-  onTerminal: KelpieTerminalHook): Promise<void> => {
+  onTerminal: KelpieTerminalHook, waiter?: { runId: string; resumeState: KelpieResumeState },
+): Promise<void> => {
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${scope.jobId}`}, 0))`)
   const row = await readKelpieJobRecord(tx, scope)
+  if (waiter) {
+    const current = await tx.run.findFirst({ where: { id: waiter.runId, agentId: row.agent_id,
+      threadId: row.thread_id, cancelRequestedAt: null,
+      thread: { channel: { organizationId: row.organization_id, teamId: row.team_id } } }, select: { id: true } })
+    const actor = AuthorizedActionContextSchema.parse(waiter.resumeState.actorContext)
+    const requester = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
+    if (!current || row.requester_user_id !== requester || actor.tenant.teamId !== row.team_id
+      || actor.tenant.organizationId !== row.organization_id || actor.actionContext.threadId !== row.thread_id
+      || actor.actionContext.agentId !== row.agent_id) kelpieNotFound()
+  }
   await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET waiter_registered_at = COALESCE(waiter_registered_at, now()),
-    wait_run_id = COALESCE(wait_run_id, run_id)
+    wait_run_id = ${waiter?.runId ?? row.run_id}::uuid,
+    resume_state = ${JSON.stringify(waiter?.resumeState ?? row.resume_state)}::jsonb
     WHERE id = ${row.id}::uuid`)
-  if (kelpieTerminal(row.state)) await onTerminal(tx, { ...row, waiter_registered_at: new Date() })
+  if (kelpieTerminal(row.state)) await onTerminal(tx, { ...row, waiter_registered_at: new Date(),
+    wait_run_id: waiter?.runId ?? row.run_id, resume_state: waiter?.resumeState ?? row.resume_state })
 }
