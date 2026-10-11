@@ -318,7 +318,7 @@ test('circuit breaker resets on success', async () => {
           requestId: 'req-cb2',
           toolCalls: [
             {
-              arguments: { x: 1 },
+              arguments: { x: toolCalls.length + 1 },
               toolCallId: `call_${toolCalls.length + 1}`,
               toolName: 'flaky_tool',
             },
