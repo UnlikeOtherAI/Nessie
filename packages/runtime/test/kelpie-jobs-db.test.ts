@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import test from 'node:test'
 import { createKelpieJob, readKelpieJob, registerKelpieWaiter, pollKelpieCommands, recordKelpieEvent,
   claimKelpieConnection, touchKelpieConnection, revokeKelpieDevice, allowKelpieDevice, listKelpieDevices,
@@ -9,6 +10,28 @@ import { kelpieFixture } from './kelpie-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
+
+dbTest('database deadline expires a late completion before any sweep and acknowledges its terminal receipt', async t => {
+  const f = await kelpieFixture(t)
+  const job = await createKelpieJob(f.prisma, f.ring, f.input)
+  const command = (await pollKelpieCommands(f.prisma, f.ring, f.connection))![0]!
+  await f.prisma.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET deadline = clock_timestamp() - interval '1 millisecond'
+    WHERE id = ${job.id}::uuid`)
+  const outcomes: string[] = []
+  const event = { type: 'event' as const, generation: f.connection.generation, jobId: job.id,
+    attemptId: command.attemptId!, seq: 2, state: 'completed' as const, output: { text: 'Never publish late output' } }
+  const wake: KelpieTerminalHook = async (_tx, row) => { outcomes.push(row.state) }
+  await recordKelpieEvent(f.prisma, f.ring, f.connection, event, wake)
+  await recordKelpieEvent(f.prisma, f.ring, f.connection, event, wake)
+  const view = await readKelpieJob(f.prisma, f.ring, { owner: f.owner, teamId: f.team.id, jobId: job.id })
+  assert.equal(view.state, 'expired')
+  assert.equal(view.output, null)
+  assert.deepEqual(outcomes, ['expired'])
+  const stored = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })
+  assert.ok(stored.cancelAcknowledgedAt)
+  assert.ok(!stored.resultCiphertext!.includes('Never publish late output'))
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, f.connection), [])
+})
 
 dbTest('private agent homes admit and wait in their owning team, never their hidden system team', async t => {
   const f = await kelpieFixture(t)
