@@ -73,11 +73,15 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
     <SmsQuery query={inventory}>{() => <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()
       if (!canPurchase || !accepted || Date.parse(monthly.expiresAt) <= Date.now()) return
-      const key = attempt?.signature === signature ? attempt.key : crypto.randomUUID()
-      change('attempt', { signature, key })
-      action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
+      const body = {
         number, name, description, quoteId: monthly.id,
-        addressId: addressRequired ? addressId : null, idempotencyKey: key,
+        addressId: addressRequired ? addressId : null,
+      }
+      const requestSignature = JSON.stringify(body)
+      const key = attempt?.signature === requestSignature ? attempt.key : crypto.randomUUID()
+      change('attempt', { signature: requestSignature, key })
+      action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
+        ...body, idempotencyKey: key,
       } }, { onSuccess: (result) => {
         if (result.operationId && result.paymentState) setParams((current) => {
           const updated = new URLSearchParams(current)
