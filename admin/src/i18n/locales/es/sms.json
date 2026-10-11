@@ -289,7 +289,18 @@
   "continueSetup": "Continuar configuración",
   "setUpMessaging": "Configurar mensajes",
   "registrationUnverified": "No se ha verificado el registro de mensajería. El envío seguirá deshabilitado hasta superar las comprobaciones.",
-  "providerNotConfigured": "La configuración de números aún no está conectada. Un administrador debe configurar el proveedor SMS.",
+  "notConfigured": {
+    "title": "Los SMS aún no están configurados en este servidor de Nessie",
+    "body": "Los números de teléfono, las solicitudes de número y los canales SMS en Clientes necesitan la conexión de este servidor con Twilio, el proveedor de SMS. Quien gestiona tu servidor de Nessie la añade; hasta entonces no hay nada que configurar aquí.",
+    "settingsLead": "Define estos cinco ajustes para la API y el worker, y luego reinicia ambos:",
+    "settingsLabel": "Ajustes del servidor para SMS",
+    "guide": "Paso a paso: «Clients SMS runtime» en {{path}}.",
+    "team": "Los SMS aún no están configurados en este servidor de Nessie, así que no se puede asignar ningún número de teléfono a este equipo. Quien gestiona tu servidor de Nessie puede terminar la configuración."
+  },
+  "channel": {
+    "notConfigured": "Los SMS aún no están configurados en este servidor de Nessie.",
+    "adminOnly": "Un propietario o administrador de la organización añade números en Admin › Números de teléfono."
+  },
   "quoteDirection": {
     "outbound": "Saliente",
     "inbound": "Entrante"
@@ -348,6 +359,7 @@
     "saved": "Se han reservado los créditos.",
     "agentActive": "El agente responsable está autorizado a usar créditos prepago para mensajes salientes.",
     "agentUnavailable": "Guarda la asignación del agente para autorizar los cargos de mensajes salientes.",
+    "agentBillingUnavailable": "Los SMS prepago aún no están configurados en este servidor de Nessie, así que ningún agente puede ser responsable de este número. No se ha cambiado nada.",
     "incoming": {
       "active": "Los mensajes entrantes usan los créditos reservados para este número.",
       "retired": "La financiación de mensajes entrantes para esta asignación ha finalizado.",

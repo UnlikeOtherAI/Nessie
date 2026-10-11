@@ -47,7 +47,7 @@ import { registerCommsConnectionRoutes } from './routes/comms-connections.js'
 import { registerCommsCrmRecordRoutes } from './routes/comms/crm-records.js'
 import { registerCommsCustomerImportRoutes } from './routes/comms/customer-imports.js'
 import { registerCommsCustomerReadRoutes } from './routes/comms/customer-read.js'
-import { registerCommsOverviewRoutes } from './routes/comms/overview.js'
+import { commsLifecycleReaderFor, registerCommsOverviewRoutes } from './routes/comms/overview.js'
 import { registerCommsContactRoutes } from './routes/comms/contacts.js'
 import { registerHubSpotSyncRoutes } from './routes/hubspot-sync.js'
 import { registerCommsCustomerAuthorityRoutes } from './routes/comms/customer-authorities.js'
@@ -234,9 +234,10 @@ export const registerApiRoutes = (
   registerSmsAdministrationRoutes(app, deps, commsSms)
   registerCommsSmsWebhookRoutes(app, deps, commsSms)
   registerCustomerCommsEndpointRoutes(app, deps)
-  registerCommsOverviewRoutes(app, deps)
+  const commsLifecycle = commsLifecycleReaderFor(deps)
+  registerCommsOverviewRoutes(app, deps, commsLifecycle)
   registerCustomerCommsEndpointLifecycleRoutes(app, deps, commsMeta)
-  registerCustomerCommsConversationRoutes(app, deps, commsMeta)
+  registerCustomerCommsConversationRoutes(app, deps, commsMeta, { lifecycle: commsLifecycle })
   registerCustomerCommsAutomationRoutes(app, deps)
   registerCustomerCommsEndpointAgentRoutes(app, deps)
   registerCustomerCommsReplyRoutes(app, deps, commsMeta, commsSms)

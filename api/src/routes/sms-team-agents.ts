@@ -11,6 +11,8 @@ import { parseInput, sendApiError } from '../lib/api.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 import { setSmsPrepaidConsent, SmsPrepaidConsentSchema } from '../services/comms/sms-prepaid-consent.js'
+import { createUoaBillingClient } from '../services/uoa-billing-client.js'
+import { createUoaSmsBilling } from '../services/uoa-sms-billing.js'
 
 const Params = z.object({ teamId: z.string().uuid(), id: z.string().uuid() })
 export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdministrationContext) => {
@@ -108,6 +110,15 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
     if (!selected || !body) return reply
     return operation(reply, async () => {
       const { actor, allocation, params } = selected
+      // Consent is what lets the agent spend the team's prepaid credits. Without UOA's SMS authorities
+      // it cannot be recorded, so nothing is written: never an agent made responsible without it.
+      let prepaid: Parameters<typeof setSmsPrepaidConsent>[5] | null = null
+      if (body.agentId && body.prepaidConsent) {
+        const machine = createUoaSmsRuntime()
+        if (!machine) throw new SmsDomainError('PREPAID_UNAVAILABLE', 503)
+        prepaid = { machine, billing: createUoaSmsBilling(await createUoaBillingClient(deps.prisma, actor),
+          actor.tenant.organizationId) }
+      }
       const authorize: NonNullable<Parameters<typeof setCommsEndpointAgentAccess>[1]['authorize']> = async (tx) => {
         const live = await resolveSelectedTeamManagement(deps.prisma, actor)
         if (!live.isTeamMember || !live.canManageTeam || live.teamId !== params.teamId) return false
@@ -131,11 +142,11 @@ export const registerSmsTeamAgentRoutes = (app: FastifyInstance, context: SmsAdm
         actorUserId: actor.actor.actorId, authorize, replaceResponder: true,
         beforeEndpointLock: async (tx) => { await lockSmsNumber(tx, params.id) },
       })
-      if (body.agentId && body.prepaidConsent) {
+      if (prepaid) {
         const updated = await deps.prisma.smsNumber.findUniqueOrThrow({ where: { id: params.id } })
         await setSmsPrepaidConsent(deps.prisma, actor, params.id, params.teamId, {
           revision: updated.revision, idempotencyKey: randomUUID(), reserveCredits: null, authorizeAgent: true,
-        })
+        }, prepaid)
       }
       return { id: params.id }
     })

@@ -50,7 +50,7 @@
       "backAgent": "Zpět k agentovi",
       "taskSets": "Sady úloh",
       "sessions": "Relace",
-      "backMail": "Zpět do pošty",
+      "backMail": "Zpět na Schránky",
       "backAutomations": "Zpět na automatizace",
       "backComputers": "Zpět na počítače",
       "backSecurity": "Zpět na zabezpečení",
@@ -172,6 +172,7 @@
         "people": "Lidé",
         "models": "Modely AI",
         "clients": "Klienti",
+        "phoneNumbers": "Telefonní čísla",
         "advanced": "Pokročilé",
         "appearance": "Vzhled"
       },

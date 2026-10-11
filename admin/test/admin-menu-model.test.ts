@@ -80,7 +80,7 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.deepEqual(rows(group(model, 'admin-homes')).map((held) => held.label), [
     'Agents', 'Computers', 'Usage + Billing', 'Security', 'Access keys',
     'Apps and connections', 'Profile', 'Appearance', 'People', 'AI models',
-    'Clients', 'Advanced',
+    'Clients', 'Phone numbers', 'Advanced',
   ])
   assert.deepEqual(admin({ viewer: member }).groups.map((held) => held.id), ['admin-homes'])
   const current = row(model, 'admin-homes', '/admin/agents')
@@ -88,6 +88,24 @@ test('Admin presents flat content homes with stable labels and icons', () => {
   assert.equal(row(model, 'admin-homes', '/admin/computers').selection, undefined)
   const keys = rows(group(model, 'admin-homes')).find((item) => item.id === 'admin-home-keys')
   assert.equal(keys?.leading?.icon, 'lock')
+})
+
+test('Phone numbers is its own Admin row for the people who manage them, lit on every page beneath it', () => {
+  const homes = (viewer: AdminNavViewer, pathname = '/admin/agents') =>
+    rows(group(admin({ viewer, pathname }), 'admin-homes'))
+  const phoneNumbers = homes(owner).find((held) => held.to === '/admin/phone-numbers')
+  assert.deepEqual([phoneNumbers?.id, phoneNumbers?.label, phoneNumbers?.leading],
+    ['admin-home-phoneNumbers', 'Phone numbers', { icon: 'phone' }])
+  assert.ok(homes({ ...member, isAdmin: true }).some((held) => held.to === '/admin/phone-numbers'))
+  assert.equal(homes(member).some((held) => held.to === '/admin/phone-numbers'), false)
+  for (const pathname of ['/admin/phone-numbers', '/admin/phone-numbers/new', '/admin/phone-numbers/n1',
+    '/admin/phone-numbers/applications/a1']) {
+    assert.deepEqual(homes(owner, pathname).filter((held) => held.selection === 'current').map((held) => held.id),
+      ['admin-home-phoneNumbers'], pathname)
+  }
+  // Not also a link at the foot of People, where it could not be found.
+  assert.equal(getAdminHomeDoorways('/admin/people', owner)?.destinations
+    .some((item) => item.path === '/admin/phone-numbers'), false)
 })
 
 test('a page is a link with its name and its mark from the library', () => {

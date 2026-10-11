@@ -145,6 +145,22 @@ spending the session.
 - Recovery: a reply still `pending` two minutes after its claim never reached
   Meta and fails; one still `dispatching` becomes `delivery_unknown`.
 - Error classification is by Meta's numbers, never its message text.
+- **Sender actions.** The Graph client's `senderAction` posts `typing_on`,
+  `typing_off` or `mark_seen` to the Page's `/messages` with the customer as
+  recipient, on Messenger and Instagram alike; it carries no message, so
+  there is nothing to claim, fence or reconcile, and nothing is retried.
+  **Typing** goes out only through `POST /api/comms/conversations/:id/typing`
+  (`{ streamId, typing }`, `services/comms/typing.ts`), a person's route with
+  a reply's authority: the conversation's `canReply` (they hold it, with a
+  responder or manager grant, on an endpoint that sends and an active Page
+  connection), `authorizeReplier` (still an eligible member of the
+  endpoint's team), and an open window — the **standard 24 hours only**,
+  never the Human Agent days, which Meta grants to messages. No agent tool
+  reaches it, so an agent run never shows the bubble. A refused token claims
+  the endpoint's health exactly as a refused reply does. There is no
+  per-stream server throttle: the composer sends at most one `typing_on` per
+  20 seconds while the person keeps typing, and the API's global rate limit
+  bounds anything else. Neither action has been exercised against Meta live.
 
 ## Health
 
@@ -268,11 +284,24 @@ spending the session.
   (`commsReplyLength`) — so it never admits a reply the server refuses. Each
   refusal has its own sentence; a refused window, length or unavailable reply
   keeps the draft editable.
+- **While the person writes, the customer sees them typing.** The composer's
+  first keystroke on a Facebook or Instagram reply inside the standard window
+  sends `typing_on`; it is renewed at most every 20 seconds while they keep
+  typing (Meta drops the bubble after about that long), and `typing_off` goes
+  out when the draft is cleared, sent, moved to another stream or a note, or
+  the conversation is left — unless the bubble has already lapsed
+  (`customer-typing.ts`, `useCustomerTyping.ts`). A draft restored on opening
+  is not typing and sends nothing. A failed signal is never shown or retried:
+  nobody can act on it, and Meta drops the bubble by itself.
+- **The customer's own activity** is never a presence mark: no Meta API tells
+  a business whether a customer is online or typing. The reader's header and
+  the customer panel say when they last wrote ("Last active 5 min ago").
 - **Browser coverage:** `pnpm --filter @nessie/admin test:e2e:comms-meta`
   walks the dialog, the connect page in every state, a channel page, the
   Inbox, the reader, the agent line and the composer at desktop, phone and
   320 px and in German and Czech, and asserts the posted connect completion
-  body as well as the screen.
+  body and the typing signals (none in the Human Agent days) as well as the
+  screen.
 
 ## Configuration
 

@@ -31,6 +31,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   let releaseGmailApprovalPreview
   let mailboxComposeCardVisible = false
   let mailboxComposeCardResolution = null
+  let threadsFail = false
 
   const accounts = () => [
     {
@@ -243,7 +244,16 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       body: '', contentType: 'text/event-stream', headers: { 'cache-control': 'no-cache' }, status: 200,
     })
     if (pathname === '/api/mail/accounts') return json(accounts())
+    // A provider that does not answer: the list cannot load, whatever the account says.
+    if (threadsFail && pathname.endsWith('/threads') && pathname.startsWith('/api/mail/accounts/')) return route.fulfill({
+      body: JSON.stringify({ error: { code: 'PROVIDER_FAILED', message: 'Provider failed' } }),
+      contentType: 'application/json', status: 502,
+    })
     if (pathname.endsWith('/threads') && pathname.startsWith('/api/mail/accounts/')) return json(threads)
+    // Connect a mailbox reads which sign-ins this deployment can complete.
+    if (pathname === '/api/comms/providers') return json({ providers: [
+      { available: true, provider: 'google' }, { available: false, provider: 'microsoft' },
+    ] })
     if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
     if (pathname.endsWith('/threads/thread-1') && pathname.startsWith('/api/mail/accounts/')) return json(conversation)
     if (pathname.endsWith('/threads/thread-2') && pathname.startsWith('/api/mail/accounts/')) return json(conversationTwo)
@@ -401,6 +411,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       if (Object.hasOwn(next, 'sendAfter')) gmailSendAfter = next.sendAfter
     },
     allowDoorway: () => { doorwayAllowed = true },
+    failThreads: (next) => { threadsFail = next },
     setGmailCapabilities: (next) => { gmailCapabilities = { ...gmailCapabilities, ...next } },
   }
 }

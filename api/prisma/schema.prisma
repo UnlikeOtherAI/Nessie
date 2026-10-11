@@ -1187,6 +1187,7 @@ model User {
   approvedOutcomeJobSetups              OutcomeJobSetupRevision[]              @relation("OutcomeJobSetupApprover")
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
+  commsConversationReads                CommsConversationRead[]
   userAlerts                            UserAlert[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
@@ -3265,6 +3266,11 @@ model UserPresence {
   lastSeenAt     DateTime                 @map("last_seen_at")
   lastActiveAt   DateTime?                @map("last_active_at")
   manualState    UserPresenceManualState? @map("manual_state")
+  // When the state a write moved the person into began — coming online after
+  // a lapse, activity after idling, or a status they set. Idling into away and
+  // dropping offline are not writes; services/presence.ts derives their times
+  // from lastActiveAt and lastSeenAt. Null until the row's next such change.
+  stateSince     DateTime?                @map("state_since")
   updatedAt      DateTime                 @updatedAt @map("updated_at")
   organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -12106,10 +12112,29 @@ model CommsConversation {
   messages CommsMessage[]
   activities CommsActivity[]
   userAlerts UserAlert[]
+  reads CommsConversationRead[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
   @@map("comms_conversations")
+}
+
+/// One person's read marker on a Clients conversation: the arrival time of
+/// the newest message their last open of it could see. An inbound message
+/// that arrived after it is unread for them; with no marker every inbound
+/// message is (docs/plans/2026-09-28-comms/inbox.md §2, §6). Written only by a
+/// person opening the conversation, never by an agent run.
+model CommsConversationRead {
+  conversationId String   @map("conversation_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  lastReadAt     DateTime @map("last_read_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("comms_conversation_reads")
 }
 
 model CommsConversationStream {

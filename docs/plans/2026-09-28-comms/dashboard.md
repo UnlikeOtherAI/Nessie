@@ -95,8 +95,8 @@ selection inside the popup.
     ACCOUNTS
     [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
     [provider] Support WhatsApp
-    Mailboxes      (only for a reader with a connected mailbox of their own)
-                                    /mail
+    LIFECYCLE      (the selected team's CRM stages, with an account, while Inbox is open)
+    [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
     Records                         /comms/customers?view=records
@@ -106,6 +106,10 @@ selection inside the popup.
                                     /comms/customers?view=suggestions
   Businesses                        /comms/businesses
       Locations                     /comms/locations
+⌄ MAILBOXES                      +  (only for a reader with a connected mailbox of their own)
+    All                             /mail
+    [service mark] Alex work        /mail/<source>/<accountId>
+    [service mark] Support inbox ⚠  (one that cannot be read says why)
 
 Admin:
 ⌄ CLIENTS
@@ -121,12 +125,27 @@ and connection flows. Cold starts, Back, the rail and native tab selection all
 use that ownership. Member access is preserved: placing configuration in Admin
 does not add a role gate to reading it, and existing mutation gates still apply.
 
+**As built (inbox rows, 2026-10-11):** the Inbox lists the same stages as
+queues, as Respond.io's Inbox does: a LIFECYCLE heading under the Accounts
+rows and Mailboxes — last, so Mailboxes never reads as a stage — then one row
+per stage of the selected team's CRM in its own order, each
+opening `/comms/inbox?view=all&stage=<key>` with its open conversations as
+the count (`GET /api/comms/conversations/stage-counts`, [inbox](inbox.md) §6).
+They are drawn only while Inbox is open, the reader has an account a
+conversation could arrive on, and the team's stage list reads `ready`; the
+counts are read only then too, since each read asks the CRM about
+every linked contact in an open conversation. A count the CRM could not give
+is left off rather than shown as zero.
+
 Lifecycle is a nested collapsible category inside Contacts; its stage rows are
 visibly indented through the shared fold renderer. Stage icons use CRM keys
 with themed semantic colours: lead/prospect blue, active amber, customer green,
 partner violet, former/other grey, and unknown stages blue. Translated labels
 never choose colours. Provider marks and other navigation icons retain their
-existing treatment.
+existing treatment. **As built (inbox rows):** a key outside that list takes
+one of the four colours by hash rather than blue, so a team's own stages read
+apart; the Inbox rows' stage pills and both menus' stage icons share the one
+rule (`components/features/comms/lifecycle-stage.ts`).
 
 Merge suggestions follows Businesses and Locations and stays in Clients. A
 successful zero open count greys out the row, while it remains clickable to
@@ -136,9 +155,12 @@ Its count is fetched even when Contacts is closed.
 **As built (first-run review, 2026-10-10):** a row is drawn only where it
 opens onto something, so a first-time person meets no dead ends in the menu
 (skills/ui-design/SKILL.md §2; [review](../2026-10-10-clients-first-run-review.md)).
-**Mailboxes** stands under Inbox only for a reader who has a connected mailbox
-of their own that they may read (`GET /api/mail/accounts`); for everyone else
-it opened onto "nothing is connected". **Merge suggestions** is news, not
+**Mailboxes** is the menu's last section, drawn only for a reader who has a
+connected mailbox of their own (`GET /api/mail/accounts`); for everyone else it
+would open onto "nothing is connected". Like Contacts and Businesses it opens
+on All (`/mail`, every mailbox with its state), then lists each mailbox with
+its service's mark, a warning mark naming why on one that cannot be read, and a
+plus that opens Connect a mailbox (as built 2026-10-11). **Merge suggestions** is news, not
 furniture: it stands as the last Contacts row while there is an open
 suggestion, with its count, and is not drawn at zero — dismissed history stays
 reachable at `/comms/customers?view=suggestions&status=dismissed`, which the
@@ -239,7 +261,9 @@ tab is the `tab` URL state. Each row is a link to the conversation:
   "Waiting for a reply since {date}". Otherwise it shows the latest message's
   relative time with no clock;
 - the right column, line 2: a 20px `UserAvatar` for the assignee with their
-  name (13px), or a neutral person glyph and "Unassigned".
+  name (13px), or a neutral person glyph and "Unassigned". **As built:** the
+  avatar wears the shared presence mark, as everywhere Clients names a
+  teammate.
 
 Footer: a pager on the left (‹ › "Page 1 of 30") and a secondary **View all**
 button on the right that opens the exact Inbox queue for that tab. Open is
@@ -266,8 +290,20 @@ Away, Offline). Each row has:
 - line 2, "{n} open conversations" or "No open conversations" (13px `--tx3`),
   which links to `/comms/inbox?view=all&state=open&assignee=<userId>`;
 - on the right, the presence label (Online / Away / Offline, or the person's
-  status emoji and label when they set one). Nessie presence records no
-  transition time, so there is no "Since 8:11 PM"; do not invent one.
+  status emoji and label when they set one), and under it since when that
+  state holds — "Since 1:25", "Since yesterday", "Since 27 Sept", with the
+  full date as its title — as Respond.io's team list has it. Beside a custom
+  status the line names the state it dates ("Online since 1:25").
+  **As built:** `GET /api/presence` carries `since` per person, read from
+  `user_presence.state_since`. The write that changes a state stamps it —
+  coming back after a lapse, activity after idling, a status the person
+  sets — in the same statement as the heartbeat when nothing changed and one
+  more only when something did (`services/presence.ts`). Idling into away
+  and dropping offline are written by nobody, so their times are derived:
+  away from when the last activity aged out, offline from when the person
+  was last seen. A row no change has stamped yet answers no "since" rather
+  than a guess, and the signed-in person's own line shows only while the
+  server's state matches the one the browser shows.
 
 Rows sort online first, then away, then offline; within each group by open
 count descending, then by name. The footer is the pager only.
@@ -456,8 +492,8 @@ the Inbox is still empty and the steps are still the page. The decision lives
 in `components/features/comms/setup/clients-setup-state.ts`.
 
 **The introduction** (`ClientsIntroDialog`, mounted by the shell as
-`ClientsIntroGate` over every Clients route — `/comms/*` and `/mail*` — so a
-deep link meets it as the home does) is the shared `Dialog` in front of a
+`ClientsIntroGate` over every `/comms` route, so a deep link meets it as the
+home does; Mail, a person's own connected mailbox, stays open to them) is the shared `Dialog` in front of a
 first-time section until the trial is started in this browser: the three
 things Clients does — one inbox across email, Facebook, Instagram, SMS and
 WhatsApp; agents that answer from the team's documents and saved replies
