@@ -23,11 +23,14 @@ export type GuestRuntimeInspection = {
 }
 
 export type GuestBrowserObservation = {
+  snapshotVersion?: 1
   accessibilityTree: Array<{
     name: string
     nodeId: number
     role: string
     value?: string
+    snapshotExcluded?: boolean
+    snapshotName?: string
   }>
   screenshot?: {
     dataBase64: string
@@ -131,7 +134,8 @@ export const parseBrowserObservation = (payload: Buffer): GuestBrowserObservatio
     || Object.keys(value).some((key) => !['observation', 'version'].includes(key))
     || value.version !== 1
     || !isGuestRecord(value.observation)
-    || Object.keys(value.observation).some((key) => !['accessibilityTree', 'screenshot', 'targets'].includes(key))
+    || Object.keys(value.observation).some((key) => !['accessibilityTree', 'screenshot', 'targets', 'snapshotVersion'].includes(key))
+    || (value.observation.snapshotVersion !== undefined && value.observation.snapshotVersion !== 1)
     || !Array.isArray(value.observation.targets)
     || value.observation.targets.length > 32
     || !Array.isArray(value.observation.accessibilityTree)
@@ -156,7 +160,9 @@ export const parseBrowserObservation = (payload: Buffer): GuestBrowserObservatio
   const accessibilityTree = value.observation.accessibilityTree.map((node): GuestBrowserObservation['accessibilityTree'][number] => {
     if (
       !isGuestRecord(node)
-      || Object.keys(node).some((key) => !['name', 'nodeId', 'role', 'value'].includes(key))
+      || Object.keys(node).some((key) => !['name', 'nodeId', 'role', 'value', 'snapshotExcluded', 'snapshotName'].includes(key))
+      || (node.snapshotExcluded !== undefined && typeof node.snapshotExcluded !== 'boolean')
+      || (node.snapshotName !== undefined && (typeof node.snapshotName !== 'string' || Buffer.byteLength(node.snapshotName, 'utf8') > 256))
       || typeof node.nodeId !== 'number'
       || !Number.isInteger(node.nodeId)
       || node.nodeId < 0
@@ -170,6 +176,8 @@ export const parseBrowserObservation = (payload: Buffer): GuestBrowserObservatio
       throw guestPayloadUnavailable('The executor guest rejected the browser observation request.')
     }
     return {
+      ...(node.snapshotExcluded === undefined ? {} : { snapshotExcluded: node.snapshotExcluded }),
+      ...(node.snapshotName === undefined ? {} : { snapshotName: node.snapshotName }),
       name: node.name,
       nodeId: node.nodeId,
       role: node.role,
@@ -196,6 +204,7 @@ export const parseBrowserObservation = (payload: Buffer): GuestBrowserObservatio
     throw guestPayloadUnavailable('The executor guest rejected the browser observation request.')
   }
   return {
+    ...(value.observation.snapshotVersion === 1 ? { snapshotVersion: 1 as const } : {}),
     accessibilityTree,
     ...(parsedScreenshot === undefined ? {} : { screenshot: parsedScreenshot }),
     targets,

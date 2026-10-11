@@ -206,6 +206,7 @@ export const createExecutorBrowserSessionManager = (
       try {
         const observation = await active.session.observeBrowser(args.data.includeScreenshot)
         return {
+          ...(observation.snapshotVersion ? { snapshotVersion: observation.snapshotVersion } : {}),
           accessibilityTree: observation.accessibilityTree,
           ...(observation.screenshot ? { screenshot: observation.screenshot } : {}),
           success: true,

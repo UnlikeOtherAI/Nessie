@@ -31,9 +31,10 @@ const fakeCdp = (
 }
 
 const axNode = (id: number, role: string, name: string, value?: string) => ({
+  nodeId: String(id),
   backendDOMNodeId: id,
   role: { value: role },
-  name: { value: name },
+  name: { value: name, sources: [{ type: 'attribute', value: { value: name } }] },
   ...(value === undefined ? {} : { value: { value } }),
 })
 
