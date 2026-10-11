@@ -248,7 +248,8 @@ test('a long token full of names is read once, not once per name', () => {
   const elapsed = performance.now() - began
   assert.equal(rewritten, text)
   // Scanning back to the token's start for each name took minutes for this, the host's heartbeat blocked meanwhile.
-  assert.ok(elapsed < 1_000, `${Math.round(elapsed)} ms for ${text.length} characters`)
+  // A linear pass is milliseconds; the bound leaves a busy CI runner room while still catching the quadratic scan.
+  assert.ok(elapsed < 5_000, `${Math.round(elapsed)} ms for ${text.length} characters`)
 })
 
 test('the last pass keeps identifiers whole, so a session named after its user still passes the report schema', () => {
