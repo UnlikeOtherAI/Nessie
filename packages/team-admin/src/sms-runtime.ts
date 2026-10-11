@@ -49,6 +49,10 @@ export const resolveCommsSmsRuntime = (input: {
     input.warn('Ireland SMS requires separate US1 provisioning credentials and regulatory webhook token')
     return null
   }
+  if (us1?.success && us1.data.apiKeySid === parsed.data.apiKeySid) {
+    input.warn('Ireland SMS and US1 provisioning require distinct regional API key SIDs')
+    return null
+  }
   const provider = input.provider ?? { config: { ...parsed.data,
     ...(us1?.success ? { us1: us1.data } : {}) }, fetchImpl: safeFetch }
   return { prisma: input.prisma, provider,
