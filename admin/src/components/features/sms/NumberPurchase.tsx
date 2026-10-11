@@ -45,12 +45,14 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const failedOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
     && row.number === number && row.status === 'unacquired' && row.operation?.kind === 'acquire'
     && row.operation.state === 'failed')?.operation?.id
+  const { setDraft: setRecovery, flush: flushRecovery } = recovery
+  const settledOperationId = recovery.draft.settledOperationId
   // Retire an ended attempt once, without discarding a newer unresolved retry.
   useEffect(() => {
-    if (!failedOperation || recovery.draft.settledOperationId === failedOperation) return
-    recovery.setDraft((value) => ({ ...value, attempt: null, settledOperationId: failedOperation }))
-    void recovery.flush()
-  }, [failedOperation, recovery.draft.settledOperationId, recovery.setDraft, recovery.flush])
+    if (!failedOperation || settledOperationId === failedOperation) return
+    setRecovery((value) => ({ ...value, attempt: null, settledOperationId: failedOperation }))
+    void flushRecovery()
+  }, [failedOperation, settledOperationId, setRecovery, flushRecovery])
   const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
     recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()
   }
