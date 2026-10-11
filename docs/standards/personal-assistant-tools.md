@@ -231,7 +231,9 @@ sets up new projects and flows for the person talking to it.
   (`config.authorUserId`, authorship only), from the route and the tool.
 - **Disclosure.** Every operator write names something a wider audience reads,
   so a private-conversation source closes them all
-  (`blocksPrivateConversationWrite`'s `operatorVerb`), and board, column, label
+  (`blocksPrivateConversationWrite`'s `operatorVerb`) — but `project_create`,
+  whose project has the person asking as its only member, which takes their
+  own private words and nobody else's (see Create projects below) — and board, column, label
   and space writes pass `assertProjectWriteDestination` for their project. An
   operator run recalls memory under project-write containment, as a lent write
   does.
