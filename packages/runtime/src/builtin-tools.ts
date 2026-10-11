@@ -27,6 +27,7 @@ import { TEAM_STRUCTURE_TOOL_DEFINITIONS } from './builtin-team-structure-tools.
 import { TICKET_BOARD_CREATE_TOOL_DEFINITION, TICKET_TOOL_DEFINITIONS } from './builtin-ticket-tools.js'
 import { AGENT_PEER_DELEGATE_TOOL_DEFINITION } from './builtin-peer-delegation-tools.js'
 import { BROWSER_TOOL_DEFINITIONS } from './builtin-browser-tools.js'
+import { KELPIE_TOOL_DEFINITIONS } from './builtin-kelpie-tools.js'
 import { COMMS_TOOL_DEFINITIONS } from './builtin-comms-tools.js'
 import { CLIENTS_TOOL_DEFINITIONS } from './builtin-clients-tools.js'
 import { SOCIAL_TOOL_DEFINITIONS } from './builtin-social-tools.js'
@@ -69,6 +70,7 @@ export {
   AGENT_CONVERSATION_START_TOOL_ID,
 } from './builtin-agent-tools.js'
 export type { BuiltinToolDefinition } from './builtin-tools-types.js'
+export * from './builtin-kelpie-tools.js'
 export {
   APP_CONNECT_REQUEST_TOOL_DEFINITION,
   APP_CONNECT_REQUEST_TOOL_ID,
@@ -418,6 +420,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...CONNECTOR_TOOL_DEFINITIONS,
   ...EXECUTOR_TOOL_DEFINITIONS,
   ...BROWSER_TOOL_DEFINITIONS,
+  ...KELPIE_TOOL_DEFINITIONS,
   ...INTEGRATION_TOOL_DEFINITIONS,
   ...COMMS_TOOL_DEFINITIONS,
   ...EMAIL_ACCOUNT_TOOL_DEFINITIONS,

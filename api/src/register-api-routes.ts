@@ -1,4 +1,8 @@
 import { registerGoalRoutes } from './routes/goals.js'
+import { registerKelpieRoutes } from './routes/kelpie.js'
+import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
+import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
+import { kelpieToolPolicyAllows, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { registerAgentModelFundingRoutes } from './routes/agent-model-funding.js'
 import { registerAgentConversationSuggestionRoutes } from './routes/agent-conversation-suggestions.js'
 import { registerPlatformAnnouncementRoutes } from './routes/platform-announcements.js'
@@ -255,6 +259,9 @@ export const registerApiRoutes = (
   registerAgentMailboxRoutes(app, deps)
   registerMailboxConnectionRoutes(app, deps)
   registerAccountRoutes(app, deps)
+  const resumeKelpie: KelpieTerminalHook = (tx, job) => resumeKelpieJobInTransaction(tx, job.id)
+  registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
+  registerKelpieHousekeeping(app, deps, resumeKelpie)
   registerAccessCheckRoutes(app, deps)
   registerConnectedMailRoutes(app, deps)
   registerCapabilityRoutes(app, deps)

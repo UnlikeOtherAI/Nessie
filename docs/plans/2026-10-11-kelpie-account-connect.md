@@ -129,3 +129,17 @@ items. Source completion alone is not product delivery.
 Implementation and verification results must replace this checklist with
 actual evidence as they complete. Do not mark the whole feature complete
 while any required platform, deployment or physical-device proof is missing.
+
+## Integration progress
+
+The Nessie branch now includes the personal device directory, encrypted durable
+jobs, authenticated gateway and agent tools (`kelpie_browsers`, `kelpie_browser`,
+`kelpie_collect`, `kelpie_job`). They use the existing browser category and live
+requester/source gates. Local collection parks the run with `kelpie_result`,
+preserves its working context, and claims an ordinary continuation after the
+terminal receipt; the prepared result read runs before inference. Queued work
+rechecks UOA standing and the current Kelpie tool policy before delivery.
+
+These commits remain under verification. The person-facing browser surface,
+all native adapters, deployed UOA configuration and physical travel scenario
+are still required before delivery can be called complete.
