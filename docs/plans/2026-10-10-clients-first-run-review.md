@@ -367,5 +367,10 @@ a viewer, file cards and Try again; files sent back by email and Facebook —
 not to Instagram or by MMS, which need a public link Nessie does not make),
 and the customer pictures pass (a Facebook or Instagram customer's profile
 picture stored on their stream and shown everywhere the tile is; otherwise
-one of eight dark line faces on twelve vivid tones, fixed by the seed).
-Still in flight: receipts.
+one of eight dark line faces on twelve vivid tones, fixed by the seed), and
+the receipts pass (delivered and seen on every reply as timestamps beside
+the delivery state, from Meta's delivery and read receipts and Twilio's
+status callbacks; WhatsApp-style ticks in the bubble and the row; the
+customer sees that the assignee read them through Meta's `mark_seen`; email
+stays at "sent" and says so). All seven passes are on the integration
+branch; the Clients, Meta and mail browser suites pass on Maxis at its head.
