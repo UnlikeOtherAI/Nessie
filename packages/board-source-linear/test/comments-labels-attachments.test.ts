@@ -175,7 +175,9 @@ test('the item lane hands over to the comment lane, which pages and hands back',
   ])
   const adapter = createLinearAdapter({ graphQl: gql })
   const container = { teamId: 'team-1' }
-  const options = { syncWindowDays: 30 }
+  // Wide enough that the fixed September fixtures stay inside the window
+  // whenever the suite runs; a 30-day window expired them on 2026-10-10.
+  const options = { syncWindowDays: 36_500 }
 
   const first = await adapter.fetchPage(ctx, container, { phase: 'initial' }, options)
   assert.equal(first.items.length, 1)
