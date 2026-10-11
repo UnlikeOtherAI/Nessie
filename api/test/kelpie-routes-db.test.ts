@@ -61,7 +61,8 @@ dbTest('personal job summaries, reads and stop enforce requester, selected team 
   assert.equal((await get()).statusCode, 404)
   assert.equal((await stop()).statusCode, 404)
   await f.prisma.kelpieJob.update({ where: { id: job.id }, data: { teamId: f.team.id } })
-  await f.prisma.runBasisScope.create({ data: { runId: f.run.id, scopeType: 'user', scopeId: peer.id } })
+  await f.prisma.runBasisScope.create({ data: { runId: f.run.id, organizationId: f.org.id,
+    scopeType: 'user', scopeId: peer.id } })
   assert.deepEqual((await list()).json().data, [])
   assert.equal((await get()).statusCode, 404)
   assert.equal((await stop()).statusCode, 404)
