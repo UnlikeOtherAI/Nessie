@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider, useLocation, useNavigate } from 'react-router-dom'
 import { AlertRow } from '../../src/components/shared/AlertRow'
-import { getAlertLink, type UserAlertRecord } from '../../src/facades/alerts/hooks'
+import { navigateToAlert, type UserAlertRecord } from '../../src/facades/alerts/hooks'
 import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentPageHeader } from '../../src/components/features/agents/page/AgentPageHeader'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
@@ -109,11 +109,11 @@ const RootSwitch = () => {
   useTrackLocationKey()
   return <><p data-testid="conversation-location">{location.pathname}</p>
     <div data-testid="mention-alerts">
-      <AlertRow alert={mentionAlert} onOpen={() => { void navigate(getAlertLink(mentionAlert)!.to) }} />
+      <AlertRow alert={mentionAlert} onOpen={() => { navigateToAlert(navigate, mentionAlert) }} />
       <AlertRow alert={{ ...mentionAlert, messageId: mentionRoot, createdAt: '2026-10-09T10:00:00Z' }}
-        onOpen={() => { void navigate(getAlertLink({ ...mentionAlert, messageId: mentionRoot })!.to) }} />
+        onOpen={() => { navigateToAlert(navigate, { ...mentionAlert, messageId: mentionRoot }) }} />
       <AlertRow alert={{ ...mentionAlert, messageId: id('99'), createdAt: '2026-10-08T10:00:00Z' }}
-        onOpen={() => { void navigate(getAlertLink({ ...mentionAlert, messageId: id('99') })!.to) }} />
+        onOpen={() => { navigateToAlert(navigate, { ...mentionAlert, messageId: id('99') }) }} />
     </div>
     <div data-testid="background-root" data-message-id={mentionRoot}>Morning Joke needs your attention.</div>
     <nav aria-label="Fixture conversations" className="flex flex-wrap gap-3 p-3">

@@ -280,6 +280,8 @@ view. A five-second accent background and leading rule identify the message,
 including with reduced motion enabled. A repeated click starts a new arrival;
 the channel feed never highlights behind an open reply panel. Reopening the same
 root cancels any pending close animation so it cannot override the arrival.
+Both alert surfaces commit their router navigation synchronously: React must
+observe the new arrival before an outgoing close timer can run.
 
 Agent-card alerts record the posting agent. Existing alerts with a missing actor
 resolve it from their linked message at read time; names are never copied into
