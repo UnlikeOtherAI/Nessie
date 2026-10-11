@@ -212,7 +212,9 @@ export const createMetaState = () => {
       id: metaIds.nameless, topic: 'Photo', endpointId: metaIds.facebook, customerLabel: '',
       provider: 'facebook', latestMessageAt: at(-4 * 24 * HOUR), automation: automationOff(),
       // A message with no words: the row says what it carried.
-      latestMessage: { kind: 'inbound', preview: '', occurredAt: at(-4 * 24 * HOUR), attachment: 'story_mention' },
+      latestMessage: {
+        kind: 'inbound', preview: '(Story mention)', occurredAt: at(-4 * 24 * HOUR), attachment: 'story_mention',
+      },
     })],
   ])
   const streams = new Map([

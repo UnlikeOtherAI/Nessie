@@ -5,6 +5,7 @@ import {
   type CommsAttachmentKind,
   type CommsLatestMessage,
 } from '@nessie/schemas'
+import { COMMS_ATTACHMENT_LABELS } from '@nessie/team-admin'
 
 /**
  * The one message preview Clients draws: the Inbox list, the open
@@ -71,12 +72,15 @@ export const loadCommsLatestMessages = async (
     ORDER BY conversation_id, occurred_at DESC, id DESC
   `)
   return new Map(rows.map((row) => {
-    const preview = commsMessagePreview(row.body)
+    const words = commsMessagePreview(row.body)
+    const attachment = attachmentOf(row, words)
     return [row.conversation_id, {
       kind: row.kind,
-      preview,
+      // A message with no words reads as what it carried, "(Photo)"; the
+      // kind travels beside it so a row can say it in the reader's language.
+      preview: attachment ? `(${COMMS_ATTACHMENT_LABELS[attachment]})` : words,
       occurredAt: row.occurred_at.toISOString(),
-      attachment: attachmentOf(row, preview),
+      attachment,
     }]
   }))
 }

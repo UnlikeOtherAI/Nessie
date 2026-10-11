@@ -454,8 +454,10 @@ the blue-green swap; every route builder sends the real value.
   and one read of the files they name.
 - `CommsLatestMessageSchema.attachment`: the first kind a message with no
   words carried, read from `attachment_summary` in the same `DISTINCT ON`
-  query; the row renders it as "(Photo)" in the reader's language
-  (`latest-preview.ts`).
+  query, whose `preview` then reads "(Photo)" with the English label
+  (`COMMS_ATTACHMENT_LABELS`). The rows render `preview` today;
+  `latestMessagePreview` (`latest-preview.ts`) says the same in the reader's
+  language for a row that adopts it.
 - `CommsConversationPermissionsSchema.canManage`: the viewer manages every
   channel the conversation is on.
 - `CommsReplyInputSchema.attachmentIds` (default `[]`); a reply needs words or

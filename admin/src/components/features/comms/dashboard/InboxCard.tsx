@@ -12,7 +12,6 @@ import { QueryState } from '../../../shared/QueryState'
 import { UserAvatar } from '../../../shared/UserAvatar'
 import { CommsProviderMark } from '../CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
-import { latestMessagePreview } from '../latest-preview'
 import { DashboardCard, DashboardPager } from './DashboardCard'
 import { DASHBOARD_TABS, formatWait } from './dashboard-format'
 
@@ -44,7 +43,7 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
           <CommsProviderMark provider={row.provider} />
           <span className="min-w-0 truncate text-[13px] text-[color:var(--tx2)]">
-            {row.latestMessage ? latestMessagePreview(t, row.latestMessage) : t('dashboard.inbox.noMessages')}
+            {row.latestMessage?.preview ?? t('dashboard.inbox.noMessages')}
           </span>
           {direction ? (
             <span className="shrink-0" title={directionLabel}>

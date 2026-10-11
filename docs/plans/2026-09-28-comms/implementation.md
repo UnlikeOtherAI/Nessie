@@ -142,8 +142,9 @@ Built on branch `claude/clients-attachments`; the rule is
 - **Read.** `canAccessAttachment` answers a Clients file by its conversation through
   `isLiveCommsTeamMember`, which `visibleCommsTeamIds` now asks too.
 - **Show and send.** `CommsMessageAttachments` in the bubble, the shared viewer owned by the timeline,
-  the paperclip on email and Facebook through the chat composer's upload path, and "(Photo)" in a
-  wordless row.
+  the paperclip on email and Facebook through the chat composer's upload path, and "(Photo)" as a
+  wordless message's row preview (English from the server; the kind rides beside it for a row that
+  localizes it through `latestMessagePreview`).
 - **Not built.** Files sent to Instagram or by MMS: both take a file only by a public link, and
   Nessie mints none; their composers offer no paperclip and the API refuses
   (`ATTACHMENTS_UNSUPPORTED`). Story mentions, shares and reels stay labels.
