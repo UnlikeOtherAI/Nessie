@@ -10,6 +10,8 @@ the device name, platform, availability and local text-model readiness. The glob
 control in the conversation composer opens the same list as a device picker, with
 current conversation activity and Stop. The account home lists recent work in the
 selected team; neither surface exposes another person's devices or work.
+Failed Stop, allow or disconnect actions use the shared localized mutation-error
+surface; a failed action is distinguished from an unavailable device inventory.
 
 Choosing a device attaches `kelpieDeviceId` as structured message context without
 rewriting the person's words. The durable send attempt preserves that exact choice
@@ -64,6 +66,9 @@ the returned issuer, audience and Kelpie app id. Credentials never appear in URL
 logs or durable jobs. The native client refreshes before expiry with an `auth` frame.
 The gateway revalidates within 30 seconds and before dispatch; any invalid ticket,
 expiry, unavailable authority, changed identity or heartbeat timeout closes the socket.
+Each command revalidates after its awaited team/source check, immediately before
+sending; a batch cannot reuse authority from before a slow lookup. Ticket expiry
+also closes the transport independently of the serialized dispatch queue.
 Explicit device revocation persists and cannot be undone by reconnecting that installation.
 
 ## Wire contract and durable attempts
@@ -76,7 +81,7 @@ Postgres; stale receipts and heartbeats cannot mutate the active connection.
 
 Commands carry job id, attempt id, command sequence, deadline, operation, tab id and
 document version. All tab operations require the exact tab and document version.
-`tabs` and `open` obtain the native router's current references. Native actions must
+`tabs` and `open` require null tab/document pins and obtain the native router's current references. Native actions must
 refuse a changed document rather than silently retarget the current page.
 Event sequence numbers increase independently from command sequence numbers.
 Accepted/progress/terminal events receive acknowledgements for their exact event
@@ -101,11 +106,31 @@ closed. Job reads additionally require the same owner and selected team plus the
 run's channel and provenance entitlement. Organisation administrators receive no
 access to another person's installations or job output.
 
+Admission and explicit waits use the canonical channel-in-team predicate. Private
+agent and Personal Assistant homes belong to their project's owning team; their
+hidden system-team foreign key is never the selected team's authority.
+
 This is a personal-browser product boundary. It does not widen the existing team
 cloud browser or executor permissions. Sharing and scheduled grants are separate
 work; automatic connection grants neither. Raw browser input, extraction output,
 errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
 domain and included in the existing at-rest rotation inventory.
+Tool input summaries withhold typed page values structurally and retain only their
+character count; a selector or value's wording never decides whether it is sensitive.
+
+Agent snapshots currently use bounded page structure and observed selectors.
+Optional native screenshot pixels stay in the encrypted receipt; the worker
+removes their encoding from textual model context and reports that limitation.
+The account gateway does not yet attach these images to the existing executor
+image-reference pipeline.
+
+The conversation composer may send an exact `kelpieDeviceId`. The message route
+checks that installation against the caller's current UOA account, stamps it in
+person-authored message metadata and refuses a retry with a different selection.
+The worker reads only the triggering requester's message and keeps that choice
+through continuations. Model-selected device arguments cannot replace it. Without
+an explicit choice, research prefers a ready Kelpie and retains its device through
+the continuation chain; offline or paused devices never cause a silent switch.
 
 ## Completion and recovery
 

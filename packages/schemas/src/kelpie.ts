@@ -55,6 +55,9 @@ export const KelpieCommandSchema = z.object({
   if (value.operation !== 'tabs' && value.operation !== 'open' && (!value.tabId || !value.tabVersion)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A tab and its document version are required.' })
   }
+  if ((value.operation === 'tabs' || value.operation === 'open') && (value.tabId !== null || value.tabVersion !== null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Listing or opening tabs cannot bind an existing tab.' })
+  }
 })
 export type KelpieCommand = z.infer<typeof KelpieCommandSchema>
 export const KelpieServerFrameSchema = z.union([

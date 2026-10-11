@@ -60,6 +60,10 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
         if (closed) return
         identity = next; ticket = hello.ticket; validatedAt = Date.now()
         connection = await claimKelpieConnection(deps.prisma, next, hello)
+        if (closed) {
+          await disconnectKelpieConnection(deps.prisma, connection.deviceId, connection.generation)
+          return
+        }
         lastHeartbeatAt = Date.now()
         send({ type: 'welcome', protocol: 1, ...connection, heartbeatMs: KELPIE_HEARTBEAT_MS,
           maxFrameBytes: KELPIE_MAX_FRAME_BYTES })
@@ -90,15 +94,18 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
     })
   })
   const interval = setInterval(() => {
+    if (identity && identity.expiresAt <= Date.now()) { close(); return }
     if (Date.now() - lastHeartbeatAt > (connection ? KELPIE_LIVENESS_MS : 10_000)) { close(); return }
     enqueue(async () => {
       if (!connection) return
       await revalidate()
       const commands = await pollKelpieCommands(deps.prisma, deps.encryptionKeyRing, connection)
       if (!commands) { close(); return }
-      if (commands.length) await revalidate(true)
       for (const command of commands) {
         if (command.type === 'command' && !await deps.authorizeDispatch(command.jobId)) continue
+        // Team/source authorization may await network I/O. Recheck the ticket
+        // after it, for each command, so a long batch cannot outlive authority.
+        await revalidate(true)
         send(command)
       }
     })

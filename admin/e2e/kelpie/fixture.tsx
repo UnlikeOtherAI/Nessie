@@ -35,6 +35,7 @@ const Fixture = () => {
   return <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8" data-ready="true">
     <header className="border-b border-[color:var(--br)] pb-4"><h1 className="text-xl font-semibold">Connected accounts</h1></header>
     <KelpieHome devices={rows} jobs={state === 'empty' ? [] : jobs} loading={state === 'loading'}
+      actionError={state === 'action-error' ? 'Could not stop this browser job. Try again.' : undefined}
       failed={state === 'error'} onDisconnect={() => undefined} onAllow={() => setAllowed(true)} onStop={stop} />
     <section className="space-y-3 border-t border-[color:var(--br)] pt-4">
       <h2 className="font-semibold">Conversation</h2>
@@ -45,6 +46,7 @@ const Fixture = () => {
       <output className="block text-sm" data-testid="selection">{selected ? `Selected browser: ${rows.find(device => device.id === selected)?.label}` : 'No browser selected'}</output>
     </section>
     <KelpiePicker open={open} onClose={() => setOpen(false)} devices={rows} jobs={jobs} selectedId={selected}
+      actionError={state === 'action-error' ? 'Could not stop this browser job. Try again.' : undefined}
       onSelect={device => setSelected(device.id)} onClear={() => setSelected(null)} onStop={stop} />
     <KelpieComposerFixture devices={rows} jobs={jobs} />
   </main>
