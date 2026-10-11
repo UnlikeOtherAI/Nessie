@@ -232,9 +232,13 @@ test('hosts that die before serving stop being started, and the session says why
     await writeRequest(paths, { id: 'cmd-start', kind: 'start', text: 'x', at: new Date().toISOString() })
     const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
     const options = { userManager: () => undefined }
-    // Each spawn window is 15 s; the marker is aged instead of waiting it out.
+    // Each spawn window is 15 s; the marker is aged instead of waiting it out, once the crashed host has gone
+    // (a host whose process still runs is waited for, however old its marker).
     const age = async () => {
       const marker = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+      if (typeof marker.pid === 'number') {
+        await waitUntil(async () => (alive(marker.pid as number) ? undefined : true), 20_000, 'the crashed host to exit')
+      }
       await writeJsonAtomic(paths.spawnMarker, { ...marker, at: Date.now() - 20_000 })
     }
     assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
