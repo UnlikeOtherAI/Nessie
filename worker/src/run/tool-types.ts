@@ -27,6 +27,7 @@ export type ToolExecutionUsage = Omit<ConnectorUsage, 'latencyMs' | 'success'>
  */
 export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
   | { appConnectionRequestId: string } | { workerAssignmentId: string }
+  | { kelpieJobId: string }
 
 export type ToolExecutionResult = {
   connectorUsage?: ToolExecutionUsage
