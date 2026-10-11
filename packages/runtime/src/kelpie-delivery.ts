@@ -37,10 +37,16 @@ export const recordKelpieEvent = async (
   if (event.type !== 'event' || event.generation !== connection.generation) return kelpieNotFound()
   await prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${event.jobId}`}, 0))`)
+    // Revocation and admission lock the device before job rows. Keep that order
+    // so a terminal receipt racing owner revocation cannot deadlock either.
+    const device = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM kelpie_devices
+      WHERE id = ${connection.deviceId}::uuid AND generation = ${connection.generation}::uuid
+        AND revoked_at IS NULL FOR UPDATE`)
+    if (!device.length) kelpieNotFound()
     const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT j.* FROM kelpie_jobs j
-      JOIN kelpie_devices d ON d.id = j.device_id WHERE j.id = ${event.jobId}::uuid
+      WHERE j.id = ${event.jobId}::uuid
         AND j.device_id = ${connection.deviceId}::uuid AND j.attempt_id = ${event.attemptId}::uuid
-        AND d.generation = ${connection.generation}::uuid AND d.revoked_at IS NULL FOR UPDATE OF j, d`)
+        FOR UPDATE OF j`)
     const row = rows[0] ?? kelpieNotFound()
     if ((row.state === 'cancelled' || row.state === 'expired') && kelpieTerminal(event.state)) {
       await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET cancel_acknowledged_at = now()
