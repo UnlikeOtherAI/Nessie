@@ -45,7 +45,10 @@ export const accessibilitySnapshotMetadata = (entries: unknown[]): Map<unknown, 
       if (item.type === 'contents' && contaminated.has(node.nodeId)) return true
       return [item.value, item.attributeValue, item.nativeSourceValue].some((value) => {
         const related = holder(value).relatedNodes
-        return Array.isArray(related) && related.some((entry: unknown) => privateDomIds.has(holder(entry).backendDOMNodeId))
+        return Array.isArray(related) && related.some((entry: unknown) => {
+          const id = holder(entry).backendDOMNodeId
+          return typeof id === 'number' && privateDomIds.has(id)
+        })
       })
     }))
     if (unsafe) result.set(node.nodeId, { snapshotName: '' })
