@@ -16,14 +16,21 @@ import { ensureChannelPolicyKickoff } from './orchestrate-kickoff.js'
 
 const isSingleAgentSystemDm = isDelegatedSystemDmChannelType
 
-/** Applies decisions through the existing reaction and serialized run write paths. */
+/**
+ * Applies decisions through the existing reaction and serialized run write paths.
+ * `decideClaimedAt` is when the `orchestrate.decide` job that made them was
+ * claimed; with the instant the decisions arrive here it is stamped on every
+ * run this creates, so `run.stages` can time the decide hop.
+ */
 export const dispatchOrchestratorDecisions = async (
   deps: { prisma: PrismaClient; realtimeTransport: PgRealtimeTransport },
   payload: OrchestrateDecideJobPayload,
   channel: { systemChannelType: string | null; visibility?: string },
   decisions: OrchestratorDecision[],
   policyAuthorizer: AuthorizedActionContext | null = null,
+  decideClaimedAt: Date | null = null,
 ): Promise<void> => {
+  const decidedAt = new Date()
   const { actorContext, channelAgents, channelId, content, messageId, role, threadId,
     creditBudgetIntent } = payload
   const channelOnly = isSingleAgentSystemDm(channel.systemChannelType)
@@ -143,6 +150,9 @@ export const dispatchOrchestratorDecisions = async (
             // @mentions/PA DMs). Null keeps the historical threaded default.
             replyPlacement: decision.replyPlacement ?? null,
             promptOverride: decision.promptOverride ?? null,
+            // Wall-clock stamps for `run.stages`; never read by execution.
+            decideClaimedAt,
+            decidedAt,
           },
           select: { agentId: true, id: true, status: true, threadId: true },
         })

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { PaginationMetaSchema } from './api.js'
-import { LocalInferenceResourceControlSchema } from './local-inference-resource.js'
+import { LocalInferenceResourceAttachmentSchema, LocalInferenceResourceControlSchema } from './local-inference-resource.js'
 import {
   ModelCapabilitySnapshotSchema,
   ProviderMessageSchema,
@@ -29,8 +29,10 @@ const LocalInferenceMachineSignatureSchema = z
   .max(128)
 
 /**
- * Each host message has an independent sequence lane.  A poll may wait without
- * delaying a cancellation or liveness update, but cannot be replayed as one.
+ * Each host message has an independent sequence lane, so one kind of message
+ * can never be replayed as another. `claim` names the signed connection
+ * handshake and `poll` the request for an attempt (sent as `claim` on the
+ * host socket); `control` is the host's one acceptance of an attempt.
  */
 export const LocalInferenceEnvelopePurposeSchema = z.enum([
   'resource',
@@ -217,15 +219,19 @@ export const LocalInferenceResultSchema = z.object({
     inputTokens: z.number().int().nonnegative().nullable(),
     outputTokens: z.number().int().nonnegative().nullable(),
   }),
+  // The host's own measure from sending the model request to the end of its
+  // stream, so transport time and model time are told apart. Optional so an
+  // older host's receipt still parses.
+  generationMs: z.number().int().nonnegative().max(86_400_000).optional(),
 })
 export type LocalInferenceResult = z.infer<typeof LocalInferenceResultSchema>
 
-/** A host receives only one leased attempt at a time; an empty poll body is
- * still signed so a captured request cannot be replayed under another route. */
+/** A host claims one attempt per request, under the poll token its local
+ * coordinator reserved; the token is what makes a lost answer replayable. */
 export const LocalInferenceAttemptPollSchema = z.object({ requestId: z.string().uuid() }).strict()
 
-/** A running host polls this independently of output frames, so a cancelled
- * run can abort a blocked literal-loopback response before its next token. */
+/** Sent once as a host starts the model: it marks the attempt accepted and
+ * answers its state. Cancel and fence afterwards are pushed as `control`. */
 export const LocalInferenceAttemptControlSchema = z.object({
   attemptId: z.string().uuid(),
   dispatchFence: z.number().int().positive(),
@@ -280,10 +286,13 @@ const LocalInferenceFrameDataSchema = z.string()
   .refine((value) => value.length % 4 !== 1, 'Invalid base64url frame encoding')
   .refine((value) => Math.floor(value.length * 3 / 4) <= 16 * 1024, 'Frame exceeds decoded limit')
 
+/** A frame is relayed to a watching worker and never stored; `final` marks
+ * the last frame of an attempt's stream. The sealed receipt is the capture. */
 export const LocalInferenceAttemptFrameSchema = z.object({
   attemptId: z.string().uuid(),
   data: LocalInferenceFrameDataSchema,
   dispatchFence: z.number().int().positive(),
+  final: z.boolean(),
   sequence: z.number().int().positive(),
 }).strict()
 export type LocalInferenceAttemptFrame = z.infer<typeof LocalInferenceAttemptFrameSchema>
@@ -301,7 +310,6 @@ export type LocalInferenceAttemptResultReceipt = z.infer<
 export const LOCAL_INFERENCE_MAX_REQUEST_BYTES = 2 * 1024 * 1024
 export const LOCAL_INFERENCE_MAX_RESULT_BYTES = 512 * 1024
 export const LOCAL_INFERENCE_MAX_FRAME_BYTES = 16 * 1024
-export const LOCAL_INFERENCE_MAX_UNACKNOWLEDGED_FRAME_BYTES = 128 * 1024
 
 export const assertLocalInferenceSerializedSize = (
   value: unknown,
@@ -320,3 +328,75 @@ export const AgentAvailabilityProjectionSchema = z.object({
   validUntil: TimestampSchema,
 })
 export type AgentAvailabilityProjection = z.infer<typeof AgentAvailabilityProjectionSchema>
+
+/**
+ * The host's one outbound socket (`GET /api/local-inference/daemon/socket`).
+ * The first message is `connect`: a one-use challenge signed for the current
+ * connection epoch. Every later message is signed over `{ connectionId, body }`
+ * with the `connected` answer's id, so a message signed for one connection
+ * cannot be replayed on another, and the server keeps each purpose's sequence
+ * for the connection in memory instead of writing it per message.
+ */
+export const LocalInferenceSocketRequestKindSchema = z.enum([
+  'claim', 'accept', 'result', 'termination', 'heartbeat', 'resource',
+])
+export type LocalInferenceSocketRequestKind = z.infer<typeof LocalInferenceSocketRequestKindSchema>
+
+/** The envelope purpose each socket message is signed for. */
+export const LOCAL_INFERENCE_SOCKET_PURPOSE = {
+  accept: 'control', claim: 'poll', frame: 'frames', heartbeat: 'heartbeat',
+  resource: 'resource', result: 'result', termination: 'termination',
+} as const satisfies Record<LocalInferenceSocketRequestKind | 'frame', LocalInferenceEnvelopePurpose>
+
+export const LocalInferenceResourceSyncSchema = z.object({
+  attachment: LocalInferenceResourceAttachmentSchema,
+  controlRevision: z.number().int().nonnegative(),
+  paused: z.boolean(),
+  healthReason: z.enum(['termination_uncertain']).nullable(),
+  action: z.enum(['pause', 'resume']).optional(),
+}).strict()
+export type LocalInferenceResourceSync = z.infer<typeof LocalInferenceResourceSyncSchema>
+
+const SocketChallengeSchema = z.string().regex(/^[A-Za-z0-9_-]{32,256}$/)
+
+export const LocalInferenceHostSocketMessageSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('connect'), challenge: SocketChallengeSchema, envelope: LocalInferenceSignedEnvelopeSchema,
+  }).strict(),
+  z.object({
+    type: z.literal('request'), id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+    kind: LocalInferenceSocketRequestKindSchema, body: z.unknown(), envelope: LocalInferenceSignedEnvelopeSchema,
+  }).strict(),
+  z.object({
+    type: z.literal('frame'), frame: LocalInferenceAttemptFrameSchema, envelope: LocalInferenceSignedEnvelopeSchema,
+  }).strict(),
+])
+export type LocalInferenceHostSocketMessage = z.infer<typeof LocalInferenceHostSocketMessageSchema>
+
+export const LocalInferenceAttemptControlStateSchema = z.enum(['active', 'cancelled', 'expired', 'fenced'])
+export type LocalInferenceAttemptControlState = z.infer<typeof LocalInferenceAttemptControlStateSchema>
+
+export const LocalInferenceServerSocketMessageSchema = z.discriminatedUnion('type', [
+  z.object({
+    type: z.literal('connected'), connectionId: z.string().uuid(),
+    connectionEpoch: z.string().regex(/^[1-9][0-9]{0,18}$/), serverTime: TimestampSchema,
+  }).strict(),
+  z.object({ type: z.literal('response'), id: z.number().int().positive(), data: z.unknown() }).strict(),
+  z.object({
+    type: z.literal('error'), id: z.number().int().positive(),
+    code: z.string().regex(/^[A-Z_]{1,64}$/), status: z.number().int().min(400).max(599),
+  }).strict(),
+  // Work was queued for this host, or for a sibling on the same physical
+  // resource; only the addressed host claims, the sibling holds no slot.
+  z.object({
+    type: z.literal('attempt_available'), hostId: z.string().uuid(), resourceId: z.string().uuid().nullable(),
+  }).strict(),
+  z.object({
+    type: z.literal('control'), attemptId: z.string().uuid(),
+    state: LocalInferenceAttemptControlStateSchema.exclude(['active']),
+  }).strict(),
+])
+export type LocalInferenceServerSocketMessage = z.infer<typeof LocalInferenceServerSocketMessageSchema>
+
+/** A socket close code the host treats as a refusal, never as a lost connection. */
+export const LOCAL_INFERENCE_SOCKET_REFUSED = 4401

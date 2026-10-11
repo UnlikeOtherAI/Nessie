@@ -139,3 +139,46 @@ export type FileUsageSummary = {
   downloadBytes: number
   breakdowns: Array<{ key: string; bytes: number; events: number }>
 }
+
+/**
+ * One model call of a run as its `run.stages` record holds it. Every `…Ms` is
+ * an offset from the moment the person's message was saved. `purpose` is
+ * absent for a local call that never returned.
+ */
+export type RunStageAttempt = {
+  purpose?: 'main' | 'utility' | 'reviewer' | 'follow_up_review' | 'worker'
+  lane: 'local' | 'cloud' | 'subscription'
+  dispatchedMs: number
+  leasedMs?: number
+  acceptedMs?: number
+  firstFrameMs?: number
+  resultMs: number
+  promptTokensByAdapter?: Record<string, number>
+}
+
+/** Where one run's time went, stage by stage (`GET /api/ledger/runs/timing`). */
+export type RunStageTiming = {
+  version: 1
+  triggerMessageAt: string
+  decideClaimedMs?: number
+  decidedMs?: number
+  runCreatedMs?: number
+  runClaimedMs: number
+  setupDoneMs?: number
+  attempts: RunStageAttempt[]
+  deliveredMs: number
+}
+
+export type RunTimingRow = {
+  runId: string | null
+  taskId: string
+  outcome: string | null
+  queueWaitMs: number | null
+  totalMs: number | null
+  inferenceMs: number | null
+  inferenceCount: number | null
+  toolMs: number | null
+  toolCount: number | null
+  stages: RunStageTiming | null
+  recordedAt: string
+}

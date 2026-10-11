@@ -10,6 +10,9 @@ export type ProviderInputSourceAdapter =
   | 'admitted_checkpoint'
   | 'assistant_output'
   | 'compaction'
+  // The completion review's task, appended as the one user turn after the
+  // answer it judges when the review continues the main call (`follow-up-review.ts`).
+  | 'completion_review'
   | 'conversation'
   | 'direct_prompt'
   | 'generated_utility'

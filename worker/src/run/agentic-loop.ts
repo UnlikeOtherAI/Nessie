@@ -369,12 +369,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       if (spendStop) return stop(spendStop)
 
       const completion = await drainGate.expiry(resolveLoopCompletion({
-        allInvocations, budget, cacheReadWeight, cancelled: cancellationRequested,
-        deliveredToConversation, elapsed, followUp, lastAssistantText, messages,
-        outputFinalization, result, safeOutputText, woundDown,
+        allInvocations, budget, cacheReadWeight, cancelled: cancellationRequested, deliveredToConversation,
+        elapsed, followUp, lastAssistantText, messages, outputFinalization, result, safeOutputText, woundDown,
         projectedInputTokens: currentAdmission.projectedInputTokens,
         requestedOutputTokens: currentAdmission.requestedOutputTokens,
-        reviewCompletion: input.reviewCompletion,
+        reviewCompletion: input.reviewCompletion && ((reviewed, answer, options) =>
+          input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
       })).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
         throw error

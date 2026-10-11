@@ -48,10 +48,10 @@ export type QueueHandlerContext = {
 export type QueueHandler = (job: QueueJob, context: QueueHandlerContext) => Promise<void>
 
 // The handle `subscribe` hands back. `stop()` is the graceful half of a drain:
-// the loop takes no new job, the job it holds is told the drain has begun (its
-// `context.signal` aborts), and `done` resolves once that job has been acked or
-// nacked. `abandon()` is the ungraceful half, for a caller that has run out of
-// patience.
+// the loop takes no new job, every job it holds is told the drain has begun
+// (its `context.signal` aborts), and `done` resolves once each of them has been
+// acked or nacked. `abandon()` is the ungraceful half, for a caller that has
+// run out of patience: it releases every job still held.
 export type QueueSubscription = {
   abandon(reason: string): Promise<void>
   done: Promise<void>
@@ -71,11 +71,15 @@ export interface QueueProvider {
     reason?: string,
     options?: { retryAfterMs?: number },
   ): Promise<boolean>
-  subscribe(
-    topic: string,
-    handler: QueueHandler,
-    options?: { pollIntervalMs?: number; signal?: AbortSignal },
-  ): QueueSubscription
+  subscribe(topic: string, handler: QueueHandler, options?: QueueSubscribeOptions): QueueSubscription
+}
+
+export type QueueSubscribeOptions = {
+  // How many claimed jobs this subscription runs at once (default 1). Each job
+  // keeps its own lock renewal, drain signal and single settle; the loop only
+  // claims while a slot is free.
+  concurrency?: number
+  signal?: AbortSignal
 }
 
 export const LOCK_RENEWAL_FAILED_REASON = 'lock_renewal_failed'

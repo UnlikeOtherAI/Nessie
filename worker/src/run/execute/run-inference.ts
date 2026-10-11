@@ -4,6 +4,7 @@ import { reserveRootInference, rootInferenceInvocationId, settleRootInference } 
 import { resolveRunOutputCapacity, resolveStageOutputTokens, type InferenceOutputCapacity } from '../inference-output-capacity.js'
 import { reserveChildInferenceAfterSibling, rethrowRootBudgetAdmission } from './root-budget-retry.js'
 import { createAdmittedRunDecision } from './run-decision-admission.js'
+import { admitRunModelSnapshot } from './run-model-snapshot.js'
 import { createInferenceDeadline } from './inference-deadline.js'
 import {
   attributionFromActorContext,
@@ -51,6 +52,12 @@ const runtimeModelConfig = loadConfig().model
 export type RunUtilityOptions = {
   /** Structural child attribution for root reservations, never model-supplied authority. */
   child?: true
+  /**
+   * The messages extend the latest main turn's: send them on the run's own
+   * model through that turn's image step, so the shared prefix reaches the
+   * provider exactly as the main turn sent it.
+   */
+  continuesMainCall?: true
   responseFormat?: JsonObjectResponseFormat
   toolResults?: DelegateToolResultCapture[]
   signal?: AbortSignal
@@ -69,6 +76,8 @@ export const hasDocumentComposeTool = (tools: ToolSchemaDescriptor[]): boolean =
  * attribution. Only the model id and the streaming callbacks differ.
  */
 export type RunInference = {
+  /** The lane every call of this run takes; the completion review's form follows it. */
+  lane: WorkerModelSnapshot['lane']
   workerModelSnapshot: WorkerModelSnapshot
   /** True when the current main turn already streamed text to the thread. */
   consumeStreamedFlag: () => boolean
@@ -127,6 +136,9 @@ export const createRunInference = (
   },
 ): RunInference => {
   let currentTurnStreamed = false
+  // The image step the main turn hands `runMain`. A call continuing that turn
+  // renders the shared prefix through it again, or the prefix would differ.
+  let mainPrepareMessages: PrepareProviderMessages | undefined
   const reasoningEffort = reasoningEffortForAgentEffort(context.agent.effort)
   const attribution = attributionFromActorContext(payload.actorContext, {
     agentId: context.agent.id,
@@ -143,44 +155,12 @@ export const createRunInference = (
     model: options.budgetModelOverride?.model ?? context.agent.model,
     provider: options.budgetModelOverride?.provider ?? context.agent.provider,
   }
-  const route = !options.local && !options.subscription
-    ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null
-  const workerModelSnapshot: WorkerModelSnapshot = {
-    version: 1, effort: context.agent.effort,
-    temperature: options.local ? null : runtimeModelConfig.temperature ?? null,
-    provider: options.local ? 'local/ollama' : options.subscription?.fundingPin.provider ?? route!.provider,
-    model: options.local?.binding.modelName ?? options.subscription?.fundingPin.model ?? route!.model,
-    lane: options.local ? 'local' : options.subscription ? 'subscription' : 'cloud',
-    contextStrategy: (context.run as { contextStrategy?: WorkerModelSnapshot['contextStrategy'] }).contextStrategy ?? 'standard',
-    contextPolicyRevision: (context.run as { contextPolicyRevision?: string | null }).contextPolicyRevision ?? null,
-    ...(options.subscription ? {
-      subscriptionId: options.subscription.subscriptionId, subscriptionEpoch: options.subscription.epoch,
-      fundingVersion: options.subscription.fundingPin.version,
-    } : {}),
-    ...(options.local ? {
-      localBindingId: options.local.binding.bindingId, localBindingRevision: options.local.binding.revision,
-      localHostEpoch: options.local.binding.hostEpoch, localManifestDigest: options.local.binding.manifestDigest,
-      localHostId: options.local.binding.hostId, localContextWindowTokens: options.local.binding.numCtx,
-    } : {}),
-  }
-  const inherited = (context as RunContext & {
-    workerAssignment?: { model: WorkerModelSnapshot }
-  }).workerAssignment?.model
-  if (inherited) {
-    workerModelSnapshot.temperature = inherited.temperature
-    workerModelSnapshot.contextStrategy = inherited.contextStrategy
-    workerModelSnapshot.contextPolicyRevision = inherited.contextPolicyRevision
-    if (JSON.stringify(workerModelSnapshot) !== JSON.stringify(inherited)) {
-      // Object order is not authority; compare all admitted settings explicitly.
-      for (const key of Object.keys(inherited) as Array<keyof WorkerModelSnapshot>) {
-        if (workerModelSnapshot[key] !== inherited[key]) throw new Error(`Worker model binding changed: ${key}. No alternate route is allowed.`)
-      }
-    }
-  }
-  if (!options.local && workerModelSnapshot.temperature === null) {
-    throw new Error('The admitted non-local route has no resolved temperature; settings cannot be substituted.')
-  }
-  Object.assign(context, { workerModelSnapshot })
+  const workerModelSnapshot = admitRunModelSnapshot(context, {
+    cloudRoute: !options.local && !options.subscription
+      ? buildDirectRoute(runModel, runtimeModelConfig).stages[0]! : null,
+    local: options.local ?? null, subscription: options.subscription,
+    temperature: runtimeModelConfig.temperature ?? null,
+  })
 
   const subscription = options.subscription ? {
     epoch: options.subscription.epoch, ownerUserId: options.subscription.ownerUserId,
@@ -200,6 +180,8 @@ export const createRunInference = (
     responseFormat?: JsonObjectResponseFormat,
     admittedOutputCapacity?: InferenceOutputCapacity,
     deadlineAt?: Date,
+    /** A utility call: no thought log shows it, so a local host is not asked to think. */
+    silent?: true,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     const activeRoute = options.local || options.subscription ? null
@@ -244,7 +226,7 @@ export const createRunInference = (
           prepareMessages ? await prepareMessages(messages, { supportsVision: false }) : messages,
         ),
         runFence: options.local.runFence, signal,
-        thinking: reasoningEffort !== 'none',
+        thinking: !silent && reasoningEffort !== 'none',
         // The agent's effort rides along for a thinking turn, so an
         // owner-configured endpoint can keep a low-effort agent's thinking brief.
         ...(reasoningEffort === 'none' ? {} : { reasoningEffort }),
@@ -465,6 +447,7 @@ export const createRunInference = (
     } finally { disposeDeadline?.() }
   }
   return {
+    lane: workerModelSnapshot.lane,
     workerModelSnapshot,
     decide: decisionClient
       ? createAdmittedRunDecision(deps.prisma, context, decisionClient, attribution)
@@ -476,6 +459,7 @@ export const createRunInference = (
     },
     runMain: (messages, tools, callOptions) => {
       currentTurnStreamed = false
+      if (callOptions?.prepareMessages) mainPrepareMessages = callOptions.prepareMessages
       return call(
         undefined,
         messages, tools, runModel, true, callOptions?.stream !== false,
@@ -490,12 +474,14 @@ export const createRunInference = (
         // the dispatcher still rejects any component an adapter forgot.
         options.local ? coverGeneratedUtilityInput(messages) : messages,
         tools.length > 0 ? tools : EMPTY_TOOL_CATALOG_SNAPSHOT.descriptors,
-        options.utilityModel
+        options.utilityModel && !utilityOptions?.continuesMainCall
           ? { model: options.utilityModel.model, provider: options.utilityModel.provider }
           : runModel,
         false,
         false,
-        undefined, utilityOptions?.signal, undefined, utilityOptions?.responseFormat,
+        undefined, utilityOptions?.signal,
+        utilityOptions?.continuesMainCall ? mainPrepareMessages : undefined,
+        utilityOptions?.responseFormat, undefined, undefined, true,
       ),
     runWorker: (messages, tools, workerOptions) => call(
       { ...workerOptions, child: true, invocationMetadata: (output) => ({

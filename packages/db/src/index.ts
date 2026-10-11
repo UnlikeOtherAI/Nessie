@@ -17,6 +17,8 @@ export {
   enqueueOrchestrateDecide,
   enqueueQueueJob,
   enqueueRunExecution,
+  notifyQueueTopic,
+  QUEUE_NOTIFY_CHANNEL,
 } from './queue.js'
 export {
   loadMailboxDeliveryStep,

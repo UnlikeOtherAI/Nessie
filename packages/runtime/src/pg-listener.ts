@@ -2,34 +2,67 @@ import { Client, type ClientConfig } from 'pg'
 
 export type PgListenerHandler = (payload: string) => void
 
+export type PgListenerSubscribeOptions = {
+  /**
+   * Called each time `LISTEN` on this channel takes effect on a connection
+   * after this subscription was made: the first connection, when the
+   * subscription came before it, and every reconnect. A notification sent
+   * before that moment never reached the handler, so the subscriber re-reads
+   * whatever it is waiting for. A subscription made while the channel is
+   * already listening is covered from the moment `subscribe` returns and is
+   * not called until the next reconnect.
+   */
+  onReconnect?: () => void
+}
+
 /**
  * One `LISTEN` connection per process, shared by every subscriber in it.
  * Channels are re-listened after a reconnect, and nothing here is durable:
  * a notification that arrives while the connection is down is lost, which is
- * why every waiter keeps its own slow fallback read.
+ * why every subscriber re-reads on `onReconnect`.
  */
 export type PgListener = {
-  subscribe(channel: string, handler: PgListenerHandler): () => void
+  subscribe(channel: string, handler: PgListenerHandler, options?: PgListenerSubscribeOptions): () => void
   close(): Promise<void>
 }
 
 const RECONNECT_DELAY_MS = 1_000
 const RECONNECT_MAX_DELAY_MS = 15_000
+// Nothing polls behind this connection, so a socket that died without a FIN
+// (a dropped NAT entry, a frozen peer) must still be noticed: an idle LISTEN
+// connection otherwise looks healthy forever while every wake-up is lost.
+// The probe is the connection's own liveness check, like a WebSocket ping.
+const LIVENESS_INTERVAL_MS = 30_000
+const LIVENESS_TIMEOUT_MS = 10_000
 const CHANNEL_NAME = /^[a-z_][a-z0-9_]*$/
+
+type Subscriber = { handler: PgListenerHandler; onReconnect: (() => void) | undefined }
 
 export const createPgListener = (
   connectionConfig: string | ClientConfig,
   options: { onError?: (error: unknown) => void } = {},
 ): PgListener => {
-  const handlers = new Map<string, Set<PgListenerHandler>>()
+  // A channel stays listened for the life of the connection once anything has
+  // subscribed to it. Unlistening when its last subscriber left opened a gap
+  // on the next subscribe — the new `LISTEN` races the subscriber's own read —
+  // and cost two round trips per wait for subscribers that come and go.
+  const channels = new Map<string, Set<Subscriber>>()
+  let listened = new Set<string>()
   let client: Client | null = null
   let closed = false
   let connecting: Promise<void> | null = null
   let reconnectDelay = RECONNECT_DELAY_MS
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let livenessTimer: ReturnType<typeof setInterval> | null = null
   const report = options.onError ?? ((error: unknown) => {
     console.error('[pg-listener]', error instanceof Error ? error.message : String(error))
   })
+
+  const announceListening = (channel: string): void => {
+    for (const subscriber of channels.get(channel) ?? []) {
+      try { subscriber.onReconnect?.() } catch (error) { report(error) }
+    }
+  }
 
   const scheduleReconnect = (): void => {
     if (closed || reconnectTimer) return
@@ -44,9 +77,23 @@ export const createPgListener = (
   const drop = (dead: Client): void => {
     if (client !== dead) return
     client = null
+    listened = new Set()
+    if (livenessTimer) clearInterval(livenessTimer)
+    livenessTimer = null
     dead.removeAllListeners()
     void dead.end().catch(() => undefined)
     scheduleReconnect()
+  }
+
+  const probe = (live: Client): void => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timedOut = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => reject(new Error('The Postgres listener stopped answering.')), LIVENESS_TIMEOUT_MS)
+      timer.unref()
+    })
+    void Promise.race([live.query('SELECT 1'), timedOut])
+      .catch((error: unknown) => { report(error); drop(live) })
+      .finally(() => clearTimeout(timer))
   }
 
   const connect = async (): Promise<void> => {
@@ -57,24 +104,34 @@ export const createPgListener = (
         typeof connectionConfig === 'string' ? { connectionString: connectionConfig } : connectionConfig,
       )
       next.on('notification', (message) => {
-        const set = handlers.get(message.channel)
-        if (!set) return
-        for (const handler of set) {
-          try { handler(message.payload ?? '') } catch (error) { report(error) }
+        const subscribers = channels.get(message.channel)
+        if (!subscribers) return
+        for (const subscriber of subscribers) {
+          try { subscriber.handler(message.payload ?? '') } catch (error) { report(error) }
         }
       })
       next.on('error', (error) => { report(error); drop(next) })
       next.on('end', () => drop(next))
       try {
         await next.connect()
-        for (const channel of handlers.keys()) await next.query(`LISTEN ${channel}`)
+        // A channel subscribed while these run is still visited: a `Map`
+        // iterator reaches keys added before it finishes.
+        const established = new Set<string>()
+        for (const channel of channels.keys()) {
+          await next.query(`LISTEN ${channel}`)
+          established.add(channel)
+        }
         if (closed) {
           next.removeAllListeners()
           await next.end().catch(() => undefined)
           return
         }
         client = next
+        listened = established
         reconnectDelay = RECONNECT_DELAY_MS
+        livenessTimer = setInterval(() => probe(next), LIVENESS_INTERVAL_MS)
+        livenessTimer.unref()
+        for (const channel of established) announceListening(channel)
       } catch (error) {
         next.removeAllListeners()
         await next.end().catch(() => undefined)
@@ -86,35 +143,35 @@ export const createPgListener = (
   }
 
   return {
-    subscribe(channel, handler) {
+    subscribe(channel, handler, subscribeOptions = {}) {
       if (!CHANNEL_NAME.test(channel)) throw new Error(`Invalid Postgres notification channel: ${channel}`)
       if (closed) throw new Error('The Postgres listener is closed.')
-      let set = handlers.get(channel)
-      const firstForChannel = !set
-      if (!set) {
-        set = new Set()
-        handlers.set(channel, set)
+      let subscribers = channels.get(channel)
+      if (!subscribers) {
+        subscribers = new Set()
+        channels.set(channel, subscribers)
       }
-      set.add(handler)
+      const subscriber: Subscriber = { handler, onReconnect: subscribeOptions.onReconnect }
+      subscribers.add(subscriber)
       const live = client
-      if (firstForChannel && live) {
-        void live.query(`LISTEN ${channel}`).catch((error: unknown) => { report(error); drop(live) })
+      if (live && !listened.has(channel)) {
+        listened.add(channel)
+        void live.query(`LISTEN ${channel}`)
+          .then(() => { if (client === live) announceListening(channel) })
+          .catch((error: unknown) => { report(error); drop(live) })
       }
       if (!live) void connect()
       return () => {
-        const current = handlers.get(channel)
-        if (!current) return
-        current.delete(handler)
-        if (current.size > 0) return
-        handlers.delete(channel)
-        void client?.query(`UNLISTEN ${channel}`).catch(() => undefined)
+        channels.get(channel)?.delete(subscriber)
       }
     },
     async close() {
       closed = true
       if (reconnectTimer) clearTimeout(reconnectTimer)
       reconnectTimer = null
-      handlers.clear()
+      if (livenessTimer) clearInterval(livenessTimer)
+      livenessTimer = null
+      channels.clear()
       const current = client
       client = null
       if (current) {

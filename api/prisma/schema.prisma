@@ -4343,6 +4343,12 @@ model Run {
   startedAt                           DateTime?                       @map("started_at")
   finishedAt                          DateTime?                       @map("finished_at")
   createdAt                           DateTime                        @default(now()) @map("created_at")
+  // Wall-clock stamps written by the orchestrator that created this run and
+  // read only by `run.stages` timing: when its `orchestrate.decide` job was
+  // claimed, and when the decision reached the run write. Null for a run made
+  // any other way.
+  decideClaimedAt                     DateTime?                       @map("decide_claimed_at")
+  decidedAt                           DateTime?                       @map("decided_at")
   // Cooperative-cancel signal. Set by POST /api/runs/:id/cancel; the agentic
   // loop polls it between iterations and between tool-call batches and exits via
   // the classified-stop machinery with reason `cancelled`. Also recorded on a
