@@ -56,7 +56,9 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2 leading-5">
-          <span className={`min-w-0 flex-1 truncate text-sm text-[color:var(--tx)] ${unread ? 'font-bold' : 'font-semibold'}`}>
+          <span className={`comms-queue-row-name min-w-0 flex-1 truncate text-sm text-[color:var(--tx)] ${
+            unread ? 'font-bold' : 'font-semibold'}`}
+          >
             {name}
           </span>
           <time
