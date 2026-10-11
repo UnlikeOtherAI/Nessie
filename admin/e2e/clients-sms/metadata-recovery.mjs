@@ -6,7 +6,11 @@ const id = 'b4360372-a950-4de6-8d08-f0e2763777d6'
 const path = '/admin/phone-numbers/applications/' + id + '?step=requirements'
 const deferred = () => {
   let resolve
-  const promise = new Promise((done) => { resolve = done })
+  const promise = new Promise((done, reject) => {
+    const timer = setTimeout(() => reject(new Error('Metadata recovery barrier timed out')), 30000)
+    timer.unref()
+    resolve = () => { clearTimeout(timer); done() }
+  })
   return { promise, resolve }
 }
 const reopen = async (page) => {
