@@ -6,15 +6,20 @@ import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 runDatabaseTest('delegation paces concurrent fan-out and descendants can exceed shared effort targets', async () => {
-  const prisma = new PrismaClient()
+  const prisma = new PrismaClient({ transactionOptions: { maxWait: 30_000, timeout: 30_000 } })
   await assertGlobalQueuesQuiet(prisma)
   const f = await specialistFixture(prisma)
   try {
     const target = await f.addSpecialist('Economical discovery')
     const attempts = await Promise.allSettled(Array.from({ length: 9 }, () =>
       f.delegate(target.id, { ...f.context })))
-    assert.equal(attempts.filter((attempt) => attempt.status === 'fulfilled').length, 8)
+    assert.equal(attempts.filter((attempt) => attempt.status === 'fulfilled').length, 8,
+      JSON.stringify(attempts.filter((attempt) => attempt.status === 'rejected').map((attempt) =>
+        String(attempt.reason))))
     assert.equal(attempts.filter((attempt) => attempt.status === 'rejected').length, 1)
+    const refused = attempts.find((attempt) => attempt.status === 'rejected')
+    assert.ok(refused && refused.status === 'rejected')
+    assert.match(String(refused.reason), /Wait for an active assignment to finish/)
     await sweepAgentDelegations(prisma)
     const assignments = await prisma.agentDelegation.findMany({
       where: { rootRunId: f.team.runId }, orderBy: { createdAt: 'asc' },
