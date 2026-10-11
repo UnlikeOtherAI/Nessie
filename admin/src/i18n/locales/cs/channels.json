@@ -123,6 +123,8 @@
     "fromThread": "z vlákna"
   },
   "messageFeed": {
+    "linkUnavailable": "Tato zpráva už vám není dostupná.",
+    "linkLoadFailed": "Zprávu se nepodařilo načíst. Otevřete upozornění a zkuste to znovu.",
     "deleted": "Zpráva byla odstraněna",
     "loadingEarlier": "Načítání starších zpráv…",
     "earlierError": "Starší zprávy se nepodařilo načíst.",

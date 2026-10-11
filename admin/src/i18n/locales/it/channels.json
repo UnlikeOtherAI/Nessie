@@ -123,6 +123,8 @@
     "fromThread": "da un thread"
   },
   "messageFeed": {
+    "linkUnavailable": "Questo messaggio non è più disponibile per te.",
+    "linkLoadFailed": "Impossibile caricare questo messaggio. Apri la notifica per riprovare.",
     "deleted": "Il messaggio è stato eliminato",
     "loadingEarlier": "Caricamento dei messaggi precedenti…",
     "earlierError": "Impossibile caricare i messaggi precedenti.",
