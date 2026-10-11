@@ -40,9 +40,7 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   const continuedResponse = await continued
   assert.equal(continuedResponse.status(), 200, (await continuedResponse.json()).error?.code ?? 'Application save rejected')
   await dialog.getByLabel('Application contact email', { exact: false }).fill('applications@example.test')
-  const draftSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
-  await dialog.getByRole('button', { name: 'Save draft', exact: true }).click()
-  await draftSaved
+  await dialog.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.reload()
   assert.equal(await dialog.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.test')
   await dialog.getByText(/1 Synthetic Road, London, London, SW1A 1AA/).waitFor()
