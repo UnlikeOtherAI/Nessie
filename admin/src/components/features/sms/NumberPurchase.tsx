@@ -17,7 +17,9 @@ import { NumberPayment } from './NumberPayment'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { z } from 'zod'
 
-const PurchaseDraft = z.object({ number: z.string(), name: z.string(), description: z.string(), addressId: z.string(),
+// `name` is null until the person renames the number; until then it is "<Country> SMS".
+const PurchaseDraft = z.object({ number: z.string(), name: z.string().nullable(), description: z.string(),
+  addressId: z.string(),
   settledOperationIds: z.array(z.string()).default([]),
   attempt: z.object({ signature: z.string(), key: z.string().uuid() }).nullable() })
 
@@ -32,7 +34,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const directory = useSmsDirectory()
   const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationId)
   const recovery = useDraft<z.infer<typeof PurchaseDraft>>(draftKey('sms-purchase', application.id), {
-    initial: { number: '', name: '', description: '', addressId: '', attempt: null, settledOperationIds: [] },
+    initial: { number: '', name: null, description: '', addressId: '', attempt: null, settledOperationIds: [] },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const currentDraft = useRef(recovery.draft)
@@ -69,16 +71,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const chosen = available.some((row) => row.number === number) ? number : available[0]?.number ?? ''
   const selected = available.find((row) => row.number === chosen)
   const defaultName = t('defaultNumberName', { country: smsCountryName(application.country, locale) })
-  const numberName = name.trim() || defaultName
-  // The name starts as "<Country> SMS" once per opened form; the person may rename it.
-  const named = useRef(false)
-  useEffect(() => {
-    if (named.current) return
-    named.current = true
-    if (!currentDraft.current.name) change('name', defaultName)
-    // Runs once per opened form.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  const numberName = name?.trim() || defaultName
   const expired = Boolean(monthly && Date.parse(monthly.expiresAt) <= clock)
   const addressRequired = selected && selected.addressRequirements !== 'none'
   const addressReady = !addressRequired || business.addresses.some((row) => row.id === addressId && row.state === 'ready'
@@ -131,7 +124,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         : <ChoiceGroup variant="card" label={t('availableNumber')} value={chosen}
           options={available.map((row) => ({ value: row.number, label: row.number }))}
           onChange={(value) => change('number', value)} />}
-      <FormField label={t('numberName')} help={t('numberNameHelp')}><Input value={name} maxLength={80}
+      <FormField label={t('numberName')} help={t('numberNameHelp')}><Input value={name ?? defaultName} maxLength={80}
         onChange={(event) => change('name', event.target.value)} /></FormField>
       {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
         autoSelect="first" onChange={(value) => change('addressId', value)} restriction={selected.addressRequirements} />}
