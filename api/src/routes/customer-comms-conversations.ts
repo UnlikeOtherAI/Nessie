@@ -189,7 +189,7 @@ export const registerCustomerCommsConversationRoutes = (
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
-      loadCommsMessagePage(prisma, conversation.id),
+      loadCommsMessagePage(prisma, conversation),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
         by: ['streamId'],

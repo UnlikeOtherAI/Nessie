@@ -214,7 +214,8 @@
     "unread_other": "{{count}} unread messages",
     "unread": "{{count}} unread messages",
     "stageTitle": "Lifecycle stage: {{stage}}",
-    "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute."
+    "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Conversation",
@@ -275,7 +276,10 @@
     "needsReconnecting": "Facebook stopped accepting Nessie's access to this channel, so the reply wasn't sent. Reconnect the channel to reply.",
     "recipientUnavailable": "This person can't receive messages from the account right now. They may have blocked it or closed their account.",
     "replyUnavailable": "Nessie can't send replies from this channel right now. Your draft is kept.",
-    "openChannel": "Open channel"
+    "openChannel": "Open channel",
+    "filesUnavailable": "A file is no longer available to send. Remove it and attach it again.",
+    "filesTooLarge": "These files are too large to send together. Send fewer or smaller files.",
+    "filesUnsupported": "This channel sends words only. Remove the files to send the reply."
   },
   "messages": {
     "inbound": "Customer",
@@ -438,7 +442,8 @@
     "send": "Send",
     "windowClosed": "Meta only allows a reply within 24 hours of the customer's last message. You can answer when {{customer}} writes again.",
     "windowClosedExtended": "Meta only allows a reply within 7 days of the customer's last message. You can answer when {{customer}} writes again.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Attach files"
   },
   "connect": {
     "title": "Connect Facebook & Instagram",
@@ -548,7 +553,14 @@
     "story_reply": "Story reply",
     "reel": "Reel",
     "unsupported": "Attachment",
-    "openToView": "Open {{provider}} to view"
+    "openToView": "Open {{provider}} to view",
+    "openNamed": "Open {{name}}",
+    "playNamed": "Play {{name}}",
+    "downloadNamed": "Download {{name}}",
+    "download": "Download",
+    "fetching": "Getting the file…",
+    "failed": "Couldn't get the file",
+    "retry": "Try again"
   },
   "window": {
     "byToday": "Reply by {{time}}",

@@ -94,6 +94,8 @@ export {
 export { MailWire, MailWireError, type MailWireOptions } from './wire.js'
 
 export { ImapError, ImapSession, parseThreadReferenceSets, type ImapPart } from './imap.js'
+export { readMailboxMessageParts, type MailboxMessagePart } from './mailbox-message-parts.js'
+export { parseMailboxThreadToken } from './mailbox-thread-token.js'
 
 export {
   SmtpError,

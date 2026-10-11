@@ -35,7 +35,7 @@ import { issueExecutorDaemonChallenge, verifyExecutorDaemonChallenge } from '../
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
 import { notifyExecutorLeaseChanges } from './executor-leases.js'
-import { enqueueAttachmentThumbnail } from './uploads.js'
+import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
 
 // The signed description, ids, epoch and signature beside the base64: well
 // under this, which leaves no room for a second image.
