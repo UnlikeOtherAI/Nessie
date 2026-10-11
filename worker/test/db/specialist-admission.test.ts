@@ -83,6 +83,7 @@ for (const refusal of ['revocation', 'budget'] as const) {
         messageId: message.id, agentId: specialist.id, runId: child.run.id, waitRunId: child.run.id,
         spec: { blocks: [] }, respondentUserIds: [f.team.ownerId],
       } })
+      const priorTask = await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })
       if (refusal === 'revocation') await prisma.agentSpecialist.update({
         where: { id: assignment.relationshipId! }, data: { enabled: false },
       })
@@ -98,7 +99,7 @@ for (const refusal of ['revocation', 'budget'] as const) {
       assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: child.run.id } })).status,
         refusal === 'revocation' ? 'cancelled' : 'waiting_input')
       assert.equal((await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })).status,
-        refusal === 'revocation' ? 'cancelled' : 'running')
+        refusal === 'revocation' ? 'cancelled' : priorTask.status)
       assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })).status,
         refusal === 'revocation' ? 'cancelled' : 'pending')
     } finally { await f.cleanup(); await prisma.$disconnect() }

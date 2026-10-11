@@ -4,14 +4,12 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import { DEFAULT_CACHE_READ_WEIGHT } from './loop-budget.js'
 import {
-  createDelegateGate,
   DELEGATE_BUDGET,
   parseAgentRunLimits,
   resolveAutoContinuations,
   resolveCacheReadWeight,
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
-  resolveMaxDelegatesPerRun,
   RUN_BACKSTOP_DEFAULTS,
 } from './run-budget.js'
 
@@ -73,27 +71,7 @@ test('delegate sub-agents run on the fixed small envelope', () => {
   assert.equal(DELEGATE_BUDGET.maxCostCents, 100)
 })
 
-test('the delegate target never refuses more work', () => {
-  const gate = createDelegateGate(2)
-  assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), true)
-  assert.match(gate.overLimitMessage(), /focused delegation/)
-})
-
-test('an efficiency suggestion never closes helper admission', () => {
-  const gate = createDelegateGate(5)
-  assert.equal(gate.tryAcquire(), true)
-  gate.closeForWindDown()
-  assert.equal(gate.tryAcquire(), true)
-  assert.match(gate.overLimitMessage(), /focused delegation/)
-})
-
-test('delegate and continuation counts read their env with sane defaults', () => {
-  assert.equal(resolveMaxDelegatesPerRun({}), 16)
-  assert.equal(resolveMaxDelegatesPerRun({ NESSIE_MAX_DELEGATES_PER_RUN: '3' }), 3)
-  assert.equal(resolveMaxDelegatesPerRun({ NESSIE_MAX_DELEGATES_PER_RUN: '0' }), 0)
+test('continuation counts read their env with sane defaults', () => {
   assert.equal(resolveAutoContinuations({}), 2)
   assert.equal(resolveAutoContinuations({ NESSIE_RUN_AUTO_CONTINUATIONS: '5' }), 5)
 })

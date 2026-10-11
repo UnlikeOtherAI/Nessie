@@ -20,7 +20,6 @@ const TOOL_TIMEOUT_MS = undefined
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
 export const DEFAULT_AUTO_CONTINUATIONS = 2
-export const DEFAULT_MAX_DELEGATES_PER_RUN = 16
 
 type Env = Record<string, string | undefined>
 
@@ -107,31 +106,6 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxWallclockMs: 120_000,
   toolTimeoutMs: undefined,
 } satisfies BudgetLimits
-
-export const resolveMaxDelegatesPerRun = (env: Env = process.env): number =>
-  nonNegativeInt(env['NESSIE_MAX_DELEGATES_PER_RUN'], DEFAULT_MAX_DELEGATES_PER_RUN)
-
-export type DelegateGate = {
-  /** False once the run has spent its sub-agent allowance or is winding down. */
-  tryAcquire: () => boolean
-  /** Named for the sub-agent tool that was refused; `delegate` by default. */
-  overLimitMessage: (toolName?: string) => string
-  /** Wind-down: no NEW fan-out once the model has been told to finish. */
-  closeForWindDown: () => void
-}
-
-// A structural cap, not a run-killer: an over-cap `delegate` call comes back as
-// an ordinary failed tool result and the run carries on with its own tools.
-export const createDelegateGate = (
-  max: number = resolveMaxDelegatesPerRun(),
-): DelegateGate => {
-  void max // Historical configuration is an advisory fan-out target.
-  return {
-    closeForWindDown: () => undefined,
-    overLimitMessage: (toolName = 'delegate') => `${toolName}: prefer focused delegation when it helps finish the request.`,
-    tryAcquire: () => true,
-  }
-}
 
 export const resolveAutoContinuations = (env: Env = process.env): number =>
   nonNegativeInt(env['NESSIE_RUN_AUTO_CONTINUATIONS'], DEFAULT_AUTO_CONTINUATIONS)
