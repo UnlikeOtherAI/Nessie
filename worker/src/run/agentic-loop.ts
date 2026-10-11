@@ -433,7 +433,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
-      toolTimeoutMsFor: (toolName) => input.toolTimeoutMsFor?.(toolName) ?? budget.toolTimeoutMs,
+      toolTimeoutMsFor: (toolName, args) => input.toolTimeoutMsFor?.(toolName, args) ?? budget.toolTimeoutMs,
     }))
     totalToolMs += batch.toolMs
     deliveredToConversation ||= batch.deliveredToConversation

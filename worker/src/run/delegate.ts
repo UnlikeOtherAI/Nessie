@@ -296,12 +296,12 @@ export const runDelegate = async (
         },
       )
     },
-    toolTimeoutMsFor: name => ctx.executorToolset?.timeoutMsFor(
-      ctx.localPrograms?.calls.has(name) ? 'executor_mcp_call' : name),
-    dispatchesInOrder: name => ctx.executorToolset?.handledNames.has(name) === true
-      || ctx.localPrograms?.calls.has(name) === true,
-    toolTimeoutError: (name, toolCallId) => ctx.executorToolset?.timeoutErrorFor(
-      ctx.localPrograms?.calls.has(name) ? 'executor_mcp_call' : name, toolCallId)
+    toolTimeoutMsFor: (name, args) => ctx.executorToolset?.timeoutMsFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())),
+    dispatchesInOrder: (name, args) => ctx.executorToolset?.handledNames.has(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())) === true,
+    toolTimeoutError: (name, toolCallId, args) => ctx.executorToolset?.timeoutErrorFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map()), toolCallId)
       ?? ctx.mcpToolset.timeoutErrorFor(name),
     tools,
   })

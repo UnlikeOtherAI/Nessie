@@ -350,7 +350,11 @@ The root active-time reservation resolves a discovered operation to
 `executor_mcp_call`, and a program catalog read to `executor_mcp_tools`, before
 choosing that timeout. Reserving the generic 60 seconds for an opaque program
 name used to abort a legitimate command before its receipt could settle.
-The shared root's remaining allowance and all transport deadlines still apply.
+The outer loop receives the call arguments too, so a local program catalog read
+uses the same transport timeout, unknown-outcome classification and ordered
+dispatch as the command it starts. Ordinary in-memory catalog operations retain
+the generic timeout. The shared root's remaining allowance and all transport
+deadlines still apply.
 
 Executor calls in one model batch are dispatched one after another, since the
 machine runs one command at a time and each command's TTL starts when the

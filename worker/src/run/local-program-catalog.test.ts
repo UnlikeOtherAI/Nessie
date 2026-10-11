@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ToolCatalog } from '@nessie/runtime'
+import { ToolCatalog, type InferenceResult } from '@nessie/runtime'
+import { setTimeout as delay } from 'node:timers/promises'
+import { runAgenticLoop } from './agentic-loop.js'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
 import { inspectLocalProgram, localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
@@ -121,4 +123,42 @@ test('source and schema revision bind a collision-safe name; giant schema never 
   assert.equal(refusal.success, false)
   assert.match(refusal.output, /schema_budget/)
   assert.deepEqual(catalog.snapshot().activeIds, [])
+})
+
+test('the outer loop preserves argument-specific catalog deadlines and ordering', async () => {
+  const calls = new Map()
+  const args = { action: 'search', capabilityId: 'local-computers', server: 'kelpie', query: 'tabs' }
+  const resolved: string[] = []
+  const order: string[] = []
+  let turn = 0
+  const result = await runAgenticLoop({
+    budget: { maxIterations: 4, maxToolCalls: 4, maxWallclockMs: 10_000,
+      maxTokens: 10_000, maxCostCents: 10, toolTimeoutMs: 5 },
+    callbacks: { onIterationStart: async () => undefined, onTextDelta: async () => undefined,
+      onToolCallStart: async () => undefined, onToolCallEnd: async () => undefined,
+      onBudgetExhausted: async () => assert.fail('catalog reads fit the admitted budget') },
+    initialMessages: [{ role: 'user', content: 'Find the browser tools.' }],
+    tools: new ToolCatalog([]).snapshot().descriptors,
+    toolTimeoutMsFor: (name, actual) => {
+      assert.deepEqual(actual, args)
+      resolved.push(localProgramTimingName(name, actual, calls))
+      return 5_000
+    },
+    dispatchesInOrder: (name, actual) => localProgramTimingName(name, actual, calls) === 'executor_mcp_tools',
+    executeTool: async (_name, _args, id) => {
+      order.push(`start:${id}`)
+      await delay(25)
+      order.push(`end:${id}`)
+      return { output: 'Catalog ready.', success: true, inputSummary: 'Catalog' }
+    },
+    runInference: async () => ({ invocations: [], model: 'fixture', provider: 'openai', requestId: 'catalog',
+      outputText: turn++ === 0 ? '' : 'Done.',
+      toolCalls: turn === 1 ? ['first', 'second'].map(id => ({ toolCallId: id,
+        toolName: 'tool_catalog', arguments: args })) : [] } satisfies InferenceResult),
+  })
+  assert.equal(result.finalText, 'Done.')
+  assert.deepEqual(resolved, ['executor_mcp_tools', 'executor_mcp_tools'])
+  assert.deepEqual(order, ['start:first', 'end:first', 'start:second', 'end:second'])
+  assert.ok(result.messages.filter(message => message.role === 'tool')
+    .every(message => String(message.content).includes('Catalog ready.')))
 })
