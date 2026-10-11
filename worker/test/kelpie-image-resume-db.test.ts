@@ -3,9 +3,9 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
-import { KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
+import { KELPIE_BROWSER_TOOL_ID, KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
 import { claimKelpieConnection, createKelpieJob, pollKelpieCommands,
   recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resolveLiveEntitlementDecision } from '../../packages/runtime/src/uoa-live-entitlements.js'
@@ -18,7 +18,8 @@ import { fileServiceFor } from '../src/run/file-service.js'
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const screenshot = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x01, 0x02, 0x03])
 
-dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileService, and stays run-scoped', async t => {
+/** A UOA-linked person with a live Kelpie browser.control.v1 connection and real file storage. */
+const linkedKelpie = async (t: TestContext) => {
   const storagePath = await mkdtemp(join(tmpdir(), 'nessie-kelpie-image-resume-'))
   const previousStoragePath = process.env.NESSIE_STORAGE_LOCAL_PATH
   process.env.NESSIE_STORAGE_LOCAL_PATH = storagePath
@@ -67,6 +68,26 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   const connection = await claimKelpieConnection(f.prisma, f.owner, {
     ...f.hello, capabilities: ['browser.control.v1'],
   })
+  const context = (runId: string) => ({
+    prisma: f.prisma,
+    kelpieAccessDeps: accessDeps,
+    agentId: f.agent.id,
+    agentKind: 'shared' as const,
+    actorContext,
+    channel: { id: actorContext.tenant.channelId!, organizationId: f.org.id,
+      owningTeamId: f.team.id },
+    run: { id: runId, threadId: f.thread.id, messageId: f.run.messageId, interactive: true },
+    toolCallId: randomUUID(),
+    consumedSources: { add: () => undefined },
+    atRestEncryptionKeyRing: f.ring,
+    ledgerIdentity: null,
+    realtimeTransport: {} as never,
+  })
+  return { f, connection, context }
+}
+
+dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileService, and stays run-scoped', async t => {
+  const { f, connection, context } = await linkedKelpie(t)
   const job = await createKelpieJob(f.prisma, f.ring, { ...f.input, deviceId: connection.deviceId,
     operation: 'control', tabId: 'tab-1', tabVersion: 'document-1', input: { request: {
       version: 1, method: 'tab.screenshot', tabId: 'tab-1', params: {},
@@ -88,21 +109,6 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   const rawForPresentation = await readKelpieJob(f.prisma, f.ring, scope, { includeBrowserImage: true })
   assert.equal(((rawForPresentation.output?.response as { value: { data: string } }).value).data,
     screenshot.toString('base64'), 'only the worker-side presentation reader may open the encrypted raw receipt')
-  const context = (runId: string) => ({
-    prisma: f.prisma,
-    kelpieAccessDeps: accessDeps,
-    agentId: f.agent.id,
-    agentKind: 'shared' as const,
-    actorContext,
-    channel: { id: actorContext.tenant.channelId!, organizationId: f.org.id,
-      owningTeamId: f.team.id },
-    run: { id: runId, threadId: f.thread.id, messageId: f.run.messageId, interactive: true },
-    toolCallId: randomUUID(),
-    consumedSources: { add: () => undefined },
-    atRestEncryptionKeyRing: f.ring,
-    ledgerIdentity: null,
-    realtimeTransport: {} as never,
-  })
   const firstContext = context(resumedRun.id)
   const firstResult = await kelpieTool(KELPIE_JOB_TOOL_ID, { jobId: job.id, action: 'read' }, firstContext as never)
   assert.ok(firstResult && firstResult.success, firstResult?.output)
@@ -180,3 +186,76 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     'a native-forged attachment id has no DB run grant and is never read')
   assert.equal(await f.prisma.toolImageAttachmentRun.count({ where: { attachmentId: forgedId } }), 0)
 })
+
+dbTest('kelpie_browser takes a canonical JPEG tab.screenshot into FileService and reports oversized results as failures',
+  async t => {
+    const { f, connection, context } = await linkedKelpie(t)
+    const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9])
+    const requestScreenshot = async () => {
+      const queued = await kelpieTool(KELPIE_BROWSER_TOOL_ID, { tabId: 'tab-1', tabVersion: 'document-1',
+        wait: false, request: { version: 1, method: 'tab.screenshot', tabId: 'tab-1',
+          params: { format: 'jpeg', quality: 70 } } }, context(f.run.id) as never)
+      assert.ok(queued && queued.success, queued?.output)
+      assert.equal(queued.imageRefs, undefined)
+      const jobId = String((JSON.parse(queued.output) as { id: string }).id)
+      const command = (await pollKelpieCommands(f.prisma, f.ring, connection))?.[0]
+      if (!command || command.type !== 'command') throw new Error('Screenshot command was not dispatched')
+      assert.equal(command.jobId, jobId)
+      assert.equal(command.operation, 'control')
+      assert.deepEqual(command.input, { request: { version: 1, method: 'tab.screenshot', tabId: 'tab-1',
+        params: { format: 'jpeg', quality: 70 } } })
+      return { jobId, attemptId: command.attemptId! }
+    }
+    const finish = (sent: { jobId: string; attemptId: string },
+      result: { state: 'completed' | 'failed'; output?: Record<string, unknown>; error?: string }) =>
+      recordKelpieEvent(f.prisma, f.ring, connection, { type: 'event', generation: connection.generation,
+        jobId: sent.jobId, attemptId: sent.attemptId, seq: 2, ...result }, async () => undefined)
+    const readJob = (jobId: string) => kelpieTool(KELPIE_JOB_TOOL_ID, { jobId, action: 'read' },
+      context(f.run.id) as never)
+
+    const captured = await requestScreenshot()
+    await finish(captured, { state: 'completed', output: {
+      response: { version: 1, ok: true, value: { type: 'image', mimeType: 'image/jpeg', data: jpeg.toString('base64') } },
+      tab: { tabId: 'tab-1', tabVersion: 'document-1' },
+    } })
+    const presented = await readJob(captured.jobId)
+    assert.ok(presented && presented.success, presented?.output)
+    assert.equal(presented.imageRefs?.length, 1)
+    const ref = presented.imageRefs![0]!
+    assert.deepEqual({ mimeType: ref.mimeType, byteLength: ref.byteLength }, { mimeType: 'image/jpeg', byteLength: jpeg.length })
+    assert.doesNotMatch(presented.output, new RegExp(jpeg.toString('base64').replace(/[+/=]/gu, '\\$&'), 'u'),
+      'the model text carries the image reference, never its bytes')
+    assert.match(presented.output, new RegExp(ref.attachmentId, 'u'))
+    const attachment = await f.prisma.attachment.findUniqueOrThrow({ where: { id: ref.attachmentId } })
+    assert.equal(attachment.mime, 'image/jpeg')
+    const message = buildToolImagesMessage([{ imageRefs: [ref], toolName: 'kelpie_browser' }])
+    assert.ok(message)
+    const rendered = await renderPromptImages([message as ProviderMessage], { files: fileServiceFor(f.prisma),
+      organizationId: f.org.id, prisma: f.prisma, runId: f.run.id }, { supportsVision: true })
+    assert.deepEqual(rendered[0]?.role === 'user' ? rendered[0].images : [], [{
+      dataBase64: jpeg.toString('base64'), mime: 'image/jpeg',
+    }])
+
+    const attachmentsBeforeFailures = await f.prisma.attachment.count({ where: { organizationId: f.org.id } })
+    const resultTooLarge = 'RESULT_TOO_LARGE: the device result exceeded 768 KiB and was discarded; '
+      + 'observe the page before continuing.'
+    const failures: Array<{ result: Parameters<typeof finish>[1]; expected: RegExp }> = [
+      { result: { state: 'failed', error: resultTooLarge }, expected: /RESULT_TOO_LARGE/u },
+      { result: { state: 'failed', error: 'SCREENSHOT_TOO_LARGE' }, expected: /SCREENSHOT_TOO_LARGE/u },
+      { result: { state: 'failed', output: { response: { version: 1, ok: false, error: {
+        code: 'SCREENSHOT_TOO_LARGE', message: 'The screenshot exceeded the result budget.', mayHaveCompleted: false,
+      } } } }, expected: /SCREENSHOT_TOO_LARGE/u },
+    ]
+    for (const failure of failures) {
+      const sent = await requestScreenshot()
+      await finish(sent, failure.result)
+      const reported = await readJob(sent.jobId)
+      assert.ok(reported && reported.success, reported?.output)
+      assert.equal(reported.imageRefs, undefined)
+      const job = JSON.parse(reported.output) as { state: string }
+      assert.equal(job.state, 'failed')
+      assert.match(reported.output, failure.expected)
+    }
+    assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), attachmentsBeforeFailures,
+      'a failed capture stores nothing')
+  })

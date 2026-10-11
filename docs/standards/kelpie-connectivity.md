@@ -49,8 +49,11 @@ document pins. `capabilities`, `documentation`, `tabs.list` and `tabs.new` requi
 pins; every other method requires a pinned tab, and a request tab id must match the
 outer id. Native receipts keep the canonical envelope and return transport pins in
 `{response,tab?,tabs?}`; list entries use `{tabId,tabVersion}` while the canonical
-`tabs.list` value remains intact. Screenshot results enter FileService once and persist
-an attachment reference with the job; repeated reads reuse that reference. Raw pixels
+`tabs.list` value remains intact. Screenshot results (PNG, or JPEG when a capture must
+shrink to fit the result budget) enter FileService once and persist an attachment
+reference with the job; repeated reads reuse that reference. A capture that cannot fit
+ends as a failed job (`RESULT_TOO_LARGE`, or a `SCREENSHOT_TOO_LARGE` control failure)
+that the model reads as an ordinary failed tool result. Raw pixels
 do not enter model text or checkpoints. `page.extract` continues to accept a bounded
 question and output limit. Validation errors do not echo arguments.
 
