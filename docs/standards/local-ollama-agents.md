@@ -1,7 +1,7 @@
 # Local Ollama agents
 
-An existing person-owned agent may pin its generative lane to an Ollama model
-running on that same person's computer. The host connects through a paired
+An existing person-owned agent — or a person's own copy of a built-in — may pin
+its generative lane to an Ollama model running on that same person's computer. The host connects through a paired
 executor or the signed Nessie Desktop application. The worker remains the
 agent runtime: it assembles context, enforces disclosure, authorizes tools,
 records usage and writes conversation state. A local host is only an inference
@@ -13,8 +13,8 @@ The rules below are the standing implementation contract.
 
 ## Authority and scope
 
-- V1 is owner-host-only. The agent owner, host custodian and UOA subject are
-  the same person. A team policy lets each enabled member use their own host;
+- V1 is owner-host-only. The agent owner (on a built-in, the person whose
+  private choice it is), host custodian and UOA subject are the same person. A team policy lets each enabled member use their own host;
   it never offers one member's computer to another.
 - Local inference uses the ordinary typed setting cascade. Organisation
   owners/admins may enable an organisation, team or person. Enabling only
@@ -23,7 +23,16 @@ The rules below are the standing implementation contract.
 - UOA remains the authority for identity, organisation and team membership.
   Allowed, denied and unavailable are distinct live decisions. Unavailable
   fails closed for new disclosure without fabricating a revocation.
-- Only a person-owned, non-system agent may use a local binding. Ownership,
+- A local binding runs a person-owned agent for its owner, or a person's own
+  copy of a built-in for that person. A built-in (the Personal Assistant and
+  the other global agents) is one shared row, so its binding records whose
+  private choice it is (`scope_user_id`); that person must be the host's
+  custodian, one binding per (agent, person) may be active, and the person's
+  private model choice (`model_subscription_agent_grants.local_inference_binding_id`)
+  points at it. It is prepared, approved and saved by that person alone — a
+  built-in has no editor — and runs only in a conversation they are the sole
+  reader of; anywhere else the built-in runs on its shared model. Choosing any
+  other model for it, or the shared one, revokes the binding. Ownership,
   policy or key changes fence the binding and every older host epoch.
 
 The executor's owner-configured OpenAI-compatible extension is specified in

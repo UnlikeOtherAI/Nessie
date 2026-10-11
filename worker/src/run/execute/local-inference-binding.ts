@@ -5,6 +5,7 @@ import {
 } from '@nessie/runtime'
 import { ObservedLocalModelSchema } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 export type RunLocalInferenceBinding = {
@@ -60,6 +61,9 @@ const resolveLocalInferenceBinding = async (
   context: RunContext,
   receiptOnly: boolean,
 ): Promise<RunLocalInferenceResolution> => {
+  // A built-in's own binding is the private choice of its sole reader.
+  await overlayPrivateBuiltInModelChoice(deps, context)
+  const { ownerUserId, scopeUserId } = runLocalInferenceScope(context)
   const bindingId = context.agent.localInferenceBindingId ?? null
   if (!bindingId && context.agent.provider !== 'local/ollama') {
     return { kind: 'not-local' }
@@ -75,6 +79,7 @@ const resolveLocalInferenceBinding = async (
       agentId: context.agent.id,
       id: bindingId,
       organizationId: context.channel.organizationId,
+      scopeUserId,
       status: 'active',
     },
     select: {
@@ -88,7 +93,6 @@ const resolveLocalInferenceBinding = async (
       revision: true,
     },
   })
-  const ownerUserId = context.agent.ownerUserId ?? null
   const host = binding
     ? await deps.prisma.localInferenceHost.findFirst({
       where: { id: binding.hostId, organizationId: context.channel.organizationId },
@@ -134,6 +138,9 @@ const resolveLocalInferenceBinding = async (
   const [policy, entitlement, version] = await Promise.all([
     resolveScopedSetting<boolean>(deps.prisma, {
       organizationId: context.channel.organizationId,
+      // A built-in has no team of its own; its person's setting is read in the run's team.
+      ...(context.agent.systemManaged && context.channel.owningTeamId
+        ? { teamId: context.channel.owningTeamId } : {}),
       userId: ownerUserId,
     }, LOCAL_INFERENCE_ENABLED_SETTING_KEY),
     resolveLiveEntitlementDecision(deps.prisma, {

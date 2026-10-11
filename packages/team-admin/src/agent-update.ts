@@ -233,6 +233,7 @@ export const updateAgentRecord = async (
         agent: existing,
         bindingId: input.localInferenceBindingId,
         organizationId: input.organizationId,
+        scopeUserId: '',
       })
     }
 

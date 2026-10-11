@@ -10434,6 +10434,10 @@ model AgentLocalInferenceBinding {
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
   agentId                  String                      @map("agent_id") @db.Uuid
+  /// Empty for a person-owned agent, whose owner is the host's custodian. On a
+  /// built-in it names the person whose private model choice this is, and one
+  /// binding per (agent, person) may be active.
+  scopeUserId              String                      @default("") @map("scope_user_id") @db.VarChar(36)
   hostId                   String                      @map("host_id") @db.Uuid
   modelName                String                      @map("model_name")
   manifestDigest           String                      @map("manifest_digest")
@@ -12815,6 +12819,8 @@ model McpCredentialFailure {
 /// it names the sole reader of a private built-in home. Contains no profile or secret.
 /// A private built-in selection may instead name a Ledger pair the person's team
 /// allows: subscriptionId is then null and the organisation's credits fund it.
+/// Or it names a model on the person's own computer through their active
+/// binding (localInferenceBindingId, provider `local/ollama`).
 model ModelSubscriptionAgentGrant {
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
@@ -12822,6 +12828,7 @@ model ModelSubscriptionAgentGrant {
   scopeUserId String @default("") @map("scope_user_id") @db.VarChar(36)
   supplierUserId String @map("supplier_user_id") @db.Uuid
   subscriptionId String? @map("subscription_id") @db.Uuid
+  localInferenceBindingId String? @map("local_inference_binding_id") @db.Uuid
   provider String
   model String
   version String @default(uuid()) @db.Uuid

@@ -9,6 +9,7 @@ import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding,
 import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
+import { runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /** Resolve and pin the existing funding lane before claiming this run. */
@@ -22,14 +23,14 @@ export const admitRunFunding = async (
   // spend, and must not block a run the organization is not paying for.
   const localLane = await resolveRunLocalInferenceBinding(deps, context)
   if (localLane.kind === 'unavailable') {
+    const localOwnerUserId = runLocalInferenceScope(context).ownerUserId
     await terminalizeBudgetBlockedRun(
       deps,
       payload,
       context,
       localInferenceUnavailableNotice({
         isOwnerViewing:
-          context.agent.ownerUserId !== null && context.agent.ownerUserId ===
-            payload.actorContext.actionContext.effectiveUserId,
+          localOwnerUserId !== null && localOwnerUserId === payload.actorContext.actionContext.effectiveUserId,
         reason: localLane.reason,
       }),
       {

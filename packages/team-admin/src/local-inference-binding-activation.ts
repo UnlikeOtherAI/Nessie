@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { ObservedLocalModelSchema } from '@nessie/schemas'
+import { localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
 import {
   LOCAL_INFERENCE_ENABLED_SETTING_KEY,
   resolveLiveEntitlementDecision,
@@ -31,6 +31,10 @@ const localModelIsStillEligible = (
  * The Designer's one activation commit.  Preparation, native consent and Save
  * each have different authority; this routine keeps the final compare-and-swap
  * beside the reusable agent writer instead of leaving an API-only back door.
+ *
+ * On a built-in the binding is one person's private choice (`scopeUserId`):
+ * that person must be the host's custodian, and activating it replaces only
+ * their own earlier binding on that agent.
  */
 export const activateConsentedLocalInferenceBinding = async (
   tx: Prisma.TransactionClient,
@@ -44,8 +48,13 @@ export const activateConsentedLocalInferenceBinding = async (
     }
     bindingId: string
     organizationId: string
+    /** Empty for a person-owned agent; the person whose private choice this is on a built-in. */
+    scopeUserId: string
+    /** The team the local-model setting is read for when the agent has none of its own. */
+    teamId?: string | null
   },
 ): Promise<{ id: string; modelName: string }> => {
+  const ownerUserId = localInferenceOwnerUserId(input.agent, input.scopeUserId)
   await tx.$executeRaw`
     SELECT pg_advisory_xact_lock(
       hashtextextended(${`local-inference-policy:${input.organizationId}`}::text, 0)
@@ -56,6 +65,7 @@ export const activateConsentedLocalInferenceBinding = async (
       agentId: input.agent.id,
       id: input.bindingId,
       organizationId: input.organizationId,
+      scopeUserId: input.scopeUserId,
       status: 'consented_pending_activation',
     },
     select: {
@@ -130,17 +140,18 @@ export const activateConsentedLocalInferenceBinding = async (
       select: { status: true, uoaSub: true, uoaTokenVersion: true },
     })
     : null
-  const setting = input.agent.ownerUserId
+  const setting = ownerUserId
     ? await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
-      userId: input.agent.ownerUserId,
+      ...(input.teamId ? { teamId: input.teamId } : {}),
+      userId: ownerUserId,
     }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
     : null
-  const entitlement = input.agent.ownerUserId
+  const entitlement = ownerUserId
     ? await resolveLiveEntitlementDecision(tx, {
       allowStoredIdentity: true,
       organizationId: input.organizationId,
-      userId: input.agent.ownerUserId,
+      userId: ownerUserId,
     })
     : { status: 'denied' as const }
   if (
@@ -151,8 +162,7 @@ export const activateConsentedLocalInferenceBinding = async (
       || uoaLink.uoaSub !== binding.preparedEditorUoaSubject
       || uoaLink.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
     ))
-    || input.agent.systemManaged || !input.agent.ownerUserId
-    || input.agent.ownerUserId !== host.custodianUserId
+    || !ownerUserId || ownerUserId !== host.custodianUserId
     || input.agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
     || host.authorizationRevision !== binding.hostAuthorizationRevision
     || host.connectionEpoch !== binding.hostConnectionEpoch
@@ -168,7 +178,7 @@ export const activateConsentedLocalInferenceBinding = async (
   }
 
   await tx.agentLocalInferenceBinding.updateMany({
-    where: { agentId: input.agent.id, status: 'active' },
+    where: { agentId: input.agent.id, scopeUserId: input.scopeUserId, status: 'active' },
     data: { reason: 'replaced', status: 'revoked' },
   })
   await tx.agentLocalInferenceBinding.update({
