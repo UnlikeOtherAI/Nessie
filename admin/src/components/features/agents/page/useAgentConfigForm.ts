@@ -11,7 +11,7 @@ import type { AgentModelFundingSchema } from '@nessie/schemas'
 import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource, modelSelectionUpdate } from '../designer/model-options'
-import { modelFundingOptions } from '../designer/model-funding-options'
+import { isSharedDefaultChoice, modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
 import { capabilityOptions } from '../setup/capability-options'
 import { modelCatalogErrorWords } from './model-catalog-error'
@@ -214,8 +214,12 @@ export const useAgentConfigForm = ({
     try {
       if (agent && modelOnly) {
         if (!funding || selectedModel.selectionDisabled) return null
+        // A built-in also takes a private Ledger choice; its shared model is the
+        // way back and clears the choice rather than storing a copy of it.
         const selection = selectedModel.modelSubscriptionId ? {
           subscriptionId: selectedModel.modelSubscriptionId,
+          model: selectedModel.model, provider: selectedModel.provider,
+        } : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
           model: selectedModel.model, provider: selectedModel.provider,
         } : null
         if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
