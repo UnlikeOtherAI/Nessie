@@ -5,6 +5,8 @@
     "section": "Klienten",
     "inbox": "Posteingang",
     "mailboxes": "Postfächer",
+    "connectMailbox": "Postfach verbinden",
+    "mailboxesAll": "Alle",
     "settings": "Einstellungen",
     "crmSettings": "Kundendaten",
     "dashboard": "Übersicht",
@@ -27,7 +29,7 @@
     "enroll": "Postfach hinzufügen",
     "enrollError": "Postfach konnte nicht hinzugefügt werden.",
     "select": "Kanal auswählen",
-    "access": "Personen mit Zugriff",
+    "access": "Wer antworten darf",
     "grantsError": "Zugriff konnte nicht geladen werden.",
     "grantsLoading": "Zugriff wird geladen…",
     "roles": {
@@ -35,12 +37,12 @@
       "manager": "Verwalter"
     },
     "remove": "Entfernen",
-    "addPerson": "Person auswählen",
+    "addPerson": "Person hinzufügen",
     "grantRole": "Rolle",
     "addAccess": "Zugriff hinzufügen",
     "morePeople": "Weitere Personen",
-    "monitor": "Posteingangsverantwortliche",
-    "chooseMonitor": "Verantwortliche Person auswählen",
+    "monitor": "Eingehende Mail lesen als",
+    "chooseMonitor": "Person wählen",
     "changeError": "Änderung konnte nicht gespeichert werden.",
     "activateTitle": "Senden über Nessie starten",
     "activateHelp": "Bestätigen Sie, wann das vorherige Sendesystem gestoppt wurde, und dokumentieren Sie die Übergabe. Nessie prüft vor der Aktivierung das Konto.",
@@ -80,15 +82,25 @@
       "action": "Kanal hinzufügen",
       "title": "Kanal hinzufügen",
       "meta": "Facebook und Instagram",
-      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto",
+      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto.",
       "metaNotConfigured": "Facebook und Instagram sind auf diesem Nessie-Server noch nicht eingerichtet.",
       "metaOpening": "Facebook wird geöffnet…",
       "metaFailed": "Facebook ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
-      "mailbox": "Gemeinsames Postfach",
-      "mailboxDescription": "E-Mails aus einem Postfach, das Ihr Team gemeinsam nutzt",
-      "mailboxUnavailable": "Verbinden Sie zuerst ein gemeinsames Postfach unter Unternehmensverbindungen",
+      "mailbox": "E-Mail",
+      "mailboxDescription": "E-Mails an ein Postfach, das Ihr Team teilt.",
+      "mailboxUnavailable": "Verbinden Sie zuerst ein geteiltes Postfach in den Firmenverbindungen.",
       "mailboxLabel": "Postfach",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Wo schreiben Ihnen Ihre Kunden? Jeder Kanal bringt seine Nachrichten in den Posteingang.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Nachrichten an Ihre WhatsApp-Business-Nummer.",
+      "whatsappUnavailable": "Noch nicht verfügbar.",
+      "connect": "Verbinden",
+      "mailboxChoose": "Postfach wählen",
+      "mailboxConnect": "Firmenverbindungen",
+      "sms": "SMS",
+      "smsDescription": "SMS an eine Mobilnummer, von der Ihr Team sendet.",
+      "smsAction": "Telefonnummern"
     },
     "channelState": {
       "connected": "Verbunden",
@@ -142,7 +154,12 @@
       "body": "Nessie empfängt und sendet keine Nachrichten mehr für {{label}}. Unterhaltungen, die bereits im Posteingang sind, bleiben erhalten.",
       "error": "Der Kanal konnte nicht getrennt werden. Versuchen Sie es erneut."
     },
-    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an."
+    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an.",
+    "priorSenderStoppedHelp": "Wann Ihr bisheriger Helpdesk oder Ihr Mailprogramm aufgehört hat, aus diesem Postfach zu antworten, damit niemand zwei Antworten bekommt.",
+    "handoverReferenceHelp": "Eine Notiz fürs Protokoll: wer den Wechsel vereinbart hat, oder eine Ticketnummer. Mindestens 8 Zeichen.",
+    "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
+    "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
+    "choosePerson": "Person wählen"
   },
   "sync": {
     "action": "Synchronisieren",
@@ -192,7 +209,13 @@
     "noChannels": "Noch ist kein Kanal verbunden. Sobald einer verbunden ist, kommen Kundennachrichten hier an.",
     "noChannelsAction": "Kanal hinzufügen",
     "noChannelsAskAdmin": "Bitten Sie eine Administratorin oder einen Administrator, einen hinzuzufügen.",
-    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier."
+    "nothingWaiting": "Nichts wartet. Neue Nachrichten auf Ihren Kanälen erscheinen hier.",
+    "unread_one": "{{count}} ungelesene Nachricht",
+    "unread_other": "{{count}} ungelesene Nachrichten",
+    "unread": "{{count}} ungelesene Nachrichten",
+    "stageTitle": "Lebenszyklusphase: {{stage}}",
+    "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Konversation",
@@ -229,7 +252,11 @@
       "dispatching": "Wird gesendet",
       "sent": "Gesendet",
       "delivery_unknown": "Zustellung unbestätigt",
-      "failed": "Senden fehlgeschlagen"
+      "failed": "Senden fehlgeschlagen",
+      "sentAt": "Gesendet {{time}}",
+      "sentNoReceipt": "Gesendet {{time}} · E-Mail bestätigt keine Zustellung",
+      "deliveredAt": "Zugestellt {{time}}",
+      "readAt": "Gesehen {{time}}"
     },
     "resolve": "Lösen",
     "assignToMe": "Mir zuweisen",
@@ -237,6 +264,7 @@
     "replyFirst": "Antworten Sie zuerst dem Kunden oder markieren Sie seine Nachricht als „keine Antwort nötig“.",
     "stateMenu": "Status ändern",
     "waitingFor": "wartet seit {{wait}}",
+    "lastActive": "Zuletzt aktiv {{time}}",
     "more": "Weitere Aktionen",
     "copyLink": "Link kopieren",
     "linkCopied": "Link kopiert",
@@ -248,7 +276,10 @@
     "needsReconnecting": "Facebook akzeptiert den Zugriff von Nessie auf diesen Kanal nicht mehr, daher wurde die Antwort nicht gesendet. Verbinden Sie den Kanal neu, um zu antworten.",
     "recipientUnavailable": "Diese Person kann derzeit keine Nachrichten von diesem Konto empfangen. Möglicherweise hat sie es blockiert oder ihr Konto gelöscht.",
     "replyUnavailable": "Nessie kann von diesem Kanal gerade keine Antworten senden. Ihr Entwurf bleibt erhalten.",
-    "openChannel": "Kanal öffnen"
+    "openChannel": "Kanal öffnen",
+    "filesUnavailable": "Eine Datei kann nicht mehr gesendet werden. Entfernen Sie sie und hängen Sie sie erneut an.",
+    "filesTooLarge": "Diese Dateien sind zusammen zu groß. Senden Sie weniger oder kleinere Dateien.",
+    "filesUnsupported": "Dieser Kanal sendet nur Text. Entfernen Sie die Dateien, um die Antwort zu senden."
   },
   "messages": {
     "inbound": "Kunde",
@@ -294,7 +325,9 @@
     "accountUnknown": "Ein Konto",
     "search": "Suche: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Ein Kontakt"
+    "contactUnknown": "Ein Kontakt",
+    "stage": "Phase: {{name}}",
+    "stageUnknown": "Eine Phase"
   },
   "dashboard": {
     "title": "Übersicht",
@@ -343,6 +376,8 @@
         "away": "Abwesend",
         "offline": "Offline"
       },
+      "since": "Seit {{time}}",
+      "stateSince": "{{state}} seit {{time}}",
       "open_one": "{{count}} offene Konversation",
       "open_other": "{{count}} offene Konversationen",
       "none": "Keine offenen Konversationen",
@@ -407,7 +442,8 @@
     "send": "Senden",
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Dateien anhängen"
   },
   "connect": {
     "title": "Facebook und Instagram verbinden",
@@ -517,7 +553,14 @@
     "story_reply": "Story-Antwort",
     "reel": "Reel",
     "unsupported": "Anhang",
-    "openToView": "Zum Ansehen {{provider}} öffnen"
+    "openToView": "Zum Ansehen {{provider}} öffnen",
+    "openNamed": "{{name}} öffnen",
+    "playNamed": "{{name}} abspielen",
+    "downloadNamed": "{{name}} herunterladen",
+    "download": "Herunterladen",
+    "fetching": "Datei wird geholt…",
+    "failed": "Die Datei konnte nicht geholt werden",
+    "retry": "Erneut versuchen"
   },
   "window": {
     "byToday": "Antworten bis {{time}}",
@@ -546,7 +589,8 @@
         "body": "Kontakte, Unternehmen und die Phase, in der jeder steht, gespeichert in Nessie oder in Ihrem HubSpot."
       },
       "trial": "Kunden einen Monat kostenlos testen",
-      "later": "Jetzt nicht"
+      "back": "Zurück",
+      "trialNote": "Der erste Monat ist kostenlos. Es wird nichts berechnet, bis Sie einen Plan wählen."
     },
     "guide": {
       "lead": "Drei Schritte, und Kunden ist einsatzbereit.",

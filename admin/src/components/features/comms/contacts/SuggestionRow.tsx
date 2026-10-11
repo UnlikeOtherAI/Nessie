@@ -43,7 +43,7 @@ const ContactSide = ({ contact }: { contact: CommsContactSummary }) => {
   const newest = contact.channels[0]
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} />
+      <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
       <div className="min-w-0">
         <Link
           className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"

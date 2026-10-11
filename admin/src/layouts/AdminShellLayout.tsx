@@ -28,6 +28,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
+import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -397,6 +398,10 @@ const AuthenticatedAdminShellLayout = () => {
                 </div>
 
                 {showWebTabBar && <MobileTabBar />}
+                {/* Clients is behind its introduction until the trial is started
+                    (ClientsIntroGate): one gate for every /comms route. Mail is a
+                    person's own connected mailbox and stays open to them. */}
+                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <ClientsIntroGate /> : null}
                 {(nativeIPadApp || nativePhoneApp) && <TeamSwitcher variant="native-bridge" />}
                 {(nativeIPadApp || nativePhoneApp) ? (
                   <UserMenuTrigger

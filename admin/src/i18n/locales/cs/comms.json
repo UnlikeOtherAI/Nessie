@@ -5,6 +5,8 @@
     "section": "Klienti",
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
+    "connectMailbox": "Připojit schránku",
+    "mailboxesAll": "Všechny",
     "settings": "Nastavení",
     "crmSettings": "Záznamy zákazníků",
     "dashboard": "Přehled",
@@ -27,7 +29,7 @@
     "enroll": "Přidat schránku",
     "enrollError": "Schránku se nepodařilo přidat.",
     "select": "Vyberte kanál",
-    "access": "Lidé s přístupem",
+    "access": "Kdo může odpovídat",
     "grantsError": "Přístupy se nepodařilo načíst.",
     "grantsLoading": "Načítání přístupů…",
     "roles": {
@@ -35,12 +37,12 @@
       "manager": "Správce"
     },
     "remove": "Odebrat",
-    "addPerson": "Vyberte osobu",
+    "addPerson": "Přidat osobu",
     "grantRole": "Role",
     "addAccess": "Přidat přístup",
     "morePeople": "Další lidé",
-    "monitor": "Dohled nad doručenými",
-    "chooseMonitor": "Vyberte dohlížející osobu",
+    "monitor": "Příchozí poštu čte jako",
+    "chooseMonitor": "Vyberte osobu",
     "changeError": "Změnu se nepodařilo uložit.",
     "activateTitle": "Začít odesílat z Nessie",
     "activateHelp": "Potvrďte, kdy předchozí odesílatel skončil, a zaznamenejte předání. Nessie před aktivací ověří připravenost účtu.",
@@ -80,15 +82,25 @@
       "action": "Přidat kanál",
       "title": "Přidat kanál",
       "meta": "Facebook a Instagram",
-      "metaDescription": "Zprávy odeslané na vaši facebookovou stránku a instagramový účet",
+      "metaDescription": "Zprávy na vaši facebookovou stránku a instagramový účet.",
       "metaNotConfigured": "Facebook a Instagram zatím na tomto serveru Nessie nejsou nastavené.",
       "metaOpening": "Otevírá se Facebook…",
       "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
-      "mailbox": "Sdílená schránka",
-      "mailboxDescription": "E-maily ze schránky, kterou sdílí váš tým",
-      "mailboxUnavailable": "Nejprve připojte sdílenou schránku ve firemních propojeních",
+      "mailbox": "E-mail",
+      "mailboxDescription": "E-maily do schránky, kterou váš tým sdílí.",
+      "mailboxUnavailable": "Nejdřív připojte sdílenou schránku ve Firemních připojeních.",
       "mailboxLabel": "Schránka",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Kam vám zákazníci píší? Každý kanál přináší své zprávy do Schránky.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Zprávy na vaše číslo WhatsApp Business.",
+      "whatsappUnavailable": "Zatím není k dispozici.",
+      "connect": "Připojit",
+      "mailboxChoose": "Vybrat schránku",
+      "mailboxConnect": "Firemní připojení",
+      "sms": "SMS",
+      "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
+      "smsAction": "Telefonní čísla"
     },
     "channelState": {
       "connected": "Připojeno",
@@ -142,7 +154,12 @@
       "body": "Nessie přestane pro {{label}} přijímat a odesílat zprávy. Konverzace, které už jsou v Doručených, zůstanou.",
       "error": "Kanál se nepodařilo odpojit. Zkuste to znovu."
     },
-    "emptyHelp": "Kanál je adresa, na kterou zákazníci píší. Přidejte jeden a jeho zprávy přijdou do Schránky Klientů."
+    "emptyHelp": "Kanál je adresa, na kterou zákazníci píší. Přidejte jeden a jeho zprávy přijdou do Schránky Klientů.",
+    "priorSenderStoppedHelp": "Kdy přestal z této schránky odpovídat váš dřívější helpdesk nebo poštovní program, aby nikdo nedostal dvě odpovědi.",
+    "handoverReferenceHelp": "Poznámka pro záznam: kdo přechod schválil, nebo číslo tiketu. Nejméně 8 znaků.",
+    "monitorHelp": "Nessie čte sdílenou schránku s přístupem této osoby. Vyberte někoho, kdo v týmu zůstává.",
+    "accessHelp": "Odpovídající čtou a odpovídají. Správci navíc mění, kdo má přístup a jak je kanál nastavený.",
+    "choosePerson": "Vyberte osobu"
   },
   "sync": {
     "action": "Synchronizovat",
@@ -192,7 +209,14 @@
     "noChannels": "Zatím není připojený žádný kanál. Jakmile bude, zprávy od zákazníků přijdou sem.",
     "noChannelsAction": "Přidat kanál",
     "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
-    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady."
+    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady.",
+    "unread_one": "{{count}} nepřečtená zpráva",
+    "unread_few": "{{count}} nepřečtené zprávy",
+    "unread_other": "{{count}} nepřečtených zpráv",
+    "unread": "{{count}} nepřečtených zpráv",
+    "stageTitle": "Fáze životního cyklu: {{stage}}",
+    "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Konverzace",
@@ -229,7 +253,11 @@
       "dispatching": "Odesílá se",
       "sent": "Odesláno",
       "delivery_unknown": "Doručení nepotvrzeno",
-      "failed": "Odeslání selhalo"
+      "failed": "Odeslání selhalo",
+      "sentAt": "Odesláno {{time}}",
+      "sentNoReceipt": "Odesláno {{time}} · e-mail doručení nepotvrzuje",
+      "deliveredAt": "Doručeno {{time}}",
+      "readAt": "Zobrazeno {{time}}"
     },
     "resolve": "Vyřešit",
     "assignToMe": "Přiřadit mně",
@@ -237,6 +265,7 @@
     "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
     "stateMenu": "Změnit stav",
     "waitingFor": "čeká {{wait}}",
+    "lastActive": "Naposledy aktivní {{time}}",
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
@@ -248,7 +277,10 @@
     "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto kanálu, takže odpověď nebyla odeslána. Aby bylo možné odpovídat, kanál znovu připojte.",
     "recipientUnavailable": "Tento člověk teď nemůže z tohoto účtu přijímat zprávy. Možná účet zablokoval nebo zrušil svůj vlastní.",
     "replyUnavailable": "Z tohoto kanálu teď Nessie nemůže odesílat odpovědi. Koncept zůstává uložený.",
-    "openChannel": "Otevřít kanál"
+    "openChannel": "Otevřít kanál",
+    "filesUnavailable": "Jeden ze souborů už nelze odeslat. Odeberte ho a přiložte znovu.",
+    "filesTooLarge": "Soubory jsou dohromady příliš velké. Pošlete jich méně nebo menší.",
+    "filesUnsupported": "Tento kanál posílá jen text. Odeberte soubory a odpověď odešlete."
   },
   "messages": {
     "inbound": "Zákazník",
@@ -298,7 +330,9 @@
     "accountUnknown": "Jeden účet",
     "search": "Hledání: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Jeden kontakt"
+    "contactUnknown": "Jeden kontakt",
+    "stage": "Fáze: {{name}}",
+    "stageUnknown": "Jedna fáze"
   },
   "dashboard": {
     "title": "Přehled",
@@ -347,6 +381,8 @@
         "away": "Pryč",
         "offline": "Offline"
       },
+      "since": "Od {{time}}",
+      "stateSince": "{{state}} od {{time}}",
       "open_one": "{{count}} otevřená konverzace",
       "open_few": "{{count}} otevřené konverzace",
       "open_other": "{{count}} otevřených konverzací",
@@ -413,7 +449,8 @@
     "send": "Odeslat",
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Přiložit soubory"
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",
@@ -524,7 +561,14 @@
     "story_reply": "Odpověď na příběh",
     "reel": "Reel",
     "unsupported": "Příloha",
-    "openToView": "Zobrazíte je v aplikaci {{provider}}"
+    "openToView": "Zobrazíte je v aplikaci {{provider}}",
+    "openNamed": "Otevřít {{name}}",
+    "playNamed": "Přehrát {{name}}",
+    "downloadNamed": "Stáhnout {{name}}",
+    "download": "Stáhnout",
+    "fetching": "Načítáme soubor…",
+    "failed": "Soubor se nepodařilo načíst",
+    "retry": "Zkusit znovu"
   },
   "window": {
     "byToday": "Lhůta pro odpověď: dnes {{time}}",
@@ -554,7 +598,8 @@
         "body": "Kontakty, firmy a to, kde v obchodním cyklu každý je, uložené v Nessie nebo ve vašem HubSpotu."
       },
       "trial": "Vyzkoušet Klienty měsíc zdarma",
-      "later": "Teď ne"
+      "back": "Zpět",
+      "trialNote": "První měsíc je zdarma. Nic se neúčtuje, dokud si nevyberete plán."
     },
     "guide": {
       "lead": "Tři kroky a Klienti fungují.",

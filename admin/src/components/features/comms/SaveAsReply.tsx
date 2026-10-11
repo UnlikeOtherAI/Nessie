@@ -49,12 +49,14 @@ export const SaveAsReply = ({ teamId, body, disabled }: SaveAsReplyProps) => {
         <p className="text-sm text-[var(--tx2)]">{t('save.review')}</p>
         <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => writableSpaces.length ? <>
-            <FormField label={t('space')} required>
-              <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
-                value={selectedSpace?.id ?? ''}>
-                {writableSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-              </select>
-            </FormField>
+            {writableSpaces.length > 1 ? (
+              <FormField label={t('space')} required>
+                <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
+                  value={selectedSpace?.id ?? ''}>
+                  {writableSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
+                </select>
+              </FormField>
+            ) : null}
             <FormField label={t('save.name')} required>
               <Input maxLength={240} onChange={(event) => setTitle(event.target.value)} value={title} />
             </FormField>

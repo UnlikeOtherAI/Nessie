@@ -13,7 +13,7 @@ import {
   useCommsEndpoints,
   useSyncCommsEndpoint,
 } from '../../../facades/comms/hooks'
-import { useCommsOverviewTeam } from '../../../facades/comms/overview'
+import { useCommsOverviewLifecycle, useCommsOverviewTeam } from '../../../facades/comms/overview'
 import { useCommsTeams } from '../../../facades/comms/teams'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { useNow } from '../../../hooks/useNow'
@@ -32,7 +32,7 @@ import { CommsQueueRow } from './CommsQueueRow'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
- * the URL — view, state, account, team, assignee, contact and search — so a count
+ * the URL — view, state, account, team, assignee, contact, stage and search — so a count
  * anywhere in Clients opens exactly the rows it counted, with every narrowing
  * on screen; its order is this browser's remembered preference. `resize` is
  * present when the page measured that a reader fits beside the queue: the
@@ -53,6 +53,12 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const endpoints = useCommsEndpoints()
   const { teams } = useCommsTeams()
   const roster = useCommsOverviewTeam(criteria.team ?? '', Boolean(criteria.assignee))
+  // A stage chip names its stage as the team's CRM lists it: off a row it
+  // narrowed the queue to, else off the stage list the menu reads too.
+  const stageList = useCommsOverviewLifecycle(criteria.team ?? '', Boolean(criteria.stage))
+  const stageLabel = rows.find((row) => row.lifecycle?.key === criteria.stage)?.lifecycle?.label
+    ?? (stageList.data?.state === 'ready'
+      ? stageList.data.stages.find((stage) => stage.key === criteria.stage)?.label : undefined)
   const sync = useSyncCommsEndpoint()
   const now = useNow(60_000)
   const selectedEndpoint = endpoints.data?.endpoints.find((item) => item.id === criteria.endpoint)
@@ -80,7 +86,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
   const [addingChannel, setAddingChannel] = useState(false)
   const noChannels = endpoints.isSuccess && endpoints.data.endpoints.length === 0
   const narrowed = Boolean(
-    criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.search
+    criteria.endpoint || criteria.team || criteria.assignee || criteria.contact || criteria.stage || criteria.search
     || (criteria.state && criteria.state !== 'open') || view !== 'all',
   )
   const empty = noChannels ? (
@@ -121,6 +127,7 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
           contactLabel: rows.find((row) => row.contactId === criteria.contact)?.customerLabel,
           endpoints: endpoints.data?.endpoints ?? [],
           members: roster.data?.members ?? [],
+          stageLabel,
           teams,
         }}
       />
@@ -140,7 +147,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       {sync.isError ? <p role="alert" className="px-3 py-1 text-xs text-[color:var(--danger-text)]">{t('sync.error')}</p> : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         <QueryState
-          errorLabel={t('queue.error')}
+          // A stage is read from the CRM, so a failure under one is the CRM's.
+          errorLabel={criteria.stage ? t('queue.stageError') : t('queue.error')}
           loadingLabel={t('queue.loading')}
           query={conversations}
         >

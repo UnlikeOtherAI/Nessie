@@ -1,4 +1,4 @@
-import { faFacebook, faInstagram, faWhatsapp } from '@fortawesome/free-brands-svg-icons'
+import { faFacebookMessenger, faInstagram, faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import type { CommsEndpoint } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
@@ -6,14 +6,23 @@ import { useTranslation } from 'react-i18next'
 import { providerName } from './provider-names'
 import { Icon } from '../../primitives/icons'
 
-const BRAND_MARKS = { facebook: faFacebook, instagram: faInstagram, whatsapp: faWhatsapp } as const
+/**
+ * The networks' own marks in their own colours — the way every inbox a
+ * person has used before draws them, so a row is recognised before it is
+ * read. A Facebook Page's messages are Messenger's, and take its mark.
+ */
+const BRAND_MARKS = {
+  facebook: { color: '#0084ff', icon: faFacebookMessenger },
+  instagram: { color: '#e1306c', icon: faInstagram },
+  whatsapp: { color: '#25d366', icon: faWhatsapp },
+} as const
 
 /**
  * Which network a Clients account or conversation arrived through — the only
  * place a provider becomes a picture. The brand marks are the networks' own
  * (identity, not navigation); email is the outline envelope of the menu glyph
- * family. It is decorative beside a printed name; `labelled` names the
- * network for assistive tech where nothing beside it does.
+ * family and SMS the phone. It is decorative beside a printed name; `labelled`
+ * names the network for assistive tech where nothing beside it does.
  */
 export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
   labelled?: boolean
@@ -39,10 +48,10 @@ export const CommsProviderMark = ({ labelled = false, provider, size = 14 }: {
   ) : provider === 'sms' ? <Icon name="phone" size="sm" /> : (
     <FontAwesomeIcon
       aria-hidden="true"
-      className="shrink-0 text-[color:var(--tx3)]"
+      className="shrink-0"
       data-provider={provider}
-      icon={BRAND_MARKS[provider]}
-      style={box}
+      icon={BRAND_MARKS[provider].icon}
+      style={{ ...box, color: BRAND_MARKS[provider].color }}
     />
   )
   if (!labelled) return mark

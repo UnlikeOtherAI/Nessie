@@ -27,7 +27,10 @@ const channelStates = async (h) => {
   await region(page, 'Incoming messages').getByText('Receiving messages').waitFor()
   await region(page, 'Incoming messages').getByText(/Last checked/).waitFor()
   await region(page, 'Replies').getByText("Meta allows a reply for 24 hours after a customer's last message.").waitFor()
-  await region(page, 'People with access').getByText('Alex Example · Manager').waitFor()
+  // The person granted, not the same name offered in "Add a person".
+  await region(page, 'Who can answer').getByRole('listitem').getByText('Alex Example').waitFor()
+  assert(await region(page, 'Who can answer').getByRole('listitem').locator('[data-presence]').count() === 1,
+    'the person who can answer wears no presence mark')
   await region(page, 'Agents').getByText('No agents answer this channel yet.').waitFor()
   await page.getByRole('button', { name: 'Disconnect channel' }).waitFor()
   await h.shot('channel-facebook', 'healthy')

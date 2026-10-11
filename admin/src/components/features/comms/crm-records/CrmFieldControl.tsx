@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import {
   clientJsonForm,
@@ -11,41 +11,63 @@ import { crmRecordPath, type CrmScope } from '../../../../facades/comms-crm/reco
 import { CrmReadOnlyValue } from './CrmReadOnlyValue'
 import { CrmCompositeInputs } from './CrmCompositeInputs'
 import { CrmJsonInputs } from './CrmJsonInputs'
+import { CrmMultiValueInput } from './CrmMultiValueInput'
 import { CrmOpeningHoursInput } from './CrmOpeningHoursInput'
 import { CrmReferenceInput } from './CrmReferenceInput'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../../shared/FormField'
+import { renderFieldError } from '../../../shared/FormFieldError'
 import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { FIELD_HELP_KEYS, FIELD_PLACEHOLDERS, TEXT_LIKE_TYPES, usesTemplateLabel } from './record-form-layout'
 
 const StructuredField = ({
   label,
   required,
   help,
+  error,
   children,
 }: {
   label: string
   required?: boolean
   help?: ReactNode
+  error?: string
   children: ReactNode
-}) => (
-  <fieldset className="grid min-w-0 gap-2">
-    <legend className="mb-2">
-      <SectionLabel as="span" size="sm">
-        {label}
-        {required ? ' *' : ''}
-      </SectionLabel>
-    </legend>
-    {children}
-    {help ? <p className="text-xs text-[color:var(--tx3)]">{help}</p> : null}
-  </fieldset>
-)
+}) => {
+  const id = useId()
+  return (
+    <fieldset className="grid min-w-0 gap-2">
+      <legend className="mb-2">
+        <SectionLabel as="span" size="sm">
+          {label}
+          {required ? ' *' : ''}
+        </SectionLabel>
+      </legend>
+      {children}
+      {help ? <p className="text-xs text-[color:var(--tx3)]">{help}</p> : null}
+      {renderFieldError(id, error)}
+    </fieldset>
+  )
+}
 
 const displayValue = (value: unknown) => (value == null ? '' : typeof value === 'object' ? '' : String(value))
+
+/** The text control an input of this field type is. */
+const inputType = (type: CrmField['type']): string =>
+  ['number', 'email', 'date', 'url'].includes(type) ? type
+    : type === 'datetime' ? 'datetime-local' : type === 'phone' ? 'tel' : 'text'
+
+/**
+ * One CRM field as the control a person expects for its type, under the
+ * label the CRM gives it — or a plainer one where the CRM still carries the
+ * template's own ("Domains" reads "Website domains"). Known fields get a
+ * line of help and a placeholder; a submit's refusal lands under the field.
+ */
 export const CrmFieldControl = ({
   field,
   value,
   onChange,
   disabled = false,
+  error,
   redacted = false,
   scope,
   pickerId = field.key,
@@ -56,6 +78,7 @@ export const CrmFieldControl = ({
   value: unknown
   onChange: (value: unknown) => void
   disabled?: boolean
+  error?: string
   redacted?: boolean
   scope?: CrmScope
   pickerId?: string
@@ -66,13 +89,12 @@ export const CrmFieldControl = ({
   const readOnly = field.readOnly || redacted
   const json = field.type === 'json' ? clientJsonForm(field.config?.schema) : null
   const text = displayValue(value)
-  const type = ['number', 'email', 'date', 'datetime', 'url'].includes(field.type)
-    ? field.type === 'datetime'
-      ? 'datetime-local'
-      : field.type
-    : field.type === 'phone'
-      ? 'tel'
-      : 'text'
+  const label = usesTemplateLabel(field) ? t(`fieldNames.${field.key}`, { defaultValue: field.label }) : field.label
+  const help = readOnly
+    ? (redacted ? undefined : t('fields.readOnly'))
+    : field.description || (FIELD_HELP_KEYS.has(field.key) ? t(`fieldHelp.${field.key}`) : undefined)
+  const placeholder = FIELD_PLACEHOLDERS[field.key]
+  const required = field.required && !field.hasDefault
   const localTime = field.type === 'datetime' && text ? new Date(text) : null
   const localDateText =
     localTime && Number.isFinite(localTime.getTime())
@@ -84,11 +106,24 @@ export const CrmFieldControl = ({
       : field.type === 'date'
         ? text.slice(0, 10)
         : text
+  if (field.multiple && TEXT_LIKE_TYPES.has(field.type) && !readOnly) {
+    return (
+      <StructuredField error={error} help={help} label={label} required={required}>
+        <CrmMultiValueInput
+          disabled={disabled}
+          label={label}
+          onChange={onChange}
+          placeholder={placeholder}
+          type={inputType(field.type) as 'text' | 'email' | 'tel' | 'url' | 'number'}
+          value={value}
+        />
+      </StructuredField>
+    )
+  }
   if (field.multiple && field.type !== 'select' && !readOnly) {
     const values = Array.isArray(value) ? value : []
     return (
-      <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-semibold text-[color:var(--tx)]">{field.label}</legend>
+      <StructuredField error={error} help={help} label={label} required={required}>
         {values.map((item, index) => (
           <div className="flex items-end gap-2" key={index}>
             <div className="min-w-0 flex-1">
@@ -98,7 +133,7 @@ export const CrmFieldControl = ({
                 pickerId={`${pickerId}:${index}`}
                 openPicker={openPicker}
                 onOpenPicker={onOpenPicker}
-                field={{ ...field, multiple: false, required: false, label: `${field.label} ${index + 1}` }}
+                field={{ ...field, multiple: false, required: false, label: `${label} ${index + 1}` }}
                 onChange={(next) =>
                   onChange(values.map((entry, position) => (position === index ? next : entry)))
                 }
@@ -124,149 +159,146 @@ export const CrmFieldControl = ({
               ...values,
               field.type === 'boolean'
                 ? false
-                : field.type === 'number'
-                  ? 0
-                  : ['personal_name', 'location', 'currency', 'json'].includes(field.type)
-                    ? {}
-                    : null,
+                : ['personal_name', 'location', 'currency', 'json'].includes(field.type)
+                  ? {}
+                  : null,
             ])
           }
           type="button"
         >
-          {t('fields.addValue')}
+          {t('fields.addAnother')}
         </button>
-      </fieldset>
+      </StructuredField>
     )
   }
-  const Container =
+  const structured =
     ['personal_name', 'location', 'currency', 'hours', 'json', 'reference'].includes(field.type) || readOnly
-      ? StructuredField
-      : FormField
-  return (
-    <Container
-      help={readOnly ? (redacted ? undefined : t('fields.readOnly')) : field.description || undefined}
-      label={field.label}
-      required={field.required && !field.hasDefault}
+  const control = readOnly ? (
+    redacted ? (
+      <p className="py-2 text-sm text-[color:var(--tx2)]">{t('fields.restricted')}</p>
+    ) : field.type === 'reference' && scope ? (
+      <div className="grid gap-2">
+        {(Array.isArray(value) ? value : [value]).map((item, index) => {
+          const reference = ClientRecordReferenceSchema.safeParse(item)
+          return reference.success ? (
+            <Link
+              className="text-sm text-[color:var(--lnk)] underline"
+              key={index}
+              to={crmRecordPath(
+                { ...scope, kind: 'objects', objectId: reference.data.objectId },
+                reference.data.recordId,
+              )}
+            >
+              {reference.data.displayName ?? t('profiles.linkedRecord')}
+            </Link>
+          ) : (
+            <CrmReadOnlyValue key={index} value={item} />
+          )
+        })}
+      </div>
+    ) : (
+      <CrmReadOnlyValue value={value} />
+    )
+  ) : ['personal_name', 'location', 'currency'].includes(field.type) ? (
+    <CrmCompositeInputs
+      disabled={disabled}
+      onChange={onChange}
+      type={field.type as 'personal_name' | 'location' | 'currency'}
+      value={value}
+    />
+  ) : field.type === 'hours' ? (
+    <CrmOpeningHoursInput
+      disabled={disabled}
+      onChange={onChange}
+      value={value as ClientOpeningHours | null}
+    />
+  ) : field.type === 'json' && json ? (
+    <CrmJsonInputs disabled={disabled} node={json} value={value} onChange={onChange} />
+  ) : field.type === 'reference' && scope && onOpenPicker ? (
+    <CrmReferenceInput
+      disabled={disabled}
+      onChange={onChange}
+      onOpen={onOpenPicker}
+      open={openPicker === pickerId}
+      pickerId={pickerId}
+      scope={scope}
+      targets={field.targetObjectIds ?? []}
+      value={value}
+    />
+  ) : field.type === 'boolean' ? (
+    <Select
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.value === '' ? null : event.target.value === 'true')}
+      value={value === null || value === undefined ? '' : String(value)}
     >
-      {readOnly ? (
-        redacted ? (
-          <p className="py-2 text-sm text-[color:var(--tx2)]">{t('fields.restricted')}</p>
-        ) : field.type === 'reference' && scope ? (
-          <div className="grid gap-2">
-            {(Array.isArray(value) ? value : [value]).map((item, index) => {
-              const reference = ClientRecordReferenceSchema.safeParse(item)
-              return reference.success ? (
-                <Link
-                  className="text-sm text-[color:var(--lnk)] underline"
-                  key={index}
-                  to={crmRecordPath(
-                    { ...scope, kind: 'objects', objectId: reference.data.objectId },
-                    reference.data.recordId,
-                  )}
-                >
-                  {reference.data.displayName ?? t('profiles.linkedRecord')}
-                </Link>
-              ) : (
-                <CrmReadOnlyValue key={index} value={item} />
-              )
-            })}
-          </div>
-        ) : (
-          <CrmReadOnlyValue value={value} />
+      <option value="">{t('fields.emptyValue')}</option>
+      <option value="true">{t('fields.yes')}</option>
+      <option value="false">{t('fields.no')}</option>
+    </Select>
+  ) : field.type === 'select' ? (
+    <Select
+      disabled={disabled}
+      multiple={field.multiple}
+      onChange={(event) =>
+        onChange(
+          field.multiple
+            ? Array.from(event.target.selectedOptions).map((option) => option.value)
+            : event.target.value || null,
         )
-      ) : ['personal_name', 'location', 'currency'].includes(field.type) ? (
-        <CrmCompositeInputs
-          disabled={disabled}
-          onChange={onChange}
-          type={field.type as 'personal_name' | 'location' | 'currency'}
-          value={value}
-        />
-      ) : field.type === 'hours' ? (
-        <CrmOpeningHoursInput
-          disabled={disabled}
-          onChange={onChange}
-          value={value as ClientOpeningHours | null}
-        />
-      ) : field.type === 'json' && json ? (
-        <CrmJsonInputs disabled={disabled} node={json} value={value} onChange={onChange} />
-      ) : field.type === 'reference' && scope && onOpenPicker ? (
-        <CrmReferenceInput
-          disabled={disabled}
-          onChange={onChange}
-          onOpen={onOpenPicker}
-          open={openPicker === pickerId}
-          pickerId={pickerId}
-          scope={scope}
-          targets={field.targetObjectIds ?? []}
-          value={value}
-        />
-      ) : field.type === 'boolean' ? (
-        <Select
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value === '' ? null : event.target.value === 'true')}
-          value={value === null || value === undefined ? '' : String(value)}
-        >
-          <option value="">{t('fields.emptyValue')}</option>
-          <option value="true">{t('fields.yes')}</option>
-          <option value="false">{t('fields.no')}</option>
-        </Select>
-      ) : field.type === 'select' ? (
-        <Select
-          disabled={disabled}
-          multiple={field.multiple}
-          onChange={(event) =>
-            onChange(
-              field.multiple
-                ? Array.from(event.target.selectedOptions).map((option) => option.value)
-                : event.target.value || null,
-            )
-          }
-          value={field.multiple ? (Array.isArray(value) ? (value as string[]) : []) : text}
-        >
-          {!field.multiple && text && !field.options.some((option) => option.value === text) ? (
-            <option value={text}>{t('fields.unavailableChoice')}</option>
-          ) : null}
-          {!field.multiple ? <option value="">{t('fields.emptyValue')}</option> : null}
-          {field.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </Select>
-      ) : field.multiple || field.type === 'textarea' ? (
-        <Textarea
-          disabled={disabled}
-          onChange={(event) =>
-            onChange(
-              field.multiple ? event.target.value.split('\n').filter(Boolean) : event.target.value || null,
-            )
-          }
-          rows={3}
-          value={text}
-        />
-      ) : (
-        <Input
-          disabled={disabled}
-          onChange={(event) =>
-            onChange(
-              event.target.value === ''
-                ? null
-                : field.type === 'number'
-                  ? Number(event.target.value)
-                  : field.type === 'datetime'
-                    ? Number.isFinite(new Date(event.target.value).getTime())
-                      ? new Date(event.target.value).toISOString()
-                      : event.target.value
-                    : event.target.value,
-            )
-          }
-          required={field.required && !field.hasDefault}
-          step={field.type === 'number' ? 'any' : undefined}
-          inputMode={field.type === 'decimal' ? 'decimal' : undefined}
-          type={type}
-          value={dateValue}
-        />
-      )}
-    </Container>
+      }
+      value={field.multiple ? (Array.isArray(value) ? (value as string[]) : []) : text}
+    >
+      {!field.multiple && text && !field.options.some((option) => option.value === text) ? (
+        <option value={text}>{t('fields.unavailableChoice')}</option>
+      ) : null}
+      {!field.multiple ? <option value="">{t('fields.emptyValue')}</option> : null}
+      {field.options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </Select>
+  ) : field.multiple || field.type === 'textarea' ? (
+    <Textarea
+      disabled={disabled}
+      onChange={(event) =>
+        onChange(
+          field.multiple ? event.target.value.split('\n').filter(Boolean) : event.target.value || null,
+        )
+      }
+      placeholder={placeholder}
+      rows={3}
+      value={text}
+    />
+  ) : (
+    <Input
+      disabled={disabled}
+      onChange={(event) =>
+        onChange(
+          event.target.value === ''
+            ? null
+            : field.type === 'number'
+              ? Number(event.target.value)
+              : field.type === 'datetime'
+                ? Number.isFinite(new Date(event.target.value).getTime())
+                  ? new Date(event.target.value).toISOString()
+                  : event.target.value
+                : event.target.value,
+        )
+      }
+      placeholder={placeholder}
+      step={field.type === 'number' ? 'any' : undefined}
+      type={inputType(field.type)}
+      value={dateValue}
+    />
+  )
+  return structured ? (
+    <StructuredField error={error} help={help} label={label} required={required}>
+      {control}
+    </StructuredField>
+  ) : (
+    <FormField error={error} help={help} label={label} required={required}>
+      {control}
+    </FormField>
   )
 }

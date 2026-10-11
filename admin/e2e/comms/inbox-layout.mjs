@@ -24,6 +24,71 @@ const openInbox = async (page, adminUrl, query = '') => {
 }
 
 const caseyRow = (page, fixture) => page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first()
+const MORGAN = '99999999-9999-4999-8999-999999999991'
+
+/** What a queue row shows of its unread count, stage, subject and direction (inbox.md §2). */
+const rowFacts = (page, id) => page.locator(`a.comms-queue-row[href^="/comms/conversations/${id}"]`).first()
+  .evaluate((row) => ({
+    unread: row.dataset.unread === 'true',
+    badge: row.querySelector('.comms-unread-badge [aria-hidden="true"]')?.textContent ?? null,
+    stage: row.querySelector('.comms-stage-pill')?.textContent ?? null,
+    tone: row.querySelector('.comms-stage-pill')?.getAttribute('data-stage-tone') ?? null,
+    topic: row.querySelector('.comms-topic-pill')?.textContent ?? null,
+    arrow: Boolean(row.querySelector('.comms-queue-row-preview svg')),
+    nameWeight: getComputedStyle(row.querySelector('.comms-queue-row-name')).fontWeight,
+  }))
+
+/**
+ * The row as Respond.io's: Casey's two unread customer messages as a badge
+ * with the row bold, her stage, her email's subject and the arrow of a
+ * customer's message; Morgan's WhatsApp row read, a lead, with no subject pill
+ * and no arrow on the team's own reply. Then a stage from the menu narrows the
+ * list with its chip, and opening Casey's conversation clears her badge.
+ */
+const assertRows = async ({ adminUrl, browser, createCommsFixtures, createPage, shots }) => {
+  const fixture = createCommsFixtures()
+  const { context, page } = await createPage(browser, fixture, 1440, 900)
+  const errors = []
+  page.on('pageerror', (error) => errors.push(String(error)))
+  await openInbox(page, adminUrl)
+  const casey = await rowFacts(page, fixture.ids.conversation)
+  assert(casey.unread && casey.badge === '2' && Number(casey.nameWeight) >= 700,
+    `Casey's unread messages are not a badge on a bold row: ${JSON.stringify(casey)}`)
+  assert(casey.stage === 'Customer' && casey.tone === 'success' && casey.topic === 'Launch checklist' && casey.arrow,
+    `Casey's row does not show her stage, her subject and who wrote last: ${JSON.stringify(casey)}`)
+  const morgan = await rowFacts(page, MORGAN)
+  assert(!morgan.unread && morgan.badge === null && morgan.stage === 'Lead' && morgan.tone === 'info',
+    `Morgan's read row is not a read lead: ${JSON.stringify(morgan)}`)
+  assert(morgan.topic === null && !morgan.arrow,
+    `A chat repeats its topic or arrows the team's own reply: ${JSON.stringify(morgan)}`)
+  const badge = page.locator('.comms-unread-badge').first()
+  assert(await badge.getAttribute('title') === '2 unread messages', 'the badge does not say what it counts')
+
+  const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
+  const customers = menu.locator('a[href="/comms/inbox?view=all&stage=customer"]')
+  await customers.waitFor()
+  const queueText = (await customers.innerText()).replace(/\s+/gu, ' ').trim()
+  assert(queueText.startsWith('Customer') && queueText.includes('1 open conversation'),
+    `the Customer queue does not count its open conversation: ${queueText}`)
+  await customers.click()
+  await page.waitForURL((url) => url.searchParams.get('stage') === 'customer')
+  await page.getByRole('list', { name: 'Active filters' }).getByText('Stage: Customer').waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('a.comms-queue-row').length === 1)
+  assert(lastList(fixture).get('stage') === 'customer', `the stage did not reach the list: ${lastList(fixture)}`)
+  assert(await customers.getAttribute('aria-current') === 'page', 'the chosen stage is not the current queue')
+  await rest(page)
+  await page.screenshot({ path: join(shots, 'inbox-rows-stage-1440.png') })
+  await page.getByRole('button', { name: 'Remove filter: Stage: Customer' }).click()
+  await page.waitForURL((url) => !url.searchParams.has('stage'))
+
+  await caseyRow(page, fixture).click()
+  await page.getByRole('textbox', { name: 'Reply' }).waitFor()
+  await page.waitForFunction((id) => !document.querySelector(`a.comms-queue-row[href^="/comms/conversations/${id}"]`)
+    ?.querySelector('.comms-unread-badge'), fixture.ids.conversation)
+  assert(!(await rowFacts(page, fixture.ids.conversation)).unread, 'opening the conversation left it unread')
+  assert(errors.length === 0, `Inbox row browser errors: ${errors.join('\n')}`)
+  await context.close()
+}
 
 /** Settle hover and motion so a screenshot is the resting screen. */
 const rest = async (page) => {
@@ -140,6 +205,9 @@ const photograph = async ({ adminUrl, browser, createCommsFixtures, createPage, 
       }
       await openInbox(page, adminUrl)
       await shot('list')
+      const listOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth
+        || [...document.querySelectorAll('.comms-queue-row')].some((row) => row.scrollWidth > row.clientWidth))
+      assert(!listOverflow, `${tag} queue rows overflow`)
       await page.getByRole('button', { name: /^Show: / }).click()
       await page.getByRole('menuitemradio', { name: 'Waiting longest' }).waitFor()
       await page.waitForTimeout(250)
@@ -197,7 +265,9 @@ const narrowest = async ({ adminUrl, browser, createCommsFixtures, createPage, s
       rowOverflows: rows.some((row) => row.scrollWidth > row.clientWidth),
     }
   })
-  assert(layout.width === 260 && layout.headerHeight === 44 && !layout.headerOverflows && !layout.rowOverflows,
+  // The header is two rows (44 + 36) and its border; neither row may scroll sideways at the floor.
+  assert(layout.width === 260 && layout.headerHeight >= 80 && layout.headerHeight <= 82
+    && !layout.headerOverflows && !layout.rowOverflows,
     `the narrowest queue does not lay out: ${JSON.stringify(layout)}`)
   await rest(page)
   await page.screenshot({ path: join(shots, 'inbox-conversation-queue-min-1440-light.png') })
@@ -205,6 +275,7 @@ const narrowest = async ({ adminUrl, browser, createCommsFixtures, createPage, s
 }
 
 export const walkInboxLayout = async (input) => {
+  await assertRows(input)
   await assertBehaviour(input)
   await narrowest(input)
   await photograph(input)

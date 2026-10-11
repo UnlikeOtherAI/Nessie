@@ -71,6 +71,8 @@ export const CommsContactSummarySchema = z.object({
   label: z.string(),
   /** The generated avatar's seed: the contact id. */
   seed: z.string(),
+  /** The newest identity's network picture, as an authenticated thumbnail path; null for the face. */
+  pictureUrl: z.string().nullable().default(null),
   /** Distinct providers, newest first. */
   providers: z.array(CommsContactProviderSchema),
   /** Every identity, newest first, as the list and a suggestion side show it. */

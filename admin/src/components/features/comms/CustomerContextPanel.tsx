@@ -3,10 +3,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useContact, useManagesEndpoint } from '../../../facades/comms-contacts/hooks'
 import { useCommsConversation } from '../../../facades/comms/hooks'
+import { useNow } from '../../../hooks/useNow'
+import { formatRelativeTime } from '../../../i18n/formatters'
 import { QueryState } from '../../shared/QueryState'
 import { ContactDialogs } from './contacts/ContactDialogs'
 import { ContactNotices } from './contacts/ContactNotices'
 import { standingEndpoint } from './contacts/contact-presentation'
+import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 
 const PROVIDER_KEYS = { deepcrm: 'settings.deepCrm', hubspot: 'settings.hubSpot' } as const
@@ -25,6 +28,8 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const navigate = useNavigate()
   const [, setParams] = useSearchParams()
   const conversation = useCommsConversation(conversationId)
+  // Re-read each minute, so "Last active 5 min ago" ages while the panel stays open.
+  useNow(60_000)
   const summary = conversation.data?.conversation.contact ?? null
   const detail = useContact(summary?.id ?? null)
   const manages = useManagesEndpoint()
@@ -44,17 +49,32 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
   const canAct = contact?.canAct ?? false
   const blocking = contact ? standingEndpoint([contact], manages) : null
   const standing = canAct ? undefined : blocking ? t('contact.standing', { endpoint: blocking }) : t('contact.standingAny')
+  // When they last wrote is all a network tells us; a customer never gets a presence mark.
+  const lastActive = conversation.data ? customerLastActiveAt(conversation.data) : null
+  const lastActiveLine = lastActive ? (
+    <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="customer-last-active">
+      {tComms('reader.lastActive', { time: formatRelativeTime(lastActive, i18n.language) })}
+    </div>
+  ) : null
 
   return (
     <section aria-label={t('context.title')} className="grid gap-3">
       <h2 className="text-sm font-semibold text-[color:var(--tx)]">{t('context.title')}</h2>
       <QueryState errorLabel={t('context.unavailable')} loadingLabel={t('context.loading')} query={conversation}>
         {() => !summary ? (
-          <p className="text-sm text-[color:var(--tx2)]">{t('context.unknownSender')}</p>
+          <div className="grid gap-1">
+            <p className="text-sm text-[color:var(--tx2)]">{t('context.unknownSender')}</p>
+            {lastActiveLine}
+          </div>
         ) : (
           <div className="grid gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <CustomerIdentityTile name={summary.label} seed={summary.seed} size={36} />
+              <CustomerIdentityTile
+                name={summary.label}
+                pictureUrl={summary.pictureUrl}
+                seed={summary.seed}
+                size={36}
+              />
               <div className="min-w-0">
                 <Link
                   className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"
@@ -65,6 +85,7 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
                 {alsoOn ? (
                   <div className="truncate text-xs text-[color:var(--tx3)]">{t('context.alsoOn', { channels: alsoOn })}</div>
                 ) : null}
+                {lastActiveLine}
               </div>
             </div>
             <Link

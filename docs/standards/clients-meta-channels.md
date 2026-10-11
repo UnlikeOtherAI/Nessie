@@ -21,8 +21,12 @@ agent a manager added answers them too.
   Publishing, insights, lead forms and ads are not channels and are not built.
 - **One sign-in**, Facebook Login for Business, covers both products. Instagram
   Login — an Instagram account with no Page — is not built.
-- **Attachments are labels**, never bytes: "Photo", "Voice message". Nessie
-  sends text only.
+- **Files are kept and shown** (below, "Files"): a customer's photos,
+  videos, voice messages and files on every Clients channel are fetched and
+  stored, and a person sends files on email and a Facebook Page. Instagram
+  and SMS send words only — both take a file only by a public link, which
+  Nessie does not mint — and shared posts, story mentions and reels stay
+  labels, since there is no file to keep.
 - **No contact identity yet.** Meta intake does not create a
   `CommsContactIdentity`, so a Meta stream's `identityId` is null and its
   conversation has no contact. The Inbox names the customer by
@@ -32,6 +36,9 @@ agent a manager added answers them too.
   Contact records already type their provider with the one Clients vocabulary
   (`CommsEndpointProviderSchema`, `packages/schemas/src/comms-provider.ts`), so
   a Facebook identity needs no schema change when intake starts creating one.
+  The customer's profile picture lives beside their name on the stream for
+  the same reason (below); a contact wears the picture of its newest identity
+  whose stream has one, so Meta contacts show it the day intake creates them.
 
 ## Credentials
 
@@ -79,7 +86,44 @@ spending the session.
   Nessie sent — an identity check on Nessie's own payload, never a reading of
   anyone's meaning. An echo that matches nothing was sent outside Nessie: it is
   stored as such, advances the fence, and answers no customer message.
-- An unsent message loses its text and its reply obligation.
+- An unsent message loses its text and its reply obligation, and the files it
+  held are freed.
+- **One profile lookup names the customer and fetches their picture**, outside
+  the intake transaction: `GET /{PSID}?fields=name,profile_pic`, or
+  `GET /{IGSID}?fields=name,username,profile_pic` (`customerProfile`). It runs
+  while the name is missing, and weekly for a live customer's picture
+  (`COMMS_CUSTOMER_PICTURE_REFRESH_MS`, seven days), but never within a day of
+  the stream's last lookup (`customerProfileCheckedAt`), so a failure is not
+  retried on every message. A history import names customers from the
+  conversation list, which carries no picture; such a customer gets theirs
+  with their first live message.
+- **The picture check is claimed under the endpoint's lock.** The delivery
+  whose lookup started from the stream's current stamp owns it; one that raced
+  another delivery for the same customer finds the stamp moved and leaves it.
+  Only after the customer's transaction commits does the worker fetch
+  anything, so the message is stored and its agent woken first.
+- **The bytes are stored, never the address.** `profile_pic` is a signed CDN
+  address that expires. `settleCommsCustomerPicture` fetches it through
+  `safeFetch` (`customerPicture`: no token, HTTPS only, up to three
+  re-validated redirects, ten seconds, at most 2 MiB, and only JPEG, PNG or
+  WebP as the bytes themselves declare) and stores it through the FileService
+  — metadata stripped, a thumbnail made, counted against the endpoint's team.
+  `CommsStream.customerPictureAttachmentId` points at the file and
+  `customerPictureCheckedAt` says when it was stored or found absent. A
+  replaced or withdrawn picture is deleted through the FileService; a picture
+  that cannot be fetched or stored keeps the last one and is tried again with
+  the next lookup, a day later. Neither the address nor a fetch error is
+  stored or logged.
+- **Who may see it** is `canAccessAttachment`'s Clients picture arm: the
+  selected team that owns the stream's endpoint, the boundary of the
+  conversation and contact it is drawn beside. The wire carries it as
+  `pictureUrl`, the attachment's thumbnail path, on the conversation summary,
+  the Dashboard queue row and the contact summary.
+- Email and SMS customers have no network picture, and Meta shows none for
+  some people; they wear the generated face
+  ([dashboard](../plans/2026-09-28-comms/dashboard.md) §6).
+- Delivery and read receipts arrive in the same job and are applied after
+  its messages (below, "Receipts").
 - **History is inert.** Recent conversations imported at connect are older
   than the endpoint, create no obligation, reopen nothing and wake nobody.
   Only messages older than the endpoint are imported, so a live message can
@@ -108,6 +152,137 @@ spending the session.
 - Recovery: a reply still `pending` two minutes after its claim never reached
   Meta and fails; one still `dispatching` becomes `delivery_unknown`.
 - Error classification is by Meta's numbers, never its message text.
+- **Sender actions.** The Graph client's `senderAction` posts `typing_on`,
+  `typing_off` or `mark_seen` to the Page's `/messages` with the customer as
+  recipient, on Messenger and Instagram alike; it carries no message, so
+  there is nothing to claim, fence or reconcile, and nothing is retried.
+  **Typing** goes out only through `POST /api/comms/conversations/:id/typing`
+  (`{ streamId, typing }`, `services/comms/typing.ts`), a person's route with
+  a reply's authority: the conversation's `canReply` (they hold it, with a
+  responder or manager grant, on an endpoint that sends and an active Page
+  connection), `authorizeReplier` (still an eligible member of the
+  endpoint's team), and an open window — the **standard 24 hours only**,
+  never the Human Agent days, which Meta grants to messages. No agent tool
+  reaches it, so an agent run never shows the bubble. A refused token claims
+  the endpoint's health exactly as a refused reply does. There is no
+  per-stream server throttle: the composer sends at most one `typing_on` per
+  20 seconds while the person keeps typing, and the API's global rate limit
+  bounds anything else. Neither action has been exercised against Meta live.
+
+## Receipts
+
+- **A reply's outcome and its receipts are separate facts.** `deliveryState`
+  stays the send's own outcome — `sent` is Meta accepting it, and every send,
+  echo and recovery path settles on it. What the customer's device reports
+  afterwards is two instants beside it, `CommsMessage.deliveredAt` and
+  `readAt` (`packages/team-admin/src/comms-delivery-receipts.ts`). Each is set
+  once and never cleared, and only on a reply in `sent`: a receipt never moves
+  a reply backwards, never settles an uncertain or refused send (the echo
+  does that), and two replicas applying the same receipt write nothing twice.
+  A read is a delivery too. The instant recorded is the report's, never
+  earlier than the reply itself.
+- **Meta reports watermarks.** `normalizeMetaReceiptWebhook`
+  (`packages/comms-meta/src/webhook-receipts.ts`) reads Messenger's
+  `message_deliveries` (`delivery`: a watermark and sometimes `mids`) and
+  `message_reads` (`read`: a watermark), and Instagram's seen receipt (`read`
+  naming one `mid`). A receipt covers every reply on the customer's stream
+  sent at or before the watermark, or at or before the newest reply it names.
+  One that names neither, or comes from the account itself, is dropped.
+- **Order.** The same verified `comms.meta.webhook` job applies a delivery's
+  receipts after its messages (`importCommsMetaReceipts`), so an echo that
+  settles a send to `sent` lands before the receipt that covers it. A receipt
+  for a customer Nessie has no stream for changes nothing and makes no stream.
+  Receipts touch neither the conversation's revision nor its send fence:
+  they are not decisions, and a person's pending action must not conflict
+  with one.
+- **The watermark is compared with Nessie's own send instant.** A reply's
+  `occurredAt` is when Nessie claimed it, a moment before Meta accepted it; a
+  watermark falling inside that moment marks the reply a second early. Meta
+  does not report its own time for a send, so this is accepted.
+- **Telling the customer we read them.** When a person who may reply has
+  the conversation open, the reader posts the newest customer message it
+  shows to `POST /api/comms/conversations/:id/seen`, and Nessie sends the
+  `mark_seen` sender action for that customer (`markCommsMetaSeen`, through
+  the Graph client's one `senderAction`). The route takes the reply's own
+  authority, as typing does: `permissions.canReply` (a handling grant and the
+  conversation assigned to the person) and `authorizeReplier` asked again
+  with the channel's team before the batch is claimed, so a colleague
+  browsing, a manager without the conversation and every agent tell nobody.
+  It is sent once per batch of customer messages: a conditional update of
+  `CommsStream.seenMarkedThroughAt` claims the batch before Meta is called,
+  so two tabs, a poll or a second replica never send it twice, and a failed
+  call waits for the customer's next message. Nothing is sent for a message
+  that is not the stream's newest, outside the 24-hour window, on a channel
+  whose replies are off or whose connection lapsed; a refused token claims
+  the channel's reconnect health as a reply would.
+- **Other channels.** SMS stamps `deliveredAt` from Twilio's `delivered`
+  status and `readAt` from `read` where the channel reports it; a late
+  `delivered` never lowers `read`, and a terminal failure stays terminal
+  ([SMS contract](../testing/clients-sms-provider-contract.md)). A shared
+  mailbox gives no receipt beyond the server accepting the message, so an
+  email reply's ceiling is `sent`; the mailbox sync detects no bounces, and a
+  bounce arrives as an ordinary inbound message. Nessie cannot tell an SMS or
+  email customer their message was seen.
+
+## Files
+
+- **One model for every channel.** A message's attachments are stored in
+  order as `comms_messages.attachment_summary` entries
+  (`CommsStoredAttachmentSchema`, `packages/schemas/src/comms-attachments.ts`):
+  a kind, and once its bytes are kept the `Attachment` linked by
+  `Attachment.commsMessageId` — an app-enforced pointer like `emailMessageId`.
+  Bytes enter and leave only through the `FileService`, which owns accounting
+  and thumbnails ([file-storage.md](file-storage.md)).
+- **Receiving.** Intake stores every kind; the kinds that are files (image,
+  video, audio, file, sticker) are marked `pending`, at most
+  `COMMS_MESSAGE_FILE_LIMIT` per message, and the transaction that stored the
+  message queues one `comms.attachments.sync` job
+  (`queueCommsAttachmentSync`), so the message never waits for, or fails on,
+  a download. The worker job (`worker/src/control/comms-attachments/`) reads
+  each pending file from its provider — Meta's CDN by the webhook's payload
+  URL, falling back to reading the message again by id
+  (`messageAttachments`) because the link expires and a history import has
+  none; an MMS's `MediaUrlN` by its media sid, dialled at Twilio's fixed
+  origin with the account key while the signed redirect is followed without
+  it; an email's MIME parts, inline images included, by the message's UID
+  over IMAP in ranges below the connected mailbox's literal cap
+  (`readMailboxMessageParts`), as the endpoint's monitor, whose authority the
+  intake held. Every download goes through `safeFetch` and is read under
+  `MESSAGE_UPLOAD_MAX_BYTES`. A stored file names its entry under the
+  message's row lock, so two jobs never both fill one; a transient failure is
+  retried by the queue, and a file that is gone, too large or over quota —
+  or still unread after the last attempt — is marked `failed`. An outside
+  send's echo waits two minutes first, so a racing Nessie send settles (and
+  removes its duplicate) before any file is fetched for it.
+- **Retry.** `POST /api/comms/messages/:id/attachments/retry` turns `failed`
+  entries back to `pending` and queues the job again, for a person who
+  manages every channel the conversation is on
+  (`permissions.canManage`); anyone who cannot read the conversation gets a
+  404.
+- **Reading.** `canAccessAttachment`'s Clients arm answers a file by its
+  conversation: every channel on the reader's selected team, and the reader a
+  live member of it (`isLiveCommsTeamMember`, UOA team roles where bound —
+  the same question the Inbox asks). The uploader gets no shortcut once a
+  file is sent, a Clients file is never re-linked anywhere
+  (`isRelinkableAttachment`), and a run's `attachment_read` refuses it,
+  because no basis it stamps describes a customer's file.
+- **Sending.** `CommsReplyInputSchema.attachmentIds` names the person's own
+  finished uploads (`POST /api/uploads`), at most
+  `COMMS_REPLY_ATTACHMENT_LIMIT`, together under `MESSAGE_UPLOAD_MAX_BYTES`.
+  The send claim links them to the new outbound row inside its transaction
+  and refuses the claim (`ATTACHMENTS_UNAVAILABLE`) unless each is still the
+  author's upload that nothing holds — or that the author's own failed reply
+  in this conversation held, so "Edit and try again" sends the same files.
+  A replayed send key must name the same files. Email sends them as MIME
+  attachments through the connected mailbox, the files counted in the send
+  action's fingerprint. A Facebook Page uploads each file
+  (`message_attachments`) before dispatch admission — an upload sends
+  nothing, so a refused one fails the reply cleanly — then sends the words
+  and each file as its own message, all carrying the send key as metadata so
+  every echo matches the one reply. Once any part went out, a later failure
+  settles `delivery_unknown` and is never sent again. Instagram and SMS
+  refuse files (`ATTACHMENTS_UNSUPPORTED`); their composer offers no
+  paperclip. Agents send words only.
 
 ## Health
 
@@ -218,9 +393,19 @@ spending the session.
   network's mark (`CommsProviderMark`, `labelled`). A Page's Facebook and
   Instagram accounts share its name, so the mark is what tells them apart, on
   screen and to a screen reader.
-- **The reader** says "via Facebook · <channel>", labels attachments by kind,
-  shows unsent messages, messages sent from Facebook or Instagram, an agent's
-  replies with their pill, and a failed reply with its reason. Its agent line
+- **The reader** says "via Facebook · <channel>", shows a customer's files
+  (below), shows unsent messages, messages sent from Facebook or Instagram, an agent's
+  replies with their pill, and a failed reply with its reason. Each reply
+  carries ticks (`CommsDeliveryTicks`): a clock while it is sending, one grey
+  tick once sent, two grey ticks once delivered, two accent ticks once seen,
+  and the words "Delivery unknown" or "Not sent" when a person must act. The
+  title and the screen reader's text say "Delivered 12:04" or "Seen 12:10",
+  and for email that it gives no delivery receipt; in a forced-colors palette
+  the seen ticks take the system highlight. The Inbox row draws the same
+  ticks before its preview when the conversation's latest message is a reply
+  (`latestDelivery`). A receipt reaches an open conversation without a
+  reload: the conversation refetches every ten seconds and the Inbox list
+  every fifteen (`facades/comms/hooks.ts`); Clients has no realtime channel. Its agent line
   says whether automatic replies are on, who answers, and offers Take over
   and Resume auto replies.
 - **The composer** opens on Reply whenever a reply is possible, until the
@@ -231,13 +416,55 @@ spending the session.
   (`commsReplyLength`) — so it never admits a reply the server refuses. Each
   refusal has its own sentence; a refused window, length or unavailable reply
   keeps the draft editable.
+- **While the person writes, the customer sees them typing.** The composer's
+  first keystroke on a Facebook or Instagram reply inside the standard window
+  sends `typing_on`; it is renewed at most every 20 seconds while they keep
+  typing (Meta drops the bubble after about that long), and `typing_off` goes
+  out when the draft is cleared, sent, moved to another stream or a note, or
+  the conversation is left — unless the bubble has already lapsed
+  (`customer-typing.ts`, `useCustomerTyping.ts`). A draft restored on opening
+  is not typing and sends nothing. A failed signal is never shown or retried:
+  nobody can act on it, and Meta drops the bubble by itself.
+- **The customer's own activity** is never a presence mark: no Meta API tells
+  a business whether a customer is online or typing. The reader's header and
+  the customer panel say when they last wrote ("Last active 5 min ago").
+- **Files in the timeline** (`CommsMessageAttachments`): pictures as their
+  preview — several in a two-column grid inside 320 px — opening the shared
+  full-size viewer (`useAttachmentViewer`, keyboard-closable, with Download);
+  videos with the browser's player, fetched when the person presses play;
+  voice messages and audio with `<audio controls>`; any other file as a card
+  with its type, name, size and Download. An entry with no file keeps its
+  label; one still being fetched says so, and one given up on offers
+  **Try again** to a person who manages the channel. A list row whose latest
+  message has no words reads what it carried: the server's
+  `latestMessage.preview` is "(Photo)", "(Voice message)", and
+  `latestMessage.attachment` carries the kind so a row can say it in the
+  reader's language (`latest-preview.ts`).
+- **Sending files**: on email and Facebook the composer has a paperclip that
+  stages files through the chat composer's upload path, shows them under the
+  editor and keeps finished uploads in the reply draft.
 - **Browser coverage:** `pnpm --filter @nessie/admin test:e2e:comms-meta`
   walks the dialog, the connect page in every state, a channel page, the
   Inbox, the reader, the agent line and the composer at desktop, phone and
   320 px and in German and Czech, and asserts the posted connect completion
-  body as well as the screen.
+  body and the typing signals (none in the Human Agent days) as well as the
+  screen. Its receipts step (`e2e/comms/meta-receipts.mjs`) asserts every
+  reply's ticks, titles and spoken words in the reader and the Inbox row, an
+  email reply's missing receipt, and that the reader posts `seen` once for the
+  person holding the conversation and never for anyone else, and photographs
+  the ticks light, dark and in a forced-colors palette.
 
 ## Configuration
+
+The Meta app's webhook subscriptions are set by the operator in the app's
+Webhooks settings ([the guide](../clients-facebook-instagram.md) §2): the
+**Page** object needs `messages`, `message_echoes`, `message_deliveries`,
+`message_reads` and `feed`; the **Instagram** object needs `messages`,
+`messaging_seen` and `comments`. Each connected Page is subscribed to the
+Page fields on connect (`META_PAGE_SUBSCRIBED_FIELDS`), and the verify job
+subscribes a Page again when its subscription lacks one (every fifteen
+minutes), so a Page connected before receipts existed gains them without
+reconnecting.
 
 `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` and
 `NESSIE_META_WEBHOOK_VERIFY_TOKEN` together turn the feature on; with only

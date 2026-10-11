@@ -135,7 +135,8 @@ const handledBy = async (
 type Row = {
   id: string; kind: 'inbound' | 'outbound' | 'note'; body: string; occurredAt: Date
   authorUserId: string | null; authorAgentId: string | null
-  deliveryState: string | null; attachmentSummary: unknown; providerDeletedAt: Date | null
+  deliveryState: string | null; deliveredAt: Date | null; readAt: Date | null
+  attachmentSummary: unknown; providerDeletedAt: Date | null
 }
 
 const DELIVERY_WORDS: Readonly<Record<string, string>> = {
@@ -144,6 +145,12 @@ const DELIVERY_WORDS: Readonly<Record<string, string>> = {
   delivery_unknown: ' (delivery uncertain)',
   failed: ' (not delivered)',
 }
+
+/** A sent reply's receipt, where the network reports one (docs/standards/clients-meta-channels.md, "Receipts"). */
+const deliveryWords = (row: Row): string =>
+  row.deliveryState === 'sent' && row.readAt ? ' (seen by the customer)'
+    : row.deliveryState === 'sent' && row.deliveredAt ? ' (delivered)'
+      : DELIVERY_WORDS[row.deliveryState ?? ''] ?? ''
 
 const renderMessage = (
   row: Row,
@@ -164,7 +171,7 @@ const renderMessage = (
       : `Sent from ${PROVIDER_NAMES[context.provider]}`
   const heading = row.kind === 'note'
     ? `${time} · ${author} · internal note, the customer cannot see it`
-    : `${time} · ${author}${DELIVERY_WORDS[row.deliveryState ?? ''] ?? ''}`
+    : `${time} · ${author}${deliveryWords(row)}`
   return `${heading}\n${[row.body, ...labels].filter((part) => part.length > 0).join('\n')}`
 }
 
@@ -201,7 +208,7 @@ export const renderClientsConversation = async (
       take: input.limit,
       select: {
         id: true, kind: true, body: true, occurredAt: true, authorUserId: true, authorAgentId: true,
-        deliveryState: true, attachmentSummary: true, providerDeletedAt: true,
+        deliveryState: true, deliveredAt: true, readAt: true, attachmentSummary: true, providerDeletedAt: true,
       },
     }),
     prisma.commsMessage.count({ where: { conversationId: conversation.id } }),

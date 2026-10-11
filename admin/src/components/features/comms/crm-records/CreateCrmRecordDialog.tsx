@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import type { CrmRecordKind } from '@nessie/schemas'
+import type { ClientProfileRole, CrmRecordKind } from '@nessie/schemas'
 import { useCustomerAuthorities } from '../../../../facades/comms-crm/hooks'
 import {
   crmRecordPath,
@@ -15,15 +15,34 @@ import { EmptyState } from '../../../shared/EmptyState'
 import { QueryState } from '../../../shared/QueryState'
 import { CrmRecordForm } from './CrmRecordForm'
 
+/** What the dialog calls what it adds: a contact, a business, a location, or a record of the given type. */
+const titleKey = (kind: CrmRecordKind, role?: ClientProfileRole): string =>
+  kind === 'contacts' ? 'create.title'
+    : kind === 'businesses' ? 'businesses.add'
+      : role === 'location' ? 'profiles.addLocation' : 'profiles.createRecord'
+
+const leadKey = (kind: CrmRecordKind, role?: ClientProfileRole): string | null =>
+  kind === 'contacts' ? 'create.lead.contacts'
+    : kind === 'businesses' ? 'create.lead.businesses'
+      : role === 'location' ? 'create.lead.location' : null
+
+/**
+ * Add contact, Add business, Add location: one dialog over the one record
+ * form, titled for what it adds and with a line saying what that is. Without
+ * a CRM for the team there is nothing to add to, and the dialog says where
+ * one is chosen.
+ */
 export const CreateCrmRecordDialog = ({
   kind,
   onClose,
+  role,
   scope: explicitScope,
   initialValues,
   context,
 }: {
   kind: CrmRecordKind
   onClose: () => void
+  role?: ClientProfileRole
   scope?: CrmScope
 } & (
   | { initialValues?: undefined; context?: never }
@@ -46,24 +65,16 @@ export const CreateCrmRecordDialog = ({
   const query = useCrmRecordSchema(scope)
   const schema = query.isSuccess ? query.data : null
   const canConfigure = authorities.data?.teams.find((team) => team.id === teamId)?.canConfigure
+  const lead = leadKey(kind, role)
   return (
     <Dialog
+      description={context ? t('profiles.forRecord', { name: context.label }) : lead ? t(lead) : undefined}
       dismissDisabled={pending}
       onClose={onClose}
       open
-      title={t(
-        kind === 'contacts'
-          ? 'create.title'
-          : kind === 'businesses'
-            ? 'businesses.add'
-            : 'profiles.createRecord',
-      )}
+      size="lg"
+      title={t(titleKey(kind, role))}
     >
-      {context ? (
-        <p className="mb-4 text-sm text-[color:var(--tx2)]">
-          {t('profiles.forRecord', { name: context.label })}
-        </p>
-      ) : null}
       <QueryState
         errorLabel={t('fields.loadFailed')}
         loadingLabel={t('loading')}
@@ -78,17 +89,20 @@ export const CreateCrmRecordDialog = ({
             >
               {() =>
                 schema ? (
-                  <CrmRecordForm
-                    key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
-                    initialValues={initialValues}
-                    draftContext={context?.key}
-                    onCreated={(id) => {
-                      onClose()
-                      void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
-                    }}
-                    onPendingChange={setPending}
-                    schema={schema}
-                  />
+                  <div className="pt-3">
+                    <CrmRecordForm
+                      key={`${identity}:${schema.authorityId}:${schema.authorityVersion}:${schema.objectId}:${context?.key ?? 'global'}`}
+                      initialValues={initialValues}
+                      draftContext={context?.key}
+                      onCancel={onClose}
+                      onCreated={(id) => {
+                        onClose()
+                        void navigate(crmRecordPath({ ...schema, kind: 'objects' }, id))
+                      }}
+                      onPendingChange={setPending}
+                      schema={schema}
+                    />
+                  </div>
                 ) : null
               }
             </QueryState>

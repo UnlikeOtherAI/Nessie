@@ -38,11 +38,14 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     let quotation = 'unavailable'
-    try {
-      const billing = sms?.billingForActor ? () => sms.billingForActor!(actor)
-        : (await createSmsActor(deps, actor)).billing
-      if (billing) { await billing(); quotation = 'available' }
-    } catch { /* Unavailable authority. */ }
+    // Quotation only means something for a configured provider; an unconfigured server answers at once.
+    if (sms) {
+      try {
+        const billing = sms.billingForActor ? () => sms.billingForActor!(actor)
+          : (await createSmsActor(deps, actor)).billing
+        if (billing) { await billing(); quotation = 'available' }
+      } catch { /* Unavailable authority. */ }
+    }
     return createApiResponse({ configured: sms !== null, quotation,
       hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
   })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
@@ -9,9 +9,8 @@ import { LifecycleSection } from '../../components/features/comms/dashboard/Life
 import { MergeSuggestionsCard } from '../../components/features/comms/dashboard/MergeSuggestionsCard'
 import { TeamMembersCard } from '../../components/features/comms/dashboard/TeamMembersCard'
 import { ClientsHelpRail } from '../../components/features/comms/setup/ClientsHelpRail'
-import { ClientsIntroDialog } from '../../components/features/comms/setup/ClientsIntroDialog'
 import { ClientsSetupGuide } from '../../components/features/comms/setup/ClientsSetupGuide'
-import { isFirstTime, rememberIntroSeen, shouldIntroduce } from '../../components/features/comms/setup/clients-setup-state'
+import { isFirstTime } from '../../components/features/comms/setup/clients-setup-state'
 import { Icon } from '../../components/primitives/icons'
 import { HelpButton, HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -51,7 +50,8 @@ export const CommsDashboardPage = () => {
   const [addingChannel, setAddingChannel] = useState(false)
 
   // Set-up is read from structural facts: a channel the reader can see, and
-  // the active team's chosen CRM. The introduction is this browser's memory.
+  // the active team's chosen CRM; the introduction in front of a first-time
+  // section is the shell's (ClientsIntroGate).
   const activeTeamId = me?.context.teamId ?? ''
   const activeTeam = authorities.data?.teams.find((team) => team.id === activeTeamId)
   const activeAuthority = authorities.data?.authorities.find((row) => row.teamId === activeTeamId)
@@ -61,19 +61,6 @@ export const CommsDashboardPage = () => {
     recordsProvider: activeAuthority?.provider ?? null,
   }
   const firstTime = isFirstTime(setup)
-  const [introDecided, setIntroDecided] = useState(false)
-  const [introOpen, setIntroOpen] = useState(false)
-  useEffect(() => {
-    if (introDecided || !setup.loaded) return
-    setIntroDecided(true)
-    if (shouldIntroduce(setup)) setIntroOpen(true)
-    // The decision is made once, when the reads first land.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [introDecided, setup.loaded])
-  const closeIntro = () => {
-    rememberIntroSeen()
-    setIntroOpen(false)
-  }
 
   // One press sets the active team's records up on DeepCRM's standard template;
   // the Customer records page keeps the field names for a team that needs them.
@@ -237,7 +224,6 @@ export const CommsDashboardPage = () => {
           ) : cards}
         </div>
       </div>
-      <ClientsIntroDialog onClose={closeIntro} onStart={closeIntro} open={introOpen} />
       <AddChannelDialog
         availableMailboxes={endpointsQuery.data?.availableMailboxes ?? []}
         onClose={() => setAddingChannel(false)}

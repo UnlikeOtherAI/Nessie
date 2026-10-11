@@ -42,7 +42,7 @@ export const ReviewColumn = ({ contact, keep, onKeep }: {
         {t('merge.keepContact')}
       </label>
       <div className="flex min-w-0 items-center gap-2.5">
-        <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} />
+        <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
         <span className="min-w-0 truncate text-sm font-semibold text-[color:var(--tx)]">{contact.label}</span>
       </div>
       <ul className="grid gap-1.5" aria-label={t('contact.identities')}>

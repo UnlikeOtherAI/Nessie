@@ -8,12 +8,14 @@ import { useContextMenu } from '../../overlays/useContextMenu'
 import { QueryState } from '../../shared/QueryState'
 import { useCommsConversation, useCommsEndpoints } from '../../../facades/comms/hooks'
 import { useNow } from '../../../hooks/useNow'
+import { formatRelativeTime } from '../../../i18n/formatters'
 import { useToasts } from '../../../providers/ToastProvider'
 import { CommsAgentLine } from './CommsAgentLine'
 import { CommsAssigneePicker } from './CommsAssigneePicker'
 import { CommsConversationComposer } from './CommsConversationComposer'
 import { CommsStateControl } from './CommsStateControl'
 import { CommsTimeline } from './CommsTimeline'
+import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
 import { customerName, providerName } from './provider-names'
@@ -46,6 +48,7 @@ export const CommsReader = ({ id }: { id: string }) => {
   const topic = conversation?.topic.trim() ?? ''
   const channel = endpoints.data?.endpoints
     .find((endpoint) => endpoint.id === conversation?.endpointId)?.label ?? t('queue.accountUnavailable')
+  const lastActive = detail.data ? customerLastActiveAt(detail.data) : null
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
@@ -58,12 +61,20 @@ export const CommsReader = ({ id }: { id: string }) => {
           <>
             <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
               <div className="flex h-14 items-center gap-2 px-[var(--page-gutter)]">
-                <CustomerIdentityTile name={name} seed={conversation.customerSeed} size={32} />
+                <CustomerIdentityTile
+                  name={name}
+                  pictureUrl={conversation.pictureUrl}
+                  seed={conversation.customerSeed}
+                  size={32}
+                />
                 <div className="min-w-0 flex-1">
                   <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</h1>
                   <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="reader-via">
                     {[
                       t('reader.via', { provider: providerName(t, conversation.provider), channel }),
+                      // Second, so a narrow header still says whether the customer is around.
+                      lastActive
+                        ? t('reader.lastActive', { time: formatRelativeTime(lastActive, i18n.language) }) : null,
                       topic && topic !== name ? topic : null,
                       t(`states.${conversation.state}`),
                       conversation.oldestNeedsReplyAt

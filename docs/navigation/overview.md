@@ -70,7 +70,7 @@ The settings sidebar and rail derive this ownership from the same registry.
 
 Admin uses flat, direct content homes: Agents, Computers, Usage + Billing,
 Security, Access keys, Apps and connections, Preferences, Appearance, People,
-AI models, Client tools and Advanced. Each home has one stable shared-library
+AI models, Client tools, Phone numbers (owners and admins) and Advanced. Each home has one stable shared-library
 icon. Its other destinations are vertical sections in the owning home body,
 with headings, short descriptions, and actions; they do not become a second
 route-tab strip. Agents keeps the agent list as its primary surface and places
