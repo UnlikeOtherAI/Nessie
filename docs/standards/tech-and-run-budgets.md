@@ -425,13 +425,14 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
-  - **Budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
+  - **Historical budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
     and **suspension** (`run-suspend.ts`, reason `approval_required` /
-    `card_response` / `wound_down`) all write the
+    `card_response`, with `wound_down` retained for historical records) all write the
     model-authored `note` + `sources`: an affordance a *person* acts on, resumed
     by a NEW run through `POST /api/runs/:id/continue` or the worker's
     auto-continuation. Untrusted narrative, re-injected under an explicit
-    untrusted framing.
+    untrusted framing. New effort reminders never write a stopped-work handover
+    or Continue affordance, and they keep accepting in-run steering messages.
   - **Who resumes one** (`loadRunCheckpointForRun`). A continuation claimed
     for it — the Continue press, an approval or card resume, the worker's
     auto-continuation, each after its own gate — or a person's own reply in

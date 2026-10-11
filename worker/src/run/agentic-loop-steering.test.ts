@@ -196,11 +196,10 @@ test('a re-entered batch takes no message, and a pause waits for it to be answer
   assert.equal(deliveries, 0, 'never on the pass that re-enters a batch')
 })
 
-test('a run winding down takes nothing new', async () => {
+test('an advisory effort reminder keeps accepting new steering until completion', async () => {
   let turn = 0
   let deliveries = 0
   const result = await runAgenticLoop({
-    // Winds down at the top of iteration five and stops before iteration six.
     budget: budget({ maxIterations: 6 }),
     callbacks: callbacks(),
     deliverSteering: async () => {
@@ -209,11 +208,12 @@ test('a run winding down takes nothing new', async () => {
     },
     executeTool,
     initialMessages,
-    runInference: async () => toolTurn(`tc-${++turn}`),
+    runInference: async () => ++turn <= 8 ? toolTurn(`tc-${turn}`) : finalTurn(),
     tools: [],
-    windDownInstruction: 'finish now',
+    windDownInstruction: 'Keep the remaining work focused.',
   })
   assert.equal(result.woundDown, true)
-  assert.equal(result.iterations, 5)
-  assert.equal(deliveries, 4, 'after each batch before the wind-down, none after it')
+  assert.equal(result.iterations, 9)
+  assert.equal(deliveries, 8, 'each settled batch can receive steering beyond the effort target')
+  assert.equal(result.finalText, 'done')
 })
