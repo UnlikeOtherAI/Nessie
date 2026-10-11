@@ -152,7 +152,8 @@ export const buildClientsMenuModel = ({
   })
 
   // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
-  // stage of the team's CRM, counting the open conversations it opens.
+  // stage of the team's CRM, counting the open conversations it opens, under
+  // the accounts.
   const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0
     ? [
         { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
@@ -202,12 +203,13 @@ export const buildClientsMenuModel = ({
           ),
         ]
       : []),
-    ...stageQueues,
     // A mailbox read as oneself is a door only for somebody who has one; for
     // everyone else the row opened onto "nothing is connected".
     ...(mailboxes && mailboxes > 0
       ? [page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail)]
       : []),
+    // Last, under its own heading, so Mailboxes never reads as a stage.
+    ...stageQueues,
   ]
 
   // Contacts' own lists: everyone, the CRM's records, one team's lifecycle

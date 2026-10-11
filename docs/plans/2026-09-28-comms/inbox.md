@@ -421,4 +421,10 @@ each record read once a page) and the stage filter and counts (inside the
 team, open only, equal to the rows they open, `503`/`unavailable` when the CRM
 does not answer). `admin/test/comms-inbox-rows.test.ts` pins the row times,
 the badge, the stage tones, the stage criterion and the live clear; the menu
-tests pin the stage queues.
+tests pin the stage queues. In the browser (`test:e2e:comms`,
+`test:e2e:clients-menu`), the fixtures give rows unread counts and stages:
+the walk asserts the badge on a bold row, the stage pill in its tone, the
+subject pill on email only, the arrow on a customer's message only, the
+Customer queue in the menu with its count, its chip and its narrowed list,
+the badge clearing when the conversation opens, and no row overflowing at
+1440, 1280, 768 and 390px or at the queue's 260px floor.
