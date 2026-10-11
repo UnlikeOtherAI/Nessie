@@ -88,3 +88,23 @@ test('an error frame cannot become an empty successful local answer', () => {
   })
   assert.throws(() => localInferenceFrameEvent({ type: 'response.error' }), LocalInferenceDispatchError)
 })
+
+test('the effort of a thinking turn is part of the sealed request identity; a silent turn carries none', () => {
+  const base = {
+    bindingId: 'b', bindingRevision: 1, hostEpoch: 1, hostId: 'h', messages: [], modelDigest: 'd', modelName: 'm',
+    numCtx: 8192, protocolVersion: 1, runId: 'r', tools: [], deadlineAt: '2026-01-01T00:00:00.000Z', runFence: 'f',
+  }
+  const low = localInferenceRequestDigest({ ...base, thinking: true, reasoningEffort: 'low' })
+  const high = localInferenceRequestDigest({ ...base, thinking: true, reasoningEffort: 'high' })
+  assert.notEqual(low, high)
+  assert.equal(localInferenceRequestDigest({ ...base, thinking: true, reasoningEffort: 'low', runFence: 'other' }), low)
+})
+
+test('a timed-out local attempt says whether the computer never took it or took it and did not finish', () => {
+  const never = new LocalInferenceDispatchError('The local inference attempt timed out.', {
+    notice: 'Your computer did not pick up this request within five minutes.' })
+  assert.equal(never.retryable, false)
+  assert.match(never.notice, /did not pick up/)
+  assert.match(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, /local model on your computer/)
+  assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').retryable, true)
+})
