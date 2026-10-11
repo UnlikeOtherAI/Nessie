@@ -1,14 +1,16 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, KelpieOwner } from '@nessie/schemas'
 import { loadUoaDelegatedIdentitySettings } from './uoa-delegated-identity.js'
-import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps } from './uoa-live-entitlements.js'
+import { resolveLiveEntitlementDecision, type ResolveLiveEntitlementsDeps,
+  type LiveEntitlements } from './uoa-live-entitlements.js'
 import { KelpieError } from './kelpie-records.js'
 
 /** Trusted session/run identity plus fresh exact-team standing, never a profile/name join. */
-export const resolveKelpieOwner = async (
+export const resolveKelpieAccess = async (
   prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext,
   deps: ResolveLiveEntitlementsDeps = {},
-): Promise<KelpieOwner> => {
+): Promise<{ owner: KelpieOwner; requesterUserId: string;
+  entitlements: Extract<LiveEntitlements, { kind: 'uoa' }> }> => {
   const identity = actor.actionContext.uoaIdentity
   const settings = deps.settings === undefined ? loadUoaDelegatedIdentitySettings() : deps.settings
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
@@ -26,5 +28,10 @@ export const resolveKelpieOwner = async (
     || !decision.entitlements.teamIds.includes(teamId)) {
     throw new KelpieError('KELPIE_TEAM_ACCESS_DENIED', 403, 'Your selected team is no longer available.')
   }
-  return { issuer: settings.authBaseUrl, subject: identity.subject }
+  return { owner: { issuer: settings.authBaseUrl, subject: identity.subject }, requesterUserId: userId,
+    entitlements: decision.entitlements }
 }
+export const resolveKelpieOwner = async (
+  prisma: PrismaClient | Prisma.TransactionClient, actor: AuthorizedActionContext,
+  deps: ResolveLiveEntitlementsDeps = {},
+): Promise<KelpieOwner> => (await resolveKelpieAccess(prisma, actor, deps)).owner
