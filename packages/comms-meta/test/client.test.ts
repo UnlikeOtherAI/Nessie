@@ -162,16 +162,21 @@ test('a Messenger reply carries its send key; an Instagram one does not', async 
 })
 
 test('a sender action names the customer and the action and nothing else', async () => {
-  const graph = fakeGraph([json({ recipient_id: '6152483720011' }), json({ recipient_id: '9001' }), json('ok')])
+  const graph = fakeGraph([
+    json({ recipient_id: '6152483720011' }), json({ recipient_id: '9001' }), json({ recipient_id: '9001' }), json('ok'),
+  ])
   const client = createMetaGraphClient({ config, fetchImpl: graph.fetchImpl })
   await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '6152483720011', action: 'typing_on' })
   await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_off' })
-  const [on, off] = graph.requests
-  assert.ok(on && off)
+  // The read mark the reader sends for the person holding the conversation (Receipts).
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'mark_seen' })
+  const [on, off, seen] = graph.requests
+  assert.ok(on && off && seen)
   assert.equal(on.url.toString(), 'https://graph.facebook.com/v26.0/101/messages')
   assert.equal(bearer(on), 'Bearer page-token')
   assert.deepEqual(JSON.parse(on.body ?? ''), { recipient: { id: '6152483720011' }, sender_action: 'typing_on' })
   assert.deepEqual(JSON.parse(off.body ?? ''), { recipient: { id: '9001' }, sender_action: 'typing_off' })
+  assert.deepEqual(JSON.parse(seen.body ?? ''), { recipient: { id: '9001' }, sender_action: 'mark_seen' })
   await assert.rejects(
     client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_on' }),
     (error: unknown) => error instanceof MetaGraphError && error.code === 'PROVIDER_REJECTED',
@@ -183,9 +188,16 @@ test('subscribing, unsubscribing and verifying a Page', async () => {
     json({ success: true }),
     json({ success: true }),
     json({ name: 'Harbour Books', id: '101' }),
-    json({ data: [{ id: '4242', name: 'Nessie', subscribed_fields: ['messages'] }] }),
+    json({ data: [{ id: '4242', name: 'Nessie', subscribed_fields: [
+      'messages', 'message_echoes', 'message_deliveries', 'message_reads', 'feed',
+    ] }] }),
     json({ name: 'Harbour Books', id: '101' }),
     json({ data: [{ id: '777', name: 'Another tool' }] }),
+    json({ name: 'Harbour Books', id: '101' }),
+    // Subscribed before receipts were asked for: the next verify subscribes it again.
+    json({ data: [{ id: '4242', name: 'Nessie', subscribed_fields: ['messages', 'message_echoes', 'feed'] }] }),
+    json({ name: 'Harbour Books', id: '101' }),
+    json({ data: [{ id: '4242', name: 'Nessie' }] }),
     json({ success: false }),
   ])
   const client = createMetaGraphClient({ config, fetchImpl: graph.fetchImpl })
@@ -194,11 +206,14 @@ test('subscribing, unsubscribing and verifying a Page', async () => {
   await client.unsubscribePage(page)
   assert.deepEqual(await client.verifyPage(page), { name: 'Harbour Books', subscribed: true })
   assert.deepEqual(await client.verifyPage(page), { name: 'Harbour Books', subscribed: false })
+  assert.deepEqual(await client.verifyPage(page), { name: 'Harbour Books', subscribed: false })
+  assert.deepEqual(await client.verifyPage(page), { name: 'Harbour Books', subscribed: true })
   await assert.rejects(client.subscribePage(page),
     (error: unknown) => error instanceof MetaGraphError && error.code === 'PROVIDER_REJECTED')
   const [subscribe, unsubscribe] = graph.requests
   assert.equal(subscribe?.method, 'POST')
-  assert.equal(subscribe?.url.searchParams.get('subscribed_fields'), 'messages,message_echoes,feed')
+  assert.equal(subscribe?.url.searchParams.get('subscribed_fields'),
+    'messages,message_echoes,message_deliveries,message_reads,feed')
   assert.equal(unsubscribe?.method, 'DELETE')
   assert.equal(unsubscribe?.url.pathname, '/v26.0/101/subscribed_apps')
 })

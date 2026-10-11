@@ -247,6 +247,10 @@ export const normalizeMetaWebhook: (body: unknown) => MetaInboundEvent[]
 it back, which is how an uncertain send is reconciled. `normalizeMetaWebhook`
 returns nothing for an event it does not know (reactions, reads, postbacks) and
 never throws on a well-formed body.
+**As built (receipts):** reads and deliveries are `normalizeMetaReceiptWebhook`'s
+(`MetaReceiptEvent`: kind, watermark, named message ids, the report's time), and
+the reader's read mark is `senderAction` with `mark_seen`; see
+[receipts](../../standards/clients-meta-channels.md#receipts).
 
 The package's tests inject `fetchImpl` and pin: the signature against a
 known vector, including a body with non-ASCII text; every row of the error

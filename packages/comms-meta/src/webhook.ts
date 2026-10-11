@@ -106,8 +106,9 @@ const eventOf = (provider: MetaProvider, accountId: string, item: unknown): Meta
 
 /**
  * Every message, echo and unsend in a delivery, in delivery order. Anything
- * else — reactions, reads, deliveries, postbacks, an unknown `object`, a shape
- * that is not Meta's — yields nothing. It never throws.
+ * else — reactions, postbacks, an unknown `object`, a shape that is not
+ * Meta's — yields nothing; reads and deliveries are
+ * `normalizeMetaReceiptWebhook`'s. It never throws.
  */
 export const normalizeMetaWebhook = (body: unknown): MetaInboundEvent[] => {
   if (!isRecord(body) || typeof body.object !== 'string') return []

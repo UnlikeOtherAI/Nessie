@@ -111,6 +111,12 @@ client generation succeeded. This gate contains provider assertions only;
 domain transaction and rendered user-flow evidence remain pending.
 
 Delivery receipts retain terminal provider failure against older success statuses.
+A `delivered` status, and `read` where the channel reports it, also stamps the
+reply's `deliveredAt`/`readAt` receipt (once, on a sent reply, never earlier than
+the reply), which the Inbox draws as ticks; a late `delivered` never lowers a
+`read`, and a failure arriving after either is ignored as older
+([receipts](../standards/clients-meta-channels.md#receipts),
+`packages/team-admin/test/sms-delivery-receipts-db.test.ts`).
 Successful settlement retains the exact captured inbound attribution so a late
 failure restores those obligations only, preserving later explicit human states.
 Retired allocations may record STOP but cannot re-enable a current sender through

@@ -142,7 +142,8 @@ databaseTest('a list row previews the latest customer or staff message, never a 
       { conversationId: ids.mineOldest, kind: 'inbound', body: 'Where is my order?',
         occurredAt: new Date('2026-09-27T08:00:00Z') },
       { conversationId: ids.mineOldest, kind: 'outbound', body: long, authorUserId: me.id,
-        occurredAt: new Date('2026-09-27T09:00:00Z'), deliveryState: 'sent' },
+        occurredAt: new Date('2026-09-27T09:00:00Z'), deliveryState: 'sent',
+        deliveredAt: new Date('2026-09-27T09:01:00Z') },
       { conversationId: ids.mineOldest, kind: 'note', body: 'Internal: refund approved', authorUserId: me.id,
         occurredAt: new Date('2026-09-27T10:00:00Z') },
       { conversationId: ids.snoozed, kind: 'note', body: 'Only a note here', authorUserId: me.id,
@@ -157,11 +158,17 @@ databaseTest('a list row previews the latest customer or staff message, never a 
       'whitespace and line breaks collapse to single spaces')
     assert.ok(latest.preview.length <= 120 && latest.preview.endsWith('…'), latest.preview)
     assert.equal(row(ids.snoozed).latestMessage, null, 'a conversation holding only notes has no preview')
+    assert.deepEqual(row(ids.mineOldest).latestDelivery,
+      { deliveryState: 'sent', deliveredAt: '2026-09-27T09:01:00.000Z', readAt: null }, 'the reply’s ticks')
+    assert.equal(row(ids.snoozed).latestDelivery, null, 'no reply, no ticks')
     assert.equal(row(ids.mineOldest).provider, 'email')
     assert.equal(row(ids.routing).provider, 'whatsapp')
     const detail = await get(app, `/api/comms/conversations/${ids.mineOldest}`)
     assert.equal(detail.status, 200, JSON.stringify(detail.body))
     assert.deepEqual(detail.body.data.conversation.latestMessage, latest, 'the open conversation agrees with its row')
+    assert.deepEqual(detail.body.data.conversation.latestDelivery, row(ids.mineOldest).latestDelivery)
+    const reply = detail.body.data.messages.find((message: { kind: string }) => message.kind === 'outbound')
+    assert.deepEqual([reply.deliveredAt, reply.readAt], ['2026-09-27T09:01:00.000Z', null])
     assert.equal(detail.body.data.conversation.provider, 'email')
     const queue = await get(app, '/api/comms/overview/queue?tab=open')
     const queued = queue.body.data.rows.find((item: { id: string }) => item.id === ids.mineOldest)

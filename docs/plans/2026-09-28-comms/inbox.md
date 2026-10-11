@@ -133,6 +133,9 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
 - **Line 2**: a direction arrow and the preview (13px `--tx2`, one line). The
   arrow is ↙ in `--warning-text` with the label "Customer wrote last", or ↗ in
   `--accent` with "Replied". With no message it shows the topic.
+  **As built (receipts):** when the latest message is a reply, the reply's
+  ticks (§4) sit between the arrow and the preview, from the summary's
+  `latestDelivery` (§6).
 - **Line 3**: the topic as a small pill (12px, `--overlay` background). When
   `oldestNeedsReplyAt` is set, a wait label ("2d", "5h") in `--warning-text`
   follows, titled "Waiting for a reply since {date}". An 18px `UserAvatar` for
@@ -278,6 +281,15 @@ One row, 56px, with a bottom border:
   - delivery unknown: `--warning-text` "Delivery unknown", with the existing
     **Check delivery** reached from the composer;
   - failed: `--danger-text` "Not sent".
+  **As built (receipts):** the glyphs are `CommsDeliveryTicks`, shared with
+  the Inbox row, and follow a chat app's ticks: a clock while sending, one
+  `--tx3` tick once sent, two `--tx3` ticks once the provider reported it
+  delivered, two `--accent` ticks once the customer opened it, at 14px so the
+  double tick stays legible. The label carries the instant — "Sent 12:04",
+  "Delivered 12:04", "Seen 12:10", with the date before today, and for email
+  "Sent 12:04 · email gives no delivery receipt" — and the seen ticks take
+  `Highlight` in a forced-colors palette. Receipts and who records them are
+  in [the Meta standard](../../standards/clients-meta-channels.md#receipts).
 - **Note**: a centred card, at most 80% wide, on `--warning-soft` with a
   `--warning-border` border. Its label reads "Internal note · {author} ·
   {time}", in `--warning-text`.
@@ -464,6 +476,24 @@ the blue-green swap; every route builder sends the real value.
   a file. `POST /api/comms/messages/:id/attachments/retry` answers
   `{ retried }`.
 - One migration adds `attachments.comms_message_id` and its index.
+
+**As built (receipts, 2026-10-11):** a later, additive change, with its own
+migration (`20261011120000_comms_delivery_receipts`).
+- `CommsMessageSchema` gains `deliveredAt` and `readAt` (ISO or null,
+  defaulting to null for a replica one deploy behind); `deliveryState` keeps
+  its five values. The vocabulary is `customer-comms-receipts.ts`.
+- `CommsConversationSummarySchema` gains `latestDelivery: { deliveryState,
+  deliveredAt, readAt } | null` — `latestMessage`'s delivery when it is a
+  reply. It is a sibling of `latestMessage` rather than a field inside it,
+  because `CommsLatestMessageSchema` is strict and an admin tab one build
+  behind would refuse the whole list. `services/comms/latest-delivery.ts`
+  reads it for the rows whose latest message is a reply, in the preview's
+  order and only at the preview's instant, so a row never pairs one
+  message's ticks with another's words; `message-preview.ts` is unchanged.
+- `POST /api/comms/conversations/:id/seen` with `{ messageId }` answers
+  `{ marked }`; the reader posts the newest customer message it shows
+  (`facades/comms/seen.ts`, from `CommsTimeline`), and only a person who may
+  reply there tells the customer.
 
 ## 7. Verification
 

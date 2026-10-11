@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import type { CommsConversation } from '../../../facades/comms/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
+import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel, unreadBadgeLabel } from './inbox-format'
@@ -81,7 +82,11 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
           >
             {latest ? (
               <>
-                {/* A delivery glyph for the team's own last message belongs here, before its text. */}
+                {conversation.latestDelivery ? (
+                  <CommsDeliveryTicks
+                    delivery={conversation.latestDelivery} provider={conversation.provider} sentAt={latest.occurredAt}
+                  />
+                ) : null}
                 {inbound ? (
                   <span className="shrink-0" title={t('dashboard.inbox.customerWroteLast')}>
                     <ArrowDownLeft aria-hidden="true" className="h-3.5 w-3.5 text-[color:var(--warning-text)]" strokeWidth={2} />

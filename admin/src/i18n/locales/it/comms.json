@@ -252,7 +252,11 @@
       "dispatching": "Invio in corso",
       "sent": "Inviato",
       "delivery_unknown": "Consegna non confermata",
-      "failed": "Invio non riuscito"
+      "failed": "Invio non riuscito",
+      "sentAt": "Inviato {{time}}",
+      "sentNoReceipt": "Inviato {{time}} · l’email non conferma la consegna",
+      "deliveredAt": "Consegnato {{time}}",
+      "readAt": "Visualizzato {{time}}"
     },
     "resolve": "Risolvi",
     "assignToMe": "Assegna a me",
