@@ -7,7 +7,8 @@ import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_COLLECT_TOOL_ID
 import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } from '@nessie/schemas'
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
-  reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
+  reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter,
+  trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'

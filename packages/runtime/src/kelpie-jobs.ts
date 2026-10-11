@@ -107,10 +107,15 @@ const containsUnsafeKelpieImage = (value: unknown, trustedImageAttachmentIds: Re
     || !trustedImageAttachmentIds.has(object.attachmentId as string)
   if ('image' in object && (!object.image || typeof object.image !== 'object'
     || !isSafeKelpieImageReference(object.image as Record<string, unknown>)
-    || !trustedImageAttachmentIds.has((object.image as Record<string, unknown>).attachmentId as string))) return true
-  if ('screenshot' in object && (!object.screenshot || typeof object.screenshot !== 'object'
-    || !isSafeKelpieImageReference(object.screenshot as Record<string, unknown>)
-    || !trustedImageAttachmentIds.has((object.screenshot as Record<string, unknown>).attachmentId as string))) return true
+    || !trustedImageAttachmentIds.has(
+      (object.image as Record<string, unknown>).attachmentId as string,
+    ))) return true
+  const screenshot = object.screenshot
+  if ('screenshot' in object && (!screenshot || typeof screenshot !== 'object'
+    || !isSafeKelpieImageReference(screenshot as Record<string, unknown>)
+    || !trustedImageAttachmentIds.has(
+      (screenshot as Record<string, unknown>).attachmentId as string,
+    ))) return true
   const mimeType = typeof object.mimeType === 'string' ? object.mimeType
     : typeof object.contentType === 'string' ? object.contentType : ''
   if (mimeType.toLowerCase().startsWith('image/')
@@ -130,7 +135,10 @@ export const sanitizeKelpieOutput = (
     : { resultWithheld: true, error: message }
 }
 export type KelpieImageReference = { attachmentId: string; byteLength: number; mimeType: string }
-export const readKelpieImageReference = async (prisma: PrismaClient, jobId: string): Promise<KelpieImageReference | null> => {
+export const readKelpieImageReference = async (
+  prisma: PrismaClient,
+  jobId: string,
+): Promise<KelpieImageReference | null> => {
   const rows = await prisma.$queryRaw<Array<{ attachment_id: string; mime_type: string; byte_length: bigint | null;
     size_bytes: bigint | null }>>(Prisma.sql`SELECT i.attachment_id, i.mime_type, i.byte_length, a.size_bytes
       FROM kelpie_job_images i LEFT JOIN attachments a ON a.id = i.attachment_id
