@@ -3,6 +3,9 @@ import { randomUUID } from 'node:crypto'
 
 import { authorizeContextSources, currentContextSourceReceipt } from '../../src/run/execute/context-source-authority.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
+import { readContextEvidence, retainContextEvidence } from '../../src/run/execute/context-state-store.js'
+import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { blocksPrivateConversationWrite } from '../../src/run/execute/private-conversation-write-gate.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runAgentConversationsListTool } from '../../src/run/pa-tools/agent-conversations.js'
 import { runMessageHistoryTool } from '../../src/run/pa-tools/message-history.js'
@@ -95,6 +98,53 @@ runDatabaseTest('a private conversation directory stays structural until an enti
   } finally {
     await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId])
     if (outsiderId) await pipeline.prisma.user.delete({ where: { id: outsiderId } }).catch(() => undefined)
+    await pipeline.stop()
+  }
+})
+
+runDatabaseTest('private history with an unknown author remains readable, retains export limits and rechecks access', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const scope = await seedScope(pipeline.prisma, 'legacy-history-authority')
+  const seeded = await seedRun(pipeline.prisma, scope, 'Tell me another joke.')
+  const content = 'A previous joke from this private conversation.'
+  try {
+    await pipeline.prisma.channel.update({ where: { id: scope.channelId }, data: { visibility: 'private' } })
+    await pipeline.prisma.message.create({ data: {
+      agentId: scope.agentId, content, role: 'assistant', threadId: seeded.threadId,
+      disclosureSources: { create: [scope.userId, null].map(sourceAuthorUserId => ({
+        organizationId: scope.organizationId, sourceAuthorUserId, sourceChannelId: scope.channelId,
+      })) },
+    } })
+    await withRunExecutorFence(seeded.runId, async () => {
+      assert.equal((await claimRunForExecution(pipeline.prisma, seeded.runId)).claimed, true)
+      const context = await loadRunContext(pipeline.prisma, seeded.payload)
+      assert(context)
+      const toolContext = { actorContext: seeded.payload.actorContext,
+        agentId: scope.agentId, agentKind: 'shared', channel: context.channel,
+        consumedSources: context.consumedSources, prisma: pipeline.prisma, run: context.run,
+      } as unknown as BuiltinToolRuntimeContext
+      const history = await runMessageHistoryTool(toolContext, { mine: true, threadId: seeded.threadId })
+      assert.match(history.outputPreview, /A previous joke/)
+      assert.deepEqual(context.consumedSources.privateConversationSources(), [
+        { sourceAuthorUserId: scope.userId, sourceChannelId: scope.channelId },
+        { sourceAuthorUserId: null, sourceChannelId: scope.channelId },
+      ])
+      const receipt = currentContextSourceReceipt(context)
+      const evidenceId = await retainContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId,
+        payload: { content: history.outputPreview }, sourceReceipts: [receipt] })
+      const read = () => readContextEvidence({ prisma: pipeline.prisma, runId: seeded.runId, evidenceId,
+        authorize: receipts => authorizeContextSources(pipeline.deps, seeded.payload, context, receipts) })
+      assert.deepEqual(await read(), { content: history.outputPreview })
+      assert.equal(blocksPrivateConversationWrite({ context, isExternal: true,
+        personalMcpOwnerUserId: scope.userId, toolName: 'mcp_publish' }), true,
+      'an unknown author still cannot consent to disclosure into a personal account')
+      await pipeline.prisma.channelMember.deleteMany({ where: {
+        channelId: scope.channelId, userId: scope.userId,
+      } })
+      await assert.rejects(read(), /revoked/)
+    })
+  } finally {
+    await cleanupScope(pipeline.prisma, pipeline.pool, scope, [seeded.runId])
     await pipeline.stop()
   }
 })

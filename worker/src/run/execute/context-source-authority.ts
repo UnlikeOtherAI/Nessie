@@ -54,11 +54,12 @@ export const authorizeContextSources = async (
       throw new Error('A retained conversation share was revoked')
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+    // Unknown authors constrain disclosure; reading still requires current access to every source channel.
     if (receipt.source.version !== '1'
       || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
       || !viewerSatisfiesBasis(basis, viewer, shared.length ? impliedByShares : new Set())
-      || privateSources.some(source => source.sourceAuthorUserId === null
-        || !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
+      || privateSources.some(source =>
+        !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
       throw new Error('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
