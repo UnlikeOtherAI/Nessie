@@ -138,6 +138,7 @@ export const observeBrowser = async (
   const nodes = read.map((node, index) => ({
     ...node,
     name: boundedText(input.scrub(node.name)),
+    ...(node.snapshotName === undefined ? {} : { snapshotName: boundedText(input.scrub(node.snapshotName)) }),
     value: withheld[index] ? '' : boundedText(input.scrub(node.value)),
   }))
 

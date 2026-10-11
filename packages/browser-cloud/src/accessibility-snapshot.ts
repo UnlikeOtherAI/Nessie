@@ -32,26 +32,46 @@ export const accessibilitySnapshotMetadata = (entries: unknown[]): Map<unknown, 
       for (const ancestor of visited) contaminated.add(ancestor)
     }
   }
-  const privateDomIds = new Set(nodes.filter((node) => editing.has(node.nodeId) || excluded.has(node.nodeId))
+  const byDomId = new Map(nodes.map((node) => [node.backendDOMNodeId, node]))
+  const children = new Map<unknown, AXNode[]>()
+  for (const node of nodes) {
+    const siblings = children.get(node.parentId) ?? []
+    siblings.push(node)
+    children.set(node.parentId, siblings)
+  }
+  const safeText = (node: AXNode, visited = new Set<unknown>()): string => {
+    if (editing.has(node.nodeId) || excluded.has(node.nodeId) || visited.has(node.nodeId)) return ''
+    visited.add(node.nodeId)
+    if (holder(node.role).value === 'StaticText' && !contaminated.has(node.nodeId)) {
+      const value = holder(node.name).value
+      return typeof value === 'string' ? value : ''
+    }
+    return (children.get(node.nodeId) ?? []).map((child) => safeText(child, visited)).filter(Boolean).join(' ')
+  }
+  const privateDomIds = new Set<unknown>(nodes.filter((node) => contaminated.has(node.nodeId) || excluded.has(node.nodeId))
     .map((node) => node.backendDOMNodeId).filter((id) => typeof id === 'number'))
   const result = new Map<unknown, AccessibilitySnapshotMetadata>()
   for (const node of nodes) {
     if (excluded.has(node.nodeId)) { result.set(node.nodeId, { snapshotExcluded: true }); continue }
     const sources = holder(node.name).sources
-    const unsafe = (contaminated.has(node.nodeId) && (!Array.isArray(sources) || sources.length === 0))
-      || (Array.isArray(sources) && sources.some((source: unknown) => {
+    let safeName: string | undefined
+    if (contaminated.has(node.nodeId) && (!Array.isArray(sources) || sources.length === 0)) safeName = safeText(node)
+    if (Array.isArray(sources)) {
+      for (const source of sources) {
         const item = holder(source)
-      if (item.superseded === true || holder(item.value).value === undefined) return false
-      if (item.type === 'contents' && contaminated.has(node.nodeId)) return true
-      return [item.value, item.attributeValue, item.nativeSourceValue].some((value) => {
-        const related = holder(value).relatedNodes
-        return Array.isArray(related) && related.some((entry: unknown) => {
-          const id = holder(entry).backendDOMNodeId
-          return typeof id === 'number' && privateDomIds.has(id)
-        })
-      })
-    }))
-    if (unsafe) result.set(node.nodeId, { snapshotName: '' })
+        if (item.superseded === true || holder(item.value).value === undefined) continue
+        if (item.type === 'contents' && contaminated.has(node.nodeId)) safeName = safeText(node)
+        for (const value of [item.value, item.attributeValue, item.nativeSourceValue]) {
+          const related = holder(value).relatedNodes
+          if (!Array.isArray(related) || !related.some((entry: unknown) => privateDomIds.has(holder(entry).backendDOMNodeId))) continue
+          safeName = related.map((entry: unknown) => {
+            const target = byDomId.get(holder(entry).backendDOMNodeId)
+            return target ? safeText(target) : ''
+          }).filter(Boolean).join(' ')
+        }
+      }
+    }
+    if (safeName !== undefined) result.set(node.nodeId, { snapshotName: safeName })
   }
   return result
 }

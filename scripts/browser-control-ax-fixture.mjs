@@ -16,17 +16,18 @@ try {
     <div contenteditable="true" aria-label="Editor label"><b>editor-secret-marker</b></div>
     <div contenteditable="true"><span>unlabelled-editor-secret-marker</span></div>
     <input type="password" value="password-secret-marker" aria-label="Password label">
-    <button>Continue</button>`)
+    <div id="related-label">Public partial<div contenteditable="true">related-editor-secret-marker</div></div>
+    <button aria-labelledby="related-label">Related label</button><button>Continue</button>`)
   const cdp = await page.context().newCDPSession(page)
   const tree = await cdp.send('Accessibility.getFullAXTree')
   const rawNames = tree.nodes.map(node => node.name?.value ?? '').join('\n')
-  for (const marker of ['textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+  for (const marker of ['textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {
     assert.ok(rawNames.includes(marker), `Real Chromium AX must reproduce ${marker} in node names`)
   }
   const metadata = accessibilitySnapshotMetadata(tree.nodes)
   const projected = tree.nodes.filter(node => !metadata.get(node.nodeId)?.snapshotExcluded)
     .map(node => metadata.get(node.nodeId)?.snapshotName ?? node.name?.value ?? '').join('\n')
-  for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+  for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {
     assert.ok(!projected.includes(marker), `Common AX projection must omit ${marker}`)
   }
   assert.ok(projected.includes('Editor label'))

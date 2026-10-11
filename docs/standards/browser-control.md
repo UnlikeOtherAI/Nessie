@@ -31,7 +31,9 @@ HTTPS URL and opens the session once per run; `tabs.list` and `tab.snapshot`
 each perform one native observation. Common snapshots require the private
 `snapshotVersion:1` observation guarantee. Cloud and guest producers compute
 editable ancestry and AX name-source exclusions against the full tree before
-node/text bounds, while preserving raw names/values for rich legacy observations.
+node/text bounds. Derived labels referencing wrappers with editable descendants
+retain only public StaticText; the cloud scrubs these projected labels before
+byte bounds too, while preserving raw names/values for rich legacy observations.
 Projection metadata is validated across the guest transport and never appears in
 the common response. Older guest bundles remain usable for legacy operations and
 tab metadata, but common snapshots return `GUEST_UPGRADE_REQUIRED` rather than
