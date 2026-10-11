@@ -192,7 +192,12 @@
     "noChannels": "Todavía no hay ningún canal conectado. En cuanto lo haya, los mensajes de clientes llegarán aquí.",
     "noChannelsAction": "Añadir canal",
     "noChannelsAskAdmin": "Pide a un administrador que añada uno.",
-    "nothingWaiting": "No hay nada esperando. Los mensajes nuevos de tus canales aparecerán aquí."
+    "nothingWaiting": "No hay nada esperando. Los mensajes nuevos de tus canales aparecerán aquí.",
+    "unread_one": "{{count}} mensaje sin leer",
+    "unread_other": "{{count}} mensajes sin leer",
+    "unread": "{{count}} mensajes sin leer",
+    "stageTitle": "Etapa del ciclo de vida: {{stage}}",
+    "stageError": "No se pudo leer la etapa de tus registros de clientes. Quita el filtro de etapa o vuelve a intentarlo en un minuto."
   },
   "reader": {
     "title": "Conversación",
@@ -294,7 +299,9 @@
     "accountUnknown": "Una cuenta",
     "search": "Búsqueda: {{query}}",
     "contact": "Contacto: {{name}}",
-    "contactUnknown": "Un contacto"
+    "contactUnknown": "Un contacto",
+    "stage": "Etapa: {{name}}",
+    "stageUnknown": "Una etapa"
   },
   "dashboard": {
     "title": "Panel",

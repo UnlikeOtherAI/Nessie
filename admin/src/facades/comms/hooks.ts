@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
   CommsAssigneeListResponseSchema,
@@ -15,6 +15,7 @@ import {
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { customerCommsKeys } from './keys'
+import { withConversationUnread } from './unread'
 
 const RevisionSchema = z.object({ revision: z.number().int().positive() })
 
@@ -72,13 +73,24 @@ export const useCommsConversations = (filters: Record<string, string>) => {
 
 export const useCommsConversation = (id: string | undefined) => {
   const api = useApiClient()
+  const client = useQueryClient()
   return useQuery({
     enabled: Boolean(id),
     queryKey: customerCommsKeys.conversation(id ?? ''),
     refetchInterval: 10_000,
-    queryFn: async () => CommsConversationDetailSchema.parse(await api.get(
-      `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
-    )),
+    queryFn: async () => {
+      // Reading the conversation is opening it: the server moves this
+      // person's read marker, and every cached list row takes the count it
+      // answers with (inbox.md §2).
+      const detail = CommsConversationDetailSchema.parse(await api.get(
+        `/api/comms/conversations/${encodeURIComponent(id ?? '')}`,
+      ))
+      client.setQueriesData<InfiniteData<CommsConversationListResponse>>(
+        { queryKey: customerCommsKeys.conversationLists },
+        (data) => withConversationUnread(data, detail.conversation.id, detail.conversation.unreadCount),
+      )
+      return detail
+    },
   })
 }
 

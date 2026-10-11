@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
-import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
+import {
+  useCommsCounts, useCommsOverviewLifecycle, useCommsStageCounts, useCommsTeamOpenCounts,
+} from '../../facades/comms/overview'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { useConnectedMailAccounts } from '../../facades/mail/hooks'
 import { buildClientsMenuModel } from './clients-menu/buildClientsMenuModel'
@@ -32,6 +34,13 @@ export const CommsSidebarNav = () => {
   const contactCounts = useContactCounts('')
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
+  // The Inbox's stage queues are the selected team's CRM stages, read while
+  // the Inbox is open; their counts only once there are stages to count.
+  const inboxLifecycle = useCommsOverviewLifecycle('', inboxExpanded)
+  const inboxStageList = inboxExpanded && inboxLifecycle.data?.state === 'ready' ? inboxLifecycle.data.stages : null
+  const stageCounts = useCommsStageCounts('', Boolean(inboxStageList?.length))
+  const openInStage = new Map(stageCounts.data?.state === 'ready'
+    ? stageCounts.data.stages.map((stage) => [stage.key, stage.count] as const) : [])
   // The Mailboxes row is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
 
@@ -43,6 +52,9 @@ export const CommsSidebarNav = () => {
           accounts: endpoints.filter((endpoint) => endpoint.canRead),
           contactCounts: contactCounts.data,
           counts: counts.data,
+          inboxStages: inboxStageList
+            ? { stages: inboxStageList.map(({ key, label }) => ({ count: openInStage.get(key), key, label })) }
+            : null,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
           mailboxes: mailAccounts.data?.filter((account) => account.canRead).length,
