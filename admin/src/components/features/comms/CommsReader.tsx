@@ -8,12 +8,14 @@ import { useContextMenu } from '../../overlays/useContextMenu'
 import { QueryState } from '../../shared/QueryState'
 import { useCommsConversation, useCommsEndpoints } from '../../../facades/comms/hooks'
 import { useNow } from '../../../hooks/useNow'
+import { formatRelativeTime } from '../../../i18n/formatters'
 import { useToasts } from '../../../providers/ToastProvider'
 import { CommsAgentLine } from './CommsAgentLine'
 import { CommsAssigneePicker } from './CommsAssigneePicker'
 import { CommsConversationComposer } from './CommsConversationComposer'
 import { CommsStateControl } from './CommsStateControl'
 import { CommsTimeline } from './CommsTimeline'
+import { customerLastActiveAt } from './customer-activity'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort } from './inbox-format'
 import { customerName, providerName } from './provider-names'
@@ -46,6 +48,7 @@ export const CommsReader = ({ id }: { id: string }) => {
   const topic = conversation?.topic.trim() ?? ''
   const channel = endpoints.data?.endpoints
     .find((endpoint) => endpoint.id === conversation?.endpointId)?.label ?? t('queue.accountUnavailable')
+  const lastActive = detail.data ? customerLastActiveAt(detail.data) : null
 
   return (
     <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-[color:var(--main)]">
@@ -70,6 +73,8 @@ export const CommsReader = ({ id }: { id: string }) => {
                         ? t('reader.waitingFor', {
                           wait: formatWaitShort(conversation.oldestNeedsReplyAt, now, i18n.language),
                         }) : null,
+                      lastActive
+                        ? t('reader.lastActive', { time: formatRelativeTime(lastActive, i18n.language) }) : null,
                     ].filter(Boolean).join(' · ')}
                   </div>
                 </div>

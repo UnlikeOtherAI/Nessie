@@ -18,6 +18,7 @@ const ids = {
   space: '99999999-9999-4999-8999-999999999999',
   reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   colleague: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  offlineColleague: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
   contact: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
   identity: 'ffffffff-ffff-4fff-8fff-fffffffffff1',
 }
@@ -59,6 +60,19 @@ const ordered = (rows, sort) => {
     if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1
     return (a - b) * direction
   })
+}
+
+// The organisation's presence read: Alex (the signed-in person) online, Sofia
+// away, Bram offline since yesterday evening — each with when it began.
+const presenceEntry = (userId, state, since) => ({
+  userId, state, manualState: null, statusId: null, statusEmoji: null, statusLabel: null, since,
+})
+const presence = {
+  users: [
+    presenceEntry(ids.user, 'online', '2026-09-28T08:15:00.000Z'),
+    presenceEntry(ids.colleague, 'away', '2026-09-28T09:40:00.000Z'),
+    presenceEntry(ids.offlineColleague, 'offline', '2026-09-27T17:05:00.000Z'),
+  ],
 }
 
 const json = (route, data, status = 200) => route.fulfill({
@@ -186,6 +200,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         return route.fulfill({ ...options, body: JSON.stringify(response) })
       },
     }, request)
+    if (pathname === '/api/presence' && method === 'GET') return json(route, presence)
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     calls.push({ method, pathname, body: request.postData(), search: url.search })
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
@@ -244,7 +259,11 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       }],
     })
     if (pathname === '/api/comms/overview/team') return json(route, {
-      members: [{ userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 }],
+      members: [
+        { userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 },
+        { userId: ids.offlineColleague, uoaSub: null, label: 'Bram Nowak', openAssigned: 0 },
+        { userId: ids.colleague, uoaSub: null, label: 'Sofia Rossi', openAssigned: 0 },
+      ],
     })
     if (pathname === '/api/comms/overview/trend') {
       const days = Number(url.searchParams.get('days') ?? 14)
@@ -296,8 +315,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported',
         ...messageFields('customer') }],
     })
+    // By name, as the API orders them; the picker puts who is online first.
     if (pathname === '/api/comms/assignees') return json(route, {
-      assignees: [{ id: ids.user, displayName: 'Alex Example' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
+      assignees: [{ id: ids.user, displayName: 'Alex Example' },
+        { id: ids.offlineColleague, displayName: 'Bram Nowak' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
     })
     if (pathname.endsWith('/claim') && method === 'POST') {
       conversation = { ...conversation, assignedUserId: ids.user,
@@ -306,7 +327,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'PATCH') {
       const body = JSON.parse(request.postData())
-      const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi' }
+      const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi',
+        [ids.offlineColleague]: 'Bram Nowak' }
       conversation = { ...conversation, ...('state' in body ? { state: body.state } : {}),
         ...('assignedUserId' in body ? {
           assignedUserId: body.assignedUserId, assignedUserLabel: labels[body.assignedUserId] ?? null,
