@@ -3265,6 +3265,11 @@ model UserPresence {
   lastSeenAt     DateTime                 @map("last_seen_at")
   lastActiveAt   DateTime?                @map("last_active_at")
   manualState    UserPresenceManualState? @map("manual_state")
+  // When the state a write moved the person into began — coming online after
+  // a lapse, activity after idling, or a status they set. Idling into away and
+  // dropping offline are not writes; services/presence.ts derives their times
+  // from lastActiveAt and lastSeenAt. Null until the row's next such change.
+  stateSince     DateTime?                @map("state_since")
   updatedAt      DateTime                 @updatedAt @map("updated_at")
   organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
