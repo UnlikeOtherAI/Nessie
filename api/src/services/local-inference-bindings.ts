@@ -5,7 +5,7 @@ import {
   resolveLiveEntitlementDecision,
   resolveScopedSetting,
 } from '@nessie/runtime'
-import { ObservedLocalModelSchema } from '@nessie/schemas'
+import { localInferenceOwnerUserId, ObservedLocalModelSchema } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY } from '@nessie/runtime'
 
 export class LocalInferenceBindingError extends Error {
@@ -94,6 +94,8 @@ export const prepareLocalInferenceBinding = async (
     modelName: string
     organizationId: string
     hostId: string
+    /** The editor's selected team; it scopes the local-model setting for a built-in, which has no team. */
+    selectedTeamId?: string | null
   },
 ): Promise<{ bindingId: string; challengeId: string; expiresAt: Date }> => {
   return prisma.$transaction(async (tx) => {
@@ -151,18 +153,22 @@ export const prepareLocalInferenceBinding = async (
       throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE',
         'The editor identity could not be verified for local inference.')
     }
-    if (agent.systemManaged || !agent.ownerUserId) {
+    // A built-in is one shared row, so its binding is the editor's own private
+    // choice; any other agent's binding is its owner's.
+    const scopeUserId = agent.systemManaged ? editor.id : ''
+    const ownerUserId = localInferenceOwnerUserId(agent, scopeUserId)
+    if (!ownerUserId) {
       throw new LocalInferenceBindingError('OWNER_HOST_ONLY', 'Only a person-owned agent can use a local host.')
     }
-    if (agent.ownerUserId !== host.custodianUserId) {
+    if (ownerUserId !== host.custodianUserId) {
       throw new LocalInferenceBindingError('OWNER_CUSTODIAN_MISMATCH',
         'A local host can only process its owner’s own agent.')
     }
     if (host.pausedAt) throw new LocalInferenceBindingError('HOST_PAUSED', 'This local host is paused.')
     const resolved = await resolveScopedSetting<boolean>(tx, {
       organizationId: input.organizationId,
-      teamId: agent.teamId,
-      userId: agent.ownerUserId,
+      teamId: agent.teamId ?? (agent.systemManaged ? input.selectedTeamId ?? null : null),
+      userId: ownerUserId,
     }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
     if (resolved.value !== true) {
       throw new LocalInferenceBindingError('POLICY_DENIED', 'Local models are disabled for this work.')
@@ -170,7 +176,7 @@ export const prepareLocalInferenceBinding = async (
     const entitlement = await resolveLiveEntitlementDecision(tx, {
       allowStoredIdentity: true,
       organizationId: input.organizationId,
-      userId: agent.ownerUserId,
+      userId: ownerUserId,
     })
     if (entitlement.status === 'unavailable') {
       throw new LocalInferenceBindingError('ENTITLEMENT_UNAVAILABLE', 'Availability cannot be verified right now.')
@@ -214,6 +220,7 @@ export const prepareLocalInferenceBinding = async (
         preparedEditorUserId: editor.id,
         policyVersion: version,
         reason: null,
+        scopeUserId,
         status: 'pending',
       },
       select: { id: true },
@@ -259,7 +266,7 @@ export const confirmLocalInferenceBinding = async (
       select: {
         agentId: true, hostAuthorizationRevision: true, hostConnectionEpoch: true, hostId: true,
         id: true, preparedEditorTokenVersion: true, preparedEditorUoaSubject: true,
-        preparedEditorUoaTokenVersion: true, preparedEditorUserId: true, status: true,
+        preparedEditorUoaTokenVersion: true, preparedEditorUserId: true, scopeUserId: true, status: true,
       },
     }),
     tx.localInferenceHost.findUnique({
@@ -307,7 +314,7 @@ export const confirmLocalInferenceBinding = async (
     }),
   ])
   if (
-    !agent || agent.systemManaged || agent.ownerUserId !== host.custodianUserId
+    !agent || localInferenceOwnerUserId(agent, binding.scopeUserId) !== host.custodianUserId
     || !editor || editor.tokenVersion !== binding.preparedEditorTokenVersion
     || memberships.length !== new Set([binding.preparedEditorUserId, host.custodianUserId]).size
   ) {
@@ -405,99 +412,3 @@ export const confirmLocalInferenceBinding = async (
   }
   return { bindingId: binding.id }
 })
-
-/**
- * The sole activation commit.  It is intentionally called by the existing
- * Agent Designer Save write, never by confirmation, heartbeat, or a browser
- * host-management action.  Any stale form, policy, host epoch, owner or model
- * leaves the previous lane untouched.
- */
-export const activateConsentedLocalInferenceBinding = async (
-  prisma: PrismaClient,
-  input: { agentId: string; bindingId: string; organizationId: string },
-): Promise<void> => {
-  await prisma.$transaction(async (tx) => {
-    await policyLock(tx, input.organizationId)
-    const binding = await tx.agentLocalInferenceBinding.findFirst({
-      where: { id: input.bindingId, organizationId: input.organizationId },
-      select: {
-        agentEditRevision: true, agentId: true, hostId: true, id: true,
-        manifestDigest: true, modelName: true, policyVersion: true, status: true,
-      },
-    })
-    if (!binding || binding.agentId !== input.agentId || binding.status !== 'consented_pending_activation') {
-      throw new LocalInferenceBindingError('ACTIVATION_CONFLICT', 'This local consent is no longer ready to save.')
-    }
-    const [agent, host, version] = await Promise.all([
-      tx.agent.findFirst({
-        where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
-        select: {
-          id: true,
-          ownerUserId: true,
-          routingProfileId: true,
-          systemManaged: true,
-          teamId: true,
-          updatedAt: true,
-        },
-      }),
-      tx.localInferenceHost.findFirst({
-        where: { id: binding.hostId, organizationId: input.organizationId, pausedAt: null, revokedAt: null },
-        select: { connectionEpoch: true, custodianUserId: true, inventory: true, inventoryObservedAt: true },
-      }),
-      policyVersion(tx, input.organizationId),
-    ])
-    if (!agent || !host || agent.systemManaged || !agent.ownerUserId
-      || agent.ownerUserId !== host.custodianUserId
-      || agent.routingProfileId !== null
-      || agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
-      || version !== binding.policyVersion
-      || !selectedObservedModel(
-        host.inventory,
-        host.inventoryObservedAt,
-        binding.modelName,
-        binding.manifestDigest,
-        new Date(),
-      )) {
-      throw new LocalInferenceBindingError('ACTIVATION_CONFLICT',
-        'The agent, local model, or policy changed before this consent was saved.')
-    }
-    const entitlement = await resolveLiveEntitlementDecision(tx, {
-      allowStoredIdentity: true,
-      organizationId: input.organizationId,
-      userId: agent.ownerUserId,
-    })
-    if (entitlement.status !== 'allowed') {
-      throw new LocalInferenceBindingError(
-        entitlement.status === 'unavailable' ? 'ENTITLEMENT_UNAVAILABLE' : 'POLICY_DENIED',
-        entitlement.status === 'unavailable'
-          ? 'Availability cannot be verified right now.'
-          : 'Access to local inference has been removed.',
-      )
-    }
-    const resolved = await resolveScopedSetting<boolean>(tx, {
-      organizationId: input.organizationId,
-      teamId: agent.teamId,
-      userId: agent.ownerUserId,
-    }, LOCAL_INFERENCE_ENABLED_SETTING_KEY)
-    if (resolved.value !== true) {
-      throw new LocalInferenceBindingError('POLICY_DENIED', 'Local models are disabled for this work.')
-    }
-    await tx.agentLocalInferenceBinding.updateMany({
-      where: { agentId: agent.id, status: 'active' },
-      data: { reason: 'replaced', status: 'revoked' },
-    })
-    await tx.agentLocalInferenceBinding.update({
-      where: { id: binding.id },
-      data: { reason: null, status: 'active' },
-    })
-    await tx.agent.update({
-      where: { id: agent.id },
-      data: {
-        localInferenceBindingId: binding.id,
-        model: binding.modelName,
-        modelSubscriptionId: null,
-        provider: 'local/ollama',
-      },
-    })
-  })
-}

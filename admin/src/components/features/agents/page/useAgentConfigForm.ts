@@ -51,7 +51,9 @@ const SAVED_FIELDS = [
   'voiceName',
 ] as const satisfies ReadonlyArray<keyof AgentFormState>
 
-const MODEL_FIELDS = ['model', 'provider', 'modelSubscriptionId'] as const
+const MODEL_FIELDS = [
+  'model', 'provider', 'modelSubscriptionId', 'localInferenceHostId', 'localManifestDigest',
+] as const
 
 const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean =>
   SAVED_FIELDS.some((field) => JSON.stringify(left[field]) !== JSON.stringify(right[field]))
@@ -111,8 +113,9 @@ export const useAgentConfigForm = ({
     return {
       effort: agent.effort ?? 'medium',
       contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
-      localInferenceHostId: '',
-      localManifestDigest: '',
+      // A built-in's private local choice names its computer and model build.
+      localInferenceHostId: (modelOnly ? funding?.current?.localInferenceHostId : undefined) ?? '',
+      localManifestDigest: (modelOnly ? funding?.current?.localManifestDigest : undefined) ?? '',
       model: (modelOnly ? funding?.current?.model ?? funding?.sharedDefault?.model ?? agent.model : agent.model) ?? '',
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
@@ -137,7 +140,8 @@ export const useAgentConfigForm = ({
   )
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
   const [localBindingId, setLocalBindingId] = useState<string | null>(
-    agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
+    modelOnly ? funding?.currentLocalBindingId ?? null
+      : agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
   )
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -214,15 +218,17 @@ export const useAgentConfigForm = ({
     try {
       if (agent && modelOnly) {
         if (!funding || selectedModel.selectionDisabled) return null
-        // A built-in also takes a private Ledger choice; its shared model is the
-        // way back and clears the choice rather than storing a copy of it.
+        // A built-in also takes a private Ledger or local choice; its shared
+        // model is the way back and clears the choice rather than storing a copy.
         const selection = selectedModel.modelSubscriptionId ? {
           subscriptionId: selectedModel.modelSubscriptionId,
           model: selectedModel.model, provider: selectedModel.provider,
-        } : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
+        } : localSelection ? (localBindingId ? {
+          localInferenceBindingId: localBindingId, model: selectedModel.model, provider: selectedModel.provider,
+        } : null) : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
           model: selectedModel.model, provider: selectedModel.provider,
         } : null
-        if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
+        if (!selection && (localSelection || !agent.systemManaged || !funding.canRevoke)) return null
         await assignFunding.mutateAsync({ expectedVersion: funding.version, selection })
         markSaved(state)
         return agent

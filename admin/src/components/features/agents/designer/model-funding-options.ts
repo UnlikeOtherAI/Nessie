@@ -18,10 +18,9 @@ export const isSharedDefaultChoice = (option: AgentModelOption, funding: Funding
  * What the model-only picker offers.
  *
  * A built-in is one shared row, so a person's choice is private: any of their
- * own plans, or any Ledger model their team allows (`options` is already
- * narrowed organisation → team on the server), with the shared model as the
- * way back. A local model is not offered — a local binding belongs to a
- * person-owned agent (docs/standards/local-ollama-agents.md).
+ * own plans, any model on their own computers, or any Ledger model their team
+ * allows (`options` is already narrowed organisation → team on the server),
+ * with the shared model as the way back.
  *
  * Any other agent shown model-only is one this person may fund but not
  * configure: their own plans, beside its current model as a fixed row.
@@ -39,7 +38,8 @@ export const modelFundingOptions = (
       .map((option) => samePair(option, sharedDefault) ? { ...option, selectionDisabled: resetDisabled } : option)
     const shared = ledger.some((option) => samePair(option, sharedDefault))
       ? [] : [{ ...sharedDefault, selectionDisabled: resetDisabled }]
-    return [...personal, ...ledger, ...shared]
+    const local = options.filter((option) => modelOptionSource(option) === 'local')
+    return [...personal, ...local, ...ledger, ...shared]
   }
   return [...personal, ...options.filter((option) => option.source !== 'subscription'
     && option.model === agent?.model && option.provider === agent?.provider)
