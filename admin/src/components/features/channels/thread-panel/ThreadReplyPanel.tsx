@@ -18,6 +18,7 @@ import { OversizePasteDialog } from '../../../shared/OversizePasteDialog'
 import type { MentionEntity } from '../../../shared/MentionInput'
 import type { AvatarSources } from '../../../shared/UserAvatar'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { useMessageJump } from '../useMessageJump'
 import { ChannelComposer } from '../ChannelComposer'
 import { ChannelMessageFeed } from '../ChannelMessageFeed'
 import { buildFeedItems } from '../channel-feed'
@@ -212,6 +213,22 @@ export const ThreadReplyPanel = ({
     pageCount: repliesQuery.pageCount,
   })
 
+  const messageJump = useMessageJump({
+    container: threadScroll.container,
+    enabled: Boolean(activeThreadId) && !isClosing,
+    loaded: rootQuery.isSuccess && repliesQuery.pageCount > 0,
+    messages: threadMessages,
+    scopeKey: `${activeThreadId}:${openRootMessageId}`,
+    releasePin: threadScroll.releasePin,
+    history: {
+      failed: repliesQuery.isFetchNextPageError,
+      hasMore: Boolean(repliesQuery.hasNextPage),
+      isLoading: repliesQuery.isFetching,
+      itemCount: replies.length,
+      loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false, throwOnError: true }),
+      pageCount: repliesQuery.pageCount,
+    },
+  })
   const rootDeleted = Boolean(root?.deletedAt)
   // A room's local-apps launch carries into its own reply thread, so this is
   // the composer its holder keeps using: their lease sits in its toolbar,
@@ -282,6 +299,7 @@ export const ThreadReplyPanel = ({
                   editingContent={editingContent}
                   editingMessageId={editingMessageId}
                   feedItems={threadFeedItems}
+                  revealMessageId={messageJump.revealMessageId}
                   historyStatus={{
                     hasOlder: Boolean(repliesQuery.hasNextPage),
                     isLoadingOlder: repliesQuery.isFetchingNextPage,

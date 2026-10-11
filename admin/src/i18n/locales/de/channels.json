@@ -123,6 +123,8 @@
     "fromThread": "aus einem Thread"
   },
   "messageFeed": {
+    "linkUnavailable": "Diese Nachricht ist für dich nicht mehr verfügbar.",
+    "linkLoadFailed": "Diese Nachricht konnte nicht geladen werden. Öffne die Benachrichtigung, um es erneut zu versuchen.",
     "deleted": "Nachricht wurde gelöscht",
     "loadingEarlier": "Ältere Nachrichten werden geladen…",
     "earlierError": "Ältere Nachrichten konnten nicht geladen werden.",

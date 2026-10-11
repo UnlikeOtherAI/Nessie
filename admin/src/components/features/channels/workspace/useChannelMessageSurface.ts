@@ -28,7 +28,8 @@ import { isConversationReadReady } from './thread-read-marker'
 import { useThreadReadMarker } from './useThreadReadMarker'
 import { useReportChannelPushSurface } from './useReportChannelPushSurface'
 import { useChannelMentions } from './useChannelMentions'
-import { useAlertMessageHighlight, useChannelMessageSearch } from './useChannelMessageSearch'
+import { useChannelMessageSearch } from './useChannelMessageSearch'
+import { useMessageJump } from '../useMessageJump'
 import { useExecutorRunLauncher } from './useExecutorRunLauncher'
 
 type ChannelMessageSurfaceInput = {
@@ -94,7 +95,6 @@ export const useChannelMessageSurface = ({
     data: threadMessages = [],
     fetchNextPage: fetchOlderThreadMessages,
     hasNextPage: hasOlderThreadMessages,
-    isFetched: threadMessagesFetched,
     isFetchNextPageError: olderThreadMessagesFailed,
     isFetchingNextPage: isLoadingOlderThreadMessages,
     isPlaceholderData: threadMessagesArePlaceholder,
@@ -165,9 +165,24 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   )
-  const search = useChannelMessageSearch(activeChannel?.id, feedScroll.releasePin)
+  const messageJump = useMessageJump({
+    container: feedScroll.container,
+    enabled: Boolean(activeThreadId) && visibleActiveTab === 'messages' && !replyThread.openRootMessageId,
+    loaded: threadMessagePageCount > 0 && !threadMessagesArePlaceholder,
+    messages: threadMessages,
+    scopeKey: activeThreadId ?? '',
+    releasePin: feedScroll.releasePin,
+    history: {
+      failed: olderThreadMessagesFailed,
+      hasMore: Boolean(hasOlderThreadMessages),
+      isLoading: messagesQuery.isFetching,
+      itemCount: threadMessages.length,
+      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false, throwOnError: true }),
+      pageCount: threadMessagePageCount,
+    },
+  })
+  const search = useChannelMessageSearch(activeChannel?.id, messageJump)
   const closeSearch = search.closeSearch
-  useAlertMessageHighlight(threadMessagesFetched, search.jumpToMessage)
   const joinChannel = useJoinChannel()
 
   useEffect(() => {
