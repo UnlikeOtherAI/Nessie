@@ -12,6 +12,14 @@ test('tab actions require an exact tab/document pair and bounded JSON output', (
   assert.equal(KelpieCommandSchema.safeParse({ ...command, tabId: null }).success, false)
   assert.equal(KelpieCommandSchema.safeParse({ ...command, operation: 'open', tabId: null, tabVersion: null,
     input: { url: 'https://example.test' } }).success, true)
+  for (const operation of ['tabs', 'open']) {
+    const input = operation === 'open' ? { url: 'https://example.test' } : {}
+    assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input }).success, false)
+    assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input, tabId: null }).success, false)
+    assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input, tabVersion: null }).success, false)
+    assert.equal(KelpieCommandSchema.safeParse({ ...command, operation, input,
+      tabId: null, tabVersion: null }).success, true)
+  }
   const event = { type: 'event', generation: command.generation, jobId: command.jobId,
     attemptId: command.attemptId, seq: 2, state: 'completed', output: { text: 'é'.repeat(KELPIE_MAX_OUTPUT_BYTES) } }
   assert.equal(KelpieNativeFrameSchema.safeParse(event).success, false)
