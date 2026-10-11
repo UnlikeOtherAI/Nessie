@@ -242,7 +242,8 @@ export const accessNotSetUp = async (browser, viewport) => {
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-owner', viewport, { fullPage: false })
     await link.click()
-    await page.getByRole('radio', { name: 'DeepCRM' }).waitFor()
+    // Clients › CRM settings names DeepCRM "Nessie records" to the people choosing it.
+    await page.getByRole('radio', { name: /^Nessie records/ }).waitFor()
     await close('access-not-set-up-owner')
   }
   {
