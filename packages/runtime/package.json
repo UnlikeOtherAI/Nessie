@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./kelpie": {
+      "types": "./src/kelpie.ts",
+      "default": "./dist/kelpie.js"
+    },
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
