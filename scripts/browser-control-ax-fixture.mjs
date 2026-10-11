@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
+import { accessibilitySnapshotMetadata } from '../packages/browser-cloud/dist/accessibility-snapshot.js'
 
 // A disposable, non-persistent Chromium page; never a user's browser profile.
 const browser = await chromium.launch({
@@ -22,9 +23,17 @@ try {
   for (const marker of ['textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
     assert.ok(rawNames.includes(marker), `Real Chromium AX must reproduce ${marker} in node names`)
   }
+  const metadata = accessibilitySnapshotMetadata(tree.nodes)
+  const projected = tree.nodes.filter(node => !metadata.get(node.nodeId)?.snapshotExcluded)
+    .map(node => metadata.get(node.nodeId)?.snapshotName ?? node.name?.value ?? '').join('\n')
+  for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+    assert.ok(!projected.includes(marker), `Common AX projection must omit ${marker}`)
+  }
+  assert.ok(projected.includes('Editor label'))
+  assert.ok(projected.includes('Public explanation'))
   await mkdir('tmp', { recursive: true })
   await writeFile('tmp/browser-editable-ax.json', JSON.stringify(tree, null, 2))
-  console.log('Real Chromium AX editable-descendant leakage reproduced', {
+  console.log('Real Chromium AX leakage reproduced and common projection verified', {
     nodes: tree.nodes.length,
     editableNodes: tree.nodes.filter(node => node.properties?.some(property => property.name === 'editable')).length,
   })

@@ -3,6 +3,7 @@ import type { ExecutorBrowserActArguments } from '@nessie/schemas'
 import type { BrowserPageClient } from './target-page.js'
 import { CLOUD_BROWSER_ERROR_CODES, CloudBrowserError } from './errors.js'
 import type { SecureEntryScrub } from './secure-entry.js'
+import { accessibilitySnapshotMetadata, type AccessibilitySnapshotMetadata } from './accessibility-snapshot.js'
 
 /**
  * The browser verbs, implemented against CDP with exactly the semantics the
@@ -19,7 +20,7 @@ import type { SecureEntryScrub } from './secure-entry.js'
 const MAX_AX_NODES = 200
 const MAX_AX_TEXT_BYTES = 256
 
-export type ObservedNode = {
+export type ObservedNode = AccessibilitySnapshotMetadata & {
   nodeId: number
   role: string
   name: string
@@ -27,6 +28,7 @@ export type ObservedNode = {
 }
 
 export type BrowserObservation = {
+  snapshotVersion: 1
   url: string
   title: string
   nodes: ObservedNode[]
@@ -116,6 +118,7 @@ export const observeBrowser = async (
   ])
 
   const entries = Array.isArray(tree.nodes) ? tree.nodes : []
+  const metadata = accessibilitySnapshotMetadata(entries)
   const read: ObservedNode[] = []
   for (const entry of entries) {
     if (read.length === MAX_AX_NODES) break
@@ -127,7 +130,7 @@ export const observeBrowser = async (
     const value = readAxText(node, 'value')
     // A node with no role and nothing to read is noise in the model's window.
     if (!role && !name && !value) continue
-    read.push({ nodeId: backendNodeId, role, name, value })
+    read.push({ nodeId: backendNodeId, role, name, value, ...metadata.get(node.nodeId) })
   }
   // Only nodes carrying a value are asked about, all at once: one round trip.
   const withheld = await Promise.all(read.map((node) =>
@@ -143,6 +146,7 @@ export const observeBrowser = async (
   const current = (historyEntries[currentIndex] ?? {}) as Record<string, unknown>
 
   const observation: BrowserObservation = {
+    snapshotVersion: 1,
     url: typeof current.url === 'string' ? current.url : '',
     title: typeof current.title === 'string' ? current.title : '',
     nodes,
