@@ -49,11 +49,11 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
   const { setDraft: setRecovery, flush: flushRecovery } = recovery
   // Retire an ended attempt once, without discarding a newer unresolved retry.
   useEffect(() => {
-    if (!failedOperation) return
+    if (!failedOperation || heldOperation) return
     setRecovery((value) => ({ ...value, attempt: null,
       settledOperationIds: [...value.settledOperationIds, failedOperation] }))
     void flushRecovery()
-  }, [failedOperation, setRecovery, flushRecovery])
+  }, [failedOperation, heldOperation, setRecovery, flushRecovery])
   const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
     recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()
   }
