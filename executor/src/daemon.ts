@@ -16,7 +16,6 @@ import {
   ExecutorWorkspacePromoteArgumentsSchema,
   RunIdSchema,
   type ExecutorCommandEnvelope,
-  type ExecutorLocalMcpReport,
 } from '@nessie/schemas'
 
 import { executorApi, type ExecutorApiClient } from './api-client.js'
@@ -42,7 +41,6 @@ import {
 import { executeExecutorMcpCommand } from './mcp-dispatch.js'
 import type { ExecutorMcpSessionManager } from './mcp-session-manager.js'
 import { applyNativePromotion } from './native-helper.js'
-import { signedDescriptorForState } from './pair.js'
 import {
   stopSandboxWorkspace,
   reviewSandboxWorkspace,
@@ -50,71 +48,12 @@ import {
   workspaceViewForRun,
   writeSandboxFile,
 } from './sandbox-workspace.js'
-import { loadExecutorState, saveExecutorState, type ExecutorLocalState } from './state-store.js'
+import type { ExecutorLocalState } from './state-store.js'
 import { executorWorkspaceFolderNames } from './workspace-folders.js'
 import { listWorkspaceFiles, readWorkspaceFile, workspaceFailure } from './workspace.js'
 
-export const claimExecutor = async (
-  stateDir: string,
-  state: ExecutorLocalState,
-): Promise<ExecutorLocalState> => {
-  const issued = await executorApi.issueChallenge(state.apiBaseUrl, state.executorId)
-  const signature = signExecutorDaemonPayload(state.machinePrivateKey, 'claim', {
-    challenge: issued.challenge,
-    executorId: state.executorId,
-  })
-  const connection = await executorApi.claim(state.apiBaseUrl, {
-    challenge: issued.challenge,
-    executorId: state.executorId,
-    signature,
-  })
-  // Reclaim from the persisted snapshot, not the caller's: other local writers
-  // may have updated the state file since this snapshot was read.
-  const persisted = await loadExecutorState(stateDir)
-  const next = { ...persisted, connectionEpoch: connection.connectionEpoch }
-  await executorApi.submitDescriptor(next.apiBaseUrl, {
-    connectionEpoch: connection.connectionEpoch,
-    descriptor: signedDescriptorForState(next),
-    executorId: next.executorId,
-  })
-  await saveExecutorState(stateDir, next, persisted)
-  return next
-}
+export { claimExecutor, heartbeatExecutor } from './daemon-connection.js'
 
-/**
- * Sends one heartbeat and answers with the heartbeat's `codingSessionClose`
- * instructions, unparsed: `CodingSessionsDaemon.close` validates them, so a
- * field this daemon does not know never fails the heartbeat itself.
- */
-export const heartbeatExecutor = async (
-  state: ExecutorLocalState,
-  localMcp?: ExecutorLocalMcpReport,
-  onExistingSessionAccess?: (allowed: boolean) => void,
-): Promise<unknown> => {
-  if (!state.connectionEpoch) {
-    throw new Error('Executor has not claimed a live daemon connection.')
-  }
-  const observedAt = new Date().toISOString()
-  // The field joins the signed payload exactly when it is present. Canonical
-  // JSON distinguishes an absent key from a present one, so a daemon that
-  // reports nothing still signs — and verifies — the payload it always did.
-  const signed = {
-    connectionEpoch: state.connectionEpoch,
-    executorId: state.executorId,
-    ...(localMcp === undefined ? {} : { localMcp }),
-    observedAt,
-  }
-  const signature = signExecutorDaemonPayload(state.machinePrivateKey, 'heartbeat', signed)
-  const response = await executorApi.heartbeat(state.apiBaseUrl, {
-    connectionEpoch: state.connectionEpoch,
-    executorId: state.executorId,
-    ...(localMcp === undefined ? {} : { localMcp }),
-    observedAt,
-    signature,
-  })
-  onExistingSessionAccess?.(response.existingSessionsAllowed === true)
-  return response.codingSessionClose
-}
 
 const digest = (value: unknown): string =>
   `sha256:${createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')}`
