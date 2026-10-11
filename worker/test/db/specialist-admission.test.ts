@@ -101,7 +101,7 @@ for (const refusal of ['revocation', 'budget'] as const) {
       assert.equal((await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })).status,
         refusal === 'revocation' ? 'cancelled' : priorTask.status)
       assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })).status,
-        refusal === 'revocation' ? 'cancelled' : 'pending')
+        refusal === 'revocation' ? 'cancelled' : card.status)
     } finally { await f.cleanup(); await prisma.$disconnect() }
   })
 }
