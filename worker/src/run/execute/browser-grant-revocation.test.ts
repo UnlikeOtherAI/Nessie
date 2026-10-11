@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { BROWSER_ACT_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
+import { KELPIE_TOOL_IDS } from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
@@ -45,6 +46,7 @@ const authorize = (toolName: string, currentPolicy: Record<string, boolean> | nu
     allowedToolIds: new Set([toolName]),
     consumeApprovalProof: false,
     maySuspendForApproval: false,
+    liveRequester: true,
     parentAgentId: null,
     resolvedBuiltinToolIds: new Set([toolName]),
     // What run setup read when the run started: the Browser switch was on.
@@ -68,4 +70,15 @@ test('a Browser switch turned off mid-run refuses the running agent’s next bro
 test('a Browser switch still on lets the browser call through', async () => {
   const decision = await authorize(BROWSER_OBSERVE_TOOL_ID, { [BROWSER_OPEN_TOOL_ID]: true })
   assert.equal(decision.decision, 'allow')
+})
+
+test('Kelpie defaults to available on a live request and explicit revocation blocks the next call', async () => {
+  for (const toolName of KELPIE_TOOL_IDS) {
+    assert.equal((await authorize(toolName, {})).decision, 'allow', toolName)
+    const revoked = await authorize(toolName, { [toolName]: false })
+    assert.equal(revoked.decision, 'deny', toolName)
+    if (revoked.decision === 'deny') {
+      assert.equal(JSON.parse(revoked.result.output).reason, 'browser_grant_revoked', toolName)
+    }
+  }
 })
