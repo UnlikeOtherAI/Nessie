@@ -110,7 +110,11 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
-export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => {
+export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly }: FieldsProps & {
+  agentId?: string
+  /** False where the capability section already is the model field (`capabilityIsModelField`). */
+  includeModel?: boolean
+}) => {
   const { t } = useTranslation('agentPage')
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
     { hint: t('config.effortHints.none'), label: t('config.efforts.none'), value: 'none' },
@@ -121,7 +125,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
   ]
   return (
   <div className="grid gap-5">
-    <AgentModelField
+    {includeModel ? <AgentModelField
       agentId={agentId}
       disabled={readOnly && !form.modelOnly}
       error={form.modelOptionsError}
@@ -134,7 +138,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       tiers={form.modelTiers}
-    />
+    /> : null}
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField
         help={t('config.effortHelp')}

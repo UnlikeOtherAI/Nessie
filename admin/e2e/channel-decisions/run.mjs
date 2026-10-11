@@ -64,7 +64,7 @@ try {
   await details.waitFor({ timeout: 120_000 })
   assert.equal(await shownSection(), 'How agents respond', 'the section survives a reload')
 
-  const enable = page.getByRole('switch', { name: 'Use these decisions in this channel' })
+  const enable = page.getByRole('switch', { name: 'Use Jev for this channel' })
   assert.equal(await enable.isChecked(), false)
   // The switch saves as it is pressed: the saved policy, switched on.
   await saveAndLand(page, enable)

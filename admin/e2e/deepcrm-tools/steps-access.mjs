@@ -217,7 +217,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
     const tools = page.getByTestId('personal-assistant-tools')
     await tools.getByText('It also holds every DeepCRM tool of each team whose CRM is DeepCRM.', { exact: false })
       .waitFor()
-    assert.match(await sectionHeader(page).innerText(), /75\/75 enabled/)
+    assert.match(await sectionRow(page).innerText(), /75\/75 enabled/)
     await openSection(page)
     await openGroup(page, 'Compliance')
     const switches = deepCrmSection(page).getByRole('switch')

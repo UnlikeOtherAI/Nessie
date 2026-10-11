@@ -12,7 +12,7 @@ import { Disclosure } from '../../../shared/Disclosure'
 import { PageBody } from '../../../shared/PageBody'
 import { SettingsGroup, SettingsRow } from '../../../shared/SettingsRows'
 import { AgentOwnershipState } from '../AgentOwnershipState'
-import { CapabilitySection } from '../setup/CapabilitySection'
+import { CapabilitySection, capabilityIsModelField } from '../setup/CapabilitySection'
 import {
   AgentModelFields,
   AgentNameRoleFields,
@@ -140,7 +140,12 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
                   onOpenChange={setModelOptionsOpen}
                   open={modelOptionsOpen}
                 >
-                  <AgentModelFields agentId={agent.id} form={form} readOnly={readOnly} />
+                  <AgentModelFields
+                    agentId={agent.id}
+                    form={form}
+                    includeModel={!capabilityIsModelField(form)}
+                    readOnly={readOnly}
+                  />
                 </Disclosure>
               </>
             )}
