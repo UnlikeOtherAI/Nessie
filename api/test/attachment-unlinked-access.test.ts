@@ -40,6 +40,8 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     dashboardSourceMaterial: { findMany: async () => [] },
     knowledgePageVersion: { findFirst: async () => null },
     smsDocument: { findFirst: async () => published.legalDocument ? { business: { organizationId } } : null },
+    toolImageAttachment: { findUnique: async () => null, count: async () => 0 },
+    toolImageAttachmentRun: { findMany: async () => [] },
     commsStream: {
       findUnique: async () => published.customerPictureTeam
         ? { endpoint: { organizationId, teamId: published.customerPictureTeam } } : null,

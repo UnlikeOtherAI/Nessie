@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 
-import { attributionFromActorContext } from '@nessie/runtime'
+import { attributionFromActorContext, type StoreFileInput } from '@nessie/runtime'
 import { EXECUTOR_RESULT_IMAGE_MAX_BYTES, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
@@ -14,6 +14,7 @@ export const keepBrowserImage = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   image: { mimeType: string; data: string },
+  options: { admit?: StoreFileInput['admit'] } = {},
 ): Promise<ToolImageRef> => {
   if (!['image/png', 'image/jpeg', 'image/webp'].includes(image.mimeType)
     || !/^[A-Za-z0-9+/]*={0,2}$/u.test(image.data)
@@ -29,6 +30,7 @@ export const keepBrowserImage = async (
     mime: image.mimeType,
     organizationId: actorContext.tenant.organizationId,
     uploaderId: effectiveUserIdOfActor(actorContext),
+    ...(options.admit ? { admit: options.admit } : {}),
   })
   return { attachmentId: attachment.id, byteLength: bytes.length, mimeType: image.mimeType }
 }
@@ -38,7 +40,8 @@ export const presentBrowserImage = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
   image: BrowserImage,
+  options: { admit?: StoreFileInput['admit'] } = {},
 ): Promise<{ output: string; imageRefs: ToolImageRef[] }> => {
-  const ref = await keepBrowserImage(prisma, actorContext, image)
+  const ref = await keepBrowserImage(prisma, actorContext, image, options)
   return { imageRefs: [ref], output: JSON.stringify({ version: 1, ok: true, value: { type: 'image', ...ref } }) }
 }

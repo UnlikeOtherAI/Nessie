@@ -145,6 +145,30 @@ dbTest('new generation fences obsolete traffic and reconnect replays the exact a
   const view = await readKelpieJob(f.prisma, f.ring, { owner: f.owner, teamId: f.team.id, jobId: job.id })
   assert.deepEqual(view.output, { answer: 'private' })
 })
+dbTest('canonical browser jobs require explicit v1 capability and keep request separate from tab pins', async t => {
+  const f = await kelpieFixture(t)
+  const legacyInput = { ...f.input, operation: 'control' as const,
+    input: { request: { version: 1, method: 'tabs.list', params: {} } }, tabId: null, tabVersion: null }
+  await assert.rejects(createKelpieJob(f.prisma, f.ring, legacyInput), /unavailable/)
+
+  const v1Hello = { ...f.hello, capabilities: ['browser.control', 'browser.control.v1', 'page.extract'] as const }
+  const connection = await claimKelpieConnection(f.prisma, f.owner, v1Hello)
+  const job = await createKelpieJob(f.prisma, f.ring, { ...legacyInput, deviceId: connection.deviceId })
+  const command = (await pollKelpieCommands(f.prisma, f.ring, connection))![0]!
+  assert.equal(command.type, 'command')
+  if (command.type !== 'command') throw new Error('Expected command')
+  assert.equal(command.operation, 'control')
+  assert.deepEqual(command.input, legacyInput.input)
+  assert.equal(command.tabId, null)
+  assert.equal(command.tabVersion, null)
+  await recordKelpieEvent(f.prisma, f.ring, connection, { type: 'event', generation: connection.generation,
+    jobId: job.id, attemptId: command.attemptId, seq: 2, state: 'completed', output: {
+      response: { version: 1, ok: true, value: { tabs: [{ id: 'tab-1' }] } },
+      tabs: [{ tabId: 'tab-1', tabVersion: 'doc-1' }],
+    } }, noop)
+  const result = await readKelpieJob(f.prisma, f.ring, { owner: f.owner, teamId: f.team.id, jobId: job.id })
+  assert.deepEqual(result.output?.tabs, [{ tabId: 'tab-1', tabVersion: 'doc-1' }])
+})
 dbTest('terminal event and wake commit atomically; duplicate or late accepted events cannot overwrite output', async t => {
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)

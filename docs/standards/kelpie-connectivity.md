@@ -36,14 +36,23 @@ requester in the selected team, additionally gated by current run disclosure.
 Summaries contain status, operation, device/thread references and timestamps, without
 decrypted page content, results or credentials. The optional thread filter is explicit.
 
-The shared operation-input contract is `KelpieOperationInputSchema`: navigation accepts
-HTTP(S) URLs without credentials (8000 characters); click accepts an observed selector
-(2000 characters); type adds text (12000 characters); scroll accepts bounded finite
-`deltaY`/optional `deltaX` (±10000); snapshot optionally includes a screenshot. Extraction
-accepts a question (2000 characters) and optional output limit64–6000 (default4000).
-Tabs and back/forward/reload accept no arguments. Coordinate clicks, arbitrary scripts,
-cookie and account operations are absent. Admission and wire parsing validate the same
-contract. Validation errors do not echo arguments.
+New browser jobs use transport operation `control` with encrypted input
+`{request:<canonical browser-control v1 request>}`. The shared
+`BrowserControlRequestSchema` is authoritative for methods and arguments; Nessie does
+not translate selectors or maintain another reference registry. Native hello advertises
+`browser.control.v1` only when its persistent canonical gateway is bound. The older
+`browser.control` capability never implies v1; legacy operation frames remain only for
+persisted jobs during migration. Page extraction stays a separate `extract` addon.
+
+The request envelope is sent unchanged. Outer `tabId` and `tabVersion` are separate
+document pins. `capabilities`, `documentation`, `tabs.list` and `tabs.new` require null
+pins; every other method requires a pinned tab, and a request tab id must match the
+outer id. Native receipts keep the canonical envelope and return transport pins in
+`{response,tab?,tabs?}`; list entries use `{tabId,tabVersion}` while the canonical
+`tabs.list` value remains intact. Screenshot results enter FileService once and persist
+an attachment reference with the job; repeated reads reuse that reference. Raw pixels
+do not enter model text or checkpoints. `page.extract` continues to accept a bounded
+question and output limit. Validation errors do not echo arguments.
 
 Local headless UI verification is `pnpm --filter @nessie/admin test:e2e:kelpie`, using
 the worktree's resolved ports. It covers home, picker, disabled unavailable devices,
@@ -80,9 +89,12 @@ frame carries that generation. A newer connection atomically fences the old one 
 Postgres; stale receipts and heartbeats cannot mutate the active connection.
 
 Commands carry job id, attempt id, command sequence, deadline, operation, tab id and
-document version. All tab operations require the exact tab and document version.
-`tabs` and `open` require null tab/document pins and obtain the native router's current references. Native actions must
-refuse a changed document rather than silently retarget the current page.
+document version. All page operations require the exact tab and document version.
+For canonical control, `capabilities`, `documentation`, `tabs.list` and `tabs.new`
+require null tab/document pins; all other methods require the pinned tab and matching
+request tab id. Legacy `tabs` and `open` retain their null-pin behavior while persisted
+jobs drain. Native actions must refuse a changed document rather than silently retarget
+the current page.
 Event sequence numbers increase independently from command sequence numbers.
 Accepted/progress/terminal events receive acknowledgements for their exact event
 sequence. Native clients persist the terminal event until its own acknowledgement;
@@ -120,11 +132,17 @@ domain and included in the existing at-rest rotation inventory.
 Tool input summaries withhold typed page values structurally and retain only their
 character count; a selector or value's wording never decides whether it is sensitive.
 
-Agent snapshots currently use bounded page structure and observed selectors.
-Optional native screenshot pixels stay in the encrypted receipt; the worker
-removes their encoding from textual model context and reports that limitation.
-The account gateway does not yet attach these images to the existing executor
-image-reference pipeline.
+Canonical snapshots use the shared bounded page structure and observed refs.
+Screenshots use the existing accounted attachment and tool-image path; durable jobs
+retain only the attachment reference after first presentation. The attachment
+identity is stored in the FileService admission transaction with its organization
+and tool call, and a separate run grant binds it to the presenting run. After
+owner, team, agent, thread and requester checks, a resumed read adds a grant for
+that continuation run so the tool image renderer can load the same attachment.
+Each grant follows that run's selected-team disclosure and entitlement rules. The
+screenshot cannot be republished as a profile or organization asset. Deleting a
+run cascades only its grant; if no readable grant remains, the permanent image
+marker keeps the retained attachment inaccessible even to its uploader.
 
 The conversation composer may send an exact `kelpieDeviceId`. The message route
 checks that installation against the caller's current UOA account, stamps it in
@@ -156,8 +174,12 @@ the oldest attempt with row locking and `SKIP LOCKED`. Denied or unavailable old
 waiters therefore rotate behind newer completions rather than starving them.
 
 Focused verification uses the `test:kelpie` Turbo task with an exported dedicated
-`DATABASE_URL`. The transport, ticket and database suites cover first-frame auth,
-stale generations, owner/team isolation, idempotent reconnect and waiter races.
+`DATABASE_URL` for `@nessie/schemas`, `@nessie/runtime`, `@nessie/api` and
+`@nessie/worker`, plus `test:ticket-publication` for `@nessie/dashboard`. The combined
+schema, catalogue, screenshot-reference, transport, ticket and database suites cover
+canonical request validation, explicit capability negotiation, account and run-image
+scoping, first-frame auth, stale generations, owner/team isolation, idempotent
+reconnect and waiter races.
 The same focused gate includes the complete browser-policy/live-requester catalogue
 and at-rest rotation fixtures. Dispatch revocation uses a real loopback WebSocket
 so the production unref'ed poller remains exercised until the transport closes.

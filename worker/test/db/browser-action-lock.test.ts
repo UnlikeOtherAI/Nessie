@@ -83,6 +83,7 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     })
     await acquireCdp({ prisma, connect: async () => cdp }, session.id)
     const context = { agentId: agent.id, cloudBrowser: { prisma }, run,
+      toolCallId: randomUUID(),
       channel: { id: channel.id, organizationId: organization.id },
       actorContext: { actionContext: { requestId: randomUUID(), effectiveUserId: user.id },
         actor: { actorId: user.id, actorType: 'user', roles: ['member'] },

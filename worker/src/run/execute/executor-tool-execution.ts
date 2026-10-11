@@ -7,6 +7,7 @@ import type { CodingSessionHooks } from '../executor-coding-sessions.js'
 import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
 import { commonBrowserRequest, commonBrowserWrites } from '../browser-control-actions.js'
 import { presentBrowserImage } from '../browser-images.js'
+import { reserveRunToolImageAttachment } from '../tool-image-attachments.js'
 import { untrustedBrowserData } from '../browser-cloud/browser-tool-access.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
@@ -72,8 +73,15 @@ export const createExecutorToolExecution = (
     })
   }
   if (result.success && common?.method === 'tab.screenshot') {
+    if (!toolCallId) throw new Error('A browser screenshot needs a durable tool invocation.')
     const response = JSON.parse(result.output) as { value: BrowserImage }
-    const presented = await presentBrowserImage(deps.prisma, toolActorContext, response.value)
+    const presented = await presentBrowserImage(deps.prisma, toolActorContext, response.value, {
+      admit: reserveRunToolImageAttachment({
+        organizationId: toolActorContext.tenant.organizationId,
+        runId: context.run.id,
+        toolCallId,
+      }),
+    })
     return { ...result, ...presented, output: untrustedBrowserData(presented.output) }
   }
   if (common) return { ...result, output: untrustedBrowserData(result.output) }
