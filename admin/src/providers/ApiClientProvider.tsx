@@ -5,7 +5,7 @@ import { useTeamContentContext } from './useTeamContentContext'
 import { useAuthSession } from './AuthSessionProvider'
 
 export const ApiClientProvider = ({ children }: PropsWithChildren) => {
-  const { recoverAdmission, refreshAccessToken, sessionMode, token } = useAuthSession()
+  const { admission, refreshAccessToken, sessionMode, token } = useAuthSession()
   const context = useTeamContentContext()
   const client = useMemo(
     () => {
@@ -13,10 +13,10 @@ export const ApiClientProvider = ({ children }: PropsWithChildren) => {
       return createApiClient(
         token,
         () => refreshAccessToken({ mode: sessionMode, token }),
-        recoverAdmission,
+        admission,
       )
     },
-    [context, recoverAdmission, refreshAccessToken, sessionMode, token],
+    [admission, context, refreshAccessToken, sessionMode, token],
   )
 
   return <CoreApiClientProvider client={client}>{children}</CoreApiClientProvider>

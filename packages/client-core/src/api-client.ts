@@ -76,8 +76,9 @@ export type ApiClientConfig = {
   onUnauthorized?: () => Promise<string | null>
   // Optional request-admission recovery (request-admission.ts): told about
   // every 403 that refuses the bearer itself, it returns the renewed bearer to
-  // retry with — used once per request — or null to surface the refusal.
-  onAdmissionRefused?: AdmissionRecovery
+  // retry with — used once per request — or null to surface the refusal; and
+  // told the bearer of every successful response, which proves it admitted.
+  admission?: AdmissionRecovery
 }
 
 const normaliseBaseUrl = (baseUrl: string): string => baseUrl.trim().replace(/\/$/, '')
@@ -161,7 +162,7 @@ export const createApiClient = ({
   baseUrl,
   token,
   onUnauthorized,
-  onAdmissionRefused,
+  admission,
 }: ApiClientConfig): ApiClient => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
   // Mutable so a successful 401 recovery can swap in the renewed token for the
@@ -209,10 +210,10 @@ export const createApiClient = ({
 
     if (!response.ok) {
       const error = await toApiError(response)
-      if (onAdmissionRefused && isAdmissionRefusal(response.status, error.code)) {
+      if (admission && isAdmissionRefusal(response.status, error.code)) {
         // A retried request is still reported: its refusal of the renewed
         // bearer is what tells the host that the renewal did not help.
-        const renewedToken = await onAdmissionRefused({ code: error.code, token: activeToken })
+        const renewedToken = await admission.refused({ code: error.code, token: activeToken })
         if (renewedToken && !retried) {
           activeToken = renewedToken
           return requestEnvelope<TData>(path, init, schema, true)
@@ -220,6 +221,8 @@ export const createApiClient = ({
       }
       throw error
     }
+
+    admission?.admitted(activeToken)
 
     if (response.status === 204) {
       return { data: undefined as TData }

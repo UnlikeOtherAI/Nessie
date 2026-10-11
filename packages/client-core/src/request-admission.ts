@@ -31,10 +31,15 @@ export type AdmissionRefusal = {
 }
 
 /**
- * Resolves the renewed bearer to retry the refused request with once, or null
- * when the refusal stands (the session has then been ended with its reason).
+ * How a client answers admission. `refused` resolves the renewed bearer to
+ * retry a refused request with once, or null when the refusal stands (the
+ * session has then been ended with its reason). `admitted` is told the bearer
+ * of every request the API answered successfully.
  */
-export type AdmissionRecovery = (refusal: AdmissionRefusal) => Promise<string | null>
+export type AdmissionRecovery = {
+  admitted: (token: string | null) => void
+  refused: (refusal: AdmissionRefusal) => Promise<string | null>
+}
 
 export const isAdmissionRefusal = (
   status: number,
@@ -49,8 +54,9 @@ export const isRenewableAdmissionRefusal = (code: AdmissionRefusalCode): boolean
 /**
  * The one rule every surface that meets a refusal follows — an API call, the
  * startup `/api/auth/me`: a renewable refusal gets exactly one renewal, and a
- * bearer minted by that renewal is never renewed for a refusal again; anything
- * else is final, and `refuse` ends the session with the code that says why.
+ * bearer that renewal minted is not renewed for a refusal until the API has
+ * admitted it; anything else is final, and `refuse` ends the session with the
+ * code that says why.
  *
  * `renew` must be the session coordinator's own refresh, so the refusals of
  * many concurrent calls join one renewal of the single-use refresh cookie
@@ -70,26 +76,32 @@ export const createAdmissionRecovery = (input: {
   refuse: (refusal: AdmissionRefusal) => Promise<void> | void
   renew: (refusal: AdmissionRefusal) => Promise<string | null>
 }): AdmissionRecovery => {
-  // The bearer the last renewal minted. Concurrent refusals of the bearer it
-  // replaced all join that renewal and record the same token; a refusal of it
-  // is the answer to the renewal, never a reason for another one.
-  let renewedForRefusal: string | null = null
+  // The bearer the last renewal minted, until the API admits it. Concurrent
+  // refusals of the bearer it replaced all join that renewal and record the
+  // same token; a refusal of it before then is the answer to the renewal,
+  // never a reason for another. Once admitted, a later refusal is a new one.
+  let onProbation: string | null = null
 
-  return async (refusal) => {
-    const current = input.current()
-    if (refusal.token !== current.token) return current.renewable ? current.token : null
-    if (
-      isRenewableAdmissionRefusal(refusal.code)
-      && refusal.token !== null
-      && refusal.token !== renewedForRefusal
-    ) {
-      const renewed = await input.renew(refusal)
-      if (renewed) {
-        renewedForRefusal = renewed
-        return renewed
+  return {
+    admitted: (token) => {
+      if (token !== null && token === onProbation) onProbation = null
+    },
+    refused: async (refusal) => {
+      const current = input.current()
+      if (refusal.token !== current.token) return current.renewable ? current.token : null
+      if (
+        isRenewableAdmissionRefusal(refusal.code)
+        && refusal.token !== null
+        && refusal.token !== onProbation
+      ) {
+        const renewed = await input.renew(refusal)
+        if (renewed) {
+          onProbation = renewed
+          return renewed
+        }
       }
-    }
-    await input.refuse(refusal)
-    return null
+      await input.refuse(refusal)
+      return null
+    },
   }
 }

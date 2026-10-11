@@ -22,15 +22,18 @@ session coordinator.
   (`packages/client-core/src/request-admission.ts`) decides; the admin's
   `useAdmissionRecovery` supplies the coordinator's own refresh and the
   session end. Concurrent refusals join the one renewal of the single-use
-  refresh cookie, and a bearer that renewal minted is never renewed for a
-  refusal again — the cap that keeps a refused session from looping.
+  refresh cookie, and a bearer that renewal minted is not renewed for a
+  refusal until the API has admitted it (`AdmissionRecovery.admitted`, told by
+  every successful response) — the cap that keeps a refused session from
+  looping, while a refusal minutes later under an admitted bearer is a new one
+  and gets its own renewal.
 - **No renewal for a membership refusal.** Both are Nessie's own membership
   rows answering. A renewal would ask the same rows, and for a UOA sign-in
   the refresh's binding check would revoke the sign-in outright, taking away
   the "Continue as …" doorway that works the moment an owner reactivates the
   person.
 - **Every surface follows it.** Each API call
-  (`ApiClientConfig.onAdmissionRefused`), the startup and back/forward-cache
+  (`ApiClientConfig.admission`), the startup and back/forward-cache
   `/api/auth/me` (`SessionSnapshot` `{ kind: 'refused' }`, no longer thrown
   into the restoration retry loop), and another tab's verification of a
   replacement bearer. A call refused after the renewal has landed retries
@@ -51,8 +54,9 @@ session coordinator.
 ## Verification
 
 - `packages/client-core/test/request-admission.test.ts` — one renewal shared
-  by concurrent refusals, the renewed bearer's refusal is final, no renewal for
-  membership refusals, outage and late-refusal handling, and the `/me` mapping.
+  by concurrent refusals, the renewed bearer's refusal is final until it has
+  been admitted, no renewal for membership refusals, outage and late-refusal
+  handling, and the `/me` mapping.
 - `pnpm --filter @nessie/admin test:e2e:admission-recovery` (headless, local
   only, never in CI) — a member signs in through the real sign-in screen of a
   real API; UnlikeOtherAI's refusals are the admission's exact envelope

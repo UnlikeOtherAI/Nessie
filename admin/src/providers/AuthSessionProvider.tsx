@@ -293,7 +293,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
 
   // A bearer the API's request admission refuses: one renewal for
   // UnlikeOtherAI's live check, otherwise the session ends with its reason.
-  const recoverAdmission = useAdmissionRecovery({
+  const admission = useAdmissionRecovery({
     clearSessionIfCurrent: clearImportedSession,
     readSessionCredential,
     refreshAccessToken,
@@ -331,7 +331,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
 
     if (snapshot.kind === 'refused') {
       // Retrying `/me` with the same bearer would be refused forever.
-      await recoverAdmission({ code: snapshot.code, token: expected.token })
+      await admission.refused({ code: snapshot.code, token: expected.token })
       return
     }
 
@@ -357,7 +357,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     meRef.current = snapshot.me
     setMe(snapshot.me)
     setSessionState('authenticated')
-  }, [ambientRefreshGate, authApi, recoverAdmission, refreshAccessToken, sessionQueryBoundary])
+  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
 
   const refreshSession = useCallback(
     (): Promise<void> => refreshSessionFor(readSessionCredential()),
@@ -447,6 +447,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const value = useMemo<AuthSessionContextValue>(
     () => ({
       addAccount,
+      admission,
       applyMeResponse,
       bootstrap,
       bootstrapState,
@@ -458,7 +459,6 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       me,
       readCurrentToken,
       reconcileSession,
-      recoverAdmission,
       recoveryExchange,
       refreshAccessToken,
       refreshSession,
@@ -473,6 +473,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     }),
     [
       addAccount,
+      admission,
       applyMeResponse,
       bootstrap,
       bootstrapState,
@@ -484,7 +485,6 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       me,
       readCurrentToken,
       reconcileSession,
-      recoverAdmission,
       recoveryExchange,
       refreshAccessToken,
       refreshSession,

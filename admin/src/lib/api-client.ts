@@ -47,7 +47,7 @@ export const getExecutorApiOrigin = (invitationApiBaseUrl?: string): string =>
 export const createApiClient = (
   token: string | null,
   onUnauthorized?: () => Promise<string | null>,
-  onAdmissionRefused?: AdmissionRecovery,
+  admission?: AdmissionRecovery,
 ): ApiClient => {
   const context = readTeamContentContext()
   const client = createCoreApiClient({
@@ -58,11 +58,14 @@ export const createApiClient = (
       assertCurrentTeamContent(context)
       return renewed
     } : undefined,
-    onAdmissionRefused: onAdmissionRefused ? async (refusal) => {
-      assertCurrentTeamContent(context)
-      const renewed = await onAdmissionRefused(refusal)
-      assertCurrentTeamContent(context)
-      return renewed
+    admission: admission ? {
+      admitted: admission.admitted,
+      refused: async (refusal) => {
+        assertCurrentTeamContent(context)
+        const renewed = await admission.refused(refusal)
+        assertCurrentTeamContent(context)
+        return renewed
+      },
     } : undefined,
   })
   return {

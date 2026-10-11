@@ -14,6 +14,12 @@ export type AuthSessionContextValue = {
    * device is signed out by it.
    */
   addAccount: (input: LoginInput) => Promise<void>
+  /**
+   * Answers the API's refusal of a bearer (request admission): one renewal for
+   * UnlikeOtherAI's live check, otherwise the session ends and the sign-in
+   * screen says why. Every API client of this session reports through it.
+   */
+  admission: AdmissionRecovery
   applyMeResponse: (nextMe: MeResponse) => void
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
@@ -31,12 +37,6 @@ export type AuthSessionContextValue = {
    */
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
-  /**
-   * Answer the API's refusal of a bearer (request admission): one renewal for
-   * UnlikeOtherAI's live check, otherwise the session ends and the sign-in
-   * screen says why. Resolves the bearer to retry with, or null.
-   */
-  recoverAdmission: AdmissionRecovery
   /**
    * Complete an external-auth code exchange for a team-switch
    * reauthorization. Unlike `login` this never applies the exchanged session
