@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
+import { EXECUTOR_CODING_SESSION_REPORT_MAXIMUM } from '@nessie/schemas'
+
+import { openFirst } from '../src/coding-session/session-report.js'
 import { ExistingCodex } from '../src/existing-session/codex.js'
 import { ExistingSessions } from '../src/existing-session/manager.js'
 import { existingSessionsEnabled } from '../src/existing-session/settings.js'
@@ -12,6 +15,24 @@ import { existingSessionId, type ExistingSession } from '../src/existing-session
 
 const NATIVE = '11111111-1111-4111-a111-111111111111'
 const nativeRow = { id: NATIVE, name: 'Same title', cwd: '/same/repo', updatedAt: 1_790_000_000, source: 'vscode' }
+
+test('Codex reports a thread running only when its own runtime status says so', async () => {
+  const ids = ['22222222-2222-4222-a222-222222222222', '33333333-3333-4333-a333-333333333333', NATIVE]
+  const statuses = [{ type: 'active', activeFlags: [] }, { type: 'idle' }, { type: 'notLoaded' }]
+  const codex = new ExistingCodex({ path: '/fake/codex', version: 'test' }, { CODEX_HOME: '/profile-a' }, {
+    close: () => undefined,
+    call: async (method) => method === 'thread/list'
+      ? { data: ids.map((id, index) => ({ ...nativeRow, id, status: statuses[index] })) } : { data: [] },
+  })
+  assert.deepEqual((await codex.list()).map((row) => row.status), ['working', 'waiting_for_input', 'unknown'])
+})
+
+test('a session report puts open sessions first, so the cap only drops ended or saved ones', () => {
+  const ended = Array.from({ length: 40 }, (_, index) => ({ id: `ended-${index}`, status: 'closed' }))
+  const report = openFirst([...ended, { id: 'saved', status: 'unknown' }, { id: 'live', status: 'working' }])
+  assert.equal(report.length, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM)
+  assert.deepEqual(report.slice(0, 2).map((row) => row.id), ['live', 'ended-0'])
+})
 
 test('Codex uses native queue without loading or resuming the original conversation', async () => {
   const calls: { method: string; params: Record<string, unknown> }[] = []

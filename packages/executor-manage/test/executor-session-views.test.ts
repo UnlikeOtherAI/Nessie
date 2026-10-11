@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import test from 'node:test'
 
-import { EXISTING_CODING_SESSION_OWNER_KEY, canonicalExecutorPayload, type ExecutorSessionViewExchange } from '@nessie/schemas'
+import {
+  EXISTING_CODING_SESSION_OWNER_KEY, canonicalExecutorPayload,
+  type ExecutorCodingSessionStatus, type ExecutorSessionViewExchange,
+} from '@nessie/schemas'
 
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, changeExecutorSessionShare, listExecutorHostSessions,
@@ -99,6 +102,26 @@ dbTest('session screens are owner-only, encrypted, independently relayed, and ep
     }])
     assert.equal((await read(discovered)).session.title, 'Discovered session',
       'signed inventory creates durable session metadata even without an open viewer')
+    const statusOf = async (sessionId: string) => (await prisma.executorHostSession.findUniqueOrThrow({
+      where: { executorId_sessionId: { executorId: world.executorId, sessionId } },
+    })).status
+    const vanished = randomUUID()
+    const saved = randomUUID()
+    const after = new Date(expired.getTime() + 1_000)
+    const row = (sessionId: string, status: ExecutorCodingSessionStatus, at = expired) => ({
+      sessionId, ownerKey, title: status, agent: 'terminal' as const, root: 'work', status, updatedAt: at.toISOString(),
+    })
+    const full = () => Array.from({ length: 32 }, () => row(randomUUID(), 'working', after))
+    await exchange([], '1', expired, [row(vanished, 'working'), row(saved, 'unknown')])
+    await exchange([], '1', after, [row(saved, 'unknown')])
+    assert.equal(await statusOf(vanished), 'closed', 'an open session the inventory no longer carries has ended')
+    assert.equal(await statusOf(saved), 'unknown', 'a saved native conversation keeps its own state')
+    assert.equal(await statusOf(ids[0]!), 'closed')
+    await exchange([], '1', after, [row(vanished, 'working', after)])
+    await exchange([], '1', after, full())
+    assert.equal(await statusOf(vanished), 'working', 'a report full of open sessions may have cut one off')
+    await exchange([], '1', expired, [])
+    assert.equal(await statusOf(vanished), 'working', 'a late report never ends a session a newer one named')
   } finally {
     await world.cleanup()
     await prisma.$disconnect()

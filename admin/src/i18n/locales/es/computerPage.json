@@ -132,11 +132,11 @@
     "status": {
       "done": "Terminada",
       "failed": "Se detuvo con un error",
-      "unknown": "Estado desconocido",
+      "unknown": "Guardada",
       "waiting": "Esperando al agente",
       "working": "Trabajando"
     },
-    "existing": "ya abierta en el ordenador",
+    "existing": "iniciada fuera de Nessie",
     "closeLabel": "Cerrar {{title}}",
     "ticketAuthor": "trabajo en un ticket con el acceso permanente de {{author}}",
     "ticketHidden": "Trabajo en un ticket con el acceso permanente de {{author}}",
