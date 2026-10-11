@@ -7,7 +7,8 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
   await dialog.getByLabel('Number country', { exact: true }).selectOption('GB')
   await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-  await dialog.getByRole('button', { name: 'Use a different business', exact: true }).click()
+  // The only business is applied as without asking; Change is the way to a new one.
+  await dialog.getByRole('button', { name: 'Change', exact: true }).click()
   await dialog.getByLabel('Legal business', { exact: true }).selectOption('new')
   await dialog.getByRole('button', { name: 'Next', exact: true }).click()
   await dialog.getByLabel(/^Legal business name/).fill('Browser legal fixture ' + width)
@@ -22,17 +23,18 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await address.getByLabel(/^Country/).selectOption('GB')
   await address.getByRole('button', { name: 'Save address', exact: true }).click()
   await address.waitFor({ state: 'hidden' })
-  assert.ok(await dialog.getByLabel('Business address', { exact: true }).last().inputValue())
+  assert.ok(await dialog.getByRole('combobox', { name: 'Business address', exact: true }).inputValue())
   // Synthetic bytes exercise FileService storage; no personal document or live provider is involved.
   await dialog.getByLabel('Upload Business address', { exact: true }).setInputFiles({
     name: 'synthetic-address.pdf', mimeType: 'application/pdf',
     buffer: Buffer.from('%PDF-1.4\n% Synthetic SMS browser fixture, not a legal document\n%%EOF'),
   })
   const documentSaved = page.waitForResponse((response) => response.url().endsWith('/documents') && response.status() === 200)
-  await dialog.getByRole('button', { name: 'Add document', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Upload', exact: true }).click()
   await documentSaved
-  await dialog.getByRole('option', { name: /synthetic-address.pdf/ }).waitFor({ state: 'attached' })
-  await page.waitForFunction(() => Boolean(document.querySelector('select[aria-label="Business address"]')?.value))
+  const evidence = dialog.getByRole('group', { name: 'Business address', exact: true })
+  await evidence.getByText('synthetic-address.pdf', { exact: true }).waitFor()
+  await evidence.getByRole('button', { name: 'Replace', exact: true }).waitFor()
   const invalid = await dialog.locator('form').evaluate((form) => Array.from(form.elements)
     .filter((field) => field.willValidate && !field.validity.valid).map((field) => field.getAttribute('aria-label') || field.id))
   assert.deepEqual(invalid, [], 'The completed legal form must pass native validation')
