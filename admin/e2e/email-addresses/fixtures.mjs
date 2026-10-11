@@ -90,7 +90,8 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
   const respond = async (route, request) => {
     const url = new URL(request.url())
     const method = request.method()
-    const { pathname } = url
+    // An account id travels encoded (`mailbox%3A…`); match it as the API reads it.
+    const pathname = decodeURIComponent(url.pathname)
     const json = (data, status = 200) => route.fulfill({
       body: JSON.stringify(envelope(data)),
       contentType: 'application/json',
@@ -115,8 +116,8 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
     const grantPath = pathname.match(/^\/api\/accounts\/([^/]+)\/agents\/([^/]+)$/)
     if (grantPath && method === 'PUT') {
       const body = JSON.parse(request.postData() ?? '{}')
-      const agentId = decodeURIComponent(grantPath[2])
-      grantWrites.push({ accountId: decodeURIComponent(grantPath[1]), agentId, allowed: body.allowed })
+      const agentId = grantPath[2]
+      grantWrites.push({ accountId: grantPath[1], agentId, allowed: body.allowed })
       allowed.set(agentId, body.allowed)
       return json({ agent: grants().agents.find((agent) => agent.agentId === agentId) ?? null, subjectId: accountId })
     }
