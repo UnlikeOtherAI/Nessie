@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -76,7 +77,10 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
             recovery.setDraft({ ...recovery.draft, held: true, submittedFields }); void recovery.flush()
             action.mutate({ path: 'applications/' + application.id + '/addresses',
             body: { ...submittedFields, idempotencyKey } }, { onSuccess: (result) => {
-            if (result.id && result.state !== 'uncertain' && result.state !== 'dispatching') {
+            if (result.state === 'failed') {
+              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+                held: false, submittedFields: null }); void recovery.flush()
+            } else if (result.id && result.state === 'ready') {
               const next = { idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null }
               if (JSON.stringify(currentDraft.current.fields) === sentSignature) {
                 onChange(result.id); setCreating(false)
@@ -85,6 +89,11 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
                 // Retire only the accepted request; newer address edits own a fresh attempt.
                 recovery.setDraft({ fields: currentDraft.current.fields, ...next }); void recovery.flush()
               }
+            }
+          }, onError: (error) => {
+            if (error instanceof ApiClientError && ['ADDRESS_REFUSED', 'VALIDATION_ERROR'].includes(error.code)) {
+              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+                held: false, submittedFields: null }); void recovery.flush()
             }
           } })
           }}>{t('saveAddress')}</button></div>

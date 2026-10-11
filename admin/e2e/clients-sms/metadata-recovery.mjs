@@ -41,8 +41,10 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
         }
       }
       await open()
-      const field = () => group.getByLabel(document ? 'Identity document number' : 'Street address', { exact: true })
+      const field = () => page.getByLabel(document ? 'Identity document number' : 'Street address', { exact: true })
       const save = () => group.getByRole('button', { name: document ? 'Add document' : 'Save address', exact: true })
+      console.log('Metadata recovery', width, close, kind)
+      await page.screenshot({ path: join(artifacts, 'metadata-current.png'), fullPage: true })
       await field().fill('Earlier metadata')
       const started = deferred(), release = deferred(), completed = deferred()
       const endpoint = '**/api/sms/applications/' + id + (document ? '/documents' : '/addresses')
@@ -62,8 +64,10 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       await completed.promise
       if (!close) await save().waitFor({ state: 'visible' })
       // Observe the mutation's completed UI before reloading, including its success callback.
-      await page.waitForFunction(() => ![...document.querySelectorAll('button')]
-        .some((button) => ['Add document', 'Save address'].includes(button.textContent.trim()) && button.disabled))
+      await save().evaluate((button) => new Promise((resolve) => {
+        const check = () => button.disabled ? requestAnimationFrame(check) : resolve()
+        check()
+      }))
       assert.equal(await field().inputValue(), 'Newer metadata')
       const draft = await localDraft(page, document ? 'sms-document' : 'sms-address')
       assert.equal(document ? draft.attributes.document_number : draft.fields.street, 'Newer metadata')
