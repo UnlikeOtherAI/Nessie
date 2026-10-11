@@ -161,7 +161,7 @@ export const useChannelMessageSurface = ({
       hasMore: visibleActiveTab === 'messages' && Boolean(hasOlderThreadMessages),
       isLoading: isLoadingOlderThreadMessages,
       itemCount: threadMessages.length,
-      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false, throwOnError: true }),
+      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false }),
       pageCount: threadMessagePageCount,
     },
   )
