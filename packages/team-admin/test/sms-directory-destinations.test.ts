@@ -14,7 +14,8 @@ test('fresh verified destinations appear before enablement; stale enabled permis
     routingReady: true, registrationReady: true, smartEncoding: true, validityPeriod: 36000, destinations: ['CZ'] }
   const actor = { organizationId: id, userId: id, authorizeAdministration: async () => 'allowed' as const } as SmsActor
   const deps = { prisma: {
-    smsNumber: { findMany: async () => [number] }, smsBusiness: { findMany: async () => [] } } as unknown as PrismaClient,
+    smsNumber: { findMany: async () => [number] }, smsBusiness: { findMany: async () => [] },
+  } as unknown as PrismaClient,
     readDestinationCandidates: async () => candidates,
     provider: { config: { accountSid: sid('AC'), apiKeySid: sid('SK'), apiKeySecret: 'test', webhookAuthToken: 'test' },
       fetchImpl: async (url: string | URL | Request) => new Response(JSON.stringify(String(url).includes('/PhoneNumbers?')
