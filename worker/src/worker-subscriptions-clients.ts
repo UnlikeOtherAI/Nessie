@@ -32,9 +32,10 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
  * ever — and return without doing anything. The agent wake needs no client.
  */
 export const registerWorkerClientsSubscriptions = (
-  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+  deps: Pick<WorkerIntegrationSubscriptionDeps,
+    'abortSignal' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe'>,
 ): { metaConfigured: boolean } => {
-  const { abortSignal, encryptionKeyRing, prisma, subscribe } = deps
+  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe } = deps
   const state = readMetaAppConfig(process.env)
   if (state.status === 'partial') {
     console.warn(
@@ -44,6 +45,7 @@ export const registerWorkerClientsSubscriptions = (
   const jobDeps: CommsMetaJobDeps = {
     prisma,
     encryptionKeyRing,
+    fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {

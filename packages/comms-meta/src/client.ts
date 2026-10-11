@@ -10,6 +10,7 @@ import {
   verifyPage,
 } from './client-messaging.js'
 import { replyToComment, setCommentHidden } from './client-comments.js'
+import { customerPicture, type MetaCustomerPicture } from './client-pictures.js'
 import { buildAuthorizeUrl, exchangeCode, grantedScopes, listPages } from './client-oauth.js'
 import type { MetaAppConfig } from './config.js'
 import type { MetaFetch } from './graph-request.js'
@@ -49,7 +50,9 @@ export type MetaGraphClient = {
   verifyPage(input: { pageId: string; pageToken: string }): Promise<{ name: string; subscribed: boolean }>
   customerProfile(input: {
     provider: MetaProvider; customerId: string; pageToken: string
-  }): Promise<{ displayName: string | null }>
+  }): Promise<{ displayName: string | null; pictureUrl: string | null }>
+  /** The bytes behind a profile's `pictureUrl`, or null when they are not a usable image. */
+  customerPicture(input: { url: string }): Promise<MetaCustomerPicture | null>
   sendText(input: {
     provider: MetaProvider; pageId: string; pageToken: string; customerId: string
     text: string; humanAgent: boolean; metadata: string
@@ -89,6 +92,7 @@ export const createMetaGraphClient = (deps: {
     unsubscribePage: (input) => unsubscribePage(context, input),
     verifyPage: (input) => verifyPage(context, input),
     customerProfile: (input) => customerProfile(context, input),
+    customerPicture: (input) => customerPicture(context, input),
     sendText: (input) => sendText(context, input),
     listConversations: (input) => listConversations(context, input),
     replyToComment: (input) => replyToComment(context, input),

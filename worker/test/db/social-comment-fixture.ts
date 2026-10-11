@@ -17,6 +17,7 @@ import {
   fakeWorkerMetaClient,
   graphId,
   META_WORKER_ENCRYPTION,
+  NO_PICTURE_FILES,
   withWorkerMetaChannel,
   type WorkerMetaFixture,
 } from './comms-meta-fixture.js'
@@ -134,7 +135,9 @@ export const withSocial = (run: (fixture: SocialFixture) => Promise<void>): Prom
       select: { id: true },
     })
     const meta = fakeWorkerMetaClient()
-    const deps = { prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client }
+    const deps = {
+      prisma, encryptionKeyRing: META_WORKER_ENCRYPTION, client: meta.client, fileService: NO_PICTURE_FILES,
+    }
     const receivedAt = () => new Date().toISOString()
     const actorContext: SocialFixture['actorContext'] = (input) => ({
       actor: input.personUserId

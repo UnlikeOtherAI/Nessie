@@ -351,7 +351,7 @@ databaseTest('a new customer is named once, and a failed lookup stores the messa
       lookupCustomer: async (customerId) => {
         lookups += 1
         if (customerId === unnamed) throw new Error('Graph unavailable')
-        return 'Dana Whitfield'
+        return { name: 'Dana Whitfield' }
       },
     })
     await importCommsMetaEvents(fixture.prisma, {
@@ -361,7 +361,7 @@ databaseTest('a new customer is named once, and a failed lookup stores the messa
         metaEvent(fixture, { customerId: unnamed, text: 'Halo?' }),
       ],
       mode: 'live',
-      lookupCustomer: async () => { lookups += 1; return 'never asked' },
+      lookupCustomer: async () => { lookups += 1; return { name: 'never asked' } },
     })
     assert.equal(lookups, 2, 'a known name and a lookup checked today are not asked again')
     assert.equal((await streamOf(fixture, named)).customerDisplayName, 'Dana Whitfield')
