@@ -45,6 +45,7 @@ try {
     const sent = JSON.parse(await page.getByTestId('sent-context').textContent())
     assert.equal(sent.content, 'Read this page in my browser, please.')
     assert.equal(sent.kelpieDeviceId, 'aaaaaaaa-0000-4000-8000-000000000001')
+    await composer.screenshot({ path: resolve(screenshots, `composer-${width}.png`) })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
     for (const state of ['empty', 'loading', 'error']) {
       await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
