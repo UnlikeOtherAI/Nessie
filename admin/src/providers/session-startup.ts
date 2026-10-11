@@ -1,4 +1,4 @@
-import type { AuthSessionState } from '@nessie/client-core'
+import type { AdmissionRefusalCode, AuthSessionState } from '@nessie/client-core'
 import {
   loadStoredAccountSlot,
   loadStoredToken,
@@ -10,9 +10,27 @@ import { isAmbientRefreshBlocked } from './ambient-refresh-gate'
 /**
  * Why the sign-in screen is showing to somebody who did not just sign out.
  * `device-signed-out`: this device was signed out, and a session that was
- * still saved here afterwards was not resumed.
+ * still saved here afterwards was not resumed. The rest name the request-
+ * admission refusal that ended the session (useAdmissionRecovery.ts):
+ * `access-unverified` — UnlikeOtherAI could not confirm the person's access,
+ * even after one renewal; `access-deactivated` — their membership of the
+ * organisation is deactivated; `membership-ended` — UnlikeOtherAI no longer
+ * holds them in it.
  */
-export type SignedOutReason = 'device-signed-out'
+export type SignedOutReason =
+  | 'access-deactivated'
+  | 'access-unverified'
+  | 'device-signed-out'
+  | 'membership-ended'
+
+const REFUSAL_REASONS: Record<AdmissionRefusalCode, SignedOutReason> = {
+  ACCOUNT_DEACTIVATED: 'access-deactivated',
+  ORGANIZATION_MEMBERSHIP_REQUIRED: 'membership-ended',
+  UOA_ACCESS_REVOKED: 'access-unverified',
+}
+
+export const signedOutReasonForRefusal = (code: AdmissionRefusalCode): SignedOutReason =>
+  REFUSAL_REASONS[code]
 
 export type StartupSession = {
   accountSlot: string | null
