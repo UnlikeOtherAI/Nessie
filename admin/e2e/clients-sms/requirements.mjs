@@ -1,9 +1,8 @@
 // Shaped like the server's projection of Twilio's regulation metadata (machine keys, provider friendly names
 // and descriptions, internal keys Nessie answers itself), reviewed against Twilio's GB/CZ/DE business mobile
 // regulations on 2026-10-11. Fixtures illustrate response-driven forms; they are not a regulation catalogue.
-const text = (key, label, hint = '', type = 'text') => ({
-  key, label, hint, type, required: true, alternatives: [], options: [], documentTypes: [], internal: false, value: null,
-})
+const text = (key, label, hint = '', type = 'text') => ({ key, label, hint, type, required: true,
+  alternatives: [], options: [], documentTypes: [], internal: false, value: null })
 const internal = (key, label) => ({ ...text(key, label), internal: true })
 const choice = (key, label, hint, values) => ({ ...text(key, label, hint, 'select'),
   options: values.map((value) => ({ value, label: value })) })
