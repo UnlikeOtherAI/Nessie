@@ -1,15 +1,78 @@
 # Account Kelpie and computer-connected Playwright browsers
 
-Status: implementation authorized on 2026-10-11. This is the implementation
-brief, not a claim that the change has shipped.
+Status: winding down at the user's request on 2026-10-11. No new feature work
+is authorized in this close-out. The implementation is an unshipped checkpoint,
+not a completed replacement for the executor's existing browser integration.
 
-Implementation is in progress on `codex/browser-provider-sol`. The transport
-foundation uses the existing MCP catalog/command engine, explicit reviewed
-browser facts, private per-team configuration and adapter-owned contexts.
+The transport foundation and inventory/selection checkpoint through `f7e047b11`
+are integrated and pushed on `codex/browser-provider-integration`. They use the
+existing MCP catalog/command engine, reviewed browser facts, private per-team
+configuration, adapter-owned contexts and a durable exact-provider reference.
 The pinned upstream version and privacy/lifecycle contract are recorded in
-[browser providers](../standards/browser-providers.md). Unified inventory,
-composer selection, local console, real-mode journeys and full acceptance
-checks remain pending. No release or live-route verification is claimed here.
+[browser providers](../standards/browser-providers.md). The shared home/picker,
+local configuration console, Windows installer payload and real-mode acceptance
+journeys remain unfinished. No final replacement PR is open: the brief and
+rendered-flow release gates are not satisfied.
+
+## Wind-down record
+
+The original account-connected Kelpie implementation is merged in
+[Nessie #1196](https://github.com/UnlikeOtherAI/Nessie/pull/1196),
+[Kelpie #169](https://github.com/UnlikeOtherAI/kelpie/pull/169) and
+[UOA #94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94).
+The later ticket-validation query repair is merged in
+[Nessie #1199](https://github.com/UnlikeOtherAI/Nessie/pull/1199).
+Its main CI passed and
+[Deploy 38167528311](https://github.com/UnlikeOtherAI/Nessie/actions/runs/38167528311)
+promoted `c68cf410972d1c62410481353cbdb55f70fec9d7`. Public API health and readiness
+passed after deployment. The Windows Kelpie verification process had exited;
+the empty live directory therefore does not prove either success or failure of
+the repaired native handshake. Live cross-device control and production async
+completion remain unverified.
+
+Known defects addressed in the checkpoint include refusal of missing explicit
+browser binaries, browser-only teardown on connection loss, immediate adapter
+retirement after Stop, canonical MCP inventory parsing, catalog freshness,
+selection in channels without a fixed agent, exact-provider dispatch fences and
+deterministic continuation-root locking. The transport foundation passed 45
+executor and two executor-management tests on Maxis. The production query repair
+passed 19 API and 753 runtime tests, plus API/runtime lint and type checks on
+Maxis. Final checkpoint verification is recorded below when it settles.
+
+Remaining work, in delivery order:
+
+1. Complete Apple signed-device installation and configure the proper Android
+   release signing identity. The existing Android install uses a different
+   debug identity; preserve its data rather than uninstalling it to force an
+   upgrade. Kelpie's `release/2026-10-11.4` remains a draft.
+2. Prove the intended iPhone-to-iPad journey over separate networks, including
+   same-account discovery across eligible teams, exact device choice, visible
+   control, Pause/Stop, reconnect and background/foreground recovery. Then
+   prove device-local collection delivers a compact sourced result and resumes
+   the original agent once, including cancellation and early completion.
+3. Finish the existing Browsers home/composer picker and per-team local computer
+   setup surface, translations and responsive rendered-flow checks. The API
+   checkpoint alone does not make configured Playwright browsers reachable.
+4. Fix the known Windows MSI omission of the staged Playwright dependency tree
+   and verify the installed runtime. Exercise managed, native Playwright and
+   CDP modes, isolation, stale observations, disconnect/reconnect and exact
+   selection through the real command path. Existing signed-in Chrome/Edge
+   extension mode is not implemented or offered.
+5. Finish API send/retry and authorization regression coverage, combined
+   worker verification, and review the full brief before opening the one final
+   replacement PR. Do not retire the production executor route on the strength
+   of this checkpoint.
+6. Investigate the isolated Linux shutdown SIGSEGV if reproduced. Five debugger
+   journeys passed afterward, but the cause is unresolved; this is not a proven
+   CEF limitation or a fixed defect. Connection failure diagnostics and actual
+   local-model answer quality also need live acceptance evidence.
+
+Artifacts are preserved outside checkouts in
+`C:/Users/ondre/.codex/artifacts/kelpie-connect-20261011`. Unshipped integration
+and native verification worktrees remain available for follow-up. The merged
+query-repair worktree and its local branch were removed after deployment.
+Earlier UOA worktree/branch cleanup was rejected by automatic approval review
+as "blocked by policy"; its remnants were preserved without retrying a bypass.
 
 ## Outcome and boundary
 
