@@ -18,8 +18,13 @@ import { StatTile } from '../src/components/shared/StatTile.js'
 import { Notice } from '../src/components/primitives/Notice.js'
 import { Pill } from '../src/components/primitives/Pill.js'
 import { SectionLabel } from '../src/components/primitives/SectionLabel.js'
+import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The kit's own words ("Required", a row's "Open") are read below, so this
+// file loads them itself rather than relying on whichever file ran before it.
+await initializeLocalization()
+await i18n.changeLanguage('en-GB')
 
 const render = (node: React.ReactElement): string => renderToStaticMarkup(node)
 
@@ -53,7 +58,7 @@ test('a RowList draws its own frame alone and drops it inside a Card', () => {
   const standalone = render(
     createElement(RowList, {}, createElement(Row, { key: 'a', title: 'Alpha' })),
   )
-  assert.match(standalone, /rounded-xl border/)
+  assert.match(standalone, /record-list-frame/)
   assert.match(standalone, /divide-y/)
 
   const nested = render(
@@ -63,7 +68,7 @@ test('a RowList draws its own frame alone and drops it inside a Card', () => {
       createElement(RowList, {}, createElement(Row, { key: 'a', title: 'Alpha' })),
     ),
   )
-  assert.doesNotMatch(nested, /rounded-xl border/, 'a bordered box inside a bordered box')
+  assert.doesNotMatch(nested, /record-list-frame/, 'a bordered box inside a bordered box')
   assert.match(nested, /divide-y/, 'depth is still expressed, as dividers')
 })
 
@@ -95,6 +100,11 @@ test('a KeyValueList is a real definition list', () => {
 })
 
 test('a KeyValueList drops its frame inside a Card too', () => {
+  const standalone = render(
+    createElement(KeyValueList, { items: [{ label: 'Team', value: 'Ops' }] }),
+  )
+  assert.match(standalone, /record-list-frame/)
+
   const nested = render(
     createElement(
       Card,
@@ -103,7 +113,7 @@ test('a KeyValueList drops its frame inside a Card too', () => {
     ),
   )
 
-  assert.doesNotMatch(nested, /rounded-xl border/)
+  assert.doesNotMatch(nested, /record-list-frame/)
 })
 
 test('a DataTable renders real column headers and a caption', () => {
@@ -123,7 +133,7 @@ test('a DataTable renders real column headers and a caption', () => {
   assert.match(markup, /<caption class="sr-only">Agents<\/caption>/)
   assert.match(markup, /scope="col"/)
   assert.match(markup, /admin-table/)
-  assert.match(markup, /overflow-hidden rounded-xl border/)
+  assert.match(markup, /admin-table-frame/)
   assert.match(markup, /border-b border-\[color:var\(--sep\)\]/)
   assert.match(markup, /Alpha/)
   assert.doesNotMatch(markup, /aria-label="Expand Agents"/)
@@ -318,7 +328,7 @@ test('an EmptyState can carry a title and a way out', () => {
     ),
   )
 
-  assert.match(markup, /border-dashed/)
+  assert.match(markup, /admin-empty-state/)
   assert.match(markup, /No connections/)
   assert.match(markup, /Connect an account/)
   assert.match(markup, /<button type="button">Connect<\/button>/)
