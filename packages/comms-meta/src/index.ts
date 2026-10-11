@@ -15,6 +15,7 @@ export {
   type MetaPage,
   type MetaProvider,
 } from './client.js'
+export type { MetaSenderAction } from './client-messaging.js'
 export { META_LOGIN_PERMISSIONS } from './client-oauth.js'
 export { type MetaAttachmentType, type MetaMessageFile } from './client-attachments.js'
 export { META_COMMENT_SCOPES } from './client-comments.js'

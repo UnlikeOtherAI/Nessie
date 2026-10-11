@@ -11,8 +11,11 @@ import { createFileService, getStorage } from '@nessie/runtime'
 import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 import type { SmsNumberBilling, SmsDomainDeps } from '@nessie/team-admin'
 
-/** Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only. */
-export const createSmsApiFixture = async () => {
+/**
+ * Real request admission, session registry, permission predicates, routes and PostgreSQL; injected provider only.
+ * `configured: false` serves the same data with no provider runtime, as a server without the Twilio settings.
+ */
+export const createSmsApiFixture = async ({ configured = true }: { configured?: boolean } = {}) => {
   if (!process.env.DATABASE_URL) throw new Error('SMS API fixture requires its dedicated migrated DATABASE_URL')
   const context = createServerContext(), prisma = context.prisma
   const suffix = randomUUID()
@@ -68,7 +71,7 @@ export const createSmsApiFixture = async () => {
   if (!smsRuntime) throw new Error('Fixture runtime configuration refused')
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)
-  const built = await buildApp({ serverContext: context, smsRuntime })
+  const built = await buildApp({ serverContext: context, smsRuntime: configured ? smsRuntime : null })
   const close = async () => {
     await built.app.close()
     const receipts = await prisma.smsReceipt.findMany({ where: { accountSid: transport.provider.config.accountSid } })
@@ -116,7 +119,7 @@ if (process.argv.includes('--serve')) {
     || adminOrigin.port !== process.env.NESSIE_ADMIN_PORT || adminOrigin.protocol !== 'http:') {
     throw new Error('Set NESSIE_ADMIN_ORIGIN to the fixture loopback admin port before seeding')
   }
-  const fixture = await createSmsApiFixture()
+  const fixture = await createSmsApiFixture({ configured: process.env.SMS_API_FIXTURE_UNCONFIGURED !== '1' })
   if (process.env.SMS_PAID_BROWSER_FIXTURE === '1') {
     const quote = { id: 'fixture-monthly', organizationId: fixture.organization.id, country: 'GB',
       numberType: 'mobile' as const, direction: 'monthly' as const, amount: '5.50', currency: 'EUR',

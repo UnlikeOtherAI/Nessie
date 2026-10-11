@@ -19,6 +19,7 @@ const ids = {
   space: '99999999-9999-4999-8999-999999999999',
   reply: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   colleague: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  offlineColleague: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd2',
   contact: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
   identity: 'ffffffff-ffff-4fff-8fff-fffffffffff1',
 }
@@ -62,6 +63,19 @@ const ordered = (rows, sort) => {
   })
 }
 
+// The organisation's presence read: Alex (the signed-in person) online, Sofia
+// away, Bram offline since yesterday evening — each with when it began.
+const presenceEntry = (userId, state, since) => ({
+  userId, state, manualState: null, statusId: null, statusEmoji: null, statusLabel: null, since,
+})
+const presence = {
+  users: [
+    presenceEntry(ids.user, 'online', '2026-09-28T08:15:00.000Z'),
+    presenceEntry(ids.colleague, 'away', '2026-09-28T09:40:00.000Z'),
+    presenceEntry(ids.offlineColleague, 'offline', '2026-09-27T17:05:00.000Z'),
+  ],
+}
+
 const json = (route, data, status = 200) => route.fulfill({
   body: JSON.stringify({ data }), contentType: 'application/json', status,
 })
@@ -103,6 +117,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   let monitorUserId = null
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
   // `customerLabel` is the stream's display name when it has one, as below.
+  // Casey has two messages this person has not read, and is a customer in the
+  // team's CRM; opening the conversation reads them.
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
     customerLabel: 'Casey Morgan', contactId: ids.contact, customerSeed: ids.contact,
@@ -110,6 +126,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1, provider: 'email', automation: automationOff,
+    unreadCount: 2, lifecycle: { key: 'customer', label: 'Customer' },
   }
   let messages = [...history(), {
     id: ids.inbound, streamId: ids.stream, kind: 'inbound',
@@ -193,6 +210,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     }
     const fileAnswer = respondFiles({ method, pathname, request, route, state: files, meta })
     if (fileAnswer) return fileAnswer
+    if (pathname === '/api/presence' && method === 'GET') return json(route, presence)
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
@@ -241,6 +259,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
+    // The Inbox menu's stage queues: one open conversation in each stage.
+    if (pathname === '/api/comms/conversations/stage-counts') return json(route, {
+      state: 'ready', stages: [{ key: 'customer', count: 1 }, { key: 'lead', count: 1 }],
+    })
     if (pathname === '/api/comms/overview/queue') return json(route, {
       counts: { open: 3, assigned: 1, unassigned: 2 }, page: 1, pageCount: 1,
       rows: [{
@@ -250,7 +272,11 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       }],
     })
     if (pathname === '/api/comms/overview/team') return json(route, {
-      members: [{ userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 }],
+      members: [
+        { userId: ids.user, uoaSub: null, label: 'Alex Example', openAssigned: 1 },
+        { userId: ids.offlineColleague, uoaSub: null, label: 'Bram Nowak', openAssigned: 0 },
+        { userId: ids.colleague, uoaSub: null, label: 'Sofia Rossi', openAssigned: 0 },
+      ],
     })
     if (pathname === '/api/comms/overview/trend') {
       const days = Number(url.searchParams.get('days') ?? 14)
@@ -266,20 +292,30 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
     })
-    if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
-      conversations: ordered([conversation, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
-        customerLabel: 'Morgan Ruiz', topic: 'Address update',
-        assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
-        latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
-          occurredAt: '2026-09-27T15:15:00.000Z' },
-        oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
-      }, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
-        customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
-        latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
-      }, ...(withMeta ? meta.conversations() : [])], url.searchParams.get('sort') ?? 'waiting'),
-    })
+    if (pathname === '/api/comms/conversations' && method === 'GET') {
+      const stage = url.searchParams.get('stage')
+      return json(route, {
+        conversations: ordered([conversation, {
+          ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
+          customerLabel: 'Morgan Ruiz', topic: 'Address update',
+          assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
+          latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
+            occurredAt: '2026-09-27T15:15:00.000Z' },
+          oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
+          unreadCount: 0, lifecycle: { key: 'lead', label: 'Lead' },
+        }, {
+          ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
+          customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
+          latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
+          unreadCount: 0, lifecycle: null,
+        }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),
+        url.searchParams.get('sort') ?? 'waiting'),
+      })
+    }
+    if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') {
+      // Opening the conversation reads it, as the API's read marker does.
+      conversation = { ...conversation, unreadCount: 0 }
+    }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,
@@ -302,8 +338,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         authorLabel: 'Casey Morgan', authorUserId: null, deliveryState: null, replyDisposition: 'imported',
         ...messageFields('customer') }],
     })
+    // By name, as the API orders them; the picker puts who is online first.
     if (pathname === '/api/comms/assignees') return json(route, {
-      assignees: [{ id: ids.user, displayName: 'Alex Example' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
+      assignees: [{ id: ids.user, displayName: 'Alex Example' },
+        { id: ids.offlineColleague, displayName: 'Bram Nowak' }, { id: ids.colleague, displayName: 'Sofia Rossi' }],
     })
     if (pathname.endsWith('/claim') && method === 'POST') {
       conversation = { ...conversation, assignedUserId: ids.user,
@@ -312,7 +350,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'PATCH') {
       const body = JSON.parse(request.postData())
-      const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi' }
+      const labels = { [ids.user]: 'Alex Example', [ids.colleague]: 'Sofia Rossi',
+        [ids.offlineColleague]: 'Bram Nowak' }
       conversation = { ...conversation, ...('state' in body ? { state: body.state } : {}),
         ...('assignedUserId' in body ? {
           assignedUserId: body.assignedUserId, assignedUserLabel: labels[body.assignedUserId] ?? null,

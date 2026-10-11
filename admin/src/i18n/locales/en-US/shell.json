@@ -50,7 +50,7 @@
       "backAgent": "Back to agent",
       "taskSets": "Task Sets",
       "sessions": "Sessions",
-      "backMail": "Back to Mail",
+      "backMail": "Back to Mailboxes",
       "backAutomations": "Back to Automations",
       "backComputers": "Back to Computers",
       "backSecurity": "Back to Security",
@@ -172,6 +172,7 @@
         "people": "People",
         "models": "AI models",
         "clients": "Clients",
+        "phoneNumbers": "Phone numbers",
         "advanced": "Advanced",
         "appearance": "Appearance"
       },

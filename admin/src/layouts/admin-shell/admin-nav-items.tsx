@@ -53,7 +53,7 @@ export type AdminNavItem = {
 
 export type AdminNavGroupId =
   | 'agents' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
-  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'advanced';
+  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -239,8 +239,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         leading: { icon: 'checklist' },
       },
       { path: '/admin/teams', label: 'Teams', leading: { icon: 'team' } },
-      { path: '/admin/phone-numbers', label: 'Phone numbers', leading: { icon: 'phone' },
-        visibleTo: (viewer) => ownerOrAdmin(viewer) },
       {
         path: '/admin/organisation',
         label: 'Organisation',
@@ -269,6 +267,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { path: '/comms/accounts', label: 'Channels', leading: { icon: 'channel' } },
       { path: '/comms/saved-replies', label: 'Saved replies', leading: { icon: 'savedReplies' } },
       { path: '/comms/crm-settings', label: 'Customer records', leading: { icon: 'database' } },
+    ],
+  },
+  {
+    // The organisation's SMS numbers and their country applications: bought, named and allocated to a
+    // team here; each team then picks the agent that answers. Its own row, not a link at the foot of
+    // another home, because an owner looking for "phone numbers" scans the menu for those words.
+    id: 'phoneNumbers',
+    heading: 'Phone numbers',
+    leading: { icon: 'phone' },
+    items: [
+      { path: '/admin/phone-numbers', label: 'Phone numbers', leading: { icon: 'phone' }, visibleTo: ownerOrAdmin },
     ],
   },
   {

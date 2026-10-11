@@ -5,6 +5,8 @@
     "section": "Klienti",
     "inbox": "Doručené",
     "mailboxes": "Poštovní schránky",
+    "connectMailbox": "Připojit schránku",
+    "mailboxesAll": "Všechny",
     "settings": "Nastavení",
     "crmSettings": "Záznamy zákazníků",
     "dashboard": "Přehled",
@@ -208,6 +210,12 @@
     "noChannelsAction": "Přidat kanál",
     "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
     "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady.",
+    "unread_one": "{{count}} nepřečtená zpráva",
+    "unread_few": "{{count}} nepřečtené zprávy",
+    "unread_other": "{{count}} nepřečtených zpráv",
+    "unread": "{{count}} nepřečtených zpráv",
+    "stageTitle": "Fáze životního cyklu: {{stage}}",
+    "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu.",
     "attachmentPreview": "({{label}})"
   },
   "reader": {
@@ -253,6 +261,7 @@
     "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
     "stateMenu": "Změnit stav",
     "waitingFor": "čeká {{wait}}",
+    "lastActive": "Naposledy aktivní {{time}}",
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
@@ -317,7 +326,9 @@
     "accountUnknown": "Jeden účet",
     "search": "Hledání: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Jeden kontakt"
+    "contactUnknown": "Jeden kontakt",
+    "stage": "Fáze: {{name}}",
+    "stageUnknown": "Jedna fáze"
   },
   "dashboard": {
     "title": "Přehled",
@@ -366,6 +377,8 @@
         "away": "Pryč",
         "offline": "Offline"
       },
+      "since": "Od {{time}}",
+      "stateSince": "{{state}} od {{time}}",
       "open_one": "{{count}} otevřená konverzace",
       "open_few": "{{count}} otevřené konverzace",
       "open_other": "{{count}} otevřených konverzací",

@@ -1,4 +1,6 @@
-import type { CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestMessage } from '@nessie/schemas'
+import type {
+  CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestMessage, CommsLifecycleStage,
+} from '@nessie/schemas'
 
 import { commsCustomerSeed } from './overview.js'
 
@@ -31,7 +33,8 @@ type SummarySource = {
  * whichever order the caller loaded the streams in. `automation` is what the
  * channel's agent is doing with it (`services/comms/automation.ts`). Without a
  * contact, a Meta customer is named by their provider name, never their
- * Page-scoped id.
+ * Page-scoped id. `unreadCount` is the viewer's own and `lifecycle` is read as
+ * the viewer, so a summary is never one person's answer for another.
  */
 export const commsConversationSummary = (
   conversation: SummarySource,
@@ -40,6 +43,7 @@ export const commsConversationSummary = (
   /** The first stream's contact, when its identity has one (contact-identities/api.md §2). */
   contact: { id: string; label: string } | null,
   automation: CommsAutomation,
+  viewer: { unreadCount: number; lifecycle: CommsLifecycleStage | null },
 ): CommsConversationSummary => {
   const first = [...conversation.streams].sort((left, right) =>
     left.streamId.localeCompare(right.streamId))[0]!.stream
@@ -60,5 +64,7 @@ export const commsConversationSummary = (
     resolutionOutcome: conversation.resolutionOutcome,
     revision: conversation.revision,
     automation,
+    unreadCount: viewer.unreadCount,
+    lifecycle: viewer.lifecycle,
   }
 }

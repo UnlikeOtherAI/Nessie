@@ -171,6 +171,15 @@ export const walkAgentLine = async (h) => {
 export const walkComposer = async (h, { refusals = true } = {}) => {
   const { fixture, page } = h
   const meta = fixture.meta
+  // The typing bubble Dana sees while the person writes: up on the first
+  // keystroke, down when the draft is cleared or sent, and never in the
+  // Human Agent days, which Meta grants to messages only.
+  const typed = () => h.posted('POST', `/conversations/${metaIds.dana}/typing`)
+  const typedSince = async (before, count) => {
+    for (let tries = 0; tries < 50 && typed().length < before + count; tries += 1) await page.waitForTimeout(100)
+    return typed().slice(before)
+  }
+  const bubble = (typing) => ({ streamId: metaIds.danaStream, typing })
   takeOver(meta)
   const windows = [
     ['closing', 'Reply within 40 minutes'],
@@ -183,6 +192,12 @@ export const walkComposer = async (h, { refusals = true } = {}) => {
     const text = (await page.getByTestId('reply-window').textContent()).replace(/\s+/g, ' ')
     if (h.locale === 'en-GB') assert(text === line, `${key} window: ${text}`)
     await h.shot('composer', `window-${key}`)
+    if (key === 'extended') {
+      const before = typed().length
+      await replyBox(page).fill('Te lo guardamos hasta el sábado')
+      await replyBox(page).fill('')
+      sameJson(await typedSince(before, 1), [], 'the Human Agent days showed Dana a typing bubble')
+    }
   }
   meta.setReplyWindow(metaIds.dana, 'closed')
   await h.goto(DANA)
@@ -196,6 +211,7 @@ export const walkComposer = async (h, { refusals = true } = {}) => {
 
   meta.setReplyWindow(metaIds.dana, 'open')
   await h.goto(DANA)
+  const typingBefore = typed().length
   await replyBox(page).fill('a'.repeat(1640))
   await page.getByTestId('reply-counter').waitFor()
   if (h.locale === 'en-GB') {
@@ -206,6 +222,8 @@ export const walkComposer = async (h, { refusals = true } = {}) => {
   assert(await sendButton(page).isDisabled(), 'Send is enabled over the limit')
   await h.shot('composer', 'counter-over')
   await replyBox(page).fill('')
+  sameJson(await typedSince(typingBefore, 2), [bubble(true), bubble(false)],
+    'typing did not put the bubble up once and take it down with the draft')
   if (!refusals) return
 
   const cases = [
@@ -240,6 +258,8 @@ export const walkComposer = async (h, { refusals = true } = {}) => {
   await replyBox(page).fill('Yes, we will hold it until Saturday.')
   await sendButton(page).click()
   await page.getByText('Reply sent.').waitFor()
+  for (let tries = 0; tries < 50 && typed().at(-1)?.typing !== false; tries += 1) await page.waitForTimeout(100)
+  sameJson(typed().slice(-2), [bubble(true), bubble(false)], 'sending did not take the typing bubble down')
   const sent = h.posted('POST', `/conversations/${metaIds.dana}/replies`).at(-1)
   assert(sent.body === 'Yes, we will hold it until Saturday.' && sent.streamId === metaIds.danaStream,
     `the reply body: ${JSON.stringify(sent)}`)

@@ -7,6 +7,9 @@ import { Dialog } from '../../shared/Dialog'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { useEnrollCommsEndpoint } from '../../../facades/comms/management'
 import { useMetaConnectFlow } from './useMetaConnectFlow'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useSmsStatus } from '../../../facades/sms/hooks'
+import { smsChannelDoorway } from '../../../facades/sms/display'
 
 const COMPANY_CONNECTIONS_PATH = '/admin/connections'
 const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
@@ -42,7 +45,8 @@ const ChannelCard = ({ action, body, marks, note, testId, title }: {
  * person knows from other inboxes: a card per network. Facebook & Instagram
  * leaves for Facebook's sign-in; Email chooses a mailbox the team already
  * connected and opens its new channel once it is added; SMS goes to the
- * organisation's phone numbers; WhatsApp says it is not here yet.
+ * organisation's phone numbers, for the people who can open them on a server
+ * that has its SMS provider; WhatsApp says it is not here yet.
  */
 export const AddChannelDialog = ({
   availableMailboxes,
@@ -54,8 +58,12 @@ export const AddChannelDialog = ({
   open: boolean
 }) => {
   const { t } = useTranslation('comms')
+  const { t: smsT } = useTranslation('sms')
   const navigate = useNavigate()
   const status = useCommsMetaStatus(open)
+  const smsStatus = useSmsStatus(open)
+  const canManageNumbers = useIsOrganizationAdmin()
+  const smsDoorway = smsChannelDoorway({ configured: smsStatus.data?.configured, canManage: canManageNumbers })
   const connect = useMetaConnectFlow()
   const enroll = useEnrollCommsEndpoint()
   const [mailboxOpen, setMailboxOpen] = useState(false)
@@ -131,14 +139,16 @@ export const AddChannelDialog = ({
           title={t('accounts.add.mailbox')}
         />
         <ChannelCard
-          action={(
+          action={smsDoorway === 'open' ? (
             <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-sms"
               onClick={onClose} to={PHONE_NUMBERS_PATH}>
               {t('accounts.add.smsAction')}
             </Link>
-          )}
+          ) : undefined}
           body={t('accounts.add.smsDescription')}
           marks={<CommsProviderMark provider="sms" size={20} />}
+          note={smsDoorway === 'notConfigured' ? smsT('channel.notConfigured')
+            : smsDoorway === 'adminOnly' ? smsT('channel.adminOnly') : undefined}
           testId="add-channel-sms-card"
           title={t('accounts.add.sms')}
         />

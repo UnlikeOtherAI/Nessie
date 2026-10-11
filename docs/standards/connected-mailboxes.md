@@ -182,7 +182,8 @@ the named monitor's unresolved authorization failure.
   and proves both legs before it stores, and only a provider rejection
   (`auth`-kind) flips a connection to `needs_reauthorization`. The personal
   doorway, Connect email on Connected accounts' Mail and calendar tab, is
-  address-first: a server-approved Google or Microsoft OAuth route starts its
+  address-first (Mail's **Connect a mailbox** asks Gmail or another address
+  first, then opens this same flow at its address step): a server-approved Google or Microsoft OAuth route starts its
   native connector, while an IMAP/SMTP route asks for a
   password and lets the server find the endpoints, escalating one question at a
   time only when it cannot. A team shared mailbox stays Model A-only and never
