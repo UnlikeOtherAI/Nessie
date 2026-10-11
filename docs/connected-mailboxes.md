@@ -54,7 +54,7 @@ Two scopes, and the difference matters:
 
 | | **Your mailbox** | **A team's shared mailbox** |
 |---|---|---|
-| Where | `/settings/accounts` → *Mail and calendar*, or **Connect a mailbox** in Mail (`/mail`, or the plus beside Clients › Mailboxes) | Admin › **Email addresses** → *Add email address* (`/admin/email-addresses`), for the team you are working in; also `/admin/connections` → *Shared mailboxes* |
+| Where | `/settings/accounts` → *Mail and calendar*, or **Connect a mailbox** in Mail (`/mail`, or the plus beside Clients › Mailboxes) | Admin › **Email addresses** → *Add address* (`/admin/email-addresses`), for the team you are working in; also `/admin/connections` → *Shared mailboxes* |
 | Who can connect it | Anybody | An owner or an admin |
 | Which runs reach it | Only ones acting **as you** — you asking directly, or a schedule you set up under your own account | Any run by an agent you gave access to |
 | Who can manage it | You. Not your org owner, not an admin | An owner or an admin |

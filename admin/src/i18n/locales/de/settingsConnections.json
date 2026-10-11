@@ -761,11 +761,11 @@
   },
   "emailAddresses": {
     "title": "E-Mail-Adressen",
-    "subtitle": "Für {{team}}",
-    "add": "E-Mail-Adresse hinzufügen",
+    "subtitle": "Team: {{team}}",
+    "add": "Adresse hinzufügen",
     "back": "Zurück zu E-Mail-Adressen",
     "empty": "Noch keine E-Mail-Adressen. Füge eine Adresse hinzu, die dein Team bereits nutzt, etwa support@ oder hello@, und wähle die Agents aus, die darin arbeiten.",
-    "adminRequired": "Nur Organisationsinhaber und Admins verwalten E-Mail-Adressen.",
+    "adminRequired": "Nur Organisationsinhaber und Admins können E-Mail-Adressen hinzufügen. Frag eine dieser Personen, wenn dein Team eine braucht.",
     "chooseTeam": "Wähle zuerst ein Team: Eine E-Mail-Adresse gehört zu dem Team, in dem du gerade arbeitest.",
     "loading": "E-Mail-Adressen werden geladen…",
     "loadError": "E-Mail-Adressen konnten nicht geladen werden.",
@@ -773,11 +773,11 @@
     "help": "Das sind Adressen, die dein Team bereits nutzt, etwa support@ oder hello@, hinzugefügt mit ihrem Passwort. Jede gehört zu dem Team, in dem du gerade arbeitest. Agents, die du zulässt, können sie lesen und Antworten entwerfen, und jede E-Mail, die sie senden, wartet auf deine Freigabe. Füge sie zu Kunden hinzu, um Kunden aus einem gemeinsamen Posteingang zu antworten.",
     "wizard": {
       "agentsTitle": "Welche Agents dürfen sie nutzen?",
-      "agentsLead": "Schalte die Agents ein, die {{address}} lesen und Antworten entwerfen dürfen. Jede E-Mail, die sie senden, wartet auf deine Freigabe.",
+      "agentsLead": "Wähle aus, wer in {{address}} arbeitet. Jede E-Mail, die ein Agent von dort sendet, wartet auf deine Freigabe.",
       "continue": "Weiter",
       "clientsTitle": "Kunden darüber antworten?",
       "clientsLead": "Füge {{address}} zu Kunden hinzu, und dein Team sieht die E-Mails seiner Kunden in einem gemeinsamen Posteingang, in dem jede Unterhaltung übernommen, zugewiesen und beantwortet werden kann.",
-      "clientsReadOnly": "Sie ist zunächst schreibgeschützt. Wenn du aus Nessie antworten möchtest, wähle auf der Kanalseite Senden aktivieren. Du kannst sie auch später zu Kunden hinzufügen.",
+      "clientsReadOnly": "Dein Team sieht ihre E-Mails sofort in Kunden. Antworten aus dem Kunden-Posteingang ist zunächst ausgeschaltet; schalte es mit Senden aktivieren auf der Kanalseite ein. Du kannst das auch später unter Kunden › Kanal hinzufügen erledigen.",
       "notNow": "Nicht jetzt",
       "addToClients": "Zu Kunden hinzufügen"
     }

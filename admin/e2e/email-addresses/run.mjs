@@ -83,7 +83,7 @@ const run = async () => {
   }
 
   const connectThroughWizard = async (page, fixture) => {
-    await page.getByRole('button', { name: 'Add email address' }).first().click()
+    await page.getByRole('button', { name: 'Add address' }).first().click()
     await page.waitForURL(/\/admin\/email-addresses\/new$/)
     const dialog = page.getByRole('dialog', { name: 'Connect email' })
     await dialog.waitFor()
@@ -105,13 +105,13 @@ const run = async () => {
         try {
           await openList(page)
           await page.getByText('No email addresses yet.', { exact: false }).waitFor()
-          await page.getByText('For Support').waitFor()
+          await page.getByText('Team: Support').waitFor()
           await waitForStackSettled(page)
           await shot('01-empty')
 
           await connectThroughWizard(page, fixture)
           const agents = page.getByRole('dialog', { name: 'Which agents can use it?' })
-          await agents.getByText('Every email they send waits for your approval.', { exact: false }).waitFor()
+          await agents.getByText('waits for your approval', { exact: false }).waitFor()
           await agents.getByText('Support Bot').waitFor()
           await shot('02-agents')
           await agents.getByRole('switch').first().click()
@@ -122,7 +122,7 @@ const run = async () => {
           await agents.getByRole('button', { name: 'Continue' }).click()
 
           const clients = page.getByRole('dialog', { name: 'Answer customers from it?' })
-          await clients.getByText('It starts read only.', { exact: false }).waitFor()
+          await clients.getByText('Replying from the Clients inbox starts switched off', { exact: false }).waitFor()
           await shot('03-clients')
           await clients.getByRole('button', { name: 'Not now' }).click()
 
@@ -136,6 +136,8 @@ const run = async () => {
           await page.getByText('support@example.com').first().click()
           await page.waitForURL(/\/admin\/email-addresses\/mailbox:/)
           await page.getByText('Agents with access').first().waitFor()
+          // The address's own controls, from the connection it was added as.
+          await page.getByRole('button', { name: 'Disconnect' }).first().waitFor()
           await waitForStackSettled(page)
           await shot('05-address')
         } finally {
@@ -183,9 +185,9 @@ const run = async () => {
       const { close, page, shot } = await newPage(fixture)
       try {
         await openList(page)
-        await page.getByText('Only organisation owners and admins manage email addresses.').waitFor()
-        assert(await page.getByRole('button', { name: 'Add email address' }).count() === 0,
-          'a member was offered Add email address')
+        await page.getByText('Only organisation owners and admins can add email addresses.', { exact: false }).waitFor()
+        assert(await page.getByRole('button', { name: 'Add address' }).count() === 0,
+          'a member was offered Add address')
         await shot('06-member')
       } finally {
         await close()

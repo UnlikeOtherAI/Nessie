@@ -47,6 +47,27 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
     status: { remedy: 'none', sentence: 'Connected and working.', word: 'connected' },
   })
 
+  const connection = () => ({
+    address: 'support@example.com',
+    agentIds: [...allowed].filter(([, on]) => on).map(([agentId]) => agentId),
+    createdByUserId: ids.user,
+    id: ids.mailbox,
+    imapHost: 'imap.example.com',
+    imapPort: 993,
+    imapSecurity: 'tls',
+    label: 'support@example.com',
+    lastVerifiedAt: now,
+    ownerUserId: null,
+    scope: 'team',
+    smtpHost: 'smtp.example.com',
+    smtpPort: 587,
+    smtpSecurity: 'starttls',
+    status: 'active',
+    statusReason: null,
+    teamId: ids.team,
+    username: 'support@example.com',
+  })
+
   const grants = () => ({
     agents: [
       {
@@ -101,6 +122,10 @@ export const createEmailAddressFixtures = ({ admin = true } = {}) => {
     // A member signs in to the same team; only the role differs.
     if (pathname === '/api/auth/me' && !admin) return json(member)
     if (pathname === '/api/teams') return json([team])
+    // Once connected, the address is the team's mailbox connection; its page reads its controls from it.
+    if (pathname === '/api/mailbox-connections' && method === 'GET') {
+      return json({ connections: base.connectAttempts.length > 0 ? [connection()] : [] })
+    }
     if (pathname === '/api/accounts' && method === 'GET') {
       const scope = url.searchParams.get('scope')
       const connected = base.connectAttempts.length > 0

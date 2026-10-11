@@ -761,11 +761,11 @@
   },
   "emailAddresses": {
     "title": "Indirizzi email",
-    "subtitle": "Per {{team}}",
-    "add": "Aggiungi indirizzo email",
+    "subtitle": "Team: {{team}}",
+    "add": "Aggiungi indirizzo",
     "back": "Torna agli indirizzi email",
     "empty": "Ancora nessun indirizzo email. Aggiungi un indirizzo che il tuo team usa già, come support@ o hello@, e scegli gli agenti che ci lavorano.",
-    "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione gestiscono gli indirizzi email.",
+    "adminRequired": "Solo i proprietari e gli amministratori dell’organizzazione possono aggiungere indirizzi email. Chiedi a uno di loro se il tuo team ne ha bisogno.",
     "chooseTeam": "Scegli prima un team: un indirizzo email appartiene al team in cui stai lavorando.",
     "loading": "Caricamento degli indirizzi email…",
     "loadError": "Impossibile caricare gli indirizzi email.",
@@ -773,11 +773,11 @@
     "help": "Sono indirizzi che il tuo team usa già, come support@ o hello@, aggiunti con la loro password. Ognuno appartiene al team in cui stai lavorando. Gli agenti che autorizzi possono leggerlo e preparare risposte, e ogni email che inviano attende la tua approvazione. Aggiungilo a Clienti per rispondere ai clienti da un’unica casella condivisa.",
     "wizard": {
       "agentsTitle": "Quali agenti possono usarlo?",
-      "agentsLead": "Attiva gli agenti che possono leggere {{address}} e preparare risposte. Ogni email che inviano attende la tua approvazione.",
+      "agentsLead": "Scegli chi lavora in {{address}}. Ogni email che un agente invia da questo indirizzo attende la tua approvazione.",
       "continue": "Continua",
       "clientsTitle": "Rispondere ai clienti da questo indirizzo?",
       "clientsLead": "Aggiungi {{address}} a Clienti e il tuo team vedrà le email dei clienti in un’unica casella condivisa, dove ogni conversazione può essere presa in carico, assegnata e gestita.",
-      "clientsReadOnly": "All’inizio è in sola lettura. Quando vorrai rispondere da Nessie, scegli Attiva invio nella pagina del canale. Puoi anche aggiungerlo a Clienti più tardi.",
+      "clientsReadOnly": "Il tuo team vede subito la sua posta in Clienti. La risposta dalla casella di Clienti è inizialmente disattivata; attivala con Attiva invio nella pagina del canale. Puoi farlo anche più tardi da Clienti › Aggiungi un canale.",
       "notNow": "Non ora",
       "addToClients": "Aggiungi a Clienti"
     }

@@ -168,7 +168,7 @@ the named monitor's unresolved authorization failure.
   addresses (`/admin/email-addresses`, the selected team's mailbox rows beside
   Phone numbers, for owners and admins) and on `/admin/connections` at their
   team's scope (`?scope=team:<id>`, which lists that team's accounts and shares
-  a new mailbox with it). Email addresses' **Add email address**
+  a new mailbox with it). Email addresses' **Add address**
   (`/admin/email-addresses/new`, also the Clients Add channel dialog's Email
   doorway when the team has none) is the guided flow: this connect flow
   unchanged for the selected team — the only team the server connects one for

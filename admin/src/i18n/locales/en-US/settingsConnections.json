@@ -761,11 +761,11 @@
   },
   "emailAddresses": {
     "title": "Email addresses",
-    "subtitle": "For {{team}}",
-    "add": "Add email address",
+    "subtitle": "Team: {{team}}",
+    "add": "Add address",
     "back": "Back to Email addresses",
     "empty": "No email addresses yet. Add one your team already uses, like support@ or hello@, and choose the agents that work in it.",
-    "adminRequired": "Only organization owners and admins manage email addresses.",
+    "adminRequired": "Only organization owners and admins can add email addresses. Ask one of them if your team needs one.",
     "chooseTeam": "Choose a team first: an email address belongs to the team you are working in.",
     "loading": "Loading email addresses…",
     "loadError": "Could not load email addresses.",
@@ -773,11 +773,11 @@
     "help": "These are addresses your team already uses, like support@ or hello@, added with their password. Each belongs to the team you are working in. Agents you allow can read it and draft replies, and every email they send waits for your approval. Add it to Clients to answer customers from one shared inbox.",
     "wizard": {
       "agentsTitle": "Which agents can use it?",
-      "agentsLead": "Switch on the agents that may read {{address}} and draft replies. Every email they send waits for your approval.",
+      "agentsLead": "Choose who works in {{address}}. Every email an agent sends from it waits for your approval.",
       "continue": "Continue",
       "clientsTitle": "Answer customers from it?",
       "clientsLead": "Add {{address}} to Clients and your team sees its customer emails in one shared inbox, where each conversation can be claimed, assigned and answered.",
-      "clientsReadOnly": "It starts read only. When you are ready to reply from Nessie, choose Activate sending on its channel page. You can also add it to Clients later.",
+      "clientsReadOnly": "Your team sees its mail in Clients straight away. Replying from the Clients inbox starts switched off; turn it on with Activate sending on the channel’s page. You can also do this later from Clients › Add channel.",
       "notNow": "Not now",
       "addToClients": "Add to Clients"
     }
