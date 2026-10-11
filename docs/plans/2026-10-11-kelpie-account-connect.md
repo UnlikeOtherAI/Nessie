@@ -152,7 +152,8 @@ schemas 3 tests, runtime 10, API 6, team administration 8, worker 16 and compose
 send persistence 1. No focused database tests skipped. These cover private
 assistant channels, requester isolation, cancellation, encrypted receipts,
 completion-before-wait, duplicate wakes and fair recovery past denied waiters.
-The subsequent per-command ticket revalidation regression is being verified.
+The subsequent per-command ticket revalidation regression passed at `eac862996`
+on Maxis: 73/73 API and dependency tasks, including 7/7 focused API tests.
 
 UOA's scoped ticket, live validation and consent changes are in
 [PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94).
