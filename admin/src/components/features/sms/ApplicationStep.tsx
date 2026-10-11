@@ -1,6 +1,6 @@
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
-import { useId, useRef, useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { FormField } from '../../shared/FormField'
@@ -15,6 +15,11 @@ import { WizardActions } from './WizardActions'
 import { ApplicationSummary } from './ApplicationSummary'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsOperation } from './SmsOperation'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { z } from 'zod'
+import { useSmsApplicationDraft } from '../../../facades/sms/application-draft'
+
+const SubmissionKey = z.object({ signature: z.string(), idempotencyKey: z.string().uuid() }).nullable()
 
 /** One application form, shared by the acquisition wizard and its saved detail. */
 export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone }: {
@@ -25,9 +30,11 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const formId = useId()
-  const [emailInput, setContactEmail] = useState<string>()
-  const contactEmail = emailInput ?? application.contactEmail ?? business.email
-  const submission = useRef<{ signature: string; idempotencyKey: string } | null>(null)
+  const draft = useSmsApplicationDraft(application)
+  const contactEmail = draft.contactEmail ?? draft.fields.email ?? business.email
+  const submission = useDraft<z.infer<typeof SubmissionKey>>(draftKey('sms-submission', application.id), {
+    initial: null, revive: (value) => { const parsed = SubmissionKey.safeParse(value); return parsed.success ? parsed.data : null },
+  })
   const editable = ['draft', 'rejected'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
   const statusExplanation = application.status === 'expired' ? isOperator ? 'approvalExpired' : 'approvalExpiredClient'
@@ -44,7 +51,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     </Section>
   }
   if (step === 'requirements') return editable
-    ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack}
+    ? <ApplicationRequirements key={application.id} application={application} business={business} onBack={onBack} draft={draft}
       onSaved={() => onStep(application.verification.state === 'not-required' ? 'review' : 'verification')} />
     : <Section title={t('submittedDetails')}>
       <div><SmsStatus status={application.status} /></div>
@@ -69,39 +76,39 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       <ApplicationSummary application={{ ...application, contactEmail: null }} business={business} />
       <form id={formId} onSubmit={(event) => {
         event.preventDefault()
-        const signature = JSON.stringify([application.id, application.revision, contactEmail.trim()])
-        if (submission.current?.signature !== signature) submission.current = {
-          signature, idempotencyKey: crypto.randomUUID(),
-        }
-        action.mutate({ path: 'applications/' + application.id + '/submit', body: {
-          revision: application.revision, contactEmail: contactEmail.trim(),
-          idempotencyKey: submission.current.idempotencyKey,
-        } })
+        void draft.run(async (row) => {
+          const signature = JSON.stringify([row.id, row.revision, contactEmail.trim()])
+          const held = submission.draft?.signature === signature ? submission.draft
+            : { signature, idempotencyKey: crypto.randomUUID() }
+          submission.setDraft(held)
+          await submission.flush()
+          await action.mutateAsync({ path: 'applications/' + row.id + '/submit', body: {
+            revision: row.revision, contactEmail: contactEmail.trim(), idempotencyKey: held.idempotencyKey,
+          } })
+        }).catch(() => undefined)
       }}>
         <FormField label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>
-          <Input type="email" required value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} />
+          <Input type="email" required value={contactEmail} onChange={(event) => draft.setContactEmail(event.target.value)} />
         </FormField>
       </form>
     </>}
     {application.verification.state !== 'not-required' && application.status !== 'expired' && <div>
       <span className="mr-2 text-sm">{t('verificationTitle')}:</span><SmsStatus status={application.verification.state} />
     </div>}
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    {editable && <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
+      : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>}
+    <SmsError error={draft.error ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
     {!editable && <p role="status">{t(statusExplanation)}</p>}
     <ol className="grid gap-4">{application.history.map((event, index) => <li key={index}
       className="border-l-2 border-[color:var(--sep)] pl-4"><SmsStatus status={event.status} />
       <p className="mt-1 text-sm">{event.detail}</p><time className="text-xs text-[color:var(--tx2)]">
         {new Date(event.at).toLocaleString()}</time></li>)}</ol>
-    <WizardActions onBack={onBack} busy={action.isPending}>
-      {editable && <button type="button" className="admin-button admin-button-secondary"
-        disabled={action.isPending || !contactEmail.trim()} onClick={() => action.mutate({
-          path: 'applications/' + application.id + '/draft', body: {
-            fields: application.fields, documentIds: application.documentIds,
-            revision: application.revision, contactEmail: contactEmail.trim(),
-          },
-        })}>{t('saveDraft')}</button>}
+    <WizardActions onBack={onBack ? () => { void draft.run(async () => onBack()).catch(() => undefined) } : undefined}
+      busy={action.isPending || draft.saving}>
+      {editable && draft.error && <button type="button" className="admin-button admin-button-secondary"
+        disabled={draft.saving} onClick={() => { void draft.run(async (row) => row).catch(() => undefined) }}>{t('retrySave')}</button>}
       {editable ? <button type="submit" form={formId} className="admin-button admin-button-primary"
-        disabled={action.isPending || !verified || !contactEmail.trim()}>
+        disabled={action.isPending || draft.saving || !verified || !contactEmail.trim()}>
         {t(smsReviewEnabled ? 'submitApplication' : 'liveSubmitApplication')}</button>
         : application.status === 'approved' ? <button type="button" className="admin-button admin-button-primary"
           onClick={() => onStep('chooseNumber')}>{t('chooseNumber')}</button>
