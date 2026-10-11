@@ -12,6 +12,7 @@ import { verifyNumberPayments } from './payments.mjs'
 import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
+import { verifyAdminDoorway, verifyUnconfigured } from './availability.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -78,8 +79,16 @@ const chooseTab = async (label, name) => {
     await page.getByRole('option', { name, exact: true }).click()
   }
 }
+const availabilityOnly = process.argv.includes('--availability-only')
 try {
   if (!process.argv.includes('--recovery-only')) {
+    await verifyAdminDoorway({ page, origin, artifacts, control })
+    pass('NAV-01: Phone numbers is its own Admin menu row at desktop and phone widths; a member has none')
+    await verifyUnconfigured({ page, origin, artifacts, control })
+    pass('Without the SMS provider every SMS screen settles into one explanation and nothing polls')
+  }
+  if (!availabilityOnly && !process.argv.includes('--recovery-only')) {
+  await page.setViewportSize({ width: 390, height: 844 })
   await verifyRegionalPrices({ page, origin, artifacts, control })
   pass('Regional final prices: GB/CZ at phone and desktop widths; mobile-only inventory, no private pricing disclosure')
   await verifyQuoteConsent({ page, origin, artifacts })
@@ -419,7 +428,7 @@ try {
   pass('J08/J15: reallocation preserves private history, removes agent, refuses member and permits admin')
   }
   }
-  if (!process.argv.includes('--billing-only')) {
+  if (!availabilityOnly && !process.argv.includes('--billing-only')) {
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   }

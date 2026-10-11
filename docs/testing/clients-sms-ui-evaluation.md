@@ -643,7 +643,10 @@ The runner is `pnpm --filter @nessie/admin test:e2e:clients-sms`, against
 [provider contract](clients-sms-provider-contract.md#running-the-review) for
 activation, fixed ports and durable artifact paths. The runner uses headless
 Playwright against the actual Admin routes and stateful HTTP mocks. Starting the
-preview verifies both API health and the Vite-served Admin.
+preview verifies both API health and the Vite-served Admin. It begins with the
+Admin-row, Clients-doorway and unconfigured-server cases of the
+[surface inventory](#surfaces-doorways-and-the-unconfigured-server--11-october-2026);
+`--availability-only` runs just those.
 
 For each case record:
 
@@ -776,3 +779,58 @@ Check all seven locales for visible wording and reachable controls. The existing
 explicit paid continuation and single-request assertions to the ordinary Admin
 browser suite. Financial concurrency, authority and provider settlement need
 separate producer/consumer tests; browser screenshots cannot establish them.
+
+## Surfaces, doorways and the unconfigured server — 11 October 2026
+
+After the Admin redesign the phone-number work looked lost: the menu no longer
+named it, and on production the page stopped at a sentence and a Loading line.
+This inventory compares every SMS surface as built at `0d0186ecb` (Complete SMS
+team doorway) with the base this restore started from (`8e094f94e`, Clients
+second pass) and with the restore itself.
+
+| Surface or doorway | At `0d0186ecb` | On `8e094f94e` | After the restore |
+| --- | --- | --- | --- |
+| Admin menu row **Phone numbers** (owners and admins) | A row of the expanded Organisation group | **Missing from the menu.** The flat content homes of the Admin redesign (`414944b80`, merged in `12eb0a752` and PR #1166) kept only a link row at the foot of Admin › People, under "People and organisation" | Its own Admin row (`phoneNumbers` group), lit on every page beneath `/admin/phone-numbers`; no longer under People |
+| Numbers and Applications tabs, `/admin/phone-numbers` | Present | Present, reachable only by that People link or a typed address | Unchanged when the provider is configured |
+| Add number wizard, `/admin/phone-numbers/new` (country first, legal business, application evidence, number choice, payment) | Present | Present | Unchanged; never opens on a server without the provider |
+| Application detail, `/admin/phone-numbers/applications/:id` | Present | Present | Unchanged |
+| Number detail, `/admin/phone-numbers/:id` (name, description, team allocation, destinations, messaging, pause, release) | Present | Present | Unchanged |
+| Team › Phone numbers tab, `/admin/teams/:teamId?tab=phoneNumbers` | Present | Present | Unchanged; says only that SMS is not set up when the provider is absent |
+| Team number detail, `/admin/teams/:teamId/phone-numbers/:id` (responsible agent, automatic replies, prepaid consent and incoming funding) | Present | Present | Unchanged |
+| SMS conversations in the existing Clients inbox, reader and composer | Present | Present | Unchanged |
+| Clients › Add channel › SMS card | Did not exist | Added by `0cec6923a`; always linked to Phone numbers | Links only for owners and admins on a configured server; otherwise says SMS is not set up here, or who adds numbers |
+| Provider configuration | Five server settings only (`resolveCommsSmsRuntime`); no Admin surface ever existed | Same | Same; the names come from `SMS_PROVIDER_SETTINGS` in `@nessie/schemas`, which the runtime reads |
+| Server without the provider | A sentence above a directory read that could only fail, polled every ten seconds | **Broken**: locally "This information could not be loaded. Retry"; on production a Loading line that never settled, because the read waited on the organisation-administration check against UOA before refusing | One settled state, see below |
+| `dev:sms-review` and `test:e2e:clients-sms` | Present | Complete pass on `8e094f94e` | Adds the cases below |
+
+**The unconfigured state.** Every SMS read waits for `GET /api/sms/status`. When
+`configured` is false nothing else is requested — no directory, countries or
+inventory read, and no polling. Admin › Phone numbers, a cold Add number link,
+a number and an application all show one explanation: SMS is not set up on this
+Nessie server, whoever runs the server adds it, the five settings by name
+(`TWILIO_ACCOUNT_SID`, `TWILIO_API_KEY_SID`, `TWILIO_API_KEY_SECRET`,
+`TWILIO_AUTH_TOKEN`, `NESSIE_SMS_PUBLIC_ORIGIN`, never values) for the API and
+the worker, and where the step-by-step guide is
+([Clients SMS runtime](../deployment/configuration.md#clients-sms-runtime)). It
+has no tabs, no Add number and no spinner. A team's Phone numbers tab says only
+that SMS is not set up here, without the server settings. The API answers every
+SMS administration route with `503 SMS_NOT_CONFIGURED` before the
+organisation-administration check, and the status read no longer probes billing
+for a provider that is absent. The remedy is an operator's server change, not a
+button, so there is no alert to raise and nothing to retry.
+
+| ID | Actions | Expected result |
+| --- | --- | --- |
+| NAV-01a | Open Admin at 1280 and 390 px as an owner; choose Phone numbers in the menu | The row is in the menu itself and opens Numbers with Add number; a member has no row |
+| NAV-07 | Select a team with no channel; Clients inbox → Add channel → SMS | The card's Phone numbers link opens `/admin/phone-numbers` |
+| CFG-01 | Server without the provider: open Phone numbers, Add number, a number detail and an application at 1280 and 390 px | One explanation naming the five settings and the guide; no Loading line, tab, wizard or Add number; no horizontal overflow |
+| CFG-02 | Same server: a team's Phone numbers tab as owner and as member | One sentence that SMS is not set up here; no server settings |
+| CFG-03 | Same server: Clients › Add channel | The SMS card says SMS is not set up here and has no link |
+| CFG-04 | Same server: wait past the ten-second directory refresh | Only `/api/sms/status` reached the server |
+| CFG-05 | Actual API without the provider (`createSmsApiFixture({ configured: false })`) | Status says `configured: false` to any member; every SMS read and write answers `503 SMS_NOT_CONFIGURED` for owner and member alike, before admission; no provider request |
+
+NAV-01a, NAV-07 and CFG-01 to CFG-04 run first in `test:e2e:clients-sms` (the
+mock's `unconfigured` scenario). CFG-05 is `api/test/sms-unconfigured-api.test.ts`.
+`test:e2e:clients-sms-unconfigured` repeats CFG-01, CFG-02 and CFG-04 in the
+ordinary Vite Admin against the actual API fixture started with
+`SMS_API_FIXTURE_UNCONFIGURED=1`; it intercepts nothing.

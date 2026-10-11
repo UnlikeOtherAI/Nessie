@@ -25,6 +25,8 @@ export const createSmsApi = () => {
   const calls = []
   let fault = null
   let requiresPayment = false
+  // A server without the SMS provider: status says so to anyone, every other SMS route refuses.
+  let configured = true
   const payments = new Map()
   const prepaid = new Map()
   const fundingKeys = new Set()
@@ -51,9 +53,13 @@ export const createSmsApi = () => {
   }
   const handle = async ({ path, method, body = {}, teamId, role, origin }) => {
     calls.push({ path, method }) // Do not log evidence, QR URLs, tokens or session data.
-    if (fault) { const next = fault; fault = null; throw error(next, 503) }
     const parts = path.split('/').filter(Boolean)
     const [, , resource, id, operation] = parts
+    // Every SMS screen asks this first; an injected fault is meant for the request under test.
+    if (resource === 'status') return { configured, quotation: configured ? 'available' : 'unavailable',
+      hostedIdentity: 'unavailable', geoPermissionManagement: 'console' }
+    if (fault) { const next = fault; fault = null; throw error(next, 503) }
+    if (!configured) throw Object.assign(error('SMS provider is not configured', 503), { code: 'SMS_NOT_CONFIGURED' })
     if (resource === 'teams') {
       if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
       if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex · client assistant', visibility: 'team' }] }
@@ -94,8 +100,6 @@ export const createSmsApi = () => {
       return { id: number.id }
     }
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
-    if (resource === 'status') return { configured: true, quotation: 'available',
-      hostedIdentity: 'unavailable', geoPermissionManagement: 'console' }
     if (resource === 'countries') return id
       ? eligibility(undefined, []).find((row) => row.country === id) : eligibility(undefined, [])
     if (resource === 'directory') {
@@ -312,6 +316,7 @@ export const createSmsApi = () => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
       prepaid.clear(); fundingKeys.clear(); fault = null
       requiresPayment = scenario === 'payment'
+      configured = scenario !== 'unconfigured'
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
         application.requirements.find((row) => row.key === 'registration').documentTypes[0].fields = [
