@@ -17,8 +17,8 @@ dashboards and navigation remain the owning systems. The
 workflow, interface, integration boundaries and delivery gates. This is planned
 work, not a claim that the section or DeepCRM bridge has shipped.
 The Clients menu has standalone Dashboard, Businesses, Locations and Channels
-items. Inbox and Contacts are disclosure sections; Mailboxes remains reachable
-from Inbox. Knowledge and agent tools stay in their existing homes.
+items. Inbox and Contacts are disclosure sections; Mailboxes is a section of
+its own, one row per mailbox the reader has connected. Knowledge and agent tools stay in their existing homes.
 The [completed rich profile brief](done/2026-09-30-rich-client-profiles.md) records the shared
 CRM editor for native business/location structures, affiliations, hours, financial
 observations, addresses, socials and custom schemas, preserving provider authority.
