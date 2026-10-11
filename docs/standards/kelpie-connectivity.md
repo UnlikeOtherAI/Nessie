@@ -142,6 +142,9 @@ new run only in the same agent, thread, requester and selected team.
 
 Terminal receipts and the injected `resumeKelpieJobInTransaction` hook share one
 transaction. That hook uses the existing checkpoint resume core and queue; there is
+an authoritative database-clock deadline check in the receipt write. A late native
+completion expires the job and acknowledges the receipt without saving its output,
+even before the next sweep; native clock drift cannot extend the deadline. There is
 no second scheduler. A bounded housekeeping pass settles cancelled/expired jobs and
 revisits terminal, unresumed parked waiters. Postgres is authoritative across API and
 worker replicas; process memory contains only live sockets and short-lived credentials.

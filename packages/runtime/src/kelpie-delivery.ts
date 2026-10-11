@@ -53,24 +53,35 @@ export const recordKelpieEvent = async (
         WHERE id = ${row.id}::uuid`)
       return
     }
-    if (row.cancel_requested_at && !kelpieTerminal(row.state)) {
-      const cancelled = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`UPDATE kelpie_jobs
-        SET state = 'cancelled', finished_at = now(), event_seq = GREATEST(event_seq, ${event.seq}),
-          cancel_acknowledged_at = CASE WHEN ${kelpieTerminal(event.state)} THEN now() ELSE cancel_acknowledged_at END,
-          result_ciphertext = ${sealKelpie(ring, {
-            error: 'Kelpie work was stopped; page actions already performed may have had an external effect.',
-          })} WHERE id = ${row.id}::uuid RETURNING *`)
-      if (cancelled[0]!.wait_run_id) await onTerminal(tx, cancelled[0]!)
-      return
-    }
-    if (event.seq <= row.event_seq || kelpieTerminal(row.state)) return
-    if (event.state === 'accepted' && row.state === 'progress') return
+    if (kelpieTerminal(row.state)) return
     const terminal = kelpieTerminal(event.state)
-    const next = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`UPDATE kelpie_jobs
-      SET state = ${event.state}, event_seq = ${event.seq},
-        result_ciphertext = ${sealKelpie(ring, { output: event.output, error: event.error })},
-        finished_at = CASE WHEN ${terminal} THEN now() ELSE NULL END WHERE id = ${row.id}::uuid RETURNING *`)
-    if (terminal && next[0]!.wait_run_id) await onTerminal(tx, next[0]!)
+    const expiredResult = sealKelpie(ring, {
+      error: 'Kelpie work exceeded its deadline; page actions already performed may have had an external effect.',
+    })
+    const stoppedResult = sealKelpie(ring, {
+      error: 'Kelpie work was stopped; page actions already performed may have had an external effect.',
+    })
+    // Decide from the database clock in the write itself, after acquiring the
+    // row lock. Native clock drift and a delayed sweep cannot extend a job.
+    const next = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`
+      WITH receipt AS (SELECT clock_timestamp() AS at), outcome AS (
+        SELECT j.id, receipt.at, CASE WHEN j.deadline <= receipt.at THEN 'expired'
+          WHEN j.cancel_requested_at IS NOT NULL THEN 'cancelled' ELSE ${event.state} END AS state
+        FROM kelpie_jobs j CROSS JOIN receipt WHERE j.id = ${row.id}::uuid
+      ) UPDATE kelpie_jobs j SET state = outcome.state, event_seq = GREATEST(j.event_seq, ${event.seq}),
+        result_ciphertext = CASE WHEN outcome.state = 'expired' THEN ${expiredResult}
+          WHEN j.cancel_requested_at IS NOT NULL THEN ${stoppedResult}
+          ELSE ${sealKelpie(ring, { output: event.output, error: event.error })} END,
+        finished_at = CASE WHEN outcome.state IN ('completed','failed','cancelled','expired')
+          THEN outcome.at ELSE NULL END,
+        cancel_requested_at = CASE WHEN outcome.state IN ('cancelled','expired')
+          THEN COALESCE(j.cancel_requested_at, outcome.at) ELSE j.cancel_requested_at END,
+        cancel_acknowledged_at = CASE WHEN outcome.state IN ('cancelled','expired') AND ${terminal}
+          THEN outcome.at ELSE j.cancel_acknowledged_at END
+      FROM outcome WHERE j.id = outcome.id AND (j.deadline <= outcome.at OR j.cancel_requested_at IS NOT NULL
+        OR (${event.seq} > j.event_seq AND NOT (${event.state === 'accepted'} AND j.state = 'progress')))
+      RETURNING j.*`)
+    if (next[0]?.wait_run_id && kelpieTerminal(next[0].state)) await onTerminal(tx, next[0])
   }, { timeout: 30_000 })
 }
 /** Durable expiry/revocation/cancel sweep is safe on every socket's API instance. */
