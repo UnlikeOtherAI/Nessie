@@ -126,7 +126,7 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
     })
 
     // Cross-device read-state sync: one alert.read event per affected channel,
-    // best-effort â€” the read itself is already durable.
+    // best-effort — the read itself is already durable.
     const alertIdsByChannel = new Map<string, string[]>()
     for (const alert of result.readAlerts) {
       if (!alert.channelId) continue
