@@ -58,7 +58,11 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     ...sharedRoute, displayName: sharedRoute.model, providerDisplayName: sharedRoute.provider, source: 'ledger',
   } : null
   const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
-  const current: AgentModelOption | null = grant ? {
+  // A built-in's private Ledger choice: the picker names it from the team's catalogue.
+  const current: AgentModelOption | null = grant && !grant.subscriptionId ? {
+    displayName: grant.model, model: grant.model, provider: grant.provider,
+    providerDisplayName: grant.provider, source: 'ledger',
+  } : grant ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
     providerDisplayName: providerKey
       ? findSubscriptionAdapter(providerKey)?.displayName ?? grant.provider : grant.provider,

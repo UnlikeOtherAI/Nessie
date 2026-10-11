@@ -1,17 +1,44 @@
 import type { z } from 'zod'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
+import { modelOptionSource } from './model-options'
 
-/** Built-ins can choose a personal plan or return to their actual shared model. */
+type Funding = z.infer<typeof AgentModelFundingSchema>
+
+const samePair = (left: Pick<AgentModelOption, 'model' | 'provider'>, right: Pick<AgentModelOption, 'model' | 'provider'>) =>
+  left.provider === right.provider && left.model === right.model
+
+/** Whether choosing this option returns a built-in to its shared model, clearing the private choice. */
+export const isSharedDefaultChoice = (option: AgentModelOption, funding: Funding | undefined): boolean =>
+  Boolean(funding?.sharedDefault) && !option.modelSubscriptionId && samePair(option, funding!.sharedDefault!)
+
+/**
+ * What the model-only picker offers.
+ *
+ * A built-in is one shared row, so a person's choice is private: any of their
+ * own plans, or any Ledger model their team allows (`options` is already
+ * narrowed organisation → team on the server), with the shared model as the
+ * way back. A local model is not offered — a local binding belongs to a
+ * person-owned agent (docs/standards/local-ollama-agents.md).
+ *
+ * Any other agent shown model-only is one this person may fund but not
+ * configure: their own plans, beside its current model as a fixed row.
+ */
 export const modelFundingOptions = (
   options: readonly AgentModelOption[],
   agent: Pick<AgentRecord, 'model' | 'provider' | 'systemManaged'> | undefined,
-  funding: z.infer<typeof AgentModelFundingSchema> | undefined,
+  funding: Funding | undefined,
 ): AgentModelOption[] => {
   const personal = options.filter((option) => option.source === 'subscription')
-  if (agent?.systemManaged && funding?.sharedDefault) return [...personal, {
-    ...funding.sharedDefault, selectionDisabled: Boolean(funding.current) && !funding.canRevoke,
-  }]
+  if (agent?.systemManaged && funding?.sharedDefault) {
+    const sharedDefault = funding.sharedDefault
+    const resetDisabled = Boolean(funding.current) && !funding.canRevoke
+    const ledger = options.filter((option) => modelOptionSource(option) === 'ledger')
+      .map((option) => samePair(option, sharedDefault) ? { ...option, selectionDisabled: resetDisabled } : option)
+    const shared = ledger.some((option) => samePair(option, sharedDefault))
+      ? [] : [{ ...sharedDefault, selectionDisabled: resetDisabled }]
+    return [...personal, ...ledger, ...shared]
+  }
   return [...personal, ...options.filter((option) => option.source !== 'subscription'
     && option.model === agent?.model && option.provider === agent?.provider)
     .map((option) => ({ ...option, selectionDisabled: true }))]
