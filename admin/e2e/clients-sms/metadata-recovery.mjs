@@ -93,6 +93,24 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
             'Each accepted address is created exactly once')
         }
       }
+      if (!document && !close) {
+        await open()
+        for (const code of ['ADDRESS_UNCERTAIN', 'ADDRESS_REFUSED', 'VALIDATION_ERROR']) {
+          await field().fill('Correctable address')
+          const before = await localDraft(page, 'sms-address')
+          await page.route(endpoint, (route) => route.fulfill({ status: 400, contentType: 'application/json',
+            body: JSON.stringify({ error: { code, message: 'Synthetic address refusal' } }) }), { times: 1 })
+          await save().click()
+          await page.getByText('Synthetic address refusal', { exact: true }).waitFor()
+          await page.waitForFunction(({ id, held }) => Object.entries(localStorage).some(([key, value]) =>
+            key.endsWith(':sms-address:' + id) && JSON.parse(value).held === held),
+          { id, held: code === 'ADDRESS_UNCERTAIN' })
+          const after = await localDraft(page, 'sms-address')
+          assert.equal(after.fields.street, 'Correctable address')
+          assert.equal(after.idempotencyKey === before.idempotencyKey, code === 'ADDRESS_UNCERTAIN',
+            'Only a conclusive refusal retires the held request key')
+        }
+      }
       await page.screenshot({ path: join(artifacts, `metadata-${kind}-${close ? 'reopen' : 'pending'}-${width}.png`), fullPage: true })
     }
   }
