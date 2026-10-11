@@ -5,8 +5,39 @@ Kelpie connects directly from its native app to Nessie with outbound WSS at
 No executor daemon, LAN discovery, enrollment code or per-team pairing is involved.
 The account's browser installations are personal: their directory is keyed by
 verified UOA issuer and subject across teams. No human profile fields are stored.
-The owning surface is the person's Kelpie browsers in Computers, with the agent's
-Kelpie browser and collection tools as the in-context doorway.
+The owning surface is Connected accounts → Browsers. Its personal Kelpie list shows
+the device name, platform, availability and local text-model readiness. The globe
+control in the conversation composer opens the same list as a device picker, with
+current conversation activity and Stop. The account home lists recent work in the
+selected team; neither surface exposes another person's devices or work.
+
+Choosing a device attaches `kelpieDeviceId` as structured message context without
+rewriting the person's words. The durable send attempt preserves that exact choice
+on retry. Changing conversations discards the selection. A chosen unavailable device
+is reported rather than silently replaced. Disconnect revokes new work and stops
+existing work; Stop does not undo actions already performed on a page.
+An explicitly disconnected installation stays blocked across fresh native hellos.
+Its owner can choose Allow connection in the same list; this fences the old socket
+and leaves the browser offline until a new verified hello restores presence. Previously
+cancelled work remains cancelled, including work revoked and reallowed between sweeps.
+
+`GET /api/kelpie/jobs?threadId=<uuid>` lists at most20 recent summaries for the
+requester in the selected team, additionally gated by current run disclosure.
+Summaries contain status, operation, device/thread references and timestamps, without
+decrypted page content, results or credentials. The optional thread filter is explicit.
+
+The shared operation-input contract is `KelpieOperationInputSchema`: navigation accepts
+HTTP(S) URLs without credentials (8000 characters); click accepts an observed selector
+(2000 characters); type adds text (12000 characters); scroll accepts bounded finite
+`deltaY`/optional `deltaX` (±10000); snapshot optionally includes a screenshot. Extraction
+accepts a question (2000 characters) and optional output limit64–6000 (default4000).
+Tabs and back/forward/reload accept no arguments. Coordinate clicks, arbitrary scripts,
+cookie and account operations are absent. Admission and wire parsing validate the same
+contract. Validation errors do not echo arguments.
+
+Local headless UI verification is `pnpm --filter @nessie/admin test:e2e:kelpie`, using
+the worktree's resolved ports. It covers home, picker, disabled unavailable devices,
+selection, Stop, loading, empty and failure states at1280/390; no browser suite runs in CI.
 
 ## Authentication and revocation
 

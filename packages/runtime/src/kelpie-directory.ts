@@ -67,8 +67,21 @@ export const disconnectKelpieConnection = async (
     WHERE id = ${deviceId}::uuid AND generation = ${generation}::uuid`)
 }
 export const revokeKelpieDevice = async (db: KelpieStore, owner: KelpieOwner, deviceId: string): Promise<void> => {
-  const changed = await db.$executeRaw(Prisma.sql`UPDATE kelpie_devices
+  const changed = await db.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`WITH device AS (UPDATE kelpie_devices
     SET revoked_at = now(), generation = ${randomUUID()}::uuid
-    WHERE id = ${deviceId}::uuid AND owner_issuer = ${owner.issuer} AND owner_subject = ${owner.subject}`)
+    WHERE id = ${deviceId}::uuid AND owner_issuer = ${owner.issuer} AND owner_subject = ${owner.subject}
+    RETURNING id), cancelled AS (UPDATE kelpie_jobs j SET cancel_requested_at = COALESCE(cancel_requested_at, now())
+      FROM device d WHERE j.device_id = d.id AND j.state IN ('queued', 'accepted', 'progress') RETURNING j.id)
+    SELECT count(*) FROM device`)
+  if (!Number(changed[0]?.count)) kelpieNotFound()
+}
+/** Explicit owner action only. Fences the old socket; a new verified hello must
+ * restore presence before this installation can accept any work. */
+export const allowKelpieDevice = async (db: KelpieStore, owner: KelpieOwner, deviceId: string): Promise<void> => {
+  const changed = await db.$executeRaw(Prisma.sql`UPDATE kelpie_devices
+    SET revoked_at = NULL, generation = ${randomUUID()}::uuid, lifecycle = 'ready', model_ready = false,
+      last_seen_at = now() - interval '36 seconds'
+    WHERE id = ${deviceId}::uuid AND owner_issuer = ${owner.issuer} AND owner_subject = ${owner.subject}
+      AND revoked_at IS NOT NULL`)
   if (!Number(changed)) kelpieNotFound()
 }

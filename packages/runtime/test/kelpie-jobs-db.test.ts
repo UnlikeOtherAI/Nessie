@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { createKelpieJob, readKelpieJob, registerKelpieWaiter, pollKelpieCommands, recordKelpieEvent,
-  claimKelpieConnection, touchKelpieConnection, revokeKelpieDevice, cancelKelpieJob, settleKelpieJobs,
+  claimKelpieConnection, touchKelpieConnection, revokeKelpieDevice, allowKelpieDevice, listKelpieDevices,
+  cancelKelpieJob, settleKelpieJobs,
   listKelpieDevices, type KelpieTerminalHook } from '../src/kelpie.js'
 import { kelpieFixture } from './kelpie-fixture.js'
 
@@ -12,9 +13,13 @@ dbTest('account inventory is personal and job reads are owner/team scoped with i
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)
   assert.equal((await createKelpieJob(f.prisma, f.ring, f.input)).id, job.id)
-  await assert.rejects(createKelpieJob(f.prisma, f.ring, { ...f.input, input: { different: true } }), /not found/)
+  await assert.rejects(createKelpieJob(f.prisma, f.ring, {
+    ...f.input, input: { includeScreenshot: false },
+  }), /not found/)
   const scope = { owner: f.owner, teamId: f.team.id, jobId: job.id }
-  await assert.rejects(readKelpieJob(f.prisma, f.ring, { ...scope, owner: { ...f.owner, subject: randomUUID() } }), /not found/)
+  await assert.rejects(readKelpieJob(f.prisma, f.ring, {
+    ...scope, owner: { ...f.owner, subject: randomUUID() },
+  }), /not found/)
   await assert.rejects(readKelpieJob(f.prisma, f.ring, { ...scope, teamId: randomUUID() }), /not found/)
   assert.equal((await listKelpieDevices(f.prisma, f.owner)).length, 1)
   assert.deepEqual(await listKelpieDevices(f.prisma, { ...f.owner, subject: randomUUID() }), [])
@@ -114,4 +119,12 @@ dbTest('pause, root pause, revoke and deadline stop jobs, and durable cancellati
   await revokeKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
   assert.equal(await pollKelpieCommands(f.prisma, f.ring, f.connection), null)
   await assert.rejects(claimKelpieConnection(f.prisma, f.owner, f.hello), /not found/)
+  await assert.rejects(allowKelpieDevice(f.prisma, { ...f.owner, subject: randomUUID() }, f.connection.deviceId),
+    /not found/)
+  await allowKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
+  assert.equal((await listKelpieDevices(f.prisma, f.owner))[0]!.status, 'offline')
+  assert.equal(await pollKelpieCommands(f.prisma, f.ring, f.connection), null)
+  const reconnected = await claimKelpieConnection(f.prisma, f.owner, f.hello)
+  assert.equal(reconnected.deviceId, f.connection.deviceId)
+  assert.notEqual(reconnected.generation, f.connection.generation)
 })

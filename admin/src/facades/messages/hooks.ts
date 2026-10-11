@@ -49,6 +49,7 @@ export const applyConversationTitle = <Record extends { title: string; titleIsDe
 
 /** Extra routing fields for posting a reply into a message thread (#233). */
 export interface SendMessageThreadExtras {
+  kelpieDeviceId?: string
   rootMessageId?: string
   alsoSendToChannel?: boolean
   requiresConfirmation?: boolean
