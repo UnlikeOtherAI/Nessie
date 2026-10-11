@@ -148,7 +148,7 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     principalUserId: f.user.id, status: 'running', continuationOfRunId: f.run.id } })
   const readsBeforeUnrelated = reads.length
   const denied = await renderPromptImages([message], { ...source, runId: unrelatedRun.id }, { supportsVision: true })
-  assert.deepEqual(denied[0]?.role === 'user' ? denied[0].images : [], [])
+  assert.deepEqual(denied[0]?.role === 'user' ? (denied[0].images ?? []) : [], [])
   assert.equal(reads.length, readsBeforeUnrelated, 'another run cannot cause even an attempted file read')
 
   const forgedId = randomUUID()
@@ -175,7 +175,7 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   assert.equal(await f.prisma.attachment.count({ where: { organizationId: f.org.id } }), attachmentsBeforeForgedRead,
     'the hostile receipt cannot make the handler store or read arbitrary attachment bytes')
   const forged = await renderPromptImages([forgedMessage], source, { supportsVision: true })
-  assert.deepEqual(forged[0]?.role === 'user' ? forged[0].images : [], [])
+  assert.deepEqual(forged[0]?.role === 'user' ? (forged[0].images ?? []) : [], [])
   assert.equal(reads.length, readsBeforeUnrelated,
     'a native-forged attachment id has no DB run grant and is never read')
   assert.equal(await f.prisma.toolImageAttachmentRun.count({ where: { attachmentId: forgedId } }), 0)
