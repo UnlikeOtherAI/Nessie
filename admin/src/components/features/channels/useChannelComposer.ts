@@ -211,13 +211,14 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
+      const sendExtras = getSendExtras?.() ?? {}
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
         clientMessageId: newClientMessageId(),
         content: attemptText,
-        extras: getSendExtras?.() ?? {},
+        extras: sendExtras,
         ...(options.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
-        ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
+        ...(requiresConfirmation && activeChannel.adminOnlyPosting && !sendExtras.rootMessageId
           ? { requiresConfirmation: true as const } : {}),
       }
       const attemptDraftKey = draftKey

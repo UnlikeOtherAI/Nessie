@@ -1,4 +1,4 @@
-import { CLOUD_BROWSER_TOOL_IDS } from '@nessie/runtime'
+import { CLOUD_BROWSER_TOOL_IDS, KELPIE_TOOL_IDS } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 
 export const BROWSER_GRANT_REVOKED_MESSAGE =
@@ -16,7 +16,8 @@ export const browserGrantRevoked = async (
   prisma: Pick<PrismaClient, 'agent'>,
   input: { agentId: string; toolName: string; allows: (toolPolicy: Record<string, boolean> | null) => boolean },
 ): Promise<boolean> => {
-  if (!(CLOUD_BROWSER_TOOL_IDS as readonly string[]).includes(input.toolName)) return false
+  if (!(CLOUD_BROWSER_TOOL_IDS as readonly string[]).includes(input.toolName)
+    && !KELPIE_TOOL_IDS.has(input.toolName)) return false
   const current = await prisma.agent.findUnique({ where: { id: input.agentId }, select: { toolPolicy: true } })
   return !input.allows((current?.toolPolicy ?? null) as Record<string, boolean> | null)
 }

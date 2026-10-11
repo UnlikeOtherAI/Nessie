@@ -15,7 +15,7 @@ test('both existing bearer and personal sync references retain their credential 
     boardSource: empty, boardSourceConnectionCredential: empty, cloudBrowser: empty,
     commsConnectionCredential: empty, commsCustomerImportBatch: empty, commsMetaConnectSession: empty,
     commsMetaPageCredential: empty, executorCommand: empty, mailboxConnectionCredential: empty,
-    productWebhookSecret: empty, uoaSessionCredential: empty,
+    productWebhookSecret: empty, uoaSessionCredential: empty, kelpieJob: empty,
     $executeRaw: async () => 0,
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(prisma),
     mcpOAuthSecret: {

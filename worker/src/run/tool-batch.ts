@@ -1,5 +1,6 @@
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
-import type { WorkerEvidenceReceipt } from './tool-types.js'
+import type { AgentCardSuspension, WorkerEvidenceReceipt } from './tool-types.js'
+export type { AgentCardSuspension } from './tool-types.js'
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { isRootAllowanceExhausted } from './root-allowance-stop.js'
@@ -12,9 +13,6 @@ export type ToolApprovalSuspension = {
   notice: string
   toolName: string
 }
-
-export type AgentCardSuspension = { cardId: string } | { accessBlockId: string }
-  | { appConnectionRequestId: string } | { workerAssignmentId: string }
 
 export type ExecutedToolResult = {
   /** Technical root cap denied this effect before dispatch. Stop after closing the whole batch. */

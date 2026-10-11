@@ -1,12 +1,10 @@
 import { buildLoopResult } from './loop-result.js'
-import type {
-  InvocationRecord,
-  ProviderToolCall,
-} from '@nessie/runtime'
+import type { InvocationRecord, ProviderToolCall } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { resolveLoopCompletion } from './loop-completion.js'
 import { redactMessageContent } from './message-redaction.js'
-import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript, persistLoopTerminalContext }
+import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript,
+  persistMachineWaitContext, persistLoopTerminalContext }
   from './loop-working-context.js'
 import {
   createDrainGate,
@@ -31,10 +29,7 @@ import {
   type BudgetExhaustionReason,
   type SpendTotals,
 } from './loop-budget.js'
-import {
-  buildContextPlan,
-  createCompactionGovernor,
-} from './context-window.js'
+import { buildContextPlan, createCompactionGovernor } from './context-window.js'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
 import { restoreLoopCounts } from './tool-loop-detection.js'
 import {
@@ -44,12 +39,8 @@ import {
   type ToolApprovalSuspension,
 } from './tool-batch.js'
 import { type AgenticLoopInput, type LoopResult } from './agentic-loop-types.js'
-import {
-  coverProviderInputComponent,
-} from './execute/provenanced-provider-input.js'
-import {
-  restoreOutputFinalizationState,
-} from './output-finalization.js'
+import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
+import { restoreOutputFinalizationState } from './output-finalization.js'
 
 export {
   EMPTY_OUTPUT_FINALIZATION_INSTRUCTION,
@@ -450,27 +441,20 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
-    // The card is posted and the person owes an answer; nothing further in this
-    // generation can usefully run, so the loop exits and the run parks.
-    const workerWait = batch.pendingInput && 'workerAssignmentId' in batch.pendingInput ? batch.pendingInput : null
-    if (batch.pendingInput && !workerWait) {
+    // Human waits exit now; machine waits first preserve the closed exchange.
+    const machineWait = batch.pendingInput
+      && ('workerAssignmentId' in batch.pendingInput || 'kelpieJobId' in batch.pendingInput) ? batch.pendingInput : null
+    if (batch.pendingInput && !machineWait) {
       return finish(null, lastAssistantText, false, null, batch.pendingInput)
     }
     pendingToolResults = toolResults.map(({ acknowledgeDelivery: _ack, ...rest }) => rest)
-
     // The batch is closed: every result is in the transcript, so from here a
     // snapshot resumes at the next iteration rather than re-entering this one.
     markDispatchBoundary(null)
     if (await input.checkWorkSettled?.()) return finish(null, lastAssistantText, await cancellationRequested())
-    if (workerWait) {
-      // A parent expands this exact assignment through the canonical resume path.
-      // Preserve the completed report exchange, so resumption never reruns it.
-      if (input.contextController) {
-        const prepared = await input.contextController.prepare(messages)
-        messages.splice(0, messages.length, ...prepared)
-      }
-      await checkpoint()
-      return finish(null, lastAssistantText, false, null, workerWait)
+    if (machineWait) {
+      await persistMachineWaitContext(input, messages, checkpoint)
+      return finish(null, lastAssistantText, false, null, machineWait)
     }
 
     if (batch.loopNudge) {

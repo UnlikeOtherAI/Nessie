@@ -54,6 +54,7 @@ interface ChannelComposerProps {
   /** DeepWater research: always shown where a brief can open, with its reason. */
   researchButton?: ResearchComposerButton
   onOpenExecutorRun?: () => void
+  kelpieControl?: ReactNode
   /**
    * The holder's live executor lease, drawn beside Run on a computer. In the
    * toolbar, so it can never add a line to the composer at rest.
@@ -90,6 +91,7 @@ export const ChannelComposer = ({
   researchButton,
   onOpenExecutorRun,
   executorLeaseIndicator,
+  kelpieControl,
 }: ChannelComposerProps) => {
   const { t } = useTranslation('channels')
   const { t: tCommon } = useTranslation('common')
@@ -284,6 +286,7 @@ export const ChannelComposer = ({
               </button>
             ) : null}
             {executorLeaseIndicator}
+            {kelpieControl}
             <ComposerEmojiButton onSelect={onInsertEmoji} />
             <button
               aria-label={t('composer.attachFiles')}

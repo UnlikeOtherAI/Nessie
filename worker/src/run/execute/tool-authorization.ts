@@ -167,7 +167,10 @@ export const authorizeToolExecution = async (
   const isUnregisteredName = auth.unregisteredToolNames?.has(toolName) ?? false
   const isExternalContentName = auth.externalContentToolNames?.has(toolName) ?? false
   // A browser write is judged by the session it targets, read before any browser code runs.
-  const browserTarget = await runBrowserWriteTarget(prisma, context, toolName, args)
+  const browserTarget = toolName === 'kelpie_browser' || toolName === 'kelpie_collect'
+    ? { kind: 'personal' as const, ownerUserId: toolActorContext.actor.actorType === 'user'
+      ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
+    : await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
     browserTarget,
     context,
