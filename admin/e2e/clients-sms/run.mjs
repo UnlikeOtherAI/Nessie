@@ -153,9 +153,9 @@ try {
   const draftRoute = '**/api/sms/applications/*/draft'
   await page.route(draftRoute, (route) => route.abort(), { times: 1 })
   await page.getByLabel(/^Legal business name/).fill('Sample partner recovered Ltd')
-  await page.getByRole('button', { name: 'Retry save', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered Ltd')
-  await page.getByRole('button', { name: 'Retry save', exact: true }).click()
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).click()
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered Ltd')
