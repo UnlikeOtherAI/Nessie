@@ -488,3 +488,46 @@ that cannot present the token is dropped, and a renewal sweep re-registers
 before the 30 days are up. Every other provider signs its deliveries, against
 the secret that source's own registration returned and falling back to the
 app-level secret above.
+
+### Ireland SMS and the global provisioning plane
+
+Set `TWILIO_REGION=ie1` for Ireland SMS. The existing `TWILIO_API_KEY_SID`,
+`TWILIO_API_KEY_SECRET` and `TWILIO_AUTH_TOKEN` must then all belong to IE1;
+Auth Tokens are regional too. Set `TWILIO_US1_API_KEY_SID`,
+`TWILIO_US1_API_KEY_SECRET` and `TWILIO_US1_AUTH_TOKEN` separately for the same
+account's US1 number provisioning, regulatory and pricing operations. The last
+one verifies regulatory callbacks; inbound SMS and delivery callbacks use the
+IE1 token. Both API and worker read these from the shared Compose `.env`.
+Missing US1 credentials or an invalid region disable the SMS runtime. Omitting
+`TWILIO_REGION` retains the original US1 deployment; it never creates an automatic
+fallback when IE1 is selected.
+
+Messages, Messaging Services, number SMS webhooks and Lookup v2 use their
+`*.dublin.ie1.twilio.com` hosts with IE1 credentials. Number inventory,
+acquisition/release, legal addresses, regulatory evidence and provider pricing
+use their documented global APIs with the explicitly configured US1 credentials.
+The v3 regional configuration API is US1-only. New number routing sets only
+`messagingRegion=ie1` and reads it back before creating service membership or
+activating the number. Acquisition does not install an inbound SMS webhook in
+US1. A pre-service routing failure can be retried safely; an uncertain service
+creation retains the existing reconciliation fence. Existing Messaging Services
+are never silently migrated: a region mismatch requires an explicit operator
+migration before Nessie can activate the number. Runtime region changes require
+a deployment and deliberate migration of existing senders/services.
+
+IE1 refuses +1 senders/recipients and MMS. SMS sends never retry in US1. These
+limits also apply to agents; existing UOA funding, registration and destination
+permission gates remain required.
+
+This is EU SMS workload residency, not a promise that every provider resource
+or regulatory identity/document stays in the EU. Twilio's statement covers
+message bodies and end-user numbers within Twilio up to telecom interconnection;
+carrier processing and support access have exceptions. Number ownership,
+routing configuration and account billing are globally shared resources.
+
+Sources checked 2026-10-11: [IE1 messaging](https://www.twilio.com/docs/global-infrastructure/messaging-api-with-twilio-regions),
+[feature limits](https://www.twilio.com/docs/global-infrastructure/messaging-eu-feature-availability),
+[regional configuration](https://www.twilio.com/docs/global-infrastructure/inbound-processing-api#v3-region-configuration-api),
+[credentials](https://www.twilio.com/docs/global-infrastructure/manage-regional-api-credentials),
+[Lookup](https://www.twilio.com/docs/lookup/using-lookup-with-twilio-regions), and
+[SMS residency](https://www.twilio.com/docs/global-infrastructure/sms-eu-data-residency).

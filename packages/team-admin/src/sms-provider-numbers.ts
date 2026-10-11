@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SmsCountryCode, SmsE164, SmsProviderError, smsSid, smsProviderRequest,
   parseSmsMutation } from './sms-provider-request.js'
+import { assertSmsRegionNumber, assertSmsNumberRegion } from './sms-provider-region.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
@@ -27,7 +28,8 @@ export const smsMobileInventory = async (context: SmsProviderContext, country: s
   SmsCountryCode.parse(country)
   const result = inventory.parse(await smsProviderRequest(context, 'api',
     `${accountPath(context)}/AvailablePhoneNumbers/${country}/Mobile.json?SmsEnabled=true&PageSize=30`))
-  return result.available_phone_numbers.filter((item) => item.iso_country === country && item.capabilities.sms)
+  return result.available_phone_numbers.filter((item) => item.iso_country === country && item.capabilities.sms
+    && (context.config.region !== 'ie1' || !item.phone_number.startsWith('+1')))
     .map((item) => ({ number: item.phone_number, country, mobile: true as const, sms: true as const,
       addressRequirements: item.address_requirements, available: item.address_requirements === 'none' }))
 }
@@ -36,11 +38,13 @@ export const smsMobileInventory = async (context: SmsProviderContext, country: s
 export const smsAcquireNumber = async (context: SmsProviderContext, input: {
   number: string; operationId: string; bundleSid: string | null; addressSid?: string | null; inboundUrl: string
 }) => {
+  assertSmsRegionNumber(context, input.number)
   const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
     `${accountPath(context)}/IncomingPhoneNumbers.json`, {
     method: 'POST', fields: {
       PhoneNumber: SmsE164.parse(input.number), FriendlyName: `Nessie ${input.operationId}`,
-      SmsUrl: z.string().url().parse(input.inboundUrl), SmsMethod: 'POST',
+      ...(context.config.region === 'ie1' ? {} : {
+        SmsUrl: z.string().url().parse(input.inboundUrl), SmsMethod: 'POST' }),
       ...(input.bundleSid ? { BundleSid: smsSid('BU').parse(input.bundleSid) } : {}),
       ...(input.addressSid ? { AddressSid: smsSid('AD').parse(input.addressSid) } : {}),
     },
@@ -79,7 +83,7 @@ export const smsReadOwnedNumber = async (context: SmsProviderContext, sid: strin
 
 export const smsConfigureNumber = async (context: SmsProviderContext, sid: string,
   inboundUrl: string): Promise<void> => {
-  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api',
+  const result = parseSmsMutation(acquired, await smsProviderRequest(context, 'api-messaging',
     `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`, {
     method: 'POST', fields: { SmsUrl: z.string().url().parse(inboundUrl), SmsMethod: 'POST' },
   }))
@@ -89,9 +93,10 @@ export const smsConfigureNumber = async (context: SmsProviderContext, sid: strin
 
 export const smsReadNumberRouting = async (context: SmsProviderContext, sid: string) => {
   const result = acquired.extend({ sms_url: z.string().url().nullable(), sms_method: z.string() }).parse(
-    await smsProviderRequest(context, 'api',
+    await smsProviderRequest(context, 'api-messaging',
       `${accountPath(context)}/IncomingPhoneNumbers/${smsSid('PN').parse(sid)}.json`))
   if (result.sid !== sid || result.account_sid !== context.config.accountSid) throw new SmsProviderError(
     'RECEIPT_MISMATCH')
+  await assertSmsNumberRegion(context, result.phone_number)
   return result
 }

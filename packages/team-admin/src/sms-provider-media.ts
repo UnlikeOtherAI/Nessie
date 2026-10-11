@@ -53,6 +53,7 @@ export const smsDownloadMedia = async (
   context: SmsProviderContext,
   input: { messageSid: string; mediaSid: string; maxBytes: number },
 ): Promise<CommsMediaFile> => {
+  if (context.config.region === 'ie1') throw new CommsMediaError('unavailable')
   const accountSid = smsSid('AC').parse(context.config.accountSid)
   const path = `/2010-04-01/Accounts/${accountSid}/Messages/${smsMessageSid.parse(input.messageSid)}`
     + `/Media/${smsSid('ME').parse(input.mediaSid)}`
