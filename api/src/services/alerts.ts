@@ -21,7 +21,7 @@ import { withBudgetScopeNames } from './budget-scope-names.js'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the
-// caller's user id â€” alerts are private to their recipient.
+// caller's user id — alerts are private to their recipient.
 
 const alertInclude = {
   message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
@@ -34,7 +34,7 @@ const alertInclude = {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
   },
   commsEndpoint: { select: { provider: true, label: true } },
-  // The customer's name is the conversation's first linked stream's â€” the
+  // The customer's name is the conversation's first linked stream's — the
   // rule its Inbox summary uses. One query per page, like every relation here.
   commsConversation: {
     select: {
@@ -231,7 +231,7 @@ export const listUserAlerts = async (
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
-  // the cursors and the total (docs/standards/design-system.md â†’ "a big
+  // the cursors and the total (docs/standards/design-system.md → "a big
   // element is one contract from the API to the pixel"). The unread count is
   // its own fact and is served by
   // `GET /api/alerts/summary`; returning it inside the page made this endpoint
@@ -247,7 +247,7 @@ export const listUserAlerts = async (
   ]
 
   // The total is counted against the same filters but before the cursor is
-  // applied: "26â€“50 of 134" has to mean 134 matching records, not 134 records
+  // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
   // after the one this page starts at.
   const total = await prisma.userAlert.count({ where: { AND: conditions } })
 

@@ -112,6 +112,8 @@ const RootSwitch = () => {
       <AlertRow alert={mentionAlert} onOpen={() => { void navigate(getAlertLink(mentionAlert)!.to) }} />
       <AlertRow alert={{ ...mentionAlert, messageId: mentionRoot, createdAt: '2026-10-09T10:00:00Z' }}
         onOpen={() => { void navigate(getAlertLink({ ...mentionAlert, messageId: mentionRoot })!.to) }} />
+      <AlertRow alert={{ ...mentionAlert, messageId: id('99'), createdAt: '2026-10-08T10:00:00Z' }}
+        onOpen={() => { void navigate(getAlertLink({ ...mentionAlert, messageId: id('99') })!.to) }} />
     </div>
     <div data-testid="background-root" data-message-id={mentionRoot}>Morning Joke needs your attention.</div>
     <nav aria-label="Fixture conversations" className="flex flex-wrap gap-3 p-3">

@@ -12,7 +12,8 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 },
+      reducedMotion: width === 390 ? 'reduce' : 'no-preference' })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     const errors = []

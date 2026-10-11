@@ -42,5 +42,10 @@ export const verifyMentionAlerts = async (page, width, screenshots) => {
   assert.equal(await page.getByTestId('background-root').evaluate((element) =>
     element.classList.contains('admin-msg-highlight')), false, 'duplicate root cannot steal the highlight')
   await page.screenshot({ path: resolve(screenshots, `mention-root-${width}.png`) })
+  await page.getByRole('button', { name: 'Back to channel', exact: true }).last().click()
+  if (width === 390) await panel.waitFor({ state: 'detached' })
+  await alerts.nth(2).click({ position: { x: 20, y: 10 } })
+  await page.getByText('This message is no longer available to you.', { exact: true }).waitFor()
+  assert.equal(await panel.locator('.admin-msg-highlight').count(), 0, 'missing target never highlights another message')
   console.log(`PASS mention alerts ${width}: named actor, paged exact reply, repeated arrival, scoped root highlight`)
 }

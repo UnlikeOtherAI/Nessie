@@ -218,7 +218,7 @@ export const ThreadReplyPanel = ({
 
   const messageJump = useMessageJump({
     container: threadScroll.container,
-    enabled: !isClosing,
+    enabled: Boolean(activeThreadId) && !isClosing,
     loaded: rootQuery.isSuccess && repliesQuery.isSuccess,
     messages: threadMessages,
     scopeKey: `${activeThreadId}:${openRootMessageId}`,
