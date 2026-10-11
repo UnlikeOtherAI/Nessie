@@ -85,7 +85,7 @@ export const buildNessieMcpServer = (context: McpToolContext): McpServer => {
           }
           if (error instanceof UoaRosterIdentityError) {
             return toolResult({ code: 'UOA_SESSION_REQUIRED',
-              error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.' }, true)
+              error: 'Sign in with UnlikeOtherAI and reconnect this agent to read people.' }, true)
           }
           // Anything else is a real fault. Log it server-side and hand the
           // agent a bounded message: an upstream error string can carry

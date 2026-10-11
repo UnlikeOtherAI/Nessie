@@ -254,6 +254,7 @@ export const useStickToBottom = (
   ])
 
   return {
+    container,
     containerRef: setContainer,
     contentRef: setContent,
     loadOlder,

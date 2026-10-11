@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import { useCallback } from 'react'
 import type { UserAlertRecord as SharedUserAlertRecord } from '@nessie/schemas'
+import { buildChannelMessagePath } from '@nessie/schemas'
 import type { SseFrame } from '../../lib/sse'
 import { alertKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -254,6 +255,16 @@ export const getAlertLink = (
     return { to: `/channels/${alert.channelId}`, state }
   }
   if (alert.channelId) {
+    if (alert.threadId && alert.messageId) {
+      return {
+        to: `${buildChannelMessagePath({
+          channelId: alert.channelId,
+          threadId: alert.threadId,
+          messageId: alert.messageId,
+          rootMessageId: alert.rootMessageId,
+        })}?messageId=${encodeURIComponent(alert.messageId)}`,
+      }
+    }
     if (alert.isAnnouncement && alert.messageId) {
       if (alert.threadId) {
         return { to: `/channels/${alert.channelId}/threads/${alert.threadId}/replies/${alert.rootMessageId ?? alert.messageId}` }

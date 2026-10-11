@@ -28,7 +28,8 @@ import { isConversationReadReady } from './thread-read-marker'
 import { useThreadReadMarker } from './useThreadReadMarker'
 import { useReportChannelPushSurface } from './useReportChannelPushSurface'
 import { useChannelMentions } from './useChannelMentions'
-import { useAlertMessageHighlight, useChannelMessageSearch } from './useChannelMessageSearch'
+import { useChannelMessageSearch } from './useChannelMessageSearch'
+import { useMessageJump } from '../useMessageJump'
 import { useExecutorRunLauncher } from './useExecutorRunLauncher'
 
 type ChannelMessageSurfaceInput = {
@@ -165,9 +166,24 @@ export const useChannelMessageSurface = ({
       pageCount: threadMessagePageCount,
     },
   )
-  const search = useChannelMessageSearch(activeChannel?.id, feedScroll.releasePin)
+  const messageJump = useMessageJump({
+    container: feedScroll.container,
+    enabled: visibleActiveTab === 'messages' && !replyThread.openRootMessageId,
+    loaded: threadMessagesFetched && !threadMessagesArePlaceholder,
+    messages: threadMessages,
+    scopeKey: activeThreadId ?? '',
+    releasePin: feedScroll.releasePin,
+    history: {
+      failed: olderThreadMessagesFailed,
+      hasMore: Boolean(hasOlderThreadMessages),
+      isLoading: isLoadingOlderThreadMessages,
+      itemCount: threadMessages.length,
+      loadMore: () => fetchOlderThreadMessages({ cancelRefetch: false }),
+      pageCount: threadMessagePageCount,
+    },
+  })
+  const search = useChannelMessageSearch(activeChannel?.id, messageJump)
   const closeSearch = search.closeSearch
-  useAlertMessageHighlight(threadMessagesFetched, search.jumpToMessage)
   const joinChannel = useJoinChannel()
 
   useEffect(() => {

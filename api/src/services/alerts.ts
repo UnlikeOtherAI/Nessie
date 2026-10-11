@@ -21,12 +21,12 @@ import { withBudgetScopeNames } from './budget-scope-names.js'
 
 // User alerts (#246): org-scoped, per-user reads of the durable UserAlert
 // store. Every query is pinned to BOTH the caller's organization and the
-// caller's user id — alerts are private to their recipient.
+// caller's user id â€” alerts are private to their recipient.
 
 const alertInclude = {
-  message: { select: { id: true, rootMessageId: true } },
+  message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
   channel: { select: { label: true } },
-  actorUser: { select: { displayName: true } },
+  actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
   automaticMembershipRule: { select: { team: { select: { name: true } } } },
   trigger: { select: { name: true } },
@@ -34,7 +34,7 @@ const alertInclude = {
     select: { kind: true, percentUsed: true, period: true, scopeId: true, scopeType: true },
   },
   commsEndpoint: { select: { provider: true, label: true } },
-  // The customer's name is the conversation's first linked stream's — the
+  // The customer's name is the conversation's first linked stream's â€” the
   // rule its Inbox summary uses. One query per page, like every relation here.
   commsConversation: {
     select: {
@@ -144,7 +144,11 @@ const budgetScopeNamesFor = async (
   return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
 }
 
-const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScopeNames): UserAlertRecord => ({
+const mapAlertRecord = (
+  alert: AlertWithRelations,
+  budgetScopeNames: BudgetScopeNames,
+  personNames?: ReadonlyMap<string, string>,
+): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
   messageId: alert.messageId,
@@ -184,8 +188,11 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
-  actorAgentId: alert.actorAgentId,
-  actorDisplayName: alert.actorUser?.displayName ?? alert.actorAgent?.name ?? null,
+  actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
+  actorDisplayName: (personNames
+    ? personNames.get(alert.actorUserId ?? '')
+    : alert.actorUser?.uoaSub ? null : alert.actorUser?.displayName)
+    ?? alert.actorAgent?.name ?? alert.message?.agent?.name ?? null,
   readAt: alert.readAt ? alert.readAt.toISOString() : null,
   createdAt: alert.createdAt.toISOString(),
   isAnnouncement: alert.isAnnouncement,
@@ -218,12 +225,13 @@ export const listUserAlerts = async (
     limit?: number
     unreadOnly?: boolean
     currentTeamIds?: string[]
+    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
-  // the cursors and the total (docs/standards/design-system.md → "a big
+  // the cursors and the total (docs/standards/design-system.md â†’ "a big
   // element is one contract from the API to the pixel"). The unread count is
   // its own fact and is served by
   // `GET /api/alerts/summary`; returning it inside the page made this endpoint
@@ -239,7 +247,7 @@ export const listUserAlerts = async (
   ]
 
   // The total is counted against the same filters but before the cursor is
-  // applied: "26–50 of 134" has to mean 134 matching records, not 134 records
+  // applied: "26â€“50 of 134" has to mean 134 matching records, not 134 records
   // after the one this page starts at.
   const total = await prisma.userAlert.count({ where: { AND: conditions } })
 
@@ -270,8 +278,9 @@ export const listUserAlerts = async (
   })
 
   const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
+  const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames)),
+    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
     meta: page.meta,
   }
 }

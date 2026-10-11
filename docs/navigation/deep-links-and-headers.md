@@ -268,3 +268,22 @@ exposes `pending` for this ordering; a canonical upgrade cannot race the strip's
 old pathname. If an item is missing from a still-fresh visited directory, the
 shared document restoration re-reads that entitled list once per arrival. A
 refused read keeps the document closed and uses the existing query error state.
+
+
+### Mention alert arrivals
+
+The bell and Alerts page use the same alert link: the conversation's canonical
+reply-root address plus `?messageId=` for the exact mentioning message. The
+owning feed consumes that intent, loads older pages until the message is
+available, expands its date group, releases the bottom pin and scrolls it into
+view. A five-second accent background and leading rule identify the message,
+including with reduced motion enabled. A repeated click starts a new arrival;
+the channel feed never highlights behind an open reply panel.
+
+Agent-card alerts record the posting agent. Existing alerts with a missing actor
+resolve it from their linked message at read time; names are never copied into
+alert metadata. Human alert names use the shared organization-person lookup:
+UOA's bounded live directory in SSO organizations, local names only in unbound
+installs. This repairs the alert read path without adding an identity store or
+requiring an alert-data migration. Deleted or inaccessible roots retain the
+conversation panel's unavailable state.
