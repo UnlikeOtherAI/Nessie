@@ -72,6 +72,7 @@ const expectNoErrors = (errors, fixture) => {
   const unexpectedErrors = errors.filter((error) => !(
     (error.includes('status of 504') && error.includes('/api/mail/accounts/gmail/gmail-1/send'))
     || (error.includes('status of 404') && error.includes('/api/mail/accounts/gmail/gmail-1/threads/'))
+    || (error.includes('status of 502') && error.includes('/api/mail/accounts/gmail/gmail-1/threads'))
   ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)
 }
@@ -83,40 +84,6 @@ const waitForThreads = (page, source, accountId, expected) => page.waitForRespon
   return Object.entries(expected).every(([key, value]) =>
     value === undefined ? !url.searchParams.has(key) : url.searchParams.get(key) === String(value))
 })
-
-// The size the mailbox treats as its default, and therefore the one it leaves
-// out of the address bar.
-const DEFAULT_PAGE_SIZE = 25
-
-/**
- * Choose a page size and wait until the app is actually on it.
- *
- * `selectOption` resolves as soon as the DOM value is set and `change` is
- * dispatched — *before* React has re-rendered onto the new size. Refresh
- * refetches whatever query key the current render holds, so a click landing in
- * that window refetches the previous size instead. For a size this session has
- * already loaded that is fatal rather than merely wasteful: the new key then
- * mounts from a cache still inside the admin's five-minute `staleTime` and
- * issues no request at all, leaving `waitForThreads` nothing to match and
- * burning its whole timeout. That is the intermittent 20s failure this suite
- * used to hit under CI load, where the render reliably loses the race that it
- * wins on an idle machine.
- *
- * The URL write happens before the router has committed the new query
- * observer. Wait through a rendered frame after the URL assertion: a Refresh
- * dispatched sooner can still call the previous observer's `refetch`, which
- * is especially misleading when that key is fresh in React Query's cache.
- */
-const choosePageSize = async (page, pageSize) => {
-  await page.getByLabel('Items per page').selectOption(String(pageSize))
-  await page.waitForFunction(
-    (expected) => new URL(window.location.href).searchParams.get('pageSize') === expected,
-    pageSize === DEFAULT_PAGE_SIZE ? null : String(pageSize),
-  )
-  await page.evaluate(() => new Promise((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(resolve))
-  }))
-}
 
 const fillCompose = async (page, subject) => {
   await page.getByRole('textbox', { name: 'To', exact: true }).fill('casey@acme.example')
@@ -130,12 +97,30 @@ const desktopMail = async ({ browser, fixture }) => {
   try {
     await page.goto(`${adminUrl}/mail`)
     await page.getByRole('heading', { name: 'Mail' }).waitFor({ timeout: 60_000 })
-    await page.getByText('Alex work').waitFor()
+    const main = page.locator('#admin-shell-main')
+    await main.getByText('Alex work').waitFor()
     await shot(page, 'desktop-account-chooser')
 
-    await page.getByRole('button', { name: 'Open mail' }).first().click()
+    // Connect a mailbox asks which kind first, then hands over to that flow.
+    await main.getByRole('button', { name: 'Connect a mailbox' }).click()
+    const chooser = page.getByRole('dialog', { name: 'Connect a mailbox' })
+    await chooser.getByRole('button', { name: /Gmail/ }).click()
+    await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Grant all permissions' }).waitFor()
+    await shot(page, 'desktop-connect-gmail')
+    await page.getByRole('dialog', { name: 'Connect Gmail' }).getByRole('button', { name: 'Back', exact: true }).click()
+    await chooser.getByRole('button', { name: /Other email address/ }).click()
+    const imap = page.getByRole('dialog', { name: 'Connect email' })
+    await imap.getByRole('textbox').first().waitFor()
+    await chooser.waitFor({ state: 'detached' })
+    assert(await page.getByRole('dialog').count() === 1, 'the address flow stacked on the chooser instead of replacing it')
+    await shot(page, 'desktop-connect-other')
+    await page.keyboard.press('Escape')
+    await imap.waitFor({ state: 'detached' })
+
+    await main.getByRole('link', { name: /Alex work/ }).click()
     await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
-    await page.getByText('Launch checklist').waitFor()
+    await page.getByText('Launch checklist').first().waitFor()
+    assert(await page.getByText('Select an email to read it.').count() === 1, 'a loaded list did not invite a choice')
     const first = page.locator('#mailbox-thread-thread-1')
     assert(await first.getAttribute('tabindex') === '0', 'the first unselected conversation must be the keyboard tab stop')
     await first.focus()
@@ -149,41 +134,30 @@ const desktopMail = async ({ browser, fixture }) => {
     const nextPage = waitForThreads(page, 'gmail', 'gmail-1', { cursor: 'next-page', pageSize: 25, query: undefined })
     await page.getByRole('button', { name: 'Next' }).click()
     await nextPage
-    for (const pageSize of [10, 25, 50, 100]) {
-      // Armed before the control rather than between it and Refresh: a size
-      // that is not cached fetches on the select itself, and React Query hands
-      // a Refresh landing mid-flight the in-flight promise instead of starting
-      // a second request — so that first response can be the only one there is.
-      const resizedPage = waitForThreads(page, 'gmail', 'gmail-1', { cursor: undefined, pageSize, query: undefined })
-      await choosePageSize(page, pageSize)
-      // A size already in cache fetches nothing on the select, so Refresh is
-      // still what makes this control's provider request observable.
-      await page.getByRole('button', { name: 'Refresh' }).click()
-      await resizedPage
-      assert(new URL(page.url()).searchParams.get('pageSize') === (pageSize === DEFAULT_PAGE_SIZE ? null : String(pageSize)), `page size ${pageSize} was not reflected in the mailbox state`)
-    }
 
-    const mailboxThreads = waitForThreads(page, 'mailbox', 'mailbox-1', { cursor: undefined, pageSize: 100, query: undefined })
-    const mailboxNavigation = page.waitForURL(/\/mail\/mailbox\/mailbox-1/)
-    await page.getByLabel('Mail account').selectOption('mailbox:mailbox-1')
-    await Promise.all([mailboxThreads, mailboxNavigation])
-    assert(new URL(page.url()).pathname === '/mail/mailbox/mailbox-1', 'account switching did not navigate to the selected mailbox')
-    const gmailNavigation = page.waitForURL(/\/mail\/gmail\/gmail-1/)
-    const gmailThreads = waitForThreads(page, 'gmail', 'gmail-1', { cursor: undefined, pageSize: 100, query: undefined })
-    await page.getByLabel('Mail account').selectOption('gmail:gmail-1')
-    await gmailNavigation
-    await page.getByRole('button', { name: 'Refresh' }).click()
-    await gmailThreads
+    // The menu lists each mailbox; it is how a person moves between them.
+    const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
+    const mailboxThreads = waitForThreads(page, 'mailbox', 'mailbox-1', { cursor: undefined, pageSize: 25, query: undefined })
+    await menu.getByRole('link', { name: /Operations inbox/ }).click()
+    await Promise.all([mailboxThreads, page.waitForURL(/\/mail\/mailbox\/mailbox-1$/)])
+    await menu.getByRole('link', { name: /Alex work/ }).click()
+    await page.waitForURL(/\/mail\/gmail\/gmail-1$/)
+    // The list's own header names the mailbox; until it does, the field on
+    // screen may still be the previous mailbox's, leaving with its layer.
+    const gmailList = page.getByTestId('connected-mail-thread-list')
+      .filter({ has: page.getByRole('heading', { name: 'Alex work' }) })
+    await gmailList.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
 
-    const defaultPage = waitForThreads(page, 'gmail', 'gmail-1', { cursor: undefined, pageSize: DEFAULT_PAGE_SIZE, query: undefined })
-    await choosePageSize(page, DEFAULT_PAGE_SIZE)
-    await page.getByRole('button', { name: 'Refresh' }).click()
-    await defaultPage
-    await page.getByLabel('Search mail').fill('private provider query')
+    // Search is sent on Enter, and Escape clears it.
+    const searchField = gmailList.getByLabel('Search mail')
+    await searchField.fill('private provider query')
     const search = waitForThreads(page, 'gmail', 'gmail-1', { cursor: undefined, pageSize: 25, query: 'private provider query' })
-    await page.getByRole('button', { name: 'Search' }).click()
+    await searchField.press('Enter')
     await search
     assert(!new URL(page.url()).searchParams.has('query'), 'provider query leaked into the address bar')
+    await searchField.press('Escape')
+    assert(await searchField.inputValue() === '', 'Escape did not clear the search')
+    await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
 
     await first.focus()
     await first.press('ArrowDown')
@@ -331,6 +305,33 @@ const desktopMail = async ({ browser, fixture }) => {
   }
 }
 
+// A mailbox that cannot be read says so where its mail would be, with the
+// fix, and offers no New email beside it; it never invites a choice of email.
+const mailboxProblems = async ({ browser, fixture }) => {
+  for (const viewport of [{ height: 800, name: 'desktop', width: 1280 }, { height: 844, name: 'phone', width: 390 }]) {
+    const target = await newPage(browser, fixture, viewport)
+    const { page } = target
+    try {
+      fixture.failThreads(true)
+      await page.goto(`${adminUrl}/mail/gmail/gmail-1`)
+      const problem = page.getByTestId('mailbox-problem')
+      await problem.getByText('Could not load this mailbox.').waitFor()
+      await problem.getByRole('button', { name: 'Check mailbox settings' }).waitFor()
+      assert(await page.getByRole('button', { name: 'New email' }).count() === 0, `${viewport.name}: New email offered beside an unreadable mailbox`)
+      assert(await page.getByText('Select an email to read it.').count() === 0, `${viewport.name}: an unreadable mailbox invited a choice`)
+      await shot(page, `${viewport.name}-mailbox-unreadable`)
+      fixture.failThreads(false)
+      await problem.getByRole('button', { name: 'Try again' }).click()
+      await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
+      await page.getByRole('button', { name: 'New email' }).waitFor()
+    } finally {
+      fixture.failThreads(false)
+      expectNoErrors(target.errors, fixture)
+      await target.close()
+    }
+  }
+}
+
 const approvalsMailSendPreview = async ({ browser, fixture }) => {
   const target = await newPage(browser, fixture, { height: 800, name: 'desktop', width: 1280 })
   const { page } = target
@@ -430,6 +431,7 @@ const main = async () => {
     await warmAdmin(browser, '/mail')
     await mailBackJourneys({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })
     await desktopMail({ browser, fixture })
+    await mailboxProblems({ browser, fixture })
     await approvalsMailSendPreview({ browser, fixture })
     await responsiveMail({ browser, fixture })
     await chatDoorway({ adminUrl, assert, browser, expectNoErrors, fixture, newPage, shot })

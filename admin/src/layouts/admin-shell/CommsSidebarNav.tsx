@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CreateCustomerDialog } from '../../components/features/comms/CreateCustomerDialog'
+import { ConnectMailboxDialog } from '../../components/features/connected-mail/ConnectMailboxDialog'
+import { mailboxProblem, mailboxProblemStatus } from '../../components/features/connected-mail/mailbox-problem'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useContactCounts } from '../../facades/comms-contacts/hooks'
 import { useCommsCounts, useCommsOverviewLifecycle, useCommsTeamOpenCounts } from '../../facades/comms/overview'
@@ -19,7 +21,9 @@ import { useClientsMenuExpansion } from './clients-menu/useClientsMenuExpansion'
 export const CommsSidebarNav = () => {
   const { pathname, search } = useLocation()
   const [creating, setCreating] = useState(false)
+  const [connectingMailbox, setConnectingMailbox] = useState(false)
   const { t: comms } = useTranslation('comms')
+  const { t: mail } = useTranslation('mailConnections')
   const counts = useCommsCounts()
   const { endpoints, teams } = useCommsTeams()
   const { contactsExpanded, controller, inboxExpanded } = useClientsMenuExpansion()
@@ -32,7 +36,7 @@ export const CommsSidebarNav = () => {
   const contactCounts = useContactCounts('')
   const stageTeam = pathname === '/comms/customers' ? new URLSearchParams(search).get('team') ?? '' : ''
   const lifecycle = useCommsOverviewLifecycle(stageTeam, contactsExpanded)
-  // The Mailboxes row is drawn for a reader with a mailbox of their own.
+  // The Mailboxes section is drawn for a reader with a mailbox of their own.
   const mailAccounts = useConnectedMailAccounts()
 
   return (
@@ -45,7 +49,11 @@ export const CommsSidebarNav = () => {
           counts: counts.data,
           lifecycle: lifecycle.data?.state === 'ready'
             ? { stages: lifecycle.data.stages, teamId: lifecycle.data.teamId } : null,
-          mailboxes: mailAccounts.data?.filter((account) => account.canRead).length,
+          mailboxes: mailAccounts.data?.map((account) => {
+            const problem = mailboxProblem(account)
+            return { ...account, problem: problem ? mailboxProblemStatus(problem, mail) : undefined }
+          }),
+          onConnectMailbox: () => setConnectingMailbox(true),
           onCreateContact: () => setCreating(true),
           pathname,
           search,
@@ -55,6 +63,7 @@ export const CommsSidebarNav = () => {
         })}
       />
       {creating ? <CreateCustomerDialog onClose={() => setCreating(false)} /> : null}
+      <ConnectMailboxDialog onClose={() => setConnectingMailbox(false)} open={connectingMailbox} />
     </>
   )
 }
