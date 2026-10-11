@@ -353,6 +353,12 @@ export const createSmsApi = () => {
       application.revision += 1
     },
     failNext: (message) => { fault = message },
+    acquisitionEvent: (id, status) => {
+      const number = state.numbers.find((row) => row.operation?.id === id)
+      if (!number || !payments.has(id)) throw error('Acquisition unavailable.', 404)
+      number.operation.state = status
+      number.status = status === 'failed' ? 'unacquired' : 'setup'
+    },
     paymentEvent: (id, status) => {
       if (!payments.has(id)) throw error('Payment unavailable.', 404)
       payments.set(id, status)

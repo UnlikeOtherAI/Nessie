@@ -11,6 +11,7 @@ import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import { verifyNumberPayments } from './payments.mjs'
 import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
+import { verifyDraftHardening } from './draft-hardening.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
 import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 
@@ -439,6 +440,8 @@ try {
   }
   }
   if (!availabilityOnly && !process.argv.includes('--billing-only')) {
+  await verifyDraftHardening({ page, origin, artifacts, control })
+  pass('Closed-form saves, queued evidence and conclusively failed payments remain recoverable')
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   }
