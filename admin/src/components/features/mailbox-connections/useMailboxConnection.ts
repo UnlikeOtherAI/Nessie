@@ -17,6 +17,7 @@ import {
   failingLeg,
   hasTrustedMailboxConfiguration,
   isUsableEmailAddress,
+  mailboxConnectFailureMessage,
   mailboxConnectionDiagnosis,
   mailboxErrorCode,
   mailboxErrorMessage,
@@ -435,7 +436,7 @@ export const useMailboxConnection = ({
         if (detail) {
           setNotice(null)
           setErrorCode(mailboxErrorCode(cause))
-          setError(mailboxErrorMessage(cause, t('setup.genericConnectError'), (key) => t(key)))
+          setError(mailboxConnectFailureMessage(cause, detail, t('setup.genericConnectError'), (key) => t(key)))
         } else {
           failWith(cause, t('setup.genericConnectError'))
         }

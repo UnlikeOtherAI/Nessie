@@ -71,6 +71,7 @@
     "adminBlocked": "Deine Organisation erlaubt dieser App derzeit keinen E-Mail-Zugriff.",
     "providerUnavailable": "Dein E-Mail-Anbieter ist vorübergehend nicht verfügbar.",
     "serverConnectionFailed": "E-Mail-Einstellungen gefunden, aber keine Verbindung zum Server möglich.",
+    "noServerFound": "Für diese Adresse haben wir keinen Mailserver gefunden.",
     "secureConnectionFailed": "Keine sichere Verbindung zu diesem Mailserver möglich.",
     "providerNotConfigured": "Die Anmeldung bei diesem Anbieter ist auf diesem Nessie-Server nicht eingerichtet. Eine Administration muss sie registrieren.",
     "providerNotReady": "Die Verbindung mit diesem Anbieter ist noch nicht verfügbar.",

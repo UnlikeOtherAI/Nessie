@@ -326,9 +326,14 @@ were already written.
   a rung: password, then one mail-server hostname, then the one leg still
   missing with its working partner pinned, then every field. A rejected
   credential does not climb at all â€” every screen above would be asking somebody
-  to fix a server that is fine. Browser coverage is
-  `admin/e2e/mailbox-onboarding/`, which asserts the posted payload as well as
-  the screen, because a form that posts an untyped port looks identical.
+  to fix a server that is fine. The sentence above each rung is translated
+  from the refusal's code, except where the per-leg diagnosis is more specific:
+  when neither leg reached any server (`unreachable` or `no_candidate` on both)
+  the server step says no mail server was found
+  (`mailboxConnectFailureMessage`), never the code's "we found your settings".
+  Browser coverage is `admin/e2e/mailbox-onboarding/`, which asserts the posted
+  payload as well as the screen, because a form that posts an untyped port
+  looks identical, and pins the en-GB copy it asserts.
 - **Seams.** Protocol clients live in `@nessie/agent-mail` (`dial`, `wire`,
   `smtp`, `imap`, `mailbox-client`) beside the SES transport, because MIME
   building and address handling are transport-neutral and `buildOutboundMime`
