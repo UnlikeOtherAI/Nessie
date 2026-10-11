@@ -262,6 +262,48 @@ workflow), `api/test/project-operator-workflow-grants-migration-postgres.test.ts
 and `admin/test/alert-row-trigger-machine-access.test.ts`; the Access tab entry
 (`/admin/agents/:id?tab=access`) is screenshotted by `admin/e2e/tool-access-ui-proof`.
 
+### Create projects (`project_creator`)
+
+The operator arm opens only in a project room, which is exactly where a person
+with no project for the work yet is not. `project_creator`, the second entry in
+`CAPABILITY_GRANT_DEFINITIONS`, is the narrow grant for that: an owner or admin
+switches it on as "Create projects" in the agent's Tools and apps (Projects),
+or the Designer grants it with `agent_tool_access_set`, and it opens
+`project_create` and `project_list` (`PROJECT_CREATOR_TOOL_IDS`) and nothing
+that builds inside a project.
+
+- **Same locks, one more room.** `projectCreatorRefusal` is the operator's
+  verdict with its own grant and registry switch, and a room that is a project
+  room *or* a live direct conversation the agent is bound to (`type: 'dm'`,
+  a DM key, no system type — a global agent's home never qualifies, its agent
+  is never an ordinary one). The turn rule is the operator's own:
+  `isLiveRequesterTurn` is `isLiveRequesterRun` without the DM exclusion, and
+  `isPersonsOwnTurn` applies unchanged. `admittedProjectOperatorToolIds` is the
+  one answer run setup and every call read: the operator's set when that arm
+  opens, else the creator's, else none — and a call through
+  `assertProjectOperatorCall` names its verb, so only `project_create` and
+  `project_list` are ever held to the creator's verdict.
+- **A name is all it needs.** `project_create`'s `teamId` is optional: a
+  project is created only in the team the run works in (`createProjectForUser`
+  refuses any other), so it defaults to that team.
+- **Its own words only.** A private conversation still closes every other
+  operator write, but a new project's only member is the person asking, so
+  `project_create` takes their own private words — the name they gave it in
+  their direct conversation with the agent — and closes on anybody else's, as a
+  personal browser session does (`blocksOperatorWrite` in
+  `worker/src/run/execute/private-conversation-write-gate.ts`).
+- **Off by default, never a tool.** It is protected like every explicit grant:
+  generic agent writes cannot carry it (`findProtectedExplicitToolPolicyKeys`),
+  and `project_create` itself stays an ordinary identity-arm verb, so the
+  Designer and Project Manager keep it without a grant.
+
+Pinned by `worker/src/run/project-operator-admission.test.ts` (both verdicts,
+both sets, the gate and the live-turn words),
+`worker/src/run/execute/operator-write-gate.test.ts` (the requester's own
+words) and `worker/test/db/project-creator.test.ts` (a project made by name in
+the person's direct conversation, every refused shape, and Project operator
+keeping its project-room rule).
+
 ## Detail
 
 Moved verbatim out of the former `AGENTS.md` → "Personal assistant — team provisioning".
