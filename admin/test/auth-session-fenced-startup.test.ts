@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom'
 import { initializeLocalization } from '../src/i18n/i18n'
 import { catalogs } from '../src/i18n/catalogs'
 import type { AuthSessionContextValue } from '../src/providers/auth-session-context'
+import { retireAppQueryClient } from './support/app-query-client.js'
 
 await initializeLocalization()
 
@@ -79,7 +80,6 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
   const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.js')
   const { ThemeProvider } = await import('../src/providers/ThemeProvider.js')
   const { LocalizationProvider } = await import('../src/providers/LocalizationProvider.js')
-  const { adminQueryClient } = await import('../src/providers/QueryProvider.js')
   const { LoginPage } = await import('../src/pages/LoginPage.js')
 
   ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -154,9 +154,7 @@ test('a fenced startup beside a usable bearer shows the sign-in screen and says 
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
-    // The theme reads go through the app's own client, whose queries would
-    // otherwise hold this process open for their thirty-minute cache time.
-    adminQueryClient.clear()
+    await retireAppQueryClient()
     container.remove()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch

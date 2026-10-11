@@ -20,5 +20,8 @@ export const useGoalControl = () => {
 export const useGoalView = (owner: GoalOwner, enabled: boolean) => {
   const api = useApiClient()
   return useQuery({ queryKey: outcomeJobKeys.goal(owner.kind, owner.id), enabled,
+    // The view carries the revision its Pause, Resume and Stop post back for
+    // this owner, so another owner's goal must never stand in while it loads.
+    placeholderData: undefined,
     queryFn: () => api.get<GoalView>(`/api/goals/${owner.kind}/${owner.id}`) })
 }

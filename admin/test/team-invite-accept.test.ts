@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { MeResponse } from '@nessie/schemas'
 import { JSDOM } from 'jsdom'
 
+import { retireAppQueryClient } from './support/app-query-client.js'
 import { stubResizeObserver } from './support/resize-observer-stub'
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -24,8 +25,12 @@ const { TransientMenuProvider } = await import(
   '../src/layouts/admin-shell/TransientMenuContext.js'
 )
 const { TeamSwitcher } = await import('../src/layouts/admin-shell/TeamSwitcher.js')
+const { initializeTestLocalization } = await import('./support/localization-assertions.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
+// The switcher is found by its label, so this file loads the app's words itself
+// rather than relying on whichever file ran before it.
+await initializeTestLocalization()
 
 const currentMe: MeResponse = {
   auth: {
@@ -238,6 +243,7 @@ test('the team switcher accepts a pending invitation and enters that team', asyn
     await act(async () => root.unmount())
     container.remove()
     queryClient.clear()
+    await retireAppQueryClient()
     dom.window.localStorage.clear()
     globalThis.fetch = previousFetch
     restoreDom()

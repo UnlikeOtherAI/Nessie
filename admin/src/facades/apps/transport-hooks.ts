@@ -19,6 +19,9 @@ export const useCustomAppTransport = (appId: string, enabled: boolean) => {
   const apiClient = useApiClient()
   return useQuery({
     enabled,
+    // The editor saves against the app it is on but shows the address and
+    // method this read returned, so another app's must never stand in.
+    placeholderData: undefined,
     queryKey: appKeys.transport(appId),
     queryFn: async () => {
       const entry = CatalogTransportSchema.parse(await apiClient.get<unknown>(
