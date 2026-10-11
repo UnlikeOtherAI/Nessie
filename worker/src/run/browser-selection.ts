@@ -40,7 +40,7 @@ export const selectedRunBrowser = async (prisma: PrismaClient, runId: string,
 }
 
 export const assertSelectedBrowserDispatch = (selected: BrowserSelection | undefined,
-  target: BrowserTargetReference | { provider: 'cloud' | 'executor_vm' }
+  target: BrowserTargetReference | { provider: 'cloud' } | { provider: 'executor_vm' }
     | { provider: 'kelpie'; installationId: string; deviceId: string }): void => {
   if (!selected) return
   const same = selected.provider === 'legacy_kelpie'
