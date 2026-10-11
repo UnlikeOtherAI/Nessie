@@ -133,12 +133,12 @@
     }
   },
   "mail": {
-    "back": "Zpět na poštu",
+    "back": "Zpět na Schránky",
     "compose": "Napsat e-mail",
     "draftUnavailable": "Z tohoto účtu nelze psát e-maily.",
     "draftLoading": "Načítání konceptu e-mailu…",
     "draftGone": "Tento koncept e-mailu už nemáte k dispozici.",
-    "mail": "Pošta",
+    "mail": "Schránky",
     "newEmail": "Nový e-mail",
     "refresh": "Obnovit",
     "search": "Hledat v poště",

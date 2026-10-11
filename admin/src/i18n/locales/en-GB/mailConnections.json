@@ -133,12 +133,12 @@
     }
   },
   "mail": {
-    "back": "Back to mail",
+    "back": "Back to Mailboxes",
     "compose": "Compose email",
     "draftUnavailable": "Drafting email is not available for this account.",
     "draftLoading": "Loading email draft…",
     "draftGone": "This email draft is no longer available to you.",
-    "mail": "Mail",
+    "mail": "Mailboxes",
     "newEmail": "New email",
     "refresh": "Refresh",
     "search": "Search mail",
