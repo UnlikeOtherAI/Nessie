@@ -11,7 +11,7 @@ import {
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
+import type { ChannelRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
 import {
@@ -43,7 +43,6 @@ interface UseChannelComposerParams {
   activeChannel: ChannelRecord | null
   /** The visible thread; channels have many threads, so never infer General. */
   activeThreadId: string | undefined
-  threadMessages: ThreadMessageRecord[]
   currentUserId: string | undefined
   // Reply-routing extras are read at send time so the checkbox stays live.
   getSendExtras?: () => SendMessageThreadExtras
@@ -59,7 +58,6 @@ const newClientMessageId = (): string =>
 export const useChannelComposer = ({
   activeChannel,
   activeThreadId,
-  threadMessages,
   currentUserId,
   draftKey,
   getSendExtras,
@@ -80,7 +78,7 @@ export const useChannelComposer = ({
   const setDraft = draft.setDraft
   const clearDraft = draft.clear
   const { optimisticMessages, setOptimisticMessages } = useComposerOptimisticMessages(
-    activeChannel?.id, activeThreadId, threadMessages, currentUserId)
+    activeChannel?.id, activeThreadId)
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)

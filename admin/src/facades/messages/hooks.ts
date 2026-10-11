@@ -8,6 +8,7 @@ import { channelKeys } from '../channels/keys'
 import { threadKeys } from '../threads/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { cacheSentThreadMessage } from './sent-message-cache'
 
 /** An agent @mentioned in a message that is not a member of the channel. */
 export interface PendingAgentInvite {
@@ -72,6 +73,7 @@ export const useSendMessage = (threadId?: string) => {
     } & SendMessageThreadExtras) =>
       apiClient.post<SendMessageResponse>(`/api/threads/${threadId}/messages`, input),
     onSuccess: (response) => {
+      cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
       void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
       // Stronger than the invalidation the naming case below would otherwise
@@ -123,7 +125,8 @@ export const useSendMessageToThread = () => {
         content: input.content,
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
       }),
-    onSuccess: (_message, input) => {
+    onSuccess: (response, input) => {
+      cacheSentThreadMessage(queryClient, response.message)
       void queryClient.invalidateQueries({
         queryKey: threadKeys.messages(input.threadId),
       })
