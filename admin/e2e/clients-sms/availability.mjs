@@ -112,6 +112,19 @@ export const verifyOperatorBoundary = async ({ page, origin, artifacts, control 
       await page.goto(origin + number + '?tab=destinations')
       await page.getByText('Allow outbound destinations for this number', { exact: false }).waitFor()
       assert.equal(await page.getByText('SMS geo permissions affect', { exact: false }).count(), superAdmin ? 1 : 0)
+      if (!superAdmin) {
+        const country = page.getByLabel('Allow sending to United Kingdom', { exact: true })
+        const saved = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
+        await country.uncheck()
+        await saved
+        await page.reload()
+        await country.waitFor()
+        assert.equal(await country.isChecked(), false)
+        assert.equal(await country.isDisabled(), false, 'A verified candidate can be enabled before a permission exists')
+        const enabled = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
+        await country.check()
+        await enabled
+      }
       await noOverflow(page)
       await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
       await page.goto(origin + number + '?tab=messaging')
