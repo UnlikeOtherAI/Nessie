@@ -4,7 +4,11 @@ import { join } from 'node:path'
 const applicationId = 'b4360372-a950-4de6-8d08-f0e2763777d6'
 const applicationPath = '/admin/phone-numbers/applications/' + applicationId + '?step=requirements'
 const directory = async (page, origin) => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
-const barrier = () => { let release; const promise = new Promise((resolve) => { release = resolve }); return { promise, release } }
+const barrier = () => {
+  let release
+  const promise = new Promise((resolve) => { release = resolve })
+  return { promise, release }
+}
 
 /** Deliberately overlap requests; all evidence and payment responses are synthetic. */
 export const verifyDraftHardening = async ({ page, origin, artifacts, control }) => {

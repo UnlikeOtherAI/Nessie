@@ -21,7 +21,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const cache = useQueryClient()
   const action = useSmsAction()
   const key = draftKey('sms-application', application.id)
-  const lifetime = useMemo(() => ({ active: true }), [key])
+  const lifetime = useMemo(() => ({ key, active: true }), [key])
   useEffect(() => {
     lifetime.active = true
     return () => { lifetime.active = false }
