@@ -308,3 +308,14 @@ For browser fixture serving, set NESSIE_ADMIN_ORIGIN to the exact loopback admin
 Document input/output address_sids contains only same-business local address UUID references. The directory resolves stored provider AD SIDs into those public references; provider mutation attributes retain their original AD SIDs internally. The actual API test checks public address resolution and unchanged durable provider attributes. Webhook query bindings are explicitly narrowed to strings after strict query validation.
 
 Post-integration CI fixture correction: avatar creation and signed/upload attachment tests now provide the required strict legal-evidence provenance lookup with null results for their non-legal fixtures. Bound org-wide Clients tests use canonical org/team references and fresh UOA membership, explicitly reject local projected membership alone and revocation, and preserve local mailbox/browser assertions. These four suites join the focused API SMS gate; production permissions are unchanged.
+
+## Ireland transport and provisioning boundary (2026-10-11)
+
+The runtime supports explicit `TWILIO_REGION=ie1` with separate US1 provisioning
+credentials; see [deployment configuration](../deployment/configuration.md#ireland-sms-and-the-global-provisioning-plane).
+The provider regression `sms-provider-region.test.ts` checks regional host/key
+separation, no send fallback, regional webhook-token separation, unsupported
++1/MMS refusal, no US callback on acquisition, and exact region readback before
+readiness. `sms-routing-db.test.ts` retains the durable service-creation recovery
+contract. These injected transports do not prove live number purchase,
+registration approval, carrier delivery or production credentials.

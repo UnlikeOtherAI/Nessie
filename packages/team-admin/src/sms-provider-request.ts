@@ -3,6 +3,8 @@ import { z } from 'zod'
 
 export type SmsProviderConfig = {
   accountSid: string
+  region?: 'us1' | 'ie1'
+  us1?: { apiKeySid: string; apiKeySecret: string; webhookAuthToken: string }
   apiKeySid: string
   apiKeySecret: string
   webhookAuthToken: string
@@ -20,7 +22,7 @@ export type SmsProviderContext = {
   config: SmsProviderConfig
   fetchImpl: SmsProviderTransport
 }
-export type SmsProviderHost = 'api' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups'
+export type SmsProviderHost = 'api' | 'api-messaging' | 'routes' | 'numbers' | 'numbers-upload' | 'pricing' | 'messaging' | 'lookups'
 
 /** Fixed provider origins; redirects must never carry the account credential elsewhere. */
 export const smsProviderRequest = async (
@@ -31,15 +33,25 @@ export const smsProviderRequest = async (
     expectedStatus?: number } = {},
 ): Promise<unknown> => {
   const method = input.method ?? 'GET'
+  const regional = host === 'api-messaging' || host === 'messaging' || host === 'lookups'
+  const region = context.config.region ?? 'us1'
+  if (region !== 'us1' && region !== 'ie1') throw new SmsProviderError('REGION_UNSUPPORTED')
+  const credentials = region === 'ie1' && !regional ? context.config.us1 : context.config
+  if (!credentials) throw new SmsProviderError('US1_CONTROL_PLANE_UNCONFIGURED')
+  const service = host === 'api-messaging' ? 'api' : host
+  const origin = regional && region === 'ie1' ? `https://${service}.dublin.ie1.twilio.com`
+    : `https://${service}.twilio.com`
+  // A global operation must never accidentally send an SMS payload to US1.
+  if (!regional && /\/Messages(?:[/.?]|$)/.test(path)) throw new SmsProviderError('REGION_ROUTE_INVALID')
   let response: Response
   try {
-    response = await context.fetchImpl(`https://${host}.twilio.com${path}`, {
+    response = await context.fetchImpl(`${origin}${path}`, {
       method,
       redirect: 'error',
       signal: AbortSignal.timeout(30_000),
       headers: {
         Authorization: 'Basic ' + Buffer.from(
-          `${context.config.apiKeySid}:${context.config.apiKeySecret}`,
+          `${credentials.apiKeySid}:${credentials.apiKeySecret}`,
         ).toString('base64'),
         ...(!input.multipart && input.fields ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
       },

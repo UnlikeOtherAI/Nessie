@@ -9,6 +9,7 @@ import { documentedSmsSenderReadiness } from './sms-sender-readiness.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
 const Config = z.object({
+  region: z.enum(['us1', 'ie1']).default('us1'),
   accountSid: z.string().regex(/^AC[a-fA-F0-9]{32}$/), apiKeySid: z.string().regex(/^SK[a-fA-F0-9]{32}$/),
   apiKeySecret: z.string().min(1), webhookAuthToken: z.string().min(1), publicOrigin: z.string().url(),
 })
@@ -27,7 +28,7 @@ export const resolveCommsSmsRuntime = (input: {
 }): CommsSmsRuntime | null => {
   const values = Object.fromEntries(Object.entries(SMS_PROVIDER_SETTINGS)
     .map(([field, name]) => [field, input.env[name]]))
-  const parsed = Config.safeParse(values)
+  const parsed = Config.safeParse({ ...values, region: input.env.TWILIO_REGION })
   if (!parsed.success) {
     if (Object.values(values).some(Boolean)) input.warn('SMS provider configuration is incomplete or invalid')
     return null
@@ -38,7 +39,17 @@ export const resolveCommsSmsRuntime = (input: {
     input.warn('SMS public callback origin must be an exact HTTPS origin')
     return null
   }
-  const provider = input.provider ?? { config: parsed.data, fetchImpl: safeFetch }
+  const us1 = parsed.data.region === 'ie1' ? z.object({
+    apiKeySid: z.string().regex(/^SK[a-fA-F0-9]{32}$/), apiKeySecret: z.string().min(1),
+    webhookAuthToken: z.string().min(1),
+  }).safeParse({ apiKeySid: input.env.TWILIO_US1_API_KEY_SID,
+    apiKeySecret: input.env.TWILIO_US1_API_KEY_SECRET, webhookAuthToken: input.env.TWILIO_US1_AUTH_TOKEN }) : null
+  if (us1 && !us1.success) {
+    input.warn('Ireland SMS requires separate US1 provisioning credentials and regulatory webhook token')
+    return null
+  }
+  const provider = input.provider ?? { config: { ...parsed.data,
+    ...(us1?.success ? { us1: us1.data } : {}) }, fetchImpl: safeFetch }
   return { prisma: input.prisma, provider,
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
     verifySenderReadiness: input.verifySenderReadiness ?? documentedSmsSenderReadiness(input.prisma, provider),
