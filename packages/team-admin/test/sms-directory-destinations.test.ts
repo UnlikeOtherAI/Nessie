@@ -13,7 +13,8 @@ test('fresh verified destinations appear before enablement; stale enabled permis
     accountSid: sid('AC'), serviceSid: sid('MG'), providerSid: sid('PN'), status: 'active',
     routingReady: true, registrationReady: true, smartEncoding: true, validityPeriod: 36000, destinations: ['CZ'] }
   const actor = { organizationId: id, userId: id, authorizeAdministration: async () => 'allowed' as const } as SmsActor
-  const deps = { prisma: { smsNumber: { findMany: async () => [number] }, smsBusiness: { findMany: async () => [] } } as unknown as PrismaClient,
+  const deps = { prisma: {
+    smsNumber: { findMany: async () => [number] }, smsBusiness: { findMany: async () => [] } } as unknown as PrismaClient,
     readDestinationCandidates: async () => candidates,
     provider: { config: { accountSid: sid('AC'), apiKeySid: sid('SK'), apiKeySecret: 'test', webhookAuthToken: 'test' },
       fetchImpl: async (url: string | URL | Request) => new Response(JSON.stringify(String(url).includes('/PhoneNumbers?')
@@ -23,7 +24,8 @@ test('fresh verified destinations appear before enablement; stale enabled permis
           smart_encoding: true, validity_period: 36000 })) },
   } as unknown as SmsDomainDeps
   const first = await readSmsDirectory(deps, actor, [])
-  assert.deepEqual(first.numbers[0]?.destinations.map(({ country, enabled, providerState }) => ({ country, enabled, providerState })), [
+  assert.deepEqual(first.numbers[0]?.destinations.map(({ country, enabled, providerState }) =>
+    ({ country, enabled, providerState })), [
     { country: 'GB', enabled: false, providerState: 'ready' },
     { country: 'DE', enabled: false, providerState: 'ready' },
     { country: 'CZ', enabled: true, providerState: 'unknown' },
