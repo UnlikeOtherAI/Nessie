@@ -192,9 +192,6 @@ const ExistingComposer = () => {
       <h1 className="mb-4 text-xl font-semibold">Existing chat</h1>
       <ChannelComposer
         canSetGoal
-        creditCap={composer.creditCap}
-        canSetCreditCap={composer.canSetCreditCap}
-        onCreditCapChange={composer.setCreditCap}
         attachments={composer.attachments}
         hasUnresolvedAttempt={composer.hasUnresolvedAttempt}
         inviteErrors={composer.inviteErrors}

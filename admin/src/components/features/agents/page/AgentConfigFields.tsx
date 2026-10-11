@@ -8,7 +8,6 @@ import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import { AgentModelField } from '../designer/AgentModelField'
 import { AgentMannerField, AgentVoiceField } from '../designer/AgentSpeechFieldset'
-import { RunLimitsFieldset } from '../designer/RunLimitsFieldset'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -106,7 +105,7 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 )
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
-// model thinks per turn. What a task may spend is Run limits' question.
+// model thinks per turn. It never implies a spend ceiling.
 export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => {
   const { t } = useTranslation('agentPage')
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
@@ -158,11 +157,6 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
         </Select>
       </FormField>
     </fieldset>
-    <RunLimitsFieldset
-      disabled={readOnly}
-      onChange={form.actions.setDefaultRunCreditCap}
-      value={form.state.defaultRunCreditCap}
-    />
     <AgentVoiceField
       disabled={readOnly}
       onVoiceNameChange={form.actions.setVoiceName}

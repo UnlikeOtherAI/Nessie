@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CHAT_MESSAGE_MAX_CHARS, RunCreditBudgetIntentSchema } from '@nessie/schemas'
+import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import { useStartChannelConversation } from '../facades/channels/hooks'
 import { useSendMessageToThread } from '../facades/messages/hooks'
 import type { SecretRecord } from '../facades/secrets/hooks'
@@ -23,7 +23,6 @@ import { useComposerAttachments } from '../components/features/channels/useCompo
 import { NO_MENTION_INVITE } from '../components/features/channels/useMentionInviteGate'
 import { useSecretCapture } from '../components/features/channels/useSecretCapture'
 import { useAuthSession } from '../providers/AuthSessionProvider'
-import { useUoaBillingCapability } from '../facades/billing/hooks'
 import { formErrorMessage } from '../facades/forms/form-errors'
 import { useDraft } from '../navigation/useDraft'
 import {
@@ -51,9 +50,6 @@ export const ChannelConversationComposePage = () => {
   const sendMessage = useSendMessageToThread()
   const sending = useRef(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const billingCapability = useUoaBillingCapability()
-  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
-  const [creditCapInput, setCreditCapInput] = useState('')
   // A credential in the first message is stopped for the vault as in every
   // composer. There is no room yet, so the capture offers Personal only: the
   // room the send creates is stored in the team's own project whoever it
@@ -76,7 +72,6 @@ export const ChannelConversationComposePage = () => {
   const message = draft.draft.text
   const recipients = draft.draft.recipients
   const sendAttempt = draft.draft.sendAttempt
-  const creditCap = sendAttempt?.creditBudgetIntent?.limitCredits ?? creditCapInput
   const setDraft = draft.setDraft
   const draftRevision = draft.revision
   const attachments = useComposerAttachments()
@@ -86,11 +81,6 @@ export const ChannelConversationComposePage = () => {
   const [oversizePaste, setOversizePaste] = useState<string | null>(null)
   const isPending = isSubmitting || startConversation.isPending || sendMessage.isPending
   const hasUnresolvedAttempt = Boolean(draft.draft.sendAttempt) && !isPending
-  useEffect(() => {
-    setCreditCapInput('')
-  }, [composerDraftKey, billingCapability.data?.scope?.organisationId,
-    billingCapability.data?.scope?.teamId, billingCapability.data?.scope?.userId,
-    billingCapability.data?.scope?.tokenVersion])
   const activeDraftContextRef = useRef({ draftKey: composerDraftKey, generation: 0 })
   const activeAttemptIdRef = useRef(sendAttempt?.clientMessageId ?? null)
   if (activeDraftContextRef.current.draftKey !== composerDraftKey) {
@@ -116,11 +106,6 @@ export const ChannelConversationComposePage = () => {
     if (sending.current || sendAttempt) return
     setDraft((current) => ({ ...current, recipients: value }))
   }, [sendAttempt, setDraft])
-  const setCreditCap = useCallback((value: string) => {
-    if (sending.current || sendAttempt) return
-    setCreditCapInput(value)
-  }, [sendAttempt])
-
   const dropFiles = useCallback((files: File[]) => {
     if (!sending.current && !sendAttempt) addFiles(files)
   }, [addFiles, sendAttempt])
@@ -277,19 +262,6 @@ export const ChannelConversationComposePage = () => {
         addressInputRef.current?.focus()
         return
       }
-      if (creditCap && !canSetCreditCap) {
-        restoreText(content)
-        setError(t('composer.creditCapSendRenewal'))
-        return
-      }
-      const parsedCreditBudgetIntent = creditCap
-        ? RunCreditBudgetIntentSchema.safeParse({ limitCredits: creditCap })
-        : null
-      if (creditCap && !parsedCreditBudgetIntent?.success) {
-        restoreText(content)
-        setError(t('composer.creditCapInvalid'))
-        return
-      }
       setError(null)
       // Before the conversation is started, not only before the message, so a
       // discarded credential leaves no conversation behind. Its words are not
@@ -305,9 +277,6 @@ export const ChannelConversationComposePage = () => {
         attachmentIds,
         clientMessageId: newChannelConversationMessageId(),
         content,
-        ...(parsedCreditBudgetIntent?.success
-          ? { creditBudgetIntent: parsedCreditBudgetIntent.data }
-          : {}),
         recipients,
       }
       await runAttempt(attempt, false, {
@@ -317,7 +286,7 @@ export const ChannelConversationComposePage = () => {
         sendAttempt: attempt,
       })
     },
-    [attachments, canSetCreditCap, creditCap, draft.draft, interceptSecret, recipients,
+    [attachments, draft.draft, interceptSecret, recipients,
       restoreText, runAttempt, setMessage, t],
   )
 
@@ -408,9 +377,6 @@ export const ChannelConversationComposePage = () => {
               {/* Shared composer for first messages and existing conversations. */}
               <div className="mt-auto flex-shrink-0">
                 <ChannelComposer
-                  creditCap={creditCap}
-                  canSetCreditCap={canSetCreditCap}
-                  onCreditCapChange={setCreditCap}
                   attachments={attachments}
                   isSendPending={isPending}
                   hasUnresolvedAttempt={hasUnresolvedAttempt}

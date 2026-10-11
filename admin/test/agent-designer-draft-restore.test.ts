@@ -50,7 +50,6 @@ test('a stored agent-designer draft is restored on mount, not wiped by the mount
       name: 'Draft Agent Probe',
       provider: '',
       role: 'assistant',
-      defaultRunCreditCap: '2.5',
       selectedTools: [],
       streamingField: null,
       systemPrompt: 'Keep going',

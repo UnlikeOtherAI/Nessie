@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CHAT_MESSAGE_MAX_CHARS,
-  RunCreditBudgetIntentSchema,
   detectSecrets,
-  type RunCreditBudgetIntent,
 } from '@nessie/schemas'
 import type { AgentMention, MentionInputHandle } from '../../shared/MentionInput'
 import {
@@ -13,7 +11,6 @@ import {
   type SendMessageThreadExtras,
 } from '../../../facades/messages/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-import { useUoaBillingCapability } from '../../../facades/billing/hooks'
 import type { ChannelRecord, ThreadMessageRecord } from '../../../lib/api-client'
 import type { OptimisticMessage } from './channel-feed'
 import { useDraft } from '../../../navigation/useDraft'
@@ -69,14 +66,6 @@ export const useChannelComposer = ({
 }: UseChannelComposerParams) => {
   const { t } = useTranslation('channels')
   const sendMessage = useSendMessage(activeThreadId)
-  const billingCapability = useUoaBillingCapability()
-  const canSetCreditCap = Boolean(billingCapability.data?.scope?.userId)
-  const [creditCapInput, setCreditCapInput] = useState('')
-  useEffect(() => { setCreditCapInput('') }, [draftKey,
-    billingCapability.data?.scope?.organisationId,
-    billingCapability.data?.scope?.teamId,
-    billingCapability.data?.scope?.userId,
-    billingCapability.data?.scope?.tokenVersion])
   const uploadAttachment = useUploadAttachment()
   const attachments = useComposerAttachments()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
@@ -108,11 +97,6 @@ export const useChannelComposer = ({
   const mentionRef = useRef<MentionInputHandle>(null)
   const sendAttemptLockedRef = useRef(Boolean(draft.draft.sendAttempt) || sendMessage.isPending)
   sendAttemptLockedRef.current = Boolean(draft.draft.sendAttempt) || sendMessage.isPending
-  const setCreditCap = useCallback<React.Dispatch<React.SetStateAction<string>>>((value) => {
-    if (sendAttemptLockedRef.current) return
-    setCreditCapInput(value)
-  }, [])
-  const creditCap = draft.draft.sendAttempt?.creditBudgetIntent?.limitCredits ?? creditCapInput
   const sendInFlightRef = useRef(false)
   const activeDraftContextRef = useRef({ draftKey, generation: 0 })
   const [deliveringAttempt, setDeliveringAttempt] = useState<{
@@ -208,20 +192,6 @@ export const useChannelComposer = ({
         return
       }
 
-      let creditBudgetIntent: RunCreditBudgetIntent | undefined
-      if (!isRetry && creditCap) {
-        if (!canSetCreditCap) {
-          setSendError(t('composer.creditCapSendRenewal'))
-          return
-        }
-        const parsed = RunCreditBudgetIntentSchema.safeParse({ limitCredits: creditCap })
-        if (!parsed.success) {
-          setSendError(t('composer.creditCapInvalid'))
-          return
-        }
-        creditBudgetIntent = parsed.data
-      }
-
       if (!isRetry && text.length > CHAT_MESSAGE_MAX_CHARS) {
         // Typed-past-the-limit path: show the same dialog so the user can
         // trim or cancel instead of getting a server 413 after the round
@@ -246,7 +216,6 @@ export const useChannelComposer = ({
         clientMessageId: newClientMessageId(),
         content: attemptText,
         extras: getSendExtras?.() ?? {},
-        ...(creditBudgetIntent ? { creditBudgetIntent } : {}),
         ...(options.explicitGoalIntent ? { explicitGoalIntent: true as const } : {}),
         ...(requiresConfirmation && activeChannel.adminOnlyPosting && !getSendExtras
           ? { requiresConfirmation: true as const } : {}),
@@ -305,7 +274,6 @@ export const useChannelComposer = ({
         // message is no longer unsent.
         attachments.clearStaged()
         clearDraft()
-        setCreditCapInput('')
         activeAttemptIdRef.current = null
         sendAttemptLockedRef.current = false
         setOptimisticMessages((current) =>
@@ -358,7 +326,7 @@ export const useChannelComposer = ({
     },
     [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
-      setPendingInviteMessageIds, setOptimisticMessages, creditCap, canSetCreditCap, t],
+      setPendingInviteMessageIds, setOptimisticMessages, t],
   )
 
   const restoreDraft = useCallback((text: string) => {
@@ -469,9 +437,6 @@ export const useChannelComposer = ({
 
   return {
     message,
-    creditCap,
-    canSetCreditCap,
-    setCreditCap,
     requiresConfirmation,
     setRequiresConfirmation,
     setMessage,

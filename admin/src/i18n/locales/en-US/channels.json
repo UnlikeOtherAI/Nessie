@@ -374,13 +374,6 @@
   },
   "composer": {
     "creditCapInvalid": "Enter a non-negative credit amount with up to six decimal places.",
-    "creditCapLabel": "Run credit cap (optional)",
-    "creditCapPlaceholder": "Credits",
-    "creditCapDescription": "We check this cap before paid work starts.",
-    "creditCapAccessRenewal": "Billing access needs renewal.",
-    "creditCapSendRenewal": "Renew your billing access before this capped run can start.",
-    "creditCapExecutorLabel": "Credit cap for this run (optional)",
-    "creditCapExecutorDescription": "Paid work starts only after this cap is confirmed.",
     "inviteAgent": "{{name}} isn’t in this channel yet. Invite it to answer this message.",
     "inviting": "Inviting…",
     "inviteAndReply": "Invite & reply",

@@ -118,9 +118,6 @@ export const ChannelUserInfoDrawer = ({
   const renderContent = useCallback((text: string) => text, [])
   const {
     message,
-    creditCap,
-    canSetCreditCap,
-    setCreditCap,
     setMessage,
     optimisticMessages,
     oversizePaste,
@@ -288,9 +285,6 @@ export const ChannelUserInfoDrawer = ({
 
           {dmChannel ? (
             <ChannelComposer
-              creditCap={creditCap}
-              canSetCreditCap={canSetCreditCap}
-              onCreditCapChange={setCreditCap}
               attachments={attachments}
               isSendPending={isSendPending}
               hasUnresolvedAttempt={hasUnresolvedAttempt}

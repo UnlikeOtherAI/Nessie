@@ -173,22 +173,18 @@ try {
     console.log(`executor-run-launcher: local apps at ${width}px launched with the pair`)
   }
 
-  // A linked team member can choose a bounded credit cap for this physical
-  // run. Keep its actual launch payload and both layouts as durable proof.
+  // Linked team members launch without an extra financial field in either layout.
   for (const width of [1280, 390]) {
     const { context, errors, launches, page } = await openCase(browser, {
       localAppsReady: true, width, signedIn: true,
     })
     await page.getByLabel('Computer capability').selectOption('mcp.tools+mcp.call')
-    const cap = page.getByRole('textbox', { name: 'Credit cap for this run (optional)' })
-    await cap.fill('12.125')
-    const budgetProof = '/Users/dictator/Documents/Codex/2026-10-04/token-billing-proof/nessie/budget-admission'
-    await mkdir(budgetProof, { recursive: true })
+    assert.equal(await page.getByRole('textbox', { name: 'Credit cap for this run (optional)' }).count(), 0)
     await page.screenshot({ fullPage: true,
-      path: resolve(budgetProof, `executor-launch-${width}-credit-cap.png`) })
+      path: resolve(screenshots, `executor-launch-${width}-signed-in.png`) })
     await page.getByRole('button', { name: 'Start computer run', exact: true }).click()
     await page.getByText('Computer run started', { exact: true }).waitFor()
-    assert.deepEqual(launches[0]?.creditBudgetIntent, { limitCredits: '12.125' })
+    assert.equal(launches[0]?.creditBudgetIntent, undefined)
     assert.deepEqual(errors, [])
     await context.close()
   }
