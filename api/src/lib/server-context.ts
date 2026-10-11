@@ -18,6 +18,7 @@ import { createRequestHelpers } from './request-helpers.js'
 import { createRateLimiter } from '../services/rate-limit.js'
 import { lockBootstrapInitialization } from '../db/seed.js'
 import { AUTH_LOCK_TRANSACTION_OPTIONS } from '../services/user-session-lock.js'
+import { localAdminOrigin } from './local-admin.js'
 import { parseOriginList } from './server-origin-policy.js'
 import {
   createRequestAdmission,
@@ -58,15 +59,9 @@ export class ServerConfigurationError extends Error {
 
 const DEFAULT_LOCAL_PROVIDER_TYPE = 'local-bootstrap'
 
-export const DEFAULT_ADMIN_PORT = 5455
+export { DEFAULT_ADMIN_PORT, resolveAdminPort } from './local-admin.js'
 
-export const resolveAdminPort = (): number => {
-  const raw = process.env.NESSIE_ADMIN_PORT?.trim()
-  const parsed = raw ? Number(raw) : NaN
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : DEFAULT_ADMIN_PORT
-}
-
-export const buildAdminBootstrapUrl = (token: string): string => `http://localhost:${resolveAdminPort()}/bootstrap?token=${token}`
+export const buildAdminBootstrapUrl = (token: string): string => `${localAdminOrigin()}/bootstrap?token=${token}`
 
 const MEMBERSHIP_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
 type MembershipRole = (typeof MEMBERSHIP_ROLES)[number]
@@ -188,9 +183,8 @@ export const createServerContext = () => {
   }
 
   const logBootstrapUrl = (state: BootstrapTokenState): void => {
-    const adminPort = resolveAdminPort()
     console.log('First-time setup. Open this URL to create your owner account:')
-    console.log(`http://localhost:${adminPort}/bootstrap?token=${state.token}`)
+    console.log(buildAdminBootstrapUrl(state.token))
   }
 
   const requireActorContext = (
