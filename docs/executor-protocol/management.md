@@ -154,3 +154,15 @@ background native session discovery and Claude channel delivery require that
 live receipt. Shared scopes, a missing field, failed connection or revoked
 connection stop these operations. The owner-only command and view routes keep
 their existing authorization checks.
+
+
+### Descriptor refresh during reconnect
+
+The daemon signs its persisted local policy with current platform, sandbox and
+supervisor facts. If the server rejects an identical revision with
+`EXECUTOR_DESCRIPTOR_REVISION_CONFLICT`, reconnect advances the local revision
+once, saves it with the normal compare-and-swap guard, and resubmits the signed
+descriptor. It keeps the local permissions unchanged and still passes through
+normal server review and binding fencing. A lost response replays the saved
+revision on restart. Rollbacks, connection fencing, concurrent local edits and
+other failures are not retried as descriptor conflicts.
