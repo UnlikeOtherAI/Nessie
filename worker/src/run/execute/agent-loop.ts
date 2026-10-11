@@ -10,12 +10,11 @@ import {
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
-import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
-import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
+import { createInlineWorkerExecutor } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { createDelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -106,12 +105,10 @@ export const runExecutionAgentLoop = async (
   })
   // A coding-session wait watches for the worker's drain between its reads,
   // keeps its one line in the thought process current instead of adding a
-  // line per read, and ends where the run's own wallclock enters its
-  // wind-down, so the agent still has time to say where the session stands.
+  // line per read. Effort guidance never shortens the observation.
   const executeExecutorTool = createExecutorToolExecution(deps, context, input.executorToolset, {
     onProgress: (toolName, line) => input.thinkingRecorder.replaceToolLine(toolName, line),
-    runWindDownAt: input.budget.maxWallclockMs === undefined ? undefined
-      : Date.now() - (input.resumeState?.elapsedMs ?? 0) + input.budget.maxWallclockMs * WIND_DOWN_FRACTION,
+    runWindDownAt: undefined,
     ...(input.drainSignal ? { signal: input.drainSignal } : {}),
   })
   const toolImages = createToolImageInference({
@@ -286,7 +283,7 @@ export const runExecutionAgentLoop = async (
       rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id,
       runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
       activeMs: input.executorToolset.timeoutMsFor(
-        localProgramTimingName(toolName, args, localPrograms.calls)) ?? 60000,
+        localProgramTimingName(toolName, args, localPrograms.calls)),
       orchestration: toolName === 'delegate' || toolName === 'history_lookup',
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
@@ -409,9 +406,6 @@ export const runExecutionAgentLoop = async (
     ...(input.windDownInstruction
       ? {
         windDownInstruction: input.windDownInstruction,
-        // Once the model has been told to finish, new fan-out is refused
-        // structurally as well as by instruction.
-        onWindDown: () => delegateGate.closeForWindDown(),
       }
       : {}),
     contextPlan,
@@ -465,8 +459,7 @@ export const runExecutionAgentLoop = async (
     toolTimeoutError: (name, toolCallId, args) => input.executorToolset.timeoutErrorFor(
       localProgramTimingName(normalizeToolName(name), args, localPrograms.calls), toolCallId)
       ?? input.mcpToolset.timeoutErrorFor(normalizeToolName(name)),
-    toolTimeoutMsFor: (name, args) => inlineWorkerTimeoutMs(normalizeToolName(name))
-      ?? input.executorToolset.timeoutMsFor(
+    toolTimeoutMsFor: (name, args) => input.executorToolset.timeoutMsFor(
         localProgramTimingName(normalizeToolName(name), args, localPrograms.calls)),
     tools: mainToolDefs,
   })

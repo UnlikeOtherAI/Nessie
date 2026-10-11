@@ -2,12 +2,10 @@ import { sanitizeEmailHtml, buildSnippet, normalizeMessageId } from '@nessie/age
 
 import { GMAIL_API_BASE, encodeForm, requestJson, type FetchLike } from '../http.js'
 import {
-  GMAIL_MAX_METADATA_RESPONSE_BYTES,
-  GMAIL_MAX_READ_RESPONSE_BYTES,
-  GmailReadBudget,
-  GmailReadLimitError,
+  decodeGmailBody,
 } from './read-budget.js'
-import { GMAIL_MAX_ATTACHMENTS, GMAIL_MAX_PART_DEPTH, GMAIL_MAX_PARTS } from './part-limits.js'
+import { GMAIL_MAX_ATTACHMENTS } from './part-limits.js'
+import { gmailMimeParts } from './mime-parts.js'
 
 const MAX_BODY_CHARS = 100_000
 const MAX_ADDRESS_CHARS = 1_000
@@ -108,35 +106,33 @@ const date = (value: unknown): string | null => {
   return parsed && !Number.isNaN(parsed.getTime()) ? parsed.toISOString() : null
 }
 
-const collect = (part: Part | undefined, into: {
+const collect = (root: Part | undefined, into: {
   text: string
   html: string
   attachments: GmailMailConversation['messages'][number]['attachments']
-}, budget: GmailReadBudget, depth = 0, seen = { parts: 0 }): void => {
-  if (!part) return
-  if (depth > GMAIL_MAX_PART_DEPTH || ++seen.parts > GMAIL_MAX_PARTS) throw new GmailReadLimitError('structure')
-  const filename = typeof part.filename === 'string' ? part.filename : ''
-  if (filename && (typeof part.body?.attachmentId === 'string' || typeof part.body?.data === 'string')
-    && into.attachments.length < GMAIL_MAX_ATTACHMENTS) {
-    into.attachments.push({
-      contentType: bounded(
-        typeof part.mimeType === 'string' && part.mimeType ? part.mimeType : 'application/octet-stream',
-        MAX_CONTENT_TYPE_CHARS,
-      ),
-      filename: bounded(filename, MAX_ATTACH_NAME_CHARS),
-      sizeBytes: attachmentSize(part.body.size),
-    })
-    return
+}): void => {
+  for (const part of gmailMimeParts(root)) {
+    const filename = typeof part.filename === 'string' ? part.filename : ''
+    if (filename && (typeof part.body?.attachmentId === 'string' || typeof part.body?.data === 'string')
+      && into.attachments.length < GMAIL_MAX_ATTACHMENTS) {
+      into.attachments.push({
+        contentType: bounded(
+          typeof part.mimeType === 'string' && part.mimeType ? part.mimeType : 'application/octet-stream',
+          MAX_CONTENT_TYPE_CHARS,
+        ),
+        filename: bounded(filename, MAX_ATTACH_NAME_CHARS),
+        sizeBytes: attachmentSize(part.body.size),
+      })
+      continue
+    }
+    if (part.mimeType === 'text/plain' && !into.text) into.text = decodeGmailBody(part.body?.data)
+    if (part.mimeType === 'text/html' && !into.html) into.html = decodeGmailBody(part.body?.data)
   }
-  if (part.mimeType === 'text/plain' && !into.text) into.text = budget.decode(part.body?.data)
-  if (part.mimeType === 'text/html' && !into.html) into.html = budget.decode(part.body?.data)
-  for (const child of part.parts ?? []) collect(child, into, budget, depth + 1, seen)
 }
 
 const toMessage = (
   raw: unknown,
   fallbackThreadId: string,
-  budget: GmailReadBudget,
 ): GmailMailConversation['messages'][number] | null => {
   const message = raw as Message
   if (typeof message.id !== 'string') return null
@@ -145,7 +141,7 @@ const toMessage = (
     html: string
     attachments: GmailMailConversation['messages'][number]['attachments']
   }
-  collect(message.payload, collected, budget)
+  collect(message.payload, collected)
   const safeHtml = sanitizeEmailHtml(collected.html)
   const bodyFormat = safeHtml.html ? 'html' : 'text'
   const body = (bodyFormat === 'html' ? safeHtml.html : collected.text).slice(0, MAX_BODY_CHARS)
@@ -177,11 +173,11 @@ const metadataThreadUrl = (threadId: string): string => {
   return `${GMAIL_API_BASE}/threads/${encodeURIComponent(threadId)}?format=metadata&${headers}`
 }
 
-const hasAttachmentMetadata = (part: Part | undefined, depth = 0, seen = { parts: 0 }): boolean => {
-  if (!part) return false
-  if (depth > GMAIL_MAX_PART_DEPTH || ++seen.parts > GMAIL_MAX_PARTS) throw new GmailReadLimitError('structure')
-  return (typeof part.filename === 'string' && part.filename.length > 0)
-    || (part.parts ?? []).some((child) => hasAttachmentMetadata(child, depth + 1, seen))
+const hasAttachmentMetadata = (root: Part | undefined): boolean => {
+  for (const part of gmailMimeParts(root)) {
+    if (typeof part.filename === 'string' && part.filename.length > 0) return true
+  }
+  return false
 }
 
 const metadataSummary = (
@@ -231,7 +227,6 @@ export const listGmailMailThreads = async (
   accessToken: string,
   input: { cursor?: string; pageSize: number; query?: string; unreadOnly?: boolean },
 ): Promise<GmailMailThreadPage> => {
-  const budget = new GmailReadBudget()
   const params: Record<string, string> = {
     maxResults: String(Math.min(Math.max(input.pageSize, 1), 100)),
   }
@@ -242,9 +237,8 @@ export const listGmailMailThreads = async (
     fetchImpl,
     'threads.list',
     `${GMAIL_API_BASE}/threads?${encodeForm(params)}`,
-    { headers: { authorization: `Bearer ${accessToken}` }, maxResponseBytes: GMAIL_MAX_READ_RESPONSE_BYTES },
+    { headers: { authorization: `Bearer ${accessToken}` } },
   )
-  budget.addHttp(listedResponse.responseBytes ?? 0)
   const { body } = listedResponse
   const listed = body as {
     threads?: Array<{ id?: unknown; snippet?: unknown }>
@@ -258,9 +252,8 @@ export const listGmailMailThreads = async (
       fetchImpl,
       'threads.get.metadata',
       metadataThreadUrl(ref.id),
-      { headers: { authorization: `Bearer ${accessToken}` }, maxResponseBytes: GMAIL_MAX_METADATA_RESPONSE_BYTES },
+      { headers: { authorization: `Bearer ${accessToken}` } },
     )
-    budget.addHttp(response.responseBytes ?? 0)
     return metadataSummary(
       ref.id,
       ref.snippet,
@@ -281,20 +274,18 @@ export const readGmailMailThread = async (
   accessToken: string,
   threadId: string,
 ): Promise<GmailMailConversation> => {
-  const budget = new GmailReadBudget()
   const response = await requestJson(
     fetchImpl,
     'threads.get',
     `${GMAIL_API_BASE}/threads/${encodeURIComponent(threadId)}?format=full`,
-    { headers: { authorization: `Bearer ${accessToken}` }, maxResponseBytes: GMAIL_MAX_READ_RESPONSE_BYTES },
+    { headers: { authorization: `Bearer ${accessToken}` } },
   )
-  budget.addHttp(response.responseBytes ?? 0)
   const { body } = response
   const rawMessages = (body as { messages?: unknown[] }).messages ?? []
   const earlierMessagesMayExist = rawMessages.length > MAX_MESSAGES
   const normalized = rawMessages.slice(-MAX_MESSAGES)
     .flatMap((message) => {
-      const normalized = toMessage(message, threadId, budget)
+      const normalized = toMessage(message, threadId)
       return normalized ? [normalized] : []
     })
     .sort((left, right) => (left.receivedAt ?? '').localeCompare(right.receivedAt ?? ''))

@@ -22,10 +22,6 @@ import {
   DEFAULT_CACHE_READ_WEIGHT,
   meterSpend,
   shouldWindDown,
-  stopAfterInference,
-  stopAfterToolBatch,
-  stopBeforeInference,
-  stopBeforeIteration,
   type BudgetExhaustionReason,
   type SpendTotals,
 } from './loop-budget.js'
@@ -219,9 +215,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // answered first: that batch's calls are already in the transcript.
     if (!reenteredToolCalls && await pauseRequested()) return paused()
 
-    // Wind-down first, stop second: on the iteration where the 80% band is
-    // entered the harder 90% boundary has not tripped yet, so the model gets
-    // the remaining slice to finish and hand over on its own terms.
+    // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {
       effectiveTokensUsed: spend.effectiveTokensUsed,
       elapsedMs: elapsed(),
@@ -236,9 +230,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       ))
       input.onWindDown?.()
     }
-
-    const preIterationStop = stopBeforeIteration(budget, { elapsedMs: elapsed(), iterations })
-    if (preIterationStop) return stop(preIterationStop)
 
     if (input.checkBudgetBlocked && (await input.checkBudgetBlocked())) {
       return stop('org_budget_blocked')
@@ -267,15 +258,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       // may have usage in the shared sink, so re-check every budget dimension
       // before allowing the main model call.
       spend = meterSpend(allInvocations, cacheReadWeight)
-      const postCompactionSpendStop = stopAfterInference(budget, spend)
-      if (postCompactionSpendStop) return stop(postCompactionSpendStop)
-      const postCompactionTimeStop = stopBeforeIteration(budget, {
-        elapsedMs: elapsed(),
-        // This is an elapsed-time probe only: this iteration has already
-        // claimed its countable slot.
-        iterations: 0,
-      })
-      if (postCompactionTimeStop) return stop(postCompactionTimeStop)
 
       const finalizationPending = outputFinalization.pending
       const activeToolSchemaTokens = finalizationPending && outputFinalization.noTools ? 0 : toolSchemaTokens
@@ -303,13 +285,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         // Re-admit the utility spend and rebuilt note before the main call.
         spend = meterSpend(allInvocations, cacheReadWeight)
         await checkpoint()
-        const forcedCompactionSpendStop = stopAfterInference(budget, spend)
-        if (forcedCompactionSpendStop) return stop(forcedCompactionSpendStop)
-        const forcedCompactionTimeStop = stopBeforeIteration(budget, {
-          elapsedMs: elapsed(),
-          iterations: 0,
-        })
-        if (forcedCompactionTimeStop) return stop(forcedCompactionTimeStop)
         currentAdmission = admission()
       }
       if (currentAdmission.requestedOutputTokens !== undefined
@@ -323,13 +298,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
       // Measured after compaction, so the gate judges the context that will
       // actually be sent rather than the one that was about to be folded away.
-      const preInferenceStop = stopBeforeInference(budget, {
-        effectiveTokensUsed: spend.effectiveTokensUsed,
-        projectedCallTokens: currentAdmission.projectedInputTokens,
-        projectedOutputTokens: currentAdmission.requestedOutputTokens,
-      })
-      if (preInferenceStop) return stop(preInferenceStop)
-
       if (await input.checkWorkSettled?.()) return finish(null)
       const captured = pendingToolResults
         ? { toolResults: pendingToolResults }
@@ -365,8 +333,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       if (await cancellationRequested()) return finish(null, lastAssistantText, true)
       if (await pauseRequested()) return paused()
       if (await input.checkWorkSettled?.()) return finish(null)
-      const spendStop = stopAfterInference(budget, spend)
-      if (spendStop) return stop(spendStop)
 
       const completion = await drainGate.expiry(resolveLoopCompletion({
         allInvocations, budget, cacheReadWeight, cancelled: cancellationRequested,
@@ -464,16 +430,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       }, 'loop_instruction'))
     }
 
-    const batchStop = stopAfterToolBatch(budget, { elapsedMs: elapsed(), toolCallsUsed })
-    if (batchStop === 'tool_calls') return stop(batchStop)
-
-    // Cooperative cancel between tool-call batches: the just-completed tools have
-    // been recorded and their results incorporated, so stopping here is clean.
-    if (await cancellationRequested()) {
-      return finish(null, lastAssistantText, true)
-    }
-
-    if (batchStop) return stop(batchStop)
 
     // After the same stop and cancel checks as any batch: a prepared call that
     // is confirmed to have done its job leaves nothing for the model.

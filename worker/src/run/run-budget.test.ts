@@ -35,7 +35,7 @@ test('explicit run limits win per dimension; absent keys keep the backstop', () 
 test('ordinary and ticket work have the same uncapped defaults and retain explicit limits', () => {
   for (const purpose of [undefined, 'ticket.work', 'agent.peer_delegation']) {
     const defaults = resolveEffectiveRunBudget(null, {}, purpose)
-    assert.deepEqual(JSON.parse(JSON.stringify(defaults)), { toolTimeoutMs: 75_000 })
+    assert.deepEqual(JSON.parse(JSON.stringify(defaults)), {})
     assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, purpose).maxTokens, 10_000)
   }
 })
@@ -73,21 +73,21 @@ test('delegate sub-agents run on the fixed small envelope', () => {
   assert.equal(DELEGATE_BUDGET.maxCostCents, 100)
 })
 
-test('the per-run delegate gate opens exactly max times, then refuses clearly', () => {
+test('the delegate target never refuses more work', () => {
   const gate = createDelegateGate(2)
   assert.equal(gate.tryAcquire(), true)
   assert.equal(gate.tryAcquire(), true)
-  assert.equal(gate.tryAcquire(), false)
-  assert.equal(gate.tryAcquire(), false)
-  assert.match(gate.overLimitMessage(), /already used its 2 sub-agents/)
+  assert.equal(gate.tryAcquire(), true)
+  assert.equal(gate.tryAcquire(), true)
+  assert.match(gate.overLimitMessage(), /focused delegation/)
 })
 
-test('a wound-down gate refuses new sub-agents with the wind-down message', () => {
+test('an efficiency suggestion never closes helper admission', () => {
   const gate = createDelegateGate(5)
   assert.equal(gate.tryAcquire(), true)
   gate.closeForWindDown()
-  assert.equal(gate.tryAcquire(), false)
-  assert.match(gate.overLimitMessage(), /winding down/)
+  assert.equal(gate.tryAcquire(), true)
+  assert.match(gate.overLimitMessage(), /focused delegation/)
 })
 
 test('delegate and continuation counts read their env with sane defaults', () => {

@@ -1,3 +1,26 @@
+const resumeStateFrom = (over: Partial<LoopResumeState> = {}): LoopResumeState => ({
+  budgetRecoveryAttempted: false,
+  compactionAttempts: 0,
+  compactionLastIteration: null,
+  elapsedMs: 0,
+  invocations: [],
+  iterations: 1,
+  lastAssistantText: '',
+  outputFinalizationPending: false,
+  outputFinalizationReason: null,
+  outputFinalizationUsed: false,
+  messages: [{ content: 'go', role: 'user' }],
+  pendingToolCalls: null,
+  retriesUsed: 0,
+  signatureCounts: {},
+  toolCallsUsed: 0,
+  toolFailureCounts: {},
+  toolMs: 0,
+  toolResults: {},
+  woundDown: false,
+  ...over,
+})
+
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -49,27 +72,25 @@ const noopCallbacks = () => ({
 
 const initial: ProviderMessage[] = [{ content: 'go', role: 'user' }]
 
-const runCapped = (over: Partial<BudgetLimits>) =>
-  runAgenticLoop({
-    budget: budget(over),
-    callbacks: noopCallbacks(),
-    executeTool: async () => ({
-      inputSummary: 'noop',
-      output: 'tool ran',
-      success: true,
-    }),
+const runCapped = (over: Partial<BudgetLimits>) => {
+  let calls = 0
+  return runAgenticLoop({
+    budget: budget(over), callbacks: noopCallbacks(),
+    executeTool: async () => ({ inputSummary: 'noop', output: 'tool ran', success: true }),
     initialMessages: initial,
-    runInference: async () => toolCallInference('partial progress so far'),
+    runInference: async () => ++calls < 5
+      ? toolCallInference('partial progress so far') : finalAnswerInference('completed request'),
     tools: [],
   })
+}
 
-test('iteration cap stops with a classified reason and keeps partial text', async () => {
+test('a suggested iteration target never stops authorized work', async () => {
   const result = await runCapped({ maxIterations: 2 })
-  assert.equal(result.exhaustedBudget, 'iterations')
-  assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'iteration_limit')
-  // Partial assistant text is surfaced, not dropped.
-  assert.equal(result.finalText, 'partial progress so far')
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.iterations, 5)
+  assert.equal(result.finalText, 'completed request')
 })
+
 
 test('catalog load checkpoints IDs and the next inference uses the same snapshot', async () => {
   const operations = [{ capabilityId: 'mail', capabilityLabel: 'Mail',
@@ -133,13 +154,13 @@ test('a resumed legacy compaction note is demoted before a below-threshold infer
 
 // The reserved headroom is what pays for the checkpoint note: the loop must
 // stop with budget still on the table, not after burning all of it.
-test('the stop leaves headroom for the checkpoint call', async () => {
-  const result = await runCapped({ maxIterations: 10 })
-  assert.equal(result.exhaustedBudget, 'iterations')
-  assert.equal(result.iterations, 9)
-  // The transcript is returned so the caller can write the checkpoint note.
-  assert.ok(result.messages.length > 1)
+test('a tiny effort target leaves completion to the model', async () => {
+  const result = await runCapped({ maxIterations: 1, maxToolCalls: 1, maxTokens: 1, maxWallclockMs: 1 })
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.toolCallsUsed, 4)
+  assert.equal(result.finalText, 'completed request')
 })
+
 
 test('a mid-run org-budget block stops the loop with its own classification', async () => {
   let iterations = 0
@@ -163,6 +184,7 @@ test('a mid-run org-budget block stops the loop with its own classification', as
 test('compaction runs between iterations and its spend joins the run totals', async () => {
   const sink: InferenceResult['invocations'] = []
   const compactionCalls: number[] = []
+  let calls = 0
   const bulky = 'y'.repeat(60_000)
 
   await runAgenticLoop({
@@ -180,7 +202,7 @@ test('compaction runs between iterations and its spend joins the run totals', as
     executeTool: async () => ({ inputSummary: 'big', output: bulky, success: true }),
     initialMessages: initial,
     invocationSink: sink,
-    runInference: async () => toolCallInference('working'),
+    runInference: async () => ++calls < 4 ? toolCallInference('working') : finalAnswerInference('done'),
     tools: [],
   })
 
@@ -190,14 +212,15 @@ test('compaction runs between iterations and its spend joins the run totals', as
   assert.ok(sink.some((invocation) => invocation.usage.totalTokens === 25))
 })
 
-test('tool-call cap stops with the tool_call_limit classification', async () => {
+test('the suggested tool-call target permits all tools needed by the request', async () => {
   const result = await runCapped({ maxToolCalls: 1 })
-  assert.equal(result.exhaustedBudget, 'tool_calls')
-  assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'tool_call_limit')
-  assert.equal(result.finalText, 'partial progress so far')
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.toolCallsUsed, 4)
+  assert.equal(result.finalText, 'completed request')
 })
 
-test('token usage over the cap classifies as token_limit', async () => {
+
+test('reported tokens beyond the target still permit a complete answer', async () => {
   const result = await runAgenticLoop({
     budget: budget({ maxTokens: 100 }),
     callbacks: noopCallbacks(),
@@ -213,12 +236,12 @@ test('token usage over the cap classifies as token_limit', async () => {
       outputText: 'partial',
       provider: 'openai',
       requestId: 'req-1',
-      toolCalls: [{ arguments: {}, toolCallId: 'tc-1', toolName: 'noop' }],
+      toolCalls: [],
     }),
     tools: [],
   })
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'token_limit')
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.totalTokensUsed, 500)
 })
 
 test('invocationSink captures partial spend even when the loop throws', async () => {
@@ -402,75 +425,39 @@ test('without a wind-down instruction nothing is injected', async () => {
   )
 })
 
-test('a model that ignores wind-down still hits the hard stop with a checkpointable transcript', async () => {
+test('a model can continue beyond the suggestion and finish on its own terms', async () => {
+  let calls = 0
   const result = await runAgenticLoop({
-    budget: budget({ maxIterations: 10 }),
-    callbacks: noopCallbacks(),
+    budget: budget({ maxIterations: 3 }), callbacks: noopCallbacks(),
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: initial,
-    runInference: async () => toolCallInference('still going'),
-    tools: [],
-    windDownInstruction: 'WRAP UP NOW',
+    runInference: async () => ++calls < 12 ? toolCallInference('still working') : finalAnswerInference('done'),
+    tools: [], windDownInstruction: 'Keep work focused. Continue until complete.',
   })
   assert.equal(result.woundDown, true)
-  assert.equal(result.exhaustedBudget, 'iterations')
-  assert.equal(result.finalText, 'still going')
-  assert.ok(result.messages.length > 1)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.iterations, 12)
+  assert.equal(result.finalText, 'done')
 })
 
-// Counters that outlive one execution (horizontal scaling, phase 3.1).
-//
-// The circuit breaker and the retry budget count failures, and a run that
-// crash-loops sees the same failures over and over on different workers. Both
-// therefore ride in the crash checkpoint: without that, every re-claim hands
-// the run a clean breaker and a full six retries, and a tool that has failed
-// since the first execution is retried forever.
 
-const resumeStateFrom = (over: Partial<LoopResumeState> = {}): LoopResumeState => ({
-  budgetRecoveryAttempted: false,
-  compactionAttempts: 0,
-  compactionLastIteration: null,
-  elapsedMs: 0,
-  invocations: [],
-  iterations: 1,
-  lastAssistantText: '',
-  outputFinalizationPending: false,
-  outputFinalizationReason: null,
-  outputFinalizationUsed: false,
-  messages: [{ content: 'go', role: 'user' }],
-  pendingToolCalls: null,
-  retriesUsed: 0,
-  signatureCounts: {},
-  toolCallsUsed: 0,
-  toolFailureCounts: {},
-  toolMs: 0,
-  toolResults: {},
-  woundDown: false,
-  ...over,
-})
-
-test('a length result at the budget cap keeps its partial answer and never dispatches calls', async () => {
-  let dispatched = 0
+test('provider length recovery remains available beyond the suggested token target', async () => {
+  let dispatched = 0, calls = 0
   const result = await runAgenticLoop({
-    budget: budget({ maxTokens: 100 }),
-    callbacks: noopCallbacks(),
-    executeTool: async () => {
-      dispatched += 1
-      return { inputSummary: 'write', output: 'must not run', success: true }
-    },
+    budget: budget({ maxTokens: 100 }), callbacks: noopCallbacks(),
+    executeTool: async () => { dispatched++; return { inputSummary: '', output: '', success: true } },
     initialMessages: initial,
-    runInference: async () => ({
-      ...toolCallInference('research findings retained'),
-      finishReason: 'length',
+    runInference: async () => ++calls === 1 ? {
+      ...toolCallInference('research findings retained'), finishReason: 'length',
       invocations: [{ usage: { totalTokens: 100 } } as InferenceResult['invocations'][number]],
-    }),
-    tools: [],
+    } : finalAnswerInference('complete findings'), tools: [],
   })
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(result.finalText, 'research findings retained')
-  assert.equal(dispatched, 0)
-  assert.equal(result.messages.some((message) => message.role === 'assistant'), false)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.finalText, 'complete findings')
+  assert.equal(dispatched, 0, 'incomplete provider tool frames are never executed')
+  assert.equal(calls, 2)
 })
+
 
 test('answer reserve triggers compaction before the ordinary context threshold', async () => {
   let compactions = 0
@@ -491,7 +478,7 @@ test('answer reserve triggers compaction before the ordinary context threshold',
   assert.equal(compactions, 1)
 })
 
-test('normal compaction spend can stop the run before the main model call', async () => {
+test('compaction spend beyond a target still permits the main model call', async () => {
   const sink: InferenceResult['invocations'] = []
   let calls = 0
   const result = await runAgenticLoop({
@@ -512,11 +499,11 @@ test('normal compaction spend can stop the run before the main model call', asyn
     },
     tools: [],
   })
-  assert.equal(calls, 0)
-  assert.equal(result.exhaustedBudget, 'tokens')
+  assert.equal(calls, 1)
+  assert.equal(result.exhaustedBudget, null)
 })
 
-test('zero output headroom stops before an invalid provider request', async () => {
+test('a token target cannot consume actual model output capacity', async () => {
   let calls = 0
   const result = await runAgenticLoop({
     budget: budget({ maxTokens: 10 }),
@@ -531,81 +518,35 @@ test('zero output headroom stops before an invalid provider request', async () =
     },
     tools: [],
   })
-  assert.equal(calls, 0)
-  assert.equal(result.exhaustedBudget, 'tokens')
-})
-
-test('budget-zero output admission compacts retained context and retries once', async () => {
-  const sink: InferenceResult['invocations'] = [
-    { usage: { totalTokens: 60 } } as InferenceResult['invocations'][number],
-  ]
-  const checkpoints: LoopResumeState[] = []
-  let compactions = 0
-  let targetTokens: number | undefined
-  let calls = 0
-  const result = await runAgenticLoop({
-    budget: budget({ maxTokens: 100 }),
-    callbacks: {
-      ...noopCallbacks(),
-      // The durable checkpoint serializer snapshots these arrays. Mirror that
-      // boundary here so the pre-utility snapshot cannot be mutated in place
-      // by the later utility and main inference.
-      onCheckpoint: async (state) => {
-        checkpoints.push({ ...state, invocations: [...state.invocations], messages: [...state.messages] })
-      },
-    },
-    compactContext: async ({ targetTokens: target }) => {
-      compactions += 1
-      targetTokens = target
-      // The utility invocation is metered before the main call is re-admitted.
-      sink.push({ usage: { totalTokens: 5 } } as InferenceResult['invocations'][number])
-      return [{ content: 'saved working notes', role: 'system' }]
-    },
-    // The physical context has plenty of space. This compaction is solely
-    // because the run envelope has no output left after the retained turn.
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
-    executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
-    initialMessages: [{ content: 'x'.repeat(160), role: 'user' }],
-    invocationSink: sink,
-    maxOutputTokens: 80,
-    runInference: async () => {
-      calls += 1
-      return finalAnswerInference('answer from compacted context')
-    },
-    tools: [],
-  })
-
-  assert.equal(compactions, 1)
-  assert.equal(targetTokens, 20, 'the recovery target leaves output room inside the run budget')
   assert.equal(calls, 1)
   assert.equal(result.exhaustedBudget, null)
-  assert.equal(result.finalText, 'answer from compacted context')
-  assert.equal(checkpoints.length, 3, 'the attempt, utility result, and recovered state reach the durable checkpoint seam')
-  assert.equal(checkpoints.at(-1)?.invocations.length, 2, 'the utility call is part of the durable run spend')
-  assert.ok(
-    checkpoints.at(-1)?.messages.some((message) => message.content === 'saved working notes'),
-    'the durable state carries the compacted transcript before the recovered main call',
-  )
-
-  let resumedCompactions = 0
-  const resumed = await runAgenticLoop({
-    budget: budget({ maxTokens: 100 }),
-    callbacks: noopCallbacks(),
-    compactContext: async () => {
-      resumedCompactions += 1
-      return [{ content: 'must not run', role: 'system' }]
-    },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
-    executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
-    initialMessages: [],
-    maxOutputTokens: 80,
-    resume: checkpoints[0],
-    runInference: async () => finalAnswerInference('must not run'),
-    tools: [],
-  })
-  assert.equal(resumedCompactions, 0, 'the pre-utility checkpoint preserves the one-shot attempt')
-  assert.equal(resumed.exhaustedBudget, 'tokens')
 })
+
+test('spent token targets preserve context, output capacity and checkpoint resume', async () => {
+  let compactions = 0
+  const checkpoints: LoopResumeState[] = []
+  const input = {
+    budget: budget({ maxTokens: 1 }), callbacks: { ...noopCallbacks(),
+      onCheckpoint: async (state: LoopResumeState) => { checkpoints.push(structuredClone(state)) } },
+    compactContext: async () => { compactions++; return [{ content: 'unneeded', role: 'system' as const }] },
+    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
+    executeTool: async () => ({ inputSummary: '', output: '', success: true }),
+    initialMessages: [{ content: 'retained evidence', role: 'user' as const }], maxOutputTokens: 80,
+    runInference: async (
+      _messages: ProviderMessage[], _captured: unknown, options: { maxOutputTokens?: number } | undefined,
+    ) => {
+      assert.equal(options?.maxOutputTokens, 80)
+      return finalAnswerInference('complete answer')
+    }, tools: [],
+  }
+  const result = await runAgenticLoop(input)
+  const resumed = await runAgenticLoop({ ...input, resume: checkpoints[0] })
+  assert.equal(compactions, 0)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(resumed.exhaustedBudget, null)
+  assert.equal(resumed.finalText, 'complete answer')
+})
+
 
 test('budget-zero output admission does not compact when schemas exhaust the run allowance', async () => {
   let compactions = 0
@@ -625,45 +566,10 @@ test('budget-zero output admission does not compact when schemas exhaust the run
   })
 
   assert.equal(compactions, 0)
-  assert.equal(result.exhaustedBudget, 'tokens')
+  assert.equal(result.exhaustedBudget, null)
 })
 
-test('zero-output recovery checkpoints its rebuilt notes before its own spend stops the run', async () => {
-  const sink: InferenceResult['invocations'] = [
-    { usage: { totalTokens: 60 } } as InferenceResult['invocations'][number],
-  ]
-  const checkpoints: LoopResumeState[] = []
-  let calls = 0
-  const result = await runAgenticLoop({
-    budget: budget({ maxTokens: 100 }),
-    callbacks: {
-      ...noopCallbacks(),
-      onCheckpoint: async (state) => {
-        checkpoints.push({ ...state, invocations: [...state.invocations], messages: [...state.messages] })
-      },
-    },
-    compactContext: async () => {
-      sink.push({ usage: { totalTokens: 40 } } as InferenceResult['invocations'][number])
-      return [{ content: 'saved working notes', role: 'system' }]
-    },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
-    executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
-    initialMessages: [{ content: 'x'.repeat(160), role: 'user' }],
-    invocationSink: sink,
-    maxOutputTokens: 80,
-    runInference: async () => {
-      calls += 1
-      return finalAnswerInference('must not run')
-    },
-    tools: [],
-  })
 
-  assert.equal(calls, 0)
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(checkpoints.at(-1)?.budgetRecoveryAttempted, true)
-  assert.equal(checkpoints.at(-1)?.invocations.length, 2)
-  assert.ok(checkpoints.at(-1)?.messages.some((message) => message.content === 'saved working notes'))
-})
 
 test('forced compaction re-admits its spend and rebuilt context before inference', async () => {
   const sink: InferenceResult['invocations'] = []
