@@ -35,7 +35,7 @@ import { scheduleTabCapture } from './tab-capture.js'
 
 import { refsFor } from './observed-references.js'
 import { keepBrowserImage } from '../browser-images.js'
-import type { ToolImageRef } from '../tool-images.js'
+import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
 
 /** Common protocol, Nessie's existing owned-tab/CDP transport and product fences. */
 export const runBrowserControl = async (
@@ -48,7 +48,6 @@ export const runBrowserControl = async (
     return { output: 'browser_control needs {request:{version:1,method,tabId?,params:{...}},session?}.', success: false }
   }
   const kind = requestedSessionKind(args)
-  let imageRef: ToolImageRef | undefined
   const drive = async (command: BrowserControlRequest): Promise<unknown> => {
     // Validate the closed grammar before creating or touching any tab.
     const preliminaryAction = commonBrowserAction(command)
@@ -112,8 +111,7 @@ export const runBrowserControl = async (
           if (refusal) throw new BrowserControlError('SECURE_ENTRY_DOCUMENT', refusal.output)
           const shot = await page.call('Page.captureScreenshot', { format: 'png' })
           if (typeof shot.data !== 'string') throw new BrowserControlError('INVALID_RESULT', 'No screenshot was returned.')
-          imageRef = await keepBrowserImage(deps.prisma, context.actorContext, { mimeType: 'image/png', data: shot.data })
-          return { type: 'image', ...imageRef }
+          return { type: 'image', mimeType: 'image/png', data: shot.data }
         }
         if (command.method === 'tab.snapshot') {
           const observation = await observeBrowser(page, { scrub })
@@ -159,7 +157,13 @@ export const runBrowserControl = async (
   })
   const response = await proxy.call(request)
   if (!response.ok && response.error.mayHaveCompleted) throw new CloudBrowserUnknownOutcomeError()
-  return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok,
-    ...(imageRef ? { imageRefs: [imageRef] } : {}),
+  if (response.ok && request.method === 'tab.screenshot') {
+    // The backend speaks the canonical image wire contract; presentation stores
+    // bytes once and gives the model an attachment, just like executor images.
+    const image = await keepBrowserImage(deps.prisma, context.actorContext, response.value as BrowserImage)
+    return { success: true, imageRefs: [image], output: untrustedBrowserData(JSON.stringify({
+      version: 1, ok: true, value: { type: 'image', ...image },
+    })) }
   }
+  return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok }
 }
