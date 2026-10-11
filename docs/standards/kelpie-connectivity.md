@@ -112,7 +112,9 @@ hidden system-team foreign key is never the selected team's authority.
 
 This is a personal-browser product boundary. It does not widen the existing team
 cloud browser or executor permissions. Sharing and scheduled grants are separate
-work; automatic connection grants neither. Raw browser input, extraction output,
+work. Cloud-browser grants govern the cloud verbs; Kelpie defaults to available on
+a live request and respects explicit per-Kelpie-tool denial at every admission.
+Automatic connection grants neither sharing nor scheduled work. Raw browser input, extraction output,
 errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
 domain and included in the existing at-rest rotation inventory.
 Tool input summaries withhold typed page values structurally and retain only their
