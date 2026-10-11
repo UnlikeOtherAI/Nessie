@@ -364,6 +364,10 @@ func (cdp *browserCDP) accessibilityTree() ([]browserAXNode, error) {
 			continue
 		}
 		projected := metadata[node.NodeID]
+		if projected.name != nil {
+			text := boundedBrowserText(*projected.name, maxBrowserAXNodeTextBytes)
+			projected.name = &text
+		}
 		nodes = append(nodes, browserAXNode{NodeID: node.BackendDOMNodeID, Role: role, Name: name, Value: value,
 			SnapshotExcluded: projected.excluded, SnapshotName: projected.name})
 		if len(nodes) == maxBrowserAXNodes {

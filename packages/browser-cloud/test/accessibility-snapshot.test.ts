@@ -41,3 +41,18 @@ test('missing DOM ids and AX bounds cannot sever editable ancestry; unsafe deriv
   assert.equal(metadata.get('contents')?.snapshotName, '')
   assert.equal(metadata.get('editor')?.snapshotName, undefined)
 })
+
+test('derived labels retain public wrapper text while omitting nested editor contents', () => {
+  const metadata = accessibilitySnapshotMetadata([
+    { nodeId: 'wrapper', backendDOMNodeId: 40, role: { value: 'generic' } },
+    { nodeId: 'label', parentId: 'wrapper', role: { value: 'StaticText' }, name: { value: 'Public partial' } },
+    { nodeId: 'editor', parentId: 'wrapper', backendDOMNodeId: 41, role: { value: 'generic' },
+      properties: [{ name: 'editable', value: { value: 'richtext' } }] },
+    { nodeId: 'private', parentId: 'editor', role: { value: 'StaticText' }, name: { value: 'private' } },
+    { nodeId: 'button', role: { value: 'button' }, name: { value: 'Public partial private', sources: [
+      { type: 'relatedElement', value: { value: 'Public partial private' }, attributeValue: { relatedNodes: [{ backendDOMNodeId: 40 }] } },
+    ] } },
+  ])
+  assert.equal(metadata.get('button')?.snapshotName, 'Public partial')
+  assert.equal(metadata.get('private')?.snapshotExcluded, true)
+})

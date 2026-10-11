@@ -79,3 +79,24 @@ func TestSnapshotAncestryAndNameSources(t *testing.T) {
 		t.Fatal("explicit label was suppressed")
 	}
 }
+
+func TestSnapshotDerivedLabelOmitsNestedEditor(t *testing.T) {
+	var nodes []snapshotAXNode
+	err := json.Unmarshal([]byte(`[
+ {"nodeId":"wrapper","backendDOMNodeId":40},
+ {"nodeId":"label","parentId":"wrapper","role":{"value":"StaticText"},"name":{"value":"Public partial"}},
+ {"nodeId":"editor","parentId":"wrapper","role":{"value":"textbox"}},
+ {"nodeId":"private","parentId":"editor","role":{"value":"StaticText"},"name":{"value":"private"}},
+ {"nodeId":"button","name":{"value":"Public partial private","sources":[{"type":"relatedElement","value":{"value":"Public partial private"},"attributeValue":{"relatedNodes":[{"backendDOMNodeId":40}]}}]}}
+ ]`), &nodes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	metadata := accessibilitySnapshotMetadata(nodes)
+	if metadata["button"].name == nil || *metadata["button"].name != "Public partial" {
+		t.Fatal("derived public label was not projected")
+	}
+	if !metadata["private"].excluded {
+		t.Fatal("editor text was not excluded")
+	}
+}
