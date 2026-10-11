@@ -1,20 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { Paperclip } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { CommsEndpointProvider } from '@nessie/schemas'
 
 import { composerAttachmentIdsMatch, storableComposerAttachments } from '../channels/composer-draft'
 import { useComposerAttachments, type ComposerAttachments } from '../channels/useComposerAttachments'
 import type { ReplyDraft } from './reply-draft-state'
-
-/**
- * Which channels send a person's files: email as MIME attachments, a
- * Facebook Page by Meta's attachment upload. Instagram and SMS take a file
- * only by a public link, which Nessie does not mint, so they offer no
- * paperclip at all (docs/standards/clients-meta-channels.md → "Sending").
- */
-export const providerSendsFiles = (provider: CommsEndpointProvider | undefined): boolean =>
-  provider === 'email' || provider === 'facebook'
 
 /**
  * The reply's staged files: the chat composer's own upload path
