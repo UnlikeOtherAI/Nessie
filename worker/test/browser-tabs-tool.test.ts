@@ -45,6 +45,7 @@ const fakePrisma = (row: {
   tabHandles: Record<string, string>
   originGate?: unknown
   sealedValues?: Uint8Array[]
+  enteredCount?: number
 }) => {
   const queries: string[] = []
   const updates: unknown[] = []
@@ -90,7 +91,7 @@ const fakePrisma = (row: {
   const tx = {
     cloudBrowserSession,
     // Nothing was entered through a secure entry, so every verb's scrub reads no value.
-    browserSecretFill: { count: async () => 0,
+    browserSecretFill: { count: async () => row.enteredCount ?? 0,
       findMany: async () => (row.sealedValues ?? []).map((sealedValue) => ({ sealedValue })) },
     $executeRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
@@ -321,4 +322,23 @@ test('product extensions resolve common refs only on the owned selected tab and 
   assert.equal(await resolve({ ref }), 7, 'omitted tab uses the current owned selected tab')
   invalidateCommonBrowserReferences(browser.cdp)
   await assert.rejects(resolve({ ref }), /fresh snapshot/u)
+})
+
+
+test('common screenshot refuses a filled document before capture or persistence', async () => {
+  __testing.pool.clear()
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-a',
+    tabHandles: { 'tab-a': 'tab_aaaaaaaa' }, enteredCount: 1 })
+  const captures: string[] = []
+  const browser = fakeCdp(['tab-a'], { call: async (method) => {
+    captures.push(method)
+    return {}
+  } })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const result = await cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+    request: { version: 1, method: 'tab.screenshot', tabId: 'tab_aaaaaaaa', params: {} },
+  }, commonContext(prisma) as never)
+  assert.equal(result?.success, false)
+  assert.equal(responseOf(result!.output).error?.code, 'SECURE_ENTRY_DOCUMENT')
+  assert.ok(!captures.includes('Page.captureScreenshot'))
 })
