@@ -4,6 +4,7 @@ import type { KelpieAccountDevice } from '@nessie/schemas'
 import { useKelpieControl, useKelpieDevices, useKelpieJobs } from '../../../facades/kelpie/hooks'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { KelpieHome } from './KelpieHome'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 export const KelpiePanel = () => {
   const { t } = useTranslation('kelpie')
@@ -13,7 +14,8 @@ export const KelpiePanel = () => {
   const [disconnect, setDisconnect] = useState<KelpieAccountDevice | null>(null)
   return <>
     <KelpieHome devices={devices.data ?? []} jobs={jobs.data ?? []} loading={devices.isPending}
-      jobsLoading={jobs.isPending} failed={devices.isError || jobs.isError} actionFailed={control.isError}
+      jobsLoading={jobs.isPending} failed={devices.isError || jobs.isError}
+      actionError={control.error ? formErrorMessage(control.error, t('actionFailed')) : undefined}
       pending={control.isPending} onDisconnect={setDisconnect}
       onAllow={device => control.mutate({ kind: 'allow', id: device.id })}
       onStop={id => control.mutate({ kind: 'stop', id })} />

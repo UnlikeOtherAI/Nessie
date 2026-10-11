@@ -5,10 +5,10 @@ import { KelpieDeviceList } from './KelpieDeviceList'
 import { KelpieActivity } from './KelpieActivity'
 
 /** The account home, also rendered by the headless journey over controlled data. */
-export const KelpieHome = ({ devices, jobs, loading, jobsLoading, failed, actionFailed, pending,
+export const KelpieHome = ({ devices, jobs, loading, jobsLoading, failed, actionError, pending,
   onDisconnect, onAllow, onStop }: {
   devices: KelpieAccountDevice[]; jobs: KelpieJobSummary[]; loading?: boolean; jobsLoading?: boolean
-  failed?: boolean; actionFailed?: boolean; pending?: boolean
+  failed?: boolean; actionError?: string; pending?: boolean
   onDisconnect: (device: KelpieAccountDevice) => void; onStop: (id: string) => void
   onAllow?: (device: KelpieAccountDevice) => void
 }) => {
@@ -17,7 +17,7 @@ export const KelpieHome = ({ devices, jobs, loading, jobsLoading, failed, action
     <div><h2 className="text-base font-semibold">{t('browsers')}</h2>
       <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('intro')}</p></div>
     {failed ? <FormError>{t('loadFailed')}</FormError> : null}
-    {actionFailed ? <FormError>{t('actionFailed')}</FormError> : null}
+    {actionError ? <FormError>{actionError}</FormError> : null}
     <KelpieDeviceList devices={devices} loading={loading} onDisconnect={onDisconnect}
       onAllow={onAllow} pending={pending} />
     <div><h3 className="mb-2 text-sm font-semibold">{t('activity')}</h3>

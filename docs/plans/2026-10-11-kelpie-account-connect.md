@@ -173,8 +173,9 @@ fix and platform checks are still in progress. Kelpie's
 evidence rather than treating a build as live browser proof.
 
 The identical production resource is configured in UOA's deployment variable
-and Nessie's host-only environment for their next gated deployments. The native
-app consent policy is still unchanged. Signed native release installation, real
+and Nessie's host-only environment. UOA deployment `9a889f4` passed and Kelpie's
+native consent policy is now revision 2 with `kelpie.connect`; Nessie's deployment
+still requires its green PR gate. Signed native release installation, real
 account-to-device commands and local-model extraction remain unverified.
 The Mac reports a paired iPhone 16 Pro Max and iPad Air; the separate-network
 travel scenario has not been performed. This is implementation and test

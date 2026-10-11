@@ -18,7 +18,7 @@ export const KELPIE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: KELPIE_BROWSERS_TOOL_ID,
     category: 'browser', label: 'Kelpie browsers',
-    summary: 'Find the requesting person’s signed-in Kelpie browsers and their current readiness.',
+    summary: 'Find this person’s signed-in Kelpie browsers and their readiness.',
     description: 'List this person’s Kelpie browsers on phones, tablets and computers, with current availability '
       + 'and supported operations. They connect automatically through the same UOA account, without an executor '
       + 'or pairing. Honor selectedDeviceId when present. Otherwise interpret which device the person requested; '
@@ -31,7 +31,7 @@ export const KELPIE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: KELPIE_BROWSER_TOOL_ID,
     category: 'browser', label: 'Use Kelpie',
-    summary: 'Open, observe and operate an exact Kelpie working tab on the requester’s device.',
+    summary: 'Open, observe and operate a Kelpie tab on this person’s device.',
     description: 'Drive the requesting person’s Kelpie browser visibly. Choose a ready device automatically only '
       + 'when they did not name one; reuse the selected device and tab throughout the task. Observe before acting '
       + 'and use the returned tab ID and document generation. A person changing tabs pauses work rather than '
@@ -52,7 +52,7 @@ export const KELPIE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: KELPIE_COLLECT_TOOL_ID,
     category: 'browser', label: 'Collect with local AI',
-    summary: 'Ask the selected device’s ready local model to extract source-linked facts asynchronously.',
+    summary: 'Ask a device’s local model to extract source-linked facts asynchronously.',
     description: 'Give a ready on-device text model a bounded extraction question about the exact working page. '
       + 'The device reads the page locally and returns compact findings, supporting excerpts and missing '
       + 'information. Raw page contents are not sent to the main model. This is page extraction, not an '

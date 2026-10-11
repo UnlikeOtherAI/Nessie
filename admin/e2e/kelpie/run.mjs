@@ -47,11 +47,16 @@ try {
     assert.equal(sent.kelpieDeviceId, 'aaaaaaaa-0000-4000-8000-000000000001')
     await composer.screenshot({ path: resolve(screenshots, `composer-${width}.png`) })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
-    for (const state of ['empty', 'loading', 'error']) {
+    for (const state of ['empty', 'loading', 'error', 'action-error']) {
       await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
       await page.locator('[data-ready="true"]').waitFor()
       if (state === 'empty') await page.getByText('Open Kelpie and sign in', { exact: false }).waitFor()
       if (state === 'error') await page.getByText('Could not load your browsers. Try again.').waitFor()
+      if (state === 'action-error') {
+        await page.getByText('Could not stop this browser job. Try again.', { exact: true }).waitFor()
+        await page.getByTestId('fixture-picker').click()
+        await page.getByRole('dialog').getByText('Could not stop this browser job. Try again.').waitFor()
+      }
       await page.screenshot({ path: resolve(screenshots, `${state}-${width}.png`), fullPage: true })
     }
     assert.deepEqual(errors, [])

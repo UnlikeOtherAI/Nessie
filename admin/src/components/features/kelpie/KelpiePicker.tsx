@@ -8,10 +8,10 @@ import { KelpieDeviceList } from './KelpieDeviceList'
 import { KelpieActivity } from './KelpieActivity'
 
 export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelect, onClear, onStop,
-  loading = false, failed = false, pending = false }: {
+  loading = false, failed = false, pending = false, actionError }: {
   open: boolean; onClose: () => void; devices: KelpieAccountDevice[]; jobs: KelpieJobSummary[]
   selectedId: string | null; onSelect: (device: KelpieAccountDevice) => void; onClear: () => void
-  onStop: (id: string) => void; loading?: boolean; failed?: boolean; pending?: boolean
+  onStop: (id: string) => void; loading?: boolean; failed?: boolean; pending?: boolean; actionError?: string
 }) => {
   const { t } = useTranslation('kelpie')
   const settingsPath = usePersonalSettingsPath()
@@ -19,6 +19,7 @@ export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelec
     <div className="space-y-4">
       <p className="text-sm text-[color:var(--tx3)]">{t('choiceHelp')}</p>
       {failed ? <FormError>{t('loadFailed')}</FormError> : null}
+      {actionError ? <FormError>{actionError}</FormError> : null}
       <KelpieDeviceList devices={devices} loading={loading} selectedId={selectedId} pending={pending}
         onSelect={device => { onSelect(device); onClose() }} />
       {selectedId ? <button type="button" className="admin-button admin-button-secondary min-h-11"
