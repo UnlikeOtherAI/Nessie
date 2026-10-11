@@ -28,17 +28,18 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
     && result.state !== 'payment_not_started')
   const error = billingActionErrorMessage(openPayment.error ?? complete.error ?? cancel.error)
   // Once billing confirms the payment, the number is added without another press; a failure leaves the retry.
+  // The request's own promise carries the result, so a remount while it runs cannot lose it.
   const finishing = useRef<string | null>(null)
-  const finish = useRef(complete.mutate)
-  finish.current = complete.mutate
+  const finish = useRef(complete.mutateAsync)
+  finish.current = complete.mutateAsync
   const done = useRef(onDone)
   done.current = onDone
   useEffect(() => {
     if (!active || !canContinue || finishing.current === operationId) return
     finishing.current = operationId
-    finish.current(undefined, { onSuccess: (value) => {
+    void Promise.resolve().then(() => finish.current()).then((value) => {
       if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') done.current?.(value.id)
-    } })
+    }).catch(() => undefined)
   }, [active, canContinue, operationId])
   const title = cancelling ? 'payment.cancellingTitle' : cancelled ? 'payment.cancelledTitle'
     : acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'

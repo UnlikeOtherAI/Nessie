@@ -25,20 +25,24 @@ export const smsNumberIsNew = (number: SmsNumber) =>
 export const useNumberSetup = (number: SmsNumber, teams: Team[]) => {
   const action = useSmsAction()
   const [routingKey] = useState(() => crypto.randomUUID())
-  const [step, setStep] = useState<'team' | 'routing' | null>(null)
-  const mutate = useRef(action.mutate)
-  mutate.current = action.mutate
-  const busy = action.isPending || Boolean(number.operation && unsettled.includes(number.operation.state))
-  const assign = (teamId: string) => {
-    setStep('team')
-    mutate.current({ path: 'numbers/' + number.id + '/settings', body: {
-      name: number.name, description: number.description, teamId, revision: number.revision } })
+  // Progress follows the request's own promise. A step started from a mount effect would otherwise lose its
+  // settled state when a development StrictMode remount detaches the mutation observer.
+  const [pending, setPending] = useState<'team' | 'routing' | null>(null)
+  const [error, setError] = useState<string>()
+  const request = useRef(action.mutateAsync)
+  request.current = action.mutateAsync
+  const busy = pending !== null || Boolean(number.operation && unsettled.includes(number.operation.state))
+  const run = (step: 'team' | 'routing', path: string, body: unknown) => {
+    setPending(step)
+    setError(undefined)
+    void Promise.resolve().then(() => request.current({ path, body }))
+      .catch((cause: unknown) => setError(formErrorMessage(cause, cause instanceof Error ? cause.message : '')))
+      .finally(() => setPending(null))
   }
-  const route = () => {
-    setStep('routing')
-    mutate.current({ path: 'numbers/' + number.id + '/routing',
-      body: { revision: number.revision, idempotencyKey: routingKey } })
-  }
+  const assign = (teamId: string) => run('team', 'numbers/' + number.id + '/settings',
+    { name: number.name, description: number.description, teamId, revision: number.revision })
+  const route = () => run('routing', 'numbers/' + number.id + '/routing',
+    { revision: number.revision, idempotencyKey: routingKey })
   const started = useRef(false)
   const onlyTeam = teams.length === 1 ? teams[0]?.id : undefined
   const canRoute = number.canManage && Boolean(number.teamId) && !number.routingReady
@@ -50,8 +54,7 @@ export const useNumberSetup = (number: SmsNumber, teams: Team[]) => {
     // Each step runs once per mount; the page remounts this when the team changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [busy, canRoute, onlyTeam])
-  return { assign, route, busy, pending: action.isPending ? step : null,
-    error: action.error ? formErrorMessage(action.error, action.error.message) : undefined }
+  return { assign, route, busy, pending, error }
 }
 
 export const NumberTeamQuestion = ({ teams, setup }: { teams: Team[]; setup: ReturnType<typeof useNumberSetup> }) => {
