@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ToolCatalog } from '@nessie/runtime'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 import { recordMcpGuidePageSources, recordMcpLoadedSources, recordMcpSourceScope } from './mcp-disclosure.js'
 import type { McpToolEntry } from './mcp-toolset.js'
@@ -66,4 +67,20 @@ test('loading a private connector schema records its source even without opening
     { scopeType: 'user', scopeId: 'person-1' },
     { scopeType: 'project', scopeId: 'project-1' },
   ])
+})
+
+
+test('compact search records only connector metadata actually returned to the model', async () => {
+  const catalog = new ToolCatalog(entries.map(entry => ({
+    capabilityId: 'connectors', capabilityLabel: 'Connectors', capabilityBrief: 'Connected sources.',
+    summary: entry.exposedName,
+    descriptor: { toolName: entry.exposedName, description: entry.exposedName,
+      inputSchema: { type: 'object', properties: {} } },
+  })))
+  const result = catalog.execute({ action: 'search', query: 'private' })
+  assert.equal(result.success, true)
+  const sink = createConsumedSourceSink()
+  await recordMcpGuidePageSources({} as never, sink, entries, result.output, room)
+  assert.deepEqual(sink.list(), [{ scopeType: 'user', scopeId: 'person-1' }])
+  assert.deepEqual(catalog.snapshot().activeIds, [])
 })
