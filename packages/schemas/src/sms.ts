@@ -60,7 +60,7 @@ export const SmsVerificationSchema = z.object({
 })
 export const SmsApplicationSchema = z.object({
   id: Id, revision: z.number().int(), businessId: Id, country: Country,
-  status: z.enum(['draft', 'pending', 'reviewing', 'rejected', 'provisional', 'approved', 'expired']),
+  status: z.enum(['draft', 'pending', 'reviewing', 'rejected', 'provisional', 'approved', 'expired', 'cancelled']),
   fields: z.record(z.string()), documentIds: z.array(Id), requirements: z.array(SmsRequirementSchema),
   contactEmail: z.string().email().nullable().default(null),
   operation: z.object({ id: Id, kind: z.string(), state: z.string() }).nullable().default(null),

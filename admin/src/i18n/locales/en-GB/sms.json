@@ -90,7 +90,8 @@
     "not-required": "No separate identity check required",
     "blocked": "Blocked by Twilio",
     "registration": "Registration needed",
-    "unacquired": "Not acquired"
+    "unacquired": "Not acquired",
+    "cancelled": "Cancelled"
   },
   "document": "Document",
   "documentKinds": {
@@ -390,5 +391,14 @@
   "useThisTeam": "Use this team",
   "assigningTeam": "Assigning the number to its team…",
   "settingUpMessaging": "Setting up messaging…",
-  "chooseTeam": "Choose a team"
+  "chooseTeam": "Choose a team",
+  "cancelApplication": "Cancel application",
+  "keepApplication": "Keep application",
+  "cancelApplicationConfirm": "Cancel this application? It stays in Applications as Cancelled, and you can start a new one for this business and country.",
+  "cancelApplicationReviewing": "Cancel this application? Twilio’s review can’t be withdrawn and will still finish, but Nessie won’t use its result. The application stays in Applications as Cancelled, and you can start a new one for this business and country.",
+  "applicationCancelled": "Application cancelled",
+  "cancelledExplanation": "This application was cancelled. Start a new one to apply again for this business and country.",
+  "startNewApplication": "Start a new application",
+  "cancelApplicationInUse": "A phone number uses this application, so it can’t be cancelled. Release the number first.",
+  "cancelApplicationPending": "Something is still running on this application. Check its status, then try again."
 }

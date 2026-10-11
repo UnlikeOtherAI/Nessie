@@ -63,7 +63,8 @@ export const requirements = (country) => {
 }
 
 export const eligibility = (business, applications) => ['GB', 'CZ', 'DE', 'FR', 'US'].map((country) => {
-  const matches = applications.filter((row) => row.businessId === business?.id && row.country === country)
+  const matches = applications.filter((row) => row.businessId === business?.id && row.country === country
+    && row.status !== 'cancelled')
   const application = matches.find((row) => row.status === 'approved') ?? matches[0]
   let state = country === 'FR' ? 'unknown' : country === 'US' ? 'unavailable' : 'application'
   let reason = country === 'DE' ? 'German mobile numbers require a German address and matching German business evidence.'
