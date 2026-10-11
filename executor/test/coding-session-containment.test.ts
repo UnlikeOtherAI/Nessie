@@ -120,9 +120,9 @@ test('a host starts in its unit when systemd-run takes it, and detached when it 
     const calls: { file: string; args: string[] }[] = []
     const manager = { environment: { XDG_RUNTIME_DIR: '/run/user/1000' } }
     const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
-    assert.equal(await spawnCodingSessionHost(input, {
+    assert.equal((await spawnCodingSessionHost(input, {
       userManager: () => manager, runUnit: async (file, args) => { calls.push({ file, args }); return true },
-    }), 'unit')
+    })).mode, 'unit')
     assert.equal(calls[0]?.file, 'systemd-run')
     assert.ok(calls[0]!.args.includes(`nessie-coding-${SESSION}`))
     assert.ok(existsSync(paths.hostLog), 'the log exists owner-only before systemd opens it')
@@ -130,14 +130,16 @@ test('a host starts in its unit when systemd-run takes it, and detached when it 
 
     // A systemd-run that timed out may have started the unit: the unit is asked before a second host starts.
     const asked: string[] = []
-    assert.equal(await spawnCodingSessionHost(input, {
+    assert.equal((await spawnCodingSessionHost(input, {
       userManager: () => manager,
       runUnit: async (file, args) => { asked.push([file, ...args.slice(0, 3)].join(' ')); return file === 'systemd-run' ? 'timeout' : true },
-    }), 'unit')
+    })).mode, 'unit')
     assert.deepEqual(asked.at(-1), 'systemctl --user is-active --quiet')
     assert.equal(existsSync(join(dir, 'ran')), false)
 
-    assert.equal(await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: async () => false }), 'detached')
+    const detached = await spawnCodingSessionHost(input, { userManager: () => manager, runUnit: async () => false })
+    assert.equal(detached.mode, 'detached')
+    assert.equal(detached.mode === 'detached' && typeof detached.pid, 'number', 'a detached host is known by its pid')
     const deadline = Date.now() + 20_000
     while (!existsSync(join(dir, 'ran')) && Date.now() < deadline) await new Promise((settle) => { setTimeout(settle, 100) })
     assert.equal(await readFile(join(dir, 'ran'), 'utf8'), 'yes', 'the refused unit fell back to a detached host')
