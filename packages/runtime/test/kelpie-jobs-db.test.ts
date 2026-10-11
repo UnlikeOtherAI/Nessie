@@ -4,11 +4,31 @@ import test from 'node:test'
 import { createKelpieJob, readKelpieJob, registerKelpieWaiter, pollKelpieCommands, recordKelpieEvent,
   claimKelpieConnection, touchKelpieConnection, revokeKelpieDevice, allowKelpieDevice, listKelpieDevices,
   cancelKelpieJob, settleKelpieJobs,
-  listKelpieDevices, type KelpieTerminalHook } from '../src/kelpie.js'
+  type KelpieTerminalHook } from '../src/kelpie.js'
 import { kelpieFixture } from './kelpie-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
+dbTest('explicit revoke and allow between sweeps cannot resurrect queued work or an obsolete socket', async t => {
+  const f = await kelpieFixture(t)
+  const job = await createKelpieJob(f.prisma, f.ring, f.input)
+  await revokeKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
+  assert.ok((await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })).cancelRequestedAt)
+  await assert.rejects(claimKelpieConnection(f.prisma, f.owner, f.hello), /not found/)
+  await assert.rejects(allowKelpieDevice(f.prisma, { ...f.owner, subject: randomUUID() }, f.connection.deviceId),
+    /not found/)
+  await allowKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
+  assert.equal((await listKelpieDevices(f.prisma, f.owner))[0]!.status, 'offline')
+  assert.equal(await touchKelpieConnection(f.prisma, { ...f.connection, lifecycle: 'ready', modelReady: true,
+    modelInstalled: true, modelCapabilities: ['text'] }), false)
+  const connection = await claimKelpieConnection(f.prisma, f.owner, f.hello)
+  const frames = await pollKelpieCommands(f.prisma, f.ring, connection)
+  assert.equal(frames?.[0]?.type, 'cancel')
+  const row = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })
+  await recordKelpieEvent(f.prisma, f.ring, connection, { type: 'event', generation: connection.generation,
+    jobId: job.id, attemptId: row.attemptId, seq: 2, state: 'cancelled' }, noop)
+  assert.equal((await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })).status, 'cancelled')
+})
 dbTest('account inventory is personal and job reads are owner/team scoped with immutable replay', async t => {
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)
@@ -103,7 +123,9 @@ dbTest('pause, root pause, revoke and deadline stop jobs, and durable cancellati
   const cancel = (await pollKelpieCommands(f.prisma, f.ring, f.connection))![0]!
   assert.equal(cancel.type, 'cancel')
   await recordKelpieEvent(f.prisma, f.ring, f.connection, { type: 'event', generation: f.connection.generation,
-    jobId: job.id, attemptId: cancel.attemptId!, seq: 2, state: 'cancelled' }, noop)
+    jobId: job.id, attemptId: cancel.attemptId!, seq: 2, state: 'completed', output: { text: 'Late private output' } }, noop)
+  assert.equal((await readKelpieJob(f.prisma, f.ring,
+    { owner: f.owner, teamId: f.team.id, jobId: job.id })).state, 'cancelled')
   assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, f.connection), [])
   await f.prisma.run.update({ where: { id: f.run.id }, data: { pauseRequestedAt: null } })
   const expired = await createKelpieJob(f.prisma, f.ring, { ...f.input, toolCallId: randomUUID() })
@@ -127,4 +149,6 @@ dbTest('pause, root pause, revoke and deadline stop jobs, and durable cancellati
   const reconnected = await claimKelpieConnection(f.prisma, f.owner, f.hello)
   assert.equal(reconnected.deviceId, f.connection.deviceId)
   assert.notEqual(reconnected.generation, f.connection.generation)
+  const oldJob = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: stopped.id } })
+  assert.ok(oldJob.cancelRequestedAt || oldJob.status === 'cancelled')
 })

@@ -7,6 +7,7 @@ import { KelpiePicker } from '../../src/components/features/kelpie/KelpiePicker'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
+import { KelpieComposerFixture } from './composer'
 
 const devices: KelpieAccountDevice[] = ['ready', 'paused', 'offline', 'revoked'].map((status, i) => ({
   id: `aaaaaaaa-0000-4000-8000-00000000000${i + 1}`, installationId: `bbbbbbbb-0000-4000-8000-00000000000${i + 1}`,
@@ -37,13 +38,15 @@ const Fixture = () => {
       failed={state === 'error'} onDisconnect={() => undefined} onAllow={() => setAllowed(true)} onStop={stop} />
     <section className="space-y-3 border-t border-[color:var(--br)] pt-4">
       <h2 className="font-semibold">Conversation</h2>
-      <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => setOpen(true)}>
+      <button type="button" data-testid="fixture-picker" className="admin-button admin-button-secondary min-h-11"
+        onClick={() => setOpen(true)}>
         Choose your Kelpie browser
       </button>
       <output className="block text-sm" data-testid="selection">{selected ? `Selected browser: ${rows.find(device => device.id === selected)?.label}` : 'No browser selected'}</output>
     </section>
     <KelpiePicker open={open} onClose={() => setOpen(false)} devices={rows} jobs={jobs} selectedId={selected}
       onSelect={device => setSelected(device.id)} onClear={() => setSelected(null)} onStop={stop} />
+    <KelpieComposerFixture devices={rows} jobs={jobs} />
   </main>
 }
 const root = document.querySelector('#root')

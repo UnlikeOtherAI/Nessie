@@ -5,7 +5,7 @@
   "empty": "Abre Kelpie e inicia sesión con la misma cuenta.",
   "intro": "Tus navegadores se conectan automáticamente cuando Kelpie está abierto y conectado. Solo tú ves esta lista. La actividad pertenece al equipo seleccionado.",
   "aiReady": "IA local lista",
-  "aiLoading": "Cargando IA local",
+  "aiLoading": "IA local no lista",
   "aiAbsent": "Sin IA local",
   "useNamed": "Usar {{name}}",
   "use": "Usar",
