@@ -29,7 +29,7 @@ export const ApplicationSummary = ({ application, business }: {
           const ids = document?.attributes[field.key]
           return Array.isArray(ids) ? business.addresses.filter((address) => ids.includes(address.id)) : []
         })
-      return <Item key={requirement.key} label={smsDocumentLabel(requirement, t)}>
+      return <Item key={requirement.key} label={smsDocumentLabel(requirement, t, i18n.resolvedLanguage)}>
         {document?.name}
         {addresses.map((address) => <p key={address.id} className="text-sm">
           {[address.street, address.city, address.postalCode,

@@ -18,7 +18,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
   draft: SmsApplicationDraft; onBack?: () => void
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const fields = draft.fields, documents = draft.documentIds
   const action = useSmsAction()
   const directory = useSmsDirectory()
@@ -61,7 +61,8 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
         </div>}
       {shown.map((requirement) => requirement.internal ? <RegisteredCountryField key={requirement.key}
         value={registeredCountry} onChange={draft.setRegisteredCountry} error={issue(requirement.key)} />
-        : requirement.type === 'document' ? <FormField key={requirement.key} label={smsDocumentLabel(requirement, t)}
+        : requirement.type === 'document' ? <FormField key={requirement.key}
+          label={smsDocumentLabel(requirement, t, i18n.resolvedLanguage)}
           help={requirement.hint || undefined} required={requirement.required} error={issue(requirement.key)}>
           <ApplicationDocument application={application} business={business}
             requirement={requirement} run={draft.run}

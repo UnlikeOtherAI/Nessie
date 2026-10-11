@@ -26,7 +26,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
 }) => {
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const upload = useSmsAction()
   const directory = useSmsDirectory()
   const [error, setError] = useState<string>()
@@ -92,7 +92,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       if (mounted.current) setError(t('documentReadFailed'))
     } finally { if (mounted.current) setReading(false) }
   }
-  const label = smsDocumentLabel(requirement, t)
+  const label = smsDocumentLabel(requirement, t, i18n.resolvedLanguage)
   const others = ready.filter((document) => document.id !== value)
   return <div role="group" aria-label={label} className="grid gap-3">
     {selected && !adding ? <div className="flex min-w-0 flex-wrap items-center gap-3">

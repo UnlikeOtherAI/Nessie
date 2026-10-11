@@ -33,7 +33,26 @@ export const smsApplicationFields = (regulation: SmsRegulation, values: Record<s
   return result
 }
 
-/** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
+/**
+ * Every supporting-document requirement is its own slot that must be satisfied, keyed by the provider's
+ * `requirement_name` (which is how Twilio's evaluation names a missing one); only a requirement's
+ * `accepted_documents` are alternatives. Merging requirements into one slot let the Czech regulation's
+ * representative ID and authorisation go unasked.
+ */
+const smsDocumentRequirements = (metadata: z.infer<typeof requirements>) => {
+  const slots = new Map<string, { key: string; name: string; description: string
+    accepted: z.infer<typeof accepted>[] }>()
+  for (const item of metadata.supporting_document.flat()) {
+    const slot = slots.get(item.requirement_name) ?? { key: item.requirement_name, name: item.name,
+      description: item.description, accepted: [] }
+    for (const doc of item.accepted_documents) {
+      if (!slot.accepted.some((entry) => entry.type === doc.type)) slot.accepted.push(doc)
+    }
+    slots.set(item.requirement_name, slot)
+  }
+  return [...slots.values()]
+}
+
 export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?: SmsApplicant) => {
   const hasUnsupportedConstraints = (value: unknown): boolean => {
     if (Array.isArray(value)) return value.some(hasUnsupportedConstraints)
@@ -62,15 +81,12 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?:
         internal, value })
     }
   }
-  for (const [index, group] of value.supporting_document.entries()) {
-    const types = [...new Map(group.flatMap((item) => item.accepted_documents)
-      .map((doc) => [doc.type, doc.name])).values()]
-    result.push({ key: `evidence_${index}`, label: types.length === 1 ? types[0] ?? '' : 'Business document',
-      required: true, internal: false, value: null,
-      type: 'document', hint: [...new Set(group.map((item) => item.description).filter(Boolean))].join('\n'),
-      alternatives: [...new Set(group.flatMap((item) => item.accepted_documents.map((doc) => doc.type)))],
-      options: group.flatMap((item) => item.accepted_documents.map((doc) => ({ value: doc.type, label: doc.name }))),
-      documentTypes: group.flatMap((item) => item.accepted_documents.map((doc) => ({
+  for (const slot of smsDocumentRequirements(value)) {
+    result.push({ key: slot.key, label: slot.name, required: true, internal: false, value: null,
+      type: 'document', hint: slot.description,
+      alternatives: slot.accepted.map((doc) => doc.type),
+      options: slot.accepted.map((doc) => ({ value: doc.type, label: doc.name })),
+      documentTypes: slot.accepted.map((doc) => ({
         value: doc.type, label: doc.name, fileRequirement: 'unknown' as const, fields: doc.fields.map((key) => {
           const details = doc.detailed_fields.find((entry) => entry.machine_name === key)
           if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
@@ -78,7 +94,7 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?:
             hint: key === 'address_sids' ? '' : details.description, required: true,
             type: key === 'address_sids' ? 'address' as const : 'text' as const }
         }),
-      }))),
+      })),
     })
   }
   return { requirements: result, metadata: value }
@@ -92,16 +108,16 @@ export const smsValidateApplicationEvidence = (regulation: SmsRegulation, fields
     if (!smsOptionalField(key) && !normalized[key]?.trim()
       && !issues.some((issue) => issue.key === key)) issues.push({ key, message: 'Required field missing' })
   }
-  for (const [index, group] of metadata.supporting_document.entries()) {
-    const valid = group.some((item) => item.accepted_documents.some((accepted) => documents.some((doc) => {
+  for (const slot of smsDocumentRequirements(metadata)) {
+    const valid = slot.accepted.some((accepted) => documents.some((doc) => {
       if (doc.kind !== accepted.type || doc.status !== 'ready') return false
       const attrs = z.record(z.unknown()).safeParse(doc.attributes)
       if (!attrs.success) return false
       return accepted.fields.every((key) => key === 'address_sids'
         ? z.array(smsSid('AD')).min(1).safeParse(attrs.data[key]).success
         : typeof attrs.data[key] === 'string' && (attrs.data[key] as string).trim().length > 0)
-    })))
-    if (!valid) issues.push({ key: `evidence_${index}`, message: 'Accepted evidence required' })
+    }))
+    if (!valid) issues.push({ key: slot.key, message: 'Accepted evidence required' })
   }
   return issues
 }

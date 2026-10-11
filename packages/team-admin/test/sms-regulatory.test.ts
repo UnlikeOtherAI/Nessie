@@ -31,7 +31,7 @@ test('documented regulatory groups retain alternatives and require detailed fiel
     { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
   ], applicant), [])
   assert.equal(smsValidateApplicationEvidence(regulation, {}, [], applicant).length, 2)
-  assert.equal(mapped.requirements[1]?.label, 'Address validation')
+  assert.equal(mapped.requirements[1]?.key, 'proof_of_address', 'A document slot is keyed by its requirement name')
   assert.throws(() => smsRegulatoryRequirements({ ...regulation, requirements: {} }),
     { code: 'REGULATORY_METADATA_UNSUPPORTED' })
 })
@@ -120,4 +120,41 @@ test('structured address creation disables automatic correction and binds respon
   assert.equal(result.iso_country, 'DE')
   assert.equal(new URLSearchParams(String(request?.body)).get('AutoCorrectAddress'), 'false')
   await assert.rejects(smsCreateAddress(context({}), details, 'test-operation'), { uncertain: true })
+})
+const accepted = (type: string, name: string, fields: string[] = []) => ({ name, type,
+  url: 'https://numbers.twilio.com/v2/RegulatoryCompliance/DocumentTypes/' + type, fields,
+  detailed_fields: fields.map((key) => ({ machine_name: key, friendly_name: key, description: '' })) })
+const evidence = (requirementName: string, name: string, documents: ReturnType<typeof accepted>[]) => ({
+  name, type: 'document', requirement_name: requirementName, description: name + ' evidence',
+  accepted_documents: documents })
+test('each supporting-document requirement is its own required slot, as Twilio evaluates it', () => {
+  // The Czech mobile business shape: three requirements in one list, each with its own accepted types.
+  const cz = { ...regulation, iso_country: 'CZ', requirements: { ...regulation.requirements, supporting_document: [[
+    evidence('business_name_info', 'Business Name', [accepted('commercial_registrar_excerpt', 'Excerpt from the'
+      + ' commercial register', ['business_name'])]),
+    evidence('name_of_auth_rep_info', 'Name of Authorized Representative', [
+      accepted('government_issued_document', 'Government-issued ID', ['first_name', 'last_name']),
+      accepted('passport', 'Passport', ['first_name', 'last_name'])]),
+    evidence('auth_of_auth_rep_info', 'Authorization of Authorized Representative',
+      [accepted('power_of_attorney', 'Power of attorney')]),
+  ]] } }
+  const slots = smsRegulatoryRequirements(cz).requirements.filter((field) => field.type === 'document')
+  assert.deepEqual(slots.map((slot) => slot.key), ['business_name_info', 'name_of_auth_rep_info', 'auth_of_auth_rep_info'])
+  assert.deepEqual(slots.map((slot) => slot.documentTypes.map((type) => type.value)),
+    [['commercial_registrar_excerpt'], ['government_issued_document', 'passport'], ['power_of_attorney']])
+  assert.ok(slots.every((slot) => slot.required))
+  const applicant = { operator: true, registeredCountry: 'CZ' }
+  const register = { kind: 'commercial_registrar_excerpt', status: 'ready', attributes: { business_name: 'Example' } }
+  // One document no longer satisfies every requirement: the missing ones are named as Twilio names them.
+  assert.deepEqual(smsValidateApplicationEvidence(cz, { business_name: 'Example' }, [register], applicant)
+    .map((issue) => issue.key), ['name_of_auth_rep_info', 'auth_of_auth_rep_info'])
+  assert.deepEqual(smsValidateApplicationEvidence(cz, { business_name: 'Example' }, [register,
+    { kind: 'passport', status: 'ready', attributes: { first_name: 'Alex', last_name: 'Example' } },
+    { kind: 'power_of_attorney', status: 'ready', attributes: {} }], applicant), [])
+  // The UK shape: one proof-of-address requirement with one accepted type.
+  const gb = { ...uk, requirements: { ...uk.requirements, supporting_document: [[evidence('proof_of_address',
+    'Proof of Address', [accepted('business_address', 'Business address', ['address_sids'])])]] } }
+  const [address] = smsRegulatoryRequirements(gb, customer).requirements.filter((field) => field.type === 'document')
+  assert.equal(address?.key, 'proof_of_address')
+  assert.deepEqual(address?.documentTypes.map((type) => type.fields.map((field) => field.type)), [['address']])
 })

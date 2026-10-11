@@ -58,8 +58,8 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await wizardMove('Next')
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
   // Registration authority, classification and sub-assignment are Nessie's answers; the person gives the country.
-  assert.equal(await page.getByLabel('Registered in', { exact: true }).inputValue(), '')
-  await page.getByLabel('Registered in', { exact: true }).selectOption('CZ')
+  assert.equal(await page.getByLabel(/^Registered in/).inputValue(), '')
+  await page.getByLabel(/^Registered in/).selectOption('CZ')
   for (const [label, value] of [
     ['Legal business name', 'Sample partner s.r.o.'], ['Business registration number', 'DEMO-CZ-003'],
     ['Business website', 'https://example.com'], ['Representative’s first name', 'Sam'],
@@ -79,7 +79,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered s.r.o.')
-  assert.equal(await page.getByLabel('Registered in', { exact: true }).inputValue(), 'CZ')
+  assert.equal(await page.getByLabel(/^Registered in/).inputValue(), 'CZ')
   // A new business has no address yet: the document asks for one, then saves it in place.
   const address = page.getByRole('group', { name: 'Business address', exact: true })
   await address.getByRole('button', { name: 'Add a business address', exact: true }).click()
@@ -120,7 +120,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await assertNoProviderSlop(page)
   await page.getByLabel('Document type', { exact: true }).selectOption('passport')
-  for (const [label, name] of [['Business registration document', 'register.pdf'], ['Business document', 'passport.pdf'],
+  for (const [label, name] of [['Business registration document', 'register.pdf'], ['Government-issued ID or Passport', 'passport.pdf'],
     ['Power of attorney', 'authority.pdf']]) {
     const group = page.getByRole('group', { name: label, exact: true })
     const upload = page.waitForResponse((response) => response.url().endsWith('/documents') && response.status() === 200)
@@ -136,7 +136,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   const firstApplication = new URL(page.url()).searchParams.get('application')
   await page.reload()
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company s.r.o.')
-  await page.getByRole('group', { name: 'Business document', exact: true }).getByText('passport.pdf', { exact: true }).waitFor()
+  await page.getByRole('group', { name: 'Government-issued ID or Passport', exact: true }).getByText('passport.pdf', { exact: true }).waitFor()
   await open('/admin/phone-numbers/new?country=CZ', 'Add number')
   await wizardMove('Next')
   await page.getByLabel(/^Legal business name/).waitFor()
@@ -168,7 +168,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   // A strip too wide for the phone becomes the shared dropdown; either is the same choice control.
   await page.getByRole('radiogroup', { name: 'Business entity type', exact: true })
     .or(page.getByRole('button', { name: 'Business entity type', exact: true })).waitFor()
-  await page.getByLabel('Business tax id', { exact: true }).waitFor()
+  await page.getByLabel(/^Business tax id/).waitFor()
   await page.getByText('Steuernummer or USt-IdNr.', { exact: false }).waitFor()
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await flowShot('08-prefilled-requirements')

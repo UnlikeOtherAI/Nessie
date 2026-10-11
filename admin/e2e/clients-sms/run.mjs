@@ -110,7 +110,7 @@ try {
   // Evidence already on file is chosen without asking: every requirement shows one row with Replace.
   await open('/admin/phone-numbers/applications/b4360372-a950-4de6-8d08-f0e2763777d6?step=requirements')
   for (const [label, name] of [['Business registration document', 'Sample Companies House extract.pdf'],
-    ['Business document', 'Sample representative ID.pdf'], ['Power of attorney', 'Sample director authority.pdf'],
+    ['Government-issued ID or Passport', 'Sample representative ID.pdf'], ['Power of attorney', 'Sample director authority.pdf'],
     ['Business address', 'Business address']]) {
     const group = page.getByRole('group', { name: label, exact: true })
     await group.getByText(name, { exact: true }).waitFor()
@@ -121,9 +121,9 @@ try {
   await shot('05-documents-auto-selected-phone')
   await page.setViewportSize({ width: 1280, height: 900 })
   await shot('05-documents-auto-selected-desktop')
-  await page.getByRole('group', { name: 'Business document', exact: true }).getByRole('button', { name: 'Replace' }).click()
-  await page.getByLabel('Upload Business document', { exact: true }).waitFor()
-  await page.getByRole('group', { name: 'Business document', exact: true }).getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('group', { name: 'Government-issued ID or Passport', exact: true }).getByRole('button', { name: 'Replace' }).click()
+  await page.getByLabel('Upload Government-issued ID or Passport', { exact: true }).waitFor()
+  await page.getByRole('group', { name: 'Government-issued ID or Passport', exact: true }).getByRole('button', { name: 'Cancel' }).click()
   pass('Saved evidence of an accepted type is used without asking; Replace opens the upload form')
   await open('/admin/phone-numbers/applications/b4360372-a950-4de6-8d08-f0e2763777d6?step=verification')
   await page.getByRole('button', { name: 'Start identity verification', exact: true }).click()

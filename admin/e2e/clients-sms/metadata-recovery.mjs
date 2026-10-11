@@ -22,7 +22,7 @@ const reopen = async (page) => {
   await waitForStackSettled(page)
 }
 const localDraft = (page, surface) => page.evaluate(({ id, surface }) => Object.entries(localStorage)
-  .filter(([key]) => key.endsWith(':' + surface + ':' + id + (surface === 'sms-document' ? ':evidence_1' : '')))
+  .filter(([key]) => key.endsWith(':' + surface + ':' + id + (surface === 'sms-document' ? ':name_of_auth_rep_info' : '')))
   .map(([, value]) => JSON.parse(value))[0], { id, surface })
 
 export const verifyMetadataRecovery = async ({ page, origin, artifacts, control }) => {
@@ -36,7 +36,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       await page.goto(origin + path)
       const document = kind === 'document'
-      const group = page.getByRole('group', { name: document ? 'Business document' : 'Business registration document', exact: true })
+      const group = page.getByRole('group', { name: document ? 'Government-issued ID or Passport' : 'Business registration document', exact: true })
       const open = async () => {
         await group.waitFor()
         const replace = group.getByRole('button', { name: 'Replace', exact: true })

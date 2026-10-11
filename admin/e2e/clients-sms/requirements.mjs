@@ -31,20 +31,20 @@ export const requirements = (country) => {
     internal('is_subassigned', 'Is this number being assigned to the end customer ?'),
     { ...text('comments', 'Comments (Optional)', 'This is an optional field which you can use to specify any additional'
       + ' information that might be useful for vetting your RC Bundle.'), required: false },
-    evidence('evidence_0', 'Proof of Address', 'Must be a valid United Kingdom address.',
+    evidence('proof_of_address', 'Proof of Address', 'Must be a valid United Kingdom address.',
       [type('business_address', 'Business address', [address])]),
   ]
   if (country === 'CZ') return [text('business_name', 'Business Name'),
     text('business_registration_number', 'Business ID', 'Identification number (IČO) of the business'),
     ...representative,
-    evidence('evidence_0', 'Business Registration', 'Excerpt from the commercial register, not older than 3 months.',
+    evidence('business_name_info', 'Business Name', 'Excerpt from the commercial register, not older than 3 months.',
       [type('business_registration', 'Business registration', [{ key: 'business_name', label: 'Business Name', hint: '',
         required: true, type: 'text' }])]),
-    evidence('evidence_1', 'Name of Authorized Representative', 'Identity document of the authorised representative.',
+    evidence('name_of_auth_rep_info', 'Name of Authorized Representative', 'Identity document of the authorised representative.',
       [type('government_issued_document', 'Government-issued ID', person), type('passport', 'Passport', person)]),
-    evidence('evidence_2', 'Authorization of Authorized Representative',
+    evidence('auth_of_auth_rep_info', 'Authorization of Authorized Representative',
       'Power of attorney, or evidence that the representative is a director.', [type('power_of_attorney', 'Power of attorney')]),
-    evidence('evidence_3', 'Business Address', 'Registered address of the business.',
+    evidence('proof_of_address', 'Business Address', 'Registered address of the business.',
       [type('business_address', 'Business address', [address])]),
   ]
   if (country === 'DE') return [text('business_name', 'Business Name'),
@@ -53,10 +53,10 @@ export const requirements = (country) => {
       'Choose one of the following values: [SOLE_TRADER, PARTNERSHIP, COMPANY]', ['SOLE_TRADER', 'PARTNERSHIP', 'COMPANY']),
     text('business_tax_id', 'Business Tax ID', 'Steuernummer or USt-IdNr. exactly as printed on the official evidence.'),
     text('email', 'Contact Email', '', 'email'),
-    evidence('evidence_0', 'German Business Evidence', 'Commercial-register excerpt, trade licence or tax notification.',
+    evidence('business_registration_info', 'German Business Evidence', 'Commercial-register excerpt, trade licence or tax notification.',
       [type('commercial_register', 'Commercial register excerpt'), type('trade_licence', 'Trade licence'),
         type('tax_notification', 'Tax notification')]),
-    evidence('evidence_1', 'German Address', 'The German address must match the official business evidence. No PO boxes.',
+    evidence('proof_of_address', 'German Address', 'The German address must match the official business evidence. No PO boxes.',
       [type('business_address', 'Business address', [address])]),
   ]
   return []
