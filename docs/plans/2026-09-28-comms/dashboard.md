@@ -95,8 +95,8 @@ selection inside the popup.
     ACCOUNTS
     [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
     [provider] Support WhatsApp
-    Mailboxes      (only for a reader with a connected mailbox of their own)
-                                    /mail
+    LIFECYCLE      (the selected team's CRM stages, with an account, while Inbox is open)
+    [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
     Records                         /comms/customers?view=records
@@ -106,6 +106,10 @@ selection inside the popup.
                                     /comms/customers?view=suggestions
   Businesses                        /comms/businesses
       Locations                     /comms/locations
+⌄ MAILBOXES                      +  (only for a reader with a connected mailbox of their own)
+    All                             /mail
+    [service mark] Alex work        /mail/<source>/<accountId>
+    [service mark] Support inbox ⚠  (one that cannot be read says why)
 
 Admin:
 ⌄ CLIENTS
@@ -121,12 +125,27 @@ and connection flows. Cold starts, Back, the rail and native tab selection all
 use that ownership. Member access is preserved: placing configuration in Admin
 does not add a role gate to reading it, and existing mutation gates still apply.
 
+**As built (inbox rows, 2026-10-11):** the Inbox lists the same stages as
+queues, as Respond.io's Inbox does: a LIFECYCLE heading under the Accounts
+rows and Mailboxes — last, so Mailboxes never reads as a stage — then one row
+per stage of the selected team's CRM in its own order, each
+opening `/comms/inbox?view=all&stage=<key>` with its open conversations as
+the count (`GET /api/comms/conversations/stage-counts`, [inbox](inbox.md) §6).
+They are drawn only while Inbox is open, the reader has an account a
+conversation could arrive on, and the team's stage list reads `ready`; the
+counts are read only then too, since each read asks the CRM about
+every linked contact in an open conversation. A count the CRM could not give
+is left off rather than shown as zero.
+
 Lifecycle is a nested collapsible category inside Contacts; its stage rows are
 visibly indented through the shared fold renderer. Stage icons use CRM keys
 with themed semantic colours: lead/prospect blue, active amber, customer green,
 partner violet, former/other grey, and unknown stages blue. Translated labels
 never choose colours. Provider marks and other navigation icons retain their
-existing treatment.
+existing treatment. **As built (inbox rows):** a key outside that list takes
+one of the four colours by hash rather than blue, so a team's own stages read
+apart; the Inbox rows' stage pills and both menus' stage icons share the one
+rule (`components/features/comms/lifecycle-stage.ts`).
 
 Merge suggestions follows Businesses and Locations and stays in Clients. A
 successful zero open count greys out the row, while it remains clickable to
@@ -136,9 +155,12 @@ Its count is fetched even when Contacts is closed.
 **As built (first-run review, 2026-10-10):** a row is drawn only where it
 opens onto something, so a first-time person meets no dead ends in the menu
 (skills/ui-design/SKILL.md §2; [review](../2026-10-10-clients-first-run-review.md)).
-**Mailboxes** stands under Inbox only for a reader who has a connected mailbox
-of their own that they may read (`GET /api/mail/accounts`); for everyone else
-it opened onto "nothing is connected". **Merge suggestions** is news, not
+**Mailboxes** is the menu's last section, drawn only for a reader who has a
+connected mailbox of their own (`GET /api/mail/accounts`); for everyone else it
+would open onto "nothing is connected". Like Contacts and Businesses it opens
+on All (`/mail`, every mailbox with its state), then lists each mailbox with
+its service's mark, a warning mark naming why on one that cannot be read, and a
+plus that opens Connect a mailbox (as built 2026-10-11). **Merge suggestions** is news, not
 furniture: it stands as the last Contacts row while there is an open
 suggestion, with its count, and is not drawn at zero — dismissed history stays
 reachable at `/comms/customers?view=suggestions&status=dismissed`, which the
@@ -239,7 +261,9 @@ tab is the `tab` URL state. Each row is a link to the conversation:
   "Waiting for a reply since {date}". Otherwise it shows the latest message's
   relative time with no clock;
 - the right column, line 2: a 20px `UserAvatar` for the assignee with their
-  name (13px), or a neutral person glyph and "Unassigned".
+  name (13px), or a neutral person glyph and "Unassigned". **As built:** the
+  avatar wears the shared presence mark, as everywhere Clients names a
+  teammate.
 
 Footer: a pager on the left (‹ › "Page 1 of 30") and a secondary **View all**
 button on the right that opens the exact Inbox queue for that tab. Open is
@@ -266,8 +290,20 @@ Away, Offline). Each row has:
 - line 2, "{n} open conversations" or "No open conversations" (13px `--tx3`),
   which links to `/comms/inbox?view=all&state=open&assignee=<userId>`;
 - on the right, the presence label (Online / Away / Offline, or the person's
-  status emoji and label when they set one). Nessie presence records no
-  transition time, so there is no "Since 8:11 PM"; do not invent one.
+  status emoji and label when they set one), and under it since when that
+  state holds — "Since 1:25", "Since yesterday", "Since 27 Sept", with the
+  full date as its title — as Respond.io's team list has it. Beside a custom
+  status the line names the state it dates ("Online since 1:25").
+  **As built:** `GET /api/presence` carries `since` per person, read from
+  `user_presence.state_since`. The write that changes a state stamps it —
+  coming back after a lapse, activity after idling, a status the person
+  sets — in the same statement as the heartbeat when nothing changed and one
+  more only when something did (`services/presence.ts`). Idling into away
+  and dropping offline are written by nobody, so their times are derived:
+  away from when the last activity aged out, offline from when the person
+  was last seen. A row no change has stamped yet answers no "since" rather
+  than a guess, and the signed-in person's own line shows only while the
+  server's state matches the one the browser shows.
 
 Rows sort online first, then away, then offline; within each group by open
 count descending, then by name. The footer is the pager only.
@@ -394,32 +430,54 @@ follow `query-keys.ts`:
 
 ## 6. Customer avatars
 
-`components/features/comms/CustomerIdentityTile.tsx` becomes the only customer
-avatar and takes a `seed`. For now the seed is the normalised customer address;
-the contact-identity work replaces it with a contact id. The seed is hashed to
-pick three things:
+`components/features/comms/CustomerIdentityTile.tsx` is the only customer
+avatar. It takes a `seed` and, where one exists, a `pictureUrl`.
 
-- one of eight background tones, which are design tokens defined for both
-  themes;
-- an eye variant (dots, arcs or closed);
-- a mouth variant (smile, open or flat).
+**A network picture first.** A Facebook or Instagram customer's profile
+picture is fetched by the stream's one profile lookup and stored through the
+FileService ([the Meta channels standard](../../standards/clients-meta-channels.md),
+"Receiving"). The wire carries it as `pictureUrl` — the stored file's
+thumbnail path — on the conversation summary (its first stream's picture), the
+Dashboard queue row and the contact summary (its newest identity whose stream
+has one). The tile loads it with the session's bearer through
+`useAuthedObjectUrlFromPath`, the path every stored image takes, and draws it
+over the generated face, which is also what shows while it loads and if it
+fails. Email and SMS customers have no network picture, nor does a CRM record
+no contact holds, so they wear the generated face.
 
-The face is inline SVG in a contrasting ink, rendered through `IdentityTile`'s
-`{ kind: 'icon' }` fallback so size and shape stay the house tile.
+**The generated face.** The seed is the contact id, else the customer's
+normalised address, else a CRM record's scoped key, and it is hashed (FNV-1a,
+`customer-avatar.ts`) to pick two things, so one person wears one face
+everywhere and for good:
 
-**As built:** the eight tones are fixed hues (`.customer-avatar-tone-0`…`7` in
-`styles.css`); each tile mixes its hue into `--panel` and its ink toward `--tx`
-on the element itself, so every theme block, the navy chrome and an
-organisation palette get a pale tile with a deep face or a deep tile with a
-light face without declaring anything. A CRM record in Contacts and the
-customer context has no address to seed from yet, so its seed is its scoped
-record key; until contact identities land, the same person can wear a
-different face in the Inbox and in Contacts. The Contacts page title now reads
-**Contacts** to match the menu. Keep the
-house rounded-square shape rather than Respond.io's circles
-([design system](../../standards/design-system.md)). Every existing call site
-picks the avatar up: Inbox rows, the reader header, the customer context panel
-and the Contacts directory. The accessible label stays the customer's name.
+- one of twelve vivid tones — teal, orange, blue, violet, green, pink, yellow,
+  coral, sky, lime, periwinkle and orchid;
+- one of eight dark line-drawn faces (`CustomerAvatarFace.tsx`): smile, grin,
+  glasses, fringe, freckles, wink, surprised and calm — two eyes, a mouth and
+  at most one detail.
+
+The tones are tokens in `styles.css` (`--customer-avatar-tone-0`…`11`), each a
+light-theme value and a slightly deeper dark-theme one chosen by
+`light-dark()` from the element's own colour scheme, which every theme
+declares; a browser without `light-dark()` keeps the light values. The face is
+drawn in `--customer-avatar-ink`, a near-black that keeps at least 4.5:1
+against both values of every tone — a unit test reads the tokens and checks
+each pair with the WCAG formula. The face is inline SVG rendered through
+`IdentityTile`'s `{ kind: 'icon' }` fallback, so size and shape stay the house
+tile: the rounded square, not Respond.io's circle
+([design system](../../standards/design-system.md)).
+
+**As built:** every call site passes what it has — the Inbox row, the reader
+header and its message tiles, the customer panel, the Dashboard's Inbox card,
+the Contacts table, the contact page, the contact picker, and the merge and
+suggestion rows pass `pictureUrl`; the CRM records directory and a record side
+of a link or suggestion have none. A Facebook or Instagram customer has no
+contact until Meta intake creates their identity
+([the Meta channels standard](../../standards/clients-meta-channels.md)), so
+their picture shows in the Inbox, the reader and the Dashboard, and reaches
+the customer panel and Contacts through the contact once one exists. The
+Contacts page title reads **Contacts** to match the menu. The accessible label
+stays the customer's name.
 
 ## 7. First visit: introduction, setup steps and help rail
 
@@ -433,18 +491,23 @@ empty list). A chosen CRM alone does not end it, because without a channel
 the Inbox is still empty and the steps are still the page. The decision lives
 in `components/features/comms/setup/clients-setup-state.ts`.
 
-**The introduction** (`ClientsIntroDialog`) is the shared `Dialog` over the
-Dashboard the first time a first-time section is opened in this browser: the
-three things Clients does — one inbox across email, Facebook, Instagram, SMS
-and WhatsApp; agents that answer from the team's documents and saved replies
+**The introduction** (`ClientsIntroDialog`, mounted by the shell as
+`ClientsIntroGate` over every `/comms` route, so a deep link meets it as the
+home does; Mail, a person's own connected mailbox, stays open to them) is the shared `Dialog` in front of a
+first-time section until the trial is started in this browser: the three
+things Clients does — one inbox across email, Facebook, Instagram, SMS and
+WhatsApp; agents that answer from the team's documents and saved replies
 within the role set per channel; the people and businesses behind the
-conversations, kept in Nessie or HubSpot — and one choice, **Try Clients free
-for a month** or **Not now**. Both close it and land on the steps; the choice
-is remembered under `nessie.admin.clients.intro-seen` in this browser and the
-overlay is never shown twice. The trial wording is the product direction (the
-section is to become a paid add-on with a month's trial); no entitlement,
-billing or gating exists yet, and pressing the button changes nothing but the
-overlay. That gap is deliberate and recorded in the review.
+conversations, kept in Nessie or HubSpot — a line that the first month is
+free and nothing is charged until a plan is chosen, and one choice: **Try
+Clients free for a month** or **Go back**. Only starting the trial opens the
+section, remembered under `nessie.admin.clients.trial-started`; Go back,
+Escape and the close button all return to the screen the person came from
+(the shared Back resolver, else the home), and the introduction stands again
+next time. The second pass changed this from a dismissable "Not now": a
+person who declined was let into the section anyway, which made the choice
+meaningless. The trial is still wording — no entitlement, billing or
+server-side gating exists — and the review records that.
 
 **The setup steps** (`ClientsSetupGuide`, on the shared `SetupStep` the
 Computers page also uses) stand where the cards will be while the section is

@@ -6,9 +6,10 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
-import { createCommsFixtures } from './fixtures.mjs'
+import { assertCustomerPictures, createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
+import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { createCommsPage as createPage } from './page.mjs'
@@ -77,7 +78,9 @@ const run = async () => {
     assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
       'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
-    assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
+    // Mailboxes is a section of its own; its All row is the doorway to /mail.
+    assert(await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/mail"]').count() > 0,
+      'Mailboxes doorway is missing')
     await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
@@ -112,6 +115,7 @@ const run = async () => {
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
+    await assertCustomerPictures(page, fixture, shot)
     await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
     await page.waitForURL('**/comms/customers?view=all')
     await page.getByRole('heading', { name: 'Contacts' }).waitFor()
@@ -135,7 +139,7 @@ const run = async () => {
     // A shared mailbox is added from the one Add channel doorway.
     await page.getByRole('button', { name: 'Add channel' }).click()
     const addChannel = page.getByRole('dialog', { name: 'Add a channel' })
-    await addChannel.getByRole('button', { name: /Shared mailbox/ }).click()
+    await addChannel.getByRole('button', { name: 'Choose mailbox' }).click()
     await addChannel.getByRole('combobox', { name: 'Mailbox' }).selectOption(fixture.ids.mailbox)
     await addChannel.getByRole('button', { name: 'Add mailbox' }).click()
     await addChannel.waitFor({ state: 'detached' })
@@ -148,7 +152,7 @@ const run = async () => {
     }
     await page.getByRole('button', { name: 'Sync now' }).click()
     await page.getByRole('region', { name: 'Incoming mail' }).getByText('Up to date').waitFor()
-    await page.getByLabel('Inbox monitor').selectOption(fixture.ids.user)
+    await page.getByLabel('Reads incoming mail as').selectOption(fixture.ids.user)
     await page.getByLabel('Previous sender stopped at').fill('2026-09-28T09:00')
     await page.getByLabel('Handover reference').fill('handover-test-001')
     await shot(page, 'account-activation-evidence')
@@ -245,7 +249,7 @@ const run = async () => {
     await page.getByRole('table').getByText('Launch update', { exact: true }).waitFor()
     await shot(page, 'saved-replies-desktop')
     await page.getByRole('button', { name: 'New reply', exact: true }).click()
-    await page.getByRole('dialog', { name: 'Create reply draft' }).waitFor()
+    await page.getByRole('dialog', { name: 'Save reply' }).waitFor()
     await shot(page, 'saved-reply-new-dialog-desktop')
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
     await page.getByRole('button', { name: 'Import', exact: true }).click()
@@ -484,6 +488,7 @@ const run = async () => {
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkPresence({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })

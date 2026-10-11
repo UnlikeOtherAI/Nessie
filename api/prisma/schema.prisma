@@ -1187,6 +1187,7 @@ model User {
   approvedOutcomeJobSetups              OutcomeJobSetupRevision[]              @relation("OutcomeJobSetupApprover")
   ownedOutcomeJobSpecialists            OutcomeJobSpecialist[]                 @relation("OutcomeJobTargetOwner")
   messageConversationReadStates         MessageConversationReadState[]
+  commsConversationReads                CommsConversationRead[]
   userAlerts                            UserAlert[]
   billingAttentionReconciliations       BillingAttentionReconciliation[]
   disclosureGrants                      DisclosureGrant[]
@@ -3265,6 +3266,11 @@ model UserPresence {
   lastSeenAt     DateTime                 @map("last_seen_at")
   lastActiveAt   DateTime?                @map("last_active_at")
   manualState    UserPresenceManualState? @map("manual_state")
+  // When the state a write moved the person into began — coming online after
+  // a lapse, activity after idling, or a status they set. Idling into away and
+  // dropping offline are not writes; services/presence.ts derives their times
+  // from lastActiveAt and lastSeenAt. Null until the row's next such change.
+  stateSince     DateTime?                @map("state_since")
   updatedAt      DateTime                 @updatedAt @map("updated_at")
   organization   Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
@@ -8685,6 +8691,10 @@ model Attachment {
   // MIME parts hang off the EmailMessage, never off the compact chat reference
   // message — chat visibility must not become an email attachment's authority.
   emailMessageId     String?  @map("email_message_id") @db.Uuid
+  /// App-enforced pointer, exactly like `emailMessageId`: a file a Clients
+  /// customer sent or a person replied with. Readable by whoever may read the
+  /// conversation (`canAccessAttachment`), and never re-linked.
+  commsMessageId     String?  @map("comms_message_id") @db.Uuid
   /// App-enforced pointers, exactly like `messageId`: a file on a ticket, and
   /// optionally the comment it was posted with. A comment attachment is also a
   /// task attachment, so `taskCommentId` is never set without `taskId`.
@@ -8743,11 +8753,13 @@ model Attachment {
   deepWaterSourcesRuns ProductIntegrationRun[] @relation("ProductIntegrationRunSourcesFile")
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
+  commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])
   @@index([knowledgePageId])
   @@index([emailMessageId])
+  @@index([commsMessageId])
   @@index([taskId])
   @@index([taskCommentId])
   @@index([organizationId, createdAt])
@@ -12051,6 +12063,15 @@ model CommsStream {
   /// When the name was last looked up, so a failed lookup is not retried
   /// on every message.
   customerProfileCheckedAt DateTime? @map("customer_profile_checked_at")
+  /// The customer's profile picture at the provider (Facebook, Instagram),
+  /// fetched by the same lookup and stored through the FileService. Email and
+  /// SMS have none. Readable by the endpoint's team (canAccessAttachment).
+  customerPictureAttachmentId String? @unique @map("customer_picture_attachment_id") @db.Uuid
+  /// When the picture was last stored or found absent; refreshed weekly.
+  customerPictureCheckedAt DateTime? @map("customer_picture_checked_at")
+  /// The newest customer message the provider was told a person has seen
+  /// (Meta `mark_seen`): one claim per batch of customer messages.
+  seenMarkedThroughAt DateTime? @map("seen_marked_through_at")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -12060,6 +12081,7 @@ model CommsStream {
 
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
   identity CommsContactIdentity? @relation(fields: [identityId], references: [id], onDelete: NoAction)
+  customerPicture Attachment? @relation("CommsStreamCustomerPicture", fields: [customerPictureAttachmentId], references: [id], onDelete: SetNull)
   conversations CommsConversationStream[]
   messages CommsMessage[]
 
@@ -12098,10 +12120,29 @@ model CommsConversation {
   messages CommsMessage[]
   activities CommsActivity[]
   userAlerts UserAlert[]
+  reads CommsConversationRead[]
 
   @@index([organizationId, state, oldestNeedsReplyAt])
   @@index([organizationId, assignedUserId, state])
   @@map("comms_conversations")
+}
+
+/// One person's read marker on a Clients conversation: the arrival time of
+/// the newest message their last open of it could see. An inbound message
+/// that arrived after it is unread for them; with no marker every inbound
+/// message is (docs/plans/2026-09-28-comms/inbox.md §2, §6). Written only by a
+/// person opening the conversation, never by an agent run.
+model CommsConversationRead {
+  conversationId String   @map("conversation_id") @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  lastReadAt     DateTime @map("last_read_at")
+
+  conversation CommsConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("comms_conversation_reads")
 }
 
 model CommsConversationStream {
@@ -12142,8 +12183,13 @@ model CommsMessage {
   deliveryErrorCode  String?           @map("delivery_error_code")
   /// Set in the transaction that admits the provider call.
   dispatchedAt       DateTime?         @map("dispatched_at")
-  /// What arrived beside the text, never its bytes: `[{ "kind": "image" }]`,
-  /// kinds from `CommsAttachmentKindSchema`.
+  /// The provider reported a `sent` reply reached the customer's device, and
+  /// that they opened it. Set once, never cleared; `readAt` implies delivery.
+  deliveredAt        DateTime?         @map("delivered_at")
+  readAt             DateTime?         @map("read_at")
+  /// What arrived beside the text, in order: `CommsStoredAttachmentSchema`
+  /// entries — a kind, and once its bytes are kept the `Attachment` linked by
+  /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "…" }]`).
   attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
   /// The customer unsent it.
   providerDeletedAt  DateTime?         @map("provider_deleted_at")

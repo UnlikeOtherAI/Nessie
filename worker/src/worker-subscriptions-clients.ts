@@ -1,6 +1,8 @@
 import { createMetaGraphClient, readMetaAppConfig } from '@nessie/comms-meta'
 import {
   COMMS_AGENT_WAKE_TOPIC,
+  COMMS_ATTACHMENT_SYNC_TOPIC,
+  CommsAttachmentSyncJobPayloadSchema,
   COMMS_META_HISTORY_TOPIC,
   COMMS_META_VERIFY_SWEEP_TOPIC,
   COMMS_META_VERIFY_TOPIC,
@@ -15,11 +17,13 @@ import { SMS_RECEIPT_TOPIC, processSmsReceipt } from '@nessie/team-admin'
 import { SMS_FINANCIAL_RECOVERY_TOPIC, recoverSmsFinancialOperation } from '@nessie/team-admin'
 import { SMS_INBOUND_FINANCIAL_TOPIC, recoverSmsInboundFinancialReceipt } from '@nessie/team-admin'
 import { SMS_PREPAID_RETIRE_TOPIC, recoverSmsPrepaidRetirement } from '@nessie/team-admin'
+import { resolveCommsSmsRuntime } from '@nessie/team-admin'
 
 import { wakeClientsConversation, queueClientsReplyRun } from './control/clients-reply-run.js'
 import { importCommsMetaHistoryJob } from './control/comms-meta-history.js'
 import { sweepCommsMetaConnections, verifyCommsMetaConnection } from './control/comms-meta-verify.js'
 import { processCommsMetaWebhookJob, type CommsMetaJobDeps } from './control/comms-meta-webhook.js'
+import { syncCommsMessageAttachments } from './control/comms-attachments/sync.js'
 import type { WorkerIntegrationSubscriptionDeps } from './worker-runtime-types.js'
 
 /** The verify sweep's payload: the 15-minute bucket its interval tick belongs to. */
@@ -32,9 +36,12 @@ export const CommsMetaVerifySweepJobPayloadSchema = z.object({ bucket: z.number(
  * ever — and return without doing anything. The agent wake needs no client.
  */
 export const registerWorkerClientsSubscriptions = (
-  deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'encryptionKeyRing' | 'prisma' | 'subscribe'>,
+  deps: Pick<
+    WorkerIntegrationSubscriptionDeps,
+    'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService' | 'prisma' | 'subscribe'
+  >,
 ): { metaConfigured: boolean } => {
-  const { abortSignal, encryptionKeyRing, prisma, subscribe } = deps
+  const { abortSignal, encryptionKeyRing, fileService, prisma, subscribe } = deps
   const state = readMetaAppConfig(process.env)
   if (state.status === 'partial') {
     console.warn(
@@ -44,6 +51,7 @@ export const registerWorkerClientsSubscriptions = (
   const jobDeps: CommsMetaJobDeps = {
     prisma,
     encryptionKeyRing,
+    fileService,
     client: state.status === 'configured' ? createMetaGraphClient({ config: state.config }) : null,
   }
   subscribe(SMS_RECEIPT_TOPIC, async (job) => {
@@ -95,6 +103,26 @@ export const registerWorkerClientsSubscriptions = (
     COMMS_META_VERIFY_TOPIC,
     async (job) => {
       await verifyCommsMetaConnection(jobDeps, CommsMetaVerifyJobPayloadSchema.parse(job.payload))
+    },
+    { signal: abortSignal },
+  )
+
+  // A Clients message's files: fetched from the provider and kept, or freed
+  // once the customer unsent the message (docs/standards/clients-meta-channels.md).
+  const sms = resolveCommsSmsRuntime({ prisma, env: process.env, warn: () => undefined })
+  subscribe(
+    COMMS_ATTACHMENT_SYNC_TOPIC,
+    async (job) => {
+      await syncCommsMessageAttachments({
+        prisma,
+        fileService,
+        source: {
+          encryptionKeyRing,
+          metaClient: jobDeps.client,
+          sms: sms?.provider ?? null,
+          threadTokenSecret: deps.config.auth.secret,
+        },
+      }, CommsAttachmentSyncJobPayloadSchema.parse(job.payload), job)
     },
     { signal: abortSignal },
   )

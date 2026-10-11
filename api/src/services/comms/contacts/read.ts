@@ -11,6 +11,7 @@ import type {
 } from '@nessie/schemas'
 
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
+import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
 
 /**
@@ -113,12 +114,16 @@ export const contactRecordLinkView = (
   }
 }
 
-type IdentityWithEndpoints = IdentityRow & { streams: Array<{ endpoint: { id: string; label: string } }> }
+type IdentityWithEndpoints = IdentityRow & {
+  streams: Array<{ customerPictureAttachmentId: string | null; endpoint: { id: string; label: string } }>
+}
 
 const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
   const rows = contactIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
-    include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
+    include: { streams: { select: {
+      customerPictureAttachmentId: true, endpoint: { select: { id: true, label: true } },
+    } } },
   })
   const byContact = new Map<string, IdentityWithEndpoints[]>()
   for (const row of rows) byContact.set(row.contactId, [...(byContact.get(row.contactId) ?? []), row])
@@ -126,24 +131,50 @@ const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
 }
 
 /** The distinct endpoints an identity's streams arrived through. */
-const identityEndpoints = (row: IdentityWithEndpoints): Array<{ id: string; label: string }> =>
+const identityEndpoints = (
+  row: { streams: Array<{ endpoint: { id: string; label: string } }> },
+): Array<{ id: string; label: string }> =>
   [...new Map(row.streams.map(({ endpoint }) => [endpoint.id, endpoint])).values()]
 
-/** Display names only, for the Inbox and Dashboard rows. */
-export const loadContactLabels = async (
+/**
+ * The picture a contact wears: the network picture of its newest identity
+ * that has one (a Facebook or Instagram stream's stored profile picture).
+ * Email and SMS identities have none, so their contacts keep the face.
+ */
+const contactPictureUrl = (newestFirstRows: IdentityWithEndpoints[]): string | null =>
+  commsCustomerPictureUrl(newestFirstRows.flatMap((row) => row.streams)
+    .find((stream) => stream.customerPictureAttachmentId)?.customerPictureAttachmentId ?? null)
+
+/** What a list row says of a contact: its name, and its linked record's lifecycle stage key. */
+export type ContactRowFacts = { label: string; stage: string | null }
+
+/** Names and stages for the Inbox rows, from one read of each linked record. */
+export const loadContactRowFacts = async (
   deps: ContactReadDeps,
   actor: AuthorizedActionContext,
   contactIds: string[],
-): Promise<Map<string, string>> => {
+): Promise<Map<string, ContactRowFacts>> => {
   const ids = [...new Set(contactIds)]
   const [identities, records] = await Promise.all([
     identityRows(deps.prisma, ids), loadContactRecords(deps, actor, ids),
   ])
   return new Map(ids.map((id) => {
     const read = records.get(id)?.read
-    return [id, read?.status === 'ready' ? read.record.displayName : contactLocalLabel(identities.get(id) ?? [])]
+    const record = read?.status === 'ready' ? read.record : null
+    return [id, {
+      label: record?.displayName ?? contactLocalLabel(identities.get(id) ?? []),
+      stage: record?.lifecycle ?? null,
+    }]
   }))
 }
+
+/** Display names only, for the Dashboard's rows. */
+export const loadContactLabels = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  contactIds: string[],
+): Promise<Map<string, string>> => new Map([...await loadContactRowFacts(deps, actor, contactIds)]
+  .map(([id, facts]) => [id, facts.label]))
 
 /** A contact's identities as the wire shows them, newest first. */
 export const loadContactIdentities = async (
@@ -208,6 +239,7 @@ export const loadContactSummaries = async (
       teamId: contact.teamId,
       label: record?.displayName ?? contactLocalLabel(rows),
       seed: contact.id,
+      pictureUrl: contactPictureUrl(rows),
       providers,
       channels: rows.map((row) => ({
         provider: row.provider, senderKey: row.senderKey, handle: row.handle, endpoints: identityEndpoints(row),

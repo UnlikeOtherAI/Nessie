@@ -8,11 +8,13 @@ import {
 import { useCallback } from 'react'
 import {
   CommsConversationCountsSchema,
+  CommsConversationStageCountsSchema,
   CommsOverviewLifecycleSchema,
   CommsOverviewQueueSchema,
   CommsOverviewTeamSchema,
   CommsOverviewTrendSchema,
   type CommsConversationCounts,
+  type CommsConversationStageCounts,
   type CommsOverviewLifecycle,
   type CommsOverviewQueue,
   type CommsOverviewQueueTab,
@@ -70,6 +72,24 @@ export const useCommsTeamOpenCounts = (teamIds: readonly string[]): Record<strin
       const teamId = teamIds[index]
       return teamId !== undefined && result.data ? [[teamId, result.data.all]] : []
     })),
+  })
+}
+
+/**
+ * Open conversations per lifecycle stage of their contact, for the Inbox
+ * menu's stage rows. Each read asks the CRM about every linked contact in an
+ * open conversation, so it runs only while those rows are on screen.
+ */
+export const useCommsStageCounts = (teamId: string, enabled: boolean) => {
+  const api = useApiClient()
+  return useQuery<CommsConversationStageCounts>({
+    queryKey: customerCommsKeys.stageCounts(teamId),
+    enabled,
+    placeholderData: keepPreviousData,
+    refetchInterval: 60_000,
+    queryFn: async () => CommsConversationStageCountsSchema.parse(await api.get(
+      `/api/comms/conversations/stage-counts?${withTeam({}, teamId)}`,
+    )),
   })
 }
 

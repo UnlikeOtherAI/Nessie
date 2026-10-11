@@ -1,31 +1,52 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { faChevronDown, faChevronRight, faChevronUp } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointListResponse } from '@nessie/schemas'
 import { CommsProviderMark } from './CommsProviderMark'
 import { Dialog } from '../../shared/Dialog'
-import { Row, RowList } from '../../shared/RowList'
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { useEnrollCommsEndpoint } from '../../../facades/comms/management'
 import { useMetaConnectFlow } from './useMetaConnectFlow'
+import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
+import { useSmsStatus } from '../../../facades/sms/hooks'
+import { smsChannelDoorway } from '../../../facades/sms/display'
 
 const COMPANY_CONNECTIONS_PATH = '/admin/connections'
+const PHONE_NUMBERS_PATH = '/admin/phone-numbers'
 
-/** One width for both rows' marks, so the two titles start on the same line. */
-const Marks = ({ children }: { children: ReactNode }) => (
-  <span className="flex w-10 items-center justify-center gap-1">{children}</span>
-)
-
-const chevron = (icon: typeof faChevronRight) => (
-  <FontAwesomeIcon aria-hidden className="h-3 w-3 text-[color:var(--tx3)]" icon={icon} />
+/**
+ * One network in the catalogue: its mark, its name, what it brings into the
+ * Inbox, and the one way to connect it — or the sentence saying why not yet.
+ */
+const ChannelCard = ({ action, body, marks, note, testId, title }: {
+  action?: ReactNode
+  body: string
+  marks: ReactNode
+  note?: string
+  testId: string
+  title: string
+}) => (
+  <div
+    className={`flex flex-col gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3 ${action ? '' : 'opacity-70'}`}
+    data-testid={testId}
+  >
+    <div className="flex items-center gap-2">
+      <span className="flex items-center gap-1">{marks}</span>
+      <span className="text-sm font-semibold text-[color:var(--tx)]">{title}</span>
+    </div>
+    <p className="flex-1 text-sm text-[color:var(--tx2)]">{body}</p>
+    {note ? <p className="text-xs text-[color:var(--tx3)]">{note}</p> : null}
+    {action ? <div className="flex items-center gap-2">{action}</div> : null}
+  </div>
 )
 
 /**
- * The one doorway for adding a Clients channel. Facebook & Instagram leaves
- * for Facebook's sign-in; a shared mailbox is chosen here, from the mailboxes
- * the team already connected, and opens its new channel once it is added.
+ * The one doorway for adding a Clients channel, laid out as the catalogue a
+ * person knows from other inboxes: a card per network. Facebook & Instagram
+ * leaves for Facebook's sign-in; Email chooses a mailbox the team already
+ * connected and opens its new channel once it is added; SMS goes to the
+ * organisation's phone numbers, for the people who can open them on a server
+ * that has its SMS provider; WhatsApp says it is not here yet.
  */
 export const AddChannelDialog = ({
   availableMailboxes,
@@ -37,8 +58,12 @@ export const AddChannelDialog = ({
   open: boolean
 }) => {
   const { t } = useTranslation('comms')
+  const { t: smsT } = useTranslation('sms')
   const navigate = useNavigate()
   const status = useCommsMetaStatus(open)
+  const smsStatus = useSmsStatus(open)
+  const canManageNumbers = useIsOrganizationAdmin()
+  const smsDoorway = smsChannelDoorway({ configured: smsStatus.data?.configured, canManage: canManageNumbers })
   const connect = useMetaConnectFlow()
   const enroll = useEnrollCommsEndpoint()
   const [mailboxOpen, setMailboxOpen] = useState(false)
@@ -61,74 +86,100 @@ export const AddChannelDialog = ({
     }
   }
 
-  const metaSubtitle = metaUnavailable
-    ? t('accounts.add.metaNotConfigured')
-    : connect.busy ? t('accounts.add.metaOpening') : t('accounts.add.metaDescription')
-
   return (
-    <Dialog onClose={onClose} open={open} title={t('accounts.add.title')}>
-      <div className="space-y-3">
-        <RowList label={t('accounts.add.title')}>
-          <Row
-            className={metaUnavailable ? 'opacity-60' : undefined}
-            data={{ 'data-testid': 'add-channel-meta' }}
-            disabled={metaUnavailable || connect.busy}
-            leading={(
-              <Marks>
-                <CommsProviderMark provider="facebook" size={18} />
-                <CommsProviderMark provider="instagram" size={18} />
-              </Marks>
-            )}
-            onClick={metaUnavailable || connect.busy ? undefined : () => void connect.begin()}
-            subtitle={<span className="whitespace-normal">{metaSubtitle}</span>}
-            title={t('accounts.add.meta')}
-            trailing={metaUnavailable || connect.busy ? undefined : chevron(faChevronRight)}
-          />
-          <Row
-            data={{ 'data-testid': 'add-channel-mailbox' }}
-            href={hasMailboxes ? undefined : COMPANY_CONNECTIONS_PATH}
-            leading={<Marks><CommsProviderMark provider="email" size={18} /></Marks>}
-            onClick={hasMailboxes ? () => setMailboxOpen((current) => !current) : undefined}
-            subtitle={(
-              <span className="whitespace-normal">
-                {hasMailboxes ? t('accounts.add.mailboxDescription') : t('accounts.add.mailboxUnavailable')}
-              </span>
-            )}
-            title={t('accounts.add.mailbox')}
-            trailing={chevron(hasMailboxes ? (mailboxOpen ? faChevronUp : faChevronDown) : faChevronRight)}
-          />
-        </RowList>
-        {connect.error === 'failed' ? (
-          <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('accounts.add.metaFailed')}</p>
-        ) : null}
-        {mailboxOpen && hasMailboxes ? (
-          <form className="space-y-2" onSubmit={(event) => void enrollMailbox(event)}>
-            <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
-              {t('accounts.add.mailboxLabel')}
-            </label>
-            <select
-              className="admin-input w-full"
-              id="comms-add-mailbox"
-              onChange={(event) => setMailboxId(event.target.value)}
-              value={mailboxId}
+    <Dialog description={t('accounts.add.lead')} onClose={onClose} open={open} size="lg" title={t('accounts.add.title')}>
+      <div className="grid gap-3 py-1 sm:grid-cols-2">
+        <ChannelCard
+          body={t('accounts.add.whatsappDescription')}
+          marks={<CommsProviderMark provider="whatsapp" size={20} />}
+          note={t('accounts.add.whatsappUnavailable')}
+          testId="add-channel-whatsapp"
+          title={t('accounts.add.whatsapp')}
+        />
+        <ChannelCard
+          action={metaUnavailable ? undefined : (
+            <button
+              className="admin-button admin-button-primary admin-button-compact"
+              data-testid="add-channel-meta"
+              disabled={connect.busy}
+              onClick={() => void connect.begin()}
+              type="button"
             >
-              <option value="">{t('accounts.chooseMailbox')}</option>
-              {availableMailboxes.map((mailbox) => (
-                <option key={mailbox.id} value={mailbox.id}>
-                  {t('accounts.add.mailboxOption', { label: mailbox.label, address: mailbox.address })}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-[color:var(--tx3)]">{t('accounts.enrollConsequence')}</p>
-            <div className="flex justify-end pt-1">
-              <button className="admin-button admin-button-primary" disabled={!selected || enroll.isPending} type="submit">
-                {t('accounts.enroll')}
-              </button>
-            </div>
-            {enroll.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('accounts.enrollError')}</p> : null}
-          </form>
-        ) : null}
+              {connect.busy ? t('accounts.add.metaOpening') : t('accounts.add.connect')}
+            </button>
+          )}
+          body={t('accounts.add.metaDescription')}
+          marks={<><CommsProviderMark provider="facebook" size={20} /><CommsProviderMark provider="instagram" size={20} /></>}
+          note={metaUnavailable ? t('accounts.add.metaNotConfigured')
+            : connect.error === 'failed' ? t('accounts.add.metaFailed') : undefined}
+          testId="add-channel-meta-card"
+          title={t('accounts.add.meta')}
+        />
+        <ChannelCard
+          action={hasMailboxes ? (
+            <button
+              aria-expanded={mailboxOpen}
+              className="admin-button admin-button-primary admin-button-compact"
+              data-testid="add-channel-mailbox"
+              onClick={() => setMailboxOpen((current) => !current)}
+              type="button"
+            >
+              {t('accounts.add.mailboxChoose')}
+            </button>
+          ) : (
+            <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-mailbox"
+              onClick={onClose} to={COMPANY_CONNECTIONS_PATH}>
+              {t('accounts.add.mailboxConnect')}
+            </Link>
+          )}
+          body={t('accounts.add.mailboxDescription')}
+          marks={<CommsProviderMark provider="email" size={20} />}
+          note={hasMailboxes ? undefined : t('accounts.add.mailboxUnavailable')}
+          testId="add-channel-email"
+          title={t('accounts.add.mailbox')}
+        />
+        <ChannelCard
+          action={smsDoorway === 'open' ? (
+            <Link className="admin-button admin-button-secondary admin-button-compact" data-testid="add-channel-sms"
+              onClick={onClose} to={PHONE_NUMBERS_PATH}>
+              {t('accounts.add.smsAction')}
+            </Link>
+          ) : undefined}
+          body={t('accounts.add.smsDescription')}
+          marks={<CommsProviderMark provider="sms" size={20} />}
+          note={smsDoorway === 'notConfigured' ? smsT('channel.notConfigured')
+            : smsDoorway === 'adminOnly' ? smsT('channel.adminOnly') : undefined}
+          testId="add-channel-sms-card"
+          title={t('accounts.add.sms')}
+        />
       </div>
+      {mailboxOpen && hasMailboxes ? (
+        <form className="mt-3 space-y-2 rounded-lg border border-[color:var(--sep)] p-3" onSubmit={(event) => void enrollMailbox(event)}>
+          <label className="block text-xs font-semibold text-[color:var(--tx3)]" htmlFor="comms-add-mailbox">
+            {t('accounts.add.mailboxLabel')}
+          </label>
+          <select
+            className="admin-input w-full"
+            id="comms-add-mailbox"
+            onChange={(event) => setMailboxId(event.target.value)}
+            value={mailboxId}
+          >
+            <option value="">{t('accounts.chooseMailbox')}</option>
+            {availableMailboxes.map((mailbox) => (
+              <option key={mailbox.id} value={mailbox.id}>
+                {t('accounts.add.mailboxOption', { label: mailbox.label, address: mailbox.address })}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-[color:var(--tx3)]">{t('accounts.enrollConsequence')}</p>
+          <div className="flex justify-end pt-1">
+            <button className="admin-button admin-button-primary" disabled={!selected || enroll.isPending} type="submit">
+              {t('accounts.enroll')}
+            </button>
+          </div>
+          {enroll.isError ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">{t('accounts.enrollError')}</p> : null}
+        </form>
+      ) : null}
     </Dialog>
   )
 }

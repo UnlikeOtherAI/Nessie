@@ -33,14 +33,14 @@ const Point = ({ body, icon, title, trailing }: {
 )
 
 /**
- * The introduction a person meets the first time they open Clients while
- * nothing is set up (docs/plans/2026-09-28-comms/dashboard.md §7): what the
- * section is, in three points, and the one choice that follows — start the
- * free month, or not now. Both land on the setup steps; the overlay is
- * remembered in this browser and never shown twice.
+ * The introduction a person meets when they open Clients while nothing is
+ * set up (docs/plans/2026-09-28-comms/dashboard.md §7): what the section is,
+ * in three points, and the one choice that follows — start the free month,
+ * or go back to where they came from. Nothing but starting the trial opens
+ * the section; closing the dialog any other way is the same as Go back.
  */
-export const ClientsIntroDialog = ({ onClose, onStart, open }: {
-  onClose: () => void
+export const ClientsIntroDialog = ({ onBack, onStart, open }: {
+  onBack: () => void
   onStart: () => void
   open: boolean
 }) => {
@@ -50,8 +50,9 @@ export const ClientsIntroDialog = ({ onClose, onStart, open }: {
       description={t('setup.intro.lead')}
       footer={(
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
-            {t('setup.intro.later')}
+          <button className="admin-button admin-button-secondary" data-testid="clients-intro-back" onClick={onBack}
+            type="button">
+            {t('setup.intro.back')}
           </button>
           <button className="admin-button admin-button-primary" data-testid="clients-intro-start" onClick={onStart}
             type="button">
@@ -59,7 +60,7 @@ export const ClientsIntroDialog = ({ onClose, onStart, open }: {
           </button>
         </div>
       )}
-      onClose={onClose}
+      onClose={onBack}
       open={open}
       size="lg"
       title={t('setup.intro.title')}
@@ -77,6 +78,7 @@ export const ClientsIntroDialog = ({ onClose, onStart, open }: {
         />
         <Point body={t('setup.intro.agents.body')} icon="bot" title={t('setup.intro.agents.title')} />
         <Point body={t('setup.intro.records.body')} icon="contacts" title={t('setup.intro.records.title')} />
+        <p className="text-xs text-[color:var(--tx3)]">{t('setup.intro.trialNote')}</p>
       </div>
     </Dialog>
   )

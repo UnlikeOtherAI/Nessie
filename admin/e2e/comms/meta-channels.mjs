@@ -13,12 +13,16 @@ const sameJson = (actual, expected, message) =>
     `${message}\n  expected ${JSON.stringify(expected)}\n  received ${JSON.stringify(actual)}`)
 
 /** The header's primary action, which a narrow header may fold into More. */
+// The header's own Add channel, or its More menu when the header folded it —
+// scoped to the page, since a phone's tab bar has a More of its own.
 const openAddChannel = async (page) => {
-  const direct = page.getByRole('button', { name: 'Add channel' })
-  await direct.or(page.getByRole('button', { name: 'More' })).first().waitFor()
-  if (await direct.isVisible().catch(() => false)) await direct.click()
+  const main = page.getByRole('main')
+  const direct = main.getByRole('button', { name: 'Add channel' })
+  const more = main.getByRole('button', { name: 'More' })
+  await direct.or(more).first().waitFor()
+  if (await direct.count() > 0) await direct.first().click()
   else {
-    await page.getByRole('button', { name: 'More' }).click()
+    await more.click()
     await page.getByRole('menuitem', { name: 'Add channel' }).click()
   }
   const dialog = page.getByRole('dialog', { name: 'Add a channel' })
@@ -37,9 +41,9 @@ const listAndDialog = async (h) => {
   await h.shot('channels', 'list')
 
   let dialog = await openAddChannel(page)
-  await dialog.getByText('Messages sent to your Facebook Page and Instagram account').waitFor()
+  await dialog.getByText('Messages to your Facebook Page and Instagram account.').waitFor()
   await h.shot('add-channel', 'configured')
-  await dialog.getByRole('button', { name: /Shared mailbox/ }).click()
+  await dialog.getByRole('button', { name: 'Choose mailbox' }).click()
   await dialog.getByRole('combobox', { name: 'Mailbox' }).waitFor()
   await h.shot('add-channel', 'mailbox-form')
   await page.keyboard.press('Escape')
@@ -49,8 +53,8 @@ const listAndDialog = async (h) => {
   await h.reload()
   dialog = await openAddChannel(page)
   await dialog.getByText("Facebook & Instagram isn't set up on this Nessie server yet.").waitFor()
-  assert(await dialog.locator('[data-testid="add-channel-meta"]').evaluate((row) => row.tagName) === 'DIV',
-    'an unavailable Facebook & Instagram row can still be pressed')
+  assert(await dialog.locator('[data-testid="add-channel-meta"]').count() === 0,
+    'an unavailable Facebook & Instagram card still offers Connect')
   await h.shot('add-channel', 'not-configured')
   await page.keyboard.press('Escape')
   fixture.meta.setStatus({ configured: true })
@@ -58,10 +62,10 @@ const listAndDialog = async (h) => {
   fixture.setMailboxesAvailable(false)
   await h.reload()
   dialog = await openAddChannel(page)
-  const mailboxDoorway = dialog.getByRole('link', { name: /Shared mailbox/ })
+  const mailboxDoorway = dialog.getByRole('link', { name: 'Company connections' })
   await mailboxDoorway.waitFor()
-  assert(await mailboxDoorway.getAttribute('href') === '/admin/connections', 'no mailbox: the row does not open Company connections')
-  await dialog.getByText('Connect a shared mailbox in Company connections first').waitFor()
+  assert(await mailboxDoorway.getAttribute('href') === '/admin/connections', 'no mailbox: the card does not open Company connections')
+  await dialog.getByText('Connect a shared mailbox in Company connections first.').waitFor()
   await h.shot('add-channel', 'no-mailbox')
   await page.keyboard.press('Escape')
   fixture.setMailboxesAvailable(true)

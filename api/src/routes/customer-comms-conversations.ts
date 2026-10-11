@@ -6,6 +6,8 @@ import {
   CommsConversationListQuerySchema,
   CommsConversationListResponseSchema,
   CommsConversationPatchInputSchema,
+  CommsConversationStageCountsQuerySchema,
+  CommsConversationStageCountsSchema,
   CommsNoteInputSchema,
 } from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
@@ -25,24 +27,31 @@ import {
   resolveCommsConversationScope,
 } from '../services/comms/conversation-query.js'
 import { commsConversationSummary } from '../services/comms/conversation-summary.js'
+import { loadConversationContacts } from '../services/comms/conversation-contacts.js'
+import { loadCommsUnreadCounts, markCommsConversationRead } from '../services/comms/conversation-reads.js'
+import {
+  commsContactsInStage,
+  commsLifecycleStage,
+  countOpenCommsConversationsByStage,
+  loadCommsStageNames,
+} from '../services/comms/conversation-stages.js'
+import type { CommsLifecycleReader } from '../services/comms/overview-lifecycle.js'
+import type { resolveCustomerProvider } from '../services/comms/customer-provider-resolution.js'
 import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage } from '../services/comms/message-page.js'
 import { commsConversationAutomation, loadCommsAutomationContext } from '../services/comms/automation.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
-import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
+import { loadContactSummaries } from '../services/comms/contacts/read.js'
 import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
+import { loadCommsLatestDeliveries } from '../services/comms/latest-delivery.js'
 import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
+import { commsLifecycleReaderFor } from './comms/overview.js'
 import type { RouteDeps } from './types.js'
 
 const IdParamsSchema = z.object({ id: z.string().uuid() }).strict()
 const AssigneesQuerySchema = z.object({ conversationId: z.string().uuid() }).strict()
-/** A conversation's streams, as far as naming its contact needs them. */
-type ContactStreams = { id: string; streams: Array<{ streamId: string; stream: { identityId: string | null } }> }
-
-/** The conversation's contact, derived through its first stream's identity. */
-type ConversationContact = { id: string; label: string } | null
 
 /** A responder or manager grant on every stream: who may handle a conversation, as access.ts decides it. */
 const handlesEvery = (grants: ReadonlyArray<ReadonlyArray<{ role: string }>>): boolean =>
@@ -52,8 +61,15 @@ export const registerCustomerCommsConversationRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
   meta: CommsMetaRuntime | null = null,
+  options: {
+    /** The lifecycle reader the Dashboard and the menu share; one of its own when absent. */
+    lifecycle?: CommsLifecycleReader
+    /** The CRM a contact's record is read from; tests put a stub CRM here. */
+    resolveProvider?: typeof resolveCustomerProvider
+  } = {},
 ): void => {
   const { prisma, requireActorContext, requireUserActor } = deps
+  const lifecycle = options.lifecycle ?? commsLifecycleReaderFor(deps)
   const humanAgentTag = meta?.config.humanAgentTag ?? false
   const actorFor = (
     request: Parameters<typeof requireActorContext>[0],
@@ -69,28 +85,8 @@ export const registerCustomerCommsConversationRoutes = (
     encryptionKeyRing: deps.encryptionKeyRing,
     deepCrm: deepCrmConnectionFor(deps),
     embeddingModel: deps.sharedModelClient?.embeddingModel ?? null,
+    ...(options.resolveProvider ? { resolveProvider: options.resolveProvider } : {}),
   })
-  /**
-   * Each conversation's contact, through the identity of its first stream by
-   * stream id — the stream the summary names the customer by.
-   */
-  const conversationContacts = async (
-    actor: NonNullable<ReturnType<typeof actorFor>>,
-    rows: ContactStreams[],
-  ): Promise<Map<string, ConversationContact>> => {
-    const identityOf = (row: ContactStreams) => [...row.streams]
-      .sort((left, right) => left.streamId.localeCompare(right.streamId))[0]?.stream.identityId ?? null
-    const identityIds = rows.flatMap((row) => identityOf(row) ?? [])
-    const identities = identityIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
-      where: { id: { in: identityIds } }, select: { id: true, contactId: true },
-    })
-    const contactOf = new Map(identities.map((identity) => [identity.id, identity.contactId]))
-    const labels = await loadContactLabels(contacts, actor, [...new Set(contactOf.values())])
-    return new Map(rows.map((row) => {
-      const contactId = contactOf.get(identityOf(row) ?? '')
-      return [row.id, contactId ? { id: contactId, label: labels.get(contactId) ?? '' } : null]
-    }))
-  }
 
   app.get('/api/comms/conversations', async (request, reply) => {
     const actor = actorFor(request, reply)
@@ -105,7 +101,16 @@ export const registerCustomerCommsConversationRoutes = (
     }
     const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
     if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
-    const where = commsConversationWhere(scope, query)
+    let where = commsConversationWhere(scope, query)
+    if (query.stage) {
+      // A stage lives in the CRM: it narrows to the contacts it holds there,
+      // among those the rest of the criteria reach.
+      const contactIds = await commsContactsInStage(contacts, actor, where, query.stage)
+      if (contactIds === 'unavailable') {
+        return sendApiError(reply, 503, 'CRM_UNAVAILABLE', 'The CRM could not say which contacts are in this stage')
+      }
+      where = commsConversationWhere(scope, { ...query, contactIds })
+    }
     const rows = await prisma.commsConversation.findMany({
       where: cursor ? { AND: [where, commsConversationsAfter(cursor)] } : where,
       include: { streams: { include: { stream: { include: {
@@ -119,9 +124,10 @@ export const registerCustomerCommsConversationRoutes = (
     })
 
     const page = rows.slice(0, 50)
-    // Four queries for the page, whatever its size: the assignees' names, the
-    // latest messages, the channels' responders and the runs in flight on its threads.
-    const [users, latestMessages, automation] = await Promise.all([
+    // Five queries for the page, whatever its size: the assignees' names, the
+    // latest messages, the channels' responders, the runs in flight on its
+    // threads and the viewer's unread messages.
+    const [users, latestMessages, automation, unread] = await Promise.all([
       prisma.user.findMany({
         where: { id: { in: page.flatMap((row) => row.assignedUserId ? [row.assignedUserId] : []) } },
         select: { id: true, displayName: true },
@@ -131,19 +137,35 @@ export const registerCustomerCommsConversationRoutes = (
         endpointIds: page.flatMap((row) => row.streams.map(({ stream }) => stream.endpointId)),
         threadIds: page.flatMap((row) => row.agentThreadId ? [row.agentThreadId] : []),
       }),
+      loadCommsUnreadCounts(prisma, page.map((row) => row.id), actor.actor.actorId),
     ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
-    const rowContacts = await conversationContacts(actor, page)
+    // The contacts' records and the team's stage names are both CRM reads,
+    // taken side by side; one team's names serve every row. The replies'
+    // ticks are a database read beside them.
+    const [rowContacts, stageNames, latestDeliveries] = await Promise.all([
+      loadConversationContacts(contacts, actor, page),
+      page.length === 0 ? new Map<string, Map<string, string>>()
+        : loadCommsStageNames(lifecycle, actor, request.id, scope.teamIds),
+      loadCommsLatestDeliveries(prisma, latestMessages),
+    ])
     const last = page.at(-1)
     return createApiResponse(CommsConversationListResponseSchema.parse({
-      conversations: page.map((row) => commsConversationSummary(
-        row,
-        row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
-        latestMessages.get(row.id) ?? null,
-        rowContacts.get(row.id) ?? null,
-        commsConversationAutomation(row, automation,
-          handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
-      )),
+      conversations: page.map((row) => {
+        const contact = rowContacts.get(row.id) ?? null
+        return commsConversationSummary(
+          row,
+          row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
+          { message: latestMessages.get(row.id) ?? null, delivery: latestDeliveries.get(row.id) ?? null },
+          contact,
+          commsConversationAutomation(row, automation,
+            handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
+          {
+            unreadCount: unread.get(row.id) ?? 0,
+            lifecycle: contact ? commsLifecycleStage(stageNames.get(contact.teamId), contact.stage) : null,
+          },
+        )
+      }),
       ...(rows.length > 50 && last
         ? { nextCursor: encodeCommsConversationCursor(sort, last) } : {}),
     }))
@@ -157,13 +179,17 @@ export const registerCustomerCommsConversationRoutes = (
     const access = await loadCommsConversationAccess(prisma, actor, params.id)
     if (!access) return sendApiError(reply, 404, 'NOT_FOUND', 'Conversation not found')
     const { conversation, permissions } = access
-    const [user, messagePage, latestMessages, lastInbound, automation] = await Promise.all([
+    // Opening the conversation is a person reading it (this route answers
+    // people only). The marker is written before the messages are read, so it
+    // covers nothing this read could miss.
+    await markCommsConversationRead(prisma, conversation.id, actor.actor.actorId)
+    const [user, messagePage, latestMessages, lastInbound, automation, unread] = await Promise.all([
       conversation.assignedUserId
         ? prisma.user.findUnique({
           where: { id: conversation.assignedUserId },
           select: { displayName: true },
         }) : null,
-      loadCommsMessagePage(prisma, conversation.id),
+      loadCommsMessagePage(prisma, conversation),
       loadCommsLatestMessages(prisma, [conversation.id]),
       prisma.commsMessage.groupBy({
         by: ['streamId'],
@@ -174,10 +200,12 @@ export const registerCustomerCommsConversationRoutes = (
         endpointIds: conversation.streams.map(({ stream }) => stream.endpointId),
         threadIds: conversation.agentThreadId ? [conversation.agentThreadId] : [],
       }),
+      loadCommsUnreadCounts(prisma, [conversation.id], actor.actor.actorId),
     ])
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
+    const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
     const now = new Date()
-    const contactRef = (await conversationContacts(actor, [conversation])).get(conversation.id) ?? null
+    const contactRef = (await loadConversationContacts(contacts, actor, [conversation])).get(conversation.id) ?? null
     // Opening the conversation's customer panel is one of the reads that
     // evaluates CRM evidence and asks the judge (suggestions.md §2).
     const contactRow = contactRef
@@ -186,11 +214,20 @@ export const registerCustomerCommsConversationRoutes = (
     if (contactRow && !contactRow.mergedIntoId) await evaluateSuggestionsForContact(contacts, actor, contactRow)
     const contact = contactRow && scope
       ? (await loadContactSummaries(contacts, actor, [contactRow], scope)).get(contactRow.id) ?? null : null
+    const stageNames = contactRef?.stage
+      ? await loadCommsStageNames(lifecycle, actor, request.id, [contactRef.teamId]) : null
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...commsConversationSummary(
-          conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null, contactRef,
+          conversation, user?.displayName ?? null, {
+            message: latestMessages.get(conversation.id) ?? null,
+            delivery: latestDeliveries.get(conversation.id) ?? null,
+          }, contactRef,
           commsConversationAutomation(conversation, automation, permissions.canClaim),
+          {
+            unreadCount: unread.get(conversation.id) ?? 0,
+            lifecycle: contactRef ? commsLifecycleStage(stageNames?.get(contactRef.teamId), contactRef.stage) : null,
+          },
         ),
         sendFenceRevision: conversation.sendFenceRevision,
         permissions,
@@ -218,6 +255,20 @@ export const registerCustomerCommsConversationRoutes = (
       messages: messagePage.messages,
       ...(messagePage.nextCursor ? { nextMessagesCursor: messagePage.nextCursor } : {}),
     }))
+  })
+
+  // The Inbox menu's Lifecycle rows: open conversations per stage of their
+  // contact, counted as the list filters them (conversation-stages.ts).
+  app.get('/api/comms/conversations/stage-counts', async (request, reply) => {
+    const actor = actorFor(request, reply)
+    if (!actor) return reply
+    const query = parseInput(CommsConversationStageCountsQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const scope = await resolveCommsConversationScope(prisma, actor, query.teamId)
+    if (!scope) return sendApiError(reply, 404, 'NOT_FOUND', 'Team not found')
+    return createApiResponse(CommsConversationStageCountsSchema.parse(
+      await countOpenCommsConversationsByStage(contacts, actor, scope, query.teamId),
+    ))
   })
 
   app.get('/api/comms/assignees', async (request, reply) => {

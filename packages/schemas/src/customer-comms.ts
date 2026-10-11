@@ -3,6 +3,10 @@ import { z } from 'zod'
 import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
+import { CommsDeliveryStateSchema, CommsLatestDeliverySchema } from './customer-comms-receipts.js'
+
+/** At most this many files go out with one reply. */
+export const COMMS_REPLY_ATTACHMENT_LIMIT = 10
 
 export { CommsEndpointProviderSchema, type CommsEndpointProvider } from './comms-provider.js'
 
@@ -28,8 +32,29 @@ export const CommsAttachmentKindSchema = z.enum([
 ])
 export type CommsAttachmentKind = z.infer<typeof CommsAttachmentKindSchema>
 
-/** One entry of a message's attachments, and of `comms_messages.attachment_summary`. */
-export const CommsMessageAttachmentSchema = z.object({ kind: CommsAttachmentKindSchema })
+/**
+ * One entry of a message's attachments. A stored file carries its id, name,
+ * type, size and the API paths its bytes and preview are read from; an entry
+ * Nessie holds no bytes for — a row from before files were kept, a kind with
+ * nothing to download (a shared post, a story mention), or a download that
+ * has not succeeded — carries its kind alone. What is stored per message is
+ * `CommsStoredAttachmentSchema` (`comms-attachments.ts`).
+ */
+export const CommsMessageAttachmentSchema = z.object({
+  kind: CommsAttachmentKindSchema,
+  id: z.string().uuid().nullable().default(null),
+  name: z.string().nullable().default(null),
+  contentType: z.string().nullable().default(null),
+  /** A decimal string: the stored size is a BigInt. */
+  sizeBytes: z.string().regex(/^\d+$/).nullable().default(null),
+  /** API paths, read with the bearer token like every attachment. */
+  downloadUrl: z.string().nullable().default(null),
+  thumbnailUrl: z.string().nullable().default(null),
+  width: z.number().int().positive().nullable().default(null),
+  height: z.number().int().positive().nullable().default(null),
+  /** A kind-only entry whose bytes Nessie fetches: still on its way, or given up on. */
+  fetch: z.enum(['pending', 'failed']).nullable().default(null),
+})
 export type CommsMessageAttachment = z.infer<typeof CommsMessageAttachmentSchema>
 
 export const CommsReplyWindowSchema = z.object({
@@ -119,6 +144,8 @@ export const CommsConversationPermissionsSchema = z.object({
   canAssign: z.boolean(),
   canUpdateState: z.boolean(),
   canReply: z.boolean(),
+  /** The viewer manages every channel the conversation is on: a failed attachment download can be retried. */
+  canManage: z.boolean().default(false),
 })
 export type CommsConversationPermissions = z.infer<typeof CommsConversationPermissionsSchema>
 
@@ -133,8 +160,20 @@ export const CommsLatestMessageSchema = z.object({
   kind: z.enum(['inbound', 'outbound']),
   preview: z.string().max(COMMS_MESSAGE_PREVIEW_LENGTH),
   occurredAt: z.string().datetime(),
+  /**
+   * The first thing a message with no words carried, so the row can say
+   * "(Photo)" in the reader's language; null whenever there is text.
+   */
+  attachment: CommsAttachmentKindSchema.nullable().default(null),
 }).strict()
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
+
+/** A contact's lifecycle stage, as its team's CRM keys and names it. */
+export const CommsLifecycleStageSchema = z.object({
+  key: z.string().min(1),
+  label: z.string().min(1),
+}).strict()
+export type CommsLifecycleStage = z.infer<typeof CommsLifecycleStageSchema>
 
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
@@ -149,7 +188,15 @@ export const CommsConversationSummarySchema = z.object({
   contactId: z.string().uuid().nullable(),
   /** The generated avatar's seed: the contact id, else the normalised address. */
   customerSeed: z.string(),
+  /**
+   * The first stream's profile picture from its network (Facebook, Instagram),
+   * as an authenticated thumbnail path; null for email and SMS and until one
+   * is stored. Defaulted, so a replica one deploy behind still parses.
+   */
+  pictureUrl: z.string().nullable().default(null),
   latestMessage: CommsLatestMessageSchema.nullable(),
+  /** `latestMessage`'s delivery when it is a reply; null when the customer wrote last. */
+  latestDelivery: CommsLatestDeliverySchema.nullable().default(null),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
@@ -157,6 +204,16 @@ export const CommsConversationSummarySchema = z.object({
   resolutionOutcome: z.string().nullable(),
   revision: z.number().int().positive(),
   automation: CommsAutomationSchema.default(commsAutomationOff),
+  /**
+   * Customer messages that arrived since the viewer last opened the
+   * conversation; every one of them when they never have.
+   */
+  unreadCount: z.number().int().nonnegative().default(0),
+  /**
+   * The contact's stage in its team's CRM, read live as the viewer; null
+   * without a linked record, or one whose stage the team's CRM does not list.
+   */
+  lifecycle: CommsLifecycleStageSchema.nullable().default(null),
 })
 export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
 
@@ -172,7 +229,10 @@ export const CommsMessageSchema = z.object({
   authorLabel: z.string().nullable(),
   /** The staff member who wrote an outbound message or note; null for a customer's. */
   authorUserId: z.string().uuid().nullable(),
-  deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
+  deliveryState: CommsDeliveryStateSchema.nullable(),
+  /** Receipts after `sent` (`customer-comms-receipts.ts`); null until the provider reports one. */
+  deliveredAt: CommsLatestDeliverySchema.shape.deliveredAt.default(null),
+  readAt: CommsLatestDeliverySchema.shape.readAt.default(null),
   replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
   /** `provider`: a message the account sent outside Nessie. */
   authorKind: CommsMessageAuthorKindSchema.nullable().default(null),
@@ -248,6 +308,8 @@ export const CommsConversationListQuerySchema = z.object({
   search: z.string().trim().min(1).max(200).optional(),
   /** Only conversations whose streams reached this contact. */
   contact: z.string().uuid().optional(),
+  /** Only conversations whose contact is in this lifecycle stage of the selected team's CRM. */
+  stage: z.string().min(1).max(100).optional(),
   cursor: z.string().min(1).max(500).optional(),
 }).strict()
 
@@ -295,5 +357,13 @@ export const CommsReplyInputSchema = z.object({
   streamId: z.string().uuid(),
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
-  body: z.string().trim().min(1).max(100_000),
-}).strict()
+  body: z.string().trim().max(100_000),
+  /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
+  attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
+}).strict().refine(
+  (value) => value.body.length > 0 || value.attachmentIds.length > 0,
+  { message: 'A reply needs words or a file', path: ['body'] },
+).refine(
+  (value) => new Set(value.attachmentIds).size === value.attachmentIds.length,
+  { message: 'A file is attached once', path: ['attachmentIds'] },
+)

@@ -252,7 +252,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
                         {t('settings.portalId')}: {current.providerAccountId}
                       </p>
                     ) : null}
-                    <FormField label={t('settings.serviceToken')}>
+                    <FormField help={t('settings.serviceTokenHelp')} label={t('settings.serviceToken')}>
                       <input autoComplete="off" className="admin-input" disabled={!canConfigure}
                         onChange={(event) => setAccessToken(event.target.value)} type="password" value={accessToken} />
                     </FormField>

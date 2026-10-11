@@ -95,6 +95,14 @@ export const SmsDirectorySchema = z.object({
     SmsApplicationSchema),
   teams: z.array(z.object({ id: Id, name: z.string() })),
 })
+/**
+ * The five server settings that together turn the SMS provider on, by name only. The runtime reads exactly
+ * these, and the unconfigured Phone numbers state names them, so the two can never disagree.
+ */
+export const SMS_PROVIDER_SETTINGS = {
+  accountSid: 'TWILIO_ACCOUNT_SID', apiKeySid: 'TWILIO_API_KEY_SID', apiKeySecret: 'TWILIO_API_KEY_SECRET',
+  webhookAuthToken: 'TWILIO_AUTH_TOKEN', publicOrigin: 'NESSIE_SMS_PUBLIC_ORIGIN',
+} as const
 export const SmsStatusSchema = z.object({
   configured: z.boolean(), quotation: z.enum(['available', 'unavailable']),
   hostedIdentity: z.literal('unavailable'), geoPermissionManagement: z.literal('console'),

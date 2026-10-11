@@ -1,15 +1,13 @@
 import { Readable } from 'node:stream'
 
-import type { Attachment } from '@prisma/client'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { ATTACHMENT_THUMBNAIL_TOPIC, detectSecrets, isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
+import { detectSecrets, isAdminActor, MESSAGE_UPLOAD_MAX_BYTES } from '@nessie/schemas'
 import {
   type AttachmentDownload,
   attachmentDisposition,
   fileContentDisposition,
   attributionFromActorContext,
   FileTooLargeError,
-  isThumbnailableMime,
   type LedgerAttribution,
   QuotaExceededError,
   recordStorageTransferUsage,
@@ -18,7 +16,8 @@ import {
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
-import { enqueueQueueJob, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
+import { enqueueAttachmentThumbnail } from '@nessie/team-admin'
 import { canAccessAttachment, canAccessMessageAttachment } from '@nessie/dashboard'
 import type { RouteDeps } from './types.js'
 
@@ -124,42 +123,6 @@ export const sendAttachmentDownload = (
     fileContentDisposition(attachmentDisposition(attachment.mime), attachment.filename),
   )
   return reply.send(download.stream)
-}
-
-// Ask the worker for a preview of what the store chokepoint could not produce
-// inline: PDFs, animated/exotic images, oversized images, and orgs opted out of
-// metadata stripping. Fire-and-forget, mirroring enqueueKnowledgeExtract — the
-// upload is already committed, so a queue-insert failure must not fail the
-// request; it only means this file has no preview until something re-enqueues.
-// Returns the attachment as the caller should serialize it, so the upload
-// response reports `pending` rather than claiming there is no preview coming.
-// The executor daemon's image upload asks the same (a GIF, or an organisation
-// opted out of stripping, has no inline preview).
-export const enqueueAttachmentThumbnail = async (
-  prisma: RouteDeps['prisma'],
-  attachment: Attachment,
-): Promise<Attachment> => {
-  if (attachment.thumbnailKey || !isThumbnailableMime(attachment.mime)) {
-    return attachment
-  }
-  try {
-    const pending = await prisma.attachment.update({
-      where: { id: attachment.id },
-      data: { thumbnailStatus: 'pending' },
-    })
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `thumb:${attachment.id}`,
-      payload: {
-        attachmentId: attachment.id,
-        organizationId: attachment.organizationId,
-      },
-      topic: ATTACHMENT_THUMBNAIL_TOPIC,
-    })
-    return pending
-  } catch (error) {
-    console.error('[uploads] Failed to enqueue attachment.thumbnail:', attachment.id, error)
-    return attachment
-  }
 }
 
 // A row this service does not model still points at the attachment; deleting
@@ -293,6 +256,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
       }))
     ) {
       sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
@@ -338,6 +302,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         userId: actorContext.actor.actorId,
         isOrganizationAdmin: isAdminActor(actorContext),
         uoaIdentity: actorContext.actionContext.uoaIdentity,
+        uoaTeamRoles: actorContext.actionContext.uoaTeamRoles,
       }))
     ) {
       sendApiError(reply, 404, 'ATTACHMENT_NOT_FOUND', 'Attachment not found')
@@ -369,6 +334,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   // Anything already attached to a message, KB page, logo, avatar, or feedback
   // item is not deletable here (its owning surface deletes it). A file on a
   // ticket is removed through the task's own route, which audits and publishes.
+  // A file sent in a Clients reply is the conversation's from then on.
   // An executor command's image is the command's, although its uploader is
   // the person the command ran for: a run's result still references it.
   app.delete('/api/attachments/:id', async (request, reply) => {
@@ -386,6 +352,7 @@ export const registerUploadRoutes = (app: FastifyInstance, deps: RouteDeps): voi
         uploaderId: actorContext.actor.actorId,
         messageId: null,
         knowledgePageId: null,
+        commsMessageId: null,
         taskId: null,
         taskCommentId: null,
         executorCommandId: null,

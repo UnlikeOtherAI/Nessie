@@ -3,20 +3,28 @@ import { useTranslation } from 'react-i18next'
 import {
   clientFieldValueEditable,
   clientFieldValueValid,
+  type CrmField,
   type CrmObject,
   type CrmRecord,
 } from '@nessie/schemas'
 import { draftKey, useDraft } from '../../../../navigation/useDraft'
 import { Notice } from '../../../primitives/Notice'
 import { useCrmIdentity, useCrmAction } from '../../../../facades/comms-crm/records'
-import { Input } from '../../../shared/FormControls'
 import { CrmFieldControl } from './CrmFieldControl'
 import { CrmMutationFeedback } from './CrmMutationFeedback'
+import { fieldRequired, recordFormLayout, WIDE_TYPES } from './record-form-layout'
 
-/** The same typed form creates and patches contacts and businesses. */
+/**
+ * The same typed form creates and patches contacts, businesses, locations and
+ * any other record. It asks for what a person fills in first — the name, the
+ * ways to reach them, where they are in the pipeline — and keeps the rest of
+ * the CRM's fields behind "More fields", open when one already holds a value.
+ * What was typed is a draft until it is saved. A refusal lands on its field.
+ */
 export const CrmRecordForm = ({
   schema,
   record,
+  onCancel,
   onCreated,
   onPendingChange,
   initialValues,
@@ -28,6 +36,7 @@ export const CrmRecordForm = ({
   record?: CrmRecord
   initialValues?: Record<string, unknown>
   draftContext?: string
+  onCancel?: () => void
   onSaved?: () => void
   onDirty?: () => void
   onCreated?: (id: string) => void
@@ -68,9 +77,7 @@ export const CrmRecordForm = ({
   const changed = draft.draft
   const setChanged = draft.setDraft
   const [openPicker, setOpenPicker] = useState<string | null>(null)
-  const [invalid, setInvalid] = useState(false)
-  const [search, setSearch] = useState('')
-  const [all, setAll] = useState(false)
+  const [invalidKeys, setInvalidKeys] = useState<string[]>([])
   const action = useCrmAction(schema, (result) => {
     draft.clear({})
     onSaved?.()
@@ -80,47 +87,26 @@ export const CrmRecordForm = ({
   useEffect(() => {
     onPendingChange?.(frozen)
   }, [frozen, onPendingChange])
-  const visible = schema.fields.filter(
-    (field) =>
-      (all ||
-        field.custom ||
-        field.key === schema.nameField ||
-        ['firstname', 'lastname', 'email', 'domain'].includes(field.key) ||
-        ((field.required || field.profileRequired) && !field.hasDefault) ||
-        record?.values[field.key] != null ||
-        initialValues?.[field.key] != null) &&
-      field.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
-  )
-  const groups = new Map<string, typeof visible>()
-  for (const field of visible) {
-    const primary =
-      field.key === schema.nameField ||
-      ['firstname', 'lastname', 'email', 'domain'].includes(field.key) ||
-      ((field.required || field.profileRequired) && !field.hasDefault) ||
-      record?.values[field.key] != null ||
-      initialValues?.[field.key] != null
-    const group = primary ? 'primary' : (field.group ?? 'additional')
-    groups.set(group, [...(groups.get(group) ?? []), field])
-  }
+  const layout = recordFormLayout(schema, record, initialValues)
+  const valueOf = (field: CrmField): unknown =>
+    Object.hasOwn(changed, field.key) ? changed[field.key] : record?.values[field.key]
+  const editable = (field: CrmField): boolean =>
+    !field.readOnly &&
+    !record?.redactedKeys.includes(field.key) &&
+    !(record && (field.immutableOnUpdate || !clientFieldValueEditable(field, record.values[field.key])))
+
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (frozen || Object.keys(changed).length === 0) return
-    if (
-      Object.entries(changed).some(([key, value]) => {
-        const field = schema.fields.find((item) => item.key === key)
-        return (
-          !field ||
-          !clientFieldValueValid(
-            { ...field, required: field.required || field.profileRequired === true },
-            value,
-          )
-        )
-      })
-    ) {
-      setInvalid(true)
-      return
-    }
-    setInvalid(false)
+    // Every required field is checked, not only the ones touched: a record
+    // without its name would otherwise travel to the CRM to be refused there.
+    const fields = [...layout.primary, ...layout.more.flatMap((group) => group.fields)]
+    const invalid = fields
+      .filter((field) => editable(field) && (Object.hasOwn(changed, field.key) || (!record && fieldRequired(field))))
+      .filter((field) => !clientFieldValueValid({ ...field, required: fieldRequired(field) }, valueOf(field)))
+      .map((field) => field.key)
+    setInvalidKeys(invalid)
+    if (invalid.length > 0) return
     void action.run({
       method: record ? 'patch' : 'post',
       path: `/records${record ? `/${encodeURIComponent(record.id)}` : ''}`,
@@ -132,94 +118,58 @@ export const CrmRecordForm = ({
       },
     })
   }
+
+  const control = (field: CrmField) => (
+    <div className={WIDE_TYPES.has(field.type) || field.type === 'personal_name' ? 'sm:col-span-2' : undefined} key={field.key}>
+      <CrmFieldControl
+        disabled={frozen}
+        error={invalidKeys.includes(field.key)
+          ? t(fieldRequired(field) && valueOf(field) == null ? 'fields.requiredValue' : 'fields.invalidValue')
+          : undefined}
+        field={{ ...field, readOnly: !editable(field), required: fieldRequired(field) }}
+        scope={schema}
+        openPicker={openPicker}
+        onOpenPicker={setOpenPicker}
+        onChange={(value) => {
+          onDirty?.()
+          setInvalidKeys((keys) => keys.filter((key) => key !== field.key))
+          setChanged((previous) => ({ ...previous, [field.key]: value }))
+        }}
+        redacted={record?.redactedKeys.includes(field.key)}
+        value={valueOf(field)}
+      />
+    </div>
+  )
+  const moreCount = layout.more.reduce((sum, group) => sum + group.fields.length, 0)
+  const moreOpen = layout.more.some((group) =>
+    group.fields.some((field) => valueOf(field) != null || invalidKeys.includes(field.key)))
+
   return (
-    <form className="grid gap-4" onSubmit={submit}>
+    <form className="grid gap-5" onSubmit={submit}>
       <CrmMutationFeedback action={action} showSaved={!onSaved} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Input
-          aria-label={t('fields.search')}
-          className="max-w-sm"
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('fields.search')}
-          type="search"
-          value={search}
-        />
-        <button
-          aria-pressed={all}
-          className="admin-button admin-button-secondary"
-          onClick={() => setAll(!all)}
-          type="button"
-        >
-          {t(all ? 'fields.showLess' : 'fields.showAll')}
-        </button>
-      </div>
-      {invalid ? (
-        <Notice role="alert" tone="danger">
-          {t('profiles.invalidValues')}
-        </Notice>
+      {invalidKeys.length > 0 ? (
+        <Notice role="alert" tone="danger">{t('profiles.invalidValues')}</Notice>
       ) : null}
-      {Array.from(groups.entries()).map(([group, fields]) => (
-        <details
-          key={group}
-          open={
-            Boolean(search) ||
-            fields.some(
-              (field) =>
-                field.key === schema.nameField ||
-                ((field.required || field.profileRequired) && !field.hasDefault),
-            )
-          }
-        >
-          <summary className="cursor-pointer py-2 text-sm font-semibold text-[color:var(--tx)]">
-            {group === 'primary'
-              ? t('profiles.details')
-              : (fields[0]?.groupLabel ?? t('profiles.moreFields'))}
+      <div className="grid gap-4 sm:grid-cols-2">{layout.primary.map(control)}</div>
+      {moreCount > 0 ? (
+        <details className="grid gap-4" open={moreOpen || undefined}>
+          <summary className="cursor-pointer text-sm font-medium text-[color:var(--lnk)] hover:underline">
+            {t('profiles.moreFieldsCount', { count: moreCount })}
           </summary>
-          <div className="grid gap-4 py-3 sm:grid-cols-2">
-            {fields.map((field) => (
-              <div
-                className={
-                  ['personal_name', 'location', 'currency', 'hours', 'json', 'reference'].includes(
-                    field.type,
-                  )
-                    ? 'sm:col-span-2'
-                    : undefined
-                }
-                key={field.key}
-              >
-                <CrmFieldControl
-                  disabled={frozen}
-                  field={{
-                    ...field,
-                    required: field.required || field.profileRequired === true,
-                    readOnly:
-                      field.readOnly ||
-                      Boolean(
-                        record &&
-                        (field.immutableOnUpdate ||
-                          !clientFieldValueEditable(field, record.values[field.key])),
-                      ),
-                  }}
-                  scope={schema}
-                  openPicker={openPicker}
-                  onOpenPicker={setOpenPicker}
-                  onChange={(value) => {
-                    onDirty?.()
-                    setChanged((previous) => ({ ...previous, [field.key]: value }))
-                  }}
-                  redacted={record?.redactedKeys.includes(field.key)}
-                  value={
-                    Object.hasOwn(changed, field.key)
-                      ? changed[field.key]
-                      : record?.values[field.key]
-                  }
-                />
-              </div>
-            ))}
-          </div>
+          {layout.more.map((group) => (
+            <div className="grid gap-4" key={group.key}>
+              {group.label ? <p className="text-sm font-semibold text-[color:var(--tx)]">{group.label}</p> : null}
+              <div className="grid gap-4 sm:grid-cols-2">{group.fields.map(control)}</div>
+            </div>
+          ))}
         </details>
-      ))}
-      <div className="flex justify-end">
+      ) : null}
+      <div className="flex justify-end gap-2">
+        {onCancel ? (
+          <button className="admin-button admin-button-secondary" disabled={action.pending} onClick={onCancel} type="button">
+            {t('create.cancel')}
+          </button>
+        ) : null}
         <button
           className="admin-button admin-button-primary"
           disabled={frozen || Object.keys(changed).length === 0}

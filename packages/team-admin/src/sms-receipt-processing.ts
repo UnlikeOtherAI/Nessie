@@ -1,6 +1,9 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { enqueueQueueJob } from '@nessie/db'
+import { commsAttachmentKindOfMime, pendingCommsAttachments } from '@nessie/schemas'
+import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
+import { smsInboundMedia } from './sms-provider-media.js'
 import { SMS_INBOUND_FINANCIAL_TOPIC } from './sms-financial-recovery.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleSmsProviderStatus } from './sms-delivery-settlement.js'
@@ -48,8 +51,13 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       if (!conversationId) throw new Error('SMS_STREAM_WITHOUT_CONVERSATION')
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${stream.id}))`
       await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
+      // An MMS's files are listed now and read by the attachment job, by the receipt's own fields.
+      const attachments = pendingCommsAttachments(smsInboundMedia(receipt.fields as Record<string, unknown>, {
+        accountSid: event.AccountSid, messageSid: event.MessageSid,
+      }).map((media) => commsAttachmentKindOfMime(media?.contentType)))
       const created = await tx.commsMessage.createMany({ data: [{ streamId: stream.id, conversationId,
         kind: 'inbound', body: event.Body, providerMessageId: event.MessageSid, occurredAt,
+        ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
       }], skipDuplicates: true })
       if (created.count > 0) {
         const oldest = await tx.commsMessage.findFirst({ where: { conversationId, kind: 'inbound',
@@ -66,6 +74,9 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
           where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.MessageSid } },
           select: { id: true },
         })
+        if (hasPendingCommsAttachment(attachments)) {
+          await queueCommsAttachmentSync(tx, { messageId: message.id, reason: 'arrival' })
+        }
         // Queued intake remains private to its original allocation; a retired allocation never wakes a sender.
         if (!allocation.endedAt && allocation.endpoint.status === 'active' && !event.OptOutType &&
           input.onEligibleInbound) {
@@ -87,7 +98,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       }
       await settleSmsProviderStatus(tx, { clientRequestId: fields.nessieSendKey,
         accountSid: event.AccountSid, messageSid: event.MessageSid, status: event.MessageStatus,
-        errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null })
+        errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null, at: receipt.receivedAt })
     }
     await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
   })

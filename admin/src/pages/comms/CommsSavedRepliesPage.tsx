@@ -9,14 +9,14 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { Dialog } from '../../components/shared/Dialog'
 import { FormActions } from '../../components/shared/FormActions'
 import { FormField } from '../../components/shared/FormField'
-import { Input } from '../../components/shared/FormControls'
+import { Input, Textarea } from '../../components/shared/FormControls'
 import { QueryState } from '../../components/shared/QueryState'
 import {
   useCreateSavedReply, useSavedReplies, useTeamReplySpaces,
 } from '../../facades/comms-saved-replies/hooks'
 import { importSavedReplies, parseSavedReplyExport } from '../../facades/comms-saved-replies/import'
 import { savedReplyKeys } from '../../facades/comms-saved-replies/keys'
-import { useCreateKnowledgeSpace } from '../../facades/knowledge/hooks'
+import { useCreateKnowledgeSpace, usePublishKnowledgePage } from '../../facades/knowledge/hooks'
 import { knowledgeKeys } from '../../facades/knowledge/keys'
 import { useTeams } from '../../facades/projects/hooks'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -43,8 +43,10 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
   const replies = useSavedReplies(selectedSpace?.id ?? '', query)
   const createSpace = useCreateKnowledgeSpace()
   const createReply = useCreateSavedReply()
+  const publishReply = usePublishKnowledgePage()
   const [newSpaceName, setNewSpaceName] = useState('')
   const [newReplyTitle, setNewReplyTitle] = useState('')
+  const [newReplyBody, setNewReplyBody] = useState('')
   const [notice, setNotice] = useState('')
   const [importing, setImporting] = useState(false)
   const [dialog, setDialog] = useState<'reply' | 'import' | 'space' | null>(null)
@@ -83,15 +85,20 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
     finally { setImporting(false) }
   }
 
+  // A reply written here is ready to use: it is published as it is saved,
+  // since only published replies reach the composer. Docs keeps the editing.
   const addReply = async () => {
-    if (!selectedSpace?.canWrite || !newReplyTitle.trim()) return
+    if (!selectedSpace?.canWrite || !newReplyTitle.trim() || !newReplyBody.trim()) return
     try {
       const page = await createReply.mutateAsync({
-        space: selectedSpace, page: { title: newReplyTitle.trim() },
+        space: selectedSpace, page: { body: newReplyBody.trim(), title: newReplyTitle.trim() },
       })
+      await publishReply.mutateAsync({ pageId: page.id })
+      await queryClient.invalidateQueries({ queryKey: savedReplyKeys.all })
       setNewReplyTitle('')
+      setNewReplyBody('')
       setDialog(null)
-      void navigate(`/knowledge-base/spaces/${encodeURIComponent(page.spaceId)}?pageId=${encodeURIComponent(page.id)}`)
+      setNotice(t('replyCreated', { title: page.title }))
     } catch { setNotice(t('replyCreateFailed')) }
   }
 
@@ -109,13 +116,16 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         {selectedTeam ? <QueryState query={spaces} loadingLabel={t('loading')} errorLabel={t('loadFailed')}>
           {() => <>
             {teamSpaces.length ? <>
-              <label className="grid gap-1 text-sm">
-                <span>{t('space')}</span>
-                <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
-                  value={selectedSpace?.id ?? ''}>
-                  {teamSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
-                </select>
-              </label>
+              {/* One space is where every reply lives: a select of one chooses nothing. */}
+              {teamSpaces.length > 1 ? (
+                <label className="grid gap-1 text-sm">
+                  <span>{t('space')}</span>
+                  <select className="admin-input" onChange={(event) => setSpaceId(event.target.value)}
+                    value={selectedSpace?.id ?? ''}>
+                    {teamSpaces.map((space) => <option key={space.id} value={space.id}>{space.name}</option>)}
+                  </select>
+                </label>
+              ) : null}
               <div className="flex flex-wrap items-center gap-2">
                 {selectedSpace?.canWrite ? <button className="admin-button admin-button-primary"
                   onClick={() => { setNotice(''); setDialog('reply') }} type="button">{t('newReplyAction')}</button> : null}
@@ -160,16 +170,21 @@ const TeamSavedReplies = ({ teamId }: { teamId: string }) => {
         {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
       </div>
 
-    <Dialog dismissDisabled={createReply.isPending} onClose={() => setDialog(null)} open={dialog === 'reply'} title={t('createReply')}>
-      <div className="grid gap-4">
+    <Dialog description={t('createReplyLead')} dismissDisabled={createReply.isPending || publishReply.isPending}
+      onClose={() => setDialog(null)} open={dialog === 'reply'} size="lg" title={t('createReply')}>
+      <div className="grid gap-4 pt-3">
         {notice ? <p role="status" className="text-sm text-[var(--tx2)]">{notice}</p> : null}
-        <FormField label={t('newReply')} required>
+        <FormField help={t('newReplyHelp')} label={t('newReply')} required>
           <Input maxLength={240} onChange={(event) => setNewReplyTitle(event.target.value)} value={newReplyTitle} />
+        </FormField>
+        <FormField label={t('save.body')} required>
+          <Textarea onChange={(event) => setNewReplyBody(event.target.value)} rows={6} value={newReplyBody} />
         </FormField>
         <FormActions>
           <button className="admin-button admin-button-secondary" onClick={() => setDialog(null)}
             type="button">{t('cancel')}</button>
-          <button className="admin-button admin-button-primary" disabled={!newReplyTitle.trim() || createReply.isPending}
+          <button className="admin-button admin-button-primary"
+            disabled={!newReplyTitle.trim() || !newReplyBody.trim() || createReply.isPending || publishReply.isPending}
             onClick={() => void addReply()} type="button">{t('createReply')}</button>
         </FormActions>
       </div>

@@ -30,7 +30,8 @@ They run locally on request, never in GitHub Actions; the rules are in
   on the worktree's fixed ports, then run
   `pnpm --filter @nessie/admin test:e2e:clients-sms` headlessly. The focused
   `test:e2e:clients-sms-providers` command checks the existing email and Meta
-  reader/composer at desktop and phone sizes. This serves the
+  reader/composer at desktop and phone sizes. `test:e2e:clients-sms-unconfigured`
+  checks the server-without-SMS state against the actual API fixture. This serves the
   real Admin with an isolated HTTP mock, never a standalone product template.
   Activation, artifacts and documented Twilio boundaries are in the
   [provider contract](clients-sms-provider-contract.md#running-the-review).

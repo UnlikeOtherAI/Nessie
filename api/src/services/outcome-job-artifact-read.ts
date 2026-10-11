@@ -13,12 +13,13 @@ export const canReadOutcomeJobAttachment = async (
   const attachment = await prisma.attachment.findFirst({
     where: { id: attachmentId, organizationId: context.tenant.organizationId, removedAt: null },
     select: { id: true, organizationId: true, messageId: true, knowledgePageId: true,
-      emailMessageId: true, taskId: true, executorCommandId: true, uploaderId: true },
+      emailMessageId: true, commsMessageId: true, taskId: true, executorCommandId: true, uploaderId: true },
   })
   return attachment ? canAccessAttachment(prisma, attachment, {
     organizationId: context.tenant.organizationId,
     teamId: selectedTeamIdOf(context.tenant),
     userId: context.actor.actorId,
     uoaIdentity: context.actionContext.uoaIdentity,
+    uoaTeamRoles: context.actionContext.uoaTeamRoles,
   }) : false
 }

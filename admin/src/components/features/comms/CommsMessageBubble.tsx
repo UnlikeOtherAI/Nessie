@@ -1,13 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, CircleAlert, Clock, Ellipsis, TriangleAlert } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
-import { Pill } from '../../primitives/Pill'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
+import { CommsDeliveryTicks } from './CommsDeliveryTicks'
+import { CommsMessageAttachments } from './CommsMessageAttachments'
 import { fullDateLabel } from './inbox-format'
-import { isMetaProvider, providerName } from './provider-names'
+import { providerName } from './provider-names'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -42,53 +43,6 @@ const MessageBody = ({ body }: { body: string }) => {
         </button>
       ) : null}
     </>
-  )
-}
-
-/** An outbound message's delivery, as a glyph; the two that need a person spell it out. */
-const Delivery = ({ state }: { state: NonNullable<CommsMessage['deliveryState']> }) => {
-  const { t } = useTranslation('comms')
-  if (state === 'delivery_unknown' || state === 'failed') {
-    const unknown = state === 'delivery_unknown'
-    const Glyph = unknown ? TriangleAlert : CircleAlert
-    return (
-      <span className={`comms-delivery ${unknown ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--danger-text)]'}`}>
-        <Glyph aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-        {unknown ? t('timeline.deliveryUnknown') : t('timeline.notSent')}
-      </span>
-    )
-  }
-  const Glyph = state === 'sent' ? Check : Clock
-  const label = t(`reader.delivery.${state}`)
-  return (
-    <span className="comms-delivery text-[color:var(--tx3)]" title={label}>
-      <Glyph aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-      <span className="sr-only">{label}</span>
-    </span>
-  )
-}
-
-/**
- * What arrived beside the text, named rather than shown — Nessie holds labels,
- * not the files — so the pills send the reader to where the files are.
- */
-const Attachments = ({ message, provider }: { message: CommsMessage; provider: CommsEndpointProvider }) => {
-  const { t } = useTranslation('comms')
-  if (message.attachments.length === 0) return null
-  return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${message.body ? 'mt-2' : ''}`}>
-      {message.attachments.map((attachment, index) => (
-        // Attachments carry only a kind, so their position is what tells two photos apart.
-        <Pill key={`${attachment.kind}-${index}`} radius="chip" size="sm" uppercase={false}>
-          {t(`attachments.${attachment.kind}`)}
-        </Pill>
-      ))}
-      {isMetaProvider(provider) ? (
-        <span className="text-xs text-[color:var(--tx3)]">
-          {t('attachments.openToView', { provider: providerName(t, provider) })}
-        </span>
-      ) : null}
-    </div>
   )
 }
 
@@ -138,14 +92,16 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
         ) : (
           <>
             {message.body ? <MessageBody body={message.body} /> : null}
-            <Attachments message={message} provider={provider} />
+            <CommsMessageAttachments message={message} provider={provider} />
           </>
         )}
         {message.kind === 'inbound' && message.replyDisposition === 'no_reply_needed' ? (
           <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('reader.noReplyNeeded')}</div>
         ) : null}
         {message.kind === 'outbound' && message.deliveryState ? (
-          <div className="comms-bubble-footer justify-end"><Delivery state={message.deliveryState} /></div>
+          <div className="comms-bubble-footer justify-end">
+            <CommsDeliveryTicks delivery={message} provider={provider} sentAt={message.occurredAt} />
+          </div>
         ) : null}
         {failureSentence ? (
           <div className="comms-bubble-footer text-[color:var(--danger-text)]">{failureSentence}</div>

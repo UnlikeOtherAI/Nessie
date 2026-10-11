@@ -7,6 +7,8 @@ import { useSmsDirectory } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { ApplicationStep } from '../../components/features/sms/ApplicationStep'
+import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
+import { useSmsConfigured } from '../../facades/sms/hooks'
 
 const steps = ['requirements', 'verification', 'review', 'chooseNumber'] as const
 
@@ -20,6 +22,7 @@ export const SmsApplicationPage = () => {
   const visibleSteps = steps.filter((value) => (value !== 'verification' || application?.verification.state !== 'not-required')
     && (value !== 'chooseNumber' || application?.status === 'approved'))
   const [step, setStep] = useTabParam('step', visibleSteps, 'requirements')
+  const configured = useSmsConfigured()
   const purchasing = application?.status === 'approved' && step === 'chooseNumber'
   if (purchasing && canManage) return <Navigate replace to={'/admin/phone-numbers/new?'
     + new URLSearchParams({ country: application.country, business: application.businessId,
@@ -27,16 +30,17 @@ export const SmsApplicationPage = () => {
   return <SmsPage title={application
     ? t('applicationTitle', { country: smsCountryName(application.country, i18n.resolvedLanguage) }) : t('application')}
     back="/admin/phone-numbers?tab=applications" help="help.wizard"
-    tabs={<TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
+    tabs={configured ? <TabBar ariaLabel={t('setupSteps')} items={visibleSteps.map((value, index) => ({
       value, label: (index + 1) + '. ' + t(value === 'verification' ? 'verificationTitle' : value),
-    }))} value={step} onChange={setStep} />}>
-    {!canManage ? <p>{t('adminRequired')}</p> : <SmsQuery query={directory} empty={!application || !business}>
+    }))} value={step} onChange={setStep} /> : undefined}>
+    {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
+      <SmsQuery query={directory} empty={!application || !business}>
       {() => application && business && <>
         <div className="flex flex-wrap items-center gap-3"><SmsStatus status={application.status} />
           <span className="text-sm">{business.name || t('businessDetailsNeeded')} · {smsCountryName(application.country, i18n.resolvedLanguage)}</span></div>
         <ApplicationStep key={application.id} application={application} business={business}
           step={step} onStep={setStep} />
       </>}
-    </SmsQuery>}
+    </SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

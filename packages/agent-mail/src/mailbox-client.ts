@@ -1,5 +1,6 @@
 import { ImapError, ImapSession, type ImapPart } from './imap.js'
 import { imapAttachmentParts, imapTextParts } from './imap-bodystructure.js'
+import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { buildOutboundMime, parseInboundEmail, type OutboundEmail } from './mime.js'
 import { htmlToText } from './sanitize-html.js'
@@ -229,7 +230,7 @@ export const readMailboxMessage = async (
   const payload = textPart
     ? await session.fetchBodySection(fetched.uid, textPart.section, MAX_IMAP_TEXT_SECTION_BYTES)
     : null
-  const decoded = payload && textPart ? decodeImapTextPart(payload, textPart.encoding) : Buffer.alloc(0)
+  const decoded = payload && textPart ? decodeImapTransferEncoding(payload, textPart.encoding) : Buffer.alloc(0)
   const text = textPart?.textKind === 'html'
     ? htmlToText(decodeImapText(decoded, textPart.charset))
     : decodeImapText(decoded, textPart?.charset ?? null)
@@ -247,21 +248,6 @@ export const readMailboxMessage = async (
     truncated,
   }
 })
-
-const decodeImapTextPart = (input: Buffer, encoding: string | null): Buffer => {
-  const normalized = encoding?.toUpperCase()
-  if (normalized === 'BASE64') return Buffer.from(input.toString('ascii').replace(/\s/g, ''), 'base64')
-  if (normalized !== 'QUOTED-PRINTABLE') return input
-  const value = input.toString('latin1').replace(/=\r?\n/g, '')
-  const bytes: number[] = []
-  for (let index = 0; index < value.length; index += 1) {
-    if (value[index] === '=' && /^[0-9a-f]{2}$/i.test(value.slice(index + 1, index + 3))) {
-      bytes.push(Number.parseInt(value.slice(index + 1, index + 3), 16))
-      index += 2
-    } else bytes.push(value.charCodeAt(index))
-  }
-  return Buffer.from(bytes)
-}
 
 const decodeImapText = (input: Buffer, charset: string | null): string => {
   try {

@@ -211,9 +211,9 @@ same width:
 
 | Respond.io | Nessie today | Decision |
 | --- | --- | --- |
-| Inbox nav: All, Mine, Collaborations, Unassigned, Incoming calls; Lifecycle stages as conversation filters; Team inbox per team; Custom inbox per channel and saved views | Clients menu: All, Mine, Unassigned; Teams; Accounts (one queue per channel); Lifecycle stages under Contacts | Same shape. **Changed:** nothing here. **Proposed:** lifecycle stages as Inbox filters need `GET /api/comms/conversations?stage=` (the stage lives in the CRM, not locally); saved views were always a later slice; Collaborations and Calls have no Nessie concept. |
+| Inbox nav: All, Mine, Collaborations, Unassigned, Incoming calls; Lifecycle stages as conversation filters; Team inbox per team; Custom inbox per channel and saved views | Clients menu: All, Mine, Unassigned; Teams; Accounts (one queue per channel); Lifecycle stages under Contacts | Same shape. **Built (2026-10-11):** lifecycle stages as Inbox filters — a Lifecycle heading under Accounts with each stage's open conversations, `GET /api/comms/conversations?stage=` and a stage chip ([inbox](2026-09-28-comms/inbox.md) §2, §6). Saved views were always a later slice; Collaborations and Calls have no Nessie concept. |
 | List header: Chats/Calls tabs; one **Open, Newest** menu; an **Unreplied** switch; search | `Inbox · All`; a state menu; a sort icon; search | **Changed:** one *Open, Newest* control whose menu holds the state and the sort, and an *Unreplied* switch (the Needs reply state), beside search. |
-| Row: avatar with channel badge; name; time; ↙/↗ preview; **lifecycle pill** (emoji + stage); unread badge; assignee avatar | The same, with the **topic pill** and the reply wait where the stage is | **Proposed:** the row's contact lifecycle (`lifecycle` on the conversation summary, joined through the contact's record link, as the Contacts list already does) and an unread count. Both are API additions; the topic pill stays until then. |
+| Row: avatar with channel badge; name; time; ↙/↗ preview; **lifecycle pill** (emoji + stage); unread badge; assignee avatar | The same, with the **topic pill** and the reply wait where the stage is | **Built (2026-10-11):** the contact's lifecycle stage as a pill in its stage's tone, a per-person unread count as an accent badge with bold unread rows, the arrow only on a customer's message, Respond.io's times, and the topic pill only for email ([inbox](2026-09-28-comms/inbox.md) §2). The stage carries no emoji: CRM stages have none. |
 | Conversation header: avatar, name, lifecycle chip, assignee picker, collaborators, search, snooze, call, ⋯ | avatar, name, topic · state · wait, assignee picker, Resolve, customer details, ⋯ | Equivalent for what Nessie supports; the chip joins when the row carries the stage. |
 | Composer: channel selector top-left, **AI Assist** top-right, "/ snippets, $ variables, : emoji", toolbar, send; **Add comment** and **Summarize** under it | Reply / Internal note tabs, sender and recipient, `/` saved replies, send | Equivalent; AI Assist and Summarize are the agent-reply slice ([inbox](2026-09-28-comms/inbox.md) §1 Out of scope), Add comment is the Internal note tab. |
 | Empty reader: an illustration, "Looks like your inbox is empty", "You can respond here once new messages arrive" | "Select a conversation", or nothing beside a queue that explains itself | Kept: the sentence that says *why* belongs in the list. |
@@ -270,9 +270,11 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
 
 ## 8. What was left and why
 
-- **The trial button changes nothing.** There is no entitlement, billing or
-  gating; the overlay's wording is the product direction and the button only
-  closes it. The user asked for the interface first.
+- **The trial button changes nothing server-side.** There is no entitlement,
+  billing or gating; the overlay's wording is the product direction. Since the
+  second pass (§9) the overlay is the only door — Go back leaves the section
+  and only Start opens it, remembered in the browser — but nothing on the
+  server knows. The user asked for the interface first.
 - **Two lists of people remain.** *All* is everyone who wrote to a channel;
   *Records* is the CRM's own list. One list is the right product answer and
   needs an API change: the contact list would also return records with no
@@ -282,7 +284,93 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
   who answers; a false tick is worse than none.
 - **Dismissed merge suggestions** are reachable from the Dashboard card,
   from a contact's notices and by address, not from the menu at zero.
-- **WhatsApp and SMS** are promised by the introduction and the channel step
-  because the provider marks and the SMS surfaces exist; the Add channel
-  dialog still offers only Facebook & Instagram and a shared mailbox. The
-  step says what a channel can be; the dialog says what can be added today.
+- **WhatsApp** is in the Add channel catalogue as a card that says "Not
+  available yet": there is no WhatsApp Business (Cloud API) integration —
+  embedded sign-up, webhooks, sends, templates and the 24-hour window are a
+  backend project of their own. SMS's card opens Admin › Phone numbers, where
+  a number is bought and allocated to a team.
+
+## 9. Second pass (2026-10-11)
+
+The user's second look, after clicking through the review branch: "the thing
+doesn't look too good" — Locations and Businesses were bare lists; the pop-up
+forms wanted "more fields and details" and showed "something called domains"
+that "doesn't make any sense"; Add channel lacked WhatsApp; pages were empty
+without a channel; the Inbox's "State / Sort" control did not fit its column;
+Mailboxes wanted provider marks and a way to add one; the mail page's layout
+had no separation and offered New email while it could not load; not taking
+the trial "lets me into the app anyway"; and every input form in the section
+was to get "an extra special amount of time". Respond.io stayed the model.
+
+### 9.1 Every form, and what changed
+
+| Form | What a first-time person met | Now |
+| --- | --- | --- |
+| Add contact / Add business / Add location / record editing (`CrmRecordForm`) | A field search box and a "Show all fields" toggle; fields chosen by HubSpot key names, so a Nessie business showed *Name* and *Domains*; a multi-value field was an "Add value" button with nothing to type into and a Remove beside each row; a name asked for first, last **and** full; an address asked for eight inputs including latitude and longitude with a two-letter country code; CRM-managed fields rendered as read-only boxes in a create form; one generic error sentence. | `record-form-layout.ts` orders what a person fills in first — the name, the ways to reach them, the company or stage — by the slugs DeepCRM's template, Nessie's profile model and HubSpot use, with the rest behind **More fields (n)**, open when one holds a value. A multi-value field always has an input, with **Add another** and an × only past the first. A name is first and last; an address is street, additional line, city, postal code, region and a country chosen by name (`lib/countries.ts`). CRM-managed fields never appear on creation. The template's own labels that said less than they could read plainer (*Domains* → *Website domains*, with the line that people writing from those domains belong to the business; *Emails* → *Email*; *Size* → *Company size*; *Kind* → *Type*; *Registry identifier* → *Company number*) — only while the CRM still carries the template's label, so a label somebody renamed is kept. A refusal lands under its field ("Required." / "Check this value."), required fields are checked before anything travels to the CRM, and the dialog is wider with Cancel beside the submit and a line saying what a contact, business or location is. |
+| Add field (`CrmFieldDefinitionDialog`) | Label, a *Field key* with a regex rule, Description, seventeen types in internal order, "Multiple values: Yes/No" as a select, and each choice as a key *and* a label. | Name and type first (everyday types first: Text, Long text, Number, Yes / no, Date…); "Can hold more than one value" as a checkbox; choices by name only, their keys made from the names (`fieldKeyFromLabel`); *Help text* instead of Description; the key under **Technical details**, made from the name and editable only before the field exists. |
+| New record type | Four required inputs including a key. | Unchanged beyond wording; it is reached only from the Fields page's settings. |
+| Customer records (provider) | Already reworked in §3. | HubSpot's token is named *HubSpot private app token* with where to find it and which scopes it needs. |
+| Import | A team select even with one team. | The select appears only with a choice; the consent line still names the team. |
+| Saved replies: New reply | A title alone, then a jump to the Docs editor, where the draft also had to be published. | Title and the reply itself in one dialog; saved and published in one go ("… is ready to use"); the space select appears only with more than one space. The same for *Save as reply* in the composer. |
+| Channel: who can answer | "People with access" as a list of "Name · Role" lines, a bare select to add a person, and an "Inbox monitor" select with no explanation. | *Who can answer* with one line saying what responders and managers do; each person with a role select; *Add a person* and *Role* as labelled fields; *Reads incoming mail as* (email channels only) with the line that Nessie reads the shared mailbox with that person's access. |
+| Channel: start sending | Two raw inputs. | Labelled fields with help: when the previous sender stopped and why that matters; what the handover reference is for. |
+| Add channel | Two rows (Facebook & Instagram, Shared mailbox). | A catalogue of cards — WhatsApp (not available yet), Facebook & Instagram, Email, SMS — each with its mark in colour, what it brings in and its one action. |
+| Merge review, link record, Meta connect, import mapping, opening hours | Read; no first-time trap found. | Unchanged. |
+
+### 9.2 Lists and pages
+
+- **Businesses and Locations** are tables (`CrmDirectoryPage` on
+  `DataTable`): name with the generated avatar, then website, industry, stage
+  and last activity for a business; type, address, phone and owner for a
+  location — read from the records' own values by the template's keys, with
+  option labels from each row's schema (`useCrmRecordSchemas`). Search and
+  **Add business** / **Add location** stand above the table from the first
+  visit, the empty state sits in its body, and the *Profile model* header
+  action is gone (it is reached from Fields › Settings).
+- **Contacts** keeps its toolbar over an empty list, as a table a person
+  recognises; the first pass had hidden it.
+- **Inbox header** takes Respond.io's two rows.
+- **Clients is gated**: the introduction's only ways out are starting the
+  trial or going back (§7 of the dashboard plan).
+
+### 9.3 The build that followed
+
+The user then asked for the rest of what an inbox is, "the whole shebang",
+orchestrated with Opus agents on branches off this one
+(`claude/clients-second-pass`): attachments stored and shown on every channel
+and sent back (`claude/clients-attachments`); delivery and read receipts with
+WhatsApp-style ticks (`claude/clients-receipts`); presence for our people and
+an honest "last active" for customers (`claude/clients-presence`); Inbox rows
+with unread counts, lifecycle pills and stage filters
+(`claude/clients-inbox-rows`); the customer's network profile picture, else a
+generated dark-line face on a fixed vivid colour (`claude/clients-avatars`);
+the Mail pages with provider marks and a way to add a mailbox
+(`claude/clients-mail-pass`); and the Twilio phone-number administration
+restored after the admin restructure (`claude/sms-admin-restore`). Each
+records its own verification in the documents it touches; this section is
+updated as they land.
+
+Landed on the integration branch so far: the Mail pass (Gmail, Outlook,
+Yahoo and iCloud marks, a Connect a mailbox chooser from Mail and the
+menu's "+", the mail-client page with honest unavailable states, a Mailboxes
+section listing each mailbox; the page is titled Mailboxes as the menu is),
+the presence pass (one presence mark on every teammate in Clients, "Since …"
+on the team card, "Last active" for customers, typing signals to Facebook and
+Instagram customers), and the Inbox rows pass (a per-person read marker and
+unread badge, the contact's lifecycle stage as a pill, stages as Inbox
+queues under a Lifecycle heading, Respond.io's row times), the Twilio admin
+restore (Phone numbers back in the Admin menu; a server without Twilio says
+which five settings it needs instead of hanging), the attachments pass
+(photos, videos, voice messages and files from Facebook, Instagram, email
+and MMS stored through the FileService and shown in the conversation, with
+a viewer, file cards and Try again; files sent back by email and Facebook —
+not to Instagram or by MMS, which need a public link Nessie does not make),
+and the customer pictures pass (a Facebook or Instagram customer's profile
+picture stored on their stream and shown everywhere the tile is; otherwise
+one of eight dark line faces on twelve vivid tones, fixed by the seed), and
+the receipts pass (delivered and seen on every reply as timestamps beside
+the delivery state, from Meta's delivery and read receipts and Twilio's
+status callbacks; WhatsApp-style ticks in the bubble and the row; the
+customer sees that the assignee read them through Meta's `mark_seen`; email
+stays at "sent" and says so). All seven passes are on the integration
+branch; the Clients, Meta and mail browser suites pass on Maxis at its head.

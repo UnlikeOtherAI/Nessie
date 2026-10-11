@@ -36,6 +36,25 @@ eligibility, regulatory approval, acquisition and messaging readiness are
 separate facts. All provider behaviour must be checked against current official
 Twilio documentation, with the source ledger updated alongside code.
 
+## Where a person reaches it
+
+- **Admin › Phone numbers** — its own row in the Admin menu for organisation
+  owners and admins (`/admin/phone-numbers`): Numbers and Applications, Add
+  number (`/new`), each application and each number, where the number is
+  named, allocated to a team, paused or released.
+- **Admin › People › Teams › a team › Phone numbers** — the selected team's
+  numbers (`?tab=phoneNumbers`), each opening the responsible agent, automatic
+  replies and prepaid consent (`/admin/teams/:teamId/phone-numbers/:id`).
+- **Clients › Add channel › SMS** — the in-context doorway from the Clients
+  catalogue to Phone numbers, for the people who can open it.
+- **Clients inbox** — SMS conversations, readers and composers once a number is
+  allocated to the selected team.
+
+A server without the five SMS provider settings shows one explanation on every
+one of these instead, naming the settings and who adds them; see
+[the evaluation's inventory](../testing/clients-sms-ui-evaluation.md#surfaces-doorways-and-the-unconfigured-server--11-october-2026)
+and [Clients SMS runtime](../deployment/configuration.md#clients-sms-runtime).
+
 ## Production work
 
 1. Establish the shared domain contracts and durable organisation-owned legal

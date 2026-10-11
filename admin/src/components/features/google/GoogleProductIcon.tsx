@@ -14,7 +14,7 @@ import type { ReactElement } from 'react'
  * accessibility tree.
  */
 
-type GoogleProduct = 'calendar' | 'contacts' | 'gmail' | 'meet'
+export type GoogleProduct = 'calendar' | 'contacts' | 'gmail' | 'meet'
 
 // Exhaustive on purpose: a capability added to the catalog fails the admin
 // typecheck until it names the product whose mark it carries.
@@ -94,8 +94,21 @@ export const GoogleCapabilityIcon = ({
   capabilityId: GoogleCapabilityId
   className?: string
   size?: number
+}) => <GoogleProductMark className={className} product={PRODUCT_FOR_CAPABILITY[capabilityId]} size={size} />
+
+/**
+ * One Google product's own mark. Mail draws Gmail's from here rather than a
+ * second copy of the drawing (MailProviderMark).
+ */
+export const GoogleProductMark = ({
+  className,
+  product,
+  size = 20,
+}: {
+  className?: string
+  product: GoogleProduct
+  size?: number
 }) => {
-  const product = PRODUCT_FOR_CAPABILITY[capabilityId]
   const mark = MARKS[product]
   return (
     <svg

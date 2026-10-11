@@ -5,7 +5,7 @@
   "loadFailed": "Impossible de charger les réponses enregistrées.",
   "team": "Équipe",
   "noTeams": "Aucune équipe disponible.",
-  "space": "Espace Documents",
+  "space": "Espace des réponses",
   "spacesTitle": "Sources des réponses",
   "spacesHelp": "Choisissez l’espace de connaissances de l’équipe qui contient ces réponses.",
   "noSpaces": "Les réponses enregistrées vivent dans un espace Documents de cette équipe. Créez-le pour commencer.",
@@ -19,11 +19,11 @@
   "importAction": "Importer",
   "importSummary": "Choisissez une exportation JSON pour cet espace Connaissances. Les réponses importées restent des brouillons.",
   "importFormat": "Format d’exportation",
-  "newReply": "Titre de la nouvelle réponse",
-  "createReply": "Créer un brouillon",
+  "newReply": "Titre",
+  "createReply": "Enregistrer la réponse",
   "replyCreateFailed": "Impossible de créer le brouillon de réponse.",
   "search": "Rechercher des réponses",
-  "empty": "Pas encore de réponse enregistrée.",
+  "empty": "Aucune réponse enregistrée pour l’instant. Rédigez les réponses que vous tapez le plus souvent.",
   "published": "Publié",
   "draft": "Brouillon",
   "more": "Charger plus",
@@ -46,5 +46,8 @@
   "importTitle": "Importer une exportation source",
   "importHelp": "Choisissez une exportation JSON avec sourceId, title, body et topic par réponse. Les champs facultatifs HTTPS sourceUrl, author, sourceVersion et importedAt sont conservés. Les ID existants créent de nouvelles versions brouillon. Rien n’est publié automatiquement.",
   "importDone": "Importation terminée : {{created}} créées, {{updated}} mises à jour, {{unchanged}} inchangées.",
-  "importFailed": "Impossible d’importer l’exportation. Vérifiez le format et les droits, puis réessayez ; les ID existants seront rapprochés."
+  "importFailed": "Impossible d’importer l’exportation. Vérifiez le format et les droits, puis réessayez ; les ID existants seront rapprochés.",
+  "createReplyLead": "Une réponse courte que votre équipe réutilise. Tapez / dans une réponse pour l’insérer ; les agents peuvent aussi s’en servir.",
+  "newReplyHelp": "C’est ainsi que la réponse est retrouvée en tapant /.",
+  "replyCreated": "« {{title}} » est prête à l’emploi."
 }
