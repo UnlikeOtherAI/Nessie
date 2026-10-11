@@ -239,6 +239,18 @@ export type SafeFetchOptions =
     fetchImpl?: PinnedFetch
   }
 
+const compatibleMultipartBody = (body: RequestInit['body']): UndiciRequestInit['body'] => {
+  if (!(body instanceof FormData)) return body as UndiciRequestInit['body']
+  // Node's bundled FormData is not recognised by the separately installed
+  // Undici transport and would otherwise be sent as "[object FormData]".
+  const multipart = new undici.FormData()
+  body.forEach((value, name) => {
+    if (typeof value === 'string') multipart.append(name, value)
+    else multipart.append(name, value, value.name)
+  })
+  return multipart
+}
+
 /**
  * One SSRF-safe request: validate the URL, then pin the socket to exactly the
  * addresses that were validated. Redirects are NOT followed — the raw 3xx comes
@@ -256,7 +268,9 @@ export const pinnedFetch = async (
     // The dispatcher and fetch must share Undici's handler protocol. Node's
     // bundled fetch can lag behind our dependency and reject every request.
     options?.fetchImpl ?? ((target, requestInit) =>
-      undici.fetch(target, requestInit as UndiciRequestInit) as unknown as Promise<Response>)
+      undici.fetch(target, {
+        ...requestInit, body: compatibleMultipartBody(requestInit.body),
+      } as UndiciRequestInit) as unknown as Promise<Response>)
   const headers = normalizeFetchHeaders(rawUrl, init)
   return fetchImpl(url, {
     ...init,

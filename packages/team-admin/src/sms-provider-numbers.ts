@@ -7,7 +7,11 @@ import type { SmsProviderContext } from './sms-provider-request.js'
 const inventory = z.object({ available_phone_numbers: z.array(z.object({
   phone_number: SmsE164, iso_country: SmsCountryCode,
   address_requirements: z.enum(['none', 'any', 'local', 'foreign']),
-  capabilities: z.object({ sms: z.boolean() }),
+  // The REST inventory returns `SMS`; Twilio's published schema also names
+  // `sms`. Require an explicit true and reject contradictory capability flags.
+  capabilities: z.object({ sms: z.boolean().optional(), SMS: z.boolean().optional() }).default({})
+    .transform((value) => ({ sms: (value.sms === true || value.SMS === true)
+      && value.sms !== false && value.SMS !== false })),
 })) })
 const acquired = z.object({ sid: smsSid('PN'), account_sid: smsSid('AC'), phone_number: SmsE164 })
 const accountPath = (context: SmsProviderContext) =>

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
@@ -8,6 +9,18 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { smsCountryName } from '../../../facades/sms/display'
 import { SmsError } from './SmsPage'
 import { SmsOperation } from './SmsOperation'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { countryOptions } from '../../../lib/countries'
+import { z } from 'zod'
+
+const fieldLimits = { customerName: 160, street: 255, city: 100, region: 100, postalCode: 32, country: 2 }
+const AddressFields = z.object({ customerName: z.string(), street: z.string(), city: z.string(),
+  region: z.string(), postalCode: z.string(), country: z.string() })
+const AddressDraft = z.object({ fields: AddressFields,
+  submittedFields: AddressFields.nullable().default(null),
+  idempotencyKey: z.string().uuid(), held: z.boolean() })
+/** Refusals that settle the attempt, so the next save is a new request rather than a replay. */
+const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUSED', 'VALIDATION_ERROR'])
 
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
@@ -16,13 +29,26 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const [creating, setCreating] = useState(false)
-  const [fields, setFields] = useState({ customerName: business.name, street: business.address, city: business.city,
-    region: '', postalCode: business.postalCode, country: business.country || application.country })
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
+  const [initial] = useState(() => ({ fields: { customerName: business.name, street: business.address,
+    city: business.city,
+    region: '', postalCode: business.postalCode, country: business.country
+      || business.addresses.find((row) => row.state === 'ready')?.country || application.country },
+  idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null as z.infer<typeof AddressFields> | null }))
+  const recovery = useDraft(draftKey('sms-address', application.id), { initial,
+    revive: (value) => { const parsed = AddressDraft.safeParse(value); return parsed.success ? parsed.data : null },
+  })
+  const { fields, idempotencyKey } = recovery.draft
+  const currentDraft = useRef(recovery.draft)
+  currentDraft.current = recovery.draft
+  const setFields = (values: typeof fields) => {
+    recovery.setDraft({ ...recovery.draft, fields: values }); void recovery.flush()
+  }
+  useEffect(() => { if (recovery.restored) setCreating(true) }, [recovery.restored])
   const allowed = (country: string) => restriction === 'local' ? country === application.country
     : restriction === 'foreign' ? country !== application.country : true
-  const valid = fields.customerName.trim() && fields.street.trim() && fields.city.trim()
-    && fields.postalCode.trim() && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
+  const valid = (Object.keys(fields) as (keyof typeof fields)[]).every((key) =>
+    fields[key].trim().length > 0 && fields[key].trim().length <= fieldLimits[key])
+    && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
   return <div className="grid gap-3">
     <FormField label={label ?? t('numberAddress')} help={t('addressRequirement.' + restriction)}>
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
@@ -37,20 +63,44 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
       onClick={() => setCreating(true)}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
-      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} label={t('addressFields.' + key)}>
-        <Input value={fields[key]} maxLength={key === 'country' ? 2 : 255}
-          onChange={(event) => setFields({ ...fields, [key]: key === 'country'
-            ? event.target.value.toUpperCase() : event.target.value })} />
+      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} required label={t('addressFields.' + key)}>
+        {key === 'country' ? <Select required value={fields.country}
+          onChange={(event) => setFields({ ...fields, country: event.target.value })}>
+          {countryOptions(i18n.resolvedLanguage).map((country) => <option key={country.code} value={country.code}>
+            {country.name}</option>)}
+        </Select> : <Input required value={fields[key]} maxLength={fieldLimits[key]}
+          onChange={(event) => setFields({ ...fields, [key]: event.target.value })} />}
       </FormField>)}
       <div className="flex flex-wrap gap-3"><button type="button" className="admin-button admin-button-secondary"
         disabled={action.isPending} onClick={() => setCreating(false)}>{t('cancelAddress')}</button>
         <button type="button" className="admin-button admin-button-primary" disabled={!valid || action.isPending}
-          onClick={() => action.mutate({ path: 'applications/' + application.id + '/addresses',
-            body: { ...fields, idempotencyKey } }, { onSuccess: (result) => {
-            if (result.id && result.state !== 'uncertain' && result.state !== 'dispatching') {
-              onChange(result.id); setCreating(false); setIdempotencyKey(crypto.randomUUID())
+          onClick={() => {
+            const submittedFields = recovery.draft.held && recovery.draft.submittedFields
+              ? recovery.draft.submittedFields : fields
+            const sentSignature = JSON.stringify(submittedFields)
+            recovery.setDraft({ ...recovery.draft, held: true, submittedFields }); void recovery.flush()
+            action.mutate({ path: 'applications/' + application.id + '/addresses',
+            body: { ...submittedFields, idempotencyKey } }, { onSuccess: (result) => {
+            if (result.state === 'failed') {
+              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+                held: false, submittedFields: null }); void recovery.flush()
+            } else if (result.id && result.state === 'ready') {
+              const next = { idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null }
+              if (JSON.stringify(currentDraft.current.fields) === sentSignature) {
+                onChange(result.id); setCreating(false)
+                recovery.clear({ fields: initial.fields, ...next })
+              } else {
+                // Retire only the accepted request; newer address edits own a fresh attempt.
+                recovery.setDraft({ fields: currentDraft.current.fields, ...next }); void recovery.flush()
+              }
             }
-          } })}>{t('saveAddress')}</button></div>
+          }, onError: (error) => {
+            if (error instanceof ApiClientError && settledRefusals.has(error.code)) {
+              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+                held: false, submittedFields: null }); void recovery.flush()
+            }
+          } })
+          }}>{t('saveAddress')}</button></div>
     </fieldset>}
     <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
   </div>
