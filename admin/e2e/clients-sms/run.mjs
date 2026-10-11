@@ -370,7 +370,8 @@ try {
   pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
 
   await open('/comms/inbox')
-  await page.getByText('Delivery time', { exact: true }).first().click()
+  const smsRow = page.locator('a.comms-queue-row[href^="/comms/conversations/' + smsConversationId + '"]')
+  await smsRow.click()
   await page.waitForURL('**/' + smsConversationId + '*')
   await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()
   await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Hello, your order will arrive tomorrow.')
@@ -418,7 +419,7 @@ try {
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await open('/comms/conversations/' + smsConversationId)
-  await page.getByText('Delivery time', { exact: true }).first().waitFor()
+  await smsRow.waitFor()
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await shot('15-reallocated-history')
   await control({ teamId: otherTeamId })
