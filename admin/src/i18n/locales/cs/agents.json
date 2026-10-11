@@ -361,7 +361,8 @@
     "modelSources": {
       "computers": "Vaše počítače",
       "subscriptions": "Vaše předplatná",
-      "ledger": "Modely Ledger"
+      "ledger": "Modely Ledger",
+      "profiles": "Profily podle účelu"
     },
     "openAssistant": "Otevřít návrháře agentů",
     "assistant": "Návrhář agentů",

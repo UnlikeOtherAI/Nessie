@@ -4,6 +4,7 @@ import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../.
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
+import { useOfferedModelProfiles } from '../../../../facades/inference-profiles/hooks'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
@@ -94,9 +95,13 @@ export const useAgentConfigForm = ({
   // — so a read that failed lists every model rather than blocking the picker.
   const tiersQuery = useEffectiveModelTiers(agent?.id)
   const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  // The organisation's purpose profiles, offered by name beside the models.
+  // Like the choices they only name what is already available, so a read
+  // that failed lists the models without them.
+  const modelProfiles = useOfferedModelProfiles().data ?? null
   const choosableModels = useMemo(
-    () => choosableModelOptions(modelOptions, modelTiers),
-    [modelOptions, modelTiers],
+    () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
+    [modelOptions, modelProfiles, modelTiers],
   )
   // The levels in force whether or not the picker is restricted to them: what
   // Simple setup offers, as the choices this person may actually make here.
@@ -299,6 +304,8 @@ export const useAgentConfigForm = ({
     modelOptionsError,
     /** The simple choices in force, or null when the picker lists every model. */
     modelTiers,
+    /** The organisation's offered purpose profiles, for the picker's own section. */
+    modelProfiles,
     modelsLoading: modelOptionsQuery.isLoading,
     /** Whether any scope has set levels at all, usable here or not. */
     hasModelLadder: (modelLadder?.length ?? 0) > 0,

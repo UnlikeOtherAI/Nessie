@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { Popover } from '../../../overlays/Popover'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
+import type { OfferedModelProfile } from '../../../../facades/inference-profiles/hooks'
 import { CostMeter } from '../../model-tiers/CostMeter'
 import { modelOptionKey, readTypedQuery } from './model-options'
 import {
@@ -28,6 +29,11 @@ type ModelComboboxProps = {
   options: AgentModelOption[]
   placeholder: string
   /**
+   * The organisation's offered purpose profiles. Each is listed by name in its
+   * own section when its model is among `options`; null or omitted lists none.
+   */
+  profiles?: readonly OfferedModelProfile[] | null
+  /**
    * The organisation's simple choices, when they are on: the list then offers
    * these by name instead of the model catalogue. Null or omitted lists every
    * model.
@@ -49,6 +55,8 @@ const sectionLabelFor = (
   tiersT: (key: string) => string,
 ): string | null => {
   if (previous?.lane === row.lane) return null
+  // Profiles are named for kinds of work, so they always say what they are.
+  if (row.lane === 'profile') return t('designer.modelSources.profiles')
   if (row.lane === 'local') return t('designer.modelSources.computers')
   if (row.lane === 'subscription') return t('designer.modelSources.subscriptions')
   if (row.lane === 'current') return tiersT('picker.currentModel')
@@ -74,6 +82,7 @@ export const ModelCombobox = ({
   onSelect,
   options,
   placeholder,
+  profiles = null,
   tiers = null,
   value,
 }: ModelComboboxProps) => {
@@ -89,12 +98,12 @@ export const ModelCombobox = ({
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
-  const ordered = useMemo(() => pickerRows(options, tiers, value), [options, tiers, value])
+  const ordered = useMemo(() => pickerRows(options, tiers, value, profiles), [options, profiles, tiers, value])
   const filtered = useMemo(
     () => filterPickerRows(ordered, query ?? '', tiersT),
     [ordered, query, tiersT],
   )
-  const valueLabel = value ? pickerValueLabel(value, tiers, tiersT) : ''
+  const valueLabel = value ? pickerValueLabel(value, tiers, tiersT, profiles) : ''
   const noChoices = tiers !== null && !ordered.some((row) => row.lane === 'tier')
 
   useEffect(() => {
@@ -263,13 +272,13 @@ export const ModelCombobox = ({
             // get one heading each. A choice names its provider in its own
             // small line instead: five choices under five provider headings
             // would bring back the catalogue simple mode exists to hide.
-            const startsProvider = row.lane !== 'tier' && row.lane !== 'current' && (
+            const startsProvider = row.lane !== 'tier' && row.lane !== 'current' && row.lane !== 'profile' && (
               previous === undefined
               || previous.lane !== row.lane
               || previous.option.providerDisplayName !== option.providerDisplayName
             )
             return (
-              <div key={`${row.lane} ${modelOptionKey(option)}`}>
+              <div key={`${row.lane} ${row.profile?.id ?? modelOptionKey(option)}`}>
                 {sectionLabel ? (
                   <div
                     className={[
@@ -313,7 +322,7 @@ export const ModelCombobox = ({
                       className={[
                         'min-w-0 flex-1 truncate text-sm',
                         option === value ? 'text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
-                        row.tier ? 'font-medium' : '',
+                        row.tier || row.profile ? 'font-medium' : '',
                       ].join(' ')}
                     >
                       {pickerRowTitle(row, tiersT)}

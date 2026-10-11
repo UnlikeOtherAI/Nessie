@@ -199,7 +199,6 @@ const Fixture = () => {
         initialHelpOpen={false}
         models={[{ displayName: 'Economical model', model: 'economical-model', provider: 'configured-provider',
           providerDisplayName: 'Configured provider' }]}
-        onApprove={() => undefined}
         onBack={() => undefined}
         onSave={() => Promise.resolve(true)}
         profiles={[]}

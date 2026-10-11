@@ -29,7 +29,7 @@ export type ChoicesSummary =
 
 export type ProfilesSummary =
   | { loading: true }
-  | { hidden: number; offered: number; waiting: number }
+  | { hidden: number; offered: number }
 
 /**
  * AI on people's own computers. The control is shown only to the standing the
@@ -131,9 +131,8 @@ export const choicesSentence = (summary: ChoicesSummary, scope: ModelsScope, t: 
 /** The Model profiles row's one line. */
 export const profilesSentence = (summary: ProfilesSummary, t: Translate): string => {
   if ('loading' in summary) return t('rows.loading')
-  if (summary.offered + summary.waiting + summary.hidden === 0) return t('rows.profiles.none')
+  if (summary.offered + summary.hidden === 0) return t('rows.profiles.none')
   const parts = [t('rows.profiles.offered', { count: summary.offered })]
-  if (summary.waiting > 0) parts.push(t('rows.profiles.waiting', { count: summary.waiting }))
   if (summary.hidden > 0) parts.push(t('rows.profiles.hidden', { count: summary.hidden }))
   return parts.join(DOT)
 }

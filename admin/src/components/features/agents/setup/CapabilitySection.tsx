@@ -78,6 +78,7 @@ export const CapabilitySection = ({ agentId, form, onOpenAdvanced, suggested = n
           onLocalBindingChange={form.setLocalBindingId}
           onSelect={form.onModelSelect}
           options={form.modelOptions}
+          profiles={form.modelProfiles}
           provider={form.state.provider}
           selected={form.selectedModel}
           streaming={form.state.streamingField === 'model'}

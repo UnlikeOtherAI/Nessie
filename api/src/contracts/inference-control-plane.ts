@@ -207,6 +207,16 @@ export type InferenceRoutingProfileRecord = z.infer<
   typeof InferenceRoutingProfileRecordSchema
 >
 
+/** A profile as a model picker offers it: a name, its note, and the one model it runs on. */
+export const OfferedModelProfileSchema = z.object({
+  id: z.string().uuid(),
+  label: NonEmptyStringSchema,
+  guidance: z.string(),
+  provider: NonEmptyStringSchema,
+  model: NonEmptyStringSchema,
+})
+export type OfferedModelProfile = z.infer<typeof OfferedModelProfileSchema>
+
 export const CreateInferenceRoutingProfileBodySchema = z.object({
   label: NonEmptyStringSchema,
   enabled: z.boolean().optional(),

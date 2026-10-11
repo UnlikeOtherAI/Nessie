@@ -360,7 +360,8 @@
     "modelSources": {
       "computers": "Your computers",
       "subscriptions": "Your subscriptions",
-      "ledger": "Ledger models"
+      "ledger": "Ledger models",
+      "profiles": "Purpose profiles"
     },
     "openAssistant": "Open Design Assistant",
     "assistant": "Design Assistant",

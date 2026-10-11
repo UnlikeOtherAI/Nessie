@@ -19,6 +19,15 @@ export type CuratedProfile = {
   routeGraph: { stages: Array<{ id: string; provider: string; model: string; role: string }> }
 }
 
+/** A profile as the model pickers offer it to anyone in the organisation. */
+export type OfferedModelProfile = {
+  id: string
+  label: string
+  guidance: string
+  provider: string
+  model: string
+}
+
 export type ProfileDraft = {
   label: string
   enabled: boolean
@@ -52,6 +61,16 @@ export const useCuratedProfiles = (enabled: boolean) => {
     enabled,
     queryKey: inferenceProfileKeys.all,
     queryFn: () => api.get<CuratedProfile[]>('/api/inference/routing-profiles'),
+  })
+}
+
+/** The profiles every member's model pickers offer in their own section. */
+export const useOfferedModelProfiles = () => {
+  const api = useApiClient()
+  return useQuery({
+    queryKey: inferenceProfileKeys.offered,
+    queryFn: () => api.get<OfferedModelProfile[]>('/api/inference/routing-profiles/offered'),
+    staleTime: 60_000,
   })
 }
 
@@ -93,15 +112,6 @@ export const useSaveCuratedProfile = () => {
     mutationFn: ({ profile, draft }: { profile?: CuratedProfile; draft: ProfileDraft }) =>
       profile ? api.patch<CuratedProfile>(`/api/inference/routing-profiles/${profile.id}`, bodyFor(draft, profile))
         : api.post<CuratedProfile>('/api/inference/routing-profiles', bodyFor(draft)),
-    onSuccess: () => cache.invalidateQueries({ queryKey: inferenceProfileKeys.all }),
-  })
-}
-
-export const useApproveCuratedProfile = () => {
-  const api = useApiClient()
-  const cache = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => api.post<CuratedProfile>(`/api/inference/routing-profiles/${id}/approve`),
     onSuccess: () => cache.invalidateQueries({ queryKey: inferenceProfileKeys.all }),
   })
 }

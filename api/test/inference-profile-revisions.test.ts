@@ -9,7 +9,7 @@ import { registerInferenceControlPlaneRoutes } from '../src/routes/inference-con
 
 const databaseTest = process.env['DATABASE_URL'] ? test : test.skip
 
-databaseTest('curated profiles publish immutable revisions through the existing owner API', async () => {
+databaseTest('curated profiles publish an immutable revision on every owner or admin save', async () => {
   const prisma = new PrismaClient()
   const organization = await prisma.organization.create({ data: { name: `profile-revisions-${randomUUID()}` } })
   const foreign = await prisma.organization.create({ data: { name: `profile-foreign-${randomUUID()}` } })
@@ -40,8 +40,9 @@ databaseTest('curated profiles publish immutable revisions through the existing 
     } })
     assert.equal(createdResponse.statusCode, 201, createdResponse.body)
     const created = InferenceRoutingProfileRecordSchema.parse(createdResponse.json().data)
-    assert.equal(created.lifecycleStatus, 'draft')
-    assert.equal(created.currentRevisionId, undefined)
+    // Creating is publishing: an owner or admin wrote it, so nobody else approves it.
+    assert.equal(created.lifecycleStatus, 'approved')
+    assert(created.currentRevisionId)
     assert.equal('estimatedUnitCost' in createdResponse.json().data, false)
     const privateWrite = await app.inject({ method: 'PATCH',
       url: `/api/inference/routing-profiles/${created.id}`,
@@ -58,22 +59,22 @@ databaseTest('curated profiles publish immutable revisions through the existing 
       assert.equal(field in storedProjection.json().data, false, field)
     }
     const url = `/api/inference/routing-profiles/${created.id}`
-    const approvals = await Promise.all([
-      app.inject({ method: 'POST', url: `${url}/approve` }),
-      app.inject({ method: 'POST', url: `${url}/approve` }),
-    ])
-    for (const approval of approvals) assert.equal(approval.statusCode, 200, approval.body)
-    const approved = InferenceRoutingProfileRecordSchema.parse(approvals[0]!.json().data)
+    const approved = created
     assert(approved.currentRevisionId)
     const originalRevision = await prisma.inferenceRoutingProfileRevision.findUniqueOrThrow({
       where: { id: approved.currentRevisionId },
     })
+    const resaves = await Promise.all([
+      app.inject({ method: 'PATCH', url, payload: { routeGraph } }),
+      app.inject({ method: 'PATCH', url, payload: { routeGraph } }),
+    ])
+    for (const resave of resaves) assert.equal(resave.statusCode, 200, resave.body)
     assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 1,
-      'retrying approval must not publish duplicate revisions')
+      'resaving an unchanged profile must not publish duplicate revisions')
     const originalSnapshot = originalRevision.snapshot
 
-    // The editor resends the same graph while changing guidance. JSONB key
-    // order must not turn this into a material route change or revoke approval.
+    // The editor resends the same graph while changing guidance; the new
+    // guidance publishes a revision of its own for future work.
     const editedResponse = await app.inject({ method: 'PATCH', url, payload: {
       routeGraph, guidance: 'Search in the source language and cite the evidence.',
     } })
@@ -89,29 +90,43 @@ databaseTest('curated profiles publish immutable revisions through the existing 
       routeGraph: { stages: [{ ...routeGraph.stages[0], model: 'revised-profile-model' }] },
     } })
     assert.equal(changedRoute.statusCode, 200, changedRoute.body)
-    const draft = InferenceRoutingProfileRecordSchema.parse(changedRoute.json().data)
-    assert.equal(draft.lifecycleStatus, 'draft')
-    assert.equal(draft.currentRevisionId, edited.currentRevisionId,
-      'unapproved route edits must not replace a published pin')
-    const publishedResponse = await app.inject({ method: 'POST', url: `${url}/approve` })
-    assert.equal(publishedResponse.statusCode, 200, publishedResponse.body)
-    const published = InferenceRoutingProfileRecordSchema.parse(publishedResponse.json().data)
+    const published = InferenceRoutingProfileRecordSchema.parse(changedRoute.json().data)
+    assert.equal(published.lifecycleStatus, 'approved', 'a route change publishes without a second approval')
     assert.notEqual(published.currentRevisionId, edited.currentRevisionId)
     assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 3)
+
+    // A profile saved as a draft before approval was retired publishes on its next save.
+    await prisma.inferenceRoutingProfile.update({ where: { id: created.id }, data: { lifecycleStatus: 'draft' } })
+    const legacy = await app.inject({ method: 'PATCH', url, payload: { label: 'Quick discovery' } })
+    assert.equal(InferenceRoutingProfileRecordSchema.parse(legacy.json().data).lifecycleStatus, 'approved')
+
+    // Every member reads what the pickers offer; nothing hidden or retired is in it.
+    context = { ...context, actor: { ...context.actor, roles: ['member'] } }
+    const offered = await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })
+    assert.equal(offered.statusCode, 200, offered.body)
+    assert.deepEqual(offered.json().data, [{
+      id: created.id, label: 'Quick discovery', guidance: 'Search in the source language and cite the evidence.',
+      provider: 'openai', model: 'revised-profile-model',
+    }])
+    context = { ...context, actor: { ...context.actor, roles: ['owner'] } }
 
     const clearedResponse = await app.inject({ method: 'PATCH', url, payload: { enabled: false } })
     assert.equal(clearedResponse.statusCode, 200, clearedResponse.body)
     const cleared = InferenceRoutingProfileRecordSchema.parse(clearedResponse.json().data)
     assert.equal(cleared.enabled, false)
     assert.equal('estimatedUnitCost' in clearedResponse.json().data, false)
+    const hidden = await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })
+    assert.deepEqual(hidden.json().data, [], 'a profile that is not offered is not in any picker')
 
     context = { ...context, tenant: { organizationId: foreign.id as typeof context.tenant.organizationId } }
     assert.equal((await app.inject({ method: 'GET', url })).statusCode, 404)
     assert.equal((await app.inject({ method: 'PATCH', url, payload: { guidance: 'Not authorized.' } })).statusCode, 404)
-    assert.equal((await app.inject({ method: 'POST', url: `${url}/approve` })).statusCode, 404)
+    assert.deepEqual((await app.inject({ method: 'GET', url: '/api/inference/routing-profiles/offered' })).json().data, [])
     context = { ...context, actor: { ...context.actor, roles: ['member'] } }
     assert.equal((await app.inject({ method: 'GET', url: '/api/inference/routing-profiles' })).statusCode, 403)
-    assert.equal((await app.inject({ method: 'POST', url: `${url}/approve` })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'POST', url: '/api/inference/routing-profiles', payload: {
+      label: 'Member profile', mode: 'single', routeGraph,
+    } })).statusCode, 403)
   } finally {
     await app.close()
     await prisma.organization.deleteMany({ where: { id: { in: [organization.id, foreign.id] } } })

@@ -116,7 +116,7 @@ const choicesSummary = (first: boolean): ChoicesSummary => first
   : { kind: 'only', locked: false, names: ORGANISATION_NAMES, source: 'organisation' }
 
 const profilesSummary = (first: boolean): ProfilesSummary =>
-  first ? { hidden: 0, offered: 0, waiting: 0 } : { hidden: 1, offered: 3, waiting: 1 }
+  first ? { hidden: 0, offered: 0 } : { hidden: 1, offered: 4 }
 
 const ownComputers = (first: boolean, standing: string | null): OwnComputersPolicy => {
   if (standing === 'forbidden' || standing === 'checking' || standing === 'unavailable') return { standing }
@@ -164,15 +164,15 @@ const profilesFor = (rows: CatalogueRow[], first: boolean): ProfileRow[] => {
   if (first) return []
   const by = (model: string) => option(rows.find((row) => row.model === model) ?? rows[0]!)
   return [
-    profile('p1', 'Quick discovery', 'approved', by('gpt-5-mini'),
+    profile('p1', 'Quick discovery', 'offered', by('gpt-5-mini'),
       'Quick, cheap first looks; say what is uncertain.', { intendedUses: 'First looks, triage', latencyExpectation: 'A second or two' }),
-    profile('p2', 'Planning and reasoning', 'approved', by('claude-opus-5'),
+    profile('p2', 'Planning and reasoning', 'offered', by('claude-opus-5'),
       'Break the work down and make the hard calls.', { limitations: 'Slow for small edits' }),
-    profile('p3', 'Writing and production', 'approved', by('claude-sonnet-5'),
+    profile('p3', 'Writing and production', 'offered', by('claude-sonnet-5'),
       'Write the finished piece in its editable form.'),
-    profile('p4', 'Review and verification', 'waiting', by('gpt-5'),
+    profile('p4', 'Review and verification', 'offered', by('gpt-5'),
       'Check results against the brief and the evidence.'),
-    profile('p5', 'Visual understanding', 'approved', by('gemini-3-pro'),
+    profile('p5', 'Visual understanding', 'hidden', by('gemini-3-pro'),
       'Read pictures and screenshots.', { enabled: false }),
   ]
 }
@@ -267,7 +267,6 @@ const Fixture = () => {
         : {})}
       {...(initialHelpOpen === undefined ? {} : { initialHelpOpen })}
       models={allChoices}
-      onApprove={() => undefined}
       onBack={() => go({ editor: null, page: null })}
       onSave={() => Promise.resolve(true)}
       profiles={profilesFor(rows, first)}

@@ -22,8 +22,6 @@
       "none": "Noch keine · ein Modell, benannt nach einer Art von Arbeit, etwa Schreiben",
       "offered_one": "{{count}} angeboten",
       "offered_other": "{{count}} angeboten",
-      "waiting_one": "{{count}} wartet auf Ihre Freigabe",
-      "waiting_other": "{{count}} warten auf Ihre Freigabe",
       "hidden_one": "{{count}} ausgeblendet",
       "hidden_other": "{{count}} ausgeblendet"
     },
@@ -108,7 +106,7 @@
       "whoDecidesOrganisation": "Eigentümer und Admins der Organisation entscheiden, was überhaupt verwendet werden darf. Ein Team kann für sich mehr ausschalten, aber nie einschalten, was die Organisation ausgeschaltet hat. Das Team neben Organisation ist das, in dem Sie gerade arbeiten.",
       "whoDecidesTeam": "{{team}} kann nur mehr ausschalten, nie wieder einschalten: Was die Organisation ausgeschaltet hat, erscheint hier nicht. Eigentümer und Admins der Organisation ändern das im Reiter Organisation.",
       "choicesAndProfiles": "Einfache Auswahl und Profile",
-      "choicesAndProfilesText": "Die einfache Auswahl macht aus Modellnamen bis zu fünf klare Stufen, die günstigste zuerst, aus denen die Leute beim Einrichten eines Agenten wählen. Ein Modellprofil ist ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt, das jeder in der Organisation für eine Aufgabe wählen kann. Keines von beidem holt ein ausgeschaltetes Modell zurück.",
+      "choicesAndProfilesText": "Die einfache Auswahl macht aus Modellnamen bis zu fünf klare Stufen, die günstigste zuerst, aus denen die Leute beim Einrichten eines Agenten wählen. Ein Modellprofil ist ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt, das jeder in der Organisation in seinen Modelllisten wählen kann. Keines von beidem holt ein ausgeschaltetes Modell zurück.",
       "ownComputers": "KI auf eigenen Computern",
       "ownComputersText": "Erlaubt den Leuten, ein auf ihrem eigenen Computer installiertes Modell zu verwenden, etwa ein lokales Ollama. Es erlaubt nur die Einrichtung; jede Person wählt weiterhin Computer und Modell selbst. Für jedes Team sperren hindert ein Team daran, das für sich zu ändern.",
       "words": "Was die Wörter bedeuten",
@@ -143,14 +141,12 @@
       "what": "Was ein Profil ist",
       "whatText": "Ein nach einer Art von Arbeit benanntes Modell — schnelle Erkundung, sorgfältige Prüfung — mit einem Hinweis, wann es passt. Jeder in der Organisation kann ein Profil für eine Aufgabe wählen; der Hinweis ist das, was sie lesen.",
       "whoDecides": "Wer entscheidet",
-      "whoDecidesText": "Wer diese Seite öffnen kann, kann ein Profil schreiben. Eine Eigentümerin oder ein Admin gibt es frei, bevor die Leute es sehen, und kann es jederzeit ausblenden, ohne es zu löschen. Das Modell hinter einem Profil muss unter KI-Modelle weiterhin an sein.",
+      "whoDecidesText": "Eigentümer und Admins der Organisation schreiben Profile. Speichern bietet ein Profil sofort an — eine eigene Freigabe gibt es nicht — und es lässt sich jederzeit ausblenden, ohne es zu löschen. Andere Mitglieder sehen diese Seite nie; sie wählen angebotene Profile in ihren Modelllisten. Das Modell hinter einem Profil muss unter KI-Modelle weiterhin an sein.",
       "words": "Was die Wörter bedeuten",
       "offered": "Angeboten",
-      "offeredMeaning": "freigegeben und sichtbar, die Leute können es wählen.",
-      "waiting": "Braucht Freigabe",
-      "waitingMeaning": "geschrieben, aber noch nicht von einer Eigentümerin oder einem Admin freigegeben.",
+      "offeredMeaning": "in allen Modelllisten sichtbar, die Leute können es wählen.",
       "hidden": "Ausgeblendet",
-      "hiddenMeaning": "freigegeben, aber vorerst nicht sichtbar.",
+      "hiddenMeaning": "gespeichert, aber vorerst nicht sichtbar.",
       "retired": "Ausgemustert",
       "retiredMeaning": "für die Aufgaben behalten, die es verwendet haben; für neue nicht angeboten."
     }
@@ -198,15 +194,13 @@
   "profiles": {
     "title": "Modellprofile",
     "back": "Zurück zu KI-Modelle",
-    "intro": "Ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt. Die Leute können es wählen, sobald eine Eigentümerin oder ein Admin es freigibt.",
+    "intro": "Ein nach einer Art von Arbeit benanntes Modell mit einem Hinweis, wann es passt. Sobald es gespeichert ist, kann jeder in der Organisation es in seinen Modelllisten wählen.",
     "new": "Neues Profil",
     "startFirst": "Mit einem Beispiel beginnen:",
     "startMore": "Ein Beispiel hinzufügen:",
     "empty": "Noch keine Profile.",
     "noNote": "Noch kein Hinweis, wann es passt.",
     "edit": "{{name}} bearbeiten",
-    "approve": "Freigeben",
-    "approving": "Wird freigegeben…",
     "table": {
       "label": "Modellprofile",
       "profile": "Profil",
@@ -215,7 +209,6 @@
     },
     "status": {
       "offered": "Angeboten",
-      "waiting": "Braucht Freigabe",
       "hidden": "Ausgeblendet",
       "retired": "Ausgemustert"
     },
@@ -236,7 +229,7 @@
       "speedPlaceholder": "z. B. ein paar Sekunden pro Antwort",
       "data": "Wohin die Daten gehen (optional)",
       "dataPlaceholder": "z. B. bleiben in der EU",
-      "offer": "Den Leuten nach der Freigabe anbieten",
+      "offer": "Den Leuten anbieten",
       "offerDetail": "Aus: gespeichert, aber niemand kann es wählen.",
       "offerOn": "Dieses Profil anbieten",
       "offerOff": "Dieses Profil nicht mehr anbieten",
@@ -256,8 +249,6 @@
     },
     "saved": "Profil gespeichert.",
     "saveFailed": "Das Profil konnte nicht gespeichert werden.",
-    "approved": "Profil freigegeben.",
-    "approveFailed": "Das Profil konnte nicht freigegeben werden.",
     "loading": "Profile werden geladen…",
     "loadFailed": "Die Profile konnten nicht geladen werden.",
     "refused": "Nur Eigentümer und Admins der Organisation verwalten Modellprofile."

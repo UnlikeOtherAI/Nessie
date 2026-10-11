@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAgentInstallPlan, useInstallAgentListing } from '../../../facades/agent-store/hooks'
 import { useAgentModelOptions } from '../../../facades/agents/hooks'
 import { useEffectiveModelTiers } from '../../../facades/inference-models/model-tiers'
+import { useOfferedModelProfiles } from '../../../facades/inference-profiles/hooks'
 import type { AgentModelOption } from '../../../lib/api-client'
 import { useToasts } from '../../../providers/ToastProvider'
 import { Checkbox } from '../../primitives/Checkbox'
@@ -41,6 +42,7 @@ type InstallFormProps = {
   optionsLoading: boolean
   plan: AgentInstallPlan
   slug: string
+  profiles: Parameters<typeof AgentModelField>[0]['profiles']
   tiers: Parameters<typeof AgentModelField>[0]['tiers']
 }
 
@@ -49,7 +51,7 @@ type InstallFormProps = {
  * them exactly once, so it mounts only after they have arrived — starting it
  * empty and patching it later would overwrite what a quick person had typed.
  */
-const InstallForm = ({ onClose, options, optionsLoading, plan, slug, tiers }: InstallFormProps) => {
+const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, tiers }: InstallFormProps) => {
   const { t } = useTranslation('agentStore')
   const navigate = useNavigate()
   const { pushToast } = useToasts()
@@ -108,6 +110,7 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, slug, tiers }: In
           onLocalBindingChange={() => undefined}
           onSelect={(model) => patch({ model })}
           options={options}
+          profiles={profiles}
           provider={state.model?.provider ?? ''}
           selected={state.model}
           streaming={false}
@@ -265,12 +268,14 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
   // A new agent starts on an ordinary model; its own page is the doorway to a
   // model on the owner's computer.
   const tiers = tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  const profiles = useOfferedModelProfiles().data ?? null
   const options = useMemo(
     () => choosableModelOptions(
       (modelOptions.data ?? []).filter((option) => modelOptionSource(option) !== 'local'),
       tiers,
+      profiles,
     ),
-    [modelOptions.data, tiers],
+    [modelOptions.data, profiles, tiers],
   )
   const title = plan.data?.teamName
     ? t('install.title', { name: listing.name, team: plan.data.teamName })
@@ -290,6 +295,7 @@ export const InstallListingDialog = ({ listing, onClose, open }: InstallListingD
           options={options}
           optionsLoading={modelOptions.isLoading}
           plan={plan.data}
+          profiles={profiles}
           slug={listing.slug}
           tiers={tiers}
         />
