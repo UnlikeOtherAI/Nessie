@@ -392,7 +392,9 @@ Before the restore, the same unconfigured actual API answered status with
 `configured: false` and the directory with `503 SMS_NOT_CONFIGURED`, and the
 page showed the old sentence above "This information could not be loaded",
 re-requesting the directory every ten seconds. The never-settling Loading line
-reported from production was not reproduced locally: this fixture is an
-unbound installation, and on a UOA-bound organisation the directory read waited
-on the organisation-administration check against UOA before refusing. Every
-provider operation in these runs was mocked or simulated.
+reported from production was not reproduced locally, because this fixture is an
+unbound installation. The likely cause is that on a UOA-bound organisation the
+directory read waited on the organisation-administration check against UOA
+before it could refuse; the restore takes that check and the read itself out of
+the unconfigured path. Production logs were not read. Every provider operation
+in these runs was mocked or simulated.

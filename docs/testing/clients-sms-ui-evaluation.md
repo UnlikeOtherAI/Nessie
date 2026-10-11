@@ -803,7 +803,7 @@ second pass) and with the restore itself.
 | SMS conversations in the existing Clients inbox, reader and composer | Present | Present | Unchanged |
 | Clients › Add channel › SMS card | Did not exist | Added by `0cec6923a`; always linked to Phone numbers | Links only for owners and admins on a configured server; otherwise says SMS is not set up here, or who adds numbers |
 | Provider configuration | Five server settings only (`resolveCommsSmsRuntime`); no Admin surface ever existed | Same | Same; the names come from `SMS_PROVIDER_SETTINGS` in `@nessie/schemas`, which the runtime reads |
-| Server without the provider | A sentence above a directory read that could only fail, polled every ten seconds | **Broken**: locally "This information could not be loaded. Retry"; on production a Loading line that never settled, because the read waited on the organisation-administration check against UOA before refusing | One settled state, see below |
+| Server without the provider | A sentence above a directory read that could only fail, polled every ten seconds | **Broken**: locally "This information could not be loaded. Retry"; on production a Loading line that never settled, most likely because the read waited on the UOA organisation-administration check before it could refuse | One settled state, see below |
 | `dev:sms-review` and `test:e2e:clients-sms` | Present | Complete pass on `8e094f94e` | Adds the cases below |
 
 **The unconfigured state.** Every SMS read waits for `GET /api/sms/status`. When
