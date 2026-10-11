@@ -120,6 +120,10 @@ transaction. That hook uses the existing checkpoint resume core and queue; there
 no second scheduler. A bounded housekeeping pass settles cancelled/expired jobs and
 revisits terminal, unresumed parked waiters. Postgres is authoritative across API and
 worker replicas; process memory contains only live sockets and short-lived credentials.
+The sweep selects persisted stop requests even after reconnection is allowed. Recovery
+claims commit a durable attempt timestamp before invoking the resume hook, selecting
+the oldest attempt with row locking and `SKIP LOCKED`. Denied or unavailable older
+waiters therefore rotate behind newer completions rather than starving them.
 
 Focused verification uses the `test:kelpie` Turbo task with an exported dedicated
 `DATABASE_URL`. The transport, ticket and database suites cover first-frame auth,
