@@ -13,6 +13,12 @@
       "cache": false,
       "env": ["DATABASE_URL", "TZ"]
     },
+    "@nessie/executor#test:mcp": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ"]
+    },
     "test:sms": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
