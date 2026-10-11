@@ -61,8 +61,9 @@ organization switching clears the active reference and dialog.
 
 - **`consume`** — a one-shot instruction in the search string (`messageId`,
   `incomingCall`, `acceptCall`, `spaceId`, `pageId`, `connect`, `create`,
-  `scopeProjectId`, `uoa_billing`, the pairing link's `code`, and Connected
-  accounts' OAuth return `connected`, `error` and `provider`) and **`hash`** — the same in the fragment
+  `scopeProjectId`, `uoa_billing`, the pairing link's `code`, Connected
+  accounts' OAuth return `connected`, `error` and `provider`, and Customer
+  records' `provider`, which opens it with HubSpot chosen) and **`hash`** — the same in the fragment
   (`#trigger-<id>`, `#confirmationToken=`). A screen reads these only through
   `navigation/intent.ts`: `useConsumedIntent(name)` / `useConsumedIntents(names)`
   / `useConsumedHashIntent(name, parse)` capture the value into component state
