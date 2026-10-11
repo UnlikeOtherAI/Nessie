@@ -165,6 +165,7 @@ export const postAgentCard = async (
   // mention bell and push. A thread-wide card alerts nobody: it is read like
   // any other channel message. Best-effort on its own (`mention-alerts.ts`).
   await alertCardRespondents(context, {
+    actorAgentId: context.agentId,
     channelId: context.channel.id,
     messageCreatedAt: created.message.createdAt,
     messageId: created.message.id,

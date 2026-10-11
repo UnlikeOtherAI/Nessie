@@ -6356,9 +6356,10 @@ select.admin-input.admin-input-compact {
   }
 }
 
-/* sp-messaging slice: transient highlight when jumping to a search result. */
+/* The exact message reached from an alert, push or search stays visible for five seconds. */
 .admin-msg-highlight {
-  animation: admin-msg-flash 1.6s ease-out;
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* A visible, keyboard-safe confirmation for an assistant-guided UI change. */
@@ -6372,15 +6373,6 @@ select.admin-input.admin-input-compact {
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
-  }
-}
-
-@keyframes admin-msg-flash {
-  0% {
-    background: var(--accent-soft);
-  }
-  100% {
-    background: transparent;
   }
 }
 

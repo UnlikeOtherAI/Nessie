@@ -12,6 +12,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { getAttentionSummary, listUserAlerts, markUserAlertsRead } from '../services/alerts.js'
 import { AnnouncementMembershipUnavailableError,
   currentAnnouncementTeamIds, materializeAnnouncementAlerts } from '../services/announcement-audience.js'
+import { organizationPersonNames } from '../services/organization-person-names.js'
 import type { RouteDeps } from './types.js'
 
 // User alerts (#246): the durable alerts surface. Every read is pinned to the
@@ -48,6 +49,10 @@ export const registerAlertRoutes = (app: FastifyInstance, deps: RouteDeps): void
       throw error
     }
     const result = await listUserAlerts(prisma, {
+      personNames: organizationPersonNames(prisma, {
+        organizationId: actorContext.tenant.organizationId,
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+      }),
       currentTeamIds,
       organizationId: actorContext.tenant.organizationId,
       teamId: selectedTeamIdOf(actorContext.tenant),

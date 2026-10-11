@@ -3,6 +3,9 @@ import type { AgentCardPresenter } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider, useLocation, useNavigate } from 'react-router-dom'
+import { AlertRow } from '../../src/components/shared/AlertRow'
+import { navigateToAlert, type UserAlertRecord } from '../../src/facades/alerts/hooks'
+import { useTrackLocationKey } from '../../src/navigation/redirect'
 import { AgentPageHeader } from '../../src/components/features/agents/page/AgentPageHeader'
 import { AgentCardMessage } from '../../src/components/features/channels/AgentCardMessage'
 import { ThreadReplyPanel } from '../../src/components/features/channels/thread-panel/ThreadReplyPanel'
@@ -44,6 +47,25 @@ const messages = new Map([laundry, secret].map((card) => [card.messageId, {
   metadata: { agentCard: { cardId: card.cardId, schemaVersion: 1 } },
 } as ThreadMessageRecord]))
 const served = new Map([laundry, secret].map((card) => [card.cardId, card]))
+const mentionRoot = id('30')
+const mentionReply = id('31')
+const plainMessage = (messageId: string, content: string, createdAt: string, rootMessageId: string | null) => ({
+  id: messageId, threadId: channel.defaultThreadId, agentId: agent.id, role: 'assistant', content,
+  createdAt, rootMessageId, reactions: [], attachmentCount: 0, metadata: {},
+} as ThreadMessageRecord)
+messages.set(mentionRoot, plainMessage(mentionRoot, 'Morning Joke needs your attention.', '2026-10-09T10:00:00Z', null))
+const oldReply = plainMessage(mentionReply, 'Ondrej, please choose a new model.', '2026-10-10T10:00:00Z', mentionRoot)
+const recentReplies = Array.from({ length: 45 }, (_, index) => plainMessage(id(String(100 + index)),
+  `Later reply ${index + 1}: conversation context after the mention.`, '2026-10-11T10:00:00Z', mentionRoot))
+const mentionAlert: UserAlertRecord = { id: id('40'), kind: 'mention', channelId: channel.id, channelLabel: 'random',
+  threadId: channel.defaultThreadId, messageId: mentionReply, rootMessageId: mentionRoot,
+  actorDisplayName: 'Morning Joke', actorAgentId: agent.id, actorUserId: null,
+  createdAt: '2026-10-10T10:00:00Z', readAt: null, projectId: null, taskId: null, knowledgePageId: null,
+  triggerId: null, boardSourceId: null, workflowRunId: null, callId: null, metadata: null }
+let failOlder = false
+Object.assign(window, { __mentionFailOlder: (value: boolean) => { failOlder = value } })
+const historyReads: string[] = []
+Object.assign(window, { __mentionHistoryReads: historyReads })
 const calls: Array<{ path: string; body: unknown }> = []
 let delay = false
 let denyDm = false
@@ -63,7 +85,15 @@ const client = {
     if (path.includes('/settings')) return { settings: [] }
     return []
   },
-  getPage: async () => ({ data: [], meta: { hasMore: false } }),
+  getPage: async (path: string) => {
+    if (!path.includes(mentionRoot)) return { data: [], meta: { hasMore: false } }
+    historyReads.push(path)
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    const older = new URL(path, 'http://fixture').searchParams.has('before')
+    if (older && failOlder) throw new ApiClientError('Offline', 'NETWORK_ERROR', 503)
+    return { data: older ? [oldReply] : recentReplies,
+      meta: { hasMore: !older, nextCursor: older ? null : 'older-mentions' } }
+  },
   post: async (path: string, body: unknown) => {
     calls.push({ path, body })
     if (path === '/api/channels/conversations') {
@@ -79,7 +109,16 @@ const session = { token: null, me: null, sessionState: 'authenticated' } as Auth
 const RootSwitch = () => {
   const navigate = useNavigate()
   const location = useLocation()
+  useTrackLocationKey()
   return <><p data-testid="conversation-location">{location.pathname}</p>
+    <div data-testid="mention-alerts">
+      <AlertRow alert={mentionAlert} onOpen={() => { navigateToAlert(navigate, mentionAlert) }} />
+      <AlertRow alert={{ ...mentionAlert, messageId: mentionRoot, createdAt: '2026-10-09T10:00:00Z' }}
+        onOpen={() => { navigateToAlert(navigate, { ...mentionAlert, messageId: mentionRoot }) }} />
+      <AlertRow alert={{ ...mentionAlert, messageId: id('99'), createdAt: '2026-10-08T10:00:00Z' }}
+        onOpen={() => { navigateToAlert(navigate, { ...mentionAlert, messageId: id('99') }) }} />
+    </div>
+    <div data-testid="background-root" data-message-id={mentionRoot}>Morning Joke needs your attention.</div>
     <nav aria-label="Fixture conversations" className="flex flex-wrap gap-3 p-3">
       {[[laundryRoot, 'Laundry'], [secretRoot, 'Secret'], [refusedRoot, 'Unavailable']].map(([root, label]) =>
         <button key={root} onClick={() => void navigate(`/channels/${channel.id}/threads/${id(root === laundryRoot ? '2' : '4')}/replies/${root}`)}
@@ -88,21 +127,29 @@ const RootSwitch = () => {
     </nav></>
 }
 const Reply = () => {
-  const thread = useReplyThread({ activeChannel: channel, agents: [agent], channelUsers: [] })
+  const location = useLocation()
+  const mentioning = location.pathname.endsWith(mentionRoot)
+  const room = mentioning ? { ...channel, label: 'random' } : channel
+  const author = mentioning ? { ...agent, name: 'Morning Joke' } : agent
+  const thread = useReplyThread({ activeChannel: room, agents: [author], channelUsers: [] })
   return <ThreadReplyPanel key={`${thread.activeThreadId}:${thread.openRootMessageId}`}
-    activeChannel={channel} agentMap={new Map([[agent.id, agent]])} channelUsers={[]} hasRespondingAgent={false}
+    activeChannel={room} agentMap={new Map([[author.id, author]])} channelUsers={[]} hasRespondingAgent={false}
     isPersonalAssistantConversation={false} isExternalAgentConversation={false}
     meAvatar={{}} meDisplayName="Employee" meUserId={id('5')} mentionEntities={[]} pendingMessages={[]}
     renderContent={(text) => text} thread={thread} token={null} />
 }
-const Frame = () => <LocalBackProvider><ToastProvider>
-  <main className="h-screen bg-[var(--main)] text-[var(--tx)]">
+const Frame = () => {
+  const location = useLocation()
+  const mentioning = location.pathname.endsWith(mentionRoot)
+  return <LocalBackProvider><ToastProvider>
+  <main className={`h-screen bg-[var(--main)] text-[var(--tx)] ${mentioning ? 'flex flex-col' : ''}`}>
     <RootSwitch /><Outlet />
-    <div data-testid="standalone-form" className="max-w-lg p-4">
+    {!mentioning && <div data-testid="standalone-form" className="max-w-lg p-4">
       <AgentCardMessage metadata={{ agentCard: { cardId: laundryCard, schemaVersion: 1 } }} />
-    </div>
+    </div>}
   </main>
 </ToastProvider></LocalBackProvider>
+}
 const router = createMemoryRouter([{ element: <Frame />, children: [
   { path: '/admin/agents/:agentId', element: <AgentPageHeader agent={agent} builtIn={false} canEdit={false} onBack={() => undefined} /> },
   { path: '/channels/:channelId/threads/:threadId/replies/:rootMessageId', element: <Reply /> },

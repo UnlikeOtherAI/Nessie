@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { verifyMentionAlerts } from './mention-alerts.mjs'
 
 const screenshots = resolve(process.env.NESSIE_FINANCE_ARTIFACTS_DIR ?? resolve(REPO_ROOT, 'e2e/screenshots'), 'conversation-ui')
 await mkdir(screenshots, { recursive: true })
@@ -11,12 +12,20 @@ const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const context = await browser.newContext({ viewport: { width, height: 900 },
+      reducedMotion: width === 390 ? 'reduce' : 'no-preference' })
     const page = await context.newPage()
     page.setDefaultTimeout(30_000)
     const errors = []
     page.on('pageerror', (error) => { errors.push(String(error)); console.error(error.stack) })
     await page.goto(`${ADMIN_URL}/e2e/finance-cards/index.html?scenario=conversation-ui`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    if (process.argv.includes('--mentions-only')) {
+      await page.getByTestId('mention-alerts').waitFor({ timeout: 180_000 })
+      await verifyMentionAlerts(page, width, screenshots)
+      assert.deepEqual(errors, [])
+      await context.close()
+      continue
+    }
     const form = page.getByTestId('standalone-form')
     await form.getByRole('button', { name: 'Send', exact: true }).waitFor({ timeout: 180_000 })
     await form.getByRole('button', { name: 'Send', exact: true }).click()
@@ -70,6 +79,7 @@ try {
     await page.getByTestId('conversation-location').filter({ hasText: '000000000012' }).waitFor()
     assert.equal(await panel.getByText('Save a service credential', { exact: true }).count(), 0)
     await panel.getByRole('button', { name: 'Back to channel', exact: true }).last().waitFor()
+    await verifyMentionAlerts(page, width, screenshots)
     assert.deepEqual(errors, [])
     console.log(`PASS conversation UI ${width}: required focus/labels, zero preserved, canonical DM/refusal, slow and refused root isolation`)
     await context.close()

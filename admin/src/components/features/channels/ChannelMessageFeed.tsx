@@ -132,6 +132,7 @@ interface ChannelMessageFeedProps {
   // Scrolls this feed to a message it has loaded and flashes it — where a
   // one-on-one reply's link to an earlier message goes. Absent on a surface
   // that cannot scroll to one; the link then opens that message's thread.
+  revealMessageId?: string | null
   onJumpToMessage?: (messageId: string) => void
   onSelectAgent?: (agent: ChannelAgentParticipant) => void
   onSelectUser?: (user: MessageUserIdentity) => void
@@ -153,6 +154,7 @@ interface ChannelMessageFeedProps {
 
 export const ChannelMessageFeed = ({
   readOnly = false,
+  revealMessageId,
   authorIdentities,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
@@ -291,7 +293,7 @@ export const ChannelMessageFeed = ({
     meUserId,
     personalAssistantPresenceByIdentity,
   })
-  const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems)
+  const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
   const lastMessageIndex = visibleFeedItems.reduce(

@@ -256,9 +256,9 @@ runDatabaseTest('the sign-in card names the owner’s personal session and is wr
   assert.deepEqual(
     await prisma.userAlert.findMany({
       where: { messageId: card.message.id },
-      select: { kind: true, threadId: true, userId: true },
+      select: { actorAgentId: true, kind: true, threadId: true, userId: true },
     }),
-    [{ kind: 'mention', threadId: s.threadId, userId: s.ownerId }],
+    [{ actorAgentId: s.agentId, kind: 'mention', threadId: s.threadId, userId: s.ownerId }],
   )
   const rung = published.filter((payload) =>
     payload.event === 'alert.created' && JSON.stringify(payload.data).includes(card.message.id))
