@@ -212,7 +212,7 @@ export const ThreadReplyPanel = ({
     hasMore: Boolean(repliesQuery.hasNextPage),
     isLoading: repliesQuery.isFetchingNextPage,
     itemCount: replies.length,
-    loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false, throwOnError: true }),
+    loadMore: () => repliesQuery.fetchNextPage({ cancelRefetch: false }),
     pageCount: repliesQuery.pageCount,
   })
 
