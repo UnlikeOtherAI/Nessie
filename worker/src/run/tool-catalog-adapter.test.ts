@@ -82,8 +82,8 @@ test('common browser control and product extras fit in the model catalogue budge
   }))
   const after = operations.map((item) => item.descriptor)
   console.log('Browser control catalogue measurements:', JSON.stringify({
-    previousOperations: before.length, commonOperations: after.length,
-    previousBytes: Buffer.byteLength(JSON.stringify(before)), commonBytes: Buffer.byteLength(JSON.stringify(after)),
+    compatibilityOperations: before.length, commonOperations: after.length,
+    compatibilityBytes: Buffer.byteLength(JSON.stringify(before)), commonBytes: Buffer.byteLength(JSON.stringify(after)),
     loadedBytes: catalog.snapshot().schemaBytes, loadedEstimatedTokens: catalog.snapshot().schemaTokens,
   }))
 })

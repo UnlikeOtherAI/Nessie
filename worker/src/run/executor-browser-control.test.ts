@@ -48,7 +48,7 @@ test('capabilities include only admitted operations; unsupported locators and bl
   let calls = 0
   const controller = create(async () => { calls++; throw new Error('not reached') }, new Set(['executor_browser_observe']))
   const capabilities = await controller.execute(request('capabilities'), 'caps')
-  assert.deepEqual(outputOf(capabilities.output).value.methods, ['capabilities', 'documentation', 'tabs.list', 'tab.snapshot'])
+  assert.deepEqual(outputOf(capabilities.output).value.methods, ['capabilities', 'documentation', 'tabs.list', 'tab.snapshot', 'tab.screenshot'])
   assert.equal(outputOf((await controller.execute(request('tab.goto', { url: 'https://example.test' }, tabId), 'goto')).output)
     .error?.code, 'UNSUPPORTED')
   const all = create(async () => { calls++; throw new Error('not reached') })
