@@ -9,7 +9,7 @@ import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
 import {
-  getAlertLink,
+  navigateToAlert,
   useAttentionSummary,
   useMarkAlertsRead,
   type UserAlertRecord,
@@ -63,10 +63,7 @@ export const AlertsPage = () => {
     if (!alert.readAt) {
       markRead.mutate({ ids: [alert.id] })
     }
-    const link = getAlertLink(alert)
-    if (link) {
-      navigate(link.to, { state: link.state })
-    }
+    navigateToAlert(navigate, alert)
   }
 
   return (

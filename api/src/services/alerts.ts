@@ -24,9 +24,9 @@ import { withBudgetScopeNames } from './budget-scope-names.js'
 // caller's user id — alerts are private to their recipient.
 
 const alertInclude = {
-  message: { select: { id: true, rootMessageId: true } },
+  message: { select: { id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } } } },
   channel: { select: { label: true } },
-  actorUser: { select: { displayName: true } },
+  actorUser: { select: { displayName: true, uoaSub: true } },
   actorAgent: { select: { name: true } },
   automaticMembershipRule: { select: { team: { select: { name: true } } } },
   trigger: { select: { name: true } },
@@ -144,7 +144,11 @@ const budgetScopeNamesFor = async (
   return new Map(named.map((scope) => [budgetScopeKey(scope), scope.scopeName]))
 }
 
-const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScopeNames): UserAlertRecord => ({
+const mapAlertRecord = (
+  alert: AlertWithRelations,
+  budgetScopeNames: BudgetScopeNames,
+  personNames?: ReadonlyMap<string, string>,
+): UserAlertRecord => ({
   id: alert.id,
   kind: alert.kind,
   messageId: alert.messageId,
@@ -184,8 +188,11 @@ const mapAlertRecord = (alert: AlertWithRelations, budgetScopeNames: BudgetScope
   ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
-  actorAgentId: alert.actorAgentId,
-  actorDisplayName: alert.actorUser?.displayName ?? alert.actorAgent?.name ?? null,
+  actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
+  actorDisplayName: (personNames
+    ? personNames.get(alert.actorUserId ?? '')
+    : alert.actorUser?.uoaSub ? null : alert.actorUser?.displayName)
+    ?? alert.actorAgent?.name ?? alert.message?.agent?.name ?? null,
   readAt: alert.readAt ? alert.readAt.toISOString() : null,
   createdAt: alert.createdAt.toISOString(),
   isAnnouncement: alert.isAnnouncement,
@@ -218,6 +225,7 @@ export const listUserAlerts = async (
     limit?: number
     unreadOnly?: boolean
     currentTeamIds?: string[]
+    personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string>>
     /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
     teamId: string
   },
@@ -270,8 +278,9 @@ export const listUserAlerts = async (
   })
 
   const budgetScopeNames = await budgetScopeNamesFor(prisma, input.organizationId, page.data)
+  const names = await input.personNames?.(page.data.flatMap((alert) => alert.actorUserId ? [alert.actorUserId] : []))
   return {
-    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames)),
+    data: page.data.map((alert) => mapAlertRecord(alert, budgetScopeNames, names)),
     meta: page.meta,
   }
 }

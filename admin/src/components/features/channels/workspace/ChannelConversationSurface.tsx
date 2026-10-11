@@ -324,6 +324,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   editingMessageId={editingMessageId}
                   externalAgentDisplayName={activeChannel?.label}
                   feedItems={feedItems}
+                  revealMessageId={search.revealMessageId}
                   historyStatus={messageHistory}
                   isExternalAgentConversation={isExternalAgentConversation}
                   isPersonalAssistantConversation={isPersonalAssistantConversation}

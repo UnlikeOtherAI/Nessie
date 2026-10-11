@@ -123,6 +123,8 @@
     "fromThread": "depuis un fil"
   },
   "messageFeed": {
+    "linkUnavailable": "Ce message ne vous est plus accessible.",
+    "linkLoadFailed": "Impossible de charger ce message. Ouvrez la notification pour réessayer.",
     "deleted": "Le message a été supprimé",
     "loadingEarlier": "Chargement des anciens messages…",
     "earlierError": "Impossible de charger les anciens messages.",
