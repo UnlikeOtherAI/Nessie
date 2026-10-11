@@ -39,6 +39,8 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const save = async () => {
     const sent = edits.current
     const row = read()
+    if (!['draft', 'rejected'].includes(row.status)
+      || ['pending', 'dispatching', 'uncertain'].includes(row.operation?.state ?? '')) return row
     if (signature(sent) === signature(empty)) return row
     const email = sent.contactEmail === null ? undefined : z.string().email().safeParse(sent.contactEmail.trim())
     if (!Object.keys(sent.fields).length && sent.documentIds === null && !email?.success) {
