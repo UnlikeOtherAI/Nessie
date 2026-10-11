@@ -12967,6 +12967,7 @@ model KelpieJob {
   waitRunId String? @map("wait_run_id") @db.Uuid
   resumedRunId String? @map("resumed_run_id") @db.Uuid
   waiterRegisteredAt DateTime? @map("waiter_registered_at") @db.Timestamptz(6)
+  lastRecoveryAttemptAt DateTime? @map("last_recovery_attempt_at") @db.Timestamptz(6)
   cancelRequestedAt DateTime? @map("cancel_requested_at") @db.Timestamptz(6)
   cancelAcknowledgedAt DateTime? @map("cancel_acknowledged_at") @db.Timestamptz(6)
   deadline DateTime @db.Timestamptz(6)
@@ -12982,6 +12983,7 @@ model KelpieJob {
   @@unique([runId, toolCallId])
   @@index([deviceId, status, createdAt])
   @@index([status, deadline])
+  @@index([lastRecoveryAttemptAt, finishedAt, id])
   @@index([teamId, ownerIssuer, ownerSubject, createdAt(sort: Desc)])
   @@map("kelpie_jobs")
 }
