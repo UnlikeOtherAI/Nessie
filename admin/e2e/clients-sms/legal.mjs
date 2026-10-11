@@ -16,6 +16,7 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
     await page.getByRole('button', { name: 'Save address', exact: true }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: join(artifacts, 'address-creation-' + width + '.png'), fullPage: true })
     if (width === 390) {
+      await page.getByLabel(/^Region \/ state/).fill('London')
       await page.getByRole('button', { name: 'Save address', exact: true }).click()
       await page.getByRole('option', { name: /10 Example Street, London/ }).waitFor({ state: 'attached' })
       assert.ok(await page.getByLabel('Business address', { exact: true }).inputValue())
