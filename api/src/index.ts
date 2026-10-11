@@ -245,7 +245,7 @@ export const buildApp = async (
     }),
   })
   await app.register(cookie)
-  await app.register(websocket)
+  await app.register(websocket, { options: { maxPayload: 1024 * 1024 } })
   // File uploads / attachments slice. The ceiling is the configured max upload
   // (default 5 GiB) so large file nodes can stream through; chat/avatar routes
   // re-impose a smaller per-route limit via request.file({ limits }).

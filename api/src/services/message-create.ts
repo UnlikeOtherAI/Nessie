@@ -198,6 +198,8 @@ export const createThreadMessage = async (
     ...authorship,
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
       ? { explicitGoalIntent: true } : {}),
+    ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.kelpieDeviceId
+      ? { kelpieDeviceId: input.kelpieDeviceId } : {}),
     ...(input.ticketWorkSteer ? { [TICKET_WORK_STEER_METADATA_KEY]: true } : {}),
   } as Prisma.InputJsonValue
 

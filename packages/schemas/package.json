@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "test:kelpie": "node --test --import tsx src/__tests__/kelpie.test.ts",
     "build": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src --max-warnings 0",
     "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\"",

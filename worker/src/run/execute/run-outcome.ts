@@ -9,6 +9,7 @@ import { prepareApprovalSuspend, suspendRunForApproval } from './approval-suspen
 import { prepareCardSuspend, suspendRunForCard } from './card-suspend.js'
 import { applySuspendedState, persistSuspensionCheckpoint } from './run-suspend.js'
 import { suspendRunForOutcomeAccess } from './access-suspend.js'
+import { suspendRunForKelpie } from './kelpie-suspend.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { stripLeadingSectionTag } from './memory.js'
@@ -79,6 +80,15 @@ export const handleRunLoopOutcome = async (
   }
 
   if (input.loopResult.pendingInput && !input.handoffLocator) {
+    if ('kelpieJobId' in input.loopResult.pendingInput) {
+      await input.documentStream.finalizeOutstanding('kelpie_result')
+      await suspendRunForKelpie(deps, payload, context, {
+        jobId: input.loopResult.pendingInput.kelpieJobId, goal: input.prompt, inference: input.inference,
+        invocations: input.invocations, loopResult: input.loopResult, responseText,
+        priorGeneration: input.setup.checkpoint?.generation ?? 0,
+      })
+      return null
+    }
     if ('workerAssignmentId' in input.loopResult.pendingInput) {
       const assignmentId = input.loopResult.pendingInput.workerAssignmentId
       if (assignmentId !== context.run.delegationInvocationId) throw new Error('Worker wait assignment changed')
