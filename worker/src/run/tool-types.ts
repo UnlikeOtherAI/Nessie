@@ -87,7 +87,7 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
-  /** Deterministic transport seam for Kelpie's live UOA check; the same membership decision still runs. */
+  /** Internal transport seam; owner, identity and fresh selected-team checks still run. */
   kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
   expiresBy?: Date
