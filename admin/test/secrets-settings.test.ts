@@ -138,7 +138,7 @@ test('the loading table keeps its shape with skeleton rows; the empty state brea
   // Empty: no genuinely empty table pretending to hold rows — the shared
   // EmptyState card replaces the frame entirely.
   assert.doesNotMatch(empty, /<table/)
-  assert.match(empty, /border-dashed/)
+  assert.match(empty, /admin-empty-state/)
   assert.match(empty, /No secrets reach you yet/)
 })
 

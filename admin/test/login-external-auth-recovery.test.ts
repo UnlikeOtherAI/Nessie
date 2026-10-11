@@ -4,8 +4,16 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { initializeLocalization } from '../src/i18n/i18n'
 import { catalogs } from '../src/i18n/catalogs'
+import { retireAppQueryClient } from './support/app-query-client.js'
 
 await initializeLocalization()
+
+// No cache time: a query the session provider drops while it is still observed
+// would otherwise be collected on a five-minute timer that outlives the test.
+const TEST_QUERY_OPTIONS = {
+  mutations: { gcTime: Infinity },
+  queries: { gcTime: Infinity, retry: false },
+}
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
@@ -95,9 +103,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
     return new Response('unexpected request', { status: 500 })
   }
 
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
+  const queryClient = new QueryClient({ defaultOptions: TEST_QUERY_OPTIONS })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -145,6 +151,7 @@ test('a browser Back return clears its pending SSO attempt and does not re-launc
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
+    await retireAppQueryClient()
     container.remove()
     clearPendingExternalAuth()
     globalThis.fetch = previousFetch
@@ -194,7 +201,7 @@ test('a native SSO launch releases the login button after posting to the shell',
     return new Response('unexpected request', { status: 500 })
   }
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: TEST_QUERY_OPTIONS })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -235,6 +242,7 @@ test('a native SSO launch releases the login button after posting to the shell',
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
+    await retireAppQueryClient()
     container.remove()
     clearPendingExternalAuth()
     delete nativeWindow.ReactNativeWebView
@@ -282,7 +290,7 @@ test('expired and malformed native callbacks show a terminal notice and settle t
     terminalEvents.push((event as CustomEvent<unknown>).detail)
   }
   dom.window.addEventListener(NATIVE_EXTERNAL_AUTH_EVENT, onTerminal)
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: TEST_QUERY_OPTIONS })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -354,9 +362,7 @@ test('a back/forward restore retries a suspended session check instead of leavin
   }
 
   const SessionState = () => h('output', { 'data-session-state': true }, useAuthSession().sessionState)
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
+  const queryClient = new QueryClient({ defaultOptions: TEST_QUERY_OPTIONS })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -429,7 +435,7 @@ test('a failed provider discovery explains the failure and lets the person retry
     return new Response('unexpected request', { status: 500 })
   }
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = new QueryClient({ defaultOptions: TEST_QUERY_OPTIONS })
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -475,6 +481,7 @@ test('a failed provider discovery explains the failure and lets the person retry
   } finally {
     await act(async () => root.unmount())
     queryClient.clear()
+    await retireAppQueryClient()
     container.remove()
     globalThis.fetch = previousFetch
     restoreDom()
