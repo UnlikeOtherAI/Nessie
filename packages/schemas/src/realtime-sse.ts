@@ -29,6 +29,8 @@ export const DOCUMENT_STREAM_ERROR_REASONS = [
   'card_response',
   /** A generic worker needs its parent to extend permitted discovery. */
   'capability_required',
+  /** An account-owned browser is collecting a durable asynchronous result. */
+  'kelpie_result',
   'invalid_args',
   'truncated',
   'superseded',

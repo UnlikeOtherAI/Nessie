@@ -19,7 +19,6 @@ import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
 import { areConversationParticipantsSettled } from '../channel-tabs'
 import type { ConversationRenameDoorway } from '../rename-conversation'
-import { ChatToolDock } from '../tool-rail/ChatToolDock'
 import { chatToolHeaderActions, isSelfConversation } from '../tool-rail/chat-tools'
 import { ResearchBriefHost } from '../../deep-water/ResearchBriefHost'
 import { conversationDisplayTitle, conversationRoomEyebrow } from '../../agents/conversations/conversation-presentation'
@@ -361,6 +360,7 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
             documentSessions={messageSurface.documentSessions}
             documentStore={messageSurface.documentStore}
             executorLauncher={messageSurface.executorLauncher}
+            kelpieControl={messageSurface.kelpieComposer.button}
             externalAgentIdentity={externalAgentIdentity}
             feedItems={messageSurface.feedItems}
             feedScroll={messageSurface.feedScroll}
@@ -407,6 +407,17 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
         </div>
 
         <ChannelOverlays
+          composerDialogs={<>{messageSurface.executorLauncher.dialog}{messageSurface.kelpieComposer.dialog}</>}
+          detailsSheet={details.sheet}
+          chatToolDock={selectedAgent || selfBrowser ? {
+            allowCookieImport: !activeChannel?.dashboardId, embedded: Boolean(scope),
+            activeChannelId: activeChannel?.id ?? null, activeThreadId: activeThreadId ?? null,
+            agents: chatToolAgents, hideConversations: Boolean(scope) || activeChannel?.type === 'dm',
+            onClose: closeTool, onSelectAgent: selectChatToolAgent, onToggle: toggleTool,
+            openTool: scope ? routeTool : openTool,
+            otherPanelOpen: Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId),
+            routed: routeTool !== null, selectedAgent, selfBrowser, threadId: messageSurface.browserThreadId ?? null,
+          } : null}
           dashboardId={dashboardId}
           activeCall={activeCall}
           activeChannel={activeChannel}
@@ -480,27 +491,6 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
           }}
           onSendAsFile={messageSurface.composer.sendAsFile}
         />
-        {selectedAgent || selfBrowser ? (
-          <ChatToolDock
-            allowCookieImport={!activeChannel?.dashboardId}
-            embedded={Boolean(scope)}
-            activeChannelId={activeChannel?.id ?? null}
-            activeThreadId={activeThreadId ?? null}
-            agents={chatToolAgents}
-            hideConversations={Boolean(scope) || activeChannel?.type === 'dm'}
-            onClose={closeTool}
-            onSelectAgent={selectChatToolAgent}
-            onToggle={toggleTool}
-            openTool={scope ? routeTool : openTool}
-            otherPanelOpen={Boolean(messageSurface.replyThread.openRootMessageId) || Boolean(dashboardId)}
-            routed={routeTool !== null}
-            selectedAgent={selectedAgent}
-            selfBrowser={selfBrowser}
-            threadId={messageSurface.browserThreadId ?? null}
-          />
-        ) : null}
-        {details.sheet}
-        {messageSurface.executorLauncher.dialog}
         {!scope ? <Outlet /> : null}
       </section>
     </ResearchBriefHost>

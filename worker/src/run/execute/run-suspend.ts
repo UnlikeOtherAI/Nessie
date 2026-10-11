@@ -33,6 +33,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  */
 
 export type SuspendReason = 'approval_required' | 'card_response' | 'access_required' | 'capability_required'
+  | 'kelpie_result'
 
 /**
  * The same checkpoint shape a budget stop writes, classified by why the run
@@ -149,6 +150,7 @@ export const applySuspendedState = async (
     agentStatus: 'waiting_approval' | 'waiting_input'
     invocations: InvocationRecord[]
     runStatus: 'waiting_approval' | 'waiting_input'
+    taskStatus?: 'in_progress' | 'awaiting_approval'
   },
 ): Promise<void> => {
   await persistInvocationLedgerEvents(deps.prisma, {
@@ -160,14 +162,15 @@ export const applySuspendedState = async (
   await updateRunStatus(deps.prisma, context.run.id, input.runStatus, deps.realtimeTransport)
   // The task-level meaning of both suspensions is the same — a person owes
   // this work an answer — so they share the one task status.
-  await updateTaskStatus(deps.prisma, context.task.id, 'awaiting_approval')
+  const taskStatus = input.taskStatus ?? 'awaiting_approval'
+  await updateTaskStatus(deps.prisma, context.task.id, taskStatus)
   await setAgentStatus(deps.prisma, context.agent.id, input.agentStatus)
   await publishRunUpdated(deps.realtimeTransport, context, input.runStatus)
   await publishTaskUpdated(
     deps.realtimeTransport,
     buildScopes(context),
     context.task.id,
-    'awaiting_approval',
+    taskStatus,
   )
   await publishAgentStatus(deps.realtimeTransport, context, {
     currentRunId: context.run.id,

@@ -50,19 +50,20 @@ const envelopeReplacement = (
   return encryptWithKeyRing(keyRing, purpose, opened.plaintext)
 }
 
-const commandReplacement = (
+const jsonEnvelopeReplacement = (
   encryption: EncryptionKeyRingInput,
+  purpose: string,
   ciphertext: string,
 ): string => {
   let parsed: { authTag: string; ciphertext: string; iv: string }
   try {
     parsed = JSON.parse(ciphertext) as typeof parsed
   } catch (error) {
-    throw new Error('executor command ciphertext is not JSON', { cause: error })
+    throw new Error('encrypted JSON envelope is not JSON', { cause: error })
   }
   return JSON.stringify(envelopeReplacement(
     encryption,
-    AT_REST_SECRET_PURPOSE.executorCommand,
+    purpose,
     parsed,
   ))
 }
@@ -419,10 +420,10 @@ export const rotateDurableAtRestSecrets = async (
     })).map((row) => ({ id: row.id, row })),
     async (row) => {
       const deliveryPayloadCiphertext = row.deliveryPayloadCiphertext
-        ? commandReplacement(encryption, row.deliveryPayloadCiphertext)
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.executorCommand, row.deliveryPayloadCiphertext)
         : null
       const resultCiphertext = row.resultCiphertext
-        ? commandReplacement(encryption, row.resultCiphertext)
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.executorCommand, row.resultCiphertext)
         : null
       const update = await prisma.executorCommand.updateMany({
         where: {
@@ -437,5 +438,22 @@ export const rotateDurableAtRestSecrets = async (
     countsFor(result, 'executor_commands'),
   )
 
+  await rotatePages(
+    'kelpie_jobs',
+    async after => (await prisma.kelpieJob.findMany({ orderBy: { id: 'asc' }, take: batchSize,
+      where: after ? { id: { gt: after } } : {},
+      select: { id: true, inputCiphertext: true, resultCiphertext: true },
+    })).map(row => ({ id: row.id, row })),
+    async row => {
+      const inputCiphertext = jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.kelpieJob, row.inputCiphertext)
+      const resultCiphertext = row.resultCiphertext
+        ? jsonEnvelopeReplacement(encryption, AT_REST_SECRET_PURPOSE.kelpieJob, row.resultCiphertext) : null
+      const changed = await prisma.kelpieJob.updateMany({
+        where: { id: row.id, inputCiphertext: row.inputCiphertext, resultCiphertext: row.resultCiphertext },
+        data: { inputCiphertext, resultCiphertext },
+      })
+      return changed.count === 1
+    }, countsFor(result, 'kelpie_jobs'),
+  )
   return result
 }

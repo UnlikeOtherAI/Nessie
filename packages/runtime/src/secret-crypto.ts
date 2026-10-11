@@ -81,6 +81,7 @@ export const AT_REST_SECRET_PURPOSE = {
   commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',
   executorCommand: 'executor.command',
+  kelpieJob: 'kelpie.job',
   mailboxCredential: 'mailbox.credential',
   localInferenceAttempt: 'local-inference.attempt',
   mcpCredential: 'mcp.credential',
