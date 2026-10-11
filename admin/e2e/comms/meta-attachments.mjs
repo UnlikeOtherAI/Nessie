@@ -55,7 +55,9 @@ export const walkAttachments = async (h) => {
   await files.getByText('Getting the file…').waitFor()
   assert(fixture.files.retried.at(-1) === fileIds.message, `retried ${JSON.stringify(fixture.files.retried)}`)
 
-  // The paperclip stages a file through the upload route, and the reply carries it.
+  // The paperclip stages a file through the upload route, and the reply carries
+  // it. The toolbar unfolds once the reply card has the person's attention.
+  await page.locator('textarea.comms-compose-editor').fill('Here are our opening hours.')
   const attach = page.getByRole('button', { name: 'Attach files' })
   await attach.waitFor()
   await page.getByTestId('comms-reply-file-input').setInputFiles({
@@ -66,7 +68,6 @@ export const walkAttachments = async (h) => {
   await chip.getByText('20 KB').or(chip.getByText(/^\d+ B$/)).first().waitFor()
   assert(fixture.files.uploads.length === 1 && fixture.files.uploads[0].startsWith('multipart/form-data'),
     `the upload: ${JSON.stringify(fixture.files.uploads)}`)
-  await page.locator('textarea.comms-compose-editor').fill('Here are our opening hours.')
   await h.shot('composer', 'file-staged')
   await page.locator('button.admin-compose-send').click()
   await page.getByText('Reply sent.').waitFor()
@@ -75,9 +76,10 @@ export const walkAttachments = async (h) => {
     `the reply's files: ${JSON.stringify(sent)}`)
   assert(await page.getByTestId('composer-attachment-chip').count() === 0, 'the sent file is still staged')
 
-  // Instagram takes words only: no paperclip.
+  // Instagram takes words only: no paperclip, even with the toolbar open.
   meta.setConversation(metaIds.zoe, { assignedUserId: metaIds.user, assignedUserLabel: 'Alex Example' })
   await h.goto(`/comms/conversations/${metaIds.zoe}`)
-  await page.locator('textarea.comms-compose-editor').waitFor()
+  await page.locator('textarea.comms-compose-editor').fill('Ja, wir liefern nach Berlin.')
+  await page.getByRole('button', { name: 'Saved replies' }).or(page.locator('button.admin-compose-send')).first().waitFor()
   assert(await page.getByRole('button', { name: 'Attach files' }).count() === 0, 'Instagram offers a paperclip')
 }
