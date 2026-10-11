@@ -275,9 +275,6 @@ export const ThreadInboxCard = ({
             {t('threadInbox.alsoSendTo', { channel: channelContextLabel(channel ?? undefined, activity.channelLabel) })}
           </label>
           <ChannelComposer
-            creditCap={composer.creditCap}
-            canSetCreditCap={composer.canSetCreditCap}
-            onCreditCapChange={composer.setCreditCap}
             attachments={composer.attachments}
             inviteErrors={composer.inviteErrors}
             invitingAgentId={composer.invitingAgentId}

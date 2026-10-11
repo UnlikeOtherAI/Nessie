@@ -374,13 +374,6 @@
   },
   "composer": {
     "creditCapInvalid": "Geben Sie einen nicht negativen Credit-Betrag mit höchstens sechs Dezimalstellen ein.",
-    "creditCapLabel": "Credit-Limit für den Lauf (optional)",
-    "creditCapPlaceholder": "Credits",
-    "creditCapDescription": "Wir prüfen das Limit vor Beginn kostenpflichtiger Arbeit.",
-    "creditCapAccessRenewal": "Der Zugang zur Abrechnung muss erneuert werden.",
-    "creditCapSendRenewal": "Erneuern Sie vor diesem Lauf Ihren Zugang zur Abrechnung.",
-    "creditCapExecutorLabel": "Credit-Limit für diesen Lauf (optional)",
-    "creditCapExecutorDescription": "Kostenpflichtige Arbeit beginnt erst, wenn dieses Limit bestätigt ist.",
     "inviteAgent": "{{name}} ist noch nicht in diesem Kanal. Lade ihn ein, um auf diese Nachricht zu antworten.",
     "inviting": "Wird eingeladen…",
     "inviteAndReply": "Einladen und antworten",

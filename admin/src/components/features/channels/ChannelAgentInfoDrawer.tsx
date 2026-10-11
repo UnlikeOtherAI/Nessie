@@ -130,9 +130,6 @@ export const ChannelAgentInfoDrawer = ({
   const { t, i18n } = useTranslation('channels')
   const {
     message,
-    creditCap,
-    canSetCreditCap,
-    setCreditCap,
     setMessage,
     optimisticMessages,
     oversizePaste,
@@ -381,9 +378,6 @@ export const ChannelAgentInfoDrawer = ({
           </div>
 
           <ChannelComposer canSetGoal
-            creditCap={creditCap}
-            canSetCreditCap={canSetCreditCap}
-            onCreditCapChange={setCreditCap}
             attachments={attachments}
             isSendPending={isSendPending}
             hasUnresolvedAttempt={hasUnresolvedAttempt}

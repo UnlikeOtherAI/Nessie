@@ -367,13 +367,6 @@
       "configure": "Configure",
       "configureTitle": "Set every agent option yourself"
     },
-    "runLimits": {
-      "creditTitle": "Default run credit budget",
-      "creditLabel": "Credits per run",
-      "creditHelp": "Every new run of this agent is held until this exact credit budget is enforced. A smaller limit chosen at launch still applies.",
-      "creditInvalid": "Enter a non-negative credit amount with up to six decimal places.",
-      "noLimit": "—"
-    },
     "speech": {
       "title": "Voice and manner",
       "description": "The voice a call is spoken in, and how this agent talks to people everywhere.",
