@@ -254,6 +254,7 @@
     "replyFirst": "Nejdřív zákazníkovi odpovězte, nebo u jeho zprávy označte, že odpověď není potřeba.",
     "stateMenu": "Změnit stav",
     "waitingFor": "čeká {{wait}}",
+    "lastActive": "Naposledy aktivní {{time}}",
     "more": "Další akce",
     "copyLink": "Kopírovat odkaz",
     "linkCopied": "Odkaz zkopírován",
@@ -364,6 +365,8 @@
         "away": "Pryč",
         "offline": "Offline"
       },
+      "since": "Od {{time}}",
+      "stateSince": "{{state}} od {{time}}",
       "open_one": "{{count}} otevřená konverzace",
       "open_few": "{{count}} otevřené konverzace",
       "open_other": "{{count}} otevřených konverzací",

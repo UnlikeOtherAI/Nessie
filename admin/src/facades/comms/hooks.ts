@@ -1,3 +1,4 @@
+import { useCallback } from 'react'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
@@ -11,6 +12,7 @@ import {
   type CommsMessageListResponse,
   type CommsConversationState,
   type CommsConversationSummary,
+  type CommsTypingInput,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -157,4 +159,17 @@ export const useCommsMutation = (id: string) => {
       onError: refresh,
     }),
   }
+}
+
+/**
+ * The typing bubble a Facebook or Instagram customer sees. A signal is
+ * advisory: one that fails leaves nothing to put right and nobody to tell —
+ * Meta drops the bubble by itself — so it is neither retried nor shown.
+ */
+export const useCommsTypingSignal = (conversationId: string) => {
+  const api = useApiClient()
+  return useCallback((input: CommsTypingInput) => {
+    void api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/typing`, input)
+      .catch(() => undefined)
+  }, [api, conversationId])
 }

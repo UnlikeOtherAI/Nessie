@@ -244,7 +244,9 @@ tab is the `tab` URL state. Each row is a link to the conversation:
   "Waiting for a reply since {date}". Otherwise it shows the latest message's
   relative time with no clock;
 - the right column, line 2: a 20px `UserAvatar` for the assignee with their
-  name (13px), or a neutral person glyph and "Unassigned".
+  name (13px), or a neutral person glyph and "Unassigned". **As built:** the
+  avatar wears the shared presence mark, as everywhere Clients names a
+  teammate.
 
 Footer: a pager on the left (‹ › "Page 1 of 30") and a secondary **View all**
 button on the right that opens the exact Inbox queue for that tab. Open is
@@ -271,8 +273,20 @@ Away, Offline). Each row has:
 - line 2, "{n} open conversations" or "No open conversations" (13px `--tx3`),
   which links to `/comms/inbox?view=all&state=open&assignee=<userId>`;
 - on the right, the presence label (Online / Away / Offline, or the person's
-  status emoji and label when they set one). Nessie presence records no
-  transition time, so there is no "Since 8:11 PM"; do not invent one.
+  status emoji and label when they set one), and under it since when that
+  state holds — "Since 1:25", "Since yesterday", "Since 27 Sept", with the
+  full date as its title — as Respond.io's team list has it. Beside a custom
+  status the line names the state it dates ("Online since 1:25").
+  **As built:** `GET /api/presence` carries `since` per person, read from
+  `user_presence.state_since`. The write that changes a state stamps it —
+  coming back after a lapse, activity after idling, a status the person
+  sets — in the same statement as the heartbeat when nothing changed and one
+  more only when something did (`services/presence.ts`). Idling into away
+  and dropping offline are written by nobody, so their times are derived:
+  away from when the last activity aged out, offline from when the person
+  was last seen. A row no change has stamped yet answers no "since" rather
+  than a guess, and the signed-in person's own line shows only while the
+  server's state matches the one the browser shows.
 
 Rows sort online first, then away, then offline; within each group by open
 count descending, then by name. The footer is the pager only.
