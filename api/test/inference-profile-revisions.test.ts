@@ -59,8 +59,14 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
       assert.equal(field in storedProjection.json().data, false, field)
     }
     const url = `/api/inference/routing-profiles/${created.id}`
-    const approved = created
+    // The estimate written beside the row is part of the snapshot, so the next
+    // save publishes it as a revision of its own; saves after that change
+    // nothing and must reuse it, however many arrive at once.
+    const estimated = await app.inject({ method: 'PATCH', url, payload: { routeGraph } })
+    assert.equal(estimated.statusCode, 200, estimated.body)
+    const approved = InferenceRoutingProfileRecordSchema.parse(estimated.json().data)
     assert(approved.currentRevisionId)
+    assert.notEqual(approved.currentRevisionId, created.currentRevisionId)
     const originalRevision = await prisma.inferenceRoutingProfileRevision.findUniqueOrThrow({
       where: { id: approved.currentRevisionId },
     })
@@ -68,8 +74,12 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
       app.inject({ method: 'PATCH', url, payload: { routeGraph } }),
       app.inject({ method: 'PATCH', url, payload: { routeGraph } }),
     ])
-    for (const resave of resaves) assert.equal(resave.statusCode, 200, resave.body)
-    assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 1,
+    for (const resave of resaves) {
+      assert.equal(resave.statusCode, 200, resave.body)
+      assert.equal(InferenceRoutingProfileRecordSchema.parse(resave.json().data).currentRevisionId,
+        approved.currentRevisionId)
+    }
+    assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 2,
       'resaving an unchanged profile must not publish duplicate revisions')
     const originalSnapshot = originalRevision.snapshot
 
@@ -93,7 +103,7 @@ databaseTest('curated profiles publish an immutable revision on every owner or a
     const published = InferenceRoutingProfileRecordSchema.parse(changedRoute.json().data)
     assert.equal(published.lifecycleStatus, 'approved', 'a route change publishes without a second approval')
     assert.notEqual(published.currentRevisionId, edited.currentRevisionId)
-    assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 3)
+    assert.equal(await prisma.inferenceRoutingProfileRevision.count({ where: { profileId: created.id } }), 4)
 
     // A profile saved as a draft before approval was retired publishes on its next save.
     await prisma.inferenceRoutingProfile.update({ where: { id: created.id }, data: { lifecycleStatus: 'draft' } })
