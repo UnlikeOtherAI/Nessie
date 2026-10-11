@@ -49,7 +49,7 @@ export const smsProviderFixture = () => {
     if (path.endsWith('/AvailablePhoneNumbers.json')) return json({ countries: ['GB', 'CZ'].map((country) => ({
       country: country === 'GB' ? 'United Kingdom' : 'Czech Republic', country_code: country,
       subresource_uris: { mobile: `/2010-04-01/Accounts/${accountSid}/AvailablePhoneNumbers/${country}/Mobile.json` },
-    })), next_page_uri: null })
+    })), uri: path })
     if (/AvailablePhoneNumbers\/(GB|CZ)\/Mobile.json$/.test(path)) {
       const country = path.includes('/CZ/') ? 'CZ' : 'GB'
       return json({ available_phone_numbers: [{ phone_number: country === 'GB' ? '+447700900124' : '+420790000123',
