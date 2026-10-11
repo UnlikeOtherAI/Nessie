@@ -97,7 +97,7 @@ selection inside the popup.
     [provider] Support WhatsApp
     Mailboxes      (only for a reader with a connected mailbox of their own)
                                     /mail
-    LIFECYCLE      (the selected team's CRM stages, while Inbox is open)
+    LIFECYCLE      (the selected team's CRM stages, with an account, while Inbox is open)
     [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
@@ -129,8 +129,9 @@ rows and Mailboxes — last, so Mailboxes never reads as a stage — then one ro
 per stage of the selected team's CRM in its own order, each
 opening `/comms/inbox?view=all&stage=<key>` with its open conversations as
 the count (`GET /api/comms/conversations/stage-counts`, [inbox](inbox.md) §6).
-They are drawn only while Inbox is open and the team's stage list reads
-`ready`; the counts are read only then too, since each read asks the CRM about
+They are drawn only while Inbox is open, the reader has an account a
+conversation could arrive on, and the team's stage list reads `ready`; the
+counts are read only then too, since each read asks the CRM about
 every linked contact in an open conversation. A count the CRM could not give
 is left off rather than shown as zero.
 

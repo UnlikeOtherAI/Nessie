@@ -153,8 +153,9 @@ export const buildClientsMenuModel = ({
 
   // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
   // stage of the team's CRM, counting the open conversations it opens, under
-  // the accounts.
-  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0
+  // the accounts. Without an account no conversation can be in a stage, so
+  // the rows would open onto nothing.
+  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
     ? [
         { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
         ...inboxStages.stages.map((stage) =>

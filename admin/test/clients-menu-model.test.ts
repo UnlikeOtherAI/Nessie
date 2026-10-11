@@ -262,10 +262,14 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
   assert.deepEqual(current('?view=all&stage=lead&state=all'), [], 'nor is every state in it')
 })
 
-test('without stages to list — the Inbox folded, or no CRM — there is no Lifecycle heading', () => {
-  for (const inboxStages of [null, undefined, { stages: [] }]) {
-    const ids = items(build({ inboxStages }), 'inbox').map((item) => item.id)
-    assert.ok(!ids.includes('inbox-lifecycle'))
+test('without stages to list — the Inbox folded, no CRM, or no account — there is no Lifecycle heading', () => {
+  const cases: Array<Partial<ClientsMenuInput>> = [
+    { inboxStages: null }, { inboxStages: undefined }, { inboxStages: { stages: [] } },
+    { accounts: [], inboxStages: INBOX_STAGES },
+  ]
+  for (const overrides of cases) {
+    const ids = items(build(overrides), 'inbox').map((item) => item.id)
+    assert.ok(!ids.includes('inbox-lifecycle'), JSON.stringify(overrides))
     assert.ok(!ids.some((id) => id.startsWith('inbox-stage:')))
   }
 })
