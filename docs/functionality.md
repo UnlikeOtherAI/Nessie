@@ -428,6 +428,17 @@ Root app layout:
   report drops it. The contract is
   [docs/executor-protocol/host-coding-sessions.md](executor-protocol/host-coding-sessions.md).
 
+### Personal Kelpie browsers
+
+Connected accounts → Browsers owns the person's UOA-connected Kelpie directory;
+the conversation composer opens the same device list for exact selection and Stop.
+The account gateway works across networks without a desktop executor. Browser work
+is bound to its requesting person and selected team. Ready devices support visible
+tab control; ready on-device models can collect bounded findings and wake the
+originating agent from a durable wait. The [connectivity contract](standards/kelpie-connectivity.md)
+and [delivery plan](plans/2026-10-11-kelpie-account-connect.md) record configuration,
+native availability limits and current verification status.
+
 ### 2.0h Screenshots from local apps
 
 - An image a local program returns (a Kelpie screenshot) leaves the result on
