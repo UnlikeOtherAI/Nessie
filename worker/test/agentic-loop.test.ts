@@ -279,6 +279,7 @@ test('circuit breaker trips after 3 consecutive tool failures', async () => {
 })
 
 test('circuit breaker resets on success', async () => {
+  let toolCallCount = 0
 
   const result = await runAgenticLoop({
     budget: {
@@ -295,6 +296,7 @@ test('circuit breaker resets on success', async () => {
       onBudgetExhausted: async () => {},
     },
     executeTool: async () => {
+      toolCallCount += 1
       // Fail twice, then succeed
       return {
         inputSummary: 'test',
@@ -349,5 +351,6 @@ test('circuit breaker resets on success', async () => {
 
   // 2 failures + 1 success resets + 3 more calls = 5 total, none tripped
   assert.equal(result.toolCallsUsed, 5)
+  assert.equal(toolCallCount, 5)
   assert.equal(result.finalText, 'Done.')
 })
