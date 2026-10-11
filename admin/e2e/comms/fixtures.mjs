@@ -101,6 +101,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   let monitorUserId = null
   let grants = [{ userId: ids.user, displayName: 'Alex Example', role: 'manager' }]
   // `customerLabel` is the stream's display name when it has one, as below.
+  // Casey has two messages this person has not read, and is a customer in the
+  // team's CRM; opening the conversation reads them.
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
     customerLabel: 'Casey Morgan', contactId: ids.contact, customerSeed: ids.contact,
@@ -108,6 +110,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1, provider: 'email', automation: automationOff,
+    unreadCount: 2, lifecycle: { key: 'customer', label: 'Customer' },
   }
   let messages = [...history(), {
     id: ids.inbound, streamId: ids.stream, kind: 'inbound',
@@ -235,6 +238,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/conversations/counts') {
       return json(route, { all: 3, mine: 1, assigned: 1, unassigned: 2 })
     }
+    // The Inbox menu's stage queues: one open conversation in each stage.
+    if (pathname === '/api/comms/conversations/stage-counts') return json(route, {
+      state: 'ready', stages: [{ key: 'customer', count: 1 }, { key: 'lead', count: 1 }],
+    })
     if (pathname === '/api/comms/overview/queue') return json(route, {
       counts: { open: 3, assigned: 1, unassigned: 2 }, page: 1, pageCount: 1,
       rows: [{
@@ -260,20 +267,30 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       state: 'ready', teamId: ids.team, provider: 'hubspot', total: 30,
       stages: [{ key: 'lead', label: 'Lead', count: 18 }, { key: 'customer', label: 'Customer', count: 12 }],
     })
-    if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
-      conversations: ordered([conversation, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
-        customerLabel: 'Morgan Ruiz', topic: 'Address update',
-        assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
-        latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
-          occurredAt: '2026-09-27T15:15:00.000Z' },
-        oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
-      }, {
-        ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
-        customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
-        latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
-      }, ...(withMeta ? meta.conversations() : [])], url.searchParams.get('sort') ?? 'waiting'),
-    })
+    if (pathname === '/api/comms/conversations' && method === 'GET') {
+      const stage = url.searchParams.get('stage')
+      return json(route, {
+        conversations: ordered([conversation, {
+          ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
+          customerLabel: 'Morgan Ruiz', topic: 'Address update',
+          assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
+          latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
+            occurredAt: '2026-09-27T15:15:00.000Z' },
+          oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
+          unreadCount: 0, lifecycle: { key: 'lead', label: 'Lead' },
+        }, {
+          ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
+          customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
+          latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
+          unreadCount: 0, lifecycle: null,
+        }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),
+        url.searchParams.get('sort') ?? 'waiting'),
+      })
+    }
+    if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') {
+      // Opening the conversation reads it, as the API's read marker does.
+      conversation = { ...conversation, unreadCount: 0 }
+    }
     if (pathname === `/api/comms/conversations/${ids.conversation}` && method === 'GET') return json(route, {
       conversation: {
         ...conversation, sendFenceRevision: 1,
