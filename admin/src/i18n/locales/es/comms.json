@@ -229,7 +229,11 @@
       "dispatching": "Enviando",
       "sent": "Enviado",
       "delivery_unknown": "Entrega sin confirmar",
-      "failed": "Error al enviar"
+      "failed": "Error al enviar",
+      "sentAt": "Enviado {{time}}",
+      "sentNoReceipt": "Enviado {{time}} · el correo no confirma la entrega",
+      "deliveredAt": "Entregado {{time}}",
+      "readAt": "Visto {{time}}"
     },
     "resolve": "Resolver",
     "assignToMe": "Asignarme",

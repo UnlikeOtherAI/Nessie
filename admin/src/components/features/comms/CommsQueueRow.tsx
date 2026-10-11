@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom'
 import type { CommsConversation } from '../../../facades/comms/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { UserAvatar } from '../../shared/UserAvatar'
+import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel } from './inbox-format'
@@ -71,6 +72,11 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
                 />
                 <span className="sr-only">{directionLabel}</span>
               </span>
+              {conversation.latestDelivery ? (
+                <CommsDeliveryTicks
+                  delivery={conversation.latestDelivery} provider={conversation.provider} sentAt={latest.occurredAt}
+                />
+              ) : null}
               <span className="min-w-0 truncate">{latest.preview}</span>
             </>
           ) : <span className="min-w-0 truncate">{conversation.topic}</span>}

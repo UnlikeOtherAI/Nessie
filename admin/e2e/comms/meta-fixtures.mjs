@@ -25,6 +25,8 @@ export const metaIds = {
   hanakoStream: 'd0000000-0000-4000-8000-000000000003',
   lukaszStream: 'd0000000-0000-4000-8000-000000000004',
   namelessStream: 'd0000000-0000-4000-8000-000000000005',
+  marta: 'c0000000-0000-4000-8000-000000000006',
+  martaStream: 'd0000000-0000-4000-8000-000000000006',
   thread: 'e0000000-0000-4000-8000-000000000001',
   user: '77777777-7777-4777-8777-777777777777',
 }
@@ -88,6 +90,7 @@ const metaEndpoint = (id, provider, overrides = {}) => ({
 const message = (fields) => ({
   streamId: null, authorUserId: null, deliveryState: null, replyDisposition: null,
   authorKind: 'customer', attachments: [], deletedByCustomer: false, deliveryErrorCode: null,
+  deliveredAt: null, readAt: null,
   ...fields,
 })
 
@@ -101,6 +104,7 @@ const danaMessages = () => [
     id: 'b0000000-0000-4000-8000-000000000002', streamId: metaIds.danaStream, kind: 'outbound',
     body: 'We open at 9 tomorrow if you want to come by.', occurredAt: at(-170 * MINUTE),
     authorLabel: 'Harbour Books', authorKind: 'provider', deliveryState: 'sent',
+    deliveredAt: at(-169 * MINUTE), readAt: at(-160 * MINUTE),
   }),
   message({
     id: 'b0000000-0000-4000-8000-000000000003', streamId: metaIds.danaStream, kind: 'inbound',
@@ -116,12 +120,25 @@ const danaMessages = () => [
     id: 'b0000000-0000-4000-8000-000000000005', streamId: metaIds.danaStream, kind: 'outbound',
     body: 'Yes — we still have two signed copies. Shall I set one aside for you?', occurredAt: at(-100 * MINUTE),
     authorLabel: 'Juno', authorKind: 'agent', deliveryState: 'sent',
+    deliveredAt: at(-99 * MINUTE), readAt: at(-96 * MINUTE),
   }),
   message({
     id: 'b0000000-0000-4000-8000-000000000006', streamId: metaIds.danaStream, kind: 'outbound',
     body: 'I have put one aside under your name.', occurredAt: at(-90 * MINUTE),
     authorLabel: 'Alex Example', authorKind: 'person', deliveryState: 'failed',
     deliveryErrorCode: 'RECIPIENT_UNAVAILABLE',
+  }),
+  // Two later replies: one reached her phone, one Meta has only accepted.
+  message({
+    id: 'b0000000-0000-4000-8000-000000000008', streamId: metaIds.danaStream, kind: 'outbound',
+    body: 'We can also keep it at the counter for you.', occurredAt: at(-80 * MINUTE),
+    authorLabel: 'Alex Example', authorKind: 'person', authorUserId: metaIds.user, deliveryState: 'sent',
+    deliveredAt: at(-79 * MINUTE),
+  }),
+  message({
+    id: 'b0000000-0000-4000-8000-000000000009', streamId: metaIds.danaStream, kind: 'outbound',
+    body: 'Our hours are 9 to 6 on Saturday.', occurredAt: at(-70 * MINUTE),
+    authorLabel: 'Alex Example', authorKind: 'person', authorUserId: metaIds.user, deliveryState: 'sent',
   }),
   message({
     id: 'b0000000-0000-4000-8000-000000000007', streamId: metaIds.danaStream, kind: 'inbound',
@@ -138,6 +155,7 @@ const conversation = (fields) => ({
   contactId: null, customerSeed: `${fields.provider}-customer-${fields.id.slice(-4)}`,
   // The Inbox row previews the latest message: the customer's, in these fixtures.
   latestMessage: { kind: 'inbound', preview: fields.topic, occurredAt: fields.latestMessageAt },
+  latestDelivery: null,
   ...fields,
 })
 
@@ -205,6 +223,14 @@ export const createMetaState = () => {
       id: metaIds.nameless, topic: 'Photo', endpointId: metaIds.facebook, customerLabel: '',
       provider: 'facebook', latestMessageAt: at(-4 * 24 * HOUR), automation: automationOff(),
     })],
+    // Answered last, and the customer has seen the answer: the row draws its ticks.
+    [metaIds.marta, conversation({
+      id: metaIds.marta, topic: 'Czy mogę odebrać zamówienie w sobotę?', endpointId: metaIds.facebook,
+      customerLabel: 'Marta Nowak', provider: 'facebook', latestMessageAt: at(-5 * MINUTE),
+      state: 'waiting_on_customer', oldestNeedsReplyAt: null, automation: automationOff(),
+      latestMessage: { kind: 'outbound', preview: 'Tak, do zobaczenia w sobotę!', occurredAt: at(-5 * MINUTE) },
+      latestDelivery: { deliveryState: 'sent', deliveredAt: at(-4 * MINUTE), readAt: at(-2 * MINUTE) },
+    })],
   ])
   const streams = new Map([
     [metaIds.dana, { id: metaIds.danaStream, name: 'Dana Whitfield', endpointId: metaIds.facebook, provider: 'facebook' }],
@@ -212,6 +238,7 @@ export const createMetaState = () => {
     [metaIds.hanako, { id: metaIds.hanakoStream, name: '山田 花子', endpointId: metaIds.facebook, provider: 'facebook' }],
     [metaIds.lukasz, { id: metaIds.lukaszStream, name: 'Łukasz', endpointId: metaIds.instagram, provider: 'instagram' }],
     [metaIds.nameless, { id: metaIds.namelessStream, name: null, endpointId: metaIds.facebook, provider: 'facebook' }],
+    [metaIds.marta, { id: metaIds.martaStream, name: 'Marta Nowak', endpointId: metaIds.facebook, provider: 'facebook' }],
   ])
   const windows = new Map([...conversations.keys()].map((id) => [id, replyWindows.open]))
   const messages = new Map([
@@ -236,6 +263,16 @@ export const createMetaState = () => {
       body: '', occurredAt: at(-4 * 24 * HOUR), authorLabel: null, replyDisposition: 'needs_reply',
       attachments: [{ kind: 'story_mention' }],
     })]],
+    [metaIds.marta, [message({
+      id: 'b1000000-0000-4000-8000-000000000005', streamId: metaIds.martaStream, kind: 'inbound',
+      body: 'Czy mogę odebrać zamówienie w sobotę?', occurredAt: at(-30 * MINUTE),
+      authorLabel: 'Marta Nowak', replyDisposition: 'replied',
+    }), message({
+      id: 'b1000000-0000-4000-8000-000000000006', streamId: metaIds.martaStream, kind: 'outbound',
+      body: 'Tak, do zobaczenia w sobotę!', occurredAt: at(-5 * MINUTE), authorLabel: 'Alex Example',
+      authorKind: 'person', authorUserId: metaIds.user, deliveryState: 'sent',
+      deliveredAt: at(-4 * MINUTE), readAt: at(-2 * MINUTE),
+    })]],
   ])
   let status = { configured: true, humanAgentWindow: false }
   let startRefusal = null
@@ -248,6 +285,8 @@ export const createMetaState = () => {
   let replyRefusal = null
   let agentRefusal = null
   let agents = []
+  // What the reader told the customer it saw: the message ids it posted, in order.
+  const seen = []
   let candidates = [
     { agentId: metaIds.juno, name: 'Juno', visibility: 'team' },
     { agentId: metaIds.mira, name: 'Mira', visibility: 'team' },
@@ -327,6 +366,12 @@ export const createMetaState = () => {
     },
     setReplyWindow: (id, key) => { windows.set(id, replyWindows[key]) },
     addMessage: (id, fields) => { messages.set(id, [...messages.get(id), message(fields)]) },
+    markSeen: (id, messageId) => {
+      const told = !seen.some((entry) => entry.id === id && entry.messageId === messageId)
+      seen.push({ id, messageId })
+      return told
+    },
+    seenCalls: () => [...seen],
     bumpRevision: (id) => {
       const summary = conversations.get(id)
       conversations.set(id, { ...summary, revision: summary.revision + 1 })

@@ -80,6 +80,8 @@ spending the session.
   anyone's meaning. An echo that matches nothing was sent outside Nessie: it is
   stored as such, advances the fence, and answers no customer message.
 - An unsent message loses its text and its reply obligation.
+- Delivery and read receipts arrive in the same job and are applied after
+  its messages (below, "Receipts").
 - **History is inert.** Recent conversations imported at connect are older
   than the endpoint, create no obligation, reopen nothing and wake nobody.
   Only messages older than the endpoint are imported, so a live message can
@@ -108,6 +110,59 @@ spending the session.
 - Recovery: a reply still `pending` two minutes after its claim never reached
   Meta and fails; one still `dispatching` becomes `delivery_unknown`.
 - Error classification is by Meta's numbers, never its message text.
+
+## Receipts
+
+- **A reply's outcome and its receipts are separate facts.** `deliveryState`
+  stays the send's own outcome — `sent` is Meta accepting it, and every send,
+  echo and recovery path settles on it. What the customer's device reports
+  afterwards is two instants beside it, `CommsMessage.deliveredAt` and
+  `readAt` (`packages/team-admin/src/comms-delivery-receipts.ts`). Each is set
+  once and never cleared, and only on a reply in `sent`: a receipt never moves
+  a reply backwards, never settles an uncertain or refused send (the echo
+  does that), and two replicas applying the same receipt write nothing twice.
+  A read is a delivery too. The instant recorded is the report's, never
+  earlier than the reply itself.
+- **Meta reports watermarks.** `normalizeMetaReceiptWebhook`
+  (`packages/comms-meta/src/webhook-receipts.ts`) reads Messenger's
+  `message_deliveries` (`delivery`: a watermark and sometimes `mids`) and
+  `message_reads` (`read`: a watermark), and Instagram's seen receipt (`read`
+  naming one `mid`). A receipt covers every reply on the customer's stream
+  sent at or before the watermark, or at or before the newest reply it names.
+  One that names neither, or comes from the account itself, is dropped.
+- **Order.** The same verified `comms.meta.webhook` job applies a delivery's
+  receipts after its messages (`importCommsMetaReceipts`), so an echo that
+  settles a send to `sent` lands before the receipt that covers it. A receipt
+  for a customer Nessie has no stream for changes nothing and makes no stream.
+  Receipts touch neither the conversation's revision nor its send fence:
+  they are not decisions, and a person's pending action must not conflict
+  with one.
+- **The watermark is compared with Nessie's own send instant.** A reply's
+  `occurredAt` is when Nessie claimed it, a moment before Meta accepted it; a
+  watermark falling inside that moment marks the reply a second early. Meta
+  does not report its own time for a send, so this is accepted.
+- **Telling the customer we read them.** When a person who may reply has
+  the conversation open, the reader posts the newest customer message it
+  shows to `POST /api/comms/conversations/:id/seen`, and Nessie sends Meta
+  `sender_action: mark_seen` for that customer (`markCommsMetaSeen`). The
+  route takes the reply's own authority (`permissions.canReply`: a handling
+  grant and the conversation assigned to the person), so a colleague
+  browsing, a manager without the conversation and every agent tell nobody.
+  It is sent once per batch of customer messages: a conditional update of
+  `CommsStream.seenMarkedThroughAt` claims the batch before Meta is called,
+  so two tabs, a poll or a second replica never send it twice, and a failed
+  call waits for the customer's next message. Nothing is sent for a message
+  that is not the stream's newest, outside the 24-hour window, on a channel
+  whose replies are off or whose connection lapsed; a refused token claims
+  the channel's reconnect health as a reply would.
+- **Other channels.** SMS stamps `deliveredAt` from Twilio's `delivered`
+  status and `readAt` from `read` where the channel reports it; a late
+  `delivered` never lowers `read`, and a terminal failure stays terminal
+  ([SMS contract](../testing/clients-sms-provider-contract.md)). A shared
+  mailbox gives no receipt beyond the server accepting the message, so an
+  email reply's ceiling is `sent`; the mailbox sync detects no bounces, and a
+  bounce arrives as an ordinary inbound message. Nessie cannot tell an SMS or
+  email customer their message was seen.
 
 ## Health
 
@@ -220,7 +275,17 @@ spending the session.
   screen and to a screen reader.
 - **The reader** says "via Facebook · <channel>", labels attachments by kind,
   shows unsent messages, messages sent from Facebook or Instagram, an agent's
-  replies with their pill, and a failed reply with its reason. Its agent line
+  replies with their pill, and a failed reply with its reason. Each reply
+  carries ticks (`CommsDeliveryTicks`): a clock while it is sending, one grey
+  tick once sent, two grey ticks once delivered, two accent ticks once seen,
+  and the words "Delivery unknown" or "Not sent" when a person must act. The
+  title and the screen reader's text say "Delivered 12:04" or "Seen 12:10",
+  and for email that it gives no delivery receipt; in a forced-colors palette
+  the seen ticks take the system highlight. The Inbox row draws the same
+  ticks before its preview when the conversation's latest message is a reply
+  (`latestDelivery`). A receipt reaches an open conversation without a
+  reload: the conversation refetches every ten seconds and the Inbox list
+  every fifteen (`facades/comms/hooks.ts`); Clients has no realtime channel. Its agent line
   says whether automatic replies are on, who answers, and offers Take over
   and Resume auto replies.
 - **The composer** opens on Reply whenever a reply is possible, until the
@@ -235,9 +300,23 @@ spending the session.
   walks the dialog, the connect page in every state, a channel page, the
   Inbox, the reader, the agent line and the composer at desktop, phone and
   320 px and in German and Czech, and asserts the posted connect completion
-  body as well as the screen.
+  body as well as the screen. Its receipts step (`e2e/comms/meta-receipts.mjs`)
+  asserts every reply's ticks, titles and spoken words in the reader and the
+  Inbox row, an email reply's missing receipt, and that the reader posts
+  `seen` once for the person holding the conversation and never for anyone
+  else, and photographs the ticks light, dark and in a forced-colors palette.
 
 ## Configuration
+
+The Meta app's webhook subscriptions are set by the operator in the app's
+Webhooks settings ([the guide](../clients-facebook-instagram.md) §2): the
+**Page** object needs `messages`, `message_echoes`, `message_deliveries`,
+`message_reads` and `feed`; the **Instagram** object needs `messages`,
+`messaging_seen` and `comments`. Each connected Page is subscribed to the
+Page fields on connect (`META_PAGE_SUBSCRIBED_FIELDS`), and the verify job
+subscribes a Page again when its subscription lacks one (every fifteen
+minutes), so a Page connected before receipts existed gains them without
+reconnecting.
 
 `NESSIE_META_APP_ID`, `NESSIE_META_APP_SECRET` and
 `NESSIE_META_WEBHOOK_VERIFY_TOKEN` together turn the feature on; with only
