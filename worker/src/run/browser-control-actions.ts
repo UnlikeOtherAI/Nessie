@@ -82,4 +82,5 @@ export class ObservedBrowserReferences {
   }
 
   invalidate(tabId: string): void { this.tabs.delete(tabId) }
+  clear(): void { this.tabs.clear() }
 }
