@@ -77,7 +77,7 @@ the taskbar and Alt+Tab. `window_icons.rs` retains their native handles for the
 application's lifetime. Tauri's default uses the first ICO frame (16px) for
 the small slot and leaves the large slot empty, causing Windows to enlarge the
 tiny image. Regenerating the artwork or clearing the icon cache cannot fix
-that runtime selection. Windows-native Rust tests verify the loaded resource
+that runtime selection. Windows-native Rust tests verify the loaded ICO frame
 dimensions; after installing a signed release, check `WM_GETICON` for both slots
 and visually inspect the running app's taskbar icon.
 
