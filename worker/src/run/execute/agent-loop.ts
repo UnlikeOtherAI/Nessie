@@ -16,7 +16,6 @@ import { createLocalProgramRun, localProgramTimingName } from '../local-program-
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
-import { createDelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
@@ -95,7 +94,6 @@ export const runExecutionAgentLoop = async (
   const externalContentToolNames = mcpExposedNames
   const mainToolDefs = catalog.snapshot().descriptors
 
-  const delegateGate = createDelegateGate()
 
   const builtinToolExecutor = createBuiltinToolExecutor({
     resolvedBuiltinToolIds: input.resolvedToolIds,
@@ -254,7 +252,6 @@ export const runExecutionAgentLoop = async (
     builtin: builtinToolExecutor,
     channelId: context.channel.id,
     definitions: allowedBuiltinDefinitions,
-    gate: delegateGate,
     inference: input.inference,
     executorToolset: input.executorToolset,
     executeExecutorTool,

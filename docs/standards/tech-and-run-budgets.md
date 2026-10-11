@@ -771,7 +771,7 @@ read. See [connected mailboxes](connected-mailboxes.md).
 Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
 `TZ=UTC`, then run `pnpm exec turbo run test:soft-budgets --filter=@nessie/runtime
 --filter=@nessie/team-admin --filter=@nessie/comms-google --filter=@nessie/worker
---filter=@nessie/api --concurrency=2`. API follows worker tests on the database.
+--filter=@nessie/api --concurrency=2`. Team-admin, worker and API database tests run in that order.
 These are server/unit checks; browser/native UI suites never enter CI.
 
 Physical-run takeover is fenced independently of technical caps: its unfinished

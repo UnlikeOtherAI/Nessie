@@ -11,7 +11,6 @@ import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
-import type { DelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
@@ -25,7 +24,6 @@ export const createInlineWorkerExecutor = (input: {
   builtin: ReturnType<typeof createBuiltinToolExecutor>
   channelId: string
   definitions: BuiltinToolDefinition[]
-  gate: DelegateGate
   inference: RunInference
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
@@ -48,9 +46,6 @@ export const createInlineWorkerExecutor = (input: {
     signal?.throwIfAborted()
     if (!toolCallId || !input.createWorkerContext) return {
       inputSummary: summarizeToolInput(args), output: 'The isolated worker context is unavailable.', success: false,
-    }
-    if (!input.gate.tryAcquire()) return {
-      inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
     }
     const catalog = createRunToolCatalog({
       builtins: definitions, mcpToolset: input.mcpToolset,
