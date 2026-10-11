@@ -10,8 +10,8 @@ const DANA = `/comms/conversations/${metaIds.dana}`
 const DANA_NEWEST_INBOUND = 'b0000000-0000-4000-8000-000000000007'
 
 /** Every reply's ticks on screen: the state, the title and the words a screen reader hears. */
-const ticksOnScreen = (page, scope = 'main') => page.locator(`${scope} [data-delivery]`).evaluateAll((nodes) =>
-  nodes.map((node) => ({
+const ticksOnScreen = (page, scope = '.comms-bubble') => page.locator(`${scope} [data-delivery]`)
+  .evaluateAll((nodes) => nodes.map((node) => ({
     state: node.getAttribute('data-delivery'),
     title: node.getAttribute('title'),
     spoken: node.querySelector('.sr-only')?.textContent ?? node.textContent,
@@ -30,7 +30,7 @@ export const walkReceipts = async (h) => {
   const before = seenBodies(h).length
   await h.goto(DANA)
   await page.getByRole('heading', { name: 'Dana Whitfield' }).waitFor()
-  await page.locator('main [data-delivery="read"]').first().waitFor()
+  await page.locator('.comms-bubble [data-delivery="read"]').first().waitFor()
   const ticks = await ticksOnScreen(page)
   const byState = (state) => ticks.filter((tick) => tick.state === state)
   // Times are the fixture clock's in London: 10:30 UTC is 11:30 BST.
@@ -49,7 +49,7 @@ export const walkReceipts = async (h) => {
   await page.waitForTimeout(500)
   assert(seenBodies(h).length === before, 'a reader who may not reply told the customer their message was seen')
   await h.shot('receipts', 'timeline', {
-    scrollTo: page.locator('main [data-delivery="delivered"]').first(),
+    scrollTo: page.locator('.comms-bubble [data-delivery="delivered"]').first(),
   })
 
   // Taken over, the reader tells the customer once, naming the newest message it shows.
@@ -76,7 +76,7 @@ export const walkReceipts = async (h) => {
 
   // Email gives no receipt, and says so.
   await h.goto(`/comms/conversations/${fixture.ids.conversation}`)
-  await page.locator('main [data-delivery="sent"]').first().waitFor()
+  await page.locator('.comms-bubble [data-delivery="sent"]').first().waitFor()
   const email = await ticksOnScreen(page)
   assert(email.filter((tick) => tick.state === 'sent')
     .every((tick) => /^Sent .+ · email gives no delivery receipt$/.test(tick.title)),
@@ -88,17 +88,19 @@ export const walkReceipts = async (h) => {
   // Dark, and a forced-colors palette where seen keeps the system highlight.
   await page.evaluate(() => localStorage.setItem('nessie.theme.choice', 'midnight'))
   await h.goto(DANA)
-  await page.locator('main [data-delivery="read"]').first().waitFor()
-  await h.shot('receipts', 'timeline-dark', { scrollTo: page.locator('main [data-delivery="delivered"]').first() })
+  await page.locator('.comms-bubble [data-delivery="read"]').first().waitFor()
+  await h.shot('receipts', 'timeline-dark', {
+    scrollTo: page.locator('.comms-bubble [data-delivery="delivered"]').first(),
+  })
   await page.evaluate(() => localStorage.setItem('nessie.theme.choice', 'nessie'))
   await page.emulateMedia({ forcedColors: 'active' })
   await h.reload()
-  await page.locator('main [data-delivery="read"]').first().waitFor()
+  await page.locator('.comms-bubble [data-delivery="read"]').first().waitFor()
   const forced = await ticksOnScreen(page)
   const forcedColour = (state) => forced.find((tick) => tick.state === state).colour
   assert(forcedColour('read') !== forcedColour('delivered'), 'forced colours flatten seen into delivered')
   await h.shot('receipts', 'timeline-forced-colors', {
-    scrollTo: page.locator('main [data-delivery="delivered"]').first(),
+    scrollTo: page.locator('.comms-bubble [data-delivery="delivered"]').first(),
   })
   await page.emulateMedia({ forcedColors: 'none' })
 }
