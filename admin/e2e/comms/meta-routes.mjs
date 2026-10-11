@@ -124,6 +124,7 @@ export const respondMeta = ({ body, method, pathname, route, state }) => {
       })
       return json(route, { id: crypto.randomUUID() })
     }
+    if (rest === 'typing' && method === 'POST') return json(route, { sent: true })
     if (rest === 'replies' && method === 'POST') {
       const refusal = state.takeReplyRefusal()
       if (refusal) return refuse(route, refusal)

@@ -134,6 +134,8 @@ export type PresenceEntry = {
   statusId: string | null
   statusEmoji: string | null
   statusLabel: string | null
+  /** When `state` began (ISO): "Online since 9:12". Null when the server has not recorded it. */
+  since: string | null
 }
 
 export type PresenceListResponse = {

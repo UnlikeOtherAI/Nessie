@@ -122,21 +122,25 @@ export const sendText = async (
   return { messageId }
 }
 
+/** Messenger's sender actions: the typing bubble a customer sees, and the read mark. */
+export type MetaSenderAction = 'typing_on' | 'typing_off' | 'mark_seen'
+
 /**
- * Tells the customer the account has seen their messages (`sender_action:
- * mark_seen`), on Messenger and Instagram alike. It sends nothing the
- * customer reads, and Meta marks the whole conversation, not one message.
+ * One sender action to the customer, on Messenger or Instagram alike. It
+ * carries no message: Meta answers with the recipient alone, so there is no
+ * send to reconcile, and a failure is only ever reported, never retried.
  */
-export const markSeen = async (
+export const senderAction = async (
   { config, fetchImpl }: MetaCallContext,
-  input: { pageId: string; pageToken: string; customerId: string },
+  input: { pageId: string; pageToken: string; customerId: string; action: MetaSenderAction },
 ): Promise<void> => {
-  await graphRequest(fetchImpl, config.graphVersion, {
+  const body = await graphRequest(fetchImpl, config.graphVersion, {
     method: 'POST',
     path: `/${graphId(input.pageId)}/messages`,
     token: input.pageToken,
-    json: { recipient: { id: graphId(input.customerId) }, sender_action: 'mark_seen' },
+    json: { recipient: { id: graphId(input.customerId) }, sender_action: input.action },
   })
+  if (!isRecord(body)) throw rejected()
 }
 
 const attachmentKindOfMime = (attachment: unknown): CommsAttachmentKind => {

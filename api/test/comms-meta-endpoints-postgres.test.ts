@@ -198,18 +198,18 @@ databaseTest('the seen route tells Meta once per batch, and only for the person 
       assert.deepEqual([nobody.statusCode, nobody.json().data], [200, { marked: false }], 'no Meta app, nobody to tell')
       const outsider = await seen(outsiderApp, target.inboundId)
       assert.notDeepEqual(outsider.json().data, { marked: true }, 'someone who may not reply tells nobody')
-      assert.equal(meta.callsTo('markSeen').length, 0)
+      assert.equal(meta.callsTo('senderAction').length, 0)
       const told = await seen(app, target.inboundId)
       assert.deepEqual([told.statusCode, told.json().data], [200, { marked: true }], told.body)
-      assert.deepEqual(meta.callsTo('markSeen').map((call) => call.input), [{
-        pageId: fixture.pageId, pageToken: fixture.pageToken, customerId: target.customerId,
+      assert.deepEqual(meta.callsTo('senderAction').map((call) => call.input), [{
+        pageId: fixture.pageId, pageToken: fixture.pageToken, customerId: target.customerId, action: 'mark_seen',
       }])
       assert.deepEqual((await seen(app, target.inboundId)).json().data, { marked: false }, 'once per batch')
       const unknown = await app.inject(mutation('POST', `/api/comms/conversations/${target.conversation.id}/seen`, {
         messageId: target.inboundId, extra: true,
       }))
       assert.equal(unknown.statusCode, 400, 'the body is exactly the message id')
-      assert.equal(meta.callsTo('markSeen').length, 1)
+      assert.equal(meta.callsTo('senderAction').length, 1)
     } finally {
       await Promise.all([app.close(), outsiderApp.close(), unconfigured.close()])
     }

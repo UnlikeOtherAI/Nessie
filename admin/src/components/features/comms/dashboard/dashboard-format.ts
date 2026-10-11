@@ -1,5 +1,6 @@
 import type { CommsOverviewQueueTab, CommsOverviewTrendDays } from '@nessie/schemas'
 import type { PresenceState } from '../../../../lib/api-client'
+import { comparePresence } from '../../../../lib/presence-order'
 
 /**
  * The Clients Dashboard's reading of its URL state and its number formats.
@@ -58,15 +59,13 @@ export const formatTrendDay = (date: string, locale: string): string =>
   new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
     .format(new Date(`${date}T00:00:00Z`))
 
-const PRESENCE_RANK: Record<PresenceState, number> = { online: 0, away: 1, offline: 2 }
-
 /** Online first, then away, then offline; busier people first; then by name. */
 export const sortTeamMembers = <T extends { label: string; openAssigned: number }>(
   members: readonly T[],
   presenceOf: (member: T) => PresenceState,
   locale: string,
 ): T[] => [...members].sort((a, b) =>
-  PRESENCE_RANK[presenceOf(a)] - PRESENCE_RANK[presenceOf(b)]
+  comparePresence(presenceOf(a), presenceOf(b))
   || b.openAssigned - a.openAssigned
   || a.label.localeCompare(b.label, locale))
 

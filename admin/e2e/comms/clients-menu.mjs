@@ -36,7 +36,8 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      assert(headerStyle.length === 3 && headerStyle.every((header) => header.chevrons === 1
+      // Inbox, Contacts, Businesses and the reader's Mailboxes.
+      assert(headerStyle.length === 4 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
@@ -44,9 +45,14 @@ try {
           'A standalone destination is styled as a section heading')
       }
       const lifecycle = menu.getByRole('button', { name: 'Lifecycle', exact: true })
-      const lead = menu.locator('a[href*="stage=lead"]')
+      const lead = menu.locator('a[href^="/comms/customers"][href*="stage=lead"]')
       await lead.waitFor()
-      assert(await lead.locator('[data-stage="lead"]').count() === 1, 'Lifecycle stage has no coloured icon')
+      assert(await lead.locator('[data-stage-tone="info"]').count() === 1, 'Lifecycle stage has no coloured icon')
+      // The Inbox lists the same stages as queues, under its accounts (inbox.md §2).
+      const inboxLead = menu.locator('a[href="/comms/inbox?view=all&stage=lead"]')
+      await inboxLead.waitFor()
+      assert(await inboxLead.locator('[data-stage-tone="info"]').count() === 1,
+        'An Inbox stage queue is not drawn in its stage tone')
       const indentation = await lifecycle.evaluate((fold) => {
         const chevron = fold.querySelector('.sidebar-menu-chevron').getBoundingClientRect()
         const guide = fold.parentElement.querySelector('.sidebar-menu-children')
@@ -69,7 +75,8 @@ try {
         'Lifecycle stages are not indented under their category')
       const colours = await menu.locator('.clients-lifecycle-icon').evaluateAll((icons) =>
         icons.map((icon) => getComputedStyle(icon).color))
-      assert(new Set(colours).size === 2, 'Lead and Customer icons have the same colour')
+      assert(colours.length === 4 && new Set(colours).size === 2,
+        `Lead and Customer are not one colour each in both lists: ${JSON.stringify(colours)}`)
       // At zero there is no Merge suggestions row: the menu lists news, not furniture
       // (dashboard.md §3 As built, 2026-10-10). Locations hangs under Businesses, its own section.
       assert(await menu.getByRole('link', { name: /Merge suggestions/ }).count() === 0,
@@ -78,8 +85,21 @@ try {
       assert(await businesses.getAttribute('aria-expanded') === 'true', 'Businesses does not start open')
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
-      assert(order.at(-1) === 'Locations' && order.at(-2) === 'All', 'Locations is not the last row under Businesses')
-      assert(order.includes('Mailboxes'), 'Mailboxes is missing for a reader with a mailbox of their own')
+      // The reader's own mailboxes are the last section — All, then one row
+      // each — after Businesses' All and Locations.
+      const mailboxes = ['All', 'Alex work', 'Operations inbox', 'Finance inbox']
+      assert(order.at(-5) === 'Locations' && order.at(-6) === 'All', 'Locations is not the last row under Businesses')
+      assert(JSON.stringify(order.slice(-4)) === JSON.stringify(mailboxes),
+        `Mailboxes does not list the reader's mailboxes last: ${JSON.stringify(order)}`)
+      assert(await menu.getByRole('button', { name: 'Mailboxes', exact: true }).getAttribute('aria-expanded') === 'true',
+        'Mailboxes does not start open')
+      assert(await menu.locator('a[href="/mail/gmail/gmail-1"] [data-mail-provider="gmail"]').count() === 1,
+        'A Gmail mailbox has no Gmail mark')
+      await menu.getByRole('button', { name: 'Connect a mailbox', exact: true }).click()
+      const connect = page.getByRole('dialog', { name: 'Connect a mailbox', exact: true })
+      await connect.waitFor()
+      await page.keyboard.press('Escape')
+      await connect.waitFor({ state: 'detached' })
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }

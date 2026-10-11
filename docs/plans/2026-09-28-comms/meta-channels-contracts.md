@@ -249,7 +249,7 @@ returns nothing for an event it does not know (reactions, reads, postbacks) and
 never throws on a well-formed body.
 **As built (receipts):** reads and deliveries are `normalizeMetaReceiptWebhook`'s
 (`MetaReceiptEvent`: kind, watermark, named message ids, the report's time), and
-`MetaGraphClient` gains `markSeen`; see
+the reader's read mark is `senderAction` with `mark_seen`; see
 [receipts](../../standards/clients-meta-channels.md#receipts).
 
 The package's tests inject `fetchImpl` and pin: the signature against a

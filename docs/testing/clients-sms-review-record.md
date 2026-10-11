@@ -365,3 +365,36 @@ not establish permission to send. Twilio's
 [Message resource](https://www.twilio.com/docs/messaging/api/message-resource)
 was rechecked for actual segment counts and delayed message-price availability;
 an absent price remains unresolved rather than being treated as free usage.
+
+## Admin restore and the server without SMS — 11 October 2026
+
+Executed for the [surface inventory](clients-sms-ui-evaluation.md#surfaces-doorways-and-the-unconfigured-server--11-october-2026)
+at `1f3a7d70a` (Admin and API code identical to `63bb03f9b`), with the servers on
+Maxis and headless Chromium on Minis through SSH port forwarding:
+
+- `test:e2e:clients-sms` against `dev:sms-review`: all 22 groups passed,
+  including the new NAV-01a, NAV-07 and CFG-01 to CFG-04 at 1280 and 390 px, with
+  no browser errors and no provider requests. The same suite had passed in full
+  on the unchanged base `8e094f94e` before the restore.
+- `test:e2e:clients-sms-production` against the actual API fixture: passed at
+  both widths after two stale assertions were corrected (the purchase step's
+  action is Continue to payment; the automatic-replies control is a switch). The
+  selected-team agent save now asserts the `PREPAID_UNAVAILABLE` refusal with
+  nothing written, because the fixture has no UOA SMS machine authority.
+- `test:e2e:clients-sms-unconfigured` against the same fixture started with
+  `SMS_API_FIXTURE_UNCONFIGURED=1`: passed at both widths and for a member; only
+  `/api/sms/status` reached the API.
+- `api/test/sms-api.test.ts` and `api/test/sms-unconfigured-api.test.ts` on a
+  dedicated migrated PostgreSQL database: 6 of 6 passed (CFG-05 and the
+  refused agent save).
+
+Before the restore, the same unconfigured actual API answered status with
+`configured: false` and the directory with `503 SMS_NOT_CONFIGURED`, and the
+page showed the old sentence above "This information could not be loaded",
+re-requesting the directory every ten seconds. The never-settling Loading line
+reported from production was not reproduced locally, because this fixture is an
+unbound installation. The likely cause is that on a UOA-bound organisation the
+directory read waited on the organisation-administration check against UOA
+before it could refuse; the restore takes that check and the read itself out of
+the unconfigured path. Production logs were not read. Every provider operation
+in these runs was mocked or simulated.

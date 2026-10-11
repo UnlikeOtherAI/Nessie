@@ -1,10 +1,13 @@
 import type { FastifyInstance } from 'fastify'
-import { CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema } from '@nessie/schemas'
+import {
+  CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
-import { CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
+import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
+import { sendCommsTypingSignal } from '../services/comms/typing.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -60,8 +63,33 @@ export const registerCustomerCommsReplyRoutes = (
     const outcome = meta && access.permissions.canReply
       ? await markCommsMetaSeen(deps.prisma, {
         organizationId: actor.tenant.organizationId, conversationId: params.id, messageId: input.messageId,
+        // Asked again with the channel's team, exactly as a reply asks before Meta is called.
+        authorize: (teamId) => authorizeReplier(deps.prisma, actor, params.id, teamId)(),
       }, { client: meta.client, encryptionSecret: deps.encryptionKeyRing })
       : { marked: false }
     return createApiResponse(CommsMarkSeenResponseSchema.parse(outcome))
+  })
+
+  // The typing bubble a Facebook or Instagram customer sees while the person
+  // holding the conversation writes; allowed exactly where their reply is.
+  app.post('/api/comms/conversations/:id/typing', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(IdParamsSchema, request.params, reply, 'params')
+    const input = parseInput(CommsTypingInputSchema, request.body, reply)
+    if (!params || !input) return reply
+    try {
+      return createApiResponse(await sendCommsTypingSignal({
+        prisma: deps.prisma,
+        encryptionSecret: deps.encryptionKeyRing,
+        meta: meta ? { client: meta.client } : null,
+      }, actor, params.id, input))
+    } catch (error) {
+      if (error instanceof CommsReplyFailure) {
+        return sendApiError(reply, error.status, error.code, error.message)
+      }
+      throw error
+    }
   })
 }

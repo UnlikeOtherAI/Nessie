@@ -14,6 +14,8 @@ import { useSmsAction, useSmsDirectory, useSmsAgentCandidates } from '../../../f
 import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsQuery, SmsStatus } from './SmsPage'
 import { TeamNumberPrepaid } from './TeamNumberPrepaid'
+import { isSmsPrepaidUnavailable } from '../../../facades/sms/errors'
+import { SmsAvailability } from './SmsAvailability'
 
 const TeamNumberList = ({ teamId }: { teamId: string }) => {
   const { t } = useTranslation('sms')
@@ -39,7 +41,8 @@ export const TeamNumbersPanel = ({ teamId, host }: { teamId: string; host: Setti
   const { t } = useTranslation('sms')
   const { me } = useAuthSession()
   return <SettingsPanel title={t('phoneNumbers')} host={host}>
-    {me?.context.teamId === teamId ? <TeamNumberList teamId={teamId} /> : <p>{t('selectTeamFirst')}</p>}
+    {me?.context.teamId === teamId ? <SmsAvailability audience="team">{() => <TeamNumberList teamId={teamId} />}
+    </SmsAvailability> : <p>{t('selectTeamFirst')}</p>}
   </SettingsPanel>
 }
 
@@ -62,7 +65,8 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
       onChange={setAutomaticReplies} label={t('automaticReplies')} description={t('automaticRepliesExplanation')} />
     <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
     {agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    <SmsError error={!action.error ? undefined : isSmsPrepaidUnavailable(action.error)
+      ? t('prepaid.agentBillingUnavailable') : formErrorMessage(action.error, action.error.message)} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,

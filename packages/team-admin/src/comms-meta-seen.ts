@@ -15,11 +15,15 @@ import { commsReplyWindow } from './comms-reply-window.js'
  * again until the customer writes. Nothing is told for email or SMS, for a
  * channel whose replies are off or whose connection lapsed, outside Meta's
  * 24-hour window, or for a message that is not the newest. Deciding who may
- * is the caller's: the person's own reply authority, never an agent's.
+ * is the caller's: the person's own reply authority, never an agent's, asked
+ * once more with the channel's team (`authorize`) before the batch is claimed.
  */
 export const markCommsMetaSeen = async (
   prisma: PrismaClient,
-  input: { organizationId: string; conversationId: string; messageId: string },
+  input: {
+    organizationId: string; conversationId: string; messageId: string
+    authorize: (teamId: string) => Promise<boolean>
+  },
   deps: { client: MetaGraphClient; encryptionSecret: EncryptionKeyRingInput; now?: Date },
 ): Promise<{ marked: boolean }> => {
   const now = deps.now ?? new Date()
@@ -31,7 +35,7 @@ export const markCommsMetaSeen = async (
     select: { streamId: true, occurredAt: true, stream: { select: {
       customerAddress: true,
       endpoint: { select: {
-        id: true, provider: true, status: true,
+        id: true, teamId: true, provider: true, status: true,
         metaPageConnection: { select: { id: true, status: true, pageId: true } },
       } },
     } } },
@@ -51,6 +55,7 @@ export const markCommsMetaSeen = async (
     provider: endpoint.provider, lastInboundAt: message.occurredAt, author: 'person', humanAgentTag: false, now,
   })
   if (newest?.id !== input.messageId || window.state !== 'open') return { marked: false }
+  if (!await input.authorize(endpoint.teamId)) return { marked: false }
   const claimed = await prisma.commsStream.updateMany({
     where: {
       id: message.streamId,
@@ -64,7 +69,9 @@ export const markCommsMetaSeen = async (
   })
   if (!pageToken) return { marked: false }
   try {
-    await deps.client.markSeen({ pageId: connection.pageId, pageToken, customerId: message.stream!.customerAddress })
+    await deps.client.senderAction({
+      pageId: connection.pageId, pageToken, customerId: message.stream!.customerAddress, action: 'mark_seen',
+    })
   } catch (error) {
     if (!(error instanceof MetaGraphError)) throw error
     if (error.code === 'NEEDS_REAUTHORIZATION') {

@@ -3064,14 +3064,19 @@ html[data-desktop-platform='linux'] #root {
   max-height: 100%;
 }
 
-/* Lifecycle stage keys come from the CRM, never from translated labels. */
-.clients-lifecycle-icon { display: flex; width: 100%; height: 100%; color: var(--info-text); }
+/* A lifecycle stage's colour: one tone per CRM stage key, never per translated
+   label (components/features/comms/lifecycle-stage.ts), shared by the Clients
+   menu's stage icons and the Inbox rows' stage pills. */
+[data-stage-tone='info'] { --stage-text: var(--info-text); --stage-soft: var(--info-soft); }
+[data-stage-tone='success'] { --stage-text: var(--success-text); --stage-soft: var(--success-soft); }
+[data-stage-tone='warning'] { --stage-text: var(--warning-text); --stage-soft: var(--warning-soft); }
+[data-stage-tone='violet'] {
+  --stage-text: var(--thinking);
+  --stage-soft: color-mix(in srgb, var(--thinking) 14%, transparent);
+}
+[data-stage-tone='neutral'] { --stage-text: var(--tx3); --stage-soft: var(--overlay); }
+.clients-lifecycle-icon { display: flex; width: 100%; height: 100%; color: var(--stage-text); }
 .clients-lifecycle-icon > svg { width: 100%; height: 100%; }
-.clients-lifecycle-icon[data-stage='active'] { color: var(--warning-text); }
-.clients-lifecycle-icon[data-stage='customer'] { color: var(--success-text); }
-.clients-lifecycle-icon[data-stage='partner'] { color: var(--thinking); }
-.clients-lifecycle-icon[data-stage='former'],
-.clients-lifecycle-icon[data-stage='other'] { color: var(--tx3); }
 
 .sidebar-menu-label {
   display: flex;
@@ -7657,6 +7662,35 @@ select.admin-input.admin-input-compact {
   color: var(--tx2);
   font-size: 12px;
   line-height: 16px;
+}
+
+/* The contact's lifecycle stage on a queue row, in its stage's tone. */
+.comms-stage-pill {
+  border-radius: 999px;
+  background: var(--stage-soft);
+  padding: 1px 8px;
+  color: var(--stage-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+/* Customer messages this person has not read, as Respond.io counts them. */
+.comms-unread-badge {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent);
+  padding: 0 5px;
+  color: var(--on-accent);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
 }
 
 /* The conversation header's state: Resolve and the transitions beside it. */

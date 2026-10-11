@@ -103,7 +103,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
       await clients.respond(route, request, session.teamId)
     } catch (error) {
       res.writeHead(error.status ?? 400, { 'content-type': 'application/json', 'cache-control': 'no-store' })
-      res.end(JSON.stringify({ error: { code: 'SMS_REVIEW', message: error.message } }))
+      res.end(JSON.stringify({ error: { code: error.code ?? 'SMS_REVIEW', message: error.message } }))
     }
   })
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', resolve) })

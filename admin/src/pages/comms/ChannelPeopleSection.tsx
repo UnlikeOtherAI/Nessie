@@ -4,6 +4,8 @@ import type { CommsEndpoint } from '@nessie/schemas'
 import { Select } from '../../components/shared/FormControls'
 import { FormField } from '../../components/shared/FormField'
 import { QueryState } from '../../components/shared/QueryState'
+import { UserAvatar } from '../../components/shared/UserAvatar'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   useCommsGrantCandidates,
   useCommsGrants,
@@ -13,14 +15,16 @@ import {
 
 /**
  * Who may read, answer and manage a channel, as a short list with a role
- * beside each name, and the one way to add somebody. A shared mailbox also
- * names whose access Nessie reads it with.
+ * beside each name — each with their presence mark, so whether anyone who can
+ * answer is around shows here too — and the one way to add somebody. A shared
+ * mailbox also names whose access Nessie reads it with.
  */
 export const ChannelPeopleSection = ({ endpointId, provider }: {
   endpointId: string
   provider: CommsEndpoint['provider']
 }) => {
   const { t } = useTranslation('comms')
+  const { token } = useAuthSession()
   const grants = useCommsGrants(endpointId)
   const management = useCommsManagement(endpointId)
   const candidates = useCommsGrantCandidates(endpointId, grants.data?.canManage === true)
@@ -50,7 +54,14 @@ export const ChannelPeopleSection = ({ endpointId, provider }: {
             <ul className="divide-y divide-[color:var(--sep)]">
               {(grants.data?.grants ?? []).map((grant) => (
                 <li className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm" key={grant.userId}>
-                  <span className="min-w-0 font-medium text-[color:var(--tx)] [overflow-wrap:anywhere]">{grant.displayName}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    <UserAvatar
+                      displayName={grant.displayName} showPresence size={24} token={token} userId={grant.userId}
+                    />
+                    <span className="min-w-0 font-medium text-[color:var(--tx)] [overflow-wrap:anywhere]">
+                      {grant.displayName}
+                    </span>
+                  </span>
                   {grants.data?.canManage ? (
                     <span className="flex items-center gap-2">
                       <Select

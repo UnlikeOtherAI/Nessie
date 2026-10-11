@@ -3,20 +3,37 @@
  * is pinned by a test rather than by a screenshot.
  */
 
-const sameDay = (left: Date, right: Date): boolean => left.toDateString() === right.toDateString()
+const startOfDay = (value: Date): Date => new Date(value.getFullYear(), value.getMonth(), value.getDate())
 
-/** A queue row's time: the clock today, "yesterday", then a short date. */
+/** Whole calendar days from `date`'s day back to `now`'s, in the reader's own time zone. */
+const daysAgo = (date: Date, now: Date): number =>
+  Math.round((startOfDay(now).getTime() - startOfDay(date).getTime()) / 86_400_000)
+
+/** "yesterday" as the start of a label: "Yesterday", "Včera". */
+const capitalised = (value: string, locale: string): string =>
+  value.charAt(0).toLocaleUpperCase(locale) + value.slice(1)
+
+/**
+ * A queue row's time, as Respond.io prints it: the clock today, "Yesterday",
+ * the weekday within the past week, then a short date — with its year once it
+ * is not this year's.
+ */
 export const queueDateLabel = (value: string | null, locale: string, now: Date = new Date()): string => {
   if (!value) return ''
   const date = new Date(value)
-  if (sameDay(date, now)) return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(date)
-  const yesterday = new Date(now)
-  yesterday.setDate(now.getDate() - 1)
-  if (sameDay(date, yesterday)) {
-    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day')
+  const days = daysAgo(date, now)
+  if (days === 0) return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(date)
+  if (days === 1) {
+    return capitalised(new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day'), locale)
   }
-  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(date)
+  if (days > 1 && days < 7) return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(date)
+  return new Intl.DateTimeFormat(locale, date.getFullYear() === now.getFullYear()
+    ? { day: 'numeric', month: 'short' }
+    : { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
 }
+
+/** An unread count as a badge says it: the number, and "99+" beyond. */
+export const unreadBadgeLabel = (count: number): string => count > 99 ? '99+' : String(count)
 
 /** The full date and time, for a title a person can hover. */
 export const fullDateLabel = (value: string, locale: string): string =>

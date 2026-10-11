@@ -27,6 +27,8 @@ const ScopedMailboxConnectionForm = (props: MailboxConnectionFormProps) => {
   } = useMailboxConnection(props)
 
   if (!open) {
+    // Chosen from another dialog, the flow has no button of its own to return to.
+    if (props.startOpen) return null
     return (
       <button
         className="admin-button admin-button-secondary admin-button-compact"

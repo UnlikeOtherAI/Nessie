@@ -10,7 +10,8 @@ import { usePhoneNavigation } from './PhoneNavigationProvider'
 /**
  * The one door into Clients while nothing is set up and the trial has not
  * been started in this browser. It lives with the shell because the shell
- * mounts it over every Clients route and it dispatches Back through the
+ * mounts it over every `/comms` route — Mail, a person's own connected
+ * mailbox, stays open to them — and it dispatches Back through the
  * shell's resolver (components may not reach into layouts),
  * so a deep link meets the same introduction as the home does. Go back
  * returns to the screen the person came from, or to the home when there is
