@@ -1,3 +1,4 @@
+import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
 import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { collectToolOriginalOutputs } from '../tool-original-output.js'
@@ -5,7 +6,7 @@ import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
 import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
 import { commonBrowserRequest, commonBrowserWrites } from '../browser-control-actions.js'
-import { keepBrowserImage } from '../browser-images.js'
+import { presentBrowserImage } from '../browser-images.js'
 import { untrustedBrowserData } from '../browser-cloud/browser-tool-access.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
@@ -71,11 +72,9 @@ export const createExecutorToolExecution = (
     })
   }
   if (result.success && common?.method === 'tab.screenshot') {
-    const response = JSON.parse(result.output) as { value: { mimeType: string; data: string } }
-    const image = await keepBrowserImage(deps.prisma, toolActorContext, response.value)
-    return { ...result, imageRefs: [image], output: JSON.stringify({ version: 1, ok: true,
-      value: { type: 'image', ...image },
-    }) }
+    const response = JSON.parse(result.output) as { value: BrowserImage }
+    const presented = await presentBrowserImage(deps.prisma, toolActorContext, response.value)
+    return { ...result, ...presented, output: untrustedBrowserData(presented.output) }
   }
   if (common) return { ...result, output: untrustedBrowserData(result.output) }
   const operationKey = operationKeyOf(toolName)

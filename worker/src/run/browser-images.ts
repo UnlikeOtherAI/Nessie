@@ -3,6 +3,7 @@ import { Readable } from 'node:stream'
 import { attributionFromActorContext } from '@nessie/runtime'
 import { EXECUTOR_RESULT_IMAGE_MAX_BYTES, type AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
+import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
 
 import { fileServiceFor } from './file-service.js'
 import { effectiveUserIdOfActor } from './pa-tools/access.js'
@@ -30,4 +31,14 @@ export const keepBrowserImage = async (
     uploaderId: effectiveUserIdOfActor(actorContext),
   })
   return { attachmentId: attachment.id, byteLength: bytes.length, mimeType: image.mimeType }
+}
+
+/** Presentation consumes the canonical image; model text never repeats its bytes. */
+export const presentBrowserImage = async (
+  prisma: PrismaClient,
+  actorContext: AuthorizedActionContext,
+  image: BrowserImage,
+): Promise<{ output: string; imageRefs: ToolImageRef[] }> => {
+  const ref = await keepBrowserImage(prisma, actorContext, image)
+  return { imageRefs: [ref], output: JSON.stringify({ version: 1, ok: true, value: { type: 'image', ...ref } }) }
 }

@@ -34,7 +34,7 @@ import { filledDocumentRefusal, sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 
 import { refsFor } from './observed-references.js'
-import { keepBrowserImage } from '../browser-images.js'
+import { presentBrowserImage } from '../browser-images.js'
 import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
 
 /** Common protocol, Nessie's existing owned-tab/CDP transport and product fences. */
@@ -160,10 +160,8 @@ export const runBrowserControl = async (
   if (response.ok && request.method === 'tab.screenshot') {
     // The backend speaks the canonical image wire contract; presentation stores
     // bytes once and gives the model an attachment, just like executor images.
-    const image = await keepBrowserImage(deps.prisma, context.actorContext, response.value as BrowserImage)
-    return { success: true, imageRefs: [image], output: untrustedBrowserData(JSON.stringify({
-      version: 1, ok: true, value: { type: 'image', ...image },
-    })) }
+    const presented = await presentBrowserImage(deps.prisma, context.actorContext, response.value as BrowserImage)
+    return { ...presented, success: true, output: untrustedBrowserData(presented.output) }
   }
   return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok }
 }
