@@ -13,6 +13,7 @@ import {
 } from '@nessie/team-admin'
 
 import { registerCustomerCommsMessageRoutes } from '../src/routes/customer-comms-messages.js'
+import type { RouteDeps } from '../src/routes/types.js'
 import { loadCommsLatestMessages } from '../src/services/comms/message-preview.js'
 import { commsRouteDeps, enableCommsMonitor, withFixture, type CommsFixture } from './comms-fixture.js'
 
@@ -24,6 +25,7 @@ import { commsRouteDeps, enableCommsMonitor, withFixture, type CommsFixture } fr
  */
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+const ORIGIN = 'https://app.example.test'
 
 const at = (minute: number) => new Date(Date.UTC(2026, 8, 28, 10, minute))
 
@@ -118,9 +120,18 @@ databaseTest('only a person who manages the channel retries a given-up file', as
     ] })
     const retry = async (userId: string) => {
       const app = Fastify()
-      registerCustomerCommsMessageRoutes(app, commsRouteDeps(fixture, userId))
+      registerCustomerCommsMessageRoutes(app, {
+        ...commsRouteDeps(fixture, userId),
+        parseHeaderValue: (value: string | undefined) => value,
+        isJsonContentType: () => true,
+        allowedCorsOrigins: new Set([ORIGIN]),
+        config: { mode: 'local' },
+      } as unknown as RouteDeps)
       try {
-        return await app.inject({ method: 'POST', url: `/api/comms/messages/${message.id}/attachments/retry` })
+        return await app.inject({
+          method: 'POST', url: `/api/comms/messages/${message.id}/attachments/retry`,
+          headers: { origin: ORIGIN, 'content-type': 'application/json' }, payload: {},
+        })
       } finally {
         await app.close()
       }
