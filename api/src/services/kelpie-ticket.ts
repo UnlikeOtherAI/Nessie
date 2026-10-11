@@ -23,7 +23,7 @@ export const validateKelpieTicket = async (
   let value: unknown
   try {
     value = await requestUoaOrganization(settings, '/oauth/kelpie/connect/validate',
-      { method: 'POST', body: { ticket } }, deps)
+      { method: 'POST', body: { ticket }, includeConfigUrl: false }, deps)
   } catch {
     // Includes upstream downtime: stale authority never keeps a socket admitted.
     throw new KelpieError('KELPIE_AUTH_INVALID', 401, 'Kelpie authentication failed.')

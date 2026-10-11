@@ -20,6 +20,8 @@ export type UoaOrgRequestDeps = {
 
 export type UoaOrgRequestInit = {
   body?: unknown
+  /** Domain-only OAuth endpoints do not accept the org API's config discovery query. */
+  includeConfigUrl?: boolean
   method: 'GET' | 'POST' | 'PUT' | 'DELETE'
   query?: Record<string, string>
 }
@@ -51,10 +53,11 @@ const urlFor = (
   settings: UoaOrgRequestSettings,
   path: string,
   query: Record<string, string> = {},
+  includeConfigUrl = true,
 ): URL => {
   const url = new URL(`${settings.authBaseUrl.replace(/\/$/, '')}${path}`)
   url.searchParams.set('domain', settings.sourceDomain)
-  url.searchParams.set('config_url', settings.configUrl)
+  if (includeConfigUrl) url.searchParams.set('config_url', settings.configUrl)
   for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value)
   return url
 }
@@ -71,7 +74,7 @@ export const requestUoaOrganization = async (
 ): Promise<unknown> => {
   let response: Response
   try {
-    response = await safeFetch(urlFor(settings, path, init.query), {
+    response = await safeFetch(urlFor(settings, path, init.query, init.includeConfigUrl), {
       method: init.method,
       headers: {
         Accept: 'application/json',
