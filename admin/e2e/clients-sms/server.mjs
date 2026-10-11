@@ -53,6 +53,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           for (const value of sessions.values()) Object.assign(value, initialSession)
         }
         if (body.failNext) sms.failNext(body.failNext)
+        if (body.operationId && body.acquisitionState) sms.acquisitionEvent(body.operationId, body.acquisitionState)
         if (body.operationId && body.paymentState) sms.paymentEvent(body.operationId, body.paymentState)
         if (body.applicationId && body.status) sms.providerEvent(body.applicationId, body.status)
         if (body.applicationId && body.verificationState) {

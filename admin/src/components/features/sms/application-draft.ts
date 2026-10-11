@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -12,12 +12,24 @@ const Edits = z.object({ fields: z.record(z.string().max(2000)), documentIds: z.
 type Edits = z.infer<typeof Edits>
 const empty: Edits = { fields: {}, documentIds: null, contactEmail: null }
 const signature = (edits: Edits) => JSON.stringify(edits)
+// A reopened form must wait for the previous mount's accepted revision too.
+// Query-client and scoped draft keys keep accounts/teams out of each other's lanes.
+const lanes = new WeakMap<QueryClient, Map<string | null, Promise<unknown>>>()
 
 /** One local recovery buffer and serial server-save lane for an application. */
 export const useSmsApplicationDraft = (application: SmsApplication) => {
   const cache = useQueryClient()
   const action = useSmsAction()
-  const buffer = useDraft(draftKey('sms-application', application.id), {
+  const key = draftKey('sms-application', application.id)
+  const mounted = useRef(true)
+  const currentKey = useRef(key)
+  currentKey.current = key
+  const isCurrent = () => mounted.current && currentKey.current === key
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  const buffer = useDraft(key, {
     initial: empty, revive: (value) => {
       const parsed = Edits.safeParse(value); return parsed.success ? parsed.data : null
     },
@@ -26,13 +38,16 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   current.current = application
   const edits = useRef(buffer.draft)
   edits.current = buffer.draft
-  const queue = useRef<Promise<unknown> | null>(null)
+  const lane = lanes.get(cache) ?? new Map<string | null, Promise<unknown>>()
+  lanes.set(cache, lane)
+  const latestTask = useRef<Promise<unknown> | null>(null)
   const rejected = useRef<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
   const read = () => cache.getQueryData<z.infer<typeof DirectorySchema>>(smsKeys.directory())
     ?.applications.find((row) => row.id === application.id) ?? current.current
   const update = (change: (value: Edits) => Edits) => {
+    if (!isCurrent()) return
     buffer.setDraft((value) => { const next = change(value); edits.current = next; return next })
     // Persist before a reload/close can interrupt the debounce. This never
     // claims that a server accepted the edits while the connection is down.
@@ -64,21 +79,30 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     return read()
   }
   const run = <T,>(operation: (row: SmsApplication) => Promise<T>): Promise<T> => {
-    const next = (queue.current ?? Promise.resolve()).catch(() => undefined).then(async () => {
-      setSaving(true)
+    setSaving(true)
+    const requireOpen = () => {
+      if (!isCurrent()) throw new DOMException('Application form closed', 'AbortError')
+    }
+    const next = (lane.get(key) ?? Promise.resolve()).catch(() => undefined).then(async () => {
+      requireOpen()
       try {
-        const result = await operation(await save())
+        const row = await save()
+        requireOpen()
+        const result = await operation(row)
         setError(undefined)
         return result
       } catch (cause) {
+        if (!isCurrent()) throw cause
         rejected.current = signature(edits.current)
         setError(formErrorMessage(cause, cause instanceof Error ? cause.message : ''))
         throw cause
       }
     })
-    queue.current = next
+    lane.set(key, next)
+    latestTask.current = next
     void next.finally(() => {
-      if (queue.current === next) { queue.current = null; setSaving(false) }
+      if (lane.get(key) === next) lane.delete(key)
+      if (isCurrent() && latestTask.current === next) setSaving(false)
     }).catch(() => undefined)
     return next
   }
@@ -100,7 +124,9 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     setField: (key: string, value: string) => update((pending) => ({
       ...pending, fields: { ...pending.fields, [key]: value },
     })),
-    setDocumentIds: (documentIds: string[]) => update((pending) => ({ ...pending, documentIds })),
+    setDocumentIds: (change: (ids: string[]) => string[]) => update((pending) => ({
+      ...pending, documentIds: change(pending.documentIds ?? read().documentIds),
+    })),
     setContactEmail: (contactEmail: string) => update((pending) => ({ ...pending, contactEmail })),
     run, saving, dirty, error,
   }
