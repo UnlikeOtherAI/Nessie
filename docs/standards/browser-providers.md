@@ -17,6 +17,12 @@ profile. Attached modes create an adapter-owned context and do not take the
 external browser's default context, tabs or cookies. A session held by another
 person or conversation reports busy. Teardown closes owned contexts and
 disconnects the adapter, leaving the independent browser server running.
+Stop retires the configured adapter immediately; a deliberate new request starts
+another session for that exact configured target. Losing the Nessie connection
+retires configured browser adapters, including one still starting, while ordinary
+owner-configured MCP programs retain their existing lifecycle. Full daemon shutdown
+still closes every MCP program. Missing explicitly configured executables fail
+without substituting a Playwright default browser.
 
 Computer browser calls use the existing MCP catalogue, signed commands and
 durable executor receipt engine. Reserved requester/agent/thread authority is

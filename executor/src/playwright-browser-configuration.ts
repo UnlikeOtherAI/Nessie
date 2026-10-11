@@ -61,7 +61,12 @@ ExecutorLocalMcpServer[] => {
 }
 
 export const managedBrowserExecutable = (browser: PlaywrightBrowserConfiguration): string | undefined => {
-  if (browser.executablePath) return existsSync(browser.executablePath) ? browser.executablePath : undefined
+  if (browser.executablePath) {
+    if (!existsSync(browser.executablePath)) {
+      throw new Error('BROWSER_NOT_INSTALLED: the configured browser executable is missing. Correct its path on this computer.')
+    }
+    return browser.executablePath
+  }
   const engine = browser.engine
   const locations = process.platform === 'win32'
     ? engine === 'chrome' ? [`${process.env.PROGRAMFILES}/Google/Chrome/Application/chrome.exe`,

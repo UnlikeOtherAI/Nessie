@@ -95,7 +95,7 @@ export type ExecutorMcpSessionManager = {
     images?: ExecutorMcpImageSink,
   ) => Promise<Record<string, unknown>>
   probe: (server: string) => Promise<ExecutorMcpProbeOutcome>
-  stopAll: () => Promise<void>
+  stopAll: (options?: { browsersOnly?: boolean }) => Promise<void>
 }
 
 type ActiveSession = {
@@ -196,6 +196,8 @@ export const createExecutorMcpSessionManager = (
   // would outlive it, so none begins meanwhile. A finished stop leaves the
   // manager usable, as the daemon's own suites rely on.
   let stopping = 0
+  let browsersStopping = 0
+  const browserServers = new Set(servers.filter((server) => server.browser).map((server) => server.name))
   const startFailures = new Map<string, StartFailure>()
 
   const closeSession = (server: string, session: ActiveSession): void => {
@@ -331,7 +333,9 @@ export const createExecutorMcpSessionManager = (
     } catch (error) {
       return denied(error as ExecutorMcpServerError)
     }
-    if (stopping > 0) return unavailable(`The MCP server "${server}" is not started: the executor is stopping.`, 'not_probed')
+    if (stopping > 0 || (browsersStopping > 0 && browserServers.has(server))) {
+      return unavailable(`The MCP server "${server}" is not started: the executor is stopping.`, 'not_probed')
+    }
     const active = await sessionFor(spec)
     if (typeof active === 'string') return unavailable(startFailureMessage(server, active), active)
     clearTimeout(active.idleTimer)
@@ -343,6 +347,7 @@ export const createExecutorMcpSessionManager = (
     }
     const run = active.queue.then(() => {
       if (command) active.commandsWaiting -= 1
+      if (active.dead) return unavailable(`The MCP server "${server}" session has stopped.`)
       return work(active)
     })
     active.queue = run.then(() => undefined, () => undefined)
@@ -395,6 +400,11 @@ export const createExecutorMcpSessionManager = (
       // The images leave first, into the sink's keeping, so what is measured
       // below is the result that will be journaled and sent.
       const settled = await settleExecutorMcpImages(result as Record<string, unknown>, images, log)
+      // Stop ends this owner's session. The next deliberate request starts a
+      // fresh adapter for the same reviewed target, without waiting for idle GC.
+      if (browserServers.has(server) && tool === 'browser_close' && settled.isError !== true) {
+        closeSession(server, session)
+      }
       const document: Record<string, unknown> = settled.isError === true
         ? { ...settled, code: 'EXECUTOR_MCP_CALL_FAILED', success: false }
         : { ...settled, success: true }
@@ -447,18 +457,25 @@ export const createExecutorMcpSessionManager = (
         toolCount: outcome.content.tools.length,
       }
     },
-    stopAll: async () => {
+    stopAll: async (options = {}) => {
       // Nothing starts while a stop is under way, and a start already in
       // flight finishes first — within its start timeout — so the process it
       // opens is closed with the rest instead of outliving the stop on an idle
       // timer nobody waits for.
-      stopping += 1
+      const browsersOnly = options.browsersOnly === true
+      if (browsersOnly) browsersStopping += 1
+      else stopping += 1
+      const included = (server: string) => !browsersOnly || browserServers.has(server)
       try {
-        while (starting.size > 0) await Promise.allSettled([...starting.values()])
-        const active = [...sessions.entries()]
+        while ([...starting.keys()].some(included)) {
+          const pending = [...starting.entries()].filter(([server]) => included(server)).map(([, work]) => work)
+          await Promise.allSettled(pending)
+        }
+        const active = [...sessions.entries()].filter(([server]) => included(server))
         for (const [server, session] of active) closeSession(server, session)
       } finally {
-        stopping -= 1
+        if (browsersOnly) browsersStopping -= 1
+        else stopping -= 1
       }
     },
   }

@@ -7,7 +7,7 @@
     "nessie-executor": "./dist/index.js"
   },
   "scripts": {
-    "test:browser-providers": "node --test --test-concurrency=2 --import tsx test/playwright-browser-*.test.ts test/mcp-dispatch.test.ts test/mcp-session-manager.test.ts test/local-mcp-report.test.ts",
+    "test:browser-providers": "node --test --test-force-exit --test-concurrency=2 --import tsx test/playwright-browser-*.test.ts test/mcp-dispatch.test.ts test/mcp-session-manager.test.ts test/mcp-browser-lifecycle.test.ts test/local-mcp-report.test.ts",
     "build": "node --max-old-space-size=5120 ../node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "lint": "eslint src test --max-warnings 0",
     "prepare:chrome-cookie-import": "node scripts/prepare-chrome-cookie-import.mjs",

@@ -88,7 +88,7 @@ export const serveExecutor = async (
         await browserSessions.stopAll()
         await commandSessions.stopAll()
         await codingSessions.stopAll()
-        await mcpSessions.stopAll()
+        await mcpSessions.stopAll({ browsersOnly: true })
         // Host coding sessions outlive a failed poll; only a definitive or lasting failure closes them.
         await codingBridge.connectionFailed('command_poll_failed', error).catch(() => undefined)
       }
@@ -104,7 +104,7 @@ export const serveExecutor = async (
         await browserSessions.stopAll()
         await commandSessions.stopAll()
         await codingSessions.stopAll()
-        await mcpSessions.stopAll()
+        await mcpSessions.stopAll({ browsersOnly: true })
         await codingBridge.connectionFailed('heartbeat_failed', error).catch(() => undefined)
         if (!shuttingDown) {
           try {

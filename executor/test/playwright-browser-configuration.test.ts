@@ -1,10 +1,20 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { BrowserTargetReferenceSchema } from '@nessie/schemas'
-import { browserFacts, parsePlaywrightBrowsers, withConfiguredPlaywrightBrowsers } from '../src/playwright-browser-configuration.js'
+import { browserFacts, managedBrowserExecutable, parsePlaywrightBrowsers,
+  withConfiguredPlaywrightBrowsers } from '../src/playwright-browser-configuration.js'
 import { withPlaywrightBrowserRuntime } from '../src/playwright-browser-runtime.js'
 
 const browser = { handle: 'work-chrome', label: 'Work Chrome', engine: 'chrome', mode: 'managed', localExtraction: false }
+test('a missing explicitly selected executable never falls back to another installed browser', () => {
+  for (const engine of ['chrome', 'msedge', 'chromium', 'firefox', 'webkit'] as const) {
+    assert.throws(() => managedBrowserExecutable({ ...browser, mode: 'managed', engine,
+      localExtraction: false, executablePath: join(tmpdir(), randomUUID(), 'missing-browser') }), /BROWSER_NOT_INSTALLED/)
+  }
+})
 test('only safe configured browser facts reach a reviewed descriptor', () => {
   const privateConfig = { ...browser, mode: 'cdp', endpoint: 'http://localhost:9222', headers: { Authorization: 'private-canary' } }
   const [entry] = withConfiguredPlaywrightBrowsers([], [privateConfig])
@@ -35,8 +45,8 @@ test('an update launches the built-in browser on the current packaged runtime', 
   assert.equal(started!.env?.NESSIE_EXECUTOR_PACKAGED_CLI, '1')
 })
 test('public references cannot include private dialling information or mixed provider identities', () => {
-  assert.equal(BrowserTargetReferenceSchema.safeParse({ provider: 'executor', executorId: crypto.randomUUID(),
+  assert.equal(BrowserTargetReferenceSchema.safeParse({ provider: 'executor', executorId: randomUUID(),
     handle: 'work-chrome', endpoint: 'http://localhost' }).success, false)
-  assert.equal(BrowserTargetReferenceSchema.safeParse({ provider: 'kelpie', installationId: crypto.randomUUID(),
+  assert.equal(BrowserTargetReferenceSchema.safeParse({ provider: 'kelpie', installationId: randomUUID(),
     handle: 'work-chrome' }).success, false)
 })
