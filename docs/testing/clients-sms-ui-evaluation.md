@@ -850,3 +850,9 @@ failed/unacquired pair, recorded after UOA confirms billing ended, releases
 the saved purchase attempt. A failed payment URL exposes Choose number only
 with fresh ended billing status. All boundaries are synthetic, with no provider
 calls or charges.
+
+The metadata recovery cases delay accepted document/address responses, edit their fields while pending
+and after reopening, and verify the newer local draft survives reload at phone and desktop widths.
+Address replay reuses the original submitted payload and key; a confirmed success or refusal retires
+that key before newer fields can create another address. Invalid address input is rejected before
+an operation is claimed or the provider is called. Transport ambiguity never retires a held key.
