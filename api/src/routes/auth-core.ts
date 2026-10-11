@@ -235,7 +235,7 @@ export const registerAuthCoreRoutes = (
       const organizationId = authenticatedState.actorContext.tenant.organizationId
       if (
         !attachment
-        || !isRelinkableAttachment(attachment)
+        || !(await isRelinkableAttachment(prisma, attachment))
         || !(await canAccessAttachment(prisma, attachment, {
           organizationId,
           teamId: selectedTeamIdOf(authenticatedState.actorContext.tenant),

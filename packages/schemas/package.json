@@ -19,6 +19,7 @@
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts"
   },
   "dependencies": {
+    "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
     "zod": "^3.25.76"
   }

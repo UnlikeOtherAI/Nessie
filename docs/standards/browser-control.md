@@ -7,6 +7,10 @@ chooses among the run's personal, team and private sessions. The request and
 response protocol, documentation and schema come from
 `@unlikeotherai/kelpie-shared/browser-control`, also used by Kelpie and other
 consumers. `capabilities` names this backend's actual supported methods.
+Kelpie sends this same request through its account-owned connection and negotiates it
+with `browser.control.v1`; legacy `browser.control` never implies the common protocol.
+Its durable tab pins remain transport metadata, and the native gateway owns all tab
+references.
 
 The capability is deliberately machine-only: its home is the agent browser
 catalogue and its doorway is the existing chat's capability discovery. Computers

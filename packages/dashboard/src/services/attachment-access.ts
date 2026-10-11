@@ -195,12 +195,12 @@ type ExecutorImageReader = {
 }
 
 /**
- * The run-level half of the arm above: may this person read the images of
- * this run's executor commands. A surface that lists a run's screenshots asks
+ * The run-level check shared by executor and built-in browser images: may this
+ * person read images from this run. A surface that lists a run's screenshots asks
  * exactly this, once per run, so it never names a picture the attachment
  * routes would then refuse (`tool-call-attachments.ts`).
  */
-export const canReadRunExecutorImages = async (
+export const canReadRunToolImages = async (
   prisma: PrismaClient,
   input: ExecutorImageReader & { runId: string },
 ): Promise<boolean> => {
@@ -227,6 +227,9 @@ export const canReadRunExecutorImages = async (
   })
 }
 
+/** The executor-specific name retained for existing callers. */
+export const canReadRunExecutorImages = canReadRunToolImages
+
 /**
  * A Clients customer's profile picture (`CommsStream.customerPictureAttachmentId`)
  * is readable by exactly whoever reads that customer's conversations and
@@ -250,16 +253,19 @@ const canAccessCommsCustomerPicture = async (
  * Whether an attachment may be linked somewhere new — a logo, an avatar, a
  * feedback item. Every such surface serves the file on its own authority,
  * and the organisation logo does so to anyone at all through
- * `/api/brand/logo`. An executor command's image is readable only by whoever
- * may read its run, so it is never re-linked: a new link would publish a
- * private room's screenshot past that. A Clients message's file is its
+ * `/api/brand/logo`. Executor and browser tool images are readable only by
+ * whoever may read their run, so they are never re-linked: a new link would
+ * publish a private room's screenshot past that. A Clients message's file is its
  * conversation's — a customer's photo is the team's to read, not to publish —
  * so it is never re-linked either. Each link path asks this beside
  * `canAccessAttachment`, which only answers whether the caller may read it.
  */
 export const isRelinkableAttachment = (
-  attachment: { executorCommandId?: string | null; commsMessageId?: string | null },
-): boolean => !attachment.executorCommandId && !attachment.commsMessageId
+  prisma: PrismaClient,
+  attachment: { id: string; executorCommandId?: string | null; commsMessageId?: string | null },
+): Promise<boolean> => attachment.executorCommandId || attachment.commsMessageId
+  ? Promise.resolve(false)
+  : prisma.toolImageAttachment.count({ where: { attachmentId: attachment.id } }).then((count) => count === 0)
 
 const isOrganizationAdmin = async (
   prisma: PrismaClient,
@@ -324,6 +330,21 @@ export const canAccessAttachment = async (
       liveEntitlements: input.liveEntitlements,
       uoaIdentity: input.uoaIdentity,
       userId: input.userId,
+    })
+  }
+  const toolImage = await prisma.toolImageAttachment.findUnique({
+    where: { attachmentId: attachment.id },
+    select: { organizationId: true, runId: true },
+  })
+  if (toolImage) {
+    if (toolImage.organizationId !== input.organizationId || !toolImage.runId) return false
+    return canReadRunToolImages(prisma, {
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      liveEntitlements: input.liveEntitlements,
+      uoaIdentity: input.uoaIdentity,
+      userId: input.userId,
+      runId: toolImage.runId,
     })
   }
   const dashboardSourceAccess = await canAccessDashboardSourceAttachment(prisma, attachment.id, input)

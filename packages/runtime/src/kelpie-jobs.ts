@@ -24,9 +24,10 @@ export const createKelpieJob = async (
   AuthorizedActionContextSchema.parse(input.resumeState.actorContext)
   const id = randomUUID()
   const attemptId = randomUUID()
-  KelpieCommandSchema.parse({ type: 'command', generation: randomUUID(), jobId: id, attemptId,
+  const validatedCommand = KelpieCommandSchema.parse({ type: 'command', generation: randomUUID(), jobId: id, attemptId,
     seq: 1, deadline: input.deadline.toISOString(), operation: input.operation, tabId: input.tabId,
     tabVersion: input.tabVersion, input: input.input })
+  const persistedInput = validatedCommand.input
   if (!input.toolCallId || input.toolCallId.length > 200
     || input.deadline.getTime() <= Date.now() || input.deadline.getTime() > Date.now() + 15 * 60_000) {
     throw new Error('Invalid Kelpie job deadline or tool call.')
@@ -40,7 +41,7 @@ export const createKelpieJob = async (
         || existing[0].agent_id !== input.agentId || existing[0].thread_id !== input.threadId
         || existing[0].device_id !== input.deviceId || existing[0].operation !== input.operation
         || existing[0].tab_id !== input.tabId || existing[0].tab_version !== input.tabVersion
-        || JSON.stringify(openKelpie(ring, existing[0].input_ciphertext)) !== JSON.stringify(input.input)) {
+        || JSON.stringify(openKelpie(ring, existing[0].input_ciphertext)) !== JSON.stringify(persistedInput)) {
         kelpieNotFound()
       }
       return kelpieJobView(ring, existing[0])
@@ -59,7 +60,8 @@ export const createKelpieJob = async (
       WHERE id = ${input.deviceId}::uuid AND owner_issuer = ${input.owner.issuer}
         AND owner_subject = ${input.owner.subject} AND revoked_at IS NULL AND lifecycle = 'ready'
         AND last_seen_at > now() - (${KELPIE_LIVENESS_MS} * interval '1 millisecond')
-        AND ${input.operation === 'extract' ? 'page.extract' : 'browser.control'} = ANY(capabilities)
+        AND ${input.operation === 'extract' ? 'page.extract' : input.operation === 'control'
+          ? 'browser.control.v1' : 'browser.control'} = ANY(capabilities)
         AND (${input.operation !== 'extract'} OR model_ready = true) FOR UPDATE`)
     if (!device.length) kelpieUnavailable()
     const active = await tx.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`SELECT count(*) FROM kelpie_jobs
@@ -72,7 +74,7 @@ export const createKelpieJob = async (
       VALUES (${id}::uuid, ${input.deviceId}::uuid, ${input.owner.issuer}, ${input.owner.subject},
         ${input.organizationId}::uuid, ${input.teamId}::uuid, ${input.agentId}::uuid, ${input.threadId}::uuid,
         ${input.runId}::uuid, ${input.toolCallId}, ${input.operation}, ${input.tabId}, ${input.tabVersion},
-        ${attemptId}::uuid, ${sealKelpie(ring, input.input)}, ${input.deadline}, ${input.requesterUserId}::uuid,
+        ${attemptId}::uuid, ${sealKelpie(ring, persistedInput)}, ${input.deadline}, ${input.requesterUserId}::uuid,
         ${JSON.stringify(input.resumeState)}::jsonb,
         ${input.waitForResult ? input.runId : null}::uuid,
         CASE WHEN ${input.waitForResult} THEN now() ELSE NULL END) RETURNING *`)
@@ -86,7 +88,73 @@ export const readKelpieJobRecord = async (db: KelpieStore, scope: KelpieJobScope
   return rows[0] ?? kelpieNotFound()
 }
 export const readKelpieJob = async (db: KelpieStore, ring: EncryptionKeyRingInput,
-  scope: KelpieJobScope): Promise<KelpieJob> => kelpieJobView(ring, await readKelpieJobRecord(db, scope))
+  scope: KelpieJobScope, options: { includeBrowserImage?: boolean } = {}): Promise<KelpieJob> => {
+  const job = kelpieJobView(ring, await readKelpieJobRecord(db, scope))
+  if (options.includeBrowserImage || job.operation !== 'control' || !job.output) return job
+  const response = job.output.response
+  if (!response || typeof response !== 'object' || Array.isArray(response)) return job
+  const envelope = response as Record<string, unknown>
+  const value = envelope.value
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+    || typeof (value as Record<string, unknown>).data !== 'string'
+    || typeof (value as Record<string, unknown>).mimeType !== 'string') return job
+  return { ...job, output: { ...job.output, response: { ...envelope,
+    value: { type: 'image', unavailable: 'Use the browser tool result to view this screenshot.' } } } }
+}
+export type KelpieImageReference = { attachmentId: string; byteLength: number; mimeType: string }
+export const readKelpieImageReference = async (prisma: PrismaClient, jobId: string): Promise<KelpieImageReference | null> => {
+  const rows = await prisma.$queryRaw<Array<{ attachment_id: string; mime_type: string; byte_length: bigint | null;
+    size_bytes: bigint | null }>>(Prisma.sql`SELECT i.attachment_id, i.mime_type, i.byte_length, a.size_bytes
+      FROM kelpie_job_images i LEFT JOIN attachments a ON a.id = i.attachment_id
+      WHERE i.job_id = ${jobId}::uuid`)
+  const row = rows[0]
+  if (!row) return null
+  const size = row.byte_length ?? row.size_bytes
+  if (size === null || size === undefined || size < 1n || size > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error('The Kelpie screenshot attachment is unavailable.')
+  }
+  if (row.byte_length === null) await prisma.$executeRaw(Prisma.sql`UPDATE kelpie_job_images
+    SET byte_length = ${size} WHERE job_id = ${jobId}::uuid AND byte_length IS NULL`)
+  return { attachmentId: row.attachment_id, byteLength: Number(size), mimeType: row.mime_type }
+}
+/** Cache the image reference with the encrypted result so later reads never need the pixels again. */
+export const cacheKelpieImageReference = async (prisma: PrismaClient, ring: EncryptionKeyRingInput,
+  jobId: string): Promise<KelpieImageReference> => prisma.$transaction(async tx => {
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${jobId}`}, 0))`)
+    const refs = await tx.$queryRaw<Array<{ attachment_id: string; mime_type: string; byte_length: bigint | null;
+      size_bytes: bigint | null; result_ciphertext: string | null }>>(Prisma.sql`
+      SELECT i.attachment_id, i.mime_type, i.byte_length, a.size_bytes, j.result_ciphertext
+      FROM kelpie_job_images i JOIN kelpie_jobs j ON j.id = i.job_id
+      LEFT JOIN attachments a ON a.id = i.attachment_id WHERE i.job_id = ${jobId}::uuid FOR UPDATE OF j`)
+    const row = refs[0]
+    if (!row || !row.result_ciphertext) kelpieNotFound()
+    const size = row.byte_length ?? row.size_bytes
+    if (size === null || size === undefined || size < 1n || size > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new Error('The Kelpie screenshot attachment is unavailable.')
+    }
+    const imageRef = { attachmentId: row.attachment_id, byteLength: Number(size), mimeType: row.mime_type }
+    const result = openKelpie<{ output?: Record<string, unknown>; error?: string }>(ring, row.result_ciphertext)
+    const output = result.output
+    const response = output?.response
+    if (!response || typeof response !== 'object' || Array.isArray(response)) kelpieNotFound()
+    const envelope = response as Record<string, unknown>
+    const value = envelope.value
+    if (value && typeof value === 'object' && !Array.isArray(value)
+      && typeof (value as Record<string, unknown>).data === 'string') {
+      result.output = { ...output, response: { ...envelope, value: { type: 'image', ...imageRef } } }
+      await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET result_ciphertext = ${sealKelpie(ring, result)}
+        WHERE id = ${jobId}::uuid`)
+    }
+    if (row.byte_length === null) await tx.$executeRaw(Prisma.sql`UPDATE kelpie_job_images
+      SET byte_length = ${size} WHERE job_id = ${jobId}::uuid AND byte_length IS NULL`)
+    return imageRef
+  })
+/** Worker-side claim used by FileService's upload transaction to make presentation idempotent. */
+export const reserveKelpieImageAttachment = async (tx: Prisma.TransactionClient, jobId: string,
+  attachmentId: string, mimeType: string): Promise<void> => {
+  await tx.$executeRaw(Prisma.sql`INSERT INTO kelpie_job_images (job_id, attachment_id, mime_type)
+    VALUES (${jobId}::uuid, ${attachmentId}::uuid, ${mimeType})`)
+}
 export const cancelKelpieJob = async (db: KelpieStore, scope: KelpieJobScope): Promise<void> => {
   const row = await readKelpieJobRecord(db, scope)
   if (kelpieTerminal(row.state)) return
