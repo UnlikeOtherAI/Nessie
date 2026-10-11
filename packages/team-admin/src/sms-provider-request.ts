@@ -38,6 +38,9 @@ export const smsProviderRequest = async (
   if (region !== 'us1' && region !== 'ie1') throw new SmsProviderError('REGION_UNSUPPORTED')
   const credentials = region === 'ie1' && !regional ? context.config.us1 : context.config
   if (!credentials) throw new SmsProviderError('US1_CONTROL_PLANE_UNCONFIGURED')
+  if (region === 'ie1' && !regional && credentials.apiKeySid === context.config.apiKeySid) {
+    throw new SmsProviderError('REGIONAL_CREDENTIALS_REUSED')
+  }
   const service = host === 'api-messaging' ? 'api' : host
   const origin = regional && region === 'ie1' ? `https://${service}.dublin.ie1.twilio.com`
     : `https://${service}.twilio.com`
