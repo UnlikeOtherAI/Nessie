@@ -133,6 +133,7 @@ export const createSmsApi = () => {
             }
             if (payments.get(id) !== 'paid') throw error('Payment has not been confirmed.', 409)
             number.operation.state = 'succeeded'
+            number.status = 'setup'
             payments.set(id, 'active')
             return paymentResult(number)
           }
@@ -230,6 +231,7 @@ export const createSmsApi = () => {
         state.numbers.push(number)
         purchases.set(body.idempotencyKey, number.id)
         if (requiresPayment) {
+          number.status = 'unacquired'
           number.operation = { id: randomUUID(), kind: 'acquire', state: 'awaiting_payment' }
           payments.set(number.operation.id, 'payment_required')
           return paymentResult(number)
