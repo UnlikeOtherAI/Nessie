@@ -8,7 +8,8 @@ export type KelpieToolPolicyGate = (policy: unknown, operation: KelpieOperation 
 export const authorizeKelpieDispatch = async (prisma: PrismaClient, jobId: string,
   policyAllows: KelpieToolPolicyGate): Promise<boolean> => {
   const job = await prisma.kelpieJob.findUnique({ where: { id: jobId }, include: {
-    agent: { select: { toolPolicy: true } }, run: { select: { cancelRequestedAt: true, status: true, browserTarget: true } },
+    agent: { select: { toolPolicy: true } },
+    run: { select: { cancelRequestedAt: true, status: true, browserTarget: true } },
     device: { select: { installationId: true } },
   } })
   if (!job || job.run.cancelRequestedAt || ['cancelled', 'failed'].includes(job.run.status)
