@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { CdpClient } from '@nessie/browser-cloud'
 import { BROWSER_CONTROL_TOOL_ID, BROWSER_TABS_TOOL_ID, sealSecret } from '@nessie/runtime'
-import { CloudBrowserUnknownOutcomeError } from '@nessie/browser-cloud'
+import { CloudBrowserUnknownOutcomeError, sealSecureEntry } from '@nessie/browser-cloud'
 
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 import { __testing, acquireCdp } from '../src/run/browser-cloud/session-pool.js'
@@ -38,7 +38,12 @@ const RUN_ID = '55555555-5555-4555-8555-555555555555'
 const CONNECT_URL = 'wss://connect.browserbase.com/tabs-under-test'
 
 /** The session row, read the ways the pool, the verbs and the tab rules read it. */
-const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<string, string>; originGate?: unknown }) => {
+const fakePrisma = (row: {
+  selectedTargetId: string | null
+  tabHandles: Record<string, string>
+  originGate?: unknown
+  sealedValues?: Uint8Array[]
+}) => {
   const queries: string[] = []
   const updates: unknown[] = []
   const live = {
@@ -83,7 +88,8 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
   const tx = {
     cloudBrowserSession,
     // Nothing was entered through a secure entry, so every verb's scrub reads no value.
-    browserSecretFill: { count: async () => 0, findMany: async () => [] },
+    browserSecretFill: { count: async () => 0,
+      findMany: async () => (row.sealedValues ?? []).map((sealedValue) => ({ sealedValue })) },
     $executeRaw: async (sql: { strings?: readonly string[] }) => {
       queries.push((sql.strings ?? []).join('?'))
       return 0
@@ -107,6 +113,8 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
 const fakeCdp = (pages: string[], options: {
   gone?: string
   call?: CdpClient['call']
+  title?: string
+  url?: string
 } = {}) => {
   const attached: Array<string | undefined> = []
   let current: string | null = null
@@ -123,7 +131,8 @@ const fakeCdp = (pages: string[], options: {
       return `session-${current}`
     },
     activatePage: async (targetId) => { current = targetId },
-    targets: async () => pages.map((targetId) => ({ targetId, type: 'page', title: targetId, url: `https://${targetId}.example/` })),
+    targets: async () => pages.map((targetId) => ({ targetId, type: 'page', title: options.title ?? targetId,
+      url: options.url ?? `https://${targetId}.example/` })),
     close: () => undefined,
     closed: new Promise<void>(() => undefined),
   }
@@ -270,4 +279,22 @@ test('origin approval judges the common action’s selected owned tab after a ta
   assert.equal(selected && 'contextExtra' in selected ? selected.contextExtra?.targetOrigin : null, 'https://foreign.example')
   const other = await hook({ toolName: BROWSER_CONTROL_TOOL_ID, args: args('tab_aaaaaaaa') })
   assert.equal(other?.escalate, false, 'dispatch refuses a nonselected tab before a gesture')
+})
+
+test('common tab metadata masks secure-entry values before JSON escaping', async () => {
+  __testing.pool.clear()
+  const canary = 'Canary-"quoted\\value'
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: { 'tab-a': 'tab_aaaaaaaa' },
+    sealedValues: [sealSecureEntry(ENCRYPTION_RING, canary).sealedValue] })
+  const browser = fakeCdp(['tab-a'], { title: `Page ${canary}`, url: `https://example.test/${canary}` })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const context = commonContext(prisma)
+  context.cloudBrowser = { ...context.cloudBrowser, encryptionSecret: ENCRYPTION_RING } as never
+  const result = await cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+    request: { version: 1, method: 'tabs.list', params: {} },
+  }, context as never)
+  assert.equal(result?.success, true, result?.output)
+  assert.ok(result!.output.includes('[secure entry]'))
+  assert.ok(!result!.output.includes('Canary'))
+  assert.equal(responseOf(result!.output).ok, true, 'the scrub keeps the JSON response parseable')
 })
