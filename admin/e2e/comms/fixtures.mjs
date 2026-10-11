@@ -211,6 +211,10 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     const fileAnswer = respondFiles({ method, pathname, request, route, state: files, meta })
     if (fileAnswer) return fileAnswer
     if (pathname === '/api/presence' && method === 'GET') return json(route, presence)
+    // The Add channel catalogue asks whether this server has an SMS provider; the fixture server has none.
+    if (pathname === '/api/sms/status' && method === 'GET') {
+      return json(route, { configured: false, quotation: 'unavailable', hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
+    }
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
