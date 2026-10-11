@@ -133,12 +133,12 @@
     }
   },
   "mail": {
-    "back": "Zurück zur E-Mail",
+    "back": "Zurück zu Postfächer",
     "compose": "E-Mail verfassen",
     "draftUnavailable": "Mit diesem Konto können keine E-Mails verfasst werden.",
     "draftLoading": "E-Mail-Entwurf wird geladen…",
     "draftGone": "Dieser E-Mail-Entwurf ist für dich nicht mehr verfügbar.",
-    "mail": "E-Mail",
+    "mail": "Postfächer",
     "newEmail": "Neue E-Mail",
     "refresh": "Aktualisieren",
     "search": "E-Mail durchsuchen",

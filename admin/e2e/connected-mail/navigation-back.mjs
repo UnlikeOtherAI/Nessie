@@ -16,7 +16,7 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
       await page.getByLabel('Search mail').press('Enter')
       await page.getByRole('button', { name: 'New email', exact: true }).click()
       await page.getByRole('heading', { name: 'Compose email' }).waitFor()
-      await page.getByRole('button', { name: 'Back to Mail', exact: true }).click()
+      await page.getByRole('button', { name: 'Back to Mailboxes', exact: true }).click()
       await page.waitForURL(account)
       await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
       assert(await page.getByLabel('Search mail').inputValue() === 'private retained search',
@@ -32,7 +32,7 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
       // account and carries only the account's declared filter state.
       await page.goto(`${adminUrl}/mail/gmail/gmail-1/compose?filter=unread&reply=message-1&threadId=thread-1`)
       await page.getByRole('heading', { name: 'Compose email' }).waitFor()
-      await page.getByRole('button', { name: 'Back to Mail', exact: true }).click()
+      await page.getByRole('button', { name: 'Back to Mailboxes', exact: true }).click()
       await page.waitForURL(account)
       assert(!new URL(page.url()).searchParams.has('reply'), 'compose-only state followed cold Back')
 

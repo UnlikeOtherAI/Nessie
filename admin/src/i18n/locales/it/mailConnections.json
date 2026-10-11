@@ -133,12 +133,12 @@
     }
   },
   "mail": {
-    "back": "Torna alla posta",
+    "back": "Torna a Caselle di posta",
     "compose": "Scrivi email",
     "draftUnavailable": "Non puoi scrivere email con questo account.",
     "draftLoading": "Caricamento bozza email…",
     "draftGone": "Questa bozza email non è più disponibile.",
-    "mail": "Posta",
+    "mail": "Caselle di posta",
     "newEmail": "Nuova email",
     "refresh": "Aggiorna",
     "search": "Cerca nella posta",

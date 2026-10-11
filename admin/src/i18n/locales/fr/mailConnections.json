@@ -133,12 +133,12 @@
     }
   },
   "mail": {
-    "back": "Retour à la messagerie",
+    "back": "Retour aux Boîtes mail",
     "compose": "Nouveau message",
     "draftUnavailable": "La rédaction n’est pas disponible pour ce compte.",
     "draftLoading": "Chargement du brouillon…",
     "draftGone": "Ce brouillon n’est plus disponible pour vous.",
-    "mail": "Messagerie",
+    "mail": "Boîtes mail",
     "newEmail": "Nouveau message",
     "refresh": "Actualiser",
     "search": "Rechercher dans les e-mails",
