@@ -28,16 +28,14 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 // note, checkpoint, or continuation must never turn a stopped run into a
 // crashed one — the user still gets their partial answer and an explanation.
 
-// Wind-down (spec §3a): injected by the loop as a one-time system message when
-// an interactive, non-handoff run crosses WIND_DOWN_FRACTION of any budget
-// dimension. The model — not a notice — decides what it can hand over; the
-// hard stop below remains only as insurance when it overruns the reserve.
+// One prompt suggestion after a configured effort target; execution remains available.
 export const WIND_DOWN_INSTRUCTION =
-  'Budget notice: this run is approaching its limit and the system will stop '
-  + 'it soon. Do not open new lines of work (no new sub-agents, searches, or '
-  + 'research jobs). Using only what you already have, deliver your best '
-  + 'complete answer to the user now. If parts are unfinished, say plainly '
-  + 'what is done and what remains — the user can reply to have you continue.'
+  'Efficiency suggestion: this run has reached its suggested effort target. '
+  + 'Keep the remaining work focused and avoid unnecessary repetition or fan-out. '
+  + 'This is advice, not a limit: continue the authorized tools, reads and reasoning '
+  + 'needed to finish the request. Do not substitute snippets or guesses for evidence '
+  + 'you can still retrieve.'
+
 
 export type RunStopPlan = {
   checkpointId: string | null

@@ -103,20 +103,6 @@ export const registerVoiceConversationRoutes = (
         )
       }
 
-      // The per-call ceiling covers this as it covers every other tool: a
-      // hand-off is a model-chosen action that starts a real, billable run,
-      // and the ceiling is the only bound on how much work one call can start.
-      // Its own result is a fixed ack rather than context the model re-sends,
-      // so it is counted for the run it begins, not for what it returns.
-      if (session.toolCallCount >= session.maxToolCalls) {
-        return sendApiError(
-          reply,
-          429,
-          'VOICE_TOOL_LIMIT',
-          'This call has used all the tool calls it is allowed.',
-        )
-      }
-
       // Gemini retries a tool call it did not see answered, so the provider's
       // own call id arrives as the transport spelling of an idempotency key —
       // exactly as it does on the generic route.

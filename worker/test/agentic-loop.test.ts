@@ -159,7 +159,7 @@ test('trimConversationToFit keeps assistant tool calls paired with tool results'
   assert.deepEqual(trimmed, [messages[0]!, ...assistantToolGroup])
 })
 
-test('runAgenticLoop enforces the maxTokens budget', async () => {
+test('runAgenticLoop completes beyond its suggested token target', async () => {
   const exhausted: string[] = []
 
   const result = await runAgenticLoop({
@@ -202,13 +202,12 @@ test('runAgenticLoop enforces the maxTokens budget', async () => {
     tools: [],
   })
 
-  assert.equal(result.exhaustedBudget, 'tokens')
+  assert.equal(result.exhaustedBudget, null)
   assert.equal(result.totalTokensUsed, 6)
-  assert.deepEqual(exhausted, ['tokens'])
+  assert.deepEqual(exhausted, [])
 })
 
 test('circuit breaker trips after 3 consecutive tool failures', async () => {
-  let toolCallCount = 0
 
   const result = await runAgenticLoop({
     budget: {
@@ -224,7 +223,6 @@ test('circuit breaker trips after 3 consecutive tool failures', async () => {
       onBudgetExhausted: async () => {},
     },
     executeTool: async () => {
-      toolCallCount += 1
       return {
         inputSummary: 'fail',
         output: 'Error: something went wrong',
@@ -281,7 +279,6 @@ test('circuit breaker trips after 3 consecutive tool failures', async () => {
 })
 
 test('circuit breaker resets on success', async () => {
-  let toolCallCount = 0
 
   const result = await runAgenticLoop({
     budget: {
@@ -298,7 +295,6 @@ test('circuit breaker resets on success', async () => {
       onBudgetExhausted: async () => {},
     },
     executeTool: async () => {
-      toolCallCount += 1
       // Fail twice, then succeed
       return {
         inputSummary: 'test',

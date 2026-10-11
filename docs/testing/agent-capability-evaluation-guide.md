@@ -34,7 +34,7 @@ means useful work completed, not the largest number of tools called.
 | Environment | URL, deployed revision, date/time and timezone |
 | Scope | Test account, selected team, agent and conversation references |
 | Models | Requested main/review/utility models and actual admitted routes |
-| Boundaries | Spend/time limits, permitted writes, forbidden providers/actions |
+| Boundaries | Advisory effort targets, permitted writes, forbidden providers/actions |
 | Prerequisites | Connections, permissions, fixtures and unavailable inputs |
 | Evidence location | Durable, access-appropriate location outside disposable worktrees |
 
@@ -170,7 +170,7 @@ Ordinary long work and an explicitly activated Goal are separate scenarios.
 - [ ] Explicit Set goal binds the protected assignment before work begins.
 - [ ] Objective, required criteria, original source and assignment revision persist exactly.
 - [ ] A bounded, verified compaction preserves the assignment and unresolved requirements.
-- [ ] Resume retains the original root, authority and usage accounting without resetting allowances.
+- [ ] Resume retains the original root, authority and usage accounting without resetting usage.
 - [ ] Amending a Goal preserves earlier revisions and enforces the new requirements.
 - [ ] Pause, Resume and Stop behave correctly for the actual admission/usage state.
 - [ ] Required missing input or approval prevents a false completion claim.
@@ -256,8 +256,8 @@ delivery**, not passed.
   publication; independently read the resulting comment and image back in Linear.
 - [ ] Lost responses, uncertain delivery and late confirmation never duplicate the effect,
   revive ended work/access or promise a local copy that was not made.
-- [ ] Pause, retry or continuation preserves the original root allowance and accounting;
-  exhausted allowance cannot be reset by restarting work or creating another continuation.
+- [ ] Pause, retry or continuation preserves the original root identity and accounting;
+  crossing an effort suggestion never blocks the next authorized inference or tool.
 - [ ] Record deployed SHA, actual grants, task/work/run IDs, provider readback and durable
   screenshots in the dated evaluation; distinguish controlled, deployed and live results.
 

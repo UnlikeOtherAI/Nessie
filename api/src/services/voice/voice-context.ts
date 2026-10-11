@@ -13,8 +13,7 @@ import { listThreadMessages } from '../message-read-model.js'
 import { createVoiceToolCatalog } from './voice-tools.js'
 
 /**
- * What the model is told at the start of a call, and what it is allowed to
- * spend during one.
+ * What the model is told at the start of a call, including advisory effort guidance.
  */
 
 /**
@@ -39,11 +38,10 @@ const positiveInt = (raw: string | undefined, fallback: number): number => {
 }
 
 /**
- * Server-enforced ceilings for one call.
+ * Advisory effort targets for one call.
  *
- * These are the call's own budget, not the agentic loop's: Gemini Live spend
- * never reaches the local token ledger, so nothing else would ever stop a call
- * that was left connected.
+ * Historical wire fields remain positive targets. Neither the relay nor the native
+ * client refuses work or ends a call when these targets are reached.
  */
 export const resolveVoiceLimits = (env: NodeJS.ProcessEnv = process.env): VoiceSessionLimits => ({
   maxDurationMs: positiveInt(env['NESSIE_VOICE_MAX_DURATION_MS'], DEFAULT_MAX_DURATION_MS),
@@ -87,6 +85,8 @@ export const buildVoiceSystemInstruction = (input: {
   userDisplayName: string | null
 }): string => {
   const lines = [
+    'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
+      + 'never refuse a tool or end the call because of a duration or tool-count target.',
     `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,
     'You are talking, not writing. Lead with the answer in one or two spoken sentences, then stop.',
     'Never read markdown, punctuation marks, URLs, or identifiers aloud unless you are asked for them exactly.',

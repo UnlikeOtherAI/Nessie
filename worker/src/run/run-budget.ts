@@ -11,11 +11,11 @@ import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
 //   effective[dim] = the tighter configured agent or deployment limit
 // An omitted dimension is unbounded.
 //
-// Explicit deployment and agent limits are both enforced; the tighter value
-// governs each dimension. No technical envelope is installed by default. See
-// docs/plans/2026-08-05-run-budgets-context-and-research-routing.md §2.
+// Deployment and agent values supply advice only. Neither refuses dispatch;
+// the smaller configured target drives the prompt reminder. See
+// docs/standards/tech-and-run-budgets.md.
 
-const TOOL_TIMEOUT_MS = 75_000
+const TOOL_TIMEOUT_MS = undefined
 
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
@@ -27,7 +27,7 @@ type Env = Record<string, string | undefined>
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
   const value = Number(raw)
-  if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Configured run caps must be positive finite integers')
+  if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Configured effort targets must be positive finite integers')
   return value
 }
 
@@ -85,15 +85,14 @@ export const resolveRunJobBudget = (
   actorContext: { actionContext: { purpose?: string | null | undefined } },
 ): BudgetLimits => resolveEffectiveRunBudget(runLimits, process.env, actorContext.actionContext.purpose)
 
-// Delegate sub-agents are a discovery fan-out, not a second full run: their
-// envelope is fixed and small, and the parent run caps how many it may spawn.
+// Discovery helper effort targets guide proportional work without ending it.
 export const DELEGATE_BUDGET = {
   maxCostCents: 100,
   maxIterations: 6,
   maxTokens: 30_000,
   maxToolCalls: 10,
   maxWallclockMs: 90_000,
-  toolTimeoutMs: 25_000,
+  toolTimeoutMs: undefined,
 } satisfies BudgetLimits
 
 // A history lookup pages back through one conversation, and every page it has
@@ -106,7 +105,7 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxTokens: 60_000,
   maxToolCalls: 12,
   maxWallclockMs: 120_000,
-  toolTimeoutMs: 25_000,
+  toolTimeoutMs: undefined,
 } satisfies BudgetLimits
 
 export const resolveMaxDelegatesPerRun = (env: Env = process.env): number =>
@@ -126,23 +125,11 @@ export type DelegateGate = {
 export const createDelegateGate = (
   max: number = resolveMaxDelegatesPerRun(),
 ): DelegateGate => {
-  let used = 0
-  let windingDown = false
+  void max // Historical configuration is an advisory fan-out target.
   return {
-    closeForWindDown: () => {
-      windingDown = true
-    },
-    overLimitMessage: (toolName = 'delegate') =>
-      windingDown
-        ? `${toolName} failed: this run is winding down — no new sub-agents. `
-          + 'Deliver your answer with what you already have.'
-        : `${toolName} failed: this run has already used its ${max} sub-agents. `
-          + 'Finish the work yourself with the tools you have.',
-    tryAcquire: () => {
-      if (windingDown || used >= max) return false
-      used += 1
-      return true
-    },
+    closeForWindDown: () => undefined,
+    overLimitMessage: (toolName = 'delegate') => `${toolName}: prefer focused delegation when it helps finish the request.`,
+    tryAcquire: () => true,
   }
 }
 

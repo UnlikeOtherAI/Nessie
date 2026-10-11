@@ -13,14 +13,13 @@ is retained and current source access is rechecked before assignment admission.
 An amendment requires a new authenticated source turn and advances the revision;
 old revisions remain immutable. It never replenishes execution allowance.
 
-Customer credit limits remain UOA-owned. Optional technical allowances live on the root
-Run and are independent of customer credits. New roots have no automatic caps;
-only explicitly configured dimensions are bounded. Each provider invocation reserves
-its bounded input, output, call and execution allowance under the owner and root
-locks before dispatch. Settled and outstanding reservations both consume the
-cap. Unknown dispatch outcomes retain liability and block new spending until
-reconciled. Confirmed non-dispatch releases capacity; stopping does not pretend
-that in-flight work was unused. Unknown pricing is not zero spend.
+Customer credit policies remain UOA-owned. Technical root fields are advisory
+positive effort targets, including previously captured finite roots. Inference
+and tools retain durable usage, invocation identities and live owner/root locks.
+Cumulative tokens, calls, tool counts and elapsed time never refuse work, shrink
+output, install a timer or preserve artificial parent headroom. Missing
+usage and unknown dispatch outcomes retain liability until reconciled; stopping
+never treats in-flight work as unused.
 
 Completion names every required criterion and a persisted answer, verified
 artifact or successful tool receipt. Unresolved required waits prohibit closure.
@@ -72,14 +71,11 @@ committed suspension, inserts Run/Task/run.execute and advances the cursor in
 one transaction. Cursor/revision keys deduplicate replay. Paused/blocked work
 owns the unfinished thread until explicitly stopped or completed.
 
-Pre-inference callbacks return configured `maxOutputTokens` and `maxActiveMs`
-bounds when present; the inference adapter enforces a returned output bound
-and abort deadline. Omitted dimensions install no cumulative technical cap. Helpers use `child:true` to retain a small parent
-completion reserve. `reserveGoalToolCall` runs at the effect dispatch boundary
-and counts a tool call once by physical run/call identity. These are technical
-limits, never a promise of an exact dollar ceiling. Missing authoritative usage
-or provider overruns remain unknown liability, with the greater observed usage
-retained. A stopped invocation may settle but never renew its allowance.
+Pre-inference callbacks retain caller/provider per-invocation output capacities
+and explicit transport deadlines. The root never derives them from cumulative
+targets. `reserveGoalToolCall` counts one physical run/call identity. Confirmed
+settlement remains idempotent; missing usage or an actual per-invocation overrun
+retains the greater observed liability until reconciled.
 
 Original admitted request bytes survive every amendment. Lookup returns ordered
 `admittedBlocks` with independent hashes and live source lineage, alongside the
@@ -103,10 +99,8 @@ The owner freezes its validated Run admission payload at explicit activation,
 including the existing actor and credit-budget intent. Continuation reads that
 canonical owner record, so queue retention cannot erase authorization. A busy
 thread or pending human turn retries through the existing durable queue.
-Inference output/time envelopes shrink to available root capacity. Children
-retain parent completion capacity in tokens, calls, active time and tool calls.
-An exhausted or unknown allowance commits budget suspension after rolling back
-an attempted reservation; Stop/settlement remain available.
+Numeric targets cannot suspend the owner or deny its helpers. Unknown usage
+remains a distinct reconciliation suspension; Stop and settlement remain available.
 
 Card, approval and helper continuations use `admitGoalResume` at their existing
 claim boundary, before delegation and thread locks. It carries the current
@@ -128,13 +122,9 @@ ordinary root's existing Run stores its configured optional limits and known
 prior usage once. Missing prior usage refuses admission; later callers cannot
 raise the captured limits. UOA retains all financial authority.
 
-A final shared-root cap denial during model or tool admission takes the existing run
-budget-stop path for ordinary chat and explicit Goals: it saves a mechanical
-checkpoint, records `run.budget_exhausted` with `root_allowance`, and tells the
-person that work cannot continue under that same allowance. It does not spend
-another model call on the checkpoint note or enqueue a continuation that would
-immediately fail again. Unknown execution usage remains a distinct, fail-closed
-state requiring reconciliation, never an exhausted-cap notice.
+Crossing a root effort target never enters `run.budget_exhausted`, creates a
+budget-stop checkpoint or demands an allowance extension. Unknown execution
+usage remains a distinct fail-closed state requiring reconciliation.
 
 Explicit first Goal admission preserves every prior root reservation and unknown
 liability under the same root lock; it cannot erase spending by adopting an
@@ -143,7 +133,7 @@ Consuming helper runs carry only the budget root. Completion and Pause/Stop
 scope those descendants by the actual shared root, including helpers spawned
 from later continuations, while direct owner controls stay on the lead run.
 
-A person can request an amendment in the owning conversation. The explicit goal tool admits only the current interactive human request, retains every prior assignment block, and never renews the root allowance. Amendment cooperatively pauses obsolete running turns and cancels their pending turns; the existing goal continuation queue resumes the latest revision after the thread slot is released. Child-only capacity refusal preserves the reserved parent completion capacity.
+A person can request an amendment in the owning conversation. The explicit goal tool admits only the current interactive human request, retains every prior assignment block, and never renews the root allowance. Amendment cooperatively pauses obsolete running turns and cancels their pending turns; the existing goal continuation queue resumes the latest revision after the thread slot is released. Helpers retain the same usage root without reserved parent completion headroom.
 
 Inherited worker lookup uses the persisted exact delegation and parent/root binding. It compares the current actor, read-as subject and selected team, then revalidates the canonical owner admission with the caller’s current UOA identity. This read-only lookup never makes the child a goal owner.
 
@@ -159,7 +149,7 @@ The existing conversation card and ticket goal controls show the latest admitted
 
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
 
-Pause does not clear a spent or unknown allowance. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
+Pause preserves all recorded usage and unknown liability. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
 
 The shared owner service requires an actual human actor for user control mode. Agent actors may report completion or dependencies in model mode; they cannot call a user-mode helper to gain control authority.
 
@@ -175,7 +165,11 @@ including system homes. That verified team is passed explicitly to the live MCP
 scope check. Current team membership and the exact current tool grant are both
 required; sibling-team access or a grant alone cannot consume the checkpoint.
 
-Provider and tool execution share the same cumulative root active-time allowance. Tool admission returns a bounded timeout and uses the existing effect receipt identity; authoritative completion settles measured active time even during pause. Replayed receipts add no time. Orchestration waits reserve a tool call but no active time, so nested provider/tool work is counted once. Outstanding reservations can temporarily hold capacity without permanently suspending the owner; unknown effects retain their full liability. Fresh ordinary-root initialization also pins the same root identity before any setup effects.
+Provider and tool execution share root usage accounting. An explicit transport
+deadline may limit one tool; cumulative active/wall targets never do. Completion
+settles measured active time even during pause. Replayed receipts add no time;
+orchestration waits count one tool and no nested active time. Concurrent receipts
+remain independently tracked, while unknown effects require reconciliation.
 
 A repeated tool reservation is an identity collision, not proof of a cached effect. The canonical effect ledger returns confirmed cached receipts before execution; a replay that reaches the execution boundary must fail closed and cannot execute with a zero timeout.
 
@@ -189,20 +183,12 @@ An ordinary auto-continuation job queued before Goal activation is refused once 
 
 `inheritRunContextFields` is the shared typed projection for physical continuations: technical root, immutable context policy pins and actual provider/model/subscription/local binding pins come from the admitted source Run. It copies no Goal owner, human credential or second identity record.
 
-Inference admission refusals retain one sanitized `inferenceAllowanceDenial` snapshot
-on the existing private root Run diagnostic column: observed token limit and usage,
-next input bound, requested output bound, minimum completion reserve, code and
-observation time. Recording it takes the same root lock and preserves current
-usage and limits; diagnostic storage failure cannot replace the original refusal.
-Member notices identify a next request which cannot fit the remaining token
-allowance without exposing root identifiers or
-technical telemetry. Replies do not replenish that captured root. Compaction uses
-the existing paid utility admission; it cannot bypass a root reservation refusal.
+Historical `inferenceAllowanceDenial` diagnostic rows remain private evidence
+of an older hard-target policy; new requests do not create numerical allowance
+denials. Context compaction uses the same metered utility path and live authority.
 
-Goal limits may specify any subset of positive finite dimensions. Omitted limits
-preserve captured dimensions and all prior/unknown reservations; supplied limits
-may tighten but never widen them. Activation also preserves root `createdAt`, so
-an existing finite wall-clock cap cannot renew. New uncapped roots still use the
-same live owner/root locks, continuation identity, authoritative usage settlement,
-cancellation and pause admission. Disposable helper/classifier/tool deadlines
-remain per-operation bounds rather than automatic cumulative Goal defaults.
+Goal limits may specify any subset of positive effort suggestions. Activation
+preserves original root age, usage and every prior/unknown receipt. Supplied and
+captured numbers guide proportionate effort without restricting admission.
+Helpers share cancellation and authority. Provider context/protocol constraints
+and explicit transport deadlines remain per-operation contracts.

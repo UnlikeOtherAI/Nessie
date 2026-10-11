@@ -142,7 +142,7 @@ test('approval suspension never asks the completion reviewer to bypass it', asyn
   assert.equal(result.pendingApproval?.approvalId, 'approval')
 })
 
-test('review spend stops continuation at the original run budget', async () => {
+test('review spend beyond the target does not prevent completion follow-ups', async () => {
   const result = await runAgenticLoop({
     ...base(), runInference: async () => response('I will check.'),
     reviewCompletion: async () => ({
@@ -153,9 +153,9 @@ test('review spend stops continuation at the original run budget', async () => {
       }],
     }),
   })
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(result.iterations, 1)
-  assert.equal(result.totalTokensUsed, 100_000)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.iterations, 3)
+  assert.equal(result.totalTokensUsed, 300_000)
 })
 
 test('the completion decision must be an actual boolean and a reason', async () => {
@@ -245,7 +245,7 @@ test('a repaired review can correct a false posting-tool refusal and finish the 
   assert.equal(result.finalText, 'Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
 })
 
-for (const stop of ['cancel', 'budget'] as const) {
+for (const stop of ['cancel'] as const) {
   test(`${stop} takes precedence before a malformed review can be retried`, async () => {
     let reviews = 0
     let cancelled = false
@@ -258,12 +258,11 @@ for (const stop of ['cancel', 'budget'] as const) {
         cancelled = stop === 'cancel'
         return { ...response('invalid'), invocations: [{ invocationId: 'review', requestId: 'test',
           provider: 'openai', model: 'test', operationType: 'chat', latencyMs: 0,
-          usage: { totalTokens: stop === 'budget' ? 100_000 : 1 } }] }
+          usage: { totalTokens: 1 } }] }
       }, messages, answer, sink, null, options),
     })
     assert.equal(reviews, 1)
-    if (stop === 'cancel') assert.equal(result.cancelled, true)
-    else assert.equal(result.exhaustedBudget, 'tokens')
+    assert.equal(result.cancelled, true)
   })
 }
 

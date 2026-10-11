@@ -31,7 +31,6 @@ final class VoiceCallSession: AgentCallSession {
     var catalogSequence = 0
     private let collector = VoiceTranscriptCollector()
     private var usage: VoiceUsageRelay?
-    private var durationCapTask: Task<Void, Never>?
     private var toolCallCount = 0
     var isTearingDown = false
     /// The platform activated audio before there was anything to activate.
@@ -107,7 +106,6 @@ final class VoiceCallSession: AgentCallSession {
             missedAudioActivation = false
             try live.activateAudio()
         }
-        scheduleDurationCap(session.limits.maxDurationMs)
         onChange?()
     }
 
@@ -151,8 +149,6 @@ final class VoiceCallSession: AgentCallSession {
         // already reported, and a `clearCallState(error: nil)` that wipes the
         // real failure reason before it reaches anyone.
         onSessionEnded = nil
-        durationCapTask?.cancel()
-        durationCapTask = nil
         await handoff?.stop()
         handoff = nil
 
@@ -254,54 +250,9 @@ final class VoiceCallSession: AgentCallSession {
         }
     }
 
-    /// Ends the call at the server's own ceiling rather than letting the next
-    /// request fail with it.
-    ///
-    /// On a default deployment this is 30 minutes — the same lifetime as
-    /// Google's credential, so a default-configured locked-phone call reaches
-    /// its cap before it would ever need to rotate.
-    private func scheduleDurationCap(_ maxDurationMs: Int) {
-        durationCapTask?.cancel()
-        let seconds = Double(maxDurationMs) / 1_000
-        durationCapTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                self?.onSessionEnded?(
-                    .limitReached("The call reached this team's length limit.")
-                )
-            }
-        }
-    }
-
-    private func submitRecord(session: VoiceSessionCredential, durationMs: Int) async {
-        let lines = collector.lines
-        do {
-            if lines.isEmpty {
-                try await api.endSession(session.voiceSessionId)
-            } else {
-                try await api.submitTranscript(
-                    voiceSessionId: session.voiceSessionId,
-                    lines: lines,
-                    durationMs: durationMs
-                )
-            }
-        } catch {
-            // The call is over either way. A record that could not be written
-            // is worth a diagnostic, never holding the hang-up.
-            VoiceLog.failure("call record not written: \(error.localizedDescription)")
-        }
-    }
-
-    /// Claims one of the call's tool-call budget, or refuses.
-    ///
-    /// The relay enforces the same ceiling; refusing here means the model hears
-    /// a sentence it can say aloud rather than an opaque failure on every turn
-    /// after the budget is gone.
-    func claimToolCall(limit: Int) -> Bool {
-        guard toolCallCount < limit else { return false }
+    /// Records tool activity without enforcing the session's advisory target.
+    func claimToolCall() {
         toolCallCount += 1
-        return true
     }
 
     /// Reads out a line the app produced rather than the person — an assistant
