@@ -6,7 +6,7 @@ import type { SmsProviderContext } from './sms-provider-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
 import { configuredSmsDestinationReadiness } from './sms-destination-readiness.js'
-import { documentedSmsSenderReadiness } from './sms-sender-readiness.js'
+import { configuredSmsSenderReadiness } from './sms-sender-readiness.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
 const Config = z.object({
@@ -57,7 +57,9 @@ export const resolveCommsSmsRuntime = (input: {
     ...(us1?.success ? { us1: us1.data } : {}) }, fetchImpl: safeFetch }
   return { prisma: input.prisma, provider,
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
-    verifySenderReadiness: input.verifySenderReadiness ?? documentedSmsSenderReadiness(input.prisma, provider),
+    verifySenderReadiness: input.verifySenderReadiness ?? configuredSmsSenderReadiness({
+      prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE,
+    }),
     authorizeOutbound: input.authorizeOutbound,
     verifyDestinationReadiness: input.verifyDestinationReadiness ?? configuredSmsDestinationReadiness({
       prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE, warn: input.warn,

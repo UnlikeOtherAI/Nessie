@@ -570,3 +570,19 @@ The source of this limitation is [Twilio SMS Geo Permissions](https://www.twilio
 Country rules are independent; for example [UK SMS guidelines](https://www.twilio.com/en-us/guidelines/gb/sms).
 No-bundle eligibility and sender registration remain separate gates; destination
 evidence does not approve regulatory applications or authorize customer charges.
+
+For each inspected sender country, the same evidence route can establish sender
+registration through `senderRegistration: {"state":"not-required"}` only when
+current official guidelines confirm no separate sender registration applies to
+this number type and use. If separate registration applies, inspect the approved
+registration for each number and use
+`senderRegistration: {"state":"verified","numberSids":["PN…"]}` with its exact
+Twilio number SID. Evidence expiry must not outlive that registration. A purchased
+number or approved numbering bundle alone is not proof of messaging registration.
+This supports any provider-supported country without a business launch-country
+list, while retaining regional exclusions and fresh account/number ownership
+checks. Supplying evidence without sender registration leaves sender readiness
+unconfirmed. Without operator evidence, only the older documented domestic
+GB/CZ/DE sender checks remain; destination admission still requires evidence.
+Countries whose numbering rules cannot be established by the regulatory API stay
+unavailable; no empty response is treated as permission to skip a bundle.
