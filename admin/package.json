@@ -155,6 +155,7 @@
     "dev:sms-review": "node e2e/clients-sms/preview.mjs",
     "test:e2e:clients-sms": "node e2e/clients-sms/run.mjs",
     "test:e2e:clients-sms-production": "node e2e/clients-sms/production.mjs",
+    "test:e2e:clients-sms-unconfigured": "node e2e/clients-sms/production-unconfigured.mjs",
     "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs"
   },
   "dependencies": {

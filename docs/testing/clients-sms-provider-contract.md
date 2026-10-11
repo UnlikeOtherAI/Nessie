@@ -63,7 +63,11 @@ Uploads in this UI review retain only synthetic file metadata in mock memory.
 Use `pnpm --filter @nessie/admin dev:sms-review` with this worktree's
 `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT`. `SMS_REVIEW_ORIGIN` may name its LAN
 Admin URL so a phone can scan the mock QR. The real Admin routes are
-`/admin/phone-numbers` (Numbers and Applications), and each team's Phone numbers tab.
+`/admin/phone-numbers` (Numbers and Applications), the Admin menu's Phone numbers
+row, and each team's Phone numbers tab. The mock's `unconfigured` scenario
+(`POST /__sms-review/control` with `{ "reset": true, "scenario": "unconfigured" }`)
+answers status with `configured: false` and refuses every other SMS route, as a
+server without the Twilio settings does.
 The Admin itself needs a secure browser context: open it on `localhost` or HTTPS,
 not plain HTTP on a LAN IP. For a remote Minis preview, forward the Admin port
 with SSH and open `http://localhost:<admin-port>/admin/phone-numbers`. The separate
