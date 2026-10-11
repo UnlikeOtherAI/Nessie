@@ -55,6 +55,10 @@ const check = (condition, message) => {
   }
 }
 
+// The admin runs on this run's own port, which local mode's built-in origins
+// do not name: sign-in and renewal would be refused as ORIGIN_FORBIDDEN.
+process.env.NESSIE_ADMIN_ORIGIN = ADMIN_URL
+
 const api = await startApi({ reuseExisting: false })
 const admin = await startAdmin({ reuseExisting: false })
 const prisma = new PrismaClient()
