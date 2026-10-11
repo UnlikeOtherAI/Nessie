@@ -38,3 +38,22 @@ export const configuredSmsDestinationReadiness = (input: {
     } catch { return false }
   }
 }
+
+/** One regional membership read verifies the entire inspected sender-country route for a directory read. */
+export const configuredSmsDestinationCandidates = (input: {
+  prisma: PrismaClient; provider: SmsProviderContext; evidence: string | undefined
+  now?: () => Date; warn: (message: string) => void
+}): NonNullable<SmsDomainDeps['readDestinationCandidates']> => {
+  let json: unknown
+  try { json = input.evidence ? JSON.parse(input.evidence) : null } catch { json = null }
+  const parsed = SmsOperatorEvidence.safeParse(json)
+  if (!parsed.success) return async () => []
+  const verify = configuredSmsDestinationReadiness(input)
+  return async (request) => {
+    const number = await input.prisma.smsNumber.findUnique({ where: { id: request.numberId },
+      select: { country: true } })
+    const countries = parsed.data.routes.find((route) => route.senderCountry === number?.country)?.destinationCountries
+    if (!countries?.[0] || !await verify({ ...request, country: countries[0] })) return []
+    return countries
+  }
+}

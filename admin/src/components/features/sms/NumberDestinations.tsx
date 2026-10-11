@@ -1,3 +1,4 @@
+import { smsCountryName } from '../../../facades/sms/display'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,7 @@ import { SmsError, SmsStatus } from './SmsPage'
 
 export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
   const isOperator = useIsSuperAdmin()
-  const { t } = useTranslation('sms')
+  const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   return <>
     <Section title={t('destinations')} description={t('destinationExplanation')}>
@@ -17,12 +18,12 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
       <DataTable layout="fixed" expandable={false} label={t('destinations')}
         rows={number.destinations} rowKey={(row) => row.country}
         columns={[
-          { key: 'country', header: t('destination'), render: (row) => <div className="grid gap-2 break-words">{row.name}
+          { key: 'country', header: t('destination'), render: (row) => <div className="grid gap-2 break-words">{smsCountryName(row.country, i18n.resolvedLanguage)}
             <div><SmsStatus status={row.providerState} /></div>
             <p className="text-xs text-[color:var(--tx2)]">{t(`twoWay.${row.twoWay}`)}</p></div> },
           { key: 'allow', header: t('nessiePermission'), width: '8rem', render: (row) => <label
             className="flex min-h-11 items-center gap-2">
-            <input type="checkbox" aria-label={t('allowDestination', { country: row.name })}
+            <input type="checkbox" aria-label={t('allowDestination', { country: smsCountryName(row.country, i18n.resolvedLanguage) })}
               checked={row.enabled} disabled={(!row.enabled && row.providerState !== 'ready')
                 || !number.canManage || action.isPending}
               onChange={(event) => action.mutate({ path: 'numbers/' + number.id + '/destinations',
