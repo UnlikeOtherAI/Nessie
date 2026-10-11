@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./custom-theme": {
+      "types": "./src/custom-theme.ts",
+      "default": "./dist/custom-theme.js"
     }
   },
   "scripts": {
