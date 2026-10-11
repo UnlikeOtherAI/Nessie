@@ -44,7 +44,12 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
       to={target}
     >
       <span className="relative mt-0.5 h-9 w-9 shrink-0">
-        <CustomerIdentityTile name={name} seed={conversation.customerSeed} size={36} />
+        <CustomerIdentityTile
+          name={name}
+          pictureUrl={conversation.pictureUrl}
+          seed={conversation.customerSeed}
+          size={36}
+        />
         <span className="comms-provider-badge" title={t(`providers.${conversation.provider}`)}>
           <CommsProviderMark provider={conversation.provider} size={9} />
         </span>
