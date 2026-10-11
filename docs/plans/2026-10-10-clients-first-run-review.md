@@ -270,9 +270,11 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
 
 ## 8. What was left and why
 
-- **The trial button changes nothing.** There is no entitlement, billing or
-  gating; the overlay's wording is the product direction and the button only
-  closes it. The user asked for the interface first.
+- **The trial button changes nothing server-side.** There is no entitlement,
+  billing or gating; the overlay's wording is the product direction. Since the
+  second pass (§9) the overlay is the only door — Go back leaves the section
+  and only Start opens it, remembered in the browser — but nothing on the
+  server knows. The user asked for the interface first.
 - **Two lists of people remain.** *All* is everyone who wrote to a channel;
   *Records* is the CRM's own list. One list is the right product answer and
   needs an API change: the contact list would also return records with no
@@ -282,7 +284,68 @@ browser pane on Minis reached Maxis's dev servers over the same tunnel.
   who answers; a false tick is worse than none.
 - **Dismissed merge suggestions** are reachable from the Dashboard card,
   from a contact's notices and by address, not from the menu at zero.
-- **WhatsApp and SMS** are promised by the introduction and the channel step
-  because the provider marks and the SMS surfaces exist; the Add channel
-  dialog still offers only Facebook & Instagram and a shared mailbox. The
-  step says what a channel can be; the dialog says what can be added today.
+- **WhatsApp** is in the Add channel catalogue as a card that says "Not
+  available yet": there is no WhatsApp Business (Cloud API) integration —
+  embedded sign-up, webhooks, sends, templates and the 24-hour window are a
+  backend project of their own. SMS's card opens Admin › Phone numbers, where
+  a number is bought and allocated to a team.
+
+## 9. Second pass (2026-10-11)
+
+The user's second look, after clicking through the review branch: "the thing
+doesn't look too good" — Locations and Businesses were bare lists; the pop-up
+forms wanted "more fields and details" and showed "something called domains"
+that "doesn't make any sense"; Add channel lacked WhatsApp; pages were empty
+without a channel; the Inbox's "State / Sort" control did not fit its column;
+Mailboxes wanted provider marks and a way to add one; the mail page's layout
+had no separation and offered New email while it could not load; not taking
+the trial "lets me into the app anyway"; and every input form in the section
+was to get "an extra special amount of time". Respond.io stayed the model.
+
+### 9.1 Every form, and what changed
+
+| Form | What a first-time person met | Now |
+| --- | --- | --- |
+| Add contact / Add business / Add location / record editing (`CrmRecordForm`) | A field search box and a "Show all fields" toggle; fields chosen by HubSpot key names, so a Nessie business showed *Name* and *Domains*; a multi-value field was an "Add value" button with nothing to type into and a Remove beside each row; a name asked for first, last **and** full; an address asked for eight inputs including latitude and longitude with a two-letter country code; CRM-managed fields rendered as read-only boxes in a create form; one generic error sentence. | `record-form-layout.ts` orders what a person fills in first — the name, the ways to reach them, the company or stage — by the slugs DeepCRM's template, Nessie's profile model and HubSpot use, with the rest behind **More fields (n)**, open when one holds a value. A multi-value field always has an input, with **Add another** and an × only past the first. A name is first and last; an address is street, additional line, city, postal code, region and a country chosen by name (`lib/countries.ts`). CRM-managed fields never appear on creation. The template's own labels that said less than they could read plainer (*Domains* → *Website domains*, with the line that people writing from those domains belong to the business; *Emails* → *Email*; *Size* → *Company size*; *Kind* → *Type*; *Registry identifier* → *Company number*) — only while the CRM still carries the template's label, so a label somebody renamed is kept. A refusal lands under its field ("Required." / "Check this value."), required fields are checked before anything travels to the CRM, and the dialog is wider with Cancel beside the submit and a line saying what a contact, business or location is. |
+| Add field (`CrmFieldDefinitionDialog`) | Label, a *Field key* with a regex rule, Description, seventeen types in internal order, "Multiple values: Yes/No" as a select, and each choice as a key *and* a label. | Name and type first (everyday types first: Text, Long text, Number, Yes / no, Date…); "Can hold more than one value" as a checkbox; choices by name only, their keys made from the names (`fieldKeyFromLabel`); *Help text* instead of Description; the key under **Technical details**, made from the name and editable only before the field exists. |
+| New record type | Four required inputs including a key. | Unchanged beyond wording; it is reached only from the Fields page's settings. |
+| Customer records (provider) | Already reworked in §3. | HubSpot's token is named *HubSpot private app token* with where to find it and which scopes it needs. |
+| Import | A team select even with one team. | The select appears only with a choice; the consent line still names the team. |
+| Saved replies: New reply | A title alone, then a jump to the Docs editor, where the draft also had to be published. | Title and the reply itself in one dialog; saved and published in one go ("… is ready to use"); the space select appears only with more than one space. The same for *Save as reply* in the composer. |
+| Channel: who can answer | "People with access" as a list of "Name · Role" lines, a bare select to add a person, and an "Inbox monitor" select with no explanation. | *Who can answer* with one line saying what responders and managers do; each person with a role select; *Add a person* and *Role* as labelled fields; *Reads incoming mail as* (email channels only) with the line that Nessie reads the shared mailbox with that person's access. |
+| Channel: start sending | Two raw inputs. | Labelled fields with help: when the previous sender stopped and why that matters; what the handover reference is for. |
+| Add channel | Two rows (Facebook & Instagram, Shared mailbox). | A catalogue of cards — WhatsApp (not available yet), Facebook & Instagram, Email, SMS — each with its mark in colour, what it brings in and its one action. |
+| Merge review, link record, Meta connect, import mapping, opening hours | Read; no first-time trap found. | Unchanged. |
+
+### 9.2 Lists and pages
+
+- **Businesses and Locations** are tables (`CrmDirectoryPage` on
+  `DataTable`): name with the generated avatar, then website, industry, stage
+  and last activity for a business; type, address, phone and owner for a
+  location — read from the records' own values by the template's keys, with
+  option labels from each row's schema (`useCrmRecordSchemas`). Search and
+  **Add business** / **Add location** stand above the table from the first
+  visit, the empty state sits in its body, and the *Profile model* header
+  action is gone (it is reached from Fields › Settings).
+- **Contacts** keeps its toolbar over an empty list, as a table a person
+  recognises; the first pass had hidden it.
+- **Inbox header** takes Respond.io's two rows.
+- **Clients is gated**: the introduction's only ways out are starting the
+  trial or going back (§7 of the dashboard plan).
+
+### 9.3 The build that followed
+
+The user then asked for the rest of what an inbox is, "the whole shebang",
+orchestrated with Opus agents on branches off this one
+(`claude/clients-second-pass`): attachments stored and shown on every channel
+and sent back (`claude/clients-attachments`); delivery and read receipts with
+WhatsApp-style ticks (`claude/clients-receipts`); presence for our people and
+an honest "last active" for customers (`claude/clients-presence`); Inbox rows
+with unread counts, lifecycle pills and stage filters
+(`claude/clients-inbox-rows`); the customer's network profile picture, else a
+generated dark-line face on a fixed vivid colour (`claude/clients-avatars`);
+the Mail pages with provider marks and a way to add a mailbox
+(`claude/clients-mail-pass`); and the Twilio phone-number administration
+restored after the admin restructure (`claude/sms-admin-restore`). Each
+records its own verification in the documents it touches; this section is
+updated as they land.
