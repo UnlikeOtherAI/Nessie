@@ -1,9 +1,5 @@
 import {
   AgentAvailabilityProjectionSchema,
-  LocalInferenceAttemptFrameSchema,
-  LocalInferenceAttemptControlSchema,
-  LocalInferenceAttemptPollSchema,
-  LocalInferenceAttemptResultReceiptSchema,
   LocalInferenceSignedEnvelopeSchema,
   LocalInferenceDaemonChallengeSchema,
   LocalInferenceDaemonConnectionSchema,
