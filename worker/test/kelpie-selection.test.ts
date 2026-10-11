@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
+import { selectedKelpieDevice, exactKelpieSelection } from '../src/run/kelpie-selection.js'
+
+const device = '0cc01d2f-cd03-45e7-96d4-e6aba57b5f79'
+test('a composer selection stays exact even when the model proposes a different ready browser', () => {
+  assert.equal(exactKelpieSelection(device, undefined), device)
+  assert.equal(exactKelpieSelection(device, device), device)
+  assert.throws(() => exactKelpieSelection(device, 'another-device'), /different Kelpie/)
+  assert.equal(exactKelpieSelection(undefined, device), device)
+})
+
+test('selection is loaded only from the triggering requester’s live person-authored message', async () => {
+  let metadata: unknown = { authorship: PERSON_MESSAGE_AUTHORSHIP, kelpieDeviceId: device }
+  const context = { run: { messageId: 'trigger', threadId: 'thread' }, prisma: {
+    message: { findFirst: async (query: unknown) => {
+      assert.deepEqual(query, { where: { id: 'trigger', threadId: 'thread', userId: 'person',
+        role: 'user', deletedAt: null }, select: { metadata: true } })
+      return { metadata }
+    } },
+  } }
+  assert.equal(await selectedKelpieDevice(context as never, 'person'), device)
+  metadata = { kelpieDeviceId: device }
+  assert.equal(await selectedKelpieDevice(context as never, 'person'), undefined)
+  metadata = { authorship: PERSON_MESSAGE_AUTHORSHIP, kelpieDeviceId: 'malformed' }
+  await assert.rejects(selectedKelpieDevice(context as never, 'person'), /invalid/)
+})

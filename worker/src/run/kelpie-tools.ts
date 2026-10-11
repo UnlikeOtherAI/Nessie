@@ -8,14 +8,15 @@ import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob,
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
+import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
 
 const Selection = { deviceId: z.string().uuid().optional(), tabId: z.string().min(1).max(200).optional(),
   tabVersion: z.string().min(1).max(200).optional(), wait: z.boolean().default(true) }
 const BrowserArgs = z.object({ ...Selection, operation: KelpieOperationSchema.exclude(['extract']),
   input: z.record(z.unknown()).default({}) }).strict()
 const CollectArgs = z.object({ ...Selection, deviceId: z.string().uuid(), tabId: z.string().min(1).max(200),
-  tabVersion: z.string().min(1).max(200), question: z.string().trim().min(1).max(8000),
-  maxOutputCharacters: z.number().int().min(256).max(12000).default(4000) }).strict()
+  tabVersion: z.string().min(1).max(200), question: z.string().trim().min(1).max(2000),
+  maxOutputCharacters: z.number().int().min(64).max(6000).default(4000) }).strict()
 const JobArgs = z.object({ jobId: z.string().uuid(), action: z.enum(['read', 'wait', 'cancel']) }).strict()
 
 const requesterId = (context: BuiltinToolRuntimeContext): string => {
@@ -66,7 +67,9 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
   return wrapTool(summarizeToolInput(args), async () => {
     const requesterUserId = requesterId(context)
     const teamId = teamIdFor(context)
+    if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
     const owner = await resolveKelpieOwner(context.prisma, context.actorContext)
+    const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId)
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.agentId }, select: { toolPolicy: true },
     })
@@ -76,7 +79,8 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     if (toolName === KELPIE_BROWSERS_TOOL_ID) {
       z.object({}).strict().parse(args)
       context.consumedSources?.add({ scopeType: 'user', scopeId: requesterUserId })
-      return { outputPreview: JSON.stringify({ devices: await listKelpieDevices(context.prisma, owner) }) }
+      return { outputPreview: JSON.stringify({ selectedDeviceId,
+        devices: await listKelpieDevices(context.prisma, owner) }) }
     }
     const ring = context.atRestEncryptionKeyRing
     if (!ring) throw new Error('Kelpie result encryption is not configured.')
@@ -96,7 +100,7 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
       return presentJob(context, await readKelpieJob(context.prisma, ring, scope), input.action === 'wait')
     }
     const input = toolName === KELPIE_BROWSER_TOOL_ID ? BrowserArgs.parse(args) : CollectArgs.parse(args)
-    const device = await selectDevice(context, owner, input.deviceId)
+    const device = await selectDevice(context, owner, exactKelpieSelection(selectedDeviceId, input.deviceId))
     const extracting = !('operation' in input)
     if (device.status !== 'ready') throw new Error(`The selected Kelpie is ${device.status}; open or resume it first.`)
     if (extracting && (!device.modelReady || !device.capabilities.includes('page.extract'))) {

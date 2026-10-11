@@ -66,6 +66,7 @@ export type CreateThreadMessageInput = {
   requiresConfirmation?: boolean
   /** Server-admitted Set goal action, stamped beside the authenticated authorship marker. */
   explicitGoalIntent?: true
+  kelpieDeviceId?: string
   agentMentions?: AgentMention[]
   /**
    * Set only by a route whose request is a signed-in person's composer send
