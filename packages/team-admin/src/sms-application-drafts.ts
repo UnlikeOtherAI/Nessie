@@ -54,7 +54,9 @@ export const saveSmsApplicationDraft = async (
     if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
     const mapped = smsRegulatoryRequirements(regulation)
     const fields = mapped.requirements.filter((entry) => entry.type !== 'document')
-    if (Object.keys(input.fields).some((key) => !mapped.metadata.end_user.some((entity) => entity.fields.includes(key)))) {
+    const unknownField = Object.keys(input.fields)
+      .some((key) => !mapped.metadata.end_user.some((entity) => entity.fields.includes(key)))
+    if (unknownField) {
       throw new SmsDomainError('APPLICATION_FIELD_UNAVAILABLE', 400)
     }
     input.fields = smsApplicationFields(regulation, input.fields)
