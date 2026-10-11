@@ -32,6 +32,10 @@ it consumes that observation before execution. Failure instructs reconciliation,
 and uncertain mutation is never automatically replayed. The generic catalog is
 the pinned upstream tools, narrowed to browser operations and augmented with
 these identity fences. It is independent of Kelpie's native operation inputs.
+The public executor contract retains its exports while separating identity,
+operation arguments, signed descriptors, daemon transport and management DTOs.
+Local CLI parsing, policy proposals, state validation and DeepTest grant storage
+likewise retain their existing entry points in separate responsibility modules.
 
 The packaged server is official `@playwright/mcp` **0.0.83**, with its exact
 Playwright **1.64.0-alpha-1790635538000** dependency. All three Apache-2.0 packages

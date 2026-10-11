@@ -345,7 +345,7 @@ export const createExecutorMcpSessionManager = (
       active.commandsWaiting += 1
       active.probeInFlight?.abort()
     }
-    const run = active.queue.then(() => {
+    const run = active.queue.then<T | ExecutorMcpFailure>(() => {
       if (command) active.commandsWaiting -= 1
       if (active.dead) return unavailable(`The MCP server "${server}" session has stopped.`)
       return work(active)
