@@ -294,6 +294,14 @@ Supported file forms:
 - `toolset.yaml` / `toolset.yml`
 - `toolset.md` with YAML frontmatter
 
+A filesystem builtin (`file_read`, `file_write`, `file_glob`) whose registry
+entry names no `allowedRoots`, and every one of them outside local mode, is
+withheld from a run's catalog before the model sees it
+(`unusableFilesystemBuiltinIds`, `worker/src/run/sandboxed-tool-dispatch.ts`):
+a tool that refuses by construction is a model turn spent for nothing, and a
+small local model asked to read "a folder" tried all three before it found the
+paired computer's own file tool.
+
 Manifest schema:
 
 ```ts
