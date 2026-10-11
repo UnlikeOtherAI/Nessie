@@ -398,5 +398,7 @@ export const LocalInferenceServerSocketMessageSchema = z.discriminatedUnion('typ
 ])
 export type LocalInferenceServerSocketMessage = z.infer<typeof LocalInferenceServerSocketMessageSchema>
 
-/** A socket close code the host treats as a refusal, never as a lost connection. */
+/** Socket close codes a host treats as a refusal, never as a lost connection. */
 export const LOCAL_INFERENCE_SOCKET_REFUSED = 4401
+/** Another live connection holds this host and epoch; the host claims afresh. */
+export const LOCAL_INFERENCE_SOCKET_REPLACED = 4409

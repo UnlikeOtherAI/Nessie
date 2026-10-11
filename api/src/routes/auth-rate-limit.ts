@@ -185,17 +185,11 @@ const EXECUTOR_DAEMON_SESSION_ROUTES = new Set([
   '/api/executor-daemon/browser-cookie-imports/pending',
   '/api/executor-daemon/browser-cookie-imports/upload',
   '/api/executor-enrollments/submit',
-  // Local inference uses the same already-paired machine class. It polls less
-  // frequently, but can stream several response frames, so the daemon-session
-  // flood ceiling is the right shared IP protection after a signed claim.
+  // Local inference uses the same already-paired machine class: only the claim
+  // handshake and the executor-host enrollment stay on HTTP; attempts, frames
+  // and heartbeats ride the host's signed socket.
   '/api/local-inference/daemon/claim',
   '/api/local-inference/daemon/executor-host',
-  '/api/local-inference/daemon/heartbeat',
-  '/api/local-inference/daemon/resource',
-  '/api/local-inference/daemon/attempts/termination',
-  '/api/local-inference/daemon/attempts/poll',
-  '/api/local-inference/daemon/attempts/frame',
-  '/api/local-inference/daemon/attempts/result',
 ])
 
 const POST_ROUTE_BUCKETS: ReadonlyMap<string, RateLimitBucketName> = new Map([

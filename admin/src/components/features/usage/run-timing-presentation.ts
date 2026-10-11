@@ -36,10 +36,11 @@ const callLine = (attempt: RunStageAttempt, index: number, format: RunTimingForm
   const details: RunTimingText[] = [
     { key: 'runTiming.startedAt', values: { at: format.duration(Math.max(0, attempt.dispatchedMs)) } },
   ]
-  if (attempt.acceptedMs !== undefined) {
+  const pickedUpMs = attempt.leasedMs ?? attempt.acceptedMs
+  if (pickedUpMs !== undefined) {
     details.push({
       key: 'runTiming.computerTook',
-      values: { wait: format.duration(span(attempt.dispatchedMs, attempt.acceptedMs)) },
+      values: { wait: format.duration(span(attempt.dispatchedMs, pickedUpMs)) },
     })
   }
   if (attempt.firstFrameMs !== undefined) {
@@ -47,6 +48,9 @@ const callLine = (attempt: RunStageAttempt, index: number, format: RunTimingForm
       key: 'runTiming.firstOutput',
       values: { wait: format.duration(span(attempt.acceptedMs ?? attempt.dispatchedMs, attempt.firstFrameMs)) },
     })
+  }
+  if (attempt.generationMs !== undefined) {
+    details.push({ key: 'runTiming.modelTime', values: { time: format.duration(attempt.generationMs) } })
   }
   const promptTokens = Object.values(attempt.promptTokensByAdapter ?? {}).reduce((sum, value) => sum + value, 0)
   if (promptTokens > 0) {

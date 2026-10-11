@@ -10513,7 +10513,11 @@ model LocalInferenceAttempt {
   state              LocalInferenceAttemptState @default(queued)
   leaseExpiresAt     DateTime?                  @map("lease_expires_at")
   deadlineAt         DateTime                   @map("deadline_at")
+  /// When a host claimed the attempt over its socket (stage timing).
+  leasedAt           DateTime?                  @map("leased_at")
   acceptedAt         DateTime?                  @map("accepted_at")
+  /// When the first streamed frame for the attempt was relayed (stage timing).
+  firstFrameAt       DateTime?                  @map("first_frame_at")
   terminalAt         DateTime?                  @map("terminal_at")
   encryptedRequest   Bytes?                     @map("encrypted_request")
   encryptedResult    Bytes?                     @map("encrypted_result")
@@ -10527,21 +10531,6 @@ model LocalInferenceAttempt {
   @@index([runId, state])
   @@index([terminalAt])
   @@map("local_inference_attempts")
-}
-
-model LocalInferenceFrame {
-  id            String   @id @default(uuid()) @db.Uuid
-  attemptId     String   @map("attempt_id") @db.Uuid
-  dispatchFence Int      @map("dispatch_fence")
-  sequence      Int
-  encryptedData Bytes    @map("encrypted_data")
-  digest        String
-  acknowledgedAt DateTime? @map("acknowledged_at")
-  createdAt     DateTime @default(now()) @map("created_at")
-
-  @@unique([attemptId, dispatchFence, sequence])
-  @@index([attemptId, acknowledgedAt, sequence])
-  @@map("local_inference_frames")
 }
 
 enum SettingScope {

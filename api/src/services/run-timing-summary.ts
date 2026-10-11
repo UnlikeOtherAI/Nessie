@@ -22,6 +22,7 @@ const RunStageAttemptSchema = z.object({
   acceptedMs: offsetMs.optional(),
   firstFrameMs: offsetMs.optional(),
   resultMs: offsetMs,
+  generationMs: z.number().finite().nonnegative().optional(),
   promptTokensByAdapter: z.record(z.string(), z.number().finite()).optional(),
 })
 

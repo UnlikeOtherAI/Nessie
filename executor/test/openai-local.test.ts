@@ -233,7 +233,7 @@ test('the signed executor host carries OpenAI inference through ordinary admissi
   }
   const { api, calls } = apiFor(request)
   const loop = new LocalInferenceHostLoop({
-    api, backend: createLocalOpenAiBackend(async () => c, fetchImpl),
+    transport: api, backend: createLocalOpenAiBackend(async () => c, fetchImpl),
     coordinator: await coordinatorFixture(t), journal: receiptJournal().journal,
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: machineKeys().privateKey, organizationId: ORG_ID },
     isPaused: () => false, origin: 'http://127.0.0.1:8080',

@@ -40,6 +40,7 @@ import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
 import { createStreamRedactor } from './stream-redaction.js'
 import { dispatchLocalInference } from './local-inference-dispatch.js'
+import { estimatePromptTokensByAdapter } from './run-timing-stages.js'
 import { redactInferenceFailure } from './inference-failure-redaction.js'
 import type { RunLocalInferenceBinding } from './local-inference-binding.js'
 import {
@@ -461,7 +462,8 @@ export const createRunInference = (
       currentTurnStreamed = false
       if (callOptions?.prepareMessages) mainPrepareMessages = callOptions.prepareMessages
       return call(
-        undefined,
+        // Timing only: the prompt's size per source adapter, for run.stages.
+        { invocationMetadata: () => ({ promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools) }) },
         messages, tools, runModel, true, callOptions?.stream !== false,
         callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
       )

@@ -1,13 +1,18 @@
 import {
+  CAPABILITY_USE_TOOL_ID,
   HISTORY_LOOKUP_TOOL_ID,
   type BuiltinToolDefinition,
   type InvocationRecord,
 } from '@nessie/runtime'
 import { GoalBudgetError } from '@nessie/team-admin'
+import {
+  CAPABILITY_WORKER_BUDGET, capabilityWorkerCatalog, parseCapabilityUse, planCapabilityWorker, runCapabilityWorker,
+  type CapabilityUse, type CapabilityWorkerPlan,
+} from '../capability-worker.js'
 import { runDelegate, type DelegateExecuteContext } from '../delegate.js'
 import { runHistoryLookup } from '../history-lookup.js'
-import { INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
-import { createRunToolCatalog } from '../tool-catalog-adapter.js'
+import { capabilityWorkerKey, INLINE_WORKER_DENIED_TOOL_IDS } from '../inline-worker-policy.js'
+import { createRunToolCatalog, runCatalogMembers } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
@@ -15,15 +20,36 @@ import { DELEGATE_BUDGET, HISTORY_LOOKUP_BUDGET, type DelegateGate } from '../ru
 import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
+import type { IsolatedWorkerContext } from './isolated-worker-context.js'
 import type { RunInference } from './run-inference.js'
+
+const INLINE_WORKER_TOOL_IDS: ReadonlySet<string> = new Set([
+  'delegate', HISTORY_LOOKUP_TOOL_ID, CAPABILITY_USE_TOOL_ID,
+])
+
+/** The tools the worker runs itself, as an orchestrating call over nested, separately admitted work. */
+export const isInlineWorkerTool = (name: string): boolean => INLINE_WORKER_TOOL_IDS.has(name)
 
 export const inlineWorkerTimeoutMs = (name: string): number | undefined => {
   if (name === 'delegate') return DELEGATE_BUDGET.maxWallclockMs + 5_000
+  if (name === CAPABILITY_USE_TOOL_ID) return CAPABILITY_WORKER_BUDGET.maxWallclockMs + 5_000
   if (name === HISTORY_LOOKUP_TOOL_ID) return HISTORY_LOOKUP_BUDGET.maxWallclockMs + 5_000
   return undefined
 }
 
-/** Both disposable worker paths share the same admission, schema and deadline boundary. */
+/** What every worker path returns: its outer result and the inference it spent. */
+type WorkerOutcome = AgenticToolResult & { invocations: InvocationRecord[] }
+
+/** One capability worker for the run: its plan, context, catalog, and the calls queued on it. */
+type CapabilitySession = {
+  plan: CapabilityWorkerPlan
+  workerContext: IsolatedWorkerContext
+  catalog: ReturnType<typeof capabilityWorkerCatalog>
+  localPrograms?: Awaited<ReturnType<typeof createLocalProgramRun>>
+  queue: Promise<unknown>
+}
+
+/** Every disposable worker path shares the same admission, schema and deadline boundary. */
 export const createInlineWorkerExecutor = (input: {
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -47,72 +73,54 @@ export const createInlineWorkerExecutor = (input: {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
   const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
     ...(input.executorToolset?.handledNames ?? [])])
-  return async (
-    name: string, args: Record<string, unknown>, signal?: AbortSignal, toolCallId?: string,
-  ): Promise<AgenticToolResult | null> => {
-    if (name !== 'delegate' && name !== HISTORY_LOOKUP_TOOL_ID) return null
-    signal?.throwIfAborted()
-    if (!toolCallId || !input.createWorkerContext) return {
-      inputSummary: summarizeToolInput(args), output: 'The isolated worker context is unavailable.', success: false,
-    }
-    if (!input.gate.tryAcquire()) return {
-      inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
-    }
-    const catalog = createRunToolCatalog({
-      builtins: definitions, mcpToolset: input.mcpToolset,
-      executorDescriptors: input.executorToolset?.descriptors ?? [],
-      selectedOperationIds: input.selectedOperationIds,
-    })
-    const workerContext = await input.createWorkerContext(toolCallId)
-    const localPrograms = input.executorToolset ? await createLocalProgramRun({
-      catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
-    }) : undefined
+  const catalogInput = {
+    builtins: definitions, mcpToolset: input.mcpToolset,
+    executorDescriptors: input.executorToolset?.descriptors ?? [],
+    selectedOperationIds: input.selectedOperationIds,
+  }
+  const createWorkerContext = input.createWorkerContext
+  const workerTools = (
+    catalog: DelegateExecuteContext['catalog'], localPrograms: DelegateExecuteContext['localPrograms'],
+    workerContext: IsolatedWorkerContext, signal: AbortSignal | undefined,
+  ): DelegateExecuteContext & { workerContext: IsolatedWorkerContext } => ({
+    workerContext,
+    contextWindowTokens: input.contextWindowTokens,
+    outputReserveTokens: input.outputReserveTokens,
+    signal,
+    wrapToolCall: input.wrapToolCall,
+    catalog, localPrograms,
+    executorToolset: input.executorToolset,
+    executeExecutorTool: input.executeExecutorTool,
+    mcpToolset: input.mcpToolset,
+    recordMcpGuidePage: input.recordMcpGuidePage,
+    recordMcpLoadedSources: input.recordMcpLoadedSources,
+    onToolStep: input.onToolStep,
+    runInference: input.inference.runWorker,
+    authorizeSubAgentTool: input.authorize(mcpNames),
+    executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
+      signal, expiresBy) =>
+      input.builtin.execute(tool, values, actor, id, {
+          gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
+        }),
+    builtinNames: new Set(definitions.map((definition) => definition.id)),
+  })
+  const outer = (result: WorkerOutcome): AgenticToolResult => ({
+    inputSummary: result.inputSummary, output: result.output, success: result.success,
+    ...(result.correctable ? { correctable: result.correctable } : {}),
+    ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}),
+  })
+  // A child admission can fail after earlier turns were already metered. Keep
+  // those observed invocations in the parent run's spend; the root
+  // reservations remain authoritative independently.
+  const settle = async (
+    args: Record<string, unknown>, sink: () => InvocationRecord[], work: () => Promise<WorkerOutcome>,
+  ): Promise<AgenticToolResult> => {
     try {
-      const result = name === HISTORY_LOOKUP_TOOL_ID
-        ? await runHistoryLookup(args, {
-          workerContext,
-          contextWindowTokens: input.contextWindowTokens,
-          outputReserveTokens: input.outputReserveTokens,
-          signal,
-          wrapToolCall: input.wrapToolCall,
-          authorizeSubAgentTool: input.authorize(new Set()),
-          channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
-            ? args['channelId'].trim() : input.channelId,
-          definitions: input.definitions,
-          executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
-            input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
-          runInference: input.inference.runWorker,
-        })
-        : await runDelegate(args, {
-          workerContext,
-          contextWindowTokens: input.contextWindowTokens,
-          outputReserveTokens: input.outputReserveTokens,
-          signal,
-          wrapToolCall: input.wrapToolCall,
-          catalog, localPrograms,
-          executorToolset: input.executorToolset,
-          executeExecutorTool: input.executeExecutorTool,
-          mcpToolset: input.mcpToolset,
-          recordMcpGuidePage: input.recordMcpGuidePage,
-          recordMcpLoadedSources: input.recordMcpLoadedSources,
-          onToolStep: input.onToolStep,
-          runInference: input.inference.runWorker,
-          authorizeSubAgentTool: input.authorize(mcpNames),
-          executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
-            signal, expiresBy) =>
-            input.builtin.execute(tool, values, actor, id, {
-                gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
-              }),
-          builtinNames: new Set(definitions.map((definition) => definition.id)),
-        })
+      const result = await work()
       input.invocationSink.push(...result.invocations)
-      return { inputSummary: result.inputSummary, output: result.output, success: result.success,
-        ...(result.workerEvidence ? { workerEvidence: result.workerEvidence } : {}) }
+      return outer(result)
     } catch (error) {
-      // A later child admission can fail after earlier turns were already
-      // metered. Keep those observed invocations in the parent run's spend;
-      // the root reservations remain authoritative independently.
-      input.invocationSink.push(...workerContext.invocationSink)
+      input.invocationSink.push(...sink())
       if (!(error instanceof GoalBudgetError) || !['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'].includes(error.code)) {
         throw error
       }
@@ -121,5 +129,80 @@ export const createInlineWorkerExecutor = (input: {
           ? 'This helper could not start before another helper released its reserved capacity.'
           : 'The shared allowance has too little remaining capacity for this helper.' }
     }
+  }
+
+  // Kept for the run: a later call for the same capability and group
+  // continues that worker instead of starting another.
+  const sessions = new Map<string, Promise<CapabilitySession>>()
+  const openSession = (key: string, plan: CapabilityWorkerPlan): Promise<CapabilitySession> => {
+    const opening = (async () => {
+      const workerContext = await createWorkerContext!(key)
+      const catalog = capabilityWorkerCatalog(plan, workerContext.toolDescriptor)
+      const localPrograms = input.executorToolset ? await createLocalProgramRun({
+        catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
+      }) : undefined
+      return { plan, workerContext, catalog, localPrograms, queue: Promise.resolve() }
+    })()
+    sessions.set(key, opening)
+    opening.catch(() => sessions.delete(key))
+    return opening
+  }
+  const useCapability = async (
+    args: Record<string, unknown>, use: CapabilityUse, opening: Promise<CapabilitySession>,
+    signal: AbortSignal | undefined,
+  ): Promise<AgenticToolResult> => {
+    const session = await opening
+    // One call at a time per worker: each continues the transcript the last left.
+    const call = session.queue.then(() => settle(args, () => session.workerContext.invocationSink, () =>
+      runCapabilityWorker(use, session.plan,
+        workerTools(session.catalog, session.localPrograms, session.workerContext, signal))))
+    session.queue = call.catch(() => undefined)
+    return call
+  }
+
+  return async (
+    name: string, args: Record<string, unknown>, signal?: AbortSignal, toolCallId?: string,
+  ): Promise<AgenticToolResult | null> => {
+    if (!isInlineWorkerTool(name)) return null
+    signal?.throwIfAborted()
+    if (!toolCallId || !createWorkerContext) return {
+      inputSummary: summarizeToolInput(args), output: 'The isolated worker context is unavailable.', success: false,
+    }
+    if (name === CAPABILITY_USE_TOOL_ID) {
+      const use = parseCapabilityUse(args)
+      if (!('task' in use)) return outer(use)
+      const key = capabilityWorkerKey(args)!
+      const open = sessions.get(key)
+      const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use)
+      if (plan && !('systemPrompt' in plan)) return outer(plan)
+      if (!input.gate.tryAcquire()) return {
+        inputSummary: use.inputSummary, output: input.gate.overLimitMessage(name), success: false,
+      }
+      return useCapability(args, use, open ?? openSession(key, plan!), signal)
+    }
+    if (!input.gate.tryAcquire()) return {
+      inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
+    }
+    const catalog = createRunToolCatalog(catalogInput)
+    const workerContext = await createWorkerContext(toolCallId)
+    const localPrograms = input.executorToolset ? await createLocalProgramRun({
+      catalog, toolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds,
+    }) : undefined
+    return settle(args, () => workerContext.invocationSink, () => name === HISTORY_LOOKUP_TOOL_ID
+      ? runHistoryLookup(args, {
+        workerContext,
+        contextWindowTokens: input.contextWindowTokens,
+        outputReserveTokens: input.outputReserveTokens,
+        signal,
+        wrapToolCall: input.wrapToolCall,
+        authorizeSubAgentTool: input.authorize(new Set()),
+        channelId: typeof args['channelId'] === 'string' && args['channelId'].trim()
+          ? args['channelId'].trim() : input.channelId,
+        definitions: input.definitions,
+        executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
+          input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
+        runInference: input.inference.runWorker,
+      })
+      : runDelegate(args, workerTools(catalog, localPrograms, workerContext, signal)))
   }
 }

@@ -1,0 +1,99 @@
+import type {
+  LocalInferenceAttemptRequest,
+  LocalInferenceResult,
+  ModelCapabilitySnapshot,
+  ObservedLocalModel,
+} from '@nessie/schemas'
+
+import { isStructurallyLocalOllamaModel, type ObservedOllamaModel } from './ollama-observed.js'
+
+/**
+ * What a host publishes about a local model and says about it in a receipt:
+ * documented capability values only, never a model-name heuristic.
+ */
+export type EligibleModel = ObservedOllamaModel
+
+export const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalModel['capabilities'] => {
+  const capabilities = new Set<ObservedLocalModel['capabilities'][number]>()
+  // These are documented Ollama capability values, not a model-name heuristic.
+  if (model.capabilities.includes('completion')) capabilities.add('text')
+  if (model.capabilities.includes('tools')) capabilities.add('tools')
+  if (model.capabilities.includes('structured_output')) capabilities.add('json_schema')
+  if (model.capabilities.includes('thinking')) capabilities.add('thinking')
+  return [...capabilities]
+}
+
+export const publishedModel = (model: ObservedOllamaModel, reportedAt: string): ObservedLocalModel => ({
+  capabilities: knownCapabilities(model),
+  ...(model.identitySource ? { identitySource: model.identitySource } : {}),
+  manifestDigest: model.manifestDigest,
+  name: model.name,
+  numCtxCap: model.numCtxCap,
+  ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
+  ...(model.modelRevision ? { modelRevision: model.modelRevision } : {}),
+  remoteHost: model.remoteHost,
+  remoteModel: model.remoteModel,
+  reportedAt,
+  sizeBytes: model.sizeBytes,
+})
+
+export const deadlinePassed = (attempt: LocalInferenceAttemptRequest, now: Date): boolean => (
+  new Date(attempt.deadlineAt).valueOf() <= now.valueOf()
+)
+
+export const matchesSelectedModel = (
+  model: ObservedOllamaModel,
+  attempt: LocalInferenceAttemptRequest,
+): model is EligibleModel => (
+  isStructurallyLocalOllamaModel(model)
+  && model.name === attempt.modelName
+  && model.manifestDigest === attempt.modelDigest
+)
+
+export const capabilityFor = (
+  attempt: LocalInferenceAttemptRequest,
+  model: EligibleModel,
+  now: Date,
+): ModelCapabilitySnapshot => ({
+  discoveredAt: now.toISOString(),
+  lastVerifiedAt: now.toISOString(),
+  ...(model.numCtxCap === null ? {} : { maxInputTokens: model.numCtxCap }),
+  ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
+    : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
+  model: attempt.modelName,
+  provider: 'local_device',
+  source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
+  structuredOutputMode: knownCapabilities(model).includes('json_schema') ? 'native-json' as const : 'text-only' as const,
+  supportsChat: true,
+  supportsEmbeddings: false,
+  supportsModelDiscovery: true,
+  supportsStreaming: true,
+  supportsVision: false,
+  systemPromptMode: 'native' as const,
+  toolCallingMode: knownCapabilities(model).includes('tools') ? 'native' as const : 'disabled' as const,
+  toolResultMode: 'native-tool-message' as const,
+  usageReporting: {
+    cachedInputTokens: false,
+    cachedOutputTokens: false,
+    cacheReadTokens: false,
+    cacheWriteTokens: false,
+    inputTokens: true,
+    outputTokens: true,
+    providerReportedCost: false,
+  },
+})
+
+export const errorResult = (
+  attempt: LocalInferenceAttemptRequest,
+  model: EligibleModel,
+  now: Date,
+): LocalInferenceResult => ({
+  capability: capabilityFor(attempt, model, now),
+  content: null,
+  finishReason: 'error',
+  modelDigest: attempt.modelDigest,
+  remoteHost: null,
+  remoteModel: null,
+  toolCalls: [],
+  usage: { inputTokens: null, outputTokens: null },
+})

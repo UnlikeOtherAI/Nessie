@@ -22,13 +22,15 @@ export type RunStageAttempt = {
   lane: RunStageLane
   /** Local: the attempt row was persisted. Cloud: result minus the call's own latency. */
   dispatchedMs: number
-  /** Local: the host took the attempt. Recorded once the attempt row carries a lease instant. */
+  /** Local: the host took the attempt (its lease instant on the attempt row). */
   leasedMs?: number
   /** Local: the host accepted it and generation began. */
   acceptedMs?: number
-  /** Local: the first streamed frame reached the server. */
+  /** Local: the first streamed frame reached the API (its instant on the attempt row). */
   firstFrameMs?: number
   resultMs: number
+  /** Local: the host's own model time from its receipt, so transport and model are told apart. */
+  generationMs?: number
   /** Main calls: estimated prompt tokens per source adapter (`length / 4`). */
   promptTokensByAdapter?: Record<string, number>
 }
@@ -46,13 +48,18 @@ export type RunStageTiming = {
   deliveredMs: number
 }
 
-/** What the run's local attempt rows say about one model call. */
+/**
+ * What the run's local attempt rows say about one model call. `leasedAt` and
+ * `firstFrameAt` are the row's own instants, one `UPDATE` each by the
+ * transport; frames themselves are never stored.
+ */
 export type LocalAttemptTiming = {
   invocationId: string
   createdAt: Date
+  leasedAt?: Date | null
   acceptedAt: Date | null
+  firstFrameAt?: Date | null
   terminalAt: Date | null
-  firstFrameAt: Date | null
 }
 
 /** One entry of the run's invocation sink and the instant the run recorded it. */
@@ -103,6 +110,11 @@ const promptTokensOf = (invocation: InvocationRecord): Record<string, number> | 
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
+const generationMsOf = (invocation: InvocationRecord): number | undefined => {
+  const value = invocation.metadata?.['generationMs']
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.round(value) : undefined
+}
+
 const offsetFrom = (origin: Date) => (at: Date): number => Math.round(at.getTime() - origin.getTime())
 
 /**
@@ -125,6 +137,7 @@ export const buildRunStageAttempts = (input: {
   const local = (attempt: LocalAttemptTiming, resultAt: Date) => ({
     lane: 'local' as const,
     dispatchedMs: offset(attempt.createdAt),
+    ...(attempt.leasedAt ? { leasedMs: offset(attempt.leasedAt) } : {}),
     ...(attempt.acceptedAt ? { acceptedMs: offset(attempt.acceptedAt) } : {}),
     ...(attempt.firstFrameAt ? { firstFrameMs: offset(attempt.firstFrameAt) } : {}),
     resultMs: offset(resultAt),
@@ -138,7 +151,8 @@ export const buildRunStageAttempts = (input: {
       const resultAt = attempt.terminalAt ?? recordedAt
       if (!resultAt) continue
       matched.add(attempt.invocationId)
-      attempts.push({ ...labels, ...local(attempt, resultAt) })
+      const generationMs = generationMsOf(invocation)
+      attempts.push({ ...labels, ...local(attempt, resultAt), ...(generationMs === undefined ? {} : { generationMs }) })
       continue
     }
     if (!recordedAt) continue
@@ -181,8 +195,7 @@ export const buildRunStageTiming = (input: {
 /**
  * The durable facts timing reads at the terminal state: the decide stamps the
  * orchestrator wrote on the run row, and — for a local run — the run's attempt
- * rows and the first frame of each. The sealed request and result are never
- * opened.
+ * rows. The sealed request and result are never opened.
  */
 export const loadRunStageFacts = async (
   prisma: PrismaClient,
@@ -197,26 +210,11 @@ export const loadRunStageFacts = async (
       ? prisma.localInferenceAttempt.findMany({
         where: { runId: input.runId },
         orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-        select: { id: true, invocationId: true, createdAt: true, acceptedAt: true, terminalAt: true },
+        select: {
+          invocationId: true, createdAt: true, leasedAt: true, acceptedAt: true, firstFrameAt: true, terminalAt: true,
+        },
       })
       : Promise.resolve([]),
   ])
-  const firstFrames = attempts.length > 0
-    ? await prisma.localInferenceFrame.groupBy({
-      by: ['attemptId'],
-      where: { attemptId: { in: attempts.map((attempt) => attempt.id) } },
-      _min: { createdAt: true },
-    })
-    : []
-  const firstFrameByAttempt = new Map(firstFrames.map((row) => [row.attemptId, row._min.createdAt]))
-  return {
-    run,
-    localAttempts: attempts.map((attempt) => ({
-      invocationId: attempt.invocationId,
-      createdAt: attempt.createdAt,
-      acceptedAt: attempt.acceptedAt,
-      terminalAt: attempt.terminalAt,
-      firstFrameAt: firstFrameByAttempt.get(attempt.id) ?? null,
-    })),
-  }
+  return { run, localAttempts: attempts }
 }

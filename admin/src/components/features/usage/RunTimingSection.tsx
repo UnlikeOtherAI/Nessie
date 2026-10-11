@@ -62,12 +62,12 @@ const RunTimingRecord = ({ runId }: { runId: string }) => {
  * component for every Run details surface. Operational telemetry, so it
  * renders only for a platform operator, the same gate the timing read has.
  */
-export const RunTimingSection = ({ runId }: { runId: string }) => {
+export const RunTimingSection = ({ className, runId }: { className?: string; runId: string }) => {
   const { t } = useTranslation('operations')
   const isSuperAdmin = useIsSuperAdmin()
   if (!isSuperAdmin) return null
   return (
-    <section className="grid gap-2" data-testid="run-timing">
+    <section className={['grid gap-2', className].filter(Boolean).join(' ')} data-testid="run-timing">
       <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('runTiming.title')}</h3>
       <RunTimingRecord runId={runId} />
     </section>

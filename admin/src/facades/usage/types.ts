@@ -153,6 +153,8 @@ export type RunStageAttempt = {
   acceptedMs?: number
   firstFrameMs?: number
   resultMs: number
+  /** Local: the host's own model time, from its receipt. */
+  generationMs?: number
   promptTokensByAdapter?: Record<string, number>
 }
 
