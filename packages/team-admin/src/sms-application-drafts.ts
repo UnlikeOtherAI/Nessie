@@ -26,8 +26,9 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
       organizationId: actor.organizationId, details: input.business ?? {},
     } }) : null
     if (!business) throw new SmsDomainError('BUSINESS_REQUIRED')
-    const prior = await tx.smsApplication.findUnique({ where: { businessId_country: { businessId: business.id,
-      country: input.country } } })
+    // A cancelled application is history; the business may apply again for the country.
+    const prior = await tx.smsApplication.findFirst({ where: { businessId: business.id, country: input.country,
+      status: { not: 'cancelled' } } })
     if (prior) return prior
     const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
@@ -113,7 +114,8 @@ const statusMap = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'r
 export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: SmsActor, id: string) => {
   await requireSmsAdmin(deps.prisma, actor)
   const application = await ownSmsApplication(deps.prisma, actor, id)
-  if (!application.bundleSid) return application
+  // A cancelled application no longer follows its provider review.
+  if (!application.bundleSid || application.status === 'cancelled') return application
   const bundle = await smsReadBundle(deps.provider, application.bundleSid)
   if (bundle.account_sid !== deps.provider.config.accountSid || bundle.regulation_sid !== application.regulationSid) {
     throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')

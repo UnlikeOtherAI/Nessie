@@ -145,3 +145,9 @@ export const smsSubmitBundle = async (context: SmsProviderContext, bundleSid: st
     || !['pending-review', 'in-review'].includes(result.status)) throw new SmsProviderError('RECEIPT_MISMATCH', true)
   return result
 }
+
+/** Twilio deletes only draft, rejected and approved bundles with no active numbers; assigned items are kept. */
+export const smsDeleteBundle = async (context: SmsProviderContext, bundleSid: string): Promise<void> => {
+  await smsProviderRequest(context, 'numbers', `${root}/Bundles/${smsSid('BU').parse(bundleSid)}`,
+    { method: 'DELETE', expectedStatus: 204 })
+}
