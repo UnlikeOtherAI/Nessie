@@ -115,15 +115,18 @@ export const verifyOperatorBoundary = async ({ page, origin, artifacts, control 
       if (!superAdmin) {
         const country = page.getByLabel('Allow sending to United Kingdom', { exact: true })
         const saved = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
-        await country.uncheck()
+        await country.click()
         await saved
         await page.reload()
         await country.waitFor()
         assert.equal(await country.isChecked(), false)
         assert.equal(await country.isDisabled(), false, 'A verified candidate can be enabled before a permission exists')
         const enabled = page.waitForResponse((response) => response.url().endsWith('/destinations') && response.request().method() === 'POST')
-        await country.check()
+        await country.click()
         await enabled
+        await page.reload()
+        await country.waitFor()
+        assert.equal(await country.isChecked(), true)
       }
       await noOverflow(page)
       await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
