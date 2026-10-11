@@ -4,7 +4,7 @@ import { SETTLE_MS, agentWrites, fixtureState } from './harness.mjs'
 /** Reuses the real Advanced Settings and canonical save surface over the fixture API. */
 export const contextStrategyCases = async (harness) => {
   const page = await harness.open('scenario=settings')
-  const moreOptions = page.getByTestId('agent-model-more').getByRole('button')
+  const moreOptions = page.getByTestId('agent-model-more').locator('summary')
   await moreOptions.click()
   const choice = page.getByLabel('Working context', { exact: true })
   await choice.waitFor({ timeout: SETTLE_MS })

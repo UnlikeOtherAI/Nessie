@@ -105,7 +105,7 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 )
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
-// model thinks per turn. What a task may spend is Run limits' question.
+// model thinks per turn. It never implies a spend ceiling.
 export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => {
   const { t } = useTranslation('agentPage')
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
