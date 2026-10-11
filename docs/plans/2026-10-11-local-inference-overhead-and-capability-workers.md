@@ -174,19 +174,33 @@ listener never wakes before it can read the row (horizontal-scaling rule).
   socket. N API replicas: every replica listens; the one holding a host's
   socket pushes; the open-socket registry is created in `api/src/index.ts` and
   passed through `RouteDeps`.
-- **B3 Host to worker.** The frame and result routes (now socket messages)
-  notify `frame` / `result`; the worker's dispatch waits on the listener for
-  its attempt id and reads when woken, re-reads on listener reconnect, and
-  otherwise only at the attempt deadline. The run-row lock stays only on the
-  read that follows a wake-up.
-- **B4 Control.** Every frame acknowledgement carries the attempt state
-  (`active | cancelled | expired | fenced`) and a cancel is pushed as
-  `control`; the host's 250 ms control request is removed. The run's cancel
-  path notifies `cancelled` so a waiting worker ends at once.
+- **B3 Frames pass through; only the final receipt is captured.** Ondrej
+  (2026-10-11): "best, we would have a pass-through and only capture the final
+  message." A frame is never written to a row. The API replica holding the
+  socket forwards each frame as a `nessie_local_inference` notification
+  (`event: "frame"`, plus `sequence`, `dispatchFence`, `final` and `data`: the
+  frame sealed with the at-rest key ring, base64url, so Postgres never sees
+  plaintext; whole payload ≤ 7,000 bytes, which the host guarantees by
+  coalescing at 150 ms or 4 KiB). The worker's dispatch applies frames while
+  their sequence is contiguous and publishes them through the same redaction
+  and disclosure gate as today; at a gap it stops applying and waits for the
+  receipt. The receipt (`result`, sealed, one row on the attempt) is the only
+  durable capture and the only source of the stored message: when the stream
+  was incomplete the worker publishes `content.slice(appliedLength)`, so the
+  final text never duplicates what was streamed. `LocalInferenceFrame`, the
+  unacknowledged-frame credit and the frame acknowledgement go away (one
+  migration drops the table). The worker waits on the listener for its
+  attempt's `frame`/`result`, re-reads the attempt on listener reconnect, and
+  otherwise only at the attempt deadline. `firstFrameAt` is one `UPDATE` per
+  attempt on the first forwarded frame.
+- **B4 Control.** A cancel or fence is pushed to the host as `control`; the
+  host's 250 ms control request is removed and no frame is acknowledged. The
+  run's cancel path notifies `cancelled` so a waiting worker ends at once.
 
-Not chosen: an in-memory frame relay that skips the frame rows. Rows are one
-insert each and are what make delivery durable and replayable across a socket
-drop or a worker takeover; the waits around them are what cost the time.
+Follow-up (wave 2): the worker's own `stream.*` deltas to browsers are still
+one durable thread-stream row each (`publishThreadStreamEvent`); the same
+pass-through principle applies there and is a realtime-transport change of its
+own.
 
 ### C. The completion review reuses the main call's prefix
 
