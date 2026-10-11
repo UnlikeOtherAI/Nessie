@@ -79,7 +79,9 @@ Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-contr
 --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
 --filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
 tests grammar/output conformance, private-source writes, revoked access, owned
-tabs, origin approval, fatal unknown outcomes and catalogue loading. These
+tabs, origin approval, fatal unknown outcomes and catalogue loading. The same
+gate covers catalogue activation and malformed relayed local-model arguments
+at the shared tool-admission boundary. These
 checks prove the translation and Nessie fences; they do not establish a live
 Browserbase account, a real paired machine or live-model task completion.
 
