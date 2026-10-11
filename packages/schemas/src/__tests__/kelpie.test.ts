@@ -58,7 +58,8 @@ test('canonical control requests use explicit v1 framing and separate tab pins',
     seq: 1, deadline: new Date().toISOString(), operation: 'control' as const,
     tabId: null, tabVersion: null, input: { request: { version: 1, method: 'tabs.list', params: {} } } }
   assert.equal(KelpieCommandSchema.safeParse(command).success, true)
-  assert.equal(KelpieCommandSchema.safeParse({ ...command, operation: 'click', input: { selector: '#submit' } }).success, true)
+  assert.equal(KelpieCommandSchema.safeParse({ ...command, operation: 'click', tabId: 'tab-1',
+    tabVersion: 'version-1', input: { selector: '#submit' } }).success, true)
   const page = { ...command, tabId: 'tab-1', tabVersion: 'version-1', input: {
     request: { version: 1, method: 'tab.snapshot', tabId: 'tab-1', params: {} },
   } }
