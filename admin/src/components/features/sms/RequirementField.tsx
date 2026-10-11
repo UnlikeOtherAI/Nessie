@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { FormField } from '../../shared/FormField'
+import { Input, Select, Textarea } from '../../shared/FormControls'
+import { ChoiceGroup } from '../../shared/ChoiceGroup'
+import type { SmsApplication } from '../../../facades/sms/contracts'
+import { countryOptions } from '../../../lib/countries'
+import { smsRequirementControl, smsRequirementHint, smsRequirementLabel,
+  smsRequirementOptions } from '../../../facades/sms/requirement-display'
+import { SmsError } from './SmsPage'
+
+type Requirement = SmsApplication['requirements'][number]
+
+/** The business's registered country; the server answers the registration authority from it. */
+export const RegisteredCountryField = ({ value, onChange, error }: {
+  value: string; onChange: (country: string) => void; error?: string
+}) => {
+  const { t, i18n } = useTranslation('sms')
+  return <FormField label={t('registeredIn')} required error={error}>
+    <Select required value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="">{t('selectCountry')}</option>
+      {countryOptions(i18n.resolvedLanguage).map((country) => <option key={country.code} value={country.code}>
+        {country.name}</option>)}
+    </Select>
+  </FormField>
+}
+
+/** One answer a person gives: a choice for a closed value set, a note behind "Add a note", or text. */
+export const RequirementField = ({ requirement, value, onChange, error }: {
+  requirement: Requirement; value: string; onChange: (value: string) => void; error?: string
+}) => {
+  const { t } = useTranslation('sms')
+  const [noting, setNoting] = useState(false)
+  const label = smsRequirementLabel(requirement, t)
+  const help = smsRequirementHint(requirement, t) || undefined
+  if (smsRequirementControl(requirement.key) === 'note') {
+    if (!noting && !value) return <div><button type="button" className="admin-button admin-button-secondary"
+      onClick={() => setNoting(true)}>{t('addNote')}</button></div>
+    return <FormField label={t('noteForReview')} help={t('noteForReviewHelp')} error={error}>
+      <Textarea value={value} maxLength={2000} onChange={(event) => onChange(event.target.value)} />
+    </FormField>
+  }
+  if (requirement.type === 'select' && requirement.options.length <= 4) return <div className="grid gap-1.5">
+    <ChoiceGroup label={label} options={smsRequirementOptions(requirement, t)} value={value} onChange={onChange} />
+    {help && <p className="text-sm text-[color:var(--tx2)]">{help}</p>}
+    <SmsError error={error} />
+  </div>
+  return <FormField label={label} help={help} required={requirement.required} error={error}>
+    {requirement.type === 'select' ? <Select required={requirement.required} value={value}
+      onChange={(event) => onChange(event.target.value)}>
+      <option value="">{t('selectAnswer')}</option>
+      {smsRequirementOptions(requirement, t).map((option) => <option key={option.value} value={option.value}>
+        {option.label}</option>)}
+    </Select> : <Input required={requirement.required} type={requirement.type === 'email' ? 'email' : 'text'}
+      value={value} onChange={(event) => onChange(event.target.value)} />}
+  </FormField>
+}

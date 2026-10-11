@@ -2,26 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
-import { useSmsAction } from '../../../facades/sms/hooks'
+import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { smsDocumentContent, smsDocumentMatches } from '../../../facades/sms/documents'
 import { smsReviewEnabled } from '../../../lib/sms-review'
-import { SmsError } from './SmsPage'
+import { SmsError, SmsStatus } from './SmsPage'
 import { BusinessAddress } from './BusinessAddress'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { z } from 'zod'
 import type { SmsApplicationDraft } from './application-draft'
-import { smsRequirementHint, smsRequirementLabel } from '../../../facades/sms/requirement-display'
+import { smsDocumentLabel, smsDocumentTypeName, smsRequirementHint,
+  smsRequirementLabel } from '../../../facades/sms/requirement-display'
+import { smsRequirementPrefill } from '../../../facades/sms/requirement-prefill'
 
 const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string()) })
 
+/**
+ * A document the application needs. A ready document of an accepted type is used without asking and shows as
+ * one row; the upload form appears only when nothing matches, or after Replace.
+ */
 export const ApplicationDocument = ({ application, business, requirement, value, onChange, run }: {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
 }) => {
   const { t } = useTranslation('sms')
   const upload = useSmsAction()
+  const directory = useSmsDirectory()
   const [error, setError] = useState<string>()
   const [reading, setReading] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -37,17 +44,28 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   }, [])
   const currentDraft = useRef(recovery.draft)
   currentDraft.current = recovery.draft
+  const matching = business.documents.filter((document) => smsDocumentMatches(requirement, document.kind))
+  const ready = matching.filter((document) => document.status === 'ready')
+  const selected = matching.find((document) => document.id === value)
+  const firstReady = ready[0]?.id
+  const editable = ['draft', 'rejected'].includes(application.status)
+  useEffect(() => {
+    if (!value && firstReady && editable) onChange(firstReady)
+    // Only an empty choice is filled; a person's own choice or Replace is never overridden.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, firstReady, editable])
   const kind = recovery.draft.kind
   const type = requirement.documentTypes.find((row) => row.value === kind)
   const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key,
     recovery.draft.attributes[field.key] ?? application.fields[field.key]
-      ?? (field.key === 'business_name' ? business.name : '')]))
+      ?? smsRequirementPrefill(field.key, { business, applications: directory.data?.applications ?? [],
+        applicationId: application.id }) ?? '']))
   const setAttributes = (values: Record<string, string>) => {
     recovery.setDraft({ kind, attributes: values }); void recovery.flush()
   }
-  const ready = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
+  const complete = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
   const save = async () => {
-    if (!ready || !type || error) return
+    if (!complete || !type || error) return
     setReading(true)
     const sentSignature = JSON.stringify(recovery.draft)
     try {
@@ -74,50 +92,54 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       if (mounted.current) setError(t('documentReadFailed'))
     } finally { if (mounted.current) setReading(false) }
   }
-  return <fieldset aria-label={smsRequirementLabel(requirement, t)} className="grid gap-3">
-    <Select aria-label={smsRequirementLabel(requirement, t)} required={requirement.required} value={value}
-      onChange={(event) => onChange(event.target.value)}>
+  const label = smsDocumentLabel(requirement, t)
+  const others = ready.filter((document) => document.id !== value)
+  return <div role="group" aria-label={label} className="grid gap-3">
+    {selected && !adding ? <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <span className="min-w-0 break-words font-medium">{selected.name}</span>
+      <SmsStatus status={selected.status} />
+      <button type="button" className="admin-button admin-button-secondary"
+        onClick={() => setAdding(true)}>{t('replaceDocument')}</button>
+      {selected.reason && <p className="basis-full text-sm text-[color:var(--danger-text)]">{selected.reason}</p>}
+    </div> : <>
+    {others.length > 0 && <Select aria-label={t('selectDocument')} value="" onChange={(event) => {
+      if (event.target.value) { onChange(event.target.value); setAdding(false) }
+    }}>
       <option value="">{t('selectDocument')}</option>
-      {business.documents.filter((document) => smsDocumentMatches(requirement, document.kind)).map((document) =>
-        <option key={document.id} value={document.id} disabled={document.status !== 'ready'}>
-          {document.name} · {t(`status.${document.status}`)}
-        </option>)}
-    </Select>
-    {value && !adding ? <div><button type="button" className="admin-button admin-button-secondary"
-      onClick={() => setAdding(true)}>{t('newEvidenceFor', { document: requirement.label })}</button></div> : <>
-    <p className="font-medium">{t('newEvidenceFor', { document: requirement.label })}</p>
+      {others.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
+    </Select>}
     {requirement.documentTypes.length > 1 && <FormField label={t('documentType')}>
       <Select value={kind} onChange={(event) => {
         recovery.setDraft({ kind: event.target.value, attributes: {} }); void recovery.flush()
       }}>
-        {requirement.documentTypes.map((row) => <option key={row.value} value={row.value}>{row.label}</option>)}
+        {requirement.documentTypes.map((row) => <option key={row.value} value={row.value}>
+          {smsDocumentTypeName(row, t)}</option>)}
       </Select>
     </FormField>}
-    <FormField label={t('documentFile')} help={t('documentFileUnknown')}>
+    <FormField label={t('documentFile')} help={t(smsReviewEnabled ? 'mockUpload' : 'documentFileUnknown')}>
       <Input type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={upload.isPending || reading}
-        aria-label={t('uploadFor', { document: requirement.label })} onChange={(event) => {
-          const selected = event.target.files?.[0] ?? null
-          setFile(selected)
-          setError(selected && (!['application/pdf', 'image/jpeg', 'image/png'].includes(selected.type)
-            || selected.size > 5_000_000) ? t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument') : undefined)
+        aria-label={t('uploadFor', { document: label })} onChange={(event) => {
+          const chosen = event.target.files?.[0] ?? null
+          setFile(chosen)
+          setError(chosen && (!['application/pdf', 'image/jpeg', 'image/png'].includes(chosen.type)
+            || chosen.size > 5_000_000) ? t(smsReviewEnabled ? 'invalidDocument' : 'liveInvalidDocument') : undefined)
         }} />
     </FormField>
-    <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
     {type?.fields.filter((field) => field.type === 'address' || !application.fields[field.key])
       .map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business}
         label={smsRequirementLabel(field, t)}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
-      : <FormField key={field.key} label={smsRequirementLabel(field, t)} help={smsRequirementHint(field, t)}>
+      : <FormField key={field.key} label={smsRequirementLabel(field, t)} help={smsRequirementHint(field, t) || undefined}>
         <Input value={attributes[field.key] ?? ''}
           onChange={(event) => setAttributes({ ...attributes, [field.key]: event.target.value })} />
       </FormField>)}
-    <div className="flex flex-wrap gap-3">{value && <button type="button" className="admin-button admin-button-secondary"
+    <div className="flex flex-wrap gap-3">{selected && <button type="button" className="admin-button admin-button-secondary"
       disabled={upload.isPending || reading} onClick={() => setAdding(false)}>{t('cancel')}</button>}
       <button type="button" className="admin-button admin-button-primary"
-        disabled={!ready || Boolean(error) || reading || upload.isPending} onClick={() => void save()}>
-        {t('addDocument')}</button></div>
+        disabled={!complete || Boolean(error) || reading || upload.isPending} onClick={() => void save()}>
+        {t(file ? 'uploadDocument' : 'saveDocument')}</button></div>
     </>}
     <SmsError error={error ?? (upload.error ? formErrorMessage(upload.error, upload.error.message) : undefined)} />
-  </fieldset>
+  </div>
 }

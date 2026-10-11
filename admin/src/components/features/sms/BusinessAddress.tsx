@@ -22,9 +22,14 @@ const AddressDraft = z.object({ fields: AddressFields,
 /** Refusals that settle the attempt, so the next save is a new request rather than a replay. */
 const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUSED', 'VALIDATION_ERROR'])
 
-export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
+/**
+ * A ready business address for the provider. `autoSelect` decides which fitting address is used without asking:
+ * the only one, or (for a number purchase) the first one.
+ */
+export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label,
+  autoSelect = 'only' }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
-  restriction?: 'none' | 'any' | 'local' | 'foreign'; label?: string
+  restriction?: 'none' | 'any' | 'local' | 'foreign'; label?: string; autoSelect?: 'only' | 'first'
 }) => {
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
@@ -46,6 +51,10 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   useEffect(() => { if (recovery.restored) setCreating(true) }, [recovery.restored])
   const allowed = (country: string) => restriction === 'local' ? country === application.country
     : restriction === 'foreign' ? country !== application.country : true
+  const usable = business.addresses.filter((row) => row.state === 'ready' && allowed(row.country))
+  const preferred = usable.length === 1 || autoSelect === 'first' ? usable[0]?.id : undefined
+  // A fitting address is used without asking; the chooser stays to change it.
+  useEffect(() => { if (!value && preferred) onChange(preferred) }, [value, preferred, onChange])
   const valid = (Object.keys(fields) as (keyof typeof fields)[]).every((key) =>
     fields[key].trim().length > 0 && fields[key].trim().length <= fieldLimits[key])
     && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
@@ -53,7 +62,7 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     <FormField label={label ?? t('numberAddress')} help={t('addressRequirement.' + restriction)}>
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{t('selectAddress')}</option>
-        {business.addresses.filter((row) => row.state === 'ready' && allowed(row.country)).map((row) =>
+        {usable.map((row) =>
           <option key={row.id} value={row.id}>{row.street}, {row.city}
             {' · ' + smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
       </Select>

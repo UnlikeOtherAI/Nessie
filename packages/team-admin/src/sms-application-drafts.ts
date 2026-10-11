@@ -5,6 +5,7 @@ import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicant, smsInternalField } from './sms-applicant-fields.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -32,7 +33,9 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
       fields: regulation ? smsApplicationFields(regulation,
         Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
-          .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key)))) : {},
+          .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key))),
+        smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId, organizationId: actor.organizationId,
+          businessDetails: business.details })) : {},
       issues: [], status: mapped ? 'draft' : 'approved', checkedAt: new Date(),
     } })
     await smsAudit(tx, actor, 'application.create', application.id)
@@ -41,13 +44,19 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
 }
 const Save = z.object({ applicationId: z.string().uuid(), revision: z.number().int().nonnegative(),
   fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).max(30),
-  contactEmail: z.string().email().nullable().optional() }).strict()
+  contactEmail: z.string().email().nullable().optional(),
+  /** The legal business's registered country, which Nessie answers registration questions from. */
+  registeredCountry: SmsCountryCode.optional() }).strict()
 export const saveSmsApplicationDraft = async (
   deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Save>, validateFields = false,
 ) => {
   const input = Save.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
   const observed = await ownSmsApplication(deps.prisma, actor, input.applicationId)
+  const businessDetails = { ...z.record(z.string()).parse(observed.business.details),
+    ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }
+  const applicant = smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId,
+    organizationId: actor.organizationId, businessDetails })
   if (observed.regulationSid) {
     const regulation = (await smsRegulations(deps.provider, observed.country))
       .find((entry) => entry.sid === observed.regulationSid)
@@ -59,14 +68,14 @@ export const saveSmsApplicationDraft = async (
     if (unknownField) {
       throw new SmsDomainError('APPLICATION_FIELD_UNAVAILABLE', 400)
     }
-    input.fields = smsApplicationFields(regulation, input.fields)
+    input.fields = smsApplicationFields(regulation, input.fields, applicant)
     if (validateFields && fields.some((field) => field.required && !input.fields[field.key]?.trim())) {
       throw new SmsDomainError('APPLICATION_FIELDS_REQUIRED', 400)
     }
     if (validateFields) {
       const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: input.documentIds },
         businessId: observed.businessId, status: 'ready' } })
-      if (smsValidateApplicationEvidence(regulation, input.fields, documents).length) {
+      if (smsValidateApplicationEvidence(regulation, input.fields, documents, applicant).length) {
         throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
       }
     }
@@ -87,9 +96,12 @@ export const saveSmsApplicationDraft = async (
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
       ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
-    if (validateFields) await tx.smsBusiness.update({ where: { id: application.businessId }, data: {
-      details: input.fields, revision: { increment: 1 },
-    } })
+    // Business facts accumulate across its countries' applications, which is what later applications prefill from.
+    const answers = validateFields ? Object.fromEntries(Object.entries(input.fields)
+      .filter(([key]) => !smsInternalField(key))) : {}
+    if (validateFields || input.registeredCountry) await tx.smsBusiness.update({ where: { id: application.businessId },
+      data: { details: { ...z.record(z.string()).parse(application.business.details), ...answers,
+        ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }, revision: { increment: 1 } } })
     await smsAudit(tx, actor, 'application.save', application.id)
     return updated
   })

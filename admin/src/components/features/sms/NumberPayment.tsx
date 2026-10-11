@@ -5,7 +5,7 @@ import { billingActionErrorMessage } from '../../../facades/billing/action-error
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 import { smsPriceAmount } from '../../../facades/sms/display'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
 export const NumberPayment = ({ operationId, active = true, onDone, onCancelled }: {
@@ -27,6 +27,19 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
   const needsNumberRecovery = Boolean(result?.id && !acquired && !cancelled && !cancelling && result.state !== 'awaiting_payment'
     && result.state !== 'payment_not_started')
   const error = billingActionErrorMessage(openPayment.error ?? complete.error ?? cancel.error)
+  // Once billing confirms the payment, the number is added without another press; a failure leaves the retry.
+  const finishing = useRef<string | null>(null)
+  const finish = useRef(complete.mutate)
+  finish.current = complete.mutate
+  const done = useRef(onDone)
+  done.current = onDone
+  useEffect(() => {
+    if (!active || !canContinue || finishing.current === operationId) return
+    finishing.current = operationId
+    finish.current(undefined, { onSuccess: (value) => {
+      if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') done.current?.(value.id)
+    } })
+  }, [active, canContinue, operationId])
   const title = cancelling ? 'payment.cancellingTitle' : cancelled ? 'payment.cancelledTitle'
     : acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
     : result?.paymentState === 'payment_pending' ? 'payment.pendingTitle' : 'payment.title'
@@ -48,9 +61,9 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
         && <p className="text-sm text-[color:var(--tx2)]">{t('payment.cancelExplanation')}</p>}
       <SmsError error={error ?? undefined} />
       <WizardActions busy={busy} active={active}>
-        {!canContinue && !acquired && !cancelled && !cancelling && <button type="button" className="admin-button admin-button-secondary"
-          disabled={busy || query.isFetching} onClick={refresh}>
-          {t(canPay ? 'payment.alreadyPaid' : 'checkStatus')}</button>}
+        {!canContinue && !canPay && !acquired && !cancelled && !cancelling && <button type="button"
+          className="admin-button admin-button-secondary" disabled={busy || query.isFetching} onClick={refresh}>
+          {t('checkStatus')}</button>}
         {cancelling && <button type="button" className="admin-button admin-button-secondary" disabled={busy}
           onClick={() => cancel.mutate()}>{t('checkStatus')}</button>}
         {(result?.state === 'awaiting_payment' || result?.state === 'payment_not_started')

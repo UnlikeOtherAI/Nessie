@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { SmsProviderError, smsSid } from './sms-provider-request.js'
 import type { SmsRegulation } from './sms-provider-regulatory.js'
+import { smsDerivedValue, smsDescribedOptions, smsInternalField, smsOptionalField,
+  type SmsApplicant } from './sms-applicant-fields.js'
 
 const field = z.object({ machine_name: z.string().min(1), friendly_name: z.string().min(1), description: z.string() })
 const entity = z.object({ fields: z.array(z.string()), detailed_fields: z.array(field) })
@@ -11,25 +13,31 @@ const requirements = z.object({ end_user: z.array(entity), supporting_document: 
 export type SmsRequirement = {
   key: string; label: string; required: boolean; type: 'text' | 'email' | 'select' | 'document'; hint: string
   alternatives: string[]; options: { value: string; label: string }[]
+  /** Answered by Nessie from the applicant, never shown or asked; `value` is that answer once it is known. */
+  internal: boolean; value: string | null
   documentTypes: { value: string; label: string; fileRequirement: 'unknown'; fields: {
     key: string; label: string; hint: string; required: boolean; type: 'text' | 'address'
   }[] }[]
 }
 
-// The applicant is the business using Nessie, including when that business is
-// Nessie's operator. Reselling numbers to that business's own customers is not
-// a capability of this flow and must never be selected by a saved form value.
-const managedFields: Record<string, string> = {
-  business_identity: 'DIRECT_CUSTOMER', is_subassigned: 'NO', comments: '',
-}
-export const smsApplicationFields = (regulation: SmsRegulation, values: Record<string, string>) => {
+/** The end-user attributes sent to the provider: the person's answers plus Nessie's own for internal keys. */
+export const smsApplicationFields = (regulation: SmsRegulation, values: Record<string, string>,
+  applicant: SmsApplicant) => {
   const { metadata } = smsRegulatoryRequirements(regulation)
-  const declared = new Set(metadata.end_user.flatMap((item) => item.fields))
-  return { ...values, ...Object.fromEntries(Object.entries(managedFields).filter(([key]) => declared.has(key))) }
+  const declared = [...new Set(metadata.end_user.flatMap((item) => item.fields))]
+  const decided = declared.flatMap((key) => {
+    if (smsInternalField(key)) {
+      const value = smsDerivedValue(key, applicant)
+      return value === null ? [] : [[key, value] as const]
+    }
+    return smsOptionalField(key) && values[key] === undefined ? [[key, ''] as const] : []
+  })
+  const answered = Object.entries(values).filter(([key]) => declared.includes(key) && !smsInternalField(key))
+  return { ...Object.fromEntries(answered), ...Object.fromEntries(decided) }
 }
 
 /** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
-export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
+export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?: SmsApplicant) => {
   const hasUnsupportedConstraints = (value: unknown): boolean => {
     if (Array.isArray(value)) return value.some(hasUnsupportedConstraints)
     if (!value || typeof value !== 'object') return false
@@ -47,21 +55,22 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
     for (const key of item.fields) {
       const details = item.detailed_fields.find((entry) => entry.machine_name === key)
       if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
-      if (Object.hasOwn(managedFields, key)) continue
-      if (!result.some((entry) => entry.key === key)) result.push({ key, label: details.friendly_name,
-        required: true, type: key === 'email' ? 'email' : key === 'business_registration_identifier' ? 'select' : 'text',
-        hint: key === 'business_registration_identifier' ? '' : details.description, alternatives: [],
-        options: key === 'business_registration_identifier' ? [
-          { value: 'UK:CRN', label: 'United Kingdom' }, { value: 'US:EIN', label: 'United States' },
-          { value: 'CA:CBN', label: 'Canada' }, { value: 'AU:ACN', label: 'Australia' },
-          { value: 'OTHER', label: 'Another country' },
-        ] : [], documentTypes: [] })
+      if (result.some((entry) => entry.key === key)) continue
+      const internal = smsInternalField(key)
+      const options = internal ? [] : smsDescribedOptions(details.description)
+      result.push({ key, label: details.friendly_name, required: !smsOptionalField(key),
+        type: key === 'email' ? 'email' : options.length ? 'select' : 'text',
+        hint: internal ? '' : details.description, alternatives: [],
+        options: options.map((option) => ({ value: option, label: option })), documentTypes: [],
+        internal, value: internal && applicant ? smsDerivedValue(key, applicant) : null })
     }
   }
   for (const [index, group] of value.supporting_document.entries()) {
-    result.push({ key: `evidence_${index}`, label: group.length > 1 ? 'Business verification document'
-      : group.map((item) => item.name).join(' / '), required: true,
-      type: 'document', hint: group.map((item) => item.description).join('\n'),
+    const types = [...new Map(group.flatMap((item) => item.accepted_documents)
+      .map((doc) => [doc.type, doc.name])).values()]
+    result.push({ key: `evidence_${index}`, label: types.length === 1 ? types[0] ?? '' : 'Business document',
+      required: true, internal: false, value: null,
+      type: 'document', hint: [...new Set(group.map((item) => item.description).filter(Boolean))].join('\n'),
       alternatives: [...new Set(group.flatMap((item) => item.accepted_documents.map((doc) => doc.type)))],
       options: group.flatMap((item) => item.accepted_documents.map((doc) => ({ value: doc.type, label: doc.name }))),
       documentTypes: group.flatMap((item) => item.accepted_documents.map((doc) => ({
@@ -78,12 +87,13 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
   return { requirements: result, metadata: value }
 }
 export const smsValidateApplicationEvidence = (regulation: SmsRegulation, fields: Record<string, string>,
-  documents: { kind: string; attributes: unknown; status: string }[]) => {
+  documents: { kind: string; attributes: unknown; status: string }[], applicant: SmsApplicant) => {
   const { metadata } = smsRegulatoryRequirements(regulation)
   const issues: { key: string; message: string }[] = []
-  const normalized = smsApplicationFields(regulation, fields)
+  const normalized = smsApplicationFields(regulation, fields, applicant)
   for (const entity of metadata.end_user) for (const key of entity.fields) {
-    if (key !== 'comments' && !normalized[key]?.trim()) issues.push({ key, message: 'Required field missing' })
+    if (!smsOptionalField(key) && !normalized[key]?.trim()
+      && !issues.some((issue) => issue.key === key)) issues.push({ key, message: 'Required field missing' })
   }
   for (const [index, group] of metadata.supporting_document.entries()) {
     const valid = group.some((item) => item.accepted_documents.some((accepted) => documents.some((doc) => {
