@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { MeResponse, SignedInAccount } from '@nessie/schemas'
-import type { AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget, ExternalLoginInput,
-  LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
+import type { AdmissionRecovery, AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget,
+  ExternalLoginInput, LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
 import type { StoredTokenMode } from '../lib/storage'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { SignedOutReason } from './session-startup'
@@ -14,6 +14,12 @@ export type AuthSessionContextValue = {
    * device is signed out by it.
    */
   addAccount: (input: LoginInput) => Promise<void>
+  /**
+   * Answers the API's refusal of a bearer (request admission): one renewal for
+   * UnlikeOtherAI's live check, otherwise the session ends and the sign-in
+   * screen says why. Every API client of this session reports through it.
+   */
+  admission: AdmissionRecovery
   applyMeResponse: (nextMe: MeResponse) => void
   bootstrap: (input: BootstrapInput) => Promise<void>
   bootstrapState: BootstrapModeResponse | null
