@@ -402,16 +402,13 @@ const MailAccountMissing = () => {
 const MailPaging = ({ canPrevious, next, page, previous }: {
   canPrevious: boolean
   next: () => void
-  page: { estimate?: number; nextCursor?: string } | undefined
+  page: { nextCursor?: string } | undefined
   previous: () => void
 }) => {
   const { t } = useTranslation('mailConnections')
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-      {page?.estimate !== undefined
-        ? <span className="hidden @[17rem]:inline">{t('mail.aboutResults', { count: page.estimate })}</span>
-        : null}
-      <span className="ml-auto flex gap-2">
+    <div className="flex shrink-0 justify-end border-t border-[color:var(--sep)] px-3 py-2">
+      <span className="flex gap-2">
         <button className="admin-button admin-button-secondary admin-button-compact" disabled={!canPrevious} onClick={previous} type="button">
           {t('mail.previous')}
         </button>

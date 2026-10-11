@@ -79,11 +79,11 @@ try {
       assert(await businesses.getAttribute('aria-expanded') === 'true', 'Businesses does not start open')
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
-      // The reader's own mailboxes are the last section, one row each, after
-      // Businesses' All and Locations.
-      const mailboxes = ['Alex work', 'Operations inbox', 'Finance inbox']
-      assert(order.at(-4) === 'Locations' && order.at(-5) === 'All', 'Locations is not the last row under Businesses')
-      assert(JSON.stringify(order.slice(-3)) === JSON.stringify(mailboxes),
+      // The reader's own mailboxes are the last section — All, then one row
+      // each — after Businesses' All and Locations.
+      const mailboxes = ['All', 'Alex work', 'Operations inbox', 'Finance inbox']
+      assert(order.at(-5) === 'Locations' && order.at(-6) === 'All', 'Locations is not the last row under Businesses')
+      assert(JSON.stringify(order.slice(-4)) === JSON.stringify(mailboxes),
         `Mailboxes does not list the reader's mailboxes last: ${JSON.stringify(order)}`)
       assert(await menu.getByRole('button', { name: 'Mailboxes', exact: true }).getAttribute('aria-expanded') === 'true',
         'Mailboxes does not start open')

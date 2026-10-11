@@ -47,9 +47,11 @@ export const MailboxListHeader = ({
             {account.label}
           </Title>
           {onRefresh ? (
+            // Below the width a name needs, the name keeps the room; the list
+            // also refreshes when the window regains focus.
             <button
               aria-label={t('mail.refresh')}
-              className="comms-icon-button"
+              className="comms-icon-button hidden! @[19rem]:inline-flex!"
               onClick={onRefresh}
               title={t('mail.refresh')}
               type="button"

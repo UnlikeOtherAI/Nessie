@@ -96,9 +96,9 @@ connection settings.
 M (the drawing the Google permission list uses) for a Gmail connection or a
 gmail.com address, and Outlook, Yahoo or iCloud by the address's domain, with a
 plain envelope for anything else. A readable account's row is one link to its
-mail; one that cannot be read names why where the chevron would be, with
-**Reconnect** (expired sign-in) or **Check mailbox settings** (switched off, or
-Gmail without its read permission). The page's **Connect a mailbox** — in its
+mail; one that cannot be read names why where the chevron would be — Signed
+out, Switched off, No permission to read — with **Reconnect** or **Check
+mailbox settings**. The page's **Connect a mailbox** — in its
 header, and as the first step of its first-time empty state — and the plus
 beside Clients › Mailboxes open one `ConnectMailboxDialog`: **Gmail** shows
 `GoogleConnect`, **Other email address** hands over to the address-first
@@ -116,16 +116,18 @@ leaves wraps its controls rather than clipping them. The list has:
 - search sent on Enter, cleared with Escape or its X; there is no account
   switcher — Clients › Mailboxes lists each mailbox;
 - `All` / `Unread` filters through the shared `TabBar`;
-- sender, latest timestamp, subject, provider snippet when available, unread
-  dot and weight (and the word for assistive tech), attachment marker, and the
-  message count beside the sender when there is more than one;
+- sender's name, latest timestamp, subject, provider snippet when available,
+  unread dot and weight (and the word for assistive tech), attachment marker,
+  and the message count in brackets beside the sender when there is more than
+  one; the reader shows each sender's name with the address beside it in a
+  quieter voice, and Reply as a button under each message;
 - one selected-row treatment and an explicit empty/error/loading state: an
   empty list says whether the mailbox, the unread view or the search is empty;
 - provider-backed cursor paging at a fixed 25 threads, with previous/next
-  controls only while there is another page, and an estimate only when the
-  provider supplies one. Gmail never pretends its estimate is an exact result
-  count. A provider-paged feed has no total to page against, so it carries no
-  page-size picker and is not a `PaginationFooter` list.
+  controls only while there is another page. Gmail's result estimate is not
+  shown: beside a working Next it read as a contradiction. A provider-paged
+  feed has no total to page against, so it carries no page-size picker and is
+  not a `PaginationFooter` list.
 
 The reader shows **Select an email to read it.** only beside a list that loaded
 with one to select. While the mailbox cannot be read — its account needs

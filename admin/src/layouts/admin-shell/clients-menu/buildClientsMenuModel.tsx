@@ -187,6 +187,7 @@ export const buildClientsMenuModel = ({
 
   // Each mailbox is its own door, marked with its service. One that cannot be
   // read stays listed with the reason, so the way to fix it is not hidden.
+  // All opens them side by side, with their states and Connect a mailbox.
   const mailboxRows: SidebarMenuItem[] = (mailboxes ?? []).map((mailbox) => {
     const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
     return {
@@ -348,7 +349,13 @@ export const buildClientsMenuModel = ({
             label: t.comms('navigation.mailboxes'),
           },
           id: 'mailboxes',
-          items: { items: mailboxRows, status: 'ready' as const },
+          items: {
+            items: [
+              page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
+              ...mailboxRows,
+            ],
+            status: 'ready' as const,
+          },
         }]
       : []),
   ]
