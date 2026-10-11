@@ -36,7 +36,8 @@ try {
         chevrons: header.querySelectorAll('.sidebar-menu-chevron').length,
         uppercase: getComputedStyle(header.querySelector('[data-menu-part="label"]')).textTransform,
       })))
-      assert(headerStyle.length === 3 && headerStyle.every((header) => header.chevrons === 1
+      // Inbox, Contacts, Businesses and the reader's Mailboxes.
+      assert(headerStyle.length === 4 && headerStyle.every((header) => header.chevrons === 1
         && header.uppercase === 'uppercase'), `Section headers do not match Channels: ${JSON.stringify(headerStyle)}`)
       const dashboard = menu.getByRole('link', { name: 'Dashboard', exact: true })
       for (const destination of [dashboard]) {
@@ -78,8 +79,21 @@ try {
       assert(await businesses.getAttribute('aria-expanded') === 'true', 'Businesses does not start open')
       const order = await menu.locator('[data-menu-item="row"]').evaluateAll((rows) =>
         rows.map((row) => row.dataset.menuLabel))
-      assert(order.at(-1) === 'Locations' && order.at(-2) === 'All', 'Locations is not the last row under Businesses')
-      assert(order.includes('Mailboxes'), 'Mailboxes is missing for a reader with a mailbox of their own')
+      // The reader's own mailboxes are the last section, one row each, after
+      // Businesses' All and Locations.
+      const mailboxes = ['Alex work', 'Operations inbox', 'Finance inbox']
+      assert(order.at(-4) === 'Locations' && order.at(-5) === 'All', 'Locations is not the last row under Businesses')
+      assert(JSON.stringify(order.slice(-3)) === JSON.stringify(mailboxes),
+        `Mailboxes does not list the reader's mailboxes last: ${JSON.stringify(order)}`)
+      assert(await menu.getByRole('button', { name: 'Mailboxes', exact: true }).getAttribute('aria-expanded') === 'true',
+        'Mailboxes does not start open')
+      assert(await menu.locator('a[href="/mail/gmail/gmail-1"] [data-mail-provider="gmail"]').count() === 1,
+        'A Gmail mailbox has no Gmail mark')
+      await menu.getByRole('button', { name: 'Connect a mailbox', exact: true }).click()
+      const connect = page.getByRole('dialog', { name: 'Connect a mailbox', exact: true })
+      await connect.waitFor()
+      await page.keyboard.press('Escape')
+      await connect.waitFor({ state: 'detached' })
       for (const name of ['Channels', 'Saved replies', 'Customer records']) {
         assert(await menu.getByRole('link', { name, exact: true }).count() === 0, `${name} still appears in Clients`)
       }

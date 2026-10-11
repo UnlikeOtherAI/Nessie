@@ -5,6 +5,7 @@ import * as React from 'react'
 
 import i18n from '../src/i18n/i18n.js'
 import { CommsProviderMark } from '../src/components/features/comms/CommsProviderMark'
+import { MailProviderMark } from '../src/components/features/mailbox/MailProviderMark'
 import {
   isSidebarBranch,
   type SidebarMenuGroup,
@@ -32,7 +33,8 @@ const build = (overrides: Partial<ClientsMenuInput> = {}): SidebarMenuModel =>
       { id: 'sales', label: 'Sales line', provider: 'whatsapp' },
     ],
     counts: { all: 7, assigned: 4, mine: 3, unassigned: 0 },
-    mailboxes: 1,
+    mailboxes: [{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }],
+    onConnectMailbox: () => undefined,
     onCreateContact: () => undefined,
     pathname: '/comms/inbox',
     search: '?view=mine',
@@ -71,14 +73,14 @@ test('Clients keeps work destinations; configuration belongs to Admin', () => {
   const model = build()
   assert.equal(model.id, 'clients')
   assert.equal(model.label, 'Clients')
-  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses'])
+  assert.deepEqual(model.groups.map((entry) => entry.id), ['top', 'inbox', 'contacts', 'businesses', 'mailboxes'])
   assert.deepEqual(rows(model, 'top').map((row) => [row.label, row.to, row.leading]),
     [['Dashboard', '/comms/dashboard', { icon: 'dashboard' }]])
   const destinations = model.groups.flatMap((entry) => rows(model, entry.id)).map((row) => row.to)
   for (const path of ['/comms/accounts', '/comms/saved-replies', '/comms/crm-settings']) {
     assert.ok(!destinations.includes(path))
   }
-  for (const id of ['inbox', 'contacts', 'businesses']) {
+  for (const id of ['inbox', 'contacts', 'businesses', 'mailboxes']) {
     assert.ok(group(model, id).header)
     assert.equal(group(model, id).header?.startsCollapsed, undefined)
   }
@@ -99,7 +101,7 @@ test('Contacts has a separately actionable plus, including while the section is 
   assert.equal(presses, 1)
 })
 
-test('Inbox holds the three views, teams, accounts and Mailboxes', () => {
+test('Inbox holds the three views, teams and accounts', () => {
   const held = items(build(), 'inbox')
   const said = (item: SidebarMenuItem) =>
     item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
@@ -113,7 +115,6 @@ test('Inbox holds the three views, teams, accounts and Mailboxes', () => {
     '— Accounts',
     'Support',
     'Sales line',
-    'Mailboxes',
   ])
   assert.deepEqual(
     rowsOf(held).map((row) => row.to),
@@ -125,7 +126,6 @@ test('Inbox holds the three views, teams, accounts and Mailboxes', () => {
       '/comms/inbox?view=all&team=billing',
       '/comms/inbox?view=all&endpoint=support',
       '/comms/inbox?view=all&endpoint=sales',
-      '/mail',
     ],
   )
 })
@@ -143,7 +143,6 @@ test('Inbox destinations carry their own marks; each network picture names its p
       { icon: 'mail' },
     ],
   )
-  assert.deepEqual(named(held, 'mailboxes').leading, { icon: 'mailboxes' })
   const accounts = [
     { id: 'page-facebook', label: 'Harbour Books', provider: 'facebook' as const },
     { id: 'page-instagram', label: 'Harbour Books', provider: 'instagram' as const },
@@ -174,15 +173,50 @@ test('one team lists no Teams heading, and no account no Accounts heading', () =
     items(build({ accounts: [], teams: [{ id: 'product', name: 'Product' }] }), 'inbox').map(
       (item) => item.id,
     ),
-    ['view:all', 'view:mine', 'view:unassigned', 'mailboxes'],
+    ['view:all', 'view:mine', 'view:unassigned'],
   )
 })
 
-test('Mailboxes is drawn only for a reader with a mailbox of their own', () => {
-  const ids = (mailboxes: number | undefined) => items(build({ mailboxes }), 'inbox').map((item) => item.id)
-  assert.ok(!ids(0).includes('mailboxes'))
-  assert.ok(!ids(undefined).includes('mailboxes'))
-  assert.ok(ids(2).includes('mailboxes'))
+test('Mailboxes is a last section of its own, drawn only for a reader with a mailbox', () => {
+  const groups = (mailboxes: ClientsMenuInput['mailboxes']) => build({ mailboxes }).groups.map((entry) => entry.id)
+  assert.ok(!groups([]).includes('mailboxes'))
+  assert.ok(!groups(undefined).includes('mailboxes'))
+  assert.equal(groups([{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }]).at(-1), 'mailboxes')
+})
+
+test('each mailbox is a row with its service mark; one that cannot be read says why', () => {
+  const model = build({
+    mailboxes: [
+      { address: 'me@gmail.com', id: 'g1', label: 'Me', source: 'gmail' },
+      { address: 'ops@team.example', id: 'm1', label: 'Operations', problem: 'Needs reconnecting', source: 'mailbox' },
+    ],
+  })
+  const held = rows(model, 'mailboxes')
+  assert.deepEqual(held.map((row) => [row.id, row.label, row.to]), [
+    ['mailbox:gmail:g1', 'Me', '/mail/gmail/g1'],
+    ['mailbox:mailbox:m1', 'Operations', '/mail/mailbox/m1'],
+  ])
+  for (const [index, row] of held.entries()) {
+    assert.ok(React.isValidElement<{ labelled?: boolean; source: string }>(row.leading))
+    assert.equal(row.leading.type, MailProviderMark)
+    assert.equal(row.leading.props.labelled, true)
+    assert.equal(row.leading.props.source, ['gmail', 'mailbox'][index])
+  }
+  const [readable, unreadable] = held
+  assert.equal(readable?.trailing, undefined)
+  const trailing = unreadable?.trailing
+  assert.ok(React.isValidElement<{ title: string }>(trailing))
+  assert.equal(trailing.props.title, 'Needs reconnecting')
+})
+
+test('Mailboxes has a separately actionable plus that opens the connect chooser', () => {
+  let presses = 0
+  const action = group(build({ onConnectMailbox: () => { presses += 1 } }), 'mailboxes').header?.action
+  assert.ok(action)
+  assert.equal(action.icon, 'plus')
+  assert.equal(action.label, 'Connect a mailbox')
+  action.onPress()
+  assert.equal(presses, 1)
 })
 
 test('only destinations matching the current URL are selected', () => {
@@ -194,7 +228,9 @@ test('only destinations matching the current URL are selected', () => {
   assert.deepEqual(at('/comms/inbox', '?view=mine'), ['view:mine'])
   assert.deepEqual(at('/comms/inbox', '?view=all&team=billing'), ['team:billing'])
   assert.deepEqual(at('/comms/conversations/c1', '?view=all&endpoint=sales'), ['account:sales'])
-  assert.deepEqual(at('/mail/google/a1', ''), ['mailboxes'])
+  assert.deepEqual(at('/mail/gmail/a1', ''), ['mailbox:gmail:a1'])
+  assert.deepEqual(at('/mail/gmail/a1/threads/t1', ''), ['mailbox:gmail:a1'])
+  assert.deepEqual(at('/mail', ''), [])
   assert.deepEqual(at('/comms/inbox', '?view=all&state=all'), [])
   assert.deepEqual(at('/comms/dashboard', ''), ['dashboard'])
   assert.deepEqual(at('/comms/accounts/a1', ''), [])
