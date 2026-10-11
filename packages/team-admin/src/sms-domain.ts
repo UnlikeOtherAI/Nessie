@@ -59,6 +59,8 @@ export type SmsDomainDeps = {
     organizationId: string; numberId: string; destination: string; idempotencyKey: string; body: string
     allowedDestinationCountries: string[]
   }) => Promise<boolean>
+  /** Fresh provider-verified options for the existing destination controls, never a customer grant. */
+  readDestinationCandidates?: (input: { numberId: string; serviceSid: string }) => Promise<string[]>
   verifyDestinationReadiness?: (input: {
     numberId: string; country: string; serviceSid: string
   }) => Promise<boolean>

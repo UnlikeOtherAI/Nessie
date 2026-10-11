@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { captureSmsReceipt, verifySmsWebhook, SmsDomainError, smsReadInboundCreation,
-  applySmsRegulatoryCallback } from '@nessie/team-admin'
+  applySmsRegulatoryCallback, smsWebhookAuthToken } from '@nessie/team-admin'
 import { sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 import type { CommsSmsRuntime } from './comms/sms-runtime.js'
@@ -37,7 +37,7 @@ export const registerCommsSmsWebhookRoutes = (app: FastifyInstance, deps: RouteD
           : kind === 'status' ? `${sms.publicStatusUrl}?send=${sendKey}` : sms.publicRegulatoryUrl
         const signature = request.headers['x-twilio-signature']
         if (typeof signature !== 'string' || !verifySmsWebhook({ publicUrl: exactUrl, fields,
-          signature, authToken: sms.provider.config.webhookAuthToken })) {
+          signature, authToken: smsWebhookAuthToken(sms.provider.config, kind) })) {
           return sendApiError(reply, 403, 'SIGNATURE_INVALID', 'Invalid callback signature')
         }
         try {

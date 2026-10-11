@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -18,6 +19,7 @@ import { WizardActions, WizardFooter } from './WizardActions'
 const steps = ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber'] as const
 
 export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
+  const isOperator = useIsSuperAdmin()
   const { t, i18n } = useTranslation('sms')
   const directory = useSmsDirectory()
   const options = useSmsCountries()
@@ -70,8 +72,8 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
               {smsCountryName(row.country, i18n.resolvedLanguage)}</option>)}
           </Select></FormField>
           {country && <SmsQuery query={requirements}>{() => selected && <><p className="text-sm">{selected.reason}</p>
-            <a href={selected.source} target="_blank" rel="noreferrer" className="text-sm text-[color:var(--lnk)]">
-              {t('countryRequirements')}</a></>}</SmsQuery>}
+            {isOperator && <a href={selected.source} target="_blank" rel="noreferrer" className="text-sm text-[color:var(--lnk)]">
+              {t('countryRequirements')}</a>}</>}</SmsQuery>}
           <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
           <WizardActions><button type="button" className="admin-button admin-button-secondary" onClick={onClose}>
             {t('cancel')}</button><button type="button" className="admin-button admin-button-primary"
