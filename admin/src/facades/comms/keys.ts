@@ -1,5 +1,7 @@
 export const customerCommsKeys = {
   all: ['customer-comms'] as const,
+  /** Every Inbox list, whatever its criteria. */
+  conversationLists: ['customer-comms', 'conversations'] as const,
   conversations: (filters: Record<string, string>) => ['customer-comms', 'conversations', filters] as const,
   conversation: (id: string) => ['customer-comms', 'conversation', id] as const,
   messages: (id: string) => ['customer-comms', 'messages', id] as const,
@@ -13,6 +15,7 @@ export const customerCommsKeys = {
   metaConnectSession: (id: string) => ['customer-comms', 'meta', 'connect', id] as const,
   countsRoot: ['customer-comms', 'counts'] as const,
   counts: (teamId: string) => ['customer-comms', 'counts', teamId] as const,
+  stageCounts: (teamId: string) => ['customer-comms', 'counts', 'stages', teamId] as const,
 
   // Everything the Dashboard draws sits under one root, so Refresh refetches
   // exactly the cards on screen and nothing else.

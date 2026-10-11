@@ -55,6 +55,11 @@ test('an Inbox row is current only when the queue on screen is exactly its queue
   assert.equal(isCommsInboxRowActive({ view: 'all', team: 't1' }, '/comms/inbox', '?view=all&team=t2'), false)
   assert.equal(isCommsInboxRowActive({ view: 'all', endpoint: 'e1' }, '/comms/inbox', '?endpoint=e1&view=all'), true)
   assert.equal(isCommsInboxRowActive(all, '/comms/dashboard', '?view=all'), false)
+  const lead = { view: 'all', stage: 'lead' }
+  assert.equal(isCommsInboxRowActive(lead, '/comms/conversations/c1', '?view=all&stage=lead'), true,
+    'a conversation opened from a stage keeps the stage current')
+  assert.equal(isCommsInboxRowActive(all, '/comms/inbox', '?view=all&stage=lead'), false,
+    'one stage is not the All row')
   assert.equal(commsInboxPath({ view: 'all', team: 't1' }), '/comms/inbox?view=all&team=t1')
 })
 

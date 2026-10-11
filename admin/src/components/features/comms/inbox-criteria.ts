@@ -13,7 +13,9 @@ import {
  */
 
 /** The URL criteria an Inbox queue is addressed by, in a stable order. */
-export const COMMS_INBOX_CRITERIA = ['view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'search'] as const
+export const COMMS_INBOX_CRITERIA = [
+  'view', 'state', 'endpoint', 'team', 'assignee', 'contact', 'stage', 'search',
+] as const
 export type CommsInboxCriterion = (typeof COMMS_INBOX_CRITERIA)[number]
 export type CommsInboxCriteria = Partial<Record<CommsInboxCriterion, string>>
 
@@ -77,6 +79,8 @@ export const commsInboxListFilters = (
     ...(criteria.team ? { teamId: criteria.team } : {}),
     ...(criteria.assignee ? { assignee: criteria.assignee } : {}),
     ...(criteria.contact ? { contact: criteria.contact } : {}),
+    // A lifecycle stage key of the selected team's CRM (inbox.md §2).
+    ...(criteria.stage ? { stage: criteria.stage } : {}),
     ...(criteria.search ? { search: criteria.search } : {}),
   }
 }
