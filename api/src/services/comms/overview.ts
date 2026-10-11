@@ -25,6 +25,14 @@ import { loadCommsLatestMessages } from './message-preview.js'
  */
 export const commsCustomerSeed = (address: string): string => address.trim().toLowerCase()
 
+/**
+ * Where the admin loads a stored customer picture: its thumbnail, behind the
+ * one attachment predicate (`canAccessAttachment`, the Clients picture arm).
+ * Null draws the generated face (dashboard.md §6).
+ */
+export const commsCustomerPictureUrl = (attachmentId: string | null): string | null =>
+  attachmentId ? `/api/attachments/${attachmentId}/thumbnail` : null
+
 const TAB_VIEW = { open: 'all', assigned: 'assigned', unassigned: 'unassigned' } as const
 
 /** A page of one Dashboard Inbox tab, in the Inbox's own order. */
@@ -55,7 +63,8 @@ export const loadCommsOverviewQueue = async (
         orderBy: { streamId: 'asc' },
         take: 1,
         select: { stream: { select: {
-          customerAddress: true, endpoint: { select: { provider: true } },
+          customerAddress: true, customerDisplayName: true, customerPictureAttachmentId: true,
+          endpoint: { select: { provider: true } },
           identity: { select: { contactId: true } },
         } } },
       },
@@ -78,10 +87,14 @@ export const loadCommsOverviewQueue = async (
     rows: conversations.map((row) => {
       const stream = row.streams[0]!.stream
       const contactId = stream.identity?.contactId
+      // A Meta customer without a contact is named by their provider name, as
+      // in the Inbox: their address is a Page-scoped id nobody can read.
+      const channelName = stream.customerDisplayName ?? stream.customerAddress
       return {
         id: row.id,
-        customerLabel: contactId ? contactNames.get(contactId) ?? stream.customerAddress : stream.customerAddress,
+        customerLabel: contactId ? contactNames.get(contactId) ?? channelName : channelName,
         customerSeed: contactId ?? commsCustomerSeed(stream.customerAddress),
+        pictureUrl: commsCustomerPictureUrl(stream.customerPictureAttachmentId),
         provider: stream.endpoint.provider,
         latestMessage: latestMessages.get(row.id) ?? null,
         oldestNeedsReplyAt: row.oldestNeedsReplyAt?.toISOString() ?? null,

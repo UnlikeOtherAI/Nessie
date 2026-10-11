@@ -226,6 +226,25 @@ export const canReadRunExecutorImages = async (
 }
 
 /**
+ * A Clients customer's profile picture (`CommsStream.customerPictureAttachmentId`)
+ * is readable by exactly whoever reads that customer's conversations and
+ * contact: the selected team owning the stream's endpoint. Another team's
+ * customer answers as missing; null when the file is not a customer picture.
+ */
+const canAccessCommsCustomerPicture = async (
+  prisma: PrismaClient,
+  attachmentId: string,
+  input: { organizationId: string; teamId: string },
+): Promise<boolean | null> => {
+  const stream = await prisma.commsStream.findUnique({
+    where: { customerPictureAttachmentId: attachmentId },
+    select: { endpoint: { select: { organizationId: true, teamId: true } } },
+  })
+  if (!stream) return null
+  return stream.endpoint.organizationId === input.organizationId && stream.endpoint.teamId === input.teamId
+}
+
+/**
  * Whether an attachment may be linked somewhere new — a logo, an avatar, a
  * feedback item. Every such surface serves the file on its own authority,
  * and the organisation logo does so to anyone at all through
@@ -340,6 +359,8 @@ export const canAccessAttachment = async (
     select: { id: true },
   })
   if (kbVersion) return false
+  const customerPicture = await canAccessCommsCustomerPicture(prisma, attachment.id, input)
+  if (customerPicture !== null) return customerPicture
   // The uploader can always fetch their own pending upload; everyone else only
   // once it has been published as an avatar, logo or feedback attachment.
   if (attachment.uploaderId && attachment.uploaderId === input.userId) return true

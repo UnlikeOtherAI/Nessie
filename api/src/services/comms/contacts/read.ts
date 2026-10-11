@@ -11,6 +11,7 @@ import type {
 } from '@nessie/schemas'
 
 import { commsConversationWhere, type CommsConversationScope } from '../conversation-query.js'
+import { commsCustomerPictureUrl } from '../overview.js'
 import { contactRecordKey, type ContactRecordRead, type ContactRecordReader } from './record-reader.js'
 
 /**
@@ -113,12 +114,16 @@ export const contactRecordLinkView = (
   }
 }
 
-type IdentityWithEndpoints = IdentityRow & { streams: Array<{ endpoint: { id: string; label: string } }> }
+type IdentityWithEndpoints = IdentityRow & {
+  streams: Array<{ customerPictureAttachmentId: string | null; endpoint: { id: string; label: string } }>
+}
 
 const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
   const rows = contactIds.length === 0 ? [] : await prisma.commsContactIdentity.findMany({
     where: { contactId: { in: contactIds } },
-    include: { streams: { select: { endpoint: { select: { id: true, label: true } } } } },
+    include: { streams: { select: {
+      customerPictureAttachmentId: true, endpoint: { select: { id: true, label: true } },
+    } } },
   })
   const byContact = new Map<string, IdentityWithEndpoints[]>()
   for (const row of rows) byContact.set(row.contactId, [...(byContact.get(row.contactId) ?? []), row])
@@ -126,8 +131,19 @@ const identityRows = async (prisma: PrismaClient, contactIds: string[]) => {
 }
 
 /** The distinct endpoints an identity's streams arrived through. */
-const identityEndpoints = (row: IdentityWithEndpoints): Array<{ id: string; label: string }> =>
+const identityEndpoints = (
+  row: { streams: Array<{ endpoint: { id: string; label: string } }> },
+): Array<{ id: string; label: string }> =>
   [...new Map(row.streams.map(({ endpoint }) => [endpoint.id, endpoint])).values()]
+
+/**
+ * The picture a contact wears: the network picture of its newest identity
+ * that has one (a Facebook or Instagram stream's stored profile picture).
+ * Email and SMS identities have none, so their contacts keep the face.
+ */
+const contactPictureUrl = (newestFirstRows: IdentityWithEndpoints[]): string | null =>
+  commsCustomerPictureUrl(newestFirstRows.flatMap((row) => row.streams)
+    .find((stream) => stream.customerPictureAttachmentId)?.customerPictureAttachmentId ?? null)
 
 /** Display names only, for the Inbox and Dashboard rows. */
 export const loadContactLabels = async (
@@ -208,6 +224,7 @@ export const loadContactSummaries = async (
       teamId: contact.teamId,
       label: record?.displayName ?? contactLocalLabel(rows),
       seed: contact.id,
+      pictureUrl: contactPictureUrl(rows),
       providers,
       channels: rows.map((row) => ({
         provider: row.provider, senderKey: row.senderKey, handle: row.handle, endpoints: identityEndpoints(row),

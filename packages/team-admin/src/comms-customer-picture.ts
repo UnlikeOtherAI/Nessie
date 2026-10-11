@@ -117,8 +117,7 @@ export const settleCommsCustomerPicture = async (
     if (stored) await deps.files.delete(stored.id, organizationId, attribution, scope)
     return 'gone'
   }
+  if (stored) await queueThumbnail(prisma, stored)
   if (previous && previous !== stored?.id) await deps.files.delete(previous, organizationId, attribution, scope)
-  if (!stored) return 'cleared'
-  await queueThumbnail(prisma, stored)
-  return 'stored'
+  return stored ? 'stored' : 'cleared'
 }
