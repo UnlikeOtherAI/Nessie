@@ -163,6 +163,14 @@ Those assertions were not changed. The picker doorway uses the registered
 The subsequent cohosted CI other-packages gate (`38152943258`) passed the full
 runtime suite 752/752 and admin suite 2,465/2,465; the local clock observation
 did not reproduce there. Its log is preserved with the release artifacts.
+The expanded gate at `24060b41d` passed 74/74 Turbo tasks on Maxis, including
+API 19/19 and worker 42/42 tests with no skips. It covers real-socket ticket
+revocation, encrypted-data rotation and separate cloud/Kelpie tool permissions.
+The preceding runtime gate passed 11/11, including database-clock expiry.
+CI run `38156662965` then passed the full server gate, including all eight test
+legs, smoke/upgrade checks, typecheck/build and all three production images.
+Its worker unit leg passed 2,168/2,168; the corrected API legs had zero failures.
+Desktop CI `38156662868` passed both required Linux and Windows checks.
 
 UOA's scoped ticket, live validation and consent changes are in
 [PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94),
@@ -176,18 +184,28 @@ a refresh never expands the old grant.
 All five native adapters are implemented. Windows and Linux release builds
 and focused protocol tests passed on their native hosts; macOS Debug, iOS
 simulator and Android builds/tests passed on Mac and Ubuntu respectively.
-Native Settings doorways were rendered on iOS and Android. Final native review
-is addressing cancellation tombstones/replay, observed mobile selectors and
-bounded retention of acknowledged job identities. The previous native builds
-passed; these final changes require their focused platform checks. Kelpie's
+Native Settings doorways were rendered on iOS and Android. Cancellation
+tombstones/replay, bounded retention and the shared value-free selector reader
+are implemented. The final reader passed macOS 12/12 and iOS 15/15 native
+tests, strict SwiftLint, Android 139/139 JVM tests and both Android native CPU
+builds. Windows passed 53/53 native tests and packaged browser acceptance;
+Linux passed 34/34 tests and packaged acceptance; an earlier isolated shutdown
+crash did not recur in five debugger runs but remains an unexplained release
+risk. Kelpie's
 `docs/nessie-connect-verification.md` records the exact native revisions and
 evidence rather than treating a build as live browser proof.
 
 The identical production resource is configured in UOA's deployment variable
 and Nessie's host-only environment. UOA deployment `9a889f4` passed and Kelpie's
 native consent policy is now revision 2 with `kelpie.connect`; Nessie's deployment
-still requires its green PR gate. Signed native release installation, real
-account-to-device commands and local-model extraction remain unverified.
+still requires its green PR gate. Real native hosted consent issued the expected
+scoped connection ticket and refresh grant. The packaged Windows browser loaded
+a GGUF model and completed real local inference; Nessie-to-device dispatch and
+asynchronous extraction remain unverified. Signed native release installation
+is pending. Apple device code compiles, but signing-key access from the SSH
+session requires the normal build in the Mac's interactive session.
+Kelpie's existing Android pipeline has no configured release key and its latest
+published APK/AAB are unsigned; selecting the release signing identity is pending.
 The Mac reports a paired iPhone 16 Pro Max and iPad Air; the separate-network
 travel scenario has not been performed. This is implementation and test
 progress, not a claim that the feature is deployed or fully delivered.
