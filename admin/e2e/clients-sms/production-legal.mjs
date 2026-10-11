@@ -10,18 +10,19 @@ export const verifyActualLegalApplication = async ({ page, origin, width, shot }
   await dialog.getByRole('button', { name: 'Use a different business', exact: true }).click()
   await dialog.getByLabel('Legal business', { exact: true }).selectOption('new')
   await dialog.getByRole('button', { name: 'Next', exact: true }).click()
-  await dialog.getByLabel(/^Business name/).fill('Browser legal fixture ' + width)
+  await dialog.getByLabel(/^Legal business name/).fill('Browser legal fixture ' + width)
   const applicationId = new URL(page.url()).searchParams.get('application')
   assert.ok(applicationId)
   await dialog.getByRole('button', { name: 'Add a business address', exact: true }).click()
   const address = dialog.getByRole('group', { name: 'Add a business address', exact: true })
   for (const [label, value] of [
     ['Business name', 'Browser legal fixture ' + width], ['Street address', '1 Synthetic Road'],
-    ['City', 'London'], ['Region / state', 'London'], ['Postcode', 'SW1A 1AA'], ['Country code (two letters)', 'GB'],
+    ['City', 'London'], ['Region / state', 'London'], ['Postcode', 'SW1A 1AA'],
   ]) await address.getByLabel(label, { exact: true }).fill(value)
+  await address.getByLabel('Country', { exact: true }).selectOption('GB')
   await address.getByRole('button', { name: 'Save address', exact: true }).click()
   await address.waitFor({ state: 'hidden' })
-  assert.ok(await dialog.getByLabel('Legal address', { exact: true }).inputValue())
+  assert.ok(await dialog.getByLabel('Business address', { exact: true }).last().inputValue())
   // Synthetic bytes exercise FileService storage; no personal document or live provider is involved.
   await dialog.getByLabel('Upload Business address', { exact: true }).setInputFiles({
     name: 'synthetic-address.pdf', mimeType: 'application/pdf',
