@@ -59,6 +59,7 @@ const api = await startApi({ reuseExisting: false })
 const admin = await startAdmin({ reuseExisting: false })
 const prisma = new PrismaClient()
 const browser = await launchBrowser()
+let page = null
 try {
   const seed = await seedTeam(api)
   const { context: { organizationId } } = await call('/api/auth/me', { token: seed.token })
@@ -80,7 +81,7 @@ try {
 
   // en-GB is the source catalogue the notes above are quoted from.
   const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 800, width: 1280 } })
-  const page = await context.newPage()
+  page = await context.newPage()
   page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   const pageErrors = []
@@ -126,8 +127,9 @@ try {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, path)
   const signInNote = (text) => page.locator('.signin-note[role="status"]', { hasText: text })
-  const inShell = async () => {
-    await page.locator(SHELL).first().waitFor()
+  // A cold dev server compiles the whole shell on its first visit.
+  const inShell = async (timeout = 60_000) => {
+    await page.locator(SHELL).first().waitFor({ timeout })
     return !page.url().includes('/login')
   }
   /** Nothing keeps calling with a bearer behind a sign-in screen. */
@@ -146,7 +148,7 @@ try {
   await page.getByLabel('Email', { exact: true }).fill(member.email)
   await page.getByLabel('Password', { exact: true }).fill(member.password)
   await page.getByRole('button', { exact: true, name: 'Sign in' }).click()
-  check(await inShell(), 'the member is in the app')
+  check(await inShell(240_000), 'the member is in the app')
 
   console.log('1. UnlikeOtherAI refuses the bearer mid-session')
   reset()
@@ -224,6 +226,15 @@ try {
 
   check(pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`)
   await context.close()
+} catch (error) {
+  // Where it stopped, as a person would have seen it.
+  if (page && !page.isClosed()) {
+    await mkdir(SHOTS, { recursive: true })
+    await page.screenshot({ fullPage: true, path: resolve(SHOTS, 'failure.png') }).catch(() => undefined)
+    const text = await page.locator('body').innerText().catch(() => '')
+    console.error(`stopped at ${page.url()}\n${text.slice(0, 2_000)}`)
+  }
+  throw error
 } finally {
   await browser.close()
   await prisma.$disconnect()
