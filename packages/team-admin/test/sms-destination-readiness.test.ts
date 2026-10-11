@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
-import { configuredSmsDestinationReadiness } from '../src/sms-destination-readiness.js'
+import { configuredSmsDestinationReadiness, configuredSmsDestinationCandidates } from '../src/sms-destination-readiness.js'
 import type { SmsProviderContext } from '../src/sms-provider-request.js'
 
 const sid = (prefix: string) => prefix + 'a'.repeat(32)
@@ -22,9 +22,10 @@ const fixture = (override: unknown = evidence) => {
     return new Response(JSON.stringify({ sid: sid('PN'), account_sid: sid('AC'), service_sid: sid('MG'),
       phone_number: number.number }))
   } }
-  const verify = configuredSmsDestinationReadiness({ prisma, provider, evidence: JSON.stringify(override),
-    now: () => now, warn: () => {} })
-  return { verify, number, provider, calls: () => calls, time: (value: number) => { now = new Date(value) } }
+  const config = { prisma, provider, evidence: JSON.stringify(override), now: () => now, warn: () => {} }
+  const verify = configuredSmsDestinationReadiness(config)
+  const candidates = configuredSmsDestinationCandidates(config)
+  return { verify, candidates, number, provider, calls: () => calls, time: (value: number) => { now = new Date(value) } }
 }
 
 test('operator evidence only permits the inspected account/region/sender/destination route while fresh', async () => {
@@ -63,4 +64,17 @@ test('regional provider membership must still match and a provider outage fails 
   f.provider.fetchImpl = async () => new Response(JSON.stringify({ sid: sid('PN'), account_sid: sid('AC'),
     service_sid: sid('MG'), phone_number: '+447700900099' }))
   assert.equal(await f.verify(input), false)
+})
+
+
+test('directory candidates expose the verified route with one provider read and disappear on expiry or changed membership', async () => {
+  const f = fixture()
+  assert.deepEqual(await f.candidates(input), ['GB', 'CZ'])
+  assert.equal(f.calls(), 1)
+  f.number.serviceSid = 'MG' + 'b'.repeat(32)
+  assert.deepEqual(await f.candidates(input), [])
+  f.number.serviceSid = sid('MG')
+  f.time(observed + 3600000)
+  assert.deepEqual(await f.candidates(input), [])
+  assert.equal(f.calls(), 1)
 })

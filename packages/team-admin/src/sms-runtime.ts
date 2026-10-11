@@ -5,7 +5,7 @@ import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
-import { configuredSmsDestinationReadiness } from './sms-destination-readiness.js'
+import { configuredSmsDestinationReadiness, configuredSmsDestinationCandidates } from './sms-destination-readiness.js'
 import { configuredSmsSenderReadiness } from './sms-sender-readiness.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
@@ -61,6 +61,9 @@ export const resolveCommsSmsRuntime = (input: {
       prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE,
     }),
     authorizeOutbound: input.authorizeOutbound,
+    readDestinationCandidates: configuredSmsDestinationCandidates({
+      prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE, warn: input.warn,
+    }),
     verifyDestinationReadiness: input.verifyDestinationReadiness ?? configuredSmsDestinationReadiness({
       prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE, warn: input.warn,
     }),
