@@ -127,3 +127,31 @@ Built on branch `claude/clients-inbox` against the [Inbox](inbox.md) contract; t
 - **Shared pieces.** `ContextMenu` items take a leading picture; `ComposerShell` takes a class and a `note` tone; `useNow` replaces the Dashboard's own ticker.
 
 Verification, all on the Windows host (Minis) with isolated databases: the new Postgres cases cover each sort across two cursor pages (with the page boundary inside a run of nulls, of tied timestamps and of distinct ones), a cross-sort cursor refused, a preview that skips a later note and truncates, `authorUserId` on staff messages only, and the open counts equal to the list in every order. Neutralising the sort check in `decodeCommsConversationCursor` turned the cross-sort case red (200 instead of 400); restored, all five pass. After merging `main` (resizable columns, DeepCRM sign-in) the admin suite passed 2,671 of 2,671. Through `scripts/ci-tests.mjs` the API suite passed 2,398 of 2,407 with 4 skipped and the worker's 1,782 of 1,783; the six failures are Windows-only (`deployment-credential-installers.test.ts` shells out to `chmod`, and `file-glob.test.ts` asserts symlink escape) and both files pass on macOS. Root lint (run with a POSIX script shell, because of the Windows `$TURBO_SCOPE` wrapper in issue #912), the scoped type check and the navigation-surface lint pass. `test:e2e:comms` — now with the Inbox walk and still #939's tablet walk — `test:e2e:comms-revoked` and `test:e2e:connected-mail` pass. Screenshots at 1440, 1280, 768×1024 and 390 px in light and dark cover the list, the sort menu, a conversation with every delivery state, a note and a long link, the assignee menu, the `/` picker and note mode, against the fixture and against a real API and database seeded with fictional data; sort persistence was also checked against the real API. The browser walk found two faults, both fixed and now asserted: visually hidden delivery labels escaped an unpositioned timeline scroller and stretched the page under the reader, so the header scrolled away; and the opening reply card shortened the timeline from below and hid the newest message on a tablet.
+
+## Clients files, 11 October 2026
+
+Built on branch `claude/clients-attachments`; the rule is
+[Facebook and Instagram channels](../../standards/clients-meta-channels.md) → "Files", the layout
+[Inbox](inbox.md) §4–§6.
+
+- **Store.** `Attachment.commsMessageId` (one migration) and ordered `attachment_summary` entries
+  (`CommsStoredAttachmentSchema`). Intake on every channel stores the kinds, marks files pending and
+  queues `comms.attachments.sync` in the same transaction; the worker job reads Meta's CDN (or the
+  message again), Twilio's MMS media and IMAP MIME parts, stores through the FileService, and marks
+  what it could not read. A channel manager retries; an unsent message's files are freed.
+- **Read.** `canAccessAttachment` answers a Clients file by its conversation through
+  `isLiveCommsTeamMember`, which `visibleCommsTeamIds` now asks too.
+- **Show and send.** `CommsMessageAttachments` in the bubble, the shared viewer owned by the timeline,
+  the paperclip on email and Facebook through the chat composer's upload path, and "(Photo)" as a
+  wordless message's row preview (English from the server; the kind rides beside it for a row that
+  localizes it through `latestMessagePreview`).
+- **Not built.** Files sent to Instagram or by MMS: both take a file only by a public link, and
+  Nessie mints none; their composers offer no paperclip and the API refuses
+  (`ATTACHMENTS_UNSUPPORTED`). Story mentions, shares and reels stay labels.
+
+Verification on Windows (Minis for Postgres, Maxis for the browser): the new and changed Postgres
+cases in the API (wire, preview, retry authority, the read arm, the claim's linking), team-admin
+(intake queues the job, Facebook upload-then-send, partial failure, Instagram refusal) and the
+worker (fetch, expired-link fallback, transient retry, give-up, unsend) pass, with the admin unit
+cases for the draft, the refusals and the preview. The Meta browser walk's reader, composer and new
+files steps pass at 1280 and 390 px, and `test:e2e:comms` passes whole.

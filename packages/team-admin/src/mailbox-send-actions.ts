@@ -6,6 +6,7 @@ import {
   normalizeOutboundAddress,
   sendFromMailbox,
   SmtpError,
+  type OutboundAttachment,
 } from '@nessie/agent-mail'
 import { canonicalDraftFingerprintInput } from '@nessie/comms-google'
 import type { ConnectedMailboxSendInput } from '@nessie/schemas'
@@ -25,8 +26,18 @@ import {
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
 
-const mailboxSendFingerprint = (input: ConnectedMailboxSendInput): string =>
-  createHash('sha256').update(canonicalDraftFingerprintInput(input)).digest('hex')
+/** The words, and — only when there are any — each attached file's name, type and bytes. */
+const mailboxSendFingerprint = (
+  input: ConnectedMailboxSendInput,
+  attachments: readonly OutboundAttachment[] = [],
+): string => {
+  const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
+  for (const attachment of attachments) {
+    hash.update(`\0${attachment.filename}\0${attachment.contentType}\0`)
+      .update(createHash('sha256').update(attachment.content).digest('hex'))
+  }
+  return hash.digest('hex')
+}
 
 const normalizeMailboxRecipients = (values: string[] | undefined): string[] | undefined => {
   if (!values) return undefined
@@ -100,6 +111,8 @@ export type MailboxSendActionInput = {
   organizationId: string
   ownerUserId: string
   mail: ConnectedMailboxSendInput
+  /** Files sent with a Clients reply, as MIME attachments. */
+  attachments?: readonly OutboundAttachment[]
   /** Required when a shared mailbox has been enrolled as a Comms endpoint. */
   commsDispatch?: {
     conversationId: string
@@ -193,7 +206,7 @@ export const dispatchMailboxSendAction = async (
 ): Promise<MailboxSendActionResult> => {
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
-  const fingerprint = mailboxSendFingerprint(mail)
+  const fingerprint = mailboxSendFingerprint(mail, input.attachments)
   const id = randomUUID()
   const domain = input.connection.address.split('@')[1]?.toLowerCase() ?? 'localhost'
   const messageId = `nessie-${id}@${domain}`
@@ -256,6 +269,7 @@ export const dispatchMailboxSendAction = async (
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
+      ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
     }, mailboxDialOptions())
   } catch (error) {
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
@@ -322,11 +336,12 @@ export const sendConnectedMailboxMail = async (
   input: ConnectedMailboxSendInput,
   deps: ConnectedMailDeps,
   commsDispatch?: MailboxSendActionInput['commsDispatch'],
+  attachments?: readonly OutboundAttachment[],
 ): Promise<MailboxSendActionResult> => {
   const connection = await mailboxForActor(prisma, actor, accountId)
   return dispatchMailboxSendAction(prisma, {
     clientRequestId: input.idempotencyKey, connection, mail: input,
     organizationId: actor.organizationId, ownerUserId: actor.userId,
-    commsDispatch,
+    commsDispatch, attachments,
   }, deps)
 }

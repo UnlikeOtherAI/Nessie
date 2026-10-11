@@ -4,6 +4,9 @@ import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
 
+/** At most this many files go out with one reply. */
+export const COMMS_REPLY_ATTACHMENT_LIMIT = 10
+
 export { CommsEndpointProviderSchema, type CommsEndpointProvider } from './comms-provider.js'
 
 /*
@@ -28,8 +31,29 @@ export const CommsAttachmentKindSchema = z.enum([
 ])
 export type CommsAttachmentKind = z.infer<typeof CommsAttachmentKindSchema>
 
-/** One entry of a message's attachments, and of `comms_messages.attachment_summary`. */
-export const CommsMessageAttachmentSchema = z.object({ kind: CommsAttachmentKindSchema })
+/**
+ * One entry of a message's attachments. A stored file carries its id, name,
+ * type, size and the API paths its bytes and preview are read from; an entry
+ * Nessie holds no bytes for — a row from before files were kept, a kind with
+ * nothing to download (a shared post, a story mention), or a download that
+ * has not succeeded — carries its kind alone. What is stored per message is
+ * `CommsStoredAttachmentSchema` (`comms-attachments.ts`).
+ */
+export const CommsMessageAttachmentSchema = z.object({
+  kind: CommsAttachmentKindSchema,
+  id: z.string().uuid().nullable().default(null),
+  name: z.string().nullable().default(null),
+  contentType: z.string().nullable().default(null),
+  /** A decimal string: the stored size is a BigInt. */
+  sizeBytes: z.string().regex(/^\d+$/).nullable().default(null),
+  /** API paths, read with the bearer token like every attachment. */
+  downloadUrl: z.string().nullable().default(null),
+  thumbnailUrl: z.string().nullable().default(null),
+  width: z.number().int().positive().nullable().default(null),
+  height: z.number().int().positive().nullable().default(null),
+  /** A kind-only entry whose bytes Nessie fetches: still on its way, or given up on. */
+  fetch: z.enum(['pending', 'failed']).nullable().default(null),
+})
 export type CommsMessageAttachment = z.infer<typeof CommsMessageAttachmentSchema>
 
 export const CommsReplyWindowSchema = z.object({
@@ -119,6 +143,8 @@ export const CommsConversationPermissionsSchema = z.object({
   canAssign: z.boolean(),
   canUpdateState: z.boolean(),
   canReply: z.boolean(),
+  /** The viewer manages every channel the conversation is on: a failed attachment download can be retried. */
+  canManage: z.boolean().default(false),
 })
 export type CommsConversationPermissions = z.infer<typeof CommsConversationPermissionsSchema>
 
@@ -133,6 +159,11 @@ export const CommsLatestMessageSchema = z.object({
   kind: z.enum(['inbound', 'outbound']),
   preview: z.string().max(COMMS_MESSAGE_PREVIEW_LENGTH),
   occurredAt: z.string().datetime(),
+  /**
+   * The first thing a message with no words carried, so the row can say
+   * "(Photo)" in the reader's language; null whenever there is text.
+   */
+  attachment: CommsAttachmentKindSchema.nullable().default(null),
 }).strict()
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
@@ -314,5 +345,13 @@ export const CommsReplyInputSchema = z.object({
   streamId: z.string().uuid(),
   inReplyToMessageId: z.string().uuid(),
   idempotencyKey: z.string().uuid(),
-  body: z.string().trim().min(1).max(100_000),
-}).strict()
+  body: z.string().trim().max(100_000),
+  /** The sender's own finished uploads (`POST /api/uploads`), sent with the words. */
+  attachmentIds: z.array(z.string().uuid()).max(COMMS_REPLY_ATTACHMENT_LIMIT).default([]),
+}).strict().refine(
+  (value) => value.body.length > 0 || value.attachmentIds.length > 0,
+  { message: 'A reply needs words or a file', path: ['body'] },
+).refine(
+  (value) => new Set(value.attachmentIds).size === value.attachmentIds.length,
+  { message: 'A file is attached once', path: ['attachmentIds'] },
+)

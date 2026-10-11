@@ -40,7 +40,11 @@ change plus the small API additions it needs.
   Assist and Summarize (they belong with the agent-reply work), snooze with a
   wake time (the API refuses `snoozed` until a wake workflow exists,
   `customer-comms-conversations.ts`, `STATE_REQUIRES_WORKFLOW`), assignment and
-  state events inline in the timeline, attachments, and email quote folding.
+  state events inline in the timeline, and email quote folding.
+  **As built:** attachments followed as their own slice — the timeline's
+  files (§4), the composer's paperclip (§5) and their wire (§6); the rule is
+  [Facebook and Instagram channels](../../standards/clients-meta-channels.md)
+  → "Files".
 
 ## 2. Conversation list (`CommsQueue.tsx`)
 
@@ -288,6 +292,24 @@ One row, 56px, with a bottom border:
   its text, since the underlined control that used to say it is gone.
   Text stays `whitespace-pre-wrap` with `overflow-wrap:anywhere`, so the
   long-URL case in the Clients browser suite stays inside the bubble.
+- **Files** (`CommsMessageAttachments`, inside the bubble under its text):
+  - a picture is its preview, never the original — alone at most 320 px with
+    its shape kept, several as a two-column grid of square tiles — and opens
+    the shared full-size viewer (`useAttachmentViewer`: Escape closes it,
+    Download is in its header), owned once by the timeline and reached
+    through `comms-attachment-actions.ts` rather than threaded through groups;
+  - a video shows its poster when there is one and plays in the browser's
+    own player, its bytes fetched only when the reader presses play;
+  - a voice message or other audio uses `<audio controls>`;
+  - any other file is a card: an icon for its type, the name (a PDF's opens
+    the viewer), the size, and Download;
+  - an entry Nessie holds no file for keeps today's pill; while the file is
+    being fetched it says "Getting the file…", and once given up on, "Couldn't
+    get the file" with **Try again** for a reader who manages the channel
+    (`permissions.canManage`). A label with nothing to fetch on Facebook or
+    Instagram still says where to see it.
+  Everything is capped at `min(320px, 100%)`, so a 390 px phone never
+  overflows.
 - **Earlier messages** and every scroll rule stay exactly as they are: open at
   the bottom, follow only while at the bottom, and keep the position when
   history loads.
@@ -332,6 +354,16 @@ Write a reply… Type / for saved replies
   delivery, failed with retry) keep their behaviour and show as one line under
   the toolbar. "Reply sent." becomes a status line that clears on the next
   keystroke.
+- **Files**: on an email or Facebook stream the toolbar starts with a
+  paperclip (`CommsComposerFiles.tsx`). Files are staged through the chat
+  composer's own upload path (`useComposerAttachments`, `POST /api/uploads`)
+  and shown as its strip under the editor, each with progress and remove;
+  finished uploads are kept in the reply draft. Send is enabled with words,
+  files or both, and waits while an upload runs or has failed. Instagram and
+  SMS streams have no paperclip: both take a file only by a public link,
+  which Nessie does not mint. A refused file has its own sentence
+  (`reply-failure.ts`): no longer available, too large together, or a
+  channel that sends words only.
 - The phone keeps the fixed composer and its clearance rules
   ([native shell](../../navigation/native-shell.md)).
   **As built:** the card is the shared `ComposerShell`, which gained a
@@ -409,6 +441,29 @@ the blue-green swap; every route builder sends the real value.
   `packages/schemas/src/comms-overview.ts`), counted exactly as the filter
   narrows — a conversation is in every stage one of its streams' contacts is
   in — or `{ state: 'unavailable' }` under the same rule as the filter.
+
+**Files (later slice).** Additive, with Zod defaults for the blue-green swap:
+
+- `CommsMessageSchema.attachments[]` entries grow from `{ kind }` to
+  `{ kind, id, name, contentType, sizeBytes, downloadUrl, thumbnailUrl,
+  width, height, fetch }`: a stored file carries the rest, a kind-only entry
+  keeps nulls, and `fetch` is `pending` or `failed` for one Nessie is still
+  fetching or gave up on. The paths are the ordinary attachment routes
+  (`/api/attachments/:id`, `/thumbnail`), read with the bearer token. Built by
+  `api/src/services/comms/message-attachments.ts` from the stored entries
+  and one read of the files they name.
+- `CommsLatestMessageSchema.attachment`: the first kind a message with no
+  words carried, read from `attachment_summary` in the same `DISTINCT ON`
+  query, whose `preview` then reads "(Photo)" with the English label
+  (`COMMS_ATTACHMENT_LABELS`). The rows render `preview` today;
+  `latestMessagePreview` (`latest-preview.ts`) says the same in the reader's
+  language for a row that adopts it.
+- `CommsConversationPermissionsSchema.canManage`: the viewer manages every
+  channel the conversation is on.
+- `CommsReplyInputSchema.attachmentIds` (default `[]`); a reply needs words or
+  a file. `POST /api/comms/messages/:id/attachments/retry` answers
+  `{ retried }`.
+- One migration adds `attachments.comms_message_id` and its index.
 
 ## 7. Verification
 

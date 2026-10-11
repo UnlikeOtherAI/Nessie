@@ -53,7 +53,7 @@ roomChannelId: z.string().uuid().nullable(),
 
 ```ts
 authorKind: z.enum(['customer', 'person', 'agent', 'provider']).nullable(),
-attachments: z.array(z.object({ kind: CommsAttachmentKindSchema })),
+attachments: z.array(CommsMessageAttachmentSchema), // { kind } then, files later (inbox.md §6)
 deletedByCustomer: z.boolean(),
 deliveryErrorCode: z.string().nullable(),
 ```

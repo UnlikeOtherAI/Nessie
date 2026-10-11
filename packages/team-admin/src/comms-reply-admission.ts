@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { commsAttachmentKindOfMime } from '@nessie/schemas'
 
 /** Who a Clients reply is sent as: a person, or an agent acting on its own. */
 export type CommsReplyAuthor =
@@ -22,7 +23,66 @@ export type CommsReplyClaimInput = {
    * slot. Ignored for a person.
    */
   limits?: { perHour: number; perDay: number }
+  /**
+   * A person's own finished uploads sent with the words, in order. They are
+   * linked to the new outbound row inside the claim, which is refused with
+   * `CommsReplyAttachmentsError` unless every one still is the author's
+   * unlinked, unpublished upload.
+   */
+  attachments?: ReadonlyArray<{ id: string; mime: string }>
   now?: Date
+}
+
+/** A file named in a reply is not the author's own still-unsent upload; nothing was claimed. */
+export class CommsReplyAttachmentsError extends Error {
+  constructor() {
+    super('COMMS_REPLY_ATTACHMENTS_UNAVAILABLE')
+    this.name = 'CommsReplyAttachmentsError'
+  }
+}
+
+/**
+ * Link the author's uploads to the reply. Only an upload nothing holds yet —
+ * or one the author's own failed reply in this conversation held, so "Edit
+ * and try again" sends the same files: a file already on a message, a page,
+ * a ticket, a run, or published as an avatar, a logo or feedback stays where
+ * it is, since a Clients file is read by the conversation's team alone.
+ */
+const linkReplyAttachments = async (
+  tx: Prisma.TransactionClient,
+  input: CommsReplyClaimInput,
+  messageId: string,
+): Promise<void> => {
+  const files = input.attachments ?? []
+  if (files.length === 0) return
+  if (input.author.kind !== 'person') throw new CommsReplyAttachmentsError()
+  const ids = files.map((file) => file.id)
+  const held = await tx.attachment.findMany({
+    where: { id: { in: ids }, commsMessageId: { not: null } }, select: { commsMessageId: true },
+  })
+  const failedReplies = held.length === 0 ? [] : await tx.commsMessage.findMany({
+    where: {
+      id: { in: held.flatMap((row) => row.commsMessageId ? [row.commsMessageId] : []) },
+      conversationId: input.conversationId, kind: 'outbound', deliveryState: 'failed',
+      authorUserId: input.author.userId,
+    },
+    select: { id: true },
+  })
+  const linked = await tx.attachment.updateMany({
+    where: {
+      id: { in: ids },
+      organizationId: input.organizationId,
+      uploaderId: input.author.userId,
+      OR: [{ commsMessageId: null }, { commsMessageId: { in: failedReplies.map((reply) => reply.id) } }],
+      messageId: null, knowledgePageId: null, emailMessageId: null,
+      taskId: null, taskCommentId: null, executorCommandId: null,
+      logoForOrganizations: { none: {} }, avatarForUsers: { none: {} }, avatarForAgents: { none: {} },
+      avatarForProjects: { none: {} }, feedbackItems: { none: {} }, smsDocuments: { none: {} },
+      avatarForAgentListings: { none: {} }, avatarForAgentListingVersions: { none: {} },
+    },
+    data: { commsMessageId: messageId },
+  })
+  if (linked.count !== files.length) throw new CommsReplyAttachmentsError()
 }
 
 const HOUR_MS = 60 * 60 * 1000
@@ -92,7 +152,7 @@ export const claimCommsReply = async (
       sendClaimFenceRevision: input.expectedSendFenceRevision,
     },
   })
-  await tx.commsMessage.create({
+  const outbound = await tx.commsMessage.create({
     data: {
       conversationId: input.conversationId,
       streamId: input.streamId,
@@ -105,8 +165,15 @@ export const claimCommsReply = async (
         : { authorAgentId: input.author.agentId }),
       occurredAt: now,
       deliveryState: 'pending',
+      ...(input.attachments?.length ? {
+        attachmentSummary: input.attachments.map((file) => ({
+          kind: commsAttachmentKindOfMime(file.mime), attachmentId: file.id,
+        })),
+      } : {}),
     },
+    select: { id: true },
   })
+  await linkReplyAttachments(tx, input, outbound.id)
   await tx.commsMessage.updateMany({
     where: {
       conversationId: input.conversationId,
@@ -121,3 +188,14 @@ export const claimCommsReply = async (
   })
   return 'claimed'
 })
+
+/** One file a person sends with a reply: the upload, and its bytes for the provider. */
+export type CommsReplyFile = { id: string; mime: string; filename: string; bytes: Uint8Array }
+
+/** Whether a stored reply carried exactly these uploads, in this order — a replayed send key must not change them. */
+export const commsReplySentFiles = (summary: unknown, attachmentIds: readonly string[]): boolean => {
+  const stored = Array.isArray(summary)
+    ? summary.map((entry: unknown) => (entry as { attachmentId?: unknown } | null)?.attachmentId)
+    : []
+  return stored.length === attachmentIds.length && stored.every((id, index) => id === attachmentIds[index])
+}

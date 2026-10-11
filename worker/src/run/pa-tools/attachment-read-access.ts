@@ -67,7 +67,7 @@ const recordReadFor = async (
   attachment: Attachment,
   member: ActingMember,
 ): Promise<void> => {
-  // The two holders whose audience is not the file's own: an image a tool
+  // The holders whose audience is not the file's own: an image a tool
   // call returned is shown where that call is read (file-storage.md), and a
   // dashboard's source data through the dashboard tools, which stamp its
   // access basis. Neither is read here.
@@ -76,6 +76,11 @@ const recordReadFor = async (
   }
   if (await isDashboardSource(context, attachment.id)) {
     throw new Error('That file is a dashboard\'s source data; read it with the dashboard tools.')
+  }
+  // A Clients customer's file has no basis this stamps; an empty basis would
+  // read as unrestricted, so it is not read here at all.
+  if (attachment.commsMessageId) {
+    throw new Error('That file belongs to a Clients conversation; open it in the Inbox.')
   }
   if (attachment.messageId) {
     if (!(await recordMessageRead(context, { id: attachment.messageId }))) throw new Error(NOT_FOUND)
