@@ -5,6 +5,7 @@ import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
+import { configuredSmsDestinationReadiness } from './sms-destination-readiness.js'
 import { documentedSmsSenderReadiness } from './sms-sender-readiness.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
@@ -54,7 +55,9 @@ export const resolveCommsSmsRuntime = (input: {
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
     verifySenderReadiness: input.verifySenderReadiness ?? documentedSmsSenderReadiness(input.prisma, provider),
     authorizeOutbound: input.authorizeOutbound,
-    verifyDestinationReadiness: input.verifyDestinationReadiness,
+    verifyDestinationReadiness: input.verifyDestinationReadiness ?? configuredSmsDestinationReadiness({
+      prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE, warn: input.warn,
+    }),
     attachNumberBilling: input.attachNumberBilling,
     endNumberBilling: input.endNumberBilling,
     cancelNumberPayment: input.cancelNumberPayment,

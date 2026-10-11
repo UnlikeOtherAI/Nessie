@@ -4,7 +4,7 @@ import { createHmac } from 'node:crypto'
 import { smsProviderRequest, type SmsProviderContext } from '../src/sms-provider-request.js'
 import { assertSmsNumberRegion, configureSmsNumberRegion } from '../src/sms-provider-region.js'
 import { smsSendText } from '../src/sms-provider-messaging.js'
-import { smsAcquireNumber } from '../src/sms-provider-numbers.js'
+import { smsAcquireNumber, smsConfigureNumber, smsReadNumberRouting } from '../src/sms-provider-numbers.js'
 import { smsDownloadMedia } from '../src/sms-provider-media.js'
 import { smsWebhookAuthToken, verifySmsWebhook } from '../src/sms-provider-webhook.js'
 import { resolveCommsSmsRuntime } from '../src/sms-runtime.js'
@@ -123,4 +123,34 @@ test('runtime requires complete separate US1 configuration for Ireland and refus
   env.TWILIO_REGION = 'unknown'
   assert.equal(resolve(), null)
   assert.equal(warnings.length, 2)
+})
+
+
+test('number webhook writes and reads are regional while region readback uses US1', async () => {
+  const context = provider(), calls: string[] = []
+  context.fetchImpl = async (target, init) => {
+    const url = new URL(String(target))
+    calls.push(url.hostname)
+    if (url.hostname === 'routes.twilio.com') return json({ phoneNumber: '+447700900001', messagingRegion: 'ie1' })
+    assert.equal(url.hostname, 'api.dublin.ie1.twilio.com')
+    if (init?.method === 'POST') assert.deepEqual([...new URLSearchParams(String(init.body))],
+      [['SmsUrl', 'https://example.com/inbound'], ['SmsMethod', 'POST']])
+    return json({ sid: sid('PN'), account_sid: sid('AC'), phone_number: '+447700900001',
+      sms_url: 'https://example.com/inbound', sms_method: 'POST' })
+  }
+  await smsConfigureNumber(context, sid('PN'), 'https://example.com/inbound')
+  await smsReadNumberRouting(context, sid('PN'))
+  assert.deepEqual(calls, ['api.dublin.ie1.twilio.com', 'api.dublin.ie1.twilio.com', 'routes.twilio.com'])
+})
+
+test('missing regional configuration is set, but delayed readback never establishes readiness', async () => {
+  const context = provider(), methods: string[] = []
+  context.fetchImpl = async (_target, init) => {
+    methods.push(init?.method ?? 'GET')
+    if (methods.length === 1) return new Response(JSON.stringify({ code: 20404 }), { status: 404 })
+    return json({ phoneNumber: '+447700900001', messagingRegion: init?.method === 'POST' ? 'ie1' : 'us1' })
+  }
+  await assert.rejects(configureSmsNumberRegion(context, '+447700900001', false),
+    { code: 'SMS_REGION_UNVERIFIED' })
+  assert.deepEqual(methods, ['GET', 'POST', 'GET'])
 })

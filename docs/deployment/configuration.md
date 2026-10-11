@@ -531,3 +531,42 @@ Sources checked 2026-10-11: [IE1 messaging](https://www.twilio.com/docs/global-i
 [credentials](https://www.twilio.com/docs/global-infrastructure/manage-regional-api-credentials),
 [Lookup](https://www.twilio.com/docs/lookup/using-lookup-with-twilio-regions), and
 [SMS residency](https://www.twilio.com/docs/global-infrastructure/sms-eu-data-residency).
+
+### Operator evidence for SMS destinations
+
+Twilio geo permissions are managed in Console. Nessie does not treat its team
+allowlist or a provider price as proof that the account can send. Before enabling
+outbound countries, the operator must inspect **Messaging → Settings → Geo
+permissions** for the exact account, and the current Twilio SMS country guidelines
+for the supported mobile sender/destination route, including any registrations.
+Only confirmed countries belong in `NESSIE_SMS_DESTINATION_EVIDENCE` (JSON):
+
+```json
+{
+  "version": 1,
+  "accountSid": "<exact owning Twilio AC SID>",
+  "region": "ie1",
+  "source": "twilio-console-and-country-guidelines",
+  "observedAt": "<UTC timestamp of actual inspection>",
+  "expiresAt": "<UTC expiry chosen from the underlying evidence>",
+  "routes": [{ "senderCountry": "<confirmed sender ISO country code>",
+    "destinationCountries": ["<confirmed destination ISO country code>"] }]
+}
+```
+
+This example deliberately contains no usable evidence. Never replace the
+placeholders with assumed entitlement. Record the Console/account and country
+source evidence in the operator's private deployment record. Install the JSON in
+both API and worker environments and redeploy. Reinspect and renew before expiry;
+remove evidence and redeploy immediately when changing provider permissions or
+learning that a route is unavailable. Each destination check verifies account,
+region, observation/expiry time, exact sender/destination country pair and current provider service
+membership. Missing, future-dated, expired or malformed evidence refuses sending
+and destination enablement. Existing country controls remain the team's narrower
+permission layer. This is a bounded operator attestation, not continuous automatic
+monitoring of Console permissions or a carrier-delivery guarantee.
+
+The source of this limitation is [Twilio SMS Geo Permissions](https://www.twilio.com/docs/messaging/guides/sms-geo-permissions).
+Country rules are independent; for example [UK SMS guidelines](https://www.twilio.com/en-us/guidelines/gb/sms).
+No-bundle eligibility and sender registration remain separate gates; destination
+evidence does not approve regulatory applications or authorize customer charges.
