@@ -1126,6 +1126,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  kelpieJobs KelpieJob[]
   newsReadState                         PlatformNewsReadState?
   conversationSuggestions AgentConversationSuggestions[]
   executorSessionShares ExecutorHostSessionShare[]
@@ -1434,6 +1435,7 @@ model UoaTeamSwitchIntent {
 }
 
 model Organization {
+  kelpieJobs KelpieJob[]
   smsBusinesses SmsBusiness[]
   smsNumbers SmsNumber[]
   smsOperations SmsOperation[]
@@ -2699,6 +2701,7 @@ model ProjectMember {
 }
 
 model Team {
+  kelpieJobs KelpieJob[]
   hubspotSyncConnections HubspotSyncConnection[]
   executorAccess ExecutorTeamAccess[]
   commsEndpoints CommsEndpoint[]
@@ -2878,6 +2881,7 @@ model ChannelMember {
 }
 
 model Thread {
+  kelpieJobs KelpieJob[]
   id                         String                      @id @default(uuid()) @db.Uuid
   channelId                  String                      @map("channel_id") @db.Uuid
   title                      String?
@@ -3694,6 +3698,7 @@ model Favorite {
 }
 
 model Agent {
+  kelpieJobs KelpieJob[]
   conversationSuggestions AgentConversationSuggestions[]
   id                             String                          @id @default(uuid()) @db.Uuid
   name                           String
@@ -4305,6 +4310,7 @@ model AgentBinding {
 }
 
 model Run {
+  kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
   goalOwnerId String? @map("goal_owner_id") @db.Uuid
   goalRevision Int? @map("goal_revision")
@@ -12910,4 +12916,69 @@ model TicketCommentPublication {
   @@index([organizationId, taskId, state])
   @@index([organizationId, sourceId, state])
   @@map("ticket_comment_publications")
+}
+
+/// Product-owned personal installation directory; issuer + subject are the only human identity fields.
+model KelpieDevice {
+  id String @id @default(uuid()) @db.Uuid
+  ownerIssuer String @map("owner_issuer")
+  ownerSubject String @map("owner_subject")
+  installationId String @map("installation_id") @db.Uuid
+  label String
+  platform String
+  capabilities String[]
+  lifecycle String @default("ready")
+  modelReady Boolean @default(false) @map("model_ready")
+  generation String @db.Uuid
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  jobs KelpieJob[]
+  @@unique([ownerIssuer, ownerSubject, installationId])
+  @@index([ownerIssuer, ownerSubject, lastSeenAt(sort: Desc)])
+  @@map("kelpie_devices")
+}
+
+/// Exact admitted caller/team/run/tab-bound intent and receipt; browser content is encrypted.
+model KelpieJob {
+  id String @id @default(uuid()) @db.Uuid
+  deviceId String @map("device_id") @db.Uuid
+  ownerIssuer String @map("owner_issuer")
+  ownerSubject String @map("owner_subject")
+  requesterUserId String @map("requester_user_id") @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId String @map("team_id") @db.Uuid
+  agentId String @map("agent_id") @db.Uuid
+  threadId String @map("thread_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  operation String
+  tabId String? @map("tab_id")
+  tabVersion String? @map("tab_version")
+  attemptId String @map("attempt_id") @db.Uuid
+  commandSeq Int @default(1) @map("command_seq")
+  eventSeq Int @default(0) @map("event_seq")
+  status String @default("queued") @map("state")
+  inputCiphertext String @map("input_ciphertext")
+  resultCiphertext String? @map("result_ciphertext")
+  resumeState Json? @map("resume_state")
+  waitRunId String? @map("wait_run_id") @db.Uuid
+  resumedRunId String? @map("resumed_run_id") @db.Uuid
+  waiterRegisteredAt DateTime? @map("waiter_registered_at") @db.Timestamptz(6)
+  cancelRequestedAt DateTime? @map("cancel_requested_at") @db.Timestamptz(6)
+  deadline DateTime @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)
+  device KelpieDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  requester User @relation(fields: [requesterUserId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@unique([runId, toolCallId])
+  @@index([deviceId, status, createdAt])
+  @@index([status, deadline])
+  @@index([teamId, ownerIssuer, ownerSubject, createdAt(sort: Desc)])
+  @@map("kelpie_jobs")
 }
