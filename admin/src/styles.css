@@ -7800,6 +7800,14 @@ select.admin-input.admin-input-compact {
   line-height: 16px;
 }
 
+/* Seen ticks differ from delivered ones only by colour; a forced-colors
+   palette would flatten both, so seen takes the system's own highlight. */
+@media (forced-colors: active) {
+  .comms-delivery[data-delivery='read'] {
+    color: Highlight;
+  }
+}
+
 .comms-text-button {
   margin-top: 2px;
   color: var(--lnk);

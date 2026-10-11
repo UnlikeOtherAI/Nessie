@@ -1,11 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { Check, CircleAlert, Clock, Ellipsis, TriangleAlert } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
 import { Pill } from '../../primitives/Pill'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
+import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { fullDateLabel } from './inbox-format'
 import { isMetaProvider, providerName } from './provider-names'
 
@@ -42,29 +43,6 @@ const MessageBody = ({ body }: { body: string }) => {
         </button>
       ) : null}
     </>
-  )
-}
-
-/** An outbound message's delivery, as a glyph; the two that need a person spell it out. */
-const Delivery = ({ state }: { state: NonNullable<CommsMessage['deliveryState']> }) => {
-  const { t } = useTranslation('comms')
-  if (state === 'delivery_unknown' || state === 'failed') {
-    const unknown = state === 'delivery_unknown'
-    const Glyph = unknown ? TriangleAlert : CircleAlert
-    return (
-      <span className={`comms-delivery ${unknown ? 'text-[color:var(--warning-text)]' : 'text-[color:var(--danger-text)]'}`}>
-        <Glyph aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-        {unknown ? t('timeline.deliveryUnknown') : t('timeline.notSent')}
-      </span>
-    )
-  }
-  const Glyph = state === 'sent' ? Check : Clock
-  const label = t(`reader.delivery.${state}`)
-  return (
-    <span className="comms-delivery text-[color:var(--tx3)]" title={label}>
-      <Glyph aria-hidden="true" className="h-3 w-3" strokeWidth={2.2} />
-      <span className="sr-only">{label}</span>
-    </span>
   )
 }
 
@@ -145,7 +123,9 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
           <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('reader.noReplyNeeded')}</div>
         ) : null}
         {message.kind === 'outbound' && message.deliveryState ? (
-          <div className="comms-bubble-footer justify-end"><Delivery state={message.deliveryState} /></div>
+          <div className="comms-bubble-footer justify-end">
+            <CommsDeliveryTicks delivery={message} provider={provider} sentAt={message.occurredAt} />
+          </div>
         ) : null}
         {failureSentence ? (
           <div className="comms-bubble-footer text-[color:var(--danger-text)]">{failureSentence}</div>

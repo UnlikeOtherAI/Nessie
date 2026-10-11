@@ -244,7 +244,11 @@
       "dispatching": "Sending",
       "sent": "Sent",
       "delivery_unknown": "Delivery unconfirmed",
-      "failed": "Send failed"
+      "failed": "Send failed",
+      "sentAt": "Sent {{time}}",
+      "sentNoReceipt": "Sent {{time}} · email gives no delivery receipt",
+      "deliveredAt": "Delivered {{time}}",
+      "readAt": "Seen {{time}}"
     },
     "resolve": "Resolve",
     "assignToMe": "Assign to me",
