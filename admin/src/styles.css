@@ -6376,15 +6376,6 @@ select.admin-input.admin-input-compact {
   }
 }
 
-@keyframes admin-msg-flash {
-  0% {
-    background: var(--accent-soft);
-  }
-  100% {
-    background: transparent;
-  }
-}
-
 .streaming-dot {
   display: inline-block;
   width: 6px;
