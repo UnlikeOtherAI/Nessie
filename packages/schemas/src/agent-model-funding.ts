@@ -11,7 +11,11 @@ export const AgentModelFundingSchema = z.object({
 })
 export const SetAgentModelFundingSchema = z.object({
   expectedVersion: z.string().uuid().nullable(),
+  /**
+   * A personal plan's model, or — for a built-in's private selection only — a
+   * Ledger pair the caller's team allows, which omits `subscriptionId`.
+   */
   selection: z.object({
-    subscriptionId: z.string().uuid(), provider: z.string().min(1), model: z.string().min(1),
+    subscriptionId: z.string().uuid().optional(), provider: z.string().min(1), model: z.string().min(1),
   }).strict().nullable(),
 }).strict()
