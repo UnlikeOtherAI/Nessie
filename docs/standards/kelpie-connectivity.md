@@ -24,6 +24,10 @@ Job reads and Stop also require the exact local requester reference, in addition
 the verified account owner and selected team. A delayed native terminal for an
 already cancelled/expired job reconciles the cancellation receipt without changing
 its stored outcome, so a completed native action cannot cause endless cancel replay.
+The persisted cancellation request also wins over a late successful receipt before
+the sweep runs. Reallowing an offline installation does not clear that request;
+housekeeping resolves the waiter with a cancelled outcome and no successful page
+result. Cancellation never claims to undo external effects already performed.
 
 `GET /api/kelpie/jobs?threadId=<uuid>` lists at most20 recent summaries for the
 requester in the selected team, additionally gated by current run disclosure.

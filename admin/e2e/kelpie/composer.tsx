@@ -31,7 +31,7 @@ const Composer = () => {
       onDismissPendingAgent={noop} secretCapture={null} onConfirmSecretCapture={async () => undefined}
       onDismissSecretCapture={noop} mentionInvite={NO_MENTION_INVITE} kelpieControl={kelpie.button} />
     {kelpie.dialog}
-    <output data-testid="sent-context">{sent}</output>
+    <output className="sr-only" data-testid="sent-context">{sent}</output>
   </section>
 }
 export const KelpieComposerFixture = ({ devices, jobs }: {

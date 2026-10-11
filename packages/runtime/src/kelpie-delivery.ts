@@ -53,6 +53,16 @@ export const recordKelpieEvent = async (
         WHERE id = ${row.id}::uuid`)
       return
     }
+    if (row.cancel_requested_at && !kelpieTerminal(row.state)) {
+      const cancelled = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`UPDATE kelpie_jobs
+        SET state = 'cancelled', finished_at = now(), event_seq = GREATEST(event_seq, ${event.seq}),
+          cancel_acknowledged_at = CASE WHEN ${kelpieTerminal(event.state)} THEN now() ELSE cancel_acknowledged_at END,
+          result_ciphertext = ${sealKelpie(ring, {
+            error: 'Kelpie work was stopped; page actions already performed may have had an external effect.',
+          })} WHERE id = ${row.id}::uuid RETURNING *`)
+      if (cancelled[0]!.wait_run_id) await onTerminal(tx, cancelled[0]!)
+      return
+    }
     if (event.seq <= row.event_seq || kelpieTerminal(row.state)) return
     if (event.state === 'accepted' && row.state === 'progress') return
     const terminal = kelpieTerminal(event.state)
@@ -70,7 +80,8 @@ export const settleKelpieJobs = async (
   const candidates = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT j.id FROM kelpie_jobs j
     JOIN kelpie_devices d ON d.id = j.device_id JOIN runs r ON r.id = j.run_id
     WHERE j.device_id = ${deviceId}::uuid AND j.state IN ('queued', 'accepted', 'progress')
-      AND (j.deadline <= now() OR d.revoked_at IS NOT NULL OR d.lifecycle IN ('signed_out','paused')
+      AND (j.cancel_requested_at IS NOT NULL OR j.deadline <= now() OR d.revoked_at IS NOT NULL
+        OR d.lifecycle IN ('signed_out','paused')
         OR ${kelpieRunBlockedSql()}) LIMIT 32`)
   for (const candidate of candidates) await prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${candidate.id}`}, 0))`)
@@ -79,7 +90,8 @@ export const settleKelpieJobs = async (
         cancel_requested_at = COALESCE(j.cancel_requested_at, now()), result_ciphertext = ${sealKelpie(ring, {
           error: 'Kelpie job ended before a verified result was received; an external effect may be unknown.',
         })} FROM kelpie_devices d, runs r WHERE j.id = ${candidate.id}::uuid AND d.id = j.device_id AND r.id = j.run_id
-        AND j.state IN ('queued', 'accepted', 'progress') AND (j.deadline <= now() OR d.revoked_at IS NOT NULL
+        AND j.state IN ('queued', 'accepted', 'progress') AND (j.cancel_requested_at IS NOT NULL
+          OR j.deadline <= now() OR d.revoked_at IS NOT NULL
           OR d.lifecycle IN ('signed_out','paused') OR ${kelpieRunBlockedSql()})
       RETURNING j.*`)
     if (rows[0]?.wait_run_id) await onTerminal(tx, rows[0])
