@@ -71,6 +71,7 @@
     "adminBlocked": "Your organisation doesn’t currently allow this app to access email.",
     "providerUnavailable": "Your email provider is temporarily unavailable.",
     "serverConnectionFailed": "We found your email settings, but could not connect to the server.",
+    "noServerFound": "We could not find a mail server for this address.",
     "secureConnectionFailed": "We cannot connect securely to this mail server.",
     "providerNotConfigured": "Sign-in with this provider has not been set up on this Nessie server. An administrator has to register it first.",
     "providerNotReady": "Connecting this provider is not available yet.",
