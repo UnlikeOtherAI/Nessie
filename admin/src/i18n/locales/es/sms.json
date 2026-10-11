@@ -359,6 +359,7 @@
     "saved": "Se han reservado los créditos.",
     "agentActive": "El agente responsable está autorizado a usar créditos prepago para mensajes salientes.",
     "agentUnavailable": "Guarda la asignación del agente para autorizar los cargos de mensajes salientes.",
+    "agentBillingUnavailable": "Los SMS prepago aún no están configurados en este servidor de Nessie, así que ningún agente puede ser responsable de este número. No se ha cambiado nada.",
     "incoming": {
       "active": "Los mensajes entrantes usan los créditos reservados para este número.",
       "retired": "La financiación de mensajes entrantes para esta asignación ha finalizado.",

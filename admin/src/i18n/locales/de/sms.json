@@ -359,6 +359,7 @@
     "saved": "Das Guthaben wurde reserviert.",
     "agentActive": "Der zuständige Agent darf Prepaid-Guthaben für ausgehende SMS verwenden.",
     "agentUnavailable": "Speichern Sie die Agentenzuweisung, um die Bezahlung ausgehender SMS zu erlauben.",
+    "agentBillingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server noch nicht eingerichtet, daher kann für diese Nummer kein Agent verantwortlich gemacht werden. Es wurde nichts geändert.",
     "incoming": {
       "active": "Eingehende SMS verwenden das für diese Nummer reservierte Guthaben.",
       "retired": "Die Finanzierung eingehender SMS für diese Zuweisung wurde beendet.",

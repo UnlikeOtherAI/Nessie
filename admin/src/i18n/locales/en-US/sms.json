@@ -359,6 +359,7 @@
     "saved": "Credits have been set aside.",
     "agentActive": "The responsible agent is authorized to use prepaid credits for outgoing texts.",
     "agentUnavailable": "Save the agent assignment to authorize outgoing text charges.",
+    "agentBillingUnavailable": "Prepaid texts aren’t set up on this Nessie server yet, so no agent can be made responsible for this number. Nothing was changed.",
     "incoming": {
       "active": "Incoming texts use the credits set aside for this number.",
       "retired": "Incoming text funding has ended for this assignment.",

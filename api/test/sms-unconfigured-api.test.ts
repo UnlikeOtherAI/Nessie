@@ -34,3 +34,22 @@ test('a server without the SMS provider says so before any administration check'
     assert.deepEqual(fixture.transport.requests, [], 'No provider request without the provider runtime')
   } finally { await fixture.close() }
 })
+
+test('a responsible agent is not saved when its prepaid consent cannot be recorded', { timeout: 60000 }, async () => {
+  const fixture = await createSmsApiFixture()
+  try {
+    const headers = { authorization: `Bearer ${fixture.ownerToken}`, origin: 'http://localhost:5455' }
+    const url = `/api/sms/teams/${fixture.team.id}/numbers/${fixture.number.id}`
+    // The fixture has no UOA SMS machine authority, as a server without UOA_SMS_RUNTIME_APP_KEY_NESSIE.
+    const refused = await fixture.app.inject({ method: 'POST', url, headers,
+      payload: { revision: 0, agentId: fixture.agents[0]!.id, mode: 'auto', prepaidConsent: true } })
+    assert.equal(refused.statusCode, 503, refused.body)
+    assert.equal(refused.json().error.code, 'PREPAID_UNAVAILABLE')
+    assert.equal(await fixture.prisma.commsEndpointAgentAccess.count({ where: {
+      endpointId: fixture.allocation.endpointId } }), 0, 'Nothing is half-saved')
+    const number = await fixture.prisma.smsNumber.findUniqueOrThrow({ where: { id: fixture.number.id } })
+    assert.equal(number.revision, 0)
+    assert.equal(await fixture.prisma.smsOperation.count({ where: {
+      numberId: fixture.number.id, kind: 'prepaid' } }), 0)
+  } finally { await fixture.close() }
+})

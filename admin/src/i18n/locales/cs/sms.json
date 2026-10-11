@@ -359,6 +359,7 @@
     "saved": "Kredity byly vyhrazeny.",
     "agentActive": "Odpovědný agent smí používat předplacené kredity pro odchozí zprávy.",
     "agentUnavailable": "Uložte přiřazení agenta, abyste povolili úhradu odchozích zpráv.",
+    "agentBillingUnavailable": "Předplacené SMS zatím na tomto serveru Nessie nejsou nastavené, takže tomuto číslu nelze přidělit odpovědného agenta. Nic se nezměnilo.",
     "incoming": {
       "active": "Příchozí zprávy čerpají kredity vyhrazené pro toto číslo.",
       "retired": "Financování příchozích zpráv pro toto přiřazení skončilo.",
