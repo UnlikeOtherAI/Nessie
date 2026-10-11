@@ -46,7 +46,6 @@ export const useMessageJump = ({
   const active = enabled && request?.scope === scopeKey ? request : null
   const revealMessageId = active?.id ?? null
   const { failed, hasMore, isLoading, loadMore, pageCount } = history
-  const loading = useRef(false)
 
   useEffect(() => {
     if (!active || !loaded || !container || completed.current === active.serial) return
@@ -59,9 +58,9 @@ export const useMessageJump = ({
       return
     }
     if (!message) {
-      if (hasMore && !failed && !isLoading && !loading.current) {
-        loading.current = true
-        void loadMore().catch(() => undefined).finally(() => { loading.current = false })
+      if (hasMore && !failed && !isLoading) {
+        // The query's cancelRefetch:false deduplicates in-flight page reads.
+        void loadMore().catch(() => undefined)
       }
       return
     }
