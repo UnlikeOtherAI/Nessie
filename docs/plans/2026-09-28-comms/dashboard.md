@@ -470,8 +470,8 @@ the Inbox is still empty and the steps are still the page. The decision lives
 in `components/features/comms/setup/clients-setup-state.ts`.
 
 **The introduction** (`ClientsIntroDialog`, mounted by the shell as
-`ClientsIntroGate` over every Clients route — `/comms/*` and `/mail*` — so a
-deep link meets it as the home does) is the shared `Dialog` in front of a
+`ClientsIntroGate` over every `/comms` route, so a deep link meets it as the
+home does; Mail, a person's own connected mailbox, stays open to them) is the shared `Dialog` in front of a
 first-time section until the trial is started in this browser: the three
 things Clients does — one inbox across email, Facebook, Instagram, SMS and
 WhatsApp; agents that answer from the team's documents and saved replies

@@ -280,8 +280,8 @@ test('the Inbox lists the team’s lifecycle stages as queues under its accounts
   const said = (item: SidebarMenuItem) =>
     item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
   assert.deepEqual(held.map(said).slice(6), [
-    '— Accounts', 'Support', 'Sales line', 'Mailboxes', '— Lifecycle', 'Lead', 'Customer', 'New trial',
-  ], 'last, so Mailboxes never reads as a stage')
+    '— Accounts', 'Support', 'Sales line', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+  ], 'the stage queues close the Inbox section; Mailboxes is a section of its own')
   const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
   assert.deepEqual(stages.map((row) => [row.to, row.count]), [
     ['/comms/inbox?view=all&stage=lead', { label: '2 open conversations', text: '2' }],

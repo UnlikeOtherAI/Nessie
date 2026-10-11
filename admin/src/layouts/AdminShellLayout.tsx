@@ -399,8 +399,9 @@ const AuthenticatedAdminShellLayout = () => {
 
                 {showWebTabBar && <MobileTabBar />}
                 {/* Clients is behind its introduction until the trial is started
-                    (ClientsIntroGate): one gate for every route of the section. */}
-                {shell.isCommsRoute ? <ClientsIntroGate /> : null}
+                    (ClientsIntroGate): one gate for every /comms route. Mail is a
+                    person's own connected mailbox and stays open to them. */}
+                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <ClientsIntroGate /> : null}
                 {(nativeIPadApp || nativePhoneApp) && <TeamSwitcher variant="native-bridge" />}
                 {(nativeIPadApp || nativePhoneApp) ? (
                   <UserMenuTrigger
