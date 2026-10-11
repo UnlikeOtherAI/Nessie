@@ -158,8 +158,9 @@ One row, 56px, with a bottom border:
 
 - The avatar is 32px. The subtitle joins the topic, the state label and the
   wait (when `oldestNeedsReplyAt` is set) with middle dots.
-  **As built (presence):** the subtitle ends with "Last active {relative
-  time}", and the customer panel repeats it under the customer's name
+  **As built (presence):** the subtitle's second part, after where they
+  wrote from, is "Last active {relative time}" — early, so a narrow header
+  still shows it — and the customer panel repeats it under the customer's name
   (`customer-activity.ts`): the newest of the customer's messages the reader
   holds, the summary's latest message when it is theirs, and their contact's
   newest sighting on any channel. That is all that can honestly be said:
