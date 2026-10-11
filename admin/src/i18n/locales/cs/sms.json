@@ -90,7 +90,8 @@
     "not-required": "Samostatné ověření totožnosti není nutné",
     "blocked": "Blokováno Twiliem",
     "registration": "Je nutná registrace",
-    "unacquired": "Nezakoupeno"
+    "unacquired": "Nezakoupeno",
+    "cancelled": "Zrušeno"
   },
   "document": "Dokument",
   "documentKinds": {
@@ -390,5 +391,14 @@
   "useThisTeam": "Použít tento tým",
   "assigningTeam": "Přiřazujeme číslo týmu…",
   "settingUpMessaging": "Nastavujeme zprávy…",
-  "chooseTeam": "Vybrat tým"
+  "chooseTeam": "Vybrat tým",
+  "cancelApplication": "Zrušit žádost",
+  "keepApplication": "Ponechat žádost",
+  "cancelApplicationConfirm": "Zrušit tuto žádost? Zůstane v Žádostech jako zrušená a pro tuto firmu a zemi můžete začít novou.",
+  "cancelApplicationReviewing": "Zrušit tuto žádost? Kontrolu u Twilia nelze stáhnout a doběhne, ale Nessie její výsledek nepoužije. Žádost zůstane v Žádostech jako zrušená a pro tuto firmu a zemi můžete začít novou.",
+  "applicationCancelled": "Žádost zrušena",
+  "cancelledExplanation": "Tato žádost byla zrušena. Pro opětovné podání za tuto firmu a zemi začněte novou.",
+  "startNewApplication": "Začít novou žádost",
+  "cancelApplicationInUse": "Tuto žádost používá telefonní číslo, proto ji nelze zrušit. Nejprve číslo uvolněte.",
+  "cancelApplicationPending": "Na této žádosti ještě něco probíhá. Zkontrolujte její stav a zkuste to znovu."
 }

@@ -234,3 +234,13 @@ The live evidence upload cap is 5,000,000 bytes, matching the documented 5 MB
 Supporting Documents limit. The browser and server both enforce it. Source:
 [Supporting Documents](https://www.twilio.com/docs/phone-numbers/regulatory/api/supporting-documents),
 checked again on 8 October 2026.
+
+## Cancelling an application
+
+Cancellation follows Twilio's bundle rules (`DELETE /v2/RegulatoryCompliance/Bundles/{Sid}`
+is accepted only for `draft`, `twilio-rejected` and `twilio-approved` bundles without
+active number assignments; deleting unassigns but keeps the end-user and supporting
+documents). A `pending-review` or `in-review` bundle cannot be deleted or withdrawn,
+so Nessie marks its application cancelled and ignores later status for it. An
+approval with numbers is never cancelled. See the
+[evaluation](clients-sms-ui-evaluation.md#cancel-an-application-and-start-again).

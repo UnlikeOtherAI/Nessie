@@ -90,7 +90,8 @@
     "not-required": "Keine separate Identitätsprüfung erforderlich",
     "blocked": "Von Twilio blockiert",
     "registration": "Registrierung erforderlich",
-    "unacquired": "Nicht erworben"
+    "unacquired": "Nicht erworben",
+    "cancelled": "Storniert"
   },
   "document": "Dokument",
   "documentKinds": {
@@ -390,5 +391,14 @@
   "useThisTeam": "Dieses Team verwenden",
   "assigningTeam": "Die Nummer wird dem Team zugewiesen…",
   "settingUpMessaging": "Der Nachrichtenversand wird eingerichtet…",
-  "chooseTeam": "Team wählen"
+  "chooseTeam": "Team wählen",
+  "cancelApplication": "Antrag stornieren",
+  "keepApplication": "Antrag behalten",
+  "cancelApplicationConfirm": "Diesen Antrag stornieren? Er bleibt unter Anträge als storniert sichtbar, und Sie können für dieses Unternehmen und Land einen neuen beginnen.",
+  "cancelApplicationReviewing": "Diesen Antrag stornieren? Die Prüfung bei Twilio lässt sich nicht zurückziehen und läuft zu Ende, aber Nessie verwendet ihr Ergebnis nicht. Der Antrag bleibt unter Anträge als storniert sichtbar, und Sie können für dieses Unternehmen und Land einen neuen beginnen.",
+  "applicationCancelled": "Antrag storniert",
+  "cancelledExplanation": "Dieser Antrag wurde storniert. Beginnen Sie einen neuen, um für dieses Unternehmen und Land erneut zu beantragen.",
+  "startNewApplication": "Neuen Antrag beginnen",
+  "cancelApplicationInUse": "Eine Telefonnummer nutzt diesen Antrag, daher kann er nicht storniert werden. Geben Sie zuerst die Nummer frei.",
+  "cancelApplicationPending": "An diesem Antrag läuft noch ein Vorgang. Prüfen Sie den Status und versuchen Sie es dann erneut."
 }
