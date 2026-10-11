@@ -773,7 +773,7 @@
     "help": "Ce sont des adresses que votre équipe utilise déjà, comme support@ ou hello@, ajoutées avec leur mot de passe. Chacune appartient à l’équipe dans laquelle vous travaillez. Les agents que vous autorisez peuvent la lire et préparer des réponses, et chaque e-mail qu’ils envoient attend votre approbation. Ajoutez-la à Clients pour répondre aux clients depuis une boîte de réception partagée.",
     "wizard": {
       "agentsTitle": "Quels agents peuvent l’utiliser ?",
-      "agentsLead": "Les agents que vous activez peuvent lire {{address}} et préparer des réponses. Chaque e-mail qu’ils envoient attend votre approbation.",
+      "agentsLead": "Activez les agents qui peuvent lire {{address}} et préparer des réponses. Chacun doit aussi avoir ses propres outils de boîte mail activés ; sa ligne indique s’ils le sont. Chaque e-mail qu’ils envoient attend votre approbation.",
       "continue": "Continuer",
       "clientsTitle": "Répondre aux clients depuis cette adresse ?",
       "clientsLead": "Ajoutez {{address}} à Clients et votre équipe voit les e-mails de ses clients dans une boîte de réception partagée, où chaque conversation peut être prise en charge, attribuée et traitée.",

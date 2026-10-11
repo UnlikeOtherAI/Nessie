@@ -773,7 +773,7 @@
     "help": "Jsou to adresy, které váš tým už používá, třeba support@ nebo hello@, přidané i s heslem. Každá patří týmu, ve kterém právě pracujete. Agenti, kterým to povolíte, ji mohou číst a připravovat odpovědi a každý e-mail, který odešlou, čeká na vaše schválení. Přidejte ji do Klientů a odpovídejte zákazníkům z jedné sdílené schránky.",
     "wizard": {
       "agentsTitle": "Kteří agenti ji mohou používat?",
-      "agentsLead": "Agenti, které zapnete, mohou číst {{address}} a připravovat odpovědi. Každý e-mail, který odešlou, čeká na vaše schválení.",
+      "agentsLead": "Zapněte agenty, kteří mohou číst {{address}} a připravovat odpovědi. Každý z nich musí mít zapnuté i vlastní nástroje pro schránku; jeho řádek ukazuje, zda je má. Každý e-mail, který odešlou, čeká na vaše schválení.",
       "continue": "Pokračovat",
       "clientsTitle": "Odpovídat z ní zákazníkům?",
       "clientsLead": "Přidejte {{address}} do Klientů a váš tým uvidí e-maily zákazníků v jedné sdílené schránce, kde lze každou konverzaci převzít, přiřadit a zodpovědět.",
