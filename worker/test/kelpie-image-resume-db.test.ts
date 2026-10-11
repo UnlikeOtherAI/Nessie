@@ -39,39 +39,29 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
   await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.user.id,
     productSlug: 'nessie', uoaSub: f.owner.subject, uoaTokenVersion: 1, activeOrgId: externalOrgId,
     activeTeamId: externalTeamId, status: 'linked' } })
-  const originalFetch = globalThis.fetch
-  const envNames = ['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID',
-    'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET', 'UOA_BASE_URL'] as const
-  const originalEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]))
   const keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
-  process.env.UOA_DOMAIN = 'nessie.test'
-  process.env.UOA_CONFIG_URL = 'https://nessie.test/config'
-  process.env.UOA_CONFIG_JWT_KID = 'kelpie-test'
-  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(
-    keyPair.privateKey.export({ format: 'pem', type: 'pkcs8' }),
-  ).toString('base64')
-  process.env.UOA_CLIENT_SECRET = 'kelpie-focused-test-secret'
-  process.env.UOA_BASE_URL = 'https://example.com'
-  globalThis.fetch = async () => new Response(JSON.stringify({ org: { org_id: externalOrgId,
-    org_role: 'member', teams: [externalTeamId], team_roles: { [externalTeamId]: 'member' } } }),
-  { status: 200, headers: { 'content-type': 'application/json' } })
+  const accessDeps = {
+    settings: { authBaseUrl: 'https://uoa.example.test', clientSecret: 'test-secret',
+      configUrl: 'https://nessie.example.test/config', kid: 'kelpie-test',
+      privateKeyPem: keyPair.privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
+      sourceDomain: 'nessie.example.test' },
+    fetchImpl: (async () => new Response(JSON.stringify({ org: { org_id: externalOrgId,
+      org_role: 'member', teams: [externalTeamId], team_roles: { [externalTeamId]: 'member' } } }),
+    { status: 200, headers: { 'content-type': 'application/json' } })) as never,
+    resolveHost: async () => ['8.8.8.8'],
+  }
   const actorContext = { ...f.input.resumeState.actorContext,
     actionContext: { ...f.input.resumeState.actorContext.actionContext,
       uoaIdentity: { subject: f.owner.subject, organizationId: externalOrgId,
         teamId: externalTeamId, tokenVersion: 1 } } }
   const entitlement = await resolveLiveEntitlementDecision(f.prisma, {
     organizationId: f.org.id, userId: f.user.id, uoaIdentity: actorContext.actionContext.uoaIdentity,
-  })
+  }, accessDeps)
   assert.deepEqual(entitlement, { status: 'allowed', entitlements: {
     kind: 'uoa', organizationId: f.org.id, organizationRole: 'member',
     teamIds: [f.team.id], teamRoles: { [externalTeamId]: 'member' }, userId: f.user.id,
   } })
   t.after(async () => {
-    globalThis.fetch = originalFetch
-    for (const name of envNames) {
-      if (originalEnv[name] === undefined) delete process.env[name]
-      else process.env[name] = originalEnv[name]
-    }
     if (createdProduct) await f.prisma.integratedProduct.delete({ where: { slug: 'nessie' } })
   })
   const connection = await claimKelpieConnection(f.prisma, f.owner, {
@@ -100,6 +90,7 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     screenshot.toString('base64'), 'only the worker-side presentation reader may open the encrypted raw receipt')
   const context = (runId: string) => ({
     prisma: f.prisma,
+    kelpieAccessDeps: accessDeps,
     agentId: f.agent.id,
     agentKind: 'shared' as const,
     actorContext,

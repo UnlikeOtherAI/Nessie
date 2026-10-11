@@ -168,7 +168,7 @@ export const kelpieTool = (toolName: string, args: Record<string, unknown>, cont
     const requesterUserId = requesterId(context)
     const teamId = teamIdFor(context)
     if (!context.consumedSources) throw new Error('Kelpie requires the run disclosure source sink.')
-    const owner = await resolveKelpieOwner(context.prisma, context.actorContext)
+    const owner = await resolveKelpieOwner(context.prisma, context.actorContext, context.kelpieAccessDeps)
     const selectedDeviceId = await selectedKelpieDevice(context, requesterUserId)
     const agent = await context.prisma.agent.findUnique({
       where: { id: context.agentId }, select: { toolPolicy: true },

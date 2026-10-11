@@ -87,6 +87,8 @@ export type AgenticToolResult = {
 }
 
 export type BuiltinToolRuntimeContext = {
+  /** Deterministic transport seam for Kelpie's live UOA check; the same membership decision still runs. */
+  kelpieAccessDeps?: import('@nessie/runtime').ResolveLiveEntitlementsDeps
   signal?: AbortSignal
   expiresBy?: Date
   subscriptionSecrets?: SubscriptionSecretStore | null
