@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 
 import type {
   MailboxConnectionDiagnosis,
+  MailboxConnectionRecord,
   MailboxConnectionScope,
   MailboxDiscoveryResult,
   MailboxTransportSecurity,
@@ -32,7 +33,12 @@ export type MailboxConnectionFormProps = {
   scope: MailboxConnectionScope
   /** Explicit administrative scope; ordinary team doorways use the authenticated team. */
   teamId?: string
-  onConnected?: () => void
+  /**
+   * The stored connection, before the dialog closes — so a flow that continues
+   * past connecting (Email addresses' next steps) knows the close that follows
+   * is a success, not a cancel.
+   */
+  onConnected?: (connection: MailboxConnectionRecord) => void
   /** Opens straight onto the address step, for a flow chosen in another dialog. */
   startOpen?: boolean
   /** Every way the dialog closes: cancel, connected, or handed to Google. */
@@ -442,9 +448,9 @@ export const useMailboxConnection = ({
         const next = nextStepAfterConnectFailure(from, detail)
         if (next !== from) setScreen(next)
       },
-      onSuccess: () => {
+      onSuccess: (connection) => {
+        onConnected?.(connection)
         close()
-        onConnected?.()
       },
     })
   }

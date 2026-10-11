@@ -758,5 +758,28 @@
   },
   "funding": {
     "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
+  },
+  "emailAddresses": {
+    "title": "E-mailové adresy",
+    "subtitle": "Pro tým {{team}}",
+    "add": "Přidat e-mailovou adresu",
+    "back": "Zpět na e-mailové adresy",
+    "empty": "Zatím tu nejsou žádné e-mailové adresy. Přidejte adresu, kterou váš tým už používá, třeba support@ nebo hello@, a vyberte agenty, kteří s ní budou pracovat.",
+    "adminRequired": "E-mailové adresy spravují pouze vlastníci a správci organizace.",
+    "chooseTeam": "Nejdřív vyberte tým: e-mailová adresa patří týmu, ve kterém právě pracujete.",
+    "loading": "Načítání e-mailových adres…",
+    "loadError": "E-mailové adresy se nepodařilo načíst.",
+    "helpTitle": "Jak to funguje",
+    "help": "Jsou to adresy, které váš tým už používá, třeba support@ nebo hello@, přidané i s heslem. Každá patří týmu, ve kterém právě pracujete. Agenti, kterým to povolíte, ji mohou číst a připravovat odpovědi a každý e-mail, který odešlou, čeká na vaše schválení. Přidejte ji do Klientů a odpovídejte zákazníkům z jedné sdílené schránky.",
+    "wizard": {
+      "agentsTitle": "Kteří agenti ji mohou používat?",
+      "agentsLead": "Agenti, které zapnete, mohou číst {{address}} a připravovat odpovědi. Každý e-mail, který odešlou, čeká na vaše schválení.",
+      "continue": "Pokračovat",
+      "clientsTitle": "Odpovídat z ní zákazníkům?",
+      "clientsLead": "Přidejte {{address}} do Klientů a váš tým uvidí e-maily zákazníků v jedné sdílené schránce, kde lze každou konverzaci převzít, přiřadit a zodpovědět.",
+      "clientsReadOnly": "Zpočátku je jen pro čtení. Až budete chtít odpovídat z Nessie, zvolte na stránce kanálu Aktivovat odesílání. Do Klientů ji můžete přidat i později.",
+      "notNow": "Teď ne",
+      "addToClients": "Přidat do Klientů"
+    }
   }
 }

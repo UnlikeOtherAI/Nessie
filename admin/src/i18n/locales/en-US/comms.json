@@ -88,7 +88,7 @@
       "metaFailed": "Facebook couldn't be reached. Try again in a moment.",
       "mailbox": "Email",
       "mailboxDescription": "Email sent to a mailbox your team shares.",
-      "mailboxUnavailable": "Connect a shared mailbox in Company connections first.",
+      "mailboxUnavailable": "Your team has no shared email address yet.",
       "mailboxLabel": "Mailbox",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "Where do your customers write to you? Each channel brings its messages into the Inbox.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Not available yet.",
       "connect": "Connect",
       "mailboxChoose": "Choose mailbox",
-      "mailboxConnect": "Company connections",
+      "mailboxConnect": "Add email address",
       "sms": "SMS",
       "smsDescription": "Texts to a mobile number your team sends from.",
       "smsAction": "Phone numbers"

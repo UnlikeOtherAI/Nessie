@@ -758,5 +758,28 @@
   },
   "funding": {
     "failed": "Impossible de charger ou d’enregistrer l’attribution du modèle."
+  },
+  "emailAddresses": {
+    "title": "Adresses e-mail",
+    "subtitle": "Pour {{team}}",
+    "add": "Ajouter une adresse e-mail",
+    "back": "Retour aux adresses e-mail",
+    "empty": "Aucune adresse e-mail pour l’instant. Ajoutez une adresse que votre équipe utilise déjà, comme support@ ou hello@, et choisissez les agents qui y travaillent.",
+    "adminRequired": "Seuls les propriétaires et les administrateurs de l’organisation gèrent les adresses e-mail.",
+    "chooseTeam": "Choisissez d’abord une équipe : une adresse e-mail appartient à l’équipe dans laquelle vous travaillez.",
+    "loading": "Chargement des adresses e-mail…",
+    "loadError": "Impossible de charger les adresses e-mail.",
+    "helpTitle": "Fonctionnement",
+    "help": "Ce sont des adresses que votre équipe utilise déjà, comme support@ ou hello@, ajoutées avec leur mot de passe. Chacune appartient à l’équipe dans laquelle vous travaillez. Les agents que vous autorisez peuvent la lire et préparer des réponses, et chaque e-mail qu’ils envoient attend votre approbation. Ajoutez-la à Clients pour répondre aux clients depuis une boîte de réception partagée.",
+    "wizard": {
+      "agentsTitle": "Quels agents peuvent l’utiliser ?",
+      "agentsLead": "Les agents que vous activez peuvent lire {{address}} et préparer des réponses. Chaque e-mail qu’ils envoient attend votre approbation.",
+      "continue": "Continuer",
+      "clientsTitle": "Répondre aux clients depuis cette adresse ?",
+      "clientsLead": "Ajoutez {{address}} à Clients et votre équipe voit les e-mails de ses clients dans une boîte de réception partagée, où chaque conversation peut être prise en charge, attribuée et traitée.",
+      "clientsReadOnly": "Elle démarre en lecture seule. Quand vous serez prêt à répondre depuis Nessie, choisissez Activer l’envoi sur la page du canal. Vous pouvez aussi l’ajouter à Clients plus tard.",
+      "notNow": "Pas maintenant",
+      "addToClients": "Ajouter à Clients"
+    }
   }
 }

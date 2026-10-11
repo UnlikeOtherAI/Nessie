@@ -71,6 +71,7 @@
     "test:e2e:local-ollama-agents": "node e2e/local-ollama-agents/run.mjs",
     "test:e2e:accounts": "node e2e/accounts/run.mjs",
     "test:e2e:mailbox-onboarding": "node e2e/mailbox-onboarding/run.mjs",
+    "test:e2e:email-addresses": "node e2e/email-addresses/run.mjs",
     "test:e2e:member-management": "node e2e/member-management/run.mjs",
     "test:e2e:model-subscription-device-link": "node e2e/model-subscription-device-link/run.mjs",
     "test:e2e:model-subscription-deepseek": "node e2e/model-subscription-deepseek/run.mjs",

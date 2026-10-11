@@ -39,6 +39,7 @@
       "backWorkflows": "Retour aux workflows",
       "backConnections": "Retour aux comptes connectés",
       "backCompanyConnections": "Retour aux connexions de l’entreprise",
+      "backEmailAddresses": "Retour aux adresses e-mail",
       "backPairedAgents": "Retour aux agents associés",
       "backStatuses": "Retour aux statuts",
       "backMembers": "Retour aux membres",
@@ -173,6 +174,7 @@
         "models": "Modèles d’IA",
         "clients": "Clients",
         "phoneNumbers": "Numéros de téléphone",
+        "emailAddresses": "Adresses e-mail",
         "advanced": "Avancé",
         "appearance": "Apparence"
       },
@@ -209,7 +211,8 @@
         "savedReplies": "Réponses enregistrées",
         "customerRecords": "Fiches clients",
         "operationsUsage": "Utilisation opérationnelle",
-        "phoneNumbers": "Numéros de téléphone"
+        "phoneNumbers": "Numéros de téléphone",
+        "emailAddresses": "Adresses e-mail"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",
