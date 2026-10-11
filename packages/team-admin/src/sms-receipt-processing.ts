@@ -87,7 +87,7 @@ export const processSmsReceipt = async (prisma: PrismaClient, input: {
       }
       await settleSmsProviderStatus(tx, { clientRequestId: fields.nessieSendKey,
         accountSid: event.AccountSid, messageSid: event.MessageSid, status: event.MessageStatus,
-        errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null })
+        errorCode: event.ErrorCode ? `TWILIO_${event.ErrorCode}` : null, at: receipt.receivedAt })
     }
     await tx.smsReceipt.update({ where: { id: receipt.id }, data: { processedAt: new Date() } })
   })
