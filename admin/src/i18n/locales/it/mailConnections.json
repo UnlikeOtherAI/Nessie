@@ -71,6 +71,7 @@
     "adminBlocked": "La tua organizzazione al momento non consente a questa app di accedere alla posta.",
     "providerUnavailable": "Il provider email è temporaneamente non disponibile.",
     "serverConnectionFailed": "Impostazioni trovate, ma impossibile connettersi al server.",
+    "noServerFound": "Non abbiamo trovato un server di posta per questo indirizzo.",
     "secureConnectionFailed": "Impossibile stabilire una connessione sicura a questo server.",
     "providerNotConfigured": "L’accesso a questo provider non è configurato su questo server Nessie. Deve registrarlo un amministratore.",
     "providerNotReady": "La connessione a questo provider non è ancora disponibile.",
