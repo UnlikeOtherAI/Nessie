@@ -41,7 +41,8 @@ export const useRunningSessionCounts = () => {
       const sessions = await client.get(`/api/executor-sessions?limit=${MAX_PAGE_LIMIT}`, ExecutorHostSessionListSchema)
       const counts = new Map<string, number>()
       for (const session of sessions) {
-        if (EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status)) counts.set(session.executorId, (counts.get(session.executorId) ?? 0) + 1)
+        if (!EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status)) continue
+        counts.set(session.executorId, (counts.get(session.executorId) ?? 0) + 1)
       }
       return counts
     },
