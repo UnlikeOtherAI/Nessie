@@ -358,5 +358,14 @@ the presence pass (one presence mark on every teammate in Clients, "Since …"
 on the team card, "Last active" for customers, typing signals to Facebook and
 Instagram customers), and the Inbox rows pass (a per-person read marker and
 unread badge, the contact's lifecycle stage as a pill, stages as Inbox
-queues under a Lifecycle heading, Respond.io's row times). Still in flight:
-attachments, receipts, customer pictures, the Twilio admin.
+queues under a Lifecycle heading, Respond.io's row times), the Twilio admin
+restore (Phone numbers back in the Admin menu; a server without Twilio says
+which five settings it needs instead of hanging), the attachments pass
+(photos, videos, voice messages and files from Facebook, Instagram, email
+and MMS stored through the FileService and shown in the conversation, with
+a viewer, file cards and Try again; files sent back by email and Facebook —
+not to Instagram or by MMS, which need a public link Nessie does not make),
+and the customer pictures pass (a Facebook or Instagram customer's profile
+picture stored on their stream and shown everywhere the tile is; otherwise
+one of eight dark line faces on twelve vivid tones, fixed by the seed).
+Still in flight: receipts.
