@@ -7,7 +7,7 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readAgentModelFunding } from '../services/agent-funding-presentation.js'
 import { emitAuditEvent } from '../services/audit.js'
-import { sendAgentModelCatalogError } from './agent-route-errors.js'
+import { sendAgentManagementError, sendAgentModelCatalogError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ id: z.string().uuid() })
@@ -69,6 +69,8 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     } catch (error) {
       // A built-in's private Ledger choice is checked against the live catalogue.
       if (sendAgentModelCatalogError(reply, error)) return reply
+      // A built-in's private local choice is activated through the Designer's one commit.
+      if (sendAgentManagementError(reply, error)) return reply
       if (!(error instanceof AgentModelSelectionError)) throw error
       sendApiError(reply, 409, error.code, error.message)
       return reply

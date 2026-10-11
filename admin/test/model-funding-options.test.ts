@@ -32,15 +32,15 @@ test('a reader cannot revoke another supplier, and a shared agent gains no cloud
     [{ ...sharedDefault, selectionDisabled: true }])
 })
 
-test('a built-in offers personal plans and every Ledger model the team allows, but no local model', () => {
+test('a built-in offers personal plans, the person’s own computers and every Ledger model the team allows', () => {
   const glm = { model: 'glm-5.2', provider: 'alibaba', displayName: 'Glm 5.2',
     providerDisplayName: 'Alibaba Cloud Model Studio', source: 'ledger' as const }
   const local = { model: 'gemma4:26b', provider: 'local/ollama', displayName: 'gemma4:26b',
     providerDisplayName: 'Ollama', source: 'local' as const }
   const plan = { ...current, selectionDisabled: false, modelSubscriptionId: '11111111-1111-4111-8111-111111111111' }
   const options = modelFundingOptions([local, glm, plan], builtIn, { ...funding, current: null, canRevoke: false })
-  assert.deepEqual(options.map((option) => option.model), ['kimi-for-coding', 'glm-5.2', sharedDefault.model])
-  assert.equal(options.some((option) => option.source === 'local'), false)
+  assert.deepEqual(options.map((option) => option.model),
+    ['kimi-for-coding', 'gemma4:26b', 'glm-5.2', sharedDefault.model])
 })
 
 test('the shared model is listed once when the team also allows it, and choosing it clears the private choice', () => {
