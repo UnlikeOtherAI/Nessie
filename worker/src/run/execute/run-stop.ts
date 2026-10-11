@@ -20,9 +20,8 @@ import { enqueueAutoContinuation, isInteractiveRun, shouldAutoContinue } from '.
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-// The graceful stop (spec §3, §5, §6): the loop has already reserved headroom,
-// so the run can still afford one bounded model call to write down what it
-// learned before the notice goes out.
+// Explicit stops and historical stop records retain their checkpoint delivery.
+// Advisory effort reminders do not enter this path or create a handover.
 //
 // Everything here is best-effort around the *delivery* of the stop: a failed
 // note, checkpoint, or continuation must never turn a stopped run into a
