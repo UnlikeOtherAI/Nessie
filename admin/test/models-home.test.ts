@@ -67,10 +67,10 @@ test('the Simple choices row states the names, whose they are and whether people
   assert.equal(choicesSentence({ kind: 'loading' }, ORG, t), 'Loading…')
 })
 
-test('the Model profiles row counts what is offered, waiting and hidden, leaving zeros unsaid', () => {
-  assert.equal(profilesSentence({ hidden: 0, offered: 0, waiting: 0 }, t), 'None yet · a model named for one kind of work, such as writing')
-  assert.equal(profilesSentence({ hidden: 1, offered: 3, waiting: 1 }, t), '3 offered · 1 needs your approval · 1 hidden')
-  assert.equal(profilesSentence({ hidden: 0, offered: 1, waiting: 2 }, t), '1 offered · 2 need your approval')
+test('the Model profiles row counts what is offered and hidden, leaving zeros unsaid', () => {
+  assert.equal(profilesSentence({ hidden: 0, offered: 0 }, t), 'None yet · a model named for one kind of work, such as writing')
+  assert.equal(profilesSentence({ hidden: 2, offered: 3 }, t), '3 offered · 2 hidden')
+  assert.equal(profilesSentence({ hidden: 0, offered: 1 }, t), '1 offered')
 })
 
 test('the own-computers row says what it does, then where it stands, for the standing that may read it', () => {
@@ -179,12 +179,13 @@ const profile = (lifecycleStatus: CuratedProfile['lifecycleStatus'], enabled: bo
   routeGraph: { stages: [{ id: 'answer', model: 'm', provider: 'p', role: 'executor' }] },
 })
 
-test('the profiles summary counts offered, waiting and hidden, and retired ones are none of those', () => {
+test('the profiles summary counts offered and hidden, and retired ones are neither', () => {
   assert.deepEqual(profilesSummaryOf(undefined, true), { loading: true })
-  assert.deepEqual(profilesSummaryOf(undefined, false), { hidden: 0, offered: 0, waiting: 0 })
+  assert.deepEqual(profilesSummaryOf(undefined, false), { hidden: 0, offered: 0 })
+  // A draft saved before approval was retired is not offered until its next save publishes it.
   assert.deepEqual(
     profilesSummaryOf([profile('approved', true), profile('approved', false), profile('draft', true), profile('deprecated', true)], false),
-    { hidden: 1, offered: 1, waiting: 1 },
+    { hidden: 2, offered: 1 },
   )
 })
 

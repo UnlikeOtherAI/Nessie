@@ -360,7 +360,8 @@
     "modelSources": {
       "computers": "Tus computadoras",
       "subscriptions": "Tus suscripciones",
-      "ledger": "Modelos de Ledger"
+      "ledger": "Modelos de Ledger",
+      "profiles": "Perfiles por propósito"
     },
     "openAssistant": "Abrir Diseñador de agentes",
     "assistant": "Diseñador de agentes",
