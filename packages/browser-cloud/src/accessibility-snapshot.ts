@@ -38,7 +38,7 @@ export const accessibilitySnapshotMetadata = (entries: unknown[]): Map<unknown, 
   for (const node of nodes) {
     if (excluded.has(node.nodeId)) { result.set(node.nodeId, { snapshotExcluded: true }); continue }
     const sources = holder(node.name).sources
-    const unsafe = (contaminated.has(node.nodeId) && !Array.isArray(sources))
+    const unsafe = (contaminated.has(node.nodeId) && (!Array.isArray(sources) || sources.length === 0))
       || (Array.isArray(sources) && sources.some((source: unknown) => {
         const item = holder(source)
       if (item.superseded === true || holder(item.value).value === undefined) return false

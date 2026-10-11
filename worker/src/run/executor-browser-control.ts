@@ -103,7 +103,8 @@ export const createExecutorBrowserControl = (input: {
         const page = parsed.data.targets[0]
         if (!page) throw new BrowserControlError('TAB_NOT_FOUND', 'The executor browser has no page.')
         if (current.method === 'tabs.list') return [{ id: tabId, url: page.url, title: page.title }]
-        return refs.snapshot(tabId, { ...page, snapshotVersion: parsed.data.snapshotVersion, nodes: parsed.data.accessibilityTree, truncated: false }, current.params)
+        return refs.snapshot(tabId, { ...page, snapshotVersion: parsed.data.snapshotVersion,
+          nodes: parsed.data.accessibilityTree, truncated: false }, current.params)
       }
       const nodeId = current.method === 'tab.click' || current.method === 'tab.type'
         ? refs.nodeId(tabId, current.params.ref) : undefined

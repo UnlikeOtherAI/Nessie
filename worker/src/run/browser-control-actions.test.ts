@@ -68,5 +68,5 @@ test('real AX fixture travels through cloud observation and common refs without 
   }
   const field = snapshot.elements?.find((node) => node.role === 'textbox' && node.name === 'Textarea label')
   assert.ok(field)
-  assert.equal(refs.nodeId('own', field.ref), tree.nodes.find((node) => node.name?.value === 'Textarea label')?.backendDOMNodeId)
+  assert.equal(refs.nodeId('own', field.ref), observation.nodes.find((node) => node.role === 'textbox' && node.name === 'Textarea label')?.nodeId)
 })
