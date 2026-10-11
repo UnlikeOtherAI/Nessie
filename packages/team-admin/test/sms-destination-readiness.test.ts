@@ -78,3 +78,12 @@ test('directory candidates expose the verified route with one provider read and 
   assert.deepEqual(await f.candidates(input), [])
   assert.equal(f.calls(), 1)
 })
+
+
+test('operator evidence cannot advertise or admit NANP destinations in IE1', async () => {
+  const f = fixture({ ...evidence, routes: [{ senderCountry: 'GB', destinationCountries: ['US', 'CA', 'GU', 'DE'] }] })
+  for (const country of ['US', 'CA', 'GU']) assert.equal(await f.verify({ ...input, country }), false)
+  assert.equal(f.calls(), 0)
+  assert.deepEqual(await f.candidates(input), ['DE'])
+  assert.equal(f.calls(), 1)
+})

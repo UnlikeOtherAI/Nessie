@@ -1,3 +1,4 @@
+import { smsRegionSupportsCountry } from './sms-provider-region.js'
 import type { PrismaClient } from '@prisma/client'
 import type { SmsDomainDeps } from './sms-domain.js'
 import { type SmsProviderContext } from './sms-provider-request.js'
@@ -23,6 +24,7 @@ export const configuredSmsDestinationReadiness = (input: {
   const evidence = parsed.data, config = input.provider.config
   const observed = Date.parse(evidence.observedAt), expires = Date.parse(evidence.expiresAt)
   return async ({ numberId, country, serviceSid }) => {
+    if (!smsRegionSupportsCountry(input.provider, country)) return false
     const now = (input.now?.() ?? new Date()).getTime()
     if (evidence.accountSid !== config.accountSid || evidence.region !== (config.region ?? 'us1')
       || observed > now || expires <= now || expires <= observed) return false
@@ -53,6 +55,7 @@ export const configuredSmsDestinationCandidates = (input: {
     const number = await input.prisma.smsNumber.findUnique({ where: { id: request.numberId },
       select: { country: true } })
     const countries = parsed.data.routes.find((route) => route.senderCountry === number?.country)?.destinationCountries
+      .filter((country) => smsRegionSupportsCountry(input.provider, country))
     if (!countries?.[0] || !await verify({ ...request, country: countries[0] })) return []
     return countries
   }

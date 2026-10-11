@@ -48,7 +48,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       status: number.status, monthlyQuote: null, routingReady: number.routingReady,
       registrationReady: number.registrationReady, serviceName,
       serviceNumbers, smartEncoding: number.smartEncoding,
-      validityPeriod: number.validityPeriod, destinations: [...new Set([...candidates, ...number.destinations])].map((country) => ({
+      validityPeriod: number.validityPeriod,
+      destinations: [...new Set([...candidates, ...number.destinations])].map((country) => ({
         country, name: country, enabled: number.destinations.includes(country),
         providerState: candidates.includes(country) ? 'ready' : 'unknown', twoWay: 'carrier',
       })), canManage: !teamId, operation: number.operations[0] && number.operations[0].state !== 'succeeded' ? {
