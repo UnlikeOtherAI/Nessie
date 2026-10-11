@@ -82,7 +82,9 @@ const columns = (t: (key: string) => string): DataTableColumn<AccountRecord>[] =
   },
 ]
 
-export const AccountsList = ({ accounts, empty, label, loading = false, pathFor = accountPagePath }: AccountsListProps) => {
+export const AccountsList = ({
+  accounts, empty, label, loading = false, pathFor = accountPagePath,
+}: AccountsListProps) => {
   const { t } = useTranslation('settingsConnections')
   const navigate = useNavigate()
   const settingsPath = usePersonalSettingsPath()

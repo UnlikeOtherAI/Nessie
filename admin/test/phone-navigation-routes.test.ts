@@ -551,7 +551,11 @@ test('the settings and security nested details push instead of swapping in place
     pathname: '/admin/email-addresses',
   })
   assert.equal(getPhoneNavigationScreen('/admin/email-addresses/mailbox:c1')?.depth, 2)
-  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/new')?.type, 'flow')
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/new')?.depth, 2)
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/email-addresses/new'), {
+    label: 'Back to Email addresses',
+    pathname: '/admin/email-addresses',
+  })
   assert.equal(getPhoneNavigationScreen('/admin/email-addresses')?.depth, 1)
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/apps/integrations/google-workspace'), {
     label: 'Apps',
