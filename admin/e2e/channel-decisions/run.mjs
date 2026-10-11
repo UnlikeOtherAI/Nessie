@@ -151,7 +151,8 @@ try {
   const mandatory = page.getByRole('switch', { name: 'Mandatory admin announcements', exact: true })
   await page.evaluate(() => window.__channelDecisionsFixture.failNextSave())
   await readOnly.click()
-  await page.getByRole('alert').filter({ hasText: 'Unable to save channel. Try again.' }).waitFor()
+  // The fixture's refusal is no API error, so the form says its own words.
+  await page.getByRole('alert').filter({ hasText: 'The channel could not be saved.' }).waitFor()
   assert.equal(await readOnly.getAttribute('aria-checked'), 'false', 'a refused press draws the switch back')
   await saveAndLand(page, readOnly)
   const readOnlySave = await page.evaluate(() => window.__channelDecisionsFixture.writes.at(-1))

@@ -33,6 +33,9 @@ const WEB_TOOLS_OFF = { http_fetch: false, web_fetch: false, web_search: false }
 
 const chatInput = (page) => page.getByPlaceholder('Describe your agent…')
 const draftSummary = (page) => page.getByTestId('agent-draft-summary')
+// The draft sits beside the conversation on a wide layout only; on a phone
+// the conversation has the screen, and Advanced is where the draft is read.
+const draftShown = async (page) => draftSummary(page).isVisible()
 
 /** Advanced, with the description written. */
 const describe = async (page) => {
@@ -52,7 +55,9 @@ const landing = async (harness) => {
   const page = await harness.open('scenario=new')
   await chatInput(page).waitFor({ timeout: SETTLE_MS })
   assert.equal(await creationMode(page), 'create', 'New agent lands on Create')
-  await draftSummary(page).getByText('Describe the agent and its draft fills in here.', { exact: true }).waitFor()
+  if (await draftShown(page)) {
+    await draftSummary(page).getByText('Describe the agent and its draft fills in here.', { exact: true }).waitFor()
+  }
   await harness.shoot(page, 'new-create')
 
   await chooseCreationMode(page, 'configure')
@@ -67,7 +72,7 @@ const landing = async (harness) => {
   await chooseCreationMode(page, 'create')
   writes = await waitForWrites(page, PREFERENCES, 2)
   assert.deepEqual(writes.at(-1)?.body, { agentSetupMode: 'simple' })
-  await draftSummary(page).getByText('Untitled agent', { exact: true }).first().waitFor()
+  if (await draftShown(page)) await draftSummary(page).getByText('Untitled agent', { exact: true }).first().waitFor()
   await chooseCreationMode(page, 'create')
   await settle(page)
   assert.equal((await writesTo(page, PREFERENCES)).length, 2, 'the mode already chosen writes nothing')
@@ -166,11 +171,14 @@ const INSTRUCTIONS_START = 'You answer customers\' questions about delivery time
 const designer = async (harness) => {
   const page = await harness.open('scenario=new')
   await tellDesigner(page)
-  const summary = draftSummary(page)
-  await summary.getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
   await page.getByText(/^I chose Standard/).waitFor({ timeout: SETTLE_MS })
-  await summary.getByText('Customer support', { exact: true }).waitFor()
-  await summary.getByText('No web access', { exact: true }).waitFor()
+  const shown = await draftShown(page)
+  if (shown) {
+    const summary = draftSummary(page)
+    await summary.getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
+    await summary.getByText('Customer support', { exact: true }).waitFor()
+    await summary.getByText('No web access', { exact: true }).waitFor()
+  }
 
   const { designerRequests } = await fixtureState(page)
   assert.equal(designerRequests.length, 1)
@@ -184,9 +192,13 @@ const designer = async (harness) => {
   assert.equal(request.messages.at(-1).content, DESCRIPTION)
   await harness.shoot(page, 'new-create-drafted')
 
-  // Advanced is the same draft, as fields.
-  await draftSummary(page).getByRole('button', { exact: true, name: 'Edit details' }).click()
-  await expectEventually(() => creationMode(page), 'configure', 'Edit details opens Advanced')
+  // Advanced is the same draft, as fields: Edit details beside the draft, the strip on a phone.
+  if (shown) {
+    await draftSummary(page).getByRole('button', { exact: true, name: 'Edit details' }).click()
+    await expectEventually(() => creationMode(page), 'configure', 'Edit details opens Advanced')
+  } else {
+    await chooseCreationMode(page, 'configure')
+  }
   await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
   assert.equal(await page.locator('#agent-name').inputValue(), 'Delivery Helper')
   assert.equal(await page.locator('#agent-role').inputValue(), 'Customer support')
@@ -196,15 +208,19 @@ const designer = async (harness) => {
   await harness.shoot(page, 'new-advanced-drafted')
   await harness.close(page)
 
+  // The slow Designer names the agent, then holds until stopped.
   const slow = await harness.open('scenario=new&designer=slow')
   await tellDesigner(slow)
-  await draftSummary(slow).getByText('Delivery Helper', { exact: true }).waitFor({ timeout: SETTLE_MS })
-  await slow.getByRole('button', { exact: true, name: 'Stop' }).click()
+  const stop = slow.getByRole('button', { exact: true, name: 'Stop' })
+  await stop.waitFor({ timeout: SETTLE_MS })
+  await slow.waitForTimeout(1_500)
+  await stop.click()
   await slow.getByRole('button', { exact: true, name: 'Send' }).waitFor({ timeout: SETTLE_MS })
   await settle(slow)
-  assert.equal(await draftSummary(slow).getByText('Customer support', { exact: true }).count(), 0,
-    'nothing more arrives after Stop')
   assert.equal(await chatInput(slow).isDisabled(), false, 'it can be asked again')
+  await chooseCreationMode(slow, 'configure')
+  assert.equal(await slow.locator('#agent-name').inputValue(), 'Delivery Helper', 'what arrived before Stop stays')
+  assert.notEqual(await slow.locator('#agent-role').inputValue(), 'Customer support', 'nothing more arrives after Stop')
   await harness.close(slow)
 
   const refused = await harness.open('scenario=new&designer=no-credits')
