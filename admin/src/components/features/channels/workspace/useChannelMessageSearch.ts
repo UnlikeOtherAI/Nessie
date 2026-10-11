@@ -35,4 +35,3 @@ export const useChannelMessageSearch = (
     toggleSearch,
   }
 }
-

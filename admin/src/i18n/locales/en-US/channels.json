@@ -123,6 +123,8 @@
     "fromThread": "from a thread"
   },
   "messageFeed": {
+    "linkUnavailable": "This message is no longer available to you.",
+    "linkLoadFailed": "Could not load this message. Open the alert to try again.",
     "deleted": "Message has been deleted",
     "loadingEarlier": "Loading earlier messages…",
     "earlierError": "Earlier messages could not be loaded.",
