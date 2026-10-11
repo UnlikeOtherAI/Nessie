@@ -11,7 +11,6 @@ import { CommsProviderMark } from './CommsProviderMark'
 import { CustomerIdentityTile } from './CustomerIdentityTile'
 import { formatWaitShort, fullDateLabel, queueDateLabel, unreadBadgeLabel } from './inbox-format'
 import { lifecycleStageTone } from './lifecycle-stage'
-import { latestMessagePreview } from './latest-preview'
 import { customerName } from './provider-names'
 import { queueRowOwner } from './queue-row-owner'
 
@@ -84,7 +83,7 @@ export const CommsQueueRow = ({ conversation, now, queryString, selected }: {
                     <span className="sr-only">{t('dashboard.inbox.customerWroteLast')}</span>
                   </span>
                 ) : <span className="sr-only">{t('dashboard.inbox.replied')}</span>}
-                <span className="min-w-0 truncate">{latestMessagePreview(t, latest)}</span>
+                <span className="min-w-0 truncate">{latest.preview}</span>
               </>
             ) : <span className="min-w-0 truncate">{conversation.topic}</span>}
           </span>

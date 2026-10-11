@@ -332,8 +332,10 @@ spending the session.
   with its type, name, size and Download. An entry with no file keeps its
   label; one still being fetched says so, and one given up on offers
   **Try again** to a person who manages the channel. A list row whose latest
-  message has no words reads what it carried: "(Photo)", "(Voice message)"
-  (`CommsLatestMessageSchema.attachment`).
+  message has no words reads what it carried: the server's
+  `latestMessage.preview` is "(Photo)", "(Voice message)", and
+  `latestMessage.attachment` carries the kind so a row can say it in the
+  reader's language (`latest-preview.ts`).
 - **Sending files**: on email and Facebook the composer has a paperclip that
   stages files through the chat composer's upload path, shows them under the
   editor and keeps finished uploads in the reply draft.

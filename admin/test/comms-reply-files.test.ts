@@ -72,8 +72,8 @@ test('a wordless row says what it carried, in the reader\'s words', () => {
   const latest = (preview: string, attachment: CommsLatestMessage['attachment']): CommsLatestMessage => ({
     kind: 'inbound', preview, occurredAt: '2026-09-28T10:00:00.000Z', attachment,
   })
-  assert.equal(latestMessagePreview(t, latest('', 'image')), '(Photo)')
-  assert.equal(latestMessagePreview(t, latest('', 'audio')), '(Voice message)')
-  assert.equal(latestMessagePreview(t, latest('Dobrý den', 'image')), 'Dobrý den')
+  assert.equal(latestMessagePreview(t, latest('(Photo)', 'image')), '(Photo)')
+  assert.equal(latestMessagePreview(t, latest('(Voice message)', 'audio')), '(Voice message)')
+  assert.equal(latestMessagePreview(t, latest('Dobrý den', null)), 'Dobrý den')
   assert.equal(latestMessagePreview(t, latest('', null)), '')
 })

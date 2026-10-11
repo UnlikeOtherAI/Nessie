@@ -105,7 +105,7 @@ databaseTest('a wordless latest message previews as what it carried', async () =
     await inbound(fixture, 1, { attachmentSummary: [{ kind: 'audio', fetch: 'pending' }, { kind: 'image' }] })
     const latest = (await loadCommsLatestMessages(fixture.prisma, [fixture.conversationId])).get(fixture.conversationId)
     assert.deepEqual(latest && { preview: latest.preview, attachment: latest.attachment },
-      { preview: '', attachment: 'audio' })
+      { preview: '(Voice message)', attachment: 'audio' })
     await inbound(fixture, 2, { body: 'a ještě fotka', attachmentSummary: [{ kind: 'image' }] })
     const worded = (await loadCommsLatestMessages(fixture.prisma, [fixture.conversationId])).get(fixture.conversationId)
     assert.equal(worded?.attachment, null, 'a message with words is previewed by its words')
