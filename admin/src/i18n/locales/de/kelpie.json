@@ -5,7 +5,7 @@
   "empty": "Öffnen Sie Kelpie und melden Sie sich mit demselben Konto an.",
   "intro": "Ihre Browser verbinden sich automatisch, wenn Kelpie geöffnet und angemeldet ist. Nur Sie sehen diese Liste. Die Aktivität gehört zum ausgewählten Team.",
   "aiReady": "Lokale KI bereit",
-  "aiLoading": "Lokale KI wird geladen",
+  "aiLoading": "Lokale KI nicht bereit",
   "aiAbsent": "Keine lokale KI",
   "useNamed": "{{name}} verwenden",
   "use": "Verwenden",

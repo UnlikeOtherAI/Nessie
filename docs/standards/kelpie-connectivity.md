@@ -20,6 +20,10 @@ An explicitly disconnected installation stays blocked across fresh native hellos
 Its owner can choose Allow connection in the same list; this fences the old socket
 and leaves the browser offline until a new verified hello restores presence. Previously
 cancelled work remains cancelled, including work revoked and reallowed between sweeps.
+Job reads and Stop also require the exact local requester reference, in addition to
+the verified account owner and selected team. A delayed native terminal for an
+already cancelled/expired job reconciles the cancellation receipt without changing
+its stored outcome, so a completed native action cannot cause endless cancel replay.
 
 `GET /api/kelpie/jobs?threadId=<uuid>` lists at most20 recent summaries for the
 requester in the selected team, additionally gated by current run disclosure.
@@ -37,7 +41,9 @@ contract. Validation errors do not echo arguments.
 
 Local headless UI verification is `pnpm --filter @nessie/admin test:e2e:kelpie`, using
 the worktree's resolved ports. It covers home, picker, disabled unavailable devices,
-selection, Stop, loading, empty and failure states at1280/390; no browser suite runs in CI.
+selection, Stop, loading, empty and failure states at1280/390, plus the production
+composer doorway, Escape, selected-device context and unchanged message text;
+no browser suite runs in CI.
 
 ## Authentication and revocation
 

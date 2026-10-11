@@ -5,7 +5,7 @@
   "empty": "Open Kelpie and sign in with the same account to connect a browser.",
   "intro": "Your browsers connect automatically when Kelpie is open and signed in. Only you can see this list. Activity belongs to the selected team.",
   "aiReady": "Local AI ready",
-  "aiLoading": "Local AI loading",
+  "aiLoading": "Local AI not ready",
   "aiAbsent": "No local AI",
   "useNamed": "Use {{name}}",
   "use": "Use",

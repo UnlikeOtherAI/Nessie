@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { KelpieAccountDeviceSchema, KelpieJobSchema, KelpieJobSummarySchema } from '@nessie/schemas'
-import { canUserReadRunDerivedRecord } from '@nessie/runtime'
+import { canUserReadRunDerivedRecord, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { KelpieError, listKelpieDevices, readKelpieJob, readKelpieJobRecord, resolveKelpieOwner,
   revokeKelpieDevice, allowKelpieDevice, cancelKelpieJob, resolveKelpieAccess,
   type KelpieTerminalHook } from '@nessie/runtime/kelpie'
@@ -19,7 +19,8 @@ const sendKelpieError = (reply: Parameters<typeof sendApiError>[0], error: unkno
   return true
 }
 export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
-  onTerminal: KelpieTerminalHook, policyAllows: KelpieToolPolicyGate): void => {
+  onTerminal: KelpieTerminalHook, policyAllows: KelpieToolPolicyGate,
+  entitlementDeps: ResolveLiveEntitlementsDeps = {}): void => {
   const sockets = new Set<Parameters<typeof attachKelpieSocket>[0]>()
   app.get('/api/kelpie/connect', { websocket: true, config: { public: true } }, (socket, request) => {
     if (request.url.includes('?') || !process.env.KELPIE_CONNECT_RESOURCE?.trim() || sockets.size >= 256) {
@@ -35,7 +36,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
-      const owner = await resolveKelpieOwner(deps.prisma, actor)
+      const owner = await resolveKelpieOwner(deps.prisma, actor, entitlementDeps)
       return createApiResponse(KelpieAccountDeviceSchema.array().parse(await listKelpieDevices(deps.prisma, owner)))
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
@@ -46,7 +47,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     const params = parseInput(DeviceParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const owner = await resolveKelpieOwner(deps.prisma, actor)
+      const owner = await resolveKelpieOwner(deps.prisma, actor, entitlementDeps)
       await (action === 'revoke' ? revokeKelpieDevice : allowKelpieDevice)(deps.prisma, owner, params.deviceId)
       return createApiResponse({ revoked: action === 'revoke' })
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
@@ -57,7 +58,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     const query = parseInput(JobListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     try {
-      const access = await resolveKelpieAccess(deps.prisma, actor)
+      const access = await resolveKelpieAccess(deps.prisma, actor, entitlementDeps)
       const rows = await deps.prisma.kelpieJob.findMany({
         where: { ownerIssuer: access.owner.issuer, ownerSubject: access.owner.subject,
           requesterUserId: access.requesterUserId, teamId: actor.tenant.teamId!,
@@ -84,11 +85,13 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     const params = parseInput(JobParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
-      const owner = await resolveKelpieOwner(deps.prisma, actor)
-      const scope = { owner, teamId: actor.tenant.teamId!, jobId: params.jobId }
+      const access = await resolveKelpieAccess(deps.prisma, actor, entitlementDeps)
+      const scope = { owner: access.owner, teamId: actor.tenant.teamId!, jobId: params.jobId }
       const row = await readKelpieJobRecord(deps.prisma, scope)
-      if (!await canUserReadRunDerivedRecord(deps.prisma, { organizationId: actor.tenant.organizationId,
-        runId: row.run_id, userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity })) {
+      if (row.requester_user_id !== access.requesterUserId
+        || !await canUserReadRunDerivedRecord(deps.prisma, { organizationId: actor.tenant.organizationId,
+          runId: row.run_id, userId: access.requesterUserId, uoaIdentity: actor.actionContext.uoaIdentity,
+          liveEntitlements: access.entitlements })) {
         throw new KelpieError('KELPIE_NOT_FOUND', 404, 'Kelpie resource not found.')
       }
       if (method === 'delete') {

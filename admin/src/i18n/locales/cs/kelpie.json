@@ -5,7 +5,7 @@
   "empty": "Otevřete Kelpie a přihlaste se stejným účtem.",
   "intro": "Prohlížeče se připojí automaticky, když je Kelpie otevřené a jste přihlášeni. Tento seznam vidíte jen vy. Aktivita patří vybranému týmu.",
   "aiReady": "Místní AI připravena",
-  "aiLoading": "Místní AI se načítá",
+  "aiLoading": "Místní AI není připravena",
   "aiAbsent": "Bez místní AI",
   "useNamed": "Použít {{name}}",
   "use": "Použít",

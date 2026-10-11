@@ -9,18 +9,18 @@ export const useKelpieDevices = (enabled = true) => {
   const api = useApiClient()
   const { me } = useAuthSession()
   return useQuery({
-    queryKey: [...ROOT, 'devices', me?.user.id, me?.context.teamId],
+    queryKey: [...ROOT, 'devices', me?.context.organizationId, me?.user.id, me?.context.teamId],
     queryFn: () => api.get<KelpieAccountDevice[]>('/api/kelpie/devices'),
-    enabled: enabled && Boolean(me), refetchInterval: 5_000,
+    enabled: enabled && Boolean(me), refetchInterval: 5_000, placeholderData: undefined,
   })
 }
 export const useKelpieJobs = (threadId?: string, enabled = true) => {
   const api = useApiClient()
   const { me } = useAuthSession()
   return useQuery({
-    queryKey: [...ROOT, 'jobs', me?.user.id, me?.context.teamId, threadId],
+    queryKey: [...ROOT, 'jobs', me?.context.organizationId, me?.user.id, me?.context.teamId, threadId],
     queryFn: () => api.get<KelpieJobSummary[]>(`/api/kelpie/jobs${threadId ? `?threadId=${threadId}` : ''}`),
-    enabled: enabled && Boolean(me), refetchInterval: 5_000,
+    enabled: enabled && Boolean(me), refetchInterval: 5_000, placeholderData: undefined,
   })
 }
 export const useKelpieControl = () => {
