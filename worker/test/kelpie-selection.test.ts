@@ -8,9 +8,8 @@ import { requireKelpieCapability, summarizeKelpieInput } from '../src/run/kelpie
 const device = '0cc01d2f-cd03-45e7-96d4-e6aba57b5f79'
 test('typed page values never enter a durable tool input summary', () => {
   for (const text of ['hunter2', '739215', 'soukromá poznámka']) {
-    const summary = summarizeKelpieInput({ operation: 'type', input: { selector: '#field', text } })
+    const summary = summarizeKelpieInput({ request: { version: 1, method: 'tab.type', tabId: 'tab-1', params: { text } } })
     assert.ok(!summary.includes(text))
-    assert.ok(summary.includes('#field'))
     assert.ok(summary.includes('[withheld]'))
   }
 })

@@ -64,7 +64,7 @@ const world = (stored: Record<number, StoredImage>, runId = RUN_ID) => {
         return where.id.in.flatMap((id) => {
           const found = rowOf(id)
           return found ? [{
-            executorCommandId: found.image.command ?? OUR_COMMAND,
+            executorCommandId: found.image.kelpie ? null : found.image.command ?? OUR_COMMAND,
             filename: `kelpie-screenshot-${found.n}.png`,
             id,
             kind: 'image',
