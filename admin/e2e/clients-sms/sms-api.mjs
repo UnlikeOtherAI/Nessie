@@ -120,7 +120,10 @@ export const createSmsApi = () => {
         }
       }
       return { ...state, numbers: state.numbers.map((row) => ({ ...row,
-        agentId: null, agentName: null, automaticReplies: false })) }
+        agentId: null, agentName: null, automaticReplies: false })),
+      // As the server projects it: the application's number, which is what keeps it from being cancelled.
+      applications: state.applications.map((row) => ({ ...row,
+        numberId: state.numbers.find((number) => number.applicationId === row.id)?.id ?? null })) }
     }
     if (resource === 'operations') {
       const number = state.numbers.find((row) => row.operation?.id === id)
