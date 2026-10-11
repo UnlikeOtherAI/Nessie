@@ -10,7 +10,7 @@ import type { z } from 'zod'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
-import { findModelOption, modelOptionSource } from '../designer/model-options'
+import { findModelOption, modelOptionSource, modelSelectionUpdate } from '../designer/model-options'
 import { modelFundingOptions } from '../designer/model-funding-options'
 import { choosableModelOptions } from '../designer/model-picker-rows'
 import { capabilityOptions } from '../setup/capability-options'
@@ -236,12 +236,7 @@ export const useAgentConfigForm = ({
           voiceName: state.voiceName || null,
           systemPrompt: state.systemPrompt,
           todosEnabled: state.todosEnabled,
-          ...(localSelection
-            ? { localInferenceBindingId: localBindingId ?? undefined }
-            : { model: state.model || undefined, provider: state.provider || undefined }),
-          // (provider, model) cannot say WHICH linked account a model belongs
-          // to; `null` on a model-service model takes the agent off any plan.
-          modelSubscriptionId: localSelection ? undefined : selectedModel.modelSubscriptionId ?? null,
+          ...modelSelectionUpdate(selectedModel, localBindingId, agent.localInferenceBindingId),
         })
         // The values just sent are the stored agent now.
         markSaved(state)

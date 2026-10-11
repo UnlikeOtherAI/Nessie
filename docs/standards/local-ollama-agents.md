@@ -125,6 +125,10 @@ local-device lane identifier; it does not select the executor transport.
 - Usage is recorded as `local_device` with stable invocation identity and no
   currency cost. Token, tool, time and paid-tool gates still apply.
 
+Settings edits that retain the selected local binding (for example, changing
+effort) omit the activation field. Only a newly consented selection submits a
+binding for activation; an active approval is never replayed as pending consent.
+
 ## Presence and surfaces
 
 - Desktop and paired executors under the same OS account use one owner-private
