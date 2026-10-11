@@ -89,9 +89,12 @@ test('customer quotation fails closed without UOA; no provider call or cost resp
 
 test('mobile inventory requests only Mobile with SMS and filters unsupported or wrong-country items', async () => {
   const provider = context({ available_phone_numbers: [
-    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true } },
+    { phone_number: '+447700900001', iso_country: 'GB', address_requirements: 'none', capabilities: { SMS: true } },
     { phone_number: '+447700900002', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: false } },
     { phone_number: '+420770900001', iso_country: 'CZ', address_requirements: 'none', capabilities: { sms: true } },
+    { phone_number: '+447700900003', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true } },
+    { phone_number: '+447700900004', iso_country: 'GB', address_requirements: 'none', capabilities: {} },
+    { phone_number: '+447700900005', iso_country: 'GB', address_requirements: 'none', capabilities: { sms: true, SMS: false } },
   ] })
   const original = provider.fetchImpl
   provider.fetchImpl = async (url, init) => {
@@ -101,6 +104,7 @@ test('mobile inventory requests only Mobile with SMS and filters unsupported or 
   }
   assert.deepEqual(await smsMobileInventory(provider, 'GB'), [
     { number: '+447700900001', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
+    { number: '+447700900003', country: 'GB', mobile: true, sms: true, addressRequirements: 'none', available: true },
   ])
 })
 
