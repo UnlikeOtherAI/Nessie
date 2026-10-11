@@ -212,7 +212,10 @@ keeps a lock it cannot read for a moment, and refuses to serve rather than
 reset a state file it cannot read.
 
 The bridge writes `spawn.json` when it starts a host and starts no second one
-while that marker is under 15 s old; the host deletes it once it has served
+while that marker is under 15 s old, or, for a detached host, while the
+process it started is still running (up to two minutes) — a host loading the
+executor on a busy machine is slow, not failed, and starting another only adds
+load; the host deletes the marker once it has served
 its first requests. The marker counts the hosts started since one last
 served, so a host that dies before serving — a configuration it cannot load,
 a runtime that cannot start — is not started for ever: after three, the
