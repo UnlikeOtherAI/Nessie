@@ -1,8 +1,8 @@
 import { Prisma } from '@prisma/client'
 import { z } from 'zod'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { canUserReadRunDerivedRecord } from '@nessie/runtime'
-import { kelpieTerminal, kelpieToolPolicyAllows, resolveKelpieOwner,
+import { canUserReadRunDerivedRecord, type ResolveLiveEntitlementsDeps } from '@nessie/runtime'
+import { KelpieError, kelpieRunBlockedSql, kelpieTerminal, kelpieToolPolicyAllows, resolveKelpieAccess,
   type KelpieJobRecord } from '@nessie/runtime/kelpie'
 import { ResumeNotEntitled, ResumeRollback, resumeSuspendedRun } from './run-resume-core.js'
 
@@ -10,7 +10,9 @@ const ResumeState = z.object({ actorContext: AuthorizedActionContextSchema,
   interactive: z.literal(true), messageId: z.string().uuid() })
 
 /** The terminal receipt and wake claim commit together; repeated receipts create no second run. */
-export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient, jobId: string): Promise<void> => {
+export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient, jobId: string,
+  authority: ResolveLiveEntitlementsDeps = {},
+): Promise<void> => {
   await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${jobId}`}, 0))`)
   const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT * FROM kelpie_jobs WHERE id = ${jobId}::uuid`)
   const job = rows[0]
@@ -28,10 +30,19 @@ export const resumeKelpieJobInTransaction = async (tx: Prisma.TransactionClient,
     agent: { select: { toolPolicy: true } } } })
   if (!run || run.checkpoint?.reason !== 'kelpie_result' || run.checkpoint.consumedByRunId
     || !kelpieToolPolicyAllows(run.agent.toolPolicy, 'result')) return
-  const owner = await resolveKelpieOwner(tx, actorContext)
+  const permitted = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT r.id FROM runs r
+    WHERE r.id = ${job.wait_run_id}::uuid AND NOT ${kelpieRunBlockedSql()}`)
+  if (!permitted.length) return
+  let access
+  try { access = await resolveKelpieAccess(tx, actorContext, authority) } catch (error) {
+    if (error instanceof KelpieError) return
+    throw error
+  }
+  const { owner, entitlements } = access
   if (owner.issuer !== job.owner_issuer || owner.subject !== job.owner_subject) return
   if (!await canUserReadRunDerivedRecord(tx, { organizationId: job.organization_id, runId: job.wait_run_id,
-    userId: job.requester_user_id, uoaIdentity: actorContext.actionContext.uoaIdentity })) return
+    userId: job.requester_user_id, uoaIdentity: actorContext.actionContext.uoaIdentity,
+    liveEntitlements: entitlements })) return
 
   // A busy thread or changed checkpoint must not roll back the device's terminal receipt.
   // The housekeeping sweep retries this same atomic wake after a transient conflict.

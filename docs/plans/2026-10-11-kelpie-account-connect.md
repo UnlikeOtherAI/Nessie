@@ -143,3 +143,29 @@ rechecks UOA standing and the current Kelpie tool policy before delivery.
 These commits remain under verification. The person-facing browser surface,
 all native adapters, deployed UOA configuration and physical travel scenario
 are still required before delivery can be called complete.
+
+## Existing identity-authority conflict
+
+Integration inspection found that current `main` still requires `User.email`
+and `User.displayName` and explicitly retains UOA profile mirrors; organisation
+and team display fields also remain durable. This conflicts with the global
+UOA authority instruction. Identity-path expansion stopped at this finding.
+Kelpie code writes only issuer/subject references and product metadata; it
+does not provision a user or copy a provider profile. Synthetic test labels
+exist only to satisfy the legacy database shape.
+
+The existing [SSO gap analysis](2026-08-14-uoa-sso-gap-analysis.md) describes
+the unfinished Phase 3 migration. The proper dependency is:
+
+1. Route every human-profile and UOA organisation/team display read through
+   the UOA API and a bounded memory cache, keyed by stable issuer/subject and
+   UOA organisation/team IDs. Revocation and team admission remain live.
+2. Separate product-specific principal extensions from optional no-IdP local
+   credentials. Remove email-based SSO adoption and all mirror writes.
+3. Migrate UOA rows to stable references, erase copied profile and hierarchy
+   fields, and remove their required-column constraints. Preserve local-mode
+   credentials only for explicitly unbound installations.
+4. Verify sign-in, account switching, revoked membership, roster display,
+   invitations and existing product foreign-key references before promotion.
+
+This run must not introduce a compatibility copy to conceal that dependency.
