@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -27,6 +27,41 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     await rm(storagePath, { recursive: true, force: true })
   })
   const f = await kelpieFixture(t)
+  const externalOrgId = `uoa-org-${randomUUID()}`
+  const externalTeamId = `uoa-team-${randomUUID()}`
+  await f.prisma.organization.update({ where: { id: f.org.id }, data: { externalOrgId } })
+  await f.prisma.team.update({ where: { id: f.team.id }, data: { externalOrgId, externalTeamId } })
+  const product = await f.prisma.integratedProduct.findUnique({ where: { slug: 'nessie' } })
+  const createdProduct = !product
+  if (!product) await f.prisma.integratedProduct.create({ data: { slug: 'nessie', name: 'Nessie',
+    summary: 'Test product', category: 'development', authMode: 'uoa_sso', defaultInstallState: 'native' } })
+  await f.prisma.productAccountLink.create({ data: { organizationId: f.org.id, userId: f.user.id,
+    productSlug: 'nessie', uoaSub: f.owner.subject, uoaTokenVersion: 1, activeOrgId: externalOrgId,
+    activeTeamId: externalTeamId, status: 'linked' } })
+  const originalFetch = globalThis.fetch
+  const envNames = ['UOA_DOMAIN', 'UOA_CONFIG_URL', 'UOA_CONFIG_JWT_KID',
+    'UOA_CONFIG_JWT_PRIVATE_KEY_B64', 'UOA_CLIENT_SECRET', 'UOA_BASE_URL'] as const
+  const originalEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]))
+  const keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  process.env.UOA_DOMAIN = 'nessie.test'
+  process.env.UOA_CONFIG_URL = 'https://nessie.test/config'
+  process.env.UOA_CONFIG_JWT_KID = 'kelpie-test'
+  process.env.UOA_CONFIG_JWT_PRIVATE_KEY_B64 = Buffer.from(
+    keyPair.privateKey.export({ format: 'pem', type: 'pkcs8' }),
+  ).toString('base64')
+  process.env.UOA_CLIENT_SECRET = 'kelpie-focused-test-secret'
+  process.env.UOA_BASE_URL = 'https://example.com'
+  globalThis.fetch = async () => new Response(JSON.stringify({ org: { org_id: externalOrgId,
+    org_role: 'member', teams: [externalTeamId], team_roles: { [externalTeamId]: 'member' } } }),
+  { status: 200, headers: { 'content-type': 'application/json' } })
+  t.after(async () => {
+    globalThis.fetch = originalFetch
+    for (const name of envNames) {
+      if (originalEnv[name] === undefined) delete process.env[name]
+      else process.env[name] = originalEnv[name]
+    }
+    if (createdProduct) await f.prisma.integratedProduct.delete({ where: { slug: 'nessie' } })
+  })
   const connection = await claimKelpieConnection(f.prisma, f.owner, {
     ...f.hello, capabilities: ['browser.control.v1'],
   })
