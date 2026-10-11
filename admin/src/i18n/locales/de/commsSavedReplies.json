@@ -5,7 +5,7 @@
   "loadFailed": "Gespeicherte Antworten konnten nicht geladen werden.",
   "team": "Team",
   "noTeams": "Kein Team verfügbar.",
-  "space": "Dokumentbereich",
+  "space": "Antwortenbereich",
   "spacesTitle": "Antwortquellen",
   "spacesHelp": "Wählen Sie den Wissensbereich des Teams für diese Antworten.",
   "noSpaces": "Gespeicherte Antworten liegen in einem Dokumentbereich dieses Teams. Legen Sie ihn an, um zu beginnen.",
@@ -19,11 +19,11 @@
   "importAction": "Importieren",
   "importSummary": "Wählen Sie einen JSON-Export für diesen Wissensbereich. Importierte Antworten bleiben Entwürfe.",
   "importFormat": "Exportformat",
-  "newReply": "Titel der neuen Antwort",
-  "createReply": "Antwortentwurf erstellen",
+  "newReply": "Titel",
+  "createReply": "Antwort speichern",
   "replyCreateFailed": "Der Antwortentwurf konnte nicht erstellt werden.",
   "search": "Antworten suchen",
-  "empty": "Noch keine gespeicherten Antworten.",
+  "empty": "Noch keine gespeicherten Antworten. Schreiben Sie die Antworten auf, die Sie am häufigsten tippen.",
   "published": "Veröffentlicht",
   "draft": "Entwurf",
   "more": "Mehr laden",
@@ -46,5 +46,8 @@
   "importTitle": "Quellexport importieren",
   "importHelp": "Wählen Sie einen JSON-Export mit sourceId, title, body und topic je Antwort. Optionale Felder HTTPS sourceUrl, author, sourceVersion und importedAt bleiben erhalten. Vorhandene IDs erzeugen neue Entwurfsversionen. Nichts wird automatisch veröffentlicht.",
   "importDone": "Import abgeschlossen: {{created}} erstellt, {{updated}} aktualisiert, {{unchanged}} unverändert.",
-  "importFailed": "Der Export konnte nicht importiert werden. Prüfen Sie Format und Berechtigungen und versuchen Sie es erneut; vorhandene IDs werden abgeglichen."
+  "importFailed": "Der Export konnte nicht importiert werden. Prüfen Sie Format und Berechtigungen und versuchen Sie es erneut; vorhandene IDs werden abgeglichen.",
+  "createReplyLead": "Eine kurze Antwort, die Ihr Team wiederverwendet. Tippen Sie / in einer Antwort, um sie einzufügen; auch Agenten können sie nutzen.",
+  "newReplyHelp": "So wird die Antwort beim Tippen von / gefunden.",
+  "replyCreated": "„{{title}}“ ist einsatzbereit."
 }

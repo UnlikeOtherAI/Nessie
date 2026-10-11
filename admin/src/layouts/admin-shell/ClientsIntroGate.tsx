@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-import { useCommsEndpoints } from '../../../../facades/comms/hooks'
-import { useCommsTeams } from '../../../../facades/comms/teams'
-import { usePhoneNavigation } from '../../../../layouts/admin-shell/PhoneNavigationProvider'
-import { ClientsIntroDialog } from './ClientsIntroDialog'
-import { rememberTrialStarted, shouldIntroduce } from './clients-setup-state'
+import { ClientsIntroDialog } from '../../components/features/comms/setup/ClientsIntroDialog'
+import { rememberTrialStarted, shouldIntroduce } from '../../components/features/comms/setup/clients-setup-state'
+import { useCommsEndpoints } from '../../facades/comms/hooks'
+import { useCommsTeams } from '../../facades/comms/teams'
+import { usePhoneNavigation } from './PhoneNavigationProvider'
 
 /**
  * The one door into Clients while nothing is set up and the trial has not
- * been started in this browser: the shell mounts it over every Clients route,
+ * been started in this browser. It lives with the shell because the shell
+ * mounts it over every Clients route and it dispatches Back through the
+ * shell's resolver (components may not reach into layouts),
  * so a deep link meets the same introduction as the home does. Go back
  * returns to the screen the person came from, or to the home when there is
  * none; only Start opens the section. The decision is made once, when the

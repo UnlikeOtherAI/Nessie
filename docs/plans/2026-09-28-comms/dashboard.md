@@ -433,18 +433,23 @@ empty list). A chosen CRM alone does not end it, because without a channel
 the Inbox is still empty and the steps are still the page. The decision lives
 in `components/features/comms/setup/clients-setup-state.ts`.
 
-**The introduction** (`ClientsIntroDialog`) is the shared `Dialog` over the
-Dashboard the first time a first-time section is opened in this browser: the
-three things Clients does — one inbox across email, Facebook, Instagram, SMS
-and WhatsApp; agents that answer from the team's documents and saved replies
+**The introduction** (`ClientsIntroDialog`, mounted by the shell as
+`ClientsIntroGate` over every Clients route — `/comms/*` and `/mail*` — so a
+deep link meets it as the home does) is the shared `Dialog` in front of a
+first-time section until the trial is started in this browser: the three
+things Clients does — one inbox across email, Facebook, Instagram, SMS and
+WhatsApp; agents that answer from the team's documents and saved replies
 within the role set per channel; the people and businesses behind the
-conversations, kept in Nessie or HubSpot — and one choice, **Try Clients free
-for a month** or **Not now**. Both close it and land on the steps; the choice
-is remembered under `nessie.admin.clients.intro-seen` in this browser and the
-overlay is never shown twice. The trial wording is the product direction (the
-section is to become a paid add-on with a month's trial); no entitlement,
-billing or gating exists yet, and pressing the button changes nothing but the
-overlay. That gap is deliberate and recorded in the review.
+conversations, kept in Nessie or HubSpot — a line that the first month is
+free and nothing is charged until a plan is chosen, and one choice: **Try
+Clients free for a month** or **Go back**. Only starting the trial opens the
+section, remembered under `nessie.admin.clients.trial-started`; Go back,
+Escape and the close button all return to the screen the person came from
+(the shared Back resolver, else the home), and the introduction stands again
+next time. The second pass changed this from a dismissable "Not now": a
+person who declined was let into the section anyway, which made the choice
+meaningless. The trial is still wording — no entitlement, billing or
+server-side gating exists — and the review records that.
 
 **The setup steps** (`ClientsSetupGuide`, on the shared `SetupStep` the
 Computers page also uses) stand where the cards will be while the section is
