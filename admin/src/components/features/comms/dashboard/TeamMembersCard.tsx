@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 
 import type { CommsTeam } from '../../../../facades/comms/teams'
 import { commsInboxPath } from '../inbox-criteria'
+import { fullDateLabel, queueDateLabel } from '../inbox-format'
 import type { PresenceState } from '../../../../lib/api-client'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { usePresenceLookup } from '../../../../providers/PresenceProvider'
@@ -111,9 +112,26 @@ export const TeamMembersCard = ({
                     <div className="truncate text-[13px] text-[color:var(--tx3)]">{t('dashboard.members.none')}</div>
                   )}
                 </div>
-                <span className="flex max-w-[45%] shrink-0 items-center gap-1 truncate text-[13px] text-[color:var(--tx3)]">
-                  {presence?.statusEmoji ? <span aria-hidden="true">{presence.statusEmoji}</span> : null}
-                  <span className="truncate">{presence?.statusLabel || t(`dashboard.members.status.${state}`)}</span>
+                <span className="flex max-w-[45%] shrink-0 flex-col items-end text-[13px] text-[color:var(--tx3)]">
+                  <span className="flex max-w-full items-center gap-1">
+                    {presence?.statusEmoji ? <span aria-hidden="true">{presence.statusEmoji}</span> : null}
+                    <span className="truncate">{presence?.statusLabel || t(`dashboard.members.status.${state}`)}</span>
+                  </span>
+                  {presence?.since ? (
+                    <time
+                      className="max-w-full truncate text-xs"
+                      dateTime={presence.since}
+                      title={fullDateLabel(presence.since, i18n.language)}
+                    >
+                      {/* A custom status names itself above, so the line says whose since it is. */}
+                      {presence.statusLabel
+                        ? t('dashboard.members.stateSince', {
+                          state: t(`dashboard.members.status.${state}`),
+                          time: queueDateLabel(presence.since, i18n.language),
+                        })
+                        : t('dashboard.members.since', { time: queueDateLabel(presence.since, i18n.language) })}
+                    </time>
+                  ) : null}
                 </span>
               </div>
             )

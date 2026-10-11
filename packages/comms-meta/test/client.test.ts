@@ -161,18 +161,26 @@ test('a Messenger reply carries its send key; an Instagram one does not', async 
   })
 })
 
-test('marking a customer’s messages seen is a sender action to the Page, on either network', async () => {
-  const graph = fakeGraph([json({ recipient_id: '6152483720011' }), json({ recipient_id: '9001' })])
+test('a sender action names the customer and the action and nothing else', async () => {
+  const graph = fakeGraph([
+    json({ recipient_id: '6152483720011' }), json({ recipient_id: '9001' }), json({ recipient_id: '9001' }), json('ok'),
+  ])
   const client = createMetaGraphClient({ config, fetchImpl: graph.fetchImpl })
-  await client.markSeen({ pageId: '101', pageToken: 'page-token', customerId: '6152483720011' })
-  await client.markSeen({ pageId: '101', pageToken: 'page-token', customerId: '9001' })
-  const [messenger, instagram] = graph.requests
-  assert.ok(messenger && instagram)
-  assert.equal(messenger.method, 'POST')
-  assert.equal(messenger.url.toString(), 'https://graph.facebook.com/v26.0/101/messages')
-  assert.equal(bearer(messenger), 'Bearer page-token')
-  assert.deepEqual(JSON.parse(messenger.body ?? ''), { recipient: { id: '6152483720011' }, sender_action: 'mark_seen' })
-  assert.deepEqual(JSON.parse(instagram.body ?? ''), { recipient: { id: '9001' }, sender_action: 'mark_seen' })
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '6152483720011', action: 'typing_on' })
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_off' })
+  // The read mark the reader sends for the person holding the conversation (Receipts).
+  await client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'mark_seen' })
+  const [on, off, seen] = graph.requests
+  assert.ok(on && off && seen)
+  assert.equal(on.url.toString(), 'https://graph.facebook.com/v26.0/101/messages')
+  assert.equal(bearer(on), 'Bearer page-token')
+  assert.deepEqual(JSON.parse(on.body ?? ''), { recipient: { id: '6152483720011' }, sender_action: 'typing_on' })
+  assert.deepEqual(JSON.parse(off.body ?? ''), { recipient: { id: '9001' }, sender_action: 'typing_off' })
+  assert.deepEqual(JSON.parse(seen.body ?? ''), { recipient: { id: '9001' }, sender_action: 'mark_seen' })
+  await assert.rejects(
+    client.senderAction({ pageId: '101', pageToken: 'page-token', customerId: '9001', action: 'typing_on' }),
+    (error: unknown) => error instanceof MetaGraphError && error.code === 'PROVIDER_REJECTED',
+  )
 })
 
 test('subscribing, unsubscribing and verifying a Page', async () => {
@@ -281,8 +289,8 @@ test('a token never reaches a requested URL or a thrown error', async () => {
     () => client.customerProfile({ provider: 'facebook', customerId: '9001', pageToken: secret }),
     () => client.sendText({ ...page, provider: 'facebook', customerId: '9001', text: 'hi', humanAgent: false,
       metadata: 'k' }),
+    () => client.senderAction({ ...page, customerId: '9001', action: 'typing_on' }),
     () => client.listConversations({ ...page, provider: 'facebook', conversations: 20, messagesEach: 20 }),
-    () => client.markSeen({ ...page, customerId: '9001' }),
     () => client.replyToComment({ provider: 'facebook', commentId: '101_202', pageToken: secret, text: 'hi' }),
     () => client.setCommentHidden({ provider: 'instagram', commentId: '303', pageToken: secret, hidden: true }),
   ]

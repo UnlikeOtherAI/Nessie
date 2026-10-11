@@ -4,9 +4,10 @@ import { safeFetch } from '@nessie/runtime'
 import {
   customerProfile,
   listConversations,
-  markSeen,
+  senderAction,
   sendText,
   subscribePage,
+  type MetaSenderAction,
   unsubscribePage,
   verifyPage,
 } from './client-messaging.js'
@@ -55,8 +56,10 @@ export type MetaGraphClient = {
     provider: MetaProvider; pageId: string; pageToken: string; customerId: string
     text: string; humanAgent: boolean; metadata: string
   }): Promise<{ messageId: string }>
-  /** The customer is told a person saw their messages. */
-  markSeen(input: { pageId: string; pageToken: string; customerId: string }): Promise<void>
+  /** The typing bubble or read mark; the reply rules decide whether it may be sent. */
+  senderAction(input: {
+    pageId: string; pageToken: string; customerId: string; action: MetaSenderAction
+  }): Promise<void>
   listConversations(input: {
     provider: MetaProvider; pageId: string; pageToken: string
     conversations: number; messagesEach: number
@@ -93,7 +96,7 @@ export const createMetaGraphClient = (deps: {
     verifyPage: (input) => verifyPage(context, input),
     customerProfile: (input) => customerProfile(context, input),
     sendText: (input) => sendText(context, input),
-    markSeen: (input) => markSeen(context, input),
+    senderAction: (input) => senderAction(context, input),
     listConversations: (input) => listConversations(context, input),
     replyToComment: (input) => replyToComment(context, input),
     setCommentHidden: (input) => setCommentHidden(context, input),

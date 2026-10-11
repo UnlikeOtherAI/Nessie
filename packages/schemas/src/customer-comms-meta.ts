@@ -114,3 +114,14 @@ export type CommsEndpointRepliesInput = z.infer<typeof CommsEndpointRepliesInput
 
 export const CommsEndpointDisconnectInputSchema = z.object({ confirm: z.literal(true) }).strict()
 export type CommsEndpointDisconnectInput = z.infer<typeof CommsEndpointDisconnectInputSchema>
+
+/**
+ * The typing bubble a Facebook or Instagram customer sees while the person
+ * holding the conversation writes to them on one stream. `typing: false`
+ * takes it down when the draft is sent or cleared.
+ */
+export const CommsTypingInputSchema = z.object({
+  streamId: z.string().uuid(),
+  typing: z.boolean(),
+}).strict()
+export type CommsTypingInput = z.infer<typeof CommsTypingInputSchema>

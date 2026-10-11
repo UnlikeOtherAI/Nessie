@@ -144,6 +144,51 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   `0aa986f05` also put the account's mark beside its label on the row's last
   line, and the row keeps only the badge rather than drawing the network
   twice.
+  **As built (presence):** the assignee's 18px avatar wears the shared
+  presence mark (`UserAvatar showPresence`, which is `AvatarBadges` over
+  `PresenceBadge`, with a 1.5px separating ring), so a glance down the list
+  says which conversations sit with someone who is not there. The customer's
+  picture never wears one; §3 says why.
+
+**As built (inbox rows, 2026-10-11):** the row is Respond.io's, which the user
+asked the Inbox to match ([review](../2026-10-10-clients-first-run-review.md)
+§6a):
+
+```
+[avatar●]  Customer label                         Friday
+           ↙ Last message preview, one line…        (3)
+           [Customer] [Subject]  2d                (av)
+```
+
+- **Line 1**: the time is the clock today, "Yesterday", the weekday within
+  the past week, then a short date, with its year once it is not this year's
+  (`queueDateLabel` in `inbox-format.ts`).
+- **Line 2**: the ↙ arrow only on a customer's message; the team's own last
+  message carries no arrow (screen-reader text still says "Replied"), and a
+  delivery glyph for it has its place before the text. At the right, the
+  **unread badge**: the customer messages this person has not read, in an
+  accent circle, "99+" beyond 99. An unread row draws its name and preview
+  bold.
+- **Line 3**: the contact's **lifecycle stage** as a pill in its stage's
+  tone, then the topic pill **only for email**, where the subject says what
+  the name does not (a chat's topic is its first words again), then the wait,
+  and the assignee or the agent at the far right. A stage's tone is decided by
+  its CRM key alone (`lifecycle-stage.ts`): the standard keys keep the colour
+  their meaning carries (lead and prospect blue, active amber, customer green,
+  partner violet, former and other grey) and any other key — a team's own
+  stage — takes one of the four colours by hash, never grey. The Clients
+  menu's stage icons use the same tone, under Inbox and Contacts alike.
+- **Unread clears live**: opening the conversation moves this person's read
+  marker on the server, and the open conversation's answer writes its count
+  into every cached list row at once (`facades/comms/unread.ts`), rather than
+  at the list's next poll.
+- **Stage as a criterion**: `stage` joins the URL criteria
+  (`inbox-criteria.ts`); the chip reads "Stage: {name}", the name read off a
+  row or the team's stage list, and a failure to read the CRM under a stage
+  says so ("Remove the stage filter or try again in a minute").
+- The row holds at every queue width from 260 to 560px and on a 390px phone:
+  the name, the preview and both pills truncate, and the time, the badge, the
+  wait and the assignee never do.
 
 ## 3. Conversation header (`CommsReader.tsx`)
 
@@ -156,6 +201,15 @@ One row, 56px, with a bottom border:
 
 - The avatar is 32px. The subtitle joins the topic, the state label and the
   wait (when `oldestNeedsReplyAt` is set) with middle dots.
+  **As built (presence):** the subtitle's second part, after where they
+  wrote from, is "Last active {relative time}" — early, so a narrow header
+  still shows it — and the customer panel repeats it under the customer's name
+  (`customer-activity.ts`): the newest of the customer's messages the reader
+  holds, the summary's latest message when it is theirs, and their contact's
+  newest sighting on any channel. That is all that can honestly be said:
+  no network Clients connects — Facebook Messenger, Instagram, email, SMS —
+  tells a business whether a customer is online or typing, so a customer
+  never gets a presence mark, green or otherwise. Our own people do.
 - **Assignee picker**: a compact button with a 20px avatar, name and chevron,
   or "Unassigned". It opens a `Popover` list of eligible assignees from
   `useCommsAssignees`, each with its avatar. **Assign to me** comes first when
@@ -170,6 +224,15 @@ One row, 56px, with a bottom border:
   unassigned one. Below a 560px header the holder's name is visually hidden
   and the picture stays; below 420px the chevron goes too, so a phone's
   header keeps the customer's name readable on one row.
+  **As built (presence):** every avatar in the control and its menu wears
+  the shared presence mark, and the eligible people are listed online first,
+  then away, then offline, each group in the API's name order
+  (`lib/presence-order.ts`, which the Dashboard's team card sorts with too).
+  The decision it serves is handing a customer to someone who can answer
+  now; a screen reader hears each person's state before their name. The same
+  mark sits on the Dashboard's Inbox and Team members cards and beside each
+  person in a channel's People section (`ChannelPeopleSection`), so every
+  teammate Clients names wears it.
 - **State split button**: the main part performs **Resolve**. The chevron
   opens exactly the transitions the API allows: Resolve and Waiting on
   customer. An option the server would refuse because a customer reply is
@@ -322,6 +385,43 @@ fails `.parse` in production.
   `UserAvatar`.
 - No schema migration.
 
+**As built (inbox rows, 2026-10-11):** the row's unread count and lifecycle
+stage, and the stage as a filter. Both summary fields carry a Zod default for
+the blue-green swap; every route builder sends the real value.
+
+- **`CommsConversationRead`** (`comms_conversation_reads`, migration
+  `20261011120000_comms_conversation_reads`): one person's read marker per
+  conversation, `(conversation_id, user_id)` → `last_read_at`. The marker is
+  the arrival time (`created_at`) of the newest message the opening read could
+  see, never the wall clock, so a message whose intake had not committed stays
+  unread; it only moves forward (`greatest`), so two replicas answering two
+  opens in either order agree. `GET /api/comms/conversations/:id` writes it
+  first, before the messages are read — a person opening the conversation;
+  the route answers people only, so no agent run writes one
+  (`services/comms/conversation-reads.ts`).
+- **`CommsConversationSummarySchema`** gains `unreadCount` — the customer
+  messages (`kind = inbound`, not unsent by the customer) that arrived after
+  the viewer's marker, every one of them without a marker — in one grouped
+  read for the page; and `lifecycle: { key, label } | null` — the contact's
+  linked record's stage key, read live as the viewer through the record
+  reader the contact names already use (one read per record, cached for a
+  minute), named by the team's CRM stage list (`overview-lifecycle.ts`, now one
+  reader the Dashboard, the menu and the Inbox share, whose concurrent misses
+  share one CRM read). A contact without a record, a record the viewer may not
+  read, or a stage the CRM does not list gives `null`.
+- **`CommsConversationListQuerySchema`** gains `stage`: only conversations
+  whose streams reached a contact in that stage of the selected team's CRM,
+  among the contacts the rest of the criteria reach. A stage lives in the CRM,
+  so it is resolved by reading the linked records of those contacts, at most
+  200 (`COMMS_STAGE_CONTACT_LIMIT`, `conversation-stages.ts`); a CRM that did
+  not answer, or more contacts than that, answers `503 CRM_UNAVAILABLE`, never
+  a stage that only looks empty.
+- **`GET /api/comms/conversations/stage-counts?teamId=`** answers the open
+  conversations per stage key (`CommsConversationStageCountsSchema`,
+  `packages/schemas/src/comms-overview.ts`), counted exactly as the filter
+  narrows — a conversation is in every stage one of its streams' contacts is
+  in — or `{ state: 'unavailable' }` under the same rule as the filter.
+
 **As built (receipts, 2026-10-11):** a later, additive change, with its own
 migration (`20261011120000_comms_delivery_receipts`).
 - `CommsMessageSchema` gains `deliveredAt` and `readAt` (ISO or null,
@@ -361,6 +461,31 @@ migration (`20261011120000_comms_delivery_receipts`).
   - bubbles with a note, every delivery state and a long URL;
   - the composer in reply and note modes with the `/` picker open;
   - #939's tablet walk.
+  **As built (presence):** `e2e/comms/presence.mjs` asserts each teammate's
+  mark (`data-presence`) on the Dashboard's team card with its "Since" line,
+  on an Inbox row's assignee, on the header's assignee and in the picker
+  in online-first order, and "Last active" in the header and the customer
+  panel; `test:e2e:comms-meta` asserts the typing signals the composer posts.
+  `admin/test/comms-presence.test.ts` pins the order, the last-active rule
+  and the typing throttle; `api/test/presence-since-postgres.test.ts` and
+  `comms-meta-typing-postgres.test.ts` the server sides.
 - **Docs.** Update [Interface](interface.md) §4–5 where they describe the
   list or the composer, and record the slice in
   [Implementation](implementation.md).
+
+**As built (inbox rows, 2026-10-11):** `api/test/comms-inbox-rows-postgres.test.ts`
+covers the unread count (notes, replies and unsent messages excluded; a list
+read marks nothing; one person's open is not another's; a later message is
+unread; the marker never moves back — red without the marker write), the
+row's stage (named by the CRM's list; null unlinked, unlisted or unreadable;
+each record read once a page) and the stage filter and counts (inside the
+team, open only, equal to the rows they open, `503`/`unavailable` when the CRM
+does not answer). `admin/test/comms-inbox-rows.test.ts` pins the row times,
+the badge, the stage tones, the stage criterion and the live clear; the menu
+tests pin the stage queues. In the browser (`test:e2e:comms`,
+`test:e2e:clients-menu`), the fixtures give rows unread counts and stages:
+the walk asserts the badge on a bold row, the stage pill in its tone, the
+subject pill on email only, the arrow on a customer's message only, the
+Customer queue in the menu with its count, its chip and its narrowed list,
+the badge clearing when the conversation opens, and no row overflowing at
+1440, 1280, 768 and 390px or at the queue's 260px floor.

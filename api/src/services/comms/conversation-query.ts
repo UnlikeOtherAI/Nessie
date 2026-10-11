@@ -39,6 +39,11 @@ export type CommsConversationCriteria = {
   search?: string | undefined
   /** Only conversations whose streams reached this contact (contact-identities/api.md §2). */
   contact?: string | undefined
+  /**
+   * Only conversations whose streams reached one of these contacts: a
+   * lifecycle stage's, resolved live from the CRM (`conversation-stages.ts`).
+   */
+  contactIds?: readonly string[] | undefined
 }
 
 /**
@@ -105,6 +110,9 @@ export const commsConversationWhere = (
   }
   if (criteria.contact) {
     and.push({ streams: { some: { stream: { identity: { contactId: criteria.contact } } } } })
+  }
+  if (criteria.contactIds) {
+    and.push({ streams: { some: { stream: { identity: { contactId: { in: [...criteria.contactIds] } } } } } })
   }
   const view = criteria.view ?? 'all'
   if (view === 'mine') and.push({ assignedUserId: scope.actorUserId })

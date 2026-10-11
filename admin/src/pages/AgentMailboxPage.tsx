@@ -93,20 +93,23 @@ export const AgentMailboxPage = () => {
         <MailboxWorkspace
           layout={layout}
           conversationList={(
-            <aside className="flex min-h-0 flex-col gap-3 overflow-hidden" data-testid="mailbox-conversation-list">
-              <TabBar
-                ariaLabel={t('mailbox.filter')}
-                fullWidth
-                items={[
-                  { label: t('mailbox.all'), value: 'all' },
-                  { label: t('mailbox.inbox'), value: 'inbox' },
-                  { label: t('mailbox.sent'), value: 'sent' },
-                ]}
-                onChange={(value) => setFilter(value)}
-                role="radiogroup"
-                size="sm"
-                value={filter}
-              />
+            <aside className="flex min-h-0 flex-col overflow-hidden" data-testid="mailbox-conversation-list">
+              {/* The workspace runs edge to edge; the strip keeps the list's inset. */}
+              <div className="shrink-0 border-b border-[color:var(--sep)] p-3">
+                <TabBar
+                  ariaLabel={t('mailbox.filter')}
+                  fullWidth
+                  items={[
+                    { label: t('mailbox.all'), value: 'all' },
+                    { label: t('mailbox.inbox'), value: 'inbox' },
+                    { label: t('mailbox.sent'), value: 'sent' },
+                  ]}
+                  onChange={(value) => setFilter(value)}
+                  role="radiogroup"
+                  size="sm"
+                  value={filter}
+                />
+              </div>
               <QueryState
                 emptyLabel={t('mailbox.noConversations')}
                 errorLabel={t('mailbox.loadFailed')}

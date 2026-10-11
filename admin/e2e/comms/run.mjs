@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core'
 import { createCommsFixtures } from './fixtures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
+import { walkPresence } from './presence.mjs'
 import { walkClientCreation } from './client-creation.mjs'
 import { walkClientImport } from './client-import.mjs'
 import { createCommsPage as createPage } from './page.mjs'
@@ -77,7 +78,9 @@ const run = async () => {
     assert(await page.getByRole('link', { name: 'Clients', exact: true }).count() > 0,
       'Clients global doorway is missing')
     await shot(page, 'inbox-desktop')
-    assert(await page.getByRole('link', { name: 'Mailboxes' }).count() > 0, 'Mailboxes doorway is missing')
+    // Mailboxes is a section of its own; its All row is the doorway to /mail.
+    assert(await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/mail"]').count() > 0,
+      'Mailboxes doorway is missing')
     await page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first().click()
     await page.getByRole('button', { name: 'Assignee: Unassigned' }).click()
     await page.getByRole('menuitem', { name: 'Assign to me' }).click()
@@ -484,6 +487,7 @@ const run = async () => {
     await ios.context.close()
 
     await walkInboxLayout({ adminUrl, browser, createCommsFixtures, createPage, shots })
+    await walkPresence({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkComposerLocales({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientCreation({ adminUrl, browser, createCommsFixtures, createPage, shots })
     await walkClientImport({ adminUrl, browser, createCommsFixtures, createPage, shots })

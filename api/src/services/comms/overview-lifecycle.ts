@@ -31,7 +31,10 @@ export type CommsLifecycleReader = (
  * own record visibility, so one person's counts are never another's answer —
  * and it is a bounded read-through cache, never an authority: a replica that
  * misses simply asks the CRM again (horizontal-scaling invariant 1). It lives
- * in this factory's closure, created once per registration.
+ * in this factory's closure, created once per registration. The Dashboard, the
+ * Clients menu and the Inbox rows share one reader, and callers asking for the
+ * same answer at once share one CRM read, since its stage counts run one
+ * HubSpot search after another.
  */
 export const createCommsLifecycleReader = (deps: {
   prisma: PrismaClient
@@ -43,6 +46,7 @@ export const createCommsLifecycleReader = (deps: {
   const resolveProvider = deps.resolveProvider ?? resolveCustomerProvider
   const now = deps.now ?? Date.now
   const cache = new Map<string, { at: number; summary: CommsLifecycleSummary }>()
+  const pending = new Map<string, Promise<CommsLifecycleSummary | null>>()
   const remember = (key: string, summary: CommsLifecycleSummary) => {
     cache.delete(key)
     if (cache.size >= LIFECYCLE_CACHE_LIMIT) {
@@ -65,21 +69,29 @@ export const createCommsLifecycleReader = (deps: {
       state: 'ready', teamId: authority.teamId, provider: authority.provider, ...summary,
     })
     if (cached && now() - cached.at < LIFECYCLE_TTL_MS) return ready(cached.summary)
-    try {
-      const provider = await resolveProvider({
-        authority,
-        viewer: customerViewer(actor, requestId),
-        secretResolver: deps.secretResolver,
-        deepCrm: deps.deepCrm,
-      })
-      const summary = CommsLifecycleSummarySchema.parse(await provider.lifecycleSummary())
-      remember(key, summary)
-      return ready(summary)
-    } catch (error) {
-      if (error instanceof CustomerProviderError) {
-        return { state: 'unavailable', provider: authority.provider }
+    /** The CRM's answer, or null for a CRM that could not give one. */
+    const load = async (): Promise<CommsLifecycleSummary | null> => {
+      try {
+        const provider = await resolveProvider({
+          authority,
+          viewer: customerViewer(actor, requestId),
+          secretResolver: deps.secretResolver,
+          deepCrm: deps.deepCrm,
+        })
+        const summary = CommsLifecycleSummarySchema.parse(await provider.lifecycleSummary())
+        remember(key, summary)
+        return summary
+      } catch (error) {
+        if (error instanceof CustomerProviderError) return null
+        throw error
       }
-      throw error
     }
+    let read = pending.get(key)
+    if (!read) {
+      read = load().finally(() => pending.delete(key))
+      pending.set(key, read)
+    }
+    const summary = await read
+    return summary ? ready(summary) : { state: 'unavailable', provider: authority.provider }
   }
 }

@@ -1,4 +1,4 @@
-import type { PrismaClient, UserPresenceManualState } from '@prisma/client'
+import type { Prisma, PrismaClient, UserPresenceManualState } from '@prisma/client'
 
 import { resolveActiveStatus, type StatusWithRelations } from './user-statuses.js'
 
@@ -21,9 +21,56 @@ export type OrgPresenceEntry = {
   statusId: string | null
   statusEmoji: string | null
   statusLabel: string | null
+  /** When `state` began (ISO), for "Online since 9:12"; null when no write has recorded it yet. */
+  since: string | null
 }
 
 type PresencePrisma = Pick<PrismaClient, 'userPresence'>
+type PresenceWhere = Prisma.UserPresenceWhereInput
+
+// The rows a write moves into another state, as filters over the row as it
+// stands. A stale heartbeat was offline; no recent activity and no manual
+// status was idle (away). Both mirror `resolvePresenceState` exactly.
+const wasOffline = (now: Date): PresenceWhere => ({
+  lastSeenAt: { lt: new Date(now.getTime() - OFFLINE_AFTER_MS) },
+})
+const wasIdle = (now: Date): PresenceWhere => ({
+  manualState: null,
+  OR: [{ lastActiveAt: null }, { lastActiveAt: { lt: new Date(now.getTime() - AWAY_AFTER_MS) } }],
+})
+
+/**
+ * One presence write that keeps `stateSince` true. The common write changes
+ * no state and is one statement: it updates only a row `changes` does not
+ * match. Otherwise (the row is absent, or this write moves the person into
+ * another state) a second statement writes it with the state starting now.
+ * Two replicas writing the same person at once can only disagree by the gap
+ * between them, so no lock is taken.
+ */
+const writePresence = async (
+  prisma: PresencePrisma,
+  input: {
+    userId: string
+    now: Date
+    changes: PresenceWhere
+    data: Prisma.UserPresenceUncheckedUpdateManyInput
+    /** The row to create when there is none; without it an absent row stays absent. */
+    create?: Prisma.UserPresenceUncheckedCreateInput
+  },
+): Promise<void> => {
+  const { userId, now, changes, data, create } = input
+  const kept = await prisma.userPresence.updateMany({ where: { userId, NOT: changes }, data })
+  if (kept.count > 0) return
+  if (!create) {
+    await prisma.userPresence.updateMany({ where: { userId }, data: { ...data, stateSince: now } })
+    return
+  }
+  await prisma.userPresence.upsert({
+    where: { userId },
+    create: { ...create, stateSince: now },
+    update: { ...data, stateSince: now },
+  })
+}
 
 // Opening a stream is a heartbeat, not a counter bump. There is deliberately
 // no matching `markDisconnected`: a per-process connection count is leaked
@@ -35,17 +82,12 @@ export const markConnected = async (
   organizationId: string,
 ): Promise<void> => {
   const now = new Date()
-  await prisma.userPresence.upsert({
-    where: { userId },
-    create: {
-      userId,
-      organizationId,
-      lastSeenAt: now,
-    },
-    update: {
-      organizationId,
-      lastSeenAt: now,
-    },
+  await writePresence(prisma, {
+    userId,
+    now,
+    changes: wasOffline(now),
+    data: { organizationId, lastSeenAt: now },
+    create: { userId, organizationId, lastSeenAt: now },
   })
 }
 
@@ -53,10 +95,8 @@ export const touch = async (
   prisma: PresencePrisma,
   userId: string,
 ): Promise<void> => {
-  await prisma.userPresence.updateMany({
-    where: { userId },
-    data: { lastSeenAt: new Date() },
-  })
+  const now = new Date()
+  await writePresence(prisma, { userId, now, changes: wasOffline(now), data: { lastSeenAt: now } })
 }
 
 // Periodic client heartbeat: `lastSeenAt` always refreshes (liveness, drives
@@ -70,25 +110,20 @@ export const recordHeartbeat = async (
   active: boolean,
 ): Promise<void> => {
   const now = new Date()
-  await prisma.userPresence.upsert({
-    where: { userId },
-    create: {
-      userId,
-      organizationId,
-      lastSeenAt: now,
-      lastActiveAt: active ? now : null,
-    },
-    update: {
-      organizationId,
-      lastSeenAt: now,
-      ...(active ? { lastActiveAt: now } : {}),
-    },
+  await writePresence(prisma, {
+    userId,
+    now,
+    // Activity after idling is the one change a heartbeat makes besides
+    // coming back online; a manual status holds the state whatever it reports.
+    changes: active ? { OR: [wasOffline(now), wasIdle(now)] } : wasOffline(now),
+    data: { organizationId, lastSeenAt: now, ...(active ? { lastActiveAt: now } : {}) },
+    create: { userId, organizationId, lastSeenAt: now, lastActiveAt: active ? now : null },
   })
 }
 
 // Manual override: `active`/`away` force the state regardless of detected
 // activity (offline still wins when the heartbeat goes stale); `null` reverts
-// to automatic detection.
+// to automatic detection. A status the person sets starts its own "since".
 export const setManualState = async (
   prisma: PresencePrisma,
   userId: string,
@@ -96,20 +131,15 @@ export const setManualState = async (
   state: UserPresenceManualState | null,
 ): Promise<void> => {
   const now = new Date()
-  await prisma.userPresence.upsert({
-    where: { userId },
-    create: {
-      userId,
-      organizationId,
-      lastSeenAt: now,
-      lastActiveAt: now,
-      manualState: state,
-    },
-    update: {
-      organizationId,
-      lastSeenAt: now,
-      manualState: state,
-    },
+  const otherStatus: PresenceWhere = state === null
+    ? { manualState: { not: null } }
+    : { OR: [{ manualState: null }, { manualState: { not: state } }] }
+  await writePresence(prisma, {
+    userId,
+    now,
+    changes: { OR: [wasOffline(now), otherStatus] },
+    data: { organizationId, lastSeenAt: now, manualState: state },
+    create: { userId, organizationId, lastSeenAt: now, lastActiveAt: now, manualState: state },
   })
 }
 
@@ -117,6 +147,7 @@ type PresenceRowLike = {
   lastSeenAt: Date
   lastActiveAt: Date | null
   manualState: UserPresenceManualState | null
+  stateSince?: Date | null
 }
 
 // Pure state resolution: offline if the heartbeat is stale; else a manual
@@ -140,19 +171,41 @@ export const resolvePresenceState = (
   return 'away'
 }
 
+/**
+ * When `state` began. Offline is when the person was last seen. Idling into
+ * away is written by nobody: it happened when their last activity aged out,
+ * unless a later write started the state. Every other state began at the
+ * write that recorded `stateSince`; a row no write has stamped yet answers
+ * null rather than a guess.
+ */
+export const resolvePresenceSince = (row: PresenceRowLike, state: PresenceState): Date | null => {
+  if (state === 'offline') return row.lastSeenAt
+  const recorded = row.stateSince ?? null
+  if (!recorded) return null
+  if (state === 'away' && row.manualState === null && row.lastActiveAt) {
+    const idledAt = new Date(row.lastActiveAt.getTime() + AWAY_AFTER_MS)
+    return idledAt > recorded ? idledAt : recorded
+  }
+  return recorded
+}
+
 const buildEntry = (
   userId: string,
   row: PresenceRowLike | null,
   status: ReturnType<typeof resolveActiveStatus>,
   now = Date.now(),
-): OrgPresenceEntry => ({
-  userId,
-  state: row ? resolvePresenceState(row, now) : 'offline',
-  manualState: row?.manualState ?? null,
-  statusId: status?.id ?? null,
-  statusEmoji: status?.emoji ?? null,
-  statusLabel: status?.label ?? null,
-})
+): OrgPresenceEntry => {
+  const state = row ? resolvePresenceState(row, now) : 'offline'
+  return {
+    userId,
+    state,
+    manualState: row?.manualState ?? null,
+    statusId: status?.id ?? null,
+    statusEmoji: status?.emoji ?? null,
+    statusLabel: status?.label ?? null,
+    since: row ? resolvePresenceSince(row, state)?.toISOString() ?? null : null,
+  }
+}
 
 // Live state + active custom status for every user in the org who is either
 // currently present or advertising a status. Users absent from the result are
