@@ -5,6 +5,7 @@ import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
+import { requireMailMutationRequest } from './connected-mail.js'
 import { loadCommsMessagePage, parseCommsMessageCursor } from '../services/comms/message-page.js'
 import type { RouteDeps } from './types.js'
 
@@ -33,6 +34,7 @@ export const registerCustomerCommsMessageRoutes = (app: FastifyInstance, deps: R
   app.post('/api/comms/messages/:id/attachments/retry', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
     const params = parseInput(ParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     const message = await deps.prisma.commsMessage.findUnique({
