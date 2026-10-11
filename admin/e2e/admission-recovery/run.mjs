@@ -58,9 +58,6 @@ const check = (condition, message) => {
   }
 }
 
-// The admin runs on this run's own port, which local mode's built-in origins
-// do not name: sign-in and renewal would be refused as ORIGIN_FORBIDDEN.
-process.env.NESSIE_ADMIN_ORIGIN = ADMIN_URL
 // Every case signs in or renews from one address, and the limiter's buckets
 // live in the database, so back-to-back runs would otherwise meet a 429.
 process.env.NESSIE_RATE_LIMIT_LOGIN_IP_MAX ??= '200'
