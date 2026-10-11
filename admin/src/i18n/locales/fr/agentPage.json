@@ -33,7 +33,7 @@
     "cloudBrowser": "Navigateur cloud",
     "computerGrant": "Les ordinateurs sur lesquels il peut fonctionner sont choisis dans l'onglet Agents de chaque ordinateur.",
     "computersAppsResearch": "Ordinateurs, applications et recherche",
-    "editDescription": "Activez ou désactivez les outils et les applications connectées, puis enregistrez. Le navigateur cloud, le projet et les autres outils protégés doivent être accordés au propriétaire ou administrateur de l'organisation.",
+    "editDescription": "Activez ou désactivez les outils et les applications connectées ; chaque interrupteur est enregistré dès que vous l’actionnez, et l’interrupteur d’une section agit sur toute la section. Le navigateur cloud, le projet et les autres outils protégés doivent être accordés par le propriétaire ou administrateur de l’organisation.",
     "emailAddress": "Adresse email",
     "noBrowser": "Cet agent n’a pas de navigateur. Un propriétaire ou un administrateur de l’organisation l’active avec l’interrupteur Navigateur ci-dessus.",
     "openApps": "Ouvrir les applications",

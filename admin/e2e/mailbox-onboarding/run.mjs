@@ -75,6 +75,8 @@ const run = async () => {
   const newPage = async (fixture) => {
     const context = await browser.newContext({
       deviceScaleFactor: 2,
+      // The copy asserted below is the en-GB catalogue's; never the host browser's language.
+      locale: 'en-GB',
       viewport: { height: 900, width: 1280 },
     })
     await context.addInitScript(() => {
@@ -185,18 +187,18 @@ const run = async () => {
         await dialog.getByRole('heading', { name: 'Outgoing mail server' }).waitFor()
         // The server's per-leg sentence must survive; the generic code-keyed
         // message for SERVER_UNAVAILABLE says nothing about which leg failed.
-        await dialog.getByText('Your password is right and incoming mail is working on mail.example.com.').waitFor()
+        await dialog.getByText('Your password is correct and incoming mail works on mail.example.com.', { exact: false }).waitFor()
         assert(
           await dialog.getByLabel('Password').count() === 0,
           'the leg step asked for the password again after proving it works',
         )
         assert(
-          await dialog.getByText('Incoming server (IMAP)').count() === 0,
+          await dialog.getByText('Incoming mail server (IMAP)').count() === 0,
           'the leg step showed the leg that already resolved',
         )
         await shot(page, '04-leg')
 
-        await dialog.getByLabel('Outgoing server (SMTP)').fill('smtp.example.com')
+        await dialog.getByLabel('Outgoing mail server (SMTP)').fill('smtp.example.com')
         await connect(dialog).click()
         await page.getByRole('dialog').waitFor({ state: 'detached' })
 
@@ -222,7 +224,7 @@ const run = async () => {
         await connect(dialog).click()
         await dialog.getByRole('heading', { name: 'Outgoing mail server' }).waitFor()
 
-        await dialog.getByLabel('Outgoing server (SMTP)').fill('smtp.example.com')
+        await dialog.getByLabel('Outgoing mail server (SMTP)').fill('smtp.example.com')
         await connect(dialog).click()
         // A rung never repeats itself: a second failure on the leg screen is
         // the point at which there is nothing narrower left to ask.
@@ -243,7 +245,7 @@ const run = async () => {
         await dialog.getByLabel('Password').fill('wrong')
         await connect(dialog).click()
 
-        await dialog.getByText('The email address or password was not accepted.').waitFor()
+        await dialog.getByText('Your email address or password was not accepted.').waitFor()
         // Escalating here would ask somebody to fix a server that is fine.
         await dialog.getByRole('heading', { name: 'Enter your password' }).waitFor()
         assert(

@@ -10,8 +10,8 @@ import { useScrollMemory } from '../../../hooks/useScrollMemory'
 import type { AgentRecord } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useTabParam } from '../../../navigation/useTabParam'
+import { TabBar } from '../../primitives/TabBar'
 import { PaginationFooter } from '../../shared/PaginationFooter'
-import { ScopeSelect } from '../../shared/ScopeSelect'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { useToasts } from '../../../providers/ToastProvider'
@@ -28,7 +28,6 @@ export const AgentsList = () => {
   const { SectionLinks } = useAdminContentFrame()
   const { t } = useTranslation('agents')
   const { t: commonT } = useTranslation('common')
-  const { t: shellT } = useTranslation('shell')
   const navigate = useNavigate()
   const { token } = useAuthSession()
   const [initialState] = useState(loadAgentsListState)
@@ -82,9 +81,9 @@ export const AgentsList = () => {
 
   return (
     <div className="settings-page agents-admin-home flex h-full flex-col">
-      {/* Whose agents are listed is a scope, chosen in the same labelled
-          dropdown every Admin page uses for its audience; the scope's
-          description is the header's subtitle. */}
+      {/* Whose agents are listed is a two-way choice, so it is the shared
+          segmented strip in the header's tabs slot; the scope's description is
+          the header's subtitle. */}
       <ScreenHeader
         actions={[{
           icon: 'plus',
@@ -100,14 +99,13 @@ export const AgentsList = () => {
           </p>
         }
         tabs={
-          <div className="admin-screen-navigation admin-screen-navigation-scope">
-            <ScopeSelect
-              label={shellT('adminNav.adminNavigation.scopeLabel')}
-              onChange={setActiveTab}
-              options={SCOPE_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
-              value={scope}
-            />
-          </div>
+          <TabBar
+            ariaLabel={t('list.tabs.ariaLabel')}
+            items={SCOPE_TABS.map((tab) => ({ label: tabCopy(tab).label, value: tab }))}
+            onChange={setActiveTab}
+            role="radiogroup"
+            value={scope}
+          />
         }
         title={t('list.title')}
       />

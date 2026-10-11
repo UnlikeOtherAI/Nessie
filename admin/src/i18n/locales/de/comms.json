@@ -88,7 +88,7 @@
       "metaFailed": "Facebook ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
       "mailbox": "E-Mail",
       "mailboxDescription": "E-Mails an ein Postfach, das Ihr Team teilt.",
-      "mailboxUnavailable": "Verbinden Sie zuerst ein geteiltes Postfach in den Firmenverbindungen.",
+      "mailboxUnavailable": "Ihr Team hat noch keine geteilte E-Mail-Adresse.",
       "mailboxLabel": "Postfach",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "Wo schreiben Ihnen Ihre Kunden? Jeder Kanal bringt seine Nachrichten in den Posteingang.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Noch nicht verfügbar.",
       "connect": "Verbinden",
       "mailboxChoose": "Postfach wählen",
-      "mailboxConnect": "Firmenverbindungen",
+      "mailboxConnect": "E-Mail-Adresse hinzufügen",
       "sms": "SMS",
       "smsDescription": "SMS an eine Mobilnummer, von der Ihr Team sendet.",
       "smsAction": "Telefonnummern"

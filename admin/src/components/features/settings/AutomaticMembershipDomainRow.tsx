@@ -32,7 +32,8 @@ export type DomainRowActions = {
   onRotate: (id: string) => void
   onSetStatus: (id: string, status: 'active' | 'suspended') => void
   onRevoke: (domain: AutomaticMembershipDomainRecord) => void
-  onSaveTeams: (id: string, teamIds: string[]) => void
+  /** Resolves false when the save was refused, so the checkboxes draw back. */
+  onSaveTeams: (id: string, teamIds: string[]) => Promise<boolean>
   onToggleTeam: (id: string, enabled: boolean) => void
   onReauthorize: (ruleId: string) => void
   onReconcile: (id: string) => void
@@ -150,7 +151,6 @@ export const AutomaticMembershipDomainRow = ({
           domainId={domain.id}
           onSave={(teamIds) => actions.onSaveTeams(domain.id, teamIds)}
           options={teamOptions}
-          pending={pending}
           rules={domain.rules}
         />
       ) : (

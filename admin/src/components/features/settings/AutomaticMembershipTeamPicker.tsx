@@ -1,5 +1,7 @@
 /**
- * The organisation surface's team checkboxes.
+ * The organisation surface's team checkboxes. Each one saves as it is
+ * pressed, as the team surface's single switch does: the domain's whole team
+ * list with that team added or taken away, and a refusal draws it back.
  *
  * A `fieldset`/`legend` because it is one question with several answers, and
  * `Checkbox` rather than `Switch` for the same reason — the admin's rule is
@@ -17,26 +19,22 @@ import type {
 
 import { Checkbox } from '../../primitives/Checkbox'
 import { EmptyState } from '../../shared/EmptyState'
-import { FormActions } from '../../shared/FormActions'
 
 type Props = {
   domainId: string
   options: AutomaticMembershipTeamOption[]
   rules: AutomaticMembershipRuleRecord[]
+  /** True while a save is in flight too: one list write at a time. */
   disabled: boolean
-  pending: boolean
-  onSave: (teamIds: string[]) => void
+  /** Resolves false when the save was refused. */
+  onSave: (teamIds: string[]) => Promise<boolean>
 }
-
-const sameIds = (a: readonly string[], b: readonly string[]): boolean =>
-  a.length === b.length && [...a].sort().join() === [...b].sort().join()
 
 export const AutomaticMembershipTeamPicker = ({
   disabled,
   domainId,
   onSave,
   options,
-  pending,
   rules,
 }: Props) => {
   const { t } = useTranslation('settings')
@@ -51,15 +49,13 @@ export const AutomaticMembershipTeamPicker = ({
     setSelection({ ids: selectedFromServer, key: serverKey })
   }
   const selected = selection.ids
-  const setSelected = (next: (current: string[]) => string[]) => {
-    setSelection((current) => ({ ids: next(current.ids), key: current.key }))
-  }
-
-  const dirty = !sameIds(selected, selectedFromServer)
 
   const toggle = (teamId: string, checked: boolean) => {
-    setSelected((current) =>
-      checked ? [...current, teamId] : current.filter((id) => id !== teamId))
+    const next = checked ? [...selected, teamId] : selected.filter((id) => id !== teamId)
+    setSelection({ ids: next, key: serverKey })
+    void onSave(next).then((saved) => {
+      if (!saved) setSelection({ ids: selectedFromServer, key: serverKey })
+    })
   }
 
   if (options.length === 0) {
@@ -93,26 +89,6 @@ export const AutomaticMembershipTeamPicker = ({
           </div>
         </div>
       </fieldset>
-      {dirty ? (
-        <FormActions>
-          <button
-            className="admin-button admin-button-primary admin-button-sm"
-            disabled={pending}
-            onClick={() => onSave(selected)}
-            type="button"
-          >
-            {pending ? t('common.saving') : t('automaticMembership.saveTeams')}
-          </button>
-          <button
-            className="admin-button admin-button-secondary admin-button-sm"
-            disabled={pending}
-            onClick={() => setSelection({ ids: selectedFromServer, key: serverKey })}
-            type="button"
-          >
-            {t('automaticMembership.discard')}
-          </button>
-        </FormActions>
-      ) : null}
     </div>
   )
 }

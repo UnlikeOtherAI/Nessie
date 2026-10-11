@@ -33,7 +33,7 @@
     "cloudBrowser": "Cloud browser",
     "computerGrant": "Which computers it may work on is chosen on each computer’s Agents tab.",
     "computersAppsResearch": "Computers, apps and research",
-    "editDescription": "Switch tools and connected apps on or off, then save. Cloud browser, project and other protected tools are an organisation owner or admin’s to grant.",
+    "editDescription": "Switch tools and connected apps on or off; each switch saves as you press it, and a section’s switch moves the whole section. Cloud browser, project and other protected tools are an organization owner or admin’s to grant.",
     "emailAddress": "Email address",
     "noBrowser": "This agent has no browser. An organisation owner or admin turns it on with the Browser switch above.",
     "openApps": "Open Apps",

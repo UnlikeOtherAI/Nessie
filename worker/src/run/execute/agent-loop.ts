@@ -13,7 +13,7 @@ import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
-import { createLocalProgramRun } from '../local-program-catalog.js'
+import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
@@ -270,8 +270,8 @@ export const runExecutionAgentLoop = async (
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
     onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
-    wrapToolCall: (name, _args, work) => meterDelegationInlineTool(deps.prisma, {
-      agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool',
+    wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
+      agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
     }, work),
   })
 
@@ -285,14 +285,15 @@ export const runExecutionAgentLoop = async (
     return runRootBudgetedTool(deps.prisma, {
       rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id,
       runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
-      activeMs: input.executorToolset.timeoutMsFor(toolName) ?? 60000,
+      activeMs: input.executorToolset.timeoutMsFor(
+        localProgramTimingName(toolName, args, localPrograms.calls)) ?? 60000,
       orchestration: toolName === 'delegate' || toolName === 'history_lookup',
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
       ...await workingContext.execute(args, toolCallId, boundedSignal) }
     if (toolName === TOOL_CATALOG_NAME) {
-      if (args.action === 'open' && args.capabilityId === 'local-computers'
+      if ((args.action === 'open' || args.action === 'search') && args.capabilityId === 'local-computers'
         && typeof args.server === 'string') {
         const source = localPrograms.sourceFor(args)
         if (typeof source === 'string') return { inputSummary: summarizeToolInput(args),
@@ -302,11 +303,12 @@ export const runExecutionAgentLoop = async (
         if (checked.decision === 'deny') return checked.result
         if (checked.decision === 'suspend') return buildApprovalSuspensionResult(args, checked)
         const result = await localPrograms.inspect(source, toolCallId,
-          typeof args.cursor === 'number' ? args.cursor : 0)
+          typeof args.cursor === 'number' ? args.cursor : 0, args.query)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
       const { loaded, ...result } = catalog.execute(args)
-      if (result.success && args.action === 'open' && isConnectorGuidePage(args.capabilityId)) {
+      if (result.success && (args.action === 'search'
+        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId)))) {
         await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
           input.mcpToolset.entries, result.output, context.channel)
       }
@@ -455,19 +457,17 @@ export const runExecutionAgentLoop = async (
     },
     // Executor tools go in call order, on their command TTL plus a margin, and
     // a timeout is the TTL's own fatal unknown outcome, never a retriable one.
-    dispatchesInOrder: (name) => input.executorToolset.handledNames.has(normalizeToolName(name))
-      || localPrograms.calls.has(normalizeToolName(name)),
+    dispatchesInOrder: (name, args) => input.executorToolset.handledNames.has(
+      localProgramTimingName(normalizeToolName(name), args, localPrograms.calls)),
     // Breaker and loop counts go under the offered name, so `default.executor_mcp_call`
     // is keyed by its program and tool like the bare name is.
     normalizeToolName,
-    toolTimeoutError: (name, toolCallId) => input.executorToolset.timeoutErrorFor(
-      localPrograms.calls.has(normalizeToolName(name)) ? 'executor_mcp_call' : normalizeToolName(name), toolCallId)
+    toolTimeoutError: (name, toolCallId, args) => input.executorToolset.timeoutErrorFor(
+      localProgramTimingName(normalizeToolName(name), args, localPrograms.calls), toolCallId)
       ?? input.mcpToolset.timeoutErrorFor(normalizeToolName(name)),
-    toolTimeoutMsFor: (name) => inlineWorkerTimeoutMs(normalizeToolName(name))
-      ?? (input.executorToolset.handledNames.has(normalizeToolName(name))
-        || localPrograms.calls.has(normalizeToolName(name))
-        ? input.executorToolset.timeoutMsFor(localPrograms.calls.has(normalizeToolName(name))
-          ? 'executor_mcp_call' : normalizeToolName(name)) : undefined),
+    toolTimeoutMsFor: (name, args) => inlineWorkerTimeoutMs(normalizeToolName(name))
+      ?? input.executorToolset.timeoutMsFor(
+        localProgramTimingName(normalizeToolName(name), args, localPrograms.calls)),
     tools: mainToolDefs,
   })
 

@@ -33,7 +33,7 @@
     "cloudBrowser": "Navegador en la nube",
     "computerGrant": "En la pestaña Agentes de cada computadora se elige en qué computadoras puede funcionar.",
     "computersAppsResearch": "Computadoras, aplicaciones e investigación.",
-    "editDescription": "Active o desactive las herramientas y aplicaciones conectadas y luego guarde. El navegador en la nube, el proyecto y otras herramientas protegidas son responsabilidad del propietario o administrador de la organización.",
+    "editDescription": "Active o desactive las herramientas y aplicaciones conectadas; cada interruptor se guarda al pulsarlo y el interruptor de una sección actúa sobre toda la sección. El navegador en la nube, el proyecto y otras herramientas protegidas son responsabilidad del propietario o administrador de la organización.",
     "emailAddress": "Dirección de correo electrónico",
     "noBrowser": "Este agente no tiene navegador. Un propietario o administrador de la organización lo activa con el interruptor Navegador de arriba.",
     "openApps": "Abrir aplicaciones",

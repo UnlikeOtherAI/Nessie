@@ -1,4 +1,5 @@
 import type { ToolSchemaDescriptor } from './inference/types.js'
+import { searchCatalogOperations } from './tool-catalog-search.js'
 
 /** A callable operation already filtered by the caller's authorization policy. */
 export type CatalogOperation = {
@@ -88,6 +89,8 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
 const gateway = (): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
+    + 'Use search with short tool-name keywords to find exact operation IDs without paging full guides. '
+    + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
     + 'Load operation IDs, or an operation group, and wait for success before calling them. '
     + 'After an operation is not active, check the catalogue, load it if available, and retry once. '
     + 'References are guidance, not callable tools; loading never grants access. '
@@ -96,7 +99,9 @@ const gateway = (): ToolSchemaDescriptor => ({
   inputSchema: {
     type: 'object',
     properties: {
-      action: { type: 'string', enum: ['list', 'open', 'load', 'release'] },
+      action: { type: 'string', enum: ['list', 'open', 'search', 'load', 'release'] },
+      query: { type: 'string', maxLength: 240,
+        description: 'Search operation names and descriptions for these literal keywords. Omit for a compact index.' },
       capabilityId: { type: 'string', description: 'Exact capability ID from this directory.' },
       groupId: { type: 'string', description: 'Exact group ID from an opened capability. '
         + 'Open reads the group; load activates its callable operations when they fit.' },
@@ -104,7 +109,7 @@ const gateway = (): ToolSchemaDescriptor => ({
         description: 'Exact operation IDs from a capability guide.' },
       cursor: { type: 'integer', minimum: 0,
         description: 'Next index from a paginated list or guide.' },
-      server: { type: 'string', description: 'Reviewed local program to inspect when opening local-computers.' },
+      server: { type: 'string', description: 'Reviewed local program to inspect when opening or searching local-computers.' },
       executorId: { type: 'string', description: 'Paired computer ID when more than one is available.' },
     },
     required: ['action'],
@@ -261,6 +266,7 @@ export class ToolCatalog {
     const capabilityId = args['capabilityId']
     const cursor = Number.isInteger(args['cursor']) && Number(args['cursor']) >= 0
       ? Number(args['cursor']) : 0
+    if (action === 'search') return searchCatalogOperations([...this.operations.values()], args, this.active)
     if (action === 'list') {
       const all = [...new Set([...this.capabilities.keys(), ...this.guides.keys()])].sort(compare)
       const page: Array<{ id: string; label: string; brief: string; operationCount: number }> = []
@@ -376,7 +382,7 @@ export class ToolCatalog {
       }
       return this.load(ids)
     }
-    return { output: 'Use list, open with capabilityId, load with operationIds or a groupId, '
+    return { output: 'Use list, search with query, open with capabilityId, load with operationIds or a groupId, '
       + 'or release with operationIds.', success: false, correctable: true }
   }
 

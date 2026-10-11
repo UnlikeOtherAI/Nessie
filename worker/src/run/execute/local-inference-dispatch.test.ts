@@ -108,3 +108,32 @@ test('a timed-out local attempt says whether the computer never took it or took 
   assert.match(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, /local model on your computer/)
   assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').retryable, true)
 })
+
+test('local dispatch overlaps live recipient and binding reads without persisting a refused admission', async () => {
+  const reads: string[] = []
+  let persisted = false
+  const deps = {
+    atRestEncryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
+    prisma: {
+      agentLocalInferenceBinding: { findFirst: async () => {
+        reads.push('binding')
+        await Promise.resolve()
+        assert.deepEqual(reads, ['binding', 'recipient'], 'independent authorization reads overlap')
+        return null
+      } },
+      organization: { findUnique: async () => { reads.push('recipient'); return null } },
+      localInferenceAttempt: { create: async () => { persisted = true } },
+    },
+  } as unknown as ExecutionDependencies
+  const context = { agent: { localInferenceBindingId: 'binding', provider: 'local/ollama', ownerUserId: 'owner' },
+    channel: { organizationId: 'org' }, run: { id: 'run' } } as unknown as RunContext
+  await assert.rejects(dispatchLocalInference({ deps, context,
+    binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
+      modelName: 'local-only', numCtx: 8192, revision: 1 },
+    providerInput: finalizeProvenancedProviderInput([
+      coverProviderInputComponent({ content: 'Read the page.', role: 'user' }, 'direct_prompt'),
+    ]), runFence: 'fence', thinking: false, tools: [],
+  }), /selected local host needs repair/)
+  assert.deepEqual(reads, ['binding', 'recipient'])
+  assert.equal(persisted, false)
+})

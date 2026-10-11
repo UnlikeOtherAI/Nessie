@@ -39,6 +39,7 @@
       "backWorkflows": "Torna ai workflow",
       "backConnections": "Torna agli account collegati",
       "backCompanyConnections": "Torna alle connessioni aziendali",
+      "backEmailAddresses": "Torna agli indirizzi email",
       "backPairedAgents": "Torna agli agenti associati",
       "backStatuses": "Torna agli stati",
       "backMembers": "Torna ai membri",
@@ -173,6 +174,7 @@
         "models": "Modelli IA",
         "clients": "Clienti",
         "phoneNumbers": "Numeri di telefono",
+        "emailAddresses": "Indirizzi email",
         "advanced": "Avanzate",
         "appearance": "Aspetto"
       },
@@ -209,7 +211,8 @@
         "savedReplies": "Risposte salvate",
         "customerRecords": "Schede clienti",
         "operationsUsage": "Utilizzo operativo",
-        "phoneNumbers": "Numeri di telefono"
+        "phoneNumbers": "Numeri di telefono",
+        "emailAddresses": "Indirizzi email"
       },
       "scopeLabel": "Ambito",
       "moreInSection": "Altro in quest’area",

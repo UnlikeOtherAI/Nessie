@@ -38,15 +38,17 @@ tauri-plugin-dialog = "2.7.2"
 tauri-plugin-notification = "2.3.3"
 tauri-plugin-opener = "2.5.4"
 tauri-plugin-updater = { version = "2.11.0", optional = true }
-# Only the Win32 surface the executor companion still reaches for directly: the
-# process handle that answers whether a prior daemon is still tearing down.
+# Win32 process handles for the executor companion and native window icons.
 # Authenticode verification lives in nessie-windows-provenance, which owns the
 # WinTrust features that go with it.
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61.2", features = [
   "Win32_Foundation",
+  "Win32_Graphics_Gdi",
   "Win32_Security_Cryptography",
+  "Win32_System_LibraryLoader",
   "Win32_System_Threading",
+  "Win32_UI_WindowsAndMessaging",
 ] }
 
 # The deep-link feature hands a second launch's argv URL to the running

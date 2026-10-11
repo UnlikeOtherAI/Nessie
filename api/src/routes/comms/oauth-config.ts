@@ -4,6 +4,7 @@ import type { FastifyRequest } from 'fastify'
 import type { CommsProvider } from '@nessie/schemas'
 import { hasConnector } from '@nessie/comms-connect'
 
+import { localAdminOrigin } from '../../lib/local-admin.js'
 import { resolvePublicOrigin } from '../../lib/public-origin.js'
 
 /**
@@ -134,13 +135,13 @@ export const generateOAuthStateToken = (): string =>
 /**
  * Where a Clients OAuth flow sends the person back to: the admin's configured
  * public address, never the request's host — a tenant hostname is never an
- * OAuth target. Local development falls back to the default admin port.
+ * OAuth target. Local development falls back to this worktree's admin.
  */
 export const commsAdminBaseUrl = (config: { mode: string }): string => {
   const configured =
     process.env.NESSIE_ADMIN_PUBLIC_URL ?? process.env.NESSIE_ADMIN_ORIGIN
   if (configured) return configured.replace(/\/$/, '')
-  return config.mode === 'local' ? 'http://localhost:5455' : ''
+  return config.mode === 'local' ? localAdminOrigin() : ''
 }
 
 /** A server-held OIDC nonce, distinct from OAuth state and the PKCE verifier. */

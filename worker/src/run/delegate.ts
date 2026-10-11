@@ -13,7 +13,7 @@ import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-work
 import { isConnectorGuidePage } from './mcp-disclosure.js'
 import type { McpToolset } from './mcp-toolset.js'
 import type { ExecutorToolset } from './executor-toolset.js'
-import type { createLocalProgramRun } from './local-program-catalog.js'
+import { localProgramTimingName, type createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
@@ -51,6 +51,7 @@ export type DelegateExecuteContext = {
   wrapToolCall?: (
     name: string, args: Record<string, unknown>,
     work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
+    activeMs?: number,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
@@ -175,21 +176,23 @@ export const runDelegate = async (
         ...await ctx.workerContext.executeContextView(toolArgs, toolCallId, effectSignal),
       }
       if (toolName === TOOL_CATALOG_NAME) {
-        if (toolArgs.action === 'open' && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
+        if ((toolArgs.action === 'open' || toolArgs.action === 'search')
+          && toolArgs.capabilityId === 'local-computers' && toolArgs.server) {
           const source = ctx.localPrograms?.sourceFor(toolArgs)
           if (!source || typeof source === 'string') return {
             inputSummary: summarizeToolInput(toolArgs), success: false,
             output: typeof source === 'string' ? source : 'Local program discovery is unavailable.',
           }
-          const answer = await ctx.localPrograms!.inspect(source, toolCallId, Number(toolArgs.cursor) || 0)
+          const answer = await ctx.localPrograms!.inspect(source, toolCallId,
+            Number(toolArgs.cursor) || 0, toolArgs.query)
           if (answer.toolCallRecordId) await ctx.executorToolset?.finishCatalogRead(
             answer.toolCallRecordId, answer.success, source.executorId,
           )
           return { inputSummary: summarizeToolInput(toolArgs), ...answer }
         }
         const { loaded, ...result } = ctx.catalog.execute(toolArgs)
-        if (result.success && toolArgs.action === 'open'
-          && isConnectorGuidePage(toolArgs.capabilityId)) {
+        if (result.success && (toolArgs.action === 'search'
+          || (toolArgs.action === 'open' && isConnectorGuidePage(toolArgs.capabilityId)))) {
           await ctx.recordMcpGuidePage?.(result.output)
         }
         if (loaded) await ctx.recordMcpLoadedSources?.(loaded)
@@ -266,7 +269,10 @@ export const runDelegate = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
         executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
-      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      const timingName = localProgramTimingName(toolName, toolArgs, ctx.localPrograms?.calls ?? new Map())
+      const activeMs = ctx.executorToolset?.timeoutMsFor(timingName)
+      const result = ctx.wrapToolCall
+        ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages: buildInitialMessages(task, hint),
@@ -290,7 +296,13 @@ export const runDelegate = async (
         },
       )
     },
-    toolTimeoutError: ctx.mcpToolset.timeoutErrorFor,
+    toolTimeoutMsFor: (name, args) => ctx.executorToolset?.timeoutMsFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())),
+    dispatchesInOrder: (name, args) => ctx.executorToolset?.handledNames.has(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map())) === true,
+    toolTimeoutError: (name, toolCallId, args) => ctx.executorToolset?.timeoutErrorFor(
+      localProgramTimingName(name, args, ctx.localPrograms?.calls ?? new Map()), toolCallId)
+      ?? ctx.mcpToolset.timeoutErrorFor(name),
     tools,
   })
 

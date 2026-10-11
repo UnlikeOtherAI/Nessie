@@ -159,10 +159,13 @@ export const ModelsHome = ({
           {/* The name is what the row is about, so it wraps rather than truncates. */}
           <div className="break-words text-sm font-medium text-[color:var(--tx)]">{row.displayName}</div>
           <div className="truncate font-mono text-xs text-[color:var(--tx3)]" title={row.model}>{row.model}</div>
-          {/* On a phone the two folded columns read here, under the name. */}
-          <div className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[color:var(--tx3)] sm:hidden">
-            <span>{row.providerDisplayName}</span>
-            {hostNote(row)}
+          {/* While the table is narrow the two folded columns read here, each on its own line under the name. */}
+          <div className="mt-0.5 grid justify-items-start gap-0.5 text-xs text-[color:var(--tx3)] @3xl:hidden">
+            <span>
+              {row.providerDisplayName}
+              {row.hostingRegion || row.blockedByRegion ? ' · ' : null}
+              {hostNote(row)}
+            </span>
             {inUse(row, '')}
           </div>
         </div>
@@ -177,7 +180,7 @@ export const ModelsHome = ({
           {hostNote(row)}
         </div>
       ),
-      secondary: true,
+      hideWhenNarrow: true,
       width: '10rem',
     },
     {
@@ -185,7 +188,7 @@ export const ModelsHome = ({
       key: 'inUse',
       // Nothing is drawn for zero: the column reads as the rows that need care before a switch is flipped.
       render: (row) => inUse(row, ''),
-      secondary: true,
+      hideWhenNarrow: true,
       width: '9rem',
     },
     {

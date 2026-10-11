@@ -157,6 +157,9 @@ export const startApi = async ({ reuseExisting = true } = {}) => {
     cwd: resolve(REPO_ROOT, 'api'),
     env: {
       DATABASE_URL: database,
+      // The admin this suite drives is the one local mode trusts as an origin
+      // and returns people to (api/src/lib/local-admin.ts).
+      NESSIE_ADMIN_PORT: String(ADMIN_PORT),
       NESSIE_API_PORT: String(API_PORT),
       NESSIE_AUTH_SECRET: process.env.NESSIE_AUTH_SECRET ?? 'navigation-e2e-secret-navigation-e2e',
       NESSIE_DB_URL: database,

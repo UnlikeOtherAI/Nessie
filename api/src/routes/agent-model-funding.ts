@@ -1,10 +1,13 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { AgentModelFundingSchema, SetAgentModelFundingSchema } from '@nessie/schemas'
-import { assignAgentModelFunding, AgentModelSelectionError } from '@nessie/team-admin'
+import {
+  assignAgentModelFunding, AgentModelSelectionError, ledgerAgentModelCatalogRequestHeaders,
+} from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readAgentModelFunding } from '../services/agent-funding-presentation.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { sendAgentModelCatalogError } from './agent-route-errors.js'
 import type { RouteDeps } from './types.js'
 
 const Params = z.object({ id: z.string().uuid() })
@@ -49,7 +52,12 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
     if (!body) return reply
     try {
       await assignAgentModelFunding(deps.prisma, { ...body, actor: target.actor,
-        agentId: target.agent.id, config: deps.config.model, subscriptionSecrets: deps.subscriptionSecrets })
+        agentId: target.agent.id, config: deps.config.model, subscriptionSecrets: deps.subscriptionSecrets,
+        teamId: target.teamId,
+        ...(process.env.LEDGER_PUBLIC_URL ? { ledgerPublicUrl: process.env.LEDGER_PUBLIC_URL } : {}),
+        requestHeaders: await ledgerAgentModelCatalogRequestHeaders({
+          actorContext: target.actor, ledgerIdentity: deps.ledgerIdentity,
+        }) })
       await emitAuditEvent(deps.prisma, { actorContext: target.actor,
         action: 'agent.updated',
         outcome: 'success', resourceId: target.agent.id, resourceType: 'agent',
@@ -59,6 +67,8 @@ export const registerAgentModelFundingRoutes = (app: FastifyInstance, deps: Rout
           modelConfig: deps.config.model,
           teamId: target.teamId, subscriptionSecrets: deps.subscriptionSecrets })))
     } catch (error) {
+      // A built-in's private Ledger choice is checked against the live catalogue.
+      if (sendAgentModelCatalogError(reply, error)) return reply
       if (!(error instanceof AgentModelSelectionError)) throw error
       sendApiError(reply, 409, error.code, error.message)
       return reply

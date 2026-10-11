@@ -25,7 +25,7 @@ import { useAgentConfigForm } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 import { useAgentSetupModeSetting, useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { AgentDraftSummary } from '../setup/AgentDraftSummary'
-import { CapabilitySection } from '../setup/CapabilitySection'
+import { CapabilitySection, capabilityIsModelField } from '../setup/CapabilitySection'
 import { webAccessState, webAccessTools, withWebAccess } from '../setup/web-access'
 
 type NewAgentFlowProps = {
@@ -202,7 +202,7 @@ export const NewAgentFlow = ({ onBack, onCreated }: NewAgentFlowProps) => {
                     onOpenChange={setModelOptionsOpen}
                     open={modelOptionsOpen}
                   >
-                    <AgentModelFields form={form} readOnly={false} />
+                    <AgentModelFields form={form} includeModel={!capabilityIsModelField(form)} readOnly={false} />
                   </Disclosure>
                 </div>
               </SettingsGroup>

@@ -88,7 +88,7 @@
       "metaFailed": "Impossibile raggiungere Facebook. Riprova tra un momento.",
       "mailbox": "E-mail",
       "mailboxDescription": "E-mail inviate a una casella condivisa dal tuo team.",
-      "mailboxUnavailable": "Collega prima una casella condivisa in Connessioni aziendali.",
+      "mailboxUnavailable": "Il tuo team non ha ancora un indirizzo email condiviso.",
       "mailboxLabel": "Casella",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "Dove ti scrivono i clienti? Ogni canale porta i suoi messaggi nella posta in arrivo.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Non ancora disponibile.",
       "connect": "Collega",
       "mailboxChoose": "Scegli casella",
-      "mailboxConnect": "Connessioni aziendali",
+      "mailboxConnect": "Aggiungi indirizzo email",
       "sms": "SMS",
       "smsDescription": "SMS a un numero di cellulare da cui invia il tuo team.",
       "smsAction": "Numeri di telefono"

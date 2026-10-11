@@ -95,8 +95,10 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       'Create a new project in the current organisation, acting as the person '
       + 'asking you with exactly their rights. They become its '
       + 'only member; nobody else is added. Any member may create one in a team '
-      + 'they belong to. Resolve an existing team with project_list and pass its '
-      + 'teamId. The project starts with its own #general channel; do not create '
+      + 'they belong to. It is created in the team you are working in, so a name is '
+      + 'all it needs; teamId, when you pass one, must be that team. When the person '
+      + 'may already have a project by that name, check project_list first. The '
+      + 'project starts with its own #general channel; do not create '
       + 'another channel for it unless the person asked for one. It also starts with '
       + 'one board, whose columns the result lists by id: rename and recategorise '
       + 'them with ticket_board_column_update, and add any with '
@@ -114,10 +116,10 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         },
         teamId: {
           type: 'string',
-          description: 'The existing team the project belongs to, from project_list.',
+          description: 'Optional: the team you are working in, from project_list; omitted, that team.',
         },
       },
-      required: ['name', 'teamId'],
+      required: ['name'],
     },
     safe: false,
   },

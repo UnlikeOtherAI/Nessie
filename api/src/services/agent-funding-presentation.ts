@@ -58,13 +58,18 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     ...sharedRoute, displayName: sharedRoute.model, providerDisplayName: sharedRoute.provider, source: 'ledger',
   } : null
   const providerKey = grant ? parseSubscriptionProviderColumn(grant.provider) : null
-  const current: AgentModelOption | null = grant ? {
+  // A built-in's private Ledger choice: the picker names it from the team's catalogue.
+  const subscriptionId = grant?.subscriptionId ?? null
+  const current: AgentModelOption | null = grant && !subscriptionId ? {
+    displayName: grant.model, model: grant.model, provider: grant.provider,
+    providerDisplayName: grant.provider, source: 'ledger',
+  } : grant && subscriptionId ? {
     displayName: grant.model, model: grant.model, provider: grant.provider,
     providerDisplayName: providerKey
       ? findSubscriptionAdapter(providerKey)?.displayName ?? grant.provider : grant.provider,
     source: 'subscription', selectionDisabled: !options.some((option) =>
-      option.modelSubscriptionId === grant.subscriptionId && option.model === grant.model),
-    modelSubscriptionId: grant.subscriptionId,
+      option.modelSubscriptionId === subscriptionId && option.model === grant.model),
+    modelSubscriptionId: subscriptionId,
     ...await fundingDisplayNames(prisma, actor, { supplierUserId: grant.supplierUserId, teamId: input.teamId }),
   } : null
   return { current, sharedDefault, version: grant?.version ?? null, canRevoke: grant?.supplierUserId === userId,

@@ -164,6 +164,14 @@ agent’s `teamId`. They remove or refuse team-disabled pairs with
 `AGENT_MODEL_DISABLED_FOR_TEAM`; an unchanged pinned selection still passes, so
 turning a team pair off does not interrupt or brick an existing agent.
 
+A built-in (the Personal Assistant and the other global agents) has no team of
+its own, so its picker answers for the person's selected team, and a person's
+private Ledger choice for it is checked against that team when saved and
+against the run's owning team when a run starts. Because one choice follows the
+person into every team, a team that switched the pair off gets the built-in's
+shared model rather than the choice — see
+[personal model subscriptions](personal-model-subscriptions.md).
+
 ## Simple model choices
 
 Up to five fixed levels (1 cheapest, 5 most capable), each mapped to one

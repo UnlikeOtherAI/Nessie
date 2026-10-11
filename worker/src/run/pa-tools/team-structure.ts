@@ -85,7 +85,7 @@ export const runProjectListTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = ProjectListInputSchema.parse(input)
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_list')
 
   const projects = await listProjectsForUser(context.prisma, {
     isOrganizationAdmin: member.isOrganizationAdmin,
@@ -137,9 +137,12 @@ export const runProjectListTool = async (
   }
 }
 
+// A project is created only in the team the run works in
+// (`createProjectForUser` refuses any other), so the team is that one unless
+// named, and a named one is still checked there.
 const ProjectCreateInputSchema = z.object({
   name: z.string().min(1, 'name is required.'),
-  teamId: z.string().uuid(),
+  teamId: z.string().uuid().optional(),
 })
 
 export const runProjectCreateTool = async (
@@ -147,7 +150,8 @@ export const runProjectCreateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = ProjectCreateInputSchema.parse(input)
-  const { member } = await resolveOperatorAwareMember(context)
+  const { member } = await resolveOperatorAwareMember(context, 'project_create')
+  const teamId = args.teamId ?? member.teamId
 
   let project
   try {
@@ -155,7 +159,7 @@ export const runProjectCreateTool = async (
       name: args.name,
       organizationId: member.organizationId,
       selectedTeamId: member.teamId,
-      teamId: args.teamId,
+      teamId,
       userId: member.userId,
     })
   } catch (error) {
@@ -175,15 +179,15 @@ export const runProjectCreateTool = async (
   // Its board, by column id, so the one it starts with is shaped rather than a
   // second made beside it.
   const [team, boards] = await Promise.all([
-    context.prisma.team.findUnique({ where: { id: args.teamId }, select: { id: true, name: true } }),
+    context.prisma.team.findUnique({ where: { id: teamId }, select: { id: true, name: true } }),
     listBoards(context.prisma, { id: project.id, organizationId: member.organizationId })
       .then((found) => withBoardTypes(context.prisma, found)),
   ])
   return {
-    inputSummary: `name="${args.name}" teamId=${args.teamId}`,
+    inputSummary: `name="${args.name}" teamId=${teamId}`,
     outputPreview: [
       `Created project ${formatProjectMarkdownLink(project)}`
-      + ` in team ${formatTeamRef(team ?? { id: args.teamId, name: 'team' })}`,
+      + ` in team ${formatTeamRef(team ?? { id: teamId, name: 'team' })}`,
       'You are its only member — nobody else was added. Anyone you add later has the same rights in it as you.',
       'It already has its own #general channel, and its board:',
       ...boards.flatMap((board) => formatBoardStructureLines({ ...board, projectId: project.id })),

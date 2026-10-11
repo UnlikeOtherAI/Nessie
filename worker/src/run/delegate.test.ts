@@ -17,6 +17,8 @@ import type { ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import type { McpToolset } from './mcp-toolset.js'
 import { resolveAgentTools } from './tool-policy.js'
 import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
+import { createLocalProgramRun, inspectLocalProgram } from './local-program-catalog.js'
+import type { ExecutorToolset } from './executor-toolset.js'
 
 /**
  * `delegate` is an ordinary builtin for agent runs (spec §9): the model can
@@ -105,6 +107,46 @@ const inferenceResult = (
   requestId: 'req-1',
   toolCalls: [],
   ...over,
+})
+
+test('an inline local-program call keeps its executor deadline at the shared root boundary', async () => {
+  const catalog = new ToolCatalog([])
+  const timeouts: number[] = []
+  let dispatched = 0
+  const executorToolset = {
+    descriptors: [], handledNames: new Set(['executor_mcp_call']),
+    timeoutMsFor: (name: string) => name === 'executor_mcp_call' ? 95_000 : undefined,
+    timeoutErrorFor: () => null,
+    mcpCatalog: async () => ({ tools: [{ name: 'get_tabs', description: 'List browser tabs.',
+      inputSchema: { type: 'object', properties: {} } }] }),
+    finishCatalogRead: async () => undefined,
+  } as unknown as ExecutorToolset
+  const localPrograms = await createLocalProgramRun({ catalog, toolset: executorToolset, selectedOperationIds: null })
+  await inspectLocalProgram(catalog, executorToolset, localPrograms.calls, { server: 'kelpie' }, 'discovery')
+  const [name] = localPrograms.calls.keys()
+  assert.ok(name)
+  catalog.execute({ action: 'load', operationIds: [name] })
+  let turn = 0
+  const result = await runDelegate({ task: 'List the browser tabs.' }, {
+    catalog, localPrograms, executorToolset, mcpToolset: emptyMcpToolset(),
+    authorizeSubAgentTool: allowAll, builtinNames: new Set(),
+    executeBuiltinTool: async () => { throw new Error('unexpected builtin') },
+    executeExecutorTool: async canonical => {
+      assert.equal(canonical, 'executor_mcp_call')
+      dispatched += 1
+      return { inputSummary: '', success: true, output: 'No tabs.' }
+    },
+    wrapToolCall: async (_name, _args, work, activeMs) => {
+      timeouts.push(activeMs!)
+      return work()
+    },
+    runInference: async () => ++turn === 1
+      ? inferenceResult({ toolCalls: [{ toolCallId: 'tabs', toolName: name, arguments: {} }] })
+      : inferenceResult({ outputText: 'No tabs.' }),
+  })
+  assert.equal(result.success, true)
+  assert.equal(dispatched, 1)
+  assert.deepEqual(timeouts, [95_000])
 })
 
 test('a delegate sub-agent is never shown the delegate tool itself', async () => {

@@ -19,6 +19,7 @@ import {
   hasTrustedMailboxConfiguration,
   isUsableEmailAddress,
   mailboxAddressDomain,
+  mailboxConnectFailureMessage,
   mailboxErrorCode,
   mailboxErrorMessage as translatedMailboxErrorMessage,
   mailboxTechnicalDetails,
@@ -168,6 +169,27 @@ test('connection errors name the remedy without blaming an unclassified test fai
     mailboxErrorMessage({ code: 'TEST_FAILED' }, 'Could not connect this mailbox.'),
     'Could not complete the mailbox connection test.',
   )
+})
+
+test('a refusal where neither leg reached a server says none was found, not that settings were', () => {
+  const say = (diagnosis: MailboxConnectionDiagnosis | null) => mailboxConnectFailureMessage(
+    { code: 'SERVER_UNAVAILABLE' }, diagnosis, 'Could not connect this mailbox.',
+    (key) => catalogText('mailConnections', key))
+  const nothing: MailboxConnectionDiagnosis = {
+    imap: { failure: 'unreachable', ok: false },
+    smtp: { failure: 'no_candidate', ok: false },
+  }
+  assert.equal(say(nothing), 'We could not find a mail server for this address.')
+  // One leg answered, or a server answered and refused: something was found.
+  const oneLeg: MailboxConnectionDiagnosis = {
+    imap: { host: 'mail.example.com', ok: true, port: 993 },
+    smtp: { failure: 'unreachable', ok: false },
+  }
+  assert.equal(say(oneLeg), 'We found your email settings, but could not connect to the server.')
+  assert.equal(say({ imap: { failure: 'insecure', ok: false }, smtp: { failure: 'unreachable', ok: false } }),
+    'We found your email settings, but could not connect to the server.')
+  // No diagnosis: the code alone decides, as before.
+  assert.equal(say(null), 'We found your email settings, but could not connect to the server.')
 })
 
 test('app-password guidance names the detected provider account', () => {

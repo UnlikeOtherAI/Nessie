@@ -7,6 +7,7 @@ import {
   modelOptionKey,
   modelOptionLabel,
   modelOptionSubtitle,
+  modelSelectionUpdate,
   orderModelOptionsForPicker,
   readTypedQuery,
 } from '../src/components/features/agents/designer/model-options.js'
@@ -187,4 +188,29 @@ test('a search typed over the selected model reads as the search alone', () => {
   assert.equal(readTypedQuery(shown, ''), '')
   // Nothing selected yet: the field holds the search and nothing else.
   assert.equal(readTypedQuery('', 'grok'), 'grok')
+})
+
+test('an effort edit preserves the active local approval without trying to activate it again', () => {
+  const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
+  const update = { effort: 'low', ...modelSelectionUpdate(local, 'active-binding', 'active-binding') }
+  assert.deepEqual(update, { effort: 'low' })
+})
+
+test('a newly approved local selection submits its exact binding for activation', () => {
+  const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
+  assert.deepEqual(modelSelectionUpdate(local, 'new-consent', 'active-binding'), {
+    localInferenceBindingId: 'new-consent',
+  })
+  assert.deepEqual(modelSelectionUpdate(local, 'first-consent', undefined), {
+    localInferenceBindingId: 'first-consent',
+  })
+})
+
+test('switching away from local preserves the selected personal plan or explicitly selects team funding', () => {
+  assert.deepEqual(modelSelectionUpdate(option({ modelSubscriptionId: 'plan-2' }), 'old-binding', 'old-binding'), {
+    model: 'gpt-5-mini', provider: 'openai', modelSubscriptionId: 'plan-2',
+  })
+  assert.deepEqual(modelSelectionUpdate(option({}), 'old-binding', 'old-binding'), {
+    model: 'gpt-5-mini', provider: 'openai', modelSubscriptionId: null,
+  })
 })

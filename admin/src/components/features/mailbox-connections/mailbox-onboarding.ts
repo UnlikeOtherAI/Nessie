@@ -287,6 +287,27 @@ export const mailboxErrorMessage = (cause: unknown, fallback: string, t: (key: s
   }
 }
 
+/** Neither leg found a server to talk to: nothing answered, so nothing was found. */
+const foundNoMailServer = (diagnosis: MailboxConnectionDiagnosis): boolean =>
+  [diagnosis.imap, diagnosis.smtp].every((leg) =>
+    !leg.ok && (leg.failure === 'unreachable' || leg.failure === 'no_candidate'))
+
+/**
+ * The sentence for a refused connect. The per-leg diagnosis is more specific
+ * than the code: a `SERVER_UNAVAILABLE` where neither leg reached any server
+ * means no mail server was found, which the code's own sentence ("we found your
+ * email settings…") would contradict on the very screen that asks where the
+ * mail lives.
+ */
+export const mailboxConnectFailureMessage = (
+  cause: unknown,
+  diagnosis: MailboxConnectionDiagnosis | null,
+  fallback: string,
+  t: (key: string) => string,
+): string => diagnosis && foundNoMailServer(diagnosis)
+  ? t('setup.noServerFound')
+  : mailboxErrorMessage(cause, fallback, t)
+
 /** Domain only. The local part is never diagnostic and is nobody's business. */
 export const mailboxAddressDomain = (address: string): string | null => {
   const at = address.lastIndexOf('@')
