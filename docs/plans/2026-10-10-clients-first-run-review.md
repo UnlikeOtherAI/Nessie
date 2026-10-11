@@ -349,3 +349,14 @@ the Mail pages with provider marks and a way to add a mailbox
 restored after the admin restructure (`claude/sms-admin-restore`). Each
 records its own verification in the documents it touches; this section is
 updated as they land.
+
+Landed on the integration branch so far: the Mail pass (Gmail, Outlook,
+Yahoo and iCloud marks, a Connect a mailbox chooser from Mail and the
+menu's "+", the mail-client page with honest unavailable states, a Mailboxes
+section listing each mailbox; the page is titled Mailboxes as the menu is),
+the presence pass (one presence mark on every teammate in Clients, "Since …"
+on the team card, "Last active" for customers, typing signals to Facebook and
+Instagram customers), and the Inbox rows pass (a per-person read marker and
+unread badge, the contact's lifecycle stage as a pill, stages as Inbox
+queues under a Lifecycle heading, Respond.io's row times). Still in flight:
+attachments, receipts, customer pictures, the Twilio admin.
