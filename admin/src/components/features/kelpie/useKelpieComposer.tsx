@@ -6,6 +6,7 @@ import { useKelpieControl, useKelpieDevices, useKelpieJobs } from '../../../faca
 import { toolbarButtonClass } from '../channels/channel-presentation'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { KelpiePicker } from './KelpiePicker'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 /** Selection is explicit message context. A retry captures the same reference
  * in the composer's durable send attempt; conversation changes discard it. */
@@ -32,7 +33,8 @@ export const useKelpieComposer = (threadId?: string) => {
     </button> : null,
     dialog: <KelpiePicker open={open} onClose={() => setOpen(false)} devices={devices.data ?? []}
       jobs={jobs.data ?? []} selectedId={selected?.deviceId ?? null}
-      loading={devices.isPending} failed={devices.isError || jobs.isError || control.isError}
+      loading={devices.isPending} failed={devices.isError || jobs.isError}
+      actionError={control.error ? formErrorMessage(control.error, t('actionFailed')) : undefined}
       pending={control.isPending} onClear={() => setSelection(null)}
       onSelect={device => { if (threadId) setSelection({ scope, deviceId: device.id, label: device.label }) }}
       onStop={id => control.mutate({ kind: 'stop', id })} />,

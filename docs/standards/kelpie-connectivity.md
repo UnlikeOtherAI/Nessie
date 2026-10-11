@@ -10,6 +10,8 @@ the device name, platform, availability and local text-model readiness. The glob
 control in the conversation composer opens the same list as a device picker, with
 current conversation activity and Stop. The account home lists recent work in the
 selected team; neither surface exposes another person's devices or work.
+Failed Stop, allow or disconnect actions use the shared localized mutation-error
+surface; a failed action is distinguished from an unavailable device inventory.
 
 Choosing a device attaches `kelpieDeviceId` as structured message context without
 rewriting the person's words. The durable send attempt preserves that exact choice
