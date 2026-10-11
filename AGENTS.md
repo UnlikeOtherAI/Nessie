@@ -255,6 +255,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
+  Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - This applies to all frontend work: new components, layout changes, styling fixes, and interaction flows.

@@ -1,0 +1,57 @@
+# Shared browser control
+
+`browser_control` is the browser capability's primary control operation in the
+agent's `tool_catalog`. Open the product session with `browser_open`, then pass
+`{request:{version:1,method,tabId?,params:{...}}}`. The optional `session` wrapper
+chooses among the run's personal, team and private sessions. The request and
+response protocol, documentation and schema come from
+`@unlikeotherai/kelpie-shared/browser-control`, also used by Kelpie and other
+consumers. `capabilities` names this backend's actual supported methods.
+
+The capability is deliberately machine-only: its home is the agent browser
+catalogue and its doorway is the existing chat's capability discovery. Computers
+owns executor admission, while the same chat discovers
+`executor_browser_control` under Local computers. No second human browser
+console is introduced.
+
+Cloud control supports owned tabs (`tabs.list/new/select/close`), bounded page
+snapshots, observed-element clicks and appended typing, navigation, the native
+closed key list and vertical scrolling. Select the requested tab before its
+page operations: an action never silently selects a different tab from the one
+the approval hook judged. Handles always come from Nessie's ownership record,
+never from raw CDP target ids. Snapshots omit input values and issue new
+tab-scoped refs; another snapshot or mutation invalidates the old refs. Restarting
+the worker requires a new snapshot before an element action.
+
+The isolated executor advertises only operations whose original signed binding
+and tool grant are available. Its tab id names the admitted session's implicit
+page. It does not expose multi-tab selection. `tabs.new` requires the approved
+HTTPS URL and opens the session once per run; `tabs.list` and `tab.snapshot`
+each perform one native observation. Every action maps to one existing signed
+`browser.act` command, with the provider call id, durable ToolCall row, expiry
+and unknown-outcome fence preserved. `executor_sandbox_stop` closes it. Connected
+Chrome remains disabled pending its own private-run gate. Kelpie's local MCP
+surface is discovered through the existing reviewed program catalogue.
+
+Unsupported selectors, scripts, cookies, pixel actions, horizontal scrolling,
+keys and native bounds are refused. Capabilities describe availability, never
+authority. The Browser switch still uses `browser_open` as its one explicit
+grant, re-read on every call. Personal/session ownership, selected-team access,
+human control, secure-entry scrubbing, private-conversation disclosure, the
+cross-origin approval and standing-ticket confinement apply to the new tool.
+Unknown gestures still throw the product's fatal error; the proxy never retries
+them or tells the model that they failed safely.
+
+Session open/close, sign-in handoff, secure-entry cards and downloads remain
+separate Nessie operations. The older act/observe/tab dispatchers are retained
+for existing internal callers, but omitted from the model catalogue when the
+common operation is available. The shared schema is filtered to backend methods
+and keeps its referenced definitions, so unsupported Playwright locator grammar
+does not enter Nessie's model schema.
+
+Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
+--filter=@nessie/worker --concurrency=1`. It builds the dependency closure and
+tests grammar/output conformance, private-source writes, revoked access, owned
+tabs, origin approval, fatal unknown outcomes and catalogue loading. These
+checks prove the translation and Nessie fences; they do not establish a live
+Browserbase account, a real paired machine or live-model task completion.

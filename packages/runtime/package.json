@@ -45,6 +45,7 @@
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
+    "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.5.0",
     "markdown-it": "^14.2.0",
     "pg": "^8.16.3",

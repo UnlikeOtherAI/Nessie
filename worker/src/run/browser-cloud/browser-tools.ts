@@ -15,6 +15,7 @@ import {
 } from '@nessie/browser-cloud'
 import {
   BROWSER_ACT_TOOL_ID,
+  BROWSER_CONTROL_TOOL_ID,
   BROWSER_CLOSE_TOOL_ID,
   BROWSER_DOWNLOAD_TOOL_ID,
   BROWSER_LOGIN_REQUEST_TOOL_ID,
@@ -51,6 +52,7 @@ import {
 import { chooseRunBrowserSession, requestedSessionKind } from './browser-session-target.js'
 import { runClose, runLoginRequest } from './browser-tool-terminal.js'
 import { runAct } from './browser-tool-act.js'
+import { runBrowserControl } from './browser-control.js'
 import { runTabs } from './browser-tool-tabs.js'
 import { runSecretFill, runSecretRequest } from './secret-entry.js'
 import { filledDocumentRefusal, scrubVerbOutput, sessionScrub } from './secure-entry-output.js'
@@ -375,6 +377,8 @@ const verbFor = (
   args: Record<string, unknown>,
 ) => Promise<BrowserToolOutcome & { cardId?: string }>) | null => {
   switch (toolName) {
+    case BROWSER_CONTROL_TOOL_ID:
+      return runBrowserControl
     case BROWSER_OPEN_TOOL_ID:
       return runOpen
     case BROWSER_OBSERVE_TOOL_ID:

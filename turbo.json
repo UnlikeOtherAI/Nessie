@@ -246,6 +246,13 @@
       "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE", "CHROMIUM_PATH", "OPENSSL_PATH",
         "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:browser-control": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "outputs": [],
+      "env": ["DATABASE_URL", "TZ", "NESSIE_TEST_PRISTINE_DATABASE",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/api#test:finance-browser": {
       "dependsOn": ["^build", "@nessie/worker#test:finance-browser"],
       "cache": false,

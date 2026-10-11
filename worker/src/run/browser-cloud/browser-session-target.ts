@@ -7,7 +7,7 @@ import {
   type BrowserSessionKind,
   type BrowserSessionRefusal,
 } from '@nessie/browser-cloud'
-import { BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
+import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
 import { isBrowserWriteTool } from '../execute/private-conversation-write-gate.js'
 import type { RunContext } from '../execute/types.js'
@@ -67,7 +67,7 @@ export const browserWriteTarget = async (
     if ('refused' in choice) return null
     return { kind: choice.kind, ownerUserId: choice.kind === 'personal' ? choice.userId : null }
   }
-  if (toolName === BROWSER_ACT_TOOL_ID) {
+  if (toolName === BROWSER_ACT_TOOL_ID || toolName === BROWSER_CONTROL_TOOL_ID) {
     const live = await findLiveSessionsForRun(facts.prisma, facts.run.id, requested)
     const [session] = live
     if (!session || live.length > 1) return null
@@ -86,7 +86,7 @@ export const runBrowserWriteTarget = async (
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<{ kind: BrowserSessionKind; ownerUserId: string | null } | null> =>
-  isBrowserWriteTool(toolName) && context.consumedSources.privateConversationSources().length > 0
+  isBrowserWriteTool(toolName, args) && context.consumedSources.privateConversationSources().length > 0
     ? browserWriteTarget({
       agentId: context.agent.id,
       agentIdentity: { visibility: context.agent.visibility ?? 'team', ownerUserId: context.agent.ownerUserId ?? null },

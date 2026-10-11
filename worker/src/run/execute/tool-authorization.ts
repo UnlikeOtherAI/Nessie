@@ -169,6 +169,7 @@ export const authorizeToolExecution = async (
   // A browser write is judged by the session it targets, read before any browser code runs.
   const browserTarget = await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
+    args,
     browserTarget,
     context,
     isExternal: isExternalContentName,

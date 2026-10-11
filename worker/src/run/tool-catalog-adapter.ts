@@ -17,7 +17,10 @@ const categories = new Map(TOOL_CATEGORIES.map((category) => [category.id, categ
 /** Derive catalog membership from the same definitions used by dispatch. */
 export const builtinCatalogOperations = (
   definitions: readonly BuiltinToolDefinition[],
-): CatalogOperation[] => definitions.map((tool) => {
+): CatalogOperation[] => definitions.filter((tool) =>
+  !definitions.some((candidate) => candidate.id === 'browser_control')
+  || !['browser_act', 'browser_observe', 'browser_tabs'].includes(tool.id),
+).map((tool) => {
   const category = categories.get(tool.category)
   if (!category) throw new Error(`Unknown capability for ${tool.id}: ${tool.category}`)
   return {
