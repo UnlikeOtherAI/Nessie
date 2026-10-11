@@ -12,7 +12,7 @@ import { verifyNumberPayments } from './payments.mjs'
 import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
-import { verifyAdminDoorway, verifyUnconfigured } from './availability.mjs'
+import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 
 const ports = resolveDevPorts()
 const origin = 'http://localhost:' + ports.admin
@@ -86,6 +86,8 @@ try {
     pass('NAV-01: Phone numbers is its own Admin menu row at desktop and phone widths; a member has none')
     await verifyUnconfigured({ page, origin, artifacts, control })
     pass('Without the SMS provider every SMS screen settles into one explanation and nothing polls')
+    await verifyOperatorBoundary({ page, origin, artifacts, control })
+    pass('Provider Console guidance appears only for instance operators; clients retain destination and messaging controls')
   }
   if (!availabilityOnly && !process.argv.includes('--recovery-only')) {
   await page.setViewportSize({ width: 390, height: 844 })

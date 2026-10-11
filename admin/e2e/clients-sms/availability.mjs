@@ -100,3 +100,27 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
   assert.deepEqual(smsReads(calls), [], 'Only the status read reaches the server')
   await control({ reset: true, role: 'owner', teamId })
 }
+
+/** Ordinary organisation owners manage numbers without being sent to the provider's console. */
+export const verifyOperatorBoundary = async ({ page, origin, artifacts, control }) => {
+  await control({ reset: true, role: 'owner', teamId })
+  const number = '/admin/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735'
+  for (const width of widths) {
+    await resize(page, width)
+    for (const superAdmin of [false, true]) {
+      await control({ superAdmin })
+      await page.goto(origin + number + '?tab=destinations')
+      await page.getByText('Allow outbound destinations for this number', { exact: false }).waitFor()
+      assert.equal(await page.getByText('SMS geo permissions affect', { exact: false }).count(), superAdmin ? 1 : 0)
+      await noOverflow(page)
+      await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+      await page.goto(origin + number + '?tab=messaging')
+      await page.getByLabel('Validity period', { exact: false }).waitFor()
+      assert.equal(await page.getByText('Advanced Opt-Out keywords', { exact: false }).count(), superAdmin ? 1 : 0)
+      assert.equal(await page.getByRole('link', { name: 'Twilio Messaging Service settings', exact: true }).count(), superAdmin ? 1 : 0)
+      await noOverflow(page)
+      await page.screenshot({ path: join(artifacts, `messaging-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
+    }
+  }
+  await control({ reset: true, role: 'owner', teamId })
+}
