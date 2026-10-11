@@ -69,7 +69,7 @@ import { dispatchMailTool } from './mail-tool-dispatch.js'
 import { dispatchClientsTool } from './clients-tool-dispatch.js'
 import { dispatchSocialTool } from './social-tool-dispatch.js'
 import { runAgentHandoffTool } from './pa-tools/agent-handoff.js'
-import { cloudBrowserTool } from './browser-cloud/browser-tools.js'
+import { browserTool } from './browser-tool-dispatch.js'
 import { agentManagementTool } from './pa-tools/agent-management-dispatch.js'
 import { connectorManagementTool } from './pa-tools/connector-dispatch.js'
 import { executorManagementTool } from './pa-tools/executor-dispatch.js'
@@ -156,7 +156,7 @@ const executeBuiltinToolUncorrected = async (
   if (outcomeJobTool) return wrapTool(inputSummary, outcomeJobTool)
   const connectorTool = connectorManagementTool(toolName, args, context)
   if (connectorTool) return wrapTool(inputSummary, connectorTool)
-  const browserResult = cloudBrowserTool(toolName, args, context)
+  const browserResult = browserTool(toolName, args, context)
   if (browserResult) return browserResult
   const knowledgeBaseResult = dispatchKbTool(toolName, args, context, inputSummary)
   if (knowledgeBaseResult) return knowledgeBaseResult
