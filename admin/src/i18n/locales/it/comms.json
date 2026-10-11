@@ -27,7 +27,7 @@
     "enroll": "Aggiungi casella",
     "enrollError": "Impossibile aggiungere la casella.",
     "select": "Seleziona un canale",
-    "access": "Persone con accesso",
+    "access": "Chi può rispondere",
     "grantsError": "Impossibile caricare gli accessi.",
     "grantsLoading": "Caricamento degli accessi…",
     "roles": {
@@ -35,12 +35,12 @@
       "manager": "Gestore"
     },
     "remove": "Rimuovi",
-    "addPerson": "Scegli una persona",
+    "addPerson": "Aggiungi una persona",
     "grantRole": "Ruolo",
     "addAccess": "Aggiungi accesso",
     "morePeople": "Altre persone",
-    "monitor": "Responsabile della posta in arrivo",
-    "chooseMonitor": "Scegli un responsabile",
+    "monitor": "Legge la posta in arrivo come",
+    "chooseMonitor": "Scegli una persona",
     "changeError": "Impossibile salvare la modifica.",
     "activateTitle": "Inizia a inviare da Nessie",
     "activateHelp": "Conferma quando il precedente mittente ha smesso e registra il passaggio. Nessie verificherà l’account prima dell’attivazione.",
@@ -80,15 +80,25 @@
       "action": "Aggiungi canale",
       "title": "Aggiungi un canale",
       "meta": "Facebook e Instagram",
-      "metaDescription": "Messaggi inviati alla tua Pagina Facebook e al tuo account Instagram",
+      "metaDescription": "Messaggi alla tua pagina Facebook e al tuo account Instagram.",
       "metaNotConfigured": "Facebook e Instagram non sono ancora configurati su questo server Nessie.",
       "metaOpening": "Apertura di Facebook…",
       "metaFailed": "Impossibile raggiungere Facebook. Riprova tra un momento.",
-      "mailbox": "Casella condivisa",
-      "mailboxDescription": "Email da una casella condivisa dal tuo team",
-      "mailboxUnavailable": "Prima collega una casella condivisa nelle connessioni aziendali",
+      "mailbox": "E-mail",
+      "mailboxDescription": "E-mail inviate a una casella condivisa dal tuo team.",
+      "mailboxUnavailable": "Collega prima una casella condivisa in Connessioni aziendali.",
       "mailboxLabel": "Casella",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Dove ti scrivono i clienti? Ogni canale porta i suoi messaggi nella posta in arrivo.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Messaggi al tuo numero WhatsApp Business.",
+      "whatsappUnavailable": "Non ancora disponibile.",
+      "connect": "Collega",
+      "mailboxChoose": "Scegli casella",
+      "mailboxConnect": "Connessioni aziendali",
+      "sms": "SMS",
+      "smsDescription": "SMS a un numero di cellulare da cui invia il tuo team.",
+      "smsAction": "Numeri di telefono"
     },
     "channelState": {
       "connected": "Connesso",
@@ -142,7 +152,12 @@
       "body": "Nessie smette di ricevere e inviare messaggi per {{label}}. Le conversazioni già nella posta in arrivo restano.",
       "error": "Impossibile disconnettere il canale. Riprova."
     },
-    "emptyHelp": "Un canale è un indirizzo a cui scrivono i clienti. Aggiungine uno e i suoi messaggi arriveranno nella Posta di Clienti."
+    "emptyHelp": "Un canale è un indirizzo a cui scrivono i clienti. Aggiungine uno e i suoi messaggi arriveranno nella Posta di Clienti.",
+    "priorSenderStoppedHelp": "Quando il tuo precedente helpdesk o programma di posta ha smesso di rispondere da questa casella, così nessuno riceve due risposte.",
+    "handoverReferenceHelp": "Una nota per il registro: chi ha concordato il passaggio, o un numero di ticket. Almeno 8 caratteri.",
+    "monitorHelp": "Nessie legge la casella condivisa con l’accesso di questa persona. Scegli qualcuno che resta nel team.",
+    "accessHelp": "Chi risponde legge e risponde. I manager cambiano anche chi ha accesso e come è configurato il canale.",
+    "choosePerson": "Scegli una persona"
   },
   "sync": {
     "action": "Sincronizza",
@@ -553,7 +568,8 @@
         "body": "Contatti, aziende e la fase in cui si trova ciascuno, conservati in Nessie o nel tuo HubSpot."
       },
       "trial": "Prova Clienti gratis per un mese",
-      "later": "Non ora"
+      "back": "Indietro",
+      "trialNote": "Il primo mese è gratuito. Non viene addebitato nulla finché non scegli un piano."
     },
     "guide": {
       "lead": "Tre passi e Clienti è operativo.",

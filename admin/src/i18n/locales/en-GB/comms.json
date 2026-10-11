@@ -27,7 +27,7 @@
     "enroll": "Add mailbox",
     "enrollError": "Mailbox could not be added.",
     "select": "Select a channel",
-    "access": "People with access",
+    "access": "Who can answer",
     "grantsError": "Access could not be loaded.",
     "grantsLoading": "Loading access…",
     "roles": {
@@ -35,12 +35,12 @@
       "manager": "Manager"
     },
     "remove": "Remove",
-    "addPerson": "Choose a person",
+    "addPerson": "Add a person",
     "grantRole": "Role",
     "addAccess": "Add access",
     "morePeople": "More people",
-    "monitor": "Inbox monitor",
-    "chooseMonitor": "Choose a monitor",
+    "monitor": "Reads incoming mail as",
+    "chooseMonitor": "Choose a person",
     "changeError": "Change could not be saved.",
     "activateTitle": "Start sending from Nessie",
     "activateHelp": "Confirm when the previous sender stopped and record the handover. Nessie checks account readiness before activation.",
@@ -80,15 +80,25 @@
       "action": "Add channel",
       "title": "Add a channel",
       "meta": "Facebook & Instagram",
-      "metaDescription": "Messages sent to your Facebook Page and Instagram account",
+      "metaDescription": "Messages to your Facebook Page and Instagram account.",
       "metaNotConfigured": "Facebook & Instagram isn't set up on this Nessie server yet.",
       "metaOpening": "Opening Facebook…",
       "metaFailed": "Facebook couldn't be reached. Try again in a moment.",
-      "mailbox": "Shared mailbox",
-      "mailboxDescription": "Email from a mailbox your team shares",
-      "mailboxUnavailable": "Connect a shared mailbox in Company connections first",
+      "mailbox": "Email",
+      "mailboxDescription": "Email sent to a mailbox your team shares.",
+      "mailboxUnavailable": "Connect a shared mailbox in Company connections first.",
       "mailboxLabel": "Mailbox",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Where do your customers write to you? Each channel brings its messages into the Inbox.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Messages to your WhatsApp Business number.",
+      "whatsappUnavailable": "Not available yet.",
+      "connect": "Connect",
+      "mailboxChoose": "Choose mailbox",
+      "mailboxConnect": "Company connections",
+      "sms": "SMS",
+      "smsDescription": "Texts to a mobile number your team sends from.",
+      "smsAction": "Phone numbers"
     },
     "channelState": {
       "connected": "Connected",
@@ -142,7 +152,12 @@
       "body": "Nessie stops receiving and sending messages for {{label}}. Conversations already in the Inbox stay.",
       "error": "The channel couldn't be disconnected. Try again."
     },
-    "emptyHelp": "A channel is an address customers write to. Add one and its messages arrive in the Clients Inbox."
+    "emptyHelp": "A channel is an address customers write to. Add one and its messages arrive in the Clients Inbox.",
+    "priorSenderStoppedHelp": "When your previous helpdesk or mail program stopped answering from this mailbox, so nobody gets two replies.",
+    "handoverReferenceHelp": "A note for the record: who agreed the switch, or a ticket number. At least 8 characters.",
+    "monitorHelp": "Nessie reads the shared mailbox with this person's access. Choose someone who stays on the team.",
+    "accessHelp": "Responders read and answer. Managers also change who has access and how the channel is set up.",
+    "choosePerson": "Choose a person"
   },
   "sync": {
     "action": "Sync",
@@ -553,7 +568,8 @@
         "body": "Contacts, businesses and where each one is in your pipeline, kept in Nessie or in your HubSpot."
       },
       "trial": "Try Clients free for a month",
-      "later": "Not now"
+      "back": "Go back",
+      "trialNote": "The first month is free. Nothing is charged until you choose a plan."
     },
     "guide": {
       "lead": "Three steps and Clients is working.",
