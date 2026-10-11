@@ -41,6 +41,9 @@ test('Ireland messages/services/lookup use only IE1 credentials; provisioning us
     }
     await smsProviderRequest(context, host, path)
   }
+  context.config.us1!.apiKeySid = context.config.apiKeySid
+  await assert.rejects(smsProviderRequest(context, 'pricing', '/v1/PhoneNumbers/Countries/GB'),
+    { code: 'REGIONAL_CREDENTIALS_REUSED' })
   delete context.config.us1
   await assert.rejects(smsProviderRequest(context, 'pricing', '/v1/PhoneNumbers/Countries/GB'),
     { code: 'US1_CONTROL_PLANE_UNCONFIGURED' })

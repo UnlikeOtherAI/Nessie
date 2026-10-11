@@ -60,7 +60,7 @@ test('region response loss before service creation leaves number inactive and al
   await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
     teamId: f.teams[0]!.id, name: 'SMS', description: '' })
   await f.prisma.smsNumber.update({ where: { id: f.number.id }, data: { serviceSid: null } })
-  Object.assign(f.deps.provider.config, { region: 'ie1', us1: { apiKeySid: 'SK' + 'b'.repeat(32),
+  Object.assign(f.deps.provider.config, { region: 'ie1', us1: { apiKeySid: 'SK' + 'c'.repeat(32),
     apiKeySecret: 'test-only-key', webhookAuthToken: 'test-only-token' } })
   let region = 'us1', regionWrites = 0, serviceCreates = 0
   f.deps.provider.fetchImpl = async (target, init) => {
