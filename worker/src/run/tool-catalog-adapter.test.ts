@@ -66,11 +66,13 @@ test('every builtin has one complete capability membership and guide', () => {
   }
 })
 
-test('common browser control and product extras fit in the model catalogue budget', () => {
+test('common browser control, account-connected Kelpie tools and product extras fit the catalogue budget', () => {
   const browser = BUILTIN_TOOL_DEFINITIONS.filter((item) => item.category === 'browser')
   const operations = builtinCatalogOperations(browser)
   const names = operations.map((item) => item.descriptor.toolName)
   assert.ok(names.includes('browser_control'))
+  const accountNames = names.filter((name) => name.startsWith('kelpie_'))
+  assert.deepEqual(accountNames.sort(), ['kelpie_browser', 'kelpie_browsers', 'kelpie_collect', 'kelpie_job'])
   for (const legacy of ['browser_act', 'browser_observe', 'browser_tabs']) assert.ok(!names.includes(legacy))
   const catalog = new ToolCatalog(operations)
   const loaded = catalog.execute({ action: 'load', operationIds: names })
@@ -81,10 +83,13 @@ test('common browser control and product extras fit in the model catalogue budge
     toolName: tool.id, description: tool.description, inputSchema: tool.parameters,
   }))
   const after = operations.map((item) => item.descriptor)
-  console.log('Browser control catalogue measurements:', JSON.stringify({
+  const account = after.filter((item) => item.toolName.startsWith('kelpie_'))
+  console.log('Combined browser and account-connected catalogue measurements:', JSON.stringify({
     compatibilityOperations: before.length, commonOperations: after.length,
+    accountOperations: account.length,
     compatibilityBytes: Buffer.byteLength(JSON.stringify(before)),
     commonBytes: Buffer.byteLength(JSON.stringify(after)),
+    accountDescriptorBytes: Buffer.byteLength(JSON.stringify(account)),
     loadedBytes: catalog.snapshot().schemaBytes, loadedEstimatedTokens: catalog.snapshot().schemaTokens,
   }))
 })

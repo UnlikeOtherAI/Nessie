@@ -1,6 +1,11 @@
 import { z } from 'zod'
+import { BrowserControlRequestSchema, type BrowserControlRequest } from '@unlikeotherai/kelpie-shared/browser-control'
 import { KelpieOperationInputSchema } from './kelpie-input.js'
 export { KelpieOperationInputSchema } from './kelpie-input.js'
+export const KelpieBrowserControlRequestSchema = z.custom<BrowserControlRequest>(
+  value => BrowserControlRequestSchema.safeParse(value).success,
+  'Invalid shared browser-control request.',
+).transform(value => BrowserControlRequestSchema.parse(value) as BrowserControlRequest)
 
 export const KELPIE_PROTOCOL = 1
 export const KELPIE_MAX_FRAME_BYTES = 1024 * 1024
@@ -12,9 +17,9 @@ export const KelpieOwnerSchema = z.object({
 }).strict()
 export type KelpieOwner = z.infer<typeof KelpieOwnerSchema>
 export const KelpieLifecycleSchema = z.enum(['ready', 'paused', 'signed_out'])
-export const KelpieCapabilitySchema = z.enum(['browser.control', 'page.extract'])
+export const KelpieCapabilitySchema = z.enum(['browser.control', 'browser.control.v1', 'page.extract'])
 export const KelpieOperationSchema = z.enum([
-  'tabs', 'open', 'navigate', 'snapshot', 'click', 'type', 'scroll', 'back', 'forward', 'reload', 'extract',
+  'control', 'tabs', 'open', 'navigate', 'snapshot', 'click', 'type', 'scroll', 'back', 'forward', 'reload', 'extract',
 ])
 export type KelpieOperation = z.infer<typeof KelpieOperationSchema>
 const JsonObjectSchema = z.record(z.unknown()).refine(value => {
@@ -26,7 +31,7 @@ export const KelpieHelloSchema = z.object({
   type: z.literal('hello'), protocol: z.literal(KELPIE_PROTOCOL), ticket: z.string().min(1).max(16_384),
   installationId: z.string().uuid(), label: z.string().trim().min(1).max(120),
   platform: z.enum(['macos', 'windows', 'linux', 'ios', 'android']),
-  capabilities: z.array(KelpieCapabilitySchema).max(2), lifecycle: KelpieLifecycleSchema, modelReady: z.boolean(),
+  capabilities: z.array(KelpieCapabilitySchema).max(3), lifecycle: KelpieLifecycleSchema, modelReady: z.boolean(),
   modelInstalled: z.boolean(), modelCapabilities: z.array(z.literal('text')).max(1), delegatedBrowsing: z.literal(false),
 }).strict()
 export type KelpieHello = z.infer<typeof KelpieHelloSchema>
@@ -49,16 +54,33 @@ export const KelpieCommandSchema = z.object({
   tabId: z.string().min(1).max(200).nullable(), tabVersion: z.string().min(1).max(200).nullable(),
   input: JsonObjectSchema,
 }).strict().superRefine((value, ctx) => {
-  if (!KelpieOperationInputSchema.safeParse({ operation: value.operation, input: value.input }).success) {
+  const isControl = value.operation === 'control'
+  const controlInput = isControl ? z.object({ request: KelpieBrowserControlRequestSchema }).strict().safeParse(value.input) : null
+  const legacyInput = !isControl
+    ? KelpieOperationInputSchema.safeParse({ operation: value.operation, input: value.input }) : null
+  if (!(isControl ? controlInput?.success : legacyInput?.success)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid arguments for this Kelpie operation.', path: ['input'] })
   }
-  if (value.operation !== 'tabs' && value.operation !== 'open' && (!value.tabId || !value.tabVersion)) {
+  const request = controlInput?.success ? controlInput.data.request : null
+  const unbound = isControl && request && ['capabilities', 'documentation', 'tabs.list', 'tabs.new'].includes(request.method)
+  if (isControl && request?.tabId && request.tabId !== value.tabId) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Request tab must match the pinned tab.', path: ['input', 'request', 'tabId'] })
+  }
+  if (isControl && unbound && (value.tabId !== null || value.tabVersion !== null)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'This browser request cannot bind an existing tab.' })
+  }
+  if (isControl && !unbound && (!value.tabId || !value.tabVersion || request?.tabId !== value.tabId)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A matching tab and document version are required.' })
+  }
+  if (!isControl && value.operation !== 'tabs' && value.operation !== 'open' && (!value.tabId || !value.tabVersion)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'A tab and its document version are required.' })
   }
-  if ((value.operation === 'tabs' || value.operation === 'open') && (value.tabId !== null || value.tabVersion !== null)) {
+  if (!isControl && (value.operation === 'tabs' || value.operation === 'open') && (value.tabId !== null || value.tabVersion !== null)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Listing or opening tabs cannot bind an existing tab.' })
   }
-})
+}).transform(value => value.operation === 'control'
+  ? { ...value, input: { request: KelpieBrowserControlRequestSchema.parse(value.input.request) } }
+  : value)
 export type KelpieCommand = z.infer<typeof KelpieCommandSchema>
 export const KelpieServerFrameSchema = z.union([
   z.object({ type: z.literal('welcome'), protocol: z.literal(1), deviceId: z.string().uuid(),

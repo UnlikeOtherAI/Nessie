@@ -16,7 +16,7 @@ import type { ToolImageSource } from './message-attachments.js'
 import { isToolImagesMessage, TOOL_IMAGES_INTRO } from './tool-images.js'
 
 /**
- * A screenshot through the loop: a tool result that names its image by
+ * A built-in browser screenshot through the loop: a tool result that names its image by
  * reference, the one images turn after the batch, the bytes read in only when
  * each provider input is built — and a crash checkpoint that carries the
  * reference and never the bytes, from which a resumed run reads the picture
@@ -24,7 +24,6 @@ import { isToolImagesMessage, TOOL_IMAGES_INTRO } from './tool-images.js'
  */
 
 const RUN_ID = '00000000-0000-4000-8000-0000000000a1'
-const COMMAND_ID = '00000000-0000-4000-8000-0000000000b1'
 const ATTACHMENT_ID = '0b7c6a8e-3f1d-4c2a-9e5b-7d8f9a0b1c01'
 // A distinctive run of bytes, so its base64 cannot turn up by chance.
 const SCREENSHOT = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(96, 0x5a)])
@@ -59,13 +58,12 @@ const files = (): { reads: string[]; source: ToolImageSource } => {
       } as unknown as FileService,
       organizationId: '00000000-0000-4000-8000-0000000000c1',
       prisma: {
-        attachment: {
-          findMany: async () => [{
-            executorCommandId: COMMAND_ID, filename: 'kelpie-screenshot-1.png', id: ATTACHMENT_ID,
+        attachment: { findMany: async () => [] },
+        executorCommand: { findMany: async () => [] },
+        $queryRaw: async () => [{
+            filename: 'browser-screenshot.png', id: ATTACHMENT_ID,
             kind: 'image', mime: 'image/png', sizeBytes: BigInt(SCREENSHOT.length), thumbnailKey: null,
           }],
-        },
-        executorCommand: { findMany: async () => [{ id: COMMAND_ID }] },
       } as unknown as PrismaClient,
       runId: RUN_ID,
     },

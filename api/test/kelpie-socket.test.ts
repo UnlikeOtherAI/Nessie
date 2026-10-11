@@ -6,11 +6,54 @@ import Fastify from 'fastify'
 import websocket from '@fastify/websocket'
 import { PrismaClient } from '@prisma/client'
 import { KELPIE_MAX_FRAME_BYTES, KelpieServerFrameSchema } from '@nessie/schemas'
-import { createKelpieJob } from '@nessie/runtime/kelpie'
+import { createKelpieJob, readKelpieJob } from '@nessie/runtime/kelpie'
 import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { attachKelpieSocket } from '../src/services/kelpie-socket.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('v1 native hello receives the canonical request and its durable terminal receipt is acknowledged',
+  { timeout: 15_000 }, async t => {
+    const app = Fastify()
+    const f = await kelpieFixture(t)
+    await app.register(websocket, { options: { maxPayload: KELPIE_MAX_FRAME_BYTES } })
+    app.get('/api/kelpie/connect', { websocket: true }, socket => attachKelpieSocket(socket, {
+      prisma: f.prisma, encryptionKeyRing: f.ring, onTerminal: async () => undefined,
+      authorizeDispatch: async () => true,
+      validateTicket: async () => ({ ...f.owner, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }),
+    }))
+    const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+    t.after(() => app.close())
+    const socket = new WebSocket(`${origin.replace('http:', 'ws:')}/api/kelpie/connect`)
+    t.after(() => socket.close())
+    await once(socket, 'open')
+    const nextFrame = async (): Promise<Record<string, unknown>> => {
+      const [raw] = await once(socket, 'message')
+      return JSON.parse(raw.toString()) as Record<string, unknown>
+    }
+    socket.send(JSON.stringify({ ...f.hello, capabilities: ['browser.control.v1', 'page.extract'] }))
+    const welcome = await nextFrame()
+    assert.equal(welcome.type, 'welcome')
+    const connection = { deviceId: String(welcome.deviceId), generation: String(welcome.generation) }
+    const input = { ...f.input, deviceId: connection.deviceId, operation: 'control' as const,
+      tabId: null, tabVersion: null, input: { request: { version: 1, method: 'tabs.list' } } }
+    const job = await createKelpieJob(f.prisma, f.ring, input)
+    const command = await nextFrame()
+    assert.equal(command.operation, 'control')
+    assert.deepEqual(command.input, { request: { version: 1, method: 'tabs.list', params: {} } })
+    assert.equal(command.tabId, null)
+    const attemptId = String(command.attemptId)
+    socket.send(JSON.stringify({ type: 'event', generation: connection.generation, jobId: job.id,
+      attemptId, seq: 2, state: 'completed', output: {
+        response: { version: 1, ok: true, value: { tabs: [{ id: 'tab-1' }] } },
+        tabs: [{ tabId: 'tab-1', tabVersion: 'doc-1' }],
+      } }))
+    const ack = await nextFrame()
+    assert.equal(ack.type, 'ack')
+    assert.equal(ack.jobId, job.id)
+    assert.equal(ack.seq, 2)
+    const stored = await readKelpieJob(f.prisma, f.ring, { owner: f.owner, teamId: f.team.id, jobId: job.id })
+    assert.deepEqual(stored.output?.tabs, [{ tabId: 'tab-1', tabVersion: 'doc-1' }])
+  })
 dbTest('ticket revocation during dispatch authorization prevents the next native command', { timeout: 15_000 }, async t => {
   const app = Fastify()
   t.after(() => app.close())

@@ -27,11 +27,20 @@ const idOf = (n: number): string => `0b7c6a8e-3f1d-4c2a-9e5b-7d8f9a0b1c${String(
 const ref = (n: number): ToolImageRef => ({ attachmentId: idOf(n), byteLength: 13_715, mimeType: 'image/png' })
 const bytesOf = (n: number): Buffer => Buffer.from([0x89, 0x50, 0x4e, 0x47, n])
 
-type StoredImage = { command?: string; mime?: string; sizeBytes?: bigint; thumbnailKey?: string | null }
+type StoredImage = {
+  command?: string
+  kelpie?: boolean
+  kelpieRun?: string
+  toolImage?: boolean
+  toolImageRun?: string
+  mime?: string
+  sizeBytes?: bigint
+  thumbnailKey?: string | null
+}
 
 /**
  * A run's attachments as the loader sees them: FileService for bytes, Prisma
- * for which of them belong to this run's own executor commands.
+ * for which of them belong to this run's own executor commands or scoped tool-image links.
  */
 const world = (stored: Record<number, StoredImage>) => {
   const reads: Array<{ id: string; source: 'original' | 'thumbnail' }> = []
@@ -72,6 +81,20 @@ const world = (stored: Record<number, StoredImage>) => {
           ? where.id.in.filter((id) => id === OUR_COMMAND).map((id) => ({ id }))
           : [],
     },
+    $queryRaw: async () => Object.entries(stored).flatMap(([rawN, image]) => {
+      const n = Number(rawN)
+      const linkedRun = image.toolImageRun ?? image.kelpieRun ?? RUN_ID
+      return (image.toolImage || image.kelpie) && linkedRun === RUN_ID
+        ? [{
+            filename: `kelpie-screenshot-${n}.png`,
+            id: idOf(n),
+            kind: 'image',
+            mime: image.mime ?? 'image/png',
+            sizeBytes: image.sizeBytes ?? 13_715n,
+            thumbnailKey: image.thumbnailKey === undefined ? 'key.thumb.webp' : image.thumbnailKey,
+          }]
+        : []
+    }),
   }
   const source: ToolImageSource = {
     files: { openStream: open('original'), openThumbnailStream: open('thumbnail') } as unknown as FileService,
@@ -107,6 +130,20 @@ test('a vision model sees a tool turn’s pictures, read from FileService, and n
   assert.equal((transcript[1] as { images?: unknown }).images, undefined, 'the transcript itself is untouched')
   // Local inference's provenance check accepts the rendered turn.
   assert.equal(finalizeProvenancedProviderInput(rendered).kind, 'ready')
+})
+
+test('an account browser screenshot is resolved through its same-run tool image link', async () => {
+  const { reads, source } = world({ 1: { kelpie: true } })
+  const rendered = await renderPromptImages([toolTurn(1)], source, { supportsVision: true })
+  assert.deepEqual(imagesOf(rendered[0]), [{ dataBase64: bytesOf(1).toString('base64'), mime: 'image/png' }])
+  assert.deepEqual(reads, [{ id: idOf(1), source: 'original' }])
+})
+
+test('an account browser screenshot linked to another run is not read', async () => {
+  const { reads, source } = world({ 1: { kelpie: true, kelpieRun: '00000000-0000-4000-8000-0000000000ff' } })
+  const rendered = await renderPromptImages([toolTurn(1)], source, { supportsVision: true })
+  assert.deepEqual(imagesOf(rendered[0]), [])
+  assert.deepEqual(reads, [])
 })
 
 test('an original over 4 MiB, like any other image, is shown through its stored preview', async () => {

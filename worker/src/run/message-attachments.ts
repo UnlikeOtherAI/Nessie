@@ -1,5 +1,5 @@
 import { collectStream, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 
 import {
   deriveProviderInputComponent,
@@ -213,7 +213,7 @@ export type ToolImageSource = {
   files: FileService
   organizationId: string
   prisma: PrismaClient
-  /** Only an image one of this run's own executor commands returned is read. */
+  /** Only an image one of this run's own executor commands or tool calls is read. */
   runId: string
 }
 
@@ -225,7 +225,8 @@ export type ToolImageSource = {
 export type ToolImageCache = Map<string, ProviderImage>
 
 // The attachments behind these references, where each one is an image of one
-// of this run's own executor commands. Anything else is not read.
+// of this run's own executor commands or account-connected browser tool calls.
+// Anything else is not read.
 const loadToolImageAttachments = async (
   source: ToolImageSource,
   attachmentIds: string[],
@@ -254,6 +255,21 @@ const loadToolImageAttachments = async (
     for (const { executorCommandId, ...attachment } of rows) {
       if (executorCommandId && ours.has(executorCommandId)) byId.set(attachment.id, attachment)
     }
+
+    // Built-in browser screenshots use an explicit run/tool-call link because
+    // they have no executor command. Check the same exact run and organization
+    // boundary before asking FileService for bytes.
+    const linkedRows = await source.prisma.$queryRaw<Array<MessageAttachment>>(Prisma.sql`
+      SELECT a.id, a.filename, a.kind, a.mime, a.size_bytes AS "sizeBytes",
+             a.thumbnail_key AS "thumbnailKey"
+      FROM tool_image_attachments i
+      JOIN attachments a ON a.id = i.attachment_id
+      WHERE a.id IN (${Prisma.join(attachmentIds.map((id) => Prisma.sql`${id}::uuid`))})
+        AND a.organization_id = ${source.organizationId}::uuid
+        AND i.organization_id = ${source.organizationId}::uuid
+        AND i.run_id = ${source.runId}::uuid
+    `)
+    for (const attachment of linkedRows) byId.set(attachment.id, attachment)
   } catch {
     // A failed lookup costs this call its pictures, and each line says so.
   }

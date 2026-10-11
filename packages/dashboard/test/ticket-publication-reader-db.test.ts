@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
-import { canReadRunExecutorImages } from '../src/index.js'
+import { canAccessAttachment, canReadRunExecutorImages, isRelinkableAttachment } from '../src/index.js'
 import { seedTicketPublication } from '../../team-admin/test/ticket-publication-db-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -34,4 +34,34 @@ dbTest('executor image staging uses a fresh exact reader proof without inventing
   })
   assert.equal(revoked.status, 'denied')
   assert.equal(await canReadRunExecutorImages(s.prisma, { ...reader, liveEntitlements: { kind: 'denied' } }), false)
+})
+
+dbTest('account browser images inherit the exact run disclosure boundary and cannot be re-linked', async t => {
+  const s = await seedTicketPublication()
+  t.after(s.cleanup)
+  await s.prisma.runBasisScope.create({ data: { organizationId: s.org.id, runId: s.run.id,
+    scopeType: 'agent', scopeId: s.agent.id } })
+  const decision = await resolveLiveEntitlementDecision(s.prisma, {
+    organizationId: s.org.id, userId: s.user.id, allowStoredIdentity: true,
+  })
+  assert.equal(decision.status, 'allowed')
+  if (decision.status !== 'allowed') throw new Error('Fixture owner is unavailable')
+  const attachment = await s.prisma.attachment.create({ data: {
+    organizationId: s.org.id, uploaderId: s.user.id, kind: 'image', mime: 'image/png',
+    filename: 'browser-screenshot.png', sizeBytes: 3n, storageKey: `tool-image-test/${randomUUID()}`,
+  } })
+  await s.prisma.toolImageAttachment.create({ data: {
+    attachmentId: attachment.id, organizationId: s.org.id, runId: s.run.id, toolCallId: 'screenshot-call',
+  } })
+  const reader = { organizationId: s.org.id, teamId: s.team.id, userId: s.user.id,
+    uoaIdentity: undefined, liveEntitlements: decision.entitlements }
+  assert.equal(await canAccessAttachment(s.prisma, attachment, reader), true)
+  assert.equal(await canAccessAttachment(s.prisma, attachment, { ...reader, teamId: randomUUID() }), false)
+  assert.equal(await canAccessAttachment(s.prisma, attachment, { ...reader, userId: randomUUID() }), false)
+  assert.equal(await isRelinkableAttachment(s.prisma, attachment), false)
+  await s.prisma.toolImageAttachment.update({ where: { attachmentId: attachment.id }, data: { runId: null } })
+  assert.equal(await canAccessAttachment(s.prisma, attachment, reader), false,
+    'a retained attachment whose run was deleted is inaccessible even to its uploader')
+  assert.equal(await isRelinkableAttachment(s.prisma, attachment), false,
+    'deleting the run never turns its screenshot into a publishable upload')
 })
