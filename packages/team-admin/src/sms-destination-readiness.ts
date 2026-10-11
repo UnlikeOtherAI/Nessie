@@ -1,19 +1,8 @@
-import { z } from 'zod'
 import type { PrismaClient } from '@prisma/client'
 import type { SmsDomainDeps } from './sms-domain.js'
-import { SmsCountryCode, smsSid, type SmsProviderContext } from './sms-provider-request.js'
+import { type SmsProviderContext } from './sms-provider-request.js'
+import { SmsOperatorEvidence } from './sms-operator-evidence.js'
 import { smsReadServiceMembership } from './sms-provider-messaging.js'
-
-const Evidence = z.object({
-  version: z.literal(1), accountSid: smsSid('AC'), region: z.enum(['us1', 'ie1']),
-  source: z.literal('twilio-console-and-country-guidelines'),
-  observedAt: z.string().datetime(), expiresAt: z.string().datetime(),
-  routes: z.array(z.object({ senderCountry: SmsCountryCode,
-    destinationCountries: z.array(SmsCountryCode).min(1).max(250).refine((values) =>
-      new Set(values).size === values.length),
-  }).strict()).min(1).max(250).refine((routes) => new Set(routes.map((route) =>
-    route.senderCountry)).size === routes.length),
-}).strict()
 
 /** Operator-observed provider entitlement, separate from the team's narrower destination choices.
  * Twilio geo permissions have no supported write/read API in this integration. Each call rechecks
@@ -26,7 +15,7 @@ export const configuredSmsDestinationReadiness = (input: {
 }): NonNullable<SmsDomainDeps['verifyDestinationReadiness']> => {
   let json: unknown
   try { json = input.evidence ? JSON.parse(input.evidence) : null } catch { json = null }
-  const parsed = Evidence.safeParse(json)
+  const parsed = SmsOperatorEvidence.safeParse(json)
   if (!parsed.success) {
     if (input.evidence) input.warn('SMS destination evidence is invalid; outbound destinations remain unavailable')
     return async () => false
