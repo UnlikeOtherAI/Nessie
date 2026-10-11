@@ -10,6 +10,13 @@ export const kelpieFixture = async (t: TestContext) => {
   const user = await prisma.user.create({ data: { uoaSub: owner.subject,
     displayName: 'Kelpie fixture', email: `${randomUUID()}@example.test` } })
   const org = await prisma.organization.create({ data: { name: 'Kelpie fixture' } })
+  t.after(async () => {
+    await prisma.kelpieDevice.deleteMany({ where: { ownerIssuer: owner.issuer, ownerSubject: owner.subject } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.user.delete({ where: { id: user.id } })
+    await prisma.$disconnect()
+  })
+  await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
@@ -25,12 +32,6 @@ export const kelpieFixture = async (t: TestContext) => {
     label: 'Personal browser', platform: 'windows', capabilities: ['browser.control', 'page.extract'],
     lifecycle: 'ready', modelReady: true, modelInstalled: true, modelCapabilities: ['text'], delegatedBrowsing: false }
   const connection = await claimKelpieConnection(prisma, owner, hello)
-  t.after(async () => {
-    await prisma.kelpieDevice.deleteMany({ where: { ownerIssuer: owner.issuer, ownerSubject: owner.subject } })
-    await prisma.organization.delete({ where: { id: org.id } })
-    await prisma.user.delete({ where: { id: user.id } })
-    await prisma.$disconnect()
-  })
   const actorContext = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: user.id },
     tenant: { organizationId: org.id, teamId: team.id, channelId: channel.id },
     actionContext: { requestId: randomUUID(), agentId: agent.id, threadId: thread.id,
