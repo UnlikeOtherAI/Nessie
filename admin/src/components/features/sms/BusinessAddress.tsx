@@ -19,6 +19,8 @@ const AddressFields = z.object({ customerName: z.string(), street: z.string(), c
 const AddressDraft = z.object({ fields: AddressFields,
   submittedFields: AddressFields.nullable().default(null),
   idempotencyKey: z.string().uuid(), held: z.boolean() })
+/** Refusals that settle the attempt, so the next save is a new request rather than a replay. */
+const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUSED', 'VALIDATION_ERROR'])
 
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
@@ -93,7 +95,7 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
               }
             }
           }, onError: (error) => {
-            if (error instanceof ApiClientError && ['ADDRESS_REFUSED', 'VALIDATION_ERROR'].includes(error.code)) {
+            if (error instanceof ApiClientError && settledRefusals.has(error.code)) {
               recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
                 held: false, submittedFields: null }); void recovery.flush()
             }
