@@ -993,8 +993,6 @@
     "noTeamsYet": "Nessun team",
     "createTeamFirst": "Crea un team prima di configurare l’accesso automatico.",
     "teamsToAddPeople": "Team a cui aggiungere persone",
-    "saveTeams": "Salva team",
-    "discard": "Scarta",
     "runStatuses": {
       "cancelled": "Interrotto",
       "completed": "Completato",

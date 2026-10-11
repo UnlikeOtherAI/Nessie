@@ -993,8 +993,6 @@
     "noTeamsYet": "Zatím žádné týmy",
     "createTeamFirst": "Než nastavíte automatický přístup, vytvořte tým.",
     "teamsToAddPeople": "Týmy, do kterých přidávat lidi",
-    "saveTeams": "Uložit týmy",
-    "discard": "Zahodit změny",
     "runStatuses": {
       "cancelled": "Zastaveno",
       "completed": "Dokončeno",
