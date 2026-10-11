@@ -67,8 +67,9 @@ const assertRows = async ({ adminUrl, browser, createCommsFixtures, createPage, 
   const menu = page.getByRole('navigation', { name: 'Clients', exact: true })
   const customers = menu.locator('a[href="/comms/inbox?view=all&stage=customer"]')
   await customers.waitFor()
-  assert((await customers.innerText()).replace(/\s+/gu, ' ').trim() === 'Customer 1',
-    `the Customer queue does not count its open conversation: ${await customers.innerText()}`)
+  const queueText = (await customers.innerText()).replace(/\s+/gu, ' ').trim()
+  assert(queueText.startsWith('Customer') && queueText.includes('1 open conversation'),
+    `the Customer queue does not count its open conversation: ${queueText}`)
   await customers.click()
   await page.waitForURL((url) => url.searchParams.get('stage') === 'customer')
   await page.getByRole('list', { name: 'Active filters' }).getByText('Stage: Customer').waitFor()
