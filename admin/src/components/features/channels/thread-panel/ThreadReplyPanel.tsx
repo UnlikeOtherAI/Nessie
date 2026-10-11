@@ -137,7 +137,6 @@ export const ThreadReplyPanel = ({
     // resolves it from the route, so a reply inside a conversation posts into
     // that conversation rather than into the room's General thread.
     activeThreadId,
-    threadMessages: replies,
     currentUserId: meUserId,
     // A reply thread is its own conversation, so its draft is keyed by the root
     // message — closing the panel keeps the half-written reply.

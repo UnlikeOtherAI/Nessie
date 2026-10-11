@@ -92,7 +92,7 @@ export const flattenThreadMessagePages = (
   })
 }
 
-/** Put a just-finished streamed message in the newest page until REST settles. */
+/** Put an accepted send or finished stream in the newest page until REST settles. */
 export const upsertNewestThreadMessage = (
   pages: ThreadMessagePages | undefined,
   message: ThreadMessageRecord,
