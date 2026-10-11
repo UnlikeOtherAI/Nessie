@@ -43,7 +43,6 @@
   },
   "notifications": {
     "title": "Notifications",
-    "savePreferences": "Enregistrer les préférences",
     "focusMode": "Mode concentration",
     "pauseDistractions": "Mettre les distractions en pause",
     "focusEnabledDescription": "Les notifications push, badges et mises en évidence des éléments non lus sont suspendus sur tous les appareils Nessie.",
@@ -58,7 +57,6 @@
     "savingChannel": "Enregistrement du paramètre de notification du canal",
     "channelSaved": "Paramètre de notification du canal enregistré.",
     "channelSaveFailed": "Impossible d’enregistrer le paramètre du canal.",
-    "preferencesSaved": "Préférences de notification enregistrées.",
     "preferencesSaveFailed": "Impossible d’enregistrer les préférences de notification.",
     "quietHours": "Heures de silence",
     "toggleQuietHours": "Activer ou désactiver les heures de silence",

@@ -5,7 +5,6 @@ import { useChannels, useSetChannelMute } from '../../facades/channels/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
-import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import {
   conversationName,
   MutedConversationsList,
@@ -63,7 +62,6 @@ const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
     }
   }
 
-  const saveLabel = updatePreferences.isPending ? t('common.saving') : t('notifications.savePreferences')
   const content = (
     <div className="settings-content-stack">
       {/* Focus Mode reads its own provider (not `me.user.preferences`) and
@@ -115,39 +113,17 @@ const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
     </div>
   )
 
-  // Inside Profile there is no header of its own to hold Save, so the form's
-  // button sits under the groups it saves.
+  // Every preference saves as it is changed, so neither frame has a Save.
   if (frame === 'section') {
     return (
       <div className="settings-content-stack" data-testid="profile-notifications">
         {content}
-        <div className="flex justify-end">
-          <button className="admin-button admin-button-primary" disabled={updatePreferences.isPending}
-            form="notification-preferences-form" type="submit">
-            {saveLabel}
-          </button>
-        </div>
       </div>
     )
   }
 
   return (
-    <SettingsPanel
-      eyebrow={t('security.yourSettings')}
-      title={t('notifications.title')}
-      actions={[
-        {
-          disabled: updatePreferences.isPending,
-          form: 'notification-preferences-form',
-          id: 'save-preferences',
-          label: saveLabel,
-          onSelect: () => undefined,
-          primary: true,
-          priority: 100,
-          submit: true,
-        } satisfies PageHeaderAction,
-      ]}
-    >
+    <SettingsPanel eyebrow={t('security.yourSettings')} title={t('notifications.title')}>
       {content}
     </SettingsPanel>
   )

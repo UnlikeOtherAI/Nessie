@@ -165,7 +165,7 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
       ) : null}
       {access.error ? <p className="text-sm text-[color:var(--danger)]" role="alert">{access.error}</p> : null}
       {/* Always present, one line tall: a press never pushes the list down. */}
-      <p className="-my-2 h-4 text-xs text-[color:var(--tx3)]" role="status">
+      <p className="-my-2 h-4 text-xs text-[color:var(--tx3)]" data-testid="agent-tools-save-status" role="status">
         {access.saving ? t('tools.saving') : access.notice ?? ''}
       </p>
       <ToolPicker

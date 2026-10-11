@@ -34,7 +34,8 @@ type AgentConfigFormInput = {
 
 // The fields an edit saves. Tools are not among them: an existing agent's
 // tools have their own writer on the Access tab (it alone may reach the
-// protected grants), so the form never sends a policy it did not change.
+// protected grants), so the form never sends a policy it did not change. Nor
+// are to-dos: their switch saves as it is pressed.
 const SAVED_FIELDS = [
   'effort',
   'contextStrategy',
@@ -47,7 +48,6 @@ const SAVED_FIELDS = [
   'role',
   'speakingStyle',
   'systemPrompt',
-  'todosEnabled',
   'voiceName',
 ] as const satisfies ReadonlyArray<keyof AgentFormState>
 
@@ -235,7 +235,8 @@ export const useAgentConfigForm = ({
           speakingStyle: state.speakingStyle.trim() || null,
           voiceName: state.voiceName || null,
           systemPrompt: state.systemPrompt,
-          todosEnabled: state.todosEnabled,
+          // To-dos are not in this body: an existing agent's switch saves on
+          // its own as it is pressed (`AgentTodosSetting`).
           ...modelSelectionUpdate(selectedModel, localBindingId, agent.localInferenceBindingId),
         })
         // The values just sent are the stored agent now.

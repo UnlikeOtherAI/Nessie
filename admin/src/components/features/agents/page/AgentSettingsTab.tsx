@@ -99,7 +99,8 @@ const DeleteAgent = ({ agent }: { agent: AgentRecord }) => {
 /**
  * Settings: how the agent is set up, in the groups New agent's Advanced uses —
  * who it is, what runs it, who may use it — then who owns it and deleting it.
- * The form fields save with Instructions through the page's one Save.
+ * The form fields save with Instructions through the page's one Save; a switch
+ * saves as it is pressed.
  *
  * Whoever may change the agent chooses a level, with the exact model, effort
  * folded under More options; a built-in agent, or one a person may
@@ -161,7 +162,7 @@ export const AgentSettingsTab = ({ agent, builtIn, canEdit, form }: AgentSetting
             />
           </SettingsRow>
           {builtIn ? null : (
-            <AgentTodosSetting canManageTodos={isOrganizationAdmin} form={form} readOnly={readOnly} />
+            <AgentTodosSetting agent={agent} canManageTodos={isOrganizationAdmin} readOnly={readOnly} />
           )}
         </SettingsGroup>
 
