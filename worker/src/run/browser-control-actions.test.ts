@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { observeBrowser } from '@nessie/browser-cloud'
 
 import { BrowserControlError, BrowserControlRequestSchema } from '@unlikeotherai/kelpie-shared/browser-control'
 
@@ -47,4 +49,24 @@ test('projection filters before refs and bounds and never exposes private metada
   assert.throws(() => refs.snapshot('own', { url: '', title: '', nodes: [] }, {}),
     (error: unknown) => error instanceof BrowserControlError && error.code === 'GUEST_UPGRADE_REQUIRED')
   assert.throws(() => refs.nodeId('own', snapshot.elements![0]!.ref), BrowserControlError)
+})
+
+
+test('real AX fixture travels through cloud observation and common refs without editable values', async () => {
+  const tree = JSON.parse(readFileSync(new URL('../../../packages/browser-cloud/test/fixtures/editable-ax.json', import.meta.url), 'utf8')) as {
+    nodes: Array<{ backendDOMNodeId?: number; name?: { value?: string } }>
+  }
+  const observation = await observeBrowser({
+    call: async (method) => method === 'Accessibility.getFullAXTree' ? tree : {},
+    isPasswordField: async () => false,
+  }, { scrub: (text) => text })
+  assert.ok(observation.nodes.some((node) => node.name.includes('textarea-secret-marker')), 'rich legacy output remains intact')
+  const refs = new ObservedBrowserReferences()
+  const snapshot = refs.snapshot('own', observation, {})
+  for (const secret of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker']) {
+    assert.ok(!JSON.stringify(snapshot).includes(secret), secret)
+  }
+  const field = snapshot.elements?.find((node) => node.role === 'textbox' && node.name === 'Textarea label')
+  assert.ok(field)
+  assert.equal(refs.nodeId('own', field.ref), tree.nodes.find((node) => node.name?.value === 'Textarea label')?.backendDOMNodeId)
 })
