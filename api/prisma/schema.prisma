@@ -12929,6 +12929,8 @@ model KelpieDevice {
   capabilities String[]
   lifecycle String @default("ready")
   modelReady Boolean @default(false) @map("model_ready")
+  modelInstalled Boolean @default(false) @map("model_installed")
+  modelCapabilities String[] @map("model_capabilities")
   generation String @db.Uuid
   lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
@@ -12966,6 +12968,7 @@ model KelpieJob {
   resumedRunId String? @map("resumed_run_id") @db.Uuid
   waiterRegisteredAt DateTime? @map("waiter_registered_at") @db.Timestamptz(6)
   cancelRequestedAt DateTime? @map("cancel_requested_at") @db.Timestamptz(6)
+  cancelAcknowledgedAt DateTime? @map("cancel_acknowledged_at") @db.Timestamptz(6)
   deadline DateTime @db.Timestamptz(6)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   finishedAt DateTime? @map("finished_at") @db.Timestamptz(6)

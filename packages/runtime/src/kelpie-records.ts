@@ -15,6 +15,7 @@ export type KelpieJobRecord = {
   input_ciphertext: string; result_ciphertext: string | null; deadline: Date;
   cancel_requested_at: Date | null; waiter_registered_at: Date | null; created_at: Date; finished_at: Date | null;
   requester_user_id: string; resume_state: unknown; wait_run_id: string | null; resumed_run_id: string | null;
+  cancel_acknowledged_at: Date | null;
 }
 export type KelpieTerminalHook = (tx: Prisma.TransactionClient, job: KelpieJobRecord) => Promise<void>
 export class KelpieError extends Error {
