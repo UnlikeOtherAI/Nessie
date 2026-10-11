@@ -9,6 +9,32 @@ import { kelpieFixture } from './kelpie-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
+dbTest('cancellation wins over late success and settles offline after explicit reconnect permission', async t => {
+  const f = await kelpieFixture(t)
+  const beforeSweep = await createKelpieJob(f.prisma, f.ring, f.input)
+  await revokeKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
+  await allowKelpieDevice(f.prisma, f.owner, f.connection.deviceId)
+  const connection = await claimKelpieConnection(f.prisma, f.owner, f.hello)
+  const row = await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: beforeSweep.id } })
+  const outcomes: string[] = []
+  const wake: KelpieTerminalHook = async (_tx, terminal) => { outcomes.push(terminal.state) }
+  await recordKelpieEvent(f.prisma, f.ring, connection, { type: 'event', generation: connection.generation,
+    jobId: beforeSweep.id, attemptId: row.attemptId, seq: 2, state: 'completed', output: { private: 'Never successful' } }, wake)
+  const view = await readKelpieJob(f.prisma, f.ring, { owner: f.owner, teamId: f.team.id, jobId: beforeSweep.id })
+  assert.equal(view.state, 'cancelled')
+  assert.equal(view.output, null)
+  assert.match(view.error!, /external effect/)
+  assert.deepEqual(outcomes, ['cancelled'])
+  assert.deepEqual(await pollKelpieCommands(f.prisma, f.ring, connection), [])
+  const offline = await createKelpieJob(f.prisma, f.ring, { ...f.input, toolCallId: randomUUID() })
+  await revokeKelpieDevice(f.prisma, f.owner, connection.deviceId)
+  await allowKelpieDevice(f.prisma, f.owner, connection.deviceId)
+  await settleKelpieJobs(f.prisma, f.ring, connection.deviceId, wake)
+  await settleKelpieJobs(f.prisma, f.ring, connection.deviceId, wake)
+  assert.equal((await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: offline.id } })).status, 'cancelled')
+  assert.deepEqual(outcomes, ['cancelled', 'cancelled'])
+  assert.equal((await listKelpieDevices(f.prisma, f.owner))[0]!.status, 'offline')
+})
 dbTest('terminal receipt racing revocation uses one lock order and never reactivates the installation', async t => {
   const f = await kelpieFixture(t)
   const job = await createKelpieJob(f.prisma, f.ring, f.input)
