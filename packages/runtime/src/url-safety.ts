@@ -244,10 +244,10 @@ const compatibleMultipartBody = (body: RequestInit['body']): UndiciRequestInit['
   // Node's bundled FormData is not recognised by the separately installed
   // Undici transport and would otherwise be sent as "[object FormData]".
   const multipart = new undici.FormData()
-  for (const [name, value] of body) {
+  body.forEach((value, name) => {
     if (typeof value === 'string') multipart.append(name, value)
     else multipart.append(name, value, value.name)
-  }
+  })
   return multipart
 }
 
