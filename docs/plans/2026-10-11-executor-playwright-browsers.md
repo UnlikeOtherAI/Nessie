@@ -63,7 +63,11 @@ Remaining work, in delivery order:
 5. Finish API send/retry and authorization regression coverage, combined
    worker verification, and review the full brief before opening the one final
    replacement PR. Do not retire the production executor route on the strength
-   of this checkpoint.
+   of this checkpoint. The new inventory/message-retry routes still need API
+   integration coverage. Draft revival currently discards a malformed
+   `browserTarget`; it must fail closed rather than restore automatic selection
+   before the new picker is enabled. The composer currently has typed/revived
+   reference support, but no unified picker-to-send hookup.
 6. Investigate the isolated Linux shutdown SIGSEGV if reproduced. Five debugger
    journeys passed afterward, but the cause is unresolved; this is not a proven
    CEF limitation or a fixed defect. Connection failure diagnostics and actual
