@@ -118,9 +118,6 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
 
 ## Ports
 
-Account-connected Kelpie browsers, their personal UOA directory and asynchronous
-agent tools follow [Kelpie connection](docs/plans/2026-10-11-kelpie-account-connect.md).
-
 - **Defaults: API `5454`, admin `5455`.** A checkout that sets nothing binds
   these, and UI verification is then `http://localhost:5455`.
 - **A worktree may take its own pair, and should whenever the defaults are
