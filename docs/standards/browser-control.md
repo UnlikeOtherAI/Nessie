@@ -19,7 +19,8 @@ snapshots and viewport PNG screenshots, observed-element clicks and appended typ
 closed key list and vertical scrolling. Select the requested tab before its
 page operations: an action never silently selects a different tab from the one
 the approval hook judged. Handles always come from Nessie's ownership record,
-never from raw CDP target ids. Snapshots omit input values and issue new
+never from raw CDP target ids. Snapshots omit input, textarea and contenteditable values (including Chromium AX
+text descendants and names derived from editable contents) and issue new
 tab-scoped refs; another snapshot or mutation invalidates the old refs. Refs expire after five minutes. Restarting
 the worker requires a new snapshot before an element action.
 
@@ -27,7 +28,25 @@ The isolated executor advertises only operations whose original signed binding
 and tool grant are available. Its tab id names the admitted session's implicit
 page. It does not expose multi-tab selection. `tabs.new` requires the approved
 HTTPS URL and opens the session once per run; `tabs.list` and `tab.snapshot`
-each perform one native observation. `tab.screenshot` performs one signed
+each perform one native observation. Common snapshots require the private
+`snapshotVersion:1` observation guarantee. Cloud and guest producers compute
+editable ancestry and AX name-source exclusions against the full tree before
+node/text bounds. Derived labels referencing wrappers with editable descendants
+retain only public StaticText; the cloud scrubs these projected labels before
+byte bounds too, while preserving raw names/values for rich legacy observations.
+Projection metadata is validated across the guest transport and never appears in
+the common response. Older guest bundles remain usable for legacy operations and
+tab metadata, but common snapshots return `GUEST_UPGRADE_REQUIRED` rather than
+exposing unclassified values. Rebuild the guest init from current source (`GOOS=linux GOARCH=arm64
+CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o init .` in `executor/guest`,
+or the architecture selected by the existing packaged build). Update the
+configured guest bundle through the existing executor browser-sandbox configuration
+(`executor/vm/scripts/build-guest-initrd.sh` documents the Mac initrd path), and
+reconnect/review the executor capability through Computers. This does not expand
+its existing browser grant. Ship the updated executor decoder and
+rebuilt guest init together: older strict decoders reject the new projection
+fields. Updating only the worker cannot add this producer guarantee. The existing
+signed observation operation and request version remain unchanged. `tab.screenshot` performs one signed
 observation with a viewport WebP screenshot; options requesting a different
 format or full page are refused before dispatch. Every action maps to one existing signed
 `browser.act` command, with the provider call id, durable ToolCall row, expiry
@@ -57,7 +76,8 @@ and uses the compact catalogue projection, so unsupported Playwright locator gra
 does not enter Nessie's model schema.
 
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
---filter=@nessie/worker --filter=@nessie/runtime --concurrency=1`. It builds the dependency closure and
+--filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
+--filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
 tests grammar/output conformance, private-source writes, revoked access, owned
 tabs, origin approval, fatal unknown outcomes and catalogue loading. These
 checks prove the translation and Nessie fences; they do not establish a live
@@ -76,3 +96,13 @@ not live-provider token or cost measurements. The focused test asserts budget
 admission and the runtime test verifies the provider mapping preserves the
 compact schema. Measurements were taken on Maxis with shared 0.1.7’s temporary
 package; registry lock resolution is part of the integration release.
+
+## Editable-value regression
+
+`node scripts/browser-control-ax-fixture.mjs` uses a disposable headless Chromium
+page after building `@nessie/browser-cloud`. It reproduces raw AX text leakage
+from input/textarea/contenteditable descendants, then proves the common privacy
+projection retains public labels and omits those values. The captured Chromium
+fixture is shared by TypeScript and guest Go regression tests; the worker verifies
+filtered reference-to-node mapping, private metadata omission, and older-guest
+refusal. This fixture uses no Browserbase session or user browser profile.

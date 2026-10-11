@@ -31,9 +31,10 @@ const fakeCdp = (
 }
 
 const axNode = (id: number, role: string, name: string, value?: string) => ({
+  nodeId: String(id),
   backendDOMNodeId: id,
   role: { value: role },
-  name: { value: name },
+  name: { value: name, sources: [{ type: 'attribute', value: { value: name } }] },
   ...(value === undefined ? {} : { value: { value } }),
 })
 
@@ -340,4 +341,20 @@ test('no project id means no projectId field on the wire — never a null one', 
   bodies.length = 0
   await pinned.endSession('sess-1')
   assert.deepEqual(bodies, [{ status: 'REQUEST_RELEASE' }])
+})
+
+test('safe derived snapshot labels pass secure-entry scrubbing before their byte bound', async () => {
+  const canary = 'registered-secret'.repeat(30)
+  const publicText = `Prefix ${canary} Tail`
+  const { cdp } = fakeCdp({ 'Accessibility.getFullAXTree': { nodes: [
+    { nodeId: 'wrapper', backendDOMNodeId: 40, role: { value: 'generic' } },
+    { nodeId: 'label', parentId: 'wrapper', backendDOMNodeId: 42, role: { value: 'StaticText' }, name: { value: publicText } },
+    { nodeId: 'editor', parentId: 'wrapper', backendDOMNodeId: 41, role: { value: 'textbox' } },
+    { nodeId: 'button', backendDOMNodeId: 43, role: { value: 'button' }, name: { value: publicText, sources: [
+      { type: 'relatedElement', value: { value: publicText }, attributeValue: { relatedNodes: [{ backendDOMNodeId: 40 }] } },
+    ] } },
+  ] } })
+  const observation = await observeBrowser(cdp, { scrub: (text) => text.split(canary).join('[secure entry]') })
+  assert.equal(observation.nodes.find((node) => node.nodeId === 43)?.snapshotName, 'Prefix [secure entry] Tail')
+  assert.ok(!JSON.stringify(observation).includes('registered-secret'))
 })
