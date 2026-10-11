@@ -66,6 +66,28 @@ test('every builtin has one complete capability membership and guide', () => {
   }
 })
 
+test('common browser control and product extras fit in the model catalogue budget', () => {
+  const browser = BUILTIN_TOOL_DEFINITIONS.filter((item) => item.category === 'browser')
+  const operations = builtinCatalogOperations(browser)
+  const names = operations.map((item) => item.descriptor.toolName)
+  assert.ok(names.includes('browser_control'))
+  for (const legacy of ['browser_act', 'browser_observe', 'browser_tabs']) assert.ok(!names.includes(legacy))
+  const catalog = new ToolCatalog(operations)
+  const loaded = catalog.execute({ action: 'load', operationIds: names })
+  assert.equal(loaded.success, true, loaded.output)
+  assert.ok(catalog.snapshot().schemaBytes <= 24_000)
+  assert.ok(catalog.snapshot().schemaTokens <= 6_000)
+  const before = browser.filter((tool) => tool.id !== 'browser_control').map((tool) => ({
+    toolName: tool.id, description: tool.description, inputSchema: tool.parameters,
+  }))
+  const after = operations.map((item) => item.descriptor)
+  console.log('Browser control catalogue measurements:', JSON.stringify({
+    previousOperations: before.length, commonOperations: after.length,
+    previousBytes: Buffer.byteLength(JSON.stringify(before)), commonBytes: Buffer.byteLength(JSON.stringify(after)),
+    loadedBytes: catalog.snapshot().schemaBytes, loadedEstimatedTokens: catalog.snapshot().schemaTokens,
+  }))
+})
+
 test('connected-app capability opens a service index before its operation group', () => {
   const catalog = createRunToolCatalog({ builtins: [], executorDescriptors: [],
     mcpToolset: { entries: [{ exposedName: 'mcp:example:read', originalToolName: 'read',

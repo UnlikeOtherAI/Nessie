@@ -35,7 +35,8 @@
     "test:model-discovery": "node --test --test-concurrency=1 --import tsx test/provider-model-discovery.test.ts test/deepseek-personal-wire.test.ts test/direct-model-selection.test.ts test/reasoning-dialect-wire.test.ts test/model-prompt-cache-key.test.ts",
     "test:checklists": "node --test --import tsx test/builtin-ticket-tools.test.ts test/builtin-tool-summaries.test.ts",
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/file-content-disposition.test.ts test/attachment-download.test.ts",
-    "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts test/private-ticket-work-authority-db.test.ts"
+    "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts test/private-ticket-work-authority-db.test.ts",
+    "test:browser-control": "node --test --import tsx test/browser-control-tool.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",
