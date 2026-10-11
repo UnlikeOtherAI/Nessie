@@ -239,7 +239,9 @@ tab is the `tab` URL state. Each row is a link to the conversation:
   "Waiting for a reply since {date}". Otherwise it shows the latest message's
   relative time with no clock;
 - the right column, line 2: a 20px `UserAvatar` for the assignee with their
-  name (13px), or a neutral person glyph and "Unassigned".
+  name (13px), or a neutral person glyph and "Unassigned". **As built:** the
+  avatar wears the shared presence mark, as everywhere Clients names a
+  teammate.
 
 Footer: a pager on the left (‹ › "Page 1 of 30") and a secondary **View all**
 button on the right that opens the exact Inbox queue for that tab. Open is

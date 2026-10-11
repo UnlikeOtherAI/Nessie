@@ -186,7 +186,10 @@ One row, 56px, with a bottom border:
   then away, then offline, each group in the API's name order
   (`lib/presence-order.ts`, which the Dashboard's team card sorts with too).
   The decision it serves is handing a customer to someone who can answer
-  now; a screen reader hears each person's state before their name.
+  now; a screen reader hears each person's state before their name. The same
+  mark sits on the Dashboard's Inbox and Team members cards and beside each
+  person in a channel's People section (`ChannelPeopleSection`), so every
+  teammate Clients names wears it.
 - **State split button**: the main part performs **Resolve**. The chevron
   opens exactly the transitions the API allows: Resolve and Waiting on
   customer. An option the server would refuse because a customer reply is
@@ -351,6 +354,14 @@ fails `.parse` in production.
   - bubbles with a note, every delivery state and a long URL;
   - the composer in reply and note modes with the `/` picker open;
   - #939's tablet walk.
+  **As built (presence):** `e2e/comms/presence.mjs` asserts each teammate's
+  mark (`data-presence`) on the Dashboard's team card with its "Since" line,
+  on an Inbox row's assignee, on the header's assignee and in the picker
+  in online-first order, and "Last active" in the header and the customer
+  panel; `test:e2e:comms-meta` asserts the typing signals the composer posts.
+  `admin/test/comms-presence.test.ts` pins the order, the last-active rule
+  and the typing throttle; `api/test/presence-since-postgres.test.ts` and
+  `comms-meta-typing-postgres.test.ts` the server sides.
 - **Docs.** Update [Interface](interface.md) §4–5 where they describe the
   list or the composer, and record the slice in
   [Implementation](implementation.md).
