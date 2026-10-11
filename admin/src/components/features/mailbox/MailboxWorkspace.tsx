@@ -5,6 +5,7 @@ import type { EmailConversationRecord } from '@nessie/schemas'
 import type { NavigationLayout } from '../../../navigation/layout'
 import { Icon } from '../../primitives/icons'
 import { fullDateLabel, queueDateLabel } from '../comms/inbox-format'
+import { splitMailSender } from './mail-sender'
 
 type MailboxWorkspaceProps = {
   conversation: ReactNode
@@ -66,12 +67,6 @@ export const MailboxWorkspace = ({
     {conversation}
   </div>
 )
-
-/** "Casey <casey@acme.example>" reads as Casey; a bare address as itself. */
-const senderName = (participant: string): string => {
-  const named = /^\s*"?([^"<]*?)"?\s*<[^>]*>\s*$/u.exec(participant)?.[1]?.trim()
-  return named || participant.trim()
-}
 
 /**
  * The listbox is one selectable mailbox thread list, not a row of lookalike
@@ -138,11 +133,11 @@ export const MailboxThreadList = ({
                   className={`min-w-0 truncate text-sm text-[color:var(--tx)] ${unread ? 'font-semibold' : 'font-medium'}`}
                   title={thread.participants.join(', ')}
                 >
-                  {thread.participants.map(senderName).join(', ')}
+                  {thread.participants.map((participant) => splitMailSender(participant).name).join(', ')}
                 </span>
                 {thread.messageCount > 1 ? (
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">
-                    <span aria-hidden="true">{thread.messageCount}</span>
+                    <span aria-hidden="true">({thread.messageCount})</span>
                     <span className="sr-only">{t('mail.messageCount', { count: thread.messageCount })}</span>
                   </span>
                 ) : null}

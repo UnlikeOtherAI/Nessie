@@ -105,6 +105,7 @@ selection inside the popup.
   Businesses                        /comms/businesses
       Locations                     /comms/locations
 ⌄ MAILBOXES                      +  (only for a reader with a connected mailbox of their own)
+    All                             /mail
     [service mark] Alex work        /mail/<source>/<accountId>
     [service mark] Support inbox ⚠  (one that cannot be read says why)
 
@@ -139,8 +140,9 @@ opens onto something, so a first-time person meets no dead ends in the menu
 (skills/ui-design/SKILL.md §2; [review](../2026-10-10-clients-first-run-review.md)).
 **Mailboxes** is the menu's last section, drawn only for a reader who has a
 connected mailbox of their own (`GET /api/mail/accounts`); for everyone else it
-would open onto "nothing is connected". It lists each mailbox with its
-service's mark, a warning mark naming why on one that cannot be read, and a
+would open onto "nothing is connected". Like Contacts and Businesses it opens
+on All (`/mail`, every mailbox with its state), then lists each mailbox with
+its service's mark, a warning mark naming why on one that cannot be read, and a
 plus that opens Connect a mailbox (as built 2026-10-11). **Merge suggestions** is news, not
 furniture: it stands as the last Contacts row while there is an open
 suggestion, with its count, and is not drawn at zero — dismissed history stays

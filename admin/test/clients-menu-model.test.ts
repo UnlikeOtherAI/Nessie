@@ -184,14 +184,15 @@ test('Mailboxes is a last section of its own, drawn only for a reader with a mai
   assert.equal(groups([{ address: 'me@example.test', id: 'a1', label: 'Me', source: 'gmail' }]).at(-1), 'mailboxes')
 })
 
-test('each mailbox is a row with its service mark; one that cannot be read says why', () => {
+test('Mailboxes opens on All, then each mailbox with its service mark; one that cannot be read says why', () => {
   const model = build({
     mailboxes: [
       { address: 'me@gmail.com', id: 'g1', label: 'Me', source: 'gmail' },
       { address: 'ops@team.example', id: 'm1', label: 'Operations', problem: 'Needs reconnecting', source: 'mailbox' },
     ],
   })
-  const held = rows(model, 'mailboxes')
+  const [all, ...held] = rows(model, 'mailboxes')
+  assert.deepEqual([all?.id, all?.label, all?.to, all?.leading], ['mailboxes:all', 'All', '/mail', { icon: 'mailboxes' }])
   assert.deepEqual(held.map((row) => [row.id, row.label, row.to]), [
     ['mailbox:gmail:g1', 'Me', '/mail/gmail/g1'],
     ['mailbox:mailbox:m1', 'Operations', '/mail/mailbox/m1'],
@@ -230,7 +231,7 @@ test('only destinations matching the current URL are selected', () => {
   assert.deepEqual(at('/comms/conversations/c1', '?view=all&endpoint=sales'), ['account:sales'])
   assert.deepEqual(at('/mail/gmail/a1', ''), ['mailbox:gmail:a1'])
   assert.deepEqual(at('/mail/gmail/a1/threads/t1', ''), ['mailbox:gmail:a1'])
-  assert.deepEqual(at('/mail', ''), [])
+  assert.deepEqual(at('/mail', ''), ['mailboxes:all'])
   assert.deepEqual(at('/comms/inbox', '?view=all&state=all'), [])
   assert.deepEqual(at('/comms/dashboard', ''), ['dashboard'])
   assert.deepEqual(at('/comms/accounts/a1', ''), [])
