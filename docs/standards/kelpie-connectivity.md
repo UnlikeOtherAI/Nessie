@@ -156,4 +156,7 @@ waiters therefore rotate behind newer completions rather than starving them.
 Focused verification uses the `test:kelpie` Turbo task with an exported dedicated
 `DATABASE_URL`. The transport, ticket and database suites cover first-frame auth,
 stale generations, owner/team isolation, idempotent reconnect and waiter races.
+The same focused gate includes the complete browser-policy/live-requester catalogue
+and at-rest rotation fixtures. Dispatch revocation uses a real loopback WebSocket
+so the production unref'ed poller remains exercised until the transport closes.
 Relevant browser UI verification runs locally and headless, outside CI.

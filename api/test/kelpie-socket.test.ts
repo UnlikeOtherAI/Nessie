@@ -11,7 +11,7 @@ import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { attachKelpieSocket } from '../src/services/kelpie-socket.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-dbTest('ticket revocation during dispatch authorization prevents the next native command', async t => {
+dbTest('ticket revocation during dispatch authorization prevents the next native command', { timeout: 15_000 }, async t => {
   const app = Fastify()
   t.after(() => app.close())
   const f = await kelpieFixture(t)
@@ -27,13 +27,17 @@ dbTest('ticket revocation during dispatch authorization prevents the next native
       return { ...f.owner, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
     },
   }))
-  await app.ready()
-  const socket = await app.injectWS('/api/kelpie/connect')
+  // A real transport keeps the event loop alive while the production poller is
+  // unref'ed; injectWS alone can end the test before dispatch is due.
+  const origin = await app.listen({ host: '127.0.0.1', port: 0 })
+  const socket = new WebSocket(`${origin.replace('http:', 'ws:')}/api/kelpie/connect`)
+  t.after(() => socket.close())
+  await once(socket, 'open')
   const welcome = once(socket, 'message')
   socket.send(JSON.stringify(f.hello))
   await welcome
   const commands: unknown[] = []
-  socket.on('message', raw => { commands.push(JSON.parse(raw.toString())) })
+  socket.addEventListener('message', event => { commands.push(JSON.parse(String(event.data))) })
   const closed = once(socket, 'close')
   await createKelpieJob(f.prisma, f.ring, f.input)
   await closed
