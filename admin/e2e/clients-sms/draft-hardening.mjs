@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 const applicationId = 'b4360372-a950-4de6-8d08-f0e2763777d6'
 const applicationPath = '/admin/phone-numbers/applications/' + applicationId + '?step=requirements'
@@ -32,6 +33,8 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     await page.getByLabel(/^Legal business name/).waitFor({ state: 'detached' })
     await page.getByRole('row').filter({ hasText: 'Czechia' }).filter({ hasText: 'UnlikeOtherAI Ltd' })
       .getByRole('button', { name: 'Application', exact: true }).click()
+    await page.waitForURL((url) => url.pathname.endsWith(applicationId))
+    if (width === 390) await waitForStackSettled(page)
     await page.getByLabel(/^Legal business name/).fill('Newer recovered edit')
     const localName = () => page.evaluate((id) => Object.entries(localStorage)
       .filter(([key]) => key.endsWith(':sms-application:' + id))
