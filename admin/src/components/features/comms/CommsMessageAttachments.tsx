@@ -136,7 +136,8 @@ const FileCard = ({ file }: { file: StoredFile }) => {
       data-testid="comms-attachment-file"
     >
       <FileGlyph contentType={file.contentType} />
-      <div className="min-w-0 flex-1">
+      {/* No width of its own, so a long name never widens the bubble it sits in; it truncates. */}
+      <div className="w-0 min-w-0 flex-1">
         {openable ? (
           <button className="block max-w-full truncate text-left text-sm font-medium text-[color:var(--tx)] hover:underline"
             onClick={() => actions?.open(viewable(file))} title={file.name} type="button">
@@ -189,7 +190,8 @@ export const CommsMessageAttachments = ({ message, provider }: {
     <div className={`flex w-full min-w-0 flex-col gap-2 ${message.body ? 'mt-2' : ''}`} data-testid="comms-attachments">
       {pictures.length === 1 ? <Picture file={pictures[0]!} single /> : null}
       {pictures.length > 1 ? (
-        <div className="grid w-full max-w-[min(320px,100%)] grid-cols-2 gap-1.5">
+        // Fixed-width tracks, not fractions: a picture's own size never widens the bubble.
+        <div className="grid w-full grid-cols-[repeat(2,minmax(0,157px))] gap-1.5">
           {pictures.map((file) => <Picture file={file} key={file.id} single={false} />)}
         </div>
       ) : null}
