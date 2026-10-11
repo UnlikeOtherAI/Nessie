@@ -14,6 +14,7 @@
   "priceConsent": "Ich akzeptiere {{price}} {{currency}} pro Monat für diese Nummer zuzüglich SMS-Nutzungsgebühren.",
   "samplePriceConsent": "Ich stimme {{currency}} {{price}} pro Monat für diese Nummer zuzüglich SMS-Gebühren zu. Nur ein Beispiel — es wird nichts berechnet.",
   "allowSending": "Senden erlauben",
+  "approvalExpiredClient": "Diese Genehmigung ist abgelaufen. Wenden Sie sich zur Verlängerung an Ihre Nessie-Administration und prüfen Sie anschließend hier den Status, bevor Sie eine weitere Nummer hinzufügen.",
   "approvalExpired": "Diese Genehmigung ist abgelaufen. Eine Verlängerung wird in Nessie noch nicht unterstützt. Prüfen Sie nach der Verlängerung bei Twilio hier den Status, bevor Sie eine weitere Nummer hinzufügen.",
   "applicationContactEmail": "Kontakt-E-Mail für den Antrag",
   "applicationContactEmailHelp": "Twilio sendet Statusmeldungen zu diesem Antrag an diese Adresse.",
@@ -290,6 +291,7 @@
   "setUpMessaging": "Nachrichten einrichten",
   "registrationUnverified": "Die Nachrichtenregistrierung ist noch nicht verifiziert. Der Versand bleibt bis zum Abschluss der Prüfungen gesperrt.",
   "notConfigured": {
+    "client": "SMS sind noch nicht verfügbar. Wenden Sie sich an Ihre Nessie-Administration, um Telefonnummern und Textnachrichten freizuschalten.",
     "title": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet",
     "body": "Telefonnummern, Nummernanträge und SMS-Kanäle in Kunden brauchen die Verbindung dieses Servers zu Twilio, dem SMS-Anbieter. Die Person, die Ihren Nessie-Server betreibt, richtet sie ein; bis dahin gibt es hier nichts einzurichten.",
     "settingsLead": "Dazu setzt sie diese fünf Einstellungen für die API und den Worker und startet beide neu:",

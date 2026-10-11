@@ -51,8 +51,8 @@ try {
       await shown(page.getByRole('link', { name: 'Phone numbers', exact: true })).first().click()
       await page.waitForURL((url) => url.pathname === '/admin/phone-numbers')
       const state = shown(page.getByTestId('sms-not-configured')).last()
-      await state.getByText('SMS isn’t set up on this Nessie server yet', { exact: true }).waitFor()
-      for (const name of SETTINGS) await state.getByText(name, { exact: true }).waitFor()
+      await state.getByText('SMS is not available yet.', { exact: false }).waitFor()
+      for (const name of SETTINGS) assert.equal(await state.getByText(name, { exact: true }).count(), 0)
       assert.equal(await shown(page.getByText('Loading…', { exact: true })).count(), 0)
       assert.equal(await shown(page.getByRole('button', { name: 'Add number', exact: true })).count(), 0)
       assert.equal(await shown(page.getByRole('tab')).count(), 0)
@@ -64,7 +64,7 @@ try {
       // Longer than the directory's refresh interval: the server is asked only whether SMS exists.
       await page.waitForTimeout(11000)
       assert.deepEqual([...new Set(smsRequests)], ['/api/sms/status'])
-      results.push(width + ': Admin row opens one settled explanation naming the five settings; team tab says so; '
+      results.push(width + ': Admin row opens one settled client explanation without deployment settings; team tab says so; '
         + 'only the status read reached the API')
     } catch (error) {
       await page.screenshot({ path: join(artifacts, 'unconfigured-failure-' + width + '.png'), fullPage: true })

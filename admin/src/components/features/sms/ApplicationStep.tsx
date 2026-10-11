@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
 import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +21,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   application: SmsApplication; business: SmsBusiness; step: string
   onStep: (step: 'requirements' | 'verification' | 'review' | 'chooseNumber') => void; onBack?: () => void; onDone?: () => void
 }) => {
+  const isOperator = useIsSuperAdmin()
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const formId = useId()
@@ -28,7 +30,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   const submission = useRef<{ signature: string; idempotencyKey: string } | null>(null)
   const editable = ['draft', 'rejected'].includes(application.status)
   const verified = ['not-required', 'verified'].includes(application.verification.state)
-  const statusExplanation = application.status === 'expired' ? 'approvalExpired'
+  const statusExplanation = application.status === 'expired' ? isOperator ? 'approvalExpired' : 'approvalExpiredClient'
     : application.status === 'approved' ? 'approvalReady' : 'pendingExplanation'
   const reviewTitle = application.status === 'expired' ? 'status.expired' : editable ? 'reviewApplication'
     : application.status === 'approved' ? 'approvalReady' : 'applicationSubmitted'

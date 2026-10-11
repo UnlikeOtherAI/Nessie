@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
@@ -7,6 +8,7 @@ import type { SmsNumber } from '../../../facades/sms/contracts'
 import { SmsError, SmsStatus } from './SmsPage'
 
 export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
+  const isOperator = useIsSuperAdmin()
   const { t } = useTranslation('sms')
   const action = useSmsAction()
   return <>
@@ -30,10 +32,10 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
         ]} />
       <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
     </Section>
-    <Section title={t('providerPermissions')} description={t('geoConsoleOnly')}>
+    {isOperator && <Section title={t('providerPermissions')} description={t('geoConsoleOnly')}>
       <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/guides/sms-geo-permissions"
         target="_blank" rel="noreferrer">{t('geoInstructions')}</a>
       <p className="text-sm">{t('foreignInbound')}</p>
-    </Section>
+    </Section>}
   </>
 }
