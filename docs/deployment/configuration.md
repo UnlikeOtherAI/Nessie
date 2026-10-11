@@ -71,6 +71,7 @@ production settings:
 | Clients SMS: API secret | `TWILIO_API_KEY_SECRET` | Secret for API-key authentication; never a webhook signing token or customer payload. |
 | Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
 | Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
+| Clients SMS: operator organisation | `NESSIE_SMS_OPERATOR_ORGANIZATION_ID` | Optional; the Nessie organisation id (`organizations.id`) of the organisation that owns the Twilio account. Number applications from that organisation answer Twilio's business classification and sub-assignment questions as a direct customer; every other organisation applies as the operator's customer. Unset, every organisation is a customer. Not a secret. See [Clients SMS runtime](#clients-sms-runtime). |
 | Clients SMS: UOA prices and payment | `UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE`, `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE` (secrets) | Optional; dedicated `uoa_app_` keys for UOA's SMS billing routes, used with the commercial billing boundary above. The entitlement key signs final quotes, quote verification, a number's payment status and prepaid reservations; the customer-lifecycle key starts a number's subscription, the standing incoming hold and an agent's sending grant. Without them the SMS action that needs one refuses with `UOA_BILLING_UNCONFIGURED`, naming the missing key. |
 | Clients SMS: UOA billing recovery | `UOA_SMS_RUNTIME_APP_KEY_NESSIE` (secret) | Optional; the machine key API and worker use, with no person present, to attach or end a number's billing, read and retire standing holds and grants, and claim, settle or release text charges. Without it buying a number refuses with `BILLING_UNAVAILABLE` and the prepaid controls report billing as unavailable. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
@@ -115,6 +116,18 @@ explanation naming the five settings (never their values) and this section. A
 team's Phone numbers tab and the Clients Add channel SMS card say only that SMS
 is not set up on this server. Setting the values and restarting `nessie-api`
 and `nessie-worker` is the whole remedy.
+
+**Who the operator is.** Twilio asks every business number application how the
+number is used: by the business itself (`DIRECT_CUSTOMER`, not sub-assigned) or
+placed by an independent software vendor in a product it sells to that business
+(`INDEPENDENT_SOFTWARE_VENDOR`, sub-assigned). Nobody is asked this in Nessie.
+The one structural fact that answers it is whether the applying organisation is
+the one that owns the Twilio account, named by
+`NESSIE_SMS_OPERATOR_ORGANIZATION_ID` beside the five settings above (API and
+worker). Find the id with
+`SELECT id FROM organizations WHERE external_org_id = '<UOA organisation id>'`.
+An invalid value logs one warning and names no operator. The registration
+authority is answered the same way, from the business's registered country.
 
 The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
 allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and

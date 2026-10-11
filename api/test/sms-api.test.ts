@@ -64,7 +64,7 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(created.statusCode, 200, created.body)
     const id = created.json().data.id
     const partial = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/draft`, headers,
-      payload: { revision: 0, fields: { business_name: '' }, documentIds: [] } })
+      payload: { revision: 0, fields: { business_name: '' }, documentIds: [], registeredCountry: 'GB' } })
     assert.equal(partial.statusCode, 200, partial.body)
     const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
@@ -92,7 +92,8 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
       include: { business: true } })
-    assert.deepEqual(application.business.details, { business_name: 'Legal example' })
+    // The registered country is the business's own fact, kept beside its answers for later applications.
+    assert.deepEqual(application.business.details, { business_name: 'Legal example', country: 'GB' })
     fixture.transport.controls.loseNext = 'end-user'
     const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
       payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
