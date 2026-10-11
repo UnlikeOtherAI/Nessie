@@ -35,6 +35,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       serviceNumbers = members.filter((member) => visible.some((entry) => entry.providerSid === member.sid))
         .map((member) => member.phone_number)
     }
+    const candidates = !teamId && number.serviceSid
+      ? await deps.readDestinationCandidates?.({ numberId: number.id, serviceSid: number.serviceSid }) ?? [] : []
     return SmsNumberSchema.parse({
       id: number.id, revision: number.revision, number: number.number, name: number.name,
         description: number.description,
@@ -46,8 +48,10 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
       status: number.status, monthlyQuote: null, routingReady: number.routingReady,
       registrationReady: number.registrationReady, serviceName,
       serviceNumbers, smartEncoding: number.smartEncoding,
-      validityPeriod: number.validityPeriod, destinations: number.destinations.map((country) => ({
-        country, name: country, enabled: true, providerState: 'unknown', twoWay: 'carrier',
+      validityPeriod: number.validityPeriod,
+      destinations: [...new Set([...candidates, ...number.destinations])].map((country) => ({
+        country, name: country, enabled: number.destinations.includes(country),
+        providerState: candidates.includes(country) ? 'ready' : 'unknown', twoWay: 'carrier',
       })), canManage: !teamId, operation: number.operations[0] && number.operations[0].state !== 'succeeded' ? {
         id: number.operations[0].id, kind: number.operations[0].kind, state: number.operations[0].state,
       } : null,
