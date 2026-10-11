@@ -149,9 +149,11 @@ opens its status, draft or rejected opens its requirements. A new business is
 entered once inside the dynamic application. Business selection identifies the
 legal end user, not a new Twilio account.
 
-Documents are uploaded and attached at the relevant application requirement,
-each named for its accepted document type (or "Business document" when several
-types are accepted). A ready document of an accepted type from that same
+Documents are uploaded and attached at the relevant application requirement.
+Each supporting-document requirement in the regulation (`requirement_name`) is
+its own required slot; only its `accepted_documents` are alternatives. A slot
+is named for its accepted document type, or its types joined as one choice
+("Government-issued ID or Passport"). A ready document of an accepted type from that same
 business is used without asking and shows as one row with Replace, as allowed
 by Twilio supporting-document reuse; there is no separate document library page.
 The registered-country field distinguishes the legal entity from the number

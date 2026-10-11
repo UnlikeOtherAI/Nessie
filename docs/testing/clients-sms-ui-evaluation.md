@@ -879,8 +879,13 @@ as `application.requirements`, and nothing special-cases a country.
   "Registered in" beside the registration number. Fields prefill from the
   business and from the latest application of the same business in any
   country (`requirement-prefill.ts`) and stay editable; `comments` is behind
-  Add a note. Each document requirement is named for its accepted type, or
-  "Business document" with the types offered by name; a ready document of an
+  Add a note. Every supporting-document requirement is its own slot, keyed by
+  the provider's `requirement_name` as Twilio's evaluation reports it (the
+  Czech regulation's register excerpt, representative's ID and authorisation
+  are three slots, never one), and named for what proves it: its accepted type,
+  or its types as one choice ("Government-issued ID or Passport"). Evaluation
+  issues appear on the field or slot they name; any other issue is listed at
+  the top of the step. A ready document of an
   accepted type is used and shown as one row (name · status · Replace), and the
   upload form appears only when nothing matches or after Replace. The only
   ready business address is used without asking. Autosave keeps one status line.

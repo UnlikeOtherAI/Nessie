@@ -45,11 +45,13 @@ export const smsRequirementOptions = (field: Requirement, t: TFunction<'sms'>) =
 export const smsDocumentTypeName = (type: Pick<DocumentType, 'value' | 'label'>, t: TFunction<'sms'>): string =>
   knownDocumentTypes.has(type.value) ? t(`documentTypes.${type.value}`) : type.label
 
-/** One accepted type is named for what it is; several are a business document of one of those types. */
-export const smsDocumentLabel = (requirement: Requirement, t: TFunction<'sms'>): string => {
-  const [only, ...others] = requirement.documentTypes
-  return only && !others.length ? smsDocumentTypeName(only, t) : t('businessDocument')
-}
+/**
+ * A document slot is named for what proves it: its accepted type, or its accepted types as one choice
+ * ("Government-issued ID or Passport"), never the provider's requirement name.
+ */
+export const smsDocumentLabel = (requirement: Requirement, t: TFunction<'sms'>, locale?: string): string =>
+  new Intl.ListFormat(locale, { type: 'disjunction' })
+    .format(requirement.documentTypes.map((type) => smsDocumentTypeName(type, t)))
 
 /** What the person sees and answers; internal keys are Nessie's answers, never shown. */
 export const smsVisibleRequirements = (application: Pick<SmsApplication, 'requirements'>,

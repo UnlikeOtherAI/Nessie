@@ -343,10 +343,10 @@ export const createSmsApi = () => {
       configured = scenario !== 'unconfigured'
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
-        application.requirements.find((row) => row.key === 'evidence_0').documentTypes[0].fields = [
+        application.requirements.find((row) => row.key === 'business_name_info').documentTypes[0].fields = [
           { key: 'address_sids', label: 'Evidence address', hint: '', required: true, type: 'address' },
         ]
-        application.requirements.find((row) => row.key === 'evidence_1').documentTypes[0].fields = [
+        application.requirements.find((row) => row.key === 'name_of_auth_rep_info').documentTypes[0].fields = [
           { key: 'document_number', label: 'Identity document number', hint: '', required: true, type: 'text' },
         ]
       }
@@ -389,7 +389,7 @@ export const createSmsApi = () => {
     providerEvent: (id, status) => {
       const application = applicationById(id)
       application.status = status; application.revision += 1
-      application.issues = status === 'rejected' ? [{ key: 'evidence_1', message: 'Sample review: replace the illegible identity document.' }] : []
+      application.issues = status === 'rejected' ? [{ key: 'name_of_auth_rep_info', message: 'Sample review: replace the illegible identity document.' }] : []
       if (status === 'rejected') {
         const document = businessById(application.businessId).documents.find((row) =>
           row.kind === 'government_issued_document' && application.documentIds.includes(row.id))
