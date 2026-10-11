@@ -96,8 +96,9 @@ bytes and 2,263 estimated tokens, including the catalogue tool, within its
 24,000-byte / 6,000-token default budget. These are schema/context measurements,
 not live-provider token or cost measurements. The focused test asserts budget
 admission and the runtime test verifies the provider mapping preserves the
-compact schema. Measurements were taken on Maxis with shared 0.1.7’s temporary
-package; registry lock resolution is part of the integration release.
+compact schema. Measurements were repeated on Maxis with published shared 0.1.7
+and its frozen registry lockfile; the descriptor sizes and admission totals above
+are unchanged.
 
 ## Editable-value regression
 
