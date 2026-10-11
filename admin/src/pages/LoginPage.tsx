@@ -52,7 +52,7 @@ export const LoginPage = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const redirect = useRedirect()
-  const { addAccount, devLogin, login, me, sessionState } = useAuthSession()
+  const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
   const { signInTheme } = useTheme()
   const {
@@ -256,6 +256,10 @@ export const LoginPage = () => {
           ? t('accounts.addLede', { email: me.user.email })
           : t('surface.lede')}
       >
+        {/* Asked to sign in without having signed out just now: say why. */}
+        {signedOutReason === 'device-signed-out' ? (
+          <p className="signin-note mb-4" role="status">{t('login.deviceSignedOut')}</p>
+        ) : null}
         <label className="signin-field mb-4">
           <span>{t('login.language')}</span>
           <select

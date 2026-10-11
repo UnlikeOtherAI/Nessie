@@ -7,7 +7,8 @@
 // resurrect a terminated session. Persisting the marker in localStorage makes
 // the fence survive the remount, so every ambient startup/proactive/public
 // refresh and reconcile path stays blocked until an explicit session
-// creation succeeds.
+// creation succeeds. A mount that finds the marker therefore starts signed
+// out rather than waiting on a restore that will not run (session-startup.ts).
 
 const AMBIENT_REFRESH_BLOCKED_KEY = 'nessie.admin.ambient-refresh-blocked'
 const BLOCKED_VALUE = '1'
@@ -41,10 +42,12 @@ export const blockAmbientRefresh = (): void => {
   }
 }
 
-// Called only after a successfully APPLIED explicit login, bootstrap,
-// dev login, or validated explicit team recovery. clearSession and an
-// ordinary unauthenticated refresh deliberately never call it: they are
-// terminal aftermath, not proof of a new explicit session.
+// Called only after a successfully APPLIED explicit sign-in — login, added
+// account, bootstrap, dev login, one-off login code, switch to another
+// signed-in account, all through `applyExplicitSignIn` — or a validated
+// explicit team recovery. clearSession and an ordinary unauthenticated
+// refresh deliberately never call it: they are terminal aftermath, not proof
+// of a new explicit session.
 export const unblockAmbientRefresh = (): void => {
   try {
     readLocalStorage()?.removeItem(AMBIENT_REFRESH_BLOCKED_KEY)
