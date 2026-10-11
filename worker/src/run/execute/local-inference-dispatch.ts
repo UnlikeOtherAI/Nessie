@@ -144,7 +144,8 @@ const decodeReceipt = (
   return {
     finishReason: result.finishReason,
     invocations: [{
-      invocationId, latencyMs: 0, model: binding.modelName, operationType: 'chat',
+      // The host's own model time; transport and queueing are the stage record's.
+      invocationId, latencyMs: result.generationMs ?? 0, model: binding.modelName, operationType: 'chat',
       provider: 'openai-compatible', requestId: invocationId,
       usage: {
         ...(result.usage.inputTokens === null ? {} : { inputTokens: result.usage.inputTokens }),
@@ -153,7 +154,9 @@ const decodeReceipt = (
     }],
     model: binding.modelName, outputText: result.content ?? '', provider: 'openai-compatible',
     ...(result.reasoning ? { reasoningText: result.reasoning } : {}),
-    requestId: invocationId, toolCalls: result.toolCalls,
+    requestId: invocationId,
+    ...(result.generationMs === undefined ? {} : { metadata: { generationMs: result.generationMs } }),
+    toolCalls: result.toolCalls,
   }
 }
 
@@ -341,6 +344,26 @@ export const dispatchLocalInference = async (input: {
 }
 
 /**
+ * End an unfinished attempt from the worker's side and tell the host at once
+ * (`cancelled`), in the transaction that made the end durable, so it stops
+ * generating rather than finishing an answer nobody will read.
+ */
+const endAttempt = async (
+  input: { attemptId: string; binding: RunLocalInferenceBinding; deps: ExecutionDependencies },
+  state: 'cancelled' | 'expired',
+): Promise<void> => {
+  await input.deps.prisma.$transaction(async (tx) => {
+    const ended = await tx.localInferenceAttempt.updateMany({
+      where: { id: input.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
+      data: { failureReason: state === 'expired' ? 'deadline_exceeded' : 'cancelled', state, terminalAt: new Date() },
+    })
+    if (ended.count > 0) {
+      await notifyLocalInferenceAttempt(tx, { attemptId: input.attemptId, event: 'cancelled', hostId: input.binding.hostId })
+    }
+  })
+}
+
+/**
  * Wait for the receipt, publishing the attempt's frames while they arrive in
  * order. The attempt row is read — under the run and attempt locks — only when
  * a read is due: announced, after a listener reconnect, at the attempt's lease
@@ -432,19 +455,12 @@ const awaitLocalInferenceReceipt = async (input: {
     // inference allowance and ordinary cancellation instead end this request.
     if (input.signal?.aborted && !(input.signal.reason instanceof RunDrainedError)) {
       const timeout = input.signal.reason instanceof Error && input.signal.reason.name === 'TimeoutError'
-      await input.deps.prisma.localInferenceAttempt.updateMany({
-        where: { id: input.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-        data: { failureReason: timeout ? 'deadline_exceeded' : 'cancelled', state: timeout ? 'expired' : 'cancelled',
-          terminalAt: new Date() },
-      })
+      await endAttempt(input, timeout ? 'expired' : 'cancelled')
     }
     if (input.signal?.aborted) throw input.signal.reason
     throw error
   }
-  await input.deps.prisma.localInferenceAttempt.updateMany({
-    where: { id: input.attemptId, state: { in: ['queued', 'leased', 'accepted'] } },
-    data: { failureReason: 'deadline_exceeded', state: 'expired', terminalAt: new Date() },
-  })
+  await endAttempt(input, 'expired')
   const expired = await input.deps.prisma.localInferenceAttempt.findUnique({
     where: { id: input.attemptId }, select: { resourceAdmissionId: true },
   })

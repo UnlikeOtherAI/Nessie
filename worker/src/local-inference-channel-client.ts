@@ -1,3 +1,5 @@
+import { lookup } from 'node:dns/promises'
+
 import {
   LOCAL_INFERENCE_CHANNEL_PATH,
   parseLocalInferenceChannelApiMessage,
@@ -11,9 +13,12 @@ import {
  * replica, because the worker cannot know which replica holds a host's socket.
  * Every `watch` goes to every replica, and the one holding the host forwards
  * that attempt's frames; a frame arriving twice (a host moving between
- * replicas) is the dispatch's to ignore, by sequence. A socket that drops is
- * re-opened with backoff and re-told every live watch, and a frame lost
- * meanwhile is a gap the receipt fills. Nothing here touches Postgres.
+ * replicas) is the dispatch's to ignore, by sequence. An origin is a name, and
+ * a blue-green swap briefly runs two replicas behind it, so the client opens
+ * one socket per address the name resolves to and resolves again whenever one
+ * drops. A dropped socket is re-opened with backoff and re-told every live
+ * watch; a frame lost meanwhile is a gap the receipt fills. Nothing here
+ * touches Postgres.
  */
 
 /** The part of a WebSocket the client uses: the WHATWG shape Node's global `WebSocket` has. */
@@ -26,6 +31,12 @@ export type ChannelSocket = {
 }
 
 export type OpenChannelSocket = (url: string, headers: Readonly<Record<string, string>>) => ChannelSocket
+
+/** Every address a hostname resolves to. */
+export type ResolveChannelAddresses = (hostname: string) => Promise<string[]>
+
+const resolveAllAddresses: ResolveChannelAddresses = async (hostname) =>
+  (await lookup(hostname, { all: true })).map((entry) => entry.address)
 
 export type LocalInferenceChannelClient = LocalInferenceFrameChannel & {
   /** Close every socket and stop reconnecting; for the worker's teardown. */
@@ -52,18 +63,24 @@ export const openNodeChannelSocket: OpenChannelSocket = (url, headers) => {
   return new NodeWebSocket(url, { headers })
 }
 
-const channelUrl = (origin: string): string => {
-  const url = new URL(LOCAL_INFERENCE_CHANNEL_PATH, origin)
-  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
+// TLS is verified against the origin's name, so an `https:` origin is dialled
+// by name; the in-network origins this channel is for are plain `http:` and
+// are dialled once per address.
+const channelUrl = (base: URL, address: string | null): string => {
+  const url = new URL(LOCAL_INFERENCE_CHANNEL_PATH, base)
+  url.protocol = base.protocol === 'https:' ? 'wss:' : 'ws:'
+  if (address !== null) url.hostname = address.includes(':') ? `[${address}]` : address
   return url.toString()
 }
 
 type Watcher = { dispatchFence: number; onFrame: LocalInferenceFrameHandler }
 
-type Replica = {
-  readonly url: string
-  socket: ChannelSocket | null
+type Origin = {
+  readonly base: URL
+  /** Live sockets by the address they dialled. */
+  readonly sockets: Map<string, ChannelSocket>
   delayMs: number
+  resolving: boolean
   timer: ReturnType<typeof setTimeout> | null
 }
 
@@ -71,34 +88,35 @@ export const createLocalInferenceChannelClient = (input: {
   origins: readonly string[]
   secret: string
   openSocket?: OpenChannelSocket
+  resolveAddresses?: ResolveChannelAddresses
   report?: (message: string, error?: unknown) => void
 }): LocalInferenceChannelClient => {
   if (input.origins.length === 0) throw new Error('The local-inference channel needs at least one API origin.')
   const openSocket = input.openSocket ?? openNodeChannelSocket
+  const resolveAddresses = input.resolveAddresses ?? resolveAllAddresses
   const report = input.report ?? ((message: string, error?: unknown) => {
     console.error(`[worker.local-inference-channel] ${message}`, ...(error === undefined ? [] : [error]))
   })
   const headers = { authorization: `Bearer ${input.secret}` }
   // Per client, never per module: the watch table is this process's own.
   const watches = new Map<string, Set<Watcher>>()
-  const replicas: Replica[] = input.origins.map((origin) => ({
-    url: channelUrl(origin), socket: null, delayMs: RECONNECT_INITIAL_MS, timer: null,
+  const origins: Origin[] = input.origins.map((origin) => ({
+    base: new URL(origin), sockets: new Map(), delayMs: RECONNECT_INITIAL_MS, resolving: false, timer: null,
   }))
   let closed = false
 
-  const send = (replica: Replica, message: LocalInferenceChannelWorkerMessage): void => {
-    const socket = replica.socket
-    if (!socket || socket.readyState !== OPEN) return
+  const send = (socket: ChannelSocket, message: LocalInferenceChannelWorkerMessage): void => {
+    if (socket.readyState !== OPEN) return
     try {
       socket.send(JSON.stringify(message))
     } catch (error) {
       // The close that follows re-opens the socket and re-sends every watch.
-      report(`could not write to ${replica.url}`, error)
+      report('could not write to an API replica', error)
     }
   }
 
   const broadcast = (message: LocalInferenceChannelWorkerMessage): void => {
-    for (const replica of replicas) send(replica, message)
+    for (const origin of origins) for (const socket of origin.sockets.values()) send(socket, message)
   }
 
   const fenceOf = (watchers: Set<Watcher>): number | null => {
@@ -118,48 +136,67 @@ export const createLocalInferenceChannelClient = (input: {
     }
   }
 
-  const scheduleReconnect = (replica: Replica): void => {
-    if (closed || replica.timer) return
-    replica.timer = setTimeout(() => {
-      replica.timer = null
-      connect(replica)
-    }, replica.delayMs)
-    replica.timer.unref()
-    replica.delayMs = Math.min(replica.delayMs * 2, RECONNECT_MAX_MS)
+  const scheduleReconnect = (origin: Origin): void => {
+    if (closed || origin.timer) return
+    origin.timer = setTimeout(() => {
+      origin.timer = null
+      void connect(origin)
+    }, origin.delayMs)
+    origin.timer.unref()
+    origin.delayMs = Math.min(origin.delayMs * 2, RECONNECT_MAX_MS)
   }
 
-  const connect = (replica: Replica): void => {
-    if (closed) return
+  const open = (origin: Origin, key: string, address: string | null): void => {
     let socket: ChannelSocket
     try {
-      socket = openSocket(replica.url, headers)
+      socket = openSocket(channelUrl(origin.base, address), headers)
     } catch (error) {
-      report(`could not open ${replica.url}`, error)
-      scheduleReconnect(replica)
+      report(`could not open a socket to ${origin.base.origin}`, error)
+      scheduleReconnect(origin)
       return
     }
-    replica.socket = socket
+    origin.sockets.set(key, socket)
     socket.addEventListener('open', () => {
-      if (replica.socket !== socket) return
-      replica.delayMs = RECONNECT_INITIAL_MS
+      if (origin.sockets.get(key) !== socket) return
+      origin.delayMs = RECONNECT_INITIAL_MS
       for (const [attemptId, watchers] of watches) {
         const dispatchFence = fenceOf(watchers)
-        if (dispatchFence !== null) send(replica, { type: 'watch', attemptId, dispatchFence })
+        if (dispatchFence !== null) send(socket, { type: 'watch', attemptId, dispatchFence })
       }
     })
     socket.addEventListener('message', (event) => {
-      if (replica.socket === socket) deliver(event.data)
+      if (origin.sockets.get(key) === socket) deliver(event.data)
     })
     // `error` is always followed by `close`; reconnecting once is the close's job.
     socket.addEventListener('error', () => undefined)
     socket.addEventListener('close', () => {
-      if (replica.socket !== socket) return
-      replica.socket = null
-      scheduleReconnect(replica)
+      if (origin.sockets.get(key) !== socket) return
+      origin.sockets.delete(key)
+      scheduleReconnect(origin)
     })
   }
 
-  for (const replica of replicas) connect(replica)
+  // Opens a socket for every address the origin resolves to now that has none.
+  const connect = async (origin: Origin): Promise<void> => {
+    if (closed || origin.resolving) return
+    origin.resolving = true
+    try {
+      const addresses = origin.base.protocol === 'https:' ? [null] : await resolveAddresses(origin.base.hostname)
+      if (closed) return
+      if (addresses.length === 0) scheduleReconnect(origin)
+      for (const address of addresses) {
+        const key = address ?? origin.base.hostname
+        if (!origin.sockets.has(key)) open(origin, key, address)
+      }
+    } catch (error) {
+      report(`could not resolve ${origin.base.hostname}`, error)
+      scheduleReconnect(origin)
+    } finally {
+      origin.resolving = false
+    }
+  }
+
+  for (const origin of origins) void connect(origin)
 
   return {
     watch(attemptId, dispatchFence, onFrame) {
@@ -182,12 +219,14 @@ export const createLocalInferenceChannelClient = (input: {
     close() {
       closed = true
       watches.clear()
-      for (const replica of replicas) {
-        if (replica.timer) clearTimeout(replica.timer)
-        replica.timer = null
-        const socket = replica.socket
-        replica.socket = null
-        try { socket?.close(1001, 'worker stopping') } catch { /* already closing */ }
+      for (const origin of origins) {
+        if (origin.timer) clearTimeout(origin.timer)
+        origin.timer = null
+        const sockets = [...origin.sockets.values()]
+        origin.sockets.clear()
+        for (const socket of sockets) {
+          try { socket.close(1001, 'worker stopping') } catch { /* already closing */ }
+        }
       }
     },
   }

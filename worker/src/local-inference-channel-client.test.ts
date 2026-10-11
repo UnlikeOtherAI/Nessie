@@ -48,7 +48,7 @@ type Connection = {
   headers: IncomingHttpHeaders; path: string; received: string[]; send(text: string): void; drop(): void
 }
 
-const startReplica = async () => {
+const startReplica = async (host = '127.0.0.1', port = 0) => {
   const connections: Connection[] = []
   const sockets = new Set<Duplex>()
   const server = createServer()
@@ -76,11 +76,12 @@ const startReplica = async () => {
     socket.on('error', () => undefined)
     connections.push(connection)
   })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-  const { port } = server.address() as AddressInfo
+  await new Promise<void>((resolve) => server.listen(port, host, resolve))
+  const bound = (server.address() as AddressInfo).port
   return {
     connections,
-    origin: `http://127.0.0.1:${port}`,
+    origin: `http://${host}:${bound}`,
+    port: bound,
     stop: async () => {
       for (const socket of sockets) socket.destroy()
       await new Promise<void>((resolve) => server.close(() => resolve()))
@@ -170,5 +171,35 @@ test('a closed client stops reconnecting', async () => {
     assert.throws(() => client.watch(randomUUID(), 1, () => undefined), /closed/)
   } finally {
     await replica.stop()
+  }
+})
+
+test('an origin is every replica its name resolves to, and a drop resolves it again', async () => {
+  const first = await startReplica('127.0.0.1')
+  const second = await startReplica('127.0.0.2', first.port)
+  let addresses = ['127.0.0.1']
+  const client = createLocalInferenceChannelClient({
+    origins: [`http://nessie-api:${first.port}`], report: () => undefined, secret,
+    resolveAddresses: async (hostname) => {
+      assert.equal(hostname, 'nessie-api')
+      return addresses
+    },
+  })
+  try {
+    assert.ok(await waitFor(() => first.connections.length === 1))
+    const attemptId = randomUUID()
+    client.watch(attemptId, 1, () => undefined)
+    // The swap: a second replica appears behind the name, and the old socket drops.
+    addresses = ['127.0.0.1', '127.0.0.2']
+    first.connections[0]!.drop()
+    assert.ok(await waitFor(() => second.connections.length === 1 && first.connections.length === 2, 5_000),
+      'the name was not resolved again on reconnect')
+    const watch = JSON.stringify({ type: 'watch', attemptId, dispatchFence: 1 })
+    assert.ok(await waitFor(() => second.connections[0]!.received.includes(watch)
+      && first.connections[1]!.received.includes(watch)))
+  } finally {
+    client.close()
+    await first.stop()
+    await second.stop()
   }
 })

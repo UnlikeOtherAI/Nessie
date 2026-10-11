@@ -8,6 +8,7 @@ import {
   AGENT_CONVERSATIONS_LIST_TOOL_ID,
   AGENT_CONVERSATION_START_TOOL_ID,
   AGENT_HANDOFF_TOOL_ID,
+  CAPABILITY_USE_TOOL_ID,
   CONVERSATION_REFERENCE_TOOL_ID,
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, type RunExecuteJobPayload } from '@nessie/schemas'
@@ -284,6 +285,7 @@ export const prepareRunExecution = async (
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasIntegrationGuide: true,
+      hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
       todoFacts: admission.todoFacts,
       memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
       documents: admission.documentsHome
