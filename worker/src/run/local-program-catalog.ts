@@ -1,11 +1,22 @@
 import { createHash } from 'node:crypto'
-import { capabilityPurposeBrief, type CatalogOperation, type ToolCatalog } from '@nessie/runtime'
+import { TOOL_CATALOG_NAME, capabilityPurposeBrief, type CatalogOperation, type ToolCatalog } from '@nessie/runtime'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 import type { ExecutorToolset } from './executor-toolset.js'
 import type { LoopResumeState } from './loop-resume.js'
 
 export type LocalProgramSource = { server: string; executorId?: string }
 export type LocalProgramCall = LocalProgramSource & { tool: string; schemaRevision: string }
+
+/** Resolve the transport before reserving time, just as dispatch resolves it. */
+export const localProgramTimingName = (name: string, args: Record<string, unknown>,
+  calls: ReadonlyMap<string, LocalProgramCall>): string => {
+  if (calls.has(name)) return 'executor_mcp_call'
+  if (name === TOOL_CATALOG_NAME && args.capabilityId === 'local-computers'
+    && typeof args.server === 'string' && (args.action === 'open' || args.action === 'search')) {
+    return 'executor_mcp_tools'
+  }
+  return name
+}
 
 const digest = (value: unknown): string => createHash('sha256')
   .update(JSON.stringify(value)).digest('hex')
@@ -61,6 +72,7 @@ export const inspectLocalProgram = async (
   source: LocalProgramSource,
   callId: string,
   cursor = 0,
+  query?: unknown,
 ): Promise<{ output: string; success: boolean; toolCallRecordId?: string }> => {
   const answer = await toolset.mcpCatalog(source.server, callId, source.executorId)
   if ('failure' in answer) return answer.failure
@@ -74,8 +86,8 @@ export const inspectLocalProgram = async (
   for (const [name] of old) calls.delete(name)
   catalog.addOperations(entries.map((entry) => entry.operation))
   for (const entry of entries) calls.set(entry.operation.descriptor.toolName, entry.call)
-  const opened = catalog.execute({ action: 'open', capabilityId: 'local-computers',
-    groupId: `${source.executorId ?? 'bound'}:${source.server}`, cursor })
+  const opened = catalog.execute({ action: 'search', capabilityId: 'local-computers',
+    groupId: `${source.executorId ?? 'bound'}:${source.server}`, cursor, query })
   return { ...opened,
     ...(answer.toolCallRecordId ? { toolCallRecordId: answer.toolCallRecordId } : {}) }
 }
@@ -119,8 +131,8 @@ export const createLocalProgramRun = async (input: {
     }
     return { server, ...(executorId ? { executorId } : {}) }
   }
-  const inspect = async (source: LocalProgramSource, callId: string, cursor: number) => {
-    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor)
+  const inspect = async (source: LocalProgramSource, callId: string, cursor: number, query?: unknown) => {
+    const result = await inspectLocalProgram(input.catalog, input.toolset, calls, source, callId, cursor, query)
     if (result.success && !sources.some((item) =>
       item.server === source.server && item.executorId === source.executorId)) sources.push(source)
     return result
