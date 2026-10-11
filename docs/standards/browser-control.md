@@ -95,14 +95,15 @@ server discovery, command dispatch and image presentation with fixture servers.
 
 Compared with integration base `363e38fd3a6f3f6cd4c9363bb76582d3b5b9d6cf`,
 JSON-serialized browser model descriptors decreased from 9 operations / 8,977
-UTF-8 bytes to 7 operations / 8,029 bytes (including all product extras).
+UTF-8 bytes to 7 operations / 8,042 bytes (including all product extras).
 Loading all current browser operations through `ToolCatalog` uses 9,423 schema
 bytes and 2,263 estimated tokens, including the catalogue tool, within its
 24,000-byte / 6,000-token default budget. These are schema/context measurements,
 not live-provider token or cost measurements. The focused test asserts budget
 admission and the runtime test verifies the provider mapping preserves the
 compact schema. Measurements were repeated on Maxis with published shared 0.1.7
-and its frozen registry lockfile, including the concise common-tool summary.
+and its frozen registry lockfile. The separate capability-index summary meets
+the 80-character limit and does not change these loaded model descriptors.
 
 ## Editable-value regression
 
