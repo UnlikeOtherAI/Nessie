@@ -7,7 +7,11 @@ const applicationPath = '/admin/phone-numbers/applications/' + applicationId + '
 const directory = async (page, origin) => (await (await page.request.get(origin + '/api/sms/directory')).json()).data
 const barrier = () => {
   let release
-  const promise = new Promise((resolve) => { release = resolve })
+  const promise = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('SMS race barrier timed out')), 30_000)
+    timer.unref()
+    release = () => { clearTimeout(timer); resolve() }
+  })
   return { promise, release }
 }
 
