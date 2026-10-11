@@ -268,7 +268,7 @@ export const accessTwoTeams = async (browser, viewport) => {
     .filter((node) => /^agent-tool-deep-crm-[0-9a-f-]{36}$/.test(node.id))
     .map((node) => node.querySelector('button span span')?.textContent))
   assert.deepEqual(titles, ['DeepCRM · Sales', 'DeepCRM · Support'])
-  assert.match(await sectionHeader(page, 'DeepCRM · Support').innerText(), /47\/75 enabled/)
+  assert.match(await sectionRow(page, 'DeepCRM · Support').innerText(), /47\/75 enabled/)
   assert.equal(await deepCrmSection(page, 'DeepCRM · Support').getAttribute('id'), `agent-tool-deep-crm-${SUPPORT}`)
   const rows = page.getByTestId('agent-access-deep-crm')
   assert.equal(await rows.count(), 2)
