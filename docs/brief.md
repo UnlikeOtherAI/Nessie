@@ -4,6 +4,17 @@
 
 > **Voice layer note:** The brief references both Minimax (in the voice mode section) and OpenAI Realtime API (in the architecture section) — this contradiction reflects the exploratory state of the original brief. The shipping codebase uses OpenAI Realtime API in the legacy macOS client only; voice is not implemented in the `api/` server stack.
 
+## Personal Kelpie research direction (2026-10-11)
+
+Kelpie installations signed into the same UOA account should appear automatically
+in Nessie's selected team, including phones used remotely from an iPad web shell.
+An outbound authenticated connection supports visible browser control and exact
+device selection without an executor. Research prefers a ready personal Kelpie;
+an available on-device model may collect bounded facts asynchronously and resume
+the originating conversation. Availability, pause, cancellation and source/team
+privacy remain explicit. See the [implementation plan](plans/2026-10-11-kelpie-account-connect.md)
+and [connectivity contract](standards/kelpie-connectivity.md) for delivery status.
+
 ## Customer communication direction (2026-09-28)
 
 Clients is the planned home for shared customer conversations,

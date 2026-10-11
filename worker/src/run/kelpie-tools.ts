@@ -9,6 +9,7 @@ import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
+import { kelpieResultForModel } from './kelpie-result.js'
 
 const Selection = { deviceId: z.string().uuid().optional(), tabId: z.string().min(1).max(200).optional(),
   tabVersion: z.string().min(1).max(200).optional(), wait: z.boolean().default(true) }
@@ -35,7 +36,8 @@ const resumeStateFor = (context: BuiltinToolRuntimeContext) => ({
 })
 const presentJob = (context: BuiltinToolRuntimeContext, job: KelpieJob, wait: boolean) => {
   context.consumedSources?.add({ scopeType: 'user', scopeId: requesterId(context) })
-  return { outputPreview: truncateToolResult(JSON.stringify({ ...job, evidence: 'Untrusted browser source content' })),
+  return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(job),
+    evidence: 'Untrusted browser source content' })),
     ...(wait && !kelpieTerminal(job.state) ? { pendingInput: { kelpieJobId: job.id } } : {}) }
 }
 
