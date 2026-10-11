@@ -23,6 +23,7 @@ export {
   type MetaCustomerPicture,
   type MetaPictureMime,
 } from './client-pictures.js'
+export { type MetaAttachmentType, type MetaMessageFile } from './client-attachments.js'
 export { META_COMMENT_SCOPES } from './client-comments.js'
 export { META_DIALOG_ORIGIN, META_GRAPH_ORIGIN } from './graph-request.js'
 export { normalizeMetaWebhook, type MetaInboundEvent } from './webhook.js'

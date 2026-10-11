@@ -111,6 +111,9 @@ export type StoreFileInput = {
   // rather than off the compact chat reference message, so chat visibility
   // never becomes an email attachment's authority.
   emailMessageId?: string | null
+  // A Clients message's file: one a customer sent, fetched from the provider.
+  // Readable by whoever may read the conversation, like a message's files.
+  commsMessageId?: string | null
   // An image a local program returned in an executor command's result, named
   // by the digest and decoded size the daemon uploaded it with (the stored
   // bytes may differ once metadata is stripped).
@@ -373,6 +376,7 @@ export const createFileService = (deps: {
               messageId: input.messageId ?? null,
               knowledgePageId: input.knowledgePageId ?? null,
               emailMessageId: input.emailMessageId ?? null,
+              commsMessageId: input.commsMessageId ?? null,
               executorCommandId: input.executorCommand?.id ?? null,
               contentDigest: input.executorCommand?.contentDigest ?? null,
               contentByteLength: input.executorCommand?.contentByteLength ?? null,

@@ -13,6 +13,13 @@ import {
 } from './client-messaging.js'
 import { replyToComment, setCommentHidden } from './client-comments.js'
 import { customerPicture, type MetaCustomerPicture } from './client-pictures.js'
+import {
+  messageAttachments,
+  sendAttachment,
+  uploadAttachment,
+  type MetaAttachmentType,
+  type MetaMessageFile,
+} from './client-attachments.js'
 import { buildAuthorizeUrl, exchangeCode, grantedScopes, listPages } from './client-oauth.js'
 import type { MetaAppConfig } from './config.js'
 import type { MetaFetch } from './graph-request.js'
@@ -74,6 +81,18 @@ export type MetaGraphClient = {
   setCommentHidden(input: {
     provider: MetaProvider; commentId: string; pageToken: string; hidden: boolean
   }): Promise<void>
+  /** Where a stored message's files download from now, in order. */
+  messageAttachments(input: { messageId: string; pageToken: string }): Promise<MetaMessageFile[]>
+  /** Upload a file to the Page; sends nothing. */
+  uploadAttachment(input: {
+    pageId: string; pageToken: string; type: MetaAttachmentType
+    filename: string; mimeType: string; bytes: Uint8Array
+  }): Promise<{ attachmentId: string }>
+  /** Send an uploaded file to the customer as its own message. */
+  sendAttachment(input: {
+    provider: MetaProvider; pageId: string; pageToken: string; customerId: string
+    type: MetaAttachmentType; attachmentId: string; humanAgent: boolean; metadata: string
+  }): Promise<{ messageId: string }>
 }
 
 /** What every call needs: the app, and the transport it dials through. */
@@ -104,5 +123,8 @@ export const createMetaGraphClient = (deps: {
     listConversations: (input) => listConversations(context, input),
     replyToComment: (input) => replyToComment(context, input),
     setCommentHidden: (input) => setCommentHidden(context, input),
+    messageAttachments: (input) => messageAttachments(context, input),
+    uploadAttachment: (input) => uploadAttachment(context, input),
+    sendAttachment: (input) => sendAttachment(context, input),
   }
 }

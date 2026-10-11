@@ -3,6 +3,7 @@ import { CUSTOMER_PICTURE_URL, respondCustomerPicture } from './customer-picture
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createMetaState } from './meta-fixtures.mjs'
 import { respondMeta } from './meta-routes.mjs'
+import { createFileState, respondFiles } from './attachment-fixtures.mjs'
 
 // The suite asks for the picture checks from here, beside the fixture that serves them.
 export { assertCustomerPictures } from './customer-pictures.mjs'
@@ -105,6 +106,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   const shell = createMailFixtures()
   const calls = []
   const meta = createMetaState()
+  const files = createFileState()
   if (!withMeta) meta.setStatus({ configured: false })
   let mailboxesAvailable = true
   const savedDrafts = []
@@ -210,13 +212,17 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         return route.fulfill({ ...options, body: JSON.stringify(response) })
       },
     }, request)
+    if (pathname.startsWith('/api/comms/')) {
+      calls.push({ method, pathname, body: request.postData(), search: url.search })
+    }
+    const fileAnswer = respondFiles({ method, pathname, request, route, state: files, meta })
+    if (fileAnswer) return fileAnswer
     if (pathname === '/api/presence' && method === 'GET') return json(route, presence)
     // The Add channel catalogue asks whether this server has an SMS provider; the fixture server has none.
     if (pathname === '/api/sms/status' && method === 'GET') {
       return json(route, { configured: false, quotation: 'unavailable', hostedIdentity: 'unavailable', geoPermissionManagement: 'console' })
     }
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
-    calls.push({ method, pathname, body: request.postData(), search: url.search })
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
@@ -453,7 +459,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
   const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
   return {
-    calls, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
+    calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
   }
 }

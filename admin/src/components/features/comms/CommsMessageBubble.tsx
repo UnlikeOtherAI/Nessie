@@ -3,11 +3,11 @@ import { Check, CircleAlert, Clock, Ellipsis, TriangleAlert } from 'lucide-react
 import { useTranslation } from 'react-i18next'
 import type { CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
-import { Pill } from '../../primitives/Pill'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
+import { CommsMessageAttachments } from './CommsMessageAttachments'
 import { fullDateLabel } from './inbox-format'
-import { isMetaProvider, providerName } from './provider-names'
+import { providerName } from './provider-names'
 
 /** The Meta refusals a failed reply can carry, each with a sentence a person can act on. */
 const DELIVERY_ERROR_CODES = new Set([
@@ -69,30 +69,6 @@ const Delivery = ({ state }: { state: NonNullable<CommsMessage['deliveryState']>
 }
 
 /**
- * What arrived beside the text, named rather than shown — Nessie holds labels,
- * not the files — so the pills send the reader to where the files are.
- */
-const Attachments = ({ message, provider }: { message: CommsMessage; provider: CommsEndpointProvider }) => {
-  const { t } = useTranslation('comms')
-  if (message.attachments.length === 0) return null
-  return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${message.body ? 'mt-2' : ''}`}>
-      {message.attachments.map((attachment, index) => (
-        // Attachments carry only a kind, so their position is what tells two photos apart.
-        <Pill key={`${attachment.kind}-${index}`} radius="chip" size="sm" uppercase={false}>
-          {t(`attachments.${attachment.kind}`)}
-        </Pill>
-      ))}
-      {isMetaProvider(provider) ? (
-        <span className="text-xs text-[color:var(--tx3)]">
-          {t('attachments.openToView', { provider: providerName(t, provider) })}
-        </span>
-      ) : null}
-    </div>
-  )
-}
-
-/**
  * One message in a timeline group (docs/plans/2026-09-28-comms/inbox.md §4):
  * the bubble, its full time as a title, and a ⋯ menu that appears on hover
  * and focus, and is always there on touch. A message its customer unsent
@@ -138,7 +114,7 @@ export const CommsMessageBubble = ({ canUpdateState, message, onDisposition, pro
         ) : (
           <>
             {message.body ? <MessageBody body={message.body} /> : null}
-            <Attachments message={message} provider={provider} />
+            <CommsMessageAttachments message={message} provider={provider} />
           </>
         )}
         {message.kind === 'inbound' && message.replyDisposition === 'no_reply_needed' ? (

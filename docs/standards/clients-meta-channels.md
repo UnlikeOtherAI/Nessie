@@ -21,8 +21,12 @@ agent a manager added answers them too.
   Publishing, insights, lead forms and ads are not channels and are not built.
 - **One sign-in**, Facebook Login for Business, covers both products. Instagram
   Login — an Instagram account with no Page — is not built.
-- **Attachments are labels**, never bytes: "Photo", "Voice message". Nessie
-  sends text only.
+- **Files are kept and shown** (below, "Files"): a customer's photos,
+  videos, voice messages and files on every Clients channel are fetched and
+  stored, and a person sends files on email and a Facebook Page. Instagram
+  and SMS send words only — both take a file only by a public link, which
+  Nessie does not mint — and shared posts, story mentions and reels stay
+  labels, since there is no file to keep.
 - **No contact identity yet.** Meta intake does not create a
   `CommsContactIdentity`, so a Meta stream's `identityId` is null and its
   conversation has no contact. The Inbox names the customer by
@@ -82,7 +86,8 @@ spending the session.
   Nessie sent — an identity check on Nessie's own payload, never a reading of
   anyone's meaning. An echo that matches nothing was sent outside Nessie: it is
   stored as such, advances the fence, and answers no customer message.
-- An unsent message loses its text and its reply obligation.
+- An unsent message loses its text and its reply obligation, and the files it
+  held are freed.
 - **One profile lookup names the customer and fetches their picture**, outside
   the intake transaction: `GET /{PSID}?fields=name,profile_pic`, or
   `GET /{IGSID}?fields=name,username,profile_pic` (`customerProfile`). It runs
@@ -161,6 +166,66 @@ spending the session.
   per-stream server throttle: the composer sends at most one `typing_on` per
   20 seconds while the person keeps typing, and the API's global rate limit
   bounds anything else. Neither action has been exercised against Meta live.
+
+## Files
+
+- **One model for every channel.** A message's attachments are stored in
+  order as `comms_messages.attachment_summary` entries
+  (`CommsStoredAttachmentSchema`, `packages/schemas/src/comms-attachments.ts`):
+  a kind, and once its bytes are kept the `Attachment` linked by
+  `Attachment.commsMessageId` — an app-enforced pointer like `emailMessageId`.
+  Bytes enter and leave only through the `FileService`, which owns accounting
+  and thumbnails ([file-storage.md](file-storage.md)).
+- **Receiving.** Intake stores every kind; the kinds that are files (image,
+  video, audio, file, sticker) are marked `pending`, at most
+  `COMMS_MESSAGE_FILE_LIMIT` per message, and the transaction that stored the
+  message queues one `comms.attachments.sync` job
+  (`queueCommsAttachmentSync`), so the message never waits for, or fails on,
+  a download. The worker job (`worker/src/control/comms-attachments/`) reads
+  each pending file from its provider — Meta's CDN by the webhook's payload
+  URL, falling back to reading the message again by id
+  (`messageAttachments`) because the link expires and a history import has
+  none; an MMS's `MediaUrlN` by its media sid, dialled at Twilio's fixed
+  origin with the account key while the signed redirect is followed without
+  it; an email's MIME parts, inline images included, by the message's UID
+  over IMAP in ranges below the connected mailbox's literal cap
+  (`readMailboxMessageParts`), as the endpoint's monitor, whose authority the
+  intake held. Every download goes through `safeFetch` and is read under
+  `MESSAGE_UPLOAD_MAX_BYTES`. A stored file names its entry under the
+  message's row lock, so two jobs never both fill one; a transient failure is
+  retried by the queue, and a file that is gone, too large or over quota —
+  or still unread after the last attempt — is marked `failed`. An outside
+  send's echo waits two minutes first, so a racing Nessie send settles (and
+  removes its duplicate) before any file is fetched for it.
+- **Retry.** `POST /api/comms/messages/:id/attachments/retry` turns `failed`
+  entries back to `pending` and queues the job again, for a person who
+  manages every channel the conversation is on
+  (`permissions.canManage`); anyone who cannot read the conversation gets a
+  404.
+- **Reading.** `canAccessAttachment`'s Clients arm answers a file by its
+  conversation: every channel on the reader's selected team, and the reader a
+  live member of it (`isLiveCommsTeamMember`, UOA team roles where bound —
+  the same question the Inbox asks). The uploader gets no shortcut once a
+  file is sent, a Clients file is never re-linked anywhere
+  (`isRelinkableAttachment`), and a run's `attachment_read` refuses it,
+  because no basis it stamps describes a customer's file.
+- **Sending.** `CommsReplyInputSchema.attachmentIds` names the person's own
+  finished uploads (`POST /api/uploads`), at most
+  `COMMS_REPLY_ATTACHMENT_LIMIT`, together under `MESSAGE_UPLOAD_MAX_BYTES`.
+  The send claim links them to the new outbound row inside its transaction
+  and refuses the claim (`ATTACHMENTS_UNAVAILABLE`) unless each is still the
+  author's upload that nothing holds — or that the author's own failed reply
+  in this conversation held, so "Edit and try again" sends the same files.
+  A replayed send key must name the same files. Email sends them as MIME
+  attachments through the connected mailbox, the files counted in the send
+  action's fingerprint. A Facebook Page uploads each file
+  (`message_attachments`) before dispatch admission — an upload sends
+  nothing, so a refused one fails the reply cleanly — then sends the words
+  and each file as its own message, all carrying the send key as metadata so
+  every echo matches the one reply. Once any part went out, a later failure
+  settles `delivery_unknown` and is never sent again. Instagram and SMS
+  refuse files (`ATTACHMENTS_UNSUPPORTED`); their composer offers no
+  paperclip. Agents send words only.
 
 ## Health
 
@@ -271,8 +336,8 @@ spending the session.
   network's mark (`CommsProviderMark`, `labelled`). A Page's Facebook and
   Instagram accounts share its name, so the mark is what tells them apart, on
   screen and to a screen reader.
-- **The reader** says "via Facebook · <channel>", labels attachments by kind,
-  shows unsent messages, messages sent from Facebook or Instagram, an agent's
+- **The reader** says "via Facebook · <channel>", shows a customer's files
+  (below), shows unsent messages, messages sent from Facebook or Instagram, an agent's
   replies with their pill, and a failed reply with its reason. Its agent line
   says whether automatic replies are on, who answers, and offers Take over
   and Resume auto replies.
@@ -296,6 +361,21 @@ spending the session.
 - **The customer's own activity** is never a presence mark: no Meta API tells
   a business whether a customer is online or typing. The reader's header and
   the customer panel say when they last wrote ("Last active 5 min ago").
+- **Files in the timeline** (`CommsMessageAttachments`): pictures as their
+  preview — several in a two-column grid inside 320 px — opening the shared
+  full-size viewer (`useAttachmentViewer`, keyboard-closable, with Download);
+  videos with the browser's player, fetched when the person presses play;
+  voice messages and audio with `<audio controls>`; any other file as a card
+  with its type, name, size and Download. An entry with no file keeps its
+  label; one still being fetched says so, and one given up on offers
+  **Try again** to a person who manages the channel. A list row whose latest
+  message has no words reads what it carried: the server's
+  `latestMessage.preview` is "(Photo)", "(Voice message)", and
+  `latestMessage.attachment` carries the kind so a row can say it in the
+  reader's language (`latest-preview.ts`).
+- **Sending files**: on email and Facebook the composer has a paperclip that
+  stages files through the chat composer's upload path, shows them under the
+  editor and keeps finished uploads in the reply draft.
 - **Browser coverage:** `pnpm --filter @nessie/admin test:e2e:comms-meta`
   walks the dialog, the connect page in every state, a channel page, the
   Inbox, the reader, the agent line and the composer at desktop, phone and
