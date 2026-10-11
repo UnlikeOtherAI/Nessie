@@ -15,6 +15,10 @@ export const walkAttachments = async (h) => {
   meta.setConversation(metaIds.dana, { assignedUserId: metaIds.user, assignedUserLabel: 'Alex Example' })
   meta.setAutomation(metaIds.dana, 'paused_by_person')
   meta.setReplyWindow(metaIds.dana, 'open')
+  // A row whose latest message has no words says what it carried.
+  await h.goto('/comms/inbox')
+  await page.getByText('(Story mention)').waitFor()
+  await h.shot('inbox', 'wordless-preview')
   await h.goto(DANA)
   await page.getByRole('heading', { name: 'Dana Whitfield' }).waitFor()
   const files = page.locator(`[data-testid="comms-attachments"]`).filter({
