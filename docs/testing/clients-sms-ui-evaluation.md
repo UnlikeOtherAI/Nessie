@@ -725,8 +725,11 @@ committed. Browser responses are not intercepted; only the server-side Twilio
 transport is simulated. Its result records are distinct from the mock evaluation.
 The actual-API browser script covers synthetic document bytes and address
 creation, saved contact email, submission through the provider adapter, reload,
-and selected-team agent assignment. A separate member session must remain
-read-only and unable to read organisation evidence. These are runnable cases;
+and the selected-team agent save. The fixture has no UOA SMS machine authority,
+so that save must be refused with `PREPAID_UNAVAILABLE` before anything is
+written, and say so; the accepted assignment is the mock journey's J09. A
+separate member session must remain read-only and unable to read organisation
+evidence. These are runnable cases;
 only the review record's explicit passes establish their execution status.
 
 After an isolated recovery-control change, `test:e2e:clients-sms --recovery-only`
