@@ -160,6 +160,9 @@ export const fakeMetaClient = (overrides: Partial<MetaGraphClient> = {}) => {
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
     setCommentHidden: record('setCommentHidden', async () => undefined),
+    messageAttachments: record('messageAttachments', async () => []),
+    uploadAttachment: record('uploadAttachment', async () => ({ attachmentId: String(randomInt(100_000_000, 999_999_999)) })),
+    sendAttachment: record('sendAttachment', async () => ({ messageId: `m_${randomInt(100_000_000, 999_999_999)}` })),
   }
   return { client, calls, callsTo: (name: keyof MetaGraphClient) => calls.filter((call) => call.name === name) }
 }

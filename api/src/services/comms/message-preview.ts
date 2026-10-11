@@ -1,5 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { COMMS_MESSAGE_PREVIEW_LENGTH, type CommsLatestMessage } from '@nessie/schemas'
+import {
+  COMMS_MESSAGE_PREVIEW_LENGTH,
+  CommsAttachmentKindSchema,
+  type CommsAttachmentKind,
+  type CommsLatestMessage,
+} from '@nessie/schemas'
 
 /**
  * The one message preview Clients draws: the Inbox list, the open
@@ -30,7 +35,17 @@ export const commsMessagePreview = (body: string): string => {
  */
 const PREVIEW_SOURCE_CHARACTERS = 2_000
 
-type LatestRow = { conversation_id: string; kind: 'inbound' | 'outbound'; body: string; occurred_at: Date }
+type LatestRow = {
+  conversation_id: string; kind: 'inbound' | 'outbound'; body: string; occurred_at: Date
+  first_attachment: string | null
+}
+
+/** A row with no words is previewed by what it carried; the kind is read, never trusted. */
+const attachmentOf = (row: LatestRow, preview: string): CommsAttachmentKind | null => {
+  if (preview || row.first_attachment === null) return null
+  const kind = CommsAttachmentKindSchema.safeParse(row.first_attachment)
+  return kind.success ? kind.data : null
+}
 
 /**
  * The latest customer or staff message of each conversation, previewed.
@@ -48,15 +63,20 @@ export const loadCommsLatestMessages = async (
       conversation_id::text AS conversation_id,
       kind::text AS kind,
       left(body, ${PREVIEW_SOURCE_CHARACTERS}::int) AS body,
-      occurred_at
+      occurred_at,
+      attachment_summary -> 0 ->> 'kind' AS first_attachment
     FROM comms_messages
     WHERE conversation_id = ANY(${[...conversationIds]}::uuid[])
       AND kind IN ('inbound', 'outbound')
     ORDER BY conversation_id, occurred_at DESC, id DESC
   `)
-  return new Map(rows.map((row) => [row.conversation_id, {
-    kind: row.kind,
-    preview: commsMessagePreview(row.body),
-    occurredAt: row.occurred_at.toISOString(),
-  }]))
+  return new Map(rows.map((row) => {
+    const preview = commsMessagePreview(row.body)
+    return [row.conversation_id, {
+      kind: row.kind,
+      preview,
+      occurredAt: row.occurred_at.toISOString(),
+      attachment: attachmentOf(row, preview),
+    }]
+  }))
 }

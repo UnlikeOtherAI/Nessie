@@ -192,7 +192,8 @@
     "noChannels": "Aucun canal n’est encore connecté. Dès qu’il y en aura un, les messages des clients arriveront ici.",
     "noChannelsAction": "Ajouter un canal",
     "noChannelsAskAdmin": "Demandez à un administrateur d’en ajouter un.",
-    "nothingWaiting": "Rien n’attend. Les nouveaux messages de vos canaux apparaîtront ici."
+    "nothingWaiting": "Rien n’attend. Les nouveaux messages de vos canaux apparaîtront ici.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Conversation",
@@ -248,7 +249,10 @@
     "needsReconnecting": "Facebook n’accepte plus l’accès de Nessie à ce canal, la réponse n’a donc pas été envoyée. Reconnectez le canal pour répondre.",
     "recipientUnavailable": "Cette personne ne peut pas recevoir de messages de ce compte pour le moment. Elle l’a peut-être bloqué ou a fermé son compte.",
     "replyUnavailable": "Nessie ne peut pas envoyer de réponses depuis ce canal pour le moment. Votre brouillon est conservé.",
-    "openChannel": "Ouvrir le canal"
+    "openChannel": "Ouvrir le canal",
+    "filesUnavailable": "Un fichier n'est plus disponible pour l'envoi. Retirez-le et joignez-le à nouveau.",
+    "filesTooLarge": "Ces fichiers sont trop volumineux pour être envoyés ensemble. Envoyez-en moins ou de plus petits.",
+    "filesUnsupported": "Ce canal n'envoie que du texte. Retirez les fichiers pour envoyer la réponse."
   },
   "messages": {
     "inbound": "Client",
@@ -407,7 +411,8 @@
     "send": "Envoyer",
     "windowClosed": "Meta n’autorise une réponse que dans les 24 heures suivant le dernier message du client. Vous pourrez répondre quand {{customer}} écrira de nouveau.",
     "windowClosedExtended": "Meta n’autorise une réponse que dans les 7 jours suivant le dernier message du client. Vous pourrez répondre quand {{customer}} écrira de nouveau.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Joindre des fichiers"
   },
   "connect": {
     "title": "Connecter Facebook et Instagram",
@@ -517,7 +522,14 @@
     "story_reply": "Réponse à une story",
     "reel": "Reel",
     "unsupported": "Pièce jointe",
-    "openToView": "Ouvrez {{provider}} pour les voir"
+    "openToView": "Ouvrez {{provider}} pour les voir",
+    "openNamed": "Ouvrir {{name}}",
+    "playNamed": "Lire {{name}}",
+    "downloadNamed": "Télécharger {{name}}",
+    "download": "Télécharger",
+    "fetching": "Récupération du fichier…",
+    "failed": "Impossible de récupérer le fichier",
+    "retry": "Réessayer"
   },
   "window": {
     "byToday": "Répondre avant {{time}}",

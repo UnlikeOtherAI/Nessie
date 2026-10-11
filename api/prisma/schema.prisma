@@ -8685,6 +8685,10 @@ model Attachment {
   // MIME parts hang off the EmailMessage, never off the compact chat reference
   // message — chat visibility must not become an email attachment's authority.
   emailMessageId     String?  @map("email_message_id") @db.Uuid
+  /// App-enforced pointer, exactly like `emailMessageId`: a file a Clients
+  /// customer sent or a person replied with. Readable by whoever may read the
+  /// conversation (`canAccessAttachment`), and never re-linked.
+  commsMessageId     String?  @map("comms_message_id") @db.Uuid
   /// App-enforced pointers, exactly like `messageId`: a file on a ticket, and
   /// optionally the comment it was posted with. A comment attachment is also a
   /// task attachment, so `taskCommentId` is never set without `taskId`.
@@ -8748,6 +8752,7 @@ model Attachment {
   @@index([messageId])
   @@index([knowledgePageId])
   @@index([emailMessageId])
+  @@index([commsMessageId])
   @@index([taskId])
   @@index([taskCommentId])
   @@index([organizationId, createdAt])
@@ -12142,8 +12147,9 @@ model CommsMessage {
   deliveryErrorCode  String?           @map("delivery_error_code")
   /// Set in the transaction that admits the provider call.
   dispatchedAt       DateTime?         @map("dispatched_at")
-  /// What arrived beside the text, never its bytes: `[{ "kind": "image" }]`,
-  /// kinds from `CommsAttachmentKindSchema`.
+  /// What arrived beside the text, in order: `CommsStoredAttachmentSchema`
+  /// entries — a kind, and once its bytes are kept the `Attachment` linked by
+  /// `commsMessageId` (`[{ "kind": "image", "attachmentId": "…" }]`).
   attachmentSummary  Json?             @map("attachment_summary") @db.JsonB
   /// The customer unsent it.
   providerDeletedAt  DateTime?         @map("provider_deleted_at")

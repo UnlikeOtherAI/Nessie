@@ -4,6 +4,7 @@
 // (docs/plans/2026-09-28-comms/meta-channels.md §7-§9, meta-channel-agents.md §2).
 // Every value here is what those routes send; a setter moves one piece of
 // state so a runner can photograph each screen in each state.
+import { fileIds, filesMessageAttachments } from './attachment-fixtures.mjs'
 
 export const metaIds = {
   facebook: 'f0000000-0000-4000-8000-000000000001',
@@ -101,6 +102,12 @@ const danaMessages = () => [
     id: 'b0000000-0000-4000-8000-000000000002', streamId: metaIds.danaStream, kind: 'outbound',
     body: 'We open at 9 tomorrow if you want to come by.', occurredAt: at(-170 * MINUTE),
     authorLabel: 'Harbour Books', authorKind: 'provider', deliveryState: 'sent',
+  }),
+  // The files Nessie kept: two photos, a receipt, and one it could not fetch.
+  message({
+    id: fileIds.message, streamId: metaIds.danaStream, kind: 'inbound',
+    body: 'Here is my receipt, and the copy I saw on your shelf.', occurredAt: at(-160 * MINUTE),
+    authorLabel: 'Dana Whitfield', replyDisposition: 'replied', attachments: filesMessageAttachments(),
   }),
   message({
     id: 'b0000000-0000-4000-8000-000000000003', streamId: metaIds.danaStream, kind: 'inbound',
@@ -270,7 +277,7 @@ export const createMetaState = () => {
         // A person replies on a Meta conversation once they have claimed it, as with email.
         permissions: {
           canRead: true, canNote: true, canClaim: true, canAssign: true, canUpdateState: true,
-          canReply: summary.assignedUserId === metaIds.user,
+          canReply: summary.assignedUserId === metaIds.user, canManage: true,
         },
         streams: [{
           id: stream.id, endpointId: stream.endpointId, subject: null, identityId: null,
@@ -327,6 +334,15 @@ export const createMetaState = () => {
     },
     setReplyWindow: (id, key) => { windows.set(id, replyWindows[key]) },
     addMessage: (id, fields) => { messages.set(id, [...messages.get(id), message(fields)]) },
+    /** A retried message's given-up files are on their way again. */
+    markFilesPending: (messageId) => {
+      for (const [id, list] of messages) {
+        messages.set(id, list.map((item) => item.id !== messageId ? item : {
+          ...item,
+          attachments: item.attachments.map((entry) => entry.fetch === 'failed' ? { ...entry, fetch: 'pending' } : entry),
+        }))
+      }
+    },
     bumpRevision: (id) => {
       const summary = conversations.get(id)
       conversations.set(id, { ...summary, revision: summary.revision + 1 })

@@ -1,9 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import type { MetaGraphClient } from '@nessie/comms-meta'
+import type { FileService } from '@nessie/runtime'
 import { CommsReplyInputSchema } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   claimCommsReply,
+  commsReplySentFiles,
+  CommsReplyAttachmentsError,
   CommsMetaReplyError,
   ConnectedMailError,
   recoverCommsReply,
@@ -12,7 +15,7 @@ import {
   settleCommsReply,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
 } from '@nessie/team-admin'
-import type { ConnectedMailDeps } from '@nessie/team-admin'
+import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
 import { z } from 'zod'
 import { createUoaSmsRuntime, smsDestinationCountry } from '@nessie/team-admin'
@@ -23,6 +26,7 @@ import {
   eligibleCommsAssignees,
   loadCommsConversationAccess,
 } from './access.js'
+import { CommsReplyFilesError, loadCommsReplyFiles } from './reply-files.js'
 
 type ReplyInput = z.infer<typeof CommsReplyInputSchema>
 type ReplyDeps = {
@@ -32,6 +36,8 @@ type ReplyDeps = {
   /** The deployment's Meta client; null when Facebook and Instagram are not configured. */
   meta: { client: MetaGraphClient; humanAgentTag: boolean } | null
   sms?: CommsSmsRuntime | null
+  /** Reads the files a person attached, through the one FileService. */
+  fileService: FileService
 }
 
 export class CommsReplyFailure extends Error {
@@ -96,7 +102,7 @@ const authorizeReplier = (
 const sendMetaReply = async (
   deps: ReplyDeps,
   actor: AuthorizedActionContext,
-  target: { conversationId: string; endpointTeamId: string; input: ReplyInput },
+  target: { conversationId: string; endpointTeamId: string; input: ReplyInput; files: CommsReplyFile[] },
 ) => {
   const { prisma } = deps
   const { conversationId, input } = target
@@ -117,6 +123,7 @@ const sendMetaReply = async (
       inReplyToMessageId: input.inReplyToMessageId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, target.endpointTeamId),
+      files: target.files,
     }, {
       encryptionSecret: deps.encryptionSecret,
       client: deps.meta.client,
@@ -127,6 +134,22 @@ const sendMetaReply = async (
       throw new CommsReplyFailure(error.status, error.code, error.message)
     }
     throw error
+  }
+}
+
+const filesUnavailable = () =>
+  new CommsReplyFailure(409, 'ATTACHMENTS_UNAVAILABLE', 'A file is no longer available to send; attach it again')
+
+/** The person's attached uploads, read for the provider; a missing or oversized one refuses the reply. */
+const loadFiles = async (deps: ReplyDeps, actor: AuthorizedActionContext, input: ReplyInput) => {
+  try {
+    return await loadCommsReplyFiles(deps, actor, input.attachmentIds)
+  } catch (error) {
+    if (!(error instanceof CommsReplyFilesError)) throw error
+    if (error.code === 'ATTACHMENTS_TOO_LARGE') {
+      throw new CommsReplyFailure(413, 'ATTACHMENTS_TOO_LARGE', 'The files are larger than one reply can carry')
+    }
+    throw filesUnavailable()
   }
 }
 
@@ -143,7 +166,7 @@ export const sendHumanCommsReply = async (
   })
   if (previous) {
     if (previous.conversationId !== conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body) {
+      || previous.body !== input.body || !commsReplySentFiles(previous.attachmentSummary, input.attachmentIds)) {
       throw new CommsReplyFailure(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
     const access = await loadCommsConversationAccess(prisma, actor, conversationId)
@@ -161,8 +184,13 @@ export const sendHumanCommsReply = async (
   }
   const link = access.conversation.streams.find((item) => item.streamId === input.streamId)
   const endpoint = link?.stream.endpoint
+  // An SMS goes out as words: MMS sending needs a public link to the file, which Nessie does not mint.
+  if (endpoint?.provider === 'sms' && input.attachmentIds.length > 0) {
+    throw new CommsReplyFailure(422, 'ATTACHMENTS_UNSUPPORTED', 'This channel sends words only')
+  }
+  const files = await loadFiles(deps, actor, input)
   if (link && endpoint && (endpoint.provider === 'facebook' || endpoint.provider === 'instagram')) {
-    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input })
+    return sendMetaReply(deps, actor, { conversationId, endpointTeamId: endpoint.teamId, input, files })
   }
   if (link && endpoint?.provider === 'sms') {
     if (actor.tenant.teamId !== endpoint.teamId) {
@@ -215,6 +243,10 @@ export const sendHumanCommsReply = async (
     expectedRevision: input.expectedRevision,
     expectedSendFenceRevision: input.expectedSendFenceRevision,
     author: { kind: 'person', userId: actor.actor.actorId },
+    attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
+  }).catch((error: unknown) => {
+    if (error instanceof CommsReplyAttachmentsError) throw filesUnavailable()
+    throw error
   }) === 'claimed'
   if (!claimed) {
     throw new CommsReplyFailure(409, 'CONVERSATION_CHANGED', 'A new message or send changed this conversation')
@@ -243,6 +275,7 @@ export const sendHumanCommsReply = async (
         sendFenceRevision: input.expectedSendFenceRevision,
         authorizeCurrentActor: authorizeReplier(prisma, actor, conversationId, endpoint.teamId),
       },
+      files.map((file) => ({ filename: file.filename, contentType: file.mime, content: Buffer.from(file.bytes) })),
     )
   } catch (error) {
     const action = error instanceof ConnectedMailError && error.actionId

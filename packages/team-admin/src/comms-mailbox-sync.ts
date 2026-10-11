@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
-import type { CommsContactJobOrigin } from '@nessie/schemas'
+import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
   resolveContactIdentity,
@@ -12,6 +12,7 @@ import {
   ConnectedMailError,
 } from './connected-mail.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
+import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 
 export class CommsMailboxReadAuthorizationError extends Error {
   constructor() {
@@ -308,6 +309,10 @@ export const syncCommsMailboxEndpoint = async (
             }
             continue
           }
+          // Every MIME part that is not the text, inline images included; the
+          // sync job reads their bytes from the mailbox by the message's UID.
+          const attachments = pendingCommsAttachments(message.attachments.map((attachment) =>
+            commsAttachmentKindOfMime(attachment.contentType)))
           const result = await tx.commsMessage.createMany({
             data: [{
               conversationId,
@@ -320,11 +325,19 @@ export const syncCommsMailboxEndpoint = async (
               occurredAt,
               importedAt: imported ? new Date() : null,
               deliveryState: kind === 'outbound' ? 'sent' : null,
+              ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
             }],
             skipDuplicates: true,
           })
           if (result.count === 0) continue
           added += 1
+          if (hasPendingCommsAttachment(attachments)) {
+            const storedMessage = await tx.commsMessage.findUniqueOrThrow({
+              where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+              select: { id: true },
+            })
+            await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
+          }
           if (kind === 'inbound' && !imported) addedEligibleInbound += 1
         }
         if (added > 0 || reconciled) {

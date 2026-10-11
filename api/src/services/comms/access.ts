@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext, TeamMemberRecord } from '@nessie/schemas'
-import { listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import { isLiveCommsTeamMember, listTeamMembers, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 
 const isHuman = (actor: AuthorizedActionContext): boolean => actor.actor.actorType === 'user'
 
@@ -19,35 +19,16 @@ export const visibleCommsTeamIds = async (
   if (!isHuman(actor)) return []
   const teamId = actor.tenant.teamId
   if (!teamId) return []
-  const organizationId = actor.tenant.organizationId
-  const org = await prisma.organization.findUnique({
-    where: { id: organizationId },
-    select: { externalOrgId: true },
+  // Admission fetched the UOA roles for this request. Stable bindings plus
+  // these live roles are the authority; project anchors and durable local
+  // membership copies cannot admit a bound team or synthetic org-wide team.
+  const member = await isLiveCommsTeamMember(prisma, {
+    organizationId: actor.tenant.organizationId,
+    teamId,
+    userId: actor.actor.actorId,
+    uoaTeamRoles: actor.actionContext.uoaTeamRoles,
   })
-  if (!org) return []
-  if (org.externalOrgId) {
-    // Admission fetched these from UOA for this request. Stable bindings plus
-    // these live roles are the authority; project anchors and durable local
-    // membership copies cannot admit a bound team or synthetic org-wide team.
-    const externalTeamIds = Object.keys(actor.actionContext.uoaTeamRoles ?? {})
-    const team = await prisma.team.findFirst({
-      where: {
-        id: teamId,
-        externalOrgId: org.externalOrgId, externalTeamId: { in: externalTeamIds },
-      },
-      select: { id: true },
-    })
-    return team ? [team.id] : []
-  }
-  const membership = await prisma.teamMember.findFirst({
-    where: {
-      teamId,
-      userId: actor.actor.actorId,
-      team: { project: { organizationId } },
-    },
-    select: { teamId: true },
-  })
-  return membership ? [membership.teamId] : []
+  return member ? [teamId] : []
 }
 
 /** The Clients accounts a set of already-entitled teams owns. */
@@ -225,6 +206,7 @@ export const loadCommsConversationAccess = async (
     canAssign: canManage,
     canUpdateState: canHandle,
     canReply,
+    canManage,
   }
   return { conversation, permissions }
 }
