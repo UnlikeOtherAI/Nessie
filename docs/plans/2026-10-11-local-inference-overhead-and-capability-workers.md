@@ -75,7 +75,7 @@ call's, so Strata's conversation cache never helps it.
 | Outside-model time, warm greeting | 15–17 s | ≤ 3 s |
 | Review call prefill | 5–6 s (uncached) | ≤ 1 s (prefix reused) |
 | Concurrent runs per worker process | 1 | 4 (configurable) |
-| Signed host requests per generation | ~10/s | frames only, plus one result |
+| Timer-driven requests from the host | 1/s idle, ~10/s generating | none |
 | Prompt tokens, greeting | ~12,000 | measured per adapter, then trimmed (wave 2) |
 
 ## Decisions
@@ -117,10 +117,19 @@ plain words (queue, setup, each model call with lane and prompt size, delivery).
 Doorway: the existing Run details entry on the message and on the agent
 Activity page. `GET /api/ledger/runs/timing` returns the stage record too.
 
-### B. Wake-ups replace polls; polls stay as slow fallbacks
+### B. Nothing polls: push everywhere, sweeps only for reconciliation
 
-One Postgres `LISTEN` connection per process, reusing the realtime transport's
-reconnect discipline (`packages/runtime/src/realtime.ts`). Two channels:
+Ondrej's rule (2026-10-11): "It shouldn't be polling anything. Everything
+needs to be at least a WebSocket or better." Inside the server every wait is a
+Postgres `LISTEN`/`NOTIFY` wake-up; between the executor and the API there is
+one persistent signed WebSocket. The only periodic reads left are
+reconciliation sweeps at a minute's scale that catch a notification lost while
+a connection was down; a sweep is never the pace of a request, and a listener
+reconnect triggers one immediate re-read instead of waiting for a sweep.
+
+One `LISTEN` connection per process (`packages/runtime/src/pg-listener.ts`,
+`createPgListener`, `waitForPgNotification`), reusing the realtime transport's
+reconnect discipline. Two channels:
 
 ```text
 channel nessie_queue            payload: "<topic>"
@@ -133,37 +142,51 @@ Notifies are issued inside the transaction that makes the fact durable, so a
 listener never wakes before it can read the row (horizontal-scaling rule).
 
 - **B1 Queue.** `enqueueQueueJob` notifies `nessie_queue` with the topic.
-  `PgQueueProvider.subscribe` claims immediately on a notification for its
-  topic, otherwise polls every 5 s (was 1 s). A subscription runs up to
+  `PgQueueProvider.subscribe` claims on a notification for its topic and keeps
+  claiming until the topic is empty; there is no empty-claim sleep. A
+  reconciliation sweep (≥ 60 s, beside the dead-queue sweep) and one claim on
+  listener reconnect cover a lost notification. A subscription runs up to
   `concurrency` jobs at once (new option, default 1; `run.execute` and
   `orchestrate.decide` use `NESSIE_WORKER_RUN_CONCURRENCY`, default 4). Drain,
-  abandon and lost-lock semantics apply per job exactly as today.
-- **B2 Attempt to host: long-poll.** `POST /api/local-inference/daemon/attempts/poll`
-  with no queued attempt holds the request up to 20 s (the executor client
-  times out at 25 s), and answers at once when `nessie_local_inference`
-  reports `queued` for this host **or for any host on the same
-  `inferenceResourceId`** (the sibling executor's held poll returns idle so
-  it releases the shared slot and the addressed host can poll). The executor's
-  loop issues the next poll as soon as one returns instead of on the 1 s tick;
-  the tick remains the recovery path when no poll is in flight. The poll
-  request id, the coordinator token and all replay rules are unchanged; a
-  held request keeps its token, and the hold is cut short when the server
-  observes the host's heartbeat lease is about to expire.
-- **B3 Host to worker.** The frame and result routes notify `frame` / `result`;
-  the worker's dispatch waits on the listener for its attempt id and reads
-  frames when woken, with a 2 s fallback read. The per-iteration run-row lock
-  stays only on the read that follows a wake-up.
-- **B4 Control.** The frame POST response carries the attempt state
-  (`active | cancelled | expired | fenced`); the host polls `control` only
-  when it has sent no frame for 2 s (interval 2 s, was 250 ms). The run's
-  cancel path notifies `cancelled` so a held poll or a waiting worker ends at
-  once.
+  abandon and lost-lock semantics apply per job exactly as today. A listener is
+  a required dependency wherever the queue is consumed, the API's embedded
+  local-mode worker included.
+- **B2 Executor socket.** The local-inference host opens one outbound
+  WebSocket to the API (`GET /api/local-inference/daemon/socket`, upgraded
+  through the same server the admin's authenticated WebSocket uses). The first
+  message is the existing signed `claim` handshake; every later message still
+  carries the signed envelope with its purpose and monotonic sequence, so
+  verification, the sequence table and every fence are reused verbatim. A
+  dropped socket is a new claim and a new connection epoch, as a reconnect is
+  today; generation in flight continues and its frames follow the existing
+  ambiguous-delivery retry over the new socket.
+  Server → host: `attempt_available` (sent by the replica holding the socket
+  when `queued` arrives for this host **or for a sibling host on the same
+  `inferenceResourceId`**, so the sibling never holds the shared coordinator
+  slot while the addressed host waits), `attempt` (the answer to a claim),
+  `control` (cancel or fence, pushed), `resource`. Host → server: `claim
+  {requestId}` after acquiring its coordinator slot, `frame`, `result`,
+  `termination`, `heartbeat` (the 20 s inventory report; WebSocket ping/pong is
+  liveness). `pollLocalInferenceAttempt` answers a claim with the same
+  request-id replay and idle-release rules as before. The host has no timer
+  that issues a request; `LocalInferencePollPump` and the daemon's 1 s
+  local-inference tick are removed, and Desktop's direct runtime uses the same
+  socket. N API replicas: every replica listens; the one holding a host's
+  socket pushes; the open-socket registry is created in `api/src/index.ts` and
+  passed through `RouteDeps`.
+- **B3 Host to worker.** The frame and result routes (now socket messages)
+  notify `frame` / `result`; the worker's dispatch waits on the listener for
+  its attempt id and reads when woken, re-reads on listener reconnect, and
+  otherwise only at the attempt deadline. The run-row lock stays only on the
+  read that follows a wake-up.
+- **B4 Control.** Every frame acknowledgement carries the attempt state
+  (`active | cancelled | expired | fenced`) and a cancel is pushed as
+  `control`; the host's 250 ms control request is removed. The run's cancel
+  path notifies `cancelled` so a waiting worker ends at once.
 
-Not chosen now: a persistent executor WebSocket with in-memory relay. It
-removes the per-frame row writes too, but needs cross-replica routing of an
-open socket and a second durability story for frames; B1–B4 remove the same
-waits with the durable model intact. Revisit only if the measured overhead
-after B stays above target.
+Not chosen: an in-memory frame relay that skips the frame rows. Rows are one
+insert each and are what make delivery durable and replayable across a socket
+drop or a worker takeover; the waits around them are what cost the time.
 
 ### C. The completion review reuses the main call's prefix
 
@@ -242,7 +265,7 @@ Wave 1, in parallel:
 | --- | --- | --- |
 | timing | A, E (instrumentation only) | `worker/src/run/execute/run-timing.ts`, `run-job.ts`, `run-outcome.ts` (hook only), `worker/src/run/orchestrate-dispatch.ts` (decide stamps), `api/prisma/schema.prisma` + migration (Run decide columns), `packages/schemas/src/local-agent-inference.ts` (`generationMs`), `executor/src/local-inference-generation*.ts` (report it), `api/src/routes/ledger.ts`, `api/src/services/run-timing*.ts`, admin Run details dialog, `docs/standards/tech-and-run-budgets.md` |
 | queue | B1 worker side of B3 | `packages/runtime/src/queue.ts`, `queue-contract.ts`, `packages/db/src/queue.ts`, a new `packages/runtime/src/pg-listener.ts`, `worker/src/worker-subscriptions-core.ts`, `worker/src/index.ts`, `worker/src/run/execute/local-inference-dispatch.ts` (wait loop only), `docs/standards/horizontal-scaling/` |
-| transport | B2, B4, API side of B3, cancel notify | `api/src/routes/local-inference-attempt-routes.ts`, `api/src/services/local-inference-attempt-*.ts`, `api/src/routes/runs.ts` (cancel notify), `executor/src/local-inference-host.ts`, `local-inference-api.ts`, `local-inference-poll-pump.ts`, `local-inference-supervisor.ts`, `daemon-server.ts`, `docs/standards/local-ollama-agents.md`, `docs/plans/2026-10-09-executor-openai-endpoints.md` |
+| transport | B2 (socket), B4, API side of B3, cancel notify | `api/src/routes/local-inference-attempt-routes.ts`, a new socket route and `api/src/services/local-inference-wake.ts`, `api/src/services/local-inference-attempt-*.ts`, `api/src/routes/runs.ts` (cancel notify), `executor/src/local-inference-host.ts`, `local-inference-api.ts`, `local-inference-poll-pump.ts`, `local-inference-supervisor.ts`, `daemon-server.ts`, `docs/standards/local-ollama-agents.md`, `docs/plans/2026-10-09-executor-openai-endpoints.md` |
 | review | C, D | `worker/src/run/follow-up-review.ts`, `worker/src/run/execute/run-loop-lifecycle.ts`, `run-inference.ts` (expose lane + last main messages), `run-setup.ts` (D), `docs/standards/local-ollama-agents.md` (one paragraph; coordinate wording with transport) |
 | workers | F | `worker/src/run/capability-worker.ts` (new), `delegate.ts`, `execute/inline-workers.ts`, `tool-catalog-adapter.ts`, `packages/runtime/src/tool-catalog.ts` (budget parameter only), `packages/runtime/src/builtin-tools.ts` (definition), `packages/schemas` tool categories if needed, `worker/src/run/execute/prompt.ts` (guide sentence), `docs/standards/generic-workers.md`, `docs/standards/personal-assistant-tools.md` |
 
@@ -254,8 +277,8 @@ WebSocket relay only if still needed.
 
 - Focused tests in each owned package through Turbo on Minis with
   `DATABASE_URL` exported; a red-then-green proof for each behavioural change
-  (the wake-up claims before the fallback poll fires; the held poll returns
-  on a sibling host's attempt; the review's first message list equals the
+  (a claim follows the notification with no sleep; `attempt_available` reaches
+  the host within 100 ms and a sibling host does not claim; the review's first message list equals the
   main call's; a second `capability_use` continues the same transcript).
 - Product path on the Minis local stack with the worktree's executor and the
   Strata endpoint forwarded from Maxis, exactly as the 2026-10-11 reliability
