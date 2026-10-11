@@ -12,7 +12,8 @@ const missing = (requirement, application, business) => {
   // Internal keys are answered by the server; the registration authority needs the registered country.
   if (requirement.internal) return requirement.key === 'business_registration_identifier' && !business.country
   if (requirement.type === 'document') return !business.documents.some((document) => document.status === 'ready'
-    && requirement.documentTypes.some((type) => type.value === document.kind) && application.documentIds.includes(document.id))
+    && requirement.documentTypes.some((type) => type.value === document.kind)
+    && application.documentIds.includes(document.id))
   if (requirement.type === 'select') {
     return !requirement.options.some((option) => option.value === application.fields[requirement.key])
   }
