@@ -18,7 +18,9 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const cache = useQueryClient()
   const action = useSmsAction()
   const buffer = useDraft(draftKey('sms-application', application.id), {
-    initial: empty, revive: (value) => { const parsed = Edits.safeParse(value); return parsed.success ? parsed.data : null },
+    initial: empty, revive: (value) => {
+      const parsed = Edits.safeParse(value); return parsed.success ? parsed.data : null
+    },
   })
   const current = useRef(application)
   current.current = application
@@ -53,7 +55,8 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     } })
     update((pending) => ({
       fields: Object.fromEntries(Object.entries(pending.fields).filter(([key, value]) => sent.fields[key] !== value)),
-      documentIds: JSON.stringify(pending.documentIds) === JSON.stringify(sent.documentIds) ? null : pending.documentIds,
+      documentIds: JSON.stringify(pending.documentIds) === JSON.stringify(sent.documentIds)
+        ? null : pending.documentIds,
       contactEmail: email?.success && pending.contactEmail === sent.contactEmail ? null : pending.contactEmail,
     }))
     rejected.current = null
@@ -70,7 +73,9 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
       }
     })
     queue.current = next
-    void next.finally(() => { if (queue.current === next) { queue.current = null; setSaving(false) } }).catch(() => undefined)
+    void next.finally(() => {
+      if (queue.current === next) { queue.current = null; setSaving(false) }
+    }).catch(() => undefined)
     return next
   }
   const editable = ['draft', 'rejected'].includes(application.status)
@@ -88,7 +93,9 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     fields: { ...application.fields, ...buffer.draft.fields },
     documentIds: buffer.draft.documentIds ?? application.documentIds,
     contactEmail: buffer.draft.contactEmail ?? application.contactEmail,
-    setField: (key: string, value: string) => update((pending) => ({ ...pending, fields: { ...pending.fields, [key]: value } })),
+    setField: (key: string, value: string) => update((pending) => ({
+      ...pending, fields: { ...pending.fields, [key]: value },
+    })),
     setDocumentIds: (documentIds: string[]) => update((pending) => ({ ...pending, documentIds })),
     setContactEmail: (contactEmail: string) => update((pending) => ({ ...pending, contactEmail })),
     run, saving, dirty, error,

@@ -11,7 +11,8 @@ import { ApplicationDocument } from './ApplicationDocument'
 import { WizardActions } from './WizardActions'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
 import type { SmsApplicationDraft } from '../../../facades/sms/application-draft'
-import { smsRequirementHint, smsRequirementLabel, smsRequirementOptions } from '../../../facades/sms/requirement-display'
+import { smsRequirementHint, smsRequirementLabel,
+  smsRequirementOptions } from '../../../facades/sms/requirement-display'
 
 export const ApplicationRequirements = ({ application, business, draft, onSaved, onBack }: {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
@@ -37,7 +38,8 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
       {application.requirements.filter((requirement) => !requirement.when
         || fields[requirement.when.key] === requirement.when.equals).map((requirement) => <FormField
         key={requirement.key}
-        label={smsRequirementLabel(requirement, t)} help={smsRequirementHint(requirement, t)} required={requirement.required}
+        label={smsRequirementLabel(requirement, t)} help={smsRequirementHint(requirement, t)}
+        required={requirement.required}
         error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
         {requirement.type === 'document' ? <ApplicationDocument application={application} business={business}
           requirement={requirement} run={draft.run}
@@ -51,13 +53,15 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
           value={fields[requirement.key] ?? ''}
           onChange={(event) => draft.setField(requirement.key, event.target.value)}>
           <option value="">{t('selectAnswer')}</option>
-          {smsRequirementOptions(requirement, t).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {smsRequirementOptions(requirement, t).map((option) => <option key={option.value} value={option.value}>
+            {option.label}</option>)}
         </Select> : <Input required={requirement.required} type={requirement.type} value={fields[requirement.key] ?? ''}
           onChange={(event) => draft.setField(requirement.key, event.target.value)} />}
       </FormField>)}
       <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
         : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>
-      <SmsError error={draft.error ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
+      <SmsError error={draft.error
+        ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
       <WizardActions busy={action.isPending || draft.saving} onBack={onBack ? () => {
         void draft.run(async () => onBack()).catch(() => undefined)
       } : undefined}>

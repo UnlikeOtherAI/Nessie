@@ -35,7 +35,9 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   const attributes = Object.fromEntries((type?.fields ?? []).map((field) => [field.key,
     recovery.draft.attributes[field.key] ?? application.fields[field.key]
       ?? (field.key === 'business_name' ? business.name : '')]))
-  const setAttributes = (values: Record<string, string>) => { recovery.setDraft({ kind, attributes: values }); void recovery.flush() }
+  const setAttributes = (values: Record<string, string>) => {
+    recovery.setDraft({ kind, attributes: values }); void recovery.flush()
+  }
   const ready = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
   const save = async () => {
     if (!ready || !type || error) return
@@ -82,8 +84,10 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         }} />
     </FormField>
     <p className="text-xs text-[color:var(--tx2)]">{t(smsReviewEnabled ? 'mockUpload' : 'documentUploadExplanation')}</p>
-    {type?.fields.filter((field) => field.type === 'address' || !application.fields[field.key]).map((field) => field.type === 'address'
-      ? <BusinessAddress key={field.key} application={application} business={business} label={smsRequirementLabel(field, t)}
+    {type?.fields.filter((field) => field.type === 'address' || !application.fields[field.key])
+      .map((field) => field.type === 'address'
+      ? <BusinessAddress key={field.key} application={application} business={business}
+        label={smsRequirementLabel(field, t)}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
       : <FormField key={field.key} label={smsRequirementLabel(field, t)} help={smsRequirementHint(field, t)}>
         <Input value={attributes[field.key] ?? ''}

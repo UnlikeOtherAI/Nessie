@@ -17,7 +17,8 @@ export const ApplicationSummary = ({ application, business }: {
       const fields = requirement.documentTypes.find((type) => type.value === document?.kind)?.fields ?? []
       return <div key={requirement.key}><dt className="text-xs text-[color:var(--tx2)]">{smsRequirementLabel(requirement, t)}</dt>
         <dd>{requirement.type === 'document' ? document?.name
-          : smsRequirementOptions(requirement, t).find((option) => option.value === application.fields[requirement.key])?.label
+          : smsRequirementOptions(requirement, t)
+            .find((option) => option.value === application.fields[requirement.key])?.label
             ?? application.fields[requirement.key]}
         {document && <dl>{fields.map((field) => {
           const value = document.attributes[field.key]
