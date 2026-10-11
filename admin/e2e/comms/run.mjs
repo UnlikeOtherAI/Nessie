@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 
 import { createCommsFixtures } from './fixtures.mjs'
+import { assertCustomerPictures } from './customer-pictures.mjs'
 import { walkComposerLocales } from './composer-locales.mjs'
 import { walkInboxLayout, walkIpadInboxLayout } from './inbox-layout.mjs'
 import { walkClientCreation } from './client-creation.mjs'
@@ -112,6 +113,7 @@ const run = async () => {
     assert(await page.getByRole('button', { name: 'Customer details' }).getAttribute('aria-pressed') === 'true',
       'Customer details does not show that its panel is open')
     await shot(page, 'customer-context-desktop')
+    await assertCustomerPictures(page, fixture, shot)
     await page.getByRole('navigation', { name: 'Clients' }).locator('a[href="/comms/customers?view=all"]').click()
     await page.waitForURL('**/comms/customers?view=all')
     await page.getByRole('heading', { name: 'Contacts' }).waitFor()
