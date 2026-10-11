@@ -56,6 +56,8 @@ export const CommsOverviewQueueRowSchema = z.object({
   id: z.string().uuid(),
   customerLabel: z.string(),
   customerSeed: z.string(),
+  /** The customer's network picture, as on the Inbox row; null for the generated face. */
+  pictureUrl: z.string().nullable().default(null),
   provider: CommsEndpointSchema.shape.provider,
   latestMessage: CommsLatestMessageSchema.nullable(),
   oldestNeedsReplyAt: z.string().datetime().nullable(),

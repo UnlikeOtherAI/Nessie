@@ -37,7 +37,7 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
       className={`${DASHBOARD_ROW_CLASS} flex items-center gap-3 rounded-lg px-2 hover:bg-[color:var(--overlay-weak)]`}
       to={`/comms/conversations/${encodeURIComponent(row.id)}`}
     >
-      <CustomerIdentityTile name={name} seed={row.customerSeed} size={36} />
+      <CustomerIdentityTile name={name} pictureUrl={row.pictureUrl} seed={row.customerSeed} size={36} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</div>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5">

@@ -36,6 +36,9 @@ agent a manager added answers them too.
   Contact records already type their provider with the one Clients vocabulary
   (`CommsEndpointProviderSchema`, `packages/schemas/src/comms-provider.ts`), so
   a Facebook identity needs no schema change when intake starts creating one.
+  The customer's profile picture lives beside their name on the stream for
+  the same reason (below); a contact wears the picture of its newest identity
+  whose stream has one, so Meta contacts show it the day intake creates them.
 
 ## Credentials
 
@@ -85,6 +88,40 @@ spending the session.
   stored as such, advances the fence, and answers no customer message.
 - An unsent message loses its text and its reply obligation, and the files it
   held are freed.
+- **One profile lookup names the customer and fetches their picture**, outside
+  the intake transaction: `GET /{PSID}?fields=name,profile_pic`, or
+  `GET /{IGSID}?fields=name,username,profile_pic` (`customerProfile`). It runs
+  while the name is missing, and weekly for a live customer's picture
+  (`COMMS_CUSTOMER_PICTURE_REFRESH_MS`, seven days), but never within a day of
+  the stream's last lookup (`customerProfileCheckedAt`), so a failure is not
+  retried on every message. A history import names customers from the
+  conversation list, which carries no picture; such a customer gets theirs
+  with their first live message.
+- **The picture check is claimed under the endpoint's lock.** The delivery
+  whose lookup started from the stream's current stamp owns it; one that raced
+  another delivery for the same customer finds the stamp moved and leaves it.
+  Only after the customer's transaction commits does the worker fetch
+  anything, so the message is stored and its agent woken first.
+- **The bytes are stored, never the address.** `profile_pic` is a signed CDN
+  address that expires. `settleCommsCustomerPicture` fetches it through
+  `safeFetch` (`customerPicture`: no token, HTTPS only, up to three
+  re-validated redirects, ten seconds, at most 2 MiB, and only JPEG, PNG or
+  WebP as the bytes themselves declare) and stores it through the FileService
+  — metadata stripped, a thumbnail made, counted against the endpoint's team.
+  `CommsStream.customerPictureAttachmentId` points at the file and
+  `customerPictureCheckedAt` says when it was stored or found absent. A
+  replaced or withdrawn picture is deleted through the FileService; a picture
+  that cannot be fetched or stored keeps the last one and is tried again with
+  the next lookup, a day later. Neither the address nor a fetch error is
+  stored or logged.
+- **Who may see it** is `canAccessAttachment`'s Clients picture arm: the
+  selected team that owns the stream's endpoint, the boundary of the
+  conversation and contact it is drawn beside. The wire carries it as
+  `pictureUrl`, the attachment's thumbnail path, on the conversation summary,
+  the Dashboard queue row and the contact summary.
+- Email and SMS customers have no network picture, and Meta shows none for
+  some people; they wear the generated face
+  ([dashboard](../plans/2026-09-28-comms/dashboard.md) §6).
 - **History is inert.** Recent conversations imported at connect are older
   than the endpoint, create no obligation, reopen nothing and wake nobody.
   Only messages older than the endpoint are imported, so a live message can

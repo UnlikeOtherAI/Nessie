@@ -23,6 +23,8 @@ type Published = {
   role?: string
   legalDocument?: boolean
   boundOrganization?: boolean
+  /** A Clients customer's profile picture, on a stream whose endpoint is in this team. */
+  customerPictureTeam?: string
 }
 
 /**
@@ -38,6 +40,10 @@ const makePrisma = (published: Published = {}): PrismaClient =>
     dashboardSourceMaterial: { findMany: async () => [] },
     knowledgePageVersion: { findFirst: async () => null },
     smsDocument: { findFirst: async () => published.legalDocument ? { business: { organizationId } } : null },
+    commsStream: {
+      findUnique: async () => published.customerPictureTeam
+        ? { endpoint: { organizationId, teamId: published.customerPictureTeam } } : null,
+    },
     user: { count: async () => (published.userAvatar ? 1 : 0) },
     agent: {
       count: async (args?: { where?: { id?: string } }) => {
@@ -280,4 +286,16 @@ test('legal management access preserves the exact preview reader proof before ev
     unlinked, { ...input, liveEntitlements: { kind: 'uoa', organizationId, userId: otherMemberId,
       organizationRole: 'owner', teamIds: [teamId], teamRoles: { [teamId]: 'admin' } } }), false,
   'bound legal management still requires the canonical current UOA identity read')
+})
+
+test('a Clients customer picture is readable in its endpoint’s team, and only there', async () => {
+  // The same boundary as the conversations and contact it is drawn beside: the
+  // selected team. A published avatar elsewhere in the org does not open it.
+  const picture = { ...unlinked, uploaderId: null }
+  const prisma = makePrisma({ customerPictureTeam: 'team-1', userAvatar: true })
+  assert.equal(await canAccessAttachment(prisma, picture, { organizationId, teamId: 'team-1', userId: otherMemberId }), true)
+  assert.equal(await canAccessAttachment(prisma, picture, { organizationId, teamId: 'team-2', userId: otherMemberId }), false)
+  assert.equal(await canAccessAttachment(prisma, picture, {
+    organizationId: '00000000-0000-4000-8000-0000000000ff', teamId: 'team-1', userId: otherMemberId,
+  }), false)
 })

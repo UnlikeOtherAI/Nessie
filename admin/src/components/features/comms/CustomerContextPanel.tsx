@@ -69,7 +69,12 @@ export const CustomerContextPanel = ({ conversationId }: { conversationId: strin
         ) : (
           <div className="grid gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <CustomerIdentityTile name={summary.label} seed={summary.seed} size={36} />
+              <CustomerIdentityTile
+                name={summary.label}
+                pictureUrl={summary.pictureUrl}
+                seed={summary.seed}
+                size={36}
+              />
               <div className="min-w-0">
                 <Link
                   className="block truncate text-sm font-semibold text-[color:var(--tx)] hover:underline"

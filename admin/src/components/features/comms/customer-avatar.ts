@@ -2,19 +2,22 @@ import { seedHash } from './seed-hash'
 
 /**
  * The generated customer avatar (docs/plans/2026-09-28-comms/dashboard.md §6).
- * A seed — the contact's id, else the customer's normalised address — always draws the same
- * face: one of eight tones, one of three eye shapes and one of three mouths.
- * Pure, so the same seed is provably the same picture everywhere it appears.
+ * A seed — the contact's id, else the customer's normalised address — always
+ * draws the same picture: one of twelve vivid tones and one of eight dark
+ * line-drawn faces. Pure, so the same seed is provably the same picture
+ * everywhere it appears and for good; the tones are tokens in `styles.css`.
  */
 
-export const CUSTOMER_AVATAR_TONES = 8
-export const CUSTOMER_AVATAR_EYES = ['dots', 'arcs', 'closed'] as const
-export const CUSTOMER_AVATAR_MOUTHS = ['smile', 'open', 'flat'] as const
+export const CUSTOMER_AVATAR_TONES = 12
+export const CUSTOMER_AVATAR_FACES = [
+  'smile', 'grin', 'glasses', 'fringe', 'freckles', 'wink', 'surprised', 'calm',
+] as const
+
+export type CustomerAvatarFaceName = (typeof CUSTOMER_AVATAR_FACES)[number]
 
 export type CustomerAvatarFace = {
   tone: number
-  eyes: (typeof CUSTOMER_AVATAR_EYES)[number]
-  mouth: (typeof CUSTOMER_AVATAR_MOUTHS)[number]
+  face: CustomerAvatarFaceName
 }
 
 /** The same normalisation the server applies to an address seed. */
@@ -24,8 +27,7 @@ export const customerAvatarFace = (seed: string): CustomerAvatarFace => {
   const hash = seedHash(normaliseCustomerSeed(seed))
   return {
     tone: hash % CUSTOMER_AVATAR_TONES,
-    eyes: CUSTOMER_AVATAR_EYES[Math.floor(hash / CUSTOMER_AVATAR_TONES) % CUSTOMER_AVATAR_EYES.length]!,
-    mouth: CUSTOMER_AVATAR_MOUTHS[Math.floor(hash / 24) % CUSTOMER_AVATAR_MOUTHS.length]!,
+    face: CUSTOMER_AVATAR_FACES[Math.floor(hash / CUSTOMER_AVATAR_TONES) % CUSTOMER_AVATAR_FACES.length]!,
   }
 }
 
