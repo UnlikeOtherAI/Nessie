@@ -12,7 +12,7 @@ import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import { buildContextPlan } from '../context-window.js'
-import { createRunToolCatalog, restoreRunCatalog } from '../tool-catalog-adapter.js'
+import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
 import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
@@ -71,6 +71,9 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  // A schema-budget refusal leaves the launched operations loadable.
+  const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
+  if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
   if (input.explicitGoalIntent) {
     // The person's button selected this one existing operation. It does not
     // grant the agent a tool its policy withheld or expand the schema budget.

@@ -12,6 +12,7 @@ import { signLocalInferenceEnvelope, signLocalInferenceResourceAttachment } from
 
 import {
   LocalInferenceApiError,
+  type LocalInferenceAttemptLease,
   type LocalInferenceDaemonApi,
   type LocalInferenceResultReceipt as ApiResultReceipt,
 } from './local-inference-api.js'
@@ -26,7 +27,9 @@ import {
   type ObservedOllamaModel,
 } from './ollama-observed.js'
 import { type OllamaFetch } from './ollama-client.js'
-import type { LocalInferenceCoordinator, LocalInferenceCoordinatorLease } from './local-inference-coordinator.js'
+import {
+  LocalInferenceSlotFencedError, type LocalInferenceCoordinator, type LocalInferenceCoordinatorLease,
+} from './local-inference-coordinator.js'
 import { encodeLocalInferenceFrames, type LocalInferenceStreamFrameType } from './local-inference-frames.js'
 import { LocalInferenceFrameDelivery } from './local-inference-frame-delivery.js'
 import { runLocalInferenceGeneration } from './local-inference-generation.js'
@@ -34,6 +37,14 @@ import { localInferenceFailure, type LocalInferenceFailure } from './local-infer
 import type { LocalInferenceBackend } from './local-inference-backend.js'
 
 const CONTROL_POLL_INTERVAL_MS = 250
+
+/**
+ * The server answered the poll itself and refused it (a client error), so it
+ * admitted nothing under this token. Only a lost or timed-out answer leaves
+ * an admission the same token must go back for.
+ */
+const definitivePollRefusal = (error: unknown): boolean => error instanceof LocalInferenceApiError
+  && error.status !== undefined && error.status >= 400 && error.status < 500
 
 export type LocalInferenceHostIdentity = {
   connectionEpoch: string
@@ -190,6 +201,7 @@ export class LocalInferenceHostLoop {
     let bound = false
     let ran = false
     let answered = false
+    let refused = false
     try {
       let pending: JournalResultReceipt[]
       try { pending = await this.dependencies.journal.pending() }
@@ -204,15 +216,33 @@ export class LocalInferenceHostLoop {
       if (!slot) return { kind: 'idle' }
       this.#pendingPoll = slot
       const poll = { requestId: slot.requestId }
-      const lease = await this.dependencies.api.poll({ envelope: this.envelope('poll', poll), poll })
+      let lease: LocalInferenceAttemptLease
+      try {
+        lease = await this.dependencies.api.poll({ envelope: this.envelope('poll', poll), poll })
+      } catch (error) {
+        refused = definitivePollRefusal(error)
+        throw error
+      }
       if (lease.attempt === null && lease.dispatchFence === null && lease.admission === null) {
         answered = true
         return { kind: 'idle' }
       }
       if (!lease.attempt || !lease.admission) throw new Error('Local inference poll response is incomplete.')
-      await slot.bind({
-        ...LocalInferenceResourceAdmissionSchema.parse(lease.admission), attemptId: lease.attempt.attemptId,
-      })
+      const admission = LocalInferenceResourceAdmissionSchema.parse(lease.admission)
+      try {
+        await slot.bind({ ...admission, attemptId: lease.attempt.attemptId })
+      } catch (error) {
+        if (!(error instanceof LocalInferenceSlotFencedError)) throw error
+        // The token's slot was reclaimed while its answer was on the way. The
+        // model was never invoked, so that is the one honest terminal proof,
+        // and the server releases the admission it had committed for it.
+        this.#pendingPoll = null
+        answered = true
+        slot = null
+        const termination = { ...admission, attemptId: lease.attempt.attemptId, confirmed: true }
+        await this.dependencies.api.terminateAttempt({ envelope: this.envelope('termination', termination), termination })
+        return { attemptId: lease.attempt.attemptId, kind: 'fenced' }
+      }
       bound = true
       answered = true
       if (this.#stopped || (await this.dependencies.coordinator.control()).paused) {
@@ -245,10 +275,12 @@ export class LocalInferenceHostLoop {
     } finally {
       try {
         if (answered && bound && !pollingReleased) this.#pendingPoll = null
-        if (slot && answered && !bound) {
+        if (slot && (answered || refused) && !bound) {
           // A busy shared mutation can refuse release. Keep its token until
           // release is durable, so the next poll can settle this same slot.
-          await slot.releaseIdle()
+          // A slot another transport already reclaimed needs no release.
+          try { await slot.releaseIdle() }
+          catch (error) { if (!(error instanceof LocalInferenceSlotFencedError)) throw error }
           this.#pendingPoll = null
         }
         if (slot && bound && !ran) await slot.finish(true)

@@ -41,6 +41,7 @@ import { addedReplyRestriction } from './agent-message.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
 import { loadOutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { loadExecutorReachFacts } from './executor-reach-facts.js'
+import { unusableFilesystemBuiltinIds } from '../sandboxed-tool-dispatch.js'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { prepareRunExecutorToolset } from './run-setup-executor.js'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
@@ -173,6 +174,7 @@ export const prepareRunExecution = async (
   const todoScope = resolveRunAgentTodoScope(context, payload.actorContext)
   const liveRequester = payload.interactive === true && payload.actorContext.actor.actorType === 'user'
 
+  const filesystemToolsWithoutRoots = await unusableFilesystemBuiltinIds(deps.prisma, context.channel.organizationId)
   const { allowedIds: resolvedAllowedIds } = resolveAgentTools(
     allowedToolIds,
     BUILTIN_TOOL_DEFINITIONS,
@@ -204,6 +206,7 @@ export const prepareRunExecution = async (
         clientsReply,
         internalEvent,
         socialReach,
+        filesystemToolsWithoutRoots,
       }),
     },
   )

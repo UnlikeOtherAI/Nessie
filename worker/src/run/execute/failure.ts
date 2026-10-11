@@ -10,6 +10,7 @@ import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { publishAgentStatus, publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import { classifyError, userMessageForFailureReason, type FailoverReason } from '../error-classification.js'
+import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
 import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
 import { tellRequesterDeepWaterWakeFailed } from '../../control/deepwater-wake-failure.js'
@@ -114,6 +115,7 @@ export const handleRunExecutionFailure = async (
       rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
       model: context.agent.model ?? undefined,
       provider: context.agent.provider ?? undefined,
+      ...(input.error instanceof LocalInferenceDispatchError ? { localInferenceNotice: input.error.notice } : {}),
     })
   let terminalCreatedAt = new Date().toISOString()
   let replyPushMessage: {

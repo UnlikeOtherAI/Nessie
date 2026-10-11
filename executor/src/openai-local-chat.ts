@@ -1,4 +1,4 @@
-import type { ProviderMessage, ProviderToolCall } from '@nessie/schemas'
+import { LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, type ProviderMessage, type ProviderToolCall } from '@nessie/schemas'
 import type { LocalInferenceStreamInput } from './local-inference-backend.js'
 import type { OllamaChatEvent } from './ollama-chat.js'
 import { LocalOpenAiError, type LocalOpenAiConfig } from './openai-local-config.js'
@@ -83,25 +83,47 @@ const toolDelta = (value: unknown, parts: Map<number, ToolParts>): void => {
   }
 }
 
-const toolsFrom = (parts: Map<number, ToolParts>, input: LocalInferenceStreamInput): ProviderToolCall[] => {
-  const allowed = new Set(input.attempt.tools.map((tool) => tool.toolName))
-  return [...parts].sort(([a], [b]) => a - b).map(([index, part]) => {
-    if (!allowed.has(part.name)) return invalid()
+/**
+ * A model's tool call as the worker's own gate will judge it. The host is a
+ * relay: a name the catalog does not hold or arguments that are not a JSON
+ * object are the model's slips, answered there with a correctable tool result
+ * the model reads on its next turn, never by failing the attempt. Only a call
+ * with no name at all is the server's protocol error.
+ */
+const toolsFrom = (parts: Map<number, ToolParts>, input: LocalInferenceStreamInput): ProviderToolCall[] =>
+  [...parts].sort(([a], [b]) => a - b).map(([index, part]) => {
+    if (!part.name) return invalid()
     let args: unknown
-    try { args = JSON.parse(part.arguments) as unknown } catch { return invalid() }
-    if (!record(args)) return invalid()
-    return { toolCallId: `${input.attempt.invocationId}:openai-${index + 1}`,
-      toolName: part.name, arguments: args }
+    try { args = part.arguments.trim() ? JSON.parse(part.arguments) as unknown : {} } catch { args = undefined }
+    return { toolCallId: `${input.attempt.invocationId}:openai-${index + 1}`, toolName: part.name,
+      arguments: record(args) ? args : { [LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]: part.arguments } }
   })
-}
 
 const tokenCount = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
 
+export type LocalOpenAiStreamInput = LocalInferenceStreamInput & {
+  config: LocalOpenAiConfig
+  fetchImpl?: LocalOpenAiFetch
+  /** The owner declared this model a thinking model; only then is its thinking switched at all. */
+  thinkingModel?: boolean
+}
+
+/**
+ * The thinking switch for an owner-configured server, decided per turn. A
+ * shown turn asks with `reasoning_effort` in the agent's own effort; a silent
+ * utility turn switches thinking off through the chat template, so a bounded
+ * output budget is never spent on hidden reasoning. A model the owner did not
+ * declare as thinking receives neither, as its server may refuse the fields.
+ */
+const reasoningBody = (input: LocalOpenAiStreamInput): Record<string, unknown> => {
+  if (!input.thinkingModel) return {}
+  if (!input.think) return { chat_template_kwargs: { enable_thinking: false } }
+  return input.attempt.reasoningEffort ? { reasoning_effort: input.attempt.reasoningEffort } : {}
+}
+
 /** Bounded SSE, exact model, ordinary tool-message round trips and natural-terminal proof. */
-export const streamLocalOpenAiChat = async function* (
-  input: LocalInferenceStreamInput & { config: LocalOpenAiConfig; fetchImpl?: LocalOpenAiFetch },
-): AsyncGenerator<OllamaChatEvent> {
+export const streamLocalOpenAiChat = async function* (input: LocalOpenAiStreamInput): AsyncGenerator<OllamaChatEvent> {
   let response: Response
   try {
     response = await (input.fetchImpl ?? localOpenAiFetch)(`${input.config.baseUrl}/chat/completions`, {
@@ -109,6 +131,7 @@ export const streamLocalOpenAiChat = async function* (
       body: JSON.stringify({
         model: input.attempt.modelName, messages: input.attempt.messages.map(messageForLocalOpenAi),
         stream: true, stream_options: { include_usage: true },
+        ...reasoningBody(input),
         ...(input.attempt.maxOutputTokens === undefined ? {} : { max_tokens: input.attempt.maxOutputTokens }),
         ...(input.attempt.tools.length ? { tools: input.attempt.tools.map((tool) => ({
           type: 'function', function: {
@@ -133,9 +156,11 @@ export const streamLocalOpenAiChat = async function* (
       if (frame === '[DONE]') {
         if (!finish) return invalid()
         const calls = toolsFrom(parts, input)
-        if (calls.length && finish !== 'tool-call' || finish === 'tool-call' && !calls.length) return invalid()
+        // A server that reports `stop` beside complete tool calls still made
+        // them; a `tool_calls` finish with none is the protocol error.
+        if (finish === 'tool-call' && !calls.length) return invalid()
         done = true
-        yield { done: true, finishReason: finish, inputTokens, outputTokens,
+        yield { done: true, finishReason: calls.length ? 'tool-call' : finish, inputTokens, outputTokens,
           ...(calls.length ? { toolCalls: calls } : {}) }
         continue
       }

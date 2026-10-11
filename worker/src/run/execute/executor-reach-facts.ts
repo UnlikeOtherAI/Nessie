@@ -68,6 +68,14 @@ export type ExecutorReachFacts =
     /** Bound through a standing policy: coding sessions only, never another program. */
     standing?: true
   }
+  /**
+   * A person started this run on their machine with a bundle other than local
+   * apps — files, a command, the browser — and these are its tools, already
+   * loaded. Said so the model reaches for them first: told nothing, a small
+   * model read "folder" and spent eleven turns in the knowledge base and the
+   * sandbox file tools before it found the machine.
+   */
+  | { executorLabel: string | null; kind: 'operations'; toolNames: string[] }
   /** A lease covers this conversation and did not reach this run. */
   | { kind: 'refused'; reason: ExecutorLeaseRefusalReason }
   /**
@@ -173,6 +181,14 @@ export const buildExecutorReachBlock = (facts: ExecutorReachFacts | null): strin
       ]
       return sentences.join(' ') + (!facts.standing && !facts.leaseExpiresAt
         ? ' Existing machine access needs no additional approval or code.' : '')
+    }
+    case 'operations': {
+      const machine = facts.executorLabel
+        ? `the person's machine, ${JSON.stringify(facts.executorLabel)},`
+        : 'the person\'s machine'
+      const tools = facts.toolNames.map((name) => `\`${name}\``).join(' / ')
+      return `The person started this run on ${machine} with ${tools}, already loaded: use them for anything on `
+        + 'that computer, which no other tool here reaches. Existing machine access needs no additional approval or code.'
     }
     case 'refused':
       return `${NO_MACHINE_TOOLS} ${REFUSAL_LINES[facts.reason]}`
@@ -366,7 +382,19 @@ export const loadExecutorReachFacts = async (
   }
   // Carried or launched under a live lease, yet the toolset exposed no pair.
   if (leaseSummary) return { kind: 'refused', reason: 'executor_unavailable' }
-  // Another bundle is bound; it says nothing about local apps.
-  if (lease.kind === 'already_bound') return null
+  // Another bundle is bound: it says nothing about local apps, and names its own tools.
+  if (lease.kind === 'already_bound') {
+    const operations = [...input.toolNames].filter((name) => name.startsWith('executor_')).sort()
+    if (!operations.length) return null
+    const [binding, ownDm] = await Promise.all([
+      prisma.executorBinding.findFirst({
+        where: { runId: input.runId, ...(input.executorId ? { executorId: input.executorId } : {}) },
+        select: { executor: { select: { label: true } } },
+      }),
+      isPersonsOwnDm(prisma, input.channelId, input.personUserId),
+    ])
+    return { executorLabel: ownDm && binding ? labelFor(binding.executor.label) : null, kind: 'operations',
+      toolNames: operations }
+  }
   return await holdsLocalAppsGrant(prisma, input) ? { kind: 'unbound' } : null
 }

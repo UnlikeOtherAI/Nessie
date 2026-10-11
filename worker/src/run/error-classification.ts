@@ -8,6 +8,7 @@ import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import { GoalBudgetError } from '@nessie/team-admin'
 import { isRootAllowanceExhausted, ROOT_ALLOWANCE_NOTICE, ROOT_INPUT_ALLOWANCE_NOTICE } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
+import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 import { CompletionReviewFormatError } from './follow-up-review.js'
@@ -41,6 +42,8 @@ export type FailoverReason =
   | 'empty_response'
   | 'provider_output_limit'
   | 'transient'
+  /** The person's own computer, not a provider: the notice names what to check there. */
+  | 'local_inference'
   | 'unknown'
 
 export type RecoveryStrategy =
@@ -52,9 +55,11 @@ export type RecoveryStrategy =
 
 export const userMessageForFailureReason = (
   reason: FailoverReason,
-  context?: { provider?: string; model?: string; rootInputAllowanceDenied?: boolean },
+  context?: { provider?: string; model?: string; rootInputAllowanceDenied?: boolean; localInferenceNotice?: string },
 ): string => {
   switch (reason) {
+    case 'local_inference':
+      return context?.localInferenceNotice ?? new LocalInferenceDispatchError('local_inference').notice
     case 'credentials_missing':
       return 'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.'
     case 'credentials_scope':
@@ -121,6 +126,10 @@ const isContextOverflowMessage = (message: string): boolean =>
 
 export const classifyError = (error: unknown): FailoverReason => {
   if (isRootAllowanceExhausted(error)) return 'root_allowance_exhausted'
+  // A local host's failure is never a provider's: a server that may just have
+  // been restarting gets the transient retries, anything else is surfaced with
+  // the notice that names what to check on that computer.
+  if (error instanceof LocalInferenceDispatchError) return error.retryable ? 'transient' : 'local_inference'
   if (error instanceof RunAuthorityUnavailableError) return 'identity_authority_unavailable'
   if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN') return 'root_usage_unknown'
   if (error instanceof PrivateAgentPlacementError) return 'private_agent_placement'
@@ -328,6 +337,7 @@ export const resolveRecovery = (
 
     case 'empty_response':
     case 'provider_output_limit':
+    case 'local_inference':
       return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
 
     case 'format':

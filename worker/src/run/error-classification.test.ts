@@ -437,3 +437,20 @@ test('next-input allowance failure gives a safe, non-retry explanation', () => {
   assert.match(notice, /Retrying will not increase/)
   assert.doesNotMatch(notice, /Please try again|rootRun|invocation/)
 })
+import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
+
+test('a local host\'s failure is surfaced with the sentence naming that computer, or retried when the server may have been restarting', () => {
+  const stuck = new LocalInferenceDispatchError('endpoint_protocol_error')
+  assert.equal(classifyError(stuck), 'local_inference')
+  assert.deepEqual(resolveRecovery('local_inference', 0, { remaining: 6, total: 6 }), {
+    action: 'surface_error', userMessage: userMessageForFailureReason('local_inference'),
+  })
+  assert.match(stuck.notice, /local model server on your computer/)
+  assert.match(userMessageForFailureReason('local_inference', { localInferenceNotice: stuck.notice }), /could not read/)
+  assert.match(userMessageForFailureReason('local_inference'), /local model on your computer/)
+  const restarting = new LocalInferenceDispatchError('endpoint_unavailable')
+  assert.equal(classifyError(restarting), 'transient')
+  assert.equal(resolveRecovery('transient', 0, { remaining: 6, total: 6 }).action, 'retry')
+  assert.match(new LocalInferenceDispatchError('endpoint_model_changed').notice, /Select the model again/)
+  assert.match(new LocalInferenceDispatchError('something_else').notice, /local model on your computer/)
+})
