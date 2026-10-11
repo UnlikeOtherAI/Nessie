@@ -9,11 +9,11 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
     const { page } = target
     try {
       await page.emulateMedia({ reducedMotion: 'reduce' })
-      const account = `${adminUrl}/mail/gmail/gmail-1?filter=unread&pageSize=10`
+      const account = `${adminUrl}/mail/gmail/gmail-1?filter=unread`
       await page.goto(account)
       await page.getByRole('listbox', { name: 'Mail conversations' }).waitFor()
       await page.getByLabel('Search mail').fill('private retained search')
-      await page.getByRole('button', { name: 'Search', exact: true }).click()
+      await page.getByLabel('Search mail').press('Enter')
       await page.getByRole('button', { name: 'New email', exact: true }).click()
       await page.getByRole('heading', { name: 'Compose email' }).waitFor()
       await page.getByRole('button', { name: 'Back to Mail', exact: true }).click()
@@ -29,8 +29,8 @@ export const mailBackJourneys = async ({ adminUrl, assert, browser, expectNoErro
       await shot(page, `${viewport.name}-mail-back-context`)
 
       // A cold compose has no in-app predecessor. Its Back replaces with the
-      // account and carries only the account's declared filter/page-size state.
-      await page.goto(`${adminUrl}/mail/gmail/gmail-1/compose?filter=unread&pageSize=10&reply=message-1&threadId=thread-1`)
+      // account and carries only the account's declared filter state.
+      await page.goto(`${adminUrl}/mail/gmail/gmail-1/compose?filter=unread&reply=message-1&threadId=thread-1`)
       await page.getByRole('heading', { name: 'Compose email' }).waitFor()
       await page.getByRole('button', { name: 'Back to Mail', exact: true }).click()
       await page.waitForURL(account)
