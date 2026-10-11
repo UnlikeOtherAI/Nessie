@@ -115,7 +115,7 @@ export const verifyOperatorBoundary = async ({ page, origin, artifacts, control 
       await noOverflow(page)
       await page.screenshot({ path: join(artifacts, `destinations-${superAdmin ? 'operator' : 'client'}-${width}.png`), fullPage: true })
       await page.goto(origin + number + '?tab=messaging')
-      await page.getByLabel('Validity period', { exact: false }).waitFor()
+      await page.getByLabel('Queue validity (seconds)', { exact: true }).waitFor()
       assert.equal(await page.getByText('Advanced Opt-Out keywords', { exact: false }).count(), superAdmin ? 1 : 0)
       assert.equal(await page.getByRole('link', { name: 'Twilio Messaging Service settings', exact: true }).count(), superAdmin ? 1 : 0)
       await noOverflow(page)
