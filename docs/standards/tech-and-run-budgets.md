@@ -114,8 +114,9 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
-    at most twice, without changing its permissions or replaying completed
-    tools. The correction count is checkpointed and existing cancellation,
+    until the requested work finishes or encounters a concrete blocker, without
+    changing its permissions or replaying completed tools. The correction count
+    is checkpointed for accounting, never as a stop gate. Existing cancellation,
     approval and provider-recovery stops take precedence. A malformed
     decision gets one strict protocol repair, metered against the same accounting root; it never counts as evidence that the work is done. The inference
     service forwards the caller's abort signal to both streamed and nonstreamed
@@ -638,7 +639,9 @@ source URLs.
 
 Compaction runs automatically at the context threshold and when output admission
 requires more space. It uses the run's utility model when configured, otherwise
-the run model. This is deliberately machine-only: no separate page, user action,
+the run model. There is no lifetime compaction count cap; the existing iteration
+cooldown paces ordinary maintenance, and a context-capacity recovery can force it.
+This is deliberately machine-only: no separate page, user action,
 or HTTP service is required. People receive the normal answer or saved checkpoint;
 the internal summary is context for the next inference.
 

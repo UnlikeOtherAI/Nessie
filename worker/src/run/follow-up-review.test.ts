@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
-import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
+import { CompletionReviewFormatError, reviewFollowUp } from './follow-up-review.js'
 import { classifyError } from './error-classification.js'
 import type { LoopResumeState } from './loop-resume.js'
 
@@ -96,24 +96,43 @@ test('empty-response recovery keeps tools and reviews a premature recovered answ
   assert.deepEqual(noTools, [false, false, false, false])
 })
 
-test('repeated premature answers stop after two corrections, including after crash resume', async () => {
+test('completion continues beyond two corrections, including after crash resume', async () => {
   const checkpoints: LoopResumeState[] = []
   const input = base()
-  const run = async (resume?: LoopResumeState) => runAgenticLoop({
-    ...input, ...(resume ? { resume } : {}),
-    callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
-    runInference: async () => response('I will do it.'),
-    reviewCompletion: async () => ({ needsFollowUp: true, reason: 'No action yet.', invocations: [] }),
-  })
+  const run = async (resume?: LoopResumeState) => {
+    let corrections = resume?.followUpAttempts ?? 0
+    let calls = 0
+    const result = await runAgenticLoop({
+      ...input, ...(resume ? { resume } : {}),
+      callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
+      runInference: async () => {
+        if (corrections < 4) return response('I will do it.')
+        if (calls === 0) return response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }])
+        return response('Disk: 1 TB.')
+      },
+      reviewCompletion: async () => {
+        const needsFollowUp = calls === 0
+        if (needsFollowUp) corrections += 1
+        return { needsFollowUp, reason: needsFollowUp ? 'No action yet.' : 'The disk was read.', invocations: [] }
+      },
+      executeTool: async () => {
+        calls += 1
+        return { success: true, inputSummary: 'disk', output: '1 TB' }
+      },
+    })
+    assert.equal(calls, 1)
+    assert.equal(result.toolCallsUsed, 1)
+    assert.equal(result.finalText, 'Disk: 1 TB.')
+    assert.equal(result.incompleteReason, undefined)
+    return result
+  }
   const first = await run()
-  assert.equal(first.incompleteReason, 'follow_up_limit')
-  assert.equal(first.iterations, 3)
-  assert.equal(first.finalText, FOLLOW_UP_LIMIT_MESSAGE)
+  assert.equal(first.iterations, 6)
   const checkpoint = checkpoints.find((state) => state.followUpAttempts === 2)
   assert.ok(checkpoint)
   const resumed = await run(checkpoint)
-  assert.equal(resumed.incompleteReason, 'follow_up_limit')
-  assert.equal(resumed.iterations, checkpoint.iterations + 1)
+  assert.equal(resumed.iterations, 6)
+  assert.ok(checkpoints.some((state) => state.followUpAttempts === 4))
 })
 
 test('review cancellation wins over a decision to finish', async () => {
@@ -143,10 +162,11 @@ test('approval suspension never asks the completion reviewer to bypass it', asyn
 })
 
 test('review spend beyond the target does not prevent completion follow-ups', async () => {
+  let reviews = 0
   const result = await runAgenticLoop({
-    ...base(), runInference: async () => response('I will check.'),
+    ...base(), runInference: async () => response(reviews < 4 ? 'I will check.' : 'Disk: 1 TB.'),
     reviewCompletion: async () => ({
-      needsFollowUp: true, reason: 'Not done.',
+      needsFollowUp: reviews++ < 4, reason: 'Completion decision.',
       invocations: [{
         invocationId: 'review', requestId: 'review', provider: 'openai', model: 'test',
         operationType: 'chat', latencyMs: 0, usage: { totalTokens: 100_000 },
@@ -154,8 +174,9 @@ test('review spend beyond the target does not prevent completion follow-ups', as
     }),
   })
   assert.equal(result.exhaustedBudget, null)
-  assert.equal(result.iterations, 3)
-  assert.equal(result.totalTokensUsed, 300_000)
+  assert.equal(result.iterations, 5)
+  assert.equal(result.totalTokensUsed, 500_000)
+  assert.equal(result.finalText, 'Disk: 1 TB.')
 })
 
 test('the completion decision must be an actual boolean and a reason', async () => {
