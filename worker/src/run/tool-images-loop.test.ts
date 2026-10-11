@@ -13,7 +13,7 @@ import {
 import { createToolImageInference } from './execute/tool-image-inference.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { renderPromptImages, type ToolImageSource } from './message-attachments.js'
-import { isToolImagesMessage, TOOL_IMAGES_INTRO } from './tool-images.js'
+import { buildToolImagesMessage, isToolImagesMessage, TOOL_IMAGES_INTRO } from './tool-images.js'
 
 /**
  * A built-in browser screenshot through the loop: a tool result that names its image by
@@ -101,6 +101,10 @@ const lastImages = (messages: ProviderMessage[] | undefined) => {
   return last?.role === 'user' ? last.images ?? [] : []
 }
 
+const toolTurn = (): ProviderMessage => buildToolImagesMessage([{
+  imageRefs: [IMAGE_REF], toolName: 'kelpie_browser',
+}])!
+
 const screenshotTool = () => {
   let executions = 0
   return {
@@ -187,13 +191,13 @@ test('a run resumed from a checkpoint reads the picture again from FileService',
 test('a screenshot reference from a new continuation only loads with an explicit run grant', async () => {
   const resumedRunId = '00000000-0000-4000-8000-0000000000a2'
   const granted = files(resumedRunId)
-  const visible = await renderPromptImages([toolTurn(1)], granted.source, { supportsVision: true })
+  const visible = await renderPromptImages([toolTurn()], granted.source, { supportsVision: true })
   assert.deepEqual(lastImages(visible), [{ dataBase64: SCREENSHOT_BASE64, mime: 'image/png' }])
   assert.deepEqual(granted.reads, [ATTACHMENT_ID])
 
   const unrelatedRunId = '00000000-0000-4000-8000-0000000000af'
   const denied = files(unrelatedRunId, [resumedRunId])
-  const hidden = await renderPromptImages([toolTurn(1)], denied.source, { supportsVision: true })
+  const hidden = await renderPromptImages([toolTurn()], denied.source, { supportsVision: true })
   assert.deepEqual(lastImages(hidden), [])
   assert.deepEqual(denied.reads, [], 'FileService is not consulted without that run grant')
 })
