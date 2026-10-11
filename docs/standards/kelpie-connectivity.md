@@ -110,6 +110,8 @@ cloud browser or executor permissions. Sharing and scheduled grants are separate
 work; automatic connection grants neither. Raw browser input, extraction output,
 errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
 domain and included in the existing at-rest rotation inventory.
+Tool input summaries withhold typed page values structurally and retain only their
+character count; a selector or value's wording never decides whether it is sensitive.
 
 Agent snapshots currently use bounded page structure and observed selectors.
 Optional native screenshot pixels stay in the encrypted receipt; the worker
