@@ -68,7 +68,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: BROWSER_CONTROL_TOOL_ID,
     category: 'browser',
     label: 'Control Browser',
-    summary: 'Use the shared browser control API for tabs, snapshots and observed-element actions.',
+    summary: 'Control browser tabs and observed page elements through the shared API.',
     description: BROWSER_CONTROL_DESCRIPTION + ' Open a session with browser_open first. '
       + 'Nessie supports observed-element actions, vertical scrolling and its own tabs. '
       + 'Select a tab with tabs.select before its page operations. The optional session wrapper '
