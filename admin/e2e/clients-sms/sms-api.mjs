@@ -10,11 +10,14 @@ const requireRevision = (row, body) => {
 }
 const validateApplication = (application, business) => {
   const issues = application.requirements.filter((requirement) => (!requirement.when
-    || application.fields[requirement.when.key] === requirement.when.equals) && requirement.required && (requirement.type === 'document'
+    || application.fields[requirement.when.key] === requirement.when.equals) && requirement.required
+    // Internal keys are answered by the server; the registration authority needs the registered country.
+    && (requirement.internal ? requirement.key === 'business_registration_identifier' && !business.country
+      : requirement.type === 'document'
     ? !business.documents.some((document) => requirement.documentTypes.some((type) => type.value === document.kind) && document.status === 'ready'
       && application.documentIds.includes(document.id)) : requirement.type === 'select'
       ? !requirement.options.some((option) => option.value === application.fields[requirement.key])
-      : !application.fields[requirement.key]?.trim()))
+      : !application.fields[requirement.key]?.trim())))
   if (issues.length) throw error('Complete: ' + issues.map((row) => row.label).join(', '))
 }
 
@@ -163,7 +166,7 @@ export const createSmsApi = () => {
         const choice = eligibility(business, state.applications).find((row) => row.country === body.country)
         if (choice.applicationId) return { id: choice.applicationId }
         if (body.newBusiness) state.businesses.push(business)
-        const application = makeApplication(randomUUID(), business, body.country)
+        const application = makeApplication(randomUUID(), business, body.country, 'draft', {})
         state.applications.push(application)
         return { id: application.id }
       }
@@ -211,8 +214,8 @@ export const createSmsApi = () => {
           DE: { number: '+49 151 0000 0789', monthly: '7.50', segment: '0.092' },
         }[application.country]
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
-        return { numbers: [{ number: quote.number,
-          country: application.country, mobile: true, sms: true, addressRequirements: 'none' }]
+        return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
+          .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
           .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
           monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
           messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment),
@@ -236,7 +239,8 @@ export const createSmsApi = () => {
         const number = makeNumber(randomUUID(), business, application, { number: body.number, name: body.name,
           monthlyQuote: inventory.monthlyQuote,
           description: body.description, teamId: null, teamName: null, agentId: null, agentName: null,
-          automaticReplies: false, status: 'setup', serviceNumbers: [body.number], serviceName: body.name + ' messages' })
+          automaticReplies: false, status: 'setup', routingReady: false, registrationReady: false,
+          serviceNumbers: [body.number], serviceName: body.name + ' messages' })
         state.numbers.push(number)
         purchases.set(body.idempotencyKey, number.id)
         if (requiresPayment) {
@@ -268,10 +272,11 @@ export const createSmsApi = () => {
         if (operation === 'save') validateApplication(updated, business)
         Object.assign(application, updated)
         if (body.contactEmail !== undefined) application.contactEmail = body.contactEmail
-        if (business.provisional) Object.assign(business, { name: body.fields.businessName ?? '',
-          country: body.fields.businessCountry ?? '', registration: body.fields.registrationNumber ?? '',
-          address: body.fields.businessAddress ?? '', representative: body.fields.representative ?? '',
-          website: body.fields.website ?? '', email: body.fields.email ?? '' })
+        if (body.registeredCountry) business.country = body.registeredCountry
+        if (business.provisional) Object.assign(business, { name: body.fields.business_name ?? '',
+          registration: body.fields.business_registration_number ?? '',
+          representative: [body.fields.first_name, body.fields.last_name].filter(Boolean).join(' '),
+          website: body.fields.business_website ?? '', email: body.fields.email ?? '' })
       } else if (operation === 'submit') {
         if (!['draft', 'rejected'].includes(application.status)) throw error('This application is already submitted.', 409)
         if (!body.contactEmail || !body.idempotencyKey) throw error('An application contact and submission reference are required.')
@@ -312,6 +317,10 @@ export const createSmsApi = () => {
           throw error('Twilio restriction prevents enabling this destination.')
         }
         destination.enabled = body.enabled
+      } else if (operation === 'routing') {
+        if (!number.teamId) throw error('Assign a team before setting up messaging.', 409)
+        number.routingReady = true; number.operation = null
+        number.status = number.status === 'paused' ? 'paused' : 'active'
       } else if (operation === 'pause') number.status = body.paused ? 'paused' : number.teamId ? 'active' : 'setup'
       else if (operation === 'release') {
         Object.assign(number, { status: 'released', teamId: null, teamName: null, agentId: null, agentName: null, automaticReplies: false })
@@ -325,14 +334,15 @@ export const createSmsApi = () => {
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
       prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null
-      requiresPayment = scenario === 'payment'
+      requiresPayment = scenario === 'payment' || scenario === 'one-team'
+      if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
       if (scenario === 'legal') {
         const application = state.applications.find((row) => row.id === 'b4360372-a950-4de6-8d08-f0e2763777d6')
-        application.requirements.find((row) => row.key === 'registration').documentTypes[0].fields = [
+        application.requirements.find((row) => row.key === 'evidence_0').documentTypes[0].fields = [
           { key: 'address_sids', label: 'Evidence address', hint: '', required: true, type: 'address' },
         ]
-        application.requirements.find((row) => row.key === 'identity').documentTypes[0].fields = [
+        application.requirements.find((row) => row.key === 'evidence_1').documentTypes[0].fields = [
           { key: 'document_number', label: 'Identity document number', hint: '', required: true, type: 'text' },
         ]
       }
@@ -375,10 +385,10 @@ export const createSmsApi = () => {
     providerEvent: (id, status) => {
       const application = applicationById(id)
       application.status = status; application.revision += 1
-      application.issues = status === 'rejected' ? [{ key: 'identity', message: 'Sample review: replace the illegible identity document.' }] : []
+      application.issues = status === 'rejected' ? [{ key: 'evidence_1', message: 'Sample review: replace the illegible identity document.' }] : []
       if (status === 'rejected') {
         const document = businessById(application.businessId).documents.find((row) =>
-          row.kind === 'government-id' && application.documentIds.includes(row.id))
+          row.kind === 'government_issued_document' && application.documentIds.includes(row.id))
         if (document) { document.status = 'rejected'; document.reason = 'Sample review: evidence is illegible.' }
       }
       application.history.push({ at: new Date().toISOString(), status, detail: 'Simulated provider status update.' })

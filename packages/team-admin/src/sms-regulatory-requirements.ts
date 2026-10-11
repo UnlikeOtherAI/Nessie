@@ -1,8 +1,7 @@
 import { z } from 'zod'
 import { SmsProviderError, smsSid } from './sms-provider-request.js'
 import type { SmsRegulation } from './sms-provider-regulatory.js'
-import { smsDerivedValue, smsDescribedOptions, smsInternalField, smsOptionalField,
-  type SmsApplicant } from './sms-applicant-fields.js'
+import { smsDescribedOptions, smsOptionalField, smsResolveField, type SmsApplicant } from './sms-applicant-fields.js'
 
 const field = z.object({ machine_name: z.string().min(1), friendly_name: z.string().min(1), description: z.string() })
 const entity = z.object({ fields: z.array(z.string()), detailed_fields: z.array(field) })
@@ -24,16 +23,14 @@ export type SmsRequirement = {
 export const smsApplicationFields = (regulation: SmsRegulation, values: Record<string, string>,
   applicant: SmsApplicant) => {
   const { metadata } = smsRegulatoryRequirements(regulation)
-  const declared = [...new Set(metadata.end_user.flatMap((item) => item.fields))]
-  const decided = declared.flatMap((key) => {
-    if (smsInternalField(key)) {
-      const value = smsDerivedValue(key, applicant)
-      return value === null ? [] : [[key, value] as const]
-    }
-    return smsOptionalField(key) && values[key] === undefined ? [[key, ''] as const] : []
-  })
-  const answered = Object.entries(values).filter(([key]) => declared.includes(key) && !smsInternalField(key))
-  return { ...Object.fromEntries(answered), ...Object.fromEntries(decided) }
+  const result: Record<string, string> = {}
+  for (const item of metadata.end_user) for (const key of item.fields) {
+    const description = item.detailed_fields.find((entry) => entry.machine_name === key)?.description ?? ''
+    const resolved = smsResolveField(key, description, applicant)
+    const value = resolved.internal ? resolved.value : values[key] ?? (smsOptionalField(key) ? '' : undefined)
+    if (value !== null && value !== undefined) result[key] = value
+  }
+  return result
 }
 
 /** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
@@ -56,13 +53,13 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?:
       const details = item.detailed_fields.find((entry) => entry.machine_name === key)
       if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
       if (result.some((entry) => entry.key === key)) continue
-      const internal = smsInternalField(key)
+      const { internal, value } = smsResolveField(key, details.description, applicant)
       const options = internal ? [] : smsDescribedOptions(details.description)
       result.push({ key, label: details.friendly_name, required: !smsOptionalField(key),
         type: key === 'email' ? 'email' : options.length ? 'select' : 'text',
         hint: internal ? '' : details.description, alternatives: [],
         options: options.map((option) => ({ value: option, label: option })), documentTypes: [],
-        internal, value: internal && applicant ? smsDerivedValue(key, applicant) : null })
+        internal, value })
     }
   }
   for (const [index, group] of value.supporting_document.entries()) {

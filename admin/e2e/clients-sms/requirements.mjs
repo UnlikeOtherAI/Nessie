@@ -1,42 +1,64 @@
-// Reviewed against Twilio's business/mobile guidelines on 2026-10-08.
-// Fixtures illustrate response-driven forms; they are not a production regulation catalogue.
-const documentLabels = {
-  'government-id': 'Government-issued ID', 'commercial-register': 'Commercial register excerpt',
-  'business-register-excerpt': 'Business-register excerpt', 'power-of-attorney': 'Authority to act for the business',
-}
-const field = (key, label, hint = '', type = 'text', alternatives = []) => ({
-  key, label, hint, type, alternatives, required: true, options: [],
-  documentTypes: alternatives.map((value) => ({ value, label: documentLabels[value] ?? value.replaceAll('-', ' '), fields: [] })),
+// Shaped like the server's projection of Twilio's regulation metadata (machine keys, provider friendly names
+// and descriptions, internal keys Nessie answers itself), reviewed against Twilio's GB/CZ/DE business mobile
+// regulations on 2026-10-11. Fixtures illustrate response-driven forms; they are not a regulation catalogue.
+const text = (key, label, hint = '', type = 'text') => ({
+  key, label, hint, type, required: true, alternatives: [], options: [], documentTypes: [], internal: false, value: null,
 })
+const internal = (key, label) => ({ ...text(key, label), internal: true })
+const choice = (key, label, hint, values) => ({ ...text(key, label, hint, 'select'),
+  options: values.map((value) => ({ value, label: value })) })
+const address = { key: 'address_sids', label: 'Business Address sid', hint: '', required: true, type: 'address' }
+const person = [{ key: 'first_name', label: 'First Name', hint: 'The first name as seen in the document.', required: true,
+  type: 'text' }, { key: 'last_name', label: 'Last Name', hint: 'The last name as seen in the document.', required: true,
+  type: 'text' }]
+const type = (value, label, fields = []) => ({ value, label, fileRequirement: 'unknown', fields })
+const evidence = (key, name, hint, types) => ({ ...text(key, name, hint, 'document'),
+  alternatives: types.map((row) => row.value), options: types.map((row) => ({ value: row.value, label: row.label })),
+  documentTypes: types })
+const representative = [text('first_name', 'Authorized Representative\'s First Name'),
+  text('last_name', 'Authorized Representative\'s Last Name')]
+
 export const requirements = (country) => {
-  const common = [field('businessName', 'Legal business name'),
-    { ...field('businessCountry', 'Country of incorporation', '', 'select'), options: [
-      { value: 'GB', label: 'United Kingdom' }, { value: 'CZ', label: 'Czechia' }, { value: 'DE', label: 'Germany' },
-      { value: 'FR', label: 'France' }, { value: 'IE', label: 'Ireland' }, { value: 'US', label: 'United States' },
-      { value: 'CA', label: 'Canada' }, { value: 'AU', label: 'Australia' },
-    ] }, field('businessAddress', 'Registered business address'),
-    field('registrationNumber', 'Business registration number'), field('representative', 'Authorised representative')]
-  if (country === 'GB') return [...common,
-    field('registrationAuthority', 'Registration authority'), field('website', 'Business website'),
-    field('representativePhone', 'Representative’s mobile number', 'A mobile phone that can receive texts, not a virtual number.'),
-    field('email', 'Representative’s work email', '', 'email'),
+  if (country === 'GB') return [text('business_name', 'Business Name'),
+    internal('business_registration_identifier', 'Registration Authority'),
+    text('business_registration_number', 'Business Registration Number',
+      'Business registration number provided by the Registration Authority'),
+    text('business_website', 'Business Website', 'Public facing website or verified social media account'),
+    ...representative,
+    text('phone_number', 'Authorized Representative\'s Phone Number', 'This must be a valid mobile number only where the'
+      + ' customer can be reached. This cannot be a number which you\'ve acquired from a CPaaS provider.'),
+    text('email', 'Authorized Representative\'s Work Email', 'Domain should match business name or website', 'email'),
+    internal('business_identity', 'Business Classification'),
+    internal('is_subassigned', 'Is this number being assigned to the end customer ?'),
+    { ...text('comments', 'Comments (Optional)', 'This is an optional field which you can use to specify any additional'
+      + ' information that might be useful for vetting your RC Bundle.'), required: false },
+    evidence('evidence_0', 'Proof of Address', 'Must be a valid United Kingdom address.',
+      [type('business_address', 'Business address', [address])]),
   ]
-  if (country === 'CZ') return [...common, field('representativeAddress', 'Representative’s address'),
-    field('registration', 'Business-register excerpt', 'Evidence of the registered business.', 'document', ['business-register-excerpt']),
-    field('identity', 'Representative’s identity', 'Government-issued ID or passport.', 'document', ['government-id', 'passport']),
-    field('authority', 'Authority to act for the business', 'Power of attorney or evidence of director / country-manager status.',
-      'document', ['power-of-attorney', 'director-evidence']),
+  if (country === 'CZ') return [text('business_name', 'Business Name'),
+    text('business_registration_number', 'Business ID', 'Identification number (IČO) of the business'),
+    ...representative,
+    evidence('evidence_0', 'Business Registration', 'Excerpt from the commercial register, not older than 3 months.',
+      [type('business_registration', 'Business registration', [{ key: 'business_name', label: 'Business Name', hint: '',
+        required: true, type: 'text' }])]),
+    evidence('evidence_1', 'Name of Authorized Representative', 'Identity document of the authorised representative.',
+      [type('government_issued_document', 'Government-issued ID', person), type('passport', 'Passport', person)]),
+    evidence('evidence_2', 'Authorization of Authorized Representative',
+      'Power of attorney, or evidence that the representative is a director.', [type('power_of_attorney', 'Power of attorney')]),
+    evidence('evidence_3', 'Business Address', 'Registered address of the business.',
+      [type('business_address', 'Business address', [address])]),
   ]
-  if (country === 'DE') return [...common,
-    field('localBusinessAddress', 'Local business address in Germany',
-      'Enter the German business address shown on your official evidence. PO boxes are not accepted.'),
-    { ...field('businessAddressCountry', 'Business address country', 'A German business address is required.', 'select'),
-      options: [{ value: 'DE', label: 'Germany' }] },
-    field('email', 'Representative’s email', '', 'email'),
-    field('germanRegistration', 'German business evidence', 'Commercial-register excerpt, trade licence or tax notification.',
-      'document', ['commercial-register', 'trade-licence', 'tax-notification']),
-    field('germanAddress', 'German address evidence', 'The German address must match the official business evidence. No PO boxes.',
-      'document', ['commercial-register', 'trade-licence', 'tax-notification']),
+  if (country === 'DE') return [text('business_name', 'Business Name'),
+    text('business_registration_number', 'Business Registration Number'),
+    choice('business_entity_type', 'Business Entity Type',
+      'Choose one of the following values: [SOLE_TRADER, PARTNERSHIP, COMPANY]', ['SOLE_TRADER', 'PARTNERSHIP', 'COMPANY']),
+    text('business_tax_id', 'Business Tax ID', 'Steuernummer or USt-IdNr. exactly as printed on the official evidence.'),
+    text('email', 'Contact Email', '', 'email'),
+    evidence('evidence_0', 'German Business Evidence', 'Commercial-register excerpt, trade licence or tax notification.',
+      [type('commercial_register', 'Commercial register excerpt'), type('trade_licence', 'Trade licence'),
+        type('tax_notification', 'Tax notification')]),
+    evidence('evidence_1', 'German Address', 'The German address must match the official business evidence. No PO boxes.',
+      [type('business_address', 'Business address', [address])]),
   ]
   return []
 }

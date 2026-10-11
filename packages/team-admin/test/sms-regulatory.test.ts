@@ -78,6 +78,21 @@ test('classification, sub-assignment and registration authority are answered fro
   // Unrelated country metadata is never given undeclared provider fields.
   assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }, operator), { business_name: 'Example' })
 })
+test('an answer outside the provider\'s current value set is asked instead of sent', () => {
+  const changed = { ...uk, requirements: { ...uk.requirements, end_user: [{ fields: ['business_identity'],
+    detailed_fields: [{ machine_name: 'business_identity', friendly_name: 'Business Classification',
+      description: 'Choose any one of the following values: [RESELLER, END_USER]' }] }] } }
+  const [field] = smsRegulatoryRequirements(changed, customer).requirements
+  assert.equal(field?.internal, false)
+  assert.deepEqual(field?.options.map((option) => option.value), ['RESELLER', 'END_USER'])
+  assert.deepEqual(smsApplicationFields(changed, { business_identity: 'END_USER' }, customer),
+    { business_identity: 'END_USER' })
+  // A registration authority outside the stated set falls back to the provider's own OTHER.
+  const others = { ...uk, requirements: { ...uk.requirements, end_user: [{ fields: ['business_registration_identifier'],
+    detailed_fields: [{ machine_name: 'business_registration_identifier', friendly_name: 'Registration Authority',
+      description: 'Choose one of the following values: US:EIN, OTHER' }] }] } }
+  assert.deepEqual(smsApplicationFields(others, {}, customer), { business_registration_identifier: 'OTHER' })
+})
 test('a closed value set stated only in the provider description becomes a choice for an unknown key', () => {
   const keys = ['business_type']
   const other = { ...regulation, requirements: { ...regulation.requirements, end_user: [{ fields: keys,

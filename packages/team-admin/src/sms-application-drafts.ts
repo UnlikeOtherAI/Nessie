@@ -5,7 +5,7 @@ import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
-import { smsApplicant, smsInternalField } from './sms-applicant-fields.js'
+import { smsApplicant } from './sms-applicant-fields.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -57,12 +57,14 @@ export const saveSmsApplicationDraft = async (
     ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }
   const applicant = smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId,
     organizationId: actor.organizationId, businessDetails })
+  let internalKeys: string[] = []
   if (observed.regulationSid) {
     const regulation = (await smsRegulations(deps.provider, observed.country))
       .find((entry) => entry.sid === observed.regulationSid)
     if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
-    const mapped = smsRegulatoryRequirements(regulation)
+    const mapped = smsRegulatoryRequirements(regulation, applicant)
     const fields = mapped.requirements.filter((entry) => entry.type !== 'document')
+    internalKeys = fields.filter((entry) => entry.internal).map((entry) => entry.key)
     const unknownField = Object.keys(input.fields)
       .some((key) => !mapped.metadata.end_user.some((entity) => entity.fields.includes(key)))
     if (unknownField) {
@@ -97,8 +99,8 @@ export const saveSmsApplicationDraft = async (
       ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
     // Business facts accumulate across its countries' applications, which is what later applications prefill from.
-    const answers = validateFields ? Object.fromEntries(Object.entries(input.fields)
-      .filter(([key]) => !smsInternalField(key))) : {}
+    const answers = validateFields ? Object.fromEntries(Object.entries(input.fields).filter(([key]) =>
+      !internalKeys.includes(key))) : {}
     if (validateFields || input.registeredCountry) await tx.smsBusiness.update({ where: { id: application.businessId },
       data: { details: { ...z.record(z.string()).parse(application.business.details), ...answers,
         ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }, revision: { increment: 1 } } })

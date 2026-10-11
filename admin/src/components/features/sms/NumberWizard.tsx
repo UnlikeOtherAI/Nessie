@@ -101,7 +101,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
         </Section>}
         {step === 'business' && !blocked && directory.data && <NumberBusinessChoice key={country}
           country={country} businesses={directory.data.businesses} applications={directory.data.applications}
-          current={business?.name ? business.id : undefined} onChoose={startFor} busy={action.isPending}
+          current={business ? business.name ? business.id : 'new' : undefined} onChoose={startFor} busy={action.isPending}
           error={error} onBack={() => setStep(application ? resumeStep(application) : 'country')} />}
         {!['country', 'business'].includes(step) && (!application || !business) && <>
           <p>{t('notFound')}</p><WizardActions onBack={() => setStep('country')}>{null}</WizardActions>

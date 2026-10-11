@@ -1,0 +1,229 @@
+import assert from 'node:assert/strict'
+import { teamId } from './seed.mjs'
+
+const ukBusiness = '5cc81f55-3405-45e7-8685-112fe460ffff'
+const czBusiness = '51116d69-9e0e-4605-8f3d-8f2cdd417736'
+
+/** Provider wording that must never reach a person: requirement names, raw hints and machine values. */
+const assertNoProviderSlop = async (page) => {
+  const copy = await page.getByRole('dialog', { name: 'Add number', exact: true }).innerText()
+  assert.doesNotMatch(copy, /Choose (any )?one of the following values|DIRECT_CUSTOMER|INDEPENDENT_SOFTWARE_VENDOR/)
+  assert.doesNotMatch(copy, /Registration Authority|Business Classification|assigned to the end customer|Comments \(Optional\)/)
+  assert.doesNotMatch(copy, /Add a new |Proof of Address|Authorization of Authorized Representative/)
+}
+
+/**
+ * Add number from the country to a bought number: the business step appears only with a real choice, saved
+ * answers and evidence are used without asking, and the number is preselected with its price on the button.
+ */
+export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot, wizardMove, pass }) => {
+  const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+  await control({ reset: true })
+  await open('/admin/phone-numbers', 'Phone numbers')
+  assert.equal(await page.getByRole('link', { name: 'Our businesses', exact: true }).count(), 0)
+  await shot('01-numbers-home')
+  await page.getByRole('button', { name: 'Add number', exact: true }).click()
+  await dialog.waitFor()
+  await page.getByLabel('Number country', { exact: true }).waitFor()
+  const countries = await page.getByLabel('Number country', { exact: true }).locator('option').allTextContents()
+  assert.deepEqual(countries.slice(1), [...countries.slice(1)].sort((left, right) => left.localeCompare(right, 'en-GB')),
+    'Countries are sorted by their name in the person’s language')
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  await flowShot('02-country-first')
+  await page.keyboard.press('Escape')
+  await page.waitForURL((url) => url.pathname === '/admin/phone-numbers')
+  await dialog.waitFor({ state: 'hidden' })
+
+  // Two businesses: the one choice is asked once, with the approved one already chosen, and no confirmation.
+  await page.getByRole('button', { name: 'Add number', exact: true }).click()
+  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await wizardMove('Next')
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).inputValue(), ukBusiness)
+  assert.equal(await dialog.getByRole('button', { name: /Use a different business|Yes, use this business/ }).count(), 0)
+  await flowShot('03-business-choice')
+  await page.getByLabel('Legal business', { exact: true }).selectOption('new')
+  await wizardMove('Next')
+  await page.getByLabel(/^Legal business name/).waitFor()
+  await page.getByLabel(/^Legal business name/).fill('Unsaved business')
+  const draftUrl = page.url()
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden' })
+  await page.goto(draftUrl)
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  // Back reaches the choice with this new business still chosen, so Next returns to the same draft.
+  await wizardMove('Back')
+  await wizardMove('Next')
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  // Registration authority, classification and sub-assignment are Nessie's answers; the person gives the country.
+  assert.equal(await page.getByLabel('Registered in', { exact: true }).inputValue(), '')
+  await page.getByLabel('Registered in', { exact: true }).selectOption('CZ')
+  for (const [label, value] of [
+    ['Legal business name', 'Sample partner s.r.o.'], ['Business registration number', 'DEMO-CZ-003'],
+    ['Business website', 'https://example.com'], ['Representative’s first name', 'Sam'],
+    ['Representative’s last name', 'Example'], ['Representative’s mobile number', '+447700900900'],
+    ['Representative’s work email', 'sam@example.com'],
+  ]) await page.getByLabel(new RegExp('^' + label)).fill(value)
+  await assertNoProviderSlop(page)
+  assert.equal(await page.getByRole('radio').count(), 0, 'No classification or sub-assignment question')
+  await page.getByRole('button', { name: 'Add a note', exact: true }).click()
+  await page.getByLabel('Note for the reviewer', { exact: true }).fill('Sample note for the reviewer.')
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  const draftRoute = '**/api/sms/applications/*/draft'
+  await page.route(draftRoute, (route) => route.abort(), { times: 1 })
+  await page.getByLabel(/^Legal business name/).fill('Sample partner recovered s.r.o.')
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).click()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered s.r.o.')
+  assert.equal(await page.getByLabel('Registered in', { exact: true }).inputValue(), 'CZ')
+  // A new business has no address yet: the document asks for one, then saves it in place.
+  const address = page.getByRole('group', { name: 'Business address', exact: true })
+  await address.getByRole('button', { name: 'Add a business address', exact: true }).click()
+  for (const [label, value] of [['Business name', 'Sample partner s.r.o.'], ['Street address', 'Ukázková 1'],
+    ['City', 'Praha'], ['Region / state', 'Praha'], ['Postcode', '110 00']]) {
+    await address.getByLabel(new RegExp('^' + label)).fill(value)
+  }
+  await address.getByLabel(/^Country/).selectOption('CZ')
+  await flowShot('04-new-business-requirements')
+  await address.getByRole('button', { name: 'Save address', exact: true }).click()
+  await address.getByRole('button', { name: 'Save', exact: true }).click()
+  await address.getByRole('button', { name: 'Replace', exact: true }).waitFor()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await wizardMove('Next')
+  assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'sam@example.com')
+  await dialog.getByText('Twilio reviews the application for United Kingdom.', { exact: false }).waitFor()
+  await dialog.getByText('Czechia', { exact: true }).waitFor()
+  await page.getByLabel('Application contact email', { exact: false }).fill('applications@example.com')
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await page.reload()
+  assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.com')
+  await assertNoProviderSlop(page)
+  await flowShot('05-review-before-submit')
+  await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
+  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await flowShot('06-application-pending')
+  pass('Two businesses ask once; a new business is entered once, with registration, classification and sub-assignment answered by Nessie')
+
+  // No business: the application starts at once; several documents each take their own accepted types.
+  await control({ reset: true, scenario: 'empty' })
+  await open('/admin/phone-numbers/new', 'Add number')
+  await page.getByLabel('Number country', { exact: true }).selectOption('CZ')
+  await wizardMove('Next')
+  await page.getByLabel(/^Legal business name/).fill('First company s.r.o.')
+  await page.getByLabel(/^Business registration number/).fill('DEMO-FIRST')
+  await page.getByLabel(/^Representative’s first name/).fill('Alex')
+  await page.getByLabel(/^Representative’s last name/).fill('Example')
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await assertNoProviderSlop(page)
+  await page.getByLabel('Document type', { exact: true }).selectOption('passport')
+  for (const [label, name] of [['Business registration document', 'register.pdf'], ['Business document', 'passport.pdf'],
+    ['Power of attorney', 'authority.pdf']]) {
+    const group = page.getByRole('group', { name: label, exact: true })
+    const upload = page.waitForResponse((response) => response.url().endsWith('/documents') && response.status() === 200)
+    await page.getByLabel('Upload ' + label, { exact: true }).setInputFiles({
+      name, mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sample only'),
+    })
+    await group.getByRole('button', { name: 'Upload', exact: true }).click()
+    await upload
+    await group.getByText(name, { exact: true }).waitFor()
+  }
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await flowShot('07-documents-uploaded', 'Power of attorney')
+  const firstApplication = new URL(page.url()).searchParams.get('application')
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'First company s.r.o.')
+  await page.getByRole('group', { name: 'Business document', exact: true }).getByText('passport.pdf', { exact: true }).waitFor()
+  await open('/admin/phone-numbers/new?country=CZ', 'Add number')
+  await wizardMove('Next')
+  await page.getByLabel(/^Legal business name/).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('application'), firstApplication)
+  pass('No business starts the application directly; each document requirement offers its own accepted types and resumes')
+
+  // One business: nothing to choose, so its approved application opens on the number, with Applying as · Change.
+  await control({ reset: true, scenario: 'single' })
+  await open('/admin/phone-numbers/new?country=GB', 'Add number')
+  await wizardMove('Next')
+  assert.equal(new URL(page.url()).searchParams.get('step'), 'chooseNumber')
+  await dialog.getByText('Applying as UnlikeOtherAI Ltd', { exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Change', exact: true }).waitFor()
+  await wizardMove('Back')
+  await page.getByLabel('Number country', { exact: true }).selectOption('DE')
+  await page.waitForURL((url) => url.searchParams.get('country') === 'DE' && !url.searchParams.has('step'))
+  await page.getByText('German mobile numbers require', { exact: false }).waitFor()
+  await wizardMove('Next')
+  assert.equal(await page.getByLabel('Legal business', { exact: true }).count(), 0)
+  // Saved answers prefill; the address already on file is used without asking.
+  await page.waitForFunction(() => [...document.querySelectorAll('input')]
+    .some((input) => input.value === 'DEMO-UK-001'))
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'UnlikeOtherAI Ltd')
+  assert.equal(await page.getByLabel(/^Business registration number/).inputValue(), 'DEMO-UK-001')
+  assert.equal(await page.getByLabel(/^Representative’s work email/).inputValue(), 'alex@example.com')
+  await page.getByRole('group', { name: 'Business address', exact: true }).getByText('Business address', { exact: true }).waitFor()
+  await page.getByRole('group', { name: 'Business address', exact: true }).getByRole('button', { name: 'Replace', exact: true }).waitFor()
+  // An unknown key keeps the generic path: a label from the machine key, a choice from the stated values.
+  // A strip too wide for the phone becomes the shared dropdown; either is the same choice control.
+  await page.getByRole('radiogroup', { name: 'Business entity type', exact: true })
+    .or(page.getByRole('button', { name: 'Business entity type', exact: true })).waitFor()
+  await page.getByLabel('Business tax id', { exact: true }).waitFor()
+  await page.getByText('Steuernummer or USt-IdNr.', { exact: false }).waitFor()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await flowShot('08-prefilled-requirements')
+  pass('One business skips the choice; saved answers and evidence prefill; unknown keys take the generic path')
+
+  // An existing pending application resumes on its status instead of duplicating.
+  await control({ reset: true })
+  await open('/admin/phone-numbers/new?country=CZ', 'Add number')
+  await wizardMove('Next')
+  await page.getByLabel('Legal business', { exact: true }).selectOption(czBusiness)
+  await wizardMove('Next')
+  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  assert.ok(page.url().includes('application=fa3b0969-d3ce-477b-8931-9723e9fc3534'))
+  await open('/admin/phone-numbers/new?country=FR', 'Add number')
+  await page.getByText('Current requirements have not been verified', { exact: false }).waitFor()
+  assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
+  await page.getByLabel('Number country', { exact: true }).selectOption('US')
+  await page.getByText('No SMS-capable mobile-number inventory', { exact: false }).waitFor()
+  assert.ok(await page.getByRole('button', { name: 'Next', exact: true }).isDisabled())
+  pass('A pending application resumes; unverified requirements and unavailable inventory cannot start one')
+
+  // Choose number: the first number is chosen, the name is decided, and the button carries the price.
+  await page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes(':sms-purchase:'))
+    .forEach((key) => localStorage.removeItem(key)))
+  await open('/admin/phone-numbers/new', 'Add number')
+  await page.getByLabel('Number country', { exact: true }).selectOption('GB')
+  await wizardMove('Next')
+  await wizardMove('Next')
+  assert.equal(await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).isChecked(), true)
+  assert.equal(await page.getByLabel(/^Number name/).inputValue(), 'United Kingdom SMS')
+  assert.equal(await dialog.getByLabel('Description', { exact: true }).count(), 0)
+  assert.equal(await dialog.getByRole('checkbox').count(), 0, 'The priced button is the consent')
+  await dialog.getByText('SMS is charged per message.', { exact: true }).waitFor()
+  const buy = dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true })
+  await buy.waitFor()
+  await flowShot('09-choose-number')
+  await dialog.getByText('+44 7700 900790', { exact: true }).click()
+  await page.getByLabel(/^Number name/).fill('Partnerships')
+  await page.reload()
+  assert.equal(await dialog.getByRole('radio', { name: '+44 7700 900790', exact: true }).isChecked(), true)
+  assert.equal(await page.getByLabel(/^Number name/).inputValue(), 'Partnerships')
+  await buy.click()
+  await page.getByRole('heading', { name: 'Partnerships', exact: true }).waitFor()
+  // Several teams: the number asks which team first; messaging then sets itself up.
+  await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).waitFor()
+  await flowShot('10-which-team')
+  await page.getByLabel('Assigned team', { exact: true }).selectOption(teamId)
+  await page.getByRole('button', { name: 'Use this team', exact: true }).click()
+  await page.getByRole('heading', { name: 'Which team will use this number?', exact: true }).waitFor({ state: 'detached' })
+  await page.getByRole('button', { name: 'Set up messaging', exact: true }).waitFor({ state: 'detached' })
+  await page.reload()
+  assert.equal(await page.getByLabel('Assigned team', { exact: true }).inputValue(), teamId)
+  assert.equal(await page.getByText('Responsible agent', { exact: true }).count(), 0)
+  const { calls } = await control({})
+  assert.equal(calls.filter((call) => call.path.endsWith('/routing')).length, 1, 'Messaging set up once, by itself')
+  await flowShot('11-number-ready')
+  pass('Number preselected, priced button, team asked once with several teams, messaging set up automatically')
+  return new URL(page.url()).pathname
+}
