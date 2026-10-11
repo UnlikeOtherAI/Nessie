@@ -90,16 +90,44 @@ export const readKelpieJobRecord = async (db: KelpieStore, scope: KelpieJobScope
 export const readKelpieJob = async (db: KelpieStore, ring: EncryptionKeyRingInput,
   scope: KelpieJobScope, options: { includeBrowserImage?: boolean } = {}): Promise<KelpieJob> => {
   const job = kelpieJobView(ring, await readKelpieJobRecord(db, scope))
-  if (options.includeBrowserImage || job.operation !== 'control' || !job.output) return job
-  const response = job.output.response
-  if (!response || typeof response !== 'object' || Array.isArray(response)) return job
-  const envelope = response as Record<string, unknown>
-  const value = envelope.value
-  if (!value || typeof value !== 'object' || Array.isArray(value)
-    || typeof (value as Record<string, unknown>).data !== 'string'
-    || typeof (value as Record<string, unknown>).mimeType !== 'string') return job
-  return { ...job, output: { ...job.output, response: { ...envelope,
-    value: { type: 'image', unavailable: 'Use the browser tool result to view this screenshot.' } } } }
+  if (options.includeBrowserImage || !job.output) return job
+  const image = job.operation === 'control' ? await readKelpieImageReference(db as PrismaClient, job.id) : null
+  return { ...job, output: sanitizeKelpieOutput(job.output, job.operation,
+    image ? new Set([image.attachmentId]) : new Set()) }
+}
+const isSafeKelpieImageReference = (value: Record<string, unknown>): boolean => value.type === 'image'
+  && typeof value.attachmentId === 'string' && typeof value.mimeType === 'string'
+  && typeof value.byteLength === 'number'
+  && Object.keys(value).every(key => ['type', 'attachmentId', 'mimeType', 'byteLength'].includes(key))
+const containsUnsafeKelpieImage = (value: unknown, trustedImageAttachmentIds: ReadonlySet<string>): boolean => {
+  if (Array.isArray(value)) return value.some(item => containsUnsafeKelpieImage(item, trustedImageAttachmentIds))
+  if (!value || typeof value !== 'object') return false
+  const object = value as Record<string, unknown>
+  if (object.type === 'image') return !isSafeKelpieImageReference(object)
+    || !trustedImageAttachmentIds.has(object.attachmentId as string)
+  if ('image' in object && (!object.image || typeof object.image !== 'object'
+    || !isSafeKelpieImageReference(object.image as Record<string, unknown>)
+    || !trustedImageAttachmentIds.has((object.image as Record<string, unknown>).attachmentId as string))) return true
+  if ('screenshot' in object && (!object.screenshot || typeof object.screenshot !== 'object'
+    || !isSafeKelpieImageReference(object.screenshot as Record<string, unknown>)
+    || !trustedImageAttachmentIds.has((object.screenshot as Record<string, unknown>).attachmentId as string))) return true
+  const mimeType = typeof object.mimeType === 'string' ? object.mimeType
+    : typeof object.contentType === 'string' ? object.contentType : ''
+  if (mimeType.toLowerCase().startsWith('image/')
+    && ('data' in object || 'base64' in object || 'bytes' in object)) return true
+  return Object.values(object).some(item => containsUnsafeKelpieImage(item, trustedImageAttachmentIds))
+}
+/** Remove raw pixels before either API DTOs or model context can observe job output. */
+export const sanitizeKelpieOutput = (
+  output: Record<string, unknown>, operation: KelpieJob['operation'],
+  trustedImageAttachmentIds: ReadonlySet<string> = new Set(),
+): Record<string, unknown> => {
+  if (!containsUnsafeKelpieImage(output, trustedImageAttachmentIds)) return output
+  const message = 'Kelpie image pixels were withheld because they were not presented as an accounted image.'
+  return operation === 'control'
+    ? { response: { version: 1, ok: false, error: { code: 'INVALID_RESULT', message, mayHaveCompleted: true } },
+      resultWithheld: true }
+    : { resultWithheld: true, error: message }
 }
 export type KelpieImageReference = { attachmentId: string; byteLength: number; mimeType: string }
 export const readKelpieImageReference = async (prisma: PrismaClient, jobId: string): Promise<KelpieImageReference | null> => {
@@ -116,6 +144,13 @@ export const readKelpieImageReference = async (prisma: PrismaClient, jobId: stri
   if (row.byte_length === null) await prisma.$executeRaw(Prisma.sql`UPDATE kelpie_job_images
     SET byte_length = ${size} WHERE job_id = ${jobId}::uuid AND byte_length IS NULL`)
   return { attachmentId: row.attachment_id, byteLength: Number(size), mimeType: row.mime_type }
+}
+/** A receipt's reference is presentation-only until it matches this job's persisted attachment link. */
+export const trustedKelpieImageReference = async (prisma: PrismaClient, jobId: string,
+  candidate: KelpieImageReference): Promise<KelpieImageReference | null> => {
+  const stored = await readKelpieImageReference(prisma, jobId)
+  return stored && stored.attachmentId === candidate.attachmentId && stored.byteLength === candidate.byteLength
+    && stored.mimeType === candidate.mimeType ? stored : null
 }
 /** Cache the image reference with the encrypted result so later reads never need the pixels again. */
 export const cacheKelpieImageReference = async (prisma: PrismaClient, ring: EncryptionKeyRingInput,

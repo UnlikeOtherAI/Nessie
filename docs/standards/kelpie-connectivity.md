@@ -134,12 +134,15 @@ character count; a selector or value's wording never decides whether it is sensi
 
 Canonical snapshots use the shared bounded page structure and observed refs.
 Screenshots use the existing accounted attachment and tool-image path; durable jobs
-retain only the attachment reference after first presentation. The attachment is
-linked to its organization, run and tool call in the storage admission transaction.
-Its read ACL follows that run's selected-team disclosure and entitlement rules, and
-the screenshot cannot be republished as a profile or organization asset. If its run
-is deleted, the link remains with a null run pin so the retained attachment stays
-inaccessible and non-relinkable, matching executor-result image retention.
+retain only the attachment reference after first presentation. The attachment
+identity is stored in the FileService admission transaction with its organization
+and tool call, and a separate run grant binds it to the presenting run. After
+owner, team, agent, thread and requester checks, a resumed read adds a grant for
+that continuation run so the tool image renderer can load the same attachment.
+Each grant follows that run's selected-team disclosure and entitlement rules. The
+screenshot cannot be republished as a profile or organization asset. Deleting a
+run cascades only its grant; if no readable grant remains, the permanent image
+marker keeps the retained attachment inaccessible even to its uploader.
 
 The conversation composer may send an exact `kelpieDeviceId`. The message route
 checks that installation against the caller's current UOA account, stamps it in

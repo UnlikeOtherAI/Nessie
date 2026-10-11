@@ -15,9 +15,15 @@ CREATE TABLE kelpie_job_images (
 CREATE TABLE tool_image_attachments (
   attachment_id uuid PRIMARY KEY REFERENCES attachments(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED,
   organization_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-  run_id uuid REFERENCES runs(id) ON DELETE SET NULL,
   tool_call_id text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX tool_image_attachments_run_id_tool_call_id_idx
-  ON tool_image_attachments(run_id, tool_call_id);
+CREATE TABLE tool_image_attachment_runs (
+  attachment_id uuid NOT NULL REFERENCES tool_image_attachments(attachment_id) ON DELETE CASCADE,
+  run_id uuid NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+  tool_call_id text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (attachment_id, run_id)
+);
+CREATE INDEX tool_image_attachment_runs_run_id_tool_call_id_idx
+  ON tool_image_attachment_runs(run_id, tool_call_id);
