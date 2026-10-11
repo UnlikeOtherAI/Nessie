@@ -32,6 +32,7 @@ import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { createContactServiceDeps } from '../services/comms/contacts/deps.js'
 import { loadContactLabels, loadContactSummaries } from '../services/comms/contacts/read.js'
 import { evaluateSuggestionsForContact } from '../services/comms/contacts/suggestions.js'
+import { loadCommsLatestDeliveries } from '../services/comms/latest-delivery.js'
 import { loadCommsLatestMessages } from '../services/comms/message-preview.js'
 import { deepCrmConnectionFor } from './comms/customer-read.js'
 import type { RouteDeps } from './types.js'
@@ -133,13 +134,15 @@ export const registerCustomerCommsConversationRoutes = (
       }),
     ])
     const labels = new Map(users.map((user) => [user.id, user.displayName]))
-    const rowContacts = await conversationContacts(actor, page)
+    const [rowContacts, latestDeliveries] = await Promise.all([
+      conversationContacts(actor, page), loadCommsLatestDeliveries(prisma, latestMessages),
+    ])
     const last = page.at(-1)
     return createApiResponse(CommsConversationListResponseSchema.parse({
       conversations: page.map((row) => commsConversationSummary(
         row,
         row.assignedUserId ? labels.get(row.assignedUserId) ?? null : null,
-        latestMessages.get(row.id) ?? null,
+        { message: latestMessages.get(row.id) ?? null, delivery: latestDeliveries.get(row.id) ?? null },
         rowContacts.get(row.id) ?? null,
         commsConversationAutomation(row, automation,
           handlesEvery(row.streams.map(({ stream }) => stream.endpoint.grants))),
@@ -176,6 +179,7 @@ export const registerCustomerCommsConversationRoutes = (
       }),
     ])
     const lastInboundAt = new Map(lastInbound.map((row) => [row.streamId, row._max.occurredAt]))
+    const latestDeliveries = await loadCommsLatestDeliveries(prisma, latestMessages)
     const now = new Date()
     const contactRef = (await conversationContacts(actor, [conversation])).get(conversation.id) ?? null
     // Opening the conversation's customer panel is one of the reads that
@@ -189,7 +193,10 @@ export const registerCustomerCommsConversationRoutes = (
     return createApiResponse(CommsConversationDetailSchema.parse({
       conversation: {
         ...commsConversationSummary(
-          conversation, user?.displayName ?? null, latestMessages.get(conversation.id) ?? null, contactRef,
+          conversation, user?.displayName ?? null, {
+            message: latestMessages.get(conversation.id) ?? null,
+            delivery: latestDeliveries.get(conversation.id) ?? null,
+          }, contactRef,
           commsConversationAutomation(conversation, automation, permissions.canClaim),
         ),
         sendFenceRevision: conversation.sendFenceRevision,

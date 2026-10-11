@@ -59,6 +59,49 @@ databaseTest('the webhook job stores a message for a connected Page and drops on
   })
 })
 
+databaseTest('a receipt-only delivery marks the replies it covers; one beside a message lands after it', async () => {
+  await withWorkerMetaChannel(async (fixture) => {
+    const customerId = graphId()
+    const meta = fakeWorkerMetaClient()
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: delivery(fixture.pageId, customerId, 'Hola! cuanto tarda el envio a Valencia?'),
+      receivedAt: new Date().toISOString(),
+    })
+    const stream = await fixture.prisma.commsStream.findUniqueOrThrow({
+      where: { endpointId_externalStreamId: { endpointId: fixture.facebookEndpointId, externalStreamId: customerId } },
+      include: { conversations: true },
+    })
+    const sentAt = Date.now() - 30_000
+    const reply = await fixture.prisma.commsMessage.create({ data: {
+      conversationId: stream.conversations[0]!.conversationId, streamId: stream.id, kind: 'outbound',
+      body: 'Dos o tres días laborables.', occurredAt: new Date(sentAt), deliveryState: 'sent',
+      providerMessageId: `m_${randomUUID()}`, clientRequestId: randomUUID(),
+    } })
+    const receipts = (...messaging: unknown[]) => JSON.stringify({
+      object: 'page', entry: [{ id: fixture.pageId, time: Date.now(), messaging }],
+    })
+    const fromCustomer = (fields: Record<string, unknown>) => ({
+      sender: { id: customerId }, recipient: { id: fixture.pageId }, timestamp: sentAt + 5_000, ...fields,
+    })
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: receipts(fromCustomer({ delivery: { mids: [reply.providerMessageId], watermark: sentAt } })),
+      receivedAt: new Date().toISOString(),
+    })
+    const delivered = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { id: reply.id } })
+    assert.deepEqual([delivered.deliveredAt, delivered.readAt], [new Date(sentAt + 5_000), null])
+    await processCommsMetaWebhookJob(jobDeps(fixture, meta.client), {
+      rawBody: receipts(
+        fromCustomer({ read: { watermark: sentAt + 1_000 } }),
+        fromCustomer({ message: { mid: `m_${randomUUID()}`, text: 'vale gracias!!' } }),
+      ),
+      receivedAt: new Date().toISOString(),
+    })
+    const read = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { id: reply.id } })
+    assert.deepEqual([read.deliveredAt, read.readAt], [new Date(sentAt + 5_000), new Date(sentAt + 5_000)])
+    assert.equal(await fixture.prisma.commsMessage.count({ where: { streamId: stream.id, kind: 'inbound' } }), 2)
+  })
+})
+
 databaseTest('a refused profile lookup still stores the message and claims reconnecting once', async () => {
   await withWorkerMetaChannel(async (fixture) => {
     const meta = fakeWorkerMetaClient({

@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { CommsContactSummarySchema } from './comms-contacts.js'
 import { CommsEndpointProviderSchema } from './comms-provider.js'
 import { CommsAutomationSchema, type CommsAutomation } from './customer-comms-agents.js'
+import { CommsDeliveryStateSchema, CommsLatestDeliverySchema } from './customer-comms-receipts.js'
 
 export { CommsEndpointProviderSchema, type CommsEndpointProvider } from './comms-provider.js'
 
@@ -150,6 +151,8 @@ export const CommsConversationSummarySchema = z.object({
   /** The generated avatar's seed: the contact id, else the normalised address. */
   customerSeed: z.string(),
   latestMessage: CommsLatestMessageSchema.nullable(),
+  /** `latestMessage`'s delivery when it is a reply; null when the customer wrote last. */
+  latestDelivery: CommsLatestDeliverySchema.nullable().default(null),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),
   latestMessageAt: z.string().datetime().nullable(),
@@ -172,7 +175,10 @@ export const CommsMessageSchema = z.object({
   authorLabel: z.string().nullable(),
   /** The staff member who wrote an outbound message or note; null for a customer's. */
   authorUserId: z.string().uuid().nullable(),
-  deliveryState: z.enum(['pending', 'dispatching', 'sent', 'delivery_unknown', 'failed']).nullable(),
+  deliveryState: CommsDeliveryStateSchema.nullable(),
+  /** Receipts after `sent` (`customer-comms-receipts.ts`); null until the provider reports one. */
+  deliveredAt: CommsLatestDeliverySchema.shape.deliveredAt.default(null),
+  readAt: CommsLatestDeliverySchema.shape.readAt.default(null),
   replyDisposition: z.enum(['needs_reply', 'replied', 'no_reply_needed', 'imported']).nullable(),
   /** `provider`: a message the account sent outside Nessie. */
   authorKind: CommsMessageAuthorKindSchema.nullable().default(null),

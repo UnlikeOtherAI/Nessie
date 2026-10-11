@@ -1,4 +1,6 @@
-import type { CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestMessage } from '@nessie/schemas'
+import type {
+  CommsAutomation, CommsConversationSummary, CommsEndpoint, CommsLatestDelivery, CommsLatestMessage,
+} from '@nessie/schemas'
 
 import { commsCustomerSeed } from './overview.js'
 
@@ -36,7 +38,7 @@ type SummarySource = {
 export const commsConversationSummary = (
   conversation: SummarySource,
   assignedUserLabel: string | null,
-  latestMessage: CommsLatestMessage | null,
+  latest: { message: CommsLatestMessage | null; delivery: CommsLatestDelivery | null },
   /** The first stream's contact, when its identity has one (contact-identities/api.md §2). */
   contact: { id: string; label: string } | null,
   automation: CommsAutomation,
@@ -52,7 +54,8 @@ export const commsConversationSummary = (
     customerLabel: contact?.label ?? first.customerDisplayName ?? first.customerAddress,
     contactId: contact?.id ?? null,
     customerSeed: contact?.id ?? commsCustomerSeed(first.customerAddress),
-    latestMessage,
+    latestMessage: latest.message,
+    latestDelivery: latest.delivery,
     assignedUserId: conversation.assignedUserId,
     assignedUserLabel,
     latestMessageAt: conversation.latestMessageAt?.toISOString() ?? null,
