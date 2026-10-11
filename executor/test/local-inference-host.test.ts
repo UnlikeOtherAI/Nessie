@@ -6,6 +6,7 @@ import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
 import { LocalInferenceAttemptFrameSchema } from '@nessie/schemas'
 
+import { LocalInferenceApiError } from '../src/local-inference-api.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { OllamaChatError, streamOllamaChat } from '../src/ollama-chat.js'
 import type { OllamaFetch } from '../src/ollama-client.js'
@@ -336,4 +337,68 @@ test('frame transport rejects malformed base64url before it reaches storage', ()
   assert.equal(LocalInferenceAttemptFrameSchema.safeParse({
     attemptId: ATTEMPT_ID, data: '%', dispatchFence: 1, sequence: 1,
   }).success, false)
+})
+
+test('a poll the server refuses outright releases its reservation; a lost answer keeps the token', async (t) => {
+  const keys = machineKeys()
+  const { journal } = receiptJournal()
+  const { api } = apiFor(attempt())
+  const coordinator = await coordinatorFixture(t)
+  const ids: string[] = []
+  let answer: 'refuse' | 'lose' | 'idle' = 'refuse'
+  api.poll = async (input) => {
+    ids.push(input.poll.requestId)
+    if (answer === 'refuse') throw new LocalInferenceApiError('LOCAL_HOST_FENCED', 409)
+    if (answer === 'lose') throw new LocalInferenceApiError('LOCAL_INFERENCE_API_TIMEOUT')
+    return { attempt: null, dispatchFence: null, admission: null }
+  }
+  const loop = new LocalInferenceHostLoop({
+    api, coordinator, fetchImpl: ollama([]),
+    identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
+    isPaused: () => false, journal, origin: 'http://127.0.0.1:11434',
+  })
+  await assert.rejects(loop.pollOnce(), /LOCAL_HOST_FENCED/)
+  const other = await coordinator.acquire('different-host')
+  assert.ok(other, 'A refused poll admitted nothing on the server, so the slot is free for the host that can use it.')
+  await other.releaseIdle()
+  answer = 'lose'
+  await assert.rejects(loop.pollOnce(), /LOCAL_INFERENCE_API_TIMEOUT/)
+  assert.equal(await coordinator.acquire('different-host'), null, 'A lost answer may hide an admission; keep the token.')
+  answer = 'idle'
+  await loop.pollOnce()
+  assert.equal(ids.length, 3)
+  assert.notEqual(ids[0], ids[1], 'The refused token was not replayed.')
+  assert.equal(ids[1], ids[2], 'The lost token was replayed.')
+  assert.ok(await coordinator.acquire('different-host'))
+})
+
+test('an answer for a token whose slot was reclaimed is terminated honestly, never run without a slot', async (t) => {
+  const keys = machineKeys()
+  const { journal } = receiptJournal()
+  const { api, calls } = apiFor(attempt())
+  const coordinator = await coordinatorFixture(t)
+  const terminations: unknown[] = []
+  api.terminateAttempt = async (input) => { terminations.push(input.termination); return { acknowledged: true } }
+  let generations = 0
+  const original = api.poll
+  api.poll = async (input) => {
+    // Another transport reclaims the slot while this answer is in flight.
+    await (await import('node:fs/promises')).unlink(`${(coordinator as unknown as { directory: string }).directory}/slot-0.json`)
+    return original(input)
+  }
+  const loop = new LocalInferenceHostLoop({
+    api, coordinator,
+    fetchImpl: ((url, init) => {
+      if (url.endsWith('/api/chat')) generations += 1
+      return ollama([{ done: true, message: { content: 'never' } }])(url, init)
+    }) as OllamaFetch,
+    identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
+    isPaused: () => false, journal, origin: 'http://127.0.0.1:11434',
+  })
+  assert.deepEqual(await loop.pollOnce(), { attemptId: ATTEMPT_ID, kind: 'fenced' })
+  assert.equal(generations, 0)
+  assert.equal(calls.results.length, 0)
+  assert.deepEqual(terminations, [{ ...ADMISSION, attemptId: ATTEMPT_ID, confirmed: true }])
+  // The next poll starts from a fresh token.
+  assert.ok(await coordinator.acquire('different-host'))
 })

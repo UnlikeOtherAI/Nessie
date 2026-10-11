@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ObservedLocalModelSchema, LocalInferenceAttemptRequestSchema } from '@nessie/schemas'
+import {
+  LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY, LocalInferenceAttemptRequestSchema, ObservedLocalModelSchema,
+} from '@nessie/schemas'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { localOpenAiBaseUrl, localOpenAiManifestDigest, parseLocalOpenAiConfig } from '../src/openai-local-config.js'
 import { createLocalOpenAiBackend, observeLocalOpenAiModels, type LocalOpenAiFetch } from '../src/openai-local-observed.js'
@@ -102,7 +104,7 @@ test('chat preserves assistant/tool IDs and accumulates content, reasoning and t
     { role: 'tool', content: 'result', tool_call_id: 'invocation:openai-1' })
 })
 
-test('tool-call fragments are bounded, allowlisted and remapped to invocation-scoped IDs', async () => {
+test('tool-call fragments are bounded and remapped to invocation-scoped IDs', async () => {
   const a = input()
   a.attempt.tools = [{ toolName: 'lookup', description: 'Find record', inputSchema: { type: 'object' } }]
   const events = await collect(streamLocalOpenAiChat({ ...a, fetchImpl: async () => sse([
@@ -111,11 +113,80 @@ test('tool-call fragments are bounded, allowlisted and remapped to invocation-sc
   ]) }))
   assert.deepEqual(events.at(-1)?.toolCalls, [{ toolName: 'lookup', arguments: { id: 7 },
     toolCallId: 'invocation-1:openai-1' }])
-  a.attempt.tools = []
-  await assert.rejects(collect(streamLocalOpenAiChat({ ...a, fetchImpl: async () => sse([
-    { choices: [{ delta: { tool_calls: [{ index: 0, function: { name: 'lookup', arguments: '{}' } }] },
-      finish_reason: 'tool_calls' }] },
-  ]) })))
+  // A nameless call is the server's protocol error; a `tool_calls` finish with no call is too.
+  for (const frames of [
+    [{ choices: [{ delta: { tool_calls: [{ index: 0, function: { arguments: '{}' } }] }, finish_reason: 'tool_calls' }] }],
+    [{ choices: [{ delta: {}, finish_reason: 'tool_calls' }] }],
+  ]) {
+    await assert.rejects(collect(streamLocalOpenAiChat({ ...a, fetchImpl: async () => sse(frames) })),
+      /endpoint_protocol_error/)
+  }
+})
+
+test('a model\'s slips reach the worker as tool calls it can answer, never as a failed attempt', async () => {
+  const a = input()
+  a.attempt.tools = [{ toolName: 'lookup', description: 'Find record', inputSchema: { type: 'object' } }]
+  // An unknown name and arguments that are not a JSON object are both relayed:
+  // the worker's catalog gate answers them with a correctable tool result.
+  const events = await collect(streamLocalOpenAiChat({ ...a, fetchImpl: async () => sse([
+    { choices: [{ delta: { tool_calls: [
+      { index: 0, function: { name: 'made_up_tool', arguments: '{"q":1}' } },
+      { index: 1, function: { name: 'lookup', arguments: '{"id": 7,,}' } },
+      { index: 2, function: { name: 'lookup', arguments: '' } },
+    ] } }] },
+    // Strata reports `stop` beside complete tool calls on some turns.
+    { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 5, completion_tokens: 9 } },
+  ]) }))
+  const last = events.at(-1)
+  assert.equal(last?.finishReason, 'tool-call')
+  assert.deepEqual(last?.toolCalls, [
+    { toolName: 'made_up_tool', arguments: { q: 1 }, toolCallId: 'invocation-1:openai-1' },
+    { toolName: 'lookup', arguments: { [LOCAL_INFERENCE_MALFORMED_ARGUMENTS_KEY]: '{"id": 7,,}' },
+      toolCallId: 'invocation-1:openai-2' },
+    { toolName: 'lookup', arguments: {}, toolCallId: 'invocation-1:openai-3' },
+  ])
+  assert.equal(last?.outputTokens, 9)
+})
+
+test('the thinking switch follows the turn and the owner\'s declaration of the model', async () => {
+  const bodyFor = async (overrides: { think: boolean; thinkingModel?: boolean; effort?: 'low' | 'high' }) => {
+    const a = input()
+    a.think = overrides.think
+    if (overrides.effort) a.attempt.reasoningEffort = overrides.effort
+    let request: Record<string, unknown> = {}
+    const thinkingModel = overrides.thinkingModel
+    await collect(streamLocalOpenAiChat({ ...a, thinkingModel, fetchImpl: async (_url, init) => {
+      request = JSON.parse(String(init.body)) as Record<string, unknown>
+      return sse([delta('ok'), terminal])
+    } }))
+    return request
+  }
+  // A shown turn asks in the agent's effort; a silent one switches thinking off.
+  const shown = await bodyFor({ think: true, thinkingModel: true, effort: 'low' })
+  assert.equal(shown.reasoning_effort, 'low')
+  assert.equal(shown.chat_template_kwargs, undefined)
+  const silent = await bodyFor({ think: false, thinkingModel: true })
+  assert.deepEqual(silent.chat_template_kwargs, { enable_thinking: false })
+  assert.equal(silent.reasoning_effort, undefined)
+  // A shown turn without an effort leaves the server's own default in place.
+  assert.equal((await bodyFor({ think: true, thinkingModel: true })).reasoning_effort, undefined)
+  // A model the owner did not declare as thinking gets neither field.
+  const plain = await bodyFor({ think: false, thinkingModel: false, effort: 'high' })
+  assert.equal(plain.reasoning_effort, undefined)
+  assert.equal(plain.chat_template_kwargs, undefined)
+  // The backend passes the declaration through from the owner's manifest.
+  const c = config()
+  const a = input()
+  a.attempt.modelDigest = localOpenAiManifestDigest(c, c.models[0]!)
+  a.attempt.reasoningEffort = 'high'
+  let seen: Record<string, unknown> = {}
+  await collect(createLocalOpenAiBackend(async () => c, async (_url, init) => {
+    seen = JSON.parse(String(init.body)) as Record<string, unknown>
+    return sse([delta('ok'), terminal])
+  }).stream(a))
+  assert.equal(seen.reasoning_effort, 'high')
+  assert.ok(LocalInferenceAttemptRequestSchema.safeParse({ ...attempt(), reasoningEffort: 'medium' }).success)
+  assert.equal(LocalInferenceAttemptRequestSchema.safeParse({ ...attempt(), reasoningEffort: 'xhigh' }).success, false)
 })
 
 test('missing terminal proof, changed model, oversized frames and unavailable endpoints fail closed', async () => {

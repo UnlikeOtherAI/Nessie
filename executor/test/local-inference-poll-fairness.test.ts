@@ -11,7 +11,7 @@ import test from 'node:test'
 import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { assertStateSecurityHelperResponse } from '../src/state-security.js'
-import { apiFor, machineKeys, receiptJournal, RESOURCE_ID, ORG_ID } from './fixtures/local-inference-host.js'
+import { ADMISSION, apiFor, machineKeys, receiptJournal, RESOURCE_ID, ORG_ID } from './fixtures/local-inference-host.js'
 import { nativeInferenceSecurityHelper, verifyInferenceTestState } from './fixtures/local-inference-security.js'
 
 const gate = () => {
@@ -207,4 +207,36 @@ test('unsafe access to a private intent file is refused without admitting anothe
   }
   await assert.rejects(reader.acquire(randomUUID()), /EXECUTOR_STATE_SECURITY_REJECTED/)
   await assert.rejects(lstat(join(directory, 'slot-0.json')), { code: 'ENOENT' })
+})
+
+test('a reservation another host never bound expires after five minutes; a bound one never does', async (t) => {
+  let now = Date.now()
+  const { first, second } = await fixture(t, { now: () => now })
+  const stale = await first.acquire(randomUUID())
+  assert.ok(stale)
+  const waiting = randomUUID()
+  now += 4 * 60_000
+  assert.equal(await second.acquire(waiting), null, 'Four minutes is still the owner\'s token to reconcile.')
+  now += 2 * 60_000
+  const admitted = await second.acquire(waiting)
+  assert.ok(admitted, 'A token nobody reconciled in six minutes no longer holds the machine\'s slot.')
+  await assert.rejects(stale.releaseIdle(), /fenced/)
+  await admitted.bind({ ...ADMISSION, attemptId: randomUUID() })
+  now += 60 * 60_000
+  assert.equal(await first.acquire(randomUUID()), null, 'A bound slot is a generation and never expires.')
+})
+
+test('a legacy reservation written before reservedAt existed is dated by its last write', async (t) => {
+  const { first, second, directory } = await fixture(t)
+  const token = await first.acquire(randomUUID())
+  assert.ok(token)
+  const path = join(directory, 'slot-0.json')
+  const legacy = JSON.parse(await (await import('node:fs/promises')).readFile(path, 'utf8')) as Record<string, unknown>
+  delete legacy.reservedAt
+  await writeFile(path, JSON.stringify(legacy))
+  const old = new Date(Date.now() - 10 * 60_000)
+  await (await import('node:fs/promises')).utimes(path, old, old)
+  const admitted = await second.acquire(randomUUID())
+  assert.ok(admitted, 'A ten-minute-old legacy token is stale by its write time.')
+  await admitted.releaseIdle()
 })
