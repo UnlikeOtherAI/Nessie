@@ -268,14 +268,15 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     if (pathname === '/api/comms/conversations' && method === 'GET') return json(route, {
       conversations: ordered([conversation, {
         ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
-        customerLabel: 'Morgan Ruiz', topic: 'Address update', pictureUrl: null,
+        customerLabel: 'Morgan Ruiz', topic: 'Address update', pictureUrl: null, customerSeed: '+15550101',
         assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
         latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
           occurredAt: '2026-09-27T15:15:00.000Z' },
         oldestNeedsReplyAt: '2026-09-26T07:00:00.000Z', latestMessageAt: '2026-09-27T15:15:00.000Z',
       }, {
         ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
-        customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer', pictureUrl: null,
+        customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
+        pictureUrl: null, customerSeed: 'jamie.chen',
         latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
       }, ...(withMeta ? meta.conversations() : [])], url.searchParams.get('sort') ?? 'waiting'),
     })

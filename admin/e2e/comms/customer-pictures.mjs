@@ -52,7 +52,9 @@ const assertLoaded = async (picture, where) => {
  * customers with none wear a generated face and no picture.
  */
 export const assertCustomerPictures = async (page, fixture, shot) => {
-  const row = page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`).first()
+  const row = page.locator(`a[href^="/comms/conversations/${fixture.ids.conversation}"]`, {
+    hasText: 'Please check the launch page.',
+  })
   await assertLoaded(loadedPicture(row, 'Casey Morgan'), 'Inbox row')
   await assertLoaded(loadedPicture(page.locator('.comms-reader-header'), 'Casey Morgan'), 'reader header')
   const panel = page.getByRole('region', { name: 'Customer', exact: true })
