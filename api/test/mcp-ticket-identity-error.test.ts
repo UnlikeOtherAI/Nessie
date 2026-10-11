@@ -5,7 +5,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { ticketPersonNames } from '../src/services/ticket-person-names.js'
+import { organizationPersonNames } from '../src/services/organization-person-names.js'
 
 const prisma = { organization: { findUnique: async () => ({ externalOrgId: 'external' }) },
   user: { findMany: async () => { assert.fail('No local names fallback is permitted') } },
@@ -15,7 +15,7 @@ for (const uoaIdentity of [undefined,
   { organizationId: 'other', subject: 'viewer', teamId: 'team', tokenVersion: 1 }]) {
   test(`MCP gives an actionable identity refusal for ${uoaIdentity ? 'wrong-org' : 'missing'} proof`, async () => {
     const context = { scopes: ['boards_read'], getTask: async () => {
-      await ticketPersonNames(prisma, { organizationId: 'local', uoaIdentity })(['owner'])
+      await organizationPersonNames(prisma, { organizationId: 'local', uoaIdentity })(['owner'])
       assert.fail('A refused identity cannot return a ticket')
     } } as unknown as McpToolContext
     const server = buildNessieMcpServer(context)
@@ -29,7 +29,7 @@ for (const uoaIdentity of [undefined,
       assert.equal(result.isError, true)
       assert.deepEqual(result.content, [{ type: 'text', text: JSON.stringify({
         code: 'UOA_SESSION_REQUIRED',
-        error: 'Sign in with UnlikeOtherAI and reconnect this agent to read ticket people.',
+        error: 'Sign in with UnlikeOtherAI and reconnect this agent to read people.',
       }, null, 2) }])
     } finally {
       await client.close()

@@ -4,7 +4,7 @@ import { UoaRosterIdentityError, type TicketPersonNames } from '@nessie/team-adm
 import { uoaIdentityDirectory, type UoaIdentityDirectory } from './uoa-identity-directory.js'
 
 /** The existing people directory, joined only by stable subject references. Nothing is persisted. */
-export const ticketPersonNames = (
+export const organizationPersonNames = (
   prisma: PrismaClient,
   input: { organizationId: string; uoaIdentity: UoaSessionIdentity | undefined },
   directory: UoaIdentityDirectory = uoaIdentityDirectory,
@@ -21,7 +21,7 @@ export const ticketPersonNames = (
     return new Map(people.map((person) => [person.id, person.displayName]))
   }
   if (!input.uoaIdentity || input.uoaIdentity.organizationId !== organization.externalOrgId) {
-    throw new UoaRosterIdentityError('A current UOA session for this organization is required to read ticket people.')
+    throw new UoaRosterIdentityError('A current UOA session for this organization is required to read people.')
   }
   const [members, references] = await Promise.all([
     directory.list({ externalOrgId: organization.externalOrgId, identity: input.uoaIdentity }),
