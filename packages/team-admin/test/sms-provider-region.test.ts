@@ -120,9 +120,11 @@ test('runtime requires complete separate US1 configuration for Ireland and refus
   Object.assign(env, { TWILIO_US1_API_KEY_SID: config.us1!.apiKeySid,
     TWILIO_US1_API_KEY_SECRET: config.us1!.apiKeySecret, TWILIO_US1_AUTH_TOKEN: config.us1!.webhookAuthToken })
   assert.equal(resolve()?.provider.config.region, 'ie1')
+  env.TWILIO_US1_API_KEY_SID = config.apiKeySid
+  assert.equal(resolve(), null)
   env.TWILIO_REGION = 'unknown'
   assert.equal(resolve(), null)
-  assert.equal(warnings.length, 2)
+  assert.equal(warnings.length, 3)
 })
 
 

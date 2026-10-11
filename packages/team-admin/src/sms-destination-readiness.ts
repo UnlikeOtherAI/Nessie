@@ -36,8 +36,7 @@ export const configuredSmsDestinationReadiness = (input: {
   return async ({ numberId, country, serviceSid }) => {
     const now = (input.now?.() ?? new Date()).getTime()
     if (evidence.accountSid !== config.accountSid || evidence.region !== (config.region ?? 'us1')
-      || observed > now || expires <= now || expires <= observed
-) return false
+      || observed > now || expires <= now || expires <= observed) return false
     const number = await input.prisma.smsNumber.findUnique({ where: { id: numberId }, select: {
       accountSid: true, providerSid: true, serviceSid: true, number: true, country: true,
     } })
