@@ -7,12 +7,17 @@
 // or client renderer — or loads a support harness that does. They stay in the
 // tree and run on demand; CI's unit suite leaves them out. The globs stay in
 // package.json so `pnpm lint:test-globs` still sees what the scripts cover.
+//
+// A UI run loads `test/support/ui-setup.ts` first, so one file named on its own
+// — `node scripts/run-tests.mjs ui test/<file>` — gets the app's words and the
+// React global that the whole suite would have given it.
 import { spawn } from 'node:child_process'
 import { globSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const UI_SETUP = './test/support/ui-setup.ts'
 const UI_MARKERS = /from '(jsdom|react-dom\/server|react-dom\/client)'|support\/phone-navigation-viewport-harness/
 
 export const isUiTest = (source) => UI_MARKERS.test(source)
@@ -28,7 +33,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [kind, ...globs] = process.argv.slice(2)
   const files = selectTests(kind, globs)
   const child = spawn(process.execPath, [
-    '--test', '--experimental-test-isolation=none', '--import', 'tsx', ...files,
+    '--test', '--experimental-test-isolation=none', '--import', 'tsx',
+    ...(kind === 'ui' ? ['--import', UI_SETUP] : []),
+    ...files,
   ], { cwd: root, stdio: 'inherit' })
   child.on('close', (code, signal) => process.exit(signal ? 1 : code ?? 1))
 }
