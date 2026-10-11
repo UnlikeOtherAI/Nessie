@@ -21,6 +21,7 @@ const validateApplication = (application, business) => {
 export const createSmsApi = () => {
   let state = createState()
   const purchases = new Map()
+  const addresses = new Map()
   const inquiries = new Map()
   const calls = []
   let fault = null
@@ -133,6 +134,7 @@ export const createSmsApi = () => {
             }
             if (payments.get(id) !== 'paid') throw error('Payment has not been confirmed.', 409)
             number.operation.state = 'succeeded'
+            number.status = 'setup'
             payments.set(id, 'active')
             return paymentResult(number)
           }
@@ -168,11 +170,19 @@ export const createSmsApi = () => {
       const application = applicationById(id)
       const business = businessById(application.businessId)
       if (operation === 'addresses') {
+        const key = application.id + ':' + body.idempotencyKey
+        const previous = addresses.get(key)
+        if (previous) {
+          if (previous.signature !== JSON.stringify(body)) throw error('Address request changed.', 409)
+          return previous.result
+        }
         const address = { id: randomUUID(), customerName: body.customerName, street: body.street,
           city: body.city, region: body.region, postalCode: body.postalCode, country: body.country,
           state: 'ready', operationId: null }
         business.addresses.push(address)
-        return { id: address.id, state: address.state }
+        const result = { id: address.id, state: address.state }
+        addresses.set(key, { signature: JSON.stringify(body), result })
+        return result
       }
       if (operation === 'documents') {
         requireRevision(application, body)
@@ -314,7 +324,7 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
-      prepaid.clear(); fundingKeys.clear(); fault = null
+      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null
       requiresPayment = scenario === 'payment'
       configured = scenario !== 'unconfigured'
       if (scenario === 'legal') {
@@ -352,6 +362,12 @@ export const createSmsApi = () => {
       application.revision += 1
     },
     failNext: (message) => { fault = message },
+    acquisitionEvent: (id, status) => {
+      const number = state.numbers.find((row) => row.operation?.id === id)
+      if (!number || !payments.has(id)) throw error('Acquisition unavailable.', 404)
+      number.operation.state = status
+      number.status = status === 'failed' ? 'unacquired' : 'setup'
+    },
     paymentEvent: (id, status) => {
       if (!payments.has(id)) throw error('Payment unavailable.', 404)
       payments.set(id, status)

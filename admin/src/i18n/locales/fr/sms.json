@@ -313,7 +313,7 @@
     "city": "Ville",
     "region": "Région / État",
     "postalCode": "Code postal",
-    "country": "Code pays (deux lettres)"
+    "country": "Pays"
   },
   "addressRequirement": {
     "any": "Choisissez une adresse appartenant à cette entreprise.",
@@ -373,5 +373,24 @@
       "pending": "Les frais des SMS entrants sont en cours de vérification. Vos messages reçus restent disponibles.",
       "uncollected": "Certains frais des SMS entrants nécessitent une vérification de facturation. Vos messages reçus restent disponibles."
     }
-  }
+  },
+  "requirementLabels": {
+    "business_name": "Raison sociale",
+    "business_id": "Numéro d’immatriculation",
+    "business_registration_number": "Numéro d’immatriculation",
+    "business_registration_identifier": "Pays d’immatriculation",
+    "business_website": "Site web de l’entreprise",
+    "first_name": "Prénom du représentant",
+    "last_name": "Nom du représentant",
+    "phone_number": "Mobile du représentant",
+    "email": "E-mail professionnel du représentant",
+    "address_sids": "Adresse de l’entreprise"
+  },
+  "registrationCountryHelp": "Choisissez le pays où l’entreprise est immatriculée.",
+  "representativePhoneHelp": "Utilisez un numéro mobile joignable avec carte SIM et indicatif du pays. Un numéro virtuel ne peut pas être utilisé.",
+  "anotherCountry": "Autre pays",
+  "draftSaved": "Brouillon enregistré automatiquement.",
+  "draftOnDevice": "Brouillon conservé sur cet appareil.",
+  "retrySave": "Réessayer l’enregistrement",
+  "businessVerificationDocument": "Document de vérification de l’entreprise"
 }

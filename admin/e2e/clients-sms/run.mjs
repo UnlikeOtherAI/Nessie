@@ -11,6 +11,8 @@ import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
 import { verifyNumberPayments } from './payments.mjs'
 import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
+import { verifyMetadataRecovery } from './metadata-recovery.mjs'
+import { verifyDraftHardening } from './draft-hardening.mjs'
 import { verifyApplicationRecovery } from './recovery.mjs'
 import { verifyAdminDoorway, verifyUnconfigured, verifyOperatorBoundary } from './availability.mjs'
 
@@ -127,6 +129,13 @@ try {
   await wizardMove('Next')
   await page.getByLabel(/^Legal business name/).waitFor()
   await page.getByLabel(/^Legal business name/).fill('Unsaved business')
+  const draftUrl = page.url()
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
+  await page.getByRole('dialog', { name: 'Add number', exact: true }).getByRole('button', { name: 'Close', exact: true }).click()
+  await page.getByRole('dialog', { name: 'Add number', exact: true }).waitFor({ state: 'hidden' })
+  await page.goto(draftUrl)
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
   await wizardMove('Back')
   await wizardMove('Next')
   assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Unsaved business')
@@ -138,22 +147,25 @@ try {
     ['Representative’s work email', 'sam@example.com'], ['Registration authority', 'Companies House'],
     ['Representative’s mobile number', '+447700900900'],
   ]) await page.getByLabel(new RegExp('^' + label)).fill(value)
-  await page.getByLabel(/^Business classification/).selectOption('reseller')
-  await page.getByLabel(/^Will numbers be assigned to end customers/).selectOption('yes')
-  await page.getByLabel(/^Business classification/).selectOption('direct')
+  assert.equal(await page.getByLabel(/^Business classification/).count(), 0)
   assert.equal(await page.getByLabel(/^Will numbers be assigned to end customers/).count(), 0)
   assert.equal(await page.locator('input[type=file]').count(), 0)
   assert.equal(await page.getByRole('tab', { name: /Identity check/ }).count(), 0)
-  const ukSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
-  await ukSaved
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  const draftRoute = '**/api/sms/applications/*/draft'
+  await page.route(draftRoute, (route) => route.abort(), { times: 1 })
+  await page.getByLabel(/^Legal business name/).fill('Sample partner recovered Ltd')
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered Ltd')
+  await page.getByRole('button', { name: 'Retry saving', exact: true }).click()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await page.reload()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Sample partner recovered Ltd')
   await flowShot('04-business-details')
   await wizardMove('Next')
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'sam@example.com')
   await page.getByLabel('Application contact email', { exact: false }).fill('applications@example.com')
-  const emailSaved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
-  await emailSaved
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.reload()
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.com')
   await flowShot('04-review-before-submit')
@@ -162,7 +174,7 @@ try {
   await flowShot('04-application-pending')
   await page.reload()
   await wizardMove('Back')
-  await page.getByText('Direct customer', { exact: true }).waitFor()
+  assert.equal(await page.getByText('Direct customer', { exact: true }).count(), 0)
   await flowShot('04-new-business-application')
   pass('Country first, existing approval offered, new business collected once inside its application')
 
@@ -189,9 +201,7 @@ try {
     await upload
     await page.getByRole('option', { name: name + ' · Ready', exact: true }).waitFor({ state: 'attached' })
   }
-  const saved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
-  await saved
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await flowShot('06-application-documents')
   await flowShot('06-document-controls', 'Business-register excerpt')
   const firstApplicationPath = new URL(page.url()).searchParams.get('application')
@@ -233,7 +243,7 @@ try {
   await wizardMove('Next')
   await page.getByLabel(/^Local business address in Germany/).fill('Sample Street 12, 10115 Berlin')
   await page.getByLabel(/^Business address country/).selectOption('DE')
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.getByRole('combobox', { name: 'German business evidence', exact: true }).waitFor()
   assert.equal(await page.getByRole('combobox', { name: 'German business evidence', exact: true })
     .locator('option').count(), 1, 'UK registration evidence is not compatible with the German requirement')
@@ -361,7 +371,8 @@ try {
   pass('J10/J11: local destination restriction persists and provider blocks cannot be overridden')
 
   await open('/comms/inbox')
-  await page.getByText('Delivery time', { exact: true }).first().click()
+  const smsRow = page.locator('a.comms-queue-row[href^="/comms/conversations/' + smsConversationId + '"]')
+  await smsRow.click()
   await page.waitForURL('**/' + smsConversationId + '*')
   await page.getByRole('textbox', { name: 'Reply', exact: true }).waitFor()
   await page.getByRole('textbox', { name: 'Reply', exact: true }).fill('Hello, your order will arrive tomorrow.')
@@ -409,7 +420,7 @@ try {
   await page.getByRole('button', { name: 'Confirm', exact: true }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
   await open('/comms/conversations/' + smsConversationId)
-  await page.getByText('Delivery time', { exact: true }).first().waitFor()
+  await smsRow.waitFor()
   assert.equal(await page.getByRole('textbox', { name: 'Reply', exact: true }).count(), 0)
   await shot('15-reallocated-history')
   await control({ teamId: otherTeamId })
@@ -431,6 +442,10 @@ try {
   }
   }
   if (!availabilityOnly && !process.argv.includes('--billing-only')) {
+  await verifyDraftHardening({ page, origin, artifacts, control })
+  pass('Closed-form saves, queued evidence and conclusively failed payments remain recoverable')
+  await verifyMetadataRecovery({ page, origin, artifacts, control })
+  pass('Pending document and address requests preserve newer metadata')
   await verifyApplicationRecovery({ page, origin, artifacts, control })
   pass('Interrupted submissions survive reload, prevent duplicate submission and resume through the application')
   }

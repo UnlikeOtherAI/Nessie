@@ -837,3 +837,22 @@ mock's `unconfigured` scenario). CFG-05 is `api/test/sms-unconfigured-api.test.t
 `test:e2e:clients-sms-unconfigured` repeats CFG-01, CFG-02 and CFG-04 in the
 ordinary Vite Admin against the actual API fixture started with
 `SMS_API_FIXTURE_UNCONFIGURED=1`; it intercepts nothing.
+
+### Application draft recovery regression
+
+`admin/e2e/clients-sms/draft-hardening.mjs` runs in the existing SMS journey
+(including `--recovery-only`) at 390 and 1280 pixels. It holds an accepted
+autosave response across closing/reopening the form, edits again, then reloads
+while subsequent saves are unavailable. It also queues two distinct evidence
+uploads and verifies both selected IDs after reload. Acquisition recovery
+keeps uncertain and billing-reconciliation states fenced; only the server's
+failed/unacquired pair, recorded after UOA confirms billing ended, releases
+the saved purchase attempt. A failed payment URL exposes Choose number only
+with fresh ended billing status. All boundaries are synthetic, with no provider
+calls or charges.
+
+The metadata recovery cases delay accepted document/address responses, edit their fields while pending
+and after reopening, and verify the newer local draft survives reload at phone and desktop widths.
+Address replay reuses the original submitted payload and key; a confirmed success or refusal retires
+that key before newer fields can create another address. Invalid address input is rejected before
+an operation is claimed or the provider is called. Transport ambiguity never retires a held key.

@@ -313,7 +313,7 @@
     "city": "Stadt",
     "region": "Region / Bundesland",
     "postalCode": "Postleitzahl",
-    "country": "Ländercode (zwei Buchstaben)"
+    "country": "Land"
   },
   "addressRequirement": {
     "any": "Wählen Sie eine Adresse dieses Unternehmens.",
@@ -373,5 +373,24 @@
       "pending": "Gebühren für eingehende SMS werden geprüft. Ihre empfangenen Nachrichten bleiben verfügbar.",
       "uncollected": "Einige Gebühren für eingehende SMS müssen von der Abrechnung geprüft werden. Ihre empfangenen Nachrichten bleiben verfügbar."
     }
-  }
+  },
+  "requirementLabels": {
+    "business_name": "Rechtlicher Firmenname",
+    "business_id": "Registrierungsnummer des Unternehmens",
+    "business_registration_number": "Registrierungsnummer des Unternehmens",
+    "business_registration_identifier": "Land der Registrierung",
+    "business_website": "Unternehmenswebsite",
+    "first_name": "Vorname der Vertretung",
+    "last_name": "Nachname der Vertretung",
+    "phone_number": "Mobilnummer der Vertretung",
+    "email": "Geschäftliche E-Mail der Vertretung",
+    "address_sids": "Geschäftsadresse"
+  },
+  "registrationCountryHelp": "Wählen Sie das Land, in dem das Unternehmen registriert ist.",
+  "representativePhoneHelp": "Verwenden Sie eine erreichbare Mobilnummer mit SIM-Karte einschließlich Landesvorwahl. Eine virtuelle Telefonnummer ist nicht zulässig.",
+  "anotherCountry": "Anderes Land",
+  "draftSaved": "Entwurf automatisch gespeichert.",
+  "draftOnDevice": "Entwurf auf diesem Gerät gespeichert.",
+  "retrySave": "Speichern erneut versuchen",
+  "businessVerificationDocument": "Dokument zur Unternehmensprüfung"
 }
