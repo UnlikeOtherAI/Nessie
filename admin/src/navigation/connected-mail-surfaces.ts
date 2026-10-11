@@ -46,7 +46,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
       fillsViewport: true,
       depth: 2,
       identityOf: (match) => `mail:${match[1]}:${match[2]}`,
-      intent: { state: ['filter', 'pageSize'] },
+      intent: { state: ['filter'] },
       keyScope: () => 'mail-account',
       parentOf: toMail,
       pattern: /^\/mail\/([^/]+)\/([^/]+)$/,

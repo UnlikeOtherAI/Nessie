@@ -10,6 +10,7 @@ import type {
 } from '../../lib/api-client'
 import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
+import { connectedMailKeys } from '../mail/keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
 
 export type MailboxConnectionList = { connections: MailboxConnectionRecord[] }
@@ -75,6 +76,7 @@ export const useConnectMailbox = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
   })
 }
@@ -124,6 +126,7 @@ export const useTestMailboxConnection = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
   })
 }
@@ -137,6 +140,7 @@ export const useDisconnectMailbox = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
   })
 }
