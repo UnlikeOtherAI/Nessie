@@ -71,7 +71,8 @@ and uses the compact catalogue projection, so unsupported Playwright locator gra
 does not enter Nessie's model schema.
 
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
---filter=@nessie/worker --filter=@nessie/runtime --concurrency=1`. It builds the dependency closure and
+--filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/browser-cloud
+--filter=@nessie/executor --concurrency=1`. It builds the dependency closure and
 tests grammar/output conformance, private-source writes, revoked access, owned
 tabs, origin approval, fatal unknown outcomes and catalogue loading. These
 checks prove the translation and Nessie fences; they do not establish a live
