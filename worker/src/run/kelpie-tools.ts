@@ -77,10 +77,11 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
     let ref = await readKelpieImageReference(context.prisma, job.id)
     if (!ref) {
       try {
+        if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
         const linkRunImage = reserveRunToolImageAttachment({
           organizationId: context.actorContext.tenant.organizationId,
-          runId: job.runId,
-          toolCallId: job.toolCallId,
+          runId: context.run.id,
+          toolCallId: context.toolCallId,
         })
         await presentBrowserImage(context.prisma, context.actorContext, image, {
           admit: async (tx, attachmentId) => {
@@ -96,9 +97,18 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
     } else {
       ref = await cacheKelpieImageReference(context.prisma, ring, job.id)
     }
-    imageRefs = [ref]
+    const trustedRef = await trustedKelpieImageReference(context.prisma, job.id, ref)
+    if (!trustedRef) throw new Error('The Kelpie screenshot has no trusted server attachment reference.')
+    if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+    await context.prisma.$transaction(tx => linkExistingRunToolImageAttachment(tx, {
+      attachmentId: trustedRef.attachmentId,
+      organizationId: context.actorContext.tenant.organizationId,
+      runId: context.run.id,
+      toolCallId: context.toolCallId!,
+    }))
+    imageRefs = [trustedRef]
     const envelope = response as Record<string, unknown>
-    modelJob = { ...job, output: { ...job.output, response: { ...envelope, value: { type: 'image', ...ref } } } }
+    modelJob = { ...job, output: { ...job.output, response: { ...envelope, value: { type: 'image', ...trustedRef } } } }
   } else if (value && typeof value === 'object' && !Array.isArray(value)
     && typeof (value as Record<string, unknown>).attachmentId === 'string'
     && typeof (value as Record<string, unknown>).mimeType === 'string'
