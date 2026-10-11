@@ -16,7 +16,7 @@ const accountPath = (context: SmsProviderContext) =>
 /** Country discovery establishes offered types only; inventory and approval are separate reads. */
 export const smsMobileCountries = async (context: SmsProviderContext) => {
   const response = z.object({ countries: z.array(z.object({ country_code: SmsCountryCode, country: z.string(),
-    subresource_uris: z.object({ mobile: z.string().optional() }) })), next_page_uri: z.string().nullable() })
+    subresource_uris: z.object({ mobile: z.string().optional() }) })), next_page_uri: z.string().nullish() })
     .parse(await smsProviderRequest(context, 'api', `${accountPath(context)}/AvailablePhoneNumbers.json?PageSize=1000`))
   if (response.next_page_uri) throw new SmsProviderError('COUNTRIES_INCOMPLETE')
   return response.countries.filter((country) => country.subresource_uris.mobile
