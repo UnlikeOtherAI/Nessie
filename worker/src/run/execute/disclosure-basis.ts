@@ -177,7 +177,9 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
     const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
     if (!privateConversationSources.has(key)) {
-      privateConversationSources.set(key, source)
+      privateConversationSources.set(key, {
+        sourceAuthorUserId: source.sourceAuthorUserId, sourceChannelId: source.sourceChannelId,
+      })
     }
   }
 
