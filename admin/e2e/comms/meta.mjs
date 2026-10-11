@@ -15,6 +15,7 @@ import { walkChannelPage, shotChannelPage } from './meta-channel-page.mjs'
 import { walkChannels, walkConnectForm } from './meta-channels.mjs'
 import { createHarness } from './meta-harness.mjs'
 import { walkAgentLine, walkComposer, walkInbox, walkReader } from './meta-inbox.mjs'
+import { walkAttachments } from './meta-attachments.mjs'
 import { walkReceipts } from './meta-receipts.mjs'
 
 const shots = process.env.COMMS_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'comms-meta', 'screenshots')
@@ -52,6 +53,7 @@ const run = async () => {
         await walkReceipts(h)
         await walkAgentLine(h)
         await walkComposer(h)
+        await walkAttachments(h)
       })
     }
     await pass(browser, 'phone320', 'en-GB', async (h) => {

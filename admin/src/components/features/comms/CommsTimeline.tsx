@@ -3,6 +3,9 @@ import type { CommsConversationDetail, CommsMessage } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useCommsEarlierMessages, useCommsMutation } from '../../../facades/comms/hooks'
 import { useMarkCommsSeen } from '../../../facades/comms/seen'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { CommsAttachmentActionsContext, type CommsAttachmentActions } from './comms-attachment-actions'
 import { CommsMessageGroup } from './CommsMessageGroup'
 import { buildTimeline, timelineDayLabel } from './timeline-groups'
 
@@ -30,6 +33,22 @@ export const CommsTimeline = ({
   const renderedConversation = useRef<string | null>(null)
   const nearBottom = useRef(true)
   const [error, setError] = useState('')
+  const { token } = useAuthSession()
+  const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
+  const [retrying, setRetrying] = useState<string | null>(null)
+  const retryFiles = async (messageId: string) => {
+    setError('')
+    setRetrying(messageId)
+    try {
+      await mutation.retryFiles.mutateAsync(messageId)
+    } catch { setError(t('reader.actionError')) } finally { setRetrying(null) }
+  }
+  // Rebuilt each render, as the groups below are: nothing under it is memoised.
+  const attachmentActions: CommsAttachmentActions = {
+    open: openAttachment,
+    retry: conversation.permissions.canManage ? (messageId) => void retryFiles(messageId) : null,
+    retrying,
+  }
   const messages = useMemo(() => {
     const byId = new Map<string, CommsMessage>()
     for (const page of history.data?.pages ?? []) {
@@ -94,49 +113,52 @@ export const CommsTimeline = ({
   return (
     // Positioned, so a visually hidden label deep in the history scrolls and
     // clips with it instead of stretching the page beneath the reader.
-    <div
-      className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
-      onScroll={(event) => {
-        const element = event.currentTarget
-        nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
-      }}
-      ref={scroller}
-    >
-      {hasEarlier ? (
-        <div className="text-center">
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={history.isFetching || history.isFetchingNextPage}
-            onClick={() => void loadEarlier()}
-            type="button"
-          >
-            {history.isFetching ? t('reader.historyLoading') : t('reader.earlierMessages')}
-          </button>
-        </div>
-      ) : null}
-      {error || history.isError ? (
-        <p role="alert" className="text-center text-sm text-[color:var(--danger-text)]">
-          {error || t('reader.historyError')}
-        </p>
-      ) : null}
-      {messages.length === 0 ? (
-        <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
-      ) : items.map((item) => item.kind === 'day' ? (
-        <div className="comms-day-separator" key={item.key}>
-          <span>
-            {timelineDayLabel(item.day, {
-              now, locale: i18n.language, today: t('timeline.today'), yesterday: t('timeline.yesterday'),
-            })}
-          </span>
-        </div>
-      ) : (
-        <CommsMessageGroup
-          conversation={conversation}
-          key={item.key}
-          messages={item.messages}
-          onDisposition={(message) => void disposition(message)}
-        />
-      ))}
-    </div>
+    <CommsAttachmentActionsContext.Provider value={attachmentActions}>
+      <div
+        className="relative min-h-0 flex-1 space-y-3 overflow-y-auto px-[var(--page-gutter)] py-4"
+        onScroll={(event) => {
+          const element = event.currentTarget
+          nearBottom.current = element.scrollHeight - element.scrollTop - element.clientHeight < 72
+        }}
+        ref={scroller}
+      >
+        {hasEarlier ? (
+          <div className="text-center">
+            <button
+              className="admin-button admin-button-secondary admin-button-compact"
+              disabled={history.isFetching || history.isFetchingNextPage}
+              onClick={() => void loadEarlier()}
+              type="button"
+            >
+              {history.isFetching ? t('reader.historyLoading') : t('reader.earlierMessages')}
+            </button>
+          </div>
+        ) : null}
+        {error || history.isError ? (
+          <p role="alert" className="text-center text-sm text-[color:var(--danger-text)]">
+            {error || t('reader.historyError')}
+          </p>
+        ) : null}
+        {messages.length === 0 ? (
+          <p className="text-sm text-[color:var(--tx3)]">{t('reader.noMessages')}</p>
+        ) : items.map((item) => item.kind === 'day' ? (
+          <div className="comms-day-separator" key={item.key}>
+            <span>
+              {timelineDayLabel(item.day, {
+                now, locale: i18n.language, today: t('timeline.today'), yesterday: t('timeline.yesterday'),
+              })}
+            </span>
+          </div>
+        ) : (
+          <CommsMessageGroup
+            conversation={conversation}
+            key={item.key}
+            messages={item.messages}
+            onDisposition={(message) => void disposition(message)}
+          />
+        ))}
+      </div>
+      {attachmentViewer}
+    </CommsAttachmentActionsContext.Provider>
   )
 }
