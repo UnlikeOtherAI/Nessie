@@ -5,7 +5,7 @@
   "loadFailed": "Impossibile caricare le risposte salvate.",
   "team": "Team",
   "noTeams": "Nessun team disponibile.",
-  "space": "Spazio Documenti",
+  "space": "Spazio delle risposte",
   "spacesTitle": "Fonti delle risposte",
   "spacesHelp": "Scegli lo spazio Conoscenze del team che contiene queste risposte.",
   "noSpaces": "Le risposte salvate vivono in uno spazio Documenti di questo team. Crealo per iniziare.",
@@ -19,11 +19,11 @@
   "importAction": "Importa",
   "importSummary": "Scegli un’esportazione JSON per questo spazio Conoscenze. Le risposte importate restano bozze.",
   "importFormat": "Formato di esportazione",
-  "newReply": "Titolo della nuova risposta",
-  "createReply": "Crea bozza di risposta",
+  "newReply": "Titolo",
+  "createReply": "Salva risposta",
   "replyCreateFailed": "Impossibile creare la bozza della risposta.",
   "search": "Cerca risposte",
-  "empty": "Ancora nessuna risposta salvata.",
+  "empty": "Nessuna risposta salvata finora. Scrivi le risposte che digiti più spesso.",
   "published": "Pubblicato",
   "draft": "Bozza",
   "more": "Carica altre",
@@ -46,5 +46,8 @@
   "importTitle": "Importa esportazione sorgente",
   "importHelp": "Scegli un’esportazione JSON con sourceId, title, body e topic per ogni risposta. I campi facoltativi HTTPS sourceUrl, author, sourceVersion e importedAt vengono conservati. Gli ID esistenti creano nuove versioni bozza. Nulla viene pubblicato automaticamente.",
   "importDone": "Importazione completata: {{created}} create, {{updated}} aggiornate, {{unchanged}} invariate.",
-  "importFailed": "Impossibile importare l’esportazione. Controlla formato e permessi, poi riprova; gli ID esistenti vengono riconciliati."
+  "importFailed": "Impossibile importare l’esportazione. Controlla formato e permessi, poi riprova; gli ID esistenti vengono riconciliati.",
+  "createReplyLead": "Una risposta breve che il tuo team riutilizza. Digita / in una risposta per inserirla; anche gli agenti possono usarla.",
+  "newReplyHelp": "Così la risposta viene trovata digitando /.",
+  "replyCreated": "“{{title}}” è pronta all’uso."
 }

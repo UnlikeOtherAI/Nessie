@@ -5,7 +5,7 @@
   "loadFailed": "Uložené odpovědi se nepodařilo načíst.",
   "team": "Tým",
   "noTeams": "Není dostupný žádný tým.",
-  "space": "Prostor v Dokumentech",
+  "space": "Prostor odpovědí",
   "spacesTitle": "Zdroje odpovědí",
   "spacesHelp": "Vyberte týmový prostor Znalostí pro tyto odpovědi.",
   "noSpaces": "Uložené odpovědi žijí v prostoru Dokumentů tohoto týmu. Vytvořte ho a začněte.",
@@ -19,11 +19,11 @@
   "importAction": "Importovat",
   "importSummary": "Vyberte export JSON pro tento prostor Znalostí. Importované odpovědi zůstanou koncepty.",
   "importFormat": "Formát exportu",
-  "newReply": "Název nové odpovědi",
-  "createReply": "Vytvořit koncept odpovědi",
+  "newReply": "Název",
+  "createReply": "Uložit odpověď",
   "replyCreateFailed": "Koncept odpovědi se nepodařilo vytvořit.",
   "search": "Hledat odpovědi",
-  "empty": "Zatím žádné uložené odpovědi.",
+  "empty": "Zatím žádné uložené odpovědi. Napište odpovědi, které píšete nejčastěji.",
   "published": "Publikováno",
   "draft": "Koncept",
   "more": "Načíst další",
@@ -46,5 +46,8 @@
   "importTitle": "Importovat zdrojový export",
   "importHelp": "Vyberte export JSON s poli sourceId, title, body a topic pro každou odpověď. Volitelná pole HTTPS sourceUrl, author, sourceVersion a importedAt zůstanou zachována. Známá ID vytvoří nové verze konceptů. Nic se automaticky nepublikuje.",
   "importDone": "Import dokončen: {{created}} vytvořeno, {{updated}} aktualizováno, {{unchanged}} beze změny.",
-  "importFailed": "Export se nepodařilo importovat. Zkontrolujte formát a oprávnění a opakujte akci; známá ID se sladí."
+  "importFailed": "Export se nepodařilo importovat. Zkontrolujte formát a oprávnění a opakujte akci; známá ID se sladí.",
+  "createReplyLead": "Krátká odpověď, kterou tým používá opakovaně. V odpovědi napište / a vložte ji; mohou ji použít i agenti.",
+  "newReplyHelp": "Podle něj se odpověď najde při psaní /.",
+  "replyCreated": "„{{title}}“ je připraveno k použití."
 }
