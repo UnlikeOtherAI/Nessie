@@ -22,8 +22,6 @@
       "none": "Nessuno per ora · un modello con il nome di un tipo di lavoro, come la scrittura",
       "offered_one": "{{count}} offerto",
       "offered_other": "{{count}} offerti",
-      "waiting_one": "{{count}} attende la tua approvazione",
-      "waiting_other": "{{count}} attendono la tua approvazione",
       "hidden_one": "{{count}} nascosto",
       "hidden_other": "{{count}} nascosti"
     },
@@ -108,7 +106,7 @@
       "whoDecidesOrganisation": "I proprietari e gli amministratori dell’organizzazione decidono cosa si può usare. Un team può spegnere di più per sé, ma mai riaccendere ciò che l’organizzazione ha spento. Il team accanto a Organizzazione è quello in cui stai lavorando.",
       "whoDecidesTeam": "{{team}} può solo spegnere di più, mai riaccendere: ciò che l’organizzazione ha spento non compare qui. I proprietari e gli amministratori dell’organizzazione lo cambiano nella scheda Organizzazione.",
       "choicesAndProfiles": "Scelte semplici e profili",
-      "choicesAndProfilesText": "Le scelte semplici trasformano i nomi dei modelli in al massimo cinque scelte chiare, dalla più economica, fra cui le persone scelgono quando configurano un agente. Un profilo di modello è un modello con il nome di un tipo di lavoro e una nota su quando usarlo, che chiunque nell’organizzazione può scegliere per un compito. Nessuno dei due riporta un modello che hai spento.",
+      "choicesAndProfilesText": "Le scelte semplici trasformano i nomi dei modelli in al massimo cinque scelte chiare, dalla più economica, fra cui le persone scelgono quando configurano un agente. Un profilo di modello è un modello con il nome di un tipo di lavoro e una nota su quando usarlo, che chiunque nell’organizzazione può scegliere dai propri elenchi di modelli. Nessuno dei due riporta un modello che hai spento.",
       "ownComputers": "IA sui computer personali",
       "ownComputersText": "Permette alle persone di usare un modello installato sul proprio computer, per esempio un Ollama locale. Consente solo la configurazione; ciascuno sceglie ancora il proprio computer e modello. Blocca per ogni team impedisce a un team di cambiarlo per sé.",
       "words": "Cosa significano le parole",
@@ -143,14 +141,12 @@
       "what": "Cos’è un profilo",
       "whatText": "Un modello con il nome di un tipo di lavoro — esplorazione rapida, revisione accurata — e una nota su quando usarlo. Chiunque nell’organizzazione può scegliere un profilo per un compito; la nota è ciò che legge.",
       "whoDecides": "Chi decide",
-      "whoDecidesText": "Chiunque possa aprire questa pagina può scrivere un profilo. Un proprietario o un amministratore lo approva prima che le persone lo vedano e può nasconderlo in qualsiasi momento senza eliminarlo. Il modello dietro un profilo deve restare acceso in Modelli di IA.",
+      "whoDecidesText": "I proprietari e gli amministratori dell’organizzazione scrivono i profili. Salvarne uno lo offre subito — non c’è un’approvazione separata — e si può nascondere in qualsiasi momento senza eliminarlo. Gli altri membri non vedono mai questa pagina; scelgono i profili offerti dai propri elenchi di modelli. Il modello dietro un profilo deve restare acceso in Modelli di IA.",
       "words": "Cosa significano le parole",
       "offered": "Offerto",
-      "offeredMeaning": "approvato e visibile, le persone possono sceglierlo.",
-      "waiting": "Da approvare",
-      "waitingMeaning": "scritto, ma non ancora approvato da un proprietario o un amministratore.",
+      "offeredMeaning": "visibile negli elenchi di modelli di tutti, le persone possono sceglierlo.",
       "hidden": "Nascosto",
-      "hiddenMeaning": "approvato, ma per ora non visibile.",
+      "hiddenMeaning": "salvato, ma per ora non visibile.",
       "retired": "Ritirato",
       "retiredMeaning": "conservato per i compiti che lo hanno usato; non offerto per quelli nuovi."
     }
@@ -198,15 +194,13 @@
   "profiles": {
     "title": "Profili dei modelli",
     "back": "Torna a Modelli di IA",
-    "intro": "Un modello con il nome di un tipo di lavoro e una nota su quando usarlo. Le persone possono sceglierlo una volta che un proprietario o un amministratore lo approva.",
+    "intro": "Un modello con il nome di un tipo di lavoro e una nota su quando usarlo. Una volta salvato, chiunque nell’organizzazione può sceglierlo dai propri elenchi di modelli.",
     "new": "Nuovo profilo",
     "startFirst": "Parti da un esempio:",
     "startMore": "Aggiungi un esempio:",
     "empty": "Nessun profilo per ora.",
     "noNote": "Nessuna nota ancora su quando usarlo.",
     "edit": "Modifica {{name}}",
-    "approve": "Approva",
-    "approving": "Approvazione…",
     "table": {
       "label": "Profili dei modelli",
       "profile": "Profilo",
@@ -215,7 +209,6 @@
     },
     "status": {
       "offered": "Offerto",
-      "waiting": "Da approvare",
       "hidden": "Nascosto",
       "retired": "Ritirato"
     },
@@ -236,7 +229,7 @@
       "speedPlaceholder": "es. pochi secondi per risposta",
       "data": "Dove vanno i dati (facoltativo)",
       "dataPlaceholder": "es. restano nell’UE",
-      "offer": "Offri alle persone una volta approvato",
+      "offer": "Offri alle persone",
       "offerDetail": "Spento: salvato, ma nessuno può sceglierlo.",
       "offerOn": "Offri questo profilo",
       "offerOff": "Smetti di offrire questo profilo",
@@ -256,8 +249,6 @@
     },
     "saved": "Profilo salvato.",
     "saveFailed": "Non è stato possibile salvare il profilo.",
-    "approved": "Profilo approvato.",
-    "approveFailed": "Non è stato possibile approvare il profilo.",
     "loading": "Caricamento dei profili…",
     "loadFailed": "Non è stato possibile caricare i profili.",
     "refused": "Solo i proprietari e gli amministratori dell’organizzazione gestiscono i profili dei modelli."

@@ -11,6 +11,7 @@ import {
   InferenceModelRecordSchema,
   InferenceProviderRecordSchema,
   InferenceRoutingProfileRecordSchema,
+  OfferedModelProfileSchema,
   SetInferenceProviderHealthBodySchema,
   UpdateInferenceModelBodySchema,
   UpdateInferenceProviderBodySchema,
@@ -38,10 +39,10 @@ import {
   updateInferenceProvider,
 } from '../services/inference-providers.js'
 import {
-  approveInferenceRoutingProfile,
   createInferenceRoutingProfile,
   getInferenceRoutingProfile,
   listInferenceRoutingProfiles,
+  listOfferedModelProfiles,
   updateInferenceRoutingProfile,
 } from '../services/inference-routing-profiles.js'
 
@@ -383,6 +384,15 @@ export const registerInferenceControlPlaneRoutes = (
     return createApiResponse(InferenceRoutingProfileRecordSchema.array().parse(profiles))
   })
 
+  // Any member reads what the model pickers offer; managing profiles stays the owner's or admin's.
+  app.get('/api/inference/routing-profiles/offered', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const profiles = await listOfferedModelProfiles(prisma, actorContext.tenant.organizationId)
+    return createApiResponse(OfferedModelProfileSchema.array().parse(profiles))
+  })
+
   app.post('/api/inference/routing-profiles', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
@@ -441,30 +451,6 @@ export const registerInferenceControlPlaneRoutes = (
         profileId,
         body,
       )
-      if (!profile) {
-        sendApiError(
-          reply,
-          404,
-          'INFERENCE_ROUTING_PROFILE_NOT_FOUND',
-          'Inference routing profile not found',
-        )
-        return reply
-      }
-      return createApiResponse(InferenceRoutingProfileRecordSchema.parse(profile))
-    } catch (error) {
-      if (sendInferenceError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  app.post('/api/inference/routing-profiles/:profileId/approve', async (request, reply) => {
-    const actorContext = requireActorContext(request, reply)
-    if (!actorContext) return reply
-    if (!requireOrgAdmin(actorContext, reply)) return reply
-
-    const { profileId } = request.params as { profileId: string }
-    try {
-      const profile = await approveInferenceRoutingProfile(prisma, actorContext, profileId)
       if (!profile) {
         sendApiError(
           reply,

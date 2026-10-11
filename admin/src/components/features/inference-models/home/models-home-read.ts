@@ -32,14 +32,12 @@ export const choicesSummaryOf = (
   }
 }
 
-/** The Model profiles row: what people can pick, what waits for approval, what is hidden. */
+/** The Model profiles row: what people can pick, and what is saved but not offered. */
 export const profilesSummaryOf = (profiles: CuratedProfile[] | undefined, loading: boolean): ProfilesSummary => {
-  if (!profiles) return loading ? { loading: true } : { hidden: 0, offered: 0, waiting: 0 }
-  return {
-    hidden: profiles.filter((profile) => profile.lifecycleStatus === 'approved' && !profile.enabled).length,
-    offered: profiles.filter((profile) => profile.lifecycleStatus === 'approved' && profile.enabled).length,
-    waiting: profiles.filter((profile) => profile.lifecycleStatus === 'draft').length,
-  }
+  if (!profiles) return loading ? { loading: true } : { hidden: 0, offered: 0 }
+  const live = profiles.filter((profile) => profile.lifecycleStatus !== 'deprecated')
+  const offered = live.filter((profile) => profile.lifecycleStatus === 'approved' && profile.enabled).length
+  return { hidden: live.length - offered, offered }
 }
 
 /**

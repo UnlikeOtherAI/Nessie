@@ -1,18 +1,16 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { isDeepStrictEqual } from 'node:util'
 import { RouteGraphSchema } from '../contracts/inference-core.js'
 import type {
   CreateInferenceRoutingProfileBody,
   InferenceRoutingProfileRecord,
+  OfferedModelProfile,
   UpdateInferenceRoutingProfileBody,
 } from '../contracts/inference-control-plane.js'
 import type { InferenceRoutingMode, RouteGraph } from '../contracts/inference-core.js'
 import { toJsonRecord } from './contract-helpers.js'
 import {
-  approveInferenceEntity,
   asJsonValue,
   mapRoutingProfileRecord,
-  resetApproval,
   toDbStreamPolicy,
   type PrismaClient,
 } from './inference-control-plane-core.js'
@@ -24,6 +22,18 @@ const curationData = (input: CreateInferenceRoutingProfileBody | UpdateInference
   ...(input.limitations === undefined ? {} : { limitations: input.limitations }),
   ...(input.latencyExpectation === undefined ? {} : { latencyExpectation: input.latencyExpectation || null }),
   ...(input.dataHandling === undefined ? {} : { dataHandling: input.dataHandling || null }),
+})
+
+/**
+ * Saving is publishing: only an owner or admin reaches these writes, so there
+ * is no second person to approve. Every save of a profile that is not retired
+ * stands approved and publishes its revision, which also brings a profile
+ * saved as a draft before approval was retired into use on its next save.
+ */
+const published = (actorId: string) => ({
+  lifecycleStatus: 'approved' as const,
+  approvedByActorId: actorId,
+  approvedAt: new Date(),
 })
 
 const validateRouteGraph = (
@@ -156,25 +166,26 @@ export const createInferenceRoutingProfile = async (
     routeGraph: input.routeGraph,
   })
 
-  const profile = await prisma.inferenceRoutingProfile.create({
-    data: {
-      organizationId: actorContext.tenant.organizationId,
-      label: input.label,
-      enabled: input.enabled ?? false,
-      exposure:
-        input.exposure === 'admin-only' ? 'admin_only' : input.exposure ?? 'standard',
-      lifecycleStatus: 'draft',
-      mode: input.mode,
-      streamPolicy: toDbStreamPolicy(input.streamPolicy),
-      toolMediatorProfileId: input.toolMediatorProfileId ?? null,
-      routeGraph: asJsonValue(input.routeGraph),
-      ...curationData(input),
-      createdByActorId: actorContext.actor.actorId,
-      updatedByActorId: actorContext.actor.actorId,
-    },
+  return prisma.$transaction(async (tx) => {
+    const profile = await tx.inferenceRoutingProfile.create({
+      data: {
+        organizationId: actorContext.tenant.organizationId,
+        label: input.label,
+        enabled: input.enabled ?? false,
+        exposure:
+          input.exposure === 'admin-only' ? 'admin_only' : input.exposure ?? 'standard',
+        mode: input.mode,
+        streamPolicy: toDbStreamPolicy(input.streamPolicy),
+        toolMediatorProfileId: input.toolMediatorProfileId ?? null,
+        routeGraph: asJsonValue(input.routeGraph),
+        ...curationData(input),
+        ...published(actorContext.actor.actorId),
+        createdByActorId: actorContext.actor.actorId,
+        updatedByActorId: actorContext.actor.actorId,
+      },
+    })
+    return mapRoutingProfileRecord(await publishRoutingProfileRevision(tx, profile, actorContext.actor.actorId))
   })
-
-  return mapRoutingProfileRecord(profile)
 }
 
 export const updateInferenceRoutingProfile = async (
@@ -205,18 +216,6 @@ export const updateInferenceRoutingProfile = async (
     })
   }
 
-  const currentStreamPolicy =
-    profile.streamPolicy === 'buffered_judge' ? 'buffered-judge' : 'primary-only'
-
-  const materialChanged =
-    (nextRouteGraph !== undefined && !isDeepStrictEqual(nextRouteGraph, profile.routeGraph)) ||
-    (input.mode !== undefined && input.mode !== profile.mode) ||
-    (input.toolMediatorProfileId !== undefined &&
-      input.toolMediatorProfileId !== profile.toolMediatorProfileId) ||
-    (input.exposure !== undefined &&
-      input.exposure !== (profile.exposure === 'admin_only' ? 'admin-only' : 'standard')) ||
-    (input.streamPolicy !== undefined && input.streamPolicy !== currentStreamPolicy)
-
   const updated = await tx.inferenceRoutingProfile.update({
     where: { id: profile.id },
     data: {
@@ -240,27 +239,40 @@ export const updateInferenceRoutingProfile = async (
           ? asJsonValue(nextRouteGraph)
           : asJsonValue(profile.routeGraph),
       ...curationData(input),
-      ...(materialChanged ? resetApproval(actorContext.actor.actorId) : {}),
+      ...(profile.lifecycleStatus === 'deprecated' ? {} : published(actorContext.actor.actorId)),
       updatedByActorId: actorContext.actor.actorId,
     },
   })
 
-  const published = updated.lifecycleStatus === 'approved'
-    ? await publishRoutingProfileRevision(tx, updated, actorContext.actor.actorId) : updated
-  return mapRoutingProfileRecord(published)
+  return mapRoutingProfileRecord(updated.lifecycleStatus === 'approved'
+    ? await publishRoutingProfileRevision(tx, updated, actorContext.actor.actorId) : updated)
 })
 
-export const approveInferenceRoutingProfile = async (
+/**
+ * The profiles anyone in the organisation may pick, for the model pickers'
+ * own section: offered, published, and one model each. A picker still lists
+ * a profile only when its model is among the models it may offer, so this
+ * read needs no availability filter of its own.
+ */
+export const listOfferedModelProfiles = async (
   prisma: PrismaClient,
-  actorContext: AuthorizedActionContext,
-  routingProfileId: string,
-): Promise<InferenceRoutingProfileRecord | null> => prisma.$transaction(async (tx) => {
-  await lockRoutingProfile(tx, routingProfileId)
-  const updated = await approveInferenceEntity(
-    tx.inferenceRoutingProfile, actorContext.tenant.organizationId,
-    routingProfileId, actorContext.actor.actorId, (profile) => profile,
-  )
-  if (!updated) return null
-  validateRouteGraph({ mode: updated.mode, routeGraph: RouteGraphSchema.parse(updated.routeGraph) })
-  return mapRoutingProfileRecord(await publishRoutingProfileRevision(tx, updated, actorContext.actor.actorId))
-})
+  organizationId: string,
+): Promise<OfferedModelProfile[]> => {
+  const profiles = await prisma.inferenceRoutingProfile.findMany({
+    where: { organizationId, enabled: true, exposure: 'standard', lifecycleStatus: 'approved', mode: 'single',
+      currentRevisionId: { not: null } },
+    orderBy: [{ label: 'asc' }],
+  })
+  return profiles.flatMap((profile) => {
+    const graph = RouteGraphSchema.safeParse(profile.routeGraph)
+    const stage = graph.success && graph.data.stages.length === 1 ? graph.data.stages[0] : undefined
+    if (!stage || stage.role !== 'executor') return []
+    return [{
+      id: profile.id,
+      label: profile.label,
+      guidance: profile.guidance ?? '',
+      provider: stage.provider,
+      model: stage.model,
+    }]
+  })
+}

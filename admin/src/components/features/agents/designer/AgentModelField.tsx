@@ -2,9 +2,11 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
+import type { OfferedModelProfile } from '../../../../facades/inference-profiles/hooks'
 import { FieldLabel } from '../../../primitives/FieldLabel'
 import { findTier, tierDescription } from '../../model-tiers/tier-copy'
 import { ModelCombobox } from './ModelCombobox'
+import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
 import { LocalModelBindingApproval } from '../../local-inference/LocalModelBindingApproval'
 
@@ -17,6 +19,8 @@ type AgentModelFieldProps = {
   onSelect: (option: AgentModelOption) => void
   onLocalBindingChange: (bindingId: string | null) => void
   options: AgentModelOption[]
+  /** The organisation's offered purpose profiles, listed in their own section. */
+  profiles?: readonly OfferedModelProfile[] | null
   provider: string
   selected: AgentModelOption | null
   streaming: boolean
@@ -30,10 +34,25 @@ type AgentModelFieldProps = {
  * hide from somebody who wants it. Anything else keeps the catalogue's own
  * description.
  */
-const SelectionDetail = ({ selected, tiers }: { selected: AgentModelOption; tiers: readonly ModelTier[] | null }) => {
+const SelectionDetail = ({ profiles, selected, tiers }: {
+  profiles: readonly OfferedModelProfile[] | null
+  selected: AgentModelOption
+  tiers: readonly ModelTier[] | null
+}) => {
   const { t } = useTranslation('agents')
   const { t: tiersT } = useTranslation('modelTiers')
   const tier = tiers ? findTier(tiers, selected) : null
+  const profile = tier ? null : findProfile(profiles, selected)
+  if (profile) {
+    return (
+      <div className="grid gap-0.5">
+        {profile.guidance ? <p className="text-xs text-[color:var(--tx2)]">{profile.guidance}</p> : null}
+        <p className="text-[10px] leading-4 text-[color:var(--tx3)]">
+          {tiersT('runsOn', { model: selected.displayName, provider: selected.providerDisplayName })}
+        </p>
+      </div>
+    )
+  }
   if (selected.source === 'subscription') {
     return <p className="text-xs text-[color:var(--tx3)]">
       {[selected.model, selected.description].filter(Boolean).join(' · ')}
@@ -58,8 +77,8 @@ const SelectionDetail = ({ selected, tiers }: { selected: AgentModelOption; tier
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onLocalBindingChange, onSelect, options, provider, selected, streaming,
-  tiers = null,
+  agentId, disabled, error, loading, model, onLocalBindingChange, onSelect, options, profiles = null, provider,
+  selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const unavailable = Boolean((model || provider) && !selected)
@@ -75,11 +94,12 @@ export const AgentModelField = ({
         onSelect={onSelect}
         options={options}
         placeholder={loading ? t('designer.loadingModels') : t('designer.searchModels')}
+        profiles={profiles}
         tiers={tiers}
         value={selected}
       />
       {unavailable ? <ModelUnavailableNotice model={model} /> : null}
-      {selected ? <SelectionDetail selected={selected} tiers={tiers} /> : null}
+      {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
       {selected?.source === 'local' ? (
         <LocalModelBindingApproval
           agentId={agentId}

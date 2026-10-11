@@ -22,8 +22,6 @@
       "none": "Ninguno todavía · un modelo con el nombre de un tipo de trabajo, como la redacción",
       "offered_one": "{{count}} ofrecido",
       "offered_other": "{{count}} ofrecidos",
-      "waiting_one": "{{count}} espera tu aprobación",
-      "waiting_other": "{{count}} esperan tu aprobación",
       "hidden_one": "{{count}} oculto",
       "hidden_other": "{{count}} ocultos"
     },
@@ -108,7 +106,7 @@
       "whoDecidesOrganisation": "Los propietarios y los administradores de la organización deciden qué se puede usar. Un equipo puede desactivar más para sí mismo, pero nunca activar lo que la organización desactivó. El equipo junto a Organización es en el que estás trabajando.",
       "whoDecidesTeam": "{{team}} solo puede desactivar más, nunca volver a activar: lo que la organización desactivó no aparece aquí. Los propietarios y los administradores de la organización lo cambian en la pestaña Organización.",
       "choicesAndProfiles": "Opciones sencillas y perfiles",
-      "choicesAndProfilesText": "Las opciones sencillas convierten los nombres de modelos en hasta cinco opciones claras, de la más barata a la más capaz, entre las que la gente elige al configurar un agente. Un perfil de modelo es un modelo con el nombre de un tipo de trabajo y una nota sobre cuándo usarlo, que cualquiera en la organización puede elegir para una tarea. Ninguno de los dos recupera un modelo que hayas desactivado.",
+      "choicesAndProfilesText": "Las opciones sencillas convierten los nombres de modelos en hasta cinco opciones claras, de la más barata a la más capaz, entre las que la gente elige al configurar un agente. Un perfil de modelo es un modelo con el nombre de un tipo de trabajo y una nota sobre cuándo usarlo, que cualquiera en la organización puede elegir en sus listas de modelos. Ninguno de los dos recupera un modelo que hayas desactivado.",
       "ownComputers": "IA en los ordenadores propios",
       "ownComputersText": "Permite a la gente usar un modelo instalado en su propio ordenador, por ejemplo un Ollama local. Solo permite la configuración; cada persona sigue eligiendo su ordenador y su modelo. Bloquear para todos los equipos impide que un equipo lo cambie para sí mismo.",
       "words": "Qué significan las palabras",
@@ -143,14 +141,12 @@
       "what": "Qué es un perfil",
       "whatText": "Un modelo con el nombre de un tipo de trabajo —exploración rápida, revisión cuidadosa— y una nota sobre cuándo usarlo. Cualquiera en la organización puede elegir un perfil para una tarea; la nota es lo que lee.",
       "whoDecides": "Quién decide",
-      "whoDecidesText": "Cualquiera que pueda abrir esta página puede escribir un perfil. Un propietario o un administrador lo aprueba antes de que la gente lo vea y puede ocultarlo en cualquier momento sin borrarlo. El modelo detrás de un perfil debe seguir activado en Modelos de IA.",
+      "whoDecidesText": "Los propietarios y administradores de la organización escriben los perfiles. Al guardar uno se ofrece de inmediato —no hay una aprobación aparte— y se puede ocultar en cualquier momento sin borrarlo. Los demás miembros nunca ven esta página; eligen los perfiles ofrecidos en sus listas de modelos. El modelo detrás de un perfil debe seguir activado en Modelos de IA.",
       "words": "Qué significan las palabras",
       "offered": "Ofrecido",
-      "offeredMeaning": "aprobado y visible; la gente puede elegirlo.",
-      "waiting": "Pendiente de aprobación",
-      "waitingMeaning": "escrito, pero aún no aprobado por un propietario o un administrador.",
+      "offeredMeaning": "visible en las listas de modelos de todos; la gente puede elegirlo.",
       "hidden": "Oculto",
-      "hiddenMeaning": "aprobado, pero no visible por ahora.",
+      "hiddenMeaning": "guardado, pero no visible por ahora.",
       "retired": "Retirado",
       "retiredMeaning": "conservado para las tareas que lo usaron; no se ofrece para las nuevas."
     }
@@ -198,15 +194,13 @@
   "profiles": {
     "title": "Perfiles de modelos",
     "back": "Volver a Modelos de IA",
-    "intro": "Un modelo con el nombre de un tipo de trabajo y una nota sobre cuándo usarlo. La gente puede elegirlo una vez que un propietario o un administrador lo apruebe.",
+    "intro": "Un modelo con el nombre de un tipo de trabajo y una nota sobre cuándo usarlo. Una vez guardado, cualquiera en la organización puede elegirlo en sus listas de modelos.",
     "new": "Nuevo perfil",
     "startFirst": "Empieza con un ejemplo:",
     "startMore": "Añadir un ejemplo:",
     "empty": "Todavía no hay perfiles.",
     "noNote": "Todavía no hay nota sobre cuándo usarlo.",
     "edit": "Editar {{name}}",
-    "approve": "Aprobar",
-    "approving": "Aprobando…",
     "table": {
       "label": "Perfiles de modelos",
       "profile": "Perfil",
@@ -215,7 +209,6 @@
     },
     "status": {
       "offered": "Ofrecido",
-      "waiting": "Pendiente de aprobación",
       "hidden": "Oculto",
       "retired": "Retirado"
     },
@@ -236,7 +229,7 @@
       "speedPlaceholder": "p. ej. unos segundos por respuesta",
       "data": "A dónde van los datos (opcional)",
       "dataPlaceholder": "p. ej. se quedan en la UE",
-      "offer": "Ofrecer a la gente una vez aprobado",
+      "offer": "Ofrecer a la gente",
       "offerDetail": "Desactivado: guardado, pero nadie puede elegirlo.",
       "offerOn": "Ofrecer este perfil",
       "offerOff": "Dejar de ofrecer este perfil",
@@ -256,8 +249,6 @@
     },
     "saved": "Perfil guardado.",
     "saveFailed": "No se pudo guardar el perfil.",
-    "approved": "Perfil aprobado.",
-    "approveFailed": "No se pudo aprobar el perfil.",
     "loading": "Cargando perfiles…",
     "loadFailed": "No se pudieron cargar los perfiles.",
     "refused": "Solo los propietarios y los administradores de la organización gestionan los perfiles de modelos."
