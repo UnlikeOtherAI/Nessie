@@ -12,7 +12,7 @@ import {
 } from './execute/provenanced-provider-input.js'
 import { createToolImageInference } from './execute/tool-image-inference.js'
 import type { LoopResumeState } from './loop-resume.js'
-import type { ToolImageSource } from './message-attachments.js'
+import { renderPromptImages, type ToolImageSource } from './message-attachments.js'
 import { isToolImagesMessage, TOOL_IMAGES_INTRO } from './tool-images.js'
 
 /**

@@ -56,7 +56,7 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     agentId: f.agent.id,
     agentKind: 'shared' as const,
     actorContext: f.actorContext,
-    channel: { id: f.channel.id, organizationId: f.org.id, owningTeamId: f.team.id },
+    channel: { id: f.actorContext.tenant.channelId!, organizationId: f.org.id, owningTeamId: f.team.id },
     run: { id: runId, threadId: f.thread.id, messageId: f.run.messageId, interactive: true },
     toolCallId: randomUUID(),
     consumedSources: { add: () => undefined },
