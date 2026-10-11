@@ -15,7 +15,7 @@ export const MailConversation = ({ messages, thread }: MailConversationProps) =>
   return (
   <section
     aria-label={thread?.subject ? t('mail.conversationNamed', { subject: thread.subject }) : t('mail.conversation')}
-    className="flex min-h-0 flex-col overflow-y-auto"
+    className="flex min-h-0 flex-col overflow-y-auto px-[var(--page-gutter)] py-4"
     data-testid="mailbox-reading-pane"
   >
     {thread ? <h2 className="mb-3 text-lg font-semibold text-[color:var(--tx)]">{thread.subject}</h2> : null}

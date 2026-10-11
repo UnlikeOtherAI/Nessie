@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { EmailConversationRecord } from '@nessie/schemas'
 
 import type { NavigationLayout } from '../../../navigation/layout'
+import { Icon } from '../../primitives/icons'
+import { fullDateLabel, queueDateLabel } from '../comms/inbox-format'
 
 type MailboxWorkspaceProps = {
   conversation: ReactNode
@@ -24,7 +26,7 @@ export type MailboxThreadSummary = Pick<
 > & {
   /** Connected providers can expose this without changing the row renderer. */
   hasAttachments?: boolean
-  /** A word as well as emphasis makes the state survive forced colours. */
+  /** Weight and a dot show it; a word says it to assistive tech and forced colours. */
   unread?: boolean
 }
 
@@ -35,13 +37,11 @@ type MailboxThreadListProps = {
   threads: readonly MailboxThreadSummary[]
 }
 
-const dateLabel = (value: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale).format(new Date(value))
-
 /**
- * A fixed-height mail surface with exactly two scroll owners. It deliberately
- * receives slots rather than fetching: hosted and connected mail use the same
- * renderer while retaining their own entitlement-scoped facades.
+ * A fixed-height mail surface with exactly two scroll owners, edge to edge
+ * like a mail client: the list, a rule, the reader. It deliberately receives
+ * slots rather than fetching: hosted and connected mail use the same renderer
+ * while retaining their own entitlement-scoped facades.
  */
 export const MailboxWorkspace = ({
   conversation,
@@ -50,14 +50,14 @@ export const MailboxWorkspace = ({
 }: MailboxWorkspaceProps) => (
   <div
     className={[
-      'grid min-h-0 min-w-0 flex-1 gap-4 px-[var(--page-gutter)] pb-6',
+      'grid min-h-0 min-w-0 flex-1 [&>:first-child]:border-[color:var(--sep)]',
       layout === 'single'
-        ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)]'
+        ? 'grid-rows-[minmax(11rem,2fr)_minmax(0,3fr)] [&>:first-child]:border-b'
         // The reader owns the majority of a split viewport. The navigation rail
         // leaves roughly 400px at the narrowest split layout, so an 8rem list
-        // floor preserves a useful 240px+ reader there while still giving the
-        // list 30% on wider screens. Both mail homes share this decision.
-        : 'grid-cols-[minmax(8rem,30%)_minmax(0,1fr)]',
+        // floor preserves a useful 240px+ reader there; on a wide screen the
+        // list stops at the Inbox queue's width rather than growing with it.
+        : 'grid-cols-[minmax(8rem,min(36%,21.25rem))_minmax(0,1fr)] [&>:first-child]:border-r',
     ].join(' ')}
     data-layout={layout}
     data-testid="mailbox-workspace"
@@ -67,9 +67,16 @@ export const MailboxWorkspace = ({
   </div>
 )
 
+/** "Casey <casey@acme.example>" reads as Casey; a bare address as itself. */
+const senderName = (participant: string): string => {
+  const named = /^\s*"?([^"<]*?)"?\s*<[^>]*>\s*$/u.exec(participant)?.[1]?.trim()
+  return named || participant.trim()
+}
+
 /**
  * The listbox is one selectable mailbox thread list, not a row of lookalike
  * buttons. Roving tab stops and arrows make selection usable without a mouse.
+ * A row reads as an Inbox row: who, when, what about, and the first line.
  */
 export const MailboxThreadList = ({
   ariaLabel,
@@ -94,12 +101,16 @@ export const MailboxThreadList = ({
         // A listbox has one roving tab stop even before a route selects a
         // thread. Otherwise keyboard users cannot enter a fresh mailbox.
         const tabStop = selected || (!selectedId && index === 0)
+        const unread = Boolean(thread.unread)
         return (
           <button
             aria-selected={selected}
             className={[
-              'w-full border-b border-[var(--sep)] px-3 py-3 text-left',
-              selected ? 'bg-[var(--panel-soft)]' : 'hover:bg-[var(--panel-soft)]',
+              'flex w-full gap-2 border-b border-[color:var(--sep)] py-2.5 pl-2 pr-3 text-left',
+              // The Inbox's selected row: the hover surface and an accent edge.
+              selected
+                ? 'bg-[color:var(--overlay)] shadow-[inset_2px_0_0_var(--accent)]'
+                : 'hover:bg-[color:var(--overlay)]',
             ].join(' ')}
             id={`mailbox-thread-${thread.id}`}
             key={thread.id}
@@ -117,26 +128,59 @@ export const MailboxThreadList = ({
             tabIndex={tabStop ? 0 : -1}
             type="button"
           >
-            <span className="flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium text-[color:var(--tx)]">
-                {thread.subject || t('mail.noSubject')}
+            <span
+              aria-hidden="true"
+              className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${unread ? 'bg-[color:var(--accent)]' : ''}`}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-baseline gap-2 leading-5">
+                <span
+                  className={`min-w-0 truncate text-sm text-[color:var(--tx)] ${unread ? 'font-semibold' : 'font-medium'}`}
+                  title={thread.participants.join(', ')}
+                >
+                  {thread.participants.map(senderName).join(', ')}
+                </span>
+                {thread.messageCount > 1 ? (
+                  <span className="shrink-0 text-xs text-[color:var(--tx3)]">
+                    <span aria-hidden="true">{thread.messageCount}</span>
+                    <span className="sr-only">{t('mail.messageCount', { count: thread.messageCount })}</span>
+                  </span>
+                ) : null}
+                <time
+                  className="ml-auto shrink-0 text-xs text-[color:var(--tx3)]"
+                  dateTime={thread.lastMessageAt}
+                  title={fullDateLabel(thread.lastMessageAt, locale)}
+                >
+                  {queueDateLabel(thread.lastMessageAt, locale)}
+                </time>
               </span>
-              <span className="shrink-0 text-xs text-[color:var(--tx3)]">
-                {dateLabel(thread.lastMessageAt, locale)}
+              <span className="flex min-w-0 items-center gap-1 leading-5">
+                <span
+                  className={[
+                    'min-w-0 flex-1 truncate text-[13px]',
+                    unread ? 'font-semibold text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
+                  ].join(' ')}
+                >
+                  {thread.subject || t('mail.noSubject')}
+                </span>
+                {thread.hasAttachments
+                  ? <Icon className="text-[color:var(--tx3)]" name="paperclip" size="sm" title={t('mail.hasAttachments')} />
+                  : null}
               </span>
-            </span>
-            <span className="mt-0.5 block truncate text-xs text-[color:var(--tx3)]">
-              {thread.participants.join(', ')}
-            </span>
-            <span className="mt-1 block truncate text-xs text-[color:var(--tx2)]">
-              {thread.snippet}
-            </span>
-            <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)]">
-              {thread.unread ? <span className="font-semibold text-[color:var(--tx)]">{t('mail.unreadStatus')}</span> : null}
-              {thread.messageCount > 0 ? <span>{t('mail.messageCount', { count: thread.messageCount })}</span> : null}
-              {thread.hasAttachments ? <span>{t('mail.hasAttachments')}</span> : null}
-              {thread.awaitingApproval ? <MailboxThreadStatus tone="warning">{t('mail.awaitingApproval')}</MailboxThreadStatus> : null}
-              {thread.hasBounce ? <MailboxThreadStatus tone="danger">{t('mail.deliveryProblem')}</MailboxThreadStatus> : null}
+              {thread.snippet ? (
+                <span className="block truncate text-[13px] leading-5 text-[color:var(--tx3)]">{thread.snippet}</span>
+              ) : null}
+              {unread ? <span className="sr-only">{t('mail.unreadStatus')}</span> : null}
+              {thread.awaitingApproval || thread.hasBounce ? (
+                <span className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1">
+                  {thread.awaitingApproval
+                    ? <MailboxThreadStatus tone="warning">{t('mail.awaitingApproval')}</MailboxThreadStatus>
+                    : null}
+                  {thread.hasBounce
+                    ? <MailboxThreadStatus tone="danger">{t('mail.deliveryProblem')}</MailboxThreadStatus>
+                    : null}
+                </span>
+              ) : null}
             </span>
           </button>
         )
