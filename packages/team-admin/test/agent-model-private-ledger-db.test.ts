@@ -22,7 +22,9 @@ dbTest('a built-in takes a private Ledger choice only from what the organisation
   }))
   const prisma = new PrismaClient()
   const org = await prisma.organization.create({ data: { name: `private-ledger-${randomUUID()}` } })
-  const user = await prisma.user.create({ data: { email: `private-ledger-${randomUUID()}@test.local` } })
+  const user = await prisma.user.create({ data: {
+    email: `private-ledger-${randomUUID()}@test.local`, displayName: 'Private ledger person',
+  } })
   await prisma.organizationMember.create({ data: { organizationId: org.id, userId: user.id, role: 'member' } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Private ledger' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Private ledger team' } })
