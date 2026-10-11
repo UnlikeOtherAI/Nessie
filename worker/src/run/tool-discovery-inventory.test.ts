@@ -26,7 +26,7 @@ const personas: Array<{ name: string; kind: AgentKind; slug?: string }> = [
   })),
 ]
 
-for (const persona of personas) test(`${persona.name}: every admitted builtin is discoverable and individually loadable`, () => {
+for (const persona of personas) test(`${persona.name}: every model-facing builtin is discoverable and individually loadable`, () => {
   const blueprint = getGlobalAgentBlueprint(persona.slug)
   const { allowedIds } = resolveAgentTools(registry, BUILTIN_TOOL_DEFINITIONS,
     blueprint?.toolPolicy ?? null, null, persona.kind, {
