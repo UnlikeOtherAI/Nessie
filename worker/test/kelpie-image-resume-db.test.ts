@@ -8,7 +8,7 @@ import type { ProviderMessage } from '@nessie/runtime'
 import { KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
 import { claimKelpieConnection, createKelpieJob, pollKelpieCommands,
   recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
-import { resolveLiveEntitlementDecision } from '@nessie/runtime/uoa-live-entitlements'
+import { resolveLiveEntitlementDecision } from '../../packages/runtime/src/uoa-live-entitlements.js'
 import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { renderPromptImages, type ToolImageSource } from '../src/run/message-attachments.js'
 import { buildToolImagesMessage } from '../src/run/tool-images.js'
