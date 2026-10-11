@@ -149,6 +149,12 @@ export const CommsConversationSummarySchema = z.object({
   contactId: z.string().uuid().nullable(),
   /** The generated avatar's seed: the contact id, else the normalised address. */
   customerSeed: z.string(),
+  /**
+   * The first stream's profile picture from its network (Facebook, Instagram),
+   * as an authenticated thumbnail path; null for email and SMS and until one
+   * is stored. Defaulted, so a replica one deploy behind still parses.
+   */
+  pictureUrl: z.string().nullable().default(null),
   latestMessage: CommsLatestMessageSchema.nullable(),
   assignedUserId: z.string().uuid().nullable(),
   assignedUserLabel: z.string().nullable(),

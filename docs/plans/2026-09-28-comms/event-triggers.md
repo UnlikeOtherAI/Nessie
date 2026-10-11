@@ -311,6 +311,8 @@ poll (`DEFAULT_POLL_INTERVAL_MS`, 1 s when idle) claims it → the customer
 profile lookup for a new customer (one Graph call, outside the transaction)
 → the intake transaction stores the message and fires (kickoff, run, task
 and the `run.execute` job, one commit) → the poll claims the run → model.
+A customer's profile picture, when due, is fetched and stored after that
+commit, so it adds nothing to this path.
 Expected: 1–3 s from Meta's POST to the first model token, dominated by two
 poll intervals; under load the poll is immediate. Firing in the API route is
 not allowed: the route only verifies and queues (a verified body that cannot

@@ -209,6 +209,8 @@ test('an authorized document attachment keeps its actual original bytes and sour
       },
     },
     knowledgePageVersion: { findFirst: async () => null },
+    // No Clients customer picture is any of these files.
+    commsStream: { findUnique: async () => null },
     smsDocument: { findFirst: async () => null },
     $transaction: async <T>(work: (tx: unknown) => Promise<T>) => work(prisma),
   }
