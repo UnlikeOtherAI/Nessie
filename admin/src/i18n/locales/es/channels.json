@@ -123,6 +123,8 @@
     "fromThread": "de un hilo"
   },
   "messageFeed": {
+    "linkUnavailable": "Este mensaje ya no está disponible para ti.",
+    "linkLoadFailed": "No se pudo cargar este mensaje. Abre la alerta para volver a intentarlo.",
     "deleted": "El mensaje se ha eliminado",
     "loadingEarlier": "Cargando mensajes anteriores…",
     "earlierError": "No se pudieron cargar los mensajes anteriores.",

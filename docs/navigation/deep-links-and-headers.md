@@ -278,7 +278,8 @@ owning feed consumes that intent, loads older pages until the message is
 available, expands its date group, releases the bottom pin and scrolls it into
 view. A five-second accent background and leading rule identify the message,
 including with reduced motion enabled. A repeated click starts a new arrival;
-the channel feed never highlights behind an open reply panel.
+the channel feed never highlights behind an open reply panel. Reopening the same
+root cancels any pending close animation so it cannot override the arrival.
 
 Agent-card alerts record the posting agent. Existing alerts with a missing actor
 resolve it from their linked message at read time; names are never copied into
@@ -287,3 +288,9 @@ UOA's bounded live directory in SSO organizations, local names only in unbound
 installs. This repairs the alert read path without adding an identity store or
 requiring an alert-data migration. Deleted or inaccessible roots retain the
 conversation panel's unavailable state.
+
+Missing or deleted target messages show a translated unavailable notice; a
+failed older-page read asks the person to open the alert again. The local
+headless `pnpm --filter @nessie/admin test:e2e:conversation-ui --mentions-only`
+journey checks named alerts, paginated replies, collapsed dates, repeated
+arrivals, duplicate roots in two panes and desktop/phone screenshots.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   useThreadMessage,
   useThreadReplies,
@@ -30,6 +30,7 @@ export const useReplyThread = ({
   channelUsers,
 }: UseReplyThreadParams) => {
   const navigate = useNavigate()
+  const location = useLocation()
   const phoneLayout = usePhoneLayout()
   const phoneNavigation = usePhoneNavigation()
   const reducedMotion = useReducedMotion()
@@ -65,7 +66,7 @@ export const useReplyThread = ({
   }, [])
 
   // A different conversation or root retires any pending close of the old panel.
-  useEffect(cancelPendingClose, [activeThreadId, openRootMessageId, cancelPendingClose])
+  useEffect(cancelPendingClose, [activeThreadId, openRootMessageId, location.key, cancelPendingClose])
 
   // The route reached the channel, so whatever started the close is finished.
   // Resetting here rather than beside the navigate keeps the panel from

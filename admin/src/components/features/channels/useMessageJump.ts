@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { notifyMutationError } from '../../../providers/ToastProvider'
 import { useConsumedIntent } from '../../../navigation/intent'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import type { OlderContentLoader } from '../../../hooks/useStickToBottom'
@@ -8,7 +10,7 @@ type MessageJumpInput = {
   container: HTMLElement | null
   enabled: boolean
   loaded: boolean
-  messages: readonly { id: string }[]
+  messages: readonly { id: string; deletedAt?: string | null }[]
   history: OlderContentLoader
   releasePin: () => void
   scopeKey: string
@@ -19,6 +21,7 @@ export const useMessageJump = ({
   container, enabled, loaded, messages, history, releasePin, scopeKey,
 }: MessageJumpInput) => {
   const location = useLocation()
+  const { t } = useTranslation('channels')
   const reducedMotion = useReducedMotion()
   const intent = useConsumedIntent('messageId', { enabled })
   const [request, setRequest] = useState<{ id: string; serial: number; scope: string } | null>(null)
@@ -48,7 +51,14 @@ export const useMessageJump = ({
   useEffect(() => {
     if (!active || !loaded || !container || completed.current === active.serial) return
     releasePin()
-    if (!messages.some((message) => message.id === active.id)) {
+    const message = messages.find((entry) => entry.id === active.id)
+    if (message?.deletedAt || (!message && !isLoading && (failed || !hasMore))) {
+      completed.current = active.serial
+      notifyMutationError(t(failed ? 'messageFeed.linkLoadFailed' : 'messageFeed.linkUnavailable'))
+      setRequest(null)
+      return
+    }
+    if (!message) {
       if (hasMore && !failed && !isLoading && !loading.current) {
         loading.current = true
         void loadMore().catch(() => undefined).finally(() => { loading.current = false })
@@ -78,7 +88,7 @@ export const useMessageJump = ({
       window.cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [active, container, failed, hasMore, isLoading, loadMore, loaded, messages, pageCount, reducedMotion, releasePin])
+  }, [active, container, failed, hasMore, isLoading, loadMore, loaded, messages, pageCount, releasePin, t])
 
   useEffect(() => {
     if (!selected || !active || selected.serial !== active.serial) return
