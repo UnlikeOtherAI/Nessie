@@ -13,6 +13,7 @@ import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { countryOptions } from '../../../lib/countries'
 import { z } from 'zod'
 
+const fieldLimits = { customerName: 160, street: 255, city: 100, region: 100, postalCode: 32, country: 2 }
 const AddressFields = z.object({ customerName: z.string(), street: z.string(), city: z.string(),
   region: z.string(), postalCode: z.string(), country: z.string() })
 const AddressDraft = z.object({ fields: AddressFields,
@@ -43,8 +44,9 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   useEffect(() => { if (recovery.restored) setCreating(true) }, [recovery.restored])
   const allowed = (country: string) => restriction === 'local' ? country === application.country
     : restriction === 'foreign' ? country !== application.country : true
-  const valid = fields.customerName.trim() && fields.street.trim() && fields.city.trim()
-    && fields.postalCode.trim() && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
+  const valid = (Object.keys(fields) as (keyof typeof fields)[]).every((key) =>
+    fields[key].trim().length > 0 && fields[key].trim().length <= fieldLimits[key])
+    && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
   return <div className="grid gap-3">
     <FormField label={label ?? t('numberAddress')} help={t('addressRequirement.' + restriction)}>
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
@@ -59,12 +61,12 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
       onClick={() => setCreating(true)}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
-      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} label={t('addressFields.' + key)}>
-        {key === 'country' ? <Select value={fields.country}
+      {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} required label={t('addressFields.' + key)}>
+        {key === 'country' ? <Select required value={fields.country}
           onChange={(event) => setFields({ ...fields, country: event.target.value })}>
           {countryOptions(i18n.resolvedLanguage).map((country) => <option key={country.code} value={country.code}>
             {country.name}</option>)}
-        </Select> : <Input value={fields[key]} maxLength={255}
+        </Select> : <Input required value={fields[key]} maxLength={fieldLimits[key]}
           onChange={(event) => setFields({ ...fields, [key]: event.target.value })} />}
       </FormField>)}
       <div className="flex flex-wrap gap-3"><button type="button" className="admin-button admin-button-secondary"

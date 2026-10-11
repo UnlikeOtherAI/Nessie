@@ -34,6 +34,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       const document = kind === 'document'
       const group = page.getByRole('group', { name: document ? 'Representative’s identity' : 'Business-register excerpt', exact: true })
       const open = async () => {
+        await group.waitFor()
         const add = group.getByRole('button', { name: /^Add a new / })
         if (await add.count()) await add.click()
         if (!document && !await group.getByLabel('Street address', { exact: true }).count()) {
@@ -45,6 +46,7 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       const save = () => group.getByRole('button', { name: document ? 'Add document' : 'Save address', exact: true })
       console.log('Metadata recovery', width, close, kind)
       await page.screenshot({ path: join(artifacts, 'metadata-current.png'), fullPage: true })
+      if (!document) await page.getByLabel('Region / state', { exact: true }).fill('London')
       await field().fill('Earlier metadata')
       const started = deferred(), release = deferred(), completed = deferred()
       const endpoint = '**/api/sms/applications/' + id + (document ? '/documents' : '/addresses')
