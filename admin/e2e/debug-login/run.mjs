@@ -110,7 +110,10 @@ try {
   await dialog.getByRole('button', { name: 'Copy to clipboard', exact:true }).click()
   // Windows hands the clipboard text back with CRLF line endings.
   assert.equal((await source.page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n'),json)
+  // The button confirms the copy, then returns to its resting label.
+  await dialog.getByRole('button', { name: 'Copied', exact:true }).waitFor()
   await source.page.screenshot({ path: `${shots}/admin-code.png`, fullPage: true })
+  await dialog.getByRole('button', { name: 'Copy to clipboard', exact:true }).waitFor({ timeout: 4000 })
   await dialog.getByRole('button', { name: 'Cancel', exact:true }).click()
   await source.page.getByRole('button', { name: 'Switch account', exact:true }).click()
   await source.page.getByText('other-session', { exact: true }).waitFor()

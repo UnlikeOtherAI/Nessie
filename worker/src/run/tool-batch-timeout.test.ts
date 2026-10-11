@@ -114,8 +114,12 @@ test('a backstop that gives up on an executor dispatch ends the row it opened, n
     circuitBreaker: new ToolCircuitBreaker(),
     executeTool: (_toolName, _args, _toolCallId, signal) => stalledProviderCall({}, signal),
     signatureCounts: new Map(),
-    toolCalls: [{ arguments: {}, toolCallId: 'tc-1', toolName: 'executor_mcp_call' }],
-    toolTimeoutError: (_toolName, toolCallId) => (toolCallId === 'tc-1' ? unknown : null),
+    toolCalls: [{ arguments: { server: 'kelpie' }, toolCallId: 'tc-1', toolName: 'tool_catalog' }],
+    toolTimeoutError: (toolName, toolCallId, args) => {
+      assert.equal(toolName, 'tool_catalog')
+      assert.deepEqual(args, { server: 'kelpie' })
+      return toolCallId === 'tc-1' ? unknown : null
+    },
     toolTimeoutMsFor: () => 25,
   }), (error) => error === unknown)
   assert.deepEqual(ended, ['record-for-tc-1'])

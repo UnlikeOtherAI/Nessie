@@ -1,13 +1,14 @@
 import { useEffect } from 'react'
 import type { MeResponse } from '@nessie/schemas'
-import type { AuthSessionApi, AuthSessionState, BootstrapModeResponse,
-  SessionMutationCoordinator, SessionPayload } from '@nessie/client-core'
+import { isRenewableAdmissionRefusal, type AuthSessionApi, type AuthSessionState, type BootstrapModeResponse,
+  type SessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
 import { clearStoredToken, loadStoredAccountSlot, loadStoredToken, loadStoredTokenMode,
   storeAccountSlot, type StoredTokenMode } from '../lib/storage'
 import { retireTeamContent } from '../lib/team-content-context'
 import { setActiveWebPushUser } from '../lib/web-push'
 import type { createImportedSessionApplyTracker } from '../lib/imported-session-policy'
 import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
+import { signedOutReasonForRefusal, type SignedOutReason } from './session-startup'
 
 type StoredSession = { accountSlot: string | null; mode: StoredTokenMode; token: string | null }
 const storedSession = (): StoredSession => ({
@@ -29,12 +30,13 @@ export const useCrossTabSessionRecovery = (input: {
   setCoordinatorGeneration: (update: (value: number) => number) => void
   setMe: (value: MeResponse | null) => void
   setSessionState: (value: AuthSessionState) => void
+  setSignedOutReason: (value: SignedOutReason | null) => void
   setToken: (value: string | null) => void
   tokenRef: { current: string | null }
 }): void => {
   const { accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
     importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
-    setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef } = input
+    setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef } = input
   useEffect(() => {
     let generation = 0
     let retry: ReturnType<typeof setTimeout> | null = null
@@ -103,7 +105,11 @@ export const useCrossTabSessionRecovery = (input: {
             complete()
             return
           }
-          if (stored.mode === 'renewable') {
+          // A refused bearer says why this tab may end signed out; only
+          // UnlikeOtherAI's live check is worth the renewal below.
+          const refusal = snapshot.kind === 'refused' ? snapshot.code : null
+          if (refusal) setSignedOutReason(signedOutReasonForRefusal(refusal))
+          if (stored.mode === 'renewable' && (!refusal || isRenewableAdmissionRefusal(refusal))) {
             // A replaced bearer can have expired before the other tab opened.
             // One slot-bound refresh asks the server for the current session;
             // never infer its team from storage or silently choose another slot.
@@ -131,5 +137,5 @@ export const useCrossTabSessionRecovery = (input: {
     }
   }, [accountSlotRef, ambientRefreshGate, applySession, authApi, clearTenantQueries,
     importedApplyTracker, importedSessionTokenRef, invalidate, meRef, setBootstrapState,
-    setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef])
+    setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef])
 }

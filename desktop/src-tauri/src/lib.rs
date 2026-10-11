@@ -10,6 +10,8 @@ mod executor_companion;
 mod local_inference;
 mod native_i18n;
 mod shell;
+#[cfg(windows)]
+mod window_icons;
 
 use shell::{desktop_init_script, desktop_platform, should_register_deep_link_schemes};
 
@@ -114,6 +116,9 @@ pub fn run() {
             direct_updater::desktop_direct_update_remind,
         ])
         .setup(move |app| {
+            #[cfg(windows)]
+            app.manage(window_icons::WindowIcons::load()?);
+
             if should_register_deep_link_schemes(
                 std::env::consts::OS,
                 std::env::var_os("APPIMAGE").as_deref(),
@@ -136,9 +141,13 @@ pub fn run() {
             let mut window_config = main_window.clone();
             window_config.url = desktop_webview_url(window_config.url, !cfg!(debug_assertions));
 
-            WebviewWindowBuilder::from_config(app.handle(), &window_config)?
+            let window = WebviewWindowBuilder::from_config(app.handle(), &window_config)?
                 .initialization_script(desktop_init_script(platform))
                 .build()?;
+            #[cfg(windows)]
+            window_icons::install(&window)?;
+            #[cfg(not(windows))]
+            let _ = window;
 
             Ok(())
         })

@@ -200,7 +200,9 @@ const protectedGrantSection = (
         + 'columns, labels, document spaces, triggers and workflows for the '
         + 'person talking to it in a project channel it is in, as that person. '
         + 'It never works on a trigger, a schedule or ticket work. Grant it '
-        + 'only to an agent meant to do setup.',
+        + 'only to an agent meant to do setup. project_creator is its narrow '
+        + 'sibling: it only creates a new project, by name, as the person talking '
+        + 'to it, in their direct conversation with it or a project channel it is in.',
       )]
     : []),
   bullet(

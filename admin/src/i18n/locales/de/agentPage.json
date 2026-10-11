@@ -33,7 +33,7 @@
     "cloudBrowser": "Cloud-Browser",
     "computerGrant": "Auf welchen Computern es funktionieren darf, wird auf der Registerkarte „Agenten“ jedes Computers ausgewählt.",
     "computersAppsResearch": "Computer, Apps und Forschung",
-    "editDescription": "Schalten Sie Tools und verbundene Apps ein oder aus und speichern Sie dann. Cloud-Browser, Projekte und andere geschützte Tools sind Sache der Eigentümer oder Administratoren der Organisation.",
+    "editDescription": "Schalten Sie Tools und verbundene Apps ein oder aus; jeder Schalter wird beim Betätigen gespeichert, und der Schalter einer Rubrik schaltet die ganze Rubrik. Cloud-Browser, Projekte und andere geschützte Tools sind Sache der Eigentümer oder Administratoren der Organisation.",
     "emailAddress": "E-Mail-Adresse",
     "noBrowser": "Dieser Agent hat keinen Browser. Ein Organisationsinhaber oder -admin schaltet ihn mit dem Schalter „Browser“ oben ein.",
     "openApps": "Öffnen Sie Apps",

@@ -32,8 +32,11 @@ import { accountPagePath } from './account-presentation'
 
 type AllowAgentsProps = { accountId: string } | { agentId: string }
 
-const toolsLine = (label: string | null, state: 'on' | 'off' | null, t: (key: string) => string): string | null =>
-  label && state ? `${label} ${state === 'on' ? t('common.enabled') : t('common.disabled')}` : null
+type ToolWords = { off: string; on: string }
+
+/** "Mailbox tools: Enabled" — the agent's own tool decision, read beside this one. */
+const toolsLine = (label: string | null, state: 'on' | 'off' | null, words: ToolWords): string | null =>
+  label && state ? `${label}: ${words[state]}` : null
 
 /** The row's own words where the account has no switch, by the account's rule. */
 const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key: string) => string): string | null => {
@@ -51,6 +54,8 @@ const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key
 
 const AccountSide = ({ accountId }: { accountId: string }) => {
   const { t } = useTranslation(['settingsConnections', 'settings'])
+  // The words live in `settings`; an unprefixed key reads only the first namespace.
+  const toolWords = { off: t('common.disabled', { ns: 'settings' }), on: t('common.enabled', { ns: 'settings' }) }
   const grants = useAccountAgentGrants(accountId)
   const write = useSetAccountAgentAccess()
   const [error, setError] = useState<string | null>(null)
@@ -86,7 +91,7 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
             ) : (
               <RowList label={t('accountsPresentation.agentAccessList')}>
                 {data.agents.map((agent) => {
-                  const tools = toolsLine(data.toolsLabel, agent.tools, (key) => t(key))
+                  const tools = toolsLine(data.toolsLabel, agent.tools, toolWords)
                   const state = ruleState(data, agent, (key) => t(key))
                   return (
                     <Row
@@ -126,6 +131,8 @@ const AccountSide = ({ accountId }: { accountId: string }) => {
 
 const AgentSide = ({ agentId }: { agentId: string }) => {
   const { t } = useTranslation(['settingsConnections', 'settings'])
+  // The words live in `settings`; an unprefixed key reads only the first namespace.
+  const toolWords = { off: t('common.disabled', { ns: 'settings' }), on: t('common.enabled', { ns: 'settings' }) }
   const grants = useAgentAccountGrants(agentId)
   const write = useSetAccountAgentAccess()
   const [error, setError] = useState<string | null>(null)
@@ -151,7 +158,7 @@ const AgentSide = ({ agentId }: { agentId: string }) => {
                 {accounts.map((entry) => (
                   <Row
                     key={entry.account.id}
-                    subtitle={[entry.account.serviceName, toolsLine('Mailbox tools', entry.tools, (key) => t(key))]
+                    subtitle={[entry.account.serviceName, toolsLine('Mailbox tools', entry.tools, toolWords)]
                       .filter(Boolean).join(' · ')}
                     // The switch sits in the row, so the row itself is not a
                     // link: the account's name is.

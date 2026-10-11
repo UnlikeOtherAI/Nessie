@@ -33,7 +33,7 @@
     "cloudBrowser": "Navigatore cloud",
     "computerGrant": "Su quali computer può funzionare viene scelto nella scheda Agenti di ciascun computer.",
     "computersAppsResearch": "Computer, app e ricerca",
-    "editDescription": "Attiva o disattiva gli strumenti e le app connesse, quindi salva. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario o amministratore dell'organizzazione.",
+    "editDescription": "Attiva o disattiva gli strumenti e le app connesse; ogni interruttore si salva appena lo premi e l’interruttore di una sezione agisce sull’intera sezione. Il browser cloud, il progetto e altri strumenti protetti devono essere concessi dal proprietario o amministratore dell’organizzazione.",
     "emailAddress": "Indirizzo e-mail",
     "noBrowser": "Questo agente non ha un browser. Un proprietario o un amministratore dell’organizzazione lo attiva con l’interruttore Browser qui sopra.",
     "openApps": "Apri App",

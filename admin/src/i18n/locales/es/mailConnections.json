@@ -71,6 +71,7 @@
     "adminBlocked": "Tu organización no permite actualmente que esta aplicación acceda al correo.",
     "providerUnavailable": "Tu proveedor de correo no está disponible temporalmente.",
     "serverConnectionFailed": "Encontramos los ajustes, pero no pudimos conectar con el servidor.",
+    "noServerFound": "No encontramos ningún servidor de correo para esta dirección.",
     "secureConnectionFailed": "No se puede conectar de forma segura con este servidor de correo.",
     "providerNotConfigured": "El inicio de sesión con este proveedor no está configurado en este servidor de Nessie. Un administrador debe registrarlo.",
     "providerNotReady": "La conexión con este proveedor aún no está disponible.",

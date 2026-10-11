@@ -20,12 +20,6 @@ export const requirements = (country) => {
     field('registrationAuthority', 'Registration authority'), field('website', 'Business website'),
     field('representativePhone', 'Representative’s mobile number', 'A mobile phone that can receive texts, not a virtual number.'),
     field('email', 'Representative’s work email', '', 'email'),
-    { ...field('classification', 'Business classification', '', 'select'), options: [
-      { value: 'direct', label: 'Direct customer' }, { value: 'reseller', label: 'ISV / reseller / partner' },
-    ] },
-    { ...field('assignToCustomers', 'Will numbers be assigned to end customers?', 'Required for an ISV / reseller.', 'select'),
-      options: [{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }],
-      when: { key: 'classification', equals: 'reseller' } },
   ]
   if (country === 'CZ') return [...common, field('representativeAddress', 'Representative’s address'),
     field('registration', 'Business-register excerpt', 'Evidence of the registered business.', 'document', ['business-register-excerpt']),

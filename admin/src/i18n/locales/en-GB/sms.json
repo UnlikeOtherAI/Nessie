@@ -313,7 +313,7 @@
     "city": "City",
     "region": "Region / state",
     "postalCode": "Postcode",
-    "country": "Country code (two letters)"
+    "country": "Country"
   },
   "addressRequirement": {
     "any": "Choose an address belonging to this business.",
@@ -373,5 +373,24 @@
       "pending": "Incoming text charges are being checked. Your received messages remain available.",
       "uncollected": "Some incoming text charges need billing review. Your received messages remain available."
     }
-  }
+  },
+  "requirementLabels": {
+    "business_name": "Legal business name",
+    "business_id": "Business registration number",
+    "business_registration_number": "Business registration number",
+    "business_registration_identifier": "Country of registration",
+    "business_website": "Business website",
+    "first_name": "Representative’s first name",
+    "last_name": "Representative’s last name",
+    "phone_number": "Representative’s mobile number",
+    "email": "Representative’s work email",
+    "address_sids": "Business address"
+  },
+  "registrationCountryHelp": "Choose the country where the business is registered.",
+  "representativePhoneHelp": "Use a reachable mobile SIM number, including its country code. A virtual phone number cannot be used.",
+  "anotherCountry": "Another country",
+  "draftSaved": "Draft saved automatically.",
+  "draftOnDevice": "Draft kept on this device.",
+  "retrySave": "Retry saving",
+  "businessVerificationDocument": "Business verification document"
 }

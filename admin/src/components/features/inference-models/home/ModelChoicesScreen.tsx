@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { ModelTierChoice } from '../../../../facades/inference-models/model-tiers'
@@ -90,7 +90,9 @@ const inheritedSentence = (
  * uses the organisation's or sets its own; the organisation uses the
  * installation's defaults or sets its own. The ladder is five decisions that
  * only make sense together, so Save writes it as one — and Save appears only
- * once there is something of this scope's own to save.
+ * once there is something of this scope's own to save. Its two switches save
+ * as they are pressed, once the scope has a ladder of its own: the saved
+ * ladder with that switch moved, whatever else is mid-edit.
  */
 export const ModelChoicesScreen = ({
   initialHelpOpen, notice, onBack, onSave, saving = false, scope, settings,
@@ -106,6 +108,19 @@ export const ModelChoicesScreen = ({
   const team = scope.kind === 'team'
   const locked = settings.lockedAbove !== null
   const update = (next: Partial<TiersDraft>) => setEdited({ ...draft, ...next })
+  // Once what is stored says what the draft says — a Save, or a switch with
+  // nothing else edited — there is no draft left.
+  useEffect(() => {
+    setEdited((current) => current && sameDraft(current, settings.draft) ? null : current)
+  }, [settings.draft])
+  const press = (next: Pick<TiersDraft, 'enabled'> | Pick<TiersDraft, 'locked'>) => {
+    update(next)
+    const write = { ...settings.draft, ...next }
+    // A ladder this scope does not have yet is saved whole, with Save; one
+    // that would offer nothing is not saved at all.
+    if (settings.draft.source !== 'own' || draft.source !== 'own' || draftProblem(write) !== null) return
+    onSave(write)
+  }
 
   // A scope reading what it inherits has nothing to save until it chooses its own, or back again.
   const actions: PageHeaderAction[] = locked || (!dirty && draft.source === 'inherit') ? [] : [
@@ -182,7 +197,7 @@ export const ModelChoicesScreen = ({
                 <Switch
                   checked={draft.enabled}
                   label={t(draft.enabled ? 'choices.offerOnlyOff' : 'choices.offerOnlyOn')}
-                  onChange={(enabled) => update({ enabled })}
+                  onChange={(enabled) => press({ enabled })}
                 />
               </div>
               {settings.choices === null ? (
@@ -204,7 +219,7 @@ export const ModelChoicesScreen = ({
                   checked={draft.locked}
                   description={t('choices.lockDetail')}
                   label={t('choices.lock')}
-                  onChange={(lockedForTeams) => update({ locked: lockedForTeams })}
+                  onChange={(lockedForTeams) => press({ locked: lockedForTeams })}
                 />
               )}
             </>

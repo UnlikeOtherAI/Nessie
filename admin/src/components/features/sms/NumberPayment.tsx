@@ -18,6 +18,7 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
   const busy = openPayment.isPending || complete.isPending || cancel.isPending
   const acquired = result?.state === 'succeeded'
   const cancelled = result?.state === 'cancelled'
+    || (result?.state === 'failed' && result.paymentState === 'ended')
   const cancelling = result?.state === 'payment_cancellation_pending'
   const canPay = result?.state === 'awaiting_payment' && result.paymentState === 'payment_required' && Boolean(result.checkoutUrl)
   const needsPaymentStart = result?.state === 'payment_not_started'

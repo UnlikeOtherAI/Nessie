@@ -283,3 +283,37 @@ test('continuations and restarts inherit the original funding pins and cannot ad
     assert.equal(context.run.modelSubscriptionModel, 'glm-4.6')
   }
 })
+
+const privateLedgerDeps = (teamDisabled: Array<{ provider: string; model: string }>) => ({
+  prisma: {
+    modelSubscriptionAgentGrant: { findUnique: async () => ({
+      supplierUserId: 'user-1', subscriptionId: null, version: 'choice-1', model: 'glm-5.2', provider: 'alibaba',
+    }) },
+    inferenceModel: { findMany: async () => [] },
+    teamInferenceModelAvailability: { findMany: async () => teamDisabled },
+    scopedSetting: { findMany: async () => [] },
+  },
+} as unknown as ExecutionDependencies)
+
+const builtInContext = () => {
+  const context = baseContext({ model: 'shared-model', provider: 'openrouter', systemManaged: true } as never)
+  Object.assign(context, { soleReaderUserId: 'user-1' })
+  Object.assign(context.channel, { owningTeamId: 'team-1' })
+  return context
+}
+
+test('a built-in runs on its reader’s private Ledger choice on the Ledger lane', async () => {
+  const context = builtInContext()
+  const resolution = await resolveRunSubscriptionBinding(privateLedgerDeps([]), context)
+  assert.equal(resolution.kind, 'ledger')
+  assert.deepEqual([context.agent.provider, context.agent.model, context.agent.modelSubscriptionId],
+    ['alibaba', 'glm-5.2', null])
+})
+
+test('a private Ledger choice the run’s team switched off leaves the built-in on its shared model', async () => {
+  const context = builtInContext()
+  const resolution = await resolveRunSubscriptionBinding(
+    privateLedgerDeps([{ provider: 'alibaba', model: 'glm-5.2' }]), context)
+  assert.equal(resolution.kind, 'ledger')
+  assert.deepEqual([context.agent.provider, context.agent.model], ['openrouter', 'shared-model'])
+})

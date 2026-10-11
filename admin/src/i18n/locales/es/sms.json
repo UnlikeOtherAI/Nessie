@@ -313,7 +313,7 @@
     "city": "Ciudad",
     "region": "Región / estado",
     "postalCode": "Código postal",
-    "country": "Código de país (dos letras)"
+    "country": "País"
   },
   "addressRequirement": {
     "any": "Elige una dirección de esta empresa.",
@@ -373,5 +373,24 @@
       "pending": "Se están comprobando los cargos de mensajes entrantes. Tus mensajes recibidos siguen disponibles.",
       "uncollected": "Algunos cargos de mensajes entrantes requieren revisión de facturación. Tus mensajes recibidos siguen disponibles."
     }
-  }
+  },
+  "requirementLabels": {
+    "business_name": "Razón social",
+    "business_id": "Número de registro de la empresa",
+    "business_registration_number": "Número de registro de la empresa",
+    "business_registration_identifier": "País de registro",
+    "business_website": "Sitio web de la empresa",
+    "first_name": "Nombre del representante",
+    "last_name": "Apellidos del representante",
+    "phone_number": "Móvil del representante",
+    "email": "Correo laboral del representante",
+    "address_sids": "Dirección de la empresa"
+  },
+  "registrationCountryHelp": "Elige el país donde está registrada la empresa.",
+  "representativePhoneHelp": "Usa un móvil localizable con tarjeta SIM e indicativo del país. No se admite un número virtual.",
+  "anotherCountry": "Otro país",
+  "draftSaved": "Borrador guardado automáticamente.",
+  "draftOnDevice": "Borrador guardado en este dispositivo.",
+  "retrySave": "Reintentar guardado",
+  "businessVerificationDocument": "Documento de verificación de la empresa"
 }

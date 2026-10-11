@@ -45,6 +45,9 @@ test('concurrent reads for one session share the single read in flight', async (
   const transport = deps(async (url, init) => {
     calls += 1
     assert.equal(url.pathname, '/org/me')
+    assert.deepEqual([...url.searchParams], [
+      ['domain', settings.sourceDomain], ['config_url', settings.configUrl],
+    ])
     assert.ok(new Headers(init?.headers).get('x-uoa-subject-assertion'))
     await release.opened
     return new Response(JSON.stringify(answer), { status: 200 })

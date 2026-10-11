@@ -71,6 +71,7 @@
     "adminBlocked": "Votre organisation n’autorise pas cette application à accéder aux e-mails.",
     "providerUnavailable": "Votre fournisseur e-mail est temporairement indisponible.",
     "serverConnectionFailed": "Paramètres trouvés, mais impossible de se connecter au serveur.",
+    "noServerFound": "Nous n’avons trouvé aucun serveur de messagerie pour cette adresse.",
     "secureConnectionFailed": "Connexion sécurisée à ce serveur impossible.",
     "providerNotConfigured": "La connexion à ce fournisseur n’est pas configurée sur ce serveur Nessie. Un administrateur doit l’enregistrer.",
     "providerNotReady": "La connexion à ce fournisseur n’est pas encore disponible.",

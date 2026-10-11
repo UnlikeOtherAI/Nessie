@@ -10,6 +10,7 @@ import { DEEP_CRM_TOOLS_ANCHOR } from '../../../../facades/integrations/deep-crm
 import { Switch } from '../../../primitives/Switch'
 import { QueryState } from '../../../shared/QueryState'
 import { revealDesignerControl } from './reveal-control'
+import { GroupSwitch } from './ToolGroupSwitch'
 
 /**
  * Tool picker for the agent designer. Renders the real org tool catalog
@@ -25,11 +26,12 @@ import { revealDesignerControl } from './reveal-control'
  * opens every group that still has a match, so finding one tool never costs a
  * click through a section heading.
  *
- * A section may hold level-2 groups (DeepCRM: one section per team, DeepCRM's
- * own groups inside it). A level-2 header is the same header indented one
- * step, with a switch that moves the whole group: on when every row is on, off
- * when none is, and `mixed` in between — drawn, never rounded. Pressing it
- * turns the rows the viewer may move on, or off when they already all are.
+ * Every section's header carries a switch that moves the whole section: on
+ * when every row is on, off when none is, and `mixed` in between — drawn,
+ * never rounded. Pressing it turns the rows the viewer may move on, or off
+ * when they already all are; a search never narrows what it moves. A section
+ * may hold level-2 groups (DeepCRM: one section per team, DeepCRM's own groups
+ * inside it), each the same header indented one step with a switch of its own.
  */
 
 type ToolPickerProps = {
@@ -69,15 +71,18 @@ const filterGroup = (group: DesignerToolGroup, query: string): DesignerToolGroup
   return tools.length > 0 ? { ...group, tools } : null
 }
 
-/** Every group by id, unfiltered: a group switch always moves the whole group, not a search's slice of it. */
-const groupsById = (groups: readonly DesignerToolGroup[]): Map<string, DesignerToolGroup> => {
-  const byId = new Map<string, DesignerToolGroup>()
+/** A group's identity across a search: its id, or a builtin section's name. */
+const groupKey = (group: DesignerToolGroup): string => group.id ?? `section:${group.name}`
+
+/** Every group by key, unfiltered: a group switch always moves the whole group, not a search's slice of it. */
+const groupsByKey = (groups: readonly DesignerToolGroup[]): Map<string, DesignerToolGroup> => {
+  const byKey = new Map<string, DesignerToolGroup>()
   const walk = (group: DesignerToolGroup) => {
-    if (group.id) byId.set(group.id, group)
+    byKey.set(groupKey(group), group)
     group.subgroups?.forEach(walk)
   }
   groups.forEach(walk)
-  return byId
+  return byKey
 }
 
 const sectionAnchor = (group: DesignerToolGroup): string | undefined =>
@@ -91,34 +96,6 @@ const isTargeted = (group: DesignerToolGroup, hash: string, level: 1 | 2): boole
   if (level === 1 && hash === DEEP_CRM_TOOLS_ANCHOR && isDeepCrmSection(group)) return true
   if (sectionAnchor(group) === hash) return true
   return group.tools.some((tool) => `agent-tool-${tool.key}` === hash)
-}
-
-type GroupSwitchState = boolean | 'mixed'
-
-export const groupSwitchState = (
-  tools: readonly DesignerToolOption[],
-  toolState: Record<string, boolean>,
-): GroupSwitchState => {
-  const on = tools.filter((tool) => isToolEnabled(tool, toolState)).length
-  if (on === 0) return false
-  return on === tools.length ? true : 'mixed'
-}
-
-/**
- * What pressing a group's switch writes: every row the viewer may move goes
- * on — or off, when each of them already is. For an owner that is the rule an
- * indeterminate checkbox follows (mixed turns on, on turns off); a member moves
- * the standard rows only, and the explicit ones keep their owner's verdict.
- */
-export const groupSwitchChanges = (
-  tools: readonly DesignerToolOption[],
-  toolState: Record<string, boolean>,
-): { enabled: boolean; key: string }[] => {
-  const movable = tools.filter((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
-  const enabled = !movable.every((tool) => isToolEnabled(tool, toolState))
-  return movable
-    .filter((tool) => isToolEnabled(tool, toolState) !== enabled)
-    .map((tool) => ({ enabled, key: tool.key }))
 }
 
 type ToolGroupSectionProps = {
@@ -279,21 +256,28 @@ const ToolGroupSection = ({
     </div>
   ) : null
 
+  const whole = unfiltered.get(groupKey(group)) ?? group
+
   if (level === 1) {
+    // The header row holds two controls side by side — opening the section,
+    // and its switch — never one inside the other. On a phone the count and
+    // the switch wrap under the label.
     return (
       <div className="tool-picker-group rounded-lg border border-[color:var(--sep)]" id={sectionAnchor(group)}>
-        <button
-          aria-controls={panelId}
-          aria-expanded={expanded}
+        <div
           className={[
-            'flex w-full items-center justify-between gap-3 px-3 py-2.5',
-            'text-left transition-colors hover:bg-[var(--overlay-weak)]',
+            'flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5',
+            'transition-colors hover:bg-[var(--overlay-weak)]',
           ].join(' ')}
-          id={headerId}
-          onClick={() => setOpen((previous) => !previous)}
-          type="button"
         >
-          <div className="flex min-w-0 items-center gap-2">
+          <button
+            aria-controls={panelId}
+            aria-expanded={expanded}
+            className="flex min-w-[min(100%,12rem)] flex-1 items-center gap-2 text-left"
+            id={headerId}
+            onClick={() => setOpen((previous) => !previous)}
+            type="button"
+          >
             <Chevron expanded={expanded} />
             <span className="min-w-0">
               <span className="block text-sm font-medium text-[var(--tx)]">{label}</span>
@@ -301,9 +285,16 @@ const ToolGroupSection = ({
                 <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{description}</span>
               ) : null}
             </span>
-          </div>
-          <span className="flex-shrink-0 text-xs text-[color:var(--tx3)]">{count}</span>
-        </button>
+          </button>
+          <GroupSwitch
+            count={count}
+            label={label}
+            onToggle={onToggle}
+            readOnly={readOnly}
+            toolState={toolState}
+            whole={whole}
+          />
+        </div>
         {rows}
       </div>
     )
@@ -311,17 +302,7 @@ const ToolGroupSection = ({
 
   // Level 2: the same header one step in, with the group's own switch beside
   // it. On a phone the count and the switch wrap under the label.
-  const whole = (group.id ? unfiltered.get(group.id) : undefined) ?? group
-  const switchState = groupSwitchState(whole.tools, toolState)
   const lockedCount = whole.tools.filter((tool) => tool.locked).length
-  const movable = whole.tools.some((tool) => !tool.locked && !isChecklistIncludedWithTickets(tool, toolState))
-  const switchLabel = readOnly || !movable
-    ? t('deepCrm.groupState', {
-      enabled: whole.tools.filter((tool) => isToolEnabled(tool, toolState)).length,
-      group: group.name,
-      total: whole.tools.length,
-    })
-    : t(switchState === true ? 'deepCrm.disableGroup' : 'deepCrm.enableGroup', { group: group.name })
 
   return (
     <div id={sectionAnchor(group)}>
@@ -339,19 +320,14 @@ const ToolGroupSection = ({
           <span className="min-w-0 break-words text-sm font-medium text-[var(--tx)]">{group.name}</span>
         </button>
         {group.switchable ? (
-          <span className="ml-auto flex items-center gap-3">
-            <span className="text-xs text-[color:var(--tx3)]">{count}</span>
-            <Switch
-              checked={switchState}
-              disabled={readOnly || !movable}
-              label={switchLabel}
-              onChange={() => {
-                for (const change of groupSwitchChanges(whole.tools, toolState)) {
-                  onToggle(change.key, change.enabled)
-                }
-              }}
-            />
-          </span>
+          <GroupSwitch
+            count={count}
+            label={group.name}
+            onToggle={onToggle}
+            readOnly={readOnly}
+            toolState={toolState}
+            whole={whole}
+          />
         ) : (
           <span className="ml-auto text-xs text-[color:var(--tx3)]">{count}</span>
         )}
@@ -390,7 +366,7 @@ export const ToolPicker = ({
       return kept ? [kept] : []
     })
   }, [groups, normalizedQuery])
-  const unfiltered = useMemo(() => groupsById(groups), [groups])
+  const unfiltered = useMemo(() => groupsByKey(groups), [groups])
 
   // Scroll the linked row or section into view once it has rendered — the
   // DeepCRM sections arrive with their own read, after the picker mounts.

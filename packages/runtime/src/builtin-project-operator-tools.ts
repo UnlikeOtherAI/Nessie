@@ -39,13 +39,50 @@ export const PROJECT_OPERATOR_CAPABILITY_DEFINITION: BuiltinToolDefinition = {
 }
 
 /**
+ * The narrow sibling of `project_operator`: making a brand-new project, by the
+ * name the person gives, and nothing inside one. Project operator works only in
+ * a project channel the agent is in, which is exactly where a person who has no
+ * project for the work yet is not; this grant also opens in that person's own
+ * direct conversation with the agent. Same lock otherwise: a capability grant,
+ * not a tool, admitted only on the live person's own turn
+ * (`worker/src/run/project-operator-admission.ts` → `projectCreatorRefusal`),
+ * and `project_create` acts as them, through the route's own function.
+ */
+export const PROJECT_CREATOR_CAPABILITY_ID = 'project_creator'
+
+export const PROJECT_CREATOR_CAPABILITY_DEFINITION: BuiltinToolDefinition = {
+  id: PROJECT_CREATOR_CAPABILITY_ID,
+  category: 'projects',
+  label: 'Create projects',
+  summary: 'Create a new project for the person talking to it, as that person.',
+  description:
+    'Creates a brand-new project with the name the person talking to it gives, as that person and with '
+    + 'exactly their rights: they become its only member. It works while they talk to it themselves — in '
+    + 'their direct conversation with it or a project channel it is in — never on a trigger, a schedule or '
+    + 'ticket work. It sets up nothing inside the project; Project operator does that.',
+  parameters: { type: 'object', properties: {} },
+  requiresExplicitGrant: true,
+  safe: false,
+}
+
+/**
  * Explicit grants that are capabilities rather than callable tools. Registered
  * and protected exactly like an explicit-grant builtin (they are part of
  * `SYSTEM_TOOL_DEFINITIONS`), never offered to a model (they are not part of
  * `BUILTIN_TOOL_DEFINITIONS`, which is the only set a run's toolset is built
  * from).
  */
-export const CAPABILITY_GRANT_DEFINITIONS: BuiltinToolDefinition[] = [PROJECT_OPERATOR_CAPABILITY_DEFINITION]
+export const CAPABILITY_GRANT_DEFINITIONS: BuiltinToolDefinition[] = [
+  PROJECT_OPERATOR_CAPABILITY_DEFINITION,
+  PROJECT_CREATOR_CAPABILITY_DEFINITION,
+]
+
+/**
+ * The verbs `project_creator` opens: `project_create`, and `project_list`, the
+ * read that tells it whether the person already has a project by that name.
+ * Both are operator verbs too, so the operator arm is a superset of this one.
+ */
+export const PROJECT_CREATOR_TOOL_IDS: ReadonlySet<string> = new Set(['project_create', 'project_list'])
 
 const UUID = { type: 'string' } as const
 const COLUMN_CATEGORY = {

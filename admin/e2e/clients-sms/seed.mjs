@@ -47,7 +47,7 @@ export const createState = () => {
       document('53297846-cb83-4399-879f-7151fdfe0462', 'power-of-attorney', 'Sample director authority.pdf'),
       document('d8aae487-699d-4df6-8906-6e55ceefbaf6', 'proof-of-address', 'Old address evidence.pdf', 'expired')] }
   const cz = { ...uk, id: '51116d69-9e0e-4605-8f3d-8f2cdd417736', name: 'UnlikeOtherAI s.r.o.', country: 'CZ', registration: 'DEMO-CZ-002',
-    address: 'Ukázková 12', city: 'Praha', postalCode: '110 00',
+    address: 'Ukázková 12', city: 'Praha', postalCode: '110 00', addresses: [],
     documents: [document('f0b4a3bc-475c-407d-865a-6b1cbb68af65', 'business-register-excerpt', 'Sample business-register excerpt.pdf'),
       document('c001bd41-67c3-4ca2-89e2-545d5df61805', 'government-id', 'Sample representative passport.pdf'),
       document('32d56e81-a09a-4dde-8cc1-82561a226378', 'power-of-attorney', 'Sample power of attorney.pdf')] }

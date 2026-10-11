@@ -42,7 +42,8 @@ export const useSessionRestoration = ({
   // A network outage, rate limit, or server error during restore is not a
   // logout. Keep the bearer token in localStorage and retry until the API is
   // reachable. An explicit refresh 401 resolves normally after clearSession,
-  // so it does not enter this retry loop.
+  // and so does a bearer the API's request admission refuses (one renewal,
+  // else signed out with its reason), so neither enters this retry loop.
   useEffect(() => {
     const expected = readSessionCredential()
     let cancelled = false

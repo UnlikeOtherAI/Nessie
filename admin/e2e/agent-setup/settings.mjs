@@ -1,60 +1,32 @@
 import assert from 'node:assert/strict'
 
 import {
-  PREFERENCES,
   SETTLE_MS,
   agentWrites,
   checkedLevel,
   expectEventually,
-  settle,
-  waitForWrites,
-  webSwitch,
-  writesTo,
 } from './harness.mjs'
 
 /**
  * An agent's Settings tab (docs/plans/2026-10-05-agent-setup-modes.md → "An
- * agent's Settings tab" and Verification cases 1, 6, 7 and 8): the Simple and
- * Advanced switch and the preference it writes, the agent's level and a model
- * that is no level, the web switch that saves at once through the ordinary
- * policy writer, and the tab nobody but an editor of a non-built-in agent
- * gets a switch on.
+ * agent's Settings tab" and Verification cases 6–8) as it has been since it
+ * took New agent's Advanced groups: the agent's level, and a model that is no
+ * level, saved with the page's Save; the to-dos switch, which saves as it is
+ * pressed with nothing else in its write; and the tab a built-in agent or a
+ * reader gets, with nothing to change.
  */
 
-const AGENT_PATH = /^\/api\/agents\/[^/]+$/
-const WEB_TOOLS = ['http_fetch', 'web_fetch', 'web_search']
+const saveBar = (page) => page.getByTestId('agent-save-bar')
 
-const setupMode = async (page) => {
-  for (const mode of ['simple', 'advanced']) {
-    if (await page.getByTestId(`agent-setup-mode-${mode}`).getAttribute('aria-checked') === 'true') return mode
-  }
-  return null
-}
-
-/** Cases 6 and 1: the agent's level, a model that is no level, and the switch's preference. */
+/** Case 6: the agent's level, a model that is no level, and the one Save that writes them. */
 const level = async (harness) => {
   const page = await harness.open('scenario=settings')
   await page.getByTestId('agent-capability').waitFor({ timeout: SETTLE_MS })
-  assert.equal(await setupMode(page), 'simple', 'Simple, for a person who never chose')
   assert.equal(await checkedLevel(page), 2, 'the agent on Standard reads as Standard')
   assert.equal(await page.getByTestId('agent-capability-custom').count(), 0)
-  await page.getByText('Its instructions are on Instructions and its tools on Access.', { exact: false }).waitFor()
-  await harness.shoot(page, 'settings-simple')
-
-  await page.getByTestId('agent-setup-mode-advanced').click()
-  await page.getByRole('combobox').first().waitFor({ timeout: SETTLE_MS })
-  assert.equal(await page.getByTestId('agent-capability').count(), 0, 'Advanced is the tab as it always was')
-  let writes = await waitForWrites(page, PREFERENCES, 1)
-  assert.deepEqual(writes.map((write) => write.body), [{ agentSetupMode: 'advanced' }])
-  await page.getByTestId('agent-setup-mode-advanced').click()
-  await settle(page)
-  assert.equal((await writesTo(page, PREFERENCES)).length, 1, 'the choice already made writes nothing')
-  await harness.shoot(page, 'settings-advanced')
-
-  await page.getByTestId('agent-setup-mode-simple').click()
-  writes = await waitForWrites(page, PREFERENCES, 2)
-  assert.deepEqual(writes.at(-1)?.body, { agentSetupMode: 'simple' })
-  await page.getByTestId('agent-capability').waitFor()
+  assert.equal(await page.getByTestId('agent-setup-mode').count(), 0, 'the tab has no Simple and Advanced switch')
+  assert.equal(await saveBar(page).count(), 0, 'nothing to save at rest')
+  await harness.shoot(page, 'settings')
   await harness.close(page)
 
   const custom = await harness.open('scenario=settings&current=custom')
@@ -62,78 +34,67 @@ const level = async (harness) => {
   await card.waitFor({ timeout: SETTLE_MS })
   await card.getByText('Kimi K2 (kimi-k2)', { exact: true }).waitFor()
   assert.equal(await checkedLevel(custom), null, 'no level is selected for a model that is no level')
-  await harness.shoot(custom, 'settings-simple-custom')
+  await harness.shoot(custom, 'settings-custom')
 
   await custom.getByTestId('agent-capability-level-1').click()
   assert.equal(await checkedLevel(custom), 1)
   assert.equal(await custom.getByTestId('agent-capability-custom').count(), 0, 'choosing a level replaces Custom')
   await custom.getByRole('button', { exact: true, name: 'Save changes' }).click()
-  await custom.getByText('All changes saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await saveBar(custom).waitFor({ state: 'hidden', timeout: SETTLE_MS })
   const saved = (await agentWrites(custom)).filter((write) => write.method === 'PUT')
   assert.equal(saved.length, 1, 'one save')
   assert.equal(saved[0].body.model, 'gpt-5-nano')
   assert.equal(saved[0].body.provider, 'openai')
   assert.equal(saved[0].body.modelSubscriptionId, null)
   assert.equal('toolPolicy' in saved[0].body, false, 'the Save bar never writes tools')
+  assert.equal('todosEnabled' in saved[0].body, false, 'nor the to-dos switch, which saves on its own')
   await harness.close(custom)
 }
 
-/** Case 7: the web switch, its one ordinary write, a mixed agent and a refusal. */
-const web = async (harness) => {
+/** Case 7: the to-dos switch saves as it is pressed, alone, and a refusal puts it back. */
+const todos = async (harness) => {
   const page = await harness.open('scenario=settings')
-  const control = webSwitch(page)
+  const control = page.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await control.waitFor({ timeout: SETTLE_MS })
-  assert.equal(await control.getAttribute('aria-checked'), 'true')
+  assert.equal(await control.getAttribute('aria-checked'), 'false')
   await control.click()
-  await page.getByTestId('agent-web-access').getByText('Saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
-  await expectEventually(() => control.getAttribute('aria-checked'), 'false', 'the switch shows what was saved')
-  const writes = await agentWrites(page)
-  assert.equal(writes.length, 1, 'one write')
-  assert.equal(writes[0].method, 'PUT')
-  assert.ok(AGENT_PATH.test(writes[0].path))
-  assert.deepEqual(writes[0].body, { toolPolicy: { http_fetch: false, web_fetch: false, web_search: false } })
-  await harness.shoot(page, 'settings-web-off')
+  await expectEventually(async () => (await agentWrites(page)).length, 1, 'one write, with no Save to press')
+  const [write] = await agentWrites(page)
+  assert.equal(write.method, 'PUT')
+  assert.deepEqual(write.body, { todosEnabled: true }, 'the switch writes only itself')
+  await expectEventually(() => control.getAttribute('aria-checked'), 'true', 'the switch shows what was saved')
+  assert.equal(await saveBar(page).count(), 0, 'a switch leaves nothing unsaved')
+  await harness.shoot(page, 'settings-todos-on')
   await harness.close(page)
 
-  const mixed = await harness.open('scenario=settings&current=mixed')
-  const mixedControl = webSwitch(mixed)
-  await mixedControl.waitFor({ timeout: SETTLE_MS })
-  assert.equal(await mixedControl.getAttribute('aria-checked'), 'mixed', 'some web tools on reads as on, half way')
-  await mixed.getByText('Some web tools are off. Each one is on the Access tab.', { exact: true }).waitFor()
-  await harness.shoot(mixed, 'settings-web-mixed')
-  await mixedControl.click()
-  await expectEventually(() => mixedControl.getAttribute('aria-checked'), 'true', 'pressing a mixed switch turns all on')
-  const mixedWrites = await agentWrites(mixed)
-  assert.equal(mixedWrites.length, 1)
-  for (const key of WEB_TOOLS) assert.equal(key in mixedWrites[0].body.toolPolicy, false, `on writes no ${key}`)
-  await harness.close(mixed)
-
+  // The fixture refuses every write to the agent here (`&refuse=web`).
   const refused = await harness.open('scenario=settings&refuse=web')
-  const refusedControl = webSwitch(refused)
+  const refusedControl = refused.getByRole('switch', { exact: true, name: 'Enable to-dos for this agent' })
   await refusedControl.waitFor({ timeout: SETTLE_MS })
   await refusedControl.click()
-  await refused.getByTestId('agent-web-access').getByRole('alert')
-    .getByText('Web access could not be changed. Nothing was saved.', { exact: true })
+  await refused.getByRole('alert').filter({ hasText: 'The changes could not be saved.' })
     .waitFor({ timeout: SETTLE_MS })
-  await expectEventually(() => refusedControl.getAttribute('aria-checked'), 'true', 'a refused write puts the switch back')
-  await harness.shoot(refused, 'settings-web-refused')
+  await expectEventually(() => refusedControl.getAttribute('aria-checked'), 'false',
+    'a refused write puts the switch back')
+  await harness.shoot(refused, 'settings-todos-refused')
   await harness.close(refused)
 }
 
-/** Case 8: a built-in agent and a reader get today's tab, with no switch. */
+/** Case 8: a built-in agent and a reader get the tab with nothing of theirs to change. */
 const noSwitch = async (harness) => {
   const builtIn = await harness.open('scenario=settings&builtin=1')
   await builtIn.getByText('Provided by Nessie.', { exact: true }).waitFor({ timeout: SETTLE_MS })
-  assert.equal(await builtIn.getByTestId('agent-setup-mode').count(), 0)
   assert.equal(await builtIn.getByTestId('agent-capability').count(), 0)
+  assert.equal(await builtIn.getByRole('switch', { name: 'Enable to-dos for this agent' }).count(), 0,
+    'a built-in agent has no to-dos switch')
   assert.equal(await builtIn.locator('#agent-name').isDisabled(), true)
   await harness.shoot(builtIn, 'settings-built-in')
   await harness.close(builtIn)
 
   const reader = await harness.open('scenario=settings&readonly=1')
   await reader.locator('#agent-name').waitFor({ timeout: SETTLE_MS })
-  assert.equal(await reader.getByTestId('agent-setup-mode').count(), 0)
   assert.equal(await reader.getByTestId('agent-capability').count(), 0)
+  assert.equal(await reader.getByRole('switch', { name: 'Enable to-dos for this agent' }).isDisabled(), true)
   assert.equal(await reader.locator('#agent-name').isDisabled(), true)
   assert.equal(await reader.locator('#agent-name').inputValue(), 'Delivery Helper')
   await harness.shoot(reader, 'settings-reader')
@@ -142,7 +103,7 @@ const noSwitch = async (harness) => {
 
 export const settingsCases = async (harness) => {
   await level(harness)
-  await web(harness)
+  await todos(harness)
   await noSwitch(harness)
   await builtInFundingReset(harness)
 }
@@ -156,7 +117,7 @@ export const builtInFundingReset = async (harness) => {
   await page.getByRole('option').filter({ hasText: 'meta/muse-spark-1.3-contributor' }).click()
   await harness.shoot(page, 'settings-built-in-reset-selected')
   await page.getByRole('button', { name: 'Save changes', exact: true }).click()
-  await page.getByText('All changes saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
+  await page.getByTestId('agent-save-bar').waitFor({ state: 'hidden', timeout: SETTLE_MS })
   const writes = await page.evaluate(() => window.__agentSetupFixture.writes.filter((write) => write.method === 'PUT'))
   assert.equal(writes.length, 1)
   assert.match(writes[0].path, /\/model-funding\?teamId=/)

@@ -90,7 +90,7 @@ export type AgenticLoopInput = {
     getToolSnapshot?: () => ToolCatalogSnapshot
     getLocalProgramSources?: () => Array<{ server: string; executorId?: string }>
   /** Tools a batch dispatches one after another; see `executeToolBatch`. */
-  dispatchesInOrder?: (toolName: string) => boolean
+  dispatchesInOrder?: (toolName: string, args: Record<string, unknown>) => boolean
   executeTool: ExecuteToolFn
   /** The offered name a call is counted under; see `executeToolBatch`. */
   normalizeToolName?: (toolName: string) => string
@@ -106,9 +106,9 @@ export type AgenticLoopInput = {
     options?: { maxOutputTokens?: number; noTools?: boolean },
     snapshot?: ToolCatalogSnapshot,
   ) => Promise<InferenceResult>
-  toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null
+  toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
   /** A tool's own timeout; undefined keeps `budget.toolTimeoutMs`. */
-  toolTimeoutMsFor?: (toolName: string) => number | undefined
+  toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
   tools: ToolSchemaDescriptor[]
   windDownInstruction?: string
   onWindDown?: () => void

@@ -49,13 +49,18 @@ const installation = async (harness) => {
   assert.equal(await save.isDisabled(), true)
   await harness.shoot(page, 'installation-rate-refused')
   await rate.fill('1300')
+  // The lock saves as it is pressed: the saved setup with only the lock moved.
   await section.getByRole('switch', { name: 'Organisations can\'t set their own levels' }).click()
-  await save.click()
-  await section.getByText('Default model levels saved.', { exact: true }).waitFor({ timeout: SETTLE_MS })
-  let writes = await writesTo(page, INSTALLATION)
-  assert.equal(writes.length, 1, 'one write for the whole setup')
+  let writes = await waitForWrites(page, INSTALLATION, 1)
   assert.equal(writes[0].method, 'PUT')
-  assert.deepEqual(writes[0].body, {
+  assert.equal(writes[0].body.locked, true, 'the switch saved on its own')
+  assert.notEqual(writes[0].body.value.tiers.find((tier) => tier.level === 2)?.model, 'gpt-5',
+    'the level being changed waits for Save')
+  assert.equal(await save.isDisabled(), false, 'the rest is still to save')
+  await save.click()
+  writes = await waitForWrites(page, INSTALLATION, 2)
+  assert.equal(writes[1].method, 'PUT')
+  assert.deepEqual(writes[1].body, {
     locked: true,
     value: {
       creditsPerUsd: 1300,
@@ -77,9 +82,9 @@ const installation = async (harness) => {
   // No conversion: this Nessie does not charge credits, so nobody sees an estimate.
   await rate.fill('')
   await save.click()
-  writes = await waitForWrites(page, INSTALLATION, 2)
-  assert.equal(writes[1].body.value.creditsPerUsd, null, 'a blank conversion is sent as null')
-  assert.equal(writes[1].body.locked, true)
+  writes = await waitForWrites(page, INSTALLATION, 3)
+  assert.equal(writes[2].body.value.creditsPerUsd, null, 'a blank conversion is sent as null')
+  assert.equal(writes[2].body.locked, true)
   await expectEventually(() => previews(page), [], 'no estimate is previewed without a conversion')
   await harness.close(page)
 

@@ -71,6 +71,7 @@
     "adminBlocked": "Vaše organizace této aplikaci momentálně nepovoluje přístup k e-mailu.",
     "providerUnavailable": "Poskytovatel e-mailu je dočasně nedostupný.",
     "serverConnectionFailed": "Nastavení jsme našli, ale k serveru se nepodařilo připojit.",
+    "noServerFound": "Pro tuto adresu jsme nenašli žádný poštovní server.",
     "secureConnectionFailed": "K tomuto poštovnímu serveru se nelze bezpečně připojit.",
     "providerNotConfigured": "Přihlášení přes tohoto poskytovatele není na tomto serveru Nessie nastaveno. Musí ho zaregistrovat správce.",
     "providerNotReady": "Připojení tohoto poskytovatele zatím není dostupné.",

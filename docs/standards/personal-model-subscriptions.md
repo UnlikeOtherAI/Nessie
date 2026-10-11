@@ -317,6 +317,22 @@ The built-in private selection and a shared agent whose general configuration
 is read-only use the same model field and Save bar in model-only mode. They
 write the explicit funding grant, never the global definition or other fields.
 
+A built-in's private selection is not limited to a person's own plans. Its
+dropdown also lists every Ledger model the person's team allows — the same
+organisation → team narrowed list `GET /api/agents/models?agentId=` answers for
+any agent — and the private row may store that pair with a null
+`subscription_id`. Such a row is the organisation's spend and names no plan; a
+database check keeps a null `subscription_id` to private (non-empty
+`scope_user_id`) rows, so an agent-wide grant always names a plan. Writing one
+goes through `assertAgentModelSelection` with the picker's team, so an
+organisation-, team- or region-blocked pair is refused and an unchanged choice
+still passes. Run admission applies it only while the run's owning team still
+allows the pair; otherwise the built-in runs on its shared model, exactly as
+for somebody who never chose. A shared agent shown model-only gains no Ledger
+choices — its Ledger model is its configuration, edited by its editors — and
+no built-in offers a local model, because a local binding belongs to a
+person-owned agent ([local Ollama agents](local-ollama-agents.md)).
+
 The per-agent assignment list and grant-revocation dialog were deliberately
 removed at the user's request: model replacement belongs only to the existing
 model dropdown. Connection owners still disconnect their account from Connected

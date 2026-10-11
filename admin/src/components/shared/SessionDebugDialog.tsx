@@ -40,7 +40,10 @@ export const SessionDebugIcon = () => (
 )
 
 type SessionDebugDialogProps = {
-  secondaryAction?: { label: string; onClick: () => void }
+  /** `reserveLabel` is the widest label the button can show, so a state change does not reflow the row. */
+  secondaryAction?: { label: string; onClick: () => void; reserveLabel?: string }
+  /** Spoken politely when set, for an outcome the sighted user reads off a button. */
+  announcement?: string
   actionDisabled?: boolean
   actionLabel: string
   /** Keeps an action with transient feedback (for example “Copied”) from reflowing its row. */
@@ -62,6 +65,7 @@ type SessionDebugDialogProps = {
 
 export const SessionDebugDialog = ({
   secondaryAction,
+  announcement = '',
   actionDisabled = false,
   actionLabel,
   actionMinWidth,
@@ -201,12 +205,19 @@ export const SessionDebugDialog = ({
             ) : null}
 
             <span aria-live="polite" className="sr-only">
-              {pending ? pendingLabel ?? actionLabel : ''}
+              {pending ? pendingLabel ?? actionLabel : announcement}
             </span>
 
             <div className="flex flex-shrink-0 justify-end gap-2 pt-4">
               {secondaryAction ? <button type="button" className="admin-button admin-button-secondary"
-                disabled={pending} onClick={secondaryAction.onClick}>{secondaryAction.label}</button> : null}
+                disabled={pending} onClick={secondaryAction.onClick}>
+                {secondaryAction.reserveLabel ? (
+                  <span className="inline-grid">
+                    <span aria-hidden="true" className="invisible" style={{ gridArea: '1 / 1' }}>{secondaryAction.reserveLabel}</span>
+                    <span style={{ gridArea: '1 / 1' }}>{secondaryAction.label}</span>
+                  </span>
+                ) : secondaryAction.label}
+              </button> : null}
               <button
                 className="admin-button admin-button-secondary disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={pending}

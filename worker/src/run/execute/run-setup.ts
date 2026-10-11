@@ -25,6 +25,7 @@ import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import { hasPersonalAgentTodoScope, loadAgentTodoPromptFacts } from '@nessie/team-admin'
 import { isPersonalAssistantPresenceRun, resolveAgentTools } from '../tool-policy.js'
 import { projectOperatorRunInputOfJob, resolveRunProjectOperatorToolIds } from '../project-operator-admission.js'
+import { REQUESTER_OWNED_OPERATOR_WRITES } from './private-conversation-write-gate.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
   admitRunCheckpoint,
@@ -324,9 +325,15 @@ export const prepareRunExecution = async (
 
   // A run lent a project write recalls only what every project reader already
   // has, so recalled material cannot shut its own ticket writes — and so does a
-  // run holding the operator's, which write boards, columns and spaces.
+  // run holding the operator's, which write boards, columns and spaces. A new
+  // project is not one of those: only its asker is in it, and the author rule
+  // judges it (`REQUESTER_OWNED_OPERATOR_WRITES`), so Create projects alone
+  // narrows nothing a person's own conversation with the agent recalls.
   const projectWriteRecall = holdsProjectWriteTools(
-    new Set([...projectDelegatedToolIds, ...projectOperatorToolIds]),
+    new Set([
+      ...projectDelegatedToolIds,
+      ...[...projectOperatorToolIds].filter((toolId) => !REQUESTER_OWNED_OPERATOR_WRITES.has(toolId)),
+    ]),
     resolvedToolIds,
   )
   // A `ticket.work` run recalls nothing: its context is its kickoff and the

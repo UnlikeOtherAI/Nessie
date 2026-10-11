@@ -1,6 +1,10 @@
 import type { AgentEffortValue } from '../../../../facades/designer/types'
 import { AgentContextStrategySchema } from '@nessie/schemas'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useUpdateAgent } from '../../../../facades/agents/hooks'
+import { formErrorMessage } from '../../../../facades/forms/form-errors'
+import type { AgentRecord } from '../../../../lib/api-client'
 import { SettingsRow } from '../../../shared/SettingsRows'
 import { Switch } from '../../../primitives/Switch'
 import { FormField } from '../../../shared/FormField'
@@ -106,7 +110,11 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 
 // Reasoning effort maps only to the provider's reasoning effort — how hard the
 // model thinks per turn. It never implies a spend ceiling.
-export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { agentId?: string }) => {
+export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly }: FieldsProps & {
+  agentId?: string
+  /** False where the capability section already is the model field (`capabilityIsModelField`). */
+  includeModel?: boolean
+}) => {
   const { t } = useTranslation('agentPage')
   const efforts: { hint: string; label: string; value: AgentEffortValue }[] = [
     { hint: t('config.effortHints.none'), label: t('config.efforts.none'), value: 'none' },
@@ -117,7 +125,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
   ]
   return (
   <div className="grid gap-5">
-    <AgentModelField
+    {includeModel ? <AgentModelField
       agentId={agentId}
       disabled={readOnly && !form.modelOnly}
       error={form.modelOptionsError}
@@ -130,7 +138,7 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       tiers={form.modelTiers}
-    />
+    /> : null}
     <fieldset className="grid gap-5 border-0 p-0" disabled={readOnly}>
       <FormField
         help={t('config.effortHelp')}
@@ -169,30 +177,48 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
 /**
  * The to-dos switch. Turning it on or off is an organisation owner's change
  * (the route's own `todosEnabled` gate), so anybody else sees it fixed with
- * who can change it.
+ * who can change it. It saves as it is pressed, apart from the page's Save:
+ * the agent's stored value is what it draws, and a refusal turns it back.
  */
 export const AgentTodosSetting = ({
+  agent,
   canManageTodos,
-  form,
   readOnly,
-}: FieldsProps & { canManageTodos: boolean }) => {
+}: { agent: AgentRecord; canManageTodos: boolean; readOnly: boolean }) => {
   const { t } = useTranslation('agentPage')
+  const { mutate: updateAgent } = useUpdateAgent()
+  // The value pressed, until the refetched agent says the same.
+  const [pressed, setPressed] = useState<boolean | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    if (pressed === agent.todosEnabled) setPressed(null)
+  }, [agent.todosEnabled, pressed])
   return (
     <SettingsRow
       description={(
         <>
           {t('config.todosHelp')}
           {!canManageTodos && !readOnly ? <span className="block">{t('config.todosOwnerOnly')}</span> : null}
+          {error ? <span className="block text-[color:var(--danger-text)]" role="alert">{error}</span> : null}
         </>
       )}
       layout="compact-action"
       title={t('settings.todos')}
     >
       <Switch
-        checked={form.state.todosEnabled}
+        checked={pressed ?? agent.todosEnabled}
         disabled={!canManageTodos || readOnly}
         label={t('config.enableTodos')}
-        onChange={form.actions.setTodosEnabled}
+        onChange={(todosEnabled) => {
+          setPressed(todosEnabled)
+          setError(null)
+          updateAgent({ agentId: agent.id, todosEnabled }, {
+            onError: (cause) => {
+              setPressed(null)
+              setError(formErrorMessage(cause, t('errors.saveFailed')))
+            },
+          })
+        }}
       />
     </SettingsRow>
   )
