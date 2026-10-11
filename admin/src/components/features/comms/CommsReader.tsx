@@ -61,7 +61,12 @@ export const CommsReader = ({ id }: { id: string }) => {
           <>
             <div className="comms-reader-header shrink-0 border-b border-[color:var(--sep)]">
               <div className="flex h-14 items-center gap-2 px-[var(--page-gutter)]">
-                <CustomerIdentityTile name={name} seed={conversation.customerSeed} size={32} />
+                <CustomerIdentityTile
+                  name={name}
+                  pictureUrl={conversation.pictureUrl}
+                  seed={conversation.customerSeed}
+                  size={32}
+                />
                 <div className="min-w-0 flex-1">
                   <h1 className="truncate text-sm font-semibold text-[color:var(--tx)]">{name}</h1>
                   <div className="truncate text-xs text-[color:var(--tx3)]" data-testid="reader-via">

@@ -203,16 +203,21 @@ test('subscribing, unsubscribing and verifying a Page', async () => {
   assert.equal(unsubscribe?.url.pathname, '/v26.0/101/subscribed_apps')
 })
 
-test('a customer’s name, or their Instagram handle', async () => {
-  const graph = fakeGraph([json({ name: 'Dana Whitfield' }), json({ username: 'dana.w' }), json({})])
+test('a customer’s name, or their Instagram handle, and their picture’s address', async () => {
+  const picture = 'https://platform-lookaside.fbsbx.com/platform/profilepic/?psid=6152483720011&ext=1&hash=x'
+  const graph = fakeGraph([
+    json({ name: 'Dana Whitfield', profile_pic: picture }),
+    json({ username: 'dana.w', profile_pic: 'http://cdn.example.test/plain.jpg' }),
+    json({ profile_pic: 'not a url' }),
+  ])
   const client = createMetaGraphClient({ config, fetchImpl: graph.fetchImpl })
   const ask = (provider: 'facebook' | 'instagram') =>
     client.customerProfile({ provider, customerId: '6152483720011', pageToken: 'page-token' })
-  assert.deepEqual(await ask('facebook'), { displayName: 'Dana Whitfield' })
-  assert.deepEqual(await ask('instagram'), { displayName: '@dana.w' })
-  assert.deepEqual(await ask('instagram'), { displayName: null })
-  assert.equal(graph.requests[0]?.url.searchParams.get('fields'), 'name')
-  assert.equal(graph.requests[1]?.url.searchParams.get('fields'), 'name,username')
+  assert.deepEqual(await ask('facebook'), { displayName: 'Dana Whitfield', pictureUrl: picture })
+  assert.deepEqual(await ask('instagram'), { displayName: '@dana.w', pictureUrl: null }, 'never over plain HTTP')
+  assert.deepEqual(await ask('instagram'), { displayName: null, pictureUrl: null })
+  assert.equal(graph.requests[0]?.url.searchParams.get('fields'), 'name,profile_pic')
+  assert.equal(graph.requests[1]?.url.searchParams.get('fields'), 'name,username,profile_pic')
 })
 
 test('recent conversations come back oldest first, with the customer and the echoes told apart', async () => {

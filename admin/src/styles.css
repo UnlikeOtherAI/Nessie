@@ -7524,24 +7524,60 @@ select.admin-input.admin-input-compact {
   max-height: 21rem; line-height: 1.4rem; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tx2); }
 
 /* Clients — generated customer avatars (CustomerIdentityTile,
-   docs/plans/2026-09-28-comms/dashboard.md §6). Eight fixed hues; each tile is
-   its hue washed into the panel and its face is the hue pulled toward the text
-   colour. Both mixes resolve on the element itself, so a light theme draws a
-   pale tile with a deep face, a dark theme a deep tile with a light face, and
-   the navy chrome and an organisation palette follow without a declaration of
-   their own. */
-.customer-avatar {
-  background: color-mix(in srgb, var(--customer-avatar-hue) 26%, var(--panel));
-  color: color-mix(in srgb, var(--customer-avatar-hue) 60%, var(--tx));
+   docs/plans/2026-09-28-comms/dashboard.md §6): a dark line face on one of
+   twelve vivid tones, the face and tone fixed by the customer's seed. Each tone
+   has a light-theme value and a slightly deeper dark-theme one, chosen by the
+   element's own colour scheme (every theme declares one); a browser without
+   light-dark() keeps the light values. The ink stays dark on every tone, at
+   4.5:1 or more against both values (admin/test/comms-customer-avatar.test.ts
+   checks each pair). A stored network picture covers the tile. */
+:root {
+  --customer-avatar-ink: #1b1a21;
+  --customer-avatar-tone-0: #2ec4b6;
+  --customer-avatar-tone-1: #ff8c42;
+  --customer-avatar-tone-2: #4f9df7;
+  --customer-avatar-tone-3: #a78bfa;
+  --customer-avatar-tone-4: #4cc96f;
+  --customer-avatar-tone-5: #f472b6;
+  --customer-avatar-tone-6: #f6c343;
+  --customer-avatar-tone-7: #ff6b6b;
+  --customer-avatar-tone-8: #38bdf8;
+  --customer-avatar-tone-9: #a3d93b;
+  --customer-avatar-tone-10: #818cf8;
+  --customer-avatar-tone-11: #e879f9;
 }
-.customer-avatar-tone-0 { --customer-avatar-hue: #e2574c; }
-.customer-avatar-tone-1 { --customer-avatar-hue: #ec8a2f; }
-.customer-avatar-tone-2 { --customer-avatar-hue: #c9a227; }
-.customer-avatar-tone-3 { --customer-avatar-hue: #3aa76d; }
-.customer-avatar-tone-4 { --customer-avatar-hue: #1f9fae; }
-.customer-avatar-tone-5 { --customer-avatar-hue: #3b7ddd; }
-.customer-avatar-tone-6 { --customer-avatar-hue: #7a5ae0; }
-.customer-avatar-tone-7 { --customer-avatar-hue: #d1508f; }
+@supports (color: light-dark(#000, #fff)) {
+  :root {
+    --customer-avatar-tone-0: light-dark(#2ec4b6, #26ab9e);
+    --customer-avatar-tone-1: light-dark(#ff8c42, #f07a2e);
+    --customer-avatar-tone-2: light-dark(#4f9df7, #3f8be6);
+    --customer-avatar-tone-3: light-dark(#a78bfa, #9378f2);
+    --customer-avatar-tone-4: light-dark(#4cc96f, #3cb35e);
+    --customer-avatar-tone-5: light-dark(#f472b6, #e85fa2);
+    --customer-avatar-tone-6: light-dark(#f6c343, #e3ad2a);
+    --customer-avatar-tone-7: light-dark(#ff6b6b, #f05858);
+    --customer-avatar-tone-8: light-dark(#38bdf8, #22a5df);
+    --customer-avatar-tone-9: light-dark(#a3d93b, #8ec12a);
+    --customer-avatar-tone-10: light-dark(#818cf8, #6f7bee);
+    --customer-avatar-tone-11: light-dark(#e879f9, #d466e6);
+  }
+}
+.customer-avatar {
+  background: var(--customer-avatar-tone);
+  color: var(--customer-avatar-ink);
+}
+.customer-avatar-tone-0 { --customer-avatar-tone: var(--customer-avatar-tone-0); }
+.customer-avatar-tone-1 { --customer-avatar-tone: var(--customer-avatar-tone-1); }
+.customer-avatar-tone-2 { --customer-avatar-tone: var(--customer-avatar-tone-2); }
+.customer-avatar-tone-3 { --customer-avatar-tone: var(--customer-avatar-tone-3); }
+.customer-avatar-tone-4 { --customer-avatar-tone: var(--customer-avatar-tone-4); }
+.customer-avatar-tone-5 { --customer-avatar-tone: var(--customer-avatar-tone-5); }
+.customer-avatar-tone-6 { --customer-avatar-tone: var(--customer-avatar-tone-6); }
+.customer-avatar-tone-7 { --customer-avatar-tone: var(--customer-avatar-tone-7); }
+.customer-avatar-tone-8 { --customer-avatar-tone: var(--customer-avatar-tone-8); }
+.customer-avatar-tone-9 { --customer-avatar-tone: var(--customer-avatar-tone-9); }
+.customer-avatar-tone-10 { --customer-avatar-tone: var(--customer-avatar-tone-10); }
+.customer-avatar-tone-11 { --customer-avatar-tone: var(--customer-avatar-tone-11); }
 
 /* The Clients Dashboard's Conversations chart: Opened is the accent, Closed a
    lighter step of it — mixed toward each theme's near-white rather than toward

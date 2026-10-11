@@ -112,6 +112,12 @@ contact's name is computed at read time, in this order:
 The generated avatar's seed is the contact id
 ([dashboard](../dashboard.md) §6). A conversation whose stream has no identity
 seeds with the raw `customerAddress`, as today.
+A contact's picture is the network profile picture of its newest identity
+whose stream has one: Facebook and Instagram streams keep the picture their
+profile lookup stored (`CommsStream.customerPictureAttachmentId`, beside
+`customerDisplayName`), because the lookup is per stream and Meta intake
+creates no identity yet. It is a provider fact like `senderLabel`, never a
+profile Nessie edits; email and SMS identities have none.
 
 A conversation's contact is derived, never stored on the conversation:
 `conversation.streams[0].stream.identity.contactId`. All streams of one

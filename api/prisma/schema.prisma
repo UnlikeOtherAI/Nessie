@@ -8753,6 +8753,7 @@ model Attachment {
   deepWaterSourcesRuns ProductIntegrationRun[] @relation("ProductIntegrationRunSourcesFile")
   avatarForAgentListings        AgentListing[]        @relation("AgentListingAvatar")
   avatarForAgentListingVersions AgentListingVersion[] @relation("AgentListingVersionAvatar")
+  commsCustomerPictureFor       CommsStream?          @relation("CommsStreamCustomerPicture")
   organization         Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([messageId])
@@ -12062,6 +12063,12 @@ model CommsStream {
   /// When the name was last looked up, so a failed lookup is not retried
   /// on every message.
   customerProfileCheckedAt DateTime? @map("customer_profile_checked_at")
+  /// The customer's profile picture at the provider (Facebook, Instagram),
+  /// fetched by the same lookup and stored through the FileService. Email and
+  /// SMS have none. Readable by the endpoint's team (canAccessAttachment).
+  customerPictureAttachmentId String? @unique @map("customer_picture_attachment_id") @db.Uuid
+  /// When the picture was last stored or found absent; refreshed weekly.
+  customerPictureCheckedAt DateTime? @map("customer_picture_checked_at")
   createdAt         DateTime @default(now()) @map("created_at")
   updatedAt         DateTime @updatedAt @map("updated_at")
 
@@ -12071,6 +12078,7 @@ model CommsStream {
 
   endpoint CommsEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
   identity CommsContactIdentity? @relation(fields: [identityId], references: [id], onDelete: NoAction)
+  customerPicture Attachment? @relation("CommsStreamCustomerPicture", fields: [customerPictureAttachmentId], references: [id], onDelete: SetNull)
   conversations CommsConversationStream[]
   messages CommsMessage[]
 

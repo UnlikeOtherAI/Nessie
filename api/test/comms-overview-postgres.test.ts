@@ -107,6 +107,7 @@ databaseTest('the Dashboard queue pages the Inbox order and previews only custom
       [ids.routing, ids.mineOldest, ids.mineRecent], 'oldest outstanding reply first')
     const row = open.rows[1]
     assert.equal(row.customerSeed, 'customer.one@example.test')
+    assert.equal(row.pictureUrl, null, 'an email customer wears the generated face')
     assert.equal(row.latestMessage.kind, 'inbound', 'a later internal note is never the preview')
     assert.ok(row.latestMessage.preview.startsWith('Hello there x'))
     assert.ok(row.latestMessage.preview.length <= 120 && row.latestMessage.preview.endsWith('…'))

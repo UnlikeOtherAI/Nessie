@@ -1,8 +1,12 @@
 import { contactCrmSchema, contactCrmCatalog } from './contact-crm.mjs'
+import { CUSTOMER_PICTURE_URL, respondCustomerPicture } from './customer-pictures.mjs'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createMetaState } from './meta-fixtures.mjs'
 import { respondMeta } from './meta-routes.mjs'
 import { createFileState, respondFiles } from './attachment-fixtures.mjs'
+
+// The suite asks for the picture checks from here, beside the fixture that serves them.
+export { assertCustomerPictures } from './customer-pictures.mjs'
 
 const now = '2026-09-28T10:30:00.000Z'
 const ids = {
@@ -122,7 +126,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   let conversation = {
     id: ids.conversation, topic: 'Launch checklist', endpointId: ids.endpoint, provider: 'email',
     customerLabel: 'Casey Morgan', contactId: ids.contact, customerSeed: ids.contact,
-    state: 'needs_reply', assignedUserId: null,
+    pictureUrl: CUSTOMER_PICTURE_URL, state: 'needs_reply', assignedUserId: null,
     latestMessage: { kind: 'inbound', preview: 'Please check the launch page.', occurredAt: now },
     assignedUserLabel: null, latestMessageAt: now, oldestNeedsReplyAt: now,
     resolutionOutcome: null, revision: 1, provider: 'email', automation: automationOff,
@@ -137,7 +141,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   let crmSaveRefusal = null
   // The conversation's contact: one email identity, no CRM record yet.
   const contact = {
-    id: ids.contact, teamId: ids.team, label: 'Casey Morgan', seed: ids.contact, providers: ['email'],
+    id: ids.contact, teamId: ids.team, label: 'Casey Morgan', seed: ids.contact, pictureUrl: CUSTOMER_PICTURE_URL,
+    providers: ['email'],
     channels: [{ provider: 'email', senderKey: 'casey@acme.example', handle: null,
       endpoints: [{ id: ids.endpoint, label: 'Support' }] }],
     identityCount: 1, recordLink: null, lifecycle: null, email: 'casey@acme.example', phone: null,
@@ -166,6 +171,8 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
     const url = new URL(request.url())
     const { pathname } = url
     const method = request.method()
+    const picture = respondCustomerPicture(route, pathname)
+    if (picture) return picture
     if (pathname === '/api/auth/accounts' && method === 'GET') {
       return json(route, { accounts: [] })
     }
@@ -271,6 +278,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       counts: { open: 3, assigned: 1, unassigned: 2 }, page: 1, pageCount: 1,
       rows: [{
         id: ids.conversation, customerLabel: 'Casey Morgan', customerSeed: 'casey morgan', provider: 'email',
+        pictureUrl: CUSTOMER_PICTURE_URL,
         latestMessage: { kind: 'inbound', preview: 'Please check the launch date.', occurredAt: now },
         oldestNeedsReplyAt: now, latestMessageAt: now, assignee: null,
       }],
@@ -301,7 +309,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
       return json(route, {
         conversations: ordered([conversation, {
           ...conversation, id: '99999999-9999-4999-8999-999999999991', provider: 'whatsapp',
-          customerLabel: 'Morgan Ruiz', topic: 'Address update',
+          customerLabel: 'Morgan Ruiz', topic: 'Address update', pictureUrl: null, customerSeed: '+15550101',
           assignedUserLabel: 'Alex Example', assignedUserId: ids.user,
           latestMessage: { kind: 'outbound', preview: 'Your new address is saved for the next order.',
             occurredAt: '2026-09-27T15:15:00.000Z' },
@@ -310,6 +318,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         }, {
           ...conversation, id: '99999999-9999-4999-8999-999999999992', provider: 'instagram',
           customerLabel: 'Jamie Chen', topic: 'Invoice question', state: 'waiting_on_customer',
+          pictureUrl: null, customerSeed: 'jamie.chen',
           latestMessage: null, oldestNeedsReplyAt: null, latestMessageAt: '2026-09-25T08:00:00.000Z',
           unreadCount: 0, lifecycle: null,
         }, ...(withMeta ? meta.conversations() : [])].filter((row) => !stage || row.lifecycle?.key === stage),

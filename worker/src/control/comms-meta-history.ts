@@ -76,7 +76,7 @@ export const importCommsMetaHistoryJob = async (
         mode: 'history',
         // The conversation list already names its customer: no lookup is made.
         lookupCustomer: async (customerId) =>
-          customerId === conversation.customerId ? conversation.customerName : null,
+          customerId === conversation.customerId ? { name: conversation.customerName } : null,
       })
     }
     const now = new Date()

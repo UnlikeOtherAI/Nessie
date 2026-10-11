@@ -81,7 +81,8 @@ export const CommsContactDetailPage = () => {
   const channels = contact ? contactEndpointCount(contact.channels) : 0
   // A phone's header row is the name's; the face stays on wider layouts.
   const face = contact && !single
-    ? <CustomerIdentityTile name={contact.label} seed={contact.seed} size={36} /> : undefined
+    ? <CustomerIdentityTile name={contact.label} pictureUrl={contact.pictureUrl} seed={contact.seed} size={36} />
+    : undefined
 
   const moveOut = async () => {
     if (!moving) return

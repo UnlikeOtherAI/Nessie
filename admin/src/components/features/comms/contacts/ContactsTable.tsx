@@ -64,7 +64,12 @@ export const ContactsTable = ({ empty, loading, rows, teams }: {
       .filter((value) => value && value !== DASH)
     return (
       <div className="flex min-w-0 items-center gap-2.5">
-        <CustomerIdentityTile name={label} seed={row.seed} size={30} />
+        <CustomerIdentityTile
+          name={label}
+          pictureUrl={row.kind === 'contact' ? row.pictureUrl : null}
+          seed={row.seed}
+          size={30}
+        />
         <div className="min-w-0">
           <Link
             className="block truncate font-medium text-[color:var(--tx)] hover:underline"
