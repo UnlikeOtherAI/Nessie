@@ -41,8 +41,11 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
         await group.waitFor()
         const add = group.getByRole('button', { name: /^Add a new / })
         if (await add.count()) await add.click()
-        if (!document && !await group.getByLabel(/^Street address/).count()) {
-          await group.getByRole('button', { name: 'Add a business address', exact: true }).click()
+        if (!document) {
+          if (await localDraft(page, 'sms-address')) await group.getByLabel(/^Street address/).waitFor()
+          else if (!await group.getByLabel(/^Street address/).count()) {
+            await group.getByRole('button', { name: 'Add a business address', exact: true }).click()
+          }
         }
       }
       await open()
