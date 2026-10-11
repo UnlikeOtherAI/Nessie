@@ -8,11 +8,11 @@ import { JSDOM } from 'jsdom'
 import type { DeepCrmAgentToolsResponse } from '@nessie/schemas'
 
 import i18n, { initializeLocalization } from '../src/i18n/i18n.js'
+import { ToolPicker } from '../src/components/features/agents/designer/ToolPicker.js'
 import {
-  ToolPicker,
   groupSwitchChanges,
   groupSwitchState,
-} from '../src/components/features/agents/designer/ToolPicker.js'
+} from '../src/components/features/agents/designer/ToolGroupSwitch.js'
 import {
   deepCrmToolSections,
   deepCrmToolState,
@@ -299,11 +299,27 @@ test('opening the section shows each group with its count and a mixed switch', a
     const records = headerNamed(container, /^Records/)!
     assert.equal(records.getAttribute('aria-label'), 'Records, 2/3 enabled')
     assert.equal(records.getAttribute('aria-expanded'), 'false', 'a group is closed until opened')
+    // The section's own switch, then each group's.
     const groupSwitches = [...container.querySelectorAll('[role="switch"]')]
-    assert.deepEqual(groupSwitches.map((control) => control.getAttribute('aria-checked')), ['mixed', 'mixed'])
+    assert.deepEqual(groupSwitches.map((control) => control.getAttribute('aria-checked')), ['mixed', 'mixed', 'mixed'])
     assert.deepEqual(
       groupSwitches.map((control) => control.getAttribute('aria-label')),
-      ['Enable all Schema tools', 'Enable all Records tools'],
+      ['Enable all DeepCRM tools', 'Enable all Schema tools', 'Enable all Records tools'],
+    )
+  } finally {
+    await cleanup()
+  }
+})
+
+test('pressing the section\'s switch moves every row of every group in it', async () => {
+  const { cleanup, click, container, toggles } = await mount(true)
+  try {
+    const sectionSwitch = container.querySelector('[role="switch"]')!
+    assert.equal(sectionSwitch.getAttribute('aria-label'), 'Enable all DeepCRM tools', 'drawn on the closed section')
+    await click(sectionSwitch)
+    assert.deepEqual(
+      toggles.map((change) => [change.key, change.enabled]).sort(),
+      [[id(3), true], [id(4), true], [id(6), true]].sort(),
     )
   } finally {
     await cleanup()
@@ -314,7 +330,7 @@ test('pressing a mixed group switch turns the group on', async () => {
   const { cleanup, click, container, toggles } = await mount(true)
   try {
     await click(headerNamed(container, /^DeepCRM/)!)
-    const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][1]!
+    const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][2]!
     await click(recordsSwitch)
     assert.deepEqual(toggles, [{ enabled: true, key: id(3) }])
   } finally {
@@ -351,7 +367,7 @@ test('a member sees explicit rows disabled and the group says owners and admins 
     const deleteSwitch = container.querySelector(`#agent-tool-${id(3)} [role="switch"]`) as HTMLButtonElement
     assert.equal(deleteSwitch.disabled, true)
     assert.match(container.textContent ?? '', /Off until an owner or admin grants it\./)
-    const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][1]!
+    const recordsSwitch = [...container.querySelectorAll('[role="switch"]')][2]!
     await click(recordsSwitch)
     assert.deepEqual(toggles.map((change) => change.key), [id(1), id(2)])
   } finally {

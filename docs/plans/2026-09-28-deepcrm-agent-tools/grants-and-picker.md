@@ -226,14 +226,19 @@ its switch, so a screen reader hears why a switch is off before pressing it.
 
 ### Save path (`AgentToolsEditor`)
 
-The editor's Save changes already splits generic keys (agent PUT) from
-protected explicit keys (`useSetAgentToolPolicyEntry`). It gains
-`useSetAgentToolPolicyEntries` (the batch) and sends, per team instance: one
-batch PATCH for the explicit rows that changed (when more than one), the single
+There is no Save: each press saves (`useToolAccessAutosave`, over
+`tool-access-save.ts`), and a section's or group's switch saves every row it
+moved together. A save splits generic keys (agent PUT) from protected explicit
+keys (`useSetAgentToolPolicyEntry`) and the batch
+(`useSetAgentToolPolicyEntries`), and sends, per team instance: one batch
+PATCH for the explicit rows that changed (when more than one), the single
 PATCH for exactly one, and the generic PUT for the standard rows folded into
 the ordinary `toolPolicy` save. Order: PATCH first, then PUT; a failed PATCH
-leaves the PUT unsent and the section's rows as they were, with the error
-naming the tools. The read-only mirror and viewer states never save.
+leaves the PUT unsent, the switches drawn back to what the server holds, and
+the error naming the tools. One save is in flight at a time; presses made
+meanwhile go in the next one. The read-only mirror and viewer states never
+save, and the page's assistant only proposes switches, which the person
+applies.
 
 ## Doorways (Rule zero)
 

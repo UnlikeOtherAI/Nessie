@@ -93,7 +93,14 @@ test('the requests go out in order: every PATCH, then the PUT', async () => {
     deepCrmExplicit: [change(1), change(2)],
     policy: { 'row-9': false },
   }), writers)
-  assert.deepEqual(outcome, { failure: null, removed: [] })
+  assert.deepEqual(outcome, {
+    failure: null,
+    landed: {
+      changes: [1, 2].map((n) => ({ enabled: true, name: `crm_tool_${n}`, registryEntryId: `row-${n}` })),
+      policy: true,
+    },
+    removed: [],
+  })
   assert.deepEqual(calls, [
     {
       body: [{ enabled: true, toolRegistryEntryId: 'row-1' }, { enabled: true, toolRegistryEntryId: 'row-2' }],
@@ -114,6 +121,8 @@ test('a failed PATCH leaves the PUT unsent and names the tools it could not save
   assert.deepEqual(calls.map((call) => call.kind), ['entries'], 'the PUT must not follow a failed PATCH')
   assert.equal(outcome.failure?.error, refusal)
   assert.deepEqual(outcome.failure?.names, ['crm_tool_1', 'crm_tool_2'])
+  // Nothing landed, so the page draws every switch back as it was.
+  assert.deepEqual(outcome.landed, { changes: [], policy: false })
 })
 
 test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, the PUT still sent', async () => {
@@ -128,7 +137,10 @@ test('a row DeepCRM retired mid-save is dropped, the rest of the batch resent, t
     deepCrmExplicit: [change(1), change(2), change(3)],
     policy: { 'row-9': false },
   }), writers)
-  assert.deepEqual(outcome, { failure: null, removed: ['crm_tool_2'] })
+  assert.deepEqual(outcome.failure, null)
+  assert.deepEqual(outcome.removed, ['crm_tool_2'])
+  assert.deepEqual(outcome.landed.changes.map((landed) => landed.registryEntryId), ['row-1', 'row-3'])
+  assert.equal(outcome.landed.policy, true)
   assert.deepEqual(calls.map((call) => call.kind), ['entries', 'entries', 'policy'])
   assert.deepEqual(
     (calls[1]!.body as { toolRegistryEntryId: string }[]).map((entry) => entry.toolRegistryEntryId),
@@ -152,7 +164,14 @@ test('a 404 that names no row of the batch is a failure, not a removal', async (
 test('a failed PUT is reported without tool names', async () => {
   const { writers } = recordingWriters((call) => (call.kind === 'policy' ? new Error('boom') : null))
   const outcome = await runToolAccessSave(planToolAccessSave({
-    builtinExplicit: [], deepCrmExplicit: [], policy: { 'row-9': false },
+    builtinExplicit: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
+    deepCrmExplicit: [],
+    policy: { 'row-9': false },
   }), writers)
   assert.deepEqual(outcome.failure?.names, [])
+  // The PATCH before it landed; the policy did not.
+  assert.deepEqual(outcome.landed, {
+    changes: [{ enabled: true, key: 'project_creator', name: 'Create projects', registryEntryId: 'row-p' }],
+    policy: false,
+  })
 })

@@ -159,11 +159,13 @@
     "protectedAccessOwnerOnly": "Přístup k cloudovému prohlížeči a dalším chráněným nástrojům mohou měnit pouze vlastníci a správci organizace.",
     "personalAssistantAllTools": "Osobní asistent má vždy všechny vestavěné nástroje, včetně těch přidaných později, takže není co zapínat.",
     "personalAssistantAllToolsExceptTodos": "Osobní asistent má vždy všechny vestavěné nástroje, včetně těch přidaných později, kromě úkolů: agent vede jediný seznam úkolů a osobní asistent všech lidí je tentýž agent.",
-    "protectedToolsLoading": "Chráněné nástroje se stále načítají. Počkejte na dokončení načítání katalogu a zkuste ukládání znovu.",
-    "missingRegistryEntry": "U chráněného nástroje {{tool}} chybí záznam v registru.",
     "saveFailed": "Přístup k nástrojům se nepodařilo uložit.",
     "saving": "Ukládání…",
-    "saveChanges": "Uložit změny"
+    "assistantProposed_one": "Asistent přepnul {{count}} nástroj. Použijte změnu, aby se uložila, nebo ji zahoďte.",
+    "assistantProposed_few": "Asistent přepnul {{count}} nástroje. Použijte změny, aby se uložily, nebo je zahoďte.",
+    "assistantProposed_other": "Asistent přepnul {{count}} nástrojů. Použijte změny, aby se uložily, nebo je zahoďte.",
+    "applyProposed": "Použít",
+    "discardProposed": "Zahodit"
   },
   "subAgents": {
     "title": "Strom podřízených agentů",
@@ -340,7 +342,10 @@
       "loadFailed": "Nástroje se nepodařilo načíst.",
       "loading": "Načítání nástrojů…",
       "search": "Hledat nástroje…",
-      "noMatches": "Nástrojům neodpovídá „{{query}}“."
+      "noMatches": "Nástrojům neodpovídá „{{query}}“.",
+      "enableSection": "Zapnout všechny nástroje sekce {{section}}",
+      "disableSection": "Vypnout všechny nástroje sekce {{section}}",
+      "sectionState": "V sekci {{section}} je zapnuto {{enabled}} z {{total}} nástrojů"
     },
     "model": "Model",
     "noModelMatches": "Tomuto hledání neodpovídají žádné modely",
@@ -844,9 +849,6 @@
   },
   "deepCrm": {
     "sectionDescription": "Zákaznické záznamy v DeepCRM, jménem osoby, za kterou agent jedná. Zapněte celou skupinu nebo jednotlivý nástroj; každý nástroj pochází přímo z DeepCRM.",
-    "enableGroup": "Zapnout všechny nástroje skupiny {{group}}",
-    "disableGroup": "Vypnout všechny nástroje skupiny {{group}}",
-    "groupState": "Ze skupiny {{group}} je zapnuto {{enabled}} z {{total}} nástrojů",
     "groupOwnerOnly_one": "Nástroj, který vyžaduje povolení vlastníka nebo správce, může zapnout jen vlastník nebo správce.",
     "groupOwnerOnly_few": "{{count}} nástroje, které vyžadují povolení vlastníka, může zapnout jen vlastník.",
     "groupOwnerOnly_other": "{{count}} nástrojů, které vyžadují povolení vlastníka nebo správce, může zapnout jen vlastník nebo správce.",

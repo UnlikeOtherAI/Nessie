@@ -12813,18 +12813,20 @@ model McpCredentialFailure {
 
 /// Explicit funding authorization. Empty scopeUserId is agent-wide; otherwise
 /// it names the sole reader of a private built-in home. Contains no profile or secret.
+/// A private built-in selection may instead name a Ledger pair the person's team
+/// allows: subscriptionId is then null and the organisation's credits fund it.
 model ModelSubscriptionAgentGrant {
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
   agentId String @map("agent_id") @db.Uuid
   scopeUserId String @default("") @map("scope_user_id") @db.VarChar(36)
   supplierUserId String @map("supplier_user_id") @db.Uuid
-  subscriptionId String @map("subscription_id") @db.Uuid
+  subscriptionId String? @map("subscription_id") @db.Uuid
   provider String
   model String
   version String @default(uuid()) @db.Uuid
   agent Agent @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  subscription ModelSubscription @relation(fields: [organizationId, subscriptionId, supplierUserId], references: [organizationId, id, userId], onDelete: Cascade)
+  subscription ModelSubscription? @relation(fields: [organizationId, subscriptionId, supplierUserId], references: [organizationId, id, userId], onDelete: Cascade)
   @@unique([organizationId, agentId, scopeUserId])
   @@index([organizationId, supplierUserId])
   @@map("model_subscription_agent_grants")

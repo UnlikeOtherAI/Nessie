@@ -236,23 +236,27 @@ try {
     const { close, page } = await open(browser, seed.token, `/admin/agents/${agent.id}?tab=access`)
     const section = page.locator(`#agent-tool-deep-crm-${scope.teamId}`)
     const header = section.getByRole('button', { name: /^DeepCRM/ }).first()
+    // The section's header row: its opener, its count and its switch.
+    const headerRow = header.locator('xpath=..')
     await header.waitFor({ timeout: 60_000 })
-    assert.match(await header.innerText(), /47\/75 enabled/, 'every standard tool on, every explicit one off')
+    assert.match(await headerRow.innerText(), /47\/75 enabled/, 'every standard tool on, every explicit one off')
     await header.click()
     const groupSwitch = (label) => page.getByRole('button', { name: new RegExp(`^${label}, `) })
       .locator('xpath=..').getByRole('switch')
     assert.equal(await groupSwitch('Records').getAttribute('aria-checked'), 'mixed')
     await snap(page, '47-access-open-1280.png')
-    // Records and Search, quality and merge on (three explicit rows); Links off (three standard rows).
-    await groupSwitch('Records').click()
-    await groupSwitch('Search, quality and merge').click()
-    await groupSwitch('Links').click()
-    assert.match(await header.innerText(), /47\/75 enabled/)
-    await page.getByRole('button', { name: 'Save changes' }).click()
-    await page.getByRole('button', { name: 'Save changes' }).and(page.locator(':disabled')).waitFor()
+    // Records and Search, quality and merge on (three explicit rows); Links off
+    // (three standard rows). Each switch saves as it is pressed.
+    for (const label of ['Records', 'Search, quality and merge', 'Links']) {
+      const wrote = page.waitForResponse((response) => ['PATCH', 'PUT'].includes(response.request().method())
+        && (response.url().includes('/policy-targets/') || response.url().endsWith(`/api/agents/${agent.id}`)))
+      await groupSwitch(label).click()
+      assert.equal((await wrote).ok(), true, `${label} saved as it was pressed`)
+    }
+    assert.match(await headerRow.innerText(), /47\/75 enabled/)
     await page.reload({ waitUntil: 'domcontentloaded' })
     await header.waitFor({ timeout: 60_000 })
-    assert.match(await header.innerText(), /47\/75 enabled/, 'the saved verdict, read back from the server')
+    assert.match(await headerRow.innerText(), /47\/75 enabled/, 'the saved verdict, read back from the server')
     await header.click()
     assert.equal(await groupSwitch('Records').getAttribute('aria-checked'), 'true')
     assert.equal(await groupSwitch('Links').getAttribute('aria-checked'), 'false')

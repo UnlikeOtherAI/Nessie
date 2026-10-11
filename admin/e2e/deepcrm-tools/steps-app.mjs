@@ -194,8 +194,9 @@ export const crmSettings = async (browser, viewport) => {
     await shoot(page, 'crm-settings-ready', viewport)
 
     // Saving the choice again says agent access is on, and where tools are chosen.
-    await page.getByRole('button', { name: 'Save CRM choice' }).click()
-    const success = page.getByText('DeepCRM is ready for this team.', { exact: false })
+    // The page names DeepCRM "Nessie records" to the people choosing it.
+    await page.getByRole('button', { exact: true, name: 'Save' }).click()
+    const success = page.getByText('Nessie records are ready for this team.', { exact: false })
     await success.waitFor()
     assert.ok((await success.innerText()).includes('Agents use it as the person they act for — choose which tools on each '
       + 'agent\'s Access tab. Open agents'), 'the line says where tools are chosen')

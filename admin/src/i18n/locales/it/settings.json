@@ -43,7 +43,6 @@
   },
   "notifications": {
     "title": "Notifiche",
-    "savePreferences": "Salva preferenze",
     "focusMode": "Modalità concentrazione",
     "pauseDistractions": "Sospendi le distrazioni",
     "focusEnabledDescription": "Le notifiche push, i badge dell’app e l’evidenziazione dei messaggi non letti sono sospesi su tutti i dispositivi Nessie.",
@@ -58,7 +57,6 @@
     "savingChannel": "Salvataggio delle impostazioni di notifica del canale",
     "channelSaved": "Impostazione notifiche del canale salvata.",
     "channelSaveFailed": "Impossibile salvare l’impostazione del canale.",
-    "preferencesSaved": "Preferenze di notifica salvate.",
     "preferencesSaveFailed": "Impossibile salvare le preferenze di notifica.",
     "quietHours": "Ore di silenzio",
     "toggleQuietHours": "Attiva o disattiva le ore di silenzio",
@@ -995,8 +993,6 @@
     "noTeamsYet": "Nessun team",
     "createTeamFirst": "Crea un team prima di configurare l’accesso automatico.",
     "teamsToAddPeople": "Team a cui aggiungere persone",
-    "saveTeams": "Salva team",
-    "discard": "Scarta",
     "runStatuses": {
       "cancelled": "Interrotto",
       "completed": "Completato",

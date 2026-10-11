@@ -6,18 +6,30 @@ import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { looksLikeSubscriptionProviderColumn, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
 
-/** Funding is separate from permission to edit an agent's instructions, tools or data. */
+/**
+ * Funding is separate from permission to edit an agent's instructions, tools or data.
+ *
+ * A built-in's private selection may also name a Ledger pair (no
+ * `subscriptionId`): the person's own model for their copy of a shared
+ * built-in, from what their team allows. Only a built-in takes one, because
+ * only a built-in's row is per person; any other agent's Ledger model is its
+ * configuration, edited through the agent update path.
+ */
 export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   actor: AuthorizedActionContext
   agentId: string
   expectedVersion: string | null
-  selection: { subscriptionId: string; provider: string; model: string } | null
+  selection: { subscriptionId?: string; provider: string; model: string } | null
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  ledgerPublicUrl?: string
+  requestHeaders?: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null
+  /** The team the picker answered for; it narrows the organisation's Ledger pairs. */
+  teamId: string | null
 }) => {
   const organizationId = input.actor.tenant.organizationId
   const supplierUserId = input.actor.actor.actorId
@@ -27,7 +39,28 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     organizationId, userId: supplierUserId, uoaIdentity: input.actor.actionContext.uoaIdentity,
   })
   if (live.status !== 'allowed') throw refused('Your current membership could not be verified.')
-  if (input.selection) await assertAgentModelSelection(prisma, {
+  const ledgerSelection = input.selection && !input.selection.subscriptionId ? input.selection : null
+  if (ledgerSelection) {
+    if (looksLikeSubscriptionProviderColumn(ledgerSelection.provider)) {
+      throw refused('Choose which of your AI plans this model runs on.')
+    }
+    const builtIn = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null, systemManaged: true,
+      OR: [{ organizationId }, { organizationId: null }] }, select: { id: true } })
+    if (!builtIn) throw refused('Only a built-in agent takes a private model choice.')
+    const previous = await prisma.modelSubscriptionAgentGrant.findUnique({ where: {
+      organizationId_agentId_scopeUserId: { organizationId, agentId: builtIn.id, scopeUserId: supplierUserId },
+    } })
+    await assertAgentModelSelection(prisma, {
+      ...ledgerSelection, modelSubscriptionId: null,
+      organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
+      config: input.config, teamId: input.teamId,
+      ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
+      ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+      // Keeping a choice the team later switched off is not a new selection.
+      ...(previous && !previous.subscriptionId
+        ? { previousSelection: { provider: previous.provider, model: previous.model } } : {}),
+    })
+  } else if (input.selection) await assertAgentModelSelection(prisma, {
     ...input.selection, modelSubscriptionId: input.selection.subscriptionId,
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
@@ -72,6 +105,15 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       } })
       if (!agent.systemManaged) await suspendStandingPoliciesForAgentChangeInTransaction(tx, {
         actor: { userId: supplierUserId }, agentId: agent.id,
+      })
+      return
+    }
+    if (ledgerSelection) {
+      if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
+      const data = { ...key, subscriptionId: null, supplierUserId,
+        provider: ledgerSelection.provider, model: ledgerSelection.model, version }
+      await tx.modelSubscriptionAgentGrant.upsert({
+        where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
       })
       return
     }
