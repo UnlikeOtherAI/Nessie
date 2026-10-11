@@ -758,5 +758,28 @@
   },
   "funding": {
     "failed": "Přiřazení modelu se nepodařilo načíst nebo uložit."
+  },
+  "emailAddresses": {
+    "title": "E-mailové adresy",
+    "subtitle": "Tým: {{team}}",
+    "add": "Přidat adresu",
+    "back": "Zpět na e-mailové adresy",
+    "empty": "Zatím tu nejsou žádné e-mailové adresy. Přidejte adresu, kterou váš tým už používá, třeba support@ nebo hello@, a vyberte agenty, kteří s ní budou pracovat.",
+    "adminRequired": "E-mailové adresy mohou přidávat pouze vlastníci a správci organizace. Pokud ji váš tým potřebuje, požádejte některého z nich.",
+    "chooseTeam": "Nejdřív vyberte tým: e-mailová adresa patří týmu, ve kterém právě pracujete.",
+    "loading": "Načítání e-mailových adres…",
+    "loadError": "E-mailové adresy se nepodařilo načíst.",
+    "helpTitle": "Jak to funguje",
+    "help": "Jsou to adresy, které váš tým už používá, třeba support@ nebo hello@, přidané i s heslem. Každá patří týmu, ve kterém právě pracujete. Agenti, kterým to povolíte, ji mohou číst a připravovat odpovědi a každý e-mail, který odešlou, čeká na vaše schválení. Přidejte ji do Klientů a odpovídejte zákazníkům z jedné sdílené schránky.",
+    "wizard": {
+      "agentsTitle": "Kteří agenti ji mohou používat?",
+      "agentsLead": "Vyberte, kdo bude pracovat v {{address}}. Každý e-mail, který z ní agent odešle, čeká na vaše schválení.",
+      "continue": "Pokračovat",
+      "clientsTitle": "Odpovídat z ní zákazníkům?",
+      "clientsLead": "Přidejte {{address}} do Klientů a váš tým uvidí e-maily zákazníků v jedné sdílené schránce, kde lze každou konverzaci převzít, přiřadit a zodpovědět.",
+      "clientsReadOnly": "Váš tým uvidí její poštu v Klientech hned. Odpovídání ze schránky Klientů je zpočátku vypnuté; zapnete ho volbou Aktivovat odesílání na stránce kanálu. Můžete to udělat i později v Klienti › Přidat kanál.",
+      "notNow": "Teď ne",
+      "addToClients": "Přidat do Klientů"
+    }
   }
 }

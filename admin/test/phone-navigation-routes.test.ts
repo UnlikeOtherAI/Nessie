@@ -545,6 +545,18 @@ test('the settings and security nested details push instead of swapping in place
     pathname: '/admin/connections',
   })
   assert.equal(getPhoneNavigationScreen('/admin/connections/mailbox:c1')?.depth, 2)
+  // The same address opened from Email addresses returns there, and its Add flow is a step in.
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/email-addresses/mailbox:c1'), {
+    label: 'Back to Email addresses',
+    pathname: '/admin/email-addresses',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/mailbox:c1')?.depth, 2)
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses/new')?.depth, 2)
+  assert.deepEqual(getPhoneNavigationBackTarget('/admin/email-addresses/new'), {
+    label: 'Back to Email addresses',
+    pathname: '/admin/email-addresses',
+  })
+  assert.equal(getPhoneNavigationScreen('/admin/email-addresses')?.depth, 1)
   assert.deepEqual(getPhoneNavigationBackTarget('/admin/apps/integrations/google-workspace'), {
     label: 'Apps',
     pathname: '/admin/apps',

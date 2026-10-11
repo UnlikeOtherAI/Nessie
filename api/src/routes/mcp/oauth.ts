@@ -15,6 +15,7 @@ import {
 import type { FastifyInstance, FastifyRequest } from 'fastify'
 
 import { createApiResponse, sendApiError } from '../../lib/api.js'
+import { localAdminOrigin } from '../../lib/local-admin.js'
 import { buildOAuthClientResolution } from '../../lib/oauth-client-config.js'
 import {
   PublicOriginConfigError,
@@ -97,9 +98,6 @@ export const sendPublicOriginError = (reply: Parameters<typeof sendApiError>[0])
   )
 }
 
-/** Local dev admin origin. Ports are fixed by AGENTS.md: admin is 5455. */
-const LOCAL_ADMIN_ORIGIN = 'http://localhost:5455'
-
 /**
  * Scheme + host + optional port and nothing else. `URL.origin` already
  * normalises to that shape, so this is the second lock rather than the first:
@@ -113,7 +111,7 @@ const ADMIN_ORIGIN_PATTERN = /^https?:\/\/[a-z0-9.-]+(?::\d{1,5})?$/i
  *
  * Resolved from operator configuration ONLY — `NESSIE_ADMIN_PUBLIC_URL` /
  * `NESSIE_ADMIN_ORIGIN` (the same pair `routes/comms-connections.ts` already
- * reads), or the fixed local-dev admin origin. Never from the request, never
+ * reads), or this worktree's local-dev admin. Never from the request, never
  * from a query parameter, and never `'*'`: a wildcard target hands the message
  * — and with it the fact that this person just linked a named provider — to
  * whatever page managed to open this one.
@@ -129,7 +127,7 @@ export const resolveAdminOrigin = (
   const configured =
     process.env.NESSIE_ADMIN_PUBLIC_URL
     ?? process.env.NESSIE_ADMIN_ORIGIN
-    ?? (config.mode === 'local' ? LOCAL_ADMIN_ORIGIN : undefined)
+    ?? (config.mode === 'local' ? localAdminOrigin() : undefined)
   if (!configured) return null
   const origin = toPublicOrigin(configured)
   return origin && ADMIN_ORIGIN_PATTERN.test(origin) ? origin : null

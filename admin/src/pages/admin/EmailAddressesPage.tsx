@@ -1,0 +1,90 @@
+import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+
+import { AccountsList } from '../../components/features/accounts/AccountsList'
+import {
+  ADD_EMAIL_ADDRESS_PATH,
+  emailAddressPath,
+} from '../../components/features/email-addresses/email-address-paths'
+import { Icon } from '../../components/primitives/icons'
+import { EmptyState } from '../../components/shared/EmptyState'
+import { HelpButton, HelpRail, HelpRailLayout, HelpRailSection, useHelpRail } from '../../components/shared/HelpRail'
+import { PageBody } from '../../components/shared/PageBody'
+import { QueryState } from '../../components/shared/QueryState'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { useAccounts } from '../../facades/accounts/hooks'
+import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
+import { useTeams } from '../../facades/projects/hooks'
+import { teamScopeValue } from '../../lib/admin-scope'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+
+/**
+ * Admin › Email addresses: the selected team's shared addresses, beside its
+ * phone numbers. A row is the team's mailbox account from the one accounts
+ * read (`GET /api/accounts?scope=team:<id>`), opened on the one account page;
+ * Add email address starts the guided flow. The list is the selected team's
+ * because a team's address is the team's — the server connects one only for
+ * the team the person is working in.
+ */
+export const EmailAddressesPage = () => {
+  const { t } = useTranslation('settingsConnections')
+  const navigate = useNavigate()
+  const { me } = useAuthSession()
+  const canManage = useIsOrganizationAdmin()
+  const teamId = me?.context.teamId ?? null
+  const teams = useTeams()
+  const teamName = teams.data?.find((team) => team.id === teamId)?.name
+  const accounts = useAccounts(teamId ? teamScopeValue(teamId) : '', canManage && Boolean(teamId))
+  const addresses = (accounts.data?.accounts ?? []).filter((account) => account.kind === 'mailbox')
+  const rail = useHelpRail('email-addresses')
+  const ready = canManage && Boolean(teamId)
+
+  return (
+    <HelpRailLayout
+      onClose={() => rail.setOpen(false)}
+      open={rail.open}
+      rail={(
+        <HelpRail id="email-addresses-help" onClose={() => rail.setOpen(false)}>
+          <HelpRailSection title={t('emailAddresses.helpTitle')}>{t('emailAddresses.help')}</HelpRailSection>
+        </HelpRail>
+      )}
+      wide={rail.wide}
+    >
+      <ScreenHeader
+        actions={ready ? [{
+          id: 'add-email-address',
+          label: t('emailAddresses.add'),
+          onSelect: () => void navigate(ADD_EMAIL_ADDRESS_PATH),
+          primary: true,
+          priority: 1,
+        }] : []}
+        leading={<Icon name="mail" />}
+        subtitle={ready && teamName ? t('emailAddresses.subtitle', { team: teamName }) : undefined}
+        title={t('emailAddresses.title')}
+      />
+      <PageBody>
+        <div className="flex min-w-0 items-center justify-end gap-3">
+          <HelpButton onClick={() => rail.setOpen(!rail.open)} />
+        </div>
+        {!canManage ? <p>{t('emailAddresses.adminRequired')}</p>
+          : !teamId ? <p>{t('emailAddresses.chooseTeam')}</p>
+          : (
+            <QueryState
+              errorLabel={t('emailAddresses.loadError')}
+              loadingLabel={t('emailAddresses.loading')}
+              query={accounts}
+            >
+              {() => (
+                <AccountsList
+                  accounts={addresses}
+                  empty={<EmptyState>{t('emailAddresses.empty')}</EmptyState>}
+                  label={t('emailAddresses.title')}
+                  pathFor={emailAddressPath}
+                />
+              )}
+            </QueryState>
+          )}
+      </PageBody>
+    </HelpRailLayout>
+  )
+}

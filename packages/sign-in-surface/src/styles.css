@@ -366,6 +366,21 @@
   text-align: left;
 }
 
+/* Why the person is being asked to sign in again: a notice they cannot miss,
+   not fine print — and not an error, which is what .signin-alert says. */
+.signin-notice {
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--sep);
+  border-radius: var(--radius-md, 14px);
+  background: var(--signin-wash);
+  color: var(--tx);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+}
+
 /* A quieter grouping inside the column: the local-development form, the
    session import. Separated by a rule and space, never by a second frame. */
 .signin-section {
