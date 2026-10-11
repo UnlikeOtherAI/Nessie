@@ -13,7 +13,7 @@ const stateFor = (): ExecutorLocalState => ({
   apiBaseUrl: 'https://executor.example.test', executorId: '00000000-0000-4000-8000-000000000001',
   machinePrivateKey: generateKeyPairSync('ed25519').privateKey
     .export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
-  machinePublicKey: 'unused', workspaceFolders: [],
+  machinePublicKey: 'unused', workspaceFolders: [{ name: 'work', path: join(tmpdir(), 'nessie-claim-workspace') }],
   descriptor: { revision: 4, operationKeys: ['mcp.tools'], profiles: ['workspace_sandbox'],
     limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65536, maxSessions: 1 } },
 })
@@ -61,7 +61,7 @@ test('reconnect does not rewrite a revision for rollback, fencing or transport f
   }
 })
 
-test('concurrent local policy changes stop the retry and repeated conflicts are bounded', async () => {
+test('reconnect stops on concurrent local policy changes and bounds repeated conflicts', async () => {
   const state = stateFor()
   for (const changed of [true, false]) {
     let attempts = 0
@@ -73,7 +73,7 @@ test('concurrent local policy changes stop the retry and repeated conflicts are 
   }
 })
 
-test('a lost retry response replays the protected saved revision on the next claim', {
+test('reconnect replays the protected saved revision after a lost retry response', {
   skip: WINDOWS_STATE_HELPER_SKIP,
 }, async () => {
   const directory = await mkdtemp(join(tmpdir(), 'nessie-claim-replay-'))
