@@ -108,9 +108,6 @@ export const ThreadReplyPanel = ({
   )
   const {
     message,
-    creditCap,
-    canSetCreditCap,
-    setCreditCap,
     setMessage,
     optimisticMessages,
     oversizePaste,
@@ -341,9 +338,6 @@ export const ThreadReplyPanel = ({
                   {t('thread.alsoSendTo', { channel: channelLabel(activeChannel) })}
                 </label>
                 <ChannelComposer
-                  creditCap={creditCap}
-                  canSetCreditCap={canSetCreditCap}
-                  onCreditCapChange={setCreditCap}
                   attachments={attachments}
                   executorLeaseIndicator={executorLeaseIndicator}
                   isSendPending={isSendPending}

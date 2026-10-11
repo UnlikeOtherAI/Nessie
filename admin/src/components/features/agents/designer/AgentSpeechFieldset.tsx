@@ -79,7 +79,7 @@ export const AgentMannerField = ({
   return (
     <fieldset className="grid gap-3 border-0 p-0" data-testid="agent-manner" disabled={disabled}>
       {/* A `<legend>` cannot be a `<label htmlFor>`, so it carries FieldLabel's
-          classes directly — the same exception `RunLimitsFieldset` documents. */}
+          classes directly — the native field styling used by this control. */}
       <legend className={legendClass}>{t('designer.speech.title')}</legend>
       <p className="text-xs text-[color:var(--tx3)]">
         {t('designer.speech.description')}

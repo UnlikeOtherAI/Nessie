@@ -86,11 +86,9 @@ test('it lands in the thread it wrote in, which an agent DM’s bare address is 
   )
 })
 
-test('the first message freezes a validated credit cap into its persisted retry attempt', () => {
-  assert.match(page, /RunCreditBudgetIntentSchema\.safeParse\(\{ limitCredits: creditCap \}\)/)
-  assert.match(page, /creditBudgetIntent: parsedCreditBudgetIntent\.data/)
+test('the first message preserves an older retry attempt without adding a new credit cap', () => {
   assert.match(page, /creditBudgetIntent: resolvedAttempt\.creditBudgetIntent/)
-  assert.match(page, /creditCap = sendAttempt\?\.creditBudgetIntent\?\.limitCredits \?\? creditCapInput/)
+  assert.doesNotMatch(page, /creditCapInput|parsedCreditBudgetIntent|useUoaBillingCapability/)
 })
 
 test('on split its popovers take the modal-owned layer, since the panel is a modal there', () => {

@@ -48,8 +48,12 @@ the held execution job and its preparation job. A later edit cannot relax an
 already admitted run. Manual, scheduled, delegated and other background runs
 all use this path; absent a provable original human authorizer, a finite cap
 remains held rather than being installed under a service or ambient actor.
-Customer agent records and edit tools expose only this credit setting. The
-worker's `Agent.runLimits` JSON remains a private technical backstop and is
+Nessie forms do not offer per-run or agent-default credit cap inputs: chat
+composers, new conversations, computer-run launchers and agent settings omit
+them. New form submissions send no credit budget intent and agent edits leave
+any stored default untouched. API/tool credit settings and UOA enforcement
+remain available; an older unresolved message keeps its original frozen intent
+when retried. The worker's `Agent.runLimits` JSON remains a private technical backstop and is
 never a customer financial allowance or converted to credits.
 Outcome-job approval cards and customer detail APIs expose team, action and
 delivery decisions without the planner's private token ceilings, USD estimates

@@ -367,13 +367,6 @@
       "configure": "Configura",
       "configureTitle": "Imposta tutte le opzioni dell’agente"
     },
-    "runLimits": {
-      "creditTitle": "Budget di crediti predefinito per esecuzione",
-      "creditLabel": "Crediti per esecuzione",
-      "creditHelp": "Ogni nuova esecuzione attende che questo budget di crediti sia applicato. Resta valido anche un limite inferiore scelto all’avvio.",
-      "creditInvalid": "Inserisci un importo non negativo con un massimo di sei cifre decimali.",
-      "noLimit": "—"
-    },
     "speech": {
       "title": "Voce e stile",
       "description": "La voce usata nelle chiamate e il modo in cui l’agente parla alle persone.",

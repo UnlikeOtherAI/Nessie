@@ -8,7 +8,6 @@ import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { AgentVisibilityPicker } from '../AgentVisibilityPicker'
 import { AgentModelField } from '../designer/AgentModelField'
 import { AgentMannerField, AgentVoiceField } from '../designer/AgentSpeechFieldset'
-import { RunLimitsFieldset } from '../designer/RunLimitsFieldset'
 import { STREAMING_HIGHLIGHT_CLASS } from '../designer/streaming-highlight'
 import type { AgentConfigForm } from './useAgentConfigForm'
 
@@ -158,11 +157,6 @@ export const AgentModelFields = ({ agentId, form, readOnly }: FieldsProps & { ag
         </Select>
       </FormField>
     </fieldset>
-    <RunLimitsFieldset
-      disabled={readOnly}
-      onChange={form.actions.setDefaultRunCreditCap}
-      value={form.state.defaultRunCreditCap}
-    />
     <AgentVoiceField
       disabled={readOnly}
       onVoiceNameChange={form.actions.setVoiceName}

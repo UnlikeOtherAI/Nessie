@@ -367,13 +367,6 @@
       "configure": "Nastavit",
       "configureTitle": "Nastavte všechny možnosti agenta sami"
     },
-    "runLimits": {
-      "creditTitle": "Výchozí kreditní rozpočet běhu",
-      "creditLabel": "Kredity na běh",
-      "creditHelp": "Každý nový běh tohoto agenta čeká na vynucení přesného kreditního rozpočtu. Nižší limit zvolený při spuštění platí také.",
-      "creditInvalid": "Zadejte nezáporný počet kreditů s nejvýše šesti desetinnými místy.",
-      "noLimit": "—"
-    },
     "speech": {
       "title": "Hlas a styl",
       "description": "Hlas při hovoru a způsob, jakým tento agent všude komunikuje.",

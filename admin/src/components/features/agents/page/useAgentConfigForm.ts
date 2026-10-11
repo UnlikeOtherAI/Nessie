@@ -4,7 +4,6 @@ import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../.
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
-import { RunCreditLimitSchema } from '@nessie/schemas'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
@@ -46,7 +45,6 @@ const SAVED_FIELDS = [
   'name',
   'provider',
   'role',
-  'defaultRunCreditCap',
   'speakingStyle',
   'systemPrompt',
   'todosEnabled',
@@ -122,7 +120,6 @@ export const useAgentConfigForm = ({
       name: agent.name,
       provider: (modelOnly ? funding?.current?.provider ?? funding?.sharedDefault?.provider ?? agent.provider : agent.provider) ?? '',
       role: agent.role,
-      defaultRunCreditCap: agent.defaultRunCreditCap ?? '',
       speakingStyle: coreDocuments?.find((document) => document.role === 'working_rules')?.markdown
         ?? agent.speakingStyle ?? '',
       systemPrompt: coreDocuments?.find((document) => document.role === 'identity')?.markdown
@@ -214,13 +211,6 @@ export const useAgentConfigForm = ({
   const save = async (): Promise<AgentRecord | null> => {
     if (!state.name.trim() || !selectedModel) return null
     setSaveError(null)
-    const enteredCap = state.defaultRunCreditCap.trim()
-    const parsedCap = enteredCap ? RunCreditLimitSchema.safeParse(enteredCap) : null
-    if (parsedCap && !parsedCap.success) {
-      setSaveError(i18n.t('designer.runLimits.creditInvalid', { ns: 'agents' }))
-      return null
-    }
-    const defaultRunCreditCap = parsedCap?.success ? parsedCap.data : null
     try {
       if (agent && modelOnly) {
         if (!funding || selectedModel.selectionDisabled) return null
@@ -240,7 +230,6 @@ export const useAgentConfigForm = ({
           contextStrategy: state.contextStrategy,
           name: state.name.trim(),
           role: state.role.trim() || 'assistant',
-          defaultRunCreditCap,
           // Explicit `null`: an emptied field is a decision, and `undefined`
           // would carry the stored value forward instead.
           speakingStyle: state.speakingStyle.trim() || null,
@@ -268,7 +257,6 @@ export const useAgentConfigForm = ({
         name: state.name.trim(),
         provider: state.provider || undefined,
         role: state.role.trim() || 'assistant',
-        defaultRunCreditCap,
         speakingStyle: state.speakingStyle.trim() || null,
         systemPrompt: state.systemPrompt.trim() || undefined,
         todosEnabled: state.todosEnabled,
