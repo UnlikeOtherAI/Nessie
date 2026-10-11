@@ -123,7 +123,7 @@ test('completion continues beyond two corrections, including after crash resume'
     assert.equal(calls, 1)
     assert.equal(result.toolCallsUsed, 1)
     assert.equal(result.finalText, 'Disk: 1 TB.')
-    assert.equal(result.incompleteReason, undefined)
+    assert.equal(result.incompleteReason, null)
     return result
   }
   const first = await run()
