@@ -90,7 +90,8 @@
     "not-required": "Aucun contrôle d’identité distinct requis",
     "blocked": "Bloqué par Twilio",
     "registration": "Enregistrement nécessaire",
-    "unacquired": "Non acquis"
+    "unacquired": "Non acquis",
+    "cancelled": "Annulée"
   },
   "document": "Document",
   "documentKinds": {
@@ -390,5 +391,14 @@
   "useThisTeam": "Utiliser cette équipe",
   "assigningTeam": "Attribution du numéro à son équipe…",
   "settingUpMessaging": "Configuration de la messagerie…",
-  "chooseTeam": "Choisir l’équipe"
+  "chooseTeam": "Choisir l’équipe",
+  "cancelApplication": "Annuler la demande",
+  "keepApplication": "Garder la demande",
+  "cancelApplicationConfirm": "Annuler cette demande ? Elle reste dans Demandes comme annulée, et vous pourrez en commencer une nouvelle pour cette entreprise et ce pays.",
+  "cancelApplicationReviewing": "Annuler cette demande ? L’examen de Twilio ne peut pas être retiré et se terminera, mais Nessie n’utilisera pas son résultat. La demande reste dans Demandes comme annulée, et vous pourrez en commencer une nouvelle pour cette entreprise et ce pays.",
+  "applicationCancelled": "Demande annulée",
+  "cancelledExplanation": "Cette demande a été annulée. Commencez-en une nouvelle pour refaire une demande pour cette entreprise et ce pays.",
+  "startNewApplication": "Commencer une nouvelle demande",
+  "cancelApplicationInUse": "Un numéro de téléphone utilise cette demande, elle ne peut donc pas être annulée. Libérez d’abord le numéro.",
+  "cancelApplicationPending": "Une opération est encore en cours sur cette demande. Vérifiez son état, puis réessayez."
 }

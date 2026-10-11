@@ -261,7 +261,14 @@ export const createSmsApi = () => {
         return { id }
       }
       requireRevision(application, body)
-      if (operation === 'verification') {
+      if (operation === 'cancel') {
+        if (state.numbers.some((row) => row.applicationId === application.id
+          && ['active', 'setup', 'paused', 'suspended'].includes(row.status))) {
+          throw Object.assign(error('A phone number uses this application.', 409), { code: 'APPLICATION_IN_USE' })
+        }
+        application.status = 'cancelled'
+        application.history.push({ at: new Date().toISOString(), status: 'cancelled', detail: 'Cancelled in Nessie.' })
+      } else if (operation === 'verification') {
         if (!['required', 'expired', 'failed'].includes(application.verification.state)) throw error('Verification is not available.')
         const token = randomUUID()
         const url = origin + '/api/sms-handoff/' + token
