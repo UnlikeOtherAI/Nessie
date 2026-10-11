@@ -26,10 +26,12 @@ test('documented regulatory groups retain alternatives and require detailed fiel
   const mapped = smsRegulatoryRequirements(regulation)
   assert.equal(mapped.requirements[0]?.key, 'business_name')
   assert.deepEqual(mapped.requirements[1]?.alternatives, ['address'])
+  const applicant = { operator: false, registeredCountry: 'DE' }
   assert.deepEqual(smsValidateApplicationEvidence(regulation, { business_name: 'Example' }, [
     { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
-  ]), [])
-  assert.equal(smsValidateApplicationEvidence(regulation, {}, []).length, 2)
+  ], applicant), [])
+  assert.equal(smsValidateApplicationEvidence(regulation, {}, [], applicant).length, 2)
+  assert.equal(mapped.requirements[1]?.label, 'Address validation')
   assert.throws(() => smsRegulatoryRequirements({ ...regulation, requirements: {} }),
     { code: 'REGULATORY_METADATA_UNSUPPORTED' })
 })
@@ -39,27 +41,56 @@ test('successful malformed or mismatched acquisition receipts are uncertain', as
       bundleSid: null, inboundUrl: 'https://api.example.test/sms/inbound' }), { uncertain: true })
   }
 })
-test('regular Nessie businesses cannot classify themselves as resellers and optional comments do not block approval', () => {
-  const keys = ['business_name', 'business_identity', 'is_subassigned', 'comments', 'business_registration_identifier']
-  const uk = { ...regulation, iso_country: 'GB', requirements: { ...regulation.requirements,
-    end_user: [{ fields: keys, detailed_fields: keys.map((key) => ({ machine_name: key,
-      friendly_name: key === 'comments' ? 'Comments (Optional)' : key, description: '' })) }],
-  } }
-  const visible = smsRegulatoryRequirements(uk).requirements
-  assert.deepEqual(visible.filter((field) => field.type !== 'document').map((field) => field.key),
-    ['business_name', 'business_registration_identifier'])
-  assert.equal(visible.find((field) => field.key === 'business_registration_identifier')?.type, 'select')
+const ukKeys = ['business_name', 'business_identity', 'is_subassigned', 'comments', 'business_registration_identifier',
+  'business_registration_number']
+const uk = { ...regulation, iso_country: 'GB', requirements: { ...regulation.requirements,
+  end_user: [{ fields: ukKeys, detailed_fields: ukKeys.map((key) => ({ machine_name: key,
+    friendly_name: key === 'comments' ? 'Comments (Optional)' : key,
+    description: key === 'business_identity'
+      ? 'Choose any one of the following values: [DIRECT_CUSTOMER, INDEPENDENT_SOFTWARE_VENDOR]. Use ...'
+      : key === 'business_registration_identifier' ? 'Choose one of the following values: UK:CRN, US:EIN, OTHER ' : '' })) }],
+} }
+const operator = { operator: true, registeredCountry: 'CZ' }
+const customer = { operator: false, registeredCountry: 'GB' }
+test('classification, sub-assignment and registration authority are answered from the applicant, never asked', () => {
+  const visible = smsRegulatoryRequirements(uk, customer).requirements.filter((field) => field.type !== 'document')
+  assert.deepEqual(visible.filter((field) => field.internal).map((field) => [field.key, field.value]), [
+    ['business_identity', 'INDEPENDENT_SOFTWARE_VENDOR'], ['is_subassigned', 'YES'],
+    ['business_registration_identifier', 'UK:CRN'],
+  ])
+  assert.ok(visible.every((field) => !field.internal || (field.hint === '' && field.options.length === 0)))
+  assert.equal(visible.find((field) => field.key === 'comments')?.required, false)
+  // A saved or forged answer never overrides Nessie's own.
   assert.deepEqual(smsApplicationFields(uk, { business_identity: 'INDEPENDENT_SOFTWARE_VENDOR',
-    is_subassigned: 'YES', business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER' }), {
-    business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'OTHER',
-    business_identity: 'DIRECT_CUSTOMER', is_subassigned: 'NO', comments: '',
+    is_subassigned: 'YES', business_name: 'UnlikeOtherAI s.r.o.', business_registration_identifier: 'UK:CRN',
+    business_registration_number: '123' }, operator), {
+    business_name: 'UnlikeOtherAI s.r.o.', business_registration_number: '123', business_identity: 'DIRECT_CUSTOMER',
+    is_subassigned: 'NO', business_registration_identifier: 'OTHER', comments: '',
   })
   assert.deepEqual(smsValidateApplicationEvidence(uk, { business_name: 'UnlikeOtherAI s.r.o.',
-    business_registration_identifier: 'OTHER' }, [
+    business_registration_number: '123' }, [
     { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
-  ]), [])
+  ], operator), [])
+  // Without a registered country the registration authority cannot be answered, so the application is incomplete.
+  assert.deepEqual(smsValidateApplicationEvidence(uk, { business_name: 'Example', business_registration_number: '1' }, [
+    { kind: 'address', status: 'ready', attributes: { address_sids: ['AD' + 'a'.repeat(32)] } },
+  ], { operator: false, registeredCountry: '' }).map((issue) => issue.key), ['business_registration_identifier'])
   // Unrelated country metadata is never given undeclared provider fields.
-  assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }), { business_name: 'Example' })
+  assert.deepEqual(smsApplicationFields(regulation, { business_name: 'Example' }, operator), { business_name: 'Example' })
+})
+test('a closed value set stated only in the provider description becomes a choice for an unknown key', () => {
+  const keys = ['business_type']
+  const other = { ...regulation, requirements: { ...regulation.requirements, end_user: [{ fields: keys,
+    detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
+      description: 'Choose any one of the following values : [CORPORATION, PARTNERSHIP, SOLE_PROPRIETOR]' }] }] } }
+  const [field] = smsRegulatoryRequirements(other).requirements
+  assert.equal(field?.type, 'select')
+  assert.deepEqual(field?.options.map((option) => option.value), ['CORPORATION', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
+  assert.equal(field?.internal, false)
+  const prose = smsRegulatoryRequirements({ ...other, requirements: { ...other.requirements, end_user: [{ fields: keys,
+    detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
+      description: 'Describe the following values of your company: size and sector' }] }] } }).requirements[0]
+  assert.equal(prose?.type, 'text')
 })
 test('structured address creation disables automatic correction and binds response', async () => {
   const details = { customerName: 'Example company', street: '1 Example Street', city: 'Berlin', region: 'Berlin',

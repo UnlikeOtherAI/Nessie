@@ -38,6 +38,8 @@ export type SmsDomainDeps = {
   prisma: PrismaClient
   provider: SmsProviderContext
   quoteAuthority: SmsQuoteAuthority | null
+  /** The organisation that owns the provider account (`NESSIE_SMS_OPERATOR_ORGANIZATION_ID`); null names none. */
+  operatorOrganizationId?: string | null
   attachNumberBilling?: (input: { resourceId: string; accountSid: string; providerSid: string }) => Promise<void>
   endNumberBilling?: (resourceId: string, reason: 'released' | 'acquisition_unavailable') => Promise<void>
   cancelNumberPayment?: (resourceId: string) => Promise<{

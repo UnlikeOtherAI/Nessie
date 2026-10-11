@@ -1,6 +1,6 @@
 import { smsCountryName } from '../../../facades/sms/display'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../shared/DataTable'
@@ -54,6 +54,14 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
   const [agentId, setAgentId] = useState(number.agentId)
   const [automaticReplies, setAutomaticReplies] = useState(number.automaticReplies)
   const action = useSmsAction()
+  // With exactly one agent who can take the number, it is offered already chosen; saving stays the person's.
+  const onlyCandidate = candidates.data?.agents.length === 1 ? candidates.data.agents[0]?.agentId : undefined
+  const [offered, setOffered] = useState(false)
+  useEffect(() => {
+    if (offered || number.agentId || !onlyCandidate) return
+    setOffered(true)
+    setAgentId(onlyCandidate)
+  }, [offered, number.agentId, onlyCandidate])
   return <Section title={t('responsibleAgent')} description={t('agentExplanation')}>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <RecipientBar
       agents={(agents.data ?? []).filter((agent) => agent.id === number.agentId

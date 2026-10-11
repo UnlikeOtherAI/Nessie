@@ -8,9 +8,10 @@ import { smsKeys } from '../../../facades/sms/keys'
 import { DirectorySchema, type SmsApplication } from '../../../facades/sms/contracts'
 
 const Edits = z.object({ fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).nullable(),
-  contactEmail: z.string().max(320).nullable() })
+  contactEmail: z.string().max(320).nullable(),
+  registeredCountry: z.string().regex(/^[A-Z]{2}$/).nullable().default(null) })
 type Edits = z.infer<typeof Edits>
-const empty: Edits = { fields: {}, documentIds: null, contactEmail: null }
+const empty: Edits = { fields: {}, documentIds: null, contactEmail: null, registeredCountry: null }
 const signature = (edits: Edits) => JSON.stringify(edits)
 // A reopened form must wait for the previous mount's accepted revision too.
 // Query-client and scoped draft keys keep accounts/teams out of each other's lanes.
@@ -60,19 +61,22 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
       || ['pending', 'dispatching', 'uncertain'].includes(row.operation?.state ?? '')) return row
     if (signature(sent) === signature(empty)) return row
     const email = sent.contactEmail === null ? undefined : z.string().email().safeParse(sent.contactEmail.trim())
-    if (!Object.keys(sent.fields).length && sent.documentIds === null && !email?.success) {
+    if (!Object.keys(sent.fields).length && sent.documentIds === null && !email?.success
+      && sent.registeredCountry === null) {
       rejected.current = signature(sent)
       return row
     }
     await action.mutateAsync({ path: 'applications/' + row.id + '/draft', body: {
       fields: { ...row.fields, ...sent.fields }, documentIds: sent.documentIds ?? row.documentIds,
       revision: row.revision, ...(email?.success ? { contactEmail: email.data } : {}),
+      ...(sent.registeredCountry ? { registeredCountry: sent.registeredCountry } : {}),
     } })
     update((pending) => ({
       fields: Object.fromEntries(Object.entries(pending.fields).filter(([key, value]) => sent.fields[key] !== value)),
       documentIds: JSON.stringify(pending.documentIds) === JSON.stringify(sent.documentIds)
         ? null : pending.documentIds,
       contactEmail: email?.success && pending.contactEmail === sent.contactEmail ? null : pending.contactEmail,
+      registeredCountry: pending.registeredCountry === sent.registeredCountry ? null : pending.registeredCountry,
     }))
     rejected.current = null
     setError(undefined)
@@ -121,6 +125,8 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
     fields: { ...application.fields, ...buffer.draft.fields },
     documentIds: buffer.draft.documentIds ?? application.documentIds,
     contactEmail: buffer.draft.contactEmail ?? application.contactEmail,
+    /** Only an unsaved change; the saved value is the business's own country. */
+    registeredCountry: buffer.draft.registeredCountry,
     setField: (key: string, value: string) => update((pending) => ({
       ...pending, fields: { ...pending.fields, [key]: value },
     })),
@@ -128,6 +134,7 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
       ...pending, documentIds: change(pending.documentIds ?? read().documentIds),
     })),
     setContactEmail: (contactEmail: string) => update((pending) => ({ ...pending, contactEmail })),
+    setRegisteredCountry: (registeredCountry: string) => update((pending) => ({ ...pending, registeredCountry })),
     run, saving, dirty, error,
   }
 }
