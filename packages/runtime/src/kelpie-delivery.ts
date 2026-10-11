@@ -34,15 +34,14 @@ export const recordKelpieEvent = async (
   onTerminal: KelpieTerminalHook,
 ): Promise<void> => {
   const event = KelpieNativeFrameSchema.parse(input)
-  if (event.type !== 'event' || event.generation !== connection.generation) kelpieNotFound()
+  if (event.type !== 'event' || event.generation !== connection.generation) return kelpieNotFound()
   await prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${event.jobId}`}, 0))`)
     const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT j.* FROM kelpie_jobs j
       JOIN kelpie_devices d ON d.id = j.device_id WHERE j.id = ${event.jobId}::uuid
         AND j.device_id = ${connection.deviceId}::uuid AND j.attempt_id = ${event.attemptId}::uuid
         AND d.generation = ${connection.generation}::uuid AND d.revoked_at IS NULL FOR UPDATE OF j, d`)
-    const row = rows[0]
-    if (!row) kelpieNotFound()
+    const row = rows[0] ?? kelpieNotFound()
     if ((row.state === 'cancelled' || row.state === 'expired') && event.state === 'cancelled') {
       await tx.$executeRaw(Prisma.sql`UPDATE kelpie_jobs SET cancel_acknowledged_at = now()
         WHERE id = ${row.id}::uuid`)
