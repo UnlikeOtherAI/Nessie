@@ -64,6 +64,9 @@ the returned issuer, audience and Kelpie app id. Credentials never appear in URL
 logs or durable jobs. The native client refreshes before expiry with an `auth` frame.
 The gateway revalidates within 30 seconds and before dispatch; any invalid ticket,
 expiry, unavailable authority, changed identity or heartbeat timeout closes the socket.
+Each command revalidates after its awaited team/source check, immediately before
+sending; a batch cannot reuse authority from before a slow lookup. Ticket expiry
+also closes the transport independently of the serialized dispatch queue.
 Explicit device revocation persists and cannot be undone by reconnecting that installation.
 
 ## Wire contract and durable attempts

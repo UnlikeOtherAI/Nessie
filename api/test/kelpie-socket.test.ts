@@ -6,9 +6,42 @@ import Fastify from 'fastify'
 import websocket from '@fastify/websocket'
 import { PrismaClient } from '@prisma/client'
 import { KELPIE_MAX_FRAME_BYTES, KelpieServerFrameSchema } from '@nessie/schemas'
+import { createKelpieJob } from '@nessie/runtime/kelpie'
+import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { attachKelpieSocket } from '../src/services/kelpie-socket.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+dbTest('ticket revocation during dispatch authorization prevents the next native command', async t => {
+  const app = Fastify()
+  t.after(() => app.close())
+  const f = await kelpieFixture(t)
+  let revoked = false
+  let validations = 0
+  await app.register(websocket, { options: { maxPayload: KELPIE_MAX_FRAME_BYTES } })
+  app.get('/api/kelpie/connect', { websocket: true }, socket => attachKelpieSocket(socket, {
+    prisma: f.prisma, encryptionKeyRing: f.ring, onTerminal: async () => undefined,
+    authorizeDispatch: async () => { revoked = true; return true },
+    validateTicket: async () => {
+      validations++
+      if (revoked) throw new Error('Authority revoked during the awaited team check')
+      return { ...f.owner, expiresAt: Date.now() + 120_000, ticketId: randomUUID() }
+    },
+  }))
+  await app.ready()
+  const socket = await app.injectWS('/api/kelpie/connect')
+  const welcome = once(socket, 'message')
+  socket.send(JSON.stringify(f.hello))
+  await welcome
+  const commands: unknown[] = []
+  socket.on('message', raw => { commands.push(JSON.parse(raw.toString())) })
+  const closed = once(socket, 'close')
+  await createKelpieJob(f.prisma, f.ring, f.input)
+  await closed
+  assert.equal(revoked, true)
+  assert.equal(validations, 2)
+  assert.deepEqual(commands, [])
+})
+
 dbTest('real outbound socket authenticates the first frame, persists only installation metadata and fences bad traffic',
   async t => {
     const app = Fastify()
