@@ -14,6 +14,12 @@ export const META_WORKER_ENCRYPTION: EncryptionKeyRing = {
   keys: { 'ci-test': 'comms-meta-worker-test-root' },
 }
 
+/** The files of a fixture whose customers show no picture: nothing is ever stored. */
+export const NO_PICTURE_FILES = {
+  store: async () => { throw new Error('this fixture stores no customer picture') },
+  delete: async () => false,
+}
+
 export const graphId = (): string => `${randomInt(100_000_000, 999_999_999)}${randomInt(100_000, 999_999)}`
 
 export type WorkerMetaFixture = {
@@ -104,7 +110,8 @@ export const fakeWorkerMetaClient = (overrides: Partial<MetaGraphClient> = {}) =
     subscribePage: record('subscribePage', async () => undefined),
     unsubscribePage: record('unsubscribePage', async () => undefined),
     verifyPage: record('verifyPage', async () => ({ name: 'Harbour Books', subscribed: true })),
-    customerProfile: record('customerProfile', async () => ({ displayName: null })),
+    customerProfile: record('customerProfile', async () => ({ displayName: null, pictureUrl: null })),
+    customerPicture: record('customerPicture', async () => null),
     sendText: record('sendText', async () => ({ messageId: `m_${randomUUID()}` })),
     listConversations: record('listConversations', async () => []),
     replyToComment: record('replyToComment', async () => ({ commentId: `5550001_${randomInt(100_000_000, 999_999_999)}` })),
