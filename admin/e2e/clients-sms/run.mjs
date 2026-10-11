@@ -199,9 +199,7 @@ try {
     await upload
     await page.getByRole('option', { name: name + ' · Ready', exact: true }).waitFor({ state: 'attached' })
   }
-  const saved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.status() === 200)
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
-  await saved
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await flowShot('06-application-documents')
   await flowShot('06-document-controls', 'Business-register excerpt')
   const firstApplicationPath = new URL(page.url()).searchParams.get('application')
@@ -243,7 +241,7 @@ try {
   await wizardMove('Next')
   await page.getByLabel(/^Local business address in Germany/).fill('Sample Street 12, 10115 Berlin')
   await page.getByLabel(/^Business address country/).selectOption('DE')
-  await page.getByRole('button', { name: 'Save draft', exact: true }).click()
+  await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.getByRole('combobox', { name: 'German business evidence', exact: true }).waitFor()
   assert.equal(await page.getByRole('combobox', { name: 'German business evidence', exact: true })
     .locator('option').count(), 1, 'UK registration evidence is not compatible with the German requirement')
