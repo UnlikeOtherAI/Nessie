@@ -1,4 +1,8 @@
-import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import {
+  isCurrentTeamContent,
+  readTeamContentContext,
+  type TeamContentContext,
+} from '../../lib/team-content-context'
 // One `/api/events/stream` connection per signed-in session, fanned out in the
 // client.
 //
@@ -15,6 +19,7 @@ import { decodeJwtPayload } from '@nessie/client-core'
 import { getBaseUrl } from '../../lib/api-client'
 import { readSseStream } from '../../lib/sse'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import {
   classifyStreamResponse,
   runStreamConnectionLoop,
@@ -31,6 +36,8 @@ const baseUrl = getBaseUrl()
 const fanout = createFrameFanout()
 
 type ActiveConnection = {
+  /** The team content the connection was opened for; replacing it ends the connection. */
+  context: TeamContentContext
   stop: () => void
   token: string
 }
@@ -137,6 +144,7 @@ const openConnection = (token: string): ActiveConnection => {
   }
 
   const handle: ActiveConnection = {
+    context,
     stop: () => {
       cancelled = true
       controller?.abort()
@@ -173,14 +181,16 @@ const stopConnection = (): void => {
  * The first subscriber opens the connection and the last one to leave closes
  * it; a rotated token reopens it — resuming after the last event it delivered
  * when the new token is the same session scope, cold when it is not — because
- * the bearer travels as a request header.
+ * the bearer travels as a request header. So does a team content context
+ * that replaced the connection's: replacing it aborted that connection, and
+ * one left in `active` until its loop unwinds is no connection to join.
  */
 export const attachEventStream = (
   token: string,
   listener: EventStreamListener,
 ): (() => void) => {
   const unsubscribe = fanout.subscribe(listener)
-  if (active?.token !== token) {
+  if (active?.token !== token || !isCurrentTeamContent(active.context)) {
     stopConnection()
     active = openConnection(token)
   }
@@ -203,12 +213,19 @@ export const forgetEventStreamPosition = (): void => {
  * Attach to the shared event stream for as long as `enabled` holds.
  * `onFrame` is read through a ref, so a subscriber may rebuild its handler
  * every render without churning the socket.
+ *
+ * The stream belongs to one admitted team (`team-content-context.ts`): none
+ * before a session is admitted, none while a switch retires the old one, and
+ * a fresh connection for the team that replaces it. A subscriber that mounted
+ * before the session was admitted used to keep the connection that admission
+ * aborted, and heard nothing again until the token changed.
  */
 export const useEventStream = (input: {
   enabled: boolean
   onFrame: EventStreamListener
 }): void => {
   const { token } = useAuthSession()
+  const content = useTeamContentContext()
   const latestOnFrame = useRef(input.onFrame)
   latestOnFrame.current = input.onFrame
 
@@ -217,7 +234,7 @@ export const useEventStream = (input: {
       forgetEventStreamPosition()
       return
     }
-    if (!input.enabled) {
+    if (!input.enabled || content.key === null) {
       return
     }
 
@@ -225,5 +242,5 @@ export const useEventStream = (input: {
       token,
       (frame, connection) => latestOnFrame.current(frame, connection),
     )
-  }, [input.enabled, token])
+  }, [content.generation, content.key, input.enabled, token])
 }
