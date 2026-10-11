@@ -3,7 +3,8 @@ import test from 'node:test'
 import { ToolCatalog } from '@nessie/runtime'
 import type { ExecutorMcpTool } from '@nessie/schemas'
 
-import { inspectLocalProgram, localProgramOperation, localProgramServers } from './local-program-catalog.js'
+import { inspectLocalProgram, localProgramOperation, localProgramServers, localProgramTimingName } from './local-program-catalog.js'
+import { executorToolTimeouts } from './executor-command-timing.js'
 import type { ExecutorToolset } from './executor-toolset.js'
 import { truncateToolResult } from './tool-util.js'
 
@@ -22,6 +23,41 @@ const fixture = (tools: readonly ExecutorMcpTool[]): ExecutorToolset => ({
   mcpCatalog: async (server) => ({ server, tools }),
   timeoutErrorFor: () => null,
   timeoutMsFor: () => 100,
+})
+
+test('cold program search returns copyable IDs and never activates unrelated tools', async () => {
+  const catalog = new ToolCatalog([])
+  const calls = new Map()
+  const wanted = { ...tool(schema), name: 'kelpie_get_tabs', description: 'List browser tabs.' }
+  const tools = [wanted, ...Array.from({ length: 155 }, (_, i) => ({
+    ...tool(schema), name: `unrelated_${i}`, description: 'Different operation. '.repeat(100),
+  }))]
+  const result = await inspectLocalProgram(catalog, fixture(tools), calls, source, 'search', 0, 'get_tabs')
+  const page = JSON.parse(result.output)
+  assert.equal(page.operations.length, 1)
+  const name = localProgramOperation(source, wanted).operation.descriptor.toolName
+  assert.equal(page.operations[0].id, name)
+  assert.equal(calls.get(name)?.tool, 'kelpie_get_tabs')
+  assert.deepEqual(catalog.snapshot().activeIds, [])
+  assert.equal(catalog.execute({ action: 'load', operationIds: [name] }).success, true)
+  assert.deepEqual(catalog.snapshot().descriptors[1]?.inputSchema, schema)
+})
+
+test('discovered tools and cold catalog reads reserve their actual transport time', () => {
+  const entry = localProgramOperation(source, tool(schema))
+  const calls = new Map([[entry.operation.descriptor.toolName, entry.call]])
+  const timeouts = executorToolTimeouts(name => name === 'executor_mcp_call' ? 'mcp.call'
+    : name === 'executor_mcp_tools' ? 'mcp.tools' : undefined)
+  const name = localProgramTimingName(entry.operation.descriptor.toolName, {}, calls)
+  assert.equal(timeouts.timeoutMsFor(name), timeouts.timeoutMsFor('executor_mcp_call'))
+  assert.ok(timeouts.timeoutMsFor(name)! > 60_000)
+  for (const action of ['open', 'search']) {
+    assert.equal(localProgramTimingName('tool_catalog', {
+      action, capabilityId: 'local-computers', server: 'kelpie',
+    }, calls), 'executor_mcp_tools')
+  }
+  assert.equal(localProgramTimingName('tool_catalog', { action: 'load' }, calls), 'tool_catalog')
+  assert.equal(localProgramTimingName('unknown', {}, calls), 'unknown')
 })
 
 test('reviewed local programs enter the same bounded guide, descriptor and activation snapshot', async () => {
