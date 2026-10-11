@@ -254,10 +254,13 @@ Start ORG-UOA as ROLE-ADMIN; repeat management permissions as ROLE-OWNER.
 ### J03 — Understand which country is available
 
 Start B-UK with approved REG-UK mobile, reusable UK evidence and no Czech approval.
-Open Add number; choose the country first, then confirm or select the business.
-One existing business is automatically selected; none starts business details in
-the application. A matching approved application is offered for reuse. Declining
-offers another saved business or a new one. Pending/draft applications resume.
+Open Add number; choose the country first. The business is asked only when there
+is a choice: one saved business goes straight to its application for the country
+(with "Applying as … · Change" above it), none starts business details in the
+application, several are one chooser with no confirmation screen. An existing
+application resumes where it stands (approved → choose number, submitted →
+status, draft or rejected → requirements); Change offers another saved business
+or a new one.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
@@ -336,7 +339,7 @@ remain mocked. Test number acquisition separately from messaging activation.
 | --- | --- | --- |
 | BUY-01 | Search/filter available numbers; select an SMS-capable mobile; vary required address between none/any/local/foreign | Country, actual type, capability and recurring cost are clear; required address is collected or a compatible saved address is used before purchase. Bundle approval alone cannot bypass AddressSid requirements; result is not described as reserved before it is |
 | BUY-02 | Select SMS-incapable result or exhaust inventory | Incapable number cannot satisfy this wizard; empty inventory offers retry without losing approval/draft |
-| BUY-03 | Review number, legal business, recurring charge, message/segment estimate, currency and any applicable fees; confirm purchase | Each number is charged monthly and usage is additional; only final customer prices appear, never provider cost or internal markup. Explicit charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
+| BUY-03 | Review number, legal business, recurring charge, currency and any applicable fees; confirm purchase | One monthly final price and "SMS is charged per message"; only final customer prices appear, never provider cost or internal markup. The primary button carries the price ("Add number · EUR 5.50/month") and pressing it is the charge confirmation; exact selected number/business/bundle/address/account references in one mock operation |
 | BUY-04 | Change price or remove selected number before confirmation | Updated quote requires confirmation or new number choice; no silent replacement or extra charge |
 | BUY-05 | Double-click Buy; time out before/after provider acceptance; reload | One acquisition operation; uncertain state says Checking purchase; reconcile existing purchase before offering retry |
 | BUY-06 | Inject insufficient funds, provider suspension, permission denial or rejected regulatory assignment | Meaningful reason and next action; no false number ownership; application and selected evidence retained |
@@ -676,7 +679,7 @@ deduplication, delivery, billing and regulatory-account verification.
 
 ## Number acquisition modal
 
-Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, business, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, business, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above.
+Add number opens the shared Dialog over Phone numbers at `/admin/phone-numbers/new`. Each step replaces the previous screen: country, the business only when there is a choice, then the required application or number selection. Back / Next preserve selections; Back from the application saves partial details and document assignments. An existing approval skips application screens. The application detail reuses the same forms. Closing returns to Phone numbers. Country, application and current step survive a reload in the route query. This presentation is a Nessie UX choice; the underlying country/type/end-user requirements and approval gate still follow the Twilio sources above. The decisions the flow makes for the person are listed under [the seamless Add number flow](#seamless-add-number--11-october-2026).
 
 ## Production UI wiring checkpoint — 8 October 2026
 
@@ -749,7 +752,7 @@ settlement and final prices remain UOA-owned.
 | PAY-01 | Select a mobile number and accept the displayed monthly price | Save one exact number operation and show its payment step; no provider purchase before paid proof |
 | PAY-02 | Close checkout unpaid; reload the wizard | The same operation and reusable payment page remain available; no new subscription or number request |
 | PAY-03 | Return from checkout without a confirmed payment | Explain processing or unpaid status; never show success from the return URL alone |
-| PAY-04 | Receive delayed payment confirmation | Bounded status checks followed by explicit Check status; Continue appears only after UOA confirms payment |
+| PAY-04 | Receive delayed payment confirmation | While the payment screen is showing, its status is checked every four seconds (a hidden tab is not polled); once UOA confirms payment the number is added without another press, exactly once. A failed completion leaves Finish adding number as the retry; there is no "I've already paid" |
 | PAY-05 | Continue after payment; double-click or retry | Buy the exact accepted number at most once and attach its provider identity to that paid resource |
 | PAY-06 | Price display expires after payment | Honour the frozen accepted terms; do not request payment again or silently change the price |
 | PAY-07 | Number becomes unavailable after payment | Explain cancellation/refund recovery; never substitute another number without a new choice |
@@ -856,3 +859,63 @@ and after reopening, and verify the newer local draft survives reload at phone a
 Address replay reuses the original submitted payload and key; a confirmed success or refusal retires
 that key before newer fields can create another address. Invalid address input is rejected before
 an operation is claimed or the provider is called. Transport ambiguity never retires a held key.
+
+## Seamless Add number — 11 October 2026
+
+The wizard decides everything it can and asks only what a person alone knows.
+It is country-generic: every country's fields arrive from the regulations API
+as `application.requirements`, and nothing special-cases a country.
+
+- **Country** is a select sorted by the localized country name, with the
+  one-line eligibility reason.
+- **Business** is asked only when there is a choice (see J03).
+- **Requirements** never show a provider requirement name or raw hint for a
+  key Nessie knows (`admin/src/facades/sms/requirement-display.ts`); unknown
+  keys take a label from the machine key and the provider description as help.
+  Every closed value set is a choice (radios up to four, a select beyond).
+  `business_identity`, `is_subassigned` and `business_registration_identifier`
+  are internal and answered by the server (see the
+  [provider contract](clients-sms-provider-contract.md)); the person picks
+  "Registered in" beside the registration number. Fields prefill from the
+  business and from the latest application of the same business in any
+  country (`requirement-prefill.ts`) and stay editable; `comments` is behind
+  Add a note. Each document requirement is named for its accepted type, or
+  "Business document" with the types offered by name; a ready document of an
+  accepted type is used and shown as one row (name · status · Replace), and the
+  upload form appears only when nothing matches or after Replace. The only
+  ready business address is used without asking. Autosave keeps one status line.
+- **Review** is a compact summary, the prefilled contact email, one factual
+  sentence (Twilio reviews it; the decision appears here and in Applications)
+  and Submit application.
+- **Pending** applications refresh from the provider once a minute while open;
+  an approval inside the wizard moves on to Choose number.
+- **Choose number** is a radio list with the first number chosen, the name
+  "<Country> SMS" (editable), one monthly final price and "SMS is charged per
+  message", the first matching ready address, and the primary button carrying
+  the price. Without quotation the screen says so and offers nothing else; an
+  expired or missing price offers Refresh prices first.
+- **Payment** polls while shown and completes itself once paid (PAY-04).
+- **After acquisition** a new number of an organisation with exactly one team
+  is assigned to it through the same settings route, then Set up messaging runs
+  through the routing route, with a progress line; the buttons remain only as
+  retries. With several teams the number page first asks "Which team will use
+  this number?". The team's number page offers its only candidate agent
+  already chosen; Save is still the person's.
+- No SMS screen asks anyone to paste a command, SID, URL or key; the
+  unconfigured state names server settings without inputs.
+
+| ID | Actions | Expected result |
+| --- | --- | --- |
+| SEAM-01 | Add number with one business, then with several | One business skips the business step and shows Applying as · Change; several show one chooser with the approved business chosen and no confirmation |
+| SEAM-02 | Open a GB application for a new business | No registration authority, classification, sub-assignment or "Comments (Optional)" field; Registered in is asked; no provider hint, requirement name or "Add a new" wording |
+| SEAM-03 | Open a draft whose business already holds ready evidence | Every document requirement shows its document as one row with Replace and no upload form; the selection autosaves |
+| SEAM-04 | Open a country with an unknown closed field and an unknown text field | Radios (or the shared dropdown on a narrow screen) for the closed field, a machine-key label and the provider hint for the text field |
+| SEAM-05 | Open Choose number | First number chosen, default name, one monthly price, the priced primary button, no consent checkbox and no description |
+| SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
+| SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
+| SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
+
+`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams),
+`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
+J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
+mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
