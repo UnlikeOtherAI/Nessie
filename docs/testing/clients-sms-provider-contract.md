@@ -91,11 +91,26 @@ remain English. Results and remaining journey coverage belong in
 [the evaluation](clients-sms-ui-evaluation.md). Mock screenshots are UI evidence;
 the separate actual-API browser fixture proves the production route integration.
 
-New applications reuse only details actually saved on the business. The user
-supplies the representative phone, registration authority and classification;
-the mock does not fabricate those answers. UK classification is a choice, and
-the end-customer assignment question appears only for ISV/reseller/partner.
-Both visibility and accepted choices come from the requirement metadata.
+New applications reuse only details actually saved on the business and the
+latest answers in the same business's other applications. Twilio's business
+classification (`business_identity`), sub-assignment (`is_subassigned`) and
+registration authority (`business_registration_identifier`) are never asked:
+the requirements projection marks them `internal` and the server answers them
+from whether the applying organisation owns the Twilio account
+(`NESSIE_SMS_OPERATOR_ORGANIZATION_ID`: `DIRECT_CUSTOMER` / `NO`; any other
+organisation `INDEPENDENT_SOFTWARE_VENDOR` / `YES`) and from the business's
+registered country (GB `UK:CRN`, US `US:EIN`, CA `CA:CBN`, AU `AU:ACN`,
+otherwise `OTHER`), in `packages/team-admin/src/sms-applicant-fields.ts`.
+The person sees only "Registered in" beside the registration number. Every
+answer must be one of the values the field's own description states; when a
+future value set no longer contains it, the key stops being internal and is
+asked from the provider's choices. Twilio publishes these closed sets with
+`constraint: null`, stating them only as "Choose one of the following values:
+[…]" in the description, which is why they once arrived as free text; that
+documented form is now read into the requirement's `options`, so any closed
+field of any country is a choice. `comments` is optional, behind Add a note.
+Keys Nessie does not know keep the generic path: a label from the machine key,
+the provider's description as help, and the control the metadata implies.
 
 ## Settings disposition in this review
 
@@ -125,14 +140,19 @@ they do not claim live provider verification.
 ## Country-first acquisition and application-owned evidence
 
 Phone numbers is the only organisation navigation entry. Add number asks for
-the number country before the business. A matching approved application offers
-reuse and opens number selection directly. A single saved business is selected
-automatically; multiple businesses can be chosen; a new business is entered once
-inside the dynamic application. Existing pending/draft applications are resumed.
-Business selection identifies the legal end user, not a new Twilio account.
+the number country before the business. The business is asked only when there
+is a choice: with one saved business (or none) the wizard goes straight to that
+business's application for the country, with "Applying as … · Change" above it;
+several businesses are one chooser with no confirmation screen. An existing
+application resumes where it stands: approved opens number selection, submitted
+opens its status, draft or rejected opens its requirements. A new business is
+entered once inside the dynamic application. Business selection identifies the
+legal end user, not a new Twilio account.
 
-Documents are uploaded and attached at the relevant application requirement.
-Compatible saved evidence from that same business remains selectable, as allowed
+Documents are uploaded and attached at the relevant application requirement,
+each named for its accepted document type (or "Business document" when several
+types are accepted). A ready document of an accepted type from that same
+business is used without asking and shows as one row with Replace, as allowed
 by Twilio supporting-document reuse; there is no separate document library page.
 The registered-country field distinguishes the legal entity from the number
 country. For German mobile applications, a German address and matching evidence
