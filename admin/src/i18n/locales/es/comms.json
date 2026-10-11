@@ -27,7 +27,7 @@
     "enroll": "Añadir buzón",
     "enrollError": "No se pudo añadir el buzón.",
     "select": "Selecciona un canal",
-    "access": "Personas con acceso",
+    "access": "Quién puede responder",
     "grantsError": "No se pudo cargar el acceso.",
     "grantsLoading": "Cargando acceso…",
     "roles": {
@@ -35,12 +35,12 @@
       "manager": "Administrador"
     },
     "remove": "Quitar",
-    "addPerson": "Elegir una persona",
+    "addPerson": "Añadir una persona",
     "grantRole": "Rol",
     "addAccess": "Añadir acceso",
     "morePeople": "Más personas",
-    "monitor": "Responsable de la bandeja",
-    "chooseMonitor": "Elegir responsable",
+    "monitor": "Lee el correo entrante como",
+    "chooseMonitor": "Elige una persona",
     "changeError": "No se pudo guardar el cambio.",
     "activateTitle": "Empezar a enviar desde Nessie",
     "activateHelp": "Confirma cuándo dejó de enviar el sistema anterior y registra el traspaso. Nessie comprobará la cuenta antes de activarla.",
@@ -80,15 +80,25 @@
       "action": "Añadir canal",
       "title": "Añadir un canal",
       "meta": "Facebook e Instagram",
-      "metaDescription": "Mensajes enviados a tu página de Facebook y a tu cuenta de Instagram",
+      "metaDescription": "Mensajes a tu página de Facebook y a tu cuenta de Instagram.",
       "metaNotConfigured": "Facebook e Instagram aún no están configurados en este servidor de Nessie.",
       "metaOpening": "Abriendo Facebook…",
       "metaFailed": "No se pudo contactar con Facebook. Inténtalo de nuevo en un momento.",
-      "mailbox": "Buzón compartido",
-      "mailboxDescription": "Correo de un buzón que comparte tu equipo",
-      "mailboxUnavailable": "Primero conecta un buzón compartido en las conexiones de la empresa",
+      "mailbox": "Correo",
+      "mailboxDescription": "Correo enviado a un buzón que comparte tu equipo.",
+      "mailboxUnavailable": "Conecta primero un buzón compartido en Conexiones de la empresa.",
       "mailboxLabel": "Buzón",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "¿Dónde te escriben tus clientes? Cada canal trae sus mensajes a la bandeja de entrada.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Mensajes a tu número de WhatsApp Business.",
+      "whatsappUnavailable": "Aún no está disponible.",
+      "connect": "Conectar",
+      "mailboxChoose": "Elegir buzón",
+      "mailboxConnect": "Conexiones de la empresa",
+      "sms": "SMS",
+      "smsDescription": "SMS a un número móvil desde el que envía tu equipo.",
+      "smsAction": "Números de teléfono"
     },
     "channelState": {
       "connected": "Conectado",
@@ -142,7 +152,12 @@
       "body": "Nessie deja de recibir y enviar mensajes para {{label}}. Las conversaciones que ya están en la bandeja de entrada se conservan.",
       "error": "No se pudo desconectar el canal. Inténtalo de nuevo."
     },
-    "emptyHelp": "Un canal es una dirección a la que escriben los clientes. Añade uno y sus mensajes llegarán a la Bandeja de Clientes."
+    "emptyHelp": "Un canal es una dirección a la que escriben los clientes. Añade uno y sus mensajes llegarán a la Bandeja de Clientes.",
+    "priorSenderStoppedHelp": "Cuándo dejó de responder desde este buzón tu helpdesk o programa de correo anterior, para que nadie reciba dos respuestas.",
+    "handoverReferenceHelp": "Una nota para el registro: quién acordó el cambio, o un número de ticket. Al menos 8 caracteres.",
+    "monitorHelp": "Nessie lee el buzón compartido con el acceso de esta persona. Elige a alguien que se quede en el equipo.",
+    "accessHelp": "Quienes responden leen y contestan. Los gestores además cambian quién tiene acceso y cómo está configurado el canal.",
+    "choosePerson": "Elige una persona"
   },
   "sync": {
     "action": "Sincronizar",
@@ -546,7 +561,8 @@
         "body": "Contactos, empresas y en qué fase está cada uno, guardados en Nessie o en tu HubSpot."
       },
       "trial": "Probar Clientes gratis durante un mes",
-      "later": "Ahora no"
+      "back": "Volver",
+      "trialNote": "El primer mes es gratis. No se cobra nada hasta que elijas un plan."
     },
     "guide": {
       "lead": "Tres pasos y Clientes está en marcha.",
