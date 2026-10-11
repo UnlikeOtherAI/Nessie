@@ -438,8 +438,11 @@ try {
       + 'Last input: queued natively\r\nAsk your Nessie agent to send input or inspect recent messages.'
     const nativeList = await open(native.page)
     await rowOf(nativeList, existing).waitFor()
-    assert.match(await rowOf(nativeList, existing).innerText(),
-      /State unknown[\s\S]*Codex · already open on the computer/u)
+    // A saved native conversation is history, not something running: Earlier, labelled Saved.
+    assert.match(await rowOf(nativeList, existing).innerText(), /Saved[\s\S]*Codex · started outside Nessie/u)
+    assert.equal(await rowOf(running(nativeList), existing).count(), 0)
+    await nativeList.getByText('Nothing is running on Workstation right now.').waitFor()
+    await native.page.screenshot({ fullPage: true, path: resolve(output, `saved-session-list-${width}.png`) })
     assert.equal(await nativeList.getByRole('button', { name: /^Close /u }).count(), 0)
     await nativeList.getByRole('button', { name: `Watch ${existing.title}` }).click()
     await native.page.getByText('Existing native session · Ask your Nessie agent to inspect it or send input').waitFor()

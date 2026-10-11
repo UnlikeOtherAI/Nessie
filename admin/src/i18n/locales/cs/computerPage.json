@@ -134,11 +134,11 @@
     "status": {
       "done": "Dokončeno",
       "failed": "Skončilo chybou",
-      "unknown": "Stav neznámý",
+      "unknown": "Uložená",
       "waiting": "Čeká na agenta",
       "working": "Pracuje"
     },
-    "existing": "už otevřená na počítači",
+    "existing": "spuštěná mimo Nessie",
     "closeLabel": "Zavřít {{title}}",
     "ticketAuthor": "práce na úkolu v rámci trvalého přístupu, který nastavil(a) {{author}}",
     "ticketHidden": "Práce na úkolu v rámci trvalého přístupu, který nastavil(a) {{author}}",

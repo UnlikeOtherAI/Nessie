@@ -595,11 +595,15 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
   Close.
 
 Each row says its status in words — Working, Waiting for the agent,
-Finished, Stopped with an error or State unknown — and why it stopped as a
+Finished, Stopped with an error or Saved — and why it stopped as a
 sentence ("the computer was turned off"), never the categorical value
 (`sessionReasonWords` in `admin/src/lib/status-sentences.ts`). A session the
 reader may watch, but that the report no longer carries, is listed under
-Earlier as finished.
+Earlier as finished. Saved is a native conversation whose live state the
+executor cannot see (a Codex thread another client owns): it is listed under
+Earlier and never counted as running, because counting it filled a machine's
+"running" with days-old Codex history. Only Working and Waiting count, on the
+computer's page and in the Computers list alike.
 
 Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the

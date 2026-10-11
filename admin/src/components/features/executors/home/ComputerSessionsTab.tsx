@@ -3,13 +3,11 @@ import { Link } from 'react-router-dom'
 import { Pill } from '../../../primitives/Pill'
 import { Section } from '../../../shared/PageBody'
 import { Row, RowList } from '../../../shared/RowList'
+import { isSessionRunning } from './computer-page-data'
 import type { ComputerDetail, ComputerPageActions, ComputerSession } from './computer-page-model'
 import { SESSION_TONES } from './computer-page-words'
 import { useComputerWords } from './computer-presentation'
 
-/** Still open on the computer: working, waiting, or found there in a state it cannot see. */
-const isRunning = (session: ComputerSession) =>
-  session.status === 'working' || session.status === 'waiting' || session.status === 'unknown'
 
 type SessionRowProps = { actions: ComputerPageActions; now: number; pending: boolean; session: ComputerSession }
 
@@ -73,8 +71,8 @@ type ComputerSessionsTabProps = {
  */
 export const ComputerSessionsTab = ({ actions, computer, now, pending }: ComputerSessionsTabProps) => {
   const { t } = useTranslation('computerPage')
-  const running = computer.sessions.filter(isRunning)
-  const earlier = computer.sessions.filter((session) => !isRunning(session))
+  const running = computer.sessions.filter(isSessionRunning)
+  const earlier = computer.sessions.filter((session) => !isSessionRunning(session))
   const row = (session: ComputerSession) =>
     <SessionRow actions={actions} key={session.id} now={now} pending={pending} session={session} />
   return (

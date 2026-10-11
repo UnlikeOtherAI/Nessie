@@ -8,6 +8,16 @@ import { existingSessionId, nativeIdIsValid, objectOf, textOf, type ExistingSess
 const QUEUE_BEHAVIOR = 'Experimental Codex native queue. The original client decides when to consume input; '
   + 'Desktop may consume it during its current turn. Acceptance does not confirm consumption.'
 
+/**
+ * A thread's runtime status as this app-server sees it. A thread another
+ * client has open is `notLoaded` here, which says nothing about whether it is
+ * running: that, and anything unrecognised, stays unknown, never idle.
+ */
+const statusOf = (value: unknown): ExistingSession['status'] => {
+  const type = objectOf(value).type
+  return type === 'active' ? 'working' : type === 'idle' ? 'waiting_for_input' : 'unknown'
+}
+
 export class ExistingCodex {
   readonly profile: string
   private readonly rpc: Pick<CodexRpc, 'call' | 'close'>
@@ -27,7 +37,7 @@ export class ExistingCodex {
     return {
       sessionId: existingSessionId('codex', this.profile, thread.id), nativeId: thread.id, provider: 'codex',
       title: textOf(thread.name || thread.preview) || 'Codex session', cwd: textOf(thread.cwd, 4_096),
-      status: 'unknown', updatedAt: observed.toISOString(), client: textOf(thread.source) || 'Codex',
+      status: statusOf(thread.status), updatedAt: observed.toISOString(), client: textOf(thread.source) || 'Codex',
       capabilities: { queue: this.queueSupported === true && thread.canAcceptDirectInput !== false,
         push: false, steer: false, interrupt: false,
         reason: this.queueSupported ? QUEUE_BEHAVIOR : 'This Codex build does not expose the experimental native queue.' },
