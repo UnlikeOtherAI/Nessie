@@ -154,21 +154,32 @@ assistant channels, requester isolation, cancellation, encrypted receipts,
 completion-before-wait, duplicate wakes and fair recovery past denied waiters.
 The subsequent per-command ticket revalidation regression passed at `eac862996`
 on Maxis: 73/73 API and dependency tasks, including 7/7 focused API tests.
+At integrated revision `369b52044`, the admin unit suite passed 2,465/2,465,
+with typecheck/build and all headless 1280/390 states passing; the CI other-packages
+leg was green. The local runtime suite passed 750/752: two existing DeepWater
+30-second assertions encountered a measured database clock lead of 269–270 ms.
+Those assertions were not changed. The picker doorway uses the registered
+`/settings/accounts?tab=browsers` home and has a headless navigation regression.
+The subsequent cohosted CI other-packages gate (`38152943258`) passed the full
+runtime suite 752/752 and admin suite 2,465/2,465; the local clock observation
+did not reproduce there. Its log is preserved with the release artifacts.
 
 UOA's scoped ticket, live validation and consent changes are in
 [PR 94](https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator/pull/94),
 merged after its full Postgres and dependency-audit CI gates passed.
 Its focused nine-test database suite, existing native-auth regressions, builds
-and local consent/operator browser checks passed. The full PR gate remains the
-merge requirement. The registered production Kelpie application still needs
-the new consent scope and a fresh hosted sign-in after policy activation.
+and local consent/operator browser checks passed. Deployment `9a889f4` is live,
+and the registered native application policy revision 2 enables `kelpie.connect`.
+Existing native grants require a fresh hosted sign-in to consent to that scope;
+a refresh never expands the old grant.
 
 All five native adapters are implemented. Windows and Linux release builds
 and focused protocol tests passed on their native hosts; macOS Debug, iOS
 simulator and Android builds/tests passed on Mac and Ubuntu respectively.
-Native Settings doorways were rendered on iOS and Android. Final review found
-an additional navigation/document transition issue in mobile adapters; its
-fix and platform checks are still in progress. Kelpie's
+Native Settings doorways were rendered on iOS and Android. Final native review
+is addressing cancellation tombstones/replay, observed mobile selectors and
+bounded retention of acknowledged job identities. The previous native builds
+passed; these final changes require their focused platform checks. Kelpie's
 `docs/nessie-connect-verification.md` records the exact native revisions and
 evidence rather than treating a build as live browser proof.
 

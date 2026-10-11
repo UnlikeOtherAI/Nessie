@@ -27,7 +27,7 @@ export const KelpiePicker = ({ open, onClose, devices, jobs, selectedId, onSelec
       <div><h3 className="mb-2 text-sm font-semibold">{t('conversationActivity')}</h3>
         <KelpieActivity jobs={jobs} devices={devices} onStop={onStop} pending={pending} /></div>
       <Link className="inline-flex min-h-11 items-center text-sm text-[color:var(--accent)]"
-        to={`${settingsPath('/settings/connections')}?tab=browsers`} onClick={onClose}>{t('manage')}</Link>
+        to={`${settingsPath('/settings/accounts')}?tab=browsers`} onClick={onClose}>{t('manage')}</Link>
     </div>
   </Dialog>
 }

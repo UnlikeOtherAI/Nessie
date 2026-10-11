@@ -23,6 +23,8 @@ try {
     await page.getByTestId('fixture-picker').click()
     const picker = page.getByRole('dialog')
     await picker.waitFor()
+    assert.equal(await picker.getByRole('link', { name: 'Manage your browsers', exact: true }).getAttribute('href'),
+      '/settings/accounts?tab=browsers')
     assert.equal(await picker.getByRole('button', { name: 'Use Travel phone', exact: true }).isDisabled(), true)
     assert.equal(await picker.getByRole('button', { name: 'Use Home Windows PC', exact: true }).isDisabled(), true)
     assert.ok((await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).boundingBox()).height >= 44)
@@ -47,6 +49,10 @@ try {
     assert.equal(sent.kelpieDeviceId, 'aaaaaaaa-0000-4000-8000-000000000001')
     await composer.screenshot({ path: resolve(screenshots, `composer-${width}.png`) })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false)
+    await composer.getByRole('button', { name: 'Selected browser: Studio Mac', exact: true }).click()
+    await page.getByRole('dialog').getByRole('link', { name: 'Manage your browsers', exact: true }).click()
+    await page.waitForURL('**/settings/accounts?tab=browsers')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
     for (const state of ['empty', 'loading', 'error', 'action-error']) {
       await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html?state=${state}`)
       await page.locator('[data-ready="true"]').waitFor()
