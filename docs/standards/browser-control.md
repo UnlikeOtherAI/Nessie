@@ -43,7 +43,10 @@ or the architecture selected by the existing packaged build). Update the
 configured guest bundle through the existing executor browser-sandbox configuration
 (`executor/vm/scripts/build-guest-initrd.sh` documents the Mac initrd path), and
 reconnect/review the executor capability through Computers. This does not expand
-its existing browser grant. `tab.screenshot` performs one signed
+its existing browser grant. Ship the updated executor decoder and
+rebuilt guest init together: older strict decoders reject the new projection
+fields. Updating only the worker cannot add this producer guarantee. The existing
+signed observation operation and request version remain unchanged. `tab.screenshot` performs one signed
 observation with a viewport WebP screenshot; options requesting a different
 format or full page are refused before dispatch. Every action maps to one existing signed
 `browser.act` command, with the provider call id, durable ToolCall row, expiry
