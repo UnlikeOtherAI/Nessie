@@ -45,7 +45,10 @@ and thread ID produce a stable opaque executor handle.
 
 `thread/read` supplies metadata, or bounded recent message text when explicitly
 requested. A fresh metadata app-server does not own the original client.
-`notLoaded` therefore means **live state unknown**, never idle.
+`notLoaded` therefore means **live state unknown**, never idle. Inventory reads
+each thread's own `status`: `active` reports working, `idle` waiting for input,
+and `notLoaded` or anything else unknown. The Computers page shows an unknown
+thread as Saved under Earlier and never counts it as running.
 
 Input uses `thread/queue/add`, with the executor command ID as
 `clientUserMessageId`. Capability discovery probes `thread/queue/list` before

@@ -160,7 +160,17 @@ removed executors cannot be viewed. Poll failures hide the previous screen.
 
 The daemon signs and epoch-fences outbound `/api/executor-daemon/session-views`
 exchanges. Its private inventory populates `ExecutorHostSession` metadata;
-the existing heartbeat still reports open sessions for teardown. Viewer demand
+the existing heartbeat still reports open sessions for teardown. The inventory
+lists open sessions (starting, working, waiting) before any other and is cut to
+`EXECUTOR_CODING_SESSION_REPORT_MAXIMUM` (32) only after them
+(`executor/src/coding-session/session-report.ts`), so while fewer than 32 are
+open the report names every one and the API marks an open row it no longer
+carries `closed`. A native Claude session that ends is never reported closed —
+it disappears from `claude agents` — and before this rule its row counted as
+running on the Computers list forever. A late report never ends a session a
+newer one named. `EXECUTOR_CODING_SESSION_OPEN_STATUSES` in `@nessie/schemas`
+is the one definition of "running" for the daemon, the API and both admin
+counts. Viewer demand
 and encrypted snapshots live in Postgres so API instances need no shared
 in-memory terminal connections. At most eight requested screens are returned
 per exchange, prioritising recent viewer demand. Each snapshot is bounded to
