@@ -240,6 +240,7 @@ export const startWorker = async (
   })
   const clients = registerWorkerClientsSubscriptions({
     abortSignal: abortController.signal,
+    config,
     encryptionKeyRing,
     fileService,
     prisma,

@@ -113,6 +113,8 @@ test('send_message links the acting user\'s pending image upload to its new mess
       // An executor command's image names its person as uploader but is never
       // theirs to post: it is the run's.
       executorCommandId: null,
+      // A file sent to a Clients customer is that conversation's.
+      commsMessageId: null,
       organizationId: ORGANIZATION_ID,
       uploaderId: USER_ID,
     },

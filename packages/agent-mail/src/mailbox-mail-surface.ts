@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 
 import { ImapError, type ImapSession } from './imap.js'
 import { imapAttachmentParts, imapTextParts, type ImapBodyPart } from './imap-bodystructure.js'
+import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { parseInboundEmail } from './mime.js'
 import { sanitizeEmailHtml } from './sanitize-html.js'
@@ -289,21 +290,6 @@ export const listMailboxMailThreads = async (
   }
 })
 
-const decodedPart = (input: Buffer, encoding: string | null): Buffer => {
-  const normalized = encoding?.toUpperCase()
-  if (normalized === 'BASE64') return Buffer.from(input.toString('ascii').replace(/\s/g, ''), 'base64')
-  if (normalized !== 'QUOTED-PRINTABLE') return input
-  const value = input.toString('latin1').replace(/=\r?\n/g, '')
-  const bytes: number[] = []
-  for (let index = 0; index < value.length; index += 1) {
-    if (value[index] === '=' && /^[0-9a-f]{2}$/i.test(value.slice(index + 1, index + 3))) {
-      bytes.push(Number.parseInt(value.slice(index + 1, index + 3), 16))
-      index += 2
-    } else bytes.push(value.charCodeAt(index))
-  }
-  return Buffer.from(bytes)
-}
-
 const textFromPart = (input: Buffer, charset: string | null): string => {
   try {
     return new TextDecoder(charset?.trim() || 'utf-8', { fatal: false }).decode(input)
@@ -390,7 +376,7 @@ export const readMailboxMailConversation = async (
     const requestedBytes = Math.min(MAX_TEXT_SECTION_BYTES, Math.max(1, remainingResponse))
     const payload = await session.fetchBodySection(member.uid, textPart.section, requestedBytes)
     if (!payload) continue
-    const decoded = decodedPart(payload, textPart.encoding)
+    const decoded = decodeImapTransferEncoding(payload, textPart.encoding)
     if (decoded.byteLength > remainingResponse) {
       responseBounded = true
       break

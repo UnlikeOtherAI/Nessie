@@ -10,6 +10,7 @@ import {
   resolveOrganizationAdministrationAccess,
 } from '@nessie/team-admin'
 
+import { canAccessCommsMessageAttachment } from './comms-attachment-access.js'
 import { canAccessDashboardSourceAttachment } from './dashboard-attachment-access.js'
 import { canReadDashboardConversation } from './dashboard-conversations.js'
 
@@ -31,6 +32,7 @@ export type AttachmentAccessRow = {
   messageId: string | null
   knowledgePageId: string | null
   emailMessageId: string | null
+  commsMessageId: string | null
   taskId: string | null
   executorCommandId: string | null
   uploaderId: string | null
@@ -250,11 +252,14 @@ const canAccessCommsCustomerPicture = async (
  * and the organisation logo does so to anyone at all through
  * `/api/brand/logo`. An executor command's image is readable only by whoever
  * may read its run, so it is never re-linked: a new link would publish a
- * private room's screenshot past that. Each link path asks this beside
+ * private room's screenshot past that. A Clients message's file is its
+ * conversation's — a customer's photo is the team's to read, not to publish —
+ * so it is never re-linked either. Each link path asks this beside
  * `canAccessAttachment`, which only answers whether the caller may read it.
  */
-export const isRelinkableAttachment = (attachment: { executorCommandId?: string | null }): boolean =>
-  !attachment.executorCommandId
+export const isRelinkableAttachment = (
+  attachment: { executorCommandId?: string | null; commsMessageId?: string | null },
+): boolean => !attachment.executorCommandId && !attachment.commsMessageId
 
 const isOrganizationAdmin = async (
   prisma: PrismaClient,
@@ -284,6 +289,8 @@ export const canAccessAttachment = async (
     /** Fresh server proof for an internally pinned preview reader; never tool arguments. */
     liveEntitlements?: LiveEntitlements
     uoaIdentity?: UoaSessionIdentity
+    /** The team roles UOA returned at the request's admission; a Clients file needs them when bound. */
+    uoaTeamRoles?: Record<string, string>
   },
 ): Promise<boolean> => {
   if (attachment.organizationId !== input.organizationId) return false
@@ -337,6 +344,16 @@ export const canAccessAttachment = async (
       teamId: input.teamId,
       organizationId: input.organizationId,
       userId: input.userId,
+    })
+  }
+  // A Clients message's file follows its conversation, answering alone.
+  if (attachment.commsMessageId) {
+    return canAccessCommsMessageAttachment(prisma, {
+      commsMessageId: attachment.commsMessageId,
+      organizationId: input.organizationId,
+      teamId: input.teamId,
+      userId: input.userId,
+      uoaTeamRoles: input.uoaTeamRoles,
     })
   }
   // A file on a ticket is readable by exactly whoever can read the ticket —

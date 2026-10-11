@@ -1,14 +1,17 @@
 import type { CommsReplyInput } from '../../../facades/comms/hooks'
+import type { StagedAttachment } from '../channels/useComposerAttachments'
 
 export type ReplyDelivery = 'pending' | 'dispatching' | 'sent' | 'delivery_unknown' | 'failed'
 export type ReplyDraft = {
   body: string
   idempotencyKey: string
   submitted: (CommsReplyInput & { deliveryState: ReplyDelivery | null }) | null
+  /** Finished uploads staged for the reply; absent on a draft saved before files could be sent. */
+  attachments?: StagedAttachment[]
 }
 
 export const emptyReplyDraft = (): ReplyDraft => ({
-  body: '', idempotencyKey: crypto.randomUUID(), submitted: null,
+  body: '', idempotencyKey: crypto.randomUUID(), submitted: null, attachments: [],
 })
 
 export const beginReply = (draft: ReplyDraft, input: Omit<CommsReplyInput, 'idempotencyKey'>): ReplyDraft => ({
@@ -30,16 +33,17 @@ export const replyRequest = (submitted: NonNullable<ReplyDraft['submitted']>): C
     streamId: submitted.streamId,
     inReplyToMessageId: submitted.inReplyToMessageId,
     idempotencyKey: submitted.idempotencyKey,
+    attachmentIds: submitted.attachmentIds ?? [],
   }
 }
 
 /** A failed request is terminal; retry is a deliberate new send with a new key. */
 export const retryFailedReply = (draft: ReplyDraft): ReplyDraft =>
   draft.submitted?.deliveryState === 'failed'
-    ? { body: draft.body, idempotencyKey: crypto.randomUUID(), submitted: null }
+    ? { body: draft.body, idempotencyKey: crypto.randomUUID(), submitted: null, attachments: draft.attachments }
     : draft
 
 /** A known pre-send conflict never claimed the key; preserve words and choose a fresh context. */
 export const resetRejectedReply = (draft: ReplyDraft): ReplyDraft => ({
-  body: draft.body, idempotencyKey: crypto.randomUUID(), submitted: null,
+  body: draft.body, idempotencyKey: crypto.randomUUID(), submitted: null, attachments: draft.attachments,
 })

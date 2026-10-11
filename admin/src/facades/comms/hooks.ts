@@ -32,6 +32,8 @@ export type CommsReplyInput = {
   inReplyToMessageId: string
   idempotencyKey: string
   body: string
+  /** Finished uploads sent with the words; email and Facebook only. */
+  attachmentIds?: string[]
 }
 
 export const useCommsEndpoints = () => {
@@ -151,6 +153,13 @@ export const useCommsMutation = (id: string) => {
     }),
     note: useMutation({
       mutationFn: (body: string) => api.post(`${base}/notes`, { body }),
+      onSuccess: refresh,
+    }),
+    /** Asks again for a customer's files whose download was given up on. */
+    retryFiles: useMutation({
+      mutationFn: (messageId: string) => api.post<{ retried: number }>(
+        `/api/comms/messages/${encodeURIComponent(messageId)}/attachments/retry`, {},
+      ),
       onSuccess: refresh,
     }),
     claim: useMutation({

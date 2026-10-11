@@ -1,12 +1,8 @@
 import type { CommsMessage as CommsMessageRow, PrismaClient } from '@prisma/client'
-import {
-  CommsMessageAttachmentSchema,
-  type CommsMessage,
-  type CommsMessageAuthorKind,
-} from '@nessie/schemas'
+import { type CommsMessage, type CommsMessageAuthorKind } from '@nessie/schemas'
 import { z } from 'zod'
 
-const AttachmentSummarySchema = z.array(CommsMessageAttachmentSchema)
+import { loadCommsMessageAttachments } from './message-attachments.js'
 
 /** Who wrote a message, from its authorship columns alone. */
 const authorKind = (message: CommsMessageRow): CommsMessageAuthorKind | null => {
@@ -39,9 +35,10 @@ export const parseCommsMessageCursor = (
 /** Caller authorizes the conversation on every page, including continuations. */
 export const loadCommsMessagePage = async (
   prisma: PrismaClient,
-  conversationId: string,
+  conversation: { id: string; organizationId: string },
   before?: MessageCursor,
 ): Promise<{ messages: CommsMessage[]; nextCursor?: string }> => {
+  const conversationId = conversation.id
   const rows = await prisma.commsMessage.findMany({
     where: {
       conversationId,
@@ -64,6 +61,7 @@ export const loadCommsMessagePage = async (
     where: { id: { in: agentIds } },
     select: { id: true, name: true },
   })
+  const attachments = await loadCommsMessageAttachments(prisma, conversation.organizationId, page)
   const labels = new Map(users.map((user) => [user.id, user.displayName]))
   const agentLabels = new Map(agents.map((agent) => [agent.id, agent.name]))
   return {
@@ -84,8 +82,7 @@ export const loadCommsMessagePage = async (
           : message.noReplyNeededAt ? 'no_reply_needed'
             : message.repliedAt ? 'replied' : 'needs_reply',
       authorKind: authorKind(message),
-      attachments: message.attachmentSummary === null
-        ? [] : AttachmentSummarySchema.parse(message.attachmentSummary),
+      attachments: attachments.get(message.id) ?? [],
       deletedByCustomer: message.providerDeletedAt !== null,
       deliveryErrorCode: message.deliveryErrorCode,
     })),

@@ -214,7 +214,8 @@
     "unread_other": "{{count}} ungelesene Nachrichten",
     "unread": "{{count}} ungelesene Nachrichten",
     "stageTitle": "Lebenszyklusphase: {{stage}}",
-    "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut."
+    "stageError": "Die Phase konnte nicht aus Ihren Kundendatensätzen gelesen werden. Entfernen Sie den Phasenfilter oder versuchen Sie es in einer Minute erneut.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Konversation",
@@ -271,7 +272,10 @@
     "needsReconnecting": "Facebook akzeptiert den Zugriff von Nessie auf diesen Kanal nicht mehr, daher wurde die Antwort nicht gesendet. Verbinden Sie den Kanal neu, um zu antworten.",
     "recipientUnavailable": "Diese Person kann derzeit keine Nachrichten von diesem Konto empfangen. Möglicherweise hat sie es blockiert oder ihr Konto gelöscht.",
     "replyUnavailable": "Nessie kann von diesem Kanal gerade keine Antworten senden. Ihr Entwurf bleibt erhalten.",
-    "openChannel": "Kanal öffnen"
+    "openChannel": "Kanal öffnen",
+    "filesUnavailable": "Eine Datei kann nicht mehr gesendet werden. Entfernen Sie sie und hängen Sie sie erneut an.",
+    "filesTooLarge": "Diese Dateien sind zusammen zu groß. Senden Sie weniger oder kleinere Dateien.",
+    "filesUnsupported": "Dieser Kanal sendet nur Text. Entfernen Sie die Dateien, um die Antwort zu senden."
   },
   "messages": {
     "inbound": "Kunde",
@@ -434,7 +438,8 @@
     "send": "Senden",
     "windowClosed": "Meta erlaubt eine Antwort nur innerhalb von 24 Stunden nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
     "windowClosedExtended": "Meta erlaubt eine Antwort nur innerhalb von 7 Tagen nach der letzten Nachricht des Kunden. Sie können antworten, sobald {{customer}} wieder schreibt.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Dateien anhängen"
   },
   "connect": {
     "title": "Facebook und Instagram verbinden",
@@ -544,7 +549,14 @@
     "story_reply": "Story-Antwort",
     "reel": "Reel",
     "unsupported": "Anhang",
-    "openToView": "Zum Ansehen {{provider}} öffnen"
+    "openToView": "Zum Ansehen {{provider}} öffnen",
+    "openNamed": "{{name}} öffnen",
+    "playNamed": "{{name}} abspielen",
+    "downloadNamed": "{{name}} herunterladen",
+    "download": "Herunterladen",
+    "fetching": "Datei wird geholt…",
+    "failed": "Die Datei konnte nicht geholt werden",
+    "retry": "Erneut versuchen"
   },
   "window": {
     "byToday": "Antworten bis {{time}}",

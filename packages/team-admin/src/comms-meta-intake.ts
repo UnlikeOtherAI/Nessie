@@ -1,8 +1,14 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { MetaInboundEvent, MetaProvider } from '@nessie/comms-meta'
-import { CommsMessageAttachmentSchema, type CommsAttachmentKind } from '@nessie/schemas'
+import {
+  CommsStoredAttachmentsSchema,
+  pendingCommsAttachments,
+  type CommsAttachmentKind,
+  type CommsStoredAttachment,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
+import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 import { COMMS_CUSTOMER_PICTURE_REFRESH_MS, type CommsCustomerPictureClaim } from './comms-customer-picture.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 
@@ -64,7 +70,8 @@ export const COMMS_ATTACHMENT_LABELS: Readonly<Record<CommsAttachmentKind, strin
 
 const TOPIC_LIMIT = 80
 const PROFILE_RECHECK_MS = 24 * 60 * 60 * 1000
-const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
+/** An outside send's echo waits this long before its files are fetched, so a racing Nessie send settles first. */
+const ECHO_FILES_DELAY_MS = 2 * 60 * 1000
 const SendKeySchema = z.string().uuid()
 
 const topicOf = (provider: MetaProvider, event: MetaInboundEvent): string => {
@@ -75,9 +82,12 @@ const topicOf = (provider: MetaProvider, event: MetaInboundEvent): string => {
   return provider === 'facebook' ? 'Facebook conversation' : 'Instagram conversation'
 }
 
-const attachmentsOf = (event: MetaInboundEvent) => event.attachments.length === 0 ? {} : {
-  attachmentSummary: AttachmentsSchema.parse(event.attachments.map((kind) => ({ kind }))),
-}
+/** The entries a new row is stored with; its fetchable files wait for the sync job. */
+const attachmentsOf = (event: MetaInboundEvent): CommsStoredAttachment[] =>
+  CommsStoredAttachmentsSchema.parse(pendingCommsAttachments(event.attachments))
+
+const summaryOf = (entries: CommsStoredAttachment[]) =>
+  entries.length === 0 ? {} : { attachmentSummary: entries }
 
 type Endpoint = {
   id: string; organizationId: string; provider: MetaProvider; label: string
@@ -250,24 +260,31 @@ const importCustomer = async (
   let settled = 0
   let unsent = 0
   let latestInbound: string | null = null
+  const storedId = async (event: MetaInboundEvent): Promise<string> => (await tx.commsMessage.findUniqueOrThrow({
+    where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.messageId } },
+    select: { id: true },
+  })).id
   for (const event of context.events) {
     const occurredAt = new Date(event.occurredAt)
     if (event.kind === 'message') {
+      const attachments = attachmentsOf(event)
       const created = await tx.commsMessage.createMany({
         data: [{
           ...base, providerMessageId: event.messageId, kind: 'inbound', body: event.text,
           authorLabel: stream.customerDisplayName, occurredAt,
-          importedAt: history ? context.now : null, ...attachmentsOf(event),
+          importedAt: history ? context.now : null, ...summaryOf(attachments),
         }],
         skipDuplicates: true,
       })
       if (created.count === 0) continue
       stored += 1
-      if (!history) {
-        latestInbound = (await tx.commsMessage.findUniqueOrThrow({
-          where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: event.messageId } },
-          select: { id: true },
-        })).id
+      const pending = hasPendingCommsAttachment(attachments)
+      if (!history || pending) {
+        const id = await storedId(event)
+        if (!history) latestInbound = id
+        if (pending) {
+          await queueCommsAttachmentSync(tx, { messageId: id, reason: 'arrival', sources: event.attachmentUrls })
+        }
       }
     } else if (event.kind === 'echo') {
       const match = await matchOutbound(tx, stream, event)
@@ -281,25 +298,41 @@ const importCustomer = async (
         continue
       }
       // Sent from Meta Business Suite, the phone app or another tool.
+      const attachments = attachmentsOf(event)
       const created = await tx.commsMessage.createMany({
         data: [{
           ...base, providerMessageId: event.messageId, kind: 'outbound', body: event.text,
           authorLabel: endpoint.label, occurredAt, deliveryState: 'sent',
-          importedAt: history ? context.now : null, ...attachmentsOf(event),
+          importedAt: history ? context.now : null, ...summaryOf(attachments),
         }],
         skipDuplicates: true,
       })
       stored += created.count
+      if (created.count > 0 && hasPendingCommsAttachment(attachments)) {
+        await queueCommsAttachmentSync(tx, {
+          messageId: await storedId(event), reason: 'arrival', sources: event.attachmentUrls,
+          delayMs: ECHO_FILES_DELAY_MS,
+        })
+      }
     } else {
-      const withdrawn = await tx.commsMessage.updateMany({
+      const target = await tx.commsMessage.findFirst({
         where: { ...base, providerMessageId: event.messageId, kind: 'inbound', providerDeletedAt: null },
+        select: { id: true, attachmentSummary: true },
+      })
+      if (!target) continue
+      await tx.commsMessage.update({
+        where: { id: target.id },
         data: {
           body: '', attachmentSummary: Prisma.DbNull, providerDeletedAt: occurredAt,
           // A message that no longer exists is owed no reply.
           noReplyNeededAt: context.now,
         },
       })
-      unsent += withdrawn.count
+      // What the customer took back is not kept: its stored files are freed.
+      if (target.attachmentSummary !== null) {
+        await queueCommsAttachmentSync(tx, { messageId: target.id, reason: 'unsent' })
+      }
+      unsent += 1
     }
   }
   const reconciled = settled + unsent
