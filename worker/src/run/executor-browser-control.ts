@@ -103,6 +103,7 @@ export const createExecutorBrowserControl = (input: {
     const response = await createBrowserControlProxy(createBrowserBackend(operations, ['nessie-executor-session']), {
       isFatalError: isFatalToolExecutionError,
     }).call(request)
+    if (!response.ok && response.error.mayHaveCompleted) throw new ExecutorUnknownOutcomeError(nativeResult?.toolCallRecordId)
     return { inputSummary: summarizeToolInput(args), success: response.ok,
       output: JSON.stringify(response), ...(nativeResult?.toolCallRecordId ? { toolCallRecordId: nativeResult.toolCallRecordId } : {}) }
   }
