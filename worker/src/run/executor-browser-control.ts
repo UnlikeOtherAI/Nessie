@@ -84,7 +84,8 @@ export const createExecutorBrowserControl = (input: {
         throw new BrowserControlError('TAB_NOT_FOUND', 'This tab is not in the admitted executor browser. Call tabs.list.')
       }
       if (current.method === 'tab.screenshot') {
-        if (current.params.fullPage === true || current.params.format !== undefined || current.params.quality !== undefined) {
+        if (current.params.fullPage === true || current.params.format !== undefined
+          || current.params.quality !== undefined) {
           throw new BrowserControlError('UNSUPPORTED', 'This executor captures viewport WebP screenshots only; omit options.')
         }
         const result = await command('browser.observe', { includeScreenshot: true })

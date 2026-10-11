@@ -72,7 +72,8 @@ export class ObservedBrowserReferences {
       maxElements: Math.min(limits.maxElements ?? 200, 200), maxChars: Math.min(limits.maxChars ?? 8_000, 8_000),
     })
     this.tabs.set(tabId, { expiresAt: Date.now() + 5 * 60_000,
-      nodes: new Map((snapshot.elements ?? []).map((element, index) => [element.ref, observation.nodes[index]!.nodeId])),
+      nodes: new Map((snapshot.elements ?? []).map((element, index) =>
+        [element.ref, observation.nodes[index]!.nodeId])),
     })
     return snapshot
   }

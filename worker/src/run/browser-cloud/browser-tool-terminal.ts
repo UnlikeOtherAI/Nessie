@@ -53,7 +53,7 @@ export const runLoginRequest = async (
     }
   }
   const sites = LoginSitesSchema.safeParse(args.sites ?? [])
-  if (!sites.success) return { output: 'sites needs at most six labels and tab handles from browser_tabs.', success: false }
+  if (!sites.success) return { output: 'sites needs at most six labels and tab handles from browser_control tabs.list.', success: false }
   return requestBrowserLogin(deps, context, {
     sites: sites.data,
     reason,

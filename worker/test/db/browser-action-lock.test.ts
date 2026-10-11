@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 import { PrismaClient } from '@prisma/client'
 import type { CdpClient } from '@nessie/browser-cloud'
@@ -13,6 +16,10 @@ import {
   releaseCdp,
 } from '../../src/run/browser-cloud/session-pool.js'
 import { runDatabaseTest } from './support.js'
+
+const STORAGE_PATH = join(tmpdir(), `nessie-browser-images-${randomUUID()}`)
+process.env.NESSIE_STORAGE_PROVIDER = 'filesystem'
+process.env.NESSIE_STORAGE_LOCAL_PATH = STORAGE_PATH
 
 runDatabaseTest('browser navigation saves its origin gate without waiting on its own row lock', async () => {
   const prisma = new PrismaClient()
@@ -62,6 +69,8 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
         }
         if (method === 'Page.getNavigationHistory') return { currentIndex: 0, entries: [{ url, title: 'Fixture' }] }
         if (method === 'Accessibility.getFullAXTree') return { nodes: [] }
+        if (method === 'Page.captureScreenshot') return { data:
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+cWZkAAAAASUVORK5CYII=' }
         return {}
       },
       activatePage: async () => undefined,
@@ -73,7 +82,13 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
       ...gate, authenticatedOrigins: new Set(),
     })
     await acquireCdp({ prisma, connect: async () => cdp }, session.id)
-    const context = { agentId: agent.id, cloudBrowser: { prisma }, run } as unknown as BrowserToolContext
+    const context = { agentId: agent.id, cloudBrowser: { prisma }, run,
+      channel: { id: channel.id, organizationId: organization.id },
+      actorContext: { actionContext: { requestId: randomUUID(), effectiveUserId: user.id },
+        actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
+        tenant: { organizationId: organization.id, projectId: project.id, teamId: team.id },
+      },
+    } as unknown as BrowserToolContext
 
     const result = await cloudBrowserTool(BROWSER_ACT_TOOL_ID, { action: 'navigate', url: after }, context)
     assert.equal(result?.success, true)
@@ -91,6 +106,17 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     const commonSaved = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: session.id } })
     assert.deepEqual(commonSaved.originGate, { ...gate, currentUrl: new URL(commonUrl).origin })
 
+    const screenshot = await cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+      request: { version: 1, method: 'tab.screenshot', tabId: 'tab_fixture1', params: {} },
+    }, context)
+    assert.equal(screenshot?.success, true, screenshot?.output)
+    assert.equal(screenshot?.imageRefs?.length, 1, 'one native capture produces one model image')
+    assert.ok(!screenshot?.output.includes('iVBOR'), 'base64 bytes never enter model text')
+    const kept = await prisma.attachment.findUniqueOrThrow({ where: { id: screenshot!.imageRefs![0]!.attachmentId } })
+    assert.equal(kept.uploaderId, user.id)
+    assert.equal(kept.organizationId, organization.id)
+    assert.equal(kept.mime, 'image/png')
+
     await prisma.cloudBrowserSession.update({
       where: { id: session.id }, data: { controlledByUserId: user.id, controlClaimedAt: new Date() },
     })
@@ -99,8 +125,11 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     assert.equal(gestures, 2, 'taking control still prevents agent gestures')
   } finally {
     if (sessionId) releaseCdp(sessionId)
+    await prisma.storageUsageEvent.deleteMany({ where: { organizationId: organization.id } })
+    await prisma.attachment.deleteMany({ where: { organizationId: organization.id } })
     await prisma.organization.delete({ where: { id: organization.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await prisma.$disconnect()
+    await rm(STORAGE_PATH, { recursive: true, force: true })
   }
 })
