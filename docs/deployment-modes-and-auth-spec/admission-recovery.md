@@ -1,0 +1,61 @@
+# Admission recovery
+
+> Part of [Deployment Modes and Authentication](overview.md). The session
+> contract it extends — the single-flight coordinator, refresh families — is
+> [Authentication](authentication.md) §4.3b.
+
+Request admission (`api/src/services/request-admission.ts`) judges the bearer
+before any route runs, so a refusal answers every call the same bearer makes.
+On 2026-10-11 one Safari session received `403` for every request — `/api/auth/me`,
+channels, agents, billing, presence — while the same person was fine in
+another browser; the client renewed only on `401`, so the app failed silently
+until a manual reload. The client now answers each refusal through the one
+session coordinator.
+
+| Code | What refused | Client answer |
+| --- | --- | --- |
+| `UOA_ACCESS_REVOKED` | UnlikeOtherAI's live `/org/me` check of the bearer's UOA identity | One renewal, which re-binds the session with UnlikeOtherAI; if it is refused, or the renewed bearer is refused too, the session ends with "sign in with UnlikeOtherAI" |
+| `ACCOUNT_DEACTIVATED` | The person's membership of the organisation is deactivated | No renewal; the session ends with "ask an owner or admin to reactivate you, or sign in with another account" |
+| `ORGANIZATION_MEMBERSHIP_REQUIRED` | A UOA-bound organisation holds no membership for the person | No renewal; the session ends with "no longer a member — sign in again to open one you belong to, or use another account" |
+
+- **One rule, in client-core.** `createAdmissionRecovery`
+  (`packages/client-core/src/request-admission.ts`) decides; the admin's
+  `useAdmissionRecovery` supplies the coordinator's own refresh and the
+  session end. Concurrent refusals join the one renewal of the single-use
+  refresh cookie, and a bearer that renewal minted is never renewed for a
+  refusal again — the cap that keeps a refused session from looping.
+- **No renewal for a membership refusal.** Both are Nessie's own membership
+  rows answering. A renewal would ask the same rows, and for a UOA sign-in
+  the refresh's binding check would revoke the sign-in outright, taking away
+  the "Continue as …" doorway that works the moment an owner reactivates the
+  person.
+- **Every surface follows it.** Each API call
+  (`ApiClientConfig.onAdmissionRefused`), the startup and back/forward-cache
+  `/api/auth/me` (`SessionSnapshot` `{ kind: 'refused' }`, no longer thrown
+  into the restoration retry loop), and another tab's verification of a
+  replacement bearer. A call refused after the renewal has landed retries
+  once with the current bearer instead of failing; its query's own retry would
+  otherwise reuse the old client.
+- **Ending is local, never a revocation.** A refusal that stands clears the
+  tab's session (the account slot is kept) and sets `signedOutReason`; the
+  sign-in screen states it above its Sign in button and the
+  "Signed in on this device" chooser. The kept sign-in is the doorway back:
+  pressing "Continue as …" renews it and is admitted again once access
+  returns. A renewal the server itself refuses (`REFRESH_REAUTH_REQUIRED`)
+  has already revoked that sign-in server-side.
+- **An outage is not a refusal.** `UOA_AUTHORIZATION_UNAVAILABLE` (`503`) and
+  a renewal that fails transiently leave the session untouched; restoration
+  keeps its bounded retry. An unrelated `403` (`ORIGIN_FORBIDDEN`, a route's
+  own refusal) never reaches recovery.
+
+## Verification
+
+- `packages/client-core/test/request-admission.test.ts` — one renewal shared
+  by concurrent refusals, the renewed bearer's refusal is final, no renewal for
+  membership refusals, outage and late-refusal handling, and the `/me` mapping.
+- `pnpm --filter @nessie/admin test:e2e:admission-recovery` (headless, local
+  only, never in CI) — a member signs in through the real sign-in screen of a
+  real API; UnlikeOtherAI's refusals are the admission's exact envelope
+  answered at the browser, and deactivation is the real admission. Each case
+  checks the renewal count, the reason on the sign-in screen, that no bearer
+  request follows it for five seconds, and the way back in.

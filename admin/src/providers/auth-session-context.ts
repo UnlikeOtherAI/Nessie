@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { MeResponse, SignedInAccount } from '@nessie/schemas'
-import type { AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget, ExternalLoginInput,
-  LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
+import type { AdmissionRecovery, AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedTeamTarget,
+  ExternalLoginInput, LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
 import type { StoredTokenMode } from '../lib/storage'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
 import type { SignedOutReason } from './session-startup'
@@ -31,6 +31,12 @@ export type AuthSessionContextValue = {
    */
   readCurrentToken: () => string | null
   reconcileSession: () => Promise<SessionPayload | null>
+  /**
+   * Answer the API's refusal of a bearer (request admission): one renewal for
+   * UnlikeOtherAI's live check, otherwise the session ends and the sign-in
+   * screen says why. Resolves the bearer to retry with, or null.
+   */
+  recoverAdmission: AdmissionRecovery
   /**
    * Complete an external-auth code exchange for a team-switch
    * reauthorization. Unlike `login` this never applies the exchanged session

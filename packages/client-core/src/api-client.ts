@@ -5,6 +5,8 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { isAdmissionRefusal, type AdmissionRecovery } from './request-admission.js'
+
 /** A response data schema supplied by the domain that owns the endpoint. */
 export type ApiResponseDataSchema<TData> = {
   safeParse: (input: unknown) =>
@@ -72,6 +74,10 @@ export type ApiClientConfig = {
   // cookie) and return the new one, or null if renewal failed. When provided, a
   // 401 triggers a single renew-and-retry before the error surfaces.
   onUnauthorized?: () => Promise<string | null>
+  // Optional request-admission recovery (request-admission.ts): told about
+  // every 403 that refuses the bearer itself, it returns the renewed bearer to
+  // retry with — used once per request — or null to surface the refusal.
+  onAdmissionRefused?: AdmissionRecovery
 }
 
 const normaliseBaseUrl = (baseUrl: string): string => baseUrl.trim().replace(/\/$/, '')
@@ -151,7 +157,12 @@ const parseResponseEnvelope = <TData>(
   return { data: data.data, ...(envelope.data.meta === undefined ? {} : { meta: envelope.data.meta }) }
 }
 
-export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientConfig): ApiClient => {
+export const createApiClient = ({
+  baseUrl,
+  token,
+  onUnauthorized,
+  onAdmissionRefused,
+}: ApiClientConfig): ApiClient => {
   const resolvedBaseUrl = normaliseBaseUrl(baseUrl)
   // Mutable so a successful 401 recovery can swap in the renewed token for the
   // retry and any subsequent calls made through this client instance.
@@ -197,7 +208,17 @@ export const createApiClient = ({ baseUrl, token, onUnauthorized }: ApiClientCon
     }
 
     if (!response.ok) {
-      throw await toApiError(response)
+      const error = await toApiError(response)
+      if (onAdmissionRefused && isAdmissionRefusal(response.status, error.code)) {
+        // A retried request is still reported: its refusal of the renewed
+        // bearer is what tells the host that the renewal did not help.
+        const renewedToken = await onAdmissionRefused({ code: error.code, token: activeToken })
+        if (renewedToken && !retried) {
+          activeToken = renewedToken
+          return requestEnvelope<TData>(path, init, schema, true)
+        }
+      }
+      throw error
     }
 
     if (response.status === 204) {

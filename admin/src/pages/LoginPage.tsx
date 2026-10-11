@@ -22,6 +22,7 @@ import { subscribeToNativeExternalAuthResults } from '../lib/native-external-aut
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
+import type { SignedOutReason } from '../providers/session-startup'
 import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
@@ -199,6 +200,15 @@ export const LoginPage = () => {
     setIsSubmitting(false)
   }
 
+  // Asked to sign in without having signed out just now: say why, and — for a
+  // refused session — what gets the person back in.
+  const signedOutNotes: Record<SignedOutReason, string> = {
+    'access-deactivated': t('login.accessDeactivated'),
+    'access-unverified': t('login.accessUnverified'),
+    'device-signed-out': t('login.deviceSignedOut'),
+    'membership-ended': t('login.membershipEnded'),
+  }
+
   const downloadCopy: AppDownloadsCopy = {
     heading: t('downloads.heading'),
     androidDetail: t('downloads.androidDetail'),
@@ -256,9 +266,8 @@ export const LoginPage = () => {
           ? t('accounts.addLede', { email: me.user.email })
           : t('surface.lede')}
       >
-        {/* Asked to sign in without having signed out just now: say why. */}
-        {signedOutReason === 'device-signed-out' ? (
-          <p className="signin-note mb-4" role="status">{t('login.deviceSignedOut')}</p>
+        {signedOutReason ? (
+          <p className="signin-note mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
         ) : null}
         <label className="signin-field mb-4">
           <span>{t('login.language')}</span>

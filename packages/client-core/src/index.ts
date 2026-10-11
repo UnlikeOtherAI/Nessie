@@ -7,6 +7,17 @@ export {
   type ApiResponseDataSchema,
 } from './api-client.js'
 
+// Request-admission refusals (403s that refuse the bearer itself).
+export {
+  ADMISSION_REFUSAL_CODES,
+  createAdmissionRecovery,
+  isAdmissionRefusal,
+  isRenewableAdmissionRefusal,
+  type AdmissionRecovery,
+  type AdmissionRefusal,
+  type AdmissionRefusalCode,
+} from './request-admission.js'
+
 // Shared API data-shape types (also re-exported via api-client for back-compat).
 export type {
   AgentOwner,

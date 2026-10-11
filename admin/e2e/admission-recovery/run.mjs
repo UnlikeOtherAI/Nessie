@@ -1,0 +1,238 @@
+#!/usr/bin/env node
+// Request-admission recovery, walked in the real admin against the real API.
+//
+//   DATABASE_URL=… NAV_E2E_API_PORT=… NAV_E2E_ADMIN_PORT=… \
+//     pnpm --filter @nessie/admin test:e2e:admission-recovery
+//
+// The API's request admission refuses a bearer before any route runs
+// (api/src/services/request-admission.ts). Unanswered, one refusal failed every
+// call of a production session silently until a reload. A member signs in
+// through the real sign-in screen, and then:
+//
+//   1. UnlikeOtherAI refuses the bearer mid-session; one renewal cures it.
+//   2. The same refusal meets the startup /api/auth/me after a reload.
+//   3. UnlikeOtherAI refuses the renewal too; the sign-in screen says why.
+//   4. The renewed bearer is refused as well: one renewal, then the sign-in
+//      screen, nothing retrying behind it, and Continue as … brings them back.
+//   5. Their organisation membership is deactivated — the real admission, with
+//      the write UOA's membership projection makes: no renewal, the screen says
+//      so, and once reactivated Continue as … brings them back.
+//   6. UnlikeOtherAI no longer holds their membership: no renewal, said plainly.
+//
+// UnlikeOtherAI is not reachable from a local stack, so its refusals are the
+// admission's exact 403 envelope, answered at the browser for the bearer
+// requests a case refuses; every other request reaches the real API. Evidence
+// lands in e2e/screenshots/admission-recovery/.
+
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { PrismaClient } from '@prisma/client'
+
+import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { call, seedTeam } from '../navigation/lib/seed.mjs'
+import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
+
+const SHOTS = resolve(REPO_ROOT, 'e2e', 'screenshots', 'admission-recovery')
+const QUIET_MS = 5_000
+const SERVER_MESSAGES = {
+  ORGANIZATION_MEMBERSHIP_REQUIRED: 'Your membership of this organisation is no longer held by UnlikeOtherAI',
+  UOA_ACCESS_REVOKED: 'Sign in with UnlikeOtherAI to verify your current access.',
+}
+const NOTES = {
+  deactivated: 'Your access to this organisation has been deactivated.',
+  membership: 'UnlikeOtherAI no longer lists you as a member of this organisation.',
+  unverified: 'UnlikeOtherAI could not confirm your access to this team',
+}
+const SHELL = '[data-phone-navigation-viewport] [data-phone-navigation-layer="current"]'
+
+const failures = []
+const check = (condition, message) => {
+  if (condition) console.log(`  ✔ ${message}`)
+  else {
+    console.log(`  ✖ ${message}`)
+    failures.push(message)
+  }
+}
+
+const api = await startApi({ reuseExisting: false })
+const admin = await startAdmin({ reuseExisting: false })
+const prisma = new PrismaClient()
+const browser = await launchBrowser()
+try {
+  const seed = await seedTeam(api)
+  const { context: { organizationId } } = await call('/api/auth/me', { token: seed.token })
+  const suffix = Date.now().toString(36)
+  const member = {
+    displayName: `Admission member ${suffix}`,
+    email: `admission-${suffix}@example.com`,
+    password: `admission-${suffix}-password`,
+  }
+  const { id: memberId } = await call('/api/users', {
+    body: { ...member, role: 'member' },
+    method: 'POST',
+    token: seed.token,
+  })
+  const setDeactivated = (deactivated) => prisma.organizationMember.update({
+    data: { deactivatedAt: deactivated ? new Date() : null },
+    where: { organizationId_userId: { organizationId, userId: memberId } },
+  })
+
+  // en-GB is the source catalogue the notes above are quoted from.
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 800, width: 1280 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(60_000)
+  page.setDefaultNavigationTimeout(120_000)
+  const pageErrors = []
+  page.on('pageerror', (error) => pageErrors.push(String(error)))
+
+  // Every API request is counted; a case decides which bearers are refused and
+  // whether the renewal is answered by the real API or refused as well.
+  const traffic = { bearer: 0, refresh: 0 }
+  let refuse = () => null
+  let refreshRefusal = null
+  await context.route('**/*', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname
+    if (!path.startsWith('/api/')) return route.continue()
+    if (path === '/api/auth/refresh') {
+      traffic.refresh += 1
+      if (refreshRefusal) {
+        return route.fulfill({ json: { error: refreshRefusal }, status: 401 })
+      }
+      return route.continue()
+    }
+    const bearer = request.headers().authorization?.replace(/^Bearer /u, '') ?? null
+    if (!bearer) return route.continue()
+    traffic.bearer += 1
+    const code = refuse(bearer)
+    if (!code) return route.continue()
+    return route.fulfill({ json: { error: { code, message: SERVER_MESSAGES[code] } }, status: 403 })
+  })
+
+  const reset = () => {
+    traffic.bearer = 0
+    traffic.refresh = 0
+    refuse = () => null
+    refreshRefusal = null
+  }
+  const currentBearer = () => page.evaluate(() => window.localStorage.getItem('nessie.admin.token'))
+  const shot = async (name) => {
+    await mkdir(SHOTS, { recursive: true })
+    await page.screenshot({ fullPage: true, path: resolve(SHOTS, `${name}.png`) })
+  }
+  const visit = (path) => page.evaluate((next) => {
+    window.history.pushState({}, '', next)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, path)
+  const signInNote = (text) => page.locator('.signin-note[role="status"]', { hasText: text })
+  const inShell = async () => {
+    await page.locator(SHELL).first().waitFor()
+    return !page.url().includes('/login')
+  }
+  /** Nothing keeps calling with a bearer behind a sign-in screen. */
+  const staysQuiet = async () => {
+    const before = traffic.bearer
+    await page.waitForTimeout(QUIET_MS)
+    return traffic.bearer === before
+  }
+  const continueAsMember = async () => {
+    await page.getByRole('button', { name: `Continue as ${member.email}` }).click()
+    return inShell()
+  }
+
+  console.log('Sign in through the sign-in screen')
+  await page.goto(`${ADMIN_URL}/login`, { waitUntil: 'domcontentloaded' })
+  await page.getByLabel('Email', { exact: true }).fill(member.email)
+  await page.getByLabel('Password', { exact: true }).fill(member.password)
+  await page.getByRole('button', { exact: true, name: 'Sign in' }).click()
+  check(await inShell(), 'the member is in the app')
+
+  console.log('1. UnlikeOtherAI refuses the bearer mid-session')
+  reset()
+  let refused = await currentBearer()
+  refuse = (bearer) => (bearer === refused ? 'UOA_ACCESS_REVOKED' : null)
+  await visit('/projects')
+  await page.waitForFunction((old) => window.localStorage.getItem('nessie.admin.token') !== old, refused)
+  check(await inShell(), 'one renewal re-binds the session and the screen loads')
+  check(traffic.refresh === 1, `exactly one renewal (saw ${traffic.refresh})`)
+  await shot('01-renewed-mid-session')
+
+  console.log('2. The refusal meets the startup session read')
+  reset()
+  refused = await currentBearer()
+  refuse = (bearer) => (bearer === refused ? 'UOA_ACCESS_REVOKED' : null)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await page.waitForFunction((old) => window.localStorage.getItem('nessie.admin.token') !== old, refused)
+  check(await inShell(), 'a reload with a refused bearer renews once and opens the app')
+  check(traffic.refresh === 1, `exactly one renewal (saw ${traffic.refresh})`)
+
+  console.log('3. UnlikeOtherAI refuses the renewal as well')
+  reset()
+  refuse = () => 'UOA_ACCESS_REVOKED'
+  refreshRefusal = { code: 'REFRESH_REAUTH_REQUIRED', message: 'Sign in again to renew this UnlikeOtherAI session.' }
+  await visit('/channels')
+  await signInNote(NOTES.unverified).waitFor()
+  check(page.url().includes('/login'), 'the sign-in screen replaces the app')
+  check(traffic.refresh === 1, `one renewal was tried (saw ${traffic.refresh})`)
+  check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  await shot('03-renewal-refused')
+  // The real server would have ended that sign-in; this one only refused it,
+  // so the sign-in it kept is the way back once it is admitted again.
+  reset()
+  check(await continueAsMember(), 'Continue as … opens the app once the sign-in is admitted')
+
+  console.log('4. The renewed bearer is refused too')
+  reset()
+  refuse = () => 'UOA_ACCESS_REVOKED'
+  await visit('/projects')
+  await signInNote(NOTES.unverified).waitFor()
+  check(traffic.refresh === 1, `one renewal, never a loop (saw ${traffic.refresh})`)
+  check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  check(traffic.refresh === 1, 'and no renewal after it')
+  await shot('04-renewed-bearer-refused')
+  reset()
+  check(await continueAsMember(), 'once UnlikeOtherAI admits them, Continue as … opens the app')
+
+  console.log('5. The organisation membership is deactivated (real admission)')
+  reset()
+  await setDeactivated(true)
+  await visit('/projects')
+  await signInNote(NOTES.deactivated).waitFor()
+  check(traffic.refresh === 0, `no renewal is spent on a membership refusal (saw ${traffic.refresh})`)
+  check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  await shot('05-deactivated')
+  await page.setViewportSize({ height: 844, width: 390 })
+  check(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    'the explanation fits a phone without sideways scrolling',
+  )
+  await shot('05-deactivated-phone')
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await setDeactivated(false)
+  reset()
+  check(await continueAsMember(), 'reactivated, Continue as … opens the app')
+
+  console.log('6. UnlikeOtherAI no longer holds the membership')
+  reset()
+  refuse = () => 'ORGANIZATION_MEMBERSHIP_REQUIRED'
+  await visit('/channels')
+  await signInNote(NOTES.membership).waitFor()
+  check(traffic.refresh === 0, `no renewal is spent on a membership refusal (saw ${traffic.refresh})`)
+  check(await staysQuiet(), 'nothing retries behind the sign-in screen')
+  await shot('06-membership-ended')
+
+  check(pageErrors.length === 0, `no page errors${pageErrors.length ? `: ${pageErrors.join(' | ')}` : ''}`)
+  await context.close()
+} finally {
+  await browser.close()
+  await prisma.$disconnect()
+  await stopProcess(admin)
+  await stopProcess(api)
+}
+
+if (failures.length > 0) {
+  console.error(`\n${failures.length} check(s) failed`)
+  process.exit(1)
+}
+console.log(`\nAdmission recovery passed; evidence: ${SHOTS}`)
