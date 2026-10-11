@@ -8,6 +8,7 @@ import type { ProviderMessage } from '@nessie/runtime'
 import { KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
 import { claimKelpieConnection, createKelpieJob, pollKelpieCommands,
   recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
+import { resolveLiveEntitlementDecision } from '@nessie/runtime/uoa-live-entitlements'
 import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { renderPromptImages, type ToolImageSource } from '../src/run/message-attachments.js'
 import { buildToolImagesMessage } from '../src/run/tool-images.js'
@@ -58,6 +59,13 @@ dbTest('a Kelpie screenshot receipt resumes into a new run, reads through FileSe
     actionContext: { ...f.input.resumeState.actorContext.actionContext,
       uoaIdentity: { subject: f.owner.subject, organizationId: externalOrgId,
         teamId: externalTeamId, tokenVersion: 1 } } }
+  const entitlement = await resolveLiveEntitlementDecision(f.prisma, {
+    organizationId: f.org.id, userId: f.user.id, uoaIdentity: actorContext.actionContext.uoaIdentity,
+  })
+  assert.deepEqual(entitlement, { status: 'allowed', entitlements: {
+    kind: 'uoa', organizationId: f.org.id, organizationRole: 'member',
+    teamIds: [f.team.id], teamRoles: { [externalTeamId]: 'member' }, userId: f.user.id,
+  } })
   t.after(async () => {
     globalThis.fetch = originalFetch
     for (const name of envNames) {
