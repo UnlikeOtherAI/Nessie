@@ -25,7 +25,8 @@ const fixture = (override: unknown = evidence) => {
   const config = { prisma, provider, evidence: JSON.stringify(override), now: () => now, warn: () => {} }
   const verify = configuredSmsDestinationReadiness(config)
   const candidates = configuredSmsDestinationCandidates(config)
-  return { verify, candidates, number, provider, calls: () => calls, time: (value: number) => { now = new Date(value) } }
+  return { verify, candidates, number, provider, calls: () => calls,
+    time: (value: number) => { now = new Date(value) } }
 }
 
 test('operator evidence only permits the inspected account/region/sender/destination route while fresh', async () => {
