@@ -174,33 +174,60 @@ listener never wakes before it can read the row (horizontal-scaling rule).
   socket. N API replicas: every replica listens; the one holding a host's
   socket pushes; the open-socket registry is created in `api/src/index.ts` and
   passed through `RouteDeps`.
-- **B3 Frames pass through; only the final receipt is captured.** Ondrej
-  (2026-10-11): "best, we would have a pass-through and only capture the final
-  message." A frame is never written to a row. The API replica holding the
-  socket forwards each frame as a `nessie_local_inference` notification
-  (`event: "frame"`, plus `sequence`, `dispatchFence`, `final` and `data`: the
-  frame sealed with the at-rest key ring, base64url, so Postgres never sees
-  plaintext; whole payload ≤ 7,000 bytes, which the host guarantees by
-  coalescing at 150 ms or 4 KiB). The worker's dispatch applies frames while
+- **B3 Frames pass through and never touch the database; only the final
+  receipt is captured.** Ondrej (2026-10-11): "best, we would have a
+  pass-through and only capture the final message", and "make sure this is
+  not going to kill the database". A frame is neither a row nor a
+  notification. The worker holds one internal WebSocket to every API replica
+  (`NESSIE_API_INTERNAL_ORIGINS`, a comma list of in-network origins;
+  authenticated with `NESSIE_INTERNAL_SERVICE_SECRET`, shared by the API and
+  worker containers; the embedded local-mode worker uses an in-process channel
+  and needs neither), opened at boot and reconnected with backoff. When a
+  dispatch starts waiting it tells every replica `watch {attemptId,
+  dispatchFence}`; the replica holding that host's socket forwards each
+  `frame` straight to the watching worker (`sequence`, `dispatchFence`,
+  `final`, `data`), and `unwatch` ends it. The worker applies frames while
   their sequence is contiguous and publishes them through the same redaction
   and disclosure gate as today; at a gap it stops applying and waits for the
-  receipt. The receipt (`result`, sealed, one row on the attempt) is the only
-  durable capture and the only source of the stored message: when the stream
-  was incomplete the worker publishes `content.slice(appliedLength)`, so the
-  final text never duplicates what was streamed. `LocalInferenceFrame`, the
-  unacknowledged-frame credit and the frame acknowledgement go away (one
-  migration drops the table). The worker waits on the listener for its
-  attempt's `frame`/`result`, re-reads the attempt on listener reconnect, and
-  otherwise only at the attempt deadline. `firstFrameAt` is one `UPDATE` per
-  attempt on the first forwarded frame.
+  receipt. The receipt (`result`, sealed, one row on the attempt, plus one
+  `result` notification) is the only durable capture and the only source of
+  the stored message: when the stream was incomplete the worker publishes
+  `content.slice(appliedLength)`, so the final text never duplicates what was
+  streamed. `LocalInferenceFrame`, the unacknowledged-frame credit and the
+  frame acknowledgement go away (one migration drops the table). The worker
+  waits on the listener for its attempt's `result`/`cancelled`, re-reads the
+  attempt on listener reconnect, and otherwise only at the attempt deadline.
+  `firstFrameAt` is one `UPDATE` per attempt on the first forwarded frame.
+  Cloud Run (the planned Phase 4 topology) cannot address replicas directly;
+  there the same worker-side interface is backed by a pub/sub bus, which is a
+  prerequisite of that migration, not of this change.
 - **B4 Control.** A cancel or fence is pushed to the host as `control`; the
   host's 250 ms control request is removed and no frame is acknowledged. The
   run's cancel path notifies `cancelled` so a waiting worker ends at once.
 
-Follow-up (wave 2): the worker's own `stream.*` deltas to browsers are still
-one durable thread-stream row each (`publishThreadStreamEvent`); the same
-pass-through principle applies there and is a realtime-transport change of its
-own.
+
+### Database load budget
+
+Nothing per token reaches Postgres. What does, per unit, after this change:
+
+| Unit | Rows written | Notifications | Was |
+| --- | --- | --- | --- |
+| human message | queue job, run, task, decide job | 2 (`nessie_queue`) | same rows, 0 notify, 1 s polls on two topics per worker |
+| model call (local) | 1 attempt row, 1 `UPDATE` at lease, 1 at first frame, 1 at receipt | ≤ 4 (`queued`, `leased`, `result`, `cancelled`) | + ~7 frame rows/s, ~4 control transactions/s, ~4 worker lock transactions/s |
+| executor host, idle | 1 heartbeat `UPDATE` / 20 s | 0 | + 1 signed poll/s = 2 transactions/s per host |
+| signed socket message | 0 (sequence checked in-process per connection; the connection epoch fences replay) | 0 | 1 sequence upsert + advisory lock per request |
+| listener | 1 connection per process | — | — |
+
+Caps: a notification payload is at most 7,000 bytes and carries ids and
+small facts only; one host holds one socket; one worker holds one internal
+socket per API replica; `NESSIE_WORKER_RUN_CONCURRENCY` bounds concurrent runs
+per worker. Still per-delta today and queued for wave 2 under the same rule:
+the worker's `stream.*` deltas to browsers are one durable thread-stream row
+each (`publishThreadStreamEvent`), and reasoning deltas are one
+`runThinkingChunk` row each (`thinking-recorder.ts:119`); both become
+ephemeral or coalesced, and the realtime fan-out bus itself is sized before
+users arrive (Postgres `NOTIFY` is one shared queue; thousands per second is
+its ceiling).
 
 ### C. The completion review reuses the main call's prefix
 
@@ -278,8 +305,8 @@ Wave 1, in parallel:
 | Agent | Owns | Paths |
 | --- | --- | --- |
 | timing | A, E (instrumentation only) | `worker/src/run/execute/run-timing.ts`, `run-job.ts`, `run-outcome.ts` (hook only), `worker/src/run/orchestrate-dispatch.ts` (decide stamps), `api/prisma/schema.prisma` + migration (Run decide columns), `packages/schemas/src/local-agent-inference.ts` (`generationMs`), `executor/src/local-inference-generation*.ts` (report it), `api/src/routes/ledger.ts`, `api/src/services/run-timing*.ts`, admin Run details dialog, `docs/standards/tech-and-run-budgets.md` |
-| queue | B1 worker side of B3 | `packages/runtime/src/queue.ts`, `queue-contract.ts`, `packages/db/src/queue.ts`, a new `packages/runtime/src/pg-listener.ts`, `worker/src/worker-subscriptions-core.ts`, `worker/src/index.ts`, `worker/src/run/execute/local-inference-dispatch.ts` (wait loop only), `docs/standards/horizontal-scaling/` |
-| transport | B2 (socket), B4, API side of B3, cancel notify | `api/src/routes/local-inference-attempt-routes.ts`, a new socket route and `api/src/services/local-inference-wake.ts`, `api/src/services/local-inference-attempt-*.ts`, `api/src/routes/runs.ts` (cancel notify), `executor/src/local-inference-host.ts`, `local-inference-api.ts`, `local-inference-poll-pump.ts`, `local-inference-supervisor.ts`, `daemon-server.ts`, `docs/standards/local-ollama-agents.md`, `docs/plans/2026-10-09-executor-openai-endpoints.md` |
+| queue | B1, worker-side frame application of B3 (consumer of the channel) | `packages/runtime/src/queue.ts`, `queue-contract.ts`, `packages/db/src/queue.ts`, a new `packages/runtime/src/pg-listener.ts`, `worker/src/worker-subscriptions-core.ts`, `worker/src/index.ts`, `worker/src/run/execute/local-inference-dispatch.ts` (wait loop only), `docs/standards/horizontal-scaling/` |
+| transport | B2 (host socket), B3 (worker channel), B4, cancel notify | `api/src/routes/local-inference-attempt-routes.ts`, a new socket route and `api/src/services/local-inference-wake.ts`, `api/src/services/local-inference-attempt-*.ts`, `api/src/routes/runs.ts` (cancel notify), `executor/src/local-inference-host.ts`, `local-inference-api.ts`, `local-inference-poll-pump.ts`, `local-inference-supervisor.ts`, `daemon-server.ts`, `docs/standards/local-ollama-agents.md`, `docs/plans/2026-10-09-executor-openai-endpoints.md` |
 | review | C, D | `worker/src/run/follow-up-review.ts`, `worker/src/run/execute/run-loop-lifecycle.ts`, `run-inference.ts` (expose lane + last main messages), `run-setup.ts` (D), `docs/standards/local-ollama-agents.md` (one paragraph; coordinate wording with transport) |
 | workers | F | `worker/src/run/capability-worker.ts` (new), `delegate.ts`, `execute/inline-workers.ts`, `tool-catalog-adapter.ts`, `packages/runtime/src/tool-catalog.ts` (budget parameter only), `packages/runtime/src/builtin-tools.ts` (definition), `packages/schemas` tool categories if needed, `worker/src/run/execute/prompt.ts` (guide sentence), `docs/standards/generic-workers.md`, `docs/standards/personal-assistant-tools.md` |
 
