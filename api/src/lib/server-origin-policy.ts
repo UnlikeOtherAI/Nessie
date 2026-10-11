@@ -1,13 +1,20 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 
+import { localAdminOrigins } from './local-admin.js'
 import type { AppConfig } from './server-context.js'
 
-const localCorsOrigins = new Set([
+const localWebOrigins = new Set([
   'http://127.0.0.1:3000',
-  'http://127.0.0.1:5455',
   'http://localhost:3000',
-  'http://localhost:5455',
 ])
+
+/**
+ * Local mode trusts its own admin wherever this worktree put it
+ * (`local-admin.ts`), not a fixed 5455: a worktree on another port was refused
+ * `ORIGIN_FORBIDDEN` on sign-in and renewal.
+ */
+const isLocalDevOrigin = (origin: string): boolean =>
+  localWebOrigins.has(origin) || localAdminOrigins().includes(origin)
 
 const desktopAppCorsOrigins = new Set([
   'tauri://localhost',
@@ -85,7 +92,7 @@ export const isOriginAllowed = (input: OriginPolicy): boolean => {
     input.allowedOrigins.has(normalizedOrigin)
     || desktopAppCorsOrigins.has(normalizedOrigin)
     || isTeamHostOrigin(normalizedOrigin, input.teamHostBaseDomain)
-    || (input.mode === 'local' && localCorsOrigins.has(normalizedOrigin))
+    || (input.mode === 'local' && isLocalDevOrigin(normalizedOrigin))
   )
 }
 
