@@ -1,9 +1,10 @@
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, PROJECT_CREATOR_TOOL_IDS } from '@nessie/runtime'
 import { canModifyProject } from '@nessie/team-admin'
 
 import {
   loadProjectOperatorFacts,
   PROJECT_OPERATOR_LIVE_TURN_REFUSAL,
+  projectCreatorRefusal,
   projectOperatorRefusal,
 } from '../project-operator-admission.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
@@ -45,16 +46,24 @@ const REFUSAL =
   'This sets things up for the person talking to you, so it works only in a project channel you are '
   + 'in, and only while your owner has given you the project-operator grant. It cannot run here.'
 
+const CREATOR_REFUSAL =
+  'This creates a project for the person talking to you, so it works only in your conversation with '
+  + 'them or a project channel you are in, and only while your owner has given you the Create projects '
+  + 'or Project operator grant. It cannot run here.'
+
 /**
  * Re-checks the whole arm and answers the project of this channel: the same
- * facts and the same verdict run setup admitted the arm on
- * (`loadProjectOperatorFacts`, `projectOperatorRefusal`), read again from
- * live rows at the moment of the call — the agent, the room, its project, the
- * binding, the grant, the organisation's switch, the run row, and the
- * person's own messages its turn names.
+ * facts and the same verdicts run setup admitted the arm on
+ * (`loadProjectOperatorFacts`, `projectOperatorRefusal`, and for a
+ * `project_creator` verb `projectCreatorRefusal`), read again from live rows
+ * at the moment of the call — the agent, the room, its project, the binding,
+ * the grant, the organisation's switch, the run row, and the person's own
+ * messages its turn names. A verb that does not name itself is held to the
+ * operator's verdict alone.
  */
 export const assertProjectOperatorCall = async (
   context: BuiltinToolRuntimeContext,
+  toolId?: string,
 ): Promise<{ projectId: string }> => {
   // A run with nobody to act as says so first, in its own words: ticket work
   // acts as the agent (docs/standards/ticket-work.md), a fire as no one.
@@ -74,11 +83,19 @@ export const assertProjectOperatorCall = async (
     runId: context.run.id,
     threadId: context.run.threadId,
   })
-  const refusal = projectOperatorRefusal(facts)
+  const operatorRefusal = projectOperatorRefusal(facts)
+  // The creator's verdict speaks only for its own verbs, and only for an agent
+  // that holds its grant: an agent with Project operator alone is refused in
+  // the operator's words.
+  const creatorRefusal = toolId !== undefined && PROJECT_CREATOR_TOOL_IDS.has(toolId)
+    ? projectCreatorRefusal(facts)
+    : 'no_grant'
+  const creatorArm = creatorRefusal !== 'no_grant'
+  const refusal = operatorRefusal === null ? null : creatorArm ? creatorRefusal : operatorRefusal
   if (refusal === 'not_a_live_turn' || refusal === 'not_the_persons_own_turn') {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
-  if (refusal !== null || !facts.channel) throw new Error(REFUSAL)
+  if (refusal !== null || !facts.channel) throw new Error(creatorArm ? CREATOR_REFUSAL : REFUSAL)
   return { projectId: facts.channel.projectId }
 }
 
@@ -104,7 +121,7 @@ export const resolveOperatorAwareMember = async (
   ) {
     throw new Error(PROJECT_OPERATOR_LIVE_TURN_REFUSAL)
   }
-  const operator = face === 'project_operator' ? await assertProjectOperatorCall(context) : null
+  const operator = face === 'project_operator' ? await assertProjectOperatorCall(context, toolId) : null
   return { face, member: await resolveActingMember(context), operatorProjectId: operator?.projectId ?? null }
 }
 

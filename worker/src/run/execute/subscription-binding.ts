@@ -11,6 +11,7 @@ import {
   resolveSubscriptionCredential,
 } from '@nessie/model-subscriptions'
 import type { AgentModelReplacement, SubscriptionModelOption } from '@nessie/schemas'
+import { applyPrivateBuiltInModelChoice, readRunModelGrant } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -72,14 +73,8 @@ export const resolveRunSubscriptionBinding = async (
       : { kind: 'ledger' }
   }
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId : ''
-  const grant = scopeUserId != null ? await deps.prisma.modelSubscriptionAgentGrant.findUnique({
-    where: { organizationId_agentId_scopeUserId: { organizationId, agentId: context.agent.id, scopeUserId } },
-  }) : null
-  if (context.agent.systemManaged && grant && !context.run.outcomeModelProvider) {
-    context.agent.provider = grant.provider
-    context.agent.model = grant.model
-    context.agent.modelSubscriptionId = grant.subscriptionId
-  }
+  const grant = await readRunModelGrant(deps, context)
+  await applyPrivateBuiltInModelChoice(deps, context, grant)
   const provider = context.agent.provider
   if (!looksLikeSubscriptionProviderColumn(provider)) return context.run.modelSubscriptionId
     ? { kind: 'unavailable', reason: 'This run’s personal model assignment was replaced or revoked' }

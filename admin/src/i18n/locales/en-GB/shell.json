@@ -39,6 +39,7 @@
       "backWorkflows": "Back to Workflows",
       "backConnections": "Back to Connected accounts",
       "backCompanyConnections": "Back to Company connections",
+      "backEmailAddresses": "Back to Email addresses",
       "backPairedAgents": "Back to Paired agents",
       "backStatuses": "Back to Statuses",
       "backMembers": "Back to members",
@@ -173,6 +174,7 @@
         "models": "AI models",
         "clients": "Clients",
         "phoneNumbers": "Phone numbers",
+        "emailAddresses": "Email addresses",
         "advanced": "Advanced",
         "appearance": "Appearance"
       },
@@ -209,7 +211,8 @@
         "savedReplies": "Saved replies",
         "customerRecords": "Customer records",
         "operationsUsage": "Operations usage",
-        "phoneNumbers": "Phone numbers"
+        "phoneNumbers": "Phone numbers",
+        "emailAddresses": "Email addresses"
       },
       "scopeLabel": "Scope",
       "moreInSection": "More in this area",

@@ -2,38 +2,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord } from '../../../lib/api-client'
 import {
-  buildToolPolicy,
   combineToolCatalogQueries,
   deepCrmToolState,
-  ordinaryToolOptions,
   useDeepCrmToolSections,
   useDesignerToolCatalog,
   usePersonalAssistantToolCatalog,
   withDeepCrmSections,
 } from '../../../facades/designer/tool-catalog'
-import { useUpdateAgent } from '../../../facades/agents/hooks'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useRefreshDeepCrmAgentTools } from '../../../facades/integrations/deep-crm-hooks'
-import {
-  useSetAgentToolPolicyEntries,
-  useSetAgentToolPolicyEntry,
-} from '../../../facades/tool-grants/hooks'
 import { useCanEditAgent } from './agent-edit-authority'
 import { ToolPicker } from './designer/ToolPicker'
 import { useDesignerAssistantPanel } from './designer/DesignerAssistantPanelContext'
 import { revealDesignerControl } from './designer/reveal-control'
-import { planToolAccessSave, runToolAccessSave } from './tool-access-save'
+import { useToolAccessAutosave } from './useToolAccessAutosave'
 
 /**
  * The agent page's Access › Tools and apps: the single place an agent's tool
  * access is managed.
  * Whoever may edit this agent gets the enable/disable switches (the same
- * ToolPicker the create-agent designer uses) plus an inline Save; everyone else
+ * ToolPicker the create-agent designer uses), each saved as it is pressed, and
+ * a switch on every section that moves all of its rows at once; everyone else
  * sees the resolved read-only list — the same resolution the worker applies at
- * run time. Explicit-grant tools appear off until an owner enables them; tools
- * limited to the Personal Assistant remain unavailable to shared agents. The
- * Personal Assistant itself has its own list: every tool it holds, all on.
+ * run time. Explicit-grant tools and capabilities (Project operator, Create
+ * projects) appear off until an organisation owner or admin switches them on,
+ * and only they see those rows; tools limited to the Personal Assistant remain
+ * unavailable to shared agents. The Personal Assistant itself has its own
+ * list: every tool it holds, all on.
  *
  * "May edit" is `canEditAgent`, not the organisation owner role: the steward of
  * a private or person-owned agent, and any entitled member of a team-owned one,
@@ -44,141 +38,46 @@ type AgentAvailableToolsProps = {
   agent: AgentRecord
   /**
    * Whether the switches are offered. A built-in agent is configured through
-   * its own surface, so listing its tools is right and offering a competing
-   * Save is not. The Personal Assistant never reads it: its list has no
+   * its own surface, so listing its tools is right and offering competing
+   * switches is not. The Personal Assistant never reads it: its list has no
    * switches to offer.
    */
   editable?: boolean
 }
 
-const sortedPolicy = (policy: Record<string, boolean>): string =>
-  JSON.stringify(
-    Object.keys(policy)
-      .sort()
-      .map((key) => [key, policy[key]]),
-  )
-
 const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
   const { t } = useTranslation('agents')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const refreshDeepCrm = useRefreshDeepCrmAgentTools()
-  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
+  // Owners and admins see the protected rows too: they are the ones who grant
+  // them, through the registry writer, never the generic agent write.
+  const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin, isOrganizationAdmin)
   const deepCrm = useDeepCrmToolSections(agent.id)
-  const { options } = toolCatalog
-  const [toolState, setToolState] = useState<Record<string, boolean>>(
-    () => agent.toolPolicy ?? {},
-  )
-  // DeepCRM rows are drawn from the server's verdict, never from the policy (a
-  // stale grant is `true` there and off in a run), so this session's changes
-  // to them are kept apart from the policy draft.
-  const [deepCrmEdits, setDeepCrmEdits] = useState<Record<string, boolean>>({})
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [saveNotice, setSaveNotice] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-  const updateAgent = useUpdateAgent()
-  const setExplicitPolicy = useSetAgentToolPolicyEntry()
-  const setExplicitPolicies = useSetAgentToolPolicyEntries()
+  const access = useToolAccessAutosave({
+    agent,
+    catalogReady: !toolCatalog.isLoading && !deepCrm.isLoading,
+    deepCrmOptions: deepCrm.options,
+    options: toolCatalog.options,
+  })
+  const { setToolEnabled } = access
+  // What the page's assistant switched: drawn, never saved until the person
+  // applies it. A person's own press saves; an assistant's waits for them.
+  const [proposed, setProposed] = useState<Record<string, boolean>>({})
   const assistantPanel = useDesignerAssistantPanel()
 
-  const deepCrmKeys = useMemo(() => new Set(deepCrm.options.map((option) => option.key)), [deepCrm.options])
-  // Generic agent edits must never carry protected explicit grants. Those go
-  // through the organisation-management registry writer, which locks and applies a precise
-  // allow or revoke for each descriptor. DeepCRM's standard rows are ordinary
-  // keys: they ride in the same PUT as the builtins.
-  const genericOptions = useMemo(
-    () => ordinaryToolOptions(options, deepCrm.options),
-    [deepCrm.options, options],
-  )
-  const drawnState = useMemo(
-    () => ({ ...toolState, ...deepCrmToolState(deepCrm.options, deepCrmEdits) }),
-    [deepCrm.options, deepCrmEdits, toolState],
-  )
-  const savedState = useMemo(
-    () => ({ ...(agent.toolPolicy ?? {}), ...deepCrmToolState(deepCrm.options) }),
-    [agent.toolPolicy, deepCrm.options],
-  )
-  const explicitChanges = useMemo(
-    () => options
-      .filter((option) => option.protectedExplicit)
-      .filter((option) => (toolState[option.key] ?? option.defaultEnabled)
-        !== (agent.toolPolicy?.[option.key] ?? option.defaultEnabled)),
-    [agent.toolPolicy, options, toolState],
-  )
-  const deepCrmExplicitChanges = useMemo(
-    () => deepCrm.options.filter((option) => option.deepCrm?.access === 'explicit'
-      && !option.locked && drawnState[option.key] !== option.defaultEnabled),
-    [deepCrm.options, drawnState],
-  )
-  // Compare over the visible ordinary set only, so unavailable PA-only grants
-  // the server keeps do not make the tab look permanently dirty.
-  const savedPolicy = useMemo(
-    () => buildToolPolicy(genericOptions, savedState),
-    [genericOptions, savedState],
-  )
-  const nextPolicy = useMemo(
-    () => buildToolPolicy(genericOptions, drawnState),
-    [genericOptions, drawnState],
-  )
-  const policyChanged = sortedPolicy(savedPolicy) !== sortedPolicy(nextPolicy)
-  const hasMissingExplicitRegistry = explicitChanges.some((option) => !option.registryEntryId)
-  const dirty = policyChanged || explicitChanges.length > 0 || deepCrmExplicitChanges.length > 0
+  const press = useCallback((key: string, enabled: boolean) => {
+    setProposed((previous) => {
+      if (!(key in previous)) return previous
+      const next = { ...previous }
+      delete next[key]
+      return next
+    })
+    setToolEnabled(key, enabled)
+  }, [setToolEnabled])
 
-  const save = () => {
-    if (hasMissingExplicitRegistry) {
-      setSaveError(t('tools.protectedToolsLoading'))
-      return
-    }
-    setSaveError(null)
-    setSaveNotice(null)
-    setSaving(true)
-    const steps = planToolAccessSave({
-      builtinExplicit: explicitChanges.map((option) => ({
-        enabled: toolState[option.key] ?? option.defaultEnabled,
-        name: option.label,
-        registryEntryId: option.registryEntryId ?? option.key,
-      })),
-      deepCrmExplicit: deepCrmExplicitChanges.map((option) => ({
-        enabled: drawnState[option.key] === true,
-        instanceId: option.deepCrm?.instanceId ?? '',
-        name: option.label,
-        registryEntryId: option.key,
-      })),
-      policy: policyChanged ? nextPolicy : null,
-    })
-    void runToolAccessSave(steps, {
-      setEntries: (entries) => setExplicitPolicies.mutateAsync({ agentId: agent.id, entries }),
-      setEntry: (entry) => setExplicitPolicy.mutateAsync({ agentId: agent.id, ...entry }),
-      setPolicy: (toolPolicy) => updateAgent.mutateAsync({ agentId: agent.id, toolPolicy }),
-    }).then(async (outcome) => {
-      // A standard DeepCRM row moved by the PUT changes the agent-tools
-      // verdict too; the edits are dropped only once the fresh verdict is on
-      // screen, so a saved switch never flicks back for a frame.
-      await refreshDeepCrm()
-      setSaving(false)
-      if (outcome.removed.length > 0) {
-        setSaveNotice(t('deepCrm.removedTools', { tools: outcome.removed.join(', ') }))
-      }
-      if (!outcome.failure) {
-        setDeepCrmEdits({})
-        return
-      }
-      const reason = formErrorMessage(outcome.failure.error, t('tools.saveFailed'))
-      setSaveError(outcome.failure.names.length > 0
-        ? t('deepCrm.saveFailed', {
-          count: outcome.failure.names.length,
-          reason,
-          tools: outcome.failure.names.join(', '),
-        })
-        : reason)
-    })
+  const applyProposed = () => {
+    for (const [key, enabled] of Object.entries(proposed)) setToolEnabled(key, enabled)
+    setProposed({})
   }
-
-  // One door for every change, whoever makes it: a DeepCRM row goes to the
-  // DeepCRM edits, anything else to the policy draft.
-  const setToolEnabled = useCallback((key: string, enabled: boolean) => {
-    if (deepCrmKeys.has(key)) setDeepCrmEdits((previous) => ({ ...previous, [key]: enabled }))
-    else setToolState((previous) => ({ ...previous, [key]: enabled }))
-  }, [deepCrmKeys])
 
   // The assistant can stagger many toggles across a batch (`index * 650` in
   // `handleAssistantAction` below); every scheduled timer is tracked here so
@@ -198,16 +97,19 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
       revealDesignerControl(`agent-tool-${toolId}`)
       // Let the smooth reveal begin before changing the same switch a person
       // would click. This preserves the visible cause-and-effect relationship.
-      const toggleTimer = window.setTimeout(() => setToolEnabled(toolId, enabled), 180)
+      const toggleTimer = window.setTimeout(
+        () => setProposed((previous) => ({ ...previous, [toolId]: enabled })),
+        180,
+      )
       toolChangeTimers.current.push(toggleTimer)
     }, delay)
     toolChangeTimers.current.push(revealTimer)
-  }, [setToolEnabled])
+  }, [])
 
   const handleAssistantAction = useCallback((name: string, args: Record<string, unknown>) => {
     if (name === 'toggle_tool') {
       if (typeof args.toolId !== 'string' || !args.toolId) return false
-      // Draft only: an assistant cannot press Save or bypass the owner writer.
+      // Proposed only: an assistant cannot save, or bypass the owner writer.
       changeTool(args.toolId, Boolean(args.enabled))
       return true
     }
@@ -231,34 +133,46 @@ const AgentToolsEditor = ({ agent }: { agent: AgentRecord }) => {
     () => withDeepCrmSections(toolCatalog.groups, deepCrm.groups),
     [deepCrm.groups, toolCatalog.groups],
   )
-  const pending = saving || updateAgent.isPending || setExplicitPolicy.isPending
-    || setExplicitPolicies.isPending
+  const proposedCount = Object.keys(proposed).length
 
   return (
     <div className="grid gap-4">
-      <div className="flex items-center justify-end gap-3">
-        <button
-          className="admin-button admin-button-primary flex-shrink-0"
-          disabled={!dirty || toolCatalog.isLoading || deepCrm.isLoading || hasMissingExplicitRegistry
-            || pending}
-          onClick={save}
-          type="button"
-        >
-          {pending ? t('tools.saving') : t('tools.saveChanges')}
-        </button>
-      </div>
       {!isOrganizationAdmin ? (
         <p className="text-xs text-[color:var(--tx3)]">
           {t('tools.protectedAccessOwnerOnly')}
         </p>
       ) : null}
-      {saveError ? <p className="text-sm text-[color:var(--danger)]" role="alert">{saveError}</p> : null}
-      {saveNotice ? <p className="text-sm text-[color:var(--tx2)]" role="status">{saveNotice}</p> : null}
+      {proposedCount > 0 ? (
+        <div
+          className={[
+            'flex flex-wrap items-center justify-between gap-3 rounded-lg border',
+            'border-[color:var(--sep)] px-3 py-2',
+          ].join(' ')}
+          data-testid="agent-tools-proposed"
+        >
+          <p className="text-sm text-[color:var(--tx2)]">{t('tools.assistantProposed', { count: proposedCount })}</p>
+          <span className="flex items-center gap-2">
+            <button className="admin-button admin-button-secondary admin-button-compact" onClick={() => setProposed({})}
+              type="button">
+              {t('tools.discardProposed')}
+            </button>
+            <button className="admin-button admin-button-primary admin-button-compact" onClick={applyProposed}
+              type="button">
+              {t('tools.applyProposed')}
+            </button>
+          </span>
+        </div>
+      ) : null}
+      {access.error ? <p className="text-sm text-[color:var(--danger)]" role="alert">{access.error}</p> : null}
+      {/* Always present, one line tall: a press never pushes the list down. */}
+      <p className="-my-2 h-4 text-xs text-[color:var(--tx3)]" data-testid="agent-tools-save-status" role="status">
+        {access.saving ? t('tools.saving') : access.notice ?? ''}
+      </p>
       <ToolPicker
         groups={pickerGroups}
-        onToggle={setToolEnabled}
+        onToggle={press}
         query={combineToolCatalogQueries(toolCatalog, deepCrm)}
-        toolState={drawnState}
+        toolState={{ ...access.drawnState, ...proposed }}
       />
     </div>
   )
@@ -326,7 +240,7 @@ export const AgentAvailableTools = ({ agent, editable = true }: AgentAvailableTo
   if (agent.agentKind === 'personal_assistant') return <PersonalAssistantTools agent={agent} />
 
   return canEdit && editable ? (
-    <AgentToolsEditor agent={agent} />
+    <AgentToolsEditor agent={agent} key={agent.id} />
   ) : (
     <AgentToolsReadOnly agent={agent} />
   )

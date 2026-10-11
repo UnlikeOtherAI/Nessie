@@ -1,8 +1,16 @@
 import { ApiClientError } from '@nessie/client-core'
 import { AGENT_TOOL_POLICY_BATCH_LIMIT } from '@nessie/schemas'
 
+import {
+  buildToolPolicy,
+  deepCrmToolState,
+  ordinaryToolOptions,
+  type DesignerToolOption,
+} from '../../../facades/designer/tool-catalog'
+
 /**
- * What the Access tab's Save changes sends, and in which order
+ * What one change on the Access tab sends, and in which order — a switch saves
+ * as it is pressed, and a section switch's rows go together
  * (docs/plans/2026-09-28-deepcrm-agent-tools/grants-and-picker.md → "Save
  * path"). Pure, so the split is tested without React.
  *
@@ -24,6 +32,8 @@ import { AGENT_TOOL_POLICY_BATCH_LIMIT } from '@nessie/schemas'
 
 export type ExplicitToolChange = {
   enabled: boolean
+  /** The row's key on the page, when it is not its registry id (a builtin's tool id). */
+  key?: string
   /** DeepCRM's name, or the builtin's id — what the failure names. */
   name: string
   registryEntryId: string
@@ -71,6 +81,12 @@ export type ToolAccessSaveWriters = {
 export type ToolAccessSaveOutcome = {
   /** Why the save stopped, and the tools of the request that failed; null when everything landed. */
   failure: { error: unknown; names: string[] } | null
+  /**
+   * What the server now holds from this save: the explicit rows it granted or
+   * revoked, and whether the ordinary policy went in. A failure stops the
+   * steps after it, so this is what the page may draw as saved.
+   */
+  landed: { changes: ExplicitToolChange[]; policy: boolean }
   /** Rows DeepCRM retired while the page was open: dropped from the save, the rest saved. */
   removed: string[]
 }
@@ -102,12 +118,14 @@ export const runToolAccessSave = async (
   writers: ToolAccessSaveWriters,
 ): Promise<ToolAccessSaveOutcome> => {
   const removed: string[] = []
+  const landed: ToolAccessSaveOutcome['landed'] = { changes: [], policy: false }
   for (const step of steps) {
     if (step.kind === 'policy') {
       try {
         await writers.setPolicy(step.toolPolicy)
+        landed.policy = true
       } catch (error) {
-        return { failure: { error, names: [] }, removed }
+        return { failure: { error, names: [] }, landed, removed }
       }
       continue
     }
@@ -116,14 +134,107 @@ export const runToolAccessSave = async (
       try {
         if (changes.length === 1) await writers.setEntry(asEntry(changes[0]!))
         else await writers.setEntries(changes.map(asEntry))
+        landed.changes.push(...changes)
         break
       } catch (error) {
         const gone = removedEntry(error, changes)
-        if (!gone) return { failure: { error, names: changes.map((change) => change.name) }, removed }
+        if (!gone) return { failure: { error, names: changes.map((change) => change.name) }, landed, removed }
         removed.push(gone.name)
         changes = changes.filter((change) => change !== gone)
       }
     }
   }
-  return { failure: null, removed }
+  return { failure: null, landed, removed }
+}
+
+/**
+ * What a page of switches holds for one agent: the policy overlay its
+ * builtin, connector and protected rows are drawn from, and DeepCRM's rows,
+ * which are drawn from the server's verdict and kept apart (a stale grant is
+ * `true` in the policy and off in a run).
+ */
+export type ToolAccessState = { deepCrm: Record<string, boolean>; tools: Record<string, boolean> }
+
+export type ToolAccessOptions = {
+  deepCrm: readonly DesignerToolOption[]
+  /** Every non-DeepCRM row on the page, protected ones included. */
+  tools: readonly DesignerToolOption[]
+}
+
+/** The state every switch is drawn in. */
+export const drawnToolState = (
+  options: ToolAccessOptions,
+  state: ToolAccessState,
+): Record<string, boolean> => ({ ...state.tools, ...deepCrmToolState(options.deepCrm, state.deepCrm) })
+
+const sortedPolicy = (policy: Record<string, boolean>): string =>
+  JSON.stringify(Object.keys(policy).sort().map((key) => [key, policy[key]]))
+
+/**
+ * The difference between what the page shows and what the server holds, as
+ * the writers take it — the plan's input, or null when there is nothing to
+ * send. Protected builtins go to the registry writer one by one; DeepCRM's
+ * explicit rows to it by team; everything ordinary in the one generic PUT,
+ * compared over the visible ordinary rows only, so a PA-only grant the server
+ * keeps never makes the page send.
+ */
+export const toolAccessChanges = (
+  options: ToolAccessOptions,
+  want: ToolAccessState,
+  have: ToolAccessState,
+): Parameters<typeof planToolAccessSave>[0] | null => {
+  const drawnWant = drawnToolState(options, want)
+  const drawnHave = drawnToolState(options, have)
+  const valueOf = (drawn: Record<string, boolean>, option: DesignerToolOption) =>
+    drawn[option.key] ?? option.defaultEnabled
+  const builtinExplicit = options.tools
+    .filter((option) => option.protectedExplicit && valueOf(drawnWant, option) !== valueOf(drawnHave, option))
+    .map((option) => ({
+      enabled: valueOf(drawnWant, option),
+      key: option.key,
+      name: option.label,
+      registryEntryId: option.registryEntryId ?? option.key,
+    }))
+  const deepCrmExplicit = options.deepCrm
+    .filter((option) => option.deepCrm?.access === 'explicit' && !option.locked
+      && valueOf(drawnWant, option) !== valueOf(drawnHave, option))
+    .map((option) => ({
+      enabled: valueOf(drawnWant, option),
+      instanceId: option.deepCrm?.instanceId ?? '',
+      name: option.label,
+      registryEntryId: option.key,
+    }))
+  const ordinary = ordinaryToolOptions(options.tools, options.deepCrm)
+  const nextPolicy = buildToolPolicy(ordinary, drawnWant)
+  const policyChanged = sortedPolicy(nextPolicy) !== sortedPolicy(buildToolPolicy(ordinary, drawnHave))
+  if (builtinExplicit.length === 0 && deepCrmExplicit.length === 0 && !policyChanged) return null
+  return { builtinExplicit, deepCrmExplicit, policy: policyChanged ? nextPolicy : null }
+}
+
+/**
+ * What the server holds after a save: `have` with what landed laid over it —
+ * each explicit row it granted or revoked, and, when the PUT went in, every
+ * ordinary row as it was sent.
+ */
+export const applyLandedToolAccess = (
+  options: ToolAccessOptions,
+  have: ToolAccessState,
+  sent: ToolAccessState,
+  landed: ToolAccessSaveOutcome['landed'],
+): ToolAccessState => {
+  const deepCrmKeys = new Set(options.deepCrm.map((option) => option.key))
+  const next: ToolAccessState = { deepCrm: { ...have.deepCrm }, tools: { ...have.tools } }
+  for (const change of landed.changes) {
+    const key = change.key ?? change.registryEntryId
+    if (deepCrmKeys.has(key)) next.deepCrm[key] = change.enabled
+    else next.tools[key] = change.enabled
+  }
+  if (landed.policy) {
+    for (const option of ordinaryToolOptions(options.tools, options.deepCrm)) {
+      const from = deepCrmKeys.has(option.key) ? sent.deepCrm : sent.tools
+      const to = deepCrmKeys.has(option.key) ? next.deepCrm : next.tools
+      if (from[option.key] !== undefined) to[option.key] = from[option.key]!
+    }
+  }
+  return next
 }

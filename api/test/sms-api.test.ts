@@ -64,11 +64,21 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(created.statusCode, 200, created.body)
     const id = created.json().data.id
     const partial = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/draft`, headers,
-      payload: { revision: 0, fields: { business_name: '' }, documentIds: [] } })
+      payload: { revision: 0, fields: { business_name: '' }, documentIds: [], registeredCountry: 'GB' } })
     assert.equal(partial.statusCode, 200, partial.body)
     const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
     assert.equal(invalid.statusCode, 400, invalid.body)
+    const invalidAddressKey = randomUUID()
+    const beforeAddressRequests = fixture.transport.requests.length
+    const invalidAddress = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
+      payload: { idempotencyKey: invalidAddressKey, customerName: 'Legal example', street: '1 Example Street',
+        city: 'London', region: '', postalCode: 'SW1A 1AA', country: 'GB' } })
+    assert.equal(invalidAddress.statusCode, 400, invalidAddress.body)
+    assert.equal(invalidAddress.json().error.code, 'VALIDATION_ERROR')
+    assert.equal(fixture.transport.requests.length, beforeAddressRequests, 'Invalid addresses never dispatch')
+    assert.equal(await fixture.prisma.smsOperation.count({ where: { key: invalidAddressKey } }), 0,
+      'Invalid addresses never claim an idempotent operation')
     const address = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/addresses`, headers,
       payload: { idempotencyKey: randomUUID(), customerName: 'Legal example', street: '1 Example Street',
         city: 'London', region: 'London', postalCode: 'SW1A 1AA', country: 'GB' } })
@@ -82,7 +92,8 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
       include: { business: true } })
-    assert.deepEqual(application.business.details, { business_name: 'Legal example' })
+    // The registered country is the business's own fact, kept beside its answers for later applications.
+    assert.deepEqual(application.business.details, { business_name: 'Legal example', country: 'GB' })
     fixture.transport.controls.loseNext = 'end-user'
     const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
       payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })

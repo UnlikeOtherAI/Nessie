@@ -189,7 +189,13 @@ pub async fn desktop_open_document_window(
                 .initialization_script(desktop_init_script(desktop_platform()))
                 .build()
         })
-        .map(|_| ())
+        .and_then(|window| {
+            #[cfg(windows)]
+            crate::window_icons::install(&window).map_err(tauri::Error::Io)?;
+            #[cfg(not(windows))]
+            let _ = window;
+            Ok(())
+        })
         .map_err(|error| format!("Nessie Desktop could not open the document window: {error}"))
 }
 

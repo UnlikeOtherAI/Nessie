@@ -19,8 +19,8 @@ type EditorProps = { modelsScope: ModelsScope; scope: AdminScope; scopeValue: st
 
 /**
  * The Simple choices screen over its facades for one resolved scope: read,
- * save as one write, and start the draft again from what the server now
- * holds. Exported for fixtures that mount the editor without the scope switch.
+ * and save as one write; the screen drops its draft once the server holds
+ * what it says. Exported for fixtures that mount the editor without the scope switch.
  */
 export const ModelChoicesEditor = ({ modelsScope, scope, scopeValue }: EditorProps) => {
   const { t: tiersT } = useTranslation('modelTiers')
@@ -52,8 +52,6 @@ export const ModelChoicesEditor = ({ modelsScope, scope, scopeValue }: EditorPro
 
   return (
     <ModelChoicesScreen
-      // A saved answer restarts the draft from what the server now holds.
-      key={JSON.stringify(settings.data.own)}
       notice={message ? (
         <Notice role={message.tone === 'danger' ? 'alert' : 'status'} size="sm" tone={message.tone}>{message.text}</Notice>
       ) : null}

@@ -301,8 +301,9 @@ test('admin origin comes from operator config only, normalised and validated', a
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })
   await withAdminOrigin(null, async () => {
-    // Local dev has one fixed admin port (AGENTS.md → Ports); a hosted
-    // deployment that declared nothing gets null, never a guess.
+    // Local dev falls back to this worktree's admin (5455 unless moved —
+    // local-admin-origin.test.ts); a hosted deployment that declared nothing
+    // gets null, never a guess.
     assert.equal(resolveAdminOrigin({ mode: 'local' }), 'http://localhost:5455')
     assert.equal(resolveAdminOrigin({ mode: 'selfHosted' }), null)
   })

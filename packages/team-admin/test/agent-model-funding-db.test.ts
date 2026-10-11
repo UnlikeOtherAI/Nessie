@@ -68,7 +68,7 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   })
   const assign = (index: number, agentId: string, version: string | null, subscriptionIndex = index) =>
     assignAgentModelFunding(prisma, { actor: actor(index), agentId, expectedVersion: version,
-      config: {}, subscriptionSecrets: store,
+      config: {}, subscriptionSecrets: store, teamId: team.id,
       selection: { subscriptionId: subscriptions[subscriptionIndex]!.id, provider: 'subscription/kimi', model: 'kimi-for-coding' } })
   const readGrant = (agentId: string, scopeUserId = '') => prisma.modelSubscriptionAgentGrant.findUniqueOrThrow({
     where: { organizationId_agentId_scopeUserId: { organizationId: org.id, agentId, scopeUserId } },
@@ -83,7 +83,7 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   await assert.rejects(assign(2, agents[3]!.id, null, 1), /not linked/)
   await assert.rejects(assign(1, agents[1]!.id, null), /not available/)
   await assert.rejects(assignAgentModelFunding(prisma, { actor: actor(2), agentId: agents[0]!.id,
-    expectedVersion: first.version, selection: null, config: {} }), /Only its supplier/)
+    expectedVersion: first.version, selection: null, config: {}, teamId: team.id }), /Only its supplier/)
   // The agent owner can retain the exact supplier-funded selection during an unrelated edit.
   assert.equal((await assertAgentModelSelection(prisma, { agentId: agents[0]!.id, actingUserId: users[0]!.id,
     ownerUserId: users[0]!.id, organizationId: org.id, model: 'kimi-for-coding', provider: 'subscription/kimi',
@@ -104,14 +104,14 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
     organizationId_userId: { organizationId: org.id, userId: winner.supplierUserId },
   }, data: { deactivatedAt: new Date() } })
   await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: winner.subscriptionId, ownerUserId: winner.supplierUserId, pin: winnerPin }), /revoked/)
+    subscriptionId: winner.subscriptionId!, ownerUserId: winner.supplierUserId, pin: winnerPin }), /revoked/)
   await prisma.organizationMember.update({ where: {
     organizationId_userId: { organizationId: org.id, userId: winner.supplierUserId },
   }, data: { deactivatedAt: null } })
   await assignAgentModelFunding(prisma, { actor: actor(users.findIndex((user) => user.id === winner.supplierUserId)),
-    agentId: agents[0]!.id, expectedVersion: winner.version, selection: null, config: {} })
+    agentId: agents[0]!.id, expectedVersion: winner.version, selection: null, config: {}, teamId: team.id })
   await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: winner.subscriptionId, ownerUserId: winner.supplierUserId, pin: winnerPin }), /revoked/)
+    subscriptionId: winner.subscriptionId!, ownerUserId: winner.supplierUserId, pin: winnerPin }), /revoked/)
   const revokedAgent = await prisma.agent.findUniqueOrThrow({ where: { id: agents[0]!.id } })
   assert.equal(revokedAgent.modelSubscriptionId, null)
   assert.equal(revokedAgent.provider, 'subscription/kimi', 'revocation cannot silently move spending to Ledger')
@@ -147,9 +147,9 @@ dbTest('shared grants authorize the supplier, permit replacement, forbid reuse a
   assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agents[2]!.id } })).modelSubscriptionId, null)
   const own = await readGrant(agents[2]!.id, users[1]!.id)
   await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: own.subscriptionId, ownerUserId: own.supplierUserId,
+    subscriptionId: own.subscriptionId!, ownerUserId: own.supplierUserId,
     pin: { ...pin, agentId: agents[2]!.id, version: own.version, privateUserId: users[2]!.id } }), /revoked/)
   await assert.rejects(assertAgentModelFunding(prisma, { organizationId: org.id,
-    subscriptionId: own.subscriptionId, ownerUserId: own.supplierUserId,
+    subscriptionId: own.subscriptionId!, ownerUserId: own.supplierUserId,
     pin: { ...pin, agentId: agents[2]!.id, version: own.version, privateUserId: null } }), /revoked/)
 })

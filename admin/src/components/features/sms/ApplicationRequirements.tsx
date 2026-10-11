@@ -1,66 +1,91 @@
 import { formErrorMessage } from '../../../facades/forms/form-errors'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
-import { Input, Select } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
-import { useSmsAction } from '../../../facades/sms/hooks'
+import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { SmsError } from './SmsPage'
 import { ApplicationDocument } from './ApplicationDocument'
 import { WizardActions } from './WizardActions'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
+import type { SmsApplicationDraft } from './application-draft'
+import { smsDocumentLabel, smsRequirementControl } from '../../../facades/sms/requirement-display'
+import { smsRequirementPrefill } from '../../../facades/sms/requirement-prefill'
+import { RegisteredCountryField, RequirementField } from './RequirementField'
 
-export const ApplicationRequirements = ({ application, business, onSaved, onBack }: {
+export const ApplicationRequirements = ({ application, business, draft, onSaved, onBack }: {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
-  onBack?: () => void
+  draft: SmsApplicationDraft; onBack?: () => void
 }) => {
-  const { t } = useTranslation('sms')
-  const [fields, setFields] = useState(application.fields)
-  const [documents, setDocuments] = useState(application.documentIds)
+  const { t, i18n } = useTranslation('sms')
+  const fields = draft.fields, documents = draft.documentIds
   const action = useSmsAction()
+  const directory = useSmsDirectory()
   const formId = useId()
-  return <Section title={t('applicationDetails')} description={t('dynamicRequirements')}>
+  const registeredCountry = draft.registeredCountry ?? business.country
+  // Internal keys are Nessie's answers; the registration authority is answered from the registered country.
+  const shown = application.requirements.filter((requirement) => (!requirement.when
+    || fields[requirement.when.key] === requirement.when.equals)
+    && (!requirement.internal || smsRequirementControl(requirement.key) === 'registeredCountry'))
+  const issue = (key: string) => application.issues.find((row) => row.key === key)?.message
+  // Offer what this business already said, once, into the saved draft, where the person can still change it.
+  const prefilled = useRef(false)
+  useEffect(() => {
+    if (prefilled.current || !directory.data) return
+    prefilled.current = true
+    for (const requirement of shown) {
+      if (requirement.type === 'document' || requirement.internal || fields[requirement.key]?.trim()) continue
+      const value = smsRequirementPrefill(requirement.key, { business, applications: directory.data.applications,
+        applicationId: application.id })
+      if (value) draft.setField(requirement.key, value)
+    }
+    // Prefill runs once per opened form, from the first directory read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directory.data])
+  return <Section title={t('applicationDetails')}>
     <form id={formId} className="grid gap-5" onSubmit={(event) => {
       event.preventDefault()
-      action.mutate({ path: 'applications/' + application.id + '/save', body: {
-        fields, documentIds: documents, revision: application.revision,
-      } }, { onSuccess: onSaved })
+      void draft.run(async (row) => {
+        await action.mutateAsync({ path: 'applications/' + row.id + '/save', body: {
+          fields: row.fields, documentIds: row.documentIds, revision: row.revision,
+          ...(registeredCountry ? { registeredCountry } : {}),
+        } })
+        onSaved()
+      }).catch(() => undefined)
     }}>
-      {application.issues.length > 0 && <div role="alert" className="grid gap-2 text-[color:var(--danger-text)]">
-        {application.issues.map((issue) => <p key={issue.key}>{issue.message}</p>)}
-      </div>}
-      {application.requirements.filter((requirement) => !requirement.when
-        || fields[requirement.when.key] === requirement.when.equals).map((requirement) => <FormField
-        key={requirement.key}
-        label={requirement.label} help={requirement.hint} required={requirement.required}
-        error={application.issues.find((issue) => issue.key === requirement.key)?.message}>
-        {requirement.type === 'document' ? <ApplicationDocument application={application} business={business}
-          requirement={requirement}
-          value={documents.find((id) => business.documents.some((document) =>
-            document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
-          onChange={(selectedId) => setDocuments((current) => [...current.filter((id) =>
-            !business.documents.some((document) => document.id === id
-              && smsDocumentMatches(requirement, document.kind))),
-          selectedId].filter(Boolean))}
-        /> : requirement.type === 'select' ? <Select required={requirement.required}
-          value={fields[requirement.key] ?? ''}
-          onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })}>
-          <option value="">{t('selectAnswer')}</option>
-          {requirement.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </Select> : <Input required={requirement.required} type={requirement.type} value={fields[requirement.key] ?? ''}
-          onChange={(event) => setFields({ ...fields, [requirement.key]: event.target.value })} />}
-      </FormField>)}
-      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
-      <WizardActions busy={action.isPending} onBack={onBack ? () => action.mutate({
-        path: 'applications/' + application.id + '/draft',
-        body: { fields, documentIds: documents, revision: application.revision },
-      }, { onSuccess: onBack }) : undefined}>
-        <button type="button" className="admin-button admin-button-secondary" disabled={action.isPending}
-          onClick={() => action.mutate({ path: 'applications/' + application.id + '/draft', body: {
-            fields, documentIds: documents, revision: application.revision,
-          } })}>{t('saveDraft')}</button>
-        <button type="submit" form={formId} className="admin-button admin-button-primary" disabled={action.isPending}>
+      {application.issues.some((row) => !shown.some((requirement) => requirement.key === row.key))
+        && <div role="alert" className="grid gap-2 text-[color:var(--danger-text)]">
+          {application.issues.filter((row) => !shown.some((requirement) => requirement.key === row.key))
+            .map((row) => <p key={row.key}>{row.message}</p>)}
+        </div>}
+      {shown.map((requirement) => requirement.internal ? <RegisteredCountryField key={requirement.key}
+        value={registeredCountry} onChange={draft.setRegisteredCountry} error={issue(requirement.key)} />
+        : requirement.type === 'document' ? <FormField key={requirement.key}
+          label={smsDocumentLabel(requirement, t, i18n.resolvedLanguage)}
+          help={requirement.hint || undefined} required={requirement.required} error={issue(requirement.key)}>
+          <ApplicationDocument application={application} business={business} fields={fields}
+            requirement={requirement} run={draft.run}
+            value={documents.find((id) => business.documents.some((document) =>
+              document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
+            onChange={(selectedId) => draft.setDocumentIds((current) => [...current.filter((id) => id !== selectedId
+              && !business.documents.some((document) => document.id === id
+                && smsDocumentMatches(requirement, document.kind))),
+            selectedId].filter(Boolean))}
+          />
+        </FormField>
+          : <RequirementField key={requirement.key} requirement={requirement} value={fields[requirement.key] ?? ''}
+            onChange={(value) => draft.setField(requirement.key, value)} error={issue(requirement.key)} />)}
+      <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
+        : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>
+      <SmsError error={draft.error
+        ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
+      <WizardActions busy={action.isPending || draft.saving} onBack={onBack ? () => {
+        void draft.run(async () => onBack()).catch(() => undefined)
+      } : undefined}>
+        {draft.error && <button type="button" className="admin-button admin-button-secondary" disabled={draft.saving}
+          onClick={() => { void draft.run(async (row) => row).catch(() => undefined) }}>{t('retrySave')}</button>}
+        <button type="submit" form={formId} className="admin-button admin-button-primary" disabled={action.isPending || draft.saving}>
           {t(onBack ? 'next' : 'continue')}
         </button>
       </WizardActions>

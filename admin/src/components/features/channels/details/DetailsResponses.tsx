@@ -9,6 +9,7 @@ import { useUpdateChannel } from '../../../../facades/channels/hooks'
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import { ChannelDecisionPolicyEditor } from '../../../shared/ChannelDecisionPolicyEditor'
 import { FormActions, FormError, FormSuccess } from '../../../shared/FormActions'
+import { usePatchQueue } from '../../../../hooks/usePatchQueue'
 
 const serialize = (policy: ChannelDecisionPolicy): string => JSON.stringify(policy)
 const livePolicy = (channel: ChannelRecord): ChannelDecisionPolicy =>
@@ -25,6 +26,9 @@ type DetailsResponsesProps = {
  *
  * It saves only the policy, never the room's name or topic — General has its
  * own Save — and it keeps an unfinished edit across a refresh of the channel.
+ * Its on/off switch saves as it is pressed: the saved policy with only that
+ * switch moved, whatever else is mid-edit; the rest of the policy is one
+ * document, saved whole with Save.
  * When the saved policy changes under an edit (another editor, or the
  * Personal Assistant's `channel_update`), saving waits for the person to load
  * the latest version: the update API has no revision to match atomically, so
@@ -40,8 +44,32 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  // The saved policy a switch press of ours replaced, until the channel's own
+  // record catches up with it: not somebody else's change.
+  const [replacedByUs, setReplacedByUs] = useState<string | null>(null)
   const changed = serialize(policy) !== savedPolicy
-  const conflict = changed && serialize(livePolicy(channel)) !== savedPolicy
+  const live = serialize(livePolicy(channel))
+  const conflict = changed && live !== savedPolicy && live !== replacedByUs
+  const { mutateAsync: updateChannelAsync } = updateChannel
+  const enabledSaves = usePatchQueue<ChannelDecisionPolicy>(
+    async (next) => {
+      await updateChannelAsync({ channelId: channel.id, decisionPolicy: next })
+      setReplacedByUs(savedPolicy)
+      setSavedPolicy(serialize(next))
+      setSaved(true)
+    },
+    () => {
+      const stored = JSON.parse(savedPolicy) as ChannelDecisionPolicy
+      setPolicy((current) => ({ ...current, enabled: stored.enabled }))
+      setFormError(t('overhaul.decisionsSaveFailed'))
+    },
+  )
+  const pressEnabled = (enabled: boolean) => {
+    if (!canManage || conflict) return
+    const stored = JSON.parse(savedPolicy) as ChannelDecisionPolicy
+    const write = ChannelDecisionPolicySchema.safeParse({ ...stored, enabled })
+    if (write.success) enabledSaves.save(write.data)
+  }
 
   useEffect(() => {
     if (!saved) return
@@ -94,9 +122,11 @@ export const DetailsResponses = ({ boundAgents, channel }: DetailsResponsesProps
           agents={boundAgents}
           errors={errors}
           onChange={(next) => {
+            const pressed = next.enabled !== policy.enabled
             setPolicy(next)
             setErrors({})
             setFormError(null)
+            if (pressed) pressEnabled(next.enabled)
           }}
           policy={policy}
         />

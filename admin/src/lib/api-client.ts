@@ -1,5 +1,9 @@
 import { assertCurrentTeamContent, readTeamContentContext, runInTeamContent } from './team-content-context'
-import { createApiClient as createCoreApiClient, type ApiClient } from '@nessie/client-core'
+import {
+  createApiClient as createCoreApiClient,
+  type AdmissionRecovery,
+  type ApiClient,
+} from '@nessie/client-core'
 
 export type { ApiClient }
 
@@ -43,6 +47,7 @@ export const getExecutorApiOrigin = (invitationApiBaseUrl?: string): string =>
 export const createApiClient = (
   token: string | null,
   onUnauthorized?: () => Promise<string | null>,
+  admission?: AdmissionRecovery,
 ): ApiClient => {
   const context = readTeamContentContext()
   const client = createCoreApiClient({
@@ -52,6 +57,15 @@ export const createApiClient = (
       const renewed = await onUnauthorized()
       assertCurrentTeamContent(context)
       return renewed
+    } : undefined,
+    admission: admission ? {
+      admitted: admission.admitted,
+      refused: async (refusal) => {
+        assertCurrentTeamContent(context)
+        const renewed = await admission.refused(refusal)
+        assertCurrentTeamContent(context)
+        return renewed
+      },
     } : undefined,
   })
   return {

@@ -67,6 +67,21 @@ const blocksPrivateBrowserWrite = (
 const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.safe).map((tool) => tool.id))
 
 /**
+ * Operator writes whose destination is the person asking's own: a new project
+ * has them as its only member. Like a personal browser session, their own
+ * private words may go into it — the name they gave it in their direct
+ * conversation with the agent — and anybody else's close it.
+ */
+export const REQUESTER_OWNED_OPERATOR_WRITES: ReadonlySet<string> = new Set(['project_create'])
+
+const blocksOperatorWrite = (context: RunContext, toolName: string, requesterUserId: string | null): boolean => {
+  if (SAFE_BUILTIN_TOOL_IDS.has(toolName)) return false
+  if (!REQUESTER_OWNED_OPERATOR_WRITES.has(toolName) || !requesterUserId) return true
+  return !context.consumedSources.privateConversationSources()
+    .every((source) => source.sourceAuthorUserId === requesterUserId)
+}
+
+/**
  * A standalone MCP call may carry private words to its credential's account.
  * Only that account owner's private words may enter their personal account.
  * Shared credentials and these builtin writes have no original-author grant.
@@ -90,6 +105,8 @@ export const blocksPrivateConversationWrite = (input: {
    * conversation, and the same verbs are its identity-delegated work there.
    */
   operatorVerb?: boolean
+  /** The live person an operator verb acts as: whose own private words may enter what they alone own. */
+  requesterUserId?: string | null
   toolName: string
   /** The session a browser write targets (`browserWriteTarget`). */
   browserTarget?: { kind: 'personal' | 'team' | 'private'; ownerUserId: string | null } | null
@@ -102,5 +119,6 @@ export const blocksPrivateConversationWrite = (input: {
       (input.isExternal && blocksPrivateMcpDestination({ agentKind: input.context.agent.agentKind,
         consumedSources: input.context.consumedSources, ownerUserId: input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
-    || (input.operatorVerb === true && !SAFE_BUILTIN_TOOL_IDS.has(input.toolName))
+    || (input.operatorVerb === true
+      && blocksOperatorWrite(input.context, input.toolName, input.requesterUserId ?? null))
   )

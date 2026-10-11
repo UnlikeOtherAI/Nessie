@@ -53,7 +53,7 @@ export type AdminNavItem = {
 
 export type AdminNavGroupId =
   | 'agents' | 'computers' | 'billing' | 'security' | 'keys' | 'connections'
-  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'advanced';
+  | 'preferences' | 'appearance' | 'people' | 'models' | 'clients' | 'phoneNumbers' | 'emailAddresses' | 'advanced';
 
 export type AdminNavGroup = {
   id: AdminNavGroupId;
@@ -281,6 +281,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
+    // The selected team's shared email addresses, beside its phone numbers and for the same people:
+    // added through one guided flow, then given to the agents that work in them. A team's address is
+    // the team's, so the list is the selected team's and never another's.
+    id: 'emailAddresses',
+    heading: 'Email addresses',
+    leading: { icon: 'mail' },
+    items: [
+      { path: '/admin/email-addresses', label: 'Email addresses', leading: { icon: 'mail' }, visibleTo: ownerOrAdmin },
+    ],
+  },
+  {
     // What an owner, admin or instance operator reaches for rarely: the raw tool
     // registry, the access rule table, the prices local estimates use and the
     // usage breakdowns behind Usage and limits (the organisation's managers); the instance's
@@ -365,6 +376,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/people': 'people',
   '/admin/teams': 'teams',
   '/admin/phone-numbers': 'phoneNumbers',
+  '/admin/email-addresses': 'emailAddresses',
   '/admin/organisation': 'organisation',
   '/admin/models': 'models',
   '/admin/connections': 'companyConnections',

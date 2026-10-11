@@ -126,7 +126,9 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
   API's dev script loads. Both are resolved in exactly one place,
   [`scripts/dev-ports.mjs`](scripts/dev-ports.mjs), which the `predev` guard,
   the Vite dev/preview server, the `/api` proxy, the executor's pairing origin
-  and the browser harnesses all read. Move the pair there and the whole
+  and the browser harnesses all read; the API reads the same
+  `NESSIE_ADMIN_PORT` for the admin origin local mode trusts and returns
+  people to (`api/src/lib/local-admin.ts`). Move the pair there and the whole
   worktree moves with it; never hardcode a port beside that resolver.
 - **Within one worktree the pair is fixed.** Do not restart either service on a
   different port than the one it came up on — the admin proxies `/api` to the
@@ -325,8 +327,9 @@ when one changes, the same turn updates it, not this section.
   before writing code here.
 - **Theming and the design system.** All colour lives in
   `admin/src/styles.css` as tokens; one tab bar, one identity tile, one
-  composer, one dialog shell, no nesting, and a page a person passes *through*
-  is painted in the menus' colour rather than the work surface's.
+  composer, one dialog shell, no nesting, a switch saves when it is pressed,
+  and a page a person passes *through* is painted in the menus' colour rather
+  than the work surface's.
   Read [`docs/standards/design-system.md`](docs/standards/design-system.md)
   before writing code here.
 - **Calling the Personal Assistant (Gemini Live voice).** The API is a
@@ -419,7 +422,9 @@ when one changes, the same turn updates it, not this section.
   whatever its policy says, except what a tool declares belongs to another
   kind of agent. An ordinary agent reaches
   the setup verbs only through the explicit `project_operator` grant, on the
-  live requester's own turn in a project channel it is in.
+  live requester's own turn in a project channel it is in; the narrower
+  `project_creator` grant only creates a project, also in that person's direct
+  conversation with it.
   Read [`docs/standards/personal-assistant-tools.md`](docs/standards/personal-assistant-tools.md)
   before writing code here.
 - **Designed specialist teams and temporary workers.** Ordinary agents form

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { SmsProviderError, smsSid } from './sms-provider-request.js'
 import type { SmsRegulation } from './sms-provider-regulatory.js'
+import { smsDescribedOptions, smsOptionalField, smsResolveField, type SmsApplicant } from './sms-applicant-fields.js'
 
 const field = z.object({ machine_name: z.string().min(1), friendly_name: z.string().min(1), description: z.string() })
 const entity = z.object({ fields: z.array(z.string()), detailed_fields: z.array(field) })
@@ -9,15 +10,50 @@ const evidence = z.object({ name: z.string(), type: z.literal('document'), requi
   description: z.string(), accepted_documents: z.array(accepted).min(1) })
 const requirements = z.object({ end_user: z.array(entity), supporting_document: z.array(z.array(evidence).min(1)) })
 export type SmsRequirement = {
-  key: string; label: string; required: boolean; type: 'text' | 'document'; hint: string
+  key: string; label: string; required: boolean; type: 'text' | 'email' | 'select' | 'document'; hint: string
   alternatives: string[]; options: { value: string; label: string }[]
+  /** Answered by Nessie from the applicant, never shown or asked; `value` is that answer once it is known. */
+  internal: boolean; value: string | null
   documentTypes: { value: string; label: string; fileRequirement: 'unknown'; fields: {
     key: string; label: string; hint: string; required: boolean; type: 'text' | 'address'
   }[] }[]
 }
 
-/** Provider alternatives remain grouped; flattening them would falsely require every alternative. */
-export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
+/** The end-user attributes sent to the provider: the person's answers plus Nessie's own for internal keys. */
+export const smsApplicationFields = (regulation: SmsRegulation, values: Record<string, string>,
+  applicant: SmsApplicant) => {
+  const { metadata } = smsRegulatoryRequirements(regulation)
+  const result: Record<string, string> = {}
+  for (const item of metadata.end_user) for (const key of item.fields) {
+    const description = item.detailed_fields.find((entry) => entry.machine_name === key)?.description ?? ''
+    const resolved = smsResolveField(key, description, applicant)
+    const value = resolved.internal ? resolved.value : values[key] ?? (smsOptionalField(key) ? '' : undefined)
+    if (value !== null && value !== undefined) result[key] = value
+  }
+  return result
+}
+
+/**
+ * Every supporting-document requirement is its own slot that must be satisfied, keyed by the provider's
+ * `requirement_name` (which is how Twilio's evaluation names a missing one); only a requirement's
+ * `accepted_documents` are alternatives. Merging requirements into one slot let the Czech regulation's
+ * representative ID and authorisation go unasked.
+ */
+const smsDocumentRequirements = (metadata: z.infer<typeof requirements>) => {
+  const slots = new Map<string, { key: string; name: string; description: string
+    accepted: z.infer<typeof accepted>[] }>()
+  for (const item of metadata.supporting_document.flat()) {
+    const slot = slots.get(item.requirement_name) ?? { key: item.requirement_name, name: item.name,
+      description: item.description, accepted: [] }
+    for (const doc of item.accepted_documents) {
+      if (!slot.accepted.some((entry) => entry.type === doc.type)) slot.accepted.push(doc)
+    }
+    slots.set(item.requirement_name, slot)
+  }
+  return [...slots.values()]
+}
+
+export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?: SmsApplicant) => {
   const hasUnsupportedConstraints = (value: unknown): boolean => {
     if (Array.isArray(value)) return value.some(hasUnsupportedConstraints)
     if (!value || typeof value !== 'object') return false
@@ -35,44 +71,53 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation) => {
     for (const key of item.fields) {
       const details = item.detailed_fields.find((entry) => entry.machine_name === key)
       if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
-      if (!result.some((entry) => entry.key === key)) result.push({ key, label: details.friendly_name,
-        required: true, type: 'text', hint: details.description, alternatives: [], options: [], documentTypes: [] })
+      if (result.some((entry) => entry.key === key)) continue
+      const { internal, value } = smsResolveField(key, details.description, applicant)
+      const options = internal ? [] : smsDescribedOptions(details.description)
+      result.push({ key, label: details.friendly_name, required: !smsOptionalField(key),
+        type: key === 'email' ? 'email' : options.length ? 'select' : 'text',
+        hint: internal ? '' : details.description, alternatives: [],
+        options: options.map((option) => ({ value: option, label: option })), documentTypes: [],
+        internal, value })
     }
   }
-  for (const [index, group] of value.supporting_document.entries()) {
-    result.push({ key: `evidence_${index}`, label: group.map((item) => item.name).join(' / '), required: true,
-      type: 'document', hint: group.map((item) => item.description).join('\n'),
-      alternatives: [...new Set(group.flatMap((item) => item.accepted_documents.map((doc) => doc.type)))],
-      options: group.flatMap((item) => item.accepted_documents.map((doc) => ({ value: doc.type, label: doc.name }))),
-      documentTypes: group.flatMap((item) => item.accepted_documents.map((doc) => ({
+  for (const slot of smsDocumentRequirements(value)) {
+    result.push({ key: slot.key, label: slot.name, required: true, internal: false, value: null,
+      type: 'document', hint: slot.description,
+      alternatives: slot.accepted.map((doc) => doc.type),
+      options: slot.accepted.map((doc) => ({ value: doc.type, label: doc.name })),
+      documentTypes: slot.accepted.map((doc) => ({
         value: doc.type, label: doc.name, fileRequirement: 'unknown' as const, fields: doc.fields.map((key) => {
           const details = doc.detailed_fields.find((entry) => entry.machine_name === key)
           if (!details) throw new SmsProviderError('REGULATORY_METADATA_UNSUPPORTED')
-          return { key, label: details.friendly_name, hint: details.description, required: true,
+          return { key, label: key === 'address_sids' ? 'Business address' : details.friendly_name,
+            hint: key === 'address_sids' ? '' : details.description, required: true,
             type: key === 'address_sids' ? 'address' as const : 'text' as const }
         }),
-      }))),
+      })),
     })
   }
   return { requirements: result, metadata: value }
 }
 export const smsValidateApplicationEvidence = (regulation: SmsRegulation, fields: Record<string, string>,
-  documents: { kind: string; attributes: unknown; status: string }[]) => {
+  documents: { kind: string; attributes: unknown; status: string }[], applicant: SmsApplicant) => {
   const { metadata } = smsRegulatoryRequirements(regulation)
   const issues: { key: string; message: string }[] = []
+  const normalized = smsApplicationFields(regulation, fields, applicant)
   for (const entity of metadata.end_user) for (const key of entity.fields) {
-    if (!fields[key]?.trim()) issues.push({ key, message: 'Required field missing' })
+    if (!smsOptionalField(key) && !normalized[key]?.trim()
+      && !issues.some((issue) => issue.key === key)) issues.push({ key, message: 'Required field missing' })
   }
-  for (const [index, group] of metadata.supporting_document.entries()) {
-    const valid = group.some((item) => item.accepted_documents.some((accepted) => documents.some((doc) => {
+  for (const slot of smsDocumentRequirements(metadata)) {
+    const valid = slot.accepted.some((accepted) => documents.some((doc) => {
       if (doc.kind !== accepted.type || doc.status !== 'ready') return false
       const attrs = z.record(z.unknown()).safeParse(doc.attributes)
       if (!attrs.success) return false
       return accepted.fields.every((key) => key === 'address_sids'
         ? z.array(smsSid('AD')).min(1).safeParse(attrs.data[key]).success
         : typeof attrs.data[key] === 'string' && (attrs.data[key] as string).trim().length > 0)
-    })))
-    if (!valid) issues.push({ key: `evidence_${index}`, message: 'Accepted evidence required' })
+    }))
+    if (!valid) issues.push({ key: slot.key, message: 'Accepted evidence required' })
   }
   return issues
 }

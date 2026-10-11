@@ -17,11 +17,13 @@ import { getBaseUrl } from '../lib/api-client'
 import { startAddAccount, startExternalSignIn } from '../lib/external-auth'
 import { desktopPlatform, isDesktopApp } from '../lib/desktop'
 import { isReactNativeWebView } from '../lib/native-shell'
+import { loadStoredAccountSlot } from '../lib/storage'
 import { clearPendingExternalAuth } from '../lib/pkce'
 import { subscribeToNativeExternalAuthResults } from '../lib/native-external-auth'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useLocalization } from '../providers/LocalizationProvider'
 import { useTheme } from '../providers/ThemeProvider'
+import type { SignedOutReason } from '../providers/session-startup'
 import { SignedInAccountsChooser } from './login/SignedInAccountsChooser'
 
 const LOCAL_DEMO_EMAIL = 'owner@example.com'
@@ -54,6 +56,8 @@ export const LoginPage = () => {
   const redirect = useRedirect()
   const { addAccount, devLogin, login, me, sessionState, signedOutReason } = useAuthSession()
   const addingAccount = sessionState === 'authenticated' && hasAddAccountIntent(location.search)
+  // The API refused the session that just ended (useAdmissionRecovery.ts).
+  const refused = signedOutReason !== null && signedOutReason !== 'device-signed-out'
   const { signInTheme } = useTheme()
   const {
     data: providers = [],
@@ -85,11 +89,13 @@ export const LoginPage = () => {
     (provider) => provider.enabled && provider.type !== 'local-bootstrap',
   )
 
+  // After a refusal the provider shows its account chooser, so "sign in with a
+  // different account" is one the person can actually pick.
   const beginSsoSignIn = useCallback(
-    (providerId: string): Promise<void> => addingAccount
+    (providerId: string): Promise<void> => addingAccount || refused
       ? startAddAccount({ providerId, theme: signInTheme })
       : startExternalSignIn(providerId, signInTheme),
-    [addingAccount, signInTheme],
+    [addingAccount, refused, signInTheme],
   )
 
   useEffect(() => {
@@ -199,6 +205,15 @@ export const LoginPage = () => {
     setIsSubmitting(false)
   }
 
+  // Asked to sign in without having signed out just now: say why, and — for a
+  // refused session — what gets the person back in.
+  const signedOutNotes: Record<SignedOutReason, string> = {
+    'access-deactivated': t('login.accessDeactivated'),
+    'access-unverified': t('login.accessUnverified'),
+    'device-signed-out': t('login.deviceSignedOut'),
+    'membership-ended': t('login.membershipEnded'),
+  }
+
   const downloadCopy: AppDownloadsCopy = {
     heading: t('downloads.heading'),
     androidDetail: t('downloads.androidDetail'),
@@ -256,9 +271,8 @@ export const LoginPage = () => {
           ? t('accounts.addLede', { email: me.user.email })
           : t('surface.lede')}
       >
-        {/* Asked to sign in without having signed out just now: say why. */}
-        {signedOutReason === 'device-signed-out' ? (
-          <p className="signin-note mb-4" role="status">{t('login.deviceSignedOut')}</p>
+        {signedOutReason ? (
+          <p className="signin-notice mb-4" role="status">{signedOutNotes[signedOutReason]}</p>
         ) : null}
         <label className="signin-field mb-4">
           <span>{t('login.language')}</span>
@@ -328,7 +342,11 @@ export const LoginPage = () => {
           </p>
         ) : null}
 
-        <SignedInAccountsChooser enabled={sessionState === 'unauthenticated'} />
+        <SignedInAccountsChooser
+          enabled={sessionState === 'unauthenticated'}
+          // The ended sign-in's slot is kept beside the cleared bearer.
+          hiddenSlot={refused ? loadStoredAccountSlot() : undefined}
+        />
 
         {showWindowsSessionImport ? (
           <div className="signin-section">

@@ -29,7 +29,9 @@ accounts".
   guesses which table an id belongs to; `computer:<id>` is accepted by the
   grant routes only. A person's own account opens at
   `/settings/accounts/<kind>:<id>`, a team's or the company's at
-  `/admin/connections/<kind>:<id>` — one page component either way. Google
+  `/admin/connections/<kind>:<id>`, and a team's mailbox opened from Admin ›
+  Email addresses at `/admin/email-addresses/mailbox:<id>`, whose Back returns
+  there — one page component either way (`AccountPage`'s `home`). Google
   accounts use `/settings/google/comms:<id>` under Personal → Google, with
   that same page component; old personal account links redirect there. Its
   list reuses `AccountsList` over the Google rows of the same entitled read.

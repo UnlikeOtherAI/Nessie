@@ -11,16 +11,24 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * "Signed in on this device" on the sign-in screen: when the current account's
  * session has ended but others signed in here have not, continuing as one of
  * them is a tap, not another trip through SSO. Accounts somebody signed out of
- * on this device never appear (lib/account-slots.ts).
+ * on this device never appear (lib/account-slots.ts), and neither does a
+ * sign-in the API just refused (`hiddenSlot`): continuing as it would only
+ * bring the person back here.
  */
-export const SignedInAccountsChooser = ({ enabled }: { enabled: boolean }) => {
+export const SignedInAccountsChooser = ({ enabled, hiddenSlot }: {
+  enabled: boolean
+  /** The refused sign-in's slot (`null` is the original cookie); omitted hides none. */
+  hiddenSlot?: string | null
+}) => {
   const { t } = useTranslation('auth')
   const { switchAccount } = useAuthSession()
   const navigate = useNavigate()
   const accounts = useSignedInAccounts({ enabled })
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [failedEmail, setFailedEmail] = useState<string | null>(null)
-  const listed = enabled ? accounts.data ?? [] : []
+  const listed = enabled
+    ? (accounts.data ?? []).filter((account) => hiddenSlot === undefined || account.slot !== hiddenSlot)
+    : []
   if (listed.length === 0) return null
 
   const continueAs = async (account: SignedInAccount): Promise<void> => {

@@ -6,18 +6,37 @@ import type { ModelConfig } from '@nessie/config'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { resolveLiveEntitlementDecision } from '@nessie/runtime'
 import { selectedTeamIdOf } from '@nessie/db'
-import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import { looksLikeSubscriptionProviderColumn, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import { buildAgentEntitlementWhere } from './agent-list.js'
 import { assertAgentModelSelection, AgentModelSelectionError } from './agent-model-selection.js'
+import { activateConsentedLocalInferenceBinding } from './local-inference-binding-activation.js'
 
-/** Funding is separate from permission to edit an agent's instructions, tools or data. */
+const LOCAL_PROVIDER = 'local/ollama'
+
+/**
+ * Funding is separate from permission to edit an agent's instructions, tools or data.
+ *
+ * A built-in's private selection may also name a Ledger pair (no
+ * `subscriptionId`): the person's own model for their copy of a shared
+ * built-in, from what their team allows. Only a built-in takes one, because
+ * only a built-in's row is per person; any other agent's Ledger model is its
+ * configuration, edited through the agent update path.
+ *
+ * Or it names a model on the person's own computer: `localInferenceBindingId`
+ * is a binding they prepared and their computer approved, activated here for
+ * them alone (docs/standards/local-ollama-agents.md).
+ */
 export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
   actor: AuthorizedActionContext
   agentId: string
   expectedVersion: string | null
-  selection: { subscriptionId: string; provider: string; model: string } | null
+  selection: { subscriptionId?: string; localInferenceBindingId?: string; provider: string; model: string } | null
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl'>
+  ledgerPublicUrl?: string
+  requestHeaders?: Record<string, string>
   subscriptionSecrets?: SubscriptionSecretStore | null
+  /** The team the picker answered for; it narrows the organisation's Ledger pairs. */
+  teamId: string | null
 }) => {
   const organizationId = input.actor.tenant.organizationId
   const supplierUserId = input.actor.actor.actorId
@@ -27,7 +46,34 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
     organizationId, userId: supplierUserId, uoaIdentity: input.actor.actionContext.uoaIdentity,
   })
   if (live.status !== 'allowed') throw refused('Your current membership could not be verified.')
-  if (input.selection) await assertAgentModelSelection(prisma, {
+  const localBindingId = input.selection?.localInferenceBindingId ?? null
+  const localSelection = localBindingId ? input.selection : null
+  if (localSelection && (localSelection.subscriptionId || localSelection.provider !== LOCAL_PROVIDER)) {
+    throw refused('A model on your computer runs on its own approval, not on an AI plan.')
+  }
+  const ledgerSelection = input.selection && !input.selection.subscriptionId && !localSelection
+    ? input.selection : null
+  if (ledgerSelection) {
+    if (looksLikeSubscriptionProviderColumn(ledgerSelection.provider)) {
+      throw refused('Choose which of your AI plans this model runs on.')
+    }
+    const builtIn = await prisma.agent.findFirst({ where: { id: input.agentId, deletedAt: null, systemManaged: true,
+      OR: [{ organizationId }, { organizationId: null }] }, select: { id: true } })
+    if (!builtIn) throw refused('Only a built-in agent takes a private model choice.')
+    const previous = await prisma.modelSubscriptionAgentGrant.findUnique({ where: {
+      organizationId_agentId_scopeUserId: { organizationId, agentId: builtIn.id, scopeUserId: supplierUserId },
+    } })
+    await assertAgentModelSelection(prisma, {
+      ...ledgerSelection, modelSubscriptionId: null,
+      organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
+      config: input.config, teamId: input.teamId,
+      ...(input.ledgerPublicUrl ? { ledgerPublicUrl: input.ledgerPublicUrl } : {}),
+      ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+      // Keeping a choice the team later switched off is not a new selection.
+      ...(previous && !previous.subscriptionId
+        ? { previousSelection: { provider: previous.provider, model: previous.model } } : {}),
+    })
+  } else if (input.selection && !localSelection) await assertAgentModelSelection(prisma, {
     ...input.selection, modelSubscriptionId: input.selection.subscriptionId,
     organizationId, actingUserId: supplierUserId, ownerUserId: supplierUserId,
     config: input.config, subscriptionSecrets: input.subscriptionSecrets,
@@ -64,6 +110,30 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       throw refused('Only its supplier can revoke this connection. Replace it with your own connection instead.')
     }
     const version = randomUUID()
+    // A built-in's private local choice is that person's active binding; any
+    // other choice, or none, ends it.
+    const endPrivateLocalChoice = () => agent.systemManaged
+      ? tx.agentLocalInferenceBinding.updateMany({
+        where: { agentId: agent.id, scopeUserId: supplierUserId, status: 'active' },
+        data: { reason: 'replaced', status: 'revoked' },
+      }) : null
+    if (localSelection) {
+      if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
+      if (!localBindingId || previous?.localInferenceBindingId === localBindingId) return
+      const binding = await activateConsentedLocalInferenceBinding(tx, {
+        actor: { organizationId, userId: supplierUserId,
+          ...(input.actor.actionContext.uoaIdentity ? { uoaIdentity: input.actor.actionContext.uoaIdentity } : {}) },
+        agent, bindingId: localBindingId, organizationId,
+        scopeUserId: supplierUserId, teamId: input.teamId,
+      })
+      const data = { ...key, subscriptionId: null, localInferenceBindingId: binding.id, supplierUserId,
+        provider: LOCAL_PROVIDER, model: binding.modelName, version }
+      await tx.modelSubscriptionAgentGrant.upsert({
+        where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
+      })
+      return
+    }
+    await endPrivateLocalChoice()
     if (!input.selection) {
       if (previous) await tx.modelSubscriptionAgentGrant.delete({ where: { id: previous.id } })
       // Keep the personal provider namespace: a revoked purse must never silently spend Ledger credits.
@@ -75,11 +145,20 @@ export const assignAgentModelFunding = async (prisma: PrismaClient, input: {
       })
       return
     }
+    if (ledgerSelection) {
+      if (!agent.systemManaged) throw refused('Only a built-in agent takes a private model choice.')
+      const data = { ...key, subscriptionId: null, localInferenceBindingId: null, supplierUserId,
+        provider: ledgerSelection.provider, model: ledgerSelection.model, version }
+      await tx.modelSubscriptionAgentGrant.upsert({
+        where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,
+      })
+      return
+    }
     const subscription = await tx.modelSubscription.findFirst({ where: {
       id: input.selection.subscriptionId, organizationId, userId: supplierUserId, status: 'active',
     } })
     if (!subscription) throw refused('Your connection is no longer available.')
-    const data = { ...key, subscriptionId: subscription.id, supplierUserId,
+    const data = { ...key, subscriptionId: subscription.id, localInferenceBindingId: null, supplierUserId,
       provider: input.selection.provider, model: input.selection.model, version }
     await tx.modelSubscriptionAgentGrant.upsert({
       where: { organizationId_agentId_scopeUserId: key }, create: data, update: data,

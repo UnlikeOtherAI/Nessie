@@ -26,7 +26,10 @@ test('the shared surface uses team-scoped catalogue controls when given a team',
   assert.match(source, /useSetDeploymentModelEnabled\(teamId\)/)
   // The three settings rows read the same facades their pages edit: no second copy of a decision.
   assert.match(source, /useModelTierSettings\(settingScope, teamId\)/)
-  assert.match(source, /useCuratedProfiles\(scope\.kind === 'organisation'\)/)
+  // Profiles are the organisation's owners' and admins' alone: nobody else is shown the row or asks for the list.
+  assert.match(source, /const showsProfiles = useIsOrganizationAdmin\(\) && scope\.kind === 'organisation'/)
+  assert.match(source, /useCuratedProfiles\(showsProfiles\)/)
+  assert.match(source, /\.\.\.\(showsProfiles \? \{ profiles:/)
 })
 
 test('each scope carries its own-computers policy, and Test says who may send one', () => {

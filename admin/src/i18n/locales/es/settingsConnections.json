@@ -758,5 +758,28 @@
   },
   "funding": {
     "failed": "No se pudo cargar o guardar la asignación del modelo."
+  },
+  "emailAddresses": {
+    "title": "Direcciones de correo",
+    "subtitle": "Equipo: {{team}}",
+    "add": "Añadir dirección",
+    "back": "Volver a direcciones de correo",
+    "empty": "Aún no hay direcciones de correo. Añade una que tu equipo ya use, como support@ o hello@, y elige los agentes que trabajan en ella.",
+    "adminRequired": "Solo los propietarios y administradores de la organización pueden añadir direcciones de correo. Pide a uno de ellos que lo haga si tu equipo la necesita.",
+    "chooseTeam": "Elige primero un equipo: una dirección de correo pertenece al equipo en el que estás trabajando.",
+    "loading": "Cargando direcciones de correo…",
+    "loadError": "No se pudieron cargar las direcciones de correo.",
+    "helpTitle": "Cómo funciona",
+    "help": "Son direcciones que tu equipo ya usa, como support@ o hello@, añadidas con su contraseña. Cada una pertenece al equipo en el que estás trabajando. Los agentes que permitas pueden leerla y preparar respuestas, y cada correo que envíen espera tu aprobación. Añádela a Clientes para responder a los clientes desde una bandeja compartida.",
+    "wizard": {
+      "agentsTitle": "¿Qué agentes pueden usarla?",
+      "agentsLead": "Elige quién trabaja en {{address}}. Cada correo que un agente envíe desde ella espera tu aprobación.",
+      "continue": "Continuar",
+      "clientsTitle": "¿Responder a clientes desde ella?",
+      "clientsLead": "Añade {{address}} a Clientes y tu equipo verá los correos de sus clientes en una bandeja compartida, donde cada conversación se puede asumir, asignar y responder.",
+      "clientsReadOnly": "Tu equipo ve su correo en Clientes enseguida. Responder desde la bandeja de Clientes empieza desactivado; actívalo con Activar envío en la página del canal. También puedes hacerlo más tarde desde Clientes › Añadir un canal.",
+      "notNow": "Ahora no",
+      "addToClients": "Añadir a Clientes"
+    }
   }
 }

@@ -13,6 +13,7 @@ import type {
   SwitchContextInput,
   SwitchUoaTeamInput,
 } from './auth-session.js'
+import { isAdmissionRefusal, type AdmissionRefusalCode } from './request-admission.js'
 import { SessionMutationLoss } from './session-mutation-errors.js'
 
 export class AuthSessionApiError extends Error {
@@ -27,10 +28,12 @@ export class AuthSessionApiError extends Error {
 }
 
 // Result of fetching the current session: either an authenticated user, the
-// bootstrap flow, or unauthenticated.
+// bootstrap flow, unauthenticated, or a bearer request admission refused
+// (request-admission.ts) — which no retry with that bearer will change.
 export type SessionSnapshot =
   | { kind: 'authenticated'; me: MeResponse }
   | { kind: 'bootstrap'; bootstrap: BootstrapModeResponse }
+  | { kind: 'refused'; code: AdmissionRefusalCode }
   | { kind: 'unauthenticated' }
 
 export type AuthSessionApi = {
@@ -151,7 +154,9 @@ export const createAuthSessionApi = (
     }
 
     if (!response.ok) {
-      throw new Error(await response.text())
+      const error = await parseApiError(response)
+      if (isAdmissionRefusal(response.status, error.code)) return { kind: 'refused', code: error.code }
+      throw error
     }
 
     const payload = (await response.json()) as { data: BootstrapModeResponse | MeResponse }

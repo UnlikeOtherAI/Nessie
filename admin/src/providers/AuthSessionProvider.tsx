@@ -49,6 +49,7 @@ import {
 import { isSameMeResponse } from './me-response-identity'
 import { readStartupSession } from './session-startup'
 import { useAccessTokenRenewal } from './useAccessTokenRenewal'
+import { useAdmissionRecovery } from './useAdmissionRecovery'
 import { useAccountSessions } from './useAccountSessions'
 import { useSessionLogout } from './useSessionLogout'
 import { useSessionRestoration } from './useSessionRestoration'
@@ -241,8 +242,8 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   )
   useCrossTabSessionRecovery({ accountSlotRef, ambientRefreshGate, applySession, authApi,
     clearTenantQueries: sessionQueryBoundary.clear, importedApplyTracker,
-    importedSessionTokenRef, invalidate: sessionMutations.invalidate, meRef,
-    setBootstrapState, setCoordinatorGeneration, setMe, setSessionState, setToken, tokenRef })
+    importedSessionTokenRef, invalidate: sessionMutations.invalidate, meRef, setBootstrapState,
+    setCoordinatorGeneration, setMe, setSessionState, setSignedOutReason, setToken, tokenRef })
   const reconcileSession = useCallback((): Promise<SessionPayload | null> => {
     // A terminal fence/logout ends every ambient path at once, synchronously:
     // no refresh-cookie consumption until an explicit login/recovery applies.
@@ -290,6 +291,15 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     }
   }, [])
 
+  // A bearer the API's request admission refuses: one renewal for
+  // UnlikeOtherAI's live check, otherwise the session ends with its reason.
+  const admission = useAdmissionRecovery({
+    clearSessionIfCurrent: clearImportedSession,
+    readSessionCredential,
+    refreshAccessToken,
+    setSignedOutReason,
+  })
+
   const refreshSessionFor = useCallback(async (
     expected: SessionCredentialSnapshot,
   ): Promise<void> => {
@@ -319,6 +329,12 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
       return
     }
 
+    if (snapshot.kind === 'refused') {
+      // Retrying `/me` with the same bearer would be refused forever.
+      await admission.refused({ code: snapshot.code, token: expected.token })
+      return
+    }
+
     if (snapshot.kind === 'bootstrap') {
       await sessionQueryBoundary.clear()
       if (!isCurrent()) return
@@ -341,7 +357,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     meRef.current = snapshot.me
     setMe(snapshot.me)
     setSessionState('authenticated')
-  }, [ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
+  }, [admission, ambientRefreshGate, authApi, refreshAccessToken, sessionQueryBoundary])
 
   const refreshSession = useCallback(
     (): Promise<void> => refreshSessionFor(readSessionCredential()),
@@ -431,6 +447,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
   const value = useMemo<AuthSessionContextValue>(
     () => ({
       addAccount,
+      admission,
       applyMeResponse,
       bootstrap,
       bootstrapState,
@@ -456,6 +473,7 @@ export const AuthSessionProvider = ({ children }: PropsWithChildren) => {
     }),
     [
       addAccount,
+      admission,
       applyMeResponse,
       bootstrap,
       bootstrapState,

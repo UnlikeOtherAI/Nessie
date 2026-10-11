@@ -10,6 +10,7 @@ import { FormActions, FormError, FormSuccess } from '../../../shared/FormActions
 import { Input, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { SwitchRow } from '../../../shared/SwitchRow'
+import { usePatchQueue } from '../../../../hooks/usePatchQueue'
 
 type RoomVisibility = 'public' | 'protected'
 
@@ -44,8 +45,10 @@ type DetailsRoomFormProps = {
 }
 
 /**
- * A room's name, topic, description and visibility, and its announcement
- * settings, under one Save. Only what the person changed is sent, measured
+ * A room's name, topic, description and visibility under one Save, and its
+ * two announcement switches, which save as they are pressed — each sends only
+ * its own field, so a half-typed name never rides along. Only what the person
+ * changed is sent, measured
  * against what they started from rather than the live record: a refresh that
  * lands while they type (somebody else's topic edit) is never overwritten by a
  * field they did not touch, and the decision policy — its own section — is
@@ -83,12 +86,6 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
       ? { description: draft.description.trim() || null }
       : {}),
     ...(canManage && draft.visibility !== initial.visibility ? { visibility: draft.visibility } : {}),
-    ...(canConfigureAnnouncements && draft.adminOnlyPosting !== initial.adminOnlyPosting
-      ? { adminOnlyPosting: draft.adminOnlyPosting }
-      : {}),
-    ...(canConfigureAnnouncements && draft.mandatoryAnnouncements !== initial.mandatoryAnnouncements
-      ? { mandatoryAnnouncements: draft.mandatoryAnnouncements }
-      : {}),
   }
   const changed = Object.keys(changes).length > 0
   const pending = updateChannel.isPending
@@ -96,6 +93,26 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) => {
     setDraft((current) => ({ ...current, [key]: value }))
     setError(null)
+  }
+  type Announcement = Pick<Settings, 'adminOnlyPosting' | 'mandatoryAnnouncements'>
+  const { mutateAsync: updateChannelAsync } = updateChannel
+  const announcements = usePatchQueue<Partial<Announcement>>(
+    async (patch) => {
+      await updateChannelAsync({ channelId: channel.id, ...patch })
+      setInitial((current) => ({ ...current, ...patch }))
+    },
+    (patch, cause) => {
+      // Drawn back to what the room holds, the rest of the form untouched.
+      setDraft((current) => ({
+        ...current,
+        ...Object.fromEntries(Object.keys(patch).map((key) => [key, initial[key as keyof Announcement]])),
+      }))
+      setError({ message: formErrorMessage(cause, t('overhaul.saveChannelFailed')), onName: false })
+    },
+  )
+  const press = (key: keyof Announcement, value: boolean) => {
+    set(key, value)
+    announcements.save({ [key]: value })
   }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -178,30 +195,32 @@ export const DetailsRoomForm = ({ canConfigureAnnouncements, canManage, channel 
         <SwitchRow
           checked={draft.adminOnlyPosting}
           description={t('overhaul.adminsCanPost')}
-          disabled={!canConfigureAnnouncements || pending}
+          disabled={!canConfigureAnnouncements}
           label={t('overhaul.readOnlyMembers')}
-          onChange={(value) => set('adminOnlyPosting', value)}
+          onChange={(value) => press('adminOnlyPosting', value)}
         />
         <SwitchRow
           checked={draft.mandatoryAnnouncements}
           description={t('overhaul.announcementAlertDetail')}
-          disabled={!canConfigureAnnouncements || pending}
+          disabled={!canConfigureAnnouncements}
           label={t('overhaul.mandatoryAnnouncements')}
-          onChange={(value) => set('mandatoryAnnouncements', value)}
+          onChange={(value) => press('mandatoryAnnouncements', value)}
         />
       </div>
 
       <FormError>{error && !error.onName ? error.message : undefined}</FormError>
       <FormSuccess>{saved ? t('overhaul.saved') : undefined}</FormSuccess>
-      <FormActions>
-        <button
-          className="admin-button admin-button-primary"
-          disabled={!(canManage || canConfigureAnnouncements) || !nextLabel || !changed || pending}
-          type="submit"
-        >
-          {pending ? t('overhaul.saving') : t('overhaul.save')}
-        </button>
-      </FormActions>
+      {canManage ? (
+        <FormActions>
+          <button
+            className="admin-button admin-button-primary"
+            disabled={!nextLabel || !changed || pending}
+            type="submit"
+          >
+            {pending ? t('overhaul.saving') : t('overhaul.save')}
+          </button>
+        </FormActions>
+      ) : null}
     </form>
   )
 }

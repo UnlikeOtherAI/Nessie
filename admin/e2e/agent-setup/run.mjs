@@ -10,17 +10,19 @@ import { settingsCases } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 
 /**
- * Agent setup: Simple and Advanced, in the real components over a stubbed API
+ * Agent setup: New agent's Create and Advanced, an agent's Settings tab and
+ * the model levels, in the real components over a stubbed API
  * (docs/plans/2026-10-05-agent-setup-modes.md → "Verification", cases 1–10).
  *
  * What a settled screenshot cannot show, asserted at 1280 and 390 px, with
  * the bodies the screens post read off the fixture as well as the screen:
- * New agent's landing tab and the preference it writes (`new-agent.mjs`), the
- * level cards and what Create and Suggest a setup send; an agent's Settings
- * tab, its level, its web switch and who gets the switch at all
- * (`settings.mjs`); and Default model levels and an organisation's choice of
- * the installation's defaults (`levels.mjs`). Every screen is photographed
- * into `e2e/screenshots/agent-setup/`.
+ * New agent's landing mode and the preference it writes, the level cards,
+ * what Create agent posts and the Agent Designer drafting the agent from the
+ * first message (`new-agent.mjs`); an agent's Settings tab, its level and its
+ * to-dos switch, which saves as it is pressed (`settings.mjs`); and Default
+ * model levels and an organisation's choice of the installation's defaults
+ * (`levels.mjs`). Every screen is photographed into
+ * `e2e/screenshots/agent-setup/`.
  *
  * Pure fixture (`NESSIE_AGENT_SETUP_E2E_FIXTURE`): no API, no database. The
  * browser is pinned to en-GB, the catalogue the assertions read.

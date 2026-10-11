@@ -8,7 +8,8 @@ import { smsRegulations, smsReadBundle, smsCreateEndUser, smsCreateDocument, sms
   smsAssignBundleItem, smsEvaluateBundle, smsSubmitBundle } from './sms-provider-regulatory.js'
 import { smsFindEndUser, smsFindDocument, smsFindBundle, smsListBundleItems,
   smsListBundleEvaluations, smsReadSupportingDocument } from './sms-provider-regulatory-recovery.js'
-import { smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicationFields, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicant } from './sms-applicant-fields.js'
 import { smsReadAddress } from './sms-provider-addresses.js'
 import { randomUUID } from 'node:crypto'
 import { SmsEvaluationFailure, smsEvaluationIssues } from './sms-evaluation-issues.js'
@@ -52,9 +53,11 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
   if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
   const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: application.documentIds },
     businessId: application.businessId, status: 'ready' } })
-  const fields = z.record(z.string()).parse(application.fields)
+  const applicant = smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId,
+    organizationId: actor.organizationId, businessDetails: application.business.details })
+  const fields = smsApplicationFields(regulation, z.record(z.string()).parse(application.fields), applicant)
   if (documents.length !== new Set(application.documentIds).size) throw new SmsDomainError('DOCUMENT_UNAVAILABLE')
-  const issues = smsValidateApplicationEvidence(regulation, fields, documents)
+  const issues = smsValidateApplicationEvidence(regulation, fields, documents, applicant)
   if (issues.length) throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
   for (const document of documents) {
     const attributes = z.record(z.unknown()).parse(document.attributes)
@@ -89,7 +92,7 @@ export const submitSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
     if (await tx.smsOperation.count({ where: { applicationId: current.id, kind: 'submission',
       state: { in: ['pending', 'dispatching', 'uncertain'] } } })) throw new SmsDomainError('SUBMISSION_PENDING')
     await tx.smsApplication.update({ where: { id: current.id }, data: {
-      contactEmail: input.contactEmail, revision: { increment: 1 }, issues: [], status: 'draft',
+      contactEmail: input.contactEmail, fields, revision: { increment: 1 }, issues: [], status: 'draft',
       bundleSid: null, endUserSid: null,
     } })
     return tx.smsOperation.create({ data: { organizationId: actor.organizationId, actorUserId: actor.userId,

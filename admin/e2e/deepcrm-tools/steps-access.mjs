@@ -29,6 +29,9 @@ const GROUPS_AT_REST = [
 const sectionHeader = (page, title = 'DeepCRM') =>
   deepCrmSection(page, title).getByRole('button', { name: new RegExp(`^${title}`) }).first()
 
+/** The section's header row: its opener, its count and its switch. */
+const sectionRow = (page, title = 'DeepCRM') => sectionHeader(page, title).locator('xpath=..')
+
 /** The registry id a tool row carries (`agent-tool-<id>`). */
 const registryId = async (page, name) =>
   (await toolRow(page, name).row.getAttribute('id')).replace(/^agent-tool-/, '')
@@ -51,13 +54,16 @@ const waitForWrites = async (page, count) => {
   return writes(page)
 }
 
-/** 38: the owner — every switch theirs, a group switch moving both classes, Save's two requests. */
+/** 38: the owner — every switch theirs, a group switch moving both classes and saving as it is pressed. */
 export const accessOwner = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=owner')
   const header = sectionHeader(page)
   await header.waitFor()
   assert.equal(await header.getAttribute('aria-expanded'), 'false', 'the DeepCRM section is closed at rest')
-  assert.match(await header.innerText(), /DeepCRM[\s\S]*12\/75 enabled/, 'the closed section says what the agent holds')
+  assert.match(await sectionRow(page).innerText(), /DeepCRM[\s\S]*12\/75 enabled/,
+    'the closed section says what the agent holds')
+  assert.equal(await sectionRow(page).getByRole('switch').getAttribute('aria-label'), 'Enable all DeepCRM tools',
+    'the closed section carries its own switch')
   assert.equal(await deepCrmSection(page).getAttribute('id'), `agent-tool-deep-crm-${SALES}`)
   const summary = page.getByTestId('agent-access-deep-crm')
   assert.equal((await summary.innerText()).split('\n')[0],
@@ -77,7 +83,7 @@ export const accessOwner = async (browser, viewport) => {
   await openGroup(page, 'Records')
   const del = toolRow(page, 'crm_record_delete')
   await del.row.getByText('mcp_crm_record_delete', { exact: true }).waitFor()
-  const caption = del.row.getByText('Off until an owner grants it.', { exact: true })
+  const caption = del.row.getByText('Off until an owner or admin grants it.', { exact: true })
   await caption.waitFor()
   assert.equal(await del.switch.getAttribute('aria-describedby'), await caption.getAttribute('id'))
   assert.equal(await del.switch.isDisabled(), false, 'an owner may grant it')
@@ -95,53 +101,64 @@ export const accessOwner = async (browser, viewport) => {
   await stale.row.scrollIntoViewIfNeeded()
   await shoot(page, 'access-owner-stale', viewport, { fullPage: false })
 
-  // A mixed switch turns its whole group on; an off one does too. Both classes move for an owner.
+  // A mixed switch turns its whole group on, and saves as it is pressed: the
+  // explicit row through the registry writer first, then the ordinary policy
+  // in the agent PUT. Both classes move for an owner.
   const deleteId = await registryId(page, 'crm_record_delete')
+  let before = (await writes(page)).length
   await group(page, 'Records').switch.click()
   assert.equal(await group(page, 'Records').switch.getAttribute('aria-checked'), 'true')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 12/12 enabled')
+  let sent = (await waitForWrites(page, before + 2)).slice(before)
+  assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
+    `PATCH /api/mcp/tools/${deleteId}/policy-targets/${AGENT}`,
+    `PUT /api/agents/${AGENT}`,
+  ], 'the grant, then the generic PUT, with no Save to press')
+  assert.deepEqual(sent[0].body, { enabled: true })
+  for (const name of ['crm_records_bulk_assert', 'crm_record_restore']) {
+    assert.equal(sent[1].body.toolPolicy[await registryId(page, name)], undefined, `${name} is on: no key`)
+  }
+  assert.equal(Object.keys(sent[1].body.toolPolicy).includes(deleteId), false,
+    'the PUT never carries an explicit grant')
+
+  // An off group's two explicit rows go in one batch PATCH.
   await openGroup(page, 'Search, quality and merge')
   const mergeIds = [await registryId(page, 'crm_merge_records'), await registryId(page, 'crm_unmerge')]
+  before = (await writes(page)).length
   await group(page, 'Search, quality and merge').switch.click()
   assert.equal(await group(page, 'Search, quality and merge').switch.getAttribute('aria-checked'), 'true')
-  assert.match(await sectionHeader(page).innerText(), /21\/75 enabled/)
-  await group(page, 'Records').row.scrollIntoViewIfNeeded()
-  await shoot(page, 'access-owner-switched', viewport, { fullPage: false })
-
-  // Save: the explicit rows in one batch PATCH first, then the ordinary policy in the agent PUT.
-  const before = (await writes(page)).length
-  await page.getByRole('button', { name: 'Save changes' }).click()
-  const sent = (await waitForWrites(page, before + 2)).slice(before)
+  sent = (await waitForWrites(page, before + 2)).slice(before)
   assert.deepEqual(sent.map((call) => `${call.method} ${call.path}`), [
     `PATCH /api/mcp/tools/policy-targets/${AGENT}`,
     `PUT /api/agents/${AGENT}`,
   ], 'the batch grant, then the generic PUT')
   assert.deepEqual(sent[0].body, {
-    entries: [deleteId, ...mergeIds].map((id) => ({ enabled: true, toolRegistryEntryId: id })),
-  }, 'one batch carries every explicit row the two switches moved')
-  const policy = sent[1].body.toolPolicy
-  for (const name of ['crm_records_bulk_assert', 'crm_record_restore', 'crm_search', 'crm_data_quality']) {
-    assert.equal(policy[await registryId(page, name)], undefined, `${name} is on: no key`)
+    entries: mergeIds.map((id) => ({ enabled: true, toolRegistryEntryId: id })),
+  }, 'one batch carries every explicit row the switch moved')
+  for (const name of ['crm_search', 'crm_data_quality']) {
+    assert.equal(sent[1].body.toolPolicy[await registryId(page, name)], undefined, `${name} is on: no key`)
   }
-  assert.equal(Object.keys(policy).some((key) => [deleteId, ...mergeIds].includes(key)), false,
-    'the PUT never carries an explicit grant')
-  await page.getByRole('button', { name: 'Save changes' }).and(page.locator(':disabled')).waitFor()
-  assert.match(await sectionHeader(page).innerText(), /21\/75 enabled/, 'the server’s verdict after the save')
+  await page.waitForFunction(() =>
+    document.querySelector('[data-testid="agent-tools-save-status"]')?.textContent === '')
+  assert.match(await sectionRow(page).innerText(), /21\/75 enabled/, 'the server’s verdict after the saves')
   assert.equal(await del.row.getByText('Off until', { exact: false }).count(), 0)
-  await shoot(page, 'access-owner-saved', viewport)
+  await group(page, 'Records').row.scrollIntoViewIfNeeded()
+  await shoot(page, 'access-owner-saved', viewport, { fullPage: false })
 
-  // A refused batch sends nothing after it, and names the tools it could not save.
+  // A refused batch sends nothing after it, names the tools it could not save,
+  // and draws its switches back to what the server holds.
   await openGroup(page, 'Compliance')
-  await group(page, 'Compliance').switch.click()
   await drive(page, 'failNextBatch')
   const failedFrom = (await writes(page)).length
-  await page.getByRole('button', { name: 'Save changes' }).click()
+  await group(page, 'Compliance').switch.click()
   const alert = page.getByRole('alert').filter({ hasText: 'Could not save these 3 tools' })
   await alert.waitFor()
   assert.match(await alert.innerText(),
     /crm_suppression_remove, crm_record_erase, crm_write_guard_set\..*Nothing after them was saved/su)
   const afterFailure = (await writes(page)).slice(failedFrom)
   assert.deepEqual(afterFailure.map((call) => call.method), ['PATCH'], 'the PUT is never sent after a failed PATCH')
+  assert.equal(await group(page, 'Compliance').switch.getAttribute('aria-checked'), 'false',
+    'a refused save draws its switches back')
   await shoot(page, 'access-owner-save-failed', viewport)
   await close('access-owner')
 }
@@ -150,23 +167,25 @@ export const accessOwner = async (browser, viewport) => {
 export const accessMember = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member')
   await sectionHeader(page).waitFor()
-  assert.equal(await page.getByText('Only organisation owners can change cloud-browser and other protected tool '
-    + 'grants.', { exact: true }).count(), 1, 'the owner-only note once, above the list')
+  assert.equal(await page.getByText('Only organisation owners and admins can change cloud-browser and other '
+    + 'protected tool grants.', { exact: true }).count(), 1, 'the owner-only note once, above the list')
   await openSection(page)
   await openGroup(page, 'Records')
   const del = toolRow(page, 'crm_record_delete')
   assert.equal(await del.switch.isDisabled(), true, 'an explicit row is not a member’s to switch')
   assert.equal(await del.switch.getAttribute('aria-label'), 'crm_record_delete is off')
   await group(page, 'Records').row
-    .getByText('Only an owner switches the tool here that needs an owner\'s grant.', { exact: true }).waitFor()
+    .getByText('Only an owner or admin switches the tool here that needs an owner’s or admin’s grant.',
+      { exact: true })
+    .waitFor()
   await shoot(page, 'access-member-group', viewport, { fullPage: false })
 
-  // The group switch moves the standard rows only; the explicit one keeps its owner's verdict.
+  // The group switch moves the standard rows only, and saves them as it is
+  // pressed; the explicit one keeps its owner's verdict.
+  const before = (await writes(page)).length
   await group(page, 'Records').switch.click()
   assert.equal(await group(page, 'Records').switch.getAttribute('aria-checked'), 'mixed')
   assert.equal(await group(page, 'Records').header.getAttribute('aria-label'), 'Records, 11/12 enabled')
-  const before = (await writes(page)).length
-  await page.getByRole('button', { name: 'Save changes' }).click()
   const sent = (await waitForWrites(page, before + 1)).slice(before)
   await page.waitForTimeout(300)
   assert.deepEqual((await writes(page)).slice(before).map((call) => call.method), ['PUT'],
@@ -198,7 +217,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
     const tools = page.getByTestId('personal-assistant-tools')
     await tools.getByText('It also holds every DeepCRM tool of each team whose CRM is DeepCRM.', { exact: false })
       .waitFor()
-    assert.match(await sectionHeader(page).innerText(), /75\/75 enabled/)
+    assert.match(await sectionRow(page).innerText(), /75\/75 enabled/)
     await openSection(page)
     await openGroup(page, 'Compliance')
     const switches = deepCrmSection(page).getByRole('switch')
@@ -223,7 +242,8 @@ export const accessNotSetUp = async (browser, viewport) => {
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-owner', viewport, { fullPage: false })
     await link.click()
-    await page.getByRole('radio', { name: 'DeepCRM' }).waitFor()
+    // Clients › CRM settings names DeepCRM "Nessie records" to the people choosing it.
+    await page.getByRole('radio', { name: /^Nessie records/ }).waitFor()
     await close('access-not-set-up-owner')
   }
   {
@@ -248,7 +268,7 @@ export const accessTwoTeams = async (browser, viewport) => {
     .filter((node) => /^agent-tool-deep-crm-[0-9a-f-]{36}$/.test(node.id))
     .map((node) => node.querySelector('button span span')?.textContent))
   assert.deepEqual(titles, ['DeepCRM · Sales', 'DeepCRM · Support'])
-  assert.match(await sectionHeader(page, 'DeepCRM · Support').innerText(), /47\/75 enabled/)
+  assert.match(await sectionRow(page, 'DeepCRM · Support').innerText(), /47\/75 enabled/)
   assert.equal(await deepCrmSection(page, 'DeepCRM · Support').getAttribute('id'), `agent-tool-deep-crm-${SUPPORT}`)
   const rows = page.getByTestId('agent-access-deep-crm')
   assert.equal(await rows.count(), 2)
