@@ -72,7 +72,7 @@ const SAFE_BUILTIN_TOOL_IDS = new Set(BUILTIN_TOOL_DEFINITIONS.filter((tool) => 
  * private words may go into it — the name they gave it in their direct
  * conversation with the agent — and anybody else's close it.
  */
-const REQUESTER_OWNED_OPERATOR_WRITES = new Set(['project_create'])
+export const REQUESTER_OWNED_OPERATOR_WRITES: ReadonlySet<string> = new Set(['project_create'])
 
 const blocksOperatorWrite = (context: RunContext, toolName: string, requesterUserId: string | null): boolean => {
   if (SAFE_BUILTIN_TOOL_IDS.has(toolName)) return false
