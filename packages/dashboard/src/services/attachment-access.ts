@@ -334,18 +334,24 @@ export const canAccessAttachment = async (
   }
   const toolImage = await prisma.toolImageAttachment.findUnique({
     where: { attachmentId: attachment.id },
-    select: { organizationId: true, runId: true },
+    select: { organizationId: true },
   })
   if (toolImage) {
-    if (toolImage.organizationId !== input.organizationId || !toolImage.runId) return false
-    return canReadRunToolImages(prisma, {
-      organizationId: input.organizationId,
-      teamId: input.teamId,
-      liveEntitlements: input.liveEntitlements,
-      uoaIdentity: input.uoaIdentity,
-      userId: input.userId,
-      runId: toolImage.runId,
+    if (toolImage.organizationId !== input.organizationId) return false
+    const grants = await prisma.toolImageAttachmentRun.findMany({
+      where: { attachmentId: attachment.id }, select: { runId: true },
     })
+    for (const { runId } of grants) {
+      if (await canReadRunToolImages(prisma, {
+        organizationId: input.organizationId,
+        teamId: input.teamId,
+        liveEntitlements: input.liveEntitlements,
+        uoaIdentity: input.uoaIdentity,
+        userId: input.userId,
+        runId,
+      })) return true
+    }
+    return false
   }
   const dashboardSourceAccess = await canAccessDashboardSourceAttachment(prisma, attachment.id, input)
   if (dashboardSourceAccess !== null) return dashboardSourceAccess

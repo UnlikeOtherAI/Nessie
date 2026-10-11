@@ -42,7 +42,7 @@ type StoredImage = {
  * A run's attachments as the loader sees them: FileService for bytes, Prisma
  * for which of them belong to this run's own executor commands or scoped tool-image links.
  */
-const world = (stored: Record<number, StoredImage>) => {
+const world = (stored: Record<number, StoredImage>, runId = RUN_ID) => {
   const reads: Array<{ id: string; source: 'original' | 'thumbnail' }> = []
   const lookups: string[][] = []
   const rowOf = (id: string) => {
@@ -84,7 +84,7 @@ const world = (stored: Record<number, StoredImage>) => {
     $queryRaw: async () => Object.entries(stored).flatMap(([rawN, image]) => {
       const n = Number(rawN)
       const linkedRun = image.toolImageRun ?? image.kelpieRun ?? RUN_ID
-      return (image.toolImage || image.kelpie) && linkedRun === RUN_ID
+      return (image.toolImage || image.kelpie) && linkedRun === runId
         ? [{
             filename: `kelpie-screenshot-${n}.png`,
             id: idOf(n),
@@ -100,7 +100,7 @@ const world = (stored: Record<number, StoredImage>) => {
     files: { openStream: open('original'), openThumbnailStream: open('thumbnail') } as unknown as FileService,
     organizationId: ORGANIZATION_ID,
     prisma: prisma as unknown as PrismaClient,
-    runId: RUN_ID,
+    runId,
   }
   return { lookups, reads, source }
 }
@@ -137,6 +137,19 @@ test('an account browser screenshot is resolved through its same-run tool image 
   const rendered = await renderPromptImages([toolTurn(1)], source, { supportsVision: true })
   assert.deepEqual(imagesOf(rendered[0]), [{ dataBase64: bytesOf(1).toString('base64'), mime: 'image/png' }])
   assert.deepEqual(reads, [{ id: idOf(1), source: 'original' }])
+})
+
+test('a Kelpie screenshot is rendered by a resumed run only after an explicit run grant', async () => {
+  const resumedRun = '00000000-0000-4000-8000-0000000000a2'
+  const resumed = world({ 1: { kelpie: true, kelpieRun: resumedRun } }, resumedRun)
+  const rendered = await renderPromptImages([toolTurn(1)], resumed.source, { supportsVision: true })
+  assert.deepEqual(imagesOf(rendered[0]), [{ dataBase64: bytesOf(1).toString('base64'), mime: 'image/png' }])
+  assert.deepEqual(resumed.reads, [{ id: idOf(1), source: 'original' }])
+
+  const unrelated = world({ 1: { kelpie: true, kelpieRun: resumedRun } }, '00000000-0000-4000-8000-0000000000af')
+  const denied = await renderPromptImages([toolTurn(1)], unrelated.source, { supportsVision: true })
+  assert.deepEqual(imagesOf(denied[0]), [])
+  assert.deepEqual(unrelated.reads, [], 'the attachment loader refuses another run before FileService')
 })
 
 test('an account browser screenshot linked to another run is not read', async () => {

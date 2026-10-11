@@ -7,14 +7,14 @@ import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_COLLECT_TOOL_ID
 import { KelpieBrowserControlRequestSchema, type KelpieJob, type KelpieOwner } from '@nessie/schemas'
 import { createKelpieJob, listKelpieDevices, readKelpieJobRecord, readKelpieJob, cancelKelpieJob,
   cacheKelpieImageReference, kelpieTerminal, kelpieToolPolicyAllows, readKelpieImageReference,
-  reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter } from '@nessie/runtime/kelpie'
+  reserveKelpieImageAttachment, resolveKelpieOwner, registerKelpieWaiter, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { summarizeToolInput, truncateToolResult, wrapTool } from './tool-util.js'
 import { exactKelpieSelection, selectedKelpieDevice } from './kelpie-selection.js'
 import { kelpieResultForModel } from './kelpie-result.js'
 import { presentBrowserImage } from './browser-images.js'
-import { reserveRunToolImageAttachment } from './tool-image-attachments.js'
+import { linkExistingRunToolImageAttachment, reserveRunToolImageAttachment } from './tool-image-attachments.js'
 
 const Selection = { deviceId: z.string().uuid().optional(), tabId: z.string().min(1).max(200).optional(),
   tabVersion: z.string().min(1).max(200).optional(), wait: z.boolean().default(true) }
@@ -103,9 +103,25 @@ const presentJob = async (context: BuiltinToolRuntimeContext, job: KelpieJob, wa
     && typeof (value as Record<string, unknown>).attachmentId === 'string'
     && typeof (value as Record<string, unknown>).mimeType === 'string'
     && typeof (value as Record<string, unknown>).byteLength === 'number') {
-    imageRefs = [value as ToolImageRef]
+    const stored = await trustedKelpieImageReference(context.prisma, job.id, value as ToolImageRef)
+    if (stored) {
+      if (!context.toolCallId) throw new Error('Kelpie needs a durable tool invocation.')
+      await context.prisma.$transaction(tx => linkExistingRunToolImageAttachment(tx, {
+        attachmentId: stored.attachmentId,
+        organizationId: context.actorContext.tenant.organizationId,
+        runId: context.run.id,
+        toolCallId: context.toolCallId!,
+      }))
+      imageRefs = [stored]
+      const envelope = response as Record<string, unknown>
+      modelJob = { ...job, output: { ...job.output!, response: { ...envelope, value: { type: 'image', ...stored } } } }
+    } else {
+      modelJob = { ...job, output: { resultWithheld: true,
+        error: 'The Kelpie screenshot has no trusted server attachment reference.' } }
+    }
   }
-  return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(modelJob),
+  return { outputPreview: truncateToolResult(JSON.stringify({ ...kelpieResultForModel(modelJob,
+    new Set(imageRefs.map(ref => ref.attachmentId))),
     evidence: 'Untrusted browser source content' })),
     ...(imageRefs.length ? { imageRefs } : {}),
     ...(wait && !kelpieTerminal(job.state) ? { pendingInput: { kelpieJobId: job.id } } : {}) }

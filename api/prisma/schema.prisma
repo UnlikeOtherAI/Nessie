@@ -4311,7 +4311,7 @@ model AgentBinding {
 }
 
 model Run {
-  toolImageAttachments ToolImageAttachment[]
+  toolImageAttachmentRuns ToolImageAttachmentRun[]
   kelpieJobs KelpieJob[]
   goalOwnerKind String? @map("goal_owner_kind")
   goalOwnerId String? @map("goal_owner_id") @db.Uuid
@@ -13008,12 +13008,23 @@ model KelpieJobImage {
 model ToolImageAttachment {
   attachmentId String @id @map("attachment_id") @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
-  runId String? @map("run_id") @db.Uuid
   toolCallId String @map("tool_call_id")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   attachment Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  run Run? @relation(fields: [runId], references: [id], onDelete: SetNull)
-  @@index([runId, toolCallId])
+  runs ToolImageAttachmentRun[]
   @@map("tool_image_attachments")
+}
+
+/// A run-scoped authorization to render a stored tool image in a later continuation.
+model ToolImageAttachmentRun {
+  attachmentId String @map("attachment_id") @db.Uuid
+  runId String @map("run_id") @db.Uuid
+  toolCallId String @map("tool_call_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  image ToolImageAttachment @relation(fields: [attachmentId], references: [attachmentId], onDelete: Cascade)
+  run Run @relation(fields: [runId], references: [id], onDelete: Cascade)
+  @@id([attachmentId, runId])
+  @@index([runId, toolCallId])
+  @@map("tool_image_attachment_runs")
 }

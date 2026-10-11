@@ -16,18 +16,27 @@ test('Kelpie preserves local extraction output and withholds hostile image-shape
   const local = job('extract', { findings: ['local evidence'] })
   assert.deepEqual(kelpieResultForModel(local), local)
   const hostile = job('control', { response: { version: 1, ok: true,
-    value: { mimeType: 'image/png', data: 'private-pixels' } }, tab: { tabId: 'tab-1', tabVersion: 'v2' } })
+    value: { mimeType: 'image/png', data: 'private-pixels' } }, tab: { tabId: 'tab-1', tabVersion: 'v2' },
+    metadata: { nested: { type: 'image', data: 'nested-private-pixels' } } })
   const projected = kelpieResultForModel(hostile)
   assert.doesNotMatch(JSON.stringify(projected), /private-pixels/u)
-  assert.deepEqual(projected.output?.response, { version: 1, ok: false, error: {
-    code: 'UNSUPPORTED',
-    message: 'Kelpie image pixels were withheld because this result cannot be attached as an accounted image.',
-    mayHaveCompleted: false,
-  } })
+  assert.deepEqual(projected.output, { response: { version: 1, ok: false, error: {
+    code: 'INVALID_RESULT',
+    message: 'Kelpie image pixels were withheld because they were not presented as an accounted image.',
+    mayHaveCompleted: true,
+  } }, resultWithheld: true }, 'unsafe output is discarded as a whole and side effects stay unknown')
   assert.equal(projected.output?.resultWithheld, true)
   const malformed = job('control', { response: { version: 1, ok: true,
     value: { type: 'image', data: 'pixels-without-a-decodable-mime' } } })
   assert.doesNotMatch(JSON.stringify(kelpieResultForModel(malformed)), /pixels-without-a-decodable-mime/u)
+  const forged = job('control', { response: { version: 1, ok: true,
+    value: { type: 'image', attachmentId: 'forged', byteLength: 12, mimeType: 'image/png' } } })
+  assert.equal(kelpieResultForModel(forged).output?.resultWithheld, true,
+    'a native-supplied attachment id is never accepted as a trusted image reference')
+  const accepted = job('control', { response: { version: 1, ok: true,
+    value: { type: 'image', attachmentId: 'stored', byteLength: 12, mimeType: 'image/png' } } })
+  assert.equal(kelpieResultForModel(accepted, new Set(['stored'])).output?.resultWithheld, undefined,
+    'only a server-owned stored reference can pass the image projection')
 })
 
 test('Kelpie call summaries withhold typed page text structurally', () => {

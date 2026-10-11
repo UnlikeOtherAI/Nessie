@@ -45,7 +45,7 @@ const callbacks = (checkpoints: string[]) => ({
   onToolCallStart: async () => undefined,
 })
 
-const files = (): { reads: string[]; source: ToolImageSource } => {
+const files = (runId = RUN_ID, linkedRunIds: string[] = [runId]): { reads: string[]; source: ToolImageSource } => {
   const reads: string[] = []
   return {
     reads,
@@ -60,12 +60,12 @@ const files = (): { reads: string[]; source: ToolImageSource } => {
       prisma: {
         attachment: { findMany: async () => [] },
         executorCommand: { findMany: async () => [] },
-        $queryRaw: async () => [{
-            filename: 'browser-screenshot.png', id: ATTACHMENT_ID,
-            kind: 'image', mime: 'image/png', sizeBytes: BigInt(SCREENSHOT.length), thumbnailKey: null,
-          }],
+      $queryRaw: async () => linkedRunIds.includes(runId) ? [{
+        filename: 'browser-screenshot.png', id: ATTACHMENT_ID,
+        kind: 'image', mime: 'image/png', sizeBytes: BigInt(SCREENSHOT.length), thumbnailKey: null,
+      }] : [],
       } as unknown as PrismaClient,
-      runId: RUN_ID,
+      runId,
     },
   }
 }
@@ -182,4 +182,18 @@ test('a run resumed from a checkpoint reads the picture again from FileService',
   assert.equal(tool.executions(), executionsBefore, 'answered from the record')
   assert.ok(replay.messages.some((message) => isToolImagesMessage(message)))
   assert.deepEqual(lastImages(reenteredModel.sent[0]), [{ dataBase64: SCREENSHOT_BASE64, mime: 'image/png' }])
+})
+
+test('a screenshot reference from a new continuation only loads with an explicit run grant', async () => {
+  const resumedRunId = '00000000-0000-4000-8000-0000000000a2'
+  const granted = files(resumedRunId)
+  const visible = await renderPromptImages([toolTurn(1)], granted.source, { supportsVision: true })
+  assert.deepEqual(lastImages(visible), [{ dataBase64: SCREENSHOT_BASE64, mime: 'image/png' }])
+  assert.deepEqual(granted.reads, [ATTACHMENT_ID])
+
+  const unrelatedRunId = '00000000-0000-4000-8000-0000000000af'
+  const denied = files(unrelatedRunId, [resumedRunId])
+  const hidden = await renderPromptImages([toolTurn(1)], denied.source, { supportsVision: true })
+  assert.deepEqual(lastImages(hidden), [])
+  assert.deepEqual(denied.reads, [], 'FileService is not consulted without that run grant')
 })
