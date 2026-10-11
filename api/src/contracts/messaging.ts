@@ -242,6 +242,8 @@ export const CreateThreadMessageBodySchema = z
     requiresConfirmation: z.boolean().optional(),
     /** Explicit Set goal action; only the signed-in author can use it in an agent conversation. */
     explicitGoalIntent: z.literal(true).optional(),
+    /** Exact account-owned browser selected in the composer. */
+    kelpieDeviceId: z.string().uuid().optional(),
     // Every composer-selected agent is addressed through this id-keyed entity,
     // never by a display-name match against content.
     agentMentions: AgentMentionSchema.array().optional(),

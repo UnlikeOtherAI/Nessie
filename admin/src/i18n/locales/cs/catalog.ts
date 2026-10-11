@@ -1,3 +1,4 @@
+import kelpie from './kelpie.json'
 import sms from './sms.json'
 import type { TranslationNamespace } from '../../namespaces'
 import hubspotSync from './hubspotSync.json'
@@ -91,6 +92,7 @@ export default {
   computersHome,
   computerPage,
   aiModels,
+  kelpie,
   executors,
   statusSentences,
   sms,

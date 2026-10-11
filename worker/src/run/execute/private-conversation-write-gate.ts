@@ -3,6 +3,8 @@ import {
   BROWSER_ACT_TOOL_ID,
   BROWSER_CONTROL_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
+  KELPIE_BROWSER_TOOL_ID,
+  KELPIE_COLLECT_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
@@ -33,7 +35,9 @@ const UNSCOPED_CONTENT_SINKS = new Set([
 ])
 
 // A private source can be placed in a URL or typed into an external page.
-const BROWSER_WRITE_TOOL_IDS = new Set([BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID])
+const BROWSER_WRITE_TOOL_IDS = new Set([
+  BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_COLLECT_TOOL_ID,
+])
 
 export const isBrowserWriteTool = (toolName: string, args: Record<string, unknown> = {}): boolean =>
   BROWSER_WRITE_TOOL_IDS.has(toolName) || (toolName === BROWSER_CONTROL_TOOL_ID && commonBrowserWrites(args))
