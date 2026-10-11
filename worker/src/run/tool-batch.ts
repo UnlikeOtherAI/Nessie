@@ -148,7 +148,7 @@ export const executeToolBatch = async (input: {
    * lane, and each one's expiry runs from the moment it is created, so a batch
    * that dispatched three at once spent its own TTLs queueing behind itself.
    */
-  dispatchesInOrder?: (toolName: string) => boolean
+  dispatchesInOrder?: (toolName: string, args: Record<string, unknown>) => boolean
   executeTool: ExecuteToolFn
   /**
    * The name a call is counted under by the circuit breaker and the loop
@@ -170,9 +170,9 @@ export const executeToolBatch = async (input: {
   workSettled?: () => Promise<boolean>
   toolCalls: ProviderToolCall[]
   /** The error a timed-out call answers with; given the provider's call id. */
-  toolTimeoutError?: (toolName: string, toolCallId: string) => Error | null
+  toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
   /** Each tool's own timeout; undefined keeps the batch default. */
-  toolTimeoutMsFor?: (toolName: string) => number | undefined
+  toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
 }): Promise<{
   deliveredToConversation: boolean
   /** What to tell the model when a call was refused as a loop; null when none was. */
@@ -262,7 +262,7 @@ export const executeToolBatch = async (input: {
   }
 
   const runPrepared = async ({ execute, toolCall }: PreparedToolCall): Promise<ExecutedToolResult> => {
-    const timeoutMs = input.toolTimeoutMsFor?.(toolCall.toolName) ?? DEFAULT_TOOL_TIMEOUT_MS
+    const timeoutMs = input.toolTimeoutMsFor?.(toolCall.toolName, toolCall.arguments) ?? DEFAULT_TOOL_TIMEOUT_MS
     const breakerKey = circuitBreakerKey(countedName(toolCall), toolCall.arguments)
     await input.callbacks.onToolCallStart(toolCall.toolName, toolCall.arguments, toolCall.toolCallId)
     const startedAt = new Date()
@@ -277,7 +277,7 @@ export const executeToolBatch = async (input: {
         execute(controller.signal),
         timeoutMs,
         toolCall.toolName,
-        () => input.toolTimeoutError?.(toolCall.toolName, toolCall.toolCallId) ?? null,
+        () => input.toolTimeoutError?.(toolCall.toolName, toolCall.toolCallId, toolCall.arguments) ?? null,
         () => controller.abort(),
       )
       const durationMs = Date.now() - startedAt.getTime()
@@ -367,7 +367,7 @@ export const executeToolBatch = async (input: {
   })
   let inOrder: Promise<unknown> = Promise.resolve()
   const settled = await Promise.allSettled(prepared.map((call) => {
-    if (!input.dispatchesInOrder?.(call.toolCall.toolName)) return runPrepared(call)
+    if (!input.dispatchesInOrder?.(call.toolCall.toolName, call.toolCall.arguments)) return runPrepared(call)
     const queued = inOrder.then(async () => {
       if (await input.stopRequested?.().catch(() => false)) return stoppedBeforeDispatch(call)
       if (await input.workSettled?.()) return { ...stoppedBeforeDispatch(call),
