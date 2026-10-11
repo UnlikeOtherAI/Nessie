@@ -30,6 +30,7 @@ export type RunEndReason =
   | 'card_response'
   | 'access_required'
   | 'capability_required'
+  | 'kelpie_result'
 
 export type BudgetStopStats = {
   rootInputAllowanceDenied?: boolean
