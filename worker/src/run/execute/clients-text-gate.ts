@@ -24,7 +24,8 @@ export const buildClientsTextApprovalHook = (
       organizationId: context.channel.organizationId, agentId: context.agent.id,
     })).filter((channel) => channel.provider === 'sms')
     const named = typeof input.args.endpointId === 'string' ? input.args.endpointId : null
-    const channel = named ? channels.find((row) => row.endpointId === named) : channels.length === 1 ? channels[0] : null
+    const channel = named ? channels.find((row) => row.endpointId === named)
+      : channels.length === 1 ? channels[0] : null
     // No channel to send from: the tool refuses it, so there is nothing to approve.
     if (!channel) return { escalate: false }
     return {
