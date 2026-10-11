@@ -171,6 +171,14 @@ const KEEP_PREVIOUS_EXEMPT = [
   // skeleton until its own read arrives. Its lists and counts keep their
   // previous data.
   'src/facades/comms-contacts/hooks.ts',
+  // Phone numbers are bought, paid for and assigned per team and per number.
+  // Prepaid status is UOA's current answer, inventory and a country's
+  // requirements decide what a purchase offers, and a number's agent
+  // candidates are its managers' read. Replaying the previous team's, number's
+  // or country's answer would offer a purchase, a balance or an assignment
+  // against the wrong one.
+  'src/facades/sms/hooks.ts',
+  'src/facades/sms/prepaid.ts',
 ]
 
 test('every per-id facade query keeps its previous data', () => {
