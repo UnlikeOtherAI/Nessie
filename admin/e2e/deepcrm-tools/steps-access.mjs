@@ -83,7 +83,7 @@ export const accessOwner = async (browser, viewport) => {
   await openGroup(page, 'Records')
   const del = toolRow(page, 'crm_record_delete')
   await del.row.getByText('mcp_crm_record_delete', { exact: true }).waitFor()
-  const caption = del.row.getByText('Off until an owner grants it.', { exact: true })
+  const caption = del.row.getByText('Off until an owner or admin grants it.', { exact: true })
   await caption.waitFor()
   assert.equal(await del.switch.getAttribute('aria-describedby'), await caption.getAttribute('id'))
   assert.equal(await del.switch.isDisabled(), false, 'an owner may grant it')
@@ -167,15 +167,17 @@ export const accessOwner = async (browser, viewport) => {
 export const accessMember = async (browser, viewport) => {
   const { close, page } = await openScenario(browser, viewport, 'scenario=access&viewer=member')
   await sectionHeader(page).waitFor()
-  assert.equal(await page.getByText('Only organisation owners can change cloud-browser and other protected tool '
-    + 'grants.', { exact: true }).count(), 1, 'the owner-only note once, above the list')
+  assert.equal(await page.getByText('Only organisation owners and admins can change cloud-browser and other '
+    + 'protected tool grants.', { exact: true }).count(), 1, 'the owner-only note once, above the list')
   await openSection(page)
   await openGroup(page, 'Records')
   const del = toolRow(page, 'crm_record_delete')
   assert.equal(await del.switch.isDisabled(), true, 'an explicit row is not a member’s to switch')
   assert.equal(await del.switch.getAttribute('aria-label'), 'crm_record_delete is off')
   await group(page, 'Records').row
-    .getByText('Only an owner switches the tool here that needs an owner\'s grant.', { exact: true }).waitFor()
+    .getByText('Only an owner or admin switches the tool here that needs an owner’s or admin’s grant.',
+      { exact: true })
+    .waitFor()
   await shoot(page, 'access-member-group', viewport, { fullPage: false })
 
   // The group switch moves the standard rows only, and saves them as it is
