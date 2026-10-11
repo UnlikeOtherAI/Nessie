@@ -66,7 +66,11 @@ export const useSmsApplicationDraft = (application: SmsApplication) => {
   const run = <T,>(operation: (row: SmsApplication) => Promise<T>): Promise<T> => {
     const next = (queue.current ?? Promise.resolve()).catch(() => undefined).then(async () => {
       setSaving(true)
-      try { return await operation(await save()) } catch (cause) {
+      try {
+        const result = await operation(await save())
+        setError(undefined)
+        return result
+      } catch (cause) {
         rejected.current = signature(edits.current)
         setError(formErrorMessage(cause, cause instanceof Error ? cause.message : ''))
         throw cause
