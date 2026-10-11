@@ -1,3 +1,4 @@
+import { BROWSER_CONTROL_DESCRIPTION, browserControlInputSchema } from '@unlikeotherai/kelpie-shared/browser-control'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 /**
@@ -33,6 +34,7 @@ const NODE_ID_DESCRIPTION =
   + 'pixel coordinates are not accepted.'
 
 export const BROWSER_OPEN_TOOL_ID = 'browser_open'
+export const BROWSER_CONTROL_TOOL_ID = 'browser_control'
 export const BROWSER_OBSERVE_TOOL_ID = 'browser_observe'
 export const BROWSER_ACT_TOOL_ID = 'browser_act'
 export const BROWSER_CLOSE_TOOL_ID = 'browser_close'
@@ -42,8 +44,15 @@ export const BROWSER_TABS_TOOL_ID = 'browser_tabs'
 export const BROWSER_SECRET_REQUEST_TOOL_ID = 'browser_secret_request'
 export const BROWSER_SECRET_FILL_TOOL_ID = 'browser_secret_fill'
 
+export const NESSIE_BROWSER_CONTROL_METHODS = [
+  'capabilities', 'documentation', 'tabs.list', 'tabs.new', 'tabs.select', 'tabs.close',
+  'tab.snapshot', 'tab.goto', 'tab.click', 'tab.type', 'page.press', 'page.scroll',
+] as const
+const controlInputSchema = browserControlInputSchema({ methods: NESSIE_BROWSER_CONTROL_METHODS })
+
 export const CLOUD_BROWSER_TOOL_IDS = [
   BROWSER_OPEN_TOOL_ID,
+  BROWSER_CONTROL_TOOL_ID,
   BROWSER_OBSERVE_TOOL_ID,
   BROWSER_ACT_TOOL_ID,
   BROWSER_CLOSE_TOOL_ID,
@@ -55,6 +64,29 @@ export const CLOUD_BROWSER_TOOL_IDS = [
 ] as const
 
 export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: BROWSER_CONTROL_TOOL_ID,
+    category: 'browser',
+    label: 'Control Browser',
+    summary: 'Use the shared browser control API for tabs, snapshots and observed-element actions.',
+    description: BROWSER_CONTROL_DESCRIPTION + ' Open a session with browser_open first. '
+      + 'Nessie supports observed-element actions, vertical scrolling and its own tabs. '
+      + 'Select a tab with tabs.select before its page operations. The optional session wrapper '
+      + 'selects personal, team or private when more than one session is open. '
+      + 'Sign-in, secure entry, downloads and browser lifetime use the separate Nessie tools.',
+    parameters: {
+      ...controlInputSchema,
+      type: 'object',
+      properties: {
+        ...(controlInputSchema.properties as Record<string, unknown>),
+        session: SESSION_PROPERTY,
+      },
+      required: ['request'],
+    },
+    requiresExplicitGrant: true,
+    requiresApproval: true,
+    safe: false,
+  },
   {
     id: BROWSER_OPEN_TOOL_ID,
     category: 'browser',

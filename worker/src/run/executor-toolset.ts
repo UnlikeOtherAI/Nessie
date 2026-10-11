@@ -35,6 +35,7 @@ import {
 } from './ticket-work-coding-sessions.js'
 import { summarizeToolInput } from './tool-util.js'
 import { combineExecutorToolsets } from './executor-machine-toolset.js'
+import { createExecutorBrowserControl, EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from './executor-browser-control.js'
 import type { AgenticToolResult } from './tools.js'
 
 // The descriptors and the command machinery live in their own modules; these
@@ -376,8 +377,12 @@ export const buildExecutorToolset = async (
   const reachesBridge = (entry: ExecutorEntry | undefined, server: unknown): boolean =>
     entry !== undefined && typeof server === 'string' && entry.codingBridgeNames.has(server)
 
+  let browserControl: ReturnType<typeof createExecutorBrowserControl> | null = null
   const dispatch: ExecutorToolset['dispatch'] = async (toolName, modelArgs, providerToolCallId, options) => {
     options?.signal?.throwIfAborted()
+    if (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME) {
+      return browserControl.execute(modelArgs, providerToolCallId, options)
+    }
     if (codingSessions && isCodingSessionToolName(toolName)) {
       return codingSessions.execute(toolName, modelArgs, providerToolCallId)
     }
@@ -407,17 +412,23 @@ export const buildExecutorToolset = async (
     return outcome.result
   }
 
+  if (hasExactBrowserBundle && browserSessionId && entries.some((entry) => entry.operationKey.startsWith('browser.'))) {
+    browserControl = createExecutorBrowserControl({ sessionId: browserSessionId, allowedNames: new Set(entryByName.keys()), dispatch })
+  }
   const timeouts = executorToolTimeouts(
     (toolName) => entryByName.get(toolName)?.operationKey
+      ?? (browserControl && toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME ? 'browser.act' : undefined)
       ?? (codingSessions && isCodingSessionToolName(toolName) ? 'mcp.call' : undefined),
     (providerToolCallId) => recordIdByProviderCall.get(providerToolCallId),
   )
   return {
     codingSessions,
-    descriptors: [...entries.map((entry) => entry.descriptor), ...(codingSessions?.descriptors ?? [])],
+    descriptors: [...entries.filter((entry) => !browserControl || !entry.operationKey.startsWith('browser.'))
+      .map((entry) => entry.descriptor), ...(browserControl ? [browserControl.descriptor] : []), ...(codingSessions?.descriptors ?? [])],
     dispatch,
     handledNames: new Set([
       ...entries.map((entry) => entry.toolName),
+      ...(browserControl ? [EXECUTOR_BROWSER_CONTROL_TOOL_NAME] : []),
       ...(codingSessions?.descriptors ?? []).map((descriptor) => descriptor.toolName),
     ]),
     mcpCatalog: async (server, providerToolCallId) => (reachesBridge(entryByName.get(executorToolName('mcp.tools')), server)

@@ -3,11 +3,13 @@ import { test } from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import type { CdpClient } from '@nessie/browser-cloud'
-import { BROWSER_TABS_TOOL_ID, sealSecret } from '@nessie/runtime'
+import { BROWSER_CONTROL_TOOL_ID, BROWSER_TABS_TOOL_ID, sealSecret } from '@nessie/runtime'
+import { CloudBrowserUnknownOutcomeError } from '@nessie/browser-cloud'
 
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 import { __testing, acquireCdp } from '../src/run/browser-cloud/session-pool.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/ticket-work-standing-gate.js'
+import { buildBrowserActApprovalHook } from '../src/run/browser-cloud/act-approval-gate.js'
 
 /**
  * `browser_tabs` as the loop dispatches it, and the worker reconnecting to the
@@ -36,7 +38,7 @@ const RUN_ID = '55555555-5555-4555-8555-555555555555'
 const CONNECT_URL = 'wss://connect.browserbase.com/tabs-under-test'
 
 /** The session row, read the ways the pool, the verbs and the tab rules read it. */
-const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<string, string> }) => {
+const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<string, string>; originGate?: unknown }) => {
   const queries: string[] = []
   const updates: unknown[] = []
   const live = {
@@ -55,7 +57,7 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
       ? {
         status: 'active',
         expiresAt: live.expiresAt,
-        originGate: null,
+        originGate: row.originGate ?? null,
         selectedTargetId: row.selectedTargetId,
         browser: {
           connectCapabilityCiphertext: sealSecret(ENCRYPTION_RING, CONNECT_URL, 'browser.session-capability'),
@@ -102,11 +104,14 @@ const fakePrisma = (row: { selectedTargetId: string | null; tabHandles: Record<s
 }
 
 /** A browser with these tabs; records which one the client attaches to. */
-const fakeCdp = (pages: string[], options: { gone?: string } = {}) => {
+const fakeCdp = (pages: string[], options: {
+  gone?: string
+  call?: CdpClient['call']
+} = {}) => {
   const attached: Array<string | undefined> = []
   let current: string | null = null
   const cdp: CdpClient = {
-    call: async () => ({}),
+    call: options.call ?? (async () => ({})),
     pageSessionId: () => (current ? `session-${current}` : null),
     pageTargetId: () => current,
     attachToPage: async (targetId) => {
@@ -182,4 +187,87 @@ test('browser_tabs is the dispatcher’s, runs under the session lock and lists 
 
 test('a standing ticket run is withheld browser_tabs like the other browser verbs', () => {
   assert.equal(TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(BROWSER_TABS_TOOL_ID), true)
+  assert.equal(TICKET_WORK_STANDING_WITHHELD_TOOL_IDS.has(BROWSER_CONTROL_TOOL_ID), true)
+})
+
+const commonContext = (prisma: PrismaClient) => ({
+  agentId: 'agent', agent: { id: 'agent' },
+  actorContext: { tenant: { organizationId: 'organization', teamId: 'team' } },
+  channel: { id: 'channel', organizationId: 'organization' },
+  cloudBrowser: { prisma, resolveSecret: async () => null },
+  consumedSources: { add: () => undefined },
+  run: { id: RUN_ID, threadId: 'thread' },
+})
+const responseOf = (output: string) => JSON.parse(output.split('\n').slice(1, -1).join('\n')) as {
+  ok: boolean; value: { elements?: Array<{ ref: string }> }; error?: { code: string }
+}
+
+test('common cloud controls retain owned-tab handles, explicit selection, lock and stale-ref boundaries', async () => {
+  __testing.pool.clear()
+  const { prisma, queries } = fakePrisma({ selectedTargetId: 'tab-a',
+    tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-b': 'tab_bbbbbbbb' } })
+  const calls: string[] = []
+  const browser = fakeCdp(['tab-a', 'tab-b', 'foreign-target'], { call: async (method) => {
+    calls.push(method)
+    if (method === 'Accessibility.getFullAXTree') return { nodes: [{ backendDOMNodeId: 42,
+      role: { value: 'textbox' }, name: { value: 'Comment' } }] }
+    if (method === 'Page.getNavigationHistory') return { currentIndex: 0,
+      entries: [{ url: 'https://tab-a.example/', title: 'Page' }] }
+    return {}
+  } })
+  const context = commonContext(prisma)
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const control = (method: string, params: Record<string, unknown> = {}, tabId = 'tab_aaaaaaaa') =>
+    cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, { request: { version: 1, method, params, tabId } }, context as never)
+  const foreign = await control('tab.snapshot', {}, 'tab_foreign1')
+  assert.equal(responseOf(foreign!.output).error?.code, 'TAB_NOT_FOUND')
+  assert.ok(!foreign!.output.includes('foreign-target'))
+  const notSelected = await control('tab.goto', { url: 'https://example.test' }, 'tab_bbbbbbbb')
+  assert.equal(responseOf(notSelected!.output).error?.code, 'TAB_NOT_SELECTED')
+  assert.ok(!calls.includes('Page.navigate'))
+  const snapshot = await control('tab.snapshot')
+  const ref = responseOf(snapshot!.output).value.elements![0]!.ref
+  const typed = await control('tab.type', { ref, text: 'Čau 字' })
+  assert.equal(typed?.success, true, typed?.output)
+  const again = await control('tab.type', { ref, text: 'again' })
+  assert.equal(responseOf(again!.output).error?.code, 'STALE_REF')
+  assert.equal(calls.filter((method) => method === 'Input.insertText').length, 1)
+  const selected = await control('tabs.select', {}, 'tab_bbbbbbbb')
+  assert.equal(selected?.success, true, selected?.output)
+  assert.deepEqual(browser.attached, ['tab-a'])
+  assert.ok(queries.some((query) => /FOR UPDATE/.test(query)))
+})
+
+test('a common cloud gesture with an unknown result aborts without a retry', async () => {
+  __testing.pool.clear()
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-a', tabHandles: { 'tab-a': 'tab_aaaaaaaa' } })
+  let gestures = 0
+  const browser = fakeCdp(['tab-a'], { call: async (method) => {
+    if (method === 'Page.navigate') { gestures++; throw new Error('connection lost after dispatch') }
+    return {}
+  } })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  await assert.rejects(cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+    request: { version: 1, method: 'tab.goto', tabId: 'tab_aaaaaaaa', params: { url: 'https://example.test' } },
+  }, commonContext(prisma) as never)!, CloudBrowserUnknownOutcomeError)
+  assert.equal(gestures, 1)
+})
+
+test('origin approval judges the common action’s selected owned tab after a tab switch', async () => {
+  __testing.pool.clear()
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-b',
+    tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-b': 'tab_bbbbbbbb' },
+    originGate: { authenticatedOrigins: ['https://trusted.example'], touchedAuthenticated: true,
+      currentUrl: 'https://trusted.example' } })
+  const browser = fakeCdp(['tab-a', 'tab-b'], { call: async (method) => method === 'Page.getNavigationHistory'
+    ? { currentIndex: 0, entries: [{ url: 'https://foreign.example/form' }] } : {} })
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const hook = buildBrowserActApprovalHook(prisma, commonContext(prisma) as never)
+  const args = (tabId: string) => ({ request: { version: 1, method: 'tab.type', tabId,
+    params: { ref: 'opaque', text: 'private content' } } })
+  const selected = await hook({ toolName: BROWSER_CONTROL_TOOL_ID, args: args('tab_bbbbbbbb') })
+  assert.equal(selected?.escalate, true)
+  assert.equal(selected && 'contextExtra' in selected ? selected.contextExtra?.targetOrigin : null, 'https://foreign.example')
+  const other = await hook({ toolName: BROWSER_CONTROL_TOOL_ID, args: args('tab_aaaaaaaa') })
+  assert.equal(other?.escalate, false, 'dispatch refuses a nonselected tab before a gesture')
 })

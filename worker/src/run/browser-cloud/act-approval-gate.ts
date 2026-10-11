@@ -1,5 +1,5 @@
-import { attachedPageChannel, currentPageUrl, findLiveSessionsForRun } from '@nessie/browser-cloud'
-import { BROWSER_ACT_TOOL_ID } from '@nessie/runtime'
+import { attachedPageChannel, currentPageUrl, findLiveSessionsForRun, liveTabs } from '@nessie/browser-cloud'
+import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { ExecutorBrowserActArgumentsSchema } from '@nessie/schemas'
 
@@ -7,6 +7,7 @@ import type { RunContext } from '../execute/types.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { evaluateOriginGate, noteVisitedOrigin } from './origin-gate.js'
 import { acquireCdp, originGateFor, saveOriginGate } from './session-pool.js'
+import { commonBrowserAction, commonBrowserRequest } from '../browser-control-actions.js'
 
 /**
  * The cross-origin write gate, as an approval rather than a refusal.
@@ -27,9 +28,12 @@ export const buildBrowserActApprovalHook = (
   context: RunContext,
 ) =>
   async (input: { toolName: string; args: Record<string, unknown> }) => {
-    if (input.toolName !== BROWSER_ACT_TOOL_ID) return null
+    if (input.toolName !== BROWSER_ACT_TOOL_ID && input.toolName !== BROWSER_CONTROL_TOOL_ID) return null
 
-    const parsed = ExecutorBrowserActArgumentsSchema.safeParse(verbArguments(input.args))
+    const common = input.toolName === BROWSER_CONTROL_TOOL_ID ? commonBrowserRequest(input.args) : null
+    let action
+    try { action = common ? commonBrowserAction(common) : verbArguments(input.args) } catch { return { escalate: false } }
+    const parsed = ExecutorBrowserActArgumentsSchema.safeParse(action)
     if (!parsed.success) return { escalate: false }
 
     // The browser the act will drive: the one named, or the only one open.
@@ -65,6 +69,13 @@ export const buildBrowserActApprovalHook = (
     // an attacker's origin to be the signed-in one. Falls back to the cached
     // value only if the browser cannot answer.
     const cdp = await acquireCdp(pool, session.id).catch(() => null)
+    if (common?.tabId && cdp) {
+      const tab = (await liveTabs(prisma, { cdp, sessionId: session.id }))
+        .find((candidate) => candidate.handle === common.tabId)
+      // A missing or nonselected tab is a pre-gesture refusal in dispatch. It
+      // cannot get an approval for one page and silently act on another.
+      if (!tab?.selected) return { escalate: false }
+    }
     const liveUrl = cdp ? await currentPageUrl(attachedPageChannel(cdp)) : null
     const url = liveUrl ?? gate.currentUrl
     if (!url) return { escalate: false }

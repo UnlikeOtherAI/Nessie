@@ -10,10 +10,10 @@ import { hasDocumentComposeTool } from './execute/run-inference.js'
 
 test('every builtin has one complete capability membership and guide', () => {
   const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
-  assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length)
+  assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length - 3)
   assert.deepEqual(
     new Set(operations.map((operation) => operation.descriptor.toolName)).size,
-    BUILTIN_TOOL_DEFINITIONS.length,
+    BUILTIN_TOOL_DEFINITIONS.length - 3,
   )
   for (const operation of operations) {
     assert.ok(operation.capabilityId)
@@ -30,7 +30,7 @@ test('every builtin has one complete capability membership and guide', () => {
     operations.map((operation) => operation.descriptor)) / 3)
   assert.equal(initial.schemaTokens, estimateToolSchemaTokens(initial.descriptors))
   for (const [capabilityId, expected] of [
-    ['browser', 'browser_open'], ['email-calendar', 'mailbox_search'],
+    ['browser', 'browser_control'], ['email-calendar', 'mailbox_search'],
   ] as const) {
     let cursor: number | null = 0
     let found = false

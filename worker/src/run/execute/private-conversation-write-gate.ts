@@ -1,6 +1,7 @@
 import {
   BUILTIN_TOOL_DEFINITIONS,
   BROWSER_ACT_TOOL_ID,
+  BROWSER_CONTROL_TOOL_ID,
   BROWSER_OPEN_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
@@ -9,6 +10,7 @@ import {
 
 import type { RunContext } from './types.js'
 import { blocksPrivateMcpDestination } from '../mcp-private-destination.js'
+import { commonBrowserWrites } from '../browser-control-actions.js'
 
 // These durable surfaces have no disclosure basis or original-author grant
 // protocol. Chat delivery and handoff implement their own destination-aware
@@ -33,7 +35,8 @@ const UNSCOPED_CONTENT_SINKS = new Set([
 // A private source can be placed in a URL or typed into an external page.
 const BROWSER_WRITE_TOOL_IDS = new Set([BROWSER_ACT_TOOL_ID, BROWSER_OPEN_TOOL_ID])
 
-export const isBrowserWriteTool = (toolName: string): boolean => BROWSER_WRITE_TOOL_IDS.has(toolName)
+export const isBrowserWriteTool = (toolName: string, args: Record<string, unknown> = {}): boolean =>
+  BROWSER_WRITE_TOOL_IDS.has(toolName) || (toolName === BROWSER_CONTROL_TOOL_ID && commonBrowserWrites(args))
 
 /**
  * The browser's own rule, by the session a write targets
@@ -87,10 +90,11 @@ export const blocksPrivateConversationWrite = (input: {
    */
   operatorVerb?: boolean
   toolName: string
+  args?: Record<string, unknown>
   /** The session a browser write targets (`browserWriteTarget`). */
   browserTarget?: { kind: 'personal' | 'team' | 'private'; ownerUserId: string | null } | null
 }): boolean =>
-  isBrowserWriteTool(input.toolName)
+  isBrowserWriteTool(input.toolName, input.args)
     ? blocksPrivateBrowserWrite(input.context, input.browserTarget ?? null)
     : input.context.consumedSources.privateConversationSources().length > 0
   && input.context.agent.agentKind === 'shared'
