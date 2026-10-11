@@ -6,12 +6,17 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
+import { ChannelMessageFeed } from '../../src/components/features/channels/ChannelMessageFeed'
+import { buildFeedItems } from '../../src/components/features/channels/channel-feed'
+import { useThreadMessages } from '../../src/facades/threads/hooks'
+import { threadKeys } from '../../src/facades/threads/keys'
 import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
 import { channelComposerDraftKey } from '../../src/components/features/channels/composer-draft'
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { ChannelConversationComposePage } from '../../src/pages/ChannelConversationComposePage'
-import type { ChannelRecord } from '../../src/lib/api-client'
+import type { ChannelRecord, ThreadMessageRecord } from '../../src/lib/api-client'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -56,7 +61,7 @@ const existingChannel = ChannelRecordSchema.parse({
 })
 
 type StoredFixture = {
-  acceptedMessages: Record<string, { id: string; content: string }>
+  acceptedMessages: Record<string, ThreadMessageRecord>
   channelCreates: Array<{ agentIds: string[]; userIds: string[] }>
   channelsByRecipients: Record<string, { id: string; defaultThreadId: string }>
   messageRequests: Array<{ path: string; body: Record<string, unknown> }>
@@ -69,6 +74,10 @@ declare global {
     __composerRecoveryFixture: {
       readState: () => StoredFixture
       resolvePendingMessage: () => void
+      holdHistory: () => void
+      releaseHistory: () => void
+      pendingHistoryCount: () => number
+      refreshHistory: (threadId: string) => void
     }
   }
 }
@@ -88,11 +97,24 @@ const readState = (): StoredFixture => {
 }
 const writeState = (state: StoredFixture) => localStorage.setItem(stateKey, JSON.stringify(state))
 let pendingMessageResolve: (() => void) | null = null
+let historyHeld = false
+let pendingHistory: Array<() => void> = []
 
 Object.assign(window, {
   __composerRecoveryFixture: {
     readState,
     resolvePendingMessage: () => pendingMessageResolve?.(),
+    holdHistory: () => { historyHeld = true },
+    releaseHistory: () => {
+      historyHeld = false
+      const reads = pendingHistory
+      pendingHistory = []
+      reads.forEach((resolve) => resolve())
+    },
+    pendingHistoryCount: () => pendingHistory.length,
+    refreshHistory: (threadId: string) => {
+      void queries.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
+    },
   },
 })
 
@@ -108,7 +130,13 @@ const apiClient = {
     if (path === '/api/agents?scope=all') return []
     return []
   },
-  getPage: async () => ({ data: [], meta: {} }),
+  getPage: async (path: string) => {
+    const threadId = path.split('/')[3]
+    const snapshot = { data: Object.values(readState().acceptedMessages)
+      .filter((message) => message.threadId === threadId), meta: { hasMore: false, nextCursor: null } }
+    if (!historyHeld) return snapshot
+    return new Promise((resolve) => { pendingHistory.push(() => resolve(snapshot)) })
+  },
   patch: async () => undefined,
   post: async (path: string, body: unknown) => {
     const state = readState()
@@ -134,7 +162,11 @@ const apiClient = {
         writeState(state)
         return { message: accepted, pendingAgentInvites: [] }
       }
-      const message = { content: String(requestBody.content), id: `accepted-${state.acceptedCount + 1}` }
+      const message: ThreadMessageRecord = {
+        content: String(requestBody.content), id: `accepted-${state.acceptedCount + 1}`,
+        createdAt: new Date().toISOString(), role: 'user', userId: currentUser.id,
+        threadId: path.split('/')[3]!, rootMessageId: null, reactions: [], attachmentCount: 0,
+      }
       state.acceptedMessages[key] = message
       state.acceptedCount += 1
       const deferred = state.nextMessageIsDeferred === true
@@ -179,17 +211,33 @@ const shellState = {
   controls: { team: null, account: null },
 } as never
 
-const ExistingComposer = () => {
+const ExistingComposer = ({ activeChannel = existingChannel, title = 'Existing chat' }: {
+  activeChannel?: ChannelRecord; title?: string
+}) => {
+  const threadId = activeChannel === existingChannel ? 'fixture-existing-thread' : channel.defaultThreadId
+  const history = useThreadMessages(threadId)
   const composer = useChannelComposer({
-    activeChannel: existingChannel,
-    activeThreadId: 'fixture-existing-thread',
+    activeChannel,
+    activeThreadId: threadId,
     currentUserId: currentUser.id,
-    draftKey: channelComposerDraftKey(existingChannel.id),
-    threadMessages: [],
+    draftKey: channelComposerDraftKey(activeChannel.id),
   })
   return (
     <main className="min-h-screen bg-[var(--main)] p-5 text-[color:var(--tx)]">
-      <h1 className="mb-4 text-xl font-semibold">Existing chat</h1>
+      <h1 className="mb-4 text-xl font-semibold">{title}</h1>
+      <div id="fixture-feed">
+        <ChannelMessageFeed
+          channelId={activeChannel.id} threadId={threadId}
+          feedItems={buildFeedItems(history.data)} optimisticMessages={composer.optimisticMessages}
+          pendingMessages={[]} agentMap={new Map()} agentById={new Map()}
+          meDisplayName={currentUser.displayName} meUserId={currentUser.id} meAvatar={{}}
+          token={null} isPersonalAssistantConversation={false} renderContent={(text) => text}
+          editingMessageId={null} editingContent="" updatePending={false}
+          onStartEdit={noAction} onChangeEditingContent={noAction} onSubmitEdit={noAction}
+          onCancelEdit={noAction} onAddReaction={noAction} onConfirmDelete={noAction}
+          onSelectAgent={noAction} onSelectUser={noAction} resolveThreadParticipant={() => null}
+        />
+      </div>
       <ChannelComposer
         canSetGoal
         attachments={composer.attachments}
@@ -251,7 +299,8 @@ const router = createMemoryRouter([
       { element: <Home />, path: '/channels' },
       { element: <ChannelConversationComposePage />, path: '/channels/new' },
       { element: <ExistingComposer />, path: '/existing' },
-      { element: <main><h1>Message delivered</h1></main>, path: '/channels/:channelId/threads/:threadId' },
+      { element: <ExistingComposer activeChannel={channel} title="Message delivered" />,
+        path: '/channels/:channelId/threads/:threadId' },
       { element: <main><h1>Outside conversation</h1></main>, path: '/away' },
     ],
   },
@@ -269,7 +318,7 @@ createRoot(document.getElementById('root')!).render(
   <AuthSessionContext.Provider value={session}>
     <QueryClientProvider client={queries}>
       <ApiClientProvider client={apiClient}>
-        <RouterProvider router={router} />
+        <ToastProvider><RouterProvider router={router} /></ToastProvider>
       </ApiClientProvider>
     </QueryClientProvider>
   </AuthSessionContext.Provider>,

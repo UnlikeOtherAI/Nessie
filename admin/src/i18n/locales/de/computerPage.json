@@ -132,11 +132,11 @@
     "status": {
       "done": "Beendet",
       "failed": "Mit einem Fehler beendet",
-      "unknown": "Zustand unbekannt",
+      "unknown": "Gespeichert",
       "waiting": "Wartet auf den Agenten",
       "working": "Arbeitet"
     },
-    "existing": "bereits auf dem Computer geöffnet",
+    "existing": "außerhalb von Nessie gestartet",
     "closeLabel": "{{title}} schließen",
     "ticketAuthor": "Ticketarbeit mit dem dauerhaften Zugriff von {{author}}",
     "ticketHidden": "Arbeit an einem Ticket mit dem dauerhaften Zugriff von {{author}}",

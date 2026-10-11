@@ -10,6 +10,7 @@ import { codingSessionPaths } from './session-files.js'
 import { readSessionMeta } from './session-requests.js'
 import type { LoadedCodingSessionsConfig } from './config.js'
 import { createCodingBridge as createManagedBridge, type CodingBridge } from './managed-bridge.js'
+import { openFirst } from './session-report.js'
 
 export type { CodingBridge, CodingBridgeCallMeta } from './managed-bridge.js'
 
@@ -23,7 +24,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
     if (['session_list_all', 'session_inventory'].includes(tool)) {
       const result = await managed.call(tool, value, meta)
       const native = project(await existing.inventory())
-      return { ...result, sessions: [...(result.sessions as unknown[]), ...native].slice(0, 32) }
+      return { ...result, sessions: openFirst([...(result.sessions as Record<string, unknown>[]), ...native]) }
     }
     if (tool === 'existing_session_screen' && meta.daemonControl) {
       const args = argumentsFor(value, ['sessionId', 'ownerKey'])

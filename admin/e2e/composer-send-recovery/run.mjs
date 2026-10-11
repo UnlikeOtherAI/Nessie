@@ -53,6 +53,11 @@ try {
     window.__sendStateObserver.observe(document.body, { childList: true, subtree: true, characterData: true })
   })
   const existingEditor = page.locator('form.admin-compose [contenteditable="true"]').last()
+  await page.evaluate(() => {
+    window.__composerRecoveryFixture.holdHistory()
+    window.__composerRecoveryFixture.refreshHistory('fixture-existing-thread')
+  })
+  await page.waitForFunction(() => window.__composerRecoveryFixture.pendingHistoryCount() === 1)
   await existingEditor.fill('A healthy message with a delayed acknowledgement')
   await existingEditor.press('Enter')
   await page.waitForFunction(() => window.__composerRecoveryFixture.readState().messageRequests.length === 1)
@@ -70,6 +75,16 @@ try {
   await page.setViewportSize({ height: 800, width: 1280 })
   await page.screenshot({ path: join(screenshots, 'healthy-in-flight-desktop.png'), fullPage: true })
   await page.setViewportSize({ height: 844, width: 390 })
+  await page.evaluate(() => {
+    const feed = document.getElementById('fixture-feed')
+    window.__messageDisappeared = false
+    window.__messageObserver = new MutationObserver(() => {
+      if (!feed.textContent.includes('A healthy message with a delayed acknowledgement')) {
+        window.__messageDisappeared = true
+      }
+    })
+    window.__messageObserver.observe(feed, { childList: true, subtree: true, characterData: true })
+  })
   await page.evaluate(() => window.__composerRecoveryFixture.resolvePendingMessage())
   await page.waitForFunction(() => !Object.values(localStorage).some((value) => {
     try { return Boolean(JSON.parse(value)?.sendAttempt?.clientMessageId) } catch { return false }
@@ -77,7 +92,40 @@ try {
   assert.equal(await page.evaluate(() => window.__sendStateFlash), false,
     'normal delivery must never paint an uncertain-outcome warning')
   await page.evaluate(() => window.__sendStateObserver.disconnect())
+  await page.waitForFunction(() => window.__composerRecoveryFixture.pendingHistoryCount() >= 2)
+  assert.equal(await page.locator('#fixture-feed').getByText(
+    'A healthy message with a delayed acknowledgement', { exact: true }).count(), 1,
+  'the acknowledged message stays visible while history is still loading')
+  assert.equal(await page.getByTestId('optimistic-message').count(), 0)
   await page.screenshot({ path: join(screenshots, 'healthy-delivered-phone.png'), fullPage: true })
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.screenshot({ path: join(screenshots, 'healthy-delivered-desktop.png'), fullPage: true })
+  await page.setViewportSize({ height: 844, width: 390 })
+  await page.evaluate(() => window.__composerRecoveryFixture.releaseHistory())
+  await page.waitForTimeout(150)
+  assert.equal(await page.evaluate(() => window.__messageDisappeared), false,
+    'no render may lose the message between optimistic, acknowledgement and history')
+  await page.evaluate(() => window.__messageObserver.disconnect())
+
+  // Sending the same text again is a new attempt, even though it is already
+  // present in the persisted feed. Hold both delivery and history to prove it.
+  await page.evaluate(() => {
+    const state = window.__composerRecoveryFixture.readState()
+    state.nextMessageIsDeferred = true
+    localStorage.setItem('nessie.e2e.composer-send-recovery', JSON.stringify(state))
+    window.__composerRecoveryFixture.holdHistory()
+  })
+  await existingEditor.fill('A healthy message with a delayed acknowledgement')
+  await existingEditor.press('Enter')
+  await page.waitForFunction(() => window.__composerRecoveryFixture.readState().messageRequests.length === 2)
+  await page.waitForTimeout(100)
+  assert.equal(await page.getByTestId('optimistic-message').count(), 1,
+    'an older message with identical text must not retire the new send')
+  await page.evaluate(() => window.__composerRecoveryFixture.resolvePendingMessage())
+  await page.waitForFunction(() => document.querySelectorAll('#fixture-feed article').length === 2)
+  assert.equal(await page.locator('#fixture-feed').getByText(
+    'A healthy message with a delayed acknowledgement', { exact: true }).count(), 2)
+  await page.evaluate(() => window.__composerRecoveryFixture.releaseHistory())
   await page.evaluate(() => localStorage.setItem('nessie.e2e.composer-send-recovery', JSON.stringify({
     acceptedCount: 0, acceptedMessages: {}, channelCreates: [], channelsByRecipients: {}, messageRequests: [],
   })))
@@ -183,8 +231,12 @@ try {
   assert.equal(newFirst.body.creditBudgetIntent, undefined)
   assert.deepEqual(newFirst.body.attachmentIds, ['fixture-upload'])
   await page.getByText('notes.txt', { exact: true }).waitFor()
+  await page.evaluate(() => window.__composerRecoveryFixture.holdHistory())
   await page.getByRole('button', { name: 'Retry sending this message' }).click()
   await page.getByRole('heading', { name: 'Message delivered' }).waitFor()
+  assert.equal(await page.locator('#fixture-feed').getByText(
+    'A first message that must not be duplicated', { exact: true }).count(), 1,
+  'new-conversation navigation arrives with the accepted message before history resolves')
   const newState = await fixtureState()
   assert.equal(newState.channelCreates.length, 1, 'the same recipient set must resolve to the saved channel')
   assert.deepEqual(newState.channelCreates[0], { agentIds: [], userIds: ['fixture-recipient'] })
@@ -195,8 +247,11 @@ try {
   assert.deepEqual(errors, [])
 
   await page.screenshot({ path: join(screenshots, 'new-chat-delivered-phone.png'), fullPage: true })
+  await page.evaluate(() => window.__composerRecoveryFixture.releaseHistory())
   console.log(`Composer recovery browser checks passed. Screenshots: ${screenshots}`)
 } catch (error) {
+  await page?.screenshot({ path: join(screenshots, 'failure.png'), fullPage: true })
+  console.error(await page?.locator('#fixture-feed').innerText().catch(() => 'no feed'))
   console.error('Composer recovery browser errors:', errors)
   console.error(admin.output())
   throw error

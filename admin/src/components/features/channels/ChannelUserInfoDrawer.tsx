@@ -147,7 +147,6 @@ export const ChannelUserInfoDrawer = ({
     activeThreadId: dmChannel?.defaultThreadId,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(dmChannel?.id),
-    threadMessages,
   })
   const {
     addReaction,
