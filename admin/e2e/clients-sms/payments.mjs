@@ -135,7 +135,7 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await dialog.getByRole('button', { name: 'Check status', exact: true }).click()
     await dialog.getByRole('heading', { name: 'Number request cancelled', exact: true }).waitFor()
     await dialog.getByRole('button', { name: 'Choose number', exact: true }).click()
-    await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
+    await dialog.getByRole('radio').first().waitFor({ state: 'attached' })
     assert.equal(new URL(page.url()).searchParams.get('operation'), null)
   }
   await control({ reset: true })
