@@ -90,7 +90,7 @@ func accessibilitySnapshotMetadata(nodes []snapshotAXNode) map[string]snapshotAX
 			result[node.NodeID] = snapshotAXMetadata{excluded: true}
 			continue
 		}
-		unsafe := contaminated[node.NodeID] && node.Name.Sources == nil
+		unsafe := contaminated[node.NodeID] && len(node.Name.Sources) == 0
 		for _, source := range node.Name.Sources {
 			if source.Superseded || source.Value == nil {
 				continue
