@@ -17,11 +17,11 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
     if (width === 390) {
       await page.getByRole('button', { name: 'Save address', exact: true }).click()
       await page.getByRole('option', { name: /10 Example Street, London/ }).waitFor({ state: 'attached' })
-      assert.ok(await page.getByLabel('Evidence address', { exact: true }).inputValue())
+      assert.ok(await page.getByLabel('Business address', { exact: true }).inputValue())
     } else {
       await evidence.getByRole('button', { name: 'Cancel address', exact: true }).click()
-      const addressId = await page.getByLabel('Evidence address', { exact: true }).locator('option').nth(1).getAttribute('value')
-      await page.getByLabel('Evidence address', { exact: true }).selectOption(addressId)
+      const addressId = await page.getByLabel('Business address', { exact: true }).locator('option').nth(1).getAttribute('value')
+      await page.getByLabel('Business address', { exact: true }).selectOption(addressId)
     }
     assert.equal(await evidence.getByRole('button', { name: 'Add document', exact: true }).isDisabled(), false)
     await page.getByRole('button', { name: 'Add a new Representative’s identity', exact: true }).click()
@@ -29,7 +29,7 @@ export const verifyLegalDocuments = async ({ page, origin, artifacts, control })
     assert.equal(await identity.getByRole('button', { name: 'Add document', exact: true }).isDisabled(), true)
     await page.getByLabel('Identity document number', { exact: true }).fill('SAMPLE-123')
     assert.equal(await identity.getByRole('button', { name: 'Add document', exact: true }).isDisabled(), false)
-    await page.getByLabel('Evidence address', { exact: true }).scrollIntoViewIfNeeded()
+    await page.getByLabel('Business address', { exact: true }).scrollIntoViewIfNeeded()
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.screenshot({ path: join(artifacts, 'document-attributes-' + width + '.png'), fullPage: true })
   }
