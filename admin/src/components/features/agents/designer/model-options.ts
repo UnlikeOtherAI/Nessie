@@ -151,3 +151,16 @@ export const readTypedQuery = (shown: string, next: string): string => {
   ) suffix += 1
   return next.slice(prefix, next.length - suffix)
 }
+
+/** An existing local selection is not a new consent activation. */
+export const modelSelectionUpdate = (
+  option: AgentModelOption,
+  bindingId: string | null,
+  currentBindingId: string | null | undefined,
+): { localInferenceBindingId?: string; model?: string; provider?: string; modelSubscriptionId?: string | null } => {
+  if (option.source === 'local') {
+    return bindingId && bindingId !== currentBindingId ? { localInferenceBindingId: bindingId } : {}
+  }
+  // Explicit null moves a cloud model off a previously linked personal plan.
+  return { model: option.model, provider: option.provider, modelSubscriptionId: option.modelSubscriptionId ?? null }
+}

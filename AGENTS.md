@@ -581,6 +581,7 @@ when one changes, the same turn updates it, not this section.
   follow-ups under a conversation lease, each bound afresh. The built-in
   coding-sessions bridge acts as the machine's own user, so only a private
   executor's pairing owner may drive it.
+  Local program discovery offers compact metadata search; selected schemas retain their load budget and calls retain their executor deadline.
   Read [`docs/standards/executor-local-mcp.md`](docs/standards/executor-local-mcp.md)
   before writing code here.
 - **Local Ollama agents are owner-host-only and never fall back to cloud.**
