@@ -227,7 +227,7 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
-  await t.test('an organization degrade budget blocks an inherited cloud pin instead of changing its model', async (st) => {
+  await t.test('an advisory organization target preserves an inherited cloud route and allows completion', async (st) => {
     await withFixture(st, async (s) => {
       const checkpointId = await seedStoppedRun(harness, s, { restricted: false,
         cloudModelPin: { provider: 'openai', model: 'gpt-4o-mini' } })
@@ -237,16 +237,15 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       await prisma.budget.create({ data: { organizationId: s.organizationId, scopeType: 'organization',
         scopeId: s.organizationId, tokenLimit: 1, mode: 'degrade', blockHumansWhenOver: true,
         degradeProvider: 'openai', degradeModel: 'gpt-4o' } })
-      const blocked = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
-        replyPlacement: 'channel', expectedStatus: 'failed',
-        text: '⚠️ The organization budget cannot run this job on its approved model route — this request was not run.' })
-      assert.equal(blocked.requests.length, 0, 'budget rejection dispatches no main or utility provider request')
-      const successor = await prisma.run.findUniqueOrThrow({ where: { id: blocked.runId } })
+      const continued = await ask(s, { asUserId: s.bobId, question: 'Continue the public comparison.',
+        replyPlacement: 'channel', text: 'Completed the public comparison.' })
+      assert(continued.requests.length > 0, 'effort targets do not refuse main or utility requests')
+      const successor = await prisma.run.findUniqueOrThrow({ where: { id: continued.runId } })
       assert.equal(successor.outcomeModel, source.outcomeModel)
       assert.equal(successor.outcomeModelProvider, source.outcomeModelProvider)
       assert.equal(successor.goalBudgetRootRunId, source.id)
-      assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: source.id } })).goalBudgetState,
-        source.goalBudgetState, 'rejecting a cheaper route does not spend or renew the existing root')
+      const root = await prisma.run.findUniqueOrThrow({ where: { id: source.id } })
+      assert.notDeepEqual(root.goalBudgetState, source.goalBudgetState, 'completion retains new actual usage')
     })
   })
 
