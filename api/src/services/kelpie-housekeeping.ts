@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { settleKelpieJobs, type KelpieJobRecord, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
+import { settleKelpieJobs, kelpieRunBlockedSql, type KelpieJobRecord, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 
 /** One bounded, database-fenced recovery pass. Every API replica may run it. */
 export const sweepKelpieGateway = async (prisma: PrismaClient, ring: EncryptionKeyRingInput,
@@ -9,20 +9,26 @@ export const sweepKelpieGateway = async (prisma: PrismaClient, ring: EncryptionK
   const devices = await prisma.$queryRaw<Array<{ device_id: string }>>(Prisma.sql`
     SELECT DISTINCT j.device_id FROM kelpie_jobs j JOIN kelpie_devices d ON d.id = j.device_id
     JOIN runs r ON r.id = j.run_id WHERE j.state IN ('queued', 'accepted', 'progress')
-      AND (j.deadline <= now() OR d.revoked_at IS NOT NULL OR d.lifecycle = 'signed_out'
-        OR r.cancel_requested_at IS NOT NULL OR r.status IN ('cancelled', 'completed', 'failed')) LIMIT 32`)
-  for (const row of devices) await settleKelpieJobs(prisma, ring, row.device_id, onTerminal)
+      AND (j.deadline <= now() OR d.revoked_at IS NOT NULL OR d.lifecycle IN ('signed_out','paused')
+        OR ${kelpieRunBlockedSql()}) LIMIT 32`)
+  let failed = false
+  for (const row of devices) {
+    try { await settleKelpieJobs(prisma, ring, row.device_id, onTerminal) } catch { failed = true }
+  }
   const waiters = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT j.id FROM kelpie_jobs j
     JOIN runs r ON r.id = j.wait_run_id JOIN run_checkpoints c ON c.run_id = r.id
     WHERE j.state IN ('completed','failed','cancelled','expired') AND j.resumed_run_id IS NULL
       AND r.status = 'waiting_input' AND r.cancel_requested_at IS NULL
       AND c.reason = 'kelpie_result' AND c.consumed_by_run_id IS NULL ORDER BY j.finished_at LIMIT 32`)
-  for (const waiter of waiters) await prisma.$transaction(async tx => {
+  for (const waiter of waiters) {
+    try { await prisma.$transaction(async tx => {
     await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kelpie-job:${waiter.id}`}, 0))`)
     const rows = await tx.$queryRaw<KelpieJobRecord[]>(Prisma.sql`SELECT * FROM kelpie_jobs
       WHERE id = ${waiter.id}::uuid AND resumed_run_id IS NULL FOR UPDATE`)
     if (rows[0]) await onTerminal(tx, rows[0])
-  })
+    }, { timeout: 30_000 }) } catch { failed = true }
+  }
+  if (failed) throw new Error('A Kelpie recovery record was unavailable.')
 }
 export const registerKelpieHousekeeping = (app: FastifyInstance, deps: {
   prisma: PrismaClient; encryptionKeyRing: EncryptionKeyRingInput;

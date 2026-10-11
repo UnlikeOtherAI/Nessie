@@ -7,7 +7,7 @@ export type KelpieTicketIdentity = KelpieOwner & { expiresAt: number; ticketId: 
 const ValidTicketSchema = z.object({ active: z.literal(true), iss: z.string().url(), sub: z.string().min(1).max(200),
   aud: z.string().url(), client_id: z.string().min(1), app_id: z.literal('com.unlikeotherai.kelpie'),
   exp: z.number().int().positive(), jti: z.string().min(1).max(200) })
-/** UOA verifies signature, audience, scopes and live account epoch; no JWT claim is trusted locally before this call. */
+/** UOA verifies signature, audience, scopes and live account epoch before any claim is trusted. */
 export const validateKelpieTicket = async (
   ticket: string, deps: UoaOrgRequestDeps = {}, env: NodeJS.ProcessEnv = process.env,
 ): Promise<KelpieTicketIdentity> => {

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/mcp-managed-board-writes-db.test.ts",
     "test:sms": "node --test --test-concurrency=1 --import tsx test/sms-api.test.ts test/sms-unconfigured-api.test.ts test/sms-bound-team-access.test.ts test/attachment-unlinked-access.test.ts test/agent-avatar.test.ts test/custom-theme*.test.ts test/agent-todo-create-routes.test.ts test/organization-wide-team-reach-postgres.test.ts test/attachment-signed-download.test.ts test/uploads-authorization.test.ts",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/attachment-signed-download.test.ts test/attachment-unlinked-access.test.ts test/uploads-authorization.test.ts test/finance-guidance-migration.test.ts",

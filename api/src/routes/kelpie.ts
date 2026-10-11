@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { KelpieDeviceSchema, KelpieJobSchema } from '@nessie/schemas'
+import { KelpieAccountDeviceSchema, KelpieJobSchema } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { KelpieError, listKelpieDevices, readKelpieJob, readKelpieJobRecord, resolveKelpieOwner,
   revokeKelpieDevice, cancelKelpieJob, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
@@ -34,7 +34,7 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     try {
       const owner = await resolveKelpieOwner(deps.prisma, actor)
-      return createApiResponse(KelpieDeviceSchema.array().parse(await listKelpieDevices(deps.prisma, owner)))
+      return createApiResponse(KelpieAccountDeviceSchema.array().parse(await listKelpieDevices(deps.prisma, owner)))
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
   app.post('/api/kelpie/devices/:deviceId/revoke', async (request, reply) => {

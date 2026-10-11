@@ -39,7 +39,9 @@ export const createKelpieJob = async (
         || existing[0].agent_id !== input.agentId || existing[0].thread_id !== input.threadId
         || existing[0].device_id !== input.deviceId || existing[0].operation !== input.operation
         || existing[0].tab_id !== input.tabId || existing[0].tab_version !== input.tabVersion
-        || JSON.stringify(openKelpie(ring, existing[0].input_ciphertext)) !== JSON.stringify(input.input)) kelpieNotFound()
+        || JSON.stringify(openKelpie(ring, existing[0].input_ciphertext)) !== JSON.stringify(input.input)) {
+        kelpieNotFound()
+      }
       return kelpieJobView(ring, existing[0])
     }
     const binding = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT r.id FROM runs r

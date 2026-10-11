@@ -33,7 +33,8 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
     socket.send(bytes)
   }
   const close = (code = 1008) => { if (!closed) { closed = true; socket.close(code, 'Kelpie connection ended.') } }
-  const ownerMatches = (next: KelpieOwner) => !identity || next.issuer === identity.issuer && next.subject === identity.subject
+  const ownerMatches = (next: KelpieOwner) => !identity
+    || next.issuer === identity.issuer && next.subject === identity.subject
   const revalidate = async (force = false) => {
     if (!identity || identity.expiresAt <= Date.now()) throw new Error('Expired')
     if (force || Date.now() - validatedAt >= 25_000) {
@@ -74,7 +75,10 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
         await revalidate()
         if (frame.type === 'heartbeat') {
           if (!await touchKelpieConnection(deps.prisma, { ...connection,
-            lifecycle: frame.lifecycle, modelReady: frame.modelReady })) throw new Error('Obsolete generation')
+            lifecycle: frame.lifecycle, modelReady: frame.modelReady,
+            modelInstalled: frame.modelInstalled, modelCapabilities: frame.modelCapabilities })) {
+            throw new Error('Obsolete generation')
+          }
           lastHeartbeatAt = Date.now()
           if (frame.lifecycle === 'signed_out') close(1000)
         } else {
@@ -103,6 +107,7 @@ export const attachKelpieSocket = (socket: WebSocket, deps: KelpieSocketDeps): v
   socket.on('error', () => close())
   socket.on('close', () => {
     closed = true; ticket = ''; identity = null; clearInterval(interval)
-    if (connection) void disconnectKelpieConnection(deps.prisma, connection.deviceId, connection.generation).catch(() => undefined)
+    if (connection) void disconnectKelpieConnection(deps.prisma, connection.deviceId, connection.generation)
+      .catch(() => undefined)
   })
 }

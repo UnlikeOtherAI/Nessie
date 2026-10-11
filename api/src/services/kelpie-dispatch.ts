@@ -1,6 +1,6 @@
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type KelpieOperation } from '@nessie/schemas'
-import { resolveKelpieOwner } from '@nessie/runtime/kelpie'
+import { resolveKelpieOwner, kelpieRunBlockedSql } from '@nessie/runtime/kelpie'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 
 export type KelpieToolPolicyGate = (policy: unknown, operation: KelpieOperation | 'result' | 'devices') => boolean
@@ -10,8 +10,11 @@ export const authorizeKelpieDispatch = async (prisma: PrismaClient, jobId: strin
   const job = await prisma.kelpieJob.findUnique({ where: { id: jobId }, include: {
     agent: { select: { toolPolicy: true } }, run: { select: { cancelRequestedAt: true, status: true } },
   } })
-  if (!job || job.run.cancelRequestedAt || ['cancelled', 'completed', 'failed'].includes(job.run.status)
+  if (!job || job.run.cancelRequestedAt || ['cancelled', 'failed'].includes(job.run.status)
     || !policyAllows(job.agent.toolPolicy, job.operation as KelpieOperation)) return false
+  const active = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+    SELECT r.id FROM runs r WHERE r.id = ${job.runId}::uuid AND NOT ${kelpieRunBlockedSql()}`)
+  if (!active.length) return false
   const state = job.resumeState as { actorContext?: unknown } | null
   const parsed = AuthorizedActionContextSchema.safeParse(state?.actorContext)
   if (!parsed.success) return false

@@ -1,0 +1,86 @@
+# Personal Kelpie connectivity
+
+Kelpie connects directly from its native app to Nessie with outbound WSS at
+`/api/kelpie/connect`. Production uses `wss://api.nessie.works/api/kelpie/connect`.
+No executor daemon, LAN discovery, enrollment code or per-team pairing is involved.
+The account's browser installations are personal: their directory is keyed by
+verified UOA issuer and subject across teams. No human profile fields are stored.
+The owning surface is the person's Kelpie browsers in Computers, with the agent's
+Kelpie browser and collection tools as the in-context doorway.
+
+## Authentication and revocation
+
+Enable the gateway with `KELPIE_CONNECT_RESOURCE` set to the exact HTTPS resource
+URL, normally `https://api.nessie.works/api/kelpie/connect`. Its hostname must match
+`UOA_DOMAIN`; the ordinary UOA delegation settings and domain credential are needed.
+An absent resource disables the native connection route. Kelpie requests a
+120-second `kelpie.connect` ticket from UOA's `/oauth/kelpie/connect`, then sends it
+only inside the first `hello` frame. Query credentials and binary frames are refused.
+
+Nessie calls UOA's `/oauth/kelpie/connect/validate` with its product domain credential.
+UOA validates signature, audience, app, account epoch and active standing; Nessie pins
+the returned issuer, audience and Kelpie app id. Credentials never appear in URLs,
+logs or durable jobs. The native client refreshes before expiry with an `auth` frame.
+The gateway revalidates within 30 seconds and before dispatch; any invalid ticket,
+expiry, unavailable authority, changed identity or heartbeat timeout closes the socket.
+Explicit device revocation persists and cannot be undone by reconnecting that installation.
+
+## Wire contract and durable attempts
+
+`packages/schemas/src/kelpie.ts` owns protocol 1. The first frame identifies a stable
+installation UUID, label, native platform, capabilities, lifecycle and model readiness.
+`welcome` returns a server-created device id and connection generation. Every later
+frame carries that generation. A newer connection atomically fences the old one in
+Postgres; stale receipts and heartbeats cannot mutate the active connection.
+
+Commands carry job id, attempt id, command sequence, deadline, operation, tab id and
+document version. All tab operations require the exact tab and document version.
+`tabs` and `open` obtain the native router's current references. Native actions must
+refuse a changed document rather than silently retarget the current page.
+Event sequence numbers increase independently from command sequence numbers.
+Accepted/progress/terminal events receive acknowledgements for their exact event
+sequence. Native clients persist the terminal event until its own acknowledgement;
+an accepted-event acknowledgement never removes a later terminal result.
+
+Reconnect replays the same durable job/attempt. The native client deduplicates the
+attempt and replays its saved receipt with the new generation. A crashed mutation
+whose effect is unknown ends as a failure; it is never blindly repeated. Cancellation,
+native pause/sign-out, stale document, unavailable local model and expired deadlines
+are explicit outcomes. Frames are limited to 1 MiB, JSON input/output to 768 KiB,
+active jobs to 32 per installation and the directory to 100 installations per account.
+
+## Team and requester isolation
+
+Only an authenticated user's own UOA reference can list or revoke their directory.
+Each agent job persists requester, selected team, organisation, agent, thread, run,
+tool call and exact tab/document reference before delivery. Admission and every
+dispatch resolve fresh UOA standing in the selected team and the current agent tool
+grant. A missing identity, changed source entitlement or unavailable authority fails
+closed. Job reads additionally require the same owner and selected team plus the
+run's channel and provenance entitlement. Organisation administrators receive no
+access to another person's installations or job output.
+
+This is a personal-browser product boundary. It does not widen the existing team
+cloud browser or executor permissions. Sharing and scheduled grants are separate
+work; automatic connection grants neither. Raw browser input, extraction output,
+errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
+domain and included in the existing at-rest rotation inventory.
+
+## Completion and recovery
+
+The service saves server-authored `{actorContext, interactive, messageId}` with every
+intent. `waitForResult` reserves the waiting run before dispatch. The worker parks
+its checkpoint with reason `kelpie_result`, and `registerKelpieWaiter` locks the job
+and checks any result that arrived before parking. A later explicit wait may bind a
+new run only in the same agent, thread, requester and selected team.
+
+Terminal receipts and the injected `resumeKelpieJobInTransaction` hook share one
+transaction. That hook uses the existing checkpoint resume core and queue; there is
+no second scheduler. A bounded housekeeping pass settles cancelled/expired jobs and
+revisits terminal, unresumed parked waiters. Postgres is authoritative across API and
+worker replicas; process memory contains only live sockets and short-lived credentials.
+
+Focused verification uses the `test:kelpie` Turbo task with an exported dedicated
+`DATABASE_URL`. The transport, ticket and database suites cover first-frame auth,
+stale generations, owner/team isolation, idempotent reconnect and waiter races.
+Relevant browser UI verification runs locally and headless, outside CI.
