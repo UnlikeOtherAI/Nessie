@@ -285,6 +285,27 @@ test('an offline send keeps the exact draft and attachment for explicit same-key
         pendingAgentInvites: [],
       })
       await act(async () => { await fileRetry })
+
+      // An older unresolved send keeps its frozen intent even though forms
+      // no longer offer this field. A retry cannot silently change admission.
+      await act(async () => root.render(null))
+      const legacyDraft = {
+        ...storedAfterStart,
+        sendAttempt: { ...storedAfterStart.sendAttempt, creditBudgetIntent: { limitCredits: '4.25' } },
+      }
+      dom.window.localStorage.setItem(draftKey, JSON.stringify(legacyDraft))
+      await act(async () => root.render(wrapper(h(Probe))))
+      await settle(act)
+      assert.equal(composer?.hasUnresolvedAttempt, true)
+      let legacyRetry!: Promise<void>
+      await act(async () => { legacyRetry = composer!.sendText('ignored legacy retry editor') })
+      await settle(act)
+      assert.deepEqual(calls[7]?.body, { ...sentBody, creditBudgetIntent: { limitCredits: '4.25' } })
+      calls[7]?.response.resolve({
+        message: { id: 'legacy-message', content: 'submitted text' }, pendingAgentInvites: [],
+      })
+      await act(async () => { await legacyRetry })
+      assert.equal(dom.window.localStorage.getItem(draftKey), null)
     } finally {
       for (const call of calls) {
         call.response.resolve({ message: { id: 'cleanup', content: 'cleanup' }, pendingAgentInvites: [] })
