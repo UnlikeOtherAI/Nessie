@@ -13,9 +13,9 @@ export const LOCAL_INFERENCE_ENABLED_SETTING_KEY = 'inference.localAgents.enable
  * records (`scopeUserId`). Null means nobody may, and every check fails closed.
  */
 export const localInferenceOwnerUserId = (
-  agent: { ownerUserId: string | null; systemManaged: boolean },
+  agent: { ownerUserId?: string | null; systemManaged?: boolean | null },
   scopeUserId: string | null | undefined,
-): string | null => (agent.systemManaged ? scopeUserId || null : agent.ownerUserId)
+): string | null => (agent.systemManaged ? scopeUserId || null : agent.ownerUserId ?? null)
 
 /** The setting never coerces a string or a number into an authorization. */
 export const LocalInferenceEnabledSettingValueSchema = z.boolean()
