@@ -16,22 +16,35 @@ export const smsApplicant = (input: { operatorOrganizationId?: string | null; or
 }
 
 // Values are the ones Twilio's regulation metadata enumerates for these machine keys (GB mobile business,
-// checked 11 October 2026). A null answer means the fact it depends on is still missing.
+// checked 11 October 2026), in order of preference. Null means the fact the answer depends on is missing.
 const registrationAuthorities: Record<string, string> = { GB: 'UK:CRN', US: 'US:EIN', CA: 'CA:CBN', AU: 'AU:ACN' }
-const derivations: Record<string, (applicant: SmsApplicant) => string | null> = {
+const derivations: Record<string, (applicant: SmsApplicant) => string[] | null> = {
   // The operator uses its own numbers; a customer's number is placed in the operator's product and sub-assigned.
-  business_identity: ({ operator }) => operator ? 'DIRECT_CUSTOMER' : 'INDEPENDENT_SOFTWARE_VENDOR',
-  is_subassigned: ({ operator }) => operator ? 'NO' : 'YES',
+  business_identity: ({ operator }) => [operator ? 'DIRECT_CUSTOMER' : 'INDEPENDENT_SOFTWARE_VENDOR'],
+  is_subassigned: ({ operator }) => [operator ? 'NO' : 'YES'],
   business_registration_identifier: ({ registeredCountry }) => registeredCountry
-    ? registrationAuthorities[registeredCountry] ?? 'OTHER' : null,
+    ? [...new Set([registrationAuthorities[registeredCountry] ?? 'OTHER', 'OTHER'])] : null,
 }
 /** Fields Nessie never requires, whatever the regulation lists. */
 const optionalFields = new Set(['comments'])
 
-export const smsInternalField = (key: string): boolean => Object.hasOwn(derivations, key)
 export const smsOptionalField = (key: string): boolean => optionalFields.has(key)
-export const smsDerivedValue = (key: string, applicant: SmsApplicant): string | null =>
-  derivations[key]?.(applicant) ?? null
+
+/**
+ * Nessie's own answer to a provider key. `internal` keys are never shown; `value` is null while the fact it
+ * depends on is missing. When the provider's stated value set no longer contains any answer Nessie would
+ * give, the key stops being internal and the person answers it from the provider's own choices.
+ */
+export const smsResolveField = (key: string, description: string, applicant?: SmsApplicant) => {
+  const derive = Object.hasOwn(derivations, key) ? derivations[key] : undefined
+  if (!derive) return { internal: false, value: null }
+  if (!applicant) return { internal: true, value: null }
+  const candidates = derive(applicant)
+  if (!candidates) return { internal: true, value: null }
+  const accepted = smsDescribedOptions(description)
+  const value = candidates.find((candidate) => !accepted.length || accepted.includes(candidate))
+  return value ? { internal: true, value } : { internal: false, value: null }
+}
 
 /**
  * Twilio publishes several closed value sets with `constraint: null`, stating the accepted values only in the

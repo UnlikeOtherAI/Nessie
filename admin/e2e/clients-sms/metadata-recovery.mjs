@@ -22,7 +22,7 @@ const reopen = async (page) => {
   await waitForStackSettled(page)
 }
 const localDraft = (page, surface) => page.evaluate(({ id, surface }) => Object.entries(localStorage)
-  .filter(([key]) => key.endsWith(':' + surface + ':' + id + (surface === 'sms-document' ? ':identity' : '')))
+  .filter(([key]) => key.endsWith(':' + surface + ':' + id + (surface === 'sms-document' ? ':evidence_1' : '')))
   .map(([, value]) => JSON.parse(value))[0], { id, surface })
 
 export const verifyMetadataRecovery = async ({ page, origin, artifacts, control }) => {
@@ -36,11 +36,11 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
       await page.goto(origin + path)
       const document = kind === 'document'
-      const group = page.getByRole('group', { name: document ? 'Representative’s identity' : 'Business-register excerpt', exact: true })
+      const group = page.getByRole('group', { name: document ? 'Business document' : 'Business registration document', exact: true })
       const open = async () => {
         await group.waitFor()
-        const add = group.getByRole('button', { name: /^Add a new / })
-        if (await add.count()) await add.click()
+        const replace = group.getByRole('button', { name: 'Replace', exact: true })
+        if (await replace.count()) await replace.click()
         if (!document) {
           if (await localDraft(page, 'sms-address')) await group.getByLabel(/^Street address/).waitFor()
           else if (!await group.getByLabel(/^Street address/).count()) {
@@ -49,8 +49,8 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
         }
       }
       await open()
-      const field = () => page.getByLabel(document ? /^Identity document number/ : /^Street address/)
-      const save = () => group.getByRole('button', { name: document ? 'Add document' : 'Save address', exact: true })
+      const field = () => page.getByLabel(document ? /^Document number/ : /^Street address/)
+      const save = () => group.getByRole('button', { name: document ? 'Save' : 'Save address', exact: true })
       console.log('Metadata recovery', width, close, kind)
       await page.screenshot({ path: join(artifacts, 'metadata-current.png'), fullPage: true })
       if (!document) await page.getByLabel(/^Region \/ state/).fill('London')
@@ -129,15 +129,14 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
   const purchaseId = '9e90726b-163e-4bd9-869f-c986ae966e5e'
   await page.goto(origin + '/admin/phone-numbers/new?country=GB&application=' + purchaseId + '&step=chooseNumber')
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-  await dialog.getByLabel(/^Available mobile number/).selectOption('+44 7700 900789')
+  await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
   await dialog.getByLabel(/^Number name/).fill('Submitted number name')
-  await dialog.getByRole('checkbox').check()
   const started = deferred(), release = deferred()
   await page.route('**/api/sms/applications/' + purchaseId + '/purchase', async (route) => {
     started.resolve(); await release.promise
     await route.fulfill({ response: await route.fetch() })
   }, { times: 1 })
-  await dialog.getByRole('button', { name: 'Add sample number', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
   await started.promise
   await dialog.getByLabel(/^Number name/).fill('Newer unsent number name')
   release.resolve()
