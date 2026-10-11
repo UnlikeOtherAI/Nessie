@@ -197,7 +197,9 @@ const narrowest = async ({ adminUrl, browser, createCommsFixtures, createPage, s
       rowOverflows: rows.some((row) => row.scrollWidth > row.clientWidth),
     }
   })
-  assert(layout.width === 260 && layout.headerHeight === 44 && !layout.headerOverflows && !layout.rowOverflows,
+  // The header is two rows (44 + 36) and its border; neither row may scroll sideways at the floor.
+  assert(layout.width === 260 && layout.headerHeight >= 80 && layout.headerHeight <= 82
+    && !layout.headerOverflows && !layout.rowOverflows,
     `the narrowest queue does not lay out: ${JSON.stringify(layout)}`)
   await rest(page)
   await page.screenshot({ path: join(shots, 'inbox-conversation-queue-min-1440-light.png') })

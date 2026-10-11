@@ -5,7 +5,7 @@
   "loadFailed": "Saved replies could not be loaded.",
   "team": "Team",
   "noTeams": "No team is available.",
-  "space": "Docs space",
+  "space": "Replies space",
   "spacesTitle": "Reply sources",
   "spacesHelp": "Choose the team Knowledge space that owns these replies.",
   "noSpaces": "Saved replies live in a Docs space of this team. Create it to start.",
@@ -19,11 +19,11 @@
   "importAction": "Import",
   "importSummary": "Choose a JSON export for this Knowledge space. Imported replies remain drafts.",
   "importFormat": "Export format",
-  "newReply": "New reply title",
-  "createReply": "Create reply draft",
+  "newReply": "Title",
+  "createReply": "Save reply",
   "replyCreateFailed": "The reply draft could not be created.",
   "search": "Search replies",
-  "empty": "No saved replies yet.",
+  "empty": "No saved replies yet. Write the answers you type most often.",
   "published": "Published",
   "draft": "Draft",
   "more": "Load more",
@@ -46,5 +46,8 @@
   "importTitle": "Import source export",
   "importHelp": "Choose a JSON export with sourceId, title, body and topic per reply. Optional HTTPS sourceUrl, author, sourceVersion and importedAt are preserved. Existing source IDs create new draft versions. Nothing is published automatically.",
   "importDone": "Import complete: {{created}} created, {{updated}} updated, {{unchanged}} unchanged.",
-  "importFailed": "The export could not be imported. Check its format and permissions, then retry; existing source IDs are reconciled."
+  "importFailed": "The export could not be imported. Check its format and permissions, then retry; existing source IDs are reconciled.",
+  "createReplyLead": "A short answer your team reuses. Type / in a reply to insert it; agents can use it too.",
+  "newReplyHelp": "How the reply is found when typing /.",
+  "replyCreated": "“{{title}}” is ready to use."
 }

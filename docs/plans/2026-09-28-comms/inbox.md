@@ -108,7 +108,9 @@ Inbox · All            [Open ▾]  [⇅]  [⌕]
   the chips.
   **As built (first-run review, 2026-10-10):** the state button and the sort
   icon are one control, as Respond.io's list has it — its text reads the
-  state and the order ("Open, Newest"), its menu holds both as two radio
+  state and the order ("Open, Newest"), on a second header row beneath the
+  queue's name and search, as Respond.io's list lays them out (the one row
+  truncated the control at the queue's narrow widths); its menu holds both as two radio
   groups, and its name for assistive tech is "Show: {state}, sorted by
   {order}" — and an **Unreplied** switch beside it is the Needs reply state:
   on narrows to it, off returns to Open. Search is unchanged

@@ -27,7 +27,7 @@
     "enroll": "Postfach hinzufügen",
     "enrollError": "Postfach konnte nicht hinzugefügt werden.",
     "select": "Kanal auswählen",
-    "access": "Personen mit Zugriff",
+    "access": "Wer antworten darf",
     "grantsError": "Zugriff konnte nicht geladen werden.",
     "grantsLoading": "Zugriff wird geladen…",
     "roles": {
@@ -35,12 +35,12 @@
       "manager": "Verwalter"
     },
     "remove": "Entfernen",
-    "addPerson": "Person auswählen",
+    "addPerson": "Person hinzufügen",
     "grantRole": "Rolle",
     "addAccess": "Zugriff hinzufügen",
     "morePeople": "Weitere Personen",
-    "monitor": "Posteingangsverantwortliche",
-    "chooseMonitor": "Verantwortliche Person auswählen",
+    "monitor": "Eingehende Mail lesen als",
+    "chooseMonitor": "Person wählen",
     "changeError": "Änderung konnte nicht gespeichert werden.",
     "activateTitle": "Senden über Nessie starten",
     "activateHelp": "Bestätigen Sie, wann das vorherige Sendesystem gestoppt wurde, und dokumentieren Sie die Übergabe. Nessie prüft vor der Aktivierung das Konto.",
@@ -80,15 +80,25 @@
       "action": "Kanal hinzufügen",
       "title": "Kanal hinzufügen",
       "meta": "Facebook und Instagram",
-      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto",
+      "metaDescription": "Nachrichten an Ihre Facebook-Seite und Ihr Instagram-Konto.",
       "metaNotConfigured": "Facebook und Instagram sind auf diesem Nessie-Server noch nicht eingerichtet.",
       "metaOpening": "Facebook wird geöffnet…",
       "metaFailed": "Facebook ist nicht erreichbar. Versuchen Sie es gleich noch einmal.",
-      "mailbox": "Gemeinsames Postfach",
-      "mailboxDescription": "E-Mails aus einem Postfach, das Ihr Team gemeinsam nutzt",
-      "mailboxUnavailable": "Verbinden Sie zuerst ein gemeinsames Postfach unter Unternehmensverbindungen",
+      "mailbox": "E-Mail",
+      "mailboxDescription": "E-Mails an ein Postfach, das Ihr Team teilt.",
+      "mailboxUnavailable": "Verbinden Sie zuerst ein geteiltes Postfach in den Firmenverbindungen.",
       "mailboxLabel": "Postfach",
-      "mailboxOption": "{{label}} · {{address}}"
+      "mailboxOption": "{{label}} · {{address}}",
+      "lead": "Wo schreiben Ihnen Ihre Kunden? Jeder Kanal bringt seine Nachrichten in den Posteingang.",
+      "whatsapp": "WhatsApp",
+      "whatsappDescription": "Nachrichten an Ihre WhatsApp-Business-Nummer.",
+      "whatsappUnavailable": "Noch nicht verfügbar.",
+      "connect": "Verbinden",
+      "mailboxChoose": "Postfach wählen",
+      "mailboxConnect": "Firmenverbindungen",
+      "sms": "SMS",
+      "smsDescription": "SMS an eine Mobilnummer, von der Ihr Team sendet.",
+      "smsAction": "Telefonnummern"
     },
     "channelState": {
       "connected": "Verbunden",
@@ -142,7 +152,12 @@
       "body": "Nessie empfängt und sendet keine Nachrichten mehr für {{label}}. Unterhaltungen, die bereits im Posteingang sind, bleiben erhalten.",
       "error": "Der Kanal konnte nicht getrennt werden. Versuchen Sie es erneut."
     },
-    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an."
+    "emptyHelp": "Ein Kanal ist eine Adresse, an die Kunden schreiben. Fügen Sie einen hinzu, und seine Nachrichten kommen im Posteingang von Kunden an.",
+    "priorSenderStoppedHelp": "Wann Ihr bisheriger Helpdesk oder Ihr Mailprogramm aufgehört hat, aus diesem Postfach zu antworten, damit niemand zwei Antworten bekommt.",
+    "handoverReferenceHelp": "Eine Notiz fürs Protokoll: wer den Wechsel vereinbart hat, oder eine Ticketnummer. Mindestens 8 Zeichen.",
+    "monitorHelp": "Nessie liest das geteilte Postfach mit dem Zugang dieser Person. Wählen Sie jemanden, der im Team bleibt.",
+    "accessHelp": "Antwortende lesen und antworten. Manager ändern außerdem, wer Zugang hat und wie der Kanal eingerichtet ist.",
+    "choosePerson": "Person wählen"
   },
   "sync": {
     "action": "Synchronisieren",
@@ -558,7 +573,8 @@
         "body": "Kontakte, Unternehmen und die Phase, in der jeder steht, gespeichert in Nessie oder in Ihrem HubSpot."
       },
       "trial": "Kunden einen Monat kostenlos testen",
-      "later": "Jetzt nicht"
+      "back": "Zurück",
+      "trialNote": "Der erste Monat ist kostenlos. Es wird nichts berechnet, bis Sie einen Plan wählen."
     },
     "guide": {
       "lead": "Drei Schritte, und Kunden ist einsatzbereit.",
