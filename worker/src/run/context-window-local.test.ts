@@ -24,3 +24,14 @@ test('a generous output ceiling cannot consume the transcript floor of another m
   assert.ok(plan.availableTokens > 0)
   assert.ok(plan.availableTokens + 16000 < 32000)
 })
+
+test('long runs can compact beyond six attempts while adjacent iterations stay paced', () => {
+  const plan = buildContextPlan({ model: 'local', contextWindowTokens: 8192, toolSchemaTokens: 0 })
+  const governor = createCompactionGovernor(plan)
+  for (let iteration = 1; iteration <= 21; iteration += 2) {
+    const transcriptTokens = plan.triggerTokens + 1
+    assert.equal(governor.shouldAttempt({ iteration, transcriptTokens }), true)
+    governor.recordAttempt(iteration)
+    assert.equal(governor.shouldAttempt({ iteration: iteration + 1, transcriptTokens }), false)
+  }
+})

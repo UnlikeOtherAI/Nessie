@@ -7,7 +7,7 @@ import {
 } from './output-finalization.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import { redactMessageContent } from './message-redaction.js'
-import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, type FollowUpDecision } from './follow-up-review.js'
+import { CompletionReviewFormatError, type FollowUpDecision } from './follow-up-review.js'
 import type { BudgetExhaustionReason, BudgetLimits } from './loop-budget.js'
 
 type CompletionOutcome =
@@ -16,7 +16,7 @@ type CompletionOutcome =
   | { kind: 'cancelled' }
   | { kind: 'finish'; text: string; incompleteReason?: LoopResult['incompleteReason'] }
 
-/** The stop boundary: provider recovery first, then bounded semantic completion review. */
+/** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {
   allInvocations: InvocationRecord[]
   budget: BudgetLimits
@@ -87,9 +87,6 @@ export const resolveLoopCompletion = async (input: {
       }
       if (!review) throw new Error('Completion review returned no decision')
       if (review.needsFollowUp) {
-        if (input.followUp.attempts >= 2) {
-          return { kind: 'finish', text: FOLLOW_UP_LIMIT_MESSAGE, incompleteReason: 'follow_up_limit' }
-        }
         input.followUp.attempts += 1
         appendAnswer()
         instruction('The completion review says needsFollowUp=true. Continue only the authorized unfinished '

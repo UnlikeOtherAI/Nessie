@@ -194,7 +194,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
   const maintainContext = createLoopContextMaintenance(input, {
     messages, governor: compactionGovernor, getPlan: () => contextPlan,
-    getAttempts: () => compactionAttempts,
     recordAttempt: iteration => { compactionAttempts += 1; compactionLastIteration = iteration },
     checkpoint,
   })

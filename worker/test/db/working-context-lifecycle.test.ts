@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createContextManifest, hashJsonValue } from '@deep/agent'
 import type { ProviderMessage } from '@nessie/runtime'
-import { createConversationGoal, GoalBudgetError, initialGoalBudget, reserveRootInference,
+import { createConversationGoal, initialGoalBudget, reserveRootInference,
   inheritRunContextFields, runContinuationContextSelect, updateAgentRecord } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { estimateMessagesTokens } from '../../src/run/context-management.js'
@@ -106,7 +106,9 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
         assert(retainedId)
         const recovered = await controller.execute({ action: 'evidence', evidenceId: retainedId }, 'recover-original')
         assert.equal(recovered.success, true)
-        const recoveredPage = JSON.parse(recovered.output) as { evidenceId: string; text: string; nextOffset: number | null }
+        const recoveredPage = JSON.parse(recovered.output) as {
+          evidenceId: string; text: string; nextOffset: number | null
+        }
         assert.equal(recoveredPage.evidenceId, retainedId)
         assert(recoveredPage.text.includes('Working note'))
         assert.deepEqual(JSON.parse(recoveredPage.text), retainedOriginal,
@@ -254,11 +256,15 @@ for (const strategy of ['standard', 'agent_managed'] as const) {
           assert.deepEqual(await resumed.prepare(messages), messages)
           assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState,
             budget)
-          await assert.rejects(reserveRootInference(prisma, { rootRunId: parent.runId,
-            invocationId: 'must-not-reset-budget', inputTokens: 1, maxOutputTokens: 1 }),
-          error => error instanceof GoalBudgetError && error.code === 'GOAL_BUDGET_EXHAUSTED')
-          assert.deepEqual((await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState,
-            budget)
+          const admission = await reserveRootInference(prisma, { rootRunId: parent.runId,
+            invocationId: 'continues-original-accounting', inputTokens: 1, maxOutputTokens: 1 })
+          assert.equal(admission.maxOutputTokens, 1)
+          const continued = (await prisma.run.findUniqueOrThrow({ where: { id: parent.runId } })).goalBudgetState as {
+            reservations: unknown[]; createdAt: string
+          }
+          assert.deepEqual(continued.reservations.slice(0, budget.reservations.length), budget.reservations)
+          assert.equal(continued.createdAt, budget.createdAt)
+          assert.equal(continued.reservations.length, budget.reservations.length + 1)
           await prisma.message.update({ where: { id: parent.messageId }, data: { deletedAt: new Date() } })
           await assert.rejects(resumed.prepare(messages), /revoked|unavailable/i)
         })
