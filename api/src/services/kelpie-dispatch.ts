@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type KelpieOperation } from '@nessie/schemas'
-import { resolveKelpieOwner, kelpieRunBlockedSql } from '@nessie/runtime/kelpie'
+import { resolveKelpieAccess, kelpieRunBlockedSql } from '@nessie/runtime/kelpie'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 
 export type KelpieToolPolicyGate = (policy: unknown, operation: KelpieOperation | 'result' | 'devices') => boolean
@@ -22,8 +22,8 @@ export const authorizeKelpieDispatch = async (prisma: PrismaClient, jobId: strin
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
   if (userId !== job.requesterUserId || actor.tenant.organizationId !== job.organizationId
     || actor.tenant.teamId !== job.teamId || actor.actionContext.threadId !== job.threadId) return false
-  const owner = await resolveKelpieOwner(prisma, actor)
-  if (owner.issuer !== job.ownerIssuer || owner.subject !== job.ownerSubject) return false
+  const access = await resolveKelpieAccess(prisma, actor)
+  if (access.owner.issuer !== job.ownerIssuer || access.owner.subject !== job.ownerSubject) return false
   return canUserReadRunDerivedRecord(prisma, { organizationId: job.organizationId, runId: job.runId,
-    userId: job.requesterUserId, uoaIdentity: actor.actionContext.uoaIdentity })
+    userId: job.requesterUserId, uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements: access.entitlements })
 }
