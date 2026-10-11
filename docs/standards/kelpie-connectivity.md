@@ -66,6 +66,14 @@ work; automatic connection grants neither. Raw browser input, extraction output,
 errors and screenshots are encrypted with the purpose-bound `kelpie.job` key-ring
 domain and included in the existing at-rest rotation inventory.
 
+The conversation composer may send an exact `kelpieDeviceId`. The message route
+checks that installation against the caller's current UOA account, stamps it in
+person-authored message metadata and refuses a retry with a different selection.
+The worker reads only the triggering requester's message and keeps that choice
+through continuations. Model-selected device arguments cannot replace it. Without
+an explicit choice, research prefers a ready Kelpie and retains its device through
+the continuation chain; offline or paused devices never cause a silent switch.
+
 ## Completion and recovery
 
 The service saves server-authored `{actorContext, interactive, messageId}` with every
