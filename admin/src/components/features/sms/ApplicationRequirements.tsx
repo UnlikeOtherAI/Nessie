@@ -10,7 +10,7 @@ import { SmsError } from './SmsPage'
 import { ApplicationDocument } from './ApplicationDocument'
 import { WizardActions } from './WizardActions'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
-import type { SmsApplicationDraft } from '../../../facades/sms/application-draft'
+import type { SmsApplicationDraft } from './application-draft'
 import { smsRequirementHint, smsRequirementLabel,
   smsRequirementOptions } from '../../../facades/sms/requirement-display'
 

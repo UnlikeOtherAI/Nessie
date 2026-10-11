@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
-import { draftKey, useDraft } from '../../navigation/useDraft'
-import { formErrorMessage } from '../forms/form-errors'
-import { useSmsAction } from './hooks'
-import { smsKeys } from './keys'
-import { DirectorySchema, type SmsApplication } from './contracts'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useSmsAction } from '../../../facades/sms/hooks'
+import { smsKeys } from '../../../facades/sms/keys'
+import { DirectorySchema, type SmsApplication } from '../../../facades/sms/contracts'
 
 const Edits = z.object({ fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).nullable(),
   contactEmail: z.string().max(320).nullable() })

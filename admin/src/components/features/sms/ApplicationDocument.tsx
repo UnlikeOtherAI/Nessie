@@ -11,7 +11,7 @@ import { SmsError } from './SmsPage'
 import { BusinessAddress } from './BusinessAddress'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { z } from 'zod'
-import type { SmsApplicationDraft } from '../../../facades/sms/application-draft'
+import type { SmsApplicationDraft } from './application-draft'
 import { smsRequirementHint, smsRequirementLabel } from '../../../facades/sms/requirement-display'
 
 const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string()) })
