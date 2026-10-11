@@ -7,6 +7,7 @@ import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-a
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
 
 const registry = new Set(BUILTIN_TOOL_DEFINITIONS.map((tool) => tool.id))
+const browserCompatibilityDispatchers = ['browser_act', 'browser_observe', 'browser_tabs']
 
 test('retired ticket standing-policy preparation is not a callable catalogue operation', () => {
   const id = 'executor_standing_policy_prepare'
@@ -33,6 +34,13 @@ for (const persona of personas) test(`${persona.name}: every admitted builtin is
       identityToolIds: new Set(blueprint?.identityToolIds ?? []),
     })
   const builtins = BUILTIN_TOOL_DEFINITIONS.filter((tool) => allowedIds.has(tool.id))
+  const discoverableIds = new Set(builtinCatalogOperations(builtins).map((operation) => operation.descriptor.toolName))
+  const admittedButUndiscoverableIds = new Set([...allowedIds].filter((id) => !discoverableIds.has(id)))
+  const expectedCompatibilityIds = new Set(builtins.some((tool) => tool.id === 'browser_control')
+    ? browserCompatibilityDispatchers.filter((id) => allowedIds.has(id))
+    : [])
+  assert.deepEqual(admittedButUndiscoverableIds, expectedCompatibilityIds,
+    'only legacy browser dispatchers may be retained for internal callers outside model discovery')
   const catalog = createRunToolCatalog({ builtins, executorDescriptors: [], mcpToolset: { entries: [] } as never })
   const seen = new Set<string>()
   let cursor: number | null = 0
@@ -56,7 +64,7 @@ for (const persona of personas) test(`${persona.name}: every admitted builtin is
       cursor = page.nextCursor
     }
   }
-  assert.deepEqual(seen, allowedIds)
+  assert.deepEqual(seen, discoverableIds)
   for (const operation of builtinCatalogOperations(builtins)) {
     const id = operation.descriptor.toolName
     const answer = catalog.execute({ action: 'load', operationIds: [id] })
@@ -69,5 +77,9 @@ for (const persona of personas) test(`${persona.name}: every admitted builtin is
   for (const tool of withheld) {
     assert.equal(catalog.hasOperation(tool.id), false)
     assert.equal(catalog.execute({ action: 'load', operationIds: [tool.id] }).success, false)
+  }
+  for (const id of admittedButUndiscoverableIds) {
+    assert.equal(catalog.hasOperation(id), false)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [id] }).success, false)
   }
 })
