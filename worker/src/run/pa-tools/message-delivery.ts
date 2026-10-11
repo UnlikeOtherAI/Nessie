@@ -161,6 +161,7 @@ const deliverToolMessage = async (
           messageId: null,
           // An executor command's image is the run's, not a pending upload.
           executorCommandId: null,
+          commsMessageId: null,
           organizationId: context.channel.organizationId,
           uploaderId: userId,
         },

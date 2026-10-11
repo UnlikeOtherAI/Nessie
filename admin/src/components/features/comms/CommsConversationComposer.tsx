@@ -10,6 +10,8 @@ import { useCommsEndpoints, useCommsMutation } from '../../../facades/comms/hook
 import { useCommsMetaStatus } from '../../../facades/comms/meta'
 import { textareaCaretRect } from '../../../lib/textarea-caret'
 import { CommsComposerSender } from './CommsComposerSender'
+import { CommsAttachButton, providerSendsFiles, useCommsReplyFiles } from './CommsComposerFiles'
+import { ComposerAttachments } from '../channels/ComposerAttachments'
 import { SmsReplyUnavailable, SmsSegmentEstimate } from './SmsSegmentEstimate'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import { CommsReplyWindowLine, CommsWindowClosedNotice } from './CommsReplyContext'
@@ -97,13 +99,14 @@ export const CommsConversationComposer = ({
   const replyDraft = useDraft(draftKey('comms-reply', `${conversation.id}:${conversation.endpointId}`), {
     initial: initialReply,
     local: { debounceMs: 300 },
-    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted,
+    isEmpty: (value) => value.body.trim().length === 0 && !value.submitted && !value.attachments?.length,
     revive: (value) => typeof value === 'object' && value !== null
       && 'body' in value && typeof value.body === 'string'
       && 'idempotencyKey' in value && typeof value.idempotencyKey === 'string'
       && 'submitted' in value
       ? value as ReplyDraft : null,
   })
+  const files = useCommsReplyFiles(replyDraft)
   const allEndpoints = endpoints.data?.endpoints ?? []
   const submittedReply = replyDraft.draft.submitted
   const answerable = conversation.streams.filter((stream) =>
@@ -137,6 +140,10 @@ export const CommsConversationComposer = ({
   })
   const savedReplies = activeMode === 'reply' && selectedEndpoint ? selectedEndpoint.teamId : ''
   const body = activeMode === 'reply' ? replyDraft.draft.body : noteDraft.draft
+  // Files go out on email and Facebook only; elsewhere there is no paperclip.
+  const sendsFiles = activeMode === 'reply' && providerSendsFiles(displayStream?.provider)
+  const replyFiles = sendsFiles ? files.attachmentIds : []
+  const filesNotReady = sendsFiles && (files.isUploading || files.staged.some((file) => file.status === 'error'))
 
   useLayoutEffect(() => {
     const element = editor.current
@@ -189,6 +196,7 @@ export const CommsConversationComposer = ({
   const replyOutcome = (result: { deliveryState: string }) => {
     if (result.deliveryState === 'sent') {
       replyDraft.clear(emptyReplyDraft())
+      files.clearStaged()
       setNotice(t('reader.replySent'))
     } else {
       replyDraft.setDraft((current) => settleReply(current, result.deliveryState as ReplyDelivery))
@@ -210,9 +218,11 @@ export const CommsConversationComposer = ({
       return
     }
     const reply = replyDraft.draft.body.trim()
-    if (!reply || !selectedStream || !replyTo || replyDraft.draft.submitted || usage?.over) return
+    if ((!reply && replyFiles.length === 0) || filesNotReady) return
+    if (!selectedStream || !replyTo || replyDraft.draft.submitted || usage?.over) return
     const started = beginReply(replyDraft.draft, {
       body: reply,
+      attachmentIds: replyFiles,
       expectedRevision: conversation.revision,
       expectedSendFenceRevision: conversation.sendFenceRevision,
       streamId: selectedStream.id,
@@ -264,7 +274,8 @@ export const CommsConversationComposer = ({
 
   if (!canNote && !canReply) return null
   const sendDisabled = activeMode === 'reply'
-    ? !replyDraft.draft.body.trim() || !replyTo || mutation.reply.isPending || submitted || Boolean(usage?.over)
+    ? (!replyDraft.draft.body.trim() && replyFiles.length === 0) || filesNotReady
+      || !replyTo || mutation.reply.isPending || submitted || Boolean(usage?.over)
     : !noteDraft.draft.trim() || mutation.note.isPending
   return (
     <div className="shrink-0 bg-[color:var(--main)] px-[var(--page-gutter)] pb-3 pt-2">
@@ -278,7 +289,8 @@ export const CommsConversationComposer = ({
       {activeMode === 'reply' && displayStream?.provider === 'sms' ? <SmsSegmentEstimate body={body} /> : null}
       {!canReply && canNote && conversation.streams.some((stream) => stream.provider === 'sms')
         ? <SmsReplyUnavailable /> : null}
-      <ComposerShell className="comms-compose" expandedByContent={Boolean(body.trim()) || picker !== null}
+      <ComposerShell className="comms-compose"
+        expandedByContent={Boolean(body.trim()) || picker !== null || (sendsFiles && files.staged.length > 0)}
         onSubmit={(event) => void submit(event)} sendWidth={sendWidth} tone={activeMode === 'note' ? 'note' : undefined}>
         <div className="comms-compose-head">
           {canNote && canReply ? (
@@ -326,9 +338,11 @@ export const CommsConversationComposer = ({
           rows={1}
           value={body}
         />
+        {sendsFiles ? <ComposerAttachments attachments={files} /> : null}
         <div className="admin-compose-bar gap-1">
           {activeMode === 'reply' ? (
             <>
+              {sendsFiles ? <CommsAttachButton disabled={submitted || mutation.reply.isPending} files={files} /> : null}
               {savedReplies ? (
                 <button
                   aria-expanded={picker === 'button'}

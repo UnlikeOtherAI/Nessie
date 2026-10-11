@@ -42,9 +42,14 @@ that the composer says the window has closed; the customer writing again opens
 it. Where the server holds Meta's Human Agent feature, people on your team can
 reply for up to 7 days. Agents always have 24 hours.
 
-Photos, videos, voice messages and shared posts are shown as what they are —
-"Photo", "Voice message" — and not as the file itself. Open Facebook or
-Instagram to see them.
+Photos, videos, voice messages and files are kept and shown in the
+conversation: pictures open full size, videos and voice messages play in place,
+and other files download. Shared posts, story mentions and reels are shown as
+what they are — "Shared post", "Story mention" — since there is no file to
+keep; open Facebook or Instagram to see them. A file Nessie could not fetch
+shows its kind with **Try again** for whoever manages the channel. On a
+Facebook Page the reply card's paperclip sends files too; Instagram replies
+are words only.
 
 A message sent from Meta Business Suite or the Instagram app appears in the
 conversation too, marked "Sent from Facebook" or "Sent from Instagram".
@@ -204,7 +209,7 @@ what it found.
 
 ## What is not here yet
 
-A screen for comments, sending or viewing photos and files, Instagram accounts with
+A screen for comments, sending files on Instagram, Instagram accounts with
 no Facebook Page, message reactions and read receipts, and WhatsApp. Instagram
 tells Nessie about new comments only: an edit or a deletion there is not seen
 until a reply to it is refused. Agents

@@ -2,6 +2,7 @@ import { contactCrmSchema, contactCrmCatalog } from './contact-crm.mjs'
 import { createMailFixtures } from '../connected-mail/fixtures.mjs'
 import { createMetaState } from './meta-fixtures.mjs'
 import { respondMeta } from './meta-routes.mjs'
+import { createFileState, respondFiles } from './attachment-fixtures.mjs'
 
 const now = '2026-09-28T10:30:00.000Z'
 const ids = {
@@ -87,6 +88,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   const shell = createMailFixtures()
   const calls = []
   const meta = createMetaState()
+  const files = createFileState()
   if (!withMeta) meta.setStatus({ configured: false })
   let mailboxesAvailable = true
   const savedDrafts = []
@@ -186,8 +188,12 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
         return route.fulfill({ ...options, body: JSON.stringify(response) })
       },
     }, request)
+    if (pathname.startsWith('/api/comms/')) {
+      calls.push({ method, pathname, body: request.postData(), search: url.search })
+    }
+    const fileAnswer = respondFiles({ method, pathname, request, route, state: files, meta })
+    if (fileAnswer) return fileAnswer
     if (!pathname.startsWith('/api/comms/')) return shell.respond(route, request)
-    calls.push({ method, pathname, body: request.postData(), search: url.search })
     const metaAnswer = respondMeta({ body: request.postData(), method, pathname, route, state: meta })
     if (metaAnswer) return metaAnswer
     if (pathname === '/api/comms/endpoints' && method === 'GET') return json(route, {
@@ -401,7 +407,7 @@ export const createCommsFixtures = ({ meta: withMeta = false } = {}) => {
   /** `null` accepts the next CRM save; `{ status, code, message }` refuses it. */
   const setCrmSaveRefusal = (refusal) => { crmSaveRefusal = refusal }
   return {
-    calls, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
+    calls, files, ids, meta, respond, savedDrafts, setCrmSaveRefusal, setEndpointHealth, setEnrolledHealth,
     setMailboxesAvailable, shell,
   }
 }

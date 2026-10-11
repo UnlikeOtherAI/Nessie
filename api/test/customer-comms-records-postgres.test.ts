@@ -64,6 +64,10 @@ const ENDPOINT_FIELDS = [
 const SUMMARY_FIELDS = ['provider', 'customerLabel', 'automation']
 const STREAM_FIELDS = ['provider', 'customerDisplayName', 'replyWindow', 'replyLimit']
 const MESSAGE_FIELDS = ['authorKind', 'attachments', 'deletedByCustomer', 'deliveryErrorCode']
+const labelOnly = (kind: string) => ({
+  kind, id: null, name: null, contentType: null, sizeBytes: null, downloadUrl: null,
+  thumbnailUrl: null, width: null, height: null, fetch: null,
+})
 const AUTOMATION_OFF = {
   state: 'off', agent: null, mode: null, detail: null, activity: null, canResume: false,
 }
@@ -151,7 +155,8 @@ databaseTest('message records say who wrote them, what came with them and how th
     const expected = new Map<string, Json>([
       [inbound.id, {
         authorKind: 'customer',
-        attachments: [{ kind: 'image' }, { kind: 'audio' }],
+        // A row from before files were kept: its kinds, with no file behind them.
+        attachments: [labelOnly('image'), labelOnly('audio')],
         deletedByCustomer: false,
         deliveryErrorCode: null,
       }],

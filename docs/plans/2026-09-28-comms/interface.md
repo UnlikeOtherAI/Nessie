@@ -161,6 +161,7 @@ Channel switching is deliberate and preserves which identity will send; it does 
 Email replies retain subject, recipient and structural threading controls appropriate to email.
 WhatsApp replies expose the applicable session/template state and available approved template choices.
 Unsupported attachment types, unavailable transport actions and account failures are explained beside the blocked action.
+Customers' files are kept and shown in the timeline — pictures open full size, video and audio play in place, other files download — and the reply card's paperclip sends files where the channel can carry them (email, a Facebook Page); a channel that cannot (Instagram, SMS) offers no paperclip ([layout](inbox.md) §4–§6).
 
 Agent suggestions appear as editable drafts with evidence links in assist mode; authorized automatic mode can send without a human approving each reply.
 Show the agent and response state in one compact line, such as **Alex is replying · Take over**; evidence and run detail expand on demand.

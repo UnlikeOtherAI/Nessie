@@ -192,7 +192,8 @@
     "noChannels": "Nessun canale è ancora collegato. Appena ce ne sarà uno, i messaggi dei clienti arriveranno qui.",
     "noChannelsAction": "Aggiungi canale",
     "noChannelsAskAdmin": "Chiedi a un amministratore di aggiungerne uno.",
-    "nothingWaiting": "Niente in attesa. I nuovi messaggi sui tuoi canali compariranno qui."
+    "nothingWaiting": "Niente in attesa. I nuovi messaggi sui tuoi canali compariranno qui.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Conversazione",
@@ -248,7 +249,10 @@
     "needsReconnecting": "Facebook non accetta più l'accesso di Nessie a questo canale, quindi la risposta non è stata inviata. Ricollega il canale per rispondere.",
     "recipientUnavailable": "Questa persona al momento non può ricevere messaggi dall'account. Potrebbe averlo bloccato o aver chiuso il proprio account.",
     "replyUnavailable": "Al momento Nessie non può inviare risposte da questo canale. La bozza resta salvata.",
-    "openChannel": "Apri il canale"
+    "openChannel": "Apri il canale",
+    "filesUnavailable": "Un file non è più disponibile per l’invio. Rimuovilo e allegalo di nuovo.",
+    "filesTooLarge": "Questi file sono troppo grandi per essere inviati insieme. Invia meno file o file più piccoli.",
+    "filesUnsupported": "Questo canale invia solo testo. Rimuovi i file per inviare la risposta."
   },
   "messages": {
     "inbound": "Cliente",
@@ -407,7 +411,8 @@
     "send": "Invia",
     "windowClosed": "Meta consente di rispondere solo entro 24 ore dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
     "windowClosedExtended": "Meta consente di rispondere solo entro 7 giorni dall'ultimo messaggio del cliente. Potrai rispondere quando {{customer}} scriverà di nuovo.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Allega file"
   },
   "connect": {
     "title": "Collega Facebook e Instagram",
@@ -517,7 +522,14 @@
     "story_reply": "Risposta alla storia",
     "reel": "Reel",
     "unsupported": "Allegato",
-    "openToView": "Apri {{provider}} per vederli"
+    "openToView": "Apri {{provider}} per vederli",
+    "openNamed": "Apri {{name}}",
+    "playNamed": "Riproduci {{name}}",
+    "downloadNamed": "Scarica {{name}}",
+    "download": "Scarica",
+    "fetching": "Recupero del file…",
+    "failed": "Impossibile recuperare il file",
+    "retry": "Riprova"
   },
   "window": {
     "byToday": "Rispondi entro le {{time}}",

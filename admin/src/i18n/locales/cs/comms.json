@@ -192,7 +192,8 @@
     "noChannels": "Zatím není připojený žádný kanál. Jakmile bude, zprávy od zákazníků přijdou sem.",
     "noChannelsAction": "Přidat kanál",
     "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
-    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady."
+    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady.",
+    "attachmentPreview": "({{label}})"
   },
   "reader": {
     "title": "Konverzace",
@@ -248,7 +249,10 @@
     "needsReconnecting": "Facebook přestal přijímat přístup Nessie k tomuto kanálu, takže odpověď nebyla odeslána. Aby bylo možné odpovídat, kanál znovu připojte.",
     "recipientUnavailable": "Tento člověk teď nemůže z tohoto účtu přijímat zprávy. Možná účet zablokoval nebo zrušil svůj vlastní.",
     "replyUnavailable": "Z tohoto kanálu teď Nessie nemůže odesílat odpovědi. Koncept zůstává uložený.",
-    "openChannel": "Otevřít kanál"
+    "openChannel": "Otevřít kanál",
+    "filesUnavailable": "Jeden ze souborů už nelze odeslat. Odeberte ho a přiložte znovu.",
+    "filesTooLarge": "Soubory jsou dohromady příliš velké. Pošlete jich méně nebo menší.",
+    "filesUnsupported": "Tento kanál posílá jen text. Odeberte soubory a odpověď odešlete."
   },
   "messages": {
     "inbound": "Zákazník",
@@ -413,7 +417,8 @@
     "send": "Odeslat",
     "windowClosed": "Meta umožňuje odpovědět jen do 24 hodin od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
     "windowClosedExtended": "Meta umožňuje odpovědět jen do 7 dnů od poslední zprávy zákazníka. Odpovědět můžete, až {{customer}} znovu napíše.",
-    "counter": "{{used}} / {{max}}"
+    "counter": "{{used}} / {{max}}",
+    "attachFiles": "Přiložit soubory"
   },
   "connect": {
     "title": "Připojit Facebook a Instagram",
@@ -524,7 +529,14 @@
     "story_reply": "Odpověď na příběh",
     "reel": "Reel",
     "unsupported": "Příloha",
-    "openToView": "Zobrazíte je v aplikaci {{provider}}"
+    "openToView": "Zobrazíte je v aplikaci {{provider}}",
+    "openNamed": "Otevřít {{name}}",
+    "playNamed": "Přehrát {{name}}",
+    "downloadNamed": "Stáhnout {{name}}",
+    "download": "Stáhnout",
+    "fetching": "Načítáme soubor…",
+    "failed": "Soubor se nepodařilo načíst",
+    "retry": "Zkusit znovu"
   },
   "window": {
     "byToday": "Lhůta pro odpověď: dnes {{time}}",

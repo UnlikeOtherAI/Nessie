@@ -1,9 +1,22 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { MetaGraphError, type MetaErrorCode, type MetaGraphClient, type MetaProvider } from '@nessie/comms-meta'
+import {
+  MetaGraphError,
+  type MetaAttachmentType,
+  type MetaErrorCode,
+  type MetaGraphClient,
+  type MetaProvider,
+} from '@nessie/comms-meta'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { commsAttachmentKindOfMime } from '@nessie/schemas'
 
 import { findAgentChannelRole } from './comms-channel-responder.js'
-import { claimCommsReply, type CommsReplyAuthor } from './comms-reply-admission.js'
+import {
+  claimCommsReply,
+  commsReplySentFiles,
+  CommsReplyAttachmentsError,
+  type CommsReplyAuthor,
+  type CommsReplyFile,
+} from './comms-reply-admission.js'
 import { claimCommsEndpointHealth } from './comms-meta-health.js'
 import { openCommsMetaPageToken } from './comms-meta-connections.js'
 import { recoverCommsReply } from './comms-reply-recovery.js'
@@ -22,7 +35,7 @@ import { commsReplyLength, commsReplyLimit, commsReplyWindow } from './comms-rep
 export type CommsMetaReplyErrorCode =
   | 'REPLY_UNAVAILABLE' | 'REPLY_WINDOW_CLOSED' | 'MESSAGE_TOO_LONG' | 'CONVERSATION_CHANGED'
   | 'CHANNEL_NEEDS_RECONNECTING' | 'RECIPIENT_UNAVAILABLE' | 'PROVIDER_REJECTED' | 'DELIVERY_UNKNOWN'
-  | 'REPLY_LIMIT_REACHED' | 'SEND_KEY_REUSED'
+  | 'REPLY_LIMIT_REACHED' | 'SEND_KEY_REUSED' | 'ATTACHMENTS_UNAVAILABLE' | 'ATTACHMENTS_UNSUPPORTED'
 
 const REFUSALS: Readonly<Record<CommsMetaReplyErrorCode, { status: number; message: string }>> = {
   REPLY_UNAVAILABLE: { status: 409, message: 'This channel cannot send this reply now' },
@@ -35,6 +48,8 @@ const REFUSALS: Readonly<Record<CommsMetaReplyErrorCode, { status: number; messa
   DELIVERY_UNKNOWN: { status: 409, message: 'Delivery is uncertain; check the message before sending again' },
   REPLY_LIMIT_REACHED: { status: 409, message: 'The agent has reached its reply limit for this conversation' },
   SEND_KEY_REUSED: { status: 409, message: 'This send request changed' },
+  ATTACHMENTS_UNAVAILABLE: { status: 409, message: 'A file is no longer available to send; attach it again' },
+  ATTACHMENTS_UNSUPPORTED: { status: 422, message: 'This channel sends words only' },
 }
 
 export class CommsMetaReplyError extends Error {
@@ -67,6 +82,8 @@ export type CommsMetaReplyInput = {
   authorize: () => Promise<boolean>
   /** An agent author's reply limits, counted inside the claim. */
   limits?: { perHour: number; perDay: number }
+  /** A person's files, each sent as a message of its own after the words; Facebook only. */
+  files?: readonly CommsReplyFile[]
 }
 
 export type CommsMetaReplyDeps = {
@@ -187,10 +204,11 @@ const admitDispatch = (
 const replayed = async (
   prisma: PrismaClient,
   input: CommsMetaReplyInput,
-  previous: { id: string; conversationId: string; streamId: string | null; body: string },
+  previous: { id: string; conversationId: string; streamId: string | null; body: string; attachmentSummary: unknown },
 ): Promise<Result> => {
   if (previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-    || previous.body !== input.body) {
+    || previous.body !== input.body
+    || !commsReplySentFiles(previous.attachmentSummary, (input.files ?? []).map((file) => file.id))) {
     throw new CommsMetaReplyError('SEND_KEY_REUSED')
   }
   const state = await recoverCommsReply(prisma, input.idempotencyKey)
@@ -212,22 +230,28 @@ const replayed = async (
 const settleSent = (
   prisma: PrismaClient,
   input: CommsMetaReplyInput,
-  context: { endpointId: string; providerMessageId: string },
+  context: { endpointId: string; providerMessageIds: readonly string[] },
 ) => prisma.$transaction(async (tx) => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${context.endpointId}))`
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.streamId}))`
   await tx.commsMessage.deleteMany({
     where: {
-      streamId: input.streamId, providerMessageId: context.providerMessageId,
+      streamId: input.streamId, providerMessageId: { in: [...context.providerMessageIds] },
       kind: 'outbound', clientRequestId: null,
     },
   })
   await settleCommsReply(tx, {
     clientRequestId: input.idempotencyKey,
     deliveryState: 'sent',
-    providerMessageId: context.providerMessageId,
+    providerMessageId: context.providerMessageIds[0]!,
   })
 })
+
+/** What Meta sends a file as. */
+const attachmentTypeOf = (mime: string): MetaAttachmentType => {
+  const kind = commsAttachmentKindOfMime(mime)
+  return kind === 'image' || kind === 'video' || kind === 'audio' ? kind : 'file'
+}
 
 const settleFailedCall = async (
   prisma: PrismaClient,
@@ -267,9 +291,10 @@ export const sendCommsMetaReply = async (
   const now = () => deps.now?.() ?? new Date()
   const previous = await prisma.commsMessage.findUnique({
     where: { clientRequestId: input.idempotencyKey },
-    select: { id: true, conversationId: true, streamId: true, body: true },
+    select: { id: true, conversationId: true, streamId: true, body: true, attachmentSummary: true },
   })
   if (previous) return replayed(prisma, input, previous)
+  const files = input.files ?? []
   const stream = await prisma.commsStream.findFirst({
     where: {
       id: input.streamId,
@@ -294,13 +319,23 @@ export const sendCommsMetaReply = async (
   if (commsReplyLength(provider, input.body) > commsReplyLimit(provider)!.max) {
     throw new CommsMetaReplyError('MESSAGE_TOO_LONG')
   }
+  // Instagram takes a file only by a public link, which Nessie does not mint.
+  if (files.length > 0 && provider !== 'facebook') throw new CommsMetaReplyError('ATTACHMENTS_UNSUPPORTED')
+  if (!input.body && files.length === 0) throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
   const context = { endpointId: endpoint.id, provider, humanAgentTag: deps.humanAgentTag }
   if ((await windowFor(prisma, input, { ...context, now: now() })).state !== 'open') {
     throw new CommsMetaReplyError('REPLY_WINDOW_CLOSED')
   }
-  const claim = await claimCommsReply(prisma, {
-    ...input, endpointId: endpoint.id, now: now(),
-  })
+  let claim: Awaited<ReturnType<typeof claimCommsReply>>
+  try {
+    claim = await claimCommsReply(prisma, {
+      ...input, endpointId: endpoint.id, now: now(),
+      attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
+    })
+  } catch (error) {
+    if (error instanceof CommsReplyAttachmentsError) throw new CommsMetaReplyError('ATTACHMENTS_UNAVAILABLE')
+    throw error
+  }
   if (claim === 'changed') throw new CommsMetaReplyError('CONVERSATION_CHANGED')
   if (claim === 'limit') throw new CommsMetaReplyError('REPLY_LIMIT_REACHED')
   const claimed = await prisma.commsMessage.findUniqueOrThrow({
@@ -319,22 +354,46 @@ export const sendCommsMetaReply = async (
     await settle(prisma, input.idempotencyKey, { deliveryState: 'failed' })
     throw new CommsMetaReplyError('REPLY_UNAVAILABLE')
   }
-  const admission = await admitDispatch(prisma, input, { ...context, now: now() })
-  if (admission.refused) throw new CommsMetaReplyError(admission.refused)
-  let providerMessageId: string
+  // Files are uploaded to the Page first: an upload sends nothing, so a
+  // refused one fails the reply before anything reached the customer.
+  const uploaded: Array<{ attachmentId: string; type: MetaAttachmentType }> = []
   try {
-    ({ messageId: providerMessageId } = await deps.client.sendText({
-      provider,
-      pageId: connection.pageId,
-      pageToken,
-      customerId: stream.customerAddress,
-      text: input.body,
-      humanAgent: admission.humanAgent,
-      metadata: input.idempotencyKey,
-    }))
+    for (const file of files) {
+      const type = attachmentTypeOf(file.mime)
+      const { attachmentId } = await deps.client.uploadAttachment({
+        pageId: connection.pageId, pageToken, type, filename: file.filename, mimeType: file.mime, bytes: file.bytes,
+      })
+      uploaded.push({ attachmentId, type })
+    }
   } catch (error) {
     return settleFailedCall(prisma, input, { endpointId: endpoint.id, messageId: claimed.id }, error)
   }
-  await settleSent(prisma, input, { endpointId: endpoint.id, providerMessageId })
+  const admission = await admitDispatch(prisma, input, { ...context, now: now() })
+  if (admission.refused) throw new CommsMetaReplyError(admission.refused)
+  const target = {
+    provider, pageId: connection.pageId, pageToken, customerId: stream.customerAddress,
+    humanAgent: admission.humanAgent, metadata: input.idempotencyKey,
+  }
+  // The words, then each file as a message of its own, every one carrying
+  // the send key so its echo is recognised as this reply.
+  const parts = [
+    ...(input.body ? [() => deps.client.sendText({ ...target, text: input.body })] : []),
+    ...uploaded.map((file) => () => deps.client.sendAttachment({ ...target, ...file })),
+  ]
+  const providerMessageIds: string[] = []
+  for (const send of parts) {
+    try {
+      providerMessageIds.push((await send()).messageId)
+    } catch (error) {
+      if (providerMessageIds.length === 0) {
+        return settleFailedCall(prisma, input, { endpointId: endpoint.id, messageId: claimed.id }, error)
+      }
+      // Part of the reply reached the customer: it is never sent again, and a
+      // person settles what is missing.
+      await settle(prisma, input.idempotencyKey, { deliveryState: 'delivery_unknown' })
+      throw new CommsMetaReplyError('DELIVERY_UNKNOWN')
+    }
+  }
+  await settleSent(prisma, input, { endpointId: endpoint.id, providerMessageIds })
   return { messageId: claimed.id, deliveryState: 'sent' }
 }

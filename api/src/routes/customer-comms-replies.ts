@@ -33,6 +33,7 @@ export const registerCustomerCommsReplyRoutes = (
         threadTokenSecret: deps.authSecret,
         meta: metaReplies,
         sms,
+        fileService: deps.fileService,
       }, actor, params.id, input)
       return createApiResponse(result)
     } catch (error) {
