@@ -24,7 +24,10 @@ try {
   for (const marker of ['textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {
     assert.ok(rawNames.includes(marker), `Real Chromium AX must reproduce ${marker} in node names`)
   }
+  const derived = tree.nodes.find(node => node.role?.value === 'button' && node.name?.value?.includes('related-editor-secret-marker'))
+  assert.ok(derived, 'Real aria-labelledby must reproduce a wrapper-derived editable value')
   const metadata = accessibilitySnapshotMetadata(tree.nodes)
+  assert.equal(metadata.get(derived.nodeId)?.snapshotName, 'Public partial')
   const projected = tree.nodes.filter(node => !metadata.get(node.nodeId)?.snapshotExcluded)
     .map(node => metadata.get(node.nodeId)?.snapshotName ?? node.name?.value ?? '').join('\n')
   for (const marker of ['input-secret-marker', 'textarea-secret-marker', 'editor-secret-marker', 'unlabelled-editor-secret-marker', 'related-editor-secret-marker']) {

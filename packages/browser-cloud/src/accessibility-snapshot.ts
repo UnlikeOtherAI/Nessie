@@ -48,7 +48,8 @@ export const accessibilitySnapshotMetadata = (entries: unknown[]): Map<unknown, 
     }
     return (children.get(node.nodeId) ?? []).map((child) => safeText(child, visited)).filter(Boolean).join(' ')
   }
-  const privateDomIds = new Set<unknown>(nodes.filter((node) => contaminated.has(node.nodeId) || excluded.has(node.nodeId))
+  const privateDomIds = new Set<unknown>(nodes
+    .filter((node) => contaminated.has(node.nodeId) || excluded.has(node.nodeId))
     .map((node) => node.backendDOMNodeId).filter((id) => typeof id === 'number'))
   const result = new Map<unknown, AccessibilitySnapshotMetadata>()
   for (const node of nodes) {
@@ -63,7 +64,8 @@ export const accessibilitySnapshotMetadata = (entries: unknown[]): Map<unknown, 
         if (item.type === 'contents' && contaminated.has(node.nodeId)) safeName = safeText(node)
         for (const value of [item.value, item.attributeValue, item.nativeSourceValue]) {
           const related = holder(value).relatedNodes
-          if (!Array.isArray(related) || !related.some((entry: unknown) => privateDomIds.has(holder(entry).backendDOMNodeId))) continue
+          if (!Array.isArray(related) || !related.some((entry: unknown) =>
+            privateDomIds.has(holder(entry).backendDOMNodeId))) continue
           safeName = related.map((entry: unknown) => {
             const target = byDomId.get(holder(entry).backendDOMNodeId)
             return target ? safeText(target) : ''
