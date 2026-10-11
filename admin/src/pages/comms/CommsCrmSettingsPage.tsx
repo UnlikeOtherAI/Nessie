@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { EmptyState } from '../../components/shared/EmptyState'
 import { FormError, FormSuccess } from '../../components/shared/FormActions'
@@ -12,6 +12,7 @@ import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { Icon } from '../../components/primitives/icons'
 import { DeepCrmTeamControls } from '../../components/features/deep-crm/DeepCrmTeamControls'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
+import { useConsumedIntent } from '../../navigation/intent'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import {
   useCustomerAuthorities,
@@ -59,14 +60,15 @@ const ProviderChoice = ({ checked, description, disabled, label, onChoose, value
 
 const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; teamId: string }) => {
   const { t } = useTranslation('commsCrm')
-  const [params] = useSearchParams()
   const navigation = usePhoneNavigation()
   const authorities = useCustomerAuthorities()
   const select = useSelectCustomerAuthority()
-  // The Clients home's "Connect HubSpot" arrives with the choice already made.
-  const [requestedProvider, setRequestedProvider] = useState<Provider | null>(
-    params.get('provider') === 'hubspot' ? 'hubspot' : null,
-  )
+  // The Clients home's "Connect HubSpot" arrives with the choice already made:
+  // a one-shot instruction, so a reload shows what the team has saved.
+  const arrival = useConsumedIntent('provider')
+  const arrivedProvider: Provider | null = arrival.value === 'hubspot' ? 'hubspot' : null
+  // What the person picked on this screen, which outranks how they arrived.
+  const [requestedProvider, setRequestedProvider] = useState<Provider | null>(null)
   const [mappingEdits, setMappingEdits] = useState<Partial<Record<DeepCrmMappingField, string>>>({})
   const [invalidFields, setInvalidFields] = useState<DeepCrmMappingField[]>([])
   const [fieldMessageKey, setFieldMessageKey] = useState('errors.mappingField')
@@ -79,7 +81,7 @@ const TeamCrmSettingsPage = ({ isSuperAdmin, teamId }: { isSuperAdmin: boolean; 
   const data = authorities.data
   const team = data?.teams.find((row) => row.id === teamId)
   const current = data?.authorities.find((row) => row.teamId === teamId)
-  const provider: Provider = requestedProvider ?? current?.provider ?? 'deepcrm'
+  const provider: Provider = requestedProvider ?? arrivedProvider ?? current?.provider ?? 'deepcrm'
   // Older servers did not say; only an explicit `false` means DeepCRM is absent.
   const deepCrmAvailable = data?.deepCrmAvailable !== false
   const canConfigure = team?.canConfigure ?? false
