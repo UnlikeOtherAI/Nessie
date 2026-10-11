@@ -2,7 +2,10 @@ import type { KelpieJob } from '@nessie/schemas'
 import { sanitizeKelpieOutput } from '@nessie/runtime/kelpie'
 
 /** Encoded pixels are transport data, never prose for the language model. */
-export const kelpieResultForModel = (job: KelpieJob, trustedImageAttachmentIds: ReadonlySet<string> = new Set()): KelpieJob => {
+export const kelpieResultForModel = (
+  job: KelpieJob,
+  trustedImageAttachmentIds: ReadonlySet<string> = new Set(),
+): KelpieJob => {
   if (!job.output) return job
   if (job.operation === 'snapshot') {
     const { screenshot, image, ...output } = job.output
