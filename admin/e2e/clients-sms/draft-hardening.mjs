@@ -27,7 +27,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     }, { times: 1 })
     await dispatched.promise
     // SPA navigation unmounts the form without killing its outstanding request.
-    await page.getByRole('button', { name: 'Back', exact: true }).first().click()
+    await page.getByRole('button', { name: /^Back from /  }).first().click()
     await page.getByRole('button', { name: 'Add number', exact: true }).waitFor()
     await page.goBack()
     await page.getByLabel(/^Legal business name/).fill('Newer recovered edit')
