@@ -39,7 +39,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
     await completed.promise
     await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
     await page.reload()
-    await page.getByLabel(/^Legal business name/).waitFor()
+    await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
     assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Newer recovered edit')
     await page.unroute('**/api/sms/applications/' + applicationId + '/draft')
     await page.getByRole('button', { name: 'Retry saving', exact: true }).waitFor()
