@@ -4,6 +4,7 @@ import type { TFunction } from 'i18next'
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
 import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
 import { MailProviderMark } from '../../../components/features/mailbox/MailProviderMark'
+import { lifecycleStageTone } from '../../../components/features/comms/lifecycle-stage'
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
@@ -59,6 +60,21 @@ export type ClientsMenuLifecycle = {
   teamId: string
 }
 
+/**
+ * The Inbox's lifecycle stages: the team's CRM stages in its own order, each
+ * with the open conversations in it once that read has landed.
+ */
+export type ClientsMenuInboxStages = {
+  stages: ReadonlyArray<{ count?: number | undefined; key: string; label: string }>
+}
+
+/** A stage's mark, in its stage's tone, wherever the menu lists stages. */
+const stageMark = (key: string) => (
+  <span className="clients-lifecycle-icon" data-stage-tone={lifecycleStageTone(key)}>
+    <Icon name="lifecycleStage" />
+  </span>
+)
+
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
   accounts: readonly ClientsMenuAccount[]
@@ -71,6 +87,11 @@ export type ClientsMenuInput = {
   lifecycle?: ClientsMenuLifecycle | null
   /** Open conversations per Inbox view; absent until the read lands. */
   counts: CommsConversationCounts | undefined
+  /**
+   * The Inbox's stage queues, while the Inbox is open and the selected team
+   * has a CRM; nothing otherwise (inbox.md §2).
+   */
+  inboxStages?: ClientsMenuInboxStages | null
   /** Mailboxes connected as the reader; absent until the read lands. */
   mailboxes?: readonly ClientsMenuMailbox[] | undefined
   onConnectMailbox: () => void
@@ -94,6 +115,7 @@ export const buildClientsMenuModel = ({
   accounts,
   contactCounts,
   counts,
+  inboxStages,
   lifecycle,
   mailboxes,
   onConnectMailbox,
@@ -144,6 +166,20 @@ export const buildClientsMenuModel = ({
     to,
   })
 
+  // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
+  // stage of the team's CRM, counting the open conversations it opens, under
+  // the accounts. Without an account no conversation can be in a stage, so
+  // the rows would open onto nothing.
+  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
+    ? [
+        { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
+        ...inboxStages.stages.map((stage) =>
+          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage.key), { stage: stage.key, view: 'all' },
+            stage.count),
+        ),
+      ]
+    : []
+
   const underInbox: SidebarMenuItem[] = [
     ...VIEWS.map((view) =>
       queue(`view:${view}`, t.comms(`views.${view}`), { icon: VIEW_ICONS[view] }, { view }, counts?.[view]),
@@ -183,6 +219,8 @@ export const buildClientsMenuModel = ({
           ),
         ]
       : []),
+    // The stage queues come last in the Inbox section, under their own heading.
+    ...stageQueues,
   ]
 
   // Each mailbox is its own door, marked with its service. One that cannot be
@@ -253,11 +291,7 @@ export const buildClientsMenuModel = ({
                   { stage: stage.key, team: lifecycle.teamId, view: 'all' },
                   { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
                 ),
-                leading: (
-                  <span className="clients-lifecycle-icon" data-stage={stage.key}>
-                    <Icon name="lifecycleStage" />
-                  </span>
-                ),
+                leading: stageMark(stage.key),
               })),
             },
           },

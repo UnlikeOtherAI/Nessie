@@ -95,6 +95,8 @@ selection inside the popup.
     ACCOUNTS
     [provider] Help email           /comms/inbox?view=all&endpoint=<endpointId>
     [provider] Support WhatsApp
+    LIFECYCLE      (the selected team's CRM stages, with an account, while Inbox is open)
+    [stage] Customer            9   /comms/inbox?view=all&stage=<key>
 ⌄ CONTACTS                       +
     All                             /comms/customers?view=all
     Records                         /comms/customers?view=records
@@ -123,12 +125,27 @@ and connection flows. Cold starts, Back, the rail and native tab selection all
 use that ownership. Member access is preserved: placing configuration in Admin
 does not add a role gate to reading it, and existing mutation gates still apply.
 
+**As built (inbox rows, 2026-10-11):** the Inbox lists the same stages as
+queues, as Respond.io's Inbox does: a LIFECYCLE heading under the Accounts
+rows and Mailboxes — last, so Mailboxes never reads as a stage — then one row
+per stage of the selected team's CRM in its own order, each
+opening `/comms/inbox?view=all&stage=<key>` with its open conversations as
+the count (`GET /api/comms/conversations/stage-counts`, [inbox](inbox.md) §6).
+They are drawn only while Inbox is open, the reader has an account a
+conversation could arrive on, and the team's stage list reads `ready`; the
+counts are read only then too, since each read asks the CRM about
+every linked contact in an open conversation. A count the CRM could not give
+is left off rather than shown as zero.
+
 Lifecycle is a nested collapsible category inside Contacts; its stage rows are
 visibly indented through the shared fold renderer. Stage icons use CRM keys
 with themed semantic colours: lead/prospect blue, active amber, customer green,
 partner violet, former/other grey, and unknown stages blue. Translated labels
 never choose colours. Provider marks and other navigation icons retain their
-existing treatment.
+existing treatment. **As built (inbox rows):** a key outside that list takes
+one of the four colours by hash rather than blue, so a team's own stages read
+apart; the Inbox rows' stage pills and both menus' stage icons share the one
+rule (`components/features/comms/lifecycle-stage.ts`).
 
 Merge suggestions follows Businesses and Locations and stays in Clients. A
 successful zero open count greys out the row, while it remains clickable to

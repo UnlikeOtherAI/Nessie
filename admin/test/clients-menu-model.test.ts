@@ -6,6 +6,7 @@ import * as React from 'react'
 import i18n from '../src/i18n/i18n.js'
 import { CommsProviderMark } from '../src/components/features/comms/CommsProviderMark'
 import { MailProviderMark } from '../src/components/features/mailbox/MailProviderMark'
+import { lifecycleStageTone } from '../src/components/features/comms/lifecycle-stage'
 import {
   isSidebarBranch,
   type SidebarMenuGroup,
@@ -261,8 +262,52 @@ test('Lifecycle owns its stage rows and defaults open', () => {
     ['/comms/customers?view=all&stage=customer&team=product', undefined],
   ])
   for (const [index, stage] of stages.entries()) {
-    assert.ok(React.isValidElement<{ 'data-stage': string }>(stage.leading))
-    assert.equal(stage.leading.props['data-stage'], LIFECYCLE.stages[index]?.key)
+    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
+    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(LIFECYCLE.stages[index]!.key))
+  }
+})
+
+const INBOX_STAGES = {
+  stages: [
+    { count: 2, key: 'lead', label: 'Lead' },
+    { count: 0, key: 'customer', label: 'Customer' },
+    { key: 'new_trial', label: 'New trial' },
+  ],
+}
+
+test('the Inbox lists the team’s lifecycle stages as queues under its accounts', () => {
+  const held = items(build({ inboxStages: INBOX_STAGES }), 'inbox')
+  const said = (item: SidebarMenuItem) =>
+    item.kind === 'heading' ? `— ${item.label}` : item.kind === 'row' && item.label
+  assert.deepEqual(held.map(said).slice(6), [
+    '— Accounts', 'Support', 'Sales line', 'Mailboxes', '— Lifecycle', 'Lead', 'Customer', 'New trial',
+  ], 'last, so Mailboxes never reads as a stage')
+  const stages = rowsOf(held).filter((row) => row.id.startsWith('inbox-stage:'))
+  assert.deepEqual(stages.map((row) => [row.to, row.count]), [
+    ['/comms/inbox?view=all&stage=lead', { label: '2 open conversations', text: '2' }],
+    ['/comms/inbox?view=all&stage=customer', undefined],
+    ['/comms/inbox?view=all&stage=new_trial', undefined],
+  ], 'open conversations in each stage, said only above zero and once the read has landed')
+  for (const stage of stages) {
+    assert.ok(React.isValidElement<{ 'data-stage-tone': string }>(stage.leading))
+    assert.equal(stage.leading.props['data-stage-tone'], lifecycleStageTone(stage.id.slice('inbox-stage:'.length)),
+      'the same tone as the stage’s pill on a row')
+  }
+  const current = (search: string) => rows(build({ inboxStages: INBOX_STAGES, search }), 'inbox')
+    .filter((row) => row.selection === 'current').map((row) => row.id)
+  assert.deepEqual(current('?view=all&stage=lead'), ['inbox-stage:lead'], 'a stage is not the whole Inbox')
+  assert.deepEqual(current('?view=all&stage=lead&state=all'), [], 'nor is every state in it')
+})
+
+test('without stages to list — the Inbox folded, no CRM, or no account — there is no Lifecycle heading', () => {
+  const cases: Array<Partial<ClientsMenuInput>> = [
+    { inboxStages: null }, { inboxStages: undefined }, { inboxStages: { stages: [] } },
+    { accounts: [], inboxStages: INBOX_STAGES },
+  ]
+  for (const overrides of cases) {
+    const ids = items(build(overrides), 'inbox').map((item) => item.id)
+    assert.ok(!ids.includes('inbox-lifecycle'), JSON.stringify(overrides))
+    assert.ok(!ids.some((id) => id.startsWith('inbox-stage:')))
   }
 })
 

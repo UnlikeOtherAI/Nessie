@@ -1,0 +1,130 @@
+import type { Prisma } from '@prisma/client'
+import type {
+  AuthorizedActionContext,
+  CommsConversationStageCounts,
+  CommsLifecycleStage,
+} from '@nessie/schemas'
+
+import { commsConversationWhere, type CommsConversationScope } from './conversation-query.js'
+import { loadContactRecords, type ContactReadDeps } from './contacts/read.js'
+import type { CommsLifecycleReader } from './overview-lifecycle.js'
+
+/**
+ * Lifecycle stages in the Inbox (docs/plans/2026-09-28-comms/inbox.md §2, §6):
+ * a row's stage, the list narrowed to one stage, and the menu's open count per
+ * stage. A stage lives in the team's CRM, never in Nessie, so each is a live
+ * read of the contacts' linked records under the viewer — one CRM request per
+ * record, cached for a minute (`contacts/record-reader.ts`) — and the names
+ * come from the stage list the Dashboard and the Contacts menu read.
+ */
+
+/**
+ * How many linked contacts one stage read may ask the CRM about. Beyond it a
+ * filter or a count would cost more CRM requests than a list may make, so it
+ * answers `unavailable` rather than an estimate.
+ */
+export const COMMS_STAGE_CONTACT_LIMIT = 200
+
+type StageReads = { state: 'ready'; stages: Map<string, string> } | { state: 'unavailable' }
+
+/**
+ * Each linked contact's stage key. A record the viewer may not read has no
+ * stage for them; a CRM that did not answer makes the whole read unavailable,
+ * because a stage it could not read is not a stage the contact is outside.
+ */
+const readContactStages = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  contactIds: string[],
+): Promise<StageReads> => {
+  if (contactIds.length > COMMS_STAGE_CONTACT_LIMIT) return { state: 'unavailable' }
+  const stages = new Map<string, string>()
+  for (const [contactId, { read }] of await loadContactRecords(deps, actor, contactIds)) {
+    if (read.status === 'unavailable') return { state: 'unavailable' }
+    if (read.status === 'ready' && read.record.lifecycle) stages.set(contactId, read.record.lifecycle)
+  }
+  return { state: 'ready', stages }
+}
+
+/**
+ * The contacts in `stage` among those reached by the conversations `where`
+ * matches, or `unavailable`. Only contacts with a live record link are read.
+ */
+export const commsContactsInStage = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  where: Prisma.CommsConversationWhereInput,
+  stage: string,
+): Promise<string[] | 'unavailable'> => {
+  const links = await deps.prisma.commsContactRecordLink.findMany({
+    where: {
+      revokedAt: null,
+      contact: { identities: { some: { streams: { some: { conversations: { some: { conversation: where } } } } } } },
+    },
+    select: { contactId: true },
+    distinct: ['contactId'],
+    take: COMMS_STAGE_CONTACT_LIMIT + 1,
+  })
+  const reads = await readContactStages(deps, actor, links.map((link) => link.contactId))
+  if (reads.state === 'unavailable') return 'unavailable'
+  return [...reads.stages].flatMap(([contactId, key]) => key === stage ? [contactId] : [])
+}
+
+/**
+ * Open conversations per stage, counted exactly as the Inbox filters them: a
+ * conversation is in every stage one of its streams' contacts is in, so a
+ * stage row's count is the rows it opens.
+ */
+export const countOpenCommsConversationsByStage = async (
+  deps: ContactReadDeps,
+  actor: AuthorizedActionContext,
+  scope: CommsConversationScope,
+  teamId: string | undefined,
+): Promise<CommsConversationStageCounts> => {
+  const rows = await deps.prisma.commsConversation.findMany({
+    where: commsConversationWhere(scope, { state: 'open', teamId }),
+    select: { streams: { select: { stream: { select: { identity: { select: { contactId: true } } } } } } },
+  })
+  const contactsOf = rows.map((row) => new Set(row.streams.flatMap(({ stream }) =>
+    stream.identity ? [stream.identity.contactId] : [])))
+  const reached = [...new Set(contactsOf.flatMap((contacts) => [...contacts]))]
+  const linked = reached.length === 0 ? [] : await deps.prisma.commsContactRecordLink.findMany({
+    where: { contactId: { in: reached }, revokedAt: null },
+    select: { contactId: true },
+    distinct: ['contactId'],
+  })
+  const reads = await readContactStages(deps, actor, linked.map((link) => link.contactId))
+  if (reads.state === 'unavailable') return reads
+  const counts = new Map<string, number>()
+  for (const contacts of contactsOf) {
+    const stages = new Set([...contacts].flatMap((contactId) => reads.stages.get(contactId) ?? []))
+    for (const stage of stages) counts.set(stage, (counts.get(stage) ?? 0) + 1)
+  }
+  return { state: 'ready', stages: [...counts].map(([key, count]) => ({ key, count })) }
+}
+
+/**
+ * Each team's stage names by key, from its CRM's stage list. A team whose
+ * list is not ready names no stage, so its rows carry none.
+ */
+export const loadCommsStageNames = async (
+  lifecycle: CommsLifecycleReader,
+  actor: AuthorizedActionContext,
+  requestId: string,
+  teamIds: string[],
+): Promise<Map<string, Map<string, string>>> => new Map(await Promise.all([...new Set(teamIds)]
+  .map(async (teamId) => {
+    const summary = await lifecycle(actor, requestId, teamId)
+    const names = new Map(summary.state === 'ready'
+      ? summary.stages.map((stage) => [stage.key, stage.label] as const) : [])
+    return [teamId, names] as const
+  })))
+
+/** A row's stage: its key with the name its team's CRM lists it under, or none. */
+export const commsLifecycleStage = (
+  names: Map<string, string> | undefined,
+  key: string | null,
+): CommsLifecycleStage | null => {
+  const label = key ? names?.get(key) : undefined
+  return key && label ? { key, label } : null
+}

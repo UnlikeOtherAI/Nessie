@@ -209,7 +209,13 @@
     "noChannels": "Zatím není připojený žádný kanál. Jakmile bude, zprávy od zákazníků přijdou sem.",
     "noChannelsAction": "Přidat kanál",
     "noChannelsAskAdmin": "Požádejte administrátora, aby jeden přidal.",
-    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady."
+    "nothingWaiting": "Nic nečeká. Nové zprávy na vašich kanálech se objeví tady.",
+    "unread_one": "{{count}} nepřečtená zpráva",
+    "unread_few": "{{count}} nepřečtené zprávy",
+    "unread_other": "{{count}} nepřečtených zpráv",
+    "unread": "{{count}} nepřečtených zpráv",
+    "stageTitle": "Fáze životního cyklu: {{stage}}",
+    "stageError": "Fázi se nepodařilo načíst ze zákaznických záznamů. Odeberte filtr fáze, nebo to zkuste za minutu znovu."
   },
   "reader": {
     "title": "Konverzace",
@@ -316,7 +322,9 @@
     "accountUnknown": "Jeden účet",
     "search": "Hledání: {{query}}",
     "contact": "Kontakt: {{name}}",
-    "contactUnknown": "Jeden kontakt"
+    "contactUnknown": "Jeden kontakt",
+    "stage": "Fáze: {{name}}",
+    "stageUnknown": "Jedna fáze"
   },
   "dashboard": {
     "title": "Přehled",
