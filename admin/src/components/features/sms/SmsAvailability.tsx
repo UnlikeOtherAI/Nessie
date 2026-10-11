@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SMS_PROVIDER_SETTINGS } from '@nessie/schemas'
@@ -10,18 +11,19 @@ const SETUP_GUIDE = 'docs/deployment/configuration.md'
 
 /**
  * Nothing about phone numbers can be shown or started until the server has its SMS provider, so
- * every SMS screen asks first and settles at once. The organisation's administrators learn what is
- * missing, who adds it and exactly which settings; a team only learns that SMS is not set up here,
+ * every SMS screen asks first and settles at once. Instance operators learn what is
+ * missing and exactly which settings; client administrators and teams only learn that SMS is not set up here,
  * because the server's settings are not a team's business.
  */
 export const SmsAvailability = ({ audience, children }: {
   audience: 'organisation' | 'team'; children: () => ReactNode
 }) => {
+  const isOperator = useIsSuperAdmin()
   const { t } = useTranslation('sms')
   const status = useSmsStatus()
   return <QueryState query={status} errorLabel={t('loadFailed')} loadingLabel={t('loading')}>
     {() => status.data?.configured ? children() : <div data-testid="sms-not-configured">
-      {audience === 'team' ? <EmptyState>{t('notConfigured.team')}</EmptyState>
+      {audience === 'team' || !isOperator ? <EmptyState>{t(audience === 'team' ? 'notConfigured.team' : 'notConfigured.client')}</EmptyState>
         : <EmptyState title={t('notConfigured.title')}>
           <p>{t('notConfigured.body')}</p>
           <p className="mt-3">{t('notConfigured.settingsLead')}</p>

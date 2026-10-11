@@ -1,3 +1,4 @@
+import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -15,6 +16,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
   applicationId: string | null
   onStart: (id: string, step: string) => void; onBack: () => void
 }) => {
+  const isOperator = useIsSuperAdmin()
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
   const active = businesses.filter((business) => !business.archived && business.name)
@@ -34,7 +36,7 @@ export const NumberBusinessChoice = ({ country, businesses, applications, applic
   const application = matching.find((row) => row.status === 'approved') ?? matching[0]
   const isNew = businessId === 'new' || Boolean(business && !business.name)
   const pending = application && ['pending', 'reviewing', 'provisional', 'expired'].includes(application.status)
-  const explanation = application?.status === 'expired' ? 'approvalExpired'
+  const explanation = application?.status === 'expired' ? isOperator ? 'approvalExpired' : 'approvalExpiredClient'
     : application?.status === 'approved' ? 'reuseApproval' : pending ? 'resumePending'
       : application ? 'resumeDraft' : 'businessNeedsApplication'
   const start = () => {
