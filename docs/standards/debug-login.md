@@ -39,6 +39,11 @@ runs the server glue and logout regressions with built dependencies.
 `DEBUG_LOGIN_ADMIN_URL=… DEBUG_LOGIN_SCREENSHOTS=<durable directory> node
 admin/e2e/debug-login/run.mjs` exercises real controls against deterministic
 backend fixtures. This frontend evidence does not claim live UOA acceptance.
+Each recipient redeems its code on a device that was signed out earlier, so the
+run also proves that a redeemed code clears the sign-out marker
+([authentication](../deployment-modes-and-auth-spec/authentication.md), "signed
+out stays signed out") and that a reload restores the session. Set
+`CHROMIUM_PATH` to the local browser; its default is the macOS Chrome.
 
 The authenticated shell has no floating debug issuer. Its account menu opens
 the shared controlled dialog, including on phones. Signed-out login keeps its

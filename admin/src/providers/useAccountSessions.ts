@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { SignedInAccount } from '@nessie/schemas'
 import type {
   AuthSessionApi,
+  BootstrapInput,
   LoginInput,
   SessionMutationCoordinator,
   SessionPayload,
@@ -12,7 +13,8 @@ import {
   mintAccountSlot,
   rememberSignedOutSlot,
 } from '../lib/account-slots'
-import type { AmbientRefreshGateHost } from './ambient-refresh-gate-host'
+import { redeemSessionDebugCode } from '../lib/session-debug-import'
+import { applyExplicitSignIn, type AmbientRefreshGateHost } from './ambient-refresh-gate-host'
 
 /** The account a switch named is no longer signed in on this device. */
 export class SignedInAccountEndedError extends Error {
@@ -25,19 +27,23 @@ export class SignedInAccountEndedError extends Error {
 type UseAccountSessionsInput = {
   ambientRefreshGate: AmbientRefreshGateHost
   authApi: AuthSessionApi
+  // Counts login-code redemptions in flight, so no ambient refresh joins one
+  // and takes its bearer for a refresh result.
+  importedMutationsInFlightRef: { current: number }
   sessionMutations: SessionMutationCoordinator
 }
 
 /**
  * The several sign-ins one device can hold (docs/deployment-modes-and-auth-spec/
- * multiple-accounts.md): listing them, signing a
- * new one in beside the rest, and switching between them. Every change still
- * queues through the one session coordinator, so a switch can never interleave
- * with a refresh of the account it replaces.
+ * multiple-accounts.md): listing them, every way a new one is made, and
+ * switching between them. Every change still queues through the one session
+ * coordinator, so a switch can never interleave with a refresh of the account
+ * it replaces.
  */
 export const useAccountSessions = ({
   ambientRefreshGate,
   authApi,
+  importedMutationsInFlightRef,
   sessionMutations,
 }: UseAccountSessionsInput) => {
   /**
@@ -77,6 +83,14 @@ export const useAccountSessions = ({
     }
   }, [authApi])
 
+  // Every sign-in below applies through this, so none can leave the terminal
+  // fence set behind the session it made (ambient-refresh-gate-host.ts).
+  const signIn = useCallback(
+    (request: () => Promise<SessionPayload>): Promise<SessionPayload> =>
+      applyExplicitSignIn({ ambientRefreshGate, sessionMutations }, request),
+    [ambientRefreshGate, sessionMutations],
+  )
+
   /**
    * Every sign-in gets a slot of its own, so signing in never replaces an
    * account that is already here — the login screen's and "Add another
@@ -86,27 +100,50 @@ export const useAccountSessions = ({
     request: LoginInput,
   ): Promise<SessionPayload> => {
     const accountSlot = mintAccountSlot()
-    const payload = await sessionMutations.run(() => authApi.login(request, { accountSlot }))
-    ambientRefreshGate.reopen()
+    const payload = await signIn(() => authApi.login(request, { accountSlot }))
     void retireOtherSignInsOf(payload)
     return payload
-  }, [ambientRefreshGate, authApi, retireOtherSignInsOf, sessionMutations])
+  }, [authApi, retireOtherSignInsOf, signIn])
+
+  const bootstrap = useCallback(async (input: BootstrapInput): Promise<void> => {
+    await signIn(() => authApi.bootstrap(input, { accountSlot: mintAccountSlot() }))
+  }, [authApi, signIn])
+
+  const devLogin = useCallback(async (): Promise<void> => {
+    await signIn(() => authApi.devLogin({ accountSlot: mintAccountSlot() }))
+  }, [authApi, signIn])
+
+  /**
+   * A one-off login code (docs/standards/debug-login.md) is a sign-in like the
+   * others: it makes a session and a slot of its own.
+   */
+  const redeemLoginCode = useCallback(async (code: string): Promise<void> => {
+    importedMutationsInFlightRef.current += 1
+    try {
+      await signIn(() => redeemSessionDebugCode(code))
+    } finally {
+      importedMutationsInFlightRef.current -= 1
+    }
+  }, [importedMutationsInFlightRef, signIn])
 
   /**
    * Make another of this device's sign-ins the current one. A sign-in that
    * turns out to be over throws instead of signing the current account out:
    * the switch never happened, so nothing about the current session changes.
    */
-  const switchAccount = useCallback(async (slot: string | null): Promise<SessionPayload> => {
-    const payload = await sessionMutations.run(async () => {
+  const switchAccount = useCallback((slot: string | null): Promise<SessionPayload> =>
+    signIn(async () => {
       const next = await authApi.refresh({ accountSlot: slot })
       if (!next) throw new SignedInAccountEndedError()
       return next
-    })
-    // An applied explicit session reopens ambient refresh, as a login does.
-    ambientRefreshGate.reopen()
-    return payload
-  }, [ambientRefreshGate, authApi, sessionMutations])
+    }), [authApi, signIn])
 
-  return { listSignedInAccounts, signInToNewSlot, switchAccount }
+  return {
+    bootstrap,
+    devLogin,
+    listSignedInAccounts,
+    redeemLoginCode,
+    signInToNewSlot,
+    switchAccount,
+  }
 }

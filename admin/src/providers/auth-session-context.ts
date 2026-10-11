@@ -4,6 +4,7 @@ import type { AuthSessionState, BootstrapInput, BootstrapModeResponse, ExpectedT
   LoginInput, SessionPayload, SwitchContextInput, SwitchUoaTeamInput } from '@nessie/client-core'
 import type { StoredTokenMode } from '../lib/storage'
 import type { SessionCredentialSnapshot } from '../lib/imported-session-policy'
+import type { SignedOutReason } from './session-startup'
 import type { SignOutOutcome } from './useSessionLogout'
 
 export type AuthSessionContextValue = {
@@ -46,6 +47,8 @@ export type AuthSessionContextValue = {
   setUoaLocale: (locale: string) => Promise<void>
   sessionMode: StoredTokenMode
   sessionState: AuthSessionState
+  /** Why the sign-in screen is showing, when the person did not just sign out. */
+  signedOutReason: SignedOutReason | null
   /** Make another of this device's sign-ins current (its refresh-cookie slot). */
   switchAccount: (slot: string | null) => Promise<void>
   switchContext: (input: SwitchContextInput) => Promise<void>
