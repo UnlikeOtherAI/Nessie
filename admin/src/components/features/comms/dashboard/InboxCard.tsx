@@ -79,7 +79,9 @@ const QueueRow = ({ now, row }: { now: number; row: CommsOverviewQueueRow }) => 
         ) : null}
         <span className="flex max-w-full items-center gap-1.5 text-[13px] text-[color:var(--tx2)]">
           {row.assignee ? (
-            <UserAvatar displayName={row.assignee.label} size={20} token={token} userId={row.assignee.userId} />
+            <UserAvatar
+              displayName={row.assignee.label} showPresence size={20} token={token} userId={row.assignee.userId}
+            />
           ) : (
             <UserRound aria-hidden="true" className="h-4 w-4 shrink-0 text-[color:var(--tx3)]" strokeWidth={1.8} />
           )}

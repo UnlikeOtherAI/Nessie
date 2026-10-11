@@ -14,6 +14,12 @@ export const smsAdministrationContext = (deps: RouteDeps, sms: CommsSmsRuntime |
     emptyBody = false): Promise<SmsActor | null> => {
     const context = deps.requireActorContext(request, reply)
     if (!context || !deps.requireUserActor(context, reply)) return null
+    // Without the provider nothing below could run, so the answer must not wait on the
+    // organisation-administration read, which asks UOA on a bound organisation.
+    if (!sms) {
+      sendApiError(reply, 503, 'SMS_NOT_CONFIGURED', 'SMS provider is not configured')
+      return null
+    }
     if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody })) return null
     const actor = await createSmsActor(deps, context)
     if (sms?.billingForActor) actor.billing = () => sms.billingForActor!(context)

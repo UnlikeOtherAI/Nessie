@@ -55,6 +55,11 @@ test('an Inbox row is current only when the queue on screen is exactly its queue
   assert.equal(isCommsInboxRowActive({ view: 'all', team: 't1' }, '/comms/inbox', '?view=all&team=t2'), false)
   assert.equal(isCommsInboxRowActive({ view: 'all', endpoint: 'e1' }, '/comms/inbox', '?endpoint=e1&view=all'), true)
   assert.equal(isCommsInboxRowActive(all, '/comms/dashboard', '?view=all'), false)
+  const lead = { view: 'all', stage: 'lead' }
+  assert.equal(isCommsInboxRowActive(lead, '/comms/conversations/c1', '?view=all&stage=lead'), true,
+    'a conversation opened from a stage keeps the stage current')
+  assert.equal(isCommsInboxRowActive(all, '/comms/inbox', '?view=all&stage=lead'), false,
+    'one stage is not the All row')
   assert.equal(commsInboxPath({ view: 'all', team: 't1' }), '/comms/inbox?view=all&team=t1')
 })
 
@@ -80,7 +85,7 @@ const renderMenu = (path: string, teams: number) => {
     availableMailboxes: [],
   })
   client.setQueryData(commsContactKeys.counts(''), { all: 12, suggestions: 3 })
-  // The reader's own mailbox: the Mailboxes row is drawn for somebody who has one.
+  // The reader's own mailbox: the Mailboxes section is drawn for somebody who has one.
   client.setQueryData(connectedMailKeys.accounts(), [{
     id: '00000000-0000-4000-8000-0000000000a1', source: 'gmail', scope: 'personal', label: 'Me',
     address: 'me@example.test', status: 'active', canRead: true, canCompose: true,
@@ -110,19 +115,21 @@ const renderMenu = (path: string, teams: number) => {
 test('the phone menu page shows every section with its open counts', () => {
   const markup = renderMenu('/comms', 2)
   for (const label of ['Dashboard', 'Inbox', 'All', 'Mine', 'Unassigned', 'Teams', 'CS', 'Sales',
-    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Contacts', 'Businesses', 'Merge suggestions']) {
+    'Accounts', 'Help email', 'Support WhatsApp', 'Mailboxes', 'Me', 'Contacts', 'Businesses', 'Merge suggestions']) {
     assert.ok(markup.includes(`>${label}<`), `${label} is listed`)
   }
   assert.match(markup, /href="\/comms\/inbox\?view=all&amp;team=00000000-0000-4000-8000-00000000000a"/)
   assert.match(markup, />148</, 'the Inbox counts every open conversation')
   assert.match(markup, />101</, 'a team row counts its own queue')
   assert.doesNotMatch(markup, /AI Agents/)
-  // Inbox, Contacts and Businesses are section headers; destinations stay ordinary links.
-  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 3)
+  // Inbox, Contacts, Businesses and Mailboxes are section headers; destinations stay ordinary links.
+  assert.equal((markup.match(/data-menu-item="header"/g) ?? []).length, 4)
   assert.match(markup, /data-menu-label="Inbox"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Contacts"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /data-menu-label="Businesses"><button[^>]+aria-expanded="true"/)
   assert.match(markup, /aria-label="Add contact"/)
+  assert.match(markup, /aria-label="Connect a mailbox"/)
+  assert.match(markup, /href="\/mail\/gmail\/00000000-0000-4000-8000-0000000000a1"/)
   assert.doesNotMatch(markup, /href="[^"]*"[^>]*>Contacts</)
 })
 

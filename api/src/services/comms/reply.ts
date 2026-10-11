@@ -87,7 +87,7 @@ const requireLatestInbound = async (
 }
 
 /** Asked again immediately before the provider call: the person may still reply here. */
-const authorizeReplier = (
+export const authorizeReplier = (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   conversationId: string,

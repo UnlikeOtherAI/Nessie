@@ -1,8 +1,10 @@
-import type { CommsContactCounts, CommsEndpoint } from '@nessie/schemas'
+import type { CommsContactCounts, CommsEndpoint, ConnectedMailAccountRecord } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
 import { CommsProviderMark } from '../../../components/features/comms/CommsProviderMark'
 import { commsInboxPath, type CommsInboxCriteria } from '../../../components/features/comms/inbox-criteria'
+import { MailProviderMark } from '../../../components/features/mailbox/MailProviderMark'
+import { lifecycleStageTone } from '../../../components/features/comms/lifecycle-stage'
 import { Icon, type IconName } from '../../../components/primitives/icons'
 import {
   groupExpansionId,
@@ -11,6 +13,7 @@ import {
   type SidebarMenuModel,
   type SidebarMenuRow,
 } from '../../../components/shared/sidebar-menu'
+import { mailPath } from '../../../facades/mail/hooks'
 import type { CommsConversationCounts } from '../../../facades/comms/overview'
 import type { CommsTeam } from '../../../facades/comms/teams'
 import {
@@ -38,13 +41,39 @@ export const CONTACTS_EXPANSION_ID = groupExpansionId('contacts')
 export const BUSINESSES_EXPANSION_ID = groupExpansionId('businesses')
 export const LIFECYCLE_EXPANSION_ID = 'lifecycle'
 
+/** Mailboxes' section id, likewise. */
+export const MAILBOXES_EXPANSION_ID = groupExpansionId('mailboxes')
+
 export type ClientsMenuAccount = Pick<CommsEndpoint, 'id' | 'label' | 'provider'>
+
+/**
+ * A mailbox connected as the reader. `problem` is why it cannot be read, in the
+ * reader's words, so a mailbox that needs reconnecting keeps its doorway to the fix.
+ */
+export type ClientsMenuMailbox = Pick<ConnectedMailAccountRecord, 'address' | 'id' | 'label' | 'source'> & {
+  problem?: string
+}
 
 /** One team's lifecycle stages, in its CRM's order, with the customers in each. */
 export type ClientsMenuLifecycle = {
   stages: ReadonlyArray<{ count: number; key: string; label: string }>
   teamId: string
 }
+
+/**
+ * The Inbox's lifecycle stages: the team's CRM stages in its own order, each
+ * with the open conversations in it once that read has landed.
+ */
+export type ClientsMenuInboxStages = {
+  stages: ReadonlyArray<{ count?: number | undefined; key: string; label: string }>
+}
+
+/** A stage's mark, in its stage's tone, wherever the menu lists stages. */
+const stageMark = (key: string) => (
+  <span className="clients-lifecycle-icon" data-stage-tone={lifecycleStageTone(key)}>
+    <Icon name="lifecycleStage" />
+  </span>
+)
 
 export type ClientsMenuInput = {
   /** The accounts the reader may read, each a queue of its own. */
@@ -58,8 +87,14 @@ export type ClientsMenuInput = {
   lifecycle?: ClientsMenuLifecycle | null
   /** Open conversations per Inbox view; absent until the read lands. */
   counts: CommsConversationCounts | undefined
-  /** Mailboxes connected as the reader that they may read; absent until the read lands. */
-  mailboxes?: number | undefined
+  /**
+   * The Inbox's stage queues, while the Inbox is open and the selected team
+   * has a CRM; nothing otherwise (inbox.md §2).
+   */
+  inboxStages?: ClientsMenuInboxStages | null
+  /** Mailboxes connected as the reader; absent until the read lands. */
+  mailboxes?: readonly ClientsMenuMailbox[] | undefined
+  onConnectMailbox: () => void
   onCreateContact: () => void
   pathname: string
   search: string
@@ -72,15 +107,18 @@ export type ClientsMenuInput = {
 /**
  * Clients' work destinations; configuration lives in Admin's Clients group.
  * A row is drawn only where it opens onto something: Mailboxes once the
- * reader has a mailbox of their own, Merge suggestions while there is one to
- * answer, Locations under the Businesses they belong to (dashboard.md §3).
+ * reader has a mailbox of their own, one row each, Merge suggestions while
+ * there is one to answer, Locations under the Businesses they belong to
+ * (dashboard.md §3).
  */
 export const buildClientsMenuModel = ({
   accounts,
   contactCounts,
   counts,
+  inboxStages,
   lifecycle,
   mailboxes,
+  onConnectMailbox,
   onCreateContact,
   pathname,
   search,
@@ -89,7 +127,6 @@ export const buildClientsMenuModel = ({
   teams,
 }: ClientsMenuInput): SidebarMenuModel => {
   const section = commsMenuSection(pathname)
-  const onMail = pathname === '/mail' || pathname.startsWith('/mail/')
   const current = (criteria: CommsInboxCriteria): boolean => isCommsInboxRowActive(criteria, pathname, search)
 
   // A plain tally, said only when there is something to count.
@@ -128,6 +165,20 @@ export const buildClientsMenuModel = ({
     selection: selected ? 'current' : undefined,
     to,
   })
+
+  // Lifecycle stages as queues, as Respond.io's Inbox has them: one row per
+  // stage of the team's CRM, counting the open conversations it opens, under
+  // the accounts. Without an account no conversation can be in a stage, so
+  // the rows would open onto nothing.
+  const stageQueues: SidebarMenuItem[] = inboxStages && inboxStages.stages.length > 0 && accounts.length > 0
+    ? [
+        { id: 'inbox-lifecycle', kind: 'heading' as const, label: t.comms('navigation.lifecycle') },
+        ...inboxStages.stages.map((stage) =>
+          queue(`inbox-stage:${stage.key}`, stage.label, stageMark(stage.key), { stage: stage.key, view: 'all' },
+            stage.count),
+        ),
+      ]
+    : []
 
   const underInbox: SidebarMenuItem[] = [
     ...VIEWS.map((view) =>
@@ -168,12 +219,30 @@ export const buildClientsMenuModel = ({
           ),
         ]
       : []),
-    // A mailbox read as oneself is a door only for somebody who has one; for
-    // everyone else the row opened onto "nothing is connected".
-    ...(mailboxes && mailboxes > 0
-      ? [page('mailboxes', t.comms('navigation.mailboxes'), 'mailboxes', '/mail', onMail)]
-      : []),
+    // The stage queues come last in the Inbox section, under their own heading.
+    ...stageQueues,
   ]
+
+  // Each mailbox is its own door, marked with its service. One that cannot be
+  // read stays listed with the reason, so the way to fix it is not hidden.
+  // All opens them side by side, with their states and Connect a mailbox.
+  const mailboxRows: SidebarMenuItem[] = (mailboxes ?? []).map((mailbox) => {
+    const to = mailPath({ accountId: mailbox.id, source: mailbox.source })
+    return {
+      id: `mailbox:${mailbox.source}:${mailbox.id}`,
+      kind: 'row',
+      label: mailbox.label,
+      leading: <MailProviderMark address={mailbox.address} labelled source={mailbox.source} />,
+      selection: pathname === to || pathname.startsWith(`${to}/`) ? 'current' : undefined,
+      to,
+      trailing: mailbox.problem ? (
+        <span className="text-[color:var(--warning-text)]" title={mailbox.problem}>
+          <Icon name="circleAlert" size="sm" />
+          <span className="sr-only">{mailbox.problem}</span>
+        </span>
+      ) : undefined,
+    }
+  })
 
   // Contacts' own lists: everyone, the CRM's records, one team's lifecycle
   // stages, and the merge suggestions waiting for an answer
@@ -222,11 +291,7 @@ export const buildClientsMenuModel = ({
                   { stage: stage.key, team: lifecycle.teamId, view: 'all' },
                   { label: t.comms('menu.stageCount', { count: stage.count }), value: stage.count },
                 ),
-                leading: (
-                  <span className="clients-lifecycle-icon" data-stage={stage.key}>
-                    <Icon name="lifecycleStage" />
-                  </span>
-                ),
+                leading: stageMark(stage.key),
               })),
             },
           },
@@ -304,6 +369,29 @@ export const buildClientsMenuModel = ({
         status: 'ready',
       },
     },
+    // A mailbox read as oneself is a door only for somebody who has one; for
+    // everyone else the section would open onto "nothing is connected".
+    ...(mailboxRows.length > 0
+      ? [{
+          header: {
+            action: {
+              icon: 'plus' as const,
+              id: 'connect-mailbox',
+              label: t.comms('navigation.connectMailbox'),
+              onPress: onConnectMailbox,
+            },
+            label: t.comms('navigation.mailboxes'),
+          },
+          id: 'mailboxes',
+          items: {
+            items: [
+              page('mailboxes:all', t.comms('navigation.mailboxesAll'), 'mailboxes', '/mail', pathname === '/mail'),
+              ...mailboxRows,
+            ],
+            status: 'ready' as const,
+          },
+        }]
+      : []),
   ]
 
   return {

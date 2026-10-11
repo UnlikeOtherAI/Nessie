@@ -5,7 +5,7 @@ import type { Surface, SurfaceParent } from './page-types'
 // destinations. Keeping that family together makes its stack rules explicit
 // without turning the main registry into a second navigation mechanism.
 export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
-  const toMail = (): SurfaceParent => ({ label: 'Back to Mail', pathname: '/mail' })
+  const toMail = (): SurfaceParent => ({ label: 'Back to Mailboxes', pathname: '/mail' })
 
   return [
     {
@@ -46,7 +46,7 @@ export const createConnectedMailSurfaces = (commsRoot: string): Surface[] => {
       fillsViewport: true,
       depth: 2,
       identityOf: (match) => `mail:${match[1]}:${match[2]}`,
-      intent: { state: ['filter', 'pageSize'] },
+      intent: { state: ['filter'] },
       keyScope: () => 'mail-account',
       parentOf: toMail,
       pattern: /^\/mail\/([^/]+)\/([^/]+)$/,

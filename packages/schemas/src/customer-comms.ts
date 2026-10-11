@@ -167,6 +167,13 @@ export const CommsLatestMessageSchema = z.object({
 }).strict()
 export type CommsLatestMessage = z.infer<typeof CommsLatestMessageSchema>
 
+/** A contact's lifecycle stage, as its team's CRM keys and names it. */
+export const CommsLifecycleStageSchema = z.object({
+  key: z.string().min(1),
+  label: z.string().min(1),
+}).strict()
+export type CommsLifecycleStage = z.infer<typeof CommsLifecycleStageSchema>
+
 export const CommsConversationSummarySchema = z.object({
   id: z.string().uuid(),
   topic: z.string(),
@@ -188,6 +195,16 @@ export const CommsConversationSummarySchema = z.object({
   resolutionOutcome: z.string().nullable(),
   revision: z.number().int().positive(),
   automation: CommsAutomationSchema.default(commsAutomationOff),
+  /**
+   * Customer messages that arrived since the viewer last opened the
+   * conversation; every one of them when they never have.
+   */
+  unreadCount: z.number().int().nonnegative().default(0),
+  /**
+   * The contact's stage in its team's CRM, read live as the viewer; null
+   * without a linked record, or one whose stage the team's CRM does not list.
+   */
+  lifecycle: CommsLifecycleStageSchema.nullable().default(null),
 })
 export type CommsConversationSummary = z.infer<typeof CommsConversationSummarySchema>
 
@@ -279,6 +296,8 @@ export const CommsConversationListQuerySchema = z.object({
   search: z.string().trim().min(1).max(200).optional(),
   /** Only conversations whose streams reached this contact. */
   contact: z.string().uuid().optional(),
+  /** Only conversations whose contact is in this lifecycle stage of the selected team's CRM. */
+  stage: z.string().min(1).max(100).optional(),
   cursor: z.string().min(1).max(500).optional(),
 }).strict()
 

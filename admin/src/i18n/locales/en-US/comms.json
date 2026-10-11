@@ -5,6 +5,8 @@
     "section": "Clients",
     "inbox": "Inbox",
     "mailboxes": "Mailboxes",
+    "connectMailbox": "Connect a mailbox",
+    "mailboxesAll": "All",
     "settings": "Settings",
     "crmSettings": "Customer records",
     "dashboard": "Dashboard",
@@ -208,6 +210,11 @@
     "noChannelsAction": "Add channel",
     "noChannelsAskAdmin": "Ask an administrator to add one.",
     "nothingWaiting": "Nothing is waiting. New messages on your channels show up here.",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "unread": "{{count}} unread messages",
+    "stageTitle": "Lifecycle stage: {{stage}}",
+    "stageError": "The stage could not be read from your customer records. Remove the stage filter or try again in a minute.",
     "attachmentPreview": "({{label}})"
   },
   "reader": {
@@ -253,6 +260,7 @@
     "replyFirst": "Reply to the customer or mark their message as not needing a reply first.",
     "stateMenu": "Change state",
     "waitingFor": "waiting {{wait}}",
+    "lastActive": "Last active {{time}}",
     "more": "More actions",
     "copyLink": "Copy link",
     "linkCopied": "Link copied",
@@ -313,7 +321,9 @@
     "accountUnknown": "One account",
     "search": "Search: {{query}}",
     "contact": "Contact: {{name}}",
-    "contactUnknown": "One contact"
+    "contactUnknown": "One contact",
+    "stage": "Stage: {{name}}",
+    "stageUnknown": "One stage"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -362,6 +372,8 @@
         "away": "Away",
         "offline": "Offline"
       },
+      "since": "Since {{time}}",
+      "stateSince": "{{state}} since {{time}}",
       "open_one": "{{count}} open conversation",
       "open_other": "{{count}} open conversations",
       "none": "No open conversations",
