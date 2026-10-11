@@ -76,7 +76,7 @@ Postgres; stale receipts and heartbeats cannot mutate the active connection.
 
 Commands carry job id, attempt id, command sequence, deadline, operation, tab id and
 document version. All tab operations require the exact tab and document version.
-`tabs` and `open` obtain the native router's current references. Native actions must
+`tabs` and `open` require null tab/document pins and obtain the native router's current references. Native actions must
 refuse a changed document rather than silently retarget the current page.
 Event sequence numbers increase independently from command sequence numbers.
 Accepted/progress/terminal events receive acknowledgements for their exact event
@@ -100,6 +100,10 @@ grant. A missing identity, changed source entitlement or unavailable authority f
 closed. Job reads additionally require the same owner and selected team plus the
 run's channel and provenance entitlement. Organisation administrators receive no
 access to another person's installations or job output.
+
+Admission and explicit waits use the canonical channel-in-team predicate. Private
+agent and Personal Assistant homes belong to their project's owning team; their
+hidden system-team foreign key is never the selected team's authority.
 
 This is a personal-browser product boundary. It does not widen the existing team
 cloud browser or executor permissions. Sharing and scheduled grants are separate

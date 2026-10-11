@@ -9,6 +9,19 @@ import { kelpieFixture } from './kelpie-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const noop: KelpieTerminalHook = async () => undefined
+
+dbTest('private agent homes admit and wait in their owning team, never their hidden system team', async t => {
+  const f = await kelpieFixture(t)
+  const job = await createKelpieJob(f.prisma, f.ring, { ...f.input, waitForResult: false })
+  assert.equal(job.teamId, f.team.id)
+  await assert.rejects(createKelpieJob(f.prisma, f.ring, {
+    ...f.input, toolCallId: randomUUID(), teamId: f.homeTeam.id,
+  }), /not found/)
+  await f.prisma.$transaction(tx => registerKelpieWaiter(tx,
+    { owner: f.owner, teamId: f.team.id, jobId: job.id }, noop,
+    { runId: f.run.id, resumeState: f.input.resumeState }))
+  assert.equal((await f.prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })).waitRunId, f.run.id)
+})
 dbTest('cancellation wins over late success and settles offline after explicit reconnect permission', async t => {
   const f = await kelpieFixture(t)
   const beforeSweep = await createKelpieJob(f.prisma, f.ring, f.input)

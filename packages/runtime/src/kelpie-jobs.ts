@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { KelpieCommandSchema, KelpieOwnerSchema, KELPIE_LIVENESS_MS,
   type KelpieCommand, type KelpieJob, type KelpieOwner, type AuthorizedActionContext,
   AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -44,16 +45,16 @@ export const createKelpieJob = async (
       }
       return kelpieJobView(ring, existing[0])
     }
-    const binding = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT r.id FROM runs r
-      JOIN threads t ON t.id = r.thread_id JOIN channels c ON c.id = t.channel_id
-      JOIN agents a ON a.id = r.agent_id JOIN users u ON u.id = ${input.requesterUserId}::uuid
-      WHERE r.id = ${input.runId}::uuid AND r.agent_id = ${input.agentId}::uuid
-        AND r.thread_id = ${input.threadId}::uuid AND c.organization_id = ${input.organizationId}::uuid
-        AND c.team_id = ${input.teamId}::uuid AND a.organization_id = c.organization_id
-        AND u.uoa_sub = ${input.owner.subject}
-        AND (r.principal_user_id IS NULL OR r.principal_user_id = u.id)
-        AND r.status IN ('running', 'pending') AND r.cancel_requested_at IS NULL`)
-    if (binding.length !== 1) kelpieNotFound()
+    const requester = await tx.user.findFirst({ where: { id: input.requesterUserId,
+      uoaSub: input.owner.subject }, select: { id: true } })
+    const binding = await tx.run.findFirst({ where: {
+      id: input.runId, agentId: input.agentId, threadId: input.threadId,
+      agent: { organizationId: input.organizationId },
+      thread: { channel: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
+      OR: [{ principalUserId: null }, { principalUserId: input.requesterUserId }],
+      status: { in: ['running', 'pending'] }, cancelRequestedAt: null,
+    }, select: { id: true } })
+    if (!requester || !binding) kelpieNotFound()
     const device = await tx.$queryRaw<Array<{ id: string }>>(Prisma.sql`SELECT id FROM kelpie_devices
       WHERE id = ${input.deviceId}::uuid AND owner_issuer = ${input.owner.issuer}
         AND owner_subject = ${input.owner.subject} AND revoked_at IS NULL AND lifecycle = 'ready'
@@ -101,7 +102,8 @@ export const registerKelpieWaiter = async (tx: Prisma.TransactionClient, scope: 
   if (waiter) {
     const current = await tx.run.findFirst({ where: { id: waiter.runId, agentId: row.agent_id,
       threadId: row.thread_id, cancelRequestedAt: null,
-      thread: { channel: { organizationId: row.organization_id, teamId: row.team_id } } }, select: { id: true } })
+      thread: { channel: { organizationId: row.organization_id, ...channelInTeamWhere(row.team_id) } } },
+    select: { id: true } })
     const actor = AuthorizedActionContextSchema.parse(waiter.resumeState.actorContext)
     const requester = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
     if (!current || row.requester_user_id !== requester || actor.tenant.teamId !== row.team_id

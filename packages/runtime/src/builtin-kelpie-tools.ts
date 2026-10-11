@@ -9,8 +9,8 @@ export const KELPIE_TOOL_IDS: ReadonlySet<string> = new Set([
 ])
 
 const deviceId = { type: 'string', description: 'Exact device ID from kelpie_browsers. Omit only for automatic selection.' }
-const tabId = { type: 'string', description: 'Exact working tab ID returned by this browser. Never guess another tab.' }
-const tabVersion = { type: 'string', description: 'Observed tab document version; required for page actions.' }
+const tabId = { type: 'string', description: 'Exact working tab ID. Required for page actions; omit for tabs/open.' }
+const tabVersion = { type: 'string', description: 'Observed document version. Required for page actions; omit for tabs/open.' }
 const wait = { type: 'boolean', description: 'Default true: suspend without model polling until the result is ready.' }
 
 /** Account-owned browser work, explicitly requested by the person behind the current run. */

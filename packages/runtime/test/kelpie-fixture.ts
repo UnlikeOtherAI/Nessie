@@ -20,9 +20,11 @@ export const kelpieFixture = async (t: TestContext) => {
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
   const team = await prisma.team.create({ data: { projectId: project.id, name: 'Team' } })
   await prisma.project.update({ where: { id: project.id }, data: { teamId: team.id } })
+  const homeTeam = await prisma.team.create({ data: { projectId: project.id,
+    name: 'Private agent homes', systemManaged: true } })
   const agent = await prisma.agent.create({ data: { organizationId: org.id, teamId: team.id,
     ownerUserId: user.id, name: 'Kelpie agent', visibility: 'private' } })
-  const channel = await prisma.channel.create({ data: { organizationId: org.id, teamId: team.id,
+  const channel = await prisma.channel.create({ data: { organizationId: org.id, teamId: homeTeam.id,
     projectId: project.id, slug: randomUUID(), label: 'Private', type: 'dm', visibility: 'private' } })
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
@@ -41,6 +43,6 @@ export const kelpieFixture = async (t: TestContext) => {
     toolCallId: randomUUID(), operation: 'snapshot', tabId: 'tab-1', tabVersion: 'document-1', input: {},
     deadline: new Date(Date.now() + 60_000), waitForResult: true,
     resumeState: { actorContext, interactive: true, messageId: randomUUID() } }
-  return { prisma, owner, user, org, team, agent, thread, run, hello, connection, input,
+  return { prisma, owner, user, org, team, homeTeam, agent, thread, run, hello, connection, input,
     ring: { activeVersion: 'test', keys: { test: 'kelpie-focused-test-key' } } }
 }
