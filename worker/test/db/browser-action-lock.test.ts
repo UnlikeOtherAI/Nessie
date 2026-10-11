@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import type { CdpClient } from '@nessie/browser-cloud'
-import { BROWSER_ACT_TOOL_ID } from '@nessie/runtime'
+import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID } from '@nessie/runtime'
 
 import { cloudBrowserTool } from '../../src/run/browser-cloud/browser-tools.js'
 import type { BrowserToolContext } from '../../src/run/browser-cloud/browser-tool-access.js'
@@ -82,12 +82,21 @@ runDatabaseTest('browser navigation saves its origin gate without waiting on its
     // The gate keeps the page's origin, never its address.
     assert.deepEqual(saved.originGate, { ...gate, currentUrl: new URL(after).origin })
 
+    const commonUrl = 'https://common.example.test/after'
+    const common = await cloudBrowserTool(BROWSER_CONTROL_TOOL_ID, {
+      request: { version: 1, method: 'tab.goto', tabId: 'tab_fixture1', params: { url: commonUrl } },
+    }, context)
+    assert.equal(common?.success, true, common?.output)
+    assert.equal(gestures, 2)
+    const commonSaved = await prisma.cloudBrowserSession.findUniqueOrThrow({ where: { id: session.id } })
+    assert.deepEqual(commonSaved.originGate, { ...gate, currentUrl: new URL(commonUrl).origin })
+
     await prisma.cloudBrowserSession.update({
       where: { id: session.id }, data: { controlledByUserId: user.id, controlClaimedAt: new Date() },
     })
     const denied = await cloudBrowserTool(BROWSER_ACT_TOOL_ID, { action: 'navigate', url: before }, context)
     assert.equal(denied?.success, false)
-    assert.equal(gestures, 1, 'taking control still prevents agent gestures')
+    assert.equal(gestures, 2, 'taking control still prevents agent gestures')
   } finally {
     if (sessionId) releaseCdp(sessionId)
     await prisma.organization.delete({ where: { id: organization.id } })

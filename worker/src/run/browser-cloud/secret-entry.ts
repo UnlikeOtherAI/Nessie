@@ -29,6 +29,7 @@ import {
 } from './browser-tool-access.js'
 import { requestedSessionKind } from './browser-session-target.js'
 import { acquireCdp } from './session-pool.js'
+import { invalidateCommonBrowserReferences } from './browser-control.js'
 
 /**
  * Secure entry into a page: `browser_secret_request` asks the person for the
@@ -326,6 +327,7 @@ export const runSecretFill = async (
       })
       if (value === null) return NO_ENTRY
       claimed = true
+      invalidateCommonBrowserReferences(cdp)
       await enterSecureValue(cdp, nodeId, value)
       return { output: `Entered into the password field on ${hostOf(entry.origin)}.`, success: true }
     })

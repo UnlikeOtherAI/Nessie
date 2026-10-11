@@ -35,6 +35,7 @@ import { sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 
 const references = new WeakMap<CdpClient, ObservedBrowserReferences>()
+export const invalidateCommonBrowserReferences = (cdp: CdpClient): void => { references.get(cdp)?.clear() }
 const refsFor = (cdp: CdpClient): ObservedBrowserReferences => {
   let refs = references.get(cdp)
   if (!refs) { refs = new ObservedBrowserReferences(); references.set(cdp, refs) }

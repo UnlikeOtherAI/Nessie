@@ -21,6 +21,7 @@ import { noteVisitedOrigin } from './origin-gate.js'
 import { sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
+import { invalidateCommonBrowserReferences } from './browser-control.js'
 
 export const runAct = async (
   deps: CloudBrowserDeps,
@@ -58,6 +59,7 @@ export const runAct = async (
       async (fresh, tx) => {
         const gate = await originGateFor({ prisma: tx }, fresh.sessionId)
         const page = attachedPageChannel(cdp)
+        invalidateCommonBrowserReferences(cdp)
         const result = await actInBrowser(page, parsed.data)
         const observation = await observeBrowser(page, { scrub: await sessionScrub(deps, tx, fresh.sessionId) })
         if (gate) {

@@ -20,6 +20,7 @@ import {
 import { requestedSessionKind, verbArguments } from './browser-session-target.js'
 import { acquireCdp } from './session-pool.js'
 import { scheduleTabCapture } from './tab-capture.js'
+import { invalidateCommonBrowserReferences } from './browser-control.js'
 
 const describe = (tab: LiveTab): string =>
   `${tab.handle}${tab.selected ? ' (selected)' : ''}  ${tab.title || 'Untitled'} — ${tab.url || 'about:blank'}`
@@ -57,6 +58,7 @@ export const runTabs = async (
       session.sessionId,
       async (fresh, tx): Promise<BrowserToolOutcome> => {
         const input = { cdp, sessionId: fresh.sessionId }
+        if (command.action !== 'list') invalidateCommonBrowserReferences(cdp)
         const missing = (tab: string): BrowserToolOutcome => ({
           output: `No tab ${tab} in your browser. Call browser_tabs with action "list" for your tabs.`,
           success: false,
