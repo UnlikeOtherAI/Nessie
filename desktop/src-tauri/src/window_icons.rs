@@ -7,6 +7,7 @@ use std::io;
 use std::ptr::null;
 
 use tauri::{Manager, WebviewWindow};
+use windows_sys::Win32::Foundation::HINSTANCE;
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     DestroyIcon, LoadImageW, SendMessageW, ICON_BIG, ICON_SMALL, IMAGE_ICON, WM_SETICON,
@@ -24,8 +25,16 @@ pub struct WindowIcons {
 
 impl WindowIcons {
     pub fn load() -> io::Result<Self> {
-        let small = load_icon(32)?;
-        match load_icon(256) {
+        let module = unsafe { GetModuleHandleW(null()) };
+        if module.is_null() {
+            return Err(io::Error::last_os_error());
+        }
+        Self::load_from(module, APP_ICON_RESOURCE, 0)
+    }
+
+    fn load_from(module: HINSTANCE, source: *const u16, flags: u32) -> io::Result<Self> {
+        let small = load_icon(module, source, 32, flags)?;
+        match load_icon(module, source, 256, flags) {
             Ok(large) => Ok(Self { small, large }),
             Err(error) => {
                 unsafe { DestroyIcon(small as _) };
@@ -45,16 +54,10 @@ impl Drop for WindowIcons {
     }
 }
 
-fn load_icon(size: i32) -> io::Result<usize> {
+fn load_icon(module: HINSTANCE, source: *const u16, size: i32, flags: u32) -> io::Result<usize> {
     // Ask Windows to choose the matching frame from the executable's ICO,
     // rather than enlarging the first frame selected by Tauri code generation.
-    let icon = unsafe {
-        let module = GetModuleHandleW(null());
-        if module.is_null() {
-            return Err(io::Error::last_os_error());
-        }
-        LoadImageW(module, APP_ICON_RESOURCE, IMAGE_ICON, size, size, 0)
-    };
+    let icon = unsafe { LoadImageW(module, source, IMAGE_ICON, size, size, flags) };
     if icon.is_null() {
         Err(io::Error::last_os_error())
     } else {
@@ -78,12 +81,20 @@ pub fn install(window: &WebviewWindow) -> io::Result<()> {
 mod tests {
     use super::WindowIcons;
     use std::mem::{size_of, zeroed};
+    use std::os::windows::ffi::OsStrExt;
+    use std::path::Path;
+    use std::ptr::null_mut;
     use windows_sys::Win32::Graphics::Gdi::{DeleteObject, GetObjectW, BITMAP};
-    use windows_sys::Win32::UI::WindowsAndMessaging::{GetIconInfo, ICONINFO};
+    use windows_sys::Win32::UI::WindowsAndMessaging::{GetIconInfo, ICONINFO, LR_LOADFROMFILE};
 
     #[test]
-    fn loads_distinct_small_and_large_frames_from_the_packaged_resource() {
-        let icons = WindowIcons::load().expect("the executable must embed Nessie's ICO");
+    fn loads_distinct_small_and_large_frames_from_the_bundle_ico() {
+        // Cargo's library test executable does not carry tauri-build's resource
+        // section. Exercise the same native frame selection against its source.
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("icons/icon.ico");
+        let path: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+        let icons = WindowIcons::load_from(null_mut(), path.as_ptr(), LR_LOADFROMFILE)
+            .expect("Windows must load Nessie's multi-resolution ICO");
         assert_ne!(icons.small, icons.large);
         for (icon, expected) in [(icons.small, 32), (icons.large, 256)] {
             unsafe {
