@@ -88,7 +88,7 @@
       "metaFailed": "Facebook se nepodařilo kontaktovat. Zkuste to za chvíli znovu.",
       "mailbox": "E-mail",
       "mailboxDescription": "E-maily do schránky, kterou váš tým sdílí.",
-      "mailboxUnavailable": "Nejdřív připojte sdílenou schránku ve Firemních připojeních.",
+      "mailboxUnavailable": "Váš tým zatím nemá žádnou sdílenou e-mailovou adresu.",
       "mailboxLabel": "Schránka",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "Kam vám zákazníci píší? Každý kanál přináší své zprávy do Schránky.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Zatím není k dispozici.",
       "connect": "Připojit",
       "mailboxChoose": "Vybrat schránku",
-      "mailboxConnect": "Firemní připojení",
+      "mailboxConnect": "Přidat e-mailovou adresu",
       "sms": "SMS",
       "smsDescription": "SMS na mobilní číslo, ze kterého váš tým odesílá.",
       "smsAction": "Telefonní čísla"

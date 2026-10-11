@@ -126,7 +126,9 @@ The same task on `@nessie/runtime` and `@nessie/worker` verifies independent sta
   API's dev script loads. Both are resolved in exactly one place,
   [`scripts/dev-ports.mjs`](scripts/dev-ports.mjs), which the `predev` guard,
   the Vite dev/preview server, the `/api` proxy, the executor's pairing origin
-  and the browser harnesses all read. Move the pair there and the whole
+  and the browser harnesses all read; the API reads the same
+  `NESSIE_ADMIN_PORT` for the admin origin local mode trusts and returns
+  people to (`api/src/lib/local-admin.ts`). Move the pair there and the whole
   worktree moves with it; never hardcode a port beside that resolver.
 - **Within one worktree the pair is fixed.** Do not restart either service on a
   different port than the one it came up on — the admin proxies `/api` to the

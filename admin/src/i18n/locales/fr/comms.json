@@ -88,7 +88,7 @@
       "metaFailed": "Impossible de joindre Facebook. Réessayez dans un instant.",
       "mailbox": "E-mail",
       "mailboxDescription": "E-mails reçus dans une boîte partagée par votre équipe.",
-      "mailboxUnavailable": "Connectez d’abord une boîte partagée dans Connexions de l’entreprise.",
+      "mailboxUnavailable": "Votre équipe n’a pas encore d’adresse e-mail partagée.",
       "mailboxLabel": "Boîte mail",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "Où vos clients vous écrivent-ils ? Chaque canal apporte ses messages dans la boîte de réception.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Pas encore disponible.",
       "connect": "Connecter",
       "mailboxChoose": "Choisir la boîte",
-      "mailboxConnect": "Connexions de l’entreprise",
+      "mailboxConnect": "Ajouter une adresse e-mail",
       "sms": "SMS",
       "smsDescription": "SMS vers un numéro mobile depuis lequel votre équipe envoie.",
       "smsAction": "Numéros de téléphone"

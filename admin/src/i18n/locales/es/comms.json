@@ -88,7 +88,7 @@
       "metaFailed": "No se pudo contactar con Facebook. Inténtalo de nuevo en un momento.",
       "mailbox": "Correo",
       "mailboxDescription": "Correo enviado a un buzón que comparte tu equipo.",
-      "mailboxUnavailable": "Conecta primero un buzón compartido en Conexiones de la empresa.",
+      "mailboxUnavailable": "Tu equipo aún no tiene una dirección de correo compartida.",
       "mailboxLabel": "Buzón",
       "mailboxOption": "{{label}} · {{address}}",
       "lead": "¿Dónde te escriben tus clientes? Cada canal trae sus mensajes a la bandeja de entrada.",
@@ -97,7 +97,7 @@
       "whatsappUnavailable": "Aún no está disponible.",
       "connect": "Conectar",
       "mailboxChoose": "Elegir buzón",
-      "mailboxConnect": "Conexiones de la empresa",
+      "mailboxConnect": "Añadir dirección de correo",
       "sms": "SMS",
       "smsDescription": "SMS a un número móvil desde el que envía tu equipo.",
       "smsAction": "Números de teléfono"

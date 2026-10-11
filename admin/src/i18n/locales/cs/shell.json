@@ -39,6 +39,7 @@
       "backWorkflows": "Zpět na pracovní postupy",
       "backConnections": "Zpět na propojené účty",
       "backCompanyConnections": "Zpět na firemní propojení",
+      "backEmailAddresses": "Zpět na e-mailové adresy",
       "backPairedAgents": "Zpět na spárované agenty",
       "backStatuses": "Zpět na stavy",
       "backMembers": "Zpět na členy",
@@ -173,6 +174,7 @@
         "models": "Modely AI",
         "clients": "Klienti",
         "phoneNumbers": "Telefonní čísla",
+        "emailAddresses": "E-mailové adresy",
         "advanced": "Pokročilé",
         "appearance": "Vzhled"
       },
@@ -209,7 +211,8 @@
         "savedReplies": "Uložené odpovědi",
         "customerRecords": "Záznamy zákazníků",
         "operationsUsage": "Provozní využití",
-        "phoneNumbers": "Telefonní čísla"
+        "phoneNumbers": "Telefonní čísla",
+        "emailAddresses": "E-mailové adresy"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

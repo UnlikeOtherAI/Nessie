@@ -619,8 +619,9 @@ rules.
   value, not as more buttons.
 - **Whose version of a page is showing is a `ScopeSelect`** — one labelled
   dropdown at the right end of the header's navigation row, for Personal /
-  Team / Organisation and for the Agents list's Mine / Shared / Built-in
-  alike. A scope is never a tab strip.
+  Team / Organisation. The Agents list's Mine / Shared is the exception: two
+  short choices over one list are the segmented `TabBar` (`radiogroup`) in the
+  header's tabs slot, and Built-in is listed below whichever is showing.
 - **A picture a person can replace** — their photo, a team's image, the
   company logo — is a `SettingsMediaRow`: the picture at 56px, what it is and
   which files it takes beside it, the actions at the row's end.

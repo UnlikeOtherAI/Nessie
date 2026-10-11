@@ -270,9 +270,9 @@ Claims:
 - issued by `POST /api/auth/session` (login), `POST /api/auth/bootstrap` (first user), `GET /api/auth/dev-login`, `POST /api/auth/switch-context`, `POST /api/auth/uoa/team`, and `POST /api/auth/refresh`
 - sent by the client as `Authorization: Bearer <token>` header on every request
 - alongside the access token, every minting route sets a **rotating refresh token** in an httpOnly cookie (`nessie_refresh`, or the sign-in's own `nessie_refresh_<slot>` — see "Multiple signed-in accounts" below — scoped to `/api/auth`); the client silently renews via `POST /api/auth/refresh` on app start, before the access JWT expires, when a request receives a 401, and when a resumed app is already within its renewal window
-- app startup and API 401 recovery use one in-process single-flight coordinator,
-  because a rotating refresh cookie may be consumed only once. Authenticated
-  data queries mount only after session restoration completes
+- app startup, API 401 recovery and request-admission `403`s ([admission recovery](admission-recovery.md))
+  use one in-process single-flight coordinator, because a rotating refresh cookie may be
+  consumed only once. Authenticated data queries mount only after session restoration completes
 - a production Tauri window is pinned to the top-level hosted admin origin
   `https://app.nessie.works`, rather than an embedded `tauri://localhost`
   bundle. The latter makes the API refresh cookie third-party in macOS WebKit,
