@@ -29,9 +29,8 @@ session coordinator.
   and gets its own renewal.
 - **No renewal for a membership refusal.** Both are Nessie's own membership
   rows answering. A renewal would ask the same rows, and for a UOA sign-in
-  the refresh's binding check would revoke the sign-in outright, taking away
-  the "Continue as …" doorway that works the moment an owner reactivates the
-  person.
+  the refresh's binding check would revoke the sign-in outright, so a reload
+  after an owner reactivates the person could no longer simply resume it.
 - **Every surface follows it.** Each API call
   (`ApiClientConfig.admission`), the startup and back/forward-cache
   `/api/auth/me` (`SessionSnapshot` `{ kind: 'refused' }`, no longer thrown
