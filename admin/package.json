@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:kelpie": "node --test --import tsx test/kelpie-composer.test.ts",
+    "test:e2e:kelpie": "node e2e/kelpie/run.mjs",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/browser-sign-in-navigation.test.ts",
     "test:e2e:dashboard-designer": "node e2e/dashboard-designer/run.mjs",
     "build": "node --max-old-space-size=5120 --input-type=module -e \"import { build } from 'vite'; await build()\"",

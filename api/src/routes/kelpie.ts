@@ -1,9 +1,10 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { KelpieAccountDeviceSchema, KelpieJobSchema } from '@nessie/schemas'
+import { KelpieAccountDeviceSchema, KelpieJobSchema, KelpieJobSummarySchema } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import { KelpieError, listKelpieDevices, readKelpieJob, readKelpieJobRecord, resolveKelpieOwner,
-  revokeKelpieDevice, cancelKelpieJob, type KelpieTerminalHook } from '@nessie/runtime/kelpie'
+  revokeKelpieDevice, allowKelpieDevice, cancelKelpieJob, resolveKelpieAccess,
+  type KelpieTerminalHook } from '@nessie/runtime/kelpie'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { attachKelpieSocket } from '../services/kelpie-socket.js'
 import { authorizeKelpieDispatch, type KelpieToolPolicyGate } from '../services/kelpie-dispatch.js'
@@ -11,6 +12,7 @@ import type { RouteDeps } from './types.js'
 
 const DeviceParamsSchema = z.object({ deviceId: z.string().uuid() }).strict()
 const JobParamsSchema = z.object({ jobId: z.string().uuid() }).strict()
+const JobListQuerySchema = z.object({ threadId: z.string().uuid().optional() }).strict()
 const sendKelpieError = (reply: Parameters<typeof sendApiError>[0], error: unknown): boolean => {
   if (!(error instanceof KelpieError)) return false
   sendApiError(reply, error.statusCode, error.code, error.message)
@@ -37,15 +39,43 @@ export const registerKelpieRoutes = (app: FastifyInstance, deps: RouteDeps,
       return createApiResponse(KelpieAccountDeviceSchema.array().parse(await listKelpieDevices(deps.prisma, owner)))
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
-  app.post('/api/kelpie/devices/:deviceId/revoke', async (request, reply) => {
+  for (const action of ['revoke', 'allow'] as const) app.post(`/api/kelpie/devices/:deviceId/${action}`,
+    async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(DeviceParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     try {
       const owner = await resolveKelpieOwner(deps.prisma, actor)
-      await revokeKelpieDevice(deps.prisma, owner, params.deviceId)
-      return createApiResponse({ revoked: true })
+      await (action === 'revoke' ? revokeKelpieDevice : allowKelpieDevice)(deps.prisma, owner, params.deviceId)
+      return createApiResponse({ revoked: action === 'revoke' })
+    } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
+  })
+  app.get('/api/kelpie/jobs', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const query = parseInput(JobListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    try {
+      const access = await resolveKelpieAccess(deps.prisma, actor)
+      const rows = await deps.prisma.kelpieJob.findMany({
+        where: { ownerIssuer: access.owner.issuer, ownerSubject: access.owner.subject,
+          requesterUserId: access.requesterUserId, teamId: actor.tenant.teamId!,
+          ...(query.threadId ? { threadId: query.threadId } : {}) },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 20,
+        select: { id: true, deviceId: true, threadId: true, runId: true, operation: true,
+          status: true, createdAt: true, finishedAt: true, cancelRequestedAt: true },
+      })
+      const visible = []
+      for (const row of rows) {
+        if (!await canUserReadRunDerivedRecord(deps.prisma, { organizationId: actor.tenant.organizationId,
+          runId: row.runId, userId: access.requesterUserId, uoaIdentity: actor.actionContext.uoaIdentity,
+          liveEntitlements: access.entitlements })) continue
+        visible.push(KelpieJobSummarySchema.parse({ id: row.id, deviceId: row.deviceId, threadId: row.threadId,
+          operation: row.operation, state: row.status, createdAt: row.createdAt.toISOString(),
+          finishedAt: row.finishedAt?.toISOString() ?? null, cancelling: row.cancelRequestedAt !== null }))
+      }
+      return createApiResponse(visible)
     } catch (error) { if (sendKelpieError(reply, error)) return reply; throw error }
   })
   for (const method of ['get', 'delete'] as const) app[method]('/api/kelpie/jobs/:jobId', async (request, reply) => {

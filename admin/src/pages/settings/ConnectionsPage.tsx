@@ -8,6 +8,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { AccountsList } from '../../components/features/accounts/AccountsList'
 import { CloudBrowserPanel } from '../../components/features/browser-cloud/CloudBrowserPanel'
+import { KelpiePanel } from '../../components/features/kelpie/KelpiePanel'
 import { MyBrowserLoginsPanel } from '../../components/features/browser-cloud/MyBrowserLoginsPanel'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
@@ -201,6 +202,7 @@ const ConnectedAccounts = () => {
             the key, the home page and Disconnect live. */}
         {tab === 'browsers' ? (
           <>
+            <KelpiePanel />
             {accounts.isLoading || accounts.isError || rows.length > 0
               ? list(t('page.browserAccountLabel'), '')
               : <CloudBrowserPanel scope="user" teamId={me?.context.teamId ?? null} />}
