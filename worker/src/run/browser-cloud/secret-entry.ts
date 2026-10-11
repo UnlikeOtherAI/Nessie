@@ -29,7 +29,7 @@ import {
 } from './browser-tool-access.js'
 import { requestedSessionKind } from './browser-session-target.js'
 import { acquireCdp } from './session-pool.js'
-import { invalidateCommonBrowserReferences } from './browser-control.js'
+import { hasBrowserElement, resolveBrowserElement, invalidateCommonBrowserReferences } from './observed-references.js'
 
 /**
  * Secure entry into a page: `browser_secret_request` asks the person for the
@@ -52,9 +52,6 @@ const LOST: BrowserToolOutcome = {
   output: 'The browser connection was lost. Open a new browser to continue.',
   success: false,
 }
-
-const nodeIdOf = (args: Record<string, unknown>): number | null =>
-  typeof args.nodeId === 'number' && Number.isInteger(args.nodeId) && args.nodeId >= 0 ? args.nodeId : null
 
 /** `tab`, when given, is a handle; undefined is the selected tab. */
 const tabOf = (args: Record<string, unknown>): { ok: true; tab: string | null } | { ok: false } => {
@@ -85,7 +82,7 @@ const onTab = async (
 }
 
 const missingTab = (tab: string | null): BrowserToolOutcome => ({
-  output: `No tab ${tab} in your browser. Call browser_tabs with action "list" for your tabs.`,
+  output: `No tab ${tab} in your browser. Call browser_control tabs.list for your tabs.`,
   success: false,
 })
 
@@ -99,7 +96,7 @@ const checkField = async (
     return {
       ok: false,
       output: 'That element is not in this page’s own document: it is gone, or inside a frame from another site. '
-        + 'Observe the page again and use the password field’s nodeId.',
+        + 'Observe the page again and use the password field’s ref.',
     }
   }
   if (field.kind === 'not_password') {
@@ -168,13 +165,12 @@ export const runSecretRequest = async (
   context: BrowserToolContext,
   args: Record<string, unknown>,
 ): Promise<BrowserToolOutcome> => {
-  const nodeId = nodeIdOf(args)
   const label = typeof args.label === 'string' ? args.label.trim() : ''
   const tab = tabOf(args)
-  if (nodeId === null || !label || label.length > 80 || !tab.ok) {
+  if (!hasBrowserElement(args) || !label || label.length > 80 || !tab.ok) {
     return {
-      output: 'browser_secret_request needs the password field’s nodeId from browser_observe and a label of at '
-        + 'most 80 characters; tab, when given, is a handle from browser_tabs.',
+      output: 'browser_secret_request needs the password field’s ref from browser_control tab.snapshot and a label of at '
+        + 'most 80 characters; tab, when given, is a handle from browser_control tabs.list.',
       success: false,
     }
   }
@@ -199,7 +195,10 @@ export const runSecretRequest = async (
       const store = await sessionStore(tx, fresh.sessionId)
       const refusal = await answererRefusal(tx, context, { requesterId, store })
       if (refusal) return refusal
-      if (!(await onTab(tx, { cdp, sessionId: fresh.sessionId, tab: tab.tab }))) return missingTab(tab.tab)
+      if (args.ref === undefined && !(await onTab(tx, { cdp, sessionId: fresh.sessionId, tab: tab.tab }))) {
+        return missingTab(tab.tab)
+      }
+      const nodeId = await resolveBrowserElement(tx, { cdp, sessionId: fresh.sessionId, args })
       const page = await topLevelDocument(cdp)
       const origin = page ? originOf(page.url) : null
       if (!origin?.startsWith('https://')) {
@@ -233,7 +232,7 @@ export const runSecretRequest = async (
       cardId: created.cardId,
       output: `Asked for the password on ${host}. Waiting for them to type it on the card. When you continue `
         + 'you are given a fill id: observe the page again and call browser_secret_fill with it and the password '
-        + 'field’s nodeId. You never receive the password.',
+        + 'field’s ref. You never receive the password.',
       success: true,
     }
   } catch (error) {
@@ -270,12 +269,11 @@ export const runSecretFill = async (
   args: Record<string, unknown>,
 ): Promise<BrowserToolOutcome> => {
   const fillId = typeof args.fillId === 'string' && UUID_PATTERN.test(args.fillId) ? args.fillId : null
-  const nodeId = nodeIdOf(args)
   const tab = tabOf(args)
-  if (!fillId || nodeId === null || !tab.ok) {
+  if (!fillId || !hasBrowserElement(args) || !tab.ok) {
     return {
-      output: 'browser_secret_fill needs the fill id you were given and the password field’s nodeId from '
-        + 'browser_observe; tab, when given, is a handle from browser_tabs.',
+      output: 'browser_secret_fill needs the fill id you were given and the password field’s ref from '
+        + 'browser_control tab.snapshot; tab, when given, is a handle from browser_control tabs.list.',
       success: false,
     }
   }
@@ -306,7 +304,10 @@ export const runSecretFill = async (
       if (store.agentBrowserId !== entry.agentBrowserId) {
         return failedCheck(deps, entry.id, 'That secure entry was asked for in another browser; use the session it was asked in.')
       }
-      if (!(await onTab(tx, { cdp, sessionId: fresh.sessionId, tab: tab.tab }))) return missingTab(tab.tab)
+      if (args.ref === undefined && !(await onTab(tx, { cdp, sessionId: fresh.sessionId, tab: tab.tab }))) {
+        return missingTab(tab.tab)
+      }
+      const nodeId = await resolveBrowserElement(tx, { cdp, sessionId: fresh.sessionId, args })
       const page = await topLevelDocument(cdp)
       const origin = page ? originOf(page.url) : null
       if (!page || origin !== entry.origin) {

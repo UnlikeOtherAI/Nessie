@@ -34,7 +34,7 @@ export const createExecutorBrowserControl = (input: {
   const methods = [
     'capabilities', 'documentation',
     ...(allowed('browser.open') ? ['tabs.new'] : []),
-    ...(allowed('browser.observe') ? ['tabs.list', 'tab.snapshot'] : []),
+    ...(allowed('browser.observe') ? ['tabs.list', 'tab.snapshot', 'tab.screenshot'] : []),
     ...(allowed('browser.act') ? ['tab.goto', 'tab.click', 'tab.type', 'page.press', 'page.scroll'] : []),
   ] as BrowserControlRequest['method'][]
   let tail: Promise<unknown> = Promise.resolve()
@@ -44,7 +44,7 @@ export const createExecutorBrowserControl = (input: {
       + 'identified by its session handle. tabs.new requires an approved HTTPS URL and opens it once '
       + 'per run. Multi-tab selection, locators, scripts and horizontal scrolling are unavailable. '
       + 'Call executor_sandbox_stop to close the session.',
-    inputSchema: browserControlInputSchema({ methods }),
+    inputSchema: browserControlInputSchema({ methods, compact: true }),
   }
   const execute = async (
     args: Record<string, unknown>,
@@ -54,7 +54,8 @@ export const createExecutorBrowserControl = (input: {
     options?.signal?.throwIfAborted()
     const request = commonBrowserRequest(args)
     if (!request || Object.keys(args).some((key) => key !== 'request')) {
-      return { correctable: true as const, inputSummary: summarizeToolInput(args), success: false,
+      return { toolCallRecordId: undefined, correctable: true as const,
+        inputSummary: summarizeToolInput(args), success: false,
         output: 'executor_browser_control needs {request:{version:1,method,tabId?,params:{...}}}.' }
     }
     let nativeResult: Awaited<ReturnType<ExecutorToolset['dispatch']>> | undefined
@@ -82,6 +83,16 @@ export const createExecutorBrowserControl = (input: {
       if (current.method !== 'tabs.list' && current.tabId !== tabId) {
         throw new BrowserControlError('TAB_NOT_FOUND', 'This tab is not in the admitted executor browser. Call tabs.list.')
       }
+      if (current.method === 'tab.screenshot') {
+        if (current.params.fullPage === true || current.params.format !== undefined || current.params.quality !== undefined) {
+          throw new BrowserControlError('UNSUPPORTED', 'This executor captures viewport WebP screenshots only; omit options.')
+        }
+        const result = await command('browser.observe', { includeScreenshot: true })
+        const shot = z.object({ mime: z.literal('image/webp'), dataBase64: z.string().max(11_000) })
+          .safeParse(result.screenshot)
+        if (!shot.success) throw new BrowserControlError('INVALID_RESULT', 'The executor returned no screenshot.')
+        return { type: 'image', mimeType: shot.data.mime, data: shot.data.dataBase64 }
+      }
       if (current.method === 'tabs.list' || current.method === 'tab.snapshot') {
         const parsed = Observation.safeParse(await command('browser.observe', { includeScreenshot: false }))
         if (!parsed.success) throw new BrowserControlError('INVALID_RESULT', 'The executor returned no valid browser observation.')
@@ -103,9 +114,11 @@ export const createExecutorBrowserControl = (input: {
     const response = await createBrowserControlProxy(createBrowserBackend(operations, ['nessie-executor-session']), {
       isFatalError: isFatalToolExecutionError,
     }).call(request)
-    if (!response.ok && response.error.mayHaveCompleted) throw new ExecutorUnknownOutcomeError(nativeResult?.toolCallRecordId)
+    if (!response.ok && response.error.mayHaveCompleted) {
+      throw new ExecutorUnknownOutcomeError(nativeResult?.toolCallRecordId)
+    }
     return { inputSummary: summarizeToolInput(args), success: response.ok,
-      output: JSON.stringify(response), ...(nativeResult?.toolCallRecordId ? { toolCallRecordId: nativeResult.toolCallRecordId } : {}) }
+      output: JSON.stringify(response), toolCallRecordId: nativeResult?.toolCallRecordId }
   }
   return {
     descriptor,

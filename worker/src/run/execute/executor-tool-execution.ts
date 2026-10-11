@@ -3,6 +3,10 @@ import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS, type AuthorizedActionContext } fro
 import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
+import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
+import { commonBrowserRequest, commonBrowserWrites } from '../browser-control-actions.js'
+import { keepBrowserImage } from '../browser-images.js'
+import { untrustedBrowserData } from '../browser-cloud/browser-tool-access.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
   presentExecutorResultForModel,
@@ -41,10 +45,12 @@ export const createExecutorToolExecution = (
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
   }
   const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
-  if (toolName === executorToolName('browser.act') || toolName === executorToolName('command.run')) {
-    const metadata = toolName === executorToolName('browser.act')
+  const common = toolName.endsWith(EXECUTOR_BROWSER_CONTROL_TOOL_NAME) ? commonBrowserRequest(args) : null
+  const browserAction = toolName === executorToolName('browser.act') || common && commonBrowserWrites(args)
+  if (browserAction || toolName === executorToolName('command.run')) {
+    const metadata = browserAction
       ? {
-          action: typeof args.action === 'string' ? args.action : 'unknown',
+          action: common?.method ?? (typeof args.action === 'string' ? args.action : 'unknown'),
           ...(typeof args.nodeId === 'number' ? { nodeId: args.nodeId } : {}),
           runId: context.run.id,
           toolCallId,
@@ -55,7 +61,7 @@ export const createExecutorToolExecution = (
           toolCallId,
         }
     await emitWorkerAuditEvent(deps.prisma, toolActorContext, {
-      action: toolName === executorToolName('browser.act')
+      action: browserAction
         ? 'executor.browser.action.dispatched'
         : 'executor.command.run.dispatched',
       metadata,
@@ -64,6 +70,14 @@ export const createExecutorToolExecution = (
       resourceType: 'executor_command',
     })
   }
+  if (result.success && common?.method === 'tab.screenshot') {
+    const response = JSON.parse(result.output) as { value: { mimeType: string; data: string } }
+    const image = await keepBrowserImage(deps.prisma, toolActorContext, response.value)
+    return { ...result, imageRefs: [image], output: JSON.stringify({ version: 1, ok: true,
+      value: { type: 'image', ...image },
+    }) }
+  }
+  if (common) return { ...result, output: untrustedBrowserData(result.output) }
   const operationKey = operationKeyOf(toolName)
   // The images a local program returned, as the attachments that hold them.
   const images = operationKey === 'mcp.call'

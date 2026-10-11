@@ -15,19 +15,21 @@ owns executor admission, while the same chat discovers
 console is introduced.
 
 Cloud control supports owned tabs (`tabs.list/new/select/close`), bounded page
-snapshots, observed-element clicks and appended typing, navigation, the native
+snapshots and viewport PNG screenshots, observed-element clicks and appended typing, navigation, the native
 closed key list and vertical scrolling. Select the requested tab before its
 page operations: an action never silently selects a different tab from the one
 the approval hook judged. Handles always come from Nessie's ownership record,
 never from raw CDP target ids. Snapshots omit input values and issue new
-tab-scoped refs; another snapshot or mutation invalidates the old refs. Restarting
+tab-scoped refs; another snapshot or mutation invalidates the old refs. Refs expire after five minutes. Restarting
 the worker requires a new snapshot before an element action.
 
 The isolated executor advertises only operations whose original signed binding
 and tool grant are available. Its tab id names the admitted session's implicit
 page. It does not expose multi-tab selection. `tabs.new` requires the approved
 HTTPS URL and opens the session once per run; `tabs.list` and `tab.snapshot`
-each perform one native observation. Every action maps to one existing signed
+each perform one native observation. `tab.screenshot` performs one signed
+observation with a viewport WebP screenshot; options requesting a different
+format or full page are refused before dispatch. Every action maps to one existing signed
 `browser.act` command, with the provider call id, durable ToolCall row, expiry
 and unknown-outcome fence preserved. `executor_sandbox_stop` closes it. Connected
 Chrome remains disabled pending its own private-run gate. Kelpie's local MCP
@@ -43,14 +45,19 @@ Unknown gestures still throw the product's fatal error; the proxy never retries
 them or tells the model that they failed safely.
 
 Session open/close, sign-in handoff, secure-entry cards and downloads remain
-separate Nessie operations. The older act/observe/tab dispatchers are retained
+separate Nessie operations. Secure entry and downloads address the current
+snapshot’s `ref` and optional selected `tab`; they resolve it under the session
+lock and retain their field, fill-token, document and download gates. Screenshots
+enter the accounted FileService and return one model image reference, with no
+base64 bytes in model text or checkpoints. Cloud screenshots refuse the document
+that received a secure entry until navigation, since pixels cannot be scrubbed. The older act/observe/tab dispatchers are retained
 for existing internal callers, but omitted from the model catalogue when the
 common operation is available. The shared schema is filtered to backend methods
-and keeps its referenced definitions, so unsupported Playwright locator grammar
+and uses the compact catalogue projection, so unsupported Playwright locator grammar
 does not enter Nessie's model schema.
 
 Focused verification is `DATABASE_URL=… pnpm exec turbo run test:browser-control
---filter=@nessie/worker --concurrency=1`. It builds the dependency closure and
+--filter=@nessie/worker --filter=@nessie/runtime --concurrency=1`. It builds the dependency closure and
 tests grammar/output conformance, private-source writes, revoked access, owned
 tabs, origin approval, fatal unknown outcomes and catalogue loading. These
 checks prove the translation and Nessie fences; they do not establish a live

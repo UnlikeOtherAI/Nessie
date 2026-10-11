@@ -76,7 +76,7 @@ export const assertCardSecretDestinations = async (
     if (block.destination.kind === 'browser_field') {
       throw new Error(
         `Field "${block.key}" asks for a password for a page, which only browser_secret_request can ask for: `
-        + 'call it with the password field\'s nodeId from browser_observe.',
+        + 'call it with the password field\'s ref from browser_control tab.snapshot.',
       )
     }
 

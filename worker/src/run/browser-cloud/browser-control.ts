@@ -13,11 +13,10 @@ import {
   observeBrowser,
   openLiveTab,
   selectLiveTab,
-  type CdpClient,
   type CloudBrowserDeps,
 } from '@nessie/browser-cloud'
 
-import { commonBrowserAction, commonBrowserRequest, ObservedBrowserReferences } from '../browser-control-actions.js'
+import { commonBrowserAction, commonBrowserRequest } from '../browser-control-actions.js'
 import { isFatalToolExecutionError } from '../tool-execution-errors.js'
 import { noteVisitedOrigin } from './origin-gate.js'
 import { requestedSessionKind } from './browser-session-target.js'
@@ -31,16 +30,12 @@ import {
   type BrowserToolOutcome,
 } from './browser-tool-access.js'
 import { acquireCdp, originGateFor, writeOriginGate } from './session-pool.js'
-import { sessionScrub } from './secure-entry-output.js'
+import { filledDocumentRefusal, sessionScrub } from './secure-entry-output.js'
 import { scheduleTabCapture } from './tab-capture.js'
 
-const references = new WeakMap<CdpClient, ObservedBrowserReferences>()
-export const invalidateCommonBrowserReferences = (cdp: CdpClient): void => { references.get(cdp)?.clear() }
-const refsFor = (cdp: CdpClient): ObservedBrowserReferences => {
-  let refs = references.get(cdp)
-  if (!refs) { refs = new ObservedBrowserReferences(); references.set(cdp, refs) }
-  return refs
-}
+import { refsFor } from './observed-references.js'
+import { keepBrowserImage } from '../browser-images.js'
+import type { ToolImageRef } from '../tool-images.js'
 
 /** Common protocol, Nessie's existing owned-tab/CDP transport and product fences. */
 export const runBrowserControl = async (
@@ -53,9 +48,14 @@ export const runBrowserControl = async (
     return { output: 'browser_control needs {request:{version:1,method,tabId?,params:{...}},session?}.', success: false }
   }
   const kind = requestedSessionKind(args)
+  let imageRef: ToolImageRef | undefined
   const drive = async (command: BrowserControlRequest): Promise<unknown> => {
     // Validate the closed grammar before creating or touching any tab.
     const preliminaryAction = commonBrowserAction(command)
+    if (command.method === 'tab.screenshot' && (command.params.fullPage === true
+      || command.params.format === 'jpeg' || command.params.quality !== undefined)) {
+      throw new BrowserControlError('UNSUPPORTED', 'This browser captures viewport PNG screenshots only.')
+    }
     const session = await liveSession(deps, context, kind)
     if (!session.ok) throw new BrowserControlError('SESSION_UNAVAILABLE', session.result.output)
     const cdp = await acquireCdp(poolFor(deps), session.sessionId)
@@ -107,6 +107,14 @@ export const runBrowserControl = async (
         // The approval hook judges this selected tab; dispatch never silently switches it.
         if (!tab.selected) throw new BrowserControlError('TAB_NOT_SELECTED', 'Call tabs.select for this tab before its page operations.')
         const page = attachedPageChannel(cdp)
+        if (command.method === 'tab.screenshot') {
+          const refusal = await filledDocumentRefusal(tx, { cdp, sessionId: fresh.sessionId })
+          if (refusal) throw new BrowserControlError('SECURE_ENTRY_DOCUMENT', refusal.output)
+          const shot = await page.call('Page.captureScreenshot', { format: 'png' })
+          if (typeof shot.data !== 'string') throw new BrowserControlError('INVALID_RESULT', 'No screenshot was returned.')
+          imageRef = await keepBrowserImage(deps.prisma, context.actorContext, { mimeType: 'image/png', data: shot.data })
+          return { type: 'image', ...imageRef }
+        }
         if (command.method === 'tab.snapshot') {
           const observation = await observeBrowser(page, { scrub })
           return refs.snapshot(tab.handle, {
@@ -144,12 +152,14 @@ export const runBrowserControl = async (
   }
   const proxy = createBrowserControlProxy(createBrowserBackend({
     'tabs.list': drive, 'tabs.new': drive, 'tabs.select': drive, 'tabs.close': drive,
-    'tab.snapshot': drive, 'tab.goto': drive, 'tab.click': drive, 'tab.type': drive,
+    'tab.snapshot': drive, 'tab.screenshot': drive, 'tab.goto': drive, 'tab.click': drive, 'tab.type': drive,
     'page.press': drive, 'page.scroll': drive,
   }, ['nessie-session', 'nessie-login', 'nessie-secure-entry', 'nessie-download']), {
     isFatalError: isFatalToolExecutionError,
   })
   const response = await proxy.call(request)
   if (!response.ok && response.error.mayHaveCompleted) throw new CloudBrowserUnknownOutcomeError()
-  return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok }
+  return { output: untrustedBrowserData(JSON.stringify(response)), success: response.ok,
+    ...(imageRef ? { imageRefs: [imageRef] } : {}),
+  }
 }

@@ -6,6 +6,8 @@ import type { CdpClient } from '@nessie/browser-cloud'
 import { BROWSER_CONTROL_TOOL_ID, BROWSER_TABS_TOOL_ID, sealSecret } from '@nessie/runtime'
 import { CloudBrowserUnknownOutcomeError, sealSecureEntry } from '@nessie/browser-cloud'
 
+import { refsFor, resolveBrowserElement, invalidateCommonBrowserReferences }
+  from '../src/run/browser-cloud/observed-references.js'
 import { cloudBrowserTool } from '../src/run/browser-cloud/browser-tools.js'
 import { __testing, acquireCdp } from '../src/run/browser-cloud/session-pool.js'
 import { TICKET_WORK_STANDING_WITHHELD_TOOL_IDS } from '../src/run/execute/ticket-work-standing-gate.js'
@@ -297,4 +299,26 @@ test('common tab metadata masks secure-entry values before JSON escaping', async
   assert.ok(result!.output.includes('[secure entry]'))
   assert.ok(!result!.output.includes('Canary'))
   assert.equal(responseOf(result!.output).ok, true, 'the scrub keeps the JSON response parseable')
+})
+
+
+test('product extensions resolve common refs only on the owned selected tab and reject stale refs', async () => {
+  __testing.pool.clear()
+  const { prisma } = fakePrisma({ selectedTargetId: 'tab-a',
+    tabHandles: { 'tab-a': 'tab_aaaaaaaa', 'tab-b': 'tab_bbbbbbbb' } })
+  const browser = fakeCdp(['tab-a', 'tab-b', 'foreign-tab'])
+  await acquireCdp({ prisma, connect: async () => browser.cdp }, SESSION_ID)
+  const snapshot = refsFor(browser.cdp).snapshot('tab_aaaaaaaa', {
+    url: 'https://example.test', title: '', nodes: [{ nodeId: 7, role: 'textbox', name: 'Password' }],
+  }, {})
+  const ref = snapshot.elements![0]!.ref
+  const resolve = (args: Record<string, unknown>) => resolveBrowserElement(prisma as never, {
+    cdp: browser.cdp, sessionId: SESSION_ID, args,
+  })
+  assert.equal(await resolve({ ref, tab: 'tab_aaaaaaaa' }), 7)
+  await assert.rejects(resolve({ ref, tab: 'tab_bbbbbbbb' }), /Select your tab/u)
+  await assert.rejects(resolve({ ref, tab: 'tab_foreignx' }), /Select your tab/u)
+  assert.equal(await resolve({ ref }), 7, 'omitted tab uses the current owned selected tab')
+  invalidateCommonBrowserReferences(browser.cdp)
+  await assert.rejects(resolve({ ref }), /fresh snapshot/u)
 })
