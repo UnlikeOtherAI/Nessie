@@ -1,3 +1,4 @@
+import { postSuspensionNotice } from './run-suspend.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
@@ -461,7 +462,7 @@ test('finalizeCancelledRun attaches rootMessageId and emits reply events', async
   await finalizeCancelledRun(deps, makePayload(), context, null, {
     hadPartialText: false,
     invocations: [],
-    notice: 'cancelled',
+    notice: { version: 1, key: 'cancelled', partial: false },
     responseText: '',
   })
 
@@ -554,4 +555,39 @@ test('a run triggered by a top-level message reads the channel, not itself', () 
     resolveReplyRootMessageId({ id: TRIGGER_MESSAGE_ID, rootMessageId: null }, null, null),
     TRIGGER_MESSAGE_ID,
   )
+})
+
+for (const restricted of [false, true]) {
+  test(`mixed notices preserve authored partial text and disclose metadata only with readable content: ${restricted}`, async () => {
+    const { deps, messageCreates, sse } = makeDeps()
+    const context = makeContext(ROOT_MESSAGE_ID)
+    if (restricted) context.consumedSources.add({ scopeType: 'user', scopeId: USER_ID })
+    const notice = { version: 1 as const, key: 'cancelled' as const, partial: true }
+    await finalizeCancelledRun(deps, makePayload(), context, null, {
+      hadPartialText: true, invocations: [], notice, responseText: 'Původní výsledek. Slang stays put.',
+    })
+    assert.equal(messageCreates[0]?.data.content, 'Původní výsledek. Slang stays put.')
+    assert.deepEqual(messageCreates[0]?.data.metadata, { runStop: { notice } })
+    const done = sse.find(row => row.event === 'stream.done')!.data
+    assert.equal(done.content, restricted ? '' : 'Původní výsledek. Slang stays put.')
+    assert.deepEqual(done.metadata, restricted ? undefined : { runStop: { notice } })
+  })
+}
+
+test('approval suspension transports the key and authored review reason without an English suffix', async () => {
+  const { deps, messageCreates, sse } = makeDeps()
+  const notice = { version: 1, key: 'approval_review', partial: false, toolName: 'mail_send', reason: 'Proč? přesný důvod.' }
+  const metadata = { approvalGate: { notice } }
+  await postSuspensionNotice(deps, makeContext(ROOT_MESSAGE_ID), { content: 'approval_review', metadata })
+  assert.equal(messageCreates[0]?.data.content, 'approval_review')
+  assert.deepEqual(messageCreates[0]?.data.metadata, metadata)
+  assert.deepEqual(sse.find(row => row.event === 'stream.done')?.data.metadata, metadata)
+})
+
+test('a paused partial answer keeps its keyed notice in the durable completion delivery', async () => {
+  const { deps, messageCreates, queuedPayloads } = makeDeps()
+  const metadata = { runStop: { notice: { version: 1, key: 'paused', partial: true, continuable: true } } }
+  await complete(deps, makeContext(ROOT_MESSAGE_ID), 'Model words remain verbatim.', { messageMetadata: metadata })
+  assert.equal(messageCreates[0]?.data.content, 'Model words remain verbatim.')
+  assert.deepEqual((queuedPayloads[0]?.delivery as Record<string, unknown>)?.metadata, metadata)
 })

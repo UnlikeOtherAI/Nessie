@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import {
-  readAgentFailureNotice, parseAgentId, parseChannelId, parseThreadId,
+  agentNoticePreservesContent, readAgentMessageNoticeForMessage, parseAgentId, parseChannelId, parseThreadId,
   type AgentCommunicationDetail, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { canUserReadRunDerivedRecord, originalHumanAuthorId } from '@nessie/runtime'
@@ -168,13 +168,14 @@ export const getAgentCommunication = async (
     channelIds: [...new Set([...source.channelIds, ...(originChannel ? [originChannel.id] : [])])],
   })
   const lastReply = responses.replies.at(-1)?.reply
-  const lastMessageNotice = lastReply?.role === 'assistant' ? readAgentFailureNotice(lastReply.metadata) : null
+  const lastMessageNotice = lastReply ? readAgentMessageNoticeForMessage(lastReply) : null
   return {
     id: communicationId, title: record.subject ?? record.thread.title ?? orderedAgents.map((a) => a.name).join(' → '),
     lastActivityAt: new Date(Math.max(record.updatedAt.getTime(),
       ...responses.replies.map(({ reply }) => reply.createdAt.getTime()))).toISOString(),
     participants: orderedAgents.map(participant),
-    lastMessagePreview: lastMessageNotice ? '' : (lastReply?.content ?? record.body).slice(0, 120),
+    lastMessagePreview: lastMessageNotice && !agentNoticePreservesContent(lastMessageNotice)
+      ? '' : (lastReply?.content ?? record.body).slice(0, 120),
     ...(lastMessageNotice ? { lastMessageNotice } : {}),
     threadId: parseThreadId(record.thread.id),
     channel: { id: parseChannelId(record.thread.channel.id), label: record.thread.channel.label },
@@ -183,8 +184,8 @@ export const getAgentCommunication = async (
       ...responses.replies.map(({ reply }) => ({
         id: reply.id, agentId: parseAgentId(record.toAgentId!), threadId: parseThreadId(reply.threadId),
         content: reply.content, createdAt: reply.createdAt.toISOString(),
-        ...(reply.role === 'assistant' && readAgentFailureNotice(reply.metadata)
-          ? { notice: readAgentFailureNotice(reply.metadata)! } : {}),
+        ...(readAgentMessageNoticeForMessage(reply)
+          ? { notice: readAgentMessageNoticeForMessage(reply)! } : {}),
       }))],
     ...(responses.cancelled ? { outcome: 'cancelled' as const } : {}),
     ...(responses.failed ? { outcome: 'failed' as const } : {}),

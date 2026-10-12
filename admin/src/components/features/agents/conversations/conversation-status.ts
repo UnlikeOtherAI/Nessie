@@ -78,7 +78,7 @@ export const conversationBodyLine = (
   // so the caller supplies the words and the precedence stays here.
   empty?: string,
 ): string => activeRun?.progressLine || (lastMessageNotice
-  ? agentMessageDisplayText({ content: '', metadata: { agentFailureNotice: lastMessageNotice } })
+  ? agentMessageDisplayText({ content: lastMessagePreview ?? '', metadata: { agentPresentationNotice: lastMessageNotice } })
   : lastMessagePreview)
   || empty || conversationText('body.nothingYet', 'Nothing said yet')
 

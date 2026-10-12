@@ -189,3 +189,13 @@ Shared agent guidance asks for explicit human consent before payments and
 chargeable purchases, with concrete payment details through existing cards.
 See [financial guidance](financial-guidance.md) for scope, prior consent and
 retry handling. This is guidance, not a new runtime financial gate.
+
+## Server-authored run notices
+
+Failure, pause, cancel, budget, approval and exact access-wait message notices
+are structural keys and parameters, translated by the frontend for the current
+viewer. Fixed English text never becomes an assistant's model output. Mixed
+messages preserve the model's partial answer and review reason as data; the
+versioned notice suffix is appended only at display/copy time. Historical
+messages without that explicit marker remain unchanged. See
+[localization](localization.md) and [conversation verification](../testing/conversation-actions.md).
