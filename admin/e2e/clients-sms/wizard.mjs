@@ -226,6 +226,19 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.reload()
   assert.equal(await dialog.getByRole('radio', { name: '+44 7700 900790', exact: true }).isChecked(), true)
   assert.equal(await page.getByLabel(/^Number name/).inputValue(), 'Partnerships')
+  // Somebody else takes the chosen number: the refusal says so at the top, in view and focused, with its code,
+  // and the list is read again without it.
+  await control({ takeNumber: '+44 7700 900790' })
+  await buy.click()
+  const refusal = dialog.getByRole('alert').filter({ hasText: 'That number has just been taken. Choose another one.' })
+  await refusal.waitFor()
+  await refusal.getByText('Code: NUMBER_UNAVAILABLE', { exact: true }).waitFor()
+  assert.ok(await refusal.evaluate((node) => node === document.activeElement), 'The refusal takes focus')
+  assert.ok(await refusal.evaluate((node) => { const box = node.getBoundingClientRect()
+    return box.top >= 0 && box.bottom <= innerHeight }), 'The refusal is in view')
+  await dialog.getByRole('radio', { name: '+44 7700 900790', exact: true }).waitFor({ state: 'detached' })
+  await flowShot('09a-number-taken')
+  assert.equal(await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).isChecked(), true)
   await buy.click()
   await page.getByRole('heading', { name: 'Partnerships', exact: true }).waitFor()
   // Several teams: the number asks which team first; messaging then sets itself up.

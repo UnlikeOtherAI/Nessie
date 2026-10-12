@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
 import { agentId, teamId as agentTeamId, createState, makeApplication, makeNumber } from './seed.mjs'
 
-const error = (message, status = 400) => Object.assign(new Error(message), { status })
+const error = (message, status = 400, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) })
 const requireRevision = (row, body) => {
   if (row.revision !== body.revision) throw error('This record changed. Refresh before saving again.', 409)
 }
@@ -33,6 +33,8 @@ export const createSmsApi = () => {
   const inquiries = new Map()
   const calls = []
   let fault = null
+  // Numbers somebody else bought since the list was read: gone from the next read, refused when chosen.
+  const taken = new Set()
   let requiresPayment = false
   // A server without the SMS provider: status says so to anyone, every other SMS route refuses.
   let configured = true
@@ -228,7 +230,8 @@ export const createSmsApi = () => {
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
           .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
-          .filter((candidate) => !state.numbers.some((owned) => owned.number === candidate.number)),
+          .filter((candidate) => !taken.has(candidate.number)
+            && !state.numbers.some((owned) => owned.number === candidate.number)),
           monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
           messageQuotes: [sampleQuote(application.country, 'outbound', quote.segment),
             sampleQuote(application.country, 'inbound', application.country === 'GB' ? '0.008' : '0.012')],
@@ -240,7 +243,8 @@ export const createSmsApi = () => {
           return existing.operation && payments.has(existing.operation.id)
             ? paymentResult(existing) : { id: existing.id }
         }
-        if (application.status !== 'approved') throw error('Approval required.', 409)
+        if (application.status !== 'approved') throw error('Approval required.', 409, 'APPROVAL_REQUIRED')
+        if (taken.has(body.number)) throw error('Phone number operation unavailable', 409, 'NUMBER_UNAVAILABLE')
         const inventory = await handle({ path: path.replace('/purchase', '/inventory'), method: 'GET', teamId, role, origin })
         if (!inventory.numbers.some((row) => row.number === body.number)
           || inventory.monthlyQuote.id !== body.quoteId) {
@@ -352,7 +356,7 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
-      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null
+      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear()
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
@@ -391,6 +395,7 @@ export const createSmsApi = () => {
       application.revision += 1
     },
     failNext: (message) => { fault = message },
+    takeNumber: (number) => { taken.add(number) },
     acquisitionEvent: (id, status) => {
       const number = state.numbers.find((row) => row.operation?.id === id)
       if (!number || !payments.has(id)) throw error('Acquisition unavailable.', 404)

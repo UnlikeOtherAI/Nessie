@@ -4,7 +4,7 @@ import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { SmsFinalQuoteSchema } from './sms-provider-pricing.js'
 import { SmsE164, SmsProviderError } from './sms-provider-request.js'
-import { smsAcquireNumber, smsMobileInventory, smsFindOwnedNumber } from './sms-provider-numbers.js'
+import { smsAcquireNumber, smsFindAvailableNumber, smsFindOwnedNumber } from './sms-provider-numbers.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { smsReadAddress, SmsLegalAddress } from './sms-provider-addresses.js'
 
@@ -80,8 +80,7 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
     quote.country !== application.country
     || quote.direction !== 'monthly' || quote.carrier !== null || quote.mcc !== null || quote.mnc !== null
     || new Date(quote.expiresAt) <= (deps.now?.() ?? new Date()))) throw new SmsDomainError('QUOTE_CHANGED')
-  const available = await smsMobileInventory(deps.provider, application.country)
-  const selected = available.find((item) => item.number === input.number)
+  const selected = await smsFindAvailableNumber(deps.provider, application.country, input.number)
   if (!selected) {
     if (previous && payment?.acquisition_authorized) {
       const fenced = await deps.prisma.$transaction(async (tx) => {

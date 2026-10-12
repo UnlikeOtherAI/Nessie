@@ -1,4 +1,4 @@
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -78,6 +78,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
         onSaved()
       }).catch(() => undefined)
     }}>
+      <SmsError error={draft.error ?? smsErrorMessage(action.error)} />
       {application.issues.some((row) => !shown.some((requirement) => requirement.key === row.key))
         && <div role="alert" className="grid gap-2 text-[color:var(--danger-text)]">
           {application.issues.filter((row) => !shown.some((requirement) => requirement.key === row.key))
@@ -105,8 +106,6 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
               : match ? 'found' : null} />)}
       <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
         : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>
-      <SmsError error={draft.error
-        ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
       <WizardActions busy={action.isPending || draft.saving} onBack={onBack ? () => {
         void draft.run(async () => onBack()).catch(() => undefined)
       } : undefined}>
