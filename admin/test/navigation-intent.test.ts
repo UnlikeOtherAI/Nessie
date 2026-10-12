@@ -39,8 +39,8 @@ test('the registry declares the intents the app links with', () => {
   assert.deepEqual(
     [...consumedNames].sort(),
     [
-      'acceptCall', 'add', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall', 'messageId',
-      'pageId', 'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
+      'acceptCall', 'add', 'billing_region', 'code', 'connect', 'connected', 'create', 'error', 'incomingCall',
+      'messageId', 'pageId', 'provider', 'scopeProjectId', 'spaceId', 'uoa_billing',
     ],
   )
   assert.deepEqual([...hashNames].sort(), ['confirmationToken'])
@@ -110,8 +110,9 @@ test('every intent a screen consumes is declared on a registry row', () => {
 const resolveConstant = (text: string, identifier: string): string => {
   const own = new RegExp(`const ${identifier} = ['"]([^'"]+)['"]`).exec(text)
   if (own) return own[1] as string
-  // An imported constant: the billing return parameter.
+  // Imported constants: the billing return parameter and the unset billing region.
   if (identifier === 'UOA_BILLING_CHECKOUT_RETURN_PARAMETER') return 'uoa_billing'
+  if (identifier === 'BILLING_REGION_INTENT') return 'billing_region'
   throw new Error(`cannot resolve ${identifier}`)
 }
 

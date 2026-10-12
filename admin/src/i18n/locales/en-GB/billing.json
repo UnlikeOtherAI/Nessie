@@ -385,6 +385,7 @@
     "loading": "Loading the billing region…",
     "loadFailed": "The billing region couldn’t be loaded.",
     "explanation": "Choose where this organisation is billed. Phone number prices and SMS charges are in its currency.",
+    "creationHelp": "Prices and charges will be in {{currency}}. This can’t be changed later.",
     "names": {
       "UK": "United Kingdom",
       "US": "United States",
@@ -396,7 +397,9 @@
     "confirm": "Set to {{region}}",
     "cancel": "Cancel",
     "fixed": "The billing region can’t be changed.",
-    "managerChooses": "An organisation owner or admin chooses the billing region."
+    "managerChooses": "An organisation owner or admin chooses the billing region.",
+    "unsetTitle": "Choose the billing region",
+    "unsetBody": "The organisation was created, but its billing region couldn’t be set. Choose it below."
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Choose this organisation’s billing region first.",
