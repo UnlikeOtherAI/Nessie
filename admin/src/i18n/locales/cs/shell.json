@@ -68,6 +68,7 @@
       "backTodos": "Zpět na úkoly",
       "backConversations": "Zpět na konverzace",
       "backAiModels": "Zpět na AI modely",
+      "skills": "Dovednosti",
       "toolFeedback": "Zpětná vazba k systémovým nástrojům"
     },
     "projectsRail": "Projekty",
@@ -214,7 +215,8 @@
         "operationsUsage": "Provozní využití",
         "phoneNumbers": "Telefonní čísla",
         "emailAddresses": "E-mailové adresy",
-        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
+        "skills": "Dovednosti",
+      "toolFeedback": "Zpětná vazba k systémovým nástrojům"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

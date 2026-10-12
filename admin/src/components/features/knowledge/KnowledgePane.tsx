@@ -8,6 +8,7 @@ import { ScreenHeader } from '../../shared/ScreenHeader'
 import { ResponsivePageHeader, type PageHeaderAction } from '../../shared/ResponsivePageHeader'
 
 type KnowledgePaneProps = {
+  leading?: ReactNode
   actions?: PageHeaderAction[]
   bottomActions?: PageHeaderAction[]
   bottomActionLabel?: string
@@ -36,7 +37,8 @@ type KnowledgePaneProps = {
 // Android render the same action in this header. The route header underneath
 // the stage is retained off-screen and cannot be the visible doorway.
 export const KnowledgePane = ({
-  actions, below, bottomActionLabel, bottomActions, children, footer, onBack, screen = false, title, titleAside,
+  actions, below, bottomActionLabel, bottomActions, children, footer, leading, onBack,
+  screen = false, title, titleAside,
 }: KnowledgePaneProps) => {
   const navigate = useNavigate()
   const { t } = useTranslation('knowledgeContent')
@@ -52,7 +54,8 @@ export const KnowledgePane = ({
   return (
     <div className="relative flex h-full flex-col bg-[color:var(--main)]">
       <ScreenHeader role={screen ? 'screen' : 'panel'} active={screen || isStage} actions={actions} below={below}
-        flowOwnsBack={!screen} onBack={screen ? () => void navigate('/knowledge-base') : back?.onBack ?? onBack}
+        leading={leading} flowOwnsBack={!screen}
+        onBack={screen ? onBack ?? (() => void navigate('/knowledge-base')) : back?.onBack ?? onBack}
         backLabel={screen ? undefined : back?.label}
         title={title} titleAside={titleAside} />
       <div className={bottomActions?.length ? 'admin-page-body min-h-0 flex-1 overflow-y-auto pb-24' : 'admin-page-body min-h-0 flex-1 overflow-y-auto'}>{children}</div>

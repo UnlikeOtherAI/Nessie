@@ -1,3 +1,4 @@
+import platformSkills from './platformSkills.json'
 import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
 import sms from './sms.json'
@@ -98,4 +99,5 @@ export default {
   statusSentences,
   sms,
   toolFeedback,
+  platformSkills,
 } satisfies Record<TranslationNamespace, unknown>

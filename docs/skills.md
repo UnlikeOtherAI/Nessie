@@ -1,6 +1,13 @@
 # Skills System
 
-How agents acquire, use, share, and discover reusable capabilities. This is the canonical reference for skill structure, the skills marketplace, security verification, and the promotion pipeline.
+This is the earlier marketplace and promotion proposal, not a description of
+available tools or shipped UI. The current platform-superuser document library
+is tracked in [the completed platform skills plan](done/2026-10-12-platform-skills.md).
+That work does not implement the marketplace, ratings or automatic promotion
+described below. Its implementation and verification status belong to that plan.
+
+The proposal describes how agents could acquire, use, share and discover
+reusable capabilities, including a marketplace and promotion pipeline.
 
 The foundational skill model (structure, visibility, lifecycle, database schema) is defined in [the-agents.md § 7](the-agents.md). This document extends that with the marketplace, security verification pipeline, and evaluation system. Read both.
 

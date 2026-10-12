@@ -19,7 +19,7 @@ export type KnowledgeVersionRecord = {
   bodyRef: string | null
   attachmentId: string | null
   sourceContentHash: string | null
-  authorType: 'user' | 'agent'
+  authorType: 'user' | 'agent' | 'service'
   authorId: string
   changeComment: string | null
   createdAt: string

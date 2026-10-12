@@ -121,6 +121,8 @@ Dialogs must fit or scroll with their buttons reachable.
    user, in each state, and ask for ranked problems with exact replacement
    wording. Adopt the wording and flow fixes; list what you did not adopt and
    why.
-3. Show Ondrej the pictures and a clickable preview, with the open decisions
-   stated plainly. Route, wire data and translate (all seven locales) only
-   after approval.
+3. Share the pictures and a clickable preview, with any open decisions stated
+   plainly. Continue routing, data wiring and translation (all seven locales)
+   without waiting for UI approval, unless the user explicitly asks for an
+   approval checkpoint. Visual verification and fixing discovered problems
+   remain required before delivery.
