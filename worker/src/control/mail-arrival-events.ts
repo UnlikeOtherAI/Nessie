@@ -172,7 +172,8 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         const refreshed = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
         if (refreshed) listener.row = refreshed
         if (current.lastMailReconciledAt
-          && now.getTime() - current.lastMailReconciledAt.getTime() < mailPollIntervalMs(current.pollIntervalMinutes)) continue
+          && now.getTime() - current.lastMailReconciledAt.getTime()
+            < mailPollIntervalMs(current.pollIntervalMinutes)) continue
         try {
           const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
           const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions())
