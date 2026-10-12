@@ -10,6 +10,9 @@ export type ExecutorLocalInferenceSupervisor = {
 
 type Connected = Awaited<ReturnType<typeof connectExecutorLocalInference>>
 
+/** Half the challenge bucket's window: a claim refused for rate, not authority, is not retried every heartbeat. */
+const RATE_LIMIT_BACKOFF_MS = 5 * 60_000
+
 /**
  * Keep the local host tied to the executor daemon lifecycle. Its socket
  * reconnects by itself and a generation in flight continues across a drop;
@@ -27,7 +30,11 @@ export const startExecutorLocalInferenceSupervisor = async (
   // distinct reason is written once, not every twenty seconds; the server's
   // Offline state is what the person sees, this is what the operator reads.
   let lastFailure: string | null = null
+  // A fresh claim spends two of the address's shared challenges; after Nessie
+  // answers 429 the next ones wait, or the loop itself keeps the bucket empty.
+  let claimNotBefore = 0
   const diagnose = (stage: 'connect' | 'heartbeat' | 'socket', error: unknown): void => {
+    if (error instanceof LocalInferenceApiError && error.status === 429) claimNotBefore = Date.now() + RATE_LIMIT_BACKOFF_MS
     const reason = error instanceof Error ? error.message : String(error)
     if (reason === lastFailure) return
     lastFailure = reason
@@ -65,6 +72,7 @@ export const startExecutorLocalInferenceSupervisor = async (
     supervisor: {
       heartbeat: async () => {
         const stage = connected ? 'heartbeat' : 'connect'
+        if (!connected && Date.now() < claimNotBefore) return
         try {
           if (!connected) await connect(desiredState)
           const live = connected

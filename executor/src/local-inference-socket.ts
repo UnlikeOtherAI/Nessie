@@ -134,6 +134,12 @@ export class LocalInferenceHostSocket implements LocalInferenceHostTransport {
     let challenge: string
     try { challenge = await this.options.challenge() } catch (error) {
       const status = error instanceof LocalInferenceApiError ? error.status ?? 0 : 0
+      // The challenge shares a per-address bucket with every daemon on the
+      // network (60 per ten minutes): being told to slow down says nothing
+      // about this host's authority, so wait the longest step and try again.
+      // Treating it as a refusal made the executor claim afresh every twenty
+      // seconds, two challenges a time, which kept the bucket empty for good.
+      if (status === 429) { this.#retryMs = LAST_RETRY_MS; this.scheduleRetry(); return }
       if (status >= 400 && status < 500) this.refused()
       else this.scheduleRetry()
       return
