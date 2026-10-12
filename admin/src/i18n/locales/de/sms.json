@@ -393,6 +393,7 @@
   "settingUpMessaging": "Der Nachrichtenversand wird eingerichtet…",
   "chooseTeam": "Team wählen",
   "cancelApplication": "Antrag stornieren",
+  "applicationActions": "Aktionen für den Antrag",
   "keepApplication": "Antrag behalten",
   "cancelApplicationConfirm": "Diesen Antrag stornieren? Er bleibt unter Anträge als storniert sichtbar, und Sie können für dieses Unternehmen und Land einen neuen beginnen.",
   "cancelApplicationReviewing": "Diesen Antrag stornieren? Die Prüfung beim Anbieter kann nicht zurückgezogen werden und wird abgeschlossen, aber Nessie verwendet ihr Ergebnis nicht. Der Antrag bleibt unter Anträge als storniert, und Sie können für dieses Unternehmen und Land einen neuen beginnen.",
