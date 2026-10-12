@@ -255,6 +255,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Production SMS credentials, shared API/worker runtime and unavailable UOA quotation/admission boundaries follow [deployment configuration](docs/deployment/configuration.md#clients-sms-runtime); provider recovery and source evidence follow [the production ledger](docs/testing/clients-sms-production-provider.md).
 
 - Agent Store's focused server gate is `turbo run test:agent-store` with `DATABASE_URL` exported; the [store test guide](docs/testing/agent-store-real.md) also describes its real-stack browser evaluation.
+- Mail arrival receivers, leased listeners and account recovery intervals use the focused `test:mail-events` Turbo gate and local headless account journey in [mail arrivals](docs/testing/mail-arrival-events.md).
 - Private ticket-worker attribution in REST/MCP follows [ticket-work](docs/standards/ticket-work.md#private-workers-on-shared-tickets); its focused gate is `turbo run test:ticket-display` with `DATABASE_URL` exported.
 - Every UI change must be visually verified using Playwright before considering the work complete.
 - Instance announcement dismissal and desktop title-bar hit targets follow [announcements](docs/announcements.md); the focused headless gate is `test:e2e:announcement-strip`.

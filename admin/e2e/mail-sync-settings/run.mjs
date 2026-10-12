@@ -38,7 +38,7 @@ try {
     })
     const page = await context.newPage()
     const url = `${adminUrl}/admin/email-addresses/mailbox:${fixture.ids.mailbox}`
-    await page.goto(url, { timeout: FIRST_PAGE_TIMEOUT_MS })
+    await page.goto(url, { timeout: FIRST_PAGE_TIMEOUT_MS, waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Mail updates', exact: true }).waitFor({ timeout: FIRST_PAGE_TIMEOUT_MS })
     const input = page.getByLabel('Check interval (minutes, optional)')
     await input.fill('3')
@@ -52,6 +52,8 @@ try {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByText('Saved.', { exact: true }).waitFor()
     assert.deepEqual(writes, [3, null])
+    assert.ok((await input.boundingBox()).height >= 44)
+    assert.ok((await page.getByRole('button', { name: 'Save', exact: true }).boundingBox()).height >= 44)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `${width}-account.png`), fullPage: true })
     canManage = false
