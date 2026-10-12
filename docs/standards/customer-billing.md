@@ -397,3 +397,16 @@ relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such, once:
 every hosted billing action and the automatic top-up's select and disable
 render their own refusal, so their hooks keep the app-wide toast out of it. The
 browser journey is `test:e2e:billing-region-credits`.
+
+**Credits valued in the region currency** (credits protocol 2.3.0). Charges
+stay in credits; these are UOA's display values, and Nessie computes none of
+them. For a GBP or EUR region, Credits and billing shows the balance's
+`credit_balance.value.label` under the balance ("€42.18 left", or "€1.20 owed"),
+each recent entry's `value` beside its credits, signed by its direction
+("+20,000 credits · +€17.45"), and `region_rate.display` ("1 EUR ≈ 1,146
+credits") beside UOA's own credits-to-dollars line. Each appears only when UOA
+sends it, and only for a region currency other than USD
+(`regionCurrencyValue`, `admin/src/facades/billing/credit-offers.ts`): a USD
+organisation's values are its credits at 1,000 per dollar, so it gets no new
+lines. The model-level estimate ("1,000 credits ≈ 240 replies") stays in
+credits.

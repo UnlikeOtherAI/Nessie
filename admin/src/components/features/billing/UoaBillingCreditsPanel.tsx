@@ -8,6 +8,7 @@ import type {
 } from '@unlikeotherai/billing-statement-protocol'
 
 import { useUoaBillingCredits, useUoaBillingFundingRequest } from '../../../facades/billing/hooks'
+import { regionCurrencyValue } from '../../../facades/billing/credit-offers'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
@@ -115,6 +116,10 @@ const RecentActivity = ({ credits }: { credits: BillingCreditsV1 }) => {
               <div className="text-right text-sm">
                 <div className="text-[color:var(--tx)]">
                   {entry.direction === 'credit' ? '+' : '−'}{entry.credits.display}
+                  {/* What the entry is worth in the region currency, as UOA values it (credits protocol 2.3.0). */}
+                  {regionCurrencyValue(entry.value) && <span className="text-[color:var(--tx2)]">
+                    {' · '}{entry.direction === 'credit' ? '+' : '−'}{entry.value?.display}
+                  </span>}
                 </div>
                 <div className="mt-0.5 text-xs text-[color:var(--tx2)]">
                   {t('credits.remaining', { amount: entry.credit_balance_after.display })}
@@ -244,6 +249,12 @@ export const UoaBillingCreditsPanel = ({
                   >
                     {data.credit_balance.display}
                   </div>
+                  {/* What the balance is worth in the region currency, as UOA values it (credits protocol 2.3.0). */}
+                  {regionCurrencyValue(data.credit_balance.value) && (
+                    <p className="text-base font-medium text-[color:var(--tx)]" data-testid="remaining-credits-value">
+                      {data.credit_balance.value?.label}
+                    </p>
+                  )}
                   <p className="mt-1 max-w-2xl text-sm text-[color:var(--tx2)]">
                     {data.credit_balance.label} · {data.credit_balance.description}
                   </p>
@@ -307,6 +318,11 @@ export const UoaBillingCreditsPanel = ({
               <AutoTopUpRow credits={data} onOpen={() => setAutoTopUpOpen(true)} />
               <p className="mt-3 text-xs text-[color:var(--tx3)]">
                 {data.conversion.description}
+                {/* The rate the next credits used are valued at, in UOA's words (credits protocol 2.3.0), beside a
+                    balance valued in the region's currency; a USD organisation's says nothing new. */}
+                {regionCurrencyValue(data.credit_balance.value) && data.region_rate && (
+                  <span data-testid="billing-region-rate"> · {data.region_rate.display}</span>
+                )}
               </p>
             </div>
 
