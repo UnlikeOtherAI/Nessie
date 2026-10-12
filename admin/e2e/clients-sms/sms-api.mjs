@@ -111,7 +111,7 @@ export const createSmsApi = () => {
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
     // A register stand-in: one Czech company is found, nothing else is; nothing reaches ARES or Companies House.
     if (resource === 'registers') return { match: id === 'CZ' && operation === '00006947' ? {
-      legalName: 'Ministerstvo financí', registrationNumber: '00006947', address: { street: 'Letenská 525/15',
+      legalName: 'Ministerstvo financí', registrationNumber: '00006947', legalForm: 'company', address: { street: 'Letenská 525/15',
         city: 'Praha', region: 'Hlavní město Praha', postalCode: '118 00', country: 'CZ' } } : null }
     if (resource === 'countries') return id
       ? eligibility(undefined, []).find((row) => row.country === id) : eligibility(undefined, [])
