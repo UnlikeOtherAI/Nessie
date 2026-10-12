@@ -92,12 +92,26 @@ the [testing standard](../standards/testing.md). Browser journeys remain local.
 
 ## Current status
 
-Architecture and ownership agreed. Three Sol tranches are in progress. The UI
-design skill requires a rendered preview and Ondrej's approval before production
-route/data wiring; the preview is being prepared while independent storage and
-content work proceeds. This is not yet a shipped capability.
+The three Sol tranches have been integrated into `codex/platform-skills`:
+platform storage/API/runtime, five original guides with nine references, and
+the shared Documents preview. The orchestrator alone added the main prompt's
+43-word discovery doorway. It appears only when both skill readers survive
+the resolved tool policy and contains no guide bodies or catalogue entries.
 
-The orchestrator has added a compact, conditional discovery doorway in
-`worker/src/run/execute/prompt.ts`. It is emitted only when both `skills_list`
-and `skill_read` survive the run's resolved tool policy. It adds no guide bodies
-or catalogue content. Integrated worker verification is still pending.
+Verified on Maxis: 48 focused server tests passed with zero skips, the API and
+worker builds passed, and scoped lint passed. Tests used a dedicated PostgreSQL database
+in the Fedora VM. The database, API and worker legs cover publication, drafts,
+permissions, references, withdrawal, bounded output, the main prompt and existing
+document reads. Source/generated corpus correspondence also passed.
+
+The UI preview passed headless journeys at 1280 and 390 pixels, including
+create/edit/read, linked-reference navigation and Back. The shared version
+comparison now fits a phone. Admin typechecking, translation catalogue lint,
+Markdown structure and test discovery checks passed.
+
+**Pending:** Ondrej's preview approval, production admin route/data wiring and
+translations, live UI verification, then required CI checks and the single final
+PR/merge. The [UI design skill](../../skills/ui-design/SKILL.md) explicitly
+requires approval before production wiring. A preview question is pending;
+elapsed time is not approval. No final PR has been opened. Preserve the active
+worktrees and preview until this decision; this is not yet a shipped capability.

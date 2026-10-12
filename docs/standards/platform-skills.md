@@ -46,6 +46,13 @@ Markdown links resolve relative to their containing document. Traversal and
 cross-bundle paths cannot escape this scope. External citations are ordinary
 links, never an instruction to fetch them through the skill reader.
 
+The read result starts with a complete JSON receipt header, then a blank line
+and the raw Markdown chunk. This avoids escaped text consuming the output
+allowance and hiding continuation fields. The optional reference inventory
+lists at most eight targets and reports its listed/available counts; the
+Markdown retains its links. Catalogue output has a 28,000-character JSON
+budget and resumes at the last returned entry, so a shorter page loses no skills.
+
 Publication checks local instruction links. Each read checks the published
 bundle, release, document and version again. An exact version/release/hash
 receipt enters the existing consumed-source system, which rechecks withdrawal
