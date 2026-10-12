@@ -3,7 +3,7 @@ import type {
   CreatePlatformSkillSchema, CreatePlatformSkillPageSchema, UpdatePlatformSkillSchema,
   UpdatePlatformSkillPageSchema,
 } from '@nessie/schemas'
-import { assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
+import { assertBundlePath, assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
 import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
 import { PlatformSkillError, platformPageRecord, platformSkillRecord } from './platform-skill-read.js'
 
@@ -79,7 +79,7 @@ export const createPlatformSkillPage = async (
   if (await tx.platformSkillPage.count({ where: { skillId } }) >= 200) {
     throw new PlatformSkillError(409, 'A skill bundle supports at most 200 pages')
   }
-  const path = `${await parentPath(tx, skillId, input.parentPageId)}${input.title}`
+  const path = assertBundlePath(`${await parentPath(tx, skillId, input.parentPageId)}${input.title}`)
   if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
   const page = await tx.platformSkillPage.create({ data: {
     skillId, parentPageId: input.parentPageId, kind: input.kind, title: input.title, path,
@@ -101,15 +101,19 @@ const updatePageInTransaction = async (
   const title = input.title ? assertDocumentFilename(input.title) : page.title
   if (page.kind === 'document' && !title.endsWith('.md')) throw new PlatformSkillError(400, 'Skill documents use .md filenames')
   const parentPageId = input.parentPageId === undefined ? page.parentPageId : input.parentPageId
-  const path = `${await parentPath(tx, skillId, parentPageId)}${title}`
+  const path = assertBundlePath(`${await parentPath(tx, skillId, parentPageId)}${title}`)
   if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
   if (path.startsWith(`${page.path}/`)) throw new PlatformSkillError(409, 'A folder cannot contain itself')
   if (page.kind === 'folder' && (input.title !== undefined || input.parentPageId !== undefined)) {
     const descendants = await tx.platformSkillPage.findMany({
       where: { skillId, path: { startsWith: `${page.path}/` } }, select: { id: true, path: true },
     })
-    for (const child of descendants) await tx.platformSkillPage.update({ where: { id: child.id },
-      data: { path: `${path}${child.path.slice(page.path.length)}`, revision: { increment: 1 } } })
+    for (const child of descendants) {
+      const childPath = assertBundlePath(`${path}${child.path.slice(page.path.length)}`)
+      if (childPath.split('/').length > 8) throw new PlatformSkillError(409, 'Folder nesting exceeds eight levels')
+      await tx.platformSkillPage.update({ where: { id: child.id },
+        data: { path: childPath, revision: { increment: 1 } } })
+    }
   }
   if (input.status === 'archived' && page.kind === 'folder') {
     await tx.platformSkillPage.updateMany({ where: { skillId, path: { startsWith: `${page.path}/` } },
