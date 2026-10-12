@@ -267,8 +267,8 @@ export const requestDeepCrmDecision = async (
     pendingApproval: {
       approvalId,
       notice: confirm
-        ? `⚠️ DeepCRM needs ${requester.name} to confirm ${call.tool} before I can continue.`
-        : `⚠️ DeepCRM needs an approval before I can run ${call.tool}.`,
+        ? { version: 1, key: 'deepcrm_confirm', partial: false, toolName: call.tool }
+        : { version: 1, key: 'deepcrm_approval', partial: false, toolName: call.tool },
       toolName: call.tool,
     },
     success: false,

@@ -12,7 +12,7 @@ import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-// The cloud reviewer's prompt as it stood before the continuation form, verbatim.
+// The cloud digest form keeps its independent reviewer and publication contract.
 const DIGEST_SYSTEM_PROMPT = '[nessie.follow_up_review.v1]\n'
   + 'Assess whether this agent must continue its current turn before sending the proposed final answer. '
   + 'You are an independent reviewer, not the agent in the transcript. Do not answer the user, '
@@ -34,7 +34,13 @@ const DIGEST_SYSTEM_PROMPT = '[nessie.follow_up_review.v1]\n'
   + 'blocker requiring the person or an external event. Do not invent new work, repeat completed '
   + 'actions, bypass permissions, or continue after the requested number of calls. '
   + 'A real approval request or scheduled/delegated continuation can legitimately end this turn; '
-  + 'a promise to request or schedule one cannot. Reason in the user\'s language.'
+  + 'a promise to request or schedule one cannot. '
+  + 'For recurring work, distinguish two deliverables: doing the requested task now and saving what '
+  + 'future runs must do. When the latest request amends a previous recurring request, set true unless '
+  + 'observed actions since that request contain a successful scheduling-tool result saving the amended instructions '
+  + '(or a concrete blocker is explained). A current reading and a promise to keep posting it '
+  + 'do not update a saved task. A schedule created in the earlier conversation proves only the '
+  + 'old instructions, even when its interval remains correct. Reason in the user\'s language.'
 
 type Lane = RunInference['lane']
 type Request = { messages: ProviderMessage[]; tools: ToolSchemaDescriptor[]; options?: RunUtilityOptions }

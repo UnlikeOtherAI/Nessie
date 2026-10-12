@@ -32,6 +32,7 @@ type StreamEventData = {
   content?: string
   createdAt?: string
   messageId?: string
+  metadata?: Record<string, unknown>
   // Set on `stream.done` when the finished reply draws on restricted sources:
   // its content is withheld from the stream, so the client must refetch through
   // the gated list endpoint rather than cache the empty body.
@@ -217,6 +218,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
               const finalMessage: ThreadMessageRecord = {
                 agentId: data.agentId ?? null,
                 content: data.content ?? '',
+                ...(data.metadata ? { metadata: data.metadata } : {}),
                 createdAt: data.createdAt ?? new Date().toISOString(),
                 id: data.messageId ?? '',
                 reactions: [],

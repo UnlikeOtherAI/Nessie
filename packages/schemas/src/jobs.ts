@@ -99,6 +99,7 @@ const RunCompletionDeliverySchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('message'),
     authoredByOwner: z.boolean(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
     content: z.string(),
     createdAt: TimestampSchema,
     messageId: z.string().uuid(),

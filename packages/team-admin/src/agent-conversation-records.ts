@@ -4,6 +4,7 @@ import {
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
+  agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
   parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
 } from '@nessie/schemas'
@@ -124,7 +125,7 @@ const scopeTuples = (scopes: ConversationScope[]): Prisma.Sql =>
     scopes.map((scope) => Prisma.sql`(${scope.threadId}::uuid, ${scope.agentId}::uuid)`),
   )
 
-type PreviewRow = { thread_id: string; id: string; content: string }
+type PreviewRow = { thread_id: string; id: string; content: string; metadata: unknown; role: string }
 
 /**
  * The newest message a viewer may read, at most
@@ -158,15 +159,17 @@ const loadLastMessagePreviews = async (
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
-): Promise<Map<string, string>> => {
-  const previews = new Map<string, string>()
+): Promise<Map<string, { content: string; notice?: AgentMessageNotice }>> => {
+  const previews = new Map<string, { content: string; notice?: AgentMessageNotice }>()
   if (input.threadIds.length === 0) return previews
 
   const rows = await prisma.$queryRaw<PreviewRow[]>(Prisma.sql`
     SELECT DISTINCT ON (m.thread_id)
       m.thread_id AS thread_id,
       m.id AS id,
-      m.content AS content
+      m.content AS content,
+      m.metadata AS metadata,
+      m.role AS role
     FROM "messages" m
     WHERE m.thread_id IN (${uuidList(input.threadIds)})
       AND m.deleted_at IS NULL
@@ -200,7 +203,9 @@ const loadLastMessagePreviews = async (
     // preview that carried the message's own newlines would either be clipped
     // by CSS or push the row's height around.
     const preview = row.content.replace(/\s+/g, ' ').trim()
-    if (preview) previews.set(row.thread_id, preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS))
+    const notice = readAgentMessageNoticeForMessage(row)
+    if (notice) previews.set(row.thread_id, { content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '', notice })
+    else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) })
   }
   return previews
 }
@@ -365,7 +370,8 @@ export const buildConversationRecords = async (
       },
       startedByUserId: row.startedByUserId ? parseUserId(row.startedByUserId) : null,
       lastActivityAt: lastActivity.get(row.id) ?? null,
-      lastMessagePreview: previews.get(row.id) ?? null,
+      lastMessagePreview: previews.get(row.id)?.content ?? null,
+      ...(previews.get(row.id)?.notice ? { lastMessageNotice: previews.get(row.id)!.notice } : {}),
       unreadCount: unread.get(row.id) ?? 0,
       activeRun: activeRuns.get(row.id) ?? null,
       lastRunOutcome: outcomes.get(row.id) ?? null,

@@ -38,8 +38,9 @@ export const suspendRunForOutcomeAccess = async (
     reason: 'access_required',
   })
   await postSuspensionNotice(deps, context, {
-    content: `Waiting for access to ${block.resourceRef} before ${block.operation}. `
-      + 'The job retains this unfinished step and will resume only after the live grant is verified.',
+    content: 'access',
+    metadata: { accessNotice: { notice: { version: 1, key: 'access', partial: false,
+      resourceRef: block.resourceRef, operation: block.operation } } },
   })
   await applySuspendedState(deps, payload, context, {
     agentStatus: 'waiting_input',

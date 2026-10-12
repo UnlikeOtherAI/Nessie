@@ -122,7 +122,10 @@ const COMPLETION_QUESTION = choice(
     unfinished: 'No. The answer only promises, plans or announces work that was not done, says what it '
       + 'will do next, or a tool result leaves an authorized step undone or failed without saying so. '
       + 'Also unfinished: it refuses to provide the requested answer at the resolved location solely '
-      + 'because it lacks a send/post tool; the platform delivers that answer automatically.',
+      + 'because it lacks a send/post tool; the platform delivers that answer automatically. '
+      + 'For an amendment to recurring work, require a successful scheduling-tool result in work_this_turn '
+      + 'saving the new instructions. Doing the task once, promising future posts, or an earlier schedule '
+      + 'with the old instructions does not complete the amendment.',
   },
 )
 

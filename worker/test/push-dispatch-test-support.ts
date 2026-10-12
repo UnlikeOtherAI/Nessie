@@ -55,6 +55,8 @@ const encrypt = (plaintext: string): Omit<SecretRow, 'ref'> =>
   encryptWithKeyRing(ENCRYPTION_KEY_RING, AT_REST_SECRET_PURPOSE.pushCredential, plaintext)
 
 type FakeMessage = {
+  metadata?: unknown
+  role?: string
   content?: string
   isAnnouncement?: boolean
   deletedAt?: Date | null
@@ -144,6 +146,8 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
     },
     message: {
       findUnique: async () => ({
+        metadata: state.message?.metadata ?? null,
+        role: state.message?.role ?? (state.message?.agentId ? 'assistant' : 'user'),
         content: 'hello world',
         deletedAt: null,
         ...(state.message ?? {
