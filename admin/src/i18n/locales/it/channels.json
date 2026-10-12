@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} sta pensando…",
     "thinkingPlaceholder": "… sta pensando …",
     "messageFrom": "Messaggio di {{name}}",
-    "openAuthor": "Apri {{name}}"
+    "openAuthor": "Apri {{name}}",
+    "showAll": "Mostra tutto",
+    "showLess": "Mostra meno"
   },
   "header": {
     "personalAssistant": "Assistente personale",

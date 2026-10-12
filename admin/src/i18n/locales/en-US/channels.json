@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} is thinking…",
     "thinkingPlaceholder": "… thinking …",
     "messageFrom": "Message from {{name}}",
-    "openAuthor": "Open {{name}}"
+    "openAuthor": "Open {{name}}",
+    "showAll": "Show all",
+    "showLess": "Show less"
   },
   "header": {
     "personalAssistant": "Personal Assistant",

@@ -38,6 +38,8 @@ interface ChannelMessageRowProps {
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   message: ThreadMessageRecord
+  /** A later message exists in the feed. */
+  superseded?: boolean
   channelAdminOnlyPosting?: boolean
   agentMap: Map<string, AgentRecord>
   meDisplayName: string
@@ -80,7 +82,7 @@ interface ChannelMessageRowProps {
 export const ChannelMessageRow = ({
   readOnly = false,
   authorIdentities,
-  message, agentMap, meDisplayName, meUserId, meAvatar, token,
+  message, superseded, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   assistantFallbackName, personalAssistantPresence, isDedicatedAgentConversation,
@@ -264,6 +266,7 @@ export const ChannelMessageRow = ({
           isExternalAgentConversation={isExternalAgentConversation}
           meUserId={meUserId}
           message={message}
+          superseded={superseded}
           resolveReactorName={resolveReactorName}
           resolveThreadParticipant={resolveThreadParticipant}
           renderContent={renderContent}
