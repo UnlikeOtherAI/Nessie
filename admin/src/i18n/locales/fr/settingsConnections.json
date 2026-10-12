@@ -769,5 +769,15 @@
       "notNow": "Pas maintenant",
       "addToClients": "Ajouter à Clients"
     }
+  },
+  "mailSync": {
+    "title": "Mises à jour des e-mails",
+    "description": "Recevez des mises à jour instantanées si votre fournisseur les prend en charge, avec une vérification régulière des e-mails manqués.",
+    "interval": "Intervalle de vérification (minutes, facultatif)",
+    "defaultHint": "Laissez vide pour vérifier toutes les 10 minutes. Choisissez 1–1440 minutes.",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "saveError": "Enregistrement impossible. Réessayez.",
+    "everyMinutes": "Vérification toutes les {{minutes}} minutes."
   }
 }

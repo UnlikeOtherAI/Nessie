@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  capabilityIsGranted,
   GoogleCapabilityIdSchema,
   type GoogleCapabilityId,
 } from '@nessie/schemas'
@@ -249,6 +250,30 @@ const refreshSelectedConnection = async (
   // Read theirs — one query, and it refuses on its own if that writer also
   // marked the connection for reauthorization.
   return (await readConnectionCredential(prisma, input)).context
+}
+
+/** Native mail sync never expands consent or overrides a local read block. */
+export const commsMailSyncEnabled = (connection: {
+  provider: string; grantedScopes: Prisma.JsonValue; disabledCapabilities?: Prisma.JsonValue
+}): boolean => {
+  const scopes = toStringArray(connection.grantedScopes)
+  if (connection.provider === 'google') {
+    if (connection.disabledCapabilities && toStringArray(connection.disabledCapabilities).includes('gmail.read')) return false
+    return capabilityIsGranted('gmail.read', scopes) || capabilityIsGranted('gmail.modify', scopes)
+  }
+  if (connection.provider === 'microsoft') return scopes.some((scope) => /^Mail\.Read(?:Write)?$/i.test(scope))
+  return true
+}
+
+/** Sync and watch renewal share the existing credential compare-and-swap. */
+export const loadCommsSyncCredential = async (
+  prisma: PrismaClient,
+  input: { connectionId: string; encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
+): Promise<ConnectorConnectionContext> => {
+  const loaded = await readConnectionCredential(prisma, input)
+  return refreshSelectedConnection(prisma, {
+    ...input, connector: resolveConnector(loaded.context.provider), now: new Date(),
+  })
 }
 
 export type LoadUserGoogleCredentialInput = {
