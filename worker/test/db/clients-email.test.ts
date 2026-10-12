@@ -14,6 +14,7 @@ import {
 } from '@nessie/team-admin'
 
 import { queueClientsReplyRun } from '../../src/control/clients-reply-run.js'
+import { syncEnrolledCommsEndpoint } from '../../src/control/comms-endpoint-sync.js'
 import { evaluateClientsSendGate } from '../../src/run/execute/clients-send-gate.js'
 import type { RunContext } from '../../src/run/execute/types.js'
 import { runClientsReadTool, runClientsReplyTool } from '../../src/run/pa-tools/clients-tools.js'
@@ -52,16 +53,27 @@ const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
       data: { status: 'active', senderActivatedAt: new Date() } }) },
-    sync: (messages, history = false, selectedEndpointId = endpoint.id) => syncCommsMailboxEndpoint(prisma, {
-      endpointId: selectedEndpointId, organizationId, actorUserId: memberId, history, monitorOnly: true,
-    }, {
-      encryptionSecret: META_WORKER_ENCRYPTION, authorizeRead: async () => 'allowed',
-      listThreads: async () => ({ items: messages.length ? [{ id: 'mail-thread', subject: 'Support request',
-        participants: ['customer@example.test'], snippet: 'Hello', receivedAt: messages.at(-1)!.receivedAt,
-        unread: true, hasAttachments: false, messageCount: messages.length }] : [] }),
-      readThread: async () => ({ id: 'mail-thread', messages, earlierMessagesMayExist: false }),
-      onEligibleInbound: async (tx, arrival) => { await queueClientsReplyRun(tx, arrival) },
-    }),
+    sync: async (messages, history = false, selectedEndpointId = endpoint.id) => {
+      const provider = {
+        listThreads: async () => ({ items: messages.length ? [{ id: 'mail-thread', subject: 'Support request',
+          participants: ['customer@example.test'], snippet: 'Hello', receivedAt: messages.at(-1)!.receivedAt,
+          unread: true, hasAttachments: false, messageCount: messages.length }] : [] }),
+        readThread: async () => ({ id: 'mail-thread', messages, earlierMessagesMayExist: false }),
+      }
+      if (history) return syncCommsMailboxEndpoint(prisma, {
+        endpointId: selectedEndpointId, organizationId, actorUserId: memberId, history, monitorOnly: true,
+      }, { ...provider, encryptionSecret: META_WORKER_ENCRYPTION, authorizeRead: async () => 'allowed',
+        onEligibleInbound: async (tx, arrival) => { await queueClientsReplyRun(tx, arrival) } })
+      let result: Awaited<ReturnType<typeof syncCommsMailboxEndpoint>> | undefined
+      await syncEnrolledCommsEndpoint({ prisma, encryptionSecret: META_WORKER_ENCRYPTION,
+        syncMailbox: async (database, input, deps) => {
+          result = await syncCommsMailboxEndpoint(database, input, { ...deps, ...provider })
+          return result
+        },
+      }, { endpointId: selectedEndpointId })
+      assert.ok(result, 'the production worker must complete this authorized receive job')
+      return result
+    },
   }
   await run(fixture)
 })
