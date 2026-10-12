@@ -1,0 +1,60 @@
+# Nessie platform skill sources
+
+This corpus contains original Nessie-specific instructions. Each directory
+contains one short `SKILL.md` with `name` and `description` frontmatter and
+only the Markdown references needed for its workflows. Those names and
+descriptions support discovery; the entrypoint and relevant references are
+loaded on demand. These files are reusable instruction content, not the
+always-present system prompt. They import no scripts or executable assets.
+
+| Skill | Home |
+| --- | --- |
+| Browser | [browser/SKILL.md](browser/SKILL.md) |
+| Navigate Nessie | [navigate-nessie/SKILL.md](navigate-nessie/SKILL.md) |
+| Clients | [clients/SKILL.md](clients/SKILL.md) |
+| Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
+| Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
+
+## Provenance and licence
+
+The corpus was authored for Nessie, with product claims checked against Git
+revision `367d268d5` on 2026-10-12. It uses the repository's
+[FSL-1.1-ALv2 licence](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
+from installed skills, hidden prompts or third-party skill packages is
+redistributed here.
+
+The public documentation for
+[plugin skills](https://developers.openai.com/plugins/concepts/skills) and
+[API skills](https://developers.openai.com/api/docs/guides/tools-skills)
+informed the entrypoint/reference pattern. The prose and Nessie workflows
+are original; these are pattern citations, not imported skill dependencies.
+
+The public [openai/skills repository](https://github.com/openai/skills) was
+inspected on 2026-10-12 as a possible source. Its README says that licensing
+is specified by `LICENSE.txt` inside each individual skill directory and
+marks the catalog deprecated in favour of the OpenAI Plugins repository.
+There is no assumed blanket licence for copying the catalog. This version
+imports no public skill. A future import must pin its revision, verify its
+own licence and preserve the required notice and attribution.
+
+## Product evidence and maintenance
+
+| Area | Sources checked |
+| --- | --- |
+| Browser grammar, credentials and downloads | [Tool definitions](../../packages/runtime/src/builtin-browser-tools.ts), [session choice](../../packages/browser-cloud/src/session-choice.ts), [write approval](../../worker/src/run/browser-cloud/act-approval-gate.ts), [handoff UI](../../admin/src/components/features/browser-cloud/BrowserHandoffBar.tsx), [grant UI](../../admin/src/components/features/browser-cloud/AgentBrowserGrantSwitch.tsx) |
+| Product navigation and named links | [Navigation guide](../navigation/overview.md), [rail homes](../../admin/src/navigation/nav-items.tsx), [Clients registry](../../admin/src/navigation/clients-surfaces.ts), [navigation tools](../../packages/runtime/src/builtin-navigation-tools.ts) |
+| Customer conversation tools and permissions | [Clients tools](../../packages/runtime/src/builtin-clients-tools.ts), [Meta user guide](../clients-facebook-instagram.md), [channel details](../../admin/src/pages/comms/ChannelDetail.tsx), [channel agent roles](../../admin/src/pages/comms/ChannelAgentsSection.tsx) |
+| Contacts, records and imports | [Contacts](../../admin/src/pages/comms/CommsContactsPage.tsx), [import guide](../client-import.md), [source selection](../../admin/src/components/features/comms/import/ImportSourceStep.tsx), [import evaluation](../testing/client-import-e2e.md) |
+| Setup channels and records | [Add channel](../../admin/src/components/features/comms/AddChannelDialog.tsx), [setup guide](../../admin/src/components/features/comms/setup/ClientsSetupGuide.tsx), [record settings](../../admin/src/pages/comms/CommsCrmSettingsPage.tsx), [record labels](../../admin/src/i18n/locales/en-GB/commsCrm.json) |
+| Plain agent writing | [Agent voice](../standards/agent-voice.md) |
+
+Source code and the navigation registry take precedence over older guide
+doorways: Client tools configuration now belongs to Admin even when its
+stable route starts with `/comms`. Skills must change with those owning
+surfaces and tool contracts. Keep product evidence here for maintainers;
+runtime references remain within each skill so they can be read independently.
+
+Review content changes with local link checks, entrypoint metadata validation
+and a walkthrough against the relevant current source. Documentation-only
+changes do not require unrelated builds or a live provider write. Changes to
+product behavior need their focused server or UI verification separately.
