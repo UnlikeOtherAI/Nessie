@@ -79,7 +79,8 @@ test('a shared-agent DM key reads back into its one person and agent', () => {
   const key = sharedAgentDmKey({ agentId: AGENT, organizationId: ORG, teamId: TEAM, userId: ME })
   assert.deepEqual(parseSharedAgentDmKey(key), { agentId: AGENT, organizationId: ORG, teamId: TEAM, userId: ME })
   assert.equal(parseSharedAgentDmKey(`${key}:extra`), null)
-  assert.equal(parseSharedAgentDmKey(privateAgentHomeKey({ agentId: AGENT, organizationId: ORG, ownerUserId: ME })), null)
+  const home = privateAgentHomeKey({ agentId: AGENT, organizationId: ORG, ownerUserId: ME })
+  assert.equal(parseSharedAgentDmKey(home), null)
   assert.equal(parseSharedAgentDmKey(personDmKey({ organizationId: ORG, teamId: TEAM, userIds: [ME, YOU] })), null)
   assert.equal(parseSharedAgentDmKey(
     groupDmKey({ agentIds: [AGENT], organizationId: ORG, teamId: TEAM, userIds: [ME, YOU] })), null)
