@@ -56,6 +56,9 @@ try {
       for (const [id, notice] of Object.entries(mixedCases)) {
         const row = page.locator(`[data-message-id="${id}"] .admin-message-markdown`)
         assert.equal(await row.innerText(), expectedNotice(notice, catalog, locale).plain)
+        if (width === 390 && ['approval_review_unavailable', 'approval_review_unreliable'].includes(id)) {
+          await row.screenshot({ path: resolve(directory, `${locale}-${width}-${id}.png`) })
+        }
       }
       await page.locator('[data-message-id="historical"]').getByText('The original English stop suffix.', { exact: true })
         .waitFor()
