@@ -246,13 +246,14 @@ export {
   mailboxConnectionTestFailure,
   mailboxResolutionRefusal,
   presentMailboxConnection,
-  setMailboxAgentAccess,
   verifyMailboxConnection,
   type ActingMember as MailboxActingMember,
   type CreateMailboxConnectionInput,
   type MailboxConnectionRefusal,
   type MailboxConnectionTestFailure,
 } from './mailbox-connections.js'
+
+export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
 export {
   MailboxCredentialMissingError,
@@ -515,3 +516,5 @@ export * from './sms-agent-prepaid.js'
 export * from './private-mailbox-transfer.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
+export { authorizeCommsMailboxAgent, commsMailboxAgentAuthority } from './comms-mailbox-agent-authority.js'
+export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'

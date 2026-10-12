@@ -1,0 +1,138 @@
+import type { PrismaClient } from '@prisma/client'
+import { CLIENTS_AGENT_REPLY_CAPS } from '@nessie/schemas'
+
+import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
+import { findAgentChannelRole } from './comms-channel-responder.js'
+import { ConnectedMailError, type ConnectedMailDeps } from './connected-mail.js'
+import { dispatchMailboxSendAction } from './mailbox-send-actions.js'
+import {
+  claimCommsReply, commsReplySentFiles, CommsReplyAttachmentsError,
+  type CommsReplyAuthor, type CommsReplyFile,
+} from './comms-reply-admission.js'
+import { recoverCommsReply } from './comms-reply-recovery.js'
+import { settleCommsReply } from './comms-reply-settlement.js'
+
+export class CommsMailboxReplyError extends Error {
+  constructor(readonly status: number, readonly code: string, message: string) {
+    super(message)
+    this.name = 'CommsMailboxReplyError'
+  }
+}
+
+export type CommsMailboxReplyInput = {
+  organizationId: string
+  conversationId: string
+  streamId: string
+  inReplyToMessageId: string
+  idempotencyKey: string
+  body: string
+  expectedRevision: number
+  expectedSendFenceRevision: number
+  author: CommsReplyAuthor
+  authorize: () => Promise<boolean>
+  files?: readonly CommsReplyFile[]
+}
+
+const unavailable = () => new CommsMailboxReplyError(409, 'REPLY_UNAVAILABLE', 'This channel cannot send this reply now')
+const changed = () => new CommsMailboxReplyError(409, 'CONVERSATION_CHANGED', 'A new message or send changed this conversation')
+
+/** One email reply, sharing the human and agent claim, SMTP admission and uncertain-delivery recovery. */
+export const sendCommsMailboxReply = async (
+  prisma: PrismaClient,
+  input: CommsMailboxReplyInput,
+  deps: ConnectedMailDeps,
+) => {
+  const files = input.files ?? []
+  const previous = await prisma.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey } })
+  if (previous) {
+    const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
+      : previous.authorUserId === input.author.userId
+    if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
+      || previous.body !== input.body
+      || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
+      throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
+    }
+    if (!await input.authorize()) throw unavailable()
+    return { messageId: previous.id, deliveryState: await recoverCommsReply(prisma, input.idempotencyKey)
+      ?? previous.deliveryState }
+  }
+  const stream = await prisma.commsStream.findFirst({
+    where: { id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
+      endpoint: { organizationId: input.organizationId, provider: 'email' } },
+    include: { endpoint: { include: { mailboxConnection: true } },
+      conversations: { where: { conversationId: input.conversationId },
+        select: { conversation: { select: { topic: true } } } } },
+  })
+  const endpoint = stream?.endpoint
+  const connection = endpoint?.mailboxConnection
+  if (!stream || !endpoint || endpoint.status !== 'active' || !connection || connection.status !== 'active'
+    || connection.teamId !== endpoint.teamId || !await input.authorize()) throw unavailable()
+  let ownerUserId: string
+  if (input.author.kind === 'agent') {
+    if (!await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
+      sending: true })) throw unavailable()
+    const role = await findAgentChannelRole(prisma, { endpointId: endpoint.id, agentId: input.author.agentId })
+    if (!role) throw unavailable()
+    // Durable transport ownership records the delegation's issuer; the run and message remain the agent's.
+    ownerUserId = role.grantorUserId
+  } else ownerUserId = input.author.userId
+  const replyingTo = await prisma.commsMessage.findFirst({ where: {
+    id: input.inReplyToMessageId, conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
+    ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}),
+  } })
+  if (!replyingTo) throw changed()
+  if (!replyingTo.rfcMessageId) throw new CommsMailboxReplyError(409, 'EMAIL_THREADING_UNAVAILABLE',
+    'The source message has no reply reference')
+  const latest = await prisma.commsMessage.findFirst({
+    where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
+      ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}) },
+    orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
+  })
+  if (latest?.id !== replyingTo.id) throw changed()
+  const claim = await claimCommsReply(prisma, { ...input, endpointId: endpoint.id,
+    ...(input.author.kind === 'agent' ? { limits: { perHour: CLIENTS_AGENT_REPLY_CAPS.perConversationPerHour,
+      perDay: CLIENTS_AGENT_REPLY_CAPS.perConversationPerDay } } : {}),
+    attachments: files.map((file) => ({ id: file.id, mime: file.mime })),
+  }).catch((error: unknown) => {
+    if (error instanceof CommsReplyAttachmentsError) throw new CommsMailboxReplyError(409, 'ATTACHMENTS_UNAVAILABLE',
+      'A file is no longer available to send; attach it again')
+    throw error
+  })
+  if (claim === 'limit') throw new CommsMailboxReplyError(409, 'REPLY_LIMIT_REACHED', 'The agent reached its reply limit')
+  if (claim !== 'claimed') throw changed()
+  let result
+  try {
+    result = await dispatchMailboxSendAction(prisma, {
+      clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
+      mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
+        body: input.body, inReplyTo: replyingTo.rfcMessageId },
+      commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
+        sendFenceRevision: input.expectedSendFenceRevision, author: input.author,
+        authorizeCurrentActor: async () => await input.authorize() && (input.author.kind === 'person'
+          || await authorizeCommsMailboxAgent(prisma, { endpointId: endpoint.id, agentId: input.author.agentId,
+            sending: true })) },
+      attachments: files.map((file) => ({ filename: file.filename, contentType: file.mime,
+        content: Buffer.from(file.bytes) })),
+    }, deps)
+  } catch (error) {
+    const action = await prisma.mailboxSendAction.findUnique({ where: { connectionId_clientRequestId: {
+      connectionId: connection.id, clientRequestId: input.idempotencyKey,
+    } }, select: { id: true, messageId: true, state: true } })
+    const uncertain = action?.state === 'delivery_unknown' || action?.state === 'dispatching'
+      || (error instanceof ConnectedMailError && error.code === 'DELIVERY_UNKNOWN')
+    await prisma.$transaction((tx) => settleCommsReply(tx, {
+      clientRequestId: input.idempotencyKey, deliveryState: uncertain ? 'delivery_unknown' : 'failed',
+      sendActionId: action?.id ?? null, rfcMessageId: action?.messageId ?? null,
+    }))
+    throw new CommsMailboxReplyError(uncertain ? 409 : 422,
+      error instanceof ConnectedMailError ? error.code : uncertain ? 'DELIVERY_UNKNOWN' : 'PROVIDER_FAILED',
+      uncertain ? 'Delivery is uncertain; check the message before sending again' : 'The reply could not be sent')
+  }
+  await prisma.$transaction((tx) => settleCommsReply(tx, {
+    clientRequestId: input.idempotencyKey, deliveryState: result.status === 'sent' ? 'sent' : 'dispatching',
+    sendActionId: result.actionId, providerMessageId: result.messageId, rfcMessageId: result.messageId,
+  }))
+  const message = await prisma.commsMessage.findUniqueOrThrow({ where: { clientRequestId: input.idempotencyKey },
+    select: { id: true, deliveryState: true } })
+  return { messageId: message.id, deliveryState: message.deliveryState }
+}

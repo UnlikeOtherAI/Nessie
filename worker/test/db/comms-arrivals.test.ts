@@ -134,6 +134,10 @@ runDatabaseTest('Gmail sync announces only newly inserted incremental mail', asy
   fixture.setEvents([fixture.mail('new', 'A new question')])
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1)
+  const arrivalPayload = (await fixture.jobs())[0]!.payload
+  for (const key of ['from', 'fromName', 'subject', 'mailbox', 'contentText', 'contentHtml']) {
+    assert.equal(arrivalPayload[key], undefined, `${key} stays at the provider`)
+  }
   const receipts = await fixture.prisma.commsEvent.findMany({ where: { connectionId: fixture.connection.id } })
   for (const receipt of receipts) {
     assert.equal(receipt.contentText, null)

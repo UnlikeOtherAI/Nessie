@@ -243,15 +243,21 @@ try {
       assert.equal(await channel.inputValue(), PA_DM)
       await assertNoSidewaysScroll(page, `${name} PA panel`)
       await page.screenshot({ path: resolve(SHOTS, `pa-panel-create-${width}.png`) })
-      if (name === 'desktop') {
-        await dialog.getByText('Webhook', { exact: true }).click()
+      {
+        await dialog.getByText('Event', { exact: true }).click()
         await dialog.getByLabel('Trigger name').fill('Inbound mail')
+        await dialog.getByLabel('Instructions', { exact: true }).fill('Read each new business email and tell me what needs attention.')
+        await dialog.getByLabel('Event names', { exact: true }).fill('comms.email.received')
+        await dialog.getByLabel('Event filter JSON', { exact: true }).fill('{"connectionId":"business-mail"}')
+        await page.screenshot({ path: resolve(SHOTS, `pa-mail-instructions-${width}.png`) })
         await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
         await dialog.waitFor({ state: 'detached' })
         const [created] = await posted(page)
         assert.equal(created.path, `/api/agents/${PA_ID}/triggers`)
-        assert.equal(created.body.type, 'webhook')
+        assert.equal(created.body.type, 'event')
         assert.equal(created.body.targetChannelId, PA_DM)
+        assert.deepEqual(created.body.config, { events: ['comms.email.received'], filter: { connectionId: 'business-mail' },
+          prompt: 'Read each new business email and tell me what needs attention.' })
       }
       assert.deepEqual(errors, [], `${name}: no page errors`)
       await context.close()

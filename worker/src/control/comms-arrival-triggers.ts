@@ -16,8 +16,8 @@ const TRIGGER_EVENT_DISPATCH_TOPIC = 'trigger.event.dispatch'
  * "Tell me when this arrives."
  *
  * A newly-arrived message becomes a `comms.email.received` event, which the
- * existing `event` trigger type already matches on — including its `filter`,
- * so a person can watch one sender or one subject without any new machinery.
+ * existing `event` trigger type already matches on — including its account
+ * filter, without storing provider mail content in a notification.
  * This is deliberately NOT a new trigger type: `dispatchEventTriggers` was
  * built to fan out exactly this shape.
  *
@@ -41,10 +41,9 @@ export type ArrivalConnection = {
  * `matchesEventTriggerConfig` compares `payload[key] === value`, so a nested
  * object would be unmatchable.
  *
- * The message BODY is deliberately absent. A trigger payload is stored on the
- * delivery and read by whoever can see the trigger, so putting mail contents
- * here would leak a mailbox to anyone who can read the automation. The agent
- * fetches what it needs with the mailbox tools, under the run's own basis.
+ * Subjects, sender profiles and message bodies stay at the provider. A trigger
+ * payload is durable; the agent fetches content with the authorized mail tools
+ * under the run's own basis instead of copying it into queue/delivery records.
  */
 const arrivalPayload = (
   connection: ArrivalConnection,
@@ -52,10 +51,6 @@ const arrivalPayload = (
 ): Record<string, unknown> => ({
   connectionId: connection.id,
   provider: connection.provider,
-  mailbox: connection.externalUserId,
-  from: event.senderEmail ?? '',
-  fromName: event.senderDisplayName ?? '',
-  subject: event.subject ?? '',
   threadId: event.threadId ?? event.conversationId,
   messageId: event.messageId,
   receivedAt: event.occurredAt,

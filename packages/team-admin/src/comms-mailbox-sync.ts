@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { commsAttachmentKindOfMime, pendingCommsAttachments, type CommsContactJobOrigin } from '@nessie/schemas'
 import {
   evaluateLocalContactEvidence,
@@ -11,6 +11,8 @@ import {
   readConnectedMailConversation,
   ConnectedMailError,
 } from './connected-mail.js'
+import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
+import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
 
@@ -45,6 +47,7 @@ type MailDeps = {
   threadTokenSecret?: string
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
+  onEligibleInbound?: (tx: Prisma.TransactionClient, arrival: CommsAgentArrival) => Promise<void>
   authorizeRead: () => Promise<'allowed' | 'denied' | 'unavailable'>
   /**
    * What a new sender name's projection needs (contact-identities/
@@ -266,12 +269,17 @@ export const syncCommsMailboxEndpoint = async (
         await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${conversationId}::uuid FOR UPDATE`
         let added = 0
         let addedEligibleInbound = 0
+        let latestEligibleId: string | null = null
         let reconciled = false
         for (const message of remote.messages) {
-          const occurredAt = message.receivedAt ? new Date(message.receivedAt) : new Date()
+          const occurredAt = message.arrivedAt ? new Date(message.arrivedAt)
+            : message.receivedAt ? new Date(message.receivedAt) : new Date()
           const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
             ? 'outbound' : 'inbound'
-          const imported = !message.receivedAt || occurredAt < endpoint.createdAt
+          const suppressed = kind === 'inbound' && (message.automated
+            || await isCommsMailboxForwardedCopy(tx, endpoint, message))
+          const imported = input.history || !message.arrivedAt
+            || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
           const knownOutbound = kind === 'outbound' && message.messageId
             ? await tx.commsMessage.findFirst({
               where: {
@@ -326,6 +334,7 @@ export const syncCommsMailboxEndpoint = async (
               authorLabel: message.from,
               occurredAt,
               importedAt: imported ? new Date() : null,
+              noReplyNeededAt: suppressed ? new Date() : null,
               deliveryState: kind === 'outbound' ? 'sent' : null,
               ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
             }],
@@ -340,7 +349,13 @@ export const syncCommsMailboxEndpoint = async (
             })
             await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
           }
-          if (kind === 'inbound' && !imported) addedEligibleInbound += 1
+          if (kind === 'inbound' && !imported && !suppressed) addedEligibleInbound += 1
+          if (kind === 'inbound' && !imported && !suppressed && message.messageId) {
+            latestEligibleId = (await tx.commsMessage.findUniqueOrThrow({
+              where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
+              select: { id: true },
+            })).id
+          }
         }
         if (added > 0 || reconciled) {
           const [oldest, newest, current] = await Promise.all([
@@ -377,6 +392,10 @@ export const syncCommsMailboxEndpoint = async (
             },
           })
         }
+        if (latestEligibleId) await deps.onEligibleInbound?.(tx, {
+          organizationId: input.organizationId, endpointId: endpoint.id, conversationId,
+          streamId: stream.id, messageId: latestEligibleId,
+        })
         return added
       })
       // Assigned inside the transaction callback, which control flow cannot see.
@@ -391,6 +410,7 @@ export const syncCommsMailboxEndpoint = async (
       }
     }
     await assertAuthorized()
+    const complete = !historyTruncated && (input.history ? !page.nextCursor : !liveCursor)
     const healthOwner = endpoint.monitorUserId === input.actorUserId
     const saved = await prisma.commsEndpoint.updateMany({
       where: {
@@ -413,7 +433,7 @@ export const syncCommsMailboxEndpoint = async (
         } : {}),
         ...(!input.history ? { liveCursor: liveCursor ?? null } : {}),
         historyTruncated,
-        ...(historyTruncated ? { historyCompleteAt: null } : {}),
+        ...(historyTruncated ? { historyCompleteAt: null } : complete ? { historyCompleteAt: new Date() } : {}),
         ...(input.history ? {
           historyCursor: page.nextCursor ?? null,
           historyCompleteAt: page.nextCursor || historyTruncated ? null : new Date(),
@@ -424,8 +444,7 @@ export const syncCommsMailboxEndpoint = async (
     return {
       importedThreads: pages.reduce((total, current) => total + current.items.length, 0),
       importedMessages,
-      historyComplete: input.history ? !page.nextCursor && !historyTruncated
-        : endpoint.historyCompleteAt !== null,
+      historyComplete: !historyTruncated && (complete || endpoint.historyCompleteAt !== null),
       historyTruncated,
       nextCursor: input.history ? page.nextCursor : liveCursor,
       continuationNeeded: !input.history && Boolean(liveCursor),

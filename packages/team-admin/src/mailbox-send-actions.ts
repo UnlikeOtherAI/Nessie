@@ -23,6 +23,8 @@ import {
   mailboxEndpointsFor,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
+import { findAgentChannelRole } from './comms-channel-responder.js'
+import type { CommsReplyAuthor } from './comms-reply-admission.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
@@ -119,6 +121,7 @@ export type MailboxSendActionInput = {
     conversationId: string
     streamId: string
     sendFenceRevision: number
+    author?: CommsReplyAuthor
     /** Rechecks the requester's live UOA/team entitlement at dispatch. */
     authorizeCurrentActor: () => Promise<boolean>
   }
@@ -159,7 +162,8 @@ const requireCommsDispatchClaim = async (
     await tx.$queryRaw`SELECT id FROM comms_conversations WHERE id = ${claim.conversationId}::uuid FOR UPDATE`
     const [endpoint, stream, conversation, grant] = await Promise.all([
       tx.commsEndpoint.findUnique({
-        where: { id: enrolled.id }, select: { status: true },
+        where: { id: enrolled.id }, select: { status: true, teamId: true, organizationId: true,
+          mailboxConnection: { select: { status: true, teamId: true } } },
       }),
       tx.commsStream.findFirst({
         where: {
@@ -176,7 +180,8 @@ const requireCommsDispatchClaim = async (
           id: claim.conversationId,
           organizationId: input.organizationId,
           sendFenceRevision: claim.sendFenceRevision,
-          assignedUserId: input.ownerUserId,
+          ...(claim.author?.kind === 'agent'
+            ? { assignedUserId: null, automationPausedAt: null } : { assignedUserId: input.ownerUserId }),
         },
         select: { id: true },
       }),
@@ -187,7 +192,17 @@ const requireCommsDispatchClaim = async (
         select: { role: true },
       }),
     ])
-    if (endpoint?.status !== 'active' || !stream || !conversation || !grant) return false
+    if (endpoint?.status !== 'active' || !stream || !conversation || !grant
+      || endpoint.mailboxConnection?.status !== 'active'
+      || endpoint.mailboxConnection.teamId !== endpoint.teamId) return false
+    if (claim.author?.kind === 'agent') {
+      const role = await findAgentChannelRole(tx, { endpointId: enrolled.id, agentId: claim.author.agentId })
+      const agent = await tx.agent.findFirst({ where: { id: claim.author.agentId,
+        organizationId: endpoint.organizationId, teamId: endpoint.teamId, visibility: 'team',
+        agentKind: 'shared', systemManaged: false, deletedAt: null, executionMode: { not: 'external_mcp' } },
+      select: { id: true } })
+      if (!agent || !role || role.grantorUserId !== input.ownerUserId || grant.role !== 'manager') return false
+    }
     if (admitDispatch) {
       await tx.commsStream.update({
         where: { id: stream.id }, data: { sendClaimedAt: new Date() },
@@ -279,6 +294,7 @@ export const dispatchMailboxSendAction = async (
       bcc: mail.bcc, cc: mail.cc, inReplyTo: mail.inReplyTo, messageId: action.messageId,
       references: mail.inReplyTo ? [mail.inReplyTo] : undefined,
       subject: mail.subject, text: mail.body, to: mail.to,
+      ...(input.commsDispatch?.author?.kind === 'agent' ? { autoSubmitted: 'auto-replied' as const } : {}),
       ...(input.attachments?.length ? { attachments: [...input.attachments] } : {}),
     }, mailboxDialOptions())
   } catch (error) {

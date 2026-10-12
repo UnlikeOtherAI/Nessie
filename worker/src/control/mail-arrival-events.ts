@@ -63,16 +63,18 @@ export const recordMailboxStatus = async (
     || await authorize(deps, current) !== 'allowed') return
   const eventId = randomUUID()
   const changed = await deps.prisma.$transaction(async (tx) => {
+    const writeAt = new Date()
     const written = await tx.mailboxConnection.updateMany({
       where: {
-        id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now },
+        id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: writeAt },
         ownerUserId: current.ownerUserId, ownershipRevision: current.ownershipRevision,
         teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
         username: current.username, imapHost: current.imapHost, imapPort: current.imapPort,
         imapSecurity: current.imapSecurity, pollIntervalMinutes: current.pollIntervalMinutes,
         mailStatus: current.mailStatus, ...mailboxEventEligibility,
       },
-      data: { mailStatus: fingerprint, lastMailCheckAt: now, ...(reconcile ? { lastMailReconciledAt: now } : {}) },
+      data: { mailStatus: fingerprint, lastMailCheckAt: writeAt,
+        ...(reconcile ? { lastMailReconciledAt: writeAt } : {}) },
     })
     if (written.count !== 1 || current.mailStatus === null || current.mailStatus === fingerprint) return false
     const previous = JSON.parse(current.mailStatus) as MailboxStatus
@@ -104,8 +106,8 @@ export const recordMailboxStatus = async (
     : current.teamId
       ? [{ kind: 'team' as const, organizationId, teamId: parseTeamId(current.teamId) }]
       : []
-  if (scopes.length > 0) await deps.realtimeTransport.publishWs(scopes, 'mail.changed', {
-    accountId: connection.id, source: 'mailbox',
+  if (scopes.length > 0) await deps.realtimeTransport.publishWs(scopes, {
+    event: 'mail.changed', data: { accountId: connection.id, source: 'mailbox' },
   })
 }
 
@@ -173,8 +175,8 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
     if (busy || stopped || deps.abortSignal.aborted) return
     busy = true
     try {
-      const now = new Date()
       for (const [id, listener] of listeners) {
+        const now = new Date()
         const current = await deps.prisma.mailboxConnection.findFirst({
           where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
         })
@@ -185,10 +187,11 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           listener.controller.abort()
           continue
         }
+        const renewAt = new Date()
         const renewed = await deps.prisma.mailboxConnection.updateMany({
-          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: now },
+          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: renewAt },
             ownershipRevision: current.ownershipRevision, ...mailboxEventEligibility },
-          data: { eventLeaseUntil: new Date(now.getTime() + LEASE_MS) },
+          data: { eventLeaseUntil: new Date(renewAt.getTime() + LEASE_MS) },
         })
         if (renewed.count !== 1) { listener.controller.abort(); continue }
         clearTimeout(listener.leaseTimer)
@@ -197,7 +200,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         const refreshed = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
         if (refreshed) listener.row = refreshed
         if (current.lastMailReconciledAt
-          && now.getTime() - current.lastMailReconciledAt.getTime()
+          && Date.now() - current.lastMailReconciledAt.getTime()
             < mailPollIntervalMs(current.pollIntervalMinutes)) continue
         try {
           const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
@@ -214,6 +217,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           }
         }
       }
+      const now = new Date()
       const rows = await deps.prisma.mailboxConnection.findMany({
         where: {
           AND: [mailboxEventEligibility,
@@ -226,12 +230,13 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         if (listeners.has(row.id) || stopped || deps.abortSignal.aborted) continue
         if (await authorize(deps, row) !== 'allowed') continue
         const claimId = randomUUID()
+        const claimAt = new Date()
         const claimed = await deps.prisma.mailboxConnection.updateMany({
           where: {
             id: row.id, ownershipRevision: row.ownershipRevision, ...mailboxEventEligibility,
-            OR: [{ eventLeaseUntil: null }, { eventLeaseUntil: { lt: now } }],
+            OR: [{ eventLeaseUntil: null }, { eventLeaseUntil: { lt: claimAt } }],
           },
-          data: { eventClaimId: claimId, eventLeaseUntil: new Date(now.getTime() + LEASE_MS) },
+          data: { eventClaimId: claimId, eventLeaseUntil: new Date(claimAt.getTime() + LEASE_MS) },
         })
         if (claimed.count === 1) {
           const claimedRow = await deps.prisma.mailboxConnection.findUnique({ where: { id: row.id } })

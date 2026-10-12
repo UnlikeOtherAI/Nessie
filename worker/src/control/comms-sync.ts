@@ -240,7 +240,9 @@ const runSyncPhase = async (
         await deps.realtimeTransport.publishWs([{ kind: 'user',
           organizationId: parseOrganizationId(connection.organizationId),
           userId: parseUserId(connection.ownerUserId),
-        }], 'mail.changed', { accountId: connection.id, source: connection.provider === 'google' ? 'gmail' : 'microsoft' })
+        }], { event: 'mail.changed', data: {
+          accountId: connection.id, source: connection.provider === 'google' ? 'gmail' : 'microsoft',
+        } })
       }
       if (phase !== 'history' && persisted.inserted > 0) {
         const originals = new Map(result.events.map((event) => [event.canonicalMessageId, event]))

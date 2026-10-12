@@ -111,6 +111,18 @@ const OpenEventFields = ({
       <p className="text-sm text-[color:var(--tx2)]">
         {t('fields.eventIntro')}
       </p>
+      {form.targetKind === 'agent' ? (
+        <div className="grid gap-1.5">
+          <label className={fieldLabelClass} htmlFor="trigger-event-instructions">{t('fields.instructions')}</label>
+          <textarea
+            className="admin-input min-h-24"
+            id="trigger-event-instructions"
+            onChange={(event) => setForm((current) => ({ ...current, prompt: event.target.value }))}
+            value={form.prompt ?? ''}
+          />
+          <span className="text-xs text-[color:var(--tx3)]">{t('fields.instructionsHelp')}</span>
+        </div>
+      ) : null}
       <details data-testid="trigger-event-advanced" open={initiallyOpen}>
         <summary className="cursor-pointer text-xs text-[color:var(--tx3)]">{t('fields.advanced')}</summary>
         <div className="mt-3 grid gap-4">

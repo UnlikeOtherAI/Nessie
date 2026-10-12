@@ -31,8 +31,9 @@
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-actor-display.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/linear-managed-columns.test.ts test/board-source-publication-lock-db.test.ts test/source-comment-actor-db.test.ts test/linear-route-lifecycle-db.test.ts test/linear-managed-move-db.test.ts test/linear-managed-overlap-db.test.ts test/linear-source-schema-contention-db.test.ts test/linear-outbound-match.test.ts test/board-source-apply-activity.test.ts test/board-source-apply.test.ts test/board-source-writeback.test.ts",
     "test:ticket-publication": "node --test --test-concurrency=1 --import tsx test/ticket-publication-content.test.ts test/ticket-publication-stage-db.test.ts test/ticket-publication-binding-db.test.ts test/ticket-publication-races-db.test.ts test/ticket-publication-receipt-db.test.ts test/ticket-publication-publish-db.test.ts test/ticket-publication-settlement-db.test.ts",
-    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts",
-    "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts"
+    "test:mail-events": "node --test --test-concurrency=1 --import tsx test/mail-event-authority.test.ts",
+    "test:clients-email": "node --test --test-concurrency=1 --import tsx test/comms-endpoint-agents-db.test.ts test/connected-mail-presentation.test.ts",
+    "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-db.test.ts"
   },
   "dependencies": {
     "@unlikeotherai/billing-statement-protocol": "workspace:*",

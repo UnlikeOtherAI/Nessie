@@ -23,7 +23,14 @@ controls. IMAP IDLE wakes enrolled mail immediately when the server supports it.
 A separate recovery check runs every ten minutes by default. A manager can
 also refresh immediately using their own mailbox access; that action does not
 clear a separate warning about the configured automatic monitor. This receive
-path does not activate Clients sending.
+path does not activate Clients sending. In **Clients → Channels → channel
+details**, a manager can assign an agent using the shared **Agents** control.
+Choose **Replies automatically** and activate the channel to answer newly
+arriving customer mail. **Drafts for approval** keeps a person in the send
+flow. The manager and named monitor must retain access to that team. Old
+mail, own sends and RFC automatic/bulk/delivery-status mail do not wake the
+agent; automatic replies carry loop-protection headers. Ordinary agent
+`mailbox_send` requests retain their approval flow.
 When a large mailbox needs several provider pages, the account shows
 **Catching up** until the receive cycle finishes; the last completed refresh
 time does not advance on a partial page.
@@ -198,6 +205,13 @@ Two separate switches, and an agent needs both:
    this straight after connecting, with the same switches.
    Each agent's row there shows its mailbox tools as they stand, so the two
    switches are read side by side and neither turns the other on.
+
+For your own private mailbox, **Agents with access** also lists your **Personal
+Assistant**. Turn its switch on to let it use that account while acting as you.
+Its mailbox tools are already enabled. The account grant is still explicit;
+it grants no other person's private mail and no team mailbox to the assistant.
+You can turn it off on this same page. Its ordinary send requests still ask
+for approval.
 
 The second exists because the first cannot name a mailbox — tool permissions are
 per tool, so without a per-mailbox decision, connecting a second shared mailbox
