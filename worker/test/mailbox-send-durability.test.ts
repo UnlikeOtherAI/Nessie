@@ -9,6 +9,7 @@ import {
   runMailboxSendTool,
 } from '../src/run/pa-tools/mailbox-tools.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
+import { createMailboxReachDelegates } from './support/mailbox-reach.fixture.js'
 
 const ids = {
   agent: '00000000-0000-4000-8000-000000000201',
@@ -48,6 +49,11 @@ const connection = {
   username: 'support@example.test',
 }
 
+const mailboxDelegates = () => createMailboxReachDelegates({
+  agent: { id: ids.agent, organizationId: ids.organization }, connections: () => [connection],
+  grants: () => [{ connectionId: ids.connection, agentId: ids.agent, grantedByUserId: ids.owner }],
+})
+
 const buildContext = (prisma: PrismaClient): BuiltinToolRuntimeContext => ({
   actorContext: {
     actionContext: { effectiveUserId: null, requestId: 'request-1' },
@@ -69,8 +75,7 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   let credentialReads = 0
   const creates: Record<string, unknown>[] = []
   const prisma = {
-    agent: { findFirst: async () => ({ systemManaged: false }) },
-    mailboxConnection: { findMany: async () => [connection] },
+    ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => {
@@ -130,8 +135,7 @@ test('the mailbox-send execution identity is stable per run and tool call', () =
 
 test('an agent reports a live SMTP action as checking, never as sent', async () => {
   const prisma = {
-    agent: { findFirst: async () => ({ systemManaged: false }) },
-    mailboxConnection: { findMany: async () => [connection] },
+    ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     mailboxSendAction: { upsert: async ({ create }: { create: Record<string, unknown> }) => ({
       ...create, state: 'dispatching',

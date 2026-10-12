@@ -60,6 +60,12 @@ Grant writes lock the mailbox row and reread its owner, serializing with ownersh
 transfer. The assistant's intrinsic builtins remain a separate decision, and
 ordinary `mailbox_send` still needs approval.
 
+Worker capability guidance uses the same explicit-grant selector and disclosure
+basis as mail tools. An entitled private mailbox with `teamId: null` counts as
+native mail access only for its current effective owner; shared mailbox access
+counts only in the selected team. A narrowed tool catalogue never inspects
+mailbox grants it cannot use.
+
 ### Shared mailbox enrollment in Clients
 
 An enrolled email channel offers the existing **Agents** control in

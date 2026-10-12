@@ -49,6 +49,13 @@ write, actual mailbox discovery with a private user basis, denial to another
 requester or administrator, no shared mailbox or other system-agent grants,
 stale issuer rows and the grant/ownership-transfer row lock. Existing mailbox
 send approval/durability and private presentation tests run alongside it.
+The worker gate also exercises native app reach, private mail presentation and
+content-free arrival receipts. Their shared mailbox fixture enforces the actual
+live agent eligibility and per-connection grant queries, including PA owner and
+grant issuer restrictions. A private account counts as native mail reach under
+its user basis; foreign owners, missing grants, shared mail in another team and
+narrowed catalogues do not. Native receipts and queued events retain only
+structural replay references, with no sender, subject or body fields.
 `pnpm --filter @nessie/admin test:e2e:mailbox-assistant-grant` is a local headless
 journey through the production Account page at desktop and phone widths, using
 HTTP fixtures to save and revoke the existing Personal Assistant switch. It
