@@ -96,7 +96,7 @@ databaseTest('failure keys retain their structure through authorized previews, h
   assert.deepEqual(keyedSearch.find(row => row.id === message.id)?.notice, notice)
   assert.equal(keyedSearch.find(row => row.id === human.id)?.snippet, human.content)
   assert.equal(keyedSearch.find(row => row.id === human.id)?.notice, undefined)
-  const partialSearch = await searchMessages(prisma, { ...visibility, query: 'Výsledek' })
+  const partialSearch = await searchMessages(prisma, { ...visibility, query: 'tento' })
   assert.equal(partialSearch.find(row => row.id === partial.id)?.snippet, partial.content)
   assert.deepEqual(partialSearch.find(row => row.id === partial.id)?.notice, runNotice)
   const restrictedSearch = await searchMessages(prisma, { ...visibility, query: 'local_receipt_missing' })
