@@ -109,9 +109,9 @@ create/edit/read, linked-reference navigation and Back. The shared version
 comparison now fits a phone. Admin typechecking, translation catalogue lint,
 Markdown structure and test discovery checks passed.
 
-**Pending:** Ondrej's preview approval, production admin route/data wiring and
-translations, live UI verification, then required CI checks and the single final
-PR/merge. The [UI design skill](../../skills/ui-design/SKILL.md) explicitly
-requires approval before production wiring. A preview question is pending;
-elapsed time is not approval. No final PR has been opened. Preserve the active
-worktrees and preview until this decision; this is not yet a shipped capability.
+**Pending:** production admin route/data wiring and translations, live UI
+verification, then required CI checks and the single final PR/merge. Ondrej
+removed the mandatory UI approval checkpoint; the
+[UI design skill](../../skills/ui-design/SKILL.md) now permits implementation
+to continue after sharing the preview. Visual verification remains required.
+No final PR has been opened; this is not yet a shipped capability.
