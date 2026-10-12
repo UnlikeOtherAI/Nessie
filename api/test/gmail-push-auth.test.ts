@@ -21,7 +21,11 @@ test('Google push requires signed exact audience, verified push identity and une
   for (const claims of [{ aud: 'wrong' }, { email: 'wrong' }, { email_verified: false }, { exp: 1400 }, { iat: 1600 }]) {
     assert.equal(await verify(token('good', claims)), false)
   }
-  assert.equal(await verify(token().replace(/.$/, 'x')), false)
+  const altered = token().split('.')
+  const signature = Buffer.from(altered[2]!, 'base64url')
+  signature[0] = signature[0]! ^ 1
+  altered[2] = signature.toString('base64url')
+  assert.equal(await verify(altered.join('.')), false)
   assert.equal(await verify(undefined), false)
 })
 
