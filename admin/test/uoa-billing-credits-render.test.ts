@@ -239,6 +239,38 @@ test('the buy-credits dialog, opened, lists the real funding offers', () => {
   assert.ok(markup.includes(firstOffer.description))
 })
 
+test('a UK or Europe organisation buys in its currency: about what each payment buys, at today\'s rate', () => {
+  const offer = manager.funding_policy.offers[0]
+  assert.ok(offer)
+  const rate = { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+    as_of: '2026-10-12T12:00:00.000Z',
+    display: 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when you start the payment.' }
+  const eur = (amount: string, credits: string, usd: string) => ({ ...offer, id: `eur-${amount}`, name: `EUR ${amount}`,
+    payment_amount: { amount, amount_minor: `${amount}00`, currency: 'EUR' as const, display: `€${amount}.00` },
+    credits_received: { credits: credits.replace(',', ''), display: `${credits} credits`,
+      usd_equivalent: { amount: usd, currency: 'USD' as const, display: `US$${usd}` } },
+    credit_rate: rate })
+  const markup = withProviders(createElement(UoaBillingBuyCreditsDialog, {
+    credits: { ...manager, funding_policy: { ...manager.funding_policy,
+      offers: [eur('10', '11,464', '11.46'), eur('50', '57,320', '57.32')] } },
+    onClose: () => undefined,
+    open: true,
+  }))
+
+  assert.ok(markup.includes('€50.00 buys ≈57,320 credits (≈ US$57.32)'))
+  assert.ok(markup.includes('€10.00 buys ≈11,464 credits (≈ US$11.46)'))
+  assert.equal(markup.split(rate.display).length - 1, 1, 'The rate is stated once')
+  assert.doesNotMatch(markup, /Price: /)
+})
+
+test('a USD organisation\'s offers read exactly as before, with no rate line', () => {
+  const markup = withProviders(createElement(UoaBillingBuyCreditsDialog, {
+    credits: manager, onClose: () => undefined, open: true,
+  }))
+  assert.ok(markup.includes('Price: US$20.00 · receive 20,000 credits'))
+  assert.doesNotMatch(markup, /≈|today’s rate/)
+})
+
 test('unavailable credit offers stay visible with their reason and cannot be selected', () => {
   const offer = manager.funding_policy.offers[0]
   assert.ok(offer)

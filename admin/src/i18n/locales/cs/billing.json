@@ -83,6 +83,7 @@
     "buyAmount": "Koupit {{amount}}",
     "offers": "Nabídky",
     "offerTerms": "Cena: {{price}} · získáte {{credits}}",
+    "regionOfferTerms": "Za {{price}} získáte ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Žádné dostupné nabídky",
     "unavailable": "Nedostupné"
@@ -405,6 +406,7 @@
   "errors": {
     "BILLING_REGION_REQUIRED": "Nejprve vyberte fakturační region této organizace.",
     "BILLING_REGION_IMMUTABLE": "Fakturační region je už nastavený a nelze ho změnit.",
-    "BILLING_ORG_MANAGER_REQUIRED": "Fakturační region může vybrat jen vlastník nebo správce organizace."
+    "BILLING_ORG_MANAGER_REQUIRED": "Fakturační region může vybrat jen vlastník nebo správce organizace.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Dnešní směnný kurz teď nelze načíst, proto tuto platbu nelze zahájit. Zkuste to za pár minut znovu."
   }
 }
