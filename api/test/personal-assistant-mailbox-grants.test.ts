@@ -109,7 +109,9 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
   const released = new Promise<void>((resolve) => { release = resolve })
   const transfer = prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${h.ids.mailboxPersonal}::uuid FOR UPDATE`
-    await tx.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { ownerUserId: h.ids.users.other } })
+    await tx.mailboxConnection.update({
+      where: { id: h.ids.mailboxPersonal }, data: { ownerUserId: h.ids.users.other },
+    })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: h.ids.mailboxPersonal } })
     lockHeld()
     await released
