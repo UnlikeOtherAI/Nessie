@@ -15,6 +15,7 @@ try {
     const fixture = createEmailAddressFixtures()
     let minutes = null
     let canManage = true
+    let failWrite = false
     const writes = []
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB' })
     await context.addInitScript(() => {
@@ -29,7 +30,11 @@ try {
     })
     await context.route('**/api/**', async (route, request) => {
       if (decodeURIComponent(new URL(request.url()).pathname).endsWith('/mail-sync')) {
-        if (request.method() === 'PUT') { minutes = request.postDataJSON().pollIntervalMinutes; writes.push(minutes) }
+        if (request.method() === 'PUT') {
+          if (failWrite) return route.fulfill({ status: 500, contentType: 'application/json',
+            body: JSON.stringify({ error: { code: 'INTERNAL_ERROR', message: 'Controlled save failure' } }) })
+          minutes = request.postDataJSON().pollIntervalMinutes; writes.push(minutes)
+        }
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: {
           canManage, defaultPollIntervalMinutes: 10, pollIntervalMinutes: minutes,
         } }) })
@@ -56,11 +61,17 @@ try {
     assert.ok((await page.getByRole('button', { name: 'Save', exact: true }).boundingBox()).height >= 44)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `${width}-account.png`), fullPage: true })
+    failWrite = true
+    await input.fill('5')
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    await page.getByText('Could not save. Try again.', { exact: true }).waitFor()
+    assert.deepEqual(writes, [3, null], 'a failed save preserves the previous interval')
+    await page.screenshot({ path: resolve(screenshots, `${width}-failed-save.png`), fullPage: true })
     canManage = false
     await page.reload()
     await page.getByText('Check every 10 minutes.', { exact: true }).waitFor()
     assert.equal(await input.count(), 0)
     await context.close()
   }
-  process.stdout.write(`mail-sync-settings: desktop and phone save/reload/reset passed; ${screenshots}\n`)
+  process.stdout.write(`mail-sync-settings: desktop and phone save/reload/reset/failure passed; ${screenshots}\n`)
 } finally { await browser.close(); await admin.stop() }
