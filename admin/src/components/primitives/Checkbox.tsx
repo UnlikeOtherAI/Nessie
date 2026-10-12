@@ -36,19 +36,24 @@ export const Checkbox = ({
   const id = useId()
   const row = target === 'row'
 
+  const box = (
+    <input
+      aria-describedby={description ? `${id}-description` : undefined}
+      checked={checked}
+      // In a row the box follows the label in the document, so it paints above the label's stretched box and is
+      // pressed directly too; `order-first` keeps it on the left.
+      className={`${row ? 'relative order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+      disabled={disabled}
+      id={id}
+      onChange={(event) => onChange(event.target.checked)}
+      type="checkbox"
+    />
+  )
+
   return (
     <div className={row ? 'relative flex min-h-11 items-center gap-3 rounded-md border border-[color:var(--sep)] px-3'
       : 'flex items-start gap-2'}>
-      <input
-        aria-describedby={description ? `${id}-description` : undefined}
-        checked={checked}
-        // In a row the box stays above the label's stretched box, so it is pressed directly as well.
-        className={`${row ? 'relative z-10 ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
-        disabled={disabled}
-        id={id}
-        onChange={(event) => onChange(event.target.checked)}
-        type="checkbox"
-      />
+      {row ? null : box}
       <div className="min-w-0">
         <label
           className={[
@@ -67,6 +72,7 @@ export const Checkbox = ({
           </div>
         ) : null}
       </div>
+      {row ? box : null}
     </div>
   )
 }
