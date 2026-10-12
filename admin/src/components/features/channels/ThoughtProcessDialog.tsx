@@ -27,6 +27,8 @@ import { RunTimingSection } from '../usage/RunTimingSection'
 type ThoughtProcessDialogProps = {
   agent: AgentIdentity | null
   agentName: string
+  /** Shown while the run works, when a message would reach it (`ThoughtProcessComposer`). */
+  composer?: ReactNode
   entry: PendingStreamMessage
   onClose: () => void
   // The run is still publishing; false once `stream.done` removed it and the
@@ -43,6 +45,7 @@ const PIN_THRESHOLD_PX = 24
 export const ThoughtProcessDialog = ({
   agent,
   agentName,
+  composer,
   entry,
   onClose,
   streaming,
@@ -174,19 +177,22 @@ export const ThoughtProcessDialog = ({
               )}
             </div>
 
-            <footer className="flex flex-shrink-0 items-center gap-2 border-t border-[var(--sep)] px-5 py-3 text-xs text-[color:var(--tx3)]">
-              {streaming ? (
-                <>
-                  <span className="thinking-dots" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  {t('child.thoughtProcess.stillThinking')}
-                </>
-              ) : (
-                <>{t('child.thoughtProcess.replyPosted')}</>
-              )}
+            <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
+              <div className="flex items-center gap-2 text-xs text-[color:var(--tx3)]">
+                {streaming ? (
+                  <>
+                    <span className="thinking-dots" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    {t('child.thoughtProcess.stillThinking')}
+                  </>
+                ) : (
+                  <>{t('child.thoughtProcess.replyPosted')}</>
+                )}
+              </div>
+              {streaming && composer ? <div className="mt-3">{composer}</div> : null}
             </footer>
           </div>
         </div>
@@ -269,6 +275,8 @@ export const useThoughtProcessDialog = (
   resolveAgentIdentity: (agentId: string) => ResolvedAgentIdentity,
   threadId: string | undefined,
   token: string | null,
+  // The surface decides whether a message reaches this run; null when not.
+  renderComposer?: (entry: PendingStreamMessage, agentName: string) => ReactNode,
 ) => {
   const [runId, setRunId] = useState<string | null>(null)
   const [retained, setRetained] = useState<PendingStreamMessage | null>(null)
@@ -297,6 +305,7 @@ export const useThoughtProcessDialog = (
         <ThoughtProcessDialog
           agent={identity.agent}
           agentName={identity.name}
+          composer={renderComposer?.(entry, identity.name)}
           entry={entry}
           streaming={Boolean(live)}
           threadId={threadId}

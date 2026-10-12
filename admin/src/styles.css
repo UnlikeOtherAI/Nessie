@@ -4488,6 +4488,16 @@ html[data-desktop-platform='linux'] #root {
     calc((var(--compose-line) - 1.25rem) / 2) 16px;
 }
 
+/* The thought-process dialog's composer is the editor and Send alone. No
+   toolbar unfolds under it, so focus never opens it, and as text grows past
+   one line it keeps Send's clearance instead of handing that line to a bar. */
+.admin-compose-bare .mention-editor,
+.admin-compose-bare[data-expanded='false'] .mention-editor {
+  min-height: var(--compose-line);
+  padding: calc((var(--compose-line) - 1.25rem) / 2) var(--compose-send-clearance)
+    calc((var(--compose-line) - 1.25rem) / 2) 16px;
+}
+
 /* A person's live executor lease, beside Run on executor
    (ExecutorLeaseIndicator.tsx). It lives in the toolbar, so the composer at
    rest never grows a line for it. Its label gives way first; the glyphs
