@@ -255,6 +255,8 @@
   "numberAddress": "Dirección para este número",
   "selectAddress": "Seleccionar una dirección comercial verificada",
   "addBusinessAddress": "Añadir dirección comercial",
+  "registerChecking": "Comprobando el registro mercantil oficial",
+  "registerFound": "Encontrada en el registro mercantil oficial",
   "saveAddress": "Guardar dirección",
   "operationReady": "La configuración se interrumpió. Continúa desde el último paso guardado.",
   "operationPending": "El proveedor aún no ha confirmado el resultado. Comprueba el estado antes de volver a intentarlo.",

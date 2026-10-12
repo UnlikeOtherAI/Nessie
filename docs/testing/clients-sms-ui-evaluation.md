@@ -913,6 +913,13 @@ as `application.requirements`, and nothing special-cases a country.
   account permissions, the unconfigured server's settings and an operator's
   expired approval) names Twilio. A value list a provider description states is
   the choice and never repeats as its hint.
+- **Official registers** check the registration number quietly once typing
+  pauses, when the registered country has one Nessie reads (Czechia: ARES;
+  United Kingdom: Companies House, with its key set). A spinner sits beside
+  the number while the check runs; a match shows a green tick, fills the legal
+  name and opens the new-address form with the registered office, all still
+  editable. No match, another country, an unset key or a failure show nothing
+  at all: no message, no button, no retry.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
@@ -924,8 +931,9 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
+| SEAM-09 | Registered in Czechia, type a number the register does not know, then IČO 00006947 | Nothing beside the unknown number; for the known one a tick, the legal name "Ministerstvo financí" and the business address form showing "Letenská 525/15", "118 00" |
 
-`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams),
+`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09),
 `payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
