@@ -1,143 +1,215 @@
-import { smsErrorMessage } from '../../../facades/sms/error-message'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
+import { smsKeys } from '../../../facades/sms/keys'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FormField } from '../../shared/FormField'
-import { Input } from '../../shared/FormControls'
-import { ChoiceGroup } from '../../shared/ChoiceGroup'
+import { ApiClientError } from '@nessie/client-core'
+import { z } from 'zod'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction, useSmsDirectory, useSmsInventory } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
+import { smsErrorMessage, type SmsErrorDetail } from '../../../facades/sms/error-message'
+import { smsPriceAmount, smsPriceTimes } from '../../../facades/sms/display'
+import { smsTickedNumbers } from '../../../facades/sms/number-choice'
+import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { SmsError, SmsQuery } from './SmsPage'
 import { WizardActions } from './WizardActions'
 import { NumberPrices } from './NumberPrices'
 import { BusinessAddress } from './BusinessAddress'
-import { smsCountryName, smsPriceAmount } from '../../../facades/sms/display'
-import { NumberPayment } from './NumberPayment'
-import { draftKey, useDraft } from '../../../navigation/useDraft'
-import { z } from 'zod'
+import { NumberChoice } from './NumberChoice'
+import { NumberNames } from './NumberNames'
+import { NumberPayments } from './NumberPayments'
 
-// `name` is null until the person renames the number; until then it is "<Country> SMS".
-const PurchaseDraft = z.object({ number: z.string(), name: z.string().nullable(), description: z.string(),
-  addressId: z.string(),
-  settledOperationIds: z.array(z.string()).default([]),
-  attempt: z.object({ signature: z.string(), key: z.string().uuid() }).nullable() })
+// `numbers` is null until the person ticks; the first offered number is ticked for them until then.
+const PurchaseDraft = z.object({ numbers: z.array(z.string()).nullable(), names: z.record(z.string()).default({}),
+  addressId: z.string(), settledOperationIds: z.array(z.string()).default([]),
+  // One idempotency key per number, kept while its request is unchanged, so a retry replays rather than buys twice.
+  attempts: z.record(z.object({ signature: z.string(), key: z.string().uuid() })).default({}) })
+type Draft = z.infer<typeof PurchaseDraft>
+type Failure = { number: string; detail: SmsErrorDetail | undefined }
 
-export const NumberPurchase = ({ application, business, onBack, active = true }: {
-  application: SmsApplication; business: SmsBusiness; onBack?: () => void; active?: boolean
+/**
+ * Choose numbers, then name them, then pay for each. The two choosing steps are the wizard's `chooseNumber` and
+ * `names`; payment is the `operation` parameter, one operation per number.
+ */
+export const NumberPurchase = ({ application, business, onBack, step, onStep, active = true }: {
+  application: SmsApplication; business: SmsBusiness; onBack?: () => void
+  step: 'chooseNumber' | 'names'; onStep: (step: 'chooseNumber' | 'names') => void; active?: boolean
 }) => {
   const { t, i18n } = useTranslation('sms')
   const locale = i18n.resolvedLanguage
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const operationId = params.get('operation')
+  const operationParam = params.get('operation')?.split(',').filter(Boolean) ?? []
   const directory = useSmsDirectory()
-  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationId)
-  const recovery = useDraft<z.infer<typeof PurchaseDraft>>(draftKey('sms-purchase', application.id), {
-    initial: { number: '', name: null, description: '', addressId: '', attempt: null, settledOperationIds: [] },
+  // The digits typed, and those the list was read with: typing searches nothing until Show other numbers.
+  const [digits, setDigits] = useState('')
+  const [searched, setSearched] = useState('')
+  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
+    searched)
+  const recovery = useDraft<Draft>(draftKey('sms-purchase', application.id), {
+    initial: { numbers: null, names: {}, addressId: '', settledOperationIds: [], attempts: {} },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
   })
   const currentDraft = useRef(recovery.draft)
   currentDraft.current = recovery.draft
-  const { number, name, addressId, attempt } = recovery.draft
-  const heldOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
-    && ['setup', 'unacquired'].includes(row.status) && (!number || row.number === number)
-    && row.operation?.kind === 'acquire'
-    && !['cancelled', 'succeeded'].includes(row.operation.state)
+  const { numbers, names, addressId, attempts } = recovery.draft
+  const acquiring = (directory.data?.numbers ?? []).filter((row) => row.applicationId === application.id
+    && row.operation?.kind === 'acquire')
+  const heldOperations = acquiring.filter((row) => ['setup', 'unacquired'].includes(row.status)
+    && (!numbers?.length || numbers.includes(row.number))
+    && !['cancelled', 'succeeded'].includes(row.operation!.state)
     // The server only records this pair after billing confirms it has ended.
-    && !(row.status === 'unacquired' && row.operation.state === 'failed'))?.operation?.id
-  const paymentOperationId = operationId ?? heldOperation
-  const failedOperation = directory.data?.numbers.find((row) => row.applicationId === application.id
-    && row.number === number && row.status === 'unacquired' && row.operation?.kind === 'acquire'
-    && row.operation.state === 'failed'
-    && !recovery.draft.settledOperationIds.includes(row.operation.id))?.operation?.id
+    && !(row.status === 'unacquired' && row.operation!.state === 'failed')).map((row) => row.operation!.id)
+  const paymentOperations = operationParam.length ? operationParam : heldOperations
+  const failedOperations = acquiring.filter((row) => row.number in attempts && row.status === 'unacquired'
+    && row.operation!.state === 'failed' && !recovery.draft.settledOperationIds.includes(row.operation!.id))
+  const failedKey = failedOperations.map((row) => row.operation!.id).join(',')
   const { setDraft: setRecovery, flush: flushRecovery } = recovery
   // Retire an ended attempt once, without discarding a newer unresolved retry.
   useEffect(() => {
-    if (!failedOperation || heldOperation) return
-    setRecovery((value) => ({ ...value, attempt: null,
-      settledOperationIds: [...value.settledOperationIds, failedOperation] }))
+    if (!failedKey || heldOperations.length) return
+    const ended = failedKey.split(',')
+    setRecovery((value) => ({ ...value, settledOperationIds: [...value.settledOperationIds, ...ended],
+      attempts: Object.fromEntries(Object.entries(value.attempts).filter(([number]) =>
+        !failedOperations.some((row) => row.number === number))) }))
     void flushRecovery()
-  }, [failedOperation, heldOperation, setRecovery, flushRecovery])
-  const change = <K extends keyof typeof recovery.draft>(key: K, value: typeof recovery.draft[K]) => {
-    recovery.setDraft((current) => ({ ...current, [key]: value })); void recovery.flush()
-  }
+    // Keyed on the ended operations: the rows they come from are read again on every directory poll.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [failedKey, heldOperations.length, setRecovery, flushRecovery])
+  const change = (update: (current: Draft) => Draft) => { recovery.setDraft(update); void recovery.flush() }
   const [clock, setClock] = useState(Date.now)
+  const [submitting, setSubmitting] = useState(false)
+  const [failure, setFailure] = useState<Failure | null>(null)
   const action = useSmsAction()
-  const formId = useId()
+  const cache = useQueryClient()
+  const content = useTeamContentContext()
+  // The payments this session began, and what their purchase answered, so the payment step starts from it.
+  const [begun, setBegun] = useState<ReadonlySet<string>>(() => new Set())
   const monthly = inventory.data?.monthlyQuote ?? null
   const available = inventory.data?.numbers ?? []
-  // The first available number is chosen for the person; the list is there to change it.
-  const chosen = available.some((row) => row.number === number) ? number : available[0]?.number ?? ''
-  const selected = available.find((row) => row.number === chosen)
-  const defaultName = t('defaultNumberName', { country: smsCountryName(application.country, locale) })
-  const numberName = name?.trim() || defaultName
+  const ticked = smsTickedNumbers(numbers, available)
+  const tickedRows = available.filter((row) => ticked.includes(row.number))
+  const needing = tickedRows.filter((row) => row.addressRequirements !== 'none')
+  const restriction = needing[0]?.addressRequirements
+  // One business address serves every ticked number that needs one.
+  const addressReady = !needing.length || business.addresses.some((row) => row.id === addressId
+    && row.state === 'ready' && needing.every((number) => number.addressRequirements === 'any'
+      || (number.addressRequirements === 'local' ? row.country === application.country
+        : row.country !== application.country)))
   const expired = Boolean(monthly && Date.parse(monthly.expiresAt) <= clock)
-  const addressRequired = selected && selected.addressRequirements !== 'none'
-  const addressReady = !addressRequired || business.addresses.some((row) => row.id === addressId && row.state === 'ready'
-    && (selected.addressRequirements === 'any' || (selected.addressRequirements === 'local'
-      ? row.country === application.country : row.country !== application.country)))
   const quoted = monthly && inventory.data?.quotation === 'available'
-  const canPurchase = quoted && !expired && selected && addressReady
+  const canChoose = ticked.length > 0 && addressReady
   useEffect(() => {
     const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
   }, [])
-  if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
-  if (paymentOperationId) return <NumberPayment operationId={paymentOperationId} active={active}
-    onDone={(id) => { void navigate('/admin/phone-numbers/' + id) }} onCancelled={() => {
-      recovery.clear()
-      setParams((current) => { const next = new URLSearchParams(current); next.delete('operation'); return next })
-    }} />
-  return <Section title={t('chooseNumber')}>
-    <SmsQuery query={inventory}>{() => <form id={formId} className="grid min-w-0 gap-5" onSubmit={(event) => {
-      event.preventDefault()
-      // Pressing the button that carries the price is the acceptance of that price.
-      if (!canPurchase || Date.parse(monthly.expiresAt) <= Date.now()) return
-      const body = {
-        number: chosen, name: numberName, description: '', quoteId: monthly.id,
-        addressId: addressRequired ? addressId : null,
-      }
-      const sentFields = JSON.stringify({ number: chosen, name, addressId })
-      const requestSignature = JSON.stringify(body)
-      const key = attempt?.signature === requestSignature ? attempt.key : crypto.randomUUID()
-      recovery.setDraft((current) => ({ ...current, number: chosen, attempt: { signature: requestSignature, key } }))
-      void recovery.flush()
-      action.mutate({ path: 'applications/' + application.id + '/purchase', body: {
-        ...body, idempotencyKey: key,
-      } }, { onSuccess: (result) => {
-        if (result.operationId && result.paymentState) setParams((current) => {
-          const updated = new URLSearchParams(current)
-          updated.set('operation', result.operationId!)
-          return updated
-        }, { replace: true })
-        else if (result.id) {
-          const current = currentDraft.current
-          if (JSON.stringify({ number: current.number, name: current.name,
-            addressId: current.addressId }) === sentFields) recovery.clear()
-          else { recovery.setDraft({ ...current, attempt: null }); void recovery.flush() }
-          void navigate('/admin/phone-numbers/' + result.id)
+  const showOther = () => {
+    setFailure(null); action.reset()
+    if (digits !== searched) setSearched(digits)
+    else void inventory.refetch()
+  }
+  // Moving between the steps leaves an earlier refusal behind.
+  const go = (next: 'chooseNumber' | 'names') => { setFailure(null); action.reset(); onStep(next) }
+  const purchase = async () => {
+    // Pressing the button that carries the price is the acceptance of that price for every ticked number.
+    if (!monthly || !canChoose || Date.parse(monthly.expiresAt) <= Date.now()) return
+    setFailure(null); setSubmitting(true)
+    const operations: string[] = [], added: string[] = [], addedNumbers: string[] = []
+    const sent: Record<string, string> = {}
+    let failed: Failure | null = null
+    for (const row of tickedRows) {
+      const body = { number: row.number, name: names[row.number]?.trim() || row.number, description: '',
+        quoteId: monthly.id, addressId: row.addressRequirements !== 'none' ? addressId : null }
+      const signature = JSON.stringify(body)
+      sent[row.number] = body.name
+      const prior = currentDraft.current.attempts[row.number]
+      const key = prior?.signature === signature ? prior.key : crypto.randomUUID()
+      recovery.setDraft((current) => ({ ...current,
+        attempts: { ...current.attempts, [row.number]: { signature, key } } }))
+      await recovery.flush()
+      try {
+        const result = await action.mutateAsync({ path: 'applications/' + application.id + '/purchase',
+          body: { ...body, idempotencyKey: key } })
+        if (result.operationId && result.paymentState) {
+          operations.push(result.operationId)
+          cache.setQueryData(smsKeys.payment(content.generation, result.operationId), result)
         }
-      } })
-    }}>
-      <SmsError error={smsErrorMessage(action.error)} />
-      {available.length === 0 ? <p>{t('noInventory')}</p>
-        : <ChoiceGroup variant="card" label={t('availableNumber')} value={chosen}
-          options={available.map((row) => ({ value: row.number, label: row.number }))}
-          onChange={(value) => change('number', value)} />}
-      <FormField label={t('numberName')} help={t('numberNameHelp')}><Input value={name ?? defaultName} maxLength={80}
-        onChange={(event) => change('name', event.target.value)} /></FormField>
-      {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
-        autoSelect="first" onChange={(value) => change('addressId', value)} restriction={selected.addressRequirements} />}
+        else if (result.id) { added.push(result.id); addedNumbers.push(row.number) }
+      } catch (error) {
+        failed = { number: row.number, detail: smsErrorMessage(error) }
+        // A taken number means the offered list is stale; read it again.
+        if (error instanceof ApiClientError && error.code === 'NUMBER_UNAVAILABLE') void inventory.refetch()
+        break
+      }
+    }
+    setSubmitting(false); setFailure(failed)
+    if (operations.length) setBegun((current) => new Set([...current, ...operations]))
+    if (operations.length) setParams((current) => {
+      const updated = new URLSearchParams(current)
+      updated.set('operation', operations.join(','))
+      return updated
+    }, { replace: true })
+    else if (added.length && !failed) {
+      // An added number retires its key; a name edited while it was being added stays for the person.
+      const current = currentDraft.current
+      if (addedNumbers.some((number) => (current.names[number]?.trim() || number) !== sent[number])) {
+        change((value) => ({ ...value, attempts: Object.fromEntries(Object.entries(value.attempts)
+          .filter(([number]) => !addedNumbers.includes(number))) }))
+      } else recovery.clear()
+      void navigate(added.length === 1 ? '/admin/phone-numbers/' + added[0] : '/admin/phone-numbers')
+    }
+  }
+  const failureNotice = failure && <SmsError error={{ ...failure.detail, message: t('numberNotAdded', {
+    number: failure.number, reason: failure.detail?.message ?? '' }) }} />
+  if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
+  // A purchase refused before any payment began is told on the step it was pressed on, even when its claim left
+  // an operation for the payment step to continue later.
+  const paying = paymentOperations.length > 0 && !(failure && !operationParam.length)
+  if (paying) return <NumberPayments operationIds={paymentOperations} active={active} begun={begun}
+    notice={failureNotice} onNumber={(id) => { void navigate('/admin/phone-numbers/' + id) }}
+    onAll={() => { recovery.clear(); void navigate('/admin/phone-numbers') }} onCancelled={() => {
+      recovery.clear(); setFailure(null); action.reset()
+      // One update of the address: back to choosing, with the payment gone. Two would race, and the last wins.
+      setParams((current) => {
+        const next = new URLSearchParams(current)
+        next.delete('operation'); next.set('step', 'chooseNumber')
+        return next
+      }, { replace: true })
+      void inventory.refetch()
+    }} />
+  if (step === 'names') return <Section title={t('nameNumbers')}>
+    <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
+      {failureNotice}
+      <NumberNames numbers={ticked} names={names}
+        onName={(number, name) => change((current) => ({ ...current, names: { ...current.names, [number]: name } }))} />
       <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
-      <WizardActions onBack={onBack} busy={action.isPending || inventory.isFetching} active={active}>
-        {quoted && !expired ? <button className="admin-button admin-button-primary"
-          disabled={!canPurchase || action.isPending} type="submit" form={formId}>{t('addNumberPrice', {
-            currency: monthly.currency, price: smsPriceAmount(monthly.amount, locale),
-          })}</button> : inventory.data?.quotation === 'available' && <button className="admin-button admin-button-primary"
-          type="button" disabled={inventory.isFetching} onClick={() => { void inventory.refetch() }}>
-          {t('refreshPrices')}</button>}
+      <WizardActions onBack={() => go('chooseNumber')} busy={submitting} active={active}>
+        {quoted && !expired ? <button type="button" className="admin-button admin-button-primary"
+          disabled={!canChoose || submitting} onClick={() => { void purchase() }}>{t('addNumbersPrice', {
+            count: ticked.length, currency: monthly.currency,
+            price: smsPriceAmount(smsPriceTimes(monthly.amount, ticked.length), locale),
+          })}</button> : inventory.data?.quotation === 'available' && <button type="button"
+          className="admin-button admin-button-primary" disabled={inventory.isFetching}
+          onClick={() => { void inventory.refetch() }}>{t('refreshPrices')}</button>}
       </WizardActions>
-    </form>}</SmsQuery>
+    </div>}</SmsQuery>
+  </Section>
+  return <Section title={t('chooseNumber')}>
+    <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
+      {failureNotice}
+      <NumberChoice available={available} ticked={ticked} reading={inventory.isFetching} onShowOther={showOther}
+        digits={digits} searched={searched} onDigits={setDigits}
+        onTick={(next) => change((current) => ({ ...current, numbers: next }))} />
+      {restriction && <BusinessAddress application={application} business={business} value={addressId}
+        autoSelect="first" restriction={restriction}
+        onChange={(value) => change((current) => ({ ...current, addressId: value }))} />}
+      <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
+      <WizardActions onBack={onBack} active={active}>
+        <button type="button" className="admin-button admin-button-primary" disabled={!canChoose}
+          onClick={() => go('names')}>{t('next')}</button>
+      </WizardActions>
+    </div>}</SmsQuery>
   </Section>
 }

@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, resolveRoomSharedMessages, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
@@ -12,6 +12,7 @@ import type { StoredConversationMessage } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+import { threadLabelOf, withThreadLabel } from './thread-token.js'
 
 export const withMessageNotes = (message: StoredConversationMessage): string => {
   const notes = [message.attachmentNote, message.cardNote].filter(
@@ -25,13 +26,13 @@ export const withMessageNotes = (message: StoredConversationMessage): string => 
     : notes.join('\n')
 }
 
-// A person's turn, carrying any inlined images so a vision-capable model can
-// look at what was posted.
+// A person's turn, opened by its thread label and carrying any inlined images
+// so a vision-capable model can look at what was posted.
 export const toPersonTurn = (
   message: StoredConversationMessage,
   adapter: 'conversation' | 'steering_message',
 ): ProviderMessage => coverProviderInputComponent({
-  content: withMessageNotes(message),
+  content: withThreadLabel(message.threadLabel, withMessageNotes(message)),
   role: 'user',
   ...(message.images?.length ? { images: message.images } : {}),
 }, adapter, message.contextSourceReceipts)
@@ -79,10 +80,12 @@ export const loadConversation = async (
     // The one FileService chokepoint, so the window's images can be inlined for
     // a vision-capable model. Omit it and turns still name their attachments.
     files?: FileService
-    // Reply-thread placement (#233): when set, the window is scoped to that root
-    // message and its replies, so a run answering inside a reply thread sees
-    // that thread's context rather than the whole channel thread.
-    rootMessageId?: string | undefined
+    /**
+     * The root of the reply thread this run answers in (`replyRootMessageId`).
+     * The room is read either way; with a root, that exchange is read in full
+     * besides, however far back it is (`readConversationWindows`).
+     */
+    exchangeRootMessageId?: string | undefined
     threadId: string
     /**
      * A `ticket.work` run's agent: the window is then only that agent's own
@@ -111,54 +114,7 @@ export const loadConversation = async (
     addedRestriction?: (scopes: readonly BasisScope[]) => readonly BasisScope[]
   },
 ): Promise<StoredConversationMessage[]> => {
-  // Exclude internal `system`-role messages (e.g. a PA scheduled kickoff
-  // prompt) so they never leak into the model's conversation window. The
-  // current run still receives its prompt directly via payload.messageId.
-  // A reply thread's window also holds the main-chat message that answered one
-  // of its cards: a typed reply to a waiting card stays where the person wrote
-  // it, and the run that card resumes must still read it.
-  const replyThread = input.rootMessageId
-    ? [{ id: input.rootMessageId }, { rootMessageId: input.rootMessageId }]
-    : []
-  const where = {
-    threadId: input.threadId,
-    deletedAt: null,
-    role: { not: 'system' as const },
-    ...(input.rootMessageId
-      ? { OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }] }
-      : {}),
-    ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
-  }
-  // The window's size comes from the conversation's length, so its first
-  // message stays put between advances (`conversation-window.ts`).
-  const total = await prisma.message.count({ where })
-  const messages = await prisma.message.findMany({
-    where,
-    orderBy: { createdAt: 'desc' },
-    select: {
-      id: true,
-      content: true,
-      role: true,
-      agentId: true,
-      metadata: true,
-      onBehalfOfUserId: true,
-      userId: true,
-      // Live agent name — resolved via the FK join at run time, so an agent
-      // rename is always reflected and no stale name is ever baked into the
-      // prompt path.
-      agent: { select: { name: true } },
-      basisScopes: { select: { scopeType: true, scopeId: true } },
-      disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-      thread: {
-        select: {
-          channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
-        },
-      },
-    },
-    take: conversationWindowSize(total),
-  })
-
-  const ordered = messages.reverse()
+  const ordered = await readConversationWindows(prisma, input)
 
   // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
   // server-authored placeholder rather than vanishing: a silent gap makes the
@@ -248,9 +204,82 @@ export const loadConversation = async (
         && 'orchestrationNotice' in message.metadata,
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,
+      threadLabel: threadLabelOf(message),
       ...notesOf(message.id),
     }
   })
+}
+
+const CONVERSATION_TURN_SELECT = {
+  id: true,
+  content: true,
+  createdAt: true,
+  role: true,
+  rootMessageId: true,
+  agentId: true,
+  metadata: true,
+  onBehalfOfUserId: true,
+  userId: true,
+  // Live agent name — resolved via the FK join at run time, so an agent
+  // rename is always reflected and no stale name is ever baked into the
+  // prompt path.
+  agent: { select: { name: true } },
+  basisScopes: { select: { scopeType: true, scopeId: true } },
+  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
+  thread: {
+    select: {
+      channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
+    },
+  },
+} satisfies Prisma.MessageSelect
+
+/**
+ * The turns a run reads, before disclosure: two windows, one transcript.
+ *
+ * The *room window* is the container thread, every reply thread in it
+ * included, less `system` rows — a PA scheduled kickoff prompt and the like,
+ * which never leak into the window; the run receives its own prompt directly.
+ * A run answering in a reply thread also reads that *exchange window*: the
+ * root, its replies, and a main-chat message that answered one of its cards (a
+ * typed reply to a waiting card stays where the person wrote it, and the run
+ * that card resumes must still read it). The room window alone would drop the
+ * exchange in any busy room; the exchange alone is blind to the room. A
+ * `ticket.work` run narrows both alike.
+ *
+ * Each window is sized from its own count (`conversation-window.ts`), so each
+ * keeps its first message between advances. The union is deduplicated by id
+ * and ordered by time; a tie keeps the order the reads returned.
+ */
+const readConversationWindows = async (
+  prisma: PrismaClient,
+  input: { exchangeRootMessageId?: string | undefined; threadId: string; ticketWorkAgentId?: string },
+) => {
+  const room = {
+    threadId: input.threadId,
+    deletedAt: null,
+    role: { not: 'system' as const },
+    ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
+  }
+  const readWindow = async (where: Prisma.MessageWhereInput) => {
+    const total = await prisma.message.count({ where })
+    const newestFirst = await prisma.message.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      select: CONVERSATION_TURN_SELECT,
+      take: conversationWindowSize(total),
+    })
+    return newestFirst.reverse()
+  }
+  const root = input.exchangeRootMessageId
+  const exchange = root ? [{ id: root }, { rootMessageId: root }] : null
+  const [roomTurns, exchangeTurns] = await Promise.all([
+    readWindow(room),
+    exchange
+      ? readWindow({ ...room, OR: [...exchange, { agentCardResponses: { some: { message: { OR: exchange } } } }] })
+      : Promise.resolve([]),
+  ])
+  const byId = new Map([...roomTurns, ...exchangeTurns].map((turn) => [turn.id, turn] as const))
+  return [...byId.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
 }
 
 /**

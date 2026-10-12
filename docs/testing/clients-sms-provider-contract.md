@@ -243,4 +243,4 @@ active number assignments; deleting unassigns but keeps the end-user and support
 documents). A `pending-review` or `in-review` bundle cannot be deleted or withdrawn,
 so Nessie marks its application cancelled and ignores later status for it. An
 approval with numbers is never cancelled. See the
-[evaluation](clients-sms-ui-evaluation.md#cancel-an-application-and-start-again).
+[evaluation](clients-sms-add-number-evaluation.md#cancel-an-application-and-start-again).

@@ -63,7 +63,7 @@ try {
       await dialog.getByText('Applying as Fixture company', { exact: true }).waitFor()
       await page.getByText('Prices aren’t available on this Nessie server', { exact: false }).waitFor()
       // Without the quotation authority there is no priced button, no estimate and no bypass.
-      assert.equal(await dialog.getByRole('button', { name: /^Add number ·/ }).count(), 0)
+      assert.equal(await dialog.getByRole('button', { name: /^Add \d+ numbers? ·/ }).count(), 0)
       assert.equal(await dialog.getByRole('button', { name: 'Refresh prices', exact: true }).count(), 0)
       assert.equal(await dialog.getByText(/EUR [0-9]/).count(), 0)
       await shot(page, 'production-quotes-unavailable-' + width)
