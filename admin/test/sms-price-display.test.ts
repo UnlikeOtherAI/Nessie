@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { smsCountryName, smsPriceAmount } from '../src/facades/sms/display.js'
+import { smsCountryName, smsNumberListed, smsPriceAmount } from '../src/facades/sms/display.js'
 
 test('SMS prices preserve tiny charges and exact integer precision', () => {
   assert.equal(smsPriceAmount('0.000000123456789', 'en-GB'), '0.000000123456789')
@@ -13,4 +13,15 @@ test('regional labels and decimal separators use the current locale', () => {
   assert.equal(smsPriceAmount('0.000005', 'de'), '0,000005')
   assert.equal(smsCountryName('CZ', 'cs'), 'Česko')
   assert.equal(smsCountryName('JP', 'en-GB'), 'Japan')
+})
+
+test('Phone numbers lists numbers that are or were ours, never a purchase that ended before it was acquired', () => {
+  const acquire = (state: string) => ({ id: '00000000-0000-4000-8000-000000000001', kind: 'acquire', state })
+  assert.equal(smsNumberListed({ status: 'active', operation: null }), true)
+  assert.equal(smsNumberListed({ status: 'setup', operation: acquire('awaiting_payment') }), true)
+  assert.equal(smsNumberListed({ status: 'unacquired', operation: acquire('uncertain') }), true,
+    'An outcome still being established stays visible')
+  assert.equal(smsNumberListed({ status: 'unacquired', operation: acquire('cancelled') }), false)
+  assert.equal(smsNumberListed({ status: 'unacquired', operation: acquire('failed') }), false)
+  assert.equal(smsNumberListed({ status: 'released', operation: null }), false)
 })
