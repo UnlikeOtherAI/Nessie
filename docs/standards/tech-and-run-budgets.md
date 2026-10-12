@@ -658,8 +658,9 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   budgets. A local attempt keeps a five-minute pickup deadline, because a
   computer that never takes the request up is nobody being there, not slowness
   ([local-ollama-agents.md](local-ollama-agents.md) → "Execution and storage").
-  Node's `fetch`, which carries cloud provider requests, still ends a response
-  that sends nothing for five minutes (undici's `bodyTimeout`), before the idle
+  Node's `fetch` (undici), which carries cloud provider requests, still ends a
+  request whose response sends nothing for five minutes — no headers, or no
+  next chunk (undici's `headersTimeout` and `bodyTimeout`) — before the idle
   limit would.
 - **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
   `packages/db/src/thread-steering.ts`). In a one-on-one room — the
