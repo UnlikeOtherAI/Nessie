@@ -88,10 +88,12 @@ export const useSetBillingRegion = () => {
 }
 
 /**
- * The region to prefill for this person (`detectBillingRegion`): UOA's suggestion for an organisation that exists,
+ * The region to prefill for this person (`detectBillingRegion`): UOA's billing-country suggestion for an organisation,
  * then the country `/api/auth/me` saw this session's requests come from, then the browser's.
  */
-export const useDetectedBillingRegion = (suggested?: BillingRegionV1): BillingRegionV1 => {
+export const useDetectedBillingRegion = (
+  suggested?: Pick<BillingRegionViewV1, 'suggested_region' | 'suggested_from'>,
+): BillingRegionV1 => {
   const detectedCountry = useAuthSession().me?.detectedCountry
   const browser = useMemo(currentBrowserSignals, [])
   return detectBillingRegion({ suggested, detectedCountry, browser })

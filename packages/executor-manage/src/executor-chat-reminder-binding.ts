@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { projectOwningTeamId } from '@nessie/db'
 import { AGENT_REMINDER_PURPOSE, AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 
 import { resolveExecutorAvailabilityCandidates } from './executor-availability-resolution.js'
@@ -20,7 +21,7 @@ export const resolveChatReminderMachines = async (
       agentId: true, threadId: true,
       triggerMessage: { select: { id: true, role: true, userId: true, deletedAt: true, metadata: true } },
       thread: { select: { channel: { select: {
-        type: true, organizationId: true, members: { select: { userId: true }, take: 2 },
+        type: true, organizationId: true, projectId: true, members: { select: { userId: true }, take: 2 },
       } } } },
     },
   })
@@ -58,7 +59,7 @@ export const resolveChatReminderMachines = async (
       && binding.candidateHandleDigest === previous.handleDigest && binding.operationKey === key)
   ))).map((previous) => previous.executorId)
   return { agentId: run.agentId, threadId: run.threadId, messageId: message.id,
-    organizationId: channel.organizationId, userId, executorIds }
+    organizationId: channel.organizationId, projectId: channel.projectId, userId, executorIds }
 }
 
 /** Continue only machines from a completed private-chat run. The wake remains
@@ -79,7 +80,8 @@ export const bindChatReminderExecutors = async (
   const operationKeys = [...EXECUTOR_LOCAL_APPS_OPERATION_KEYS]
   const author = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: origin.userId },
-    tenant: { organizationId: origin.organizationId },
+    tenant: { organizationId: origin.organizationId,
+      teamId: await projectOwningTeamId(prisma, origin.projectId) ?? undefined },
     actionContext: { requestId: `chat-reminder:${runId}` },
   })
   let bound = false

@@ -150,6 +150,41 @@ test('re-fetches and relays the exact frozen credit top-up action', async () => 
   ])
 })
 
+test('credits are read and bought in the region currency under credits protocol 2.1.0', async () => {
+  const usd = credits.funding_policy.offers[0]
+  assert.ok(usd)
+  const eur = {
+    ...usd, id: 'credits-eur-50', key: 'eur-50', name: 'EUR 50',
+    payment_amount: { amount: '50', amount_minor: '5000', currency: 'EUR' as const, display: '€50.00' },
+    credits_received: { credits: '57320', display: '57,320 credits',
+      usd_equivalent: { amount: '57.32', currency: 'USD' as const, display: 'US$57.32' } },
+    credit_rate: { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+      as_of: '2026-10-12T12:00:00.000Z', display: 'At today\'s rate, 1 EUR = 1.1464 USD.' },
+    action: { ...usd.action, request: { ...usd.action.request,
+      body: { ...usd.action.request.body, offer_id: 'credits-eur-50' } } },
+  }
+  const regional = { ...credits, funding_policy: { ...credits.funding_policy, offers: [eur] } }
+  const requests: Array<{ body: unknown; headers: Headers; path: string }> = []
+  const fetchImpl = (async (input, init) => {
+    const path = new URL(input.toString()).pathname
+    requests.push({ body: JSON.parse(String(init?.body)) as unknown, headers: new Headers(init?.headers), path })
+    return new Response(JSON.stringify(path === '/billing/v1/credits'
+      ? regional : { redirect_url: 'https://checkout.stripe.com/c/pay/credits-eur' }))
+  }) as typeof fetch
+
+  const read = await getUoaBillingCredits(prisma() as never, actorContext as never, { env, fetchImpl })
+  assert.deepEqual(read.funding_policy.offers.map((offer) => offer.payment_amount.currency), ['EUR'])
+  const result = await createUoaBillingCreditTopUp(prisma() as never, actorContext as never, eur.id,
+    { env, fetchImpl })
+  assert.equal(result.redirect_url, 'https://checkout.stripe.com/c/pay/credits-eur')
+  assert.deepEqual(requests.map((request) => request.path),
+    ['/billing/v1/credits', '/billing/v1/credits', '/billing/v1/credits/top-up-checkout'])
+  for (const request of requests) {
+    assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.1.0', request.path)
+  }
+  assert.deepEqual(requests[2]?.body, eur.action.request.body)
+})
+
 test('localized credit reads and actions negotiate presentation without changing frozen action bodies', async () => {
   const requests: Array<{ body: unknown; headers: Headers; path: string }> = []
   const offer = credits.funding_policy.offers[0]

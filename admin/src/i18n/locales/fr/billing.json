@@ -82,6 +82,7 @@
     "buyAmount": "Acheter {{amount}}",
     "offers": "Offres",
     "offerTerms": "Prix : {{price}} · vous recevez {{credits}}",
+    "regionOfferTerms": "{{price}} achète ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "Aucune offre disponible",
     "unavailable": "Indisponible"
@@ -404,6 +405,7 @@
   "errors": {
     "BILLING_REGION_REQUIRED": "Choisissez d’abord la région de facturation de cette organisation.",
     "BILLING_REGION_IMMUTABLE": "La région de facturation est déjà définie et ne peut pas être modifiée.",
-    "BILLING_ORG_MANAGER_REQUIRED": "Seul un propriétaire ou un administrateur de l’organisation peut choisir la région de facturation."
+    "BILLING_ORG_MANAGER_REQUIRED": "Seul un propriétaire ou un administrateur de l’organisation peut choisir la région de facturation.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Le taux de change du jour est indisponible pour le moment, cette recharge ne peut donc pas démarrer. Réessayez dans quelques minutes."
   }
 }

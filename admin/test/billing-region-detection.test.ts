@@ -37,28 +37,39 @@ test('the browser is where its time zone is, else where its language says', () =
   assert.equal(browserCountry({}), null)
 })
 
+const fromCountry = (region: 'UK' | 'US' | 'EUROPE') =>
+  ({ suggested_region: region, suggested_from: 'billing_country' as const })
+const noCountry = { suggested_region: 'US' as const, suggested_from: null }
+
 test('the first answer wins: UOA\'s billing-country suggestion, then the API\'s country, then the browser', () => {
   const browser = { timeZone: 'Europe/Prague', language: 'cs-CZ' }
-  // UK and Europe can only come from a billing country.
-  assert.equal(detectBillingRegion({ suggested: 'UK', detectedCountry: 'US', browser }), 'UK')
-  assert.equal(detectBillingRegion({ suggested: 'EUROPE', detectedCountry: 'GB', browser }), 'EUROPE')
-  // US is also what UOA sends with no billing country, so it falls through.
-  assert.equal(detectBillingRegion({ suggested: 'US', detectedCountry: 'GB', browser }), 'UK')
+  // A suggestion from the organisation's billing country wins, whatever region it names.
+  assert.equal(detectBillingRegion({ suggested: fromCountry('UK'), detectedCountry: 'US', browser }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: fromCountry('EUROPE'), detectedCountry: 'GB', browser }), 'EUROPE')
+  assert.equal(detectBillingRegion({ suggested: fromCountry('US'), detectedCountry: 'GB', browser }), 'US')
+  // A suggestion with no source is UOA's US default, and says nothing.
+  assert.equal(detectBillingRegion({ suggested: noCountry, detectedCountry: 'GB', browser }), 'UK')
   assert.equal(detectBillingRegion({ detectedCountry: 'JP', browser }), 'US')
   assert.equal(detectBillingRegion({ detectedCountry: 'NO', browser: { timeZone: 'America/Chicago' } }), 'EUROPE')
   // No country from the API: the browser decides.
   assert.equal(detectBillingRegion({ detectedCountry: null, browser }), 'EUROPE')
   assert.equal(detectBillingRegion({ browser: { timeZone: 'Europe/London' } }), 'UK')
-  assert.equal(detectBillingRegion({ suggested: 'US', browser: { timeZone: 'Asia/Tokyo' } }), 'US')
+  assert.equal(detectBillingRegion({ suggested: noCountry, browser: { timeZone: 'Asia/Tokyo' } }), 'US')
   // Nothing known at all bills as the US.
   assert.equal(detectBillingRegion({ browser: {} }), 'US')
 })
 
 test('an existing organisation prefills as creation does, starting from UOA\'s suggestion', () => {
-  // UnlikeOtherAI's own case: no invoice billing country, so UOA suggests US, for a person in the UK.
   const london = { timeZone: 'Europe/London', language: 'en-GB' }
-  assert.equal(detectBillingRegion({ suggested: 'US', detectedCountry: 'GB', browser: london }), 'UK')
-  assert.equal(detectBillingRegion({ suggested: 'US', detectedCountry: null, browser: london }), 'UK')
-  assert.equal(detectBillingRegion({ suggested: 'US', browser: { timeZone: 'UTC', language: 'en-GB' } }), 'UK')
-  assert.equal(detectBillingRegion({ suggested: 'EUROPE', detectedCountry: 'GB', browser: london }), 'EUROPE')
+  // UnlikeOtherAI's own case: no invoice billing country, so UOA's US has no source, for a person in the UK.
+  assert.equal(detectBillingRegion({ suggested: noCountry, detectedCountry: 'GB', browser: london }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: noCountry, detectedCountry: null, browser: london }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: noCountry, browser: { timeZone: 'UTC', language: 'en-GB' } }), 'UK')
+  // A real US billing country wins over a visitor in the UK.
+  assert.equal(detectBillingRegion({ suggested: fromCountry('US'), detectedCountry: 'GB', browser: london }), 'US')
+  assert.equal(detectBillingRegion({ suggested: fromCountry('EUROPE'), detectedCountry: 'GB', browser: london }),
+    'EUROPE')
+  // A UOA on region protocol 1.0.0 names no source: the suggestion is not taken.
+  assert.equal(detectBillingRegion({ suggested: { suggested_region: 'EUROPE' }, detectedCountry: 'GB',
+    browser: london }), 'UK')
 })

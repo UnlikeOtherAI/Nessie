@@ -49,3 +49,14 @@ test('a missing billing region is relayed from SMS and region routes; only the r
   assert.equal((await uoaBillingRefusal(respond(403, { code: 'BILLING_ORG_MANAGER_REQUIRED' }),
     BILLING_SMS_PATHS.quote)).code, 'UOA_BILLING_FORBIDDEN')
 })
+
+test('a region-currency top-up with no readable exchange rate is relayed as such, from the checkout only', async () => {
+  const unavailable = { error: 'Request failed', code: 'BILLING_CREDIT_FX_RATE_UNAVAILABLE' }
+  const error = await uoaBillingRefusal(respond(503, unavailable), '/billing/v1/credits/top-up-checkout')
+  assert.equal(error.code, 'BILLING_CREDIT_FX_RATE_UNAVAILABLE')
+  assert.equal(error.statusCode, 503)
+  assert.equal((await uoaBillingRefusal(respond(503, unavailable), '/billing/v1/credits')).code,
+    'UOA_BILLING_UPSTREAM_REJECTED')
+  assert.equal((await uoaBillingRefusal(respond(409, unavailable), '/billing/v1/credits/top-up-checkout')).code,
+    'UOA_BILLING_UPSTREAM_REJECTED')
+})

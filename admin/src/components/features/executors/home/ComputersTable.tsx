@@ -47,17 +47,20 @@ export const ComputersTable = ({
                 {words.os(computer.os)}
                 {computer.presence === 'online' ? ''
                   : ` · ${t('table.lastSeen', { when: words.ago(computer.lastSeenAt, now) })}`}
-                <span className="sm:hidden"> · {words.access(computer.access, teamName)}</span>
+                <span className="@3xl:hidden">
+                  {' · '}{words.access(computer.access, teamName)}
+                  {computer.running > 0 ? ` · ${t('table.running', { count: computer.running })}` : ''}
+                </span>
               </span>
             </span>
           </span>
         )
       } },
-      { key: 'access', header: t('table.access'), secondary: true, width: '11rem',
+      { key: 'access', header: t('table.access'), hideWhenNarrow: true, width: '11rem',
         render: (computer) => (
           <span className="whitespace-normal text-sm text-[color:var(--tx2)]">{words.access(computer.access, teamName)}</span>
         ) },
-      { key: 'running', header: t('table.sessions'), secondary: true, width: '6.5rem', align: 'right',
+      { key: 'running', header: t('table.sessions'), hideWhenNarrow: true, width: '6.5rem', align: 'right',
         render: (computer) => <span className="text-sm text-[color:var(--tx2)]">
           {computer.running === 0 ? '—' : t('table.running', { count: computer.running })}
         </span> },
