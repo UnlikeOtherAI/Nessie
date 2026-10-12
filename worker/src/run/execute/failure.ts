@@ -75,7 +75,10 @@ export const handleRunExecutionFailure = async (
   const messageText =
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
   const failureReason = classifyError(input.error)
-  const terminalMessageMetadata = failureReason === 'credits_exhausted'
+  const terminalMessageMetadata = input.error instanceof LocalInferenceDispatchError && input.error.expiryCode
+    && !input.terminalMessage
+    ? { ...input.terminalMessageMetadata, localInferenceExpiry: { code: input.error.expiryCode } }
+    : failureReason === 'credits_exhausted'
     ? { ...input.terminalMessageMetadata, orchestrationNotice: {
       kind: 'credits_exhausted', triggerMessageId: payload.messageId,
     } }

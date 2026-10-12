@@ -1143,5 +1143,11 @@
     "unknownSender": "Expéditeur inconnu",
     "noSubject": "(Sans objet)",
     "retry": "Réessayer"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Votre ordinateur n’a pas confirmé la réception de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
+    "connection_lost": "Votre ordinateur ne confirme plus le traitement de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
+    "pickup_deadline": "Votre ordinateur n’a pas pris en charge cette demande dans le délai imparti. Vérifiez que Nessie Computer y est en cours d’exécution et que son IA apparaît en ligne dans Ordinateurs, puis réessayez.",
+    "generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent."
   }
 }
