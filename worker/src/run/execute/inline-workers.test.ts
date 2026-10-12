@@ -16,6 +16,7 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     let executions = 0
     let workerInvocations: Array<{ invocationId: string }> = []
     const input = {
+      agent: { agentKind: 'shared', visibility: 'private' },
       channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
       selectedOperationIds: null, invocationSink: [],
       gate: { tryAcquire: () => true },
@@ -45,7 +46,14 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
           assert.equal(options.signal.aborted, true)
           return { inputSummary: '', output: 'Persisted original.', success: true }
         } },
-      inference: { runWorker: async () => {
+      inference: { runWorker: async (messages: ProviderMessage[]) => {
+        const guidance = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
+        assert.match(guidance, /Nessie basics:/)
+        assert.match(guidance, /agent=private \(owner-only\)/)
+        if (name === HISTORY_LOOKUP_TOOL_ID) {
+          assert.match(guidance, /projects=no; channels=partial; docs=no/)
+          assert.match(guidance, /apps use=no, setup=no/)
+        }
         turn += 1
         return { provider: 'openai', model: 'exact-parent', requestId: 'request', invocations: [],
           outputText: turn > 2 ? 'Finished.' : '', toolCalls: turn > 2 ? [] : [{

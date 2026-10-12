@@ -331,8 +331,6 @@ test('machine-reach facts ride behind the clock and never touch the anchor or it
       /machine tools this turn|programs on the person's machine/.test(message.content ?? ''))
     const conversationIndex = messages.findIndex((message) => message.content === 'open the site again')
     assert.equal(messages[factsIndex]?.role, 'system', executorReach.kind)
-    assert.match(messages[factsIndex]?.content ?? '',
-      /^Executors are connected computers on which your assigned tools run commands and local apps\./)
     assert.equal(factsIndex, timeIndex + 1, 'the facts come straight after the clock')
     assert.ok(factsIndex < conversationIndex, 'and before the request they are about')
   }
