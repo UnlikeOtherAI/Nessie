@@ -25,6 +25,9 @@ A category groups skill bundles. Each bundle has a root `SKILL.md`, ordinary
 folders and Markdown references. Metadata describes when to use the skill.
 Folders contain no document body. Optimistic revision checks reject stale
 edits, and a bundle lock prevents publication from interleaving with changes.
+Paths contain at most eight segments, including a document's filename.
+Archiving a folder withdraws all descendants, including when the same save
+moves or renames that folder.
 
 ## Publication and reads
 
@@ -45,6 +48,9 @@ same release ID but receives its own version ID. Tool paths are bundle-relative;
 Markdown links resolve relative to their containing document. Traversal and
 cross-bundle paths cannot escape this scope. External citations are ordinary
 links, never an instruction to fetch them through the skill reader.
+Local Markdown hrefs decode once before validation, so spaces and Unicode
+filenames link normally. Decoded traversal, absolute paths and reserved path
+characters remain invalid. Tool paths themselves stay literal and unencoded.
 
 The read result starts with a complete JSON receipt header, then a blank line
 and the raw Markdown chunk. This avoids escaped text consuming the output
@@ -81,9 +87,9 @@ alone is not permission to copy another skill.
 
 ## Verification
 
-Run `test:platform-skills` through Turbo for knowledge, API and worker with a
+Run `test:platform-skills` through Turbo for runtime, knowledge, API and worker with a
 dedicated migrated `DATABASE_URL`, concurrency two, and the test environment
 described in [testing](testing.md). The gate covers role denial, revision
 continuation, publication, reference boundaries, withdrawal, seed preservation,
-tool dispatch and the compact prompt. UI journeys run locally and headlessly,
+tool summaries, catalogue discovery, dispatch and the compact prompt. UI journeys run locally and headlessly,
 never in CI. An API implementation alone does not complete the capability.

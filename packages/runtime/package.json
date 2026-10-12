@@ -26,6 +26,7 @@
     }
   },
   "scripts": {
+    "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:conversation-actions": "node --test --test-concurrency=1 --import tsx test/run-decisions.test.ts test/builtin-tool-summaries.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts",
