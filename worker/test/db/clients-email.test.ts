@@ -9,7 +9,7 @@ import {
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, type ConnectedMailMessage } from '@nessie/schemas'
 import {
-  authorizeCommsMailboxAgent, listCommsEndpointAgentCandidates, setCommsEndpointAgentAccess,
+  authorizeCommsMailboxAgent, listCommsEndpointAgentCandidates, sendCommsMailboxReply, setCommsEndpointAgentAccess,
   syncCommsMailboxEndpoint, type ConnectedMailDeps,
 } from '@nessie/team-admin'
 
@@ -195,6 +195,35 @@ databaseTest('empty and short baselines complete; activation does not replay his
     await fixture.sync([...suppressed, message({ receivedAt: '1999-01-01T00:00:00.000Z' })])
     assert.equal(await fixture.prisma.run.count({ where: { agentId: fixture.agentId } }), 1,
       'first fresh trusted arrival wakes despite old RFC Date')
+  })
+})
+
+databaseTest('a person uses the shared email reply claim without an agent role or automatic-response header', async () => {
+  await withEmail(async (fixture) => {
+    await fixture.activate()
+    await fixture.sync([message()])
+    let conversation = await conversationOf(fixture)
+    await fixture.prisma.commsConversation.update({ where: { id: conversation.id },
+      data: { assignedUserId: fixture.memberId } })
+    conversation = await conversationOf(fixture)
+    const inbound = await fixture.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id,
+      kind: 'inbound' } })
+    const input = { organizationId: fixture.organizationId, conversationId: conversation.id,
+      streamId: inbound.streamId!, inReplyToMessageId: inbound.id, idempotencyKey: randomUUID(),
+      body: 'Here is the answer.', expectedRevision: conversation.revision,
+      expectedSendFenceRevision: conversation.sendFenceRevision,
+      author: { kind: 'person' as const, userId: fixture.memberId }, authorize: async () => true }
+    await withSmtp(async (sendMailbox, received) => {
+      const deps = { encryptionSecret: META_WORKER_ENCRYPTION, sendMailbox }
+      const sent = await sendCommsMailboxReply(fixture.prisma, input, deps)
+      assert.equal(sent.deliveryState, 'sent')
+      assert.equal((await sendCommsMailboxReply(fixture.prisma, input, deps)).messageId, sent.messageId)
+      assert.equal(received.length, 1)
+      assert.ok(!received[0]!.includes('Auto-Submitted:'))
+      const row = await fixture.prisma.commsMessage.findUniqueOrThrow({ where: { id: sent.messageId } })
+      assert.equal(row.authorUserId, fixture.memberId)
+      assert.equal(row.authorAgentId, null)
+    })
   })
 })
 

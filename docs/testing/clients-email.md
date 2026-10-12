@@ -11,7 +11,7 @@ exclusive database and the hosted test encryption ring exported:
 
 ```sh
 pnpm exec turbo run test:clients-email --filter=@nessie/worker \
-  --filter=@nessie/team-admin --filter=@nessie/agent-mail --concurrency=2
+  --filter=@nessie/api --filter=@nessie/team-admin --filter=@nessie/agent-mail --concurrency=2
 ```
 
 `worker/test/db/clients-email.test.ts` exercises trusted fresh arrival through
@@ -24,6 +24,8 @@ agent exclusion, read-only channels, grant revocation, human takeover and
 ambiguous SMTP recovery, and a forwarded-copy-first intake that sends only
 from the explicitly addressed mailbox. Fixture rows and wakes are removed by their own IDs.
 The protocol tests prove bounded IMAP `INTERNALDATE` and loop-header fetches.
+The API gate also covers channel access, mailbox intake/recovery and ordinary
+mailbox-send approval. It runs after worker tests against the same dedicated database.
 
 Run the rendered doorway/role journey locally and headless:
 
