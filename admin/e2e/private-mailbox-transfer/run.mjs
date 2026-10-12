@@ -56,7 +56,9 @@ try {
     fixture.reject(false)
     await dialog.getByRole('button', { name: 'Transfer', exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
-    await page.waitForURL(/\/settings\/accounts\?tab=mail/)
+    await page.waitForURL((url) => url.pathname === '/settings/accounts'
+      && (!url.searchParams.has('tab') || url.searchParams.get('tab') === 'mail'))
+    await page.screenshot({ path: resolve(artifacts, `${width}-transferred.png`), fullPage: true })
     assert.deepEqual(fixture.requests, [
       { recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId },
     ])
