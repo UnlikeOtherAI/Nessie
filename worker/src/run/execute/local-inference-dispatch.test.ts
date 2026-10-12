@@ -85,6 +85,13 @@ test('a host thinking frame is read in the shared reasoning vocabulary', () => {
   assert.deepEqual(localInferenceFrameEvent({ text: 'Answer.', type: 'output_text.delta' }), { text: 'Answer.' })
 })
 
+test('the host\'s final frame may carry no text and is a no-op, never an invalid frame', () => {
+  assert.deepEqual(localInferenceFrameEvent({ text: '', type: 'output_text.delta' }), {})
+  assert.deepEqual(localInferenceFrameEvent({ text: '', type: 'reasoning_text.delta' }), {})
+  assert.throws(() => localInferenceFrameEvent({ type: 'output_text.delta' }), LocalInferenceDispatchError)
+  assert.throws(() => localInferenceFrameEvent({ type: 'response.completed' }), LocalInferenceDispatchError)
+})
+
 test('an error frame cannot become an empty successful local answer', () => {
   assert.deepEqual(localInferenceFrameEvent({ message: 'ollama_unreachable', retryable: false, type: 'response.error' }), {
     error: 'ollama_unreachable',
