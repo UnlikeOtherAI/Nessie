@@ -223,6 +223,21 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   const [listTop, buttonBox] = [await box('+44 7700 900789').boundingBox(), await showOther.boundingBox()]
   assert.ok(buttonBox && listTop && buttonBox.y < listTop.y, 'Show other numbers sits above the list')
   await flowShot('09-choose-number')
+  // Digits to include search the provider for a memorable number; one digit is not a search.
+  const digits = dialog.getByLabel('Digits to include', { exact: true })
+  await digits.fill('7a')
+  assert.equal(await digits.inputValue(), '7', 'Digits only')
+  assert.ok(await showOther.isDisabled())
+  await digits.fill('790')
+  await showOther.click()
+  await box('+44 7700 900789').waitFor({ state: 'detached' })
+  assert.equal(await box('+44 7700 900790').isChecked(), true, 'The first number found is ticked')
+  await digits.fill('12345')
+  await digits.press('Enter')
+  await dialog.getByText('No numbers with those digits right now. Try different digits.', { exact: true }).waitFor()
+  await digits.fill('')
+  await showOther.click()
+  await box('+44 7700 900789').waitFor()
   // A new read keeps ticks it still offers; when it offers none of them, its first number is ticked.
   await box('+44 7700 900791').click()
   await box('+44 7700 900789').click()

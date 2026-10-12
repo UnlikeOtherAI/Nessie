@@ -62,7 +62,7 @@ export const createSmsApi = () => {
     if (!business) throw error('Business unavailable.', 404)
     return business
   }
-  const handle = async ({ path, method, body = {}, teamId, role, origin }) => {
+  const handle = async ({ path, method, body = {}, teamId, role, origin, query = new URLSearchParams() }) => {
     calls.push({ path, method }) // Do not log evidence, QR URLs, tokens or session data.
     const parts = path.split('/').filter(Boolean)
     const [, , resource, id, operation] = parts
@@ -230,6 +230,9 @@ export const createSmsApi = () => {
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
           .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
+          // As the provider's Contains: the digits anywhere in the number.
+          .filter((candidate) => !query.get('digits')
+            || candidate.number.replace(/\D/g, '').includes(query.get('digits')))
           .filter((candidate) => !taken.has(candidate.number)
             && !state.numbers.some((owned) => owned.number === candidate.number)),
           monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
