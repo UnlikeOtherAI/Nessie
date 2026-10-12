@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} réfléchit…",
     "thinkingPlaceholder": "… réflexion en cours …",
     "messageFrom": "Message de {{name}}",
-    "openAuthor": "Ouvrir {{name}}"
+    "openAuthor": "Ouvrir {{name}}",
+    "showAll": "Tout afficher",
+    "showLess": "Afficher moins"
   },
   "header": {
     "personalAssistant": "Assistant personnel",

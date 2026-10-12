@@ -25,6 +25,7 @@ import { GoogleScopeRequestCard } from './GoogleScopeRequestCard'
 import { MailSurfaceDoorwayChip, readMailSurfaceDoorway } from './MailSurfaceDoorway'
 import { MarkdownEditInput } from './MarkdownEditInput'
 import { MessageMarkdown } from './MessageMarkdown'
+import { CollapsibleMessageText } from './CollapsibleMessageText'
 import { MessageRefChip } from './MessageRefChip'
 import { MessageUiCards } from './MessageUiCards'
 import type { ResolveReactorName } from './ReactionPills'
@@ -50,6 +51,8 @@ interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
   message: ThreadMessageRecord
+  /** A later message exists in the feed; long text folds behind "Show all". */
+  superseded?: boolean
   canDelete: boolean
   canEdit: boolean
   meUserId: string
@@ -84,6 +87,7 @@ interface ChannelMessageBodyProps {
 export const ChannelMessageBody = ({
   readOnly = false,
   message,
+  superseded = false,
   canDelete,
   canEdit,
   meUserId,
@@ -184,9 +188,11 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
-            <MessageMarkdown renderInlineText={renderContent}>
-              {displayContent}
-            </MessageMarkdown>
+            <CollapsibleMessageText superseded={superseded}>
+              <MessageMarkdown renderInlineText={renderContent}>
+                {displayContent}
+              </MessageMarkdown>
+            </CollapsibleMessageText>
           )}
           {voiceCall ? (
             <VoiceCallMessage
