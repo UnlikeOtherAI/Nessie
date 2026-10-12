@@ -1,4 +1,5 @@
 import { registerGoalRoutes } from './routes/goals.js'
+import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
@@ -336,6 +337,7 @@ export const registerApiRoutes = (
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
+  registerPlatformSkillRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)
