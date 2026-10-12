@@ -10,9 +10,9 @@ import { z } from 'zod'
 /**
  * Public (unauthenticated) inbound provider webhooks for the Individual
  * Communications Connector. These handlers are deliberately minimal: they
- * answer the provider fast (always 200 to avoid retry storms), snapshot the raw
- * bytes + headers, and hand off to the `comms.webhook.process` worker job which
- * resolves the connector, verifies the signature, normalizes, and persists.
+ * answer the provider fast, authenticate Google push before queueing, and hand
+ * off to `comms.webhook.process`. Slack signatures and Graph subscription
+ * nonces are verified by the worker. Google/Graph bearer headers are discarded.
  *
  * Slack's URL-verification challenge is the one thing answered synchronously
  * here (Slack expects the `challenge` echoed on the same request); full request
