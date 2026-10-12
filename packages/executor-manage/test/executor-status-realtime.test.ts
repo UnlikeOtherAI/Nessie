@@ -10,7 +10,7 @@ dbTest('presence follows private assignments, live membership and organization b
   const prisma = leaseTestPrisma()
   const world = await seedLeaseWorld(prisma, { scope: 'private' })
   try {
-    const input = { executorId: world.executorId, organizationId: world.organizationId }
+    const input = { executorId: world.executorId, organizationId: world.organizationId, teamId: world.holderContext.tenant.teamId }
     const read = (userId: string) => canReadExecutorStatus(prisma, { ...input, userId })
     assert.equal(await read(world.holderId), true)
     assert.equal(await read(world.memberId), false)
@@ -35,7 +35,7 @@ dbTest('presence follows private assignments, live membership and organization b
     await publishExecutorStatus(prisma, {
       publishWs: async (scopes, event) => {
         published = true
-        assert.deepEqual(scopes, [{ kind: 'executor_inventory', organizationId: world.organizationId }])
+        assert.deepEqual(scopes, [{ kind: 'executor_inventory', organizationId: world.organizationId, teamId: world.holderContext.tenant.teamId }])
         const parsed = WsEventSchema.parse({ ...event, type: 'event', ts: now.toISOString() })
         if (parsed.event !== 'executor.status.changed') throw new Error('wrong status event')
         assert.equal(parsed.data.status, 'offline')
