@@ -908,6 +908,11 @@ as `application.requirements`, and nothing special-cases a country.
   already chosen; Save is still the person's.
 - No SMS screen asks anyone to paste a command, SID, URL or key; the
   unconfigured state names server settings without inputs.
+- Customer-facing copy says "the phone-number provider" and "the provider
+  review", never "Twilio"; only operator-only guidance (Console settings,
+  account permissions, the unconfigured server's settings and an operator's
+  expired approval) names Twilio. A value list a provider description states is
+  the choice and never repeats as its hint.
 - **Official registers** check the registration number quietly once typing
   pauses, when the registered country has one Nessie reads (Czechia: ARES;
   United Kingdom: Companies House, with its key set). A spinner sits beside
