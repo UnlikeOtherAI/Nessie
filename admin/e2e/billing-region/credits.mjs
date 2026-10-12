@@ -8,7 +8,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createSidebarMenuFixtures, ids } from '../sidebar-menus/fixtures.mjs'
 
-// Admin › Credits and billing › Buy credits and Automatic top-up against a mocked API (credits protocol 2.2.0): a
+// Admin › Credits and billing › Buy credits and Automatic top-up against a mocked API (credits protocol 2.3.0): a
 // Europe organisation's offers and reload options in EUR, each reading as about what it buys at today's rate, with
 // a reload's threshold as UOA's own value, and a checkout refused while no rate can be read; a USD organisation's
 // exactly as before. Nothing reaches UOA.

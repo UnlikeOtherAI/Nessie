@@ -374,8 +374,9 @@ test:e2e:billing-region-creation` (create with Europe prefilled and set, and a
 refused set landing on Credits and billing), beside `test:e2e:billing-region`.
 
 **Credits bought and reloaded in the region currency** (credits protocol
-2.2.0, package 5.7.0). Credits stay one USD unit, 1,000 per dollar. Nessie
-sends `x-uoa-billing-credits-protocol: 2.2.0` on the credits read, a one-time
+2.3.0, package 5.8.0; reloads arrived in 2.2.0, and each version includes the
+ones before it). Credits stay one USD unit, 1,000 per dollar. Nessie
+sends `x-uoa-billing-credits-protocol: 2.3.0` on the credits read, a one-time
 top-up's checkout, and the setup and update of an automatic reload
 (`CREDITS_PROTOCOL_PATHS`, `api/src/services/uoa-billing-client.ts`), so a UK or
 Europe organisation's offers and reload options come in GBP or EUR, each
