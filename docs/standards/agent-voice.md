@@ -49,11 +49,12 @@ pending. Before accepting a normal non-empty text-only answer, the main runner
 asks its utility model for `{needsFollowUp, reason}` against the conversation
 and tool results — unless Jev is already sure the answer finishes the turn
 ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Jev gates"). A true decision continues the same run, preserving its tool
-history and authorization, at most twice. The counter survives crash resume;
-the check's inference counts toward the same budget. Approval/card suspensions,
-wind-down, and provider-output recovery retain their existing stop behavior.
-Malformed decisions fail visibly; repeated premature answers end with an
-explicit failure instead of another promise. No phrase matching decides intent.
+history and authorization, until the requested work finishes or encounters a
+concrete blocker. The correction count survives crash resume for accounting;
+it never caps continuation. The check's inference counts toward the same usage
+ledger. Approval/card suspensions, cancellation and provider-output recovery
+retain their existing behavior. Effort targets only guide the prompt.
+Malformed decisions fail visibly. No phrase matching decides intent.
 This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
@@ -128,8 +129,7 @@ bootstrap. These chunks use the same run disclosure gate as reasoning. The
 bubble remains below streamed answers until the run ends, including when the
 agent legitimately continues after output.
 “Continuing” is recorded when the next work iteration starts, never merely
-because a review requested one: cancellation, budgets or the follow-up limit
-may end the run before it can continue.
+because a review requested one: cancellation may end the run before it can continue.
 
 The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests

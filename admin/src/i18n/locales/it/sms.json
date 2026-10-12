@@ -90,7 +90,8 @@
     "not-required": "Nessuna verifica d’identità separata richiesta",
     "blocked": "Bloccato da Twilio",
     "registration": "Registrazione necessaria",
-    "unacquired": "Non acquistato"
+    "unacquired": "Non acquistato",
+    "cancelled": "Annullata"
   },
   "document": "Documento",
   "documentKinds": {
@@ -390,5 +391,14 @@
   "useThisTeam": "Usa questo team",
   "assigningTeam": "Assegnazione del numero al team…",
   "settingUpMessaging": "Configurazione dei messaggi…",
-  "chooseTeam": "Scegli un team"
+  "chooseTeam": "Scegli un team",
+  "cancelApplication": "Annulla la richiesta",
+  "keepApplication": "Mantieni la richiesta",
+  "cancelApplicationConfirm": "Annullare questa richiesta? Resta in Richieste come annullata e potrai avviarne una nuova per questa azienda e questo paese.",
+  "cancelApplicationReviewing": "Annullare questa richiesta? La verifica di Twilio non può essere ritirata e si concluderà comunque, ma Nessie non ne userà l’esito. La richiesta resta in Richieste come annullata e potrai avviarne una nuova per questa azienda e questo paese.",
+  "applicationCancelled": "Richiesta annullata",
+  "cancelledExplanation": "Questa richiesta è stata annullata. Avviane una nuova per richiedere di nuovo per questa azienda e questo paese.",
+  "startNewApplication": "Avvia una nuova richiesta",
+  "cancelApplicationInUse": "Un numero di telefono usa questa richiesta, quindi non può essere annullata. Rilascia prima il numero.",
+  "cancelApplicationPending": "C’è ancora un’operazione in corso su questa richiesta. Controllane lo stato e riprova."
 }

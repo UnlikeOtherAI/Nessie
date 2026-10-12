@@ -120,7 +120,10 @@ export const createSmsApi = () => {
         }
       }
       return { ...state, numbers: state.numbers.map((row) => ({ ...row,
-        agentId: null, agentName: null, automaticReplies: false })) }
+        agentId: null, agentName: null, automaticReplies: false })),
+      // As the server projects it: the application's number, which is what keeps it from being cancelled.
+      applications: state.applications.map((row) => ({ ...row,
+        numberId: state.numbers.find((number) => number.applicationId === row.id)?.id ?? null })) }
     }
     if (resource === 'operations') {
       const number = state.numbers.find((row) => row.operation?.id === id)
@@ -261,7 +264,14 @@ export const createSmsApi = () => {
         return { id }
       }
       requireRevision(application, body)
-      if (operation === 'verification') {
+      if (operation === 'cancel') {
+        if (state.numbers.some((row) => row.applicationId === application.id
+          && ['active', 'setup', 'paused', 'suspended'].includes(row.status))) {
+          throw Object.assign(error('A phone number uses this application.', 409), { code: 'APPLICATION_IN_USE' })
+        }
+        application.status = 'cancelled'
+        application.history.push({ at: new Date().toISOString(), status: 'cancelled', detail: 'Cancelled in Nessie.' })
+      } else if (operation === 'verification') {
         if (!['required', 'expired', 'failed'].includes(application.verification.state)) throw error('Verification is not available.')
         const token = randomUUID()
         const url = origin + '/api/sms-handoff/' + token

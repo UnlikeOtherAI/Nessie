@@ -24,6 +24,7 @@ import { acquireHostLock, hostLockIsStale, readHostLock } from '../src/coding-se
 import { claimCommand, listRequests, writeRequest } from '../src/coding-session/session-requests.js'
 import { CODING_STATUS_MAX_BYTES, composeCodingStatus, deriveCodingStatus } from '../src/coding-session/status.js'
 import { initialCodingSessionState, type CodingSessionMeta } from '../src/coding-session/types.js'
+import { alive, waitUntil } from './coding-session-harness.js'
 
 const SESSION = '0f0e0d0c-0b0a-4908-8706-050403020100'
 
@@ -231,9 +232,13 @@ test('hosts that die before serving stop being started, and the session says why
     await writeRequest(paths, { id: 'cmd-start', kind: 'start', text: 'x', at: new Date().toISOString() })
     const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
     const options = { userManager: () => undefined }
-    // Each spawn window is 15 s; the marker is aged instead of waiting it out.
+    // Each spawn window is 15 s; the marker is aged instead of waiting it out, once the crashed host has gone
+    // (a host whose process still runs is waited for, however old its marker).
     const age = async () => {
       const marker = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+      if (typeof marker.pid === 'number') {
+        await waitUntil(async () => (alive(marker.pid as number) ? undefined : true), 20_000, 'the crashed host to exit')
+      }
       await writeJsonAtomic(paths.spawnMarker, { ...marker, at: Date.now() - 20_000 })
     }
     assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
@@ -248,6 +253,33 @@ test('hosts that die before serving stop being started, and the session says why
     const resumable = await deriveCodingStatus(paths, { ...initialCodingSessionState('x'), status: 'interrupted', turn: 2 })
     assert.deepEqual([resumable.status, resumable.reason], ['interrupted', 'host_failed_to_start'])
     assert.equal(await ensureCodingSessionHost(input, { ...options, fresh: true }), 'spawned', 'a new request tries again')
+  } finally {
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+  }
+})
+
+test('a host that is slow to start is waited for, not started a second time', { timeout: 60_000 }, async () => {
+  const { dir, paths } = await scratch()
+  try {
+    // A host still loading the executor on a busy machine: alive, not yet holding the lock.
+    const entry = join(dir, 'slow-host.mjs')
+    await writeFile(entry, 'setTimeout(() => {}, 60_000)\n')
+    await writeRequest(paths, { id: 'cmd-start', kind: 'start', text: 'x', at: new Date().toISOString() })
+    const input = { configPath: join(dir, 'c.json'), entry, paths, sessionId: SESSION }
+    const options = { userManager: () => undefined }
+    assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
+    const marker = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+    assert.equal(typeof marker.pid, 'number')
+    // Past the grace, the process that is still running keeps the session starting.
+    await writeJsonAtomic(paths.spawnMarker, { ...marker, at: Date.now() - 20_000 })
+    assert.equal(await ensureCodingSessionHost(input, options), 'starting')
+    assert.equal((await deriveCodingStatus(paths, undefined)).status, 'starting')
+    // Once it has gone without taking the lock, the next request starts another.
+    process.kill(marker.pid as number, 'SIGKILL')
+    await waitUntil(async () => (alive(marker.pid as number) ? undefined : true), 10_000, 'the slow host to exit')
+    assert.equal(await ensureCodingSessionHost(input, options), 'spawned')
+    const next = JSON.parse(await readFile(paths.spawnMarker, 'utf8')) as Record<string, unknown>
+    if (typeof next.pid === 'number' && alive(next.pid)) process.kill(next.pid, 'SIGKILL')
   } finally {
     await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   }

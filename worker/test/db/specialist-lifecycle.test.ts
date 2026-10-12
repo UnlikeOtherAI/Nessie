@@ -184,7 +184,7 @@ runDatabaseTest('revoked relationships and exhausted aggregate budgets refuse qu
     await prisma.toolCall.create({ data: {
       runId: f.team.runId, agentId: f.team.agentId, toolName: 'test', inputSummary: 'test', startedAt: new Date(),
     } })
-    assert.match((await delegationBudgetState(prisma, f.team.runId)).reason ?? '', /shared tool-call limit/)
+    assert.equal((await delegationBudgetState(prisma, f.team.runId)).reason, null)
   } finally { await f.cleanup(); await prisma.$disconnect() }
 })
 

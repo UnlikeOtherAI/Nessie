@@ -96,9 +96,9 @@ Input is checked against the processor context before every inference,
 including tool results. Overflow blocks as `input_too_large`: no truncation,
 extra summarizer or substituted model. Purpose-specific result headroom is
 bounded; an output-length stop is a failure, never a committed partial answer.
-Organization budget admission and the deployment run backstop still apply.
-A budget policy requesting a different model blocks rather than changing the
-pinned processor.
+Organization usage targets and the deployment run targets are advisory. They
+never block the next item or tool call, or change the pinned processor. Usage
+accounting and actual provider credit availability still apply.
 
 ## Recovery and health
 

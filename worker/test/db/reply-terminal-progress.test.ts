@@ -3,10 +3,9 @@ import { MessageReactionEventSchema } from '@nessie/schemas'
 import { startRoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
 
-runDatabaseTest('failure and cancellation remove working reactions over the live transport', async (t) => {
+runDatabaseTest('empty-provider failure and cancellation remove working reactions over the live transport', async (t) => {
   let cancelNext = false
   const harness = await startRoomHarness({
-    completionReview: '{"needsFollowUp":true,"reason":"The scripted task still needs work."}',
     onStreamStart: async (id, prisma) => {
       if (cancelNext) await prisma.run.update({ where: { id }, data: { cancelRequestedAt: new Date() } })
     },
@@ -16,7 +15,7 @@ runDatabaseTest('failure and cancellation remove working reactions over the live
     cancelNext = outcome === 'cancelled'
     const room = await harness.seedRoom(t, ['Owner'])
     const reply = await harness.ask(room, {
-      expectedStatus: outcome, asUserId: room.ownerId, question: 'zkus to znovu pls', text: 'I will check.', replyPlacement: 'channel',
+      expectedStatus: outcome, asUserId: room.ownerId, question: 'zkus to znovu pls', text: '', replyPlacement: 'channel',
     })
     const rows = await harness.prisma.$queryRaw<Array<{ data: unknown }>>`
       SELECT data FROM thread_stream_events WHERE thread_id = ${room.roomThreadId}::uuid
@@ -32,9 +31,7 @@ runDatabaseTest('failure and cancellation remove working reactions over the live
       where: { runId: reply.runId, kind: 'status' }, orderBy: { id: 'asc' },
     })
     if (outcome === 'failed') {
-      assert.deepEqual(status.map((entry) => entry.content), [
-        'checking_completion', 'continuing', 'checking_completion', 'continuing', 'checking_completion',
-      ])
+      assert.deepEqual(status.map((entry) => entry.content), [])
     }
   }
 })

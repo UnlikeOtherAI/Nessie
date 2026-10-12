@@ -6,7 +6,7 @@ import {
 } from '@nessie/runtime'
 import { GoalBudgetError } from '@nessie/team-admin'
 import {
-  CAPABILITY_WORKER_BUDGET, capabilityWorkerCatalog, parseCapabilityUse, planCapabilityWorker, runCapabilityWorker,
+  capabilityWorkerCatalog, parseCapabilityUse, planCapabilityWorker, runCapabilityWorker,
   type CapabilityUse, type CapabilityWorkerPlan,
 } from '../capability-worker.js'
 import { runDelegate, type DelegateExecuteContext } from '../delegate.js'
@@ -16,7 +16,6 @@ import { createRunToolCatalog, runCatalogMembers } from '../tool-catalog-adapter
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
-import { DELEGATE_BUDGET, HISTORY_LOOKUP_BUDGET, type DelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
@@ -30,13 +29,6 @@ const INLINE_WORKER_TOOL_IDS: ReadonlySet<string> = new Set([
 /** The tools the worker runs itself, as an orchestrating call over nested, separately admitted work. */
 export const isInlineWorkerTool = (name: string): boolean => INLINE_WORKER_TOOL_IDS.has(name)
 
-export const inlineWorkerTimeoutMs = (name: string): number | undefined => {
-  if (name === 'delegate') return DELEGATE_BUDGET.maxWallclockMs + 5_000
-  if (name === CAPABILITY_USE_TOOL_ID) return CAPABILITY_WORKER_BUDGET.maxWallclockMs + 5_000
-  if (name === HISTORY_LOOKUP_TOOL_ID) return HISTORY_LOOKUP_BUDGET.maxWallclockMs + 5_000
-  return undefined
-}
-
 /** What every worker path returns: its outer result and the inference it spent. */
 type WorkerOutcome = AgenticToolResult & { invocations: InvocationRecord[] }
 
@@ -49,7 +41,7 @@ type CapabilitySession = {
   queue: Promise<unknown>
 }
 
-/** Every disposable worker path shares the same admission, schema and deadline boundary. */
+/** Every disposable worker path shares the same admission and schema boundary; helpers inherit cancellation. */
 export const createInlineWorkerExecutor = (input: {
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -57,7 +49,6 @@ export const createInlineWorkerExecutor = (input: {
   builtin: ReturnType<typeof createBuiltinToolExecutor>
   channelId: string
   definitions: BuiltinToolDefinition[]
-  gate: DelegateGate
   inference: RunInference
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
@@ -175,13 +166,7 @@ export const createInlineWorkerExecutor = (input: {
       const open = sessions.get(key)
       const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use)
       if (plan && !('systemPrompt' in plan)) return outer(plan)
-      if (!input.gate.tryAcquire()) return {
-        inputSummary: use.inputSummary, output: input.gate.overLimitMessage(name), success: false,
-      }
       return useCapability(args, use, open ?? openSession(key, plan!), signal)
-    }
-    if (!input.gate.tryAcquire()) return {
-      inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
     }
     const catalog = createRunToolCatalog(catalogInput)
     const workerContext = await createWorkerContext(toolCallId)

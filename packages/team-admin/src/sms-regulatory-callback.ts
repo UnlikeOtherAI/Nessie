@@ -11,6 +11,8 @@ export const applySmsRegulatoryCallback = async (deps: SmsDomainDeps, fields: Re
   if (event.AccountSID !== deps.provider.config.accountSid) throw new SmsDomainError('CALLBACK_ACCOUNT_MISMATCH', 403)
   const application = await deps.prisma.smsApplication.findUnique({ where: { bundleSid: event.BundleSID } })
   if (!application) throw new SmsDomainError('CALLBACK_UNAVAILABLE', 409)
+  // A review that could not be withdrawn still finishes at the provider; Nessie no longer acts on it.
+  if (application.status === 'cancelled') return
   const bundle = await smsReadBundle(deps.provider, event.BundleSID)
   if (bundle.regulation_sid !== application.regulationSid) throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
   const status = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'reviewing',
@@ -20,6 +22,7 @@ export const applySmsRegulatoryCallback = async (deps: SmsDomainDeps, fields: Re
   await deps.prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${application.id}`}))`
     const current = await tx.smsApplication.findUniqueOrThrow({ where: { id: application.id } })
+    if (current.status === 'cancelled') return
     if (current.revision !== application.revision || current.bundleSid !== event.BundleSID) {
       throw new SmsDomainError('APPLICATION_CHANGED')
     }

@@ -10,7 +10,7 @@ No worker UI poller, agent identity service or second task queue is introduced.
 ## One execution mechanism
 
 `runAgenticLoop` owns task execution and ToolCatalog owns operation selection.
-`delegate` is a bounded one-turn adapter over that core, with a private catalogue
+`delegate` is a one-turn adapter over that core, with a private catalogue
 projection and `RunInference.runWorker`. `spawn_subtask` uses the existing
 AgentDelegation dispatcher, isolated thread/run and the same agentic loop.
 The durable adapter has checkpoint, question, login, restart and cancellation
@@ -114,7 +114,9 @@ The delivery ledger records each tested lane and remains authoritative for the
 remaining integrated budget, browser restart/login and real-model discovery
 evaluations. Unknown monetary cost is unknown, never zero. Root usage includes
 discovery, retries, browser charges and abandoned attempts, with per-inference
-reservations and output/time bounds owned by the shared root budget service.
+durable reservations and usage owned by the shared root service. Numeric effort
+targets are advisory; only actual provider capacities and transport deadlines
+constrain an individual invocation.
 
 Connector purpose metadata is maintained through the existing connector catalogue
 create/update API, under its existing ownership and review gates. This is an
@@ -177,11 +179,9 @@ dispatched external effect. No late result is treated as a confirmed receipt.
 The main and inline paths use one `runRootBudgetedTool` boundary. MCP dispatch
 receives its abort signal and executor commands its expiry. For an admitted root,
 delegation accounting no longer recomputes weighted token, call, tool or wall-time
-thresholds from ledger rows. The shared reservation service owns those limits.
-Historical roots without an admitted state retain their earlier checks; resuming
+thresholds from ledger rows. Captured numeric targets are advisory, including historical finite roots; resuming
 them still requires a recovered baseline rather than a fabricated zero balance.
-OutcomeJob approved lifetime policy and confirmed USD cost caps remain distinct
-from technical root admission.
+OutcomeJob cost estimates are planning guidance, never a technical dispatch refusal.
 
 The agent Activity page links to the existing Sub-agents job view. Its shared
 assignment rows show generic tasks and their receipt state, including partial

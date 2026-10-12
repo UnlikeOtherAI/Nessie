@@ -9,11 +9,11 @@ const spec = { type: 'object', properties: { schemaVersion: { const: 1 },
 }, required: ['schemaVersion', 'objective', 'criteria'], additionalProperties: false }
 export const GOAL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   { id: 'create_goal', category: 'agents', label: 'Set goal', safe: false,
-    summary: 'Enable a bounded assignment only on the person’s explicit request.',
+    summary: 'Enable a continuing assignment only on the person’s explicit request.',
     description: 'Use only when the current person explicitly requests a continuing goal. Ask a concise clarification '
       + 'when consent is ambiguous. Ordinary questions, ticket attachments and ordinary outcome jobs do not enable '
       + 'goal mode. Preserve exact requirements and stable criterion ids. This grants no tools or team setup approval. '
-      + 'A paused, blocked or unfinished goal cannot be silently replaced. Root technical allowance is captured by the server.',
+      + 'A paused, blocked or unfinished goal cannot be silently replaced. Effort targets are advisory; keep working until the goal is complete or there is a concrete blocker.',
     parameters: { type: 'object', properties: { spec }, required: ['spec'] } },
   { id: 'get_goal', category: 'agents', label: 'Read goal', safe: true,
     summary: 'Read the explicitly assigned goal and its current suspension.',
@@ -25,7 +25,7 @@ export const GOAL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Only update the goal bound to this run. Complete requires every required criterion id, result and '
       + 'persisted evidence. A fluent summary does not settle unresolved access/helpers/questions. For a text answer, '
       + 'supply answer to persist it first; then complete with its returned messageId. A file is unnecessary. '
-      + 'The model may not resume user pause or increase allowance. Amend scope only when the current live person '
+      + 'The model may not resume a user pause. Amend scope only when the current live person '
       + 'explicitly asks for that change; ambiguous requests need clarification. Preserve original requirements and '
       + 'stable criterion ids unless expressly changed. Amendment is unavailable to background runs and helpers. '
       + 'A wait names its durable dependency.',

@@ -924,3 +924,33 @@ as `application.requirements`, and nothing special-cases a country.
 `payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
+
+## Cancel an application and start again
+
+An application's page (Admin › Phone numbers › Applications › the application)
+offers Cancel application in its header while no number holds the approval and
+nothing is still running on it (`cancelSmsApplication`,
+`POST /api/sms/applications/:id/cancel`). What happens at Twilio depends on the
+bundle: a draft, rejected or approved bundle is deleted (its end-user and
+documents stay reusable in the same account); a bundle under review can be
+neither deleted nor withdrawn, so the cancellation is Nessie's alone, the
+confirmation says the review will still finish, and its later decision —
+callback or refresh — is ignored. An approval that a number uses is refused
+with `APPLICATION_IN_USE`. The cancelled application stays in Applications as
+Cancelled, read-only, with Start a new application, which opens Add number on a
+new application for the same business and country, prefilled from the
+cancelled one and using its saved evidence. Only one open application per
+business and country is allowed (a partial unique index ignoring cancelled
+rows).
+
+| ID | Actions | Expected result |
+| --- | --- | --- |
+| CANCEL-01 | Open an approved application that a number uses | No Cancel application; a forged request is refused with `APPLICATION_IN_USE` |
+| CANCEL-02 | Cancel a draft or rejected application that has a provider bundle | The bundle is deleted once; the application is Cancelled |
+| CANCEL-03 | Cancel an application under review | The confirmation says the review cannot be withdrawn; no provider delete; a later refresh or callback leaves it Cancelled |
+| CANCEL-04 | Reload the cancelled application, then open Applications | Read-only Cancelled view without step tabs; the list shows Cancelled |
+| CANCEL-05 | Start a new application | Add number opens a new application for the same business and country, prefilled, with saved evidence chosen |
+
+CANCEL-01, -03 (UI part), -04 and -05 run in `test:e2e:clients-sms`
+(`admin/e2e/clients-sms/cancellation.mjs`) at 390 and 1280 px; CANCEL-01 to -03
+against the actual API are in `api/test/sms-api.test.ts`.

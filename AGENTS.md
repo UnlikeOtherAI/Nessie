@@ -340,7 +340,7 @@ when one changes, the same turn updates it, not this section.
 - Personal Kelpie account connectivity, outbound gateway authentication, exact-tab
   jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
-  run-budget model (metering, wind-down, checkpoints, compaction), budget
+  advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.
   Read [`docs/standards/tech-and-run-budgets.md`](docs/standards/tech-and-run-budgets.md)
   before writing code here.

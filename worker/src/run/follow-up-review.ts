@@ -69,9 +69,6 @@ const isReviewEvidence = (message: ProviderMessage): boolean => {
     && adapter !== 'global_catalogue' && adapter !== 'wind_down' && adapter !== 'loop_instruction'
 }
 
-export const FOLLOW_UP_LIMIT_MESSAGE =
-  'I could not finish the requested work after trying to continue. No further action is running.'
-
 // One rule set, worded for each form: a digest names its JSON keys, a
 // continuation points at the turns above it.
 const REVIEW_VERSION = '[nessie.follow_up_review.v1]\n'

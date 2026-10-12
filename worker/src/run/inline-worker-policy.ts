@@ -23,7 +23,6 @@ export const capabilityWorkerKey = (args: Record<string, unknown>): string | nul
   return `capability:${capabilityId}:${groupId}`
 }
 
-export const inlineWorkerSignal = (maxWallclockMs: number, parent?: AbortSignal): AbortSignal => {
-  const deadline = AbortSignal.timeout(maxWallclockMs)
-  return parent ? AbortSignal.any([parent, deadline]) : deadline
-}
+/** Helpers inherit cancellation; an effort suggestion cannot install a timer. */
+export const inlineWorkerSignal = (_suggestedWallclockMs: number, parent?: AbortSignal): AbortSignal =>
+  parent ?? new AbortController().signal

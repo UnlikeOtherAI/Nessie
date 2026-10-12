@@ -25,8 +25,8 @@ runDatabaseTest('admitted roots use one technical allowance instead of recomputi
       requestId: rootRunId, provider: 'openai', model: 'fixture', operationType: 'chat',
       occurredAt: new Date(), inputTokens: 500, outputTokens: 0 } })
     assert.equal((await delegationBudgetState(prisma, rootRunId)).reason, null)
-    await assert.rejects(reserveRootInference(prisma, { rootRunId, invocationId: 'too-large',
-      inputTokens: 501, maxOutputTokens: 1, activeMs: 1 }), /allowance|limit|exhausted/i)
+    await reserveRootInference(prisma, { rootRunId, invocationId: 'beyond-target',
+      inputTokens: 501, maxOutputTokens: 1, activeMs: 1 })
     await prisma.run.update({ where: { id: rootRunId }, data: { cancelRequestedAt: new Date() } })
     assert.match((await delegationBudgetState(prisma, rootRunId)).reason ?? '', /cancelled/)
   } finally {

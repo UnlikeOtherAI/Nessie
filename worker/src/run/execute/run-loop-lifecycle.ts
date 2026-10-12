@@ -110,8 +110,8 @@ export const createRunLoopLifecycle = (
       }),
     callbacks: {
       onIterationStart: async (iteration) => {
-        // A rejected draft may still terminate at a budget, cancellation or
-        // follow-up limit. Announce continuation only when work actually resumes.
+        // A rejected draft may still be cancelled before its next iteration.
+        // Announce continuation only when work actually resumes.
         if (continuationPending) {
           continuationPending = false
           await input.thinkingRecorder.appendStatus('continuing')

@@ -252,10 +252,6 @@ export const requireActiveSession = async (
   return session
 }
 
-/** True once a call has run past its wall-clock ceiling. */
-export const hasExceededDuration = (session: VoiceSession, now = new Date()): boolean =>
-  now.getTime() - session.startedAt.getTime() > session.maxDurationMs
-
 /** Sign later Ledger calls with the call's original UOA team after a team switch. */
 export const voiceSessionBillingContext = async (
   prisma: PrismaClient,
@@ -361,13 +357,6 @@ export const rotateVoiceSession = async (
   input: RotateVoiceSessionInput,
 ): Promise<{ session: VoiceSession; accessToken: string; websocketUrl: string; newSessionExpiresAt: string }> => {
   const env = input.env ?? process.env
-  if (hasExceededDuration(input.session)) {
-    throw new VoiceSessionError(
-      'VOICE_SESSION_DURATION_LIMIT',
-      'This call reached its time limit.',
-      409,
-    )
-  }
   await assertDailyMintBudget(prisma, {
     env,
     organizationId: input.session.organizationId,
