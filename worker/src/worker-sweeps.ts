@@ -1,4 +1,5 @@
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
+import { dispatchPrivateMailboxArrival } from './control/private-mailbox-arrivals.js'
 import { startExecutorStatusSweep } from './control/executor-status-sweep.js'
 import { withSweepLock } from '@nessie/db'
 import { expireExecutorConversationLeases, publishExecutorLeaseChanges } from '@nessie/executor-manage'
@@ -65,7 +66,7 @@ import { startSmsApplicationReviewSweep } from './control/sms-application-review
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
 ): { stop: () => void } => {
-  const mailArrivalEvents = startMailArrivalEvents(deps)
+  const mailArrivalEvents = startMailArrivalEvents({ ...deps, onArrival: dispatchPrivateMailboxArrival })
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
