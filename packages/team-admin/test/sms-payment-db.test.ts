@@ -60,3 +60,35 @@ test('unpaid exact acquisition survives reload, paid expired terms dispatch once
     assert.equal((await purchaseSmsNumber(f.deps, f.actor, input)).state, 'uncertain')
     assert.equal(acquired, 1); assert.equal(cancelled, 0)
   }))
+
+test('a listed number is bought although every inventory read samples different numbers', async () =>
+  withSmsNumber(async (f) => {
+    const input = { applicationId: f.number.applicationId, number: '+447366321981', name: 'Listed mobile',
+      description: '', quoteId: 'quote-sampled', addressId: null, idempotencyKey: randomUUID() }
+    const payment: SmsNumberPayment = { resource_id: '', phone_number: input.number,
+      state: 'payment_required', acquisition_authorized: false, checkout_url: 'https://checkout.stripe.com/c/pay' }
+    f.deps.noBundleRequired = async () => true
+    f.actor.billing = async () => ({ authority: { quote: async () => [], verify: async () => ({
+      id: input.quoteId, organizationId: f.organizationId, country: 'GB', numberType: 'mobile',
+      direction: 'monthly', amount: '1', currency: 'GBP', expiresAt: new Date(Date.now() + 60000).toISOString(),
+      carrier: null, mcc: null, mnc: null, rateBasis: 'monthly_mobile' }) }, beginNumber: async (resourceId) => {
+      payment.resource_id = resourceId
+      return payment
+    }, numberStatus: async () => payment })
+    let sample = 0
+    const asked: string[] = []
+    // As the provider does: an unfiltered read is a fresh random sample, so the chosen number is never in it;
+    // only asking for that number finds it.
+    f.deps.provider.fetchImpl = async (url) => {
+      const query = new URL(String(url)).searchParams
+      asked.push(query.get('Contains') ?? '')
+      const numbers = query.get('Contains') === input.number ? [input.number]
+        : Array.from({ length: 30 }, (_, index) => `+4473${String(++sample * 100 + index).padStart(8, '0')}`)
+      return Response.json({ available_phone_numbers: numbers.map((phone) => ({ phone_number: phone,
+        iso_country: 'GB', capabilities: { sms: true }, address_requirements: 'none' })) })
+    }
+    const result = await purchaseSmsNumber(f.deps, f.actor, input)
+    assert.equal(result.state, 'awaiting_payment')
+    assert.equal(result.checkoutUrl, 'https://checkout.stripe.com/c/pay')
+    assert.deepEqual(asked, [input.number], 'The chosen number is asked for exactly')
+  }))

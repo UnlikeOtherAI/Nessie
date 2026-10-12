@@ -5,7 +5,7 @@ import { FormField } from '../../shared/FormField'
 import { Input, Select } from '../../shared/FormControls'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { useSmsAction } from '../../../facades/sms/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { smsCountryName } from '../../../facades/sms/display'
 import { SmsError } from './SmsPage'
 import { SmsOperation } from './SmsOperation'
@@ -134,6 +134,6 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
           } })
           }}>{t('saveAddress')}</button></div>
     </fieldset>}
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    <SmsError error={smsErrorMessage(action.error)} />
   </div>
 }

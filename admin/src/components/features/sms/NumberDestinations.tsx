@@ -1,6 +1,6 @@
 import { smsCountryName } from '../../../facades/sms/display'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { DataTable } from '../../shared/DataTable'
@@ -31,7 +31,7 @@ export const NumberDestinations = ({ number }: { number: SmsNumber }) => {
             {t('allowSending')}
           </label> },
         ]} />
-      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+      <SmsError error={smsErrorMessage(action.error)} />
     </Section>
     {isOperator && <Section title={t('providerPermissions')} description={t('geoConsoleOnly')}>
       <a className="text-sm text-[color:var(--lnk)]" href="https://www.twilio.com/docs/messaging/guides/sms-geo-permissions"
