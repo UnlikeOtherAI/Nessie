@@ -72,7 +72,8 @@ A fresh checkout needs the admin's `@nessie/client-core` dependency built first:
 The headless journey uses the dev server; it does not build an admin bundle.
 
 The real admin renders at 1280px and 390px with intercepted API fixtures. It
-checks save, reload, reset to default, read-only access, overflow and screenshots.
+checks save, reload, reset to default, failed-save feedback with the previous
+interval preserved, read-only access, overflow and screenshots.
 Browser suites never run in CI. This proves the settings flow; production
 acceptance separately checks live listener/watch rows, a controlled new email,
 exact owner/team delivery, duplicate replay and the independent backup poll.
