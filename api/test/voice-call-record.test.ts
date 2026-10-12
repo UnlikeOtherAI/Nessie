@@ -105,7 +105,7 @@ test('the declared tools match the registry, so the model cannot be told about o
   // The names the instruction promises and the functions Gemini is given have
   // to be the same set, or the model either invents or under-reports.
   assert.deepEqual(declared, voiceToolNames())
-  assert.deepEqual(declared, ['tool_catalog'])
+  assert.deepEqual(declared, ['system_tool_feedback', 'tool_catalog'])
   assert.equal(declarations[0]?.['description'], createVoiceToolCatalog().snapshot().descriptors[0]?.description)
   for (const declaration of declarations) {
     assert.equal(typeof declaration['description'], 'string')

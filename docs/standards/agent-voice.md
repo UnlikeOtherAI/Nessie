@@ -210,6 +210,12 @@ inline preview and full-reader behavior in [connected mailboxes](connected-mailb
 
 ## Payment consent
 
+Every Nessie-run agent also receives one shared sentence to report avoidable
+system-tool procedure discovery through the intrinsic `system_tool_feedback`
+tool. It excludes users, private/company-proprietary data and connected-app
+internals. Typed, bounded worker and live voice paths reuse the same wording;
+see [system tool feedback](system-tool-feedback.md).
+
 Shared agent guidance asks for explicit human consent before payments and
 chargeable purchases, with concrete payment details through existing cards.
 See [financial guidance](financial-guidance.md) for scope, prior consent and

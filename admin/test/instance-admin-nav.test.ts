@@ -49,6 +49,7 @@ test('System health and Mobile push setup are visible to the instance super-admi
   for (const path of ['/admin/advanced/health', '/admin/advanced/push']) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer()), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
+    assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isAdmin: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
   }
 })
@@ -89,6 +90,7 @@ test('organisation controls stay owner-scoped while private metering is instance
   // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
   for (const path of [
     '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
+    '/admin/advanced/tool-feedback',
   ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
@@ -106,6 +108,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
       ['/admin/advanced/telemetry', 'Telemetry'],
       ['/admin/advanced/announcements', 'Announcements'],
       ['/admin/advanced/health', 'System health'],
+      ['/admin/advanced/tool-feedback', 'System tool feedback'],
       ['/admin/advanced/agent-store-review', 'Agent Store review'],
       ['/admin/advanced/push', 'Mobile push setup'],
       ['/admin/advanced/debug', 'Session debug'],

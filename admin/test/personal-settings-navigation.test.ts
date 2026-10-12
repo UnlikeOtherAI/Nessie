@@ -52,7 +52,7 @@ test('all existing Admin destinations appear once in the new content groups', ()
     '/admin/models', '/admin/connections', '/admin/keys', '/admin/usage', '/admin/billing',
     '/admin/security', '/admin/advanced/tools', '/admin/advanced/access-rules',
     '/admin/advanced/pricing', '/admin/advanced/model-levels', '/admin/advanced/telemetry', '/admin/advanced/announcements',
-    '/admin/advanced/health', '/admin/advanced/agent-store-review',
+    '/admin/advanced/health', '/admin/advanced/tool-feedback', '/admin/advanced/agent-store-review',
     '/admin/advanced/push', '/admin/advanced/debug',
     '/comms/accounts', '/comms/saved-replies', '/comms/crm-settings',
   ]

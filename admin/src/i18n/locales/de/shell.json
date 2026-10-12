@@ -67,7 +67,8 @@
       "backRecords": "Zurück zu den Datensätzen",
       "backTodos": "Zurück zu den Aufgaben",
       "backConversations": "Zurück zu den Unterhaltungen",
-      "backAiModels": "Zurück zu KI-Modelle"
+      "backAiModels": "Zurück zu KI-Modelle",
+      "toolFeedback": "Feedback zu Systemwerkzeugen"
     },
     "projectsRail": "Projekte",
     "helpAndFeedback": "Hilfe und Feedback"
@@ -212,7 +213,8 @@
         "customerRecords": "Kundendaten",
         "operationsUsage": "Operative Nutzung",
         "phoneNumbers": "Telefonnummern",
-        "emailAddresses": "E-Mail-Adressen"
+        "emailAddresses": "E-Mail-Adressen",
+        "toolFeedback": "Feedback zu Systemwerkzeugen"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",
