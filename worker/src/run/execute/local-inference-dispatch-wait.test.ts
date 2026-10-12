@@ -122,9 +122,9 @@ const fixture = () => {
     void outcome.then(() => { settled.done = true }, () => { settled.done = true })
     return outcome
   }
-  const frame = (sequence: number, event: object, dispatchFence = 1) => {
+  const frame = (sequence: number, event: object, dispatchFence = 1, final = false) => {
     assert.ok(state.attempt, 'no attempt was persisted')
-    return relay.publish({ attemptId: state.attempt.id, data: frameData(event), dispatchFence, final: false, sequence })
+    return relay.publish({ attemptId: state.attempt.id, data: frameData(event), dispatchFence, final, sequence })
   }
   const complete = (content: string, reasoning: string | null = null) => {
     assert.ok(state.attempt)
@@ -202,6 +202,21 @@ test('a frame of another dispatch fence and a repeated frame are ignored', async
   f.complete('Fresh')
   await outcome
   assert.deepEqual(f.streamed, ['Fresh'])
+})
+
+test('the host\'s final empty frame ends the preview and the receipt delivers; the run does not fail', async () => {
+  const f = fixture()
+  const outcome = f.start()
+  await settle()
+  f.frame(1, { type: 'output_text.delta', text: 'Hel' })
+  f.frame(2, { type: 'output_text.delta', text: 'lo' })
+  // The host always sends the final frame, with no text left (local-inference-frames.ts).
+  f.frame(3, { type: 'output_text.delta', text: '' }, 1, true)
+  await settle()
+  assert.deepEqual(f.streamed, ['Hel', 'lo'])
+  f.complete('Hello')
+  assert.equal((await outcome).outputText, 'Hello')
+  assert.deepEqual(f.streamed, ['Hel', 'lo'], 'nothing was repeated and nothing failed')
 })
 
 test('a receipt with no frames at all still delivers its whole answer', async () => {
