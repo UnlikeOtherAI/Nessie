@@ -63,7 +63,7 @@ export const verifyUnconfigured = async ({ page, origin, artifacts, control }) =
       // Add number is a flow over the list, so the list's screen stays mounted beneath it.
       const state = shown(page.getByTestId('sms-not-configured')).last()
       await state.waitFor()
-      await state.getByText('SMS is not available yet.', { exact: false }).waitFor()
+      await state.getByText('SMS isn’t switched on for this organisation yet.', { exact: false }).waitFor()
       for (const name of SETTINGS) assert.equal(await state.getByText(name, { exact: true }).count(), 0)
       assert.equal(await state.getByText('docs/deployment/configuration.md', { exact: false }).count(), 0)
       assert.equal(await shown(page.getByText('Loading…', { exact: true })).count(), 0, path)
