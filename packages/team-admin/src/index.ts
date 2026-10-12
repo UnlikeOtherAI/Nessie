@@ -246,13 +246,14 @@ export {
   mailboxConnectionTestFailure,
   mailboxResolutionRefusal,
   presentMailboxConnection,
-  setMailboxAgentAccess,
   verifyMailboxConnection,
   type ActingMember as MailboxActingMember,
   type CreateMailboxConnectionInput,
   type MailboxConnectionRefusal,
   type MailboxConnectionTestFailure,
 } from './mailbox-connections.js'
+
+export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 
 export {
   MailboxCredentialMissingError,

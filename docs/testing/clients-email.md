@@ -41,3 +41,15 @@ For live acceptance, send a fresh uniquely identified mail from an external
 address after activation, then verify the received reply and Nessie's durable
 agent-authored message plus settled inbound obligation. Keep credentials and
 message contents out of the acceptance record.
+
+## Explicit private Personal Assistant grants
+
+The same focused gate covers the Account → Agents with access allow/revoke
+write, actual mailbox discovery with a private user basis, denial to another
+requester or administrator, no shared mailbox or other system-agent grants,
+stale issuer rows and the grant/ownership-transfer row lock. Existing mailbox
+send approval/durability and private presentation tests run alongside it.
+`pnpm --filter @nessie/admin test:e2e:mailbox-assistant-grant` is a local headless
+journey through the production Account page at desktop and phone widths, using
+HTTP fixtures to save and revoke the existing Personal Assistant switch. It
+saves screenshots outside the checkout under `~/.nessie/testing/clients-email/`.

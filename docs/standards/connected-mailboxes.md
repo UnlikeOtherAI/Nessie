@@ -44,6 +44,21 @@ Plan and as-built deltas:
 
 ## As built
 
+### A private owner's Personal Assistant grant
+
+The existing account page's **Agents with access** includes the organisation's
+system Personal Assistant only for the private mailbox's owner. That row starts
+disallowed and changes the same per-mailbox access table as ordinary agent grants.
+Only a system-managed `personal_assistant` with `act_as_requesting_user`
+delegation is eligible. Other system agents, another person's owned assistant
+and shared-team mailboxes are excluded. Discovery requires the current effective
+user to own the private connection and to have issued that exact access row;
+the resulting read basis is that person's private scope. A stale grant issued
+by another person cannot make the assistant's row allowed or grant runtime access.
+Grant writes lock the mailbox row and reread its owner, serializing with ownership
+transfer. The assistant's intrinsic builtins remain a separate decision, and
+ordinary `mailbox_send` still needs approval.
+
 ### Shared mailbox enrollment in Clients
 
 An enrolled email channel offers the existing **Agents** control in

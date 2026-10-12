@@ -18,6 +18,7 @@ import {
 } from '@nessie/schemas'
 import {
   listAgentToolPolicyTargets,
+  mailboxPersonalAssistantWhere,
   registryEntryPolicyKey,
   registryEntryRequiresExplicitPolicy,
 } from '@nessie/team-admin'
@@ -47,6 +48,11 @@ type AgentRow = {
   visibility: 'team' | 'private'
 }
 
+const grantAgentSelect = {
+  agentKind: true, id: true, modelSubscriptionId: true, name: true,
+  ownerUserId: true, role: true, toolPolicy: true, visibility: true,
+} satisfies Prisma.AgentSelect
+
 const listVisibleAgents = async (
   prisma: PrismaClient,
   viewer: AccountViewer,
@@ -54,16 +60,7 @@ const listVisibleAgents = async (
 ): Promise<AgentRow[]> =>
   prisma.agent.findMany({
     orderBy: { name: 'asc' },
-    select: {
-      agentKind: true,
-      id: true,
-      modelSubscriptionId: true,
-      name: true,
-      ownerUserId: true,
-      role: true,
-      toolPolicy: true,
-      visibility: true,
-    },
+    select: grantAgentSelect,
     where: {
       AND: [
         buildVisibleAgentWhere({
@@ -71,8 +68,7 @@ const listVisibleAgents = async (
           teamId: viewer.teamId,
           userId: viewer.userId,
         }),
-        // A system agent never holds a per-account row (`setMailboxAgentAccess`
-        // refuses one); it is covered by each rule's own sentence instead.
+        // The private owner's Personal Assistant is appended only by that mailbox's reader.
         { systemManaged: false },
         extra,
       ],
@@ -115,7 +111,7 @@ const readMailboxGrants = async (
   connectionId: string,
 ): Promise<AccountAgentGrants | null> => {
   const connection = await prisma.mailboxConnection.findFirst({
-    select: { agentAccess: { select: { agentId: true } }, ownerUserId: true, teamId: true },
+    select: { agentAccess: { select: { agentId: true, grantedByUserId: true } }, ownerUserId: true, teamId: true },
     where: { id: connectionId, organizationId: viewer.organizationId },
   })
   if (!connection) return null
@@ -134,8 +130,14 @@ const readMailboxGrants = async (
   const canManage = own || viewer.isManager
   const allowed = new Set(connection.agentAccess.map((row) => row.agentId))
   const agents = await listVisibleAgents(prisma, viewer)
+  if (own) agents.push(...await prisma.agent.findMany({
+    where: { organizationId: viewer.organizationId, ...mailboxPersonalAssistantWhere(viewer.userId) },
+    select: grantAgentSelect, orderBy: { name: 'asc' },
+  }))
   return {
-    agents: agents.map((agent) => grant(agent, allowed.has(agent.id), mailboxToolsState(agent))),
+    agents: agents.map((agent) => grant(agent, allowed.has(agent.id)
+      && (agent.agentKind !== 'personal_assistant' || connection.agentAccess.some((row) =>
+        row.agentId === agent.id && row.grantedByUserId === viewer.userId)), mailboxToolsState(agent))),
     canManage,
     manageReason: canManage
       ? null
