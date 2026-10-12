@@ -107,3 +107,10 @@ continue to use stored content; locale-aware indexing is outside this change.
 The focused worker gate includes exhausted resumed retries, both completion-review
 lanes, DeepWater failure delivery, and auto-review approval suspension. Browser
 fixtures also cover the two structurally classified auto-review fallback notices.
+
+For local transport lifecycle changes, `turbo run test:local-inference-lifecycle
+--filter=@nessie/worker` uses the same exported database/encryption environment.
+The lease-expiry fixture primes its real notification listener, first observes the dispatcher reading queued state,
+then commits its leased notification in the same transaction as the lease, as
+the real polling service does. This deterministically exercises the notified
+lease clock instead of depending on database read timing.
