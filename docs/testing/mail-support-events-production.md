@@ -19,7 +19,15 @@ It distinguishes provisioned resources from tested provider traffic. Follow
   reply once in the incoming conversation with `Hello, I'm a good helper.`
 - The existing `ondrej@unlikeotherai.com` mailbox passed authenticated IMAP
   and SMTP probes using a dedicated app password. Its primary password was
-  preserved. Personal connection acceptance is pending.
+  preserved. It was connected privately as **Business email** using only its
+  address and app password; the live inbox loaded successfully. Its connection
+  is `74312ec9-4e8f-40fb-9c00-29aed579ffbb`, with no team or shared-agent grants.
+- `jakub@unlikeotherai.com` received a dedicated mail-app password which passed
+  IMAP and SMTP authentication. It is saved in the same private Desktop file;
+  the primary password was preserved and no Nessie connection exists.
+- The requested Personal Assistant notification scope is exactly
+  `ondrej.rafaj@gmail.com` and `ondrej@unlikeotherai.com`. Notification acceptance
+  is pending; the fifteen shared team mailboxes are excluded.
 
 The five support mailboxes are enrolled in Clients as receive-only channels;
 activation and automatic-responder acceptance are pending:
@@ -61,7 +69,8 @@ mail arrival delivery; those checks remain pending.
 
 1. Integrate and deploy the email responder and arrival-event implementation
    through the required green pull-request workflow.
-2. Read back the private personal connection, without granting Support access.
+2. Configure private Personal Assistant notifications for the two named accounts
+   and verify fresh controlled arrivals, without granting Support access.
 3. Activate the five support channels and assign Support to reply
    automatically, checking the selected team, monitor, and agent authority.
 4. Send a fresh controlled message to each support address and verify its

@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { channelRoomTeamId } from '@nessie/db'
+import { authorizeMailEvents, commsMailSyncEnabled } from '@nessie/team-admin'
 import { z } from 'zod'
 import {
   extractTriggerEffectiveUserId,
@@ -14,11 +15,29 @@ import {
  */
 export const loadEmailArrivalOwner = async (
   prisma: PrismaClient,
-  input: { connectionId: unknown; organizationId: string; ownerUserId: string },
+  input: { connectionId: unknown; organizationId: string; ownerUserId: string;
+    source?: unknown; teamId?: unknown },
 ): Promise<{ ownerUserId: string; teamId: string } | null> => {
   const { connectionId } = input
   const parsedId = z.string().uuid().safeParse(connectionId)
   if (!parsedId.success) return null
+  if (input.source === 'mailbox') {
+    // A private SMTP/IMAP account has no ambient team. Its explicit watcher
+    // supplies the immutable team captured when that person's trigger was saved.
+    const team = z.string().uuid().safeParse(input.teamId)
+    if (!team.success) return null
+    const mailbox = await prisma.mailboxConnection.findFirst({ where: {
+      id: parsedId.data, organizationId: input.organizationId,
+      ownerUserId: input.ownerUserId, teamId: null, status: 'active',
+    }, select: { ownerUserId: true } })
+    if (!mailbox?.ownerUserId) return null
+    const decision = await authorizeMailEvents(prisma, {
+      organizationId: input.organizationId, userId: input.ownerUserId, teamId: team.data,
+    })
+    if (decision === 'unavailable') throw new Error('Mail arrival authority unavailable')
+    return decision === 'allowed' ? { ownerUserId: mailbox.ownerUserId, teamId: team.data } : null
+  }
+  if (input.source !== undefined && input.source !== 'provider') return null
   const connection = await prisma.commsConnection.findFirst({
     where: {
       id: parsedId.data,
@@ -27,18 +46,15 @@ export const loadEmailArrivalOwner = async (
       status: 'active',
       provider: { in: ['google', 'microsoft'] },
     },
-    select: { ownerUserId: true, organizationId: true, teamId: true },
+    select: { ownerUserId: true, organizationId: true, teamId: true,
+      provider: true, grantedScopes: true, disabledCapabilities: true },
   })
-  if (!connection) return null
-  const member = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
+  if (!connection || !commsMailSyncEnabled(connection)) return null
+  const decision = await authorizeMailEvents(prisma, {
+    organizationId: connection.organizationId, userId: connection.ownerUserId, teamId: connection.teamId,
   })
-  return member ? { ownerUserId: connection.ownerUserId, teamId: connection.teamId } : null
+  if (decision === 'unavailable') throw new Error('Mail arrival authority unavailable')
+  return decision === 'allowed' ? { ownerUserId: connection.ownerUserId, teamId: connection.teamId } : null
 }
 
 /** Personal arrival metadata stays in its owner's immutable private home. */

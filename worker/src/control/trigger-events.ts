@@ -39,6 +39,8 @@ export const dispatchEventTriggers = async (
   const mail = isMailArrival && input.actorContext.actor.actorType === 'user'
     ? await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
+      source: input.payload['source'],
+      teamId: input.actorContext.tenant.teamId,
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
     }) : null

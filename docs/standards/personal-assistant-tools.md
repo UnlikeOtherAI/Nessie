@@ -512,6 +512,29 @@ them from there:
 they appear on their author's Triggers tab. `agent_trigger_*` still refuse
 the PA: they act on another agent.
 
+### Private mail arrival notifications
+
+Mail notifications belong to the person's own Personal Assistant conversation.
+Configure them as an **Event** trigger on that assistant in **Admin → Automations**,
+with `events: ["comms.email.received"]` and an explicit `filter.connectionId`
+from Connected accounts. The existing automation list and assistant trigger
+controls provide the home and doorways; pause or edit the same saved trigger
+to change notifications.
+
+For a private SMTP/IMAP account, also filter `source: "mailbox"`. An established
+IMAP UIDNEXT increase queues a content-free arrival receipt transactionally;
+connecting the account, importing history, expunging mail or resetting
+UIDVALIDITY does not notify. Each opted-in trigger supplies its captured team;
+private accounts acquire no ambient team or shared audience. Gmail and Outlook
+reuse their native arrival path. Dispatch and delivery retries recheck current
+owner access, live UOA team authority and the owner's private destination.
+Shared mailbox listeners never infer a Personal Assistant subscription.
+
+Notifications do not grant mailbox tools or sending authority. A notification
+can name its configured account and link to the person's live Mail surface
+without reading or copying its mail. The assistant reads or sends only through
+the existing connected-account access and approval rules.
+
 ## Saved browser accounts and model plans
 
 `account_connections_list` is a metadata-only read for the Personal Assistant

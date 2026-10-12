@@ -8,6 +8,7 @@ import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { executeCommsIncrementalSyncJob, executeCommsInitialSyncJob } from '../../src/control/comms-sync.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
+import { dispatchPrivateMailboxArrival } from '../../src/control/private-mailbox-arrivals.js'
 import { runDatabaseTest } from './support.js'
 
 const SECRET = 'comms-arrival-fixture-secret'
@@ -118,7 +119,7 @@ const seed = async (t: TestContext) => {
   registerConnector('google', () => connector)
   const deps = { prisma, encryptionSecret: SECRET }
   return {
-    prisma, org, owner, colleague, connection, createTrigger, jobs, mail,
+    prisma, org, team, owner, colleague, connection, createTrigger, jobs, mail,
     initial: () => executeCommsInitialSyncJob(deps, { connectionId: connection.id }),
     incremental: () => executeCommsIncrementalSyncJob(deps, { connectionId: connection.id }),
     setEvents: (next: typeof events) => { events = next },
@@ -137,6 +138,49 @@ runDatabaseTest('Gmail sync announces only newly inserted incremental mail', asy
   fixture.setEvents([fixture.mail('new', 'Updated content')])
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1, 'a new stored version is not a new arrival')
+})
+
+runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in their captured team', async (t) => {
+  const fixture = await seed(t)
+  const own = await fixture.createTrigger(fixture.owner.id)
+  const foreign = await fixture.createTrigger(fixture.colleague.id)
+  const shared = await fixture.createTrigger(fixture.owner.id, true)
+  const mailbox = await fixture.prisma.mailboxConnection.create({ data: {
+    organizationId: fixture.org.id, ownerUserId: fixture.owner.id, label: 'Business mail',
+    address: 'business@example.test', username: 'business@example.test',
+    imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465,
+  } })
+  const arrival = { organizationId: fixture.org.id, accountId: mailbox.id, source: 'mailbox' as const,
+    userId: fixture.owner.id, teamId: null, receiptId: randomUUID() }
+  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
+  const queued = () => fixture.prisma.$queryRaw<Array<{ payload: unknown }>>(Prisma.sql`
+    SELECT payload FROM queue_jobs WHERE topic = 'trigger.event.dispatch'
+      AND payload->'payload'->>'connectionId' = ${mailbox.id}`)
+  assert.deepEqual(await queued(), [], 'connecting an account does not opt into notifications')
+  for (const target of [own, foreign, shared]) await fixture.prisma.agentTrigger.update({
+    where: { id: target.trigger.id }, data: { config: {
+      ...target.config, filter: { connectionId: mailbox.id, source: 'mailbox' },
+    } },
+  })
+  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
+  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
+  const rows = await queued()
+  assert.equal(rows.length, 1, 'same receipt and captured team coalesce')
+  const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
+  assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
+  assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId })
+  await dispatchEventTriggers(fixture.prisma, job)
+  const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
+    where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
+  })
+  assert.deepEqual(deliveries.map((delivery) => delivery.triggerId), [own.trigger.id])
+  await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disconnected' } })
+  await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disconnected-private-mailbox' })
+  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1)
+  await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, {
+    ...arrival, teamId: fixture.team.id, receiptId: randomUUID(),
+  }))
+  assert.equal((await queued()).length, 1, 'shared mailbox arrivals never infer a personal watcher')
 })
 
 runDatabaseTest('arrival delivery stays in its owner home and carries user provenance', async (t) => {
