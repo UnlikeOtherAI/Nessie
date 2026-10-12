@@ -53,7 +53,9 @@ runDatabaseTest('the Personal Assistant holds triggers, each its author\'s own',
   const otherProject = await prisma.project.create({ data: { name: 'Other team', organizationId } })
   const otherTeam = await prisma.team.create({ data: { name: `other-team-${suffix}`, projectId: otherProject.id } })
   await prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: ondrej!.id } })
-  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, { organizationId, teamId: team.id, userId: ondrej!.id })
+  const ondrejPa = await ensurePersonalAssistantBootstrap(prisma, {
+    organizationId, teamId: team.id, userId: ondrej!.id,
+  })
   const colleaguePa = await ensurePersonalAssistantBootstrap(prisma, {
     organizationId, teamId: team.id, userId: colleague!.id,
   })
