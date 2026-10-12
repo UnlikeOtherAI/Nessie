@@ -18,9 +18,7 @@ import {
 import type { CommsReplyFile, ConnectedMailDeps } from '@nessie/team-admin'
 import type { CommsSmsRuntime, CommsSmsReplyInput } from '@nessie/team-admin'
 import { z } from 'zod'
-import { createUoaSmsRuntime, smsDestinationCountry } from '@nessie/team-admin'
-import { createUoaBillingClient, UoaBillingError } from '../uoa-billing-client.js'
-import { createUoaSmsBilling } from '../uoa-sms-billing.js'
+import { CommsSmsSendFailure, humanSmsPrepaid } from './sms-send.js'
 
 import {
   eligibleCommsAssignees,
@@ -202,19 +200,10 @@ export const sendHumanCommsReply = async (
     const smsInput: CommsSmsReplyInput = { ...input, organizationId: actor.tenant.organizationId, conversationId,
       author: { kind: 'person', userId: actor.actor.actorId },
       authorize: authorizeReplier(prisma, actor, conversationId, endpoint.teamId) }
-    const machine = createUoaSmsRuntime()
-    if (!machine) throw new CommsReplyFailure(503, 'PREPAID_UNAVAILABLE', 'SMS payment authority unavailable')
-    const billing = createUoaSmsBilling(await createUoaBillingClient(prisma, actor), actor.tenant.organizationId)
-    smsInput.prepaid = { ...machine, reserve: async (binding) => {
-      if (binding.teamId !== endpoint.teamId) throw new SmsDomainError('PREPAID_SCOPE_CHANGED')
-      const country = await smsDestinationCountry(deps.sms!.provider, binding.to)
-      try { await billing.reserve(binding, country) } catch (error) {
-        if (error instanceof UoaBillingError && error.code === 'BILLING_SMS_INSUFFICIENT_CREDITS') {
-          throw new SmsDomainError(error.code, 402)
-        }
-        throw error
-      }
-    } }
+    try { smsInput.prepaid = await humanSmsPrepaid(prisma, deps.sms, actor, endpoint.teamId) } catch (error) {
+      if (error instanceof CommsSmsSendFailure) throw new CommsReplyFailure(error.status, error.code, error.message)
+      throw error
+    }
     try { return await sendCommsSmsReply(prisma, smsInput, smsReplyDependencies(deps.sms, smsInput)) }
     catch (error) {
       if (error instanceof SmsDomainError) throw new CommsReplyFailure(error.status, error.code, error.message)

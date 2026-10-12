@@ -3,6 +3,7 @@ import {
   CLIENTS_LIST_TOOL_ID,
   CLIENTS_READ_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
+  CLIENTS_TEXT_TOOL_ID,
 } from '@nessie/runtime'
 
 import {
@@ -11,6 +12,7 @@ import {
   runClientsReadTool,
   runClientsReplyTool,
 } from './pa-tools/clients-tools.js'
+import { runClientsTextTool } from './pa-tools/clients-text-tool.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 
@@ -34,6 +36,8 @@ export const dispatchClientsTool = (
       return wrapTool(inputSummary, () => runClientsReplyTool(context, args))
     case CLIENTS_HANDOVER_TOOL_ID:
       return wrapTool(inputSummary, () => runClientsHandoverTool(context, args))
+    case CLIENTS_TEXT_TOOL_ID:
+      return wrapTool(inputSummary, () => runClientsTextTool(context, args))
     default:
       return null
   }
