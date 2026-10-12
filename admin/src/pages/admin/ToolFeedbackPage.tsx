@@ -9,6 +9,8 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { usePhoneNavigation } from '../../layouts/admin-shell/PhoneNavigationProvider'
 
+import { systemToolFeedbackKeys } from '../../facades/system-tool-feedback/keys'
+
 const PATH = '/admin/advanced/tool-feedback'
 
 /** Installation operations: generic procedure reports, accessible only to actual superusers. */
@@ -31,7 +33,7 @@ export const ToolFeedbackPage = () => {
   const settled = search === query.query && tool === query.tool
   const requestQuery = { ...query, query: search, tool }
   const list = useQuery<SystemToolFeedbackList>({
-    queryKey: ['system-tool-feedback', 'list', requestQuery], staleTime: 30_000, enabled: permitted && !reportId && settled,
+    queryKey: systemToolFeedbackKeys.list(requestQuery), staleTime: 30_000, enabled: permitted && !reportId && settled,
     queryFn: () => api.get(`/api/ops/tool-feedback?${new URLSearchParams(
       Object.entries(requestQuery).filter(([, value]) => value !== undefined)
         .map(([key, value]) => [key, String(value)]),
@@ -39,7 +41,7 @@ export const ToolFeedbackPage = () => {
   })
   const anchorId = reportId ?? query.similarTo
   const detail = useQuery<SystemToolFeedbackReport>({
-    queryKey: ['system-tool-feedback', 'detail', anchorId], enabled: permitted && Boolean(anchorId),
+    queryKey: systemToolFeedbackKeys.detail(anchorId), enabled: permitted && Boolean(anchorId),
     queryFn: () => api.get(`/api/ops/tool-feedback/${encodeURIComponent(anchorId ?? '')}`),
   })
   const change = (next: Partial<FeedbackFilters>) => {
