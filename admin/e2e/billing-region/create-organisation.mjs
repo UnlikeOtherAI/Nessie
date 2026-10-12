@@ -46,7 +46,9 @@ try {
           teamId: newOrg.team } } : {}) })
       const shell = createSidebarMenuFixtures({ session: (fixture) => { account = fixture; return uoaSession() } })
       const steps = []
-      let region = { region: null, currency: null, suggested_region: 'US', suggested_currency: 'USD', can_set: true }
+      // A new organisation has no invoice billing country, so UOA's US default names no source.
+      let region = { region: null, currency: null, suggested_region: 'US', suggested_currency: 'USD',
+        suggested_from: null, can_set: true }
       await context.route('**/api/**', async (route) => {
         const request = route.request()
         const path = new URL(request.url()).pathname

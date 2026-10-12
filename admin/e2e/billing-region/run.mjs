@@ -17,7 +17,7 @@ const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurr
 const credits = { ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
   subject: { ...creditsFixture.subject, user_id: ids.user, organisation_id: ids.org, team_id: ids.team } }
 const unset = (canSet) => ({ region: null, currency: null, suggested_region: 'UK', suggested_currency: 'GBP',
-  can_set: canSet })
+  suggested_from: 'billing_country', can_set: canSet })
 
 const admin = await startAdmin({ reuseExisting: false })
 let browser
