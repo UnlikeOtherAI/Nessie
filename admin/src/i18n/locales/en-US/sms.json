@@ -304,6 +304,7 @@
   },
   "prepaidMessages": "Texts use prepaid credits from the assigned team. Add credit before sending. Longer texts may use several charged SMS segments.",
   "payment": {
+    "preparing": "Preparing secure payment…",
     "title": "Pay for this number",
     "next": "Continue to payment",
     "pay": "Open secure payment",

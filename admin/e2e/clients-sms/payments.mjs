@@ -171,3 +171,29 @@ export const verifySeveralNumbers = async ({ page, origin, artifacts, control })
     assert.equal(count((await control({})).calls, '/purchase'), 2)
   }
 }
+
+/**
+ * Billing's payment page is not readable for a moment after the purchase: in this session that is "Preparing
+ * secure payment…" until the address arrives, never an interruption; on a resumed visit it still is one.
+ */
+export const verifyPaymentPreparing = async ({ page, origin, artifacts, control }) => {
+  await control({ reset: true, scenario: 'payment' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await forgetPurchaseDrafts(page)
+  await page.goto(origin + purchasePath)
+  const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+  // The purchase's own answer and the first status read come before the payment page exists.
+  await control({ hideCheckout: 2 })
+  await purchaseNumbers(dialog)
+  await dialog.getByText('Preparing secure payment…', { exact: true }).waitFor()
+  assert.equal(await dialog.getByText('Setup was interrupted', { exact: false }).count(), 0)
+  assert.equal(await dialog.getByRole('button', { name: 'Continue to payment', exact: true }).count(), 0)
+  await page.screenshot({ path: join(artifacts, 'payment-preparing-1280.png'), fullPage: true })
+  await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor({ timeout: 20_000 })
+  assert.equal(await dialog.getByText('Preparing secure payment…', { exact: true }).count(), 0)
+  // A later visit that finds no payment page yet is a resumed attempt, and says so.
+  await control({ hideCheckout: 1 })
+  await page.reload()
+  await dialog.getByText('Setup was interrupted. Continue from the last saved step.', { exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Continue to payment', exact: true }).waitFor()
+}

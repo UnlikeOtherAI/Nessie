@@ -54,6 +54,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         }
         if (body.failNext) sms.failNext(body.failNext)
         if (body.takeNumber) sms.takeNumber(body.takeNumber)
+        if (body.hideCheckout) sms.hideCheckout(body.hideCheckout)
         if (body.operationId && body.acquisitionState) sms.acquisitionEvent(body.operationId, body.acquisitionState)
         if (body.operationId && body.paymentState) sms.paymentEvent(body.operationId, body.paymentState)
         if (body.applicationId && body.status) sms.providerEvent(body.applicationId, body.status)

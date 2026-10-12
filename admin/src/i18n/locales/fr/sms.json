@@ -304,6 +304,7 @@
   },
   "prepaidMessages": "Les SMS utilisent les crédits prépayés de l’équipe affectée. Ajoutez du crédit avant d’envoyer des messages. Les textes longs peuvent comporter plusieurs segments SMS facturés.",
   "payment": {
+    "preparing": "Préparation du paiement sécurisé…",
     "title": "Payer ce numéro",
     "next": "Passer au paiement",
     "pay": "Ouvrir le paiement sécurisé",
