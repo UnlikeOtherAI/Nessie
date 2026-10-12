@@ -24,3 +24,9 @@ directory reserve and retained schemas must enter existing capacity accounting.
 Structural controller proof and live quality/cost proof remain separate; the
 September background-compaction latency and cache goals were not proved by the
 controller's source tests.
+
+The remaining goal of reducing maintenance latency on the answer path is owned
+by the future [ordinary-continuity tranche](conversation-checkpoint.md). It must
+evaluate background maintenance where compatible with the existing controller,
+including full-root cost and task quality. The September 1.5-second/$0.01 targets
+are retired pending that baseline; the goal itself is not silently discarded.

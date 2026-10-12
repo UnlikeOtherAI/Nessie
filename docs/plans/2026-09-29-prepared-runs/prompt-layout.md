@@ -10,8 +10,12 @@ projection and the evidence needed to assess prefix reuse.
 
 `ToolCatalog.snapshot().instructions` already produces the scoped capability
 directory outside the static gateway. Typed agents currently omit it while voice
-consumes it. R1 must expose a compact current directory at the typed inference
-boundary, rather than inserting every tool schema or a permanent operation manual.
+consumes it. The current output is one unpaged string with 600-character briefs
+and a 24,000-byte guard; it is not the bounded first-page projection R1 needs.
+R1 adds a shared paged/size-validated projection from those catalogue facts and
+uses it at the typed inference boundary. Coordinate authored-brief validation
+with the October discovery contract; do not reject existing installed definitions
+merely by introducing a smaller bound. Full tool schemas and manuals stay lazy.
 
 The first-page directory names permitted capability IDs and brief purposes.
 Keep it within a separate initial ceiling of 4,000 UTF-8 bytes and 1,000 estimated
@@ -31,7 +35,11 @@ machine, program or group may be revealed to improve discoverability.
 
 Project at the inference boundary so later loads, revocation and dynamic program
 inspection are reflected. Avoid persisting the directory in conversational history
-or replacing the anchor/product primer. A source or capacity failure uses the
+or replacing the anchor/product primer. Keep the existing anchor first and
+unchanged; put live scoped availability after the stable prefix with current
+access facts. Source-authored metadata changes only on a validated source revision;
+the live authorized projection is refreshed without generating prose each turn.
+Reordering must preserve protected-block order and source provenance. A source or capacity failure uses the
 current controller's stop/park behavior, never silent trimming of protected bytes.
 
 The same rule applies to isolated worker inputs: scope first, then construct the

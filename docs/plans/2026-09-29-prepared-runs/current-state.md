@@ -33,17 +33,27 @@ misses are different quantities. `search` can work without a capability ID;
 inference response. Neither a universal two/three-round minimum nor a miss on
 every load is established by this audit.
 
+The parent repeated the scoped read-only aggregate on October 12 and reproduced
+40 runs, 15 tool-using runs, 205 tool calls, 102 catalogue calls, sixteen catalogue
+failures, median six/maximum twelve, and the seventeen/sixty-six program counts.
+The query selects only Maxis and the older thread with `runs.created_at` before
+October 12, joins `tool_calls` by `run_id`, and aggregates by run/tool name and
+success. It reads no prompt, output or credential fields and runs inside
+`BEGIN READ ONLY`/`ROLLBACK` with a 15-second statement timeout. Exact SQL/output
+are retained in the audit artifacts; the model reviewers received counts and
+source facts, without independently querying production.
+
 ## Merged source
 
 | Area | Verified behavior | Remaining gap |
 | --- | --- | --- |
 | Lazy catalogue | `ToolCatalog` exposes `list/open/search/load/release`; schema allowance is 24,000 bytes and 6,000 estimated tokens; active descriptors are sorted | A fresh normal run does not retain its predecessor's selections |
-| Capability directory | `snapshot().instructions` builds scoped capability briefs outside the gateway schema; voice consumes it | Typed `agent-loop.ts` passes descriptors and product awareness, but omits these instructions |
+| Capability directory | `snapshot().instructions` builds an unpaged scoped string with per-brief truncation and a 24 KB guard outside the gateway schema; voice consumes it | Typed `agent-loop.ts` omits it; R1 needs a new bounded/paged projection, not a verbatim insertion |
 | Existing automatic loading | Concrete launched executor operations, required context operations and explicit Goal entry are loaded at their existing sites | There is no general September preparation implementation; DeepCRM routing only names IDs and asks the model to load them |
 | Crash restore | Checkpoints contain active IDs and reviewed local program sources; programs are inspected again on resume | `restoreRunCatalog` uses a whole-catalog availability fingerprint, so unrelated changes can invalidate the whole selection |
 | Local programs | `local-program-catalog.ts` creates operation identities from executor/server/tool/schema and maintains per-run mappings | IDs alone cannot recreate a fresh run's source mappings; ordinary turns do not carry previous source hints |
 | Generic workers | `delegate` is isolated and inherits the task lane; `spawn_subtask` persists assignments, reports and interaction/resume | Defaults may expose broad capability discovery unless an explicit projection is supplied; no evidence Maxis chose these tools |
-| Capability workers after PR #1212 | `capability_use` and per-physical-run group sessions are now merged at `f93ef848e` | Static planning still misses dynamically inspected local-program groups; exact child discovery projection remains R3 work |
+| Capability workers after PR #1212 | `capability_use` and per-run group sessions with crash-surviving working views are now merged at `f93ef848e` | Static planning still misses dynamically inspected local-program groups; exact child discovery projection remains R3 work |
 | Product awareness | Compact concepts and live yes/no/partial access facts were merged on October 12 | This neither supplies the exact capability directory nor preloads schemas |
 | Working context | Protected assignments/amendments, source gates, durable evidence, fenced views and wire receipts are present | Structural proof is not a completed paired real-model quality/economics gate |
 | Conversation history | Ordinary `conversation-window.ts` still uses the stepped 20–39-message loader | Ordinary cross-turn checkpoints from September are not generally delivered |
@@ -71,6 +81,9 @@ Refresh these heads before implementation. Integrate through their owners and
 the repository PR workflow; no parallel session's worktree is changed here.
 ChatterBox was unavailable in this audit session, so these are read-only Git/PR
 observations rather than claims that the other sessions agreed to changes.
+These branch heads start from different earlier main revisions; none of the
+frozen pending heads contains the whole `96dde695d` baseline. Validate integrated
+behavior after merging dependencies rather than assuming identical shared code.
 
 ## Post-freeze refresh
 
@@ -81,3 +94,10 @@ status, not a claim that the hosted worker was promoted or Maxis used it.
 PR #1228 advanced to `a2ed41842d00ccfd4c71e5b46745bcd809c81092`, still open;
 its later changes affect admin queries/tests and one standards line, without
 changing the intrinsic operation/projection contract reviewed here.
+
+A later read-only container check found the hosted worker image tagged
+`d4a5c67879a3a4a2d339805333ba8861b2b8e274`, newer than the initial `2b99cf5`
+audit image but preceding the `f93ef848e` capability-worker merge. The historical
+Maxis counts are unchanged audit evidence; no controlled rerun was performed on
+that newer image. Do not infer that Maxis has received or used `capability_use`
+merely because its implementation is on main.

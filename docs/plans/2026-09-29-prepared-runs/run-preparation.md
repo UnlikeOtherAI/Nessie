@@ -9,9 +9,12 @@ prerequisites. Preparation must not become a second execution or context owner.
 
 1. Resolve the actual requesting principal, selected team, admitted work scope
    and immutable route/model/strategy pins through current setup.
-2. Pin the predecessor identity under that scope's serialized admission; read its
-   bounded retention receipt if eligible. Independent reads may overlap setup,
-   but nothing inferred from cached hints changes authority.
+2. For an eligible interactive fresh turn, atomically assign the new retention
+   order and predecessor reference under the current thread-run scheduling lock
+   and exact requester/team/reply scope. This receipt/pin extension is R2 work;
+   it is not an existing normal-completion checkpoint seam. Read the bounded
+   receipt if valid. Other run kinds start without optional retention. Independent
+   reads may overlap setup, but cached hints never change authority.
 3. Build the current authorized catalogue and required operations. Revalidate
    reviewed connector/program sources and reconstruct current dispatch mappings.
 4. Seed valid optional selections within the headroom contract in
@@ -45,8 +48,8 @@ Commit the bounded immutable receipt with the existing fenced terminal transitio
 including operations used after the initial seed. A crash or lost executor fence
 must not acknowledge a terminal receipt that was not durably committed.
 
-The successor uses its pinned admitted predecessor. Never order by completion
-time or overwrite a shared key with the last finisher. Late completion, tied
+The successor uses the new atomically pinned predecessor reference and server
+order. Never order by completion time or overwrite a shared key with the last finisher. Late completion, tied
 timestamps, two principals on one assistant thread and worker/main overlap are
 explicit regression cases. An unavailable predecessor means a fresh catalogue,
 not an inferred authority path to some older person's tools.
@@ -55,8 +58,9 @@ not an inferred authority path to some older person's tools.
 
 The machine-only home remains `ToolCatalog` and the run's existing execution
 records. Its in-context doorways are `tool_catalog`, direct offered operations and
-the existing helper tools. Put bounded preparation/drop/refresh counters in the
-existing invocation/run timing records. Reuse the existing thought-process/run
-detail if a person-facing explanation is needed; a new preparation screen or
-user setting is not part of R1/R2. Any later UI change needs its own scoped
-headless browser verification.
+the existing helper tools. Retention/drop receipts are deliberately machine-only
+execution evidence in the existing invocation/run timing records. If the owning
+tranche adds a person-facing summary, its home is the current thought-process
+dialog and its timing section, reachable from the existing run activity entry;
+it must include its scoped headless browser proof in that same change. A new
+preparation screen or user setting is not part of R1/R2.

@@ -7,6 +7,11 @@ conversation-compaction generation or skills picker is a prerequisite.
 
 ## Scope and authority
 
+Initial R2 retention covers ordinary interactive fresh turns. Unattended wakes,
+handoffs and independent durable worker admissions prepare without optional
+retention until their own ordered scope contract is explicitly integrated.
+Their existing required operations and continuation checkpoints still work.
+
 The retention key includes the actual effective principal, selected team,
 agent, conversation thread/reply root and admitted work kind. An isolated
 assignment/inline-work identity additionally separates helpers. Organisation
@@ -55,8 +60,10 @@ fabricated successfully loaded descriptor.
 
 ## Budget and release
 
-Let B be each current catalogue limit: 24,000 serialized UTF-8 schema bytes and
-6,000 estimated schema tokens. Count the gateway and every required intrinsic
+For ordinary R2 retention, let B be the main catalogue limits: 24,000 serialized
+UTF-8 schema bytes and 6,000 estimated schema tokens. Capability workers retain
+their adapter's separate schema budget and actual provider-capacity checks;
+R2 does not replace that group-loading envelope. Count the gateway and every required intrinsic
 operation first, including context/report/feedback/capability-helper operations
 when their owning changes require them. Required launched-operation schemas
 also count. Directory and instruction text have a separate context reserve in
@@ -90,12 +97,25 @@ valid selections under the same authority and actual capacity; it does not apply
 a new predictor or silently change admitted requirements.
 
 Persist immutable, bounded per-run retention receipts in the existing run
-persistence domain at the fenced terminal transition. Pin the predecessor run
-identity through the existing serialized admission path for this exact scope.
-Do not choose a predecessor by latest completion time. A delayed older completion
-must never overwrite a newer run's hints. If there is no completed valid receipt
-for the pinned predecessor, prepare without retention. Do not add an unfenced
-shared mutable conversation cache.
+persistence domain at the fenced terminal transition. **The terminal receipt and
+fresh-turn predecessor pin are new R2 work.** The existing thread-run lock in
+`packages/db/src/thread-run-claim.ts` serializes claim/drain, but it does not
+record normal-completion tool receipts or a retention predecessor.
+
+Extend the canonical locked admission/terminal transactions with bounded receipt
+storage, a server-assigned monotonic order within the exact retention scope and
+an immutable successor predecessor reference. The atomic admission/fence and
+stored reference are authoritative; timestamps may support lookup, never decide
+which late finisher wins. The existing scheduling lock's nullable
+`principalUserId` is not the complete retention identity: validate the actual
+requester, reply root and selected team/current channel through existing live
+predicates, including `channelInTeamWhere`.
+
+Do not reuse `admitReplyCheckpoint` as a normal-completion receipt reader. It
+claims stopped/paused/approval checkpoints for eligible interactive replies;
+ordinary completion creates none. If no completed valid receipt exists for the
+pinned predecessor, prepare without retention. Do not add an unfenced shared
+mutable conversation cache or a second checkpoint resumer.
 
 A receipt records seed mode, predecessor/run references, admitted scope identity,
 per-operation source/revision, selected/used/dropped counts, drop reasons,
@@ -118,8 +138,16 @@ through broad parent executor wrappers. Intrinsic context, report and feedback
 operations required by their owners survive the projection; nested worker
 creation remains disabled. Guides and purpose metadata use the same source gates.
 
-`capability_use` sessions are per physical parent run in the merged adapter.
-This is not ordinary cross-turn specialist continuity. Use `spawn_subtask` for
+PR #1212 extracts `runCatalogMembers`, while the frozen feedback PR adds intrinsic
+exceptions in `createRunToolCatalog`. Whichever integration lands second must
+reconcile the shared member builder, constructor and capability-worker filter:
+append required intrinsic membership after capability/group restriction, include
+its schemas in the measured budget, and prove feedback survives each path. An
+exception only in the old constructor is insufficient after that extraction.
+
+`capability_use` sessions are per run, with its durable working view surviving a
+crash; a later call can continue that view, while the crashed call's own loop is
+not resumed. They do not continue across ordinary turns. Use `spawn_subtask` for
 durable work that needs clarification, login, approval, restart or continuation;
 pass an explicit narrow capability projection rather than relying on broad
 defaults. Extensions through `needs_capability` widen discovery within existing

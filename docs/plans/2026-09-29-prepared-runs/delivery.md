@@ -10,7 +10,7 @@ open. Required CI names still report, with explicit scope skips where appropriat
 | Tranche | Concrete result | Dependencies and boundaries |
 | --- | --- | --- |
 | **R1: baseline and directory** | Current scoped directory reaches typed inference, with labelled sources, bounded/paged content and capacity reserve; action and inference counts are separately observable | Existing catalogue/controller/usage services. Reconcile product-awareness, feedback and skills doorway changes; no full tool dump or provider rewrite |
-| **R2: retained selections** | Bounded terminal hints, explicit fresh/resume mode, pinned predecessor, per-operation validation, reconstructed reviewed program sources, real headroom and releasable optional schemas | Existing source, checkpoint, admission and terminal fences. Independent of the old Jev/compaction/skills chain |
+| **R2: retained selections** | New bounded terminal receipts and atomic ordered successor pins for interactive fresh turns; explicit fresh/resume mode, per-operation validation, reconstructed program sources, headroom and releasable schemas | Extend canonical admission/terminal transactions under existing fences; normal completion has no retained receipt today. Independent of the old Jev/compaction/skills chain |
 | **R3: worker projection** | PR #1212 adapter accepts current validated program groups and fences all child discovery to its exact capability/group projection; required intrinsic tools survive | Extend the merged adapter. Reuse PR #1197 browser contracts when applicable; no competing helper/router |
 | **R4: paired evaluation** | Frozen direct, retained-direct and helper conditions meet accepted task outcomes, safety and complete-root economics gates | Exact tested commit/deployed image and configuration recorded; no claim from unit fixtures alone |
 
@@ -45,12 +45,17 @@ hints must never copy profiles or credentials. Fake Prisma models every new quer
 race fixtures prove actual overlap with barriers.
 
 R3 tests an already inspected dynamic local program group in the child, a second
-task on the same per-run session, independent child state, no inspection/call of
+task on the same per-run session and its crash-surviving working view, independent child state, no inspection/call of
 another admitted parent's program, required context/report/feedback operations,
 nested-worker refusal, complete source-gated result/evidence receipts and root
 usage. Login, clarification, approval, cancellation and restart use the durable
 path. Verify `needs_capability` resumes the same assignment with unchanged grants
 and model/strategy pins.
+
+The PR #1212/#1228 integration test covers the shared member builder, constructor
+and capability/group filter together after both changes are present. Required
+feedback membership survives every projection and its schema is budgeted; merge
+order must not leave the exception only in a superseded constructor.
 
 Run focused package gates through Turbo with `DATABASE_URL` exported for every
 database-backed run and follow [testing](../../standards/testing.md), including

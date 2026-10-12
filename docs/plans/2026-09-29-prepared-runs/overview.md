@@ -93,3 +93,12 @@ changes; the stale capability-worker test they identified was corrected in
 `e12d128c6`. This document update implements the plan rebase only. R1–R4 product
 changes and their verification remain to be delivered. No numerical savings are
 claimed before the paired evaluation.
+
+The second independent reviews used `37f4c248a`: Astra/xhigh found the missing
+unchanged evaluation control; Claude Code Fable/xhigh (`claude-fable-5-1`) found
+missing normal-completion receipt/pin work, directory paging/placement details,
+the feedback/member-builder integration seam and stale worker wording. These
+were incorporated, with current source checks and a repeated scoped Maxis
+aggregate. The record keeps reviewer limitations distinct from the parent's
+source/production validation. The reviews ran no product tests or economics
+experiment; the change remains a documentation rebase.
