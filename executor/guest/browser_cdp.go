@@ -107,6 +107,7 @@ func boundedBrowserObservation(
 	screenshot *browserScreenshot,
 ) (browserObservation, error) {
 	observation := browserObservation{
+		SnapshotVersion:   1,
 		AccessibilityTree: make([]browserAXNode, 0, min(len(nodes), maxBrowserAXNodes)),
 		Targets:           make([]browserTarget, 0, min(len(targets), maxBrowserTargets)),
 	}
@@ -348,22 +349,12 @@ func (cdp *browserCDP) accessibilityTree() ([]browserAXNode, error) {
 		return nil, err
 	}
 	var parsed struct {
-		Nodes []struct {
-			BackendDOMNodeID int `json:"backendDOMNodeId"`
-			Name             struct {
-				Value string `json:"value"`
-			} `json:"name"`
-			Role struct {
-				Value string `json:"value"`
-			} `json:"role"`
-			Value struct {
-				Value string `json:"value"`
-			} `json:"value"`
-		} `json:"nodes"`
+		Nodes []snapshotAXNode `json:"nodes"`
 	}
 	if json.Unmarshal(result, &parsed) != nil {
 		return nil, errInvalidFrame
 	}
+	metadata := accessibilitySnapshotMetadata(parsed.Nodes)
 	nodes := make([]browserAXNode, 0, maxBrowserAXNodes)
 	for _, node := range parsed.Nodes {
 		role := boundedBrowserText(node.Role.Value, maxBrowserAXNodeTextBytes)
@@ -372,7 +363,13 @@ func (cdp *browserCDP) accessibilityTree() ([]browserAXNode, error) {
 		if node.BackendDOMNodeID <= 0 || role == "" || (name == "" && value == "") {
 			continue
 		}
-		nodes = append(nodes, browserAXNode{NodeID: node.BackendDOMNodeID, Role: role, Name: name, Value: value})
+		projected := metadata[node.NodeID]
+		if projected.name != nil {
+			text := boundedBrowserText(*projected.name, maxBrowserAXNodeTextBytes)
+			projected.name = &text
+		}
+		nodes = append(nodes, browserAXNode{NodeID: node.BackendDOMNodeID, Role: role, Name: name, Value: value,
+			SnapshotExcluded: projected.excluded, SnapshotName: projected.name})
 		if len(nodes) == maxBrowserAXNodes {
 			break
 		}

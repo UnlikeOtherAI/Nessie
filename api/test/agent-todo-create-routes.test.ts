@@ -65,6 +65,19 @@ const makeApp = (role: 'member' | 'owner' | 'admin') => {
     dashboardSourceMaterial: { findMany: async () => [] },
     // No Clients customer picture is any of these files.
     commsStream: { findUnique: async () => null },
+    // None of these files is a built-in tool's image, so the run-scoped
+    // tool-image arm never answers.
+    toolImageAttachment: {
+      findUnique: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return null
+      },
+      count: async (query: { where: { attachmentId: string } }) => {
+        assert.equal(typeof query.where.attachmentId, 'string')
+        return 0
+      },
+    },
+    toolImageAttachmentRun: { findMany: async () => [] },
     smsDocument: {
       findFirst: async (query: { where: { attachmentId: string }; select: unknown }) => {
         assert.deepEqual(query, { where: { attachmentId: avatarAttachmentId },

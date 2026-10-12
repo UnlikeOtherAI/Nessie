@@ -2,8 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
-import { BROWSER_ACT_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
-import { KELPIE_TOOL_IDS } from '@nessie/runtime'
+import {
+  BROWSER_ACT_TOOL_ID,
+  BROWSER_CONTROL_TOOL_ID,
+  BROWSER_OBSERVE_TOOL_ID,
+  BROWSER_OPEN_TOOL_ID,
+  KELPIE_TOOL_IDS,
+} from '@nessie/runtime'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
@@ -80,7 +85,9 @@ test('successive inference projections observe browser revocation and regrant on
 })
 
 test('a Browser switch turned off mid-run refuses the running agent’s next browser call', async () => {
-  for (const toolName of [BROWSER_OPEN_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_ACT_TOOL_ID]) {
+  for (const toolName of [
+    BROWSER_OPEN_TOOL_ID, BROWSER_OBSERVE_TOOL_ID, BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID,
+  ]) {
     const audited: string[] = []
     const decision = await authorize(toolName, {}, audited)
     assert.equal(decision.decision, 'deny', toolName)

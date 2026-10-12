@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.js"
+    },
+    "./custom-theme": {
+      "types": "./src/custom-theme.ts",
+      "default": "./dist/custom-theme.js"
     }
   },
   "scripts": {
@@ -19,6 +23,7 @@
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts"
   },
   "dependencies": {
+    "@unlikeotherai/kelpie-shared": "0.1.7",
     "currency-codes": "^2.2.0",
     "zod": "^3.25.76"
   }

@@ -10,8 +10,8 @@ export type KelpieConnection = { deviceId: string; generation: string }
 export const pollKelpieCommands = async (
   prisma: PrismaClient, ring: EncryptionKeyRingInput, connection: KelpieConnection,
 ): Promise<KelpieServerFrame[] | null> => prisma.$transaction(async tx => {
-  const devices = await tx.$queryRaw<Array<{ lifecycle: string; model_ready: boolean }>>(Prisma.sql`
-    SELECT lifecycle, model_ready FROM kelpie_devices WHERE id = ${connection.deviceId}::uuid
+  const devices = await tx.$queryRaw<Array<{ lifecycle: string; model_ready: boolean; capabilities: string[] }>>(Prisma.sql`
+    SELECT lifecycle, model_ready, capabilities FROM kelpie_devices WHERE id = ${connection.deviceId}::uuid
       AND generation = ${connection.generation}::uuid AND revoked_at IS NULL
       AND last_seen_at > now() - (${KELPIE_LIVENESS_MS} * interval '1 millisecond') FOR UPDATE`)
   if (!devices[0]) return null
@@ -20,7 +20,11 @@ export const pollKelpieCommands = async (
       AND ((j.state IN ('cancelled','expired') AND j.cancel_acknowledged_at IS NULL)
         OR (j.state IN ('queued','accepted','progress') AND j.deadline > now()
           AND NOT ${kelpieRunBlockedSql()} AND ${devices[0].lifecycle === 'ready'}
-          AND (j.operation <> 'extract' OR ${devices[0].model_ready}))) ORDER BY j.created_at LIMIT 32`)
+          AND (j.operation <> 'extract' OR ${devices[0].model_ready})
+          AND ((j.operation = 'control' AND 'browser.control.v1' = ANY(${devices[0].capabilities}::text[]))
+            OR (j.operation = 'extract' AND 'page.extract' = ANY(${devices[0].capabilities}::text[]))
+            OR (j.operation NOT IN ('control','extract') AND 'browser.control' = ANY(${devices[0].capabilities}::text[])))))
+      ORDER BY j.created_at LIMIT 32`)
   return rows.map(row => row.cancel_requested_at || kelpieTerminal(row.state)
     ? { type: 'cancel' as const, generation: connection.generation, jobId: row.id,
       attemptId: row.attempt_id, seq: row.command_seq + 1 }
