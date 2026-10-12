@@ -657,6 +657,13 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     the run's terminal cleanup takes it off with the trigger's. Budgets carry
     on: a taken message is not a new run, so tokens, tool calls and wall clock
     keep counting against the run that took it.
+  - **Two doorways, one message.** The conversation's composer names the
+    working agent while such a run is live, and the run's thought-process
+    dialog carries the same composer, bare (editor and Send, no toolbar), at
+    its foot while the run streams — only for the steered agent's main-chat
+    run (`steerableRunAgent`, `admin/.../working-agent-composer.ts`). Both send
+    the same ordinary message; the dialog's has no toolbar extras, so nothing
+    it sends drains alone.
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 
