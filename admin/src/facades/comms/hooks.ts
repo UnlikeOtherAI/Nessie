@@ -203,6 +203,8 @@ export const useStartSmsConversation = () => {
   return useMutation({
     mutationFn: async (input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
       SmsConversationStartResultSchema.parse(await api.post('/api/comms/sms/conversations', input)),
+    // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
+    onError: () => undefined,
     onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
   })
 }
