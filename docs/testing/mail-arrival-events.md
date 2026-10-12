@@ -67,6 +67,10 @@ then the local-only headless journey:
 NESSIE_API_PORT=… NESSIE_ADMIN_PORT=… pnpm --filter @nessie/admin test:e2e:mail-sync-settings
 ```
 
+A fresh checkout needs the admin's `@nessie/client-core` dependency built first:
+`pnpm exec turbo run build --filter=@nessie/client-core --concurrency=2`.
+The headless journey uses the dev server; it does not build an admin bundle.
+
 The real admin renders at 1280px and 390px with intercepted API fixtures. It
 checks save, reload, reset to default, read-only access, overflow and screenshots.
 Browser suites never run in CI. This proves the settings flow; production
@@ -74,6 +78,13 @@ acceptance separately checks live listener/watch rows, a controlled new email,
 exact owner/team delivery, duplicate replay and the independent backup poll.
 An unconfigured Microsoft tenant is a prerequisite blocker for live Outlook
 acceptance, even when protocol tests pass.
+
+On 2026-10-12, Fedora's isolated `nessie_mail_events` database passed API 3/3,
+worker 16/16 and team-admin 2/2 focused checks with zero skips. The same checkout
+passed agent-mail 158/158, Gmail 66/66 and Microsoft 15/15 protocol/provider
+checks, rebuilt the worker and passed strict lint over changed files. The local
+headless account journey passed at both widths. These checks cover the source
+tranche; integrated revision and live-provider acceptance remain separate.
 
 Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
 [Gmail push](https://developers.google.com/workspace/gmail/api/guides/push),
