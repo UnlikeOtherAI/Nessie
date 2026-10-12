@@ -5,11 +5,11 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from '../inference-transport.fixture.js'
+import { routeInferenceTo } from '../inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 test('a worker beyond sibling effort targets charges actual provider time', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 9, 7) })

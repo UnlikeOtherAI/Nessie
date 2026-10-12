@@ -12,11 +12,11 @@ import { runInferenceGraph } from './inference.js'
 import { ledgerInferenceCatalogResponse } from './inference-ledger.fixture.js'
 import { buildToolImagesMessage, TOOL_IMAGES_NOT_SEEN_NOTE } from './tool-images.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from './inference-transport.fixture.js'
+import { routeInferenceTo } from './inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 /**
  * The connector decides whether its model can see, and the tool images follow
