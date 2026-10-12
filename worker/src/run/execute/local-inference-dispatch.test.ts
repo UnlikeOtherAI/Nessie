@@ -108,8 +108,6 @@ test('lease expiry distinguishes receipt confirmation from model execution witho
   const never = localInferenceExpiryError(attempt)
   assert.equal(never.retryable, false)
   assert.equal(never.notice, 'local_receipt_missing')
-  assert.equal(never.notice, 'local_receipt_missing')
-  assert.doesNotMatch(never.notice, /five minutes|did not finish/)
   assert.equal(localInferenceExpiryError({ ...attempt, failureReason: 'deadline_exceeded' }).notice, never.notice)
   assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
     'local_connection_lost')

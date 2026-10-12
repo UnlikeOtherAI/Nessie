@@ -424,11 +424,16 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
     invocations: [],
     responseText: 'partial answer',
     hadPartialText: true,
-    notice: '⚠️ This run was cancelled.',
+    notice: { version: 1, key: 'cancelled', partial: true },
   })
 
   const cancelled = await prisma.run.findUniqueOrThrow({ where: { id: run.id } })
   assert.equal(cancelled.status, 'cancelled')
+  const delivered = await prisma.message.findFirstOrThrow({
+    where: { threadId: seed.threadId, agentId: seed.agentId, role: 'assistant' }, orderBy: { createdAt: 'desc' },
+  })
+  assert.equal(delivered.content, 'partial answer')
+  assert.deepEqual(delivered.metadata, { runStop: { notice: { version: 1, key: 'cancelled', partial: true } } })
 
   // The pended messages became exactly one batched follow-up run.
   const runs = await runsForThread(prisma, seed)

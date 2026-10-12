@@ -154,7 +154,7 @@ test('approval suspension never asks the completion reviewer to bypass it', asyn
     runInference: async () => response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }]),
     executeTool: async () => ({
       success: false, inputSummary: 'disk', output: 'Approve access',
-      pendingApproval: { approvalId: 'approval', notice: 'Approve access', toolName: 'disk' },
+      pendingApproval: { approvalId: 'approval', notice: { version: 1, key: 'approval_tool', partial: false, toolName: 'disk' }, toolName: 'disk' },
     }),
     reviewCompletion: async () => { throw new Error('must not review a suspended run') },
   })

@@ -45,6 +45,26 @@ databaseTest('failure keys retain their structure through authorized previews, h
   })
   assert.deepEqual(stream.metadata, { agentFailureNotice: notice })
 
+  const runNotice = { version: 1 as const, key: 'paused' as const, partial: true, continuable: true }
+  const partial = await prisma.message.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, role: 'assistant', content: 'Výsledek zůstává přesně tento.',
+    metadata: { runStop: { notice: runNotice } }, createdAt: new Date('2026-10-12T10:00:01Z'),
+  } })
+  const partialConversation = (await conversations()).find(row => row.threadId === fixture.threadId)
+  assert.equal(partialConversation?.lastMessagePreview, partial.content)
+  assert.deepEqual(partialConversation?.lastMessageNotice, runNotice)
+  assert.deepEqual((await history()).messages.find(row => row.messageId === partial.id)?.notice, runNotice)
+
+  const delegated = await prisma.message.create({ data: {
+    agentId: fixture.agentId, threadId: fixture.threadId, role: 'user', content: 'Delegated original words.',
+    metadata: { delegatedByAgentId: fixture.agentId, delegatedFromRunId: randomUUID(), runStop: { notice: runNotice } },
+    createdAt: new Date('2026-10-12T10:00:02Z'),
+  } })
+  const delegatedConversation = (await conversations()).find(row => row.threadId === fixture.threadId)
+  assert.equal(delegatedConversation?.lastMessagePreview, delegated.content)
+  assert.deepEqual(delegatedConversation?.lastMessageNotice, runNotice)
+  assert.deepEqual((await history()).messages.find(row => row.messageId === delegated.id)?.notice, runNotice)
+
   // A role guard preserves human-authored text even if it carries notice-shaped metadata.
   const human = await prisma.message.create({ data: {
     agentId: fixture.agentId, userId: fixture.insiderId, threadId: fixture.threadId,

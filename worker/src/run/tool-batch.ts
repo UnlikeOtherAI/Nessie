@@ -1,3 +1,4 @@
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { ConnectorUsage, ProviderToolCall } from '@nessie/runtime'
 import type { AgentCardSuspension, WorkerEvidenceReceipt } from './tool-types.js'
 export type { AgentCardSuspension } from './tool-types.js'
@@ -10,7 +11,7 @@ import { summarizeToolInput } from './tool-util.js'
 
 export type ToolApprovalSuspension = {
   approvalId: string
-  notice: string
+  notice: AgentRunNotice
   toolName: string
 }
 

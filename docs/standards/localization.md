@@ -125,6 +125,21 @@ model and human content remain unchanged. Failure pushes use the existing generi
 reply notification, keeping keys out of OS notifications. Locale remains client/
 UOA-owned; no locale mirror is introduced by notice persistence.
 
+Pause, cancel, budget, approval and access message notices use the same typed
+presentation contract. Existing `runStop` and `approvalGate` metadata carries a
+`notice` with `version: 1`; exact resource waits use `accessNotice.notice`. The
+message body stores original partial model output alone, or the key when no
+answer exists. The client appends a translated suffix, formats work counts in
+the viewer's locale, and preserves model-authored review reasons. Historical
+rows without that explicit envelope retain their exact existing content; no
+English suffix is detected or stripped. Delegated owner posts retain their
+attribution and may carry a mixed notice only with both valid server-stamped
+delegation IDs and no person-authorship marker. Ordinary human messages do not
+opt in. The same eligibility check governs previews and push rereads. These
+message notices do not localize unrelated approval-request headlines/reasons
+or other card payloads; remaining paths are recorded in the
+[conversation notice audit](../testing/conversation-notice-audit.md).
+
 All user-visible application text belongs in catalogs: navigation, forms,
 validation, empty/loading/error states, dialogs, notifications and accessible
 labels. Dynamic user content, code, user-authored documents, provider output,

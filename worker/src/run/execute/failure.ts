@@ -1,3 +1,4 @@
+import { readAgentMessageNotice } from '@nessie/schemas'
 import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
 import { resolveRunSubscriptionBinding } from './subscription-binding.js'
@@ -191,14 +192,15 @@ export const handleRunExecutionFailure = async (
     )
 
     await publishMessageCreated(deps.realtimeTransport, context, {
-      content: input.terminalMessage ? errorMessage.content : '',
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
       messageId: errorMessage.id,
       role: errorMessage.role,
       ...(reply ? { reply } : {}),
     })
     replyPushMessage = {
-      content: input.terminalMessage ? errorMessage.content : '',
-      contentVisibility: !input.terminalMessage || errorMessage.basis.length > 0 ? 'generic' : 'full',
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
+      contentVisibility: readAgentMessageNotice(terminalMessageMetadata) || errorMessage.basis.length > 0
+        ? 'generic' : 'full',
       id: errorMessage.id,
     }
     }
