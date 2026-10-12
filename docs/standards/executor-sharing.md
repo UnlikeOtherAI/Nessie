@@ -23,6 +23,11 @@ with (named only to a reader who may open that project) — from the
 whose a computer is and how the reader reaches it; the People tab names its
 exact audience.
 
+The shared Computers table uses its available content width, including the
+space left by the sidebar and help rail. Below 48rem, access and active session
+counts read beneath the computer name; at wider widths they have their own
+columns. These facts remain visible without colliding with the name or status.
+
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
 The acting person must manage the machine and have the existing authority over
