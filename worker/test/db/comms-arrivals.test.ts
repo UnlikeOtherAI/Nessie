@@ -219,8 +219,8 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   assert.equal(stopped.nextRetryAt, null, 'a stale arrival retry settles instead of renewing forever')
   assert.equal(stopped.retryCount, 2)
   assert.equal(stopped.status, 'failed', 'retain the failed occurrence as evidence')
-  await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disconnected' } })
-  await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disconnected-private-mailbox' })
+  await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disabled' } })
+  await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disabled-private-mailbox' })
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 2)
   await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, {
     ...arrival, teamId: fixture.team.id, receiptId: randomUUID(),
