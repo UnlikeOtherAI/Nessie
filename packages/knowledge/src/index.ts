@@ -5,7 +5,8 @@ export {
   PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
 } from './platform-skill-read.js'
 export {
-  getPlatformSkill, getPlatformSkillPage, listPlatformSkillPages, listPlatformSkillVersions,
+  getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories,
+  listPlatformSkillPages, listPlatformSkillVersions,
 } from './platform-skill-library.js'
 export {
   createPlatformSkill, updatePlatformSkill, createPlatformSkillPage, updatePlatformSkillPage,

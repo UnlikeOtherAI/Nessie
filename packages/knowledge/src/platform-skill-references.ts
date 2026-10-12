@@ -13,7 +13,7 @@ export const platformSkillReferences = (document: { path: string; body: string }
     try { target = decodeURIComponent(href.split('#')[0]!) } catch {
       throw new DocumentStructureError('Invalid encoded skill reference')
     }
-    if (!target.split('?')[0]!.endsWith('.md')) continue
+    if (!target.split(/[?#]/u)[0]!.endsWith('.md')) continue
     assertBundlePath(target)
     const path = posix.join(posix.dirname(document.path), target)
     assertBundlePath(path)

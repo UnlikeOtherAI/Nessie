@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { assertBundlePath, assertFolderHasNoContent, sliceDocumentRevision } from '../src/document-primitives.js'
 import { ensureInitialPlatformSkills } from '../src/platform-skill-seed.js'
-import { getPlatformSkill, getPlatformSkillPage, listPlatformSkillVersions } from '../src/platform-skill-library.js'
+import { getPlatformSkill, getPlatformSkillPage, listPlatformSkillCategories, listPlatformSkillVersions } from '../src/platform-skill-library.js'
 import { authorizePublishedPlatformSkillVersion, listPlatformSkills, readPublishedPlatformSkill } from '../src/platform-skill-read.js'
 import {
   createPlatformSkill, createPlatformSkillPage, publishPlatformSkill, restorePlatformSkillVersion,
@@ -28,13 +28,43 @@ test('scope-free document primitives bound content and reject filesystem and net
   assert.deepEqual(platformSkillReferences({ path: 'references/one.md',
     body: '[Guide](<Práce s klienty.md#section>) [Encoded](Pr%C3%A1ce%20s%20klienty.md)' }), ['references/Práce s klienty.md'])
   for (const href of ['%2e%2e/outside.md', '%2Foutside.md', 'a%5Cb.md', 'a%00b.md',
-    'a%3Ab.md', 'a%2520b.md', 'a%23b.md', 'a.md?query', 'bad%ZZ.md']) {
+    'a%3Ab.md', 'a%2520b.md', 'a%23b.md', 'a.md?query', '%2e%2e/a.md%23section', 'bad%ZZ.md']) {
     assert.throws(() => platformSkillReferences({ path: 'SKILL.md', body: `[Escape](${href})` }), /relative path|encoded skill reference/)
   }
   assert.throws(() => validatePlatformSkillReferences([{ path: 'SKILL.md', body: '[Missing](references/a.md)' }]), /Missing/)
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('distinct category pages and category-filtered skill pages preserve the complete hierarchy', async () => {
+  const prisma = new PrismaClient(), prefix = `category-${randomUUID()}`
+  const ids = Array.from({ length: 4 }, () => randomUUID())
+  const categories = ['A', 'B', 'C'].map((suffix) => `${prefix}-${suffix}`)
+  try {
+    await prisma.platformSkill.createMany({ data: ids.map((id, index) => ({
+      id, slug: `category-${id}`, name: id, description: 'Category fixture', category: categories[Math.max(0, index - 1)]!,
+    })) })
+    let cursor = prefix
+    for (const category of categories) {
+      const page = await listPlatformSkillCategories(prisma, { cursor, limit: 1 })
+      assert.deepEqual(page.data, [category])
+      if (page.meta.hasMore) assert.equal(page.meta.nextCursor, category)
+      cursor = category
+    }
+    const first = await listPlatformSkills(prisma, { category: categories[0]!, limit: 1 })
+    assert.equal(first.data.length, 1); assert.equal(first.meta.hasMore, true)
+    const second = await listPlatformSkills(prisma,
+      { category: categories[0]!, limit: 1, cursor: first.meta.nextCursor! })
+    assert.deepEqual(new Set([...first.data, ...second.data].map((row) => row.id)), new Set(ids.slice(0, 2)))
+    assert.equal(second.meta.hasMore, false)
+    assert.equal((await listPlatformSkills(prisma, { category: categories[1]!, limit: 50 })).data[0]!.id, ids[2])
+    await prisma.platformSkill.update({ where: { id: ids[2]! }, data: { category: categories[0]! } })
+    const movedCategoryPage = await listPlatformSkillCategories(prisma, { cursor: categories[0]!, limit: 1 })
+    assert.deepEqual(movedCategoryPage.data, [categories[2]])
+  } finally {
+    await prisma.platformSkill.deleteMany({ where: { id: { in: ids } } }); await prisma.$disconnect()
+  }
+})
 
 dbTest('moving and archiving a folder withdraws every previously published descendant', async () => {
   const prisma = new PrismaClient(), operatorId = randomUUID()

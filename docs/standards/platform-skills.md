@@ -23,6 +23,9 @@ serve both surfaces without sharing their access rules.
 
 A category groups skill bundles. Each bundle has a root `SKILL.md`, ordinary
 folders and Markdown references. Metadata describes when to use the skill.
+Management category pages derive distinct names from the complete library;
+skill pages can filter by exact category. This keeps category navigation
+complete as the library grows past a single list page without storing a taxonomy.
 Folders contain no document body. Optimistic revision checks reject stale
 edits, and a bundle lock prevents publication from interleaving with changes.
 Paths contain at most eight segments, including a document's filename.
