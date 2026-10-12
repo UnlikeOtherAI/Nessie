@@ -1,8 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type UoaSessionIdentity } from '@nessie/schemas'
 
-import type { RunThinkingEntry, RunThinkingLog, ThreadThinking } from '../contracts/messaging.js'
+import type {
+  RunSteeringInputView,
+  RunThinkingEntry,
+  RunThinkingLog,
+  ThreadThinking,
+} from '../contracts/messaging.js'
 import { canUserReadRunBasis } from './run-disclosure.js'
+import { STEERING_INPUT_SELECT, toSteeringInputView } from './run-steering-inputs.js'
 import { loadToolCallAttachments, type ToolCallAttachmentViewer } from './tool-call-attachments.js'
 
 // The full log is capped so a very long run cannot return an unbounded payload;
@@ -23,16 +29,73 @@ type ChunkRow = {
   messageId: string | null
 }
 
+type SteeringAnnotations = {
+  // Keyed by chunk id: who wrote each `message` entry.
+  authors: Map<string, string | null>
+  // Keyed by run id: the viewer's own thought steers, oldest first.
+  inputs: Map<string, RunSteeringInputView[]>
+}
+
 // BigInt ids never survive JSON.stringify — always serialize as decimal strings
 // (the same rule as `Attachment.sizeBytes`). A `message` entry carries the chat
-// message it is a copy of; no other entry has one.
-const toEntry = (row: ChunkRow): RunThinkingEntry => ({
+// message it is a copy of, when it was one, and who wrote it; no other entry
+// has either.
+const toEntry = (row: ChunkRow, annotations: SteeringAnnotations): RunThinkingEntry => ({
   id: row.id.toString(),
   kind: row.kind,
   content: row.content,
   createdAt: row.createdAt.toISOString(),
   ...(row.messageId ? { messageId: row.messageId } : {}),
+  ...(row.kind === 'message' ? { authorUserId: annotations.authors.get(row.id.toString()) ?? null } : {}),
 })
+
+/**
+ * Who wrote each `message` entry, and the viewer's own thought steers, for runs
+ * the viewer may read — one read of the inputs and at most one of the chat
+ * messages, never one per entry. A chat message's author is its sender; a
+ * thought steer's is the author of the input that was read as that chunk.
+ */
+const loadSteeringAnnotations = async (
+  prisma: PrismaClient,
+  runs: Array<{ runId: string; rows: ChunkRow[] }>,
+  viewerUserId: string,
+): Promise<SteeringAnnotations> => {
+  const annotations: SteeringAnnotations = { authors: new Map(), inputs: new Map() }
+  if (runs.length === 0) return annotations
+  const messageRows = runs.flatMap((run) => run.rows.filter((row) => row.kind === 'message'))
+  const chatMessageIds = [...new Set(messageRows.flatMap((row) => (row.messageId ? [row.messageId] : [])))]
+  const steerChunkIds = messageRows.flatMap((row) => (row.messageId ? [] : [row.id]))
+
+  const [inputs, messages] = await Promise.all([
+    prisma.runSteeringInput.findMany({
+      where: {
+        runId: { in: runs.map((run) => run.runId) },
+        OR: [{ userId: viewerUserId }, ...(steerChunkIds.length > 0 ? [{ chunkId: { in: steerChunkIds } }] : [])],
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      select: STEERING_INPUT_SELECT,
+    }),
+    chatMessageIds.length > 0
+      ? prisma.message.findMany({ where: { id: { in: chatMessageIds } }, select: { id: true, userId: true } })
+      : Promise.resolve([]),
+  ])
+
+  const senders = new Map(messages.map((message) => [message.id, message.userId]))
+  const steerers = new Map<string, string>()
+  for (const input of inputs) if (input.chunkId !== null) steerers.set(input.chunkId.toString(), input.userId)
+  for (const row of messageRows) {
+    const chunkId = row.id.toString()
+    const author = row.messageId ? senders.get(row.messageId) : steerers.get(chunkId)
+    annotations.authors.set(chunkId, author ?? null)
+  }
+  for (const input of inputs) {
+    if (input.userId !== viewerUserId) continue
+    const own = annotations.inputs.get(input.runId) ?? []
+    own.push(toSteeringInputView(input))
+    annotations.inputs.set(input.runId, own)
+  }
+  return annotations
+}
 
 // Newest-first read (the index is on (run_id, id)) flipped back into log order.
 // Reading one extra row is what tells us whether a prefix was elided.
@@ -79,9 +142,13 @@ export const loadRunThinkingLog = async (
     rows.flatMap((row) => (row.kind === 'tool' && row.toolCallId ? [{ id: row.toolCallId, runId: run.id }] : [])),
     input.viewer,
   )
+  // The viewer's own thought steers come back for a finished run too, so a
+  // dropped one and its offer survive a reload.
+  const annotations = await loadSteeringAnnotations(prisma, [{ runId: run.id, rows }], input.viewer.userId)
   const entries = rows.map((row) => {
     const images = row.toolCallId ? attachments.get(row.toolCallId) : undefined
-    return images?.length ? { ...toEntry(row), attachments: images } : toEntry(row)
+    const entry = toEntry(row, annotations)
+    return images?.length ? { ...entry, attachments: images } : entry
   })
   return {
     run: {
@@ -92,6 +159,7 @@ export const loadRunThinkingLog = async (
     },
     entries,
     truncated,
+    steeringInputs: annotations.inputs.get(run.id) ?? [],
   }
 }
 
@@ -144,10 +212,17 @@ export const loadThreadThinking = async (
         : Promise.resolve({ rows: [], truncated: false }),
     ),
   )
+  // A withheld run carries none of its thinking, and so none of the inputs
+  // that are part of it either.
+  const annotations = await loadSteeringAnnotations(
+    prisma,
+    runs.flatMap((run, index) => (readable[index] ? [{ runId: run.id, rows: entries[index]?.rows ?? [] }] : [])),
+    viewer.userId,
+  )
 
   return {
     runs: runs.map((run, index) => {
-      const tail = (entries[index]?.rows ?? []).map(toEntry)
+      const tail = (entries[index]?.rows ?? []).map((row) => toEntry(row, annotations))
       return {
         runId: parseRunId(run.id),
         agentId: parseAgentId(run.agentId),
@@ -158,6 +233,7 @@ export const loadThreadThinking = async (
         steeringRequesterUserId: run.steeringRequesterUserId,
         entries: tail,
         lastChunkId: tail.at(-1)?.id ?? null,
+        steeringInputs: annotations.inputs.get(run.id) ?? [],
       }
     }),
   }

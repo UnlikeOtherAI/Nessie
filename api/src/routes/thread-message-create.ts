@@ -30,6 +30,10 @@ import { findThreadForUser } from '../services/message-read-state.js'
 import { sendAnnouncementAudienceError } from './announcement-audience-errors.js'
 import type { RouteDeps } from './types.js'
 
+/** The one answer a person gets when what they sent carries a credential. */
+export const SECRET_INTERCEPTED_MESSAGE =
+  'Nessie did not send this message because it contains a credential. Save it through Secrets instead.'
+
 export const registerCreateThreadMessageRoute = (
   app: FastifyInstance,
   deps: RouteDeps,
@@ -144,12 +148,7 @@ export const registerCreateThreadMessageRoute = (
       // dispatch, websocket previews, and any application logging of content.
       // The client uses the same structural scanner, but the server remains
       // the authoritative containment boundary for pasted or bypassed input.
-      sendApiError(
-        reply,
-        422,
-        'SECRET_INTERCEPTED',
-        'Nessie did not send this message because it contains a credential. Save it through Secrets instead.',
-      )
+      sendApiError(reply, 422, 'SECRET_INTERCEPTED', SECRET_INTERCEPTED_MESSAGE)
       return reply
     }
 

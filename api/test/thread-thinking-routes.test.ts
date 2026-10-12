@@ -54,6 +54,8 @@ const makeApp = (input: {
   // gate that withholds a restricted run's reasoning.
   runBasis?: Array<{ scopeType: string; scopeId: string }>
   viewerScopes?: Array<{ scopeType: string; scopeId: string }>
+  // The viewer's thought steers, answered whatever the read asks.
+  steeringInputs?: Array<Record<string, unknown>>
 }) => {
   const prisma = {
     // These route fixtures model a private conversation. The public audience
@@ -93,6 +95,11 @@ const makeApp = (input: {
     runThinkingChunk: {
       findMany: async (args: { take: number }) => newestFirst(input.chunks ?? [], args.take),
     },
+    // Who wrote each `message` entry and the viewer's thought steers; the
+    // Postgres suite `run-steering-routes.test.ts` pins both, these fixtures
+    // only need the reads to answer.
+    runSteeringInput: { findMany: async () => input.steeringInputs ?? [] },
+    message: { findMany: async () => [] },
     runBasisScope: {
       findMany: async () => input.runBasis ?? [],
     },
@@ -417,4 +424,35 @@ test('the entry schema before this release rejects a message row — why the rea
   const olderReader = RunThinkingEntrySchema.extend({ kind: z.enum(['reasoning', 'tool', 'status']) })
   assert.equal(olderReader.safeParse(entry).success, false)
   assert.equal(RunThinkingEntrySchema.safeParse(entry).success, true)
+})
+
+test('a withheld run carries none of the viewer\'s thought steers either', async () => {
+  const steeringInput = {
+    chunkId: null, content: 'Nech vrtačku mimo.', createdAt: new Date('2026-08-05T10:00:00.000Z'),
+    dropReason: null, droppedAt: null, id: '00000000-0000-4000-8000-000000000009', runId, takenAt: null, userId,
+  }
+  const withheld = makeApp({
+    runBasis: [{ scopeId: '00000000-0000-4000-8000-0000000000ff', scopeType: 'user' }],
+    runningRuns: [{ agentId, id: runId, replyRootMessageId: null, startedAt: null, steeringRequesterUserId: userId }],
+    steeringInputs: [steeringInput],
+  })
+  const readable = makeApp({
+    runningRuns: [{ agentId, id: runId, replyRootMessageId: null, startedAt: null, steeringRequesterUserId: userId }],
+    steeringInputs: [steeringInput],
+  })
+  try {
+    const hidden = await withheld.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    assert.equal(hidden.statusCode, 200)
+    assert.deepEqual(hidden.json().data.runs[0].steeringInputs, [])
+    assert.ok(!hidden.body.includes('vrtačku'))
+    const shown = await readable.inject({ method: 'GET', url: `/api/threads/${threadId}/thinking` })
+    assert.equal(shown.statusCode, 200)
+    assert.deepEqual(
+      shown.json().data.runs[0].steeringInputs.map((input: { id: string; state: string }) => [input.id, input.state]),
+      [[steeringInput.id, 'waiting']],
+    )
+  } finally {
+    await withheld.close()
+    await readable.close()
+  }
 })
