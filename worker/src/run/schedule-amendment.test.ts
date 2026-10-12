@@ -17,7 +17,7 @@ test('amending time to disk space changes the saved prompt and preserves timing,
   const instructions = 'Místo času pošli volné místo na všech počítačích, pls.'
   const result = await runScheduleTaskTool(makeContext(prisma), { id: original.id, instructions })
   const update = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown>; where: unknown }
-  assert.deepEqual(update.data, { name: original.name, config: { ...original.config, prompt: instructions } })
+  assert.deepEqual(update.data, { config: { ...original.config, prompt: instructions } })
   assert.match(JSON.stringify(update.where), /createdByUserId/)
   assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1')).slice(1, -1)))
   assert.match(result.outputPreview, /Updated scheduled task trigger-1/)
@@ -45,6 +45,20 @@ test('restating the same cadence does not move the next occurrence', async () =>
   const { data } = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown> }
   assert.equal(data.nextRunAt, undefined)
   assert.equal(data.type, undefined)
+})
+
+test('a completed one-off needs a future schedule; a supplied one re-arms the same task', async () => {
+  const prisma = makeFakePrisma({ findFirstTrigger: { ...original, type: 'scheduled', nextRunAt: null,
+    config: { ...original.config, interval_minutes: undefined, mode: 'once', at: '2026-01-01T09:00:00Z' } } })
+  await assert.rejects(runScheduleTaskTool(makeContext(prisma), {
+    id: original.id, instructions: 'new instructions',
+  }), /no next run/)
+  assert.equal(prisma.calls['agentTrigger.updateMany'], undefined)
+  await runScheduleTaskTool(makeContext(prisma), { id: original.id, instructions: 'new instructions',
+    schedule: { kind: 'once', at: '2999-01-01T09:00:00Z' } })
+  const { data } = prisma.calls['agentTrigger.updateMany']![0] as { data: Record<string, unknown> }
+  assert.equal((data.nextRunAt as Date).toISOString(), '2999-01-01T09:00:00.000Z')
+  assert.equal(prisma.calls['agentTrigger.create'], undefined)
 })
 
 test('amendments refuse foreign ownership, a missing task, destination changes and concurrent cancellation', async () => {

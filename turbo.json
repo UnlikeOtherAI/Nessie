@@ -8,6 +8,12 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "eval:conversation-actions": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING",
+        "CONVERSATION_ACTIONS_MODEL_URL"]
+    },
     "test:conversation-actions": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,

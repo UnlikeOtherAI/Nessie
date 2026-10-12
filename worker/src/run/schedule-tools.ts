@@ -351,14 +351,15 @@ const amendScheduledTask = async (
     ? computeInitialScheduleRunAt({ config, now: new Date(), type: parsed.type })
     : trigger.nextRunAt
   if (parsed && !nextRunAt) throw new Error('The schedule was invalid (check the cron expression or interval).')
+  if (!nextRunAt) throw new Error('This task has no next run. Supply a future schedule to run it again.')
   const name = input.name === undefined ? trigger.name : requireString(input.name, 'name')
   // Compare the configuration read above so a concurrent amendment cannot be
   // overwritten. A scheduler claim also fences amendments: its finalization
   // otherwise could overwrite the new cadence using its earlier snapshot.
   const updated = await context.prisma.agentTrigger.updateMany({
     where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
-      AND: [...owned.AND, { config: { equals: trigger.config } }] },
-    data: { config: config as Prisma.InputJsonValue, name,
+      updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
+    data: { config: config as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
       ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
   })
   if (updated.count !== 1) {

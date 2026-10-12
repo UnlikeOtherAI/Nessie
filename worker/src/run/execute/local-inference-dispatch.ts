@@ -83,7 +83,7 @@ export const localInferenceExpiryError = (attempt: {
     ? accepted
       ? 'Your computer stopped confirming this local model request. Check that Nessie Computer is running '
         + 'and connected, then try again.'
-      : 'Your computer did not confirm receipt of this local model request before its delivery lease expired. '
+      : 'Your computer did not confirm receipt of this local model request. '
         + 'Check that Nessie Computer is running and connected, then try again.'
     : accepted
       ? 'The local model on your computer did not finish before this request\'s deadline. '

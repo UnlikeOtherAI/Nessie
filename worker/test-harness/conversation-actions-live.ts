@@ -4,6 +4,7 @@ import { PrismaClient } from '@prisma/client'
 import { BUILTIN_TOOL_DEFINITIONS, type InferenceResult, type ProviderMessage, type ToolSchemaDescriptor } from '@nessie/runtime'
 import { runAgenticLoop } from '../src/run/agentic-loop.js'
 import { AGENT_BEHAVIOR_INSTRUCTIONS } from '../src/run/execute/agent-behavior-prompt.js'
+import { coverProviderInputComponent } from '../src/run/execute/provenanced-provider-input.js'
 import { reviewFollowUp } from '../src/run/follow-up-review.js'
 import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from '../src/run/schedule-tools.js'
 import { operatorContext, seedProjectOperatorWorld } from '../test/db/project-operator-fixture.js'
@@ -65,17 +66,26 @@ try {
         schedule: { kind: 'interval', every_minutes: 5 } })
       const before = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: scope.ctoId } })
       const calls: string[] = []
+      const initialMessages: ProviderMessage[] = [
+        coverProviderInputComponent({ role: 'system', content: AGENT_BEHAVIOR_INSTRUCTIONS.join('\n') }, 'prompt_system'),
+        coverProviderInputComponent({ role: 'user', content: 'Can you post time here every 5 mins?' }, 'conversation'),
+        coverProviderInputComponent({ role: 'assistant',
+          content: 'Done — every 5 minutes I will post the current UTC time here.' }, 'conversation'),
+        coverProviderInputComponent({ role: 'user', content: request }, 'direct_prompt'),
+      ]
+      const missingAmendment = await reviewFollowUp(messages => infer(messages, []), [
+        ...initialMessages,
+        { role: 'assistant', content: '', toolCalls: [{ toolCallId: 'disk', toolName: 'read_disk_space', arguments: {} }] },
+        { role: 'tool', toolCallId: 'disk', content: 'dictator: 99 GiB free; Maxis: 250 GiB free.' },
+      ], 'Disk space: dictator 99 GiB free; Maxis 250 GiB free. I will post these readings every five minutes.', [])
+      assert.equal(missingAmendment.needsFollowUp, true,
+        `the live reviewer must reject a one-off-only amendment: ${missingAmendment.reason}`)
       const result = await runAgenticLoop({
         budget: { maxIterations: 20, maxToolCalls: 30, maxWallclockMs: 180_000,
           maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 20_000 },
         callbacks: { onIterationStart: async () => {}, onTextDelta: async () => {},
           onBudgetExhausted: async () => {}, onToolCallStart: async () => {}, onToolCallEnd: async () => {} },
-        initialMessages: [
-          { role: 'system', content: AGENT_BEHAVIOR_INSTRUCTIONS.join('\n') },
-          { role: 'user', content: 'Can you post time here every 5 mins?' },
-          { role: 'assistant', content: 'Done — every 5 minutes I will post the current UTC time here.' },
-          { role: 'user', content: request },
-        ],
+        initialMessages,
         tools, runInference: messages => infer(messages, tools),
         reviewCompletion: (messages, output) => reviewFollowUp(
           (reviewMessages) => infer(reviewMessages, []), messages, output, []),
@@ -100,7 +110,8 @@ try {
       assert.equal(after.nextRunAt?.toISOString(), before.nextRunAt?.toISOString(), 'preserve cadence')
       assert.equal(await prisma.agentTrigger.count({ where: { agentId: scope.ctoId } }), 1, 'no duplicate schedule')
       assert.ok(calls.includes('read_disk_space'), 'also perform the immediate task')
-      console.log(JSON.stringify({ model, request, calls, saved: after.config, answer: result.finalText }))
+      console.log(JSON.stringify({ model, request, rejectedMissingAmendment: missingAmendment.needsFollowUp,
+        calls, saved: after.config, answer: result.finalText }))
     } finally { await scope.cleanup() }
   }
 } finally { await prisma.$disconnect() }

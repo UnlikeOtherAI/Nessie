@@ -44,6 +44,12 @@ runDatabaseTest('the amended recurring task retains its identity, cadence and au
 
   const other = await operatorContext(prisma, s, s.memberId, { channelId: s.dmId })
   await assert.rejects(runScheduleTaskTool(other, { id: before.id, instructions: 'foreign edit' }), /No active/)
+  const elsewhere = await operatorContext(prisma, s, s.ownerId, { channelId: s.elsewhereId })
+  const foreignTeam = await prisma.channel.findUniqueOrThrow({ where: { id: s.elsewhereId }, select: { teamId: true } })
+  elsewhere.actorContext.tenant.teamId = foreignTeam.teamId!
+  elsewhere.actorContext.actionContext.teamId = foreignTeam.teamId!
+  await assert.rejects(runScheduleTaskTool(elsewhere, { id: before.id, instructions: 'cross-team edit' }), /No active/)
+  assert.match((await runListScheduledTasksTool(elsewhere, { id: before.id })).outputPreview, /no scheduled tasks/)
   await runCancelScheduledTaskTool(context, { id: before.id })
   const cancelled = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: before.id } })
   assert.equal(cancelled.enabled, false)
