@@ -36,15 +36,21 @@ export const retainRunToolEvidence = (deps: ExecutionDependencies, context: RunC
     delete presentation.originalOutputs
     return { ...presentation, evidenceRef, output: truncateToolResult(output) }
   }
+  // A result that outlived its call being cut short (Stop, Pause, a deadline)
+  // is not retained: the model was told the call did not complete.
+  const settled = <T>(signal: AbortSignal | undefined, result: T): T => {
+    signal?.throwIfAborted()
+    return result
+  }
   return {
     executeTool: async (name: string, args: Record<string, unknown>, callId: string, signal?: AbortSignal) =>
-      retain(name, args, callId,
-        await collectToolOriginalOutputs(() => dispatch.executeTool(name, args, callId, signal))),
+      retain(name, args, callId, settled(signal,
+        await collectToolOriginalOutputs(() => dispatch.executeTool(name, args, callId, signal)))),
     prepareTool: dispatch.prepareTool ? async (name: string, args: Record<string, unknown>, callId: string) => {
       const prepared = await dispatch.prepareTool!(name, args, callId)
       return prepared.kind === 'suspend' ? prepared : { kind: 'execute' as const,
-        execute: async (signal?: AbortSignal) => retain(name, args, callId,
-          await collectToolOriginalOutputs(() => prepared.execute(signal))) }
+        execute: async (signal?: AbortSignal) => retain(name, args, callId, settled(signal,
+          await collectToolOriginalOutputs(() => prepared.execute(signal)))) }
     } : undefined,
   }
 }

@@ -1186,7 +1186,10 @@
     "local_receipt_missing": "Ihr Computer hat den Empfang dieser Anfrage an das lokale Modell nicht bestätigt. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
     "local_connection_lost": "Ihr Computer bestätigt die Verarbeitung dieser Anfrage an das lokale Modell nicht mehr. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
     "local_pickup_deadline": "Ihr Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit übernommen. Prüfen Sie, ob Nessie Computer dort läuft und die KI unter Computer als online angezeigt wird, und versuchen Sie es erneut.",
-    "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten."
+    "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten.",
+    "work_idle": "{{agent}} wartet nicht mehr: {{subject}} hat kein Lebenszeichen gegeben.",
+    "work_idle_one": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minute lang kein Lebenszeichen gegeben.",
+    "work_idle_other": "{{agent}} wartet nicht mehr: {{subject}} hat {{count}} Minuten lang kein Lebenszeichen gegeben."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",

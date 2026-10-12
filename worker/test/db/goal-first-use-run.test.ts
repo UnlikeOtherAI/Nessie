@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-jobs/goal-dispatch.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
@@ -18,6 +19,10 @@ const call = (toolName: string, args: Record<string, unknown>): ScriptedTurn => 
   toolCalls: [{ toolName, arguments: args, toolCallId: randomUUID() }] })
 let harness: OneOnOneHarness | null = null
 const useHarness = async () => harness ??= await startOneOnOneHarness()
+// A Goal pause or amendment flags the running turn; the run's one-second
+// Stop/Pause watch (`run-control.ts`) then ends the model call in flight. The
+// call that saw the flag is held past the watch, so it is always that call.
+const holdPastRunControl = () => delay(2_500)
 
 runDatabaseTest('first-use create_goal, answer and completion settle in the real runner without another paid request', async t => {
   const h = await useHarness()
@@ -185,6 +190,7 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
     ownerId = run.goalOwnerId
     await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: ownerId },
       { revision: 1, action: 'pause' })
+    await holdPastRunControl()
   })
   await h.pipeline.enqueueRun(started.payload)
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
@@ -296,9 +302,10 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
   h.script([
     catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal'] }),
     call('create_goal', { spec: SPEC }),
-    { text: work },
+    catalogTurn(work, randomUUID()),
+    { text: 'A reply the amendment interrupts.' },
   ], async (_body, index) => {
-    if (index !== 2) return
+    if (index !== 3) return
     const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
     assert(run.goalOwnerId)
     const before = await readContextView(h.prisma, started.runId)
@@ -309,6 +316,7 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
       { revision: 1, action: 'amend', sourceRunId: started.runId,
         spec: { ...SPEC, schemaVersion: 1, objective: 'Explain eclipses and safe viewing',
           criteria: [...SPEC.criteria, { id: 'safety', requirement: 'Explain safe viewing.', required: true }] } })
+    await holdPastRunControl()
   })
   await h.pipeline.enqueueRun(started.payload)
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
@@ -318,8 +326,8 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
   const goal = await getGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId })
   assert.equal(goal.revision, 2)
   assert.equal(goal.state, 'active')
-  assert.equal(h.requests.length, 3)
-  assert.equal(h.inferenceRequests.length, 3, 'the old assignment gets no further main or review inference')
+  assert.equal(h.requests.length, 4)
+  assert.equal(h.inferenceRequests.length, 4, 'the old assignment gets no further main or review inference')
   const view = await readContextView(h.prisma, started.runId)
   assert(view)
   assert.equal(view.goalRevision, 1)
@@ -331,7 +339,7 @@ runDatabaseTest('a live amendment closes the old physical turn while retaining i
     { payload: { path: ['revision'], equals: 2 } },
   ] } }), 'the canonical current revision wake remains durable')
 })
-runDatabaseTest('Goal Pause during a text-only provider response keeps its classified checkpoint and notice', async t => {
+runDatabaseTest('Goal Pause during a text-only provider response ends it and keeps the checkpoint and notice', async t => {
   const h = await useHarness()
   const room = await h.seedRoom(t)
   const started = await h.startRun(room, ORIGINAL)
@@ -339,13 +347,15 @@ runDatabaseTest('Goal Pause during a text-only provider response keeps its class
   h.script([
     catalogTurn('Loading Goal controls.', randomUUID(), { action: 'load', operationIds: ['create_goal'] }),
     call('create_goal', { spec: SPEC }),
-    { text: work },
+    catalogTurn(work, randomUUID()),
+    { text: 'A reply the pause interrupts.' },
   ], async (_body, index) => {
-    if (index !== 2) return
+    if (index !== 3) return
     const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
     assert(run.goalOwnerId)
     await updateGoal(h.prisma, started.payload.actorContext, { kind: 'outcome_job', id: run.goalOwnerId },
       { revision: 1, action: 'pause' })
+    await holdPastRunControl()
   })
   await h.pipeline.enqueueRun(started.payload)
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
@@ -355,8 +365,8 @@ runDatabaseTest('Goal Pause during a text-only provider response keeps its class
   assert.equal((await getGoal(h.prisma, started.payload.actorContext,
     { kind: 'outcome_job', id: run.goalOwnerId })).state, 'paused')
   assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: run.id } })).reason, 'paused')
-  assert.equal(h.requests.length, 3)
-  assert.equal(h.inferenceRequests.length, 3)
+  assert.equal(h.requests.length, 4)
+  assert.equal(h.inferenceRequests.length, 4)
   const view = await readContextView(h.prisma, started.runId)
   assert(view?.manifest.blocks.some(block => block.messages.some(message => message.content === work)))
   assert(await h.prisma.message.findFirst({ where: { threadId: room.threadId, role: 'assistant',

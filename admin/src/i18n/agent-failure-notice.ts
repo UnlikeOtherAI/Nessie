@@ -14,6 +14,10 @@ export const agentMessageDisplayText = (message: {
     ns: 'channels',
     providerDetail: notice.provider ? ` (${notice.provider})` : '',
     modelDetail: notice.model ? ` \`${notice.model}\`` : '',
+    // `work_idle`: who stopped waiting, on what, and the idle limit in minutes.
+    agent: notice.agent ?? '',
+    subject: notice.subject ?? '',
+    ...(notice.minutes === undefined ? {} : { count: notice.minutes }),
   })
   return message.content
 }

@@ -1186,7 +1186,10 @@
     "local_receipt_missing": "Your computer did not confirm receipt of this local model request. Check that Nessie Computer is running and connected, then try again.",
     "local_connection_lost": "Your computer stopped confirming this local model request. Check that Nessie Computer is running and connected, then try again.",
     "local_pickup_deadline": "Your computer did not pick up this request before its deadline. Check that Nessie Computer is running there and that its AI shows as online under Computers, then try again.",
-    "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort."
+    "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort.",
+    "work_idle": "{{agent}} stopped waiting: {{subject}} showed no sign of life.",
+    "work_idle_one": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minute.",
+    "work_idle_other": "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}} minutes."
   },
   "runNotice": {
     "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
