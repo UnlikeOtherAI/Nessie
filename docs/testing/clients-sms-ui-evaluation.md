@@ -930,6 +930,11 @@ as `application.requirements`, and nothing special-cases a country.
   UnlikeOtherAI billing keeps UOA's own `BILLING_SMS_*` code
   (`uoaBillingRefusal`), so the sentence says why, not only that billing
   refused.
+- **One press moves on.** Next, Back and Change move the wizard on the press:
+  the step and application asked for are held until the address catches up
+  (a router transition a busy page can hold back), and a step whose data is
+  still on its way, such as a new application the directory has not read
+  yet, shows a spinner instead of falling back to the first step.
 - No SMS screen asks anyone to paste a command, SID, URL or key; the
   unconfigured state names server settings without inputs.
 - Customer-facing copy says "the phone-number provider" and "the provider
