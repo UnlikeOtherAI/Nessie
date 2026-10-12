@@ -33,6 +33,8 @@ export const executeClaimedRun = async (
     recoverDurableView: boolean
     signal?: AbortSignal
     invocations: InvocationRecord[]
+    /** What the claim stored as `Run.steeringRequesterUserId` (`steeringRequesterOf`). */
+    steeringRequesterUserId: string | null
     streamStarted: boolean
     onLoopResult: (result: LoopResult) => void
     /** Timing only: setup is done and the first model call is next (`run.stages`). */
@@ -41,7 +43,7 @@ export const executeClaimedRun = async (
 ) => {
   const { funding: { localLane, subscriptionBinding, budgetGate }, handoffLocator, deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
-    documentStream, executionDeps, thinkingRecorder, onSetupDone } = input
+    documentStream, executionDeps, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
@@ -151,6 +153,7 @@ export const executeClaimedRun = async (
     mcpToolset: setup.mcpToolset,
     resolvedToolIds: setup.resolvedToolIds,
     selectedOperationIds: setup.selectedOperationIds,
+    steeringRequesterUserId,
     thinkingRecorder,
     toolPolicy: setup.toolPolicy,
     // Wind-down (spec §3a): interactive, non-handoff runs get told to finish

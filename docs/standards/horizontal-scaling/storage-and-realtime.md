@@ -318,6 +318,19 @@ committed either way and the client's next reconnect replays it. Widen a
 notification payload the same way, and remove such a shim only once no deployed
 replica predates the shape.
 
+**A new persisted value is read one release before it is written.** The same
+overlap holds for rows: an older replica reads the shared table, and its zod
+reader rejects a value it does not know — a new enum member, or a new
+`thread_stream_events` type, which `mapThreadStreamEvent` parses on replay and
+ref re-read. So the enum value, the column and every reader that accepts it
+ship in one release, with nothing writing it, and the first writer ships in the
+next. The `message` thought-log kind and `stream.thinking.message` were shipped
+this way: the thinking routes parse their output through
+`RunThinkingEntrySchema` and would answer 500 for any log holding a row of a
+kind their build lacks. A new type inside the existing `sse` kind needs no shim
+beyond this: the live fan-out writes an `sse` notification's event name and
+data through unparsed, and a client ignores an event name it does not handle.
+
 **Every door to `pg_notify` measures the cap; no lane raises over it** (2.7).
 With a committed row an oversized envelope falls back to its `*-ref` form and
 the listener re-reads the row; rowless (`publishSseEphemeral`, a ws publication

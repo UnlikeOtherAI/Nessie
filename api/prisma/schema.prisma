@@ -201,10 +201,22 @@ enum RunReplyPlacement {
 
 // A durable thought-process chunk: coalesced visible reasoning, or one tool
 // invocation or platform progress line. Written by the worker's per-run ThinkingRecorder.
+// `message` is a message the run read mid-run (a steer, or a conversation turn
+// that arrived while it worked). Readers accept it one release before anything
+// writes it, because an older replica's reader rejects a kind it does not know.
 enum RunThinkingChunkKind {
   reasoning
   tool
   status
+  message
+}
+
+// Why a thought steer was never read: the run it was addressed to ended first.
+enum RunSteeringInputDropReason {
+  finished
+  stopped
+  paused
+  suspended
 }
 
 enum RunDocumentSessionStatus {
@@ -1306,6 +1318,8 @@ model User {
   principalProductIntegrationRuns       ProductIntegrationRun[]                @relation("ProductIntegrationRunPrincipal")
   cancelledRuns                         Run[]                                  @relation("RunCancelledBy")
   pausedRuns                            Run[]                                  @relation("RunPausedBy")
+  steeringRequestedRuns                 Run[]                                  @relation("RunSteeringRequester")
+  runSteeringInputs                     RunSteeringInput[]
   pairedExecutors                       Executor[]                             @relation("ExecutorPairingOwner")
   executorPrivateAssignments            ExecutorPrivateAssignment[]            @relation("ExecutorPrivateAssignmentUser")
   reviewedExecutorCapabilityRevisions   ExecutorCapabilityRevision[]           @relation("ExecutorCapabilityReviewer")
@@ -4449,6 +4463,11 @@ model Run {
   pauseRequestedAt                    DateTime?                       @map("pause_requested_at")
   // Who asked for the pause, for the terminal `run.paused` TaskEvent.
   pauseRequestedByUserId              String?                         @map("pause_requested_by_user_id") @db.Uuid
+  /// The person this run takes steers from mid-run, written where the worker
+  /// decides it (the claim that marks the run `running`); null for every run
+  /// that takes nothing. Surfaces compare it with the viewer and never
+  /// re-derive it from the room or the trigger's author.
+  steeringRequesterUserId             String?                         @map("steering_requester_user_id") @db.Uuid
   // The user message that started this run. Populated by the chat orchestrator
   // and integration handoffs. Enables the cancel handoff-guard (reads the
   // message's `integrationLaunch` metadata) and restart (replays the same input).
@@ -4518,7 +4537,8 @@ model Run {
   triggerDelivery                     AgentTriggerDelivery?           @relation("RunTriggerDelivery", fields: [triggerDeliveryId], references: [id], onDelete: SetNull)
   cancelRequestedBy                   User?                           @relation("RunCancelledBy", fields: [cancelRequestedByUserId], references: [id], onDelete: SetNull)
   pauseRequestedBy                    User?                           @relation("RunPausedBy", fields: [pauseRequestedByUserId], references: [id], onDelete: SetNull)
-  triggerMessage                      Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
+  steeringRequester                   User?                           @relation("RunSteeringRequester", fields: [steeringRequesterUserId], references: [id], onDelete: SetNull)
+  triggerMessage                     Message?                        @relation("RunTriggerMessage", fields: [triggerMessageId], references: [id], onDelete: SetNull)
   restartOfRun                        Run?                            @relation("RunRestart", fields: [restartOfRunId], references: [id], onDelete: SetNull)
   restarts                            Run[]                           @relation("RunRestart")
   continuationOfRun                   Run?                            @relation("RunContinuation", fields: [continuationOfRunId], references: [id], onDelete: SetNull)
@@ -4546,7 +4566,8 @@ model Run {
   executionEnvironmentInstances       ExecutionEnvironmentInstance[]
   executorAvailabilityCandidates      ExecutorAvailabilityCandidate[]
   thinkingChunks                      RunThinkingChunk[]
-  documentSessions                    RunDocumentSession[]
+  steeringInputs                      RunSteeringInput[]
+  documentSessions                   RunDocumentSession[]
   basisScopes                         RunBasisScope[]
   executorSessions                    ExecutorSession[]
   executorBindings                    ExecutorBinding[]
@@ -5031,11 +5052,39 @@ model RunThinkingChunk {
   /// `tool` line became, set once that call ends. The thought log reads a
   /// call's screenshots through it (ToolCall → ExecutorCommand → Attachment).
   toolCallId String?              @map("tool_call_id") @db.Uuid
+  /// App-enforced pointer, like `toolCallId`: the chat `Message` a `message`
+  /// chunk is a copy of, as the run read it. Null for every other kind and for
+  /// a thought steer, whose `RunSteeringInput` points at the chunk instead.
+  messageId  String?              @map("message_id") @db.Uuid
   createdAt  DateTime             @default(now()) @map("created_at")
   run        Run                  @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@index([runId, id])
   @@map("run_thinking_chunks")
+}
+
+/// A thought steer: what a person typed into one working run's thought
+/// process, addressed to that run alone and never a chat message. Durable from
+/// the first byte and never deleted: the outcome is the record — `takenAt` with
+/// `chunkId` when the run read it, or `droppedAt` with `dropReason` when the
+/// run ended first. Never both (a CHECK in the migration).
+model RunSteeringInput {
+  /// Client-made, so a repeated send of the same id is the same input.
+  id         String                      @id @db.Uuid
+  runId      String                      @map("run_id") @db.Uuid
+  userId     String                      @map("user_id") @db.Uuid
+  content    String
+  createdAt  DateTime                    @default(now()) @map("created_at")
+  takenAt    DateTime?                   @map("taken_at")
+  /// App-enforced pointer to the `run_thinking_chunks` row the run read it as.
+  chunkId    BigInt?                     @map("chunk_id")
+  droppedAt  DateTime?                   @map("dropped_at")
+  dropReason RunSteeringInputDropReason? @map("drop_reason")
+  run        Run                         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  user       User                        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([runId, createdAt])
+  @@map("run_steering_inputs")
 }
 
 // Per-(agent, thread) run serialization: a message that arrives while a run is
