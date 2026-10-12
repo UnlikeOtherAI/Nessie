@@ -433,7 +433,10 @@ runDatabaseTest('cancelling the in-flight run still fires the batched follow-up'
     where: { threadId: seed.threadId, agentId: seed.agentId, role: 'assistant' }, orderBy: { createdAt: 'desc' },
   })
   assert.equal(delivered.content, 'partial answer')
-  assert.deepEqual(delivered.metadata, { runStop: { notice: { version: 1, key: 'cancelled', partial: true } } })
+  // The stop notice records its run, so the thought process reopens from it.
+  assert.deepEqual(delivered.metadata, {
+    postedByRunId: run.id, runStop: { notice: { version: 1, key: 'cancelled', partial: true } },
+  })
 
   // The pended messages became exactly one batched follow-up run.
   const runs = await runsForThread(prisma, seed)
