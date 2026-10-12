@@ -393,6 +393,7 @@
   "settingUpMessaging": "Configuration de la messagerie…",
   "chooseTeam": "Choisir l’équipe",
   "cancelApplication": "Annuler la demande",
+  "applicationActions": "Actions sur la demande",
   "keepApplication": "Garder la demande",
   "cancelApplicationConfirm": "Annuler cette demande ? Elle reste dans Demandes comme annulée, et vous pourrez en commencer une nouvelle pour cette entreprise et ce pays.",
   "cancelApplicationReviewing": "Annuler cette demande ? L’examen du fournisseur ne peut pas être retiré et se terminera, mais Nessie n’utilisera pas son résultat. La demande reste dans Demandes avec le statut Annulée, et vous pouvez en commencer une nouvelle pour cette entreprise et ce pays.",

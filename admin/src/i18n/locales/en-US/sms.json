@@ -393,6 +393,7 @@
   "settingUpMessaging": "Setting up messaging…",
   "chooseTeam": "Choose a team",
   "cancelApplication": "Cancel application",
+  "applicationActions": "Application actions",
   "keepApplication": "Keep application",
   "cancelApplicationConfirm": "Cancel this application? It stays in Applications as Canceled, and you can start a new one for this business and country.",
   "cancelApplicationReviewing": "Cancel this application? The provider review can’t be withdrawn and will still finish, but Nessie won’t use its result. The application stays in Applications as Cancelled, and you can start a new one for this business and country.",

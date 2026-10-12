@@ -393,6 +393,7 @@
   "settingUpMessaging": "Configurando la mensajería…",
   "chooseTeam": "Elegir un equipo",
   "cancelApplication": "Cancelar la solicitud",
+  "applicationActions": "Acciones de la solicitud",
   "keepApplication": "Mantener la solicitud",
   "cancelApplicationConfirm": "¿Cancelar esta solicitud? Seguirá en Solicitudes como cancelada y podrás empezar una nueva para esta empresa y este país.",
   "cancelApplicationReviewing": "¿Cancelar esta solicitud? La revisión del proveedor no se puede retirar y terminará, pero Nessie no usará su resultado. La solicitud se queda en Solicitudes como Cancelada y puede empezar una nueva para esta empresa y este país.",
