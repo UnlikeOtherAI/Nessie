@@ -629,7 +629,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   withdrawn (`cancelled`, so the host stops generating), a sub-agent stops at
   its next boundary. The executor protocol has no cancel for a dispatched
   command, so an executor command runs on to its TTL on the machine while the
-  run is already free. Nothing waits for the far side to acknowledge. An
+  run is already free; a DeepCRM, DeepWater or first-party (Xero) request is
+  left to its own request timeout the same way. Nothing waits for the far side
+  to acknowledge. A Goal's own pause or amendment raises the same flag, so it
+  ends the old turn's call in flight too. An
   interrupted call's root reservation closes at exactly what was admitted for
   it (`confirmed`, never `unknown`, which would refuse all later spending), so
   the Continue after a Pause can still spend. The watch is disposed when the
