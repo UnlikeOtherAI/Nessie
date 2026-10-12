@@ -181,7 +181,7 @@ test('credits are read and bought in the region currency under the credits proto
   assert.deepEqual(requests.map((request) => request.path),
     ['/billing/v1/credits', '/billing/v1/credits', '/billing/v1/credits/top-up-checkout'])
   for (const request of requests) {
-    assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.2.0', request.path)
+    assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
   }
   assert.deepEqual(requests[2]?.body, eur.action.request.body)
 })
@@ -274,7 +274,7 @@ test('selects only an exact UOA-authored auto-top-up option', async () => {
   )
 })
 
-test('an automatic reload in the region currency is read, set up and updated under credits protocol 2.2.0',
+test('an automatic reload in the region currency is read, set up and updated under credits protocol 2.3.0',
   async () => {
     const usd = credits.automatic_top_up.options[0]
     assert.ok(usd)
@@ -317,7 +317,7 @@ test('an automatic reload in the region currency is read, set up and updated und
     assert.deepEqual(requests.map((request) => request.path), ['/billing/v1/credits', '/billing/v1/credits',
       '/billing/v1/credits/auto-top-up/setup', '/billing/v1/credits', '/billing/v1/credits/auto-top-up/update'])
     for (const request of requests) {
-      assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.2.0', request.path)
+      assert.equal(request.headers.get('x-uoa-billing-credits-protocol'), '2.3.0', request.path)
     }
   })
 

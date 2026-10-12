@@ -310,7 +310,7 @@ const requestBilling = async (
             [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
             [BILLING_LOCALE_HEADER]: deps.presentationLocale,
           } : {}),
-          // Credits protocol 2.2.0: the read offers credits and automatic reloads in the billing region's
+          // Credits protocol 2.3.0: the read offers credits and automatic reloads in the billing region's
           // currency, and the action that picks one of them says so too.
           ...(CREDITS_PROTOCOL_PATHS.has(path) ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
