@@ -88,6 +88,7 @@ import { dispatchDelegationTool } from './delegation/tools.js'
 import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
@@ -142,6 +143,8 @@ const executeBuiltinToolUncorrected = async (
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   const inputSummary = summarizeToolInput(args)
+  const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
+  if (platformSkillTool) return platformSkillTool
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
     return wrapTool(inputSummary, () => runTaskSetTool(toolName, context, args))

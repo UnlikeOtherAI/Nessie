@@ -1,4 +1,20 @@
 export {
+  ensureInitialPlatformSkills, type InitialPlatformSkill,
+} from './platform-skill-seed.js'
+export {
+  PlatformSkillError, listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+} from './platform-skill-read.js'
+export {
+  getPlatformSkill, getPlatformSkillPage, listPlatformSkillPages, listPlatformSkillVersions,
+} from './platform-skill-library.js'
+export {
+  createPlatformSkill, updatePlatformSkill, createPlatformSkillPage, updatePlatformSkillPage,
+  restorePlatformSkillVersion, publishPlatformSkill, unpublishPlatformSkill,
+} from './platform-skill-write.js'
+export {
+  assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,
+} from './document-primitives.js'
+export {
   CORE_DOCUMENT_ROLES,
   CoreDocumentIntegrityError,
   coreDocumentFilename,

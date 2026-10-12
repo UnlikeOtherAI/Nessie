@@ -41,6 +41,7 @@ import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
+import { PLATFORM_SKILL_TOOL_DEFINITIONS } from './builtin-skill-tools.js'
 import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
@@ -96,6 +97,7 @@ export {
 } from './builtin-memory-tools.js'
 
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...PLATFORM_SKILL_TOOL_DEFINITIONS,
   NESSIE_LINK_TOOL_DEFINITION,
   {
     id: 'team_search',

@@ -1,4 +1,6 @@
 import { loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import { ensureInitialPlatformSkills } from '@nessie/knowledge'
+import { INITIAL_PLATFORM_SKILLS } from '../services/platform-skill-seed-data.js'
 import { disconnectPrismaClient, getPrismaClient } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { pathToFileURL } from 'node:url'
@@ -40,6 +42,8 @@ export const runReconcile = async (
   /** The CRM reader for the contact backfill's HubSpot evidence; absent, local evidence only. */
   contactCrm: ContactServiceDeps | null = null,
 ): Promise<ReconcileSummary> => {
+  await ensureInitialPlatformSkills(prisma, INITIAL_PLATFORM_SKILLS)
+  log('platform skills: initial published guides ensured; existing bundles retained')
   // Default policy rules. Every organisation, one advisory-locked transaction
   // each, so the login path that seeds a freshly materialized organisation and
   // this job serialise on the same lock instead of racing.

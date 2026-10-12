@@ -46,7 +46,7 @@ export const PrivateConversationSourceSchema = z.object({
 export type AdmittedSourceVersion = {
   sharedIntoChannelId?: string
   sharedByUserId?: string
-  kind: 'knowledge_version' | 'message'
+  kind: 'knowledge_version' | 'message' | 'platform_skill_version'
   id: string
   version: string
   hash: string
