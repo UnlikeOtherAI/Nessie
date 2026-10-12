@@ -18,4 +18,3 @@ export const smsErrorMessage = (error: unknown): SmsErrorDetail | undefined => {
   if (code && i18n.exists(`sms:errors.${code}`)) return { message: i18n.t(`sms:errors.${code}`), code }
   return { message: formErrorMessage(error, generic), ...(code ? { code } : {}) }
 }
-
