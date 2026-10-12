@@ -29,6 +29,7 @@ import { loadInboxSort, storeInboxSort } from './inbox-sort'
 import { CommsInboxChips } from './CommsInboxChips'
 import { CommsQueueHeader } from './CommsQueueHeader'
 import { CommsQueueRow } from './CommsQueueRow'
+import { NewSmsConversation } from './NewSmsConversation'
 
 /**
  * The Inbox queue (docs/plans/2026-09-28-comms/inbox.md §2). Its criteria are
@@ -111,6 +112,8 @@ export const CommsQueue = ({ resize, selectedId }: { resize?: ColumnEdgeResize; 
       style={resize ? { width: resize.width } : undefined}
     >
       <CommsQueueHeader
+        actions={<NewSmsConversation senders={endpoints.data?.endpoints.filter((endpoint) =>
+          endpoint.provider === 'sms' && endpoint.canReply) ?? []} />}
         onSearch={(value) => setFilter('search', value)}
         onSort={chooseSort}
         onState={chooseState}
