@@ -182,12 +182,18 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
   assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
   assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId,
-    uidFrom: 15, uidUntil: 18, uidValidity: 1 })
+    uidFrom: 15, uidUntil: 18, uidValidity: 1, ownershipRevision: 0 })
   await dispatchEventTriggers(fixture.prisma, job)
   const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
   })
   assert.deepEqual(deliveries.map((delivery) => delivery.triggerId), [own.trigger.id])
+  await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
+    ownershipRevision: { increment: 2 },
+  } })
+  await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'returned-private-mailbox-owner' })
+  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1,
+    'ownership moving away and back cannot revive an old queued arrival')
   await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disconnected' } })
   await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disconnected-private-mailbox' })
   assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1)

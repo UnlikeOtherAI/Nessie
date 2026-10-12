@@ -16,7 +16,7 @@ import {
 export const loadEmailArrivalOwner = async (
   prisma: PrismaClient,
   input: { connectionId: unknown; organizationId: string; ownerUserId: string;
-    source?: unknown; teamId?: unknown },
+    source?: unknown; teamId?: unknown; ownershipRevision?: unknown },
 ): Promise<{ ownerUserId: string; teamId: string } | null> => {
   const { connectionId } = input
   const parsedId = z.string().uuid().safeParse(connectionId)
@@ -25,10 +25,12 @@ export const loadEmailArrivalOwner = async (
     // A private SMTP/IMAP account has no ambient team. Its explicit watcher
     // supplies the immutable team captured when that person's trigger was saved.
     const team = z.string().uuid().safeParse(input.teamId)
-    if (!team.success) return null
+    const revision = z.number().int().min(0).safeParse(input.ownershipRevision)
+    if (!team.success || !revision.success) return null
     const mailbox = await prisma.mailboxConnection.findFirst({ where: {
       id: parsedId.data, organizationId: input.organizationId,
       ownerUserId: input.ownerUserId, teamId: null, status: 'active',
+      ownershipRevision: revision.data,
     }, select: { ownerUserId: true } })
     if (!mailbox?.ownerUserId) return null
     const decision = await authorizeMailEvents(prisma, {

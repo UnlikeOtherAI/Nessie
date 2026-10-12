@@ -40,6 +40,7 @@ export const dispatchEventTriggers = async (
     ? await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
       source: input.payload['source'],
+      ownershipRevision: input.payload['ownershipRevision'],
       teamId: input.actorContext.tenant.teamId,
       organizationId: input.actorContext.tenant.organizationId,
       ownerUserId: input.actorContext.actor.actorId,
