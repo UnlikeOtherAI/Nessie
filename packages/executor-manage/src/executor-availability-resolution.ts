@@ -11,6 +11,7 @@ import {
 
 import { executorSharingVisibility, resolveExecutorSharedAccess } from './executor-shared-access.js'
 import { requireHumanActor } from './executor-access.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { executorCandidateHandleDigest } from './executor-candidate-handle.js'
 import {
   resolveExecutorAvailability,
@@ -148,6 +149,7 @@ export const resolveExecutorAvailabilityCandidates = async (
   const executors = await prisma.executor.findMany({
     where: {
       organizationId,
+      AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)],
       ...(input.executorId ? { id: input.executorId } : {}),
       OR: [
         executorSharingVisibility(actorUserId),

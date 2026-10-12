@@ -654,7 +654,7 @@ export const createWsNotificationDelivery = (input: {
       if (!shouldDeliver) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
-          organizationId: connection.organizationId, userId: connection.userId,
+          organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
         }))) continue
 
       if (!replayEvent) {
@@ -705,7 +705,7 @@ export const createWsNotificationDelivery = (input: {
       if (!shouldDeliver) continue
       if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
           executorId,
-          organizationId: connection.organizationId, userId: connection.userId,
+          organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
         }))) continue
 
       connection.send(notification.message)

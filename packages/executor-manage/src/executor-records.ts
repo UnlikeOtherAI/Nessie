@@ -23,6 +23,7 @@ import {
   type ExecutorHumanAccess,
 } from './executor-access.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 const PAIRING_TTL_MS = 10 * 60 * 1_000
 
@@ -215,6 +216,11 @@ export const createExecutor = async (
   now = new Date(),
 ): Promise<{ executor: ExecutorRecord; invitation: ExecutorPairingInvitation }> => {
   const actorUserId = await assertCreateScopeEntitlement(prisma, actorContext, input)
+  const pairingTeam = actorContext.tenant.teamId ? await prisma.team.findFirst({
+    where: { id: actorContext.tenant.teamId, systemManaged: false,
+      project: { organizationId: actorContext.tenant.organizationId } },
+    select: { id: true, externalTeamId: true },
+  }) : null
   const challenge = randomBytes(32).toString('base64url')
   const expiresAt = new Date(now.getTime() + PAIRING_TTL_MS)
 
@@ -225,6 +231,7 @@ export const createExecutor = async (
         projectId: input.scope.kind === 'project' ? input.scope.projectId : null,
         scopeKind: input.scope.kind,
         pairingOwnerUserId: actorUserId,
+        pairingTeamId: pairingTeam?.externalTeamId ?? pairingTeam?.id ?? null,
         label: input.label,
       },
     })
@@ -275,7 +282,8 @@ export const getExecutorForUser = async (
   const userId = requireHumanActor(actorContext)
   if (!userId) return null
   const executor = await prisma.executor.findFirst({
-    where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null },
+    where: { id: executorId, organizationId: actorContext.tenant.organizationId, removedAt: null,
+      AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)] },
     include: { teamAccess: { select: { everyone: true } }, _count: { select: { projectAccess: true } } },
   })
   if (!executor) return null

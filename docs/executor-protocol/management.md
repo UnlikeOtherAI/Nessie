@@ -123,7 +123,8 @@ publication does not reject an otherwise accepted heartbeat.
 
 Subscription is restricted to the authenticated organization, and both WS
 and user-SSE fan-out check the same live machine visibility as the inventory
-before sending presence bytes. Private assignments, project membership and
+before sending presence bytes, including the connection's selected team. A sibling
+team's connection is absent even when the person owns both pairings. Private assignments, project membership and
 active organization membership are evaluated for every status event. An older
 API replica cannot match the new scope, so rolling deployment does not widen
 private machine visibility. The inventory is live-only, not a durable replay
