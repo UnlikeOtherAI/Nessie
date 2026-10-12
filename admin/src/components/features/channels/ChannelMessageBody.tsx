@@ -51,8 +51,8 @@ interface ChannelMessageBodyProps {
   /** A projected exchange can be copied, but has no message mutations. */
   readOnly?: boolean
   message: ThreadMessageRecord
-  /** A later message exists in the feed; long text folds behind "Show all". */
-  superseded?: boolean
+  /** Long text folds behind "Show all" (see ChannelMessageFeed for when). */
+  folded?: boolean
   canDelete: boolean
   canEdit: boolean
   meUserId: string
@@ -87,7 +87,7 @@ interface ChannelMessageBodyProps {
 export const ChannelMessageBody = ({
   readOnly = false,
   message,
-  superseded = false,
+  folded = false,
   canDelete,
   canEdit,
   meUserId,
@@ -188,7 +188,7 @@ export const ChannelMessageBody = ({
           {creditRefusal ? <BillingRecoveryNotice /> : null}
           {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
-            <CollapsibleMessageText superseded={superseded}>
+            <CollapsibleMessageText folded={folded}>
               <MessageMarkdown renderInlineText={renderContent}>
                 {displayContent}
               </MessageMarkdown>

@@ -112,13 +112,14 @@ replies yet is exactly one message. Every such run read a one-message window: no
 history at all, and no sight of a photo posted a moment earlier. The captured
 provider request showed it plainly — a single `user` turn and nothing else.
 
-Where a run *replies* and what it *reads* are separate questions, and they now
-have separate resolvers. `resolveConversationRootMessageId` narrows the window
-to a reply thread only when the trigger message is itself a reply; a run
-answering a top-level message is starting a reply thread rather than sitting in
-one, so it reads the channel thread. The reply anchor
-(`resolveReplyRootMessageId`) and every message-creation site that uses it are
-untouched.
+Where a run *replies* and what it *reads* are separate questions. The fix here
+was a second resolver that narrowed the window to a reply thread only when the
+trigger message was itself a reply, so a run answering a top-level message read
+the channel thread. That resolver has since been removed: every run reads its
+room, and a run answering in a reply thread reads that whole exchange besides
+([reply-threads.md](../standards/reply-threads.md) → "Reply threads (#233)").
+The reply anchor (`resolveReplyRootMessageId`) and every message-creation site
+that uses it are untouched.
 
 ### 5. An image-only post can start a run
 

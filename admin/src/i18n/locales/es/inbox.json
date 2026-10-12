@@ -35,6 +35,12 @@
   },
   "alertRow": {
     "someone": "Alguien",
+    "smsApplicationDecision": {
+      "approved": "Su solicitud de número SMS ({{country}}) se ha aprobado — elija un número",
+      "rejected": "Su solicitud de número SMS ({{country}}) se ha rechazado — vea por qué",
+      "expired": "Su solicitud de número SMS ({{country}}) ha caducado",
+      "unknown": "Se ha decidido una solicitud de número SMS"
+    },
     "teamInvitation": "Te han invitado a un equipo",
     "invitedBy": "{{name}} te ha invitado a {{target}}",
     "invitedTo": "Te han invitado a {{target}}",

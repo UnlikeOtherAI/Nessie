@@ -450,6 +450,22 @@ export const visibleUserAlertWhere = (input: {
       ],
     },
     {
+      // A number application's decision, for the person who submitted it, while they can still open Phone
+      // numbers: an organisation owner or admin. Applications are the organisation's, not a team's, so no team
+      // narrows it. Deleting the application deletes the row.
+      kind: 'sms_application_decision',
+      AND: [
+        { smsApplication: { is: { business: { is: { organizationId: input.organizationId } } } } },
+        {
+          user: {
+            organizationMembers: {
+              some: { deactivatedAt: null, organizationId: input.organizationId, role: { in: ['owner', 'admin'] } },
+            },
+          },
+        },
+      ],
+    },
+    {
       // Customer billing is a UOA authority. These rows remain visible only
       // to their recipient in the exact team currently selected.
       kind: { in: ['billing_attention', 'billing_funding_request'] },

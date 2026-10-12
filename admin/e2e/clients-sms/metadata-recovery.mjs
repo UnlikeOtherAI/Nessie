@@ -131,20 +131,22 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
   const purchaseId = '9e90726b-163e-4bd9-869f-c986ae966e5e'
   await page.goto(origin + '/admin/phone-numbers/new?country=GB&application=' + purchaseId + '&step=chooseNumber')
   const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-  await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
-  await dialog.getByLabel(/^Number name/).fill('Submitted number name')
+  await dialog.getByRole('checkbox', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
   const started = deferred(), release = deferred()
   await page.route('**/api/sms/applications/' + purchaseId + '/purchase', async (route) => {
     started.resolve(); await release.promise
     await route.fulfill({ response: await route.fetch() })
   }, { times: 1 })
-  await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Next', exact: true }).click()
+  await dialog.getByLabel('+44 7700 900789', { exact: true }).fill('Submitted number name')
+  await dialog.getByRole('button', { name: 'Add 1 number · EUR 5.50/month', exact: true }).click()
   await started.promise
-  await dialog.getByLabel(/^Number name/).fill('Newer unsent number name')
+  await dialog.getByLabel('+44 7700 900789', { exact: true }).fill('Newer unsent number name')
   release.resolve()
   await page.waitForURL((url) => !url.pathname.endsWith('/new'))
   const purchase = await page.evaluate((id) => Object.entries(localStorage)
     .filter(([key]) => key.endsWith(':sms-purchase:' + id)).map(([, value]) => JSON.parse(value))[0], purchaseId)
-  assert.equal(purchase.name, 'Newer unsent number name')
-  assert.equal(purchase.attempt, null, 'Accepted purchase retires its key without discarding newer fields')
+  assert.equal(purchase.names['+44 7700 900789'], 'Newer unsent number name')
+  assert.equal(purchase.attempts['+44 7700 900789'], undefined,
+    'Accepted purchase retires its key without discarding newer fields')
 }
