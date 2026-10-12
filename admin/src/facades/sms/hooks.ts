@@ -66,6 +66,8 @@ export const useSmsInventory = (applicationId: string, enabled: boolean) => {
     queryFn: async () => InventorySchema.parse(await api.get(
       '/api/sms/applications/' + encodeURIComponent(applicationId) + '/inventory',
     )),
+    // A re-read replaces the offered numbers, so it happens only when the person asks or a purchase needs it.
+    staleTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false,
   })
 }
 
