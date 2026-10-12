@@ -533,6 +533,10 @@ private accounts acquire no ambient team or shared audience. Gmail and Outlook
 reuse their native arrival path. Dispatch and delivery retries recheck current
 owner access, live UOA team authority and the owner's private destination.
 Shared mailbox listeners never infer a Personal Assistant subscription.
+Native provider arrival queues likewise contain only account/message/thread
+identifiers, time and structural attachment presence. Sender names, addresses,
+subjects and message content are read from the provider under the owner's
+authorization, rather than retained in queued wakes or trigger deliveries.
 
 Notifications do not grant mailbox tools or sending authority. A notification
 can name its configured account and link to the person's live Mail surface
