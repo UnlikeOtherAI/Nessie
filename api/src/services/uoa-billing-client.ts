@@ -12,6 +12,7 @@ import {
   BILLING_LOCALE_HEADER,
   BILLING_PRESENTATION_HEADER,
   BILLING_PRESENTATION_VERSION,
+  BILLING_ORG_REGION_PATH,
   BILLING_SMS_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
@@ -237,6 +238,8 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
   return url
 }
 
+const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+
 const requestBilling = async (
   settings: BillingSettings,
   subject: UoaBillingSubject,
@@ -252,17 +255,19 @@ const requestBilling = async (
   // endpoint this request hits, and a rejected action must never be signed.
   const url = billingUrl(settings, path)
   let appKey = settings.appKey
-  if (path.startsWith('/billing/v1/sms/')) {
+  // The organisation-billing read and the billing-region choice are customer-lifecycle actions at UOA.
+  const organisationLifecycle = ORGANISATION_LIFECYCLE_PATHS.includes(path)
+  if (path.startsWith('/billing/v1/sms/') || organisationLifecycle) {
     const entitlement = [BILLING_SMS_PATHS.quote, BILLING_SMS_PATHS.verifyQuote,
       BILLING_SMS_PATHS.numberStatus, BILLING_SMS_PATHS.reserve].includes(path as never)
-    const lifecycle = [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
+    const lifecycle = organisationLifecycle || [BILLING_SMS_PATHS.numberBegin, BILLING_SMS_PATHS.standingHold,
       BILLING_SMS_PATHS.grant].includes(path as never)
     if (!entitlement && !lifecycle) throw new UoaBillingError('UOA_BILLING_ACTION_INVALID',
       'This SMS action requires its dedicated machine authority.', 502)
     const name = entitlement ? 'UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE' : 'UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE'
     const key = envValue(deps.env ?? process.env, name)
     if (!key || !/^uoa_app_[A-Za-z0-9_-]{16,}$/.test(key)) {
-      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this SMS action.`, 503)
+      throw new UoaBillingError('UOA_BILLING_UNCONFIGURED', `${name} is required for this billing action.`, 503)
     }
     appKey = key
   }

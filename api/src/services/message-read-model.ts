@@ -172,7 +172,8 @@ const soleReaderChannelSelect = {
 
 /**
  * Whether this viewer is a room's whole audience — their own Personal
- * Assistant DM, or a global agent's home (`soleReaderOfChannel`). A reply they
+ * Assistant DM, a global or private agent's home, or their DM with a shared
+ * agent (`soleReaderOfChannel`). A reply they
  * read there has reached everyone who can read the room, so the card saying
  * its sources "aren't available to everyone who can read this channel" would
  * be false, and its Share button would reach nobody.

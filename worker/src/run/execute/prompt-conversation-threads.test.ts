@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { WITHHELD_MESSAGE_PLACEHOLDER } from '@nessie/runtime'
+import type { PrismaClient } from '@prisma/client'
+import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
+import { createConsumedSourceSink } from './disclosure-basis.js'
+import { loadConversation } from './prompt.js'
+import { threadLabelOf, threadTokenOf } from './thread-token.js'
+import { ticketWorkConversationWhere } from './ticket-work-setup.js'
+
+// Every turn of a run's transcript names the thread it belongs to by a token
+// of its root message's id (docs/standards/reply-threads.md → "Reply threads
+// (#233)"): `[#a3f9c1]` on a top-level message, `[in #a3f9c1]` on a reply.
+
+const ROOT_ID = 'a3f9c1d2-0000-4000-8000-000000000001'
+const OTHER_ID = 'b7e2d4f6-0000-4000-8000-000000000002'
+const REPLY_ID = 'c0ffee11-0000-4000-8000-000000000003'
+const AGENT_ID = 'd00dfeed-0000-4000-8000-000000000004'
+
+const load = (prisma: PrismaClient, input: { exchangeRootMessageId?: string; ticketWorkAgentId?: string } = {}) =>
+  loadConversation(prisma, {
+    consumedSources: createConsumedSourceSink(),
+    organizationId: 'organization',
+    threadId: 'thread',
+    viewer: { kind: 'autonomous' },
+    ...input,
+  })
+
+test('a top-level turn carries its own token and a reply carries its root\'s', async () => {
+  const { prisma } = fakeWindowPrisma([
+    windowTurn({ at: 0, content: 'Here are the receipts.', id: ROOT_ID }),
+    windowTurn({ agentId: AGENT_ID, at: 1, content: 'Which month?', id: REPLY_ID, rootMessageId: ROOT_ID }),
+    windowTurn({ at: 2, content: 'Unrelated question.', id: OTHER_ID }),
+  ])
+  const window = await load(prisma)
+  assert.deepEqual(window.map((turn) => turn.threadLabel), ['[#a3f9c1]', '[in #a3f9c1]', '[#b7e2d4]'])
+  // Beside the text, never in it: the raw content is what the person wrote.
+  assert.deepEqual(window.map((turn) => turn.content), ['Here are the receipts.', 'Which month?', 'Unrelated question.'])
+})
+
+test('a withheld turn keeps its placeholder and no label; a visible reply under it still names its thread', async () => {
+  const { prisma } = fakeWindowPrisma([
+    windowTurn({
+      at: 0, basisScopes: [{ scopeId: 'private-room', scopeType: 'channel' }], content: 'The salary table.', id: ROOT_ID,
+    }),
+    windowTurn({ at: 1, content: 'Thanks, got it.', id: REPLY_ID, rootMessageId: ROOT_ID }),
+  ])
+  const [withheld, reply] = await load(prisma)
+  assert.equal(withheld?.content, WITHHELD_MESSAGE_PLACEHOLDER)
+  assert.equal(withheld?.threadLabel, undefined)
+  assert.equal(withheld?.id, undefined)
+  // The token names a thread the reply already proves exists, and nothing of
+  // what its root said.
+  assert.equal(reply?.threadLabel, '[in #a3f9c1]')
+  assert.equal(reply?.content, 'Thanks, got it.')
+})
+
+test('a reply whose root left the window still names that root', async () => {
+  const turns = [
+    windowTurn({ at: 0, content: 'Here are the receipts.', id: ROOT_ID }),
+    ...mainChatTurns(44, 1),
+    windowTurn({ at: 45, content: 'Sorted.', id: REPLY_ID, rootMessageId: ROOT_ID }),
+  ]
+  const window = await load(fakeWindowPrisma(turns).prisma)
+  assert.ok(!window.some((turn) => turn.id === ROOT_ID), 'the root has scrolled out of the room window')
+  assert.equal(window.at(-1)?.threadLabel, '[in #a3f9c1]')
+})
+
+test('the ticket-work conjunct narrows both windows', async () => {
+  const { counted, prisma, read } = fakeWindowPrisma([windowTurn({ at: 0, content: 'Steer.', id: ROOT_ID })])
+  await load(prisma, { exchangeRootMessageId: ROOT_ID, ticketWorkAgentId: AGENT_ID })
+  assert.equal(read.length, 2)
+  for (const where of [...counted, ...read.map((window) => window.where)]) {
+    assert.deepEqual(where.AND, [ticketWorkConversationWhere(AGENT_ID)])
+  }
+  assert.equal(read.filter((window) => window.where.OR !== undefined).length, 1, 'one of them is the exchange')
+})
+
+test('a label is a pure function of the message ids, whatever window holds it', async () => {
+  assert.equal(threadTokenOf(ROOT_ID), '#a3f9c1')
+  assert.equal(threadLabelOf({ id: ROOT_ID, rootMessageId: null }), '[#a3f9c1]')
+  assert.equal(threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID }), '[in #a3f9c1]')
+  assert.equal(
+    threadLabelOf({ id: REPLY_ID, rootMessageId: ROOT_ID }),
+    threadLabelOf({ id: OTHER_ID, rootMessageId: ROOT_ID }),
+    'every reply under one root names the same thread',
+  )
+
+  // The same reply, read by a top-level run, by a run in its thread, and by a
+  // later run after the room has grown past a window advance.
+  const reply = windowTurn({ at: 30, content: 'Sorted.', id: REPLY_ID, rootMessageId: ROOT_ID })
+  const root = windowTurn({ at: 0, content: 'Here are the receipts.', id: ROOT_ID })
+  const early = [root, ...mainChatTurns(29, 1), reply]
+  const later = [...early, ...mainChatTurns(25, 31, 'later')]
+  const labelOfReply = async (turns: typeof early, exchangeRootMessageId?: string) =>
+    (await load(fakeWindowPrisma(turns).prisma, exchangeRootMessageId ? { exchangeRootMessageId } : {}))
+      .find((turn) => turn.id === REPLY_ID)?.threadLabel
+  assert.equal(await labelOfReply(early), '[in #a3f9c1]')
+  assert.equal(await labelOfReply(early, ROOT_ID), '[in #a3f9c1]')
+  assert.equal(await labelOfReply(later), '[in #a3f9c1]')
+})

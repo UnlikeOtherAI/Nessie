@@ -199,6 +199,9 @@ export const processTaskSetItem = async (
       appendReasoning: async () => undefined,
       appendStatus: async () => undefined, appendToolLine: async () => undefined, close: async () => undefined,
       linkToolCall: async () => undefined, replaceToolLine: async () => undefined,
+      // A processor step has no thought log, and nothing reaches it mid-step.
+      appendMessage: async () => { throw new Error('A task-set processor step reads no messages mid-step.') },
+      publishMessage: async () => undefined,
     },
   })
   const model = await deps.prisma.inferenceModel.findFirst({ where: {

@@ -612,51 +612,93 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
   API-only).
 - **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
-  `packages/db/src/thread-steering.ts`). In a one-on-one room — the
-  orchestrator's own predicate, `isOneOnOneAgentRoom`: a DM whose only member
-  is the person talking, with exactly one agent — a top-level message the
-  run's requester typed while that agent's run in that thread is `running` is
-  given to that run as a user turn after its next settled tool batch, and the
-  run's one final message answers it; no second run starts for it. The run
-  must be interactive with that person as its live requester, reading and
-  answering the main chat, and not delegated work or a DeepWater hand-off. The
-  waiting row must be provably an ordinary message: interactive, written by
-  the requester with the composer's authorship mark
-  (`isPersonAuthoredMessageMetadata`), top level, not a card's answer, and not
-  a row that drains alone, carries pinned instructions or its own credit cap,
-  a trigger fire or a scheduled to-do. Every condition is structural; the
-  orchestrator decided the message was this agent's when it pended it, and
-  nothing reads it again. Everything else waits and drains exactly as before —
-  a room with another person or another agent, a reply inside a reply thread,
-  another sender's row. The run takes nothing on a pass re-entering a crashed
-  or prepared batch, once it is winding down or owes its no-tools
-  finalisation, or when a stop, cancel or pause check has just ended it; a
-  message it does not take drains into a run of its own, with a budget of its
-  own.
-  - **Taken atomically with the crash checkpoint.** Under the slot's advisory
-    lock, one transaction deletes the waiting rows, writes the run's
-    `run.steered` `TaskEvent` naming the messages, persists the run basis and
-    writes the crash checkpoint whose transcript holds the new turns
-    (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A worker
-    that dies before the commit leaves the rows waiting — taken at a later
-    boundary or drained when the run ends — and one that dies after resumes
-    with the turns in its transcript, so the message is answered once either
-    way. A state too large to checkpoint takes nothing, and a commit whose
-    acknowledgement was lost is decided by the `run.steered` event. The drain
-    never sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for
-    a message the run in flight has taken, so a redelivered decide job cannot
+  `packages/db/src/thread-steering.ts`). A run whose person is live takes two
+  kinds of steer from that person while it is `running`, at its next settled
+  tool batch, as user turns its one final message answers; no second run
+  starts for them. A **chat steer** is an ordinary message in the run's own
+  exchange: a reply in the thread the run answers in (its
+  `replyRootMessageId`), in any room, or a top-level message when it answers
+  in the main chat — and then only in a one-on-one room, the orchestrator's
+  own predicate `isOneOnOneAgentRoom`: a DM whose only member is the person
+  talking, with exactly one agent. A **thought steer** is a
+  `RunSteeringInput` typed into the run's own thought process: addressed to
+  that run alone, it has no exchange and needs no room. The run must be
+  interactive with that person as its live requester, and not delegated work,
+  a row that drains alone or a DeepWater hand-off. A chat steer's waiting row
+  must be provably an ordinary message: interactive, written by the requester
+  with the composer's authorship mark (`isPersonAuthoredMessageMetadata`), in
+  the run's exchange, not a card's answer, and not a row that drains alone,
+  carries pinned instructions or its own credit cap, a trigger fire or a
+  scheduled to-do. Every condition is structural; the orchestrator decided the
+  message was this agent's when it pended it, and nothing reads it again.
+  Everything else waits and drains exactly as before — another sender's row,
+  a reply in another thread, a top-level message for a run answering in a
+  thread, the main chat of a room with another person or another agent. The
+  run takes nothing on a pass re-entering a crashed or prepared batch, once it
+  is winding down or owes its no-tools finalisation, or when a stop, cancel or
+  pause check has just ended it; a chat message it does not take drains into a
+  run of its own, with a budget of its own.
+  - **Framed, in arrival order.** A delivery adds one `loop_instruction`
+    before the person's turns — "The person wrote while you worked; their
+    message follows. Take it into account from here — change or drop what you
+    planned if it changes the task — and answer everything in one final
+    message." — pushed only when something is taken, and held in the same
+    crash checkpoint as the turns. Both kinds come in one arrival order
+    (`createdAt`, then `seq`), each a bare person turn under `steering_message`,
+    which the completion review counts as the person's newest request; the
+    instruction is not the request.
+  - **Taken atomically with the crash checkpoint.** One transaction takes the
+    rows — the chat rows under the slot's advisory lock (deleted, with the
+    run's `run.steered` `TaskEvent` naming the messages), the thought steers by
+    one guarded `UPDATE … WHERE taken_at IS NULL AND dropped_at IS NULL` that
+    stamps `taken_at` — writes one thought-log chunk per steer, persists the
+    run basis and writes the crash checkpoint whose transcript holds the new
+    turns (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A
+    worker that dies before the commit leaves every row waiting — taken at a
+    later boundary, or drained or dropped when the run ends — and one that dies
+    after resumes with the turns in its transcript, so a steer is answered once
+    either way. A state too large to checkpoint takes nothing, and a commit
+    whose acknowledgement was lost is decided by what landed: the `run.steered`
+    event for a chat steer, `taken_at` for a thought steer. The drain never
+    sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for a
+    message the run in flight has taken, so a redelivered decide job cannot
     pend it again.
-  - **Admitted as a trigger is.** The message's lineage
+  - **The thought log holds every steer the run read.** Each is one
+    `RunThinkingChunk` of kind `message`, written by
+    `ThinkingRecorder.appendMessage` inside the claim's transaction: it goes
+    through the recorder's per-run queue and flushes buffered reasoning first,
+    so the chunk sorts after the thought it interrupted, and a failure fails
+    the claim rather than being swallowed. `content` is the text exactly as
+    taken; `messageId` names the chat message, and is null for a thought
+    steer, whose row names the chunk instead (`chunkId`). Only after the claim
+    commits is `stream.thinking.message` published — chunk id and pointer,
+    never the text, withheld like every chunk while the reply is restricted —
+    and after a lost acknowledgement only for chunks that exist. A rolled-back
+    claim leaves no chunk and publishes nothing.
+  - **Admitted as a trigger is.** A chat steer's lineage
     (`admitTriggerMessageLineage`) feeds the run's `ConsumedSourceSink` and is
-    persisted before the checkpoint that holds it; its files, card state and
-    pictures are rendered as the window renders a person's turn; and it enters
-    under its own provenance arm, `steering_message`, which the completion
-    review counts as the person's newest request. A message whose lineage would
-    restrict the run's reply in its room (`roomRestrictionOf`) is not taken.
-  - The 👀 working marker goes on a taken message when the claim commits, and
-    the run's terminal cleanup takes it off with the trigger's. Budgets carry
-    on: a taken message is not a new run, so tokens, tool calls and wall clock
-    keep counting against the run that took it.
+    persisted before the checkpoint that holds it, and its files, card state
+    and pictures are rendered as the window renders a person's turn. A message
+    whose lineage would restrict the run's reply in its room
+    (`roomRestrictionOf`) is not taken. A thought steer is the requester's own
+    words to their own run: it admits no lineage and carries only its text,
+    redacted at the same boundary.
+  - The 👀 working marker goes on a taken chat message when the claim commits,
+    and the run's terminal cleanup takes it off with the trigger's; a thought
+    steer has no message to mark. Budgets carry on: a steer is not a new run,
+    so tokens, tool calls and wall clock keep counting against the run that
+    took it.
+  - **An unread thought steer is kept with its reason.** When the run's
+    execution ends first, every thought steer still waiting is marked
+    `dropped_at` with `drop_reason` — `stopped` for a cancelled run, `paused`
+    for one that ended by its pause handover (its `run.paused` event),
+    `suspended` for one parked `waiting_approval` or `waiting_input`, and
+    `finished` otherwise — by the same guarded statement shape, so one taken at
+    the last boundary keeps `taken_at` and never gets both (a `CHECK` backs
+    it). Terminal transitions mark in `cleanupTerminalRun`; a suspension is not
+    one, so `updateRunStatus` marks in its suspended branch. Nothing is
+    deleted, drained into a follow-up run or folded into a continuation: the
+    steer was addressed to a run that is over.
   - **The stored requester.** Whether a run takes anything mid-run, and from
     whom, is decided once (`steeringRequesterOf`) and written by the claim that
     marks it `running` as `Run.steeringRequesterUserId` (null when it takes

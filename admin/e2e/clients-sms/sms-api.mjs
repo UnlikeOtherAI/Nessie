@@ -33,6 +33,9 @@ export const createSmsApi = () => {
   const inquiries = new Map()
   const calls = []
   let fault = null
+  // No billing region yet: prices refuse with BILLING_REGION_REQUIRED until one is set.
+  let billingRegion = null
+  let regionRequired = false
   // Numbers somebody else bought since the list was read: gone from the next read, refused when chosen.
   const taken = new Set()
   let requiresPayment = false
@@ -234,6 +237,9 @@ export const createSmsApi = () => {
           DE: { number: '+49 151 0000 0789', monthly: '7.50', segment: '0.092' },
         }[application.country]
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
+        if (regionRequired && !billingRegion) return { numbers: [quote.number].map((number) => ({ number,
+          country: application.country, mobile: true, sms: true, addressRequirements: 'none' })),
+        monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
           .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
           // As the provider's Contains: the digits anywhere in the number.
@@ -366,6 +372,7 @@ export const createSmsApi = () => {
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
       prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
+      billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
@@ -406,6 +413,17 @@ export const createSmsApi = () => {
     failNext: (message) => { fault = message },
     takeNumber: (number) => { taken.add(number) },
     hideCheckout: (count) => { checkoutHidden = count },
+    requireRegion: () => { regionRequired = true },
+    billingRegion: (method, body, role) => {
+      const manager = ['owner', 'admin'].includes(role)
+      if (method === 'POST') {
+        if (!manager) throw error('refused', 403, 'BILLING_ORG_MANAGER_REQUIRED')
+        if (billingRegion && billingRegion !== body.region) throw error('refused', 409, 'BILLING_REGION_IMMUTABLE')
+        billingRegion = body.region
+      }
+      return { region: billingRegion, currency: billingRegion ? { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[billingRegion] : null,
+        suggested_region: 'UK', suggested_currency: 'GBP', can_set: manager && !billingRegion }
+    },
     acquisitionEvent: (id, status) => {
       const number = state.numbers.find((row) => row.operation?.id === id)
       if (!number || !payments.has(id)) throw error('Acquisition unavailable.', 404)

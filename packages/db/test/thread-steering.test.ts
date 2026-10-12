@@ -12,16 +12,20 @@ import {
 
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../src/thread-serialization.js'
 import {
+  claimSteeringInputs,
   claimSteeringMessages,
+  dropWaitingSteeringInputs,
   findSteeringCandidates,
   steeredMessageIdsOfRun,
+  type SteeringCandidate,
 } from '../src/thread-steering.js'
 
 // Which waiting rows a working run may take mid-run, and what taking them
 // leaves behind (docs/standards/tech-and-run-budgets.md → "A message reaches a
-// working run"). Only the requester's own composer messages at the top level
-// qualify; every other kind keeps draining as it always has. Seed-scoped
-// throughout: other suites share this database.
+// working run"). Only the requester's own composer messages in the run's own
+// exchange qualify, beside the run's own thought steers; every other kind keeps
+// draining as it always has. Seed-scoped throughout: other suites share this
+// database.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -43,6 +47,7 @@ const seed = async (prisma: PrismaClient, t: { after: (fn: () => Promise<void>) 
     await prisma.task.deleteMany({ where: { organizationId: organization.id } })
     await prisma.runThreadPendingMessage.deleteMany({ where: { threadId: thread.id } })
     await prisma.agentCard.deleteMany({ where: { threadId: thread.id } })
+    // A run's thought steers go with it.
     await prisma.run.deleteMany({ where: { threadId: thread.id } })
     await prisma.message.deleteMany({ where: { threadId: thread.id } })
     await prisma.thread.delete({ where: { id: thread.id } })
@@ -71,6 +76,7 @@ const pend = async (
   input: {
     authorship?: boolean
     content: string
+    createdAt?: Date
     creditCap?: boolean
     purpose?: string
     rootMessageId?: string
@@ -83,6 +89,7 @@ const pend = async (
     role: 'user',
     threadId: s.thread.id,
     userId: input.userId,
+    ...(input.createdAt ? { createdAt: input.createdAt } : {}),
     ...(input.rootMessageId ? { rootMessageId: input.rootMessageId } : {}),
   } })
   assert.equal(await prisma.$transaction((tx) => claimThreadRunOrPend(tx, {
@@ -99,7 +106,23 @@ const pend = async (
   return message.id
 }
 
-runDatabaseTest('only the requester\'s own composer messages at the top level are offered to the working run', async (t) => {
+// What a person typed into a run's thought process (`POST /api/runs/:runId/steer`).
+const thoughtSteer = async (
+  prisma: PrismaClient,
+  input: { content: string; createdAt?: Date; runId: string; userId: string },
+): Promise<string> => (await prisma.runSteeringInput.create({ data: {
+  content: input.content, id: randomUUID(), runId: input.runId, userId: input.userId,
+  ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+} })).id
+
+const idOf = (candidate: SteeringCandidate): string =>
+  candidate.kind === 'chat' ? candidate.messageId : candidate.inputId
+
+const slotOf = (s: Seeded, runId: string, exchangeRootMessageId: string | null = null) => ({
+  agentId: s.agent.id, exchangeRootMessageId, requesterUserId: s.person.id, runId, threadId: s.thread.id,
+})
+
+runDatabaseTest('only the requester\'s own composer messages in the main chat are offered to a main-chat run', async (t) => {
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
   const s = await seed(prisma, t)
@@ -131,11 +154,82 @@ runDatabaseTest('only the requester\'s own composer messages at the top level ar
     threadId: s.thread.id,
   } })
 
-  const candidates = await findSteeringCandidates(prisma, {
-    agentId: s.agent.id, requesterUserId: s.person.id, threadId: s.thread.id,
-  })
-  assert.deepEqual(candidates.map((candidate) => candidate.messageId), [ordinary])
-  assert.equal(candidates[0]?.message.content, 'Skip step four, please.')
+  const candidates = await findSteeringCandidates(prisma, slotOf(s, working.id))
+  assert.deepEqual(candidates.map(idOf), [ordinary])
+  assert.equal(candidates[0]?.kind === 'chat' && candidates[0].message.content, 'Skip step four, please.')
+})
+
+runDatabaseTest('a run answering in a reply thread is offered its requester\'s replies in that thread and nothing else', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const working = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
+  const [exchange, elsewhere] = await Promise.all(['Kolik stojí licence?', 'A co faktura za březen?'].map((content) =>
+    prisma.message.create({ data: { content, role: 'user', threadId: s.thread.id, userId: s.person.id } })))
+
+  const reply = await pend(prisma, s, { content: 'jen pro tým v Brně, ne celou firmu', rootMessageId: exchange!.id, userId: s.person.id })
+  const topLevel = await pend(prisma, s, { content: 'Also check the VAT.', userId: s.person.id })
+  await pend(prisma, s, { content: 'Use the 2024 rates.', rootMessageId: exchange!.id, userId: s.other.id })
+  await pend(prisma, s, { content: 'wrong thred lol', rootMessageId: elsewhere!.id, userId: s.person.id })
+
+  const threaded = await findSteeringCandidates(prisma, slotOf(s, working.id, exchange!.id))
+  assert.deepEqual(threaded.map(idOf), [reply], 'its own exchange only: not the main chat, another thread or another sender')
+  // The same rows seen from a run answering in the main chat.
+  assert.deepEqual((await findSteeringCandidates(prisma, slotOf(s, working.id))).map(idOf), [topLevel])
+})
+
+runDatabaseTest('chat and thought steers come in one arrival order, only the run\'s own and its requester\'s', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const [working, another] = await Promise.all([0, 1].map(() =>
+    prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })))
+  const at = (seconds: number): Date => new Date(Date.UTC(2026, 9, 12, 9, 0, seconds))
+
+  const first = await thoughtSteer(prisma, { content: 'Nejdřív jen Q3.', createdAt: at(1), runId: working!.id, userId: s.person.id })
+  const second = await pend(prisma, s, { content: 'Skip step four.', createdAt: at(2), userId: s.person.id })
+  const third = await thoughtSteer(prisma, { content: 'nvm, do Q4 too', createdAt: at(3), runId: working!.id, userId: s.person.id })
+  // Another person's input on this run, and the requester's on another run.
+  await thoughtSteer(prisma, { content: 'Use the 2024 rates.', createdAt: at(4), runId: working!.id, userId: s.other.id })
+  await thoughtSteer(prisma, { content: 'Wrong bubble.', createdAt: at(5), runId: another!.id, userId: s.person.id })
+  // Already read, and already dropped.
+  const read = await thoughtSteer(prisma, { content: 'Read already.', createdAt: at(6), runId: working!.id, userId: s.person.id })
+  await prisma.runSteeringInput.update({ where: { id: read }, data: { takenAt: at(7) } })
+  const dropped = await thoughtSteer(prisma, { content: 'Too late.', createdAt: at(8), runId: working!.id, userId: s.person.id })
+  await prisma.runSteeringInput.update({ where: { id: dropped }, data: { droppedAt: at(9), dropReason: 'finished' } })
+
+  const candidates = await findSteeringCandidates(prisma, slotOf(s, working!.id))
+  assert.deepEqual(candidates.map(idOf), [first, second, third])
+  assert.deepEqual(candidates.map((candidate) => candidate.kind), ['thought', 'chat', 'thought'])
+  assert.equal(candidates[0]?.kind === 'thought' && candidates[0].content, 'Nejdřív jen Q3.')
+})
+
+runDatabaseTest('a thought steer is taken once, and the end of the run never marks a taken one', async (t) => {
+  const prisma = new PrismaClient()
+  t.after(() => prisma.$disconnect())
+  const s = await seed(prisma, t)
+  const working = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
+  const taken = await thoughtSteer(prisma, { content: 'Skip step four.', runId: working.id, userId: s.person.id })
+  const waiting = await thoughtSteer(prisma, { content: 'A tu vrtačku taky.', runId: working.id, userId: s.person.id })
+
+  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [taken])
+  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [taken], runId: working.id })), [],
+    'a second executor or boundary takes nothing')
+  // Another run's id is not this run's to take.
+  const other = await prisma.run.create({ data: { agentId: s.agent.id, threadId: s.thread.id, status: 'running' } })
+  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [waiting], runId: other.id })), [])
+
+  assert.equal(await dropWaitingSteeringInputs(prisma, { reason: 'paused', runId: working.id }), 1)
+  const rows = await prisma.runSteeringInput.findMany({ where: { runId: working.id }, orderBy: { createdAt: 'asc' } })
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  assert.ok(byId.get(taken)?.takenAt)
+  assert.equal(byId.get(taken)?.droppedAt, null, 'a steer read at the last boundary keeps its outcome')
+  assert.ok(byId.get(waiting)?.droppedAt)
+  assert.equal(byId.get(waiting)?.dropReason, 'paused')
+  // Marked once: a second cleanup changes nothing, and a dropped steer cannot be taken.
+  assert.equal(await dropWaitingSteeringInputs(prisma, { reason: 'finished', runId: working.id }), 0)
+  assert.deepEqual(await prisma.$transaction((tx) => claimSteeringInputs(tx, { inputIds: [waiting], runId: working.id })), [])
+  assert.equal((await prisma.runSteeringInput.findUniqueOrThrow({ where: { id: waiting } })).dropReason, 'paused')
 })
 
 runDatabaseTest('a claim takes the rows, records them, and a redelivered decide job cannot pend them again', async (t) => {
@@ -149,13 +243,12 @@ runDatabaseTest('a claim takes the rows, records them, and a redelivered decide 
 
   const first = await pend(prisma, s, { content: 'Skip step four.', userId: s.person.id })
   const second = await pend(prisma, s, { content: 'And step six.', userId: s.person.id })
-  const candidates = await findSteeringCandidates(prisma, {
-    agentId: s.agent.id, requesterUserId: s.person.id, threadId: s.thread.id,
-  })
+  const seqs = (await findSteeringCandidates(prisma, slotOf(s, working.id)))
+    .flatMap((candidate) => candidate.kind === 'chat' ? [candidate.seq] : [])
   const claimed = await prisma.$transaction((tx) => claimSteeringMessages(tx, {
     agentId: s.agent.id,
     runId: working.id,
-    seqs: candidates.map((candidate) => candidate.seq),
+    seqs,
     taskId: task.id,
     threadId: s.thread.id,
   }))
@@ -182,7 +275,7 @@ runDatabaseTest('a claim takes the rows, records them, and a redelivered decide 
   const again = await prisma.$transaction((tx) => claimSteeringMessages(tx, {
     agentId: s.agent.id,
     runId: working.id,
-    seqs: candidates.map((candidate) => candidate.seq),
+    seqs,
     taskId: task.id,
     threadId: s.thread.id,
   }))

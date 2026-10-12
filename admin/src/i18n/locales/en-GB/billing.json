@@ -379,5 +379,28 @@
     "unavailable": "We can’t check billing access right now.",
     "retry": "Try again",
     "back": "Back to your work"
+  },
+  "region": {
+    "title": "Billing region",
+    "loading": "Loading the billing region…",
+    "loadFailed": "The billing region couldn’t be loaded.",
+    "explanation": "Choose where this organisation is billed. Phone number prices and SMS charges are in its currency.",
+    "names": {
+      "UK": "United Kingdom",
+      "US": "United States",
+      "EUROPE": "Europe"
+    },
+    "save": "Save",
+    "confirmTitle": "Set the billing region",
+    "confirmBody": "Billing region can’t be changed later. Prices and charges for this organisation will be in {{currency}}.",
+    "confirm": "Set to {{region}}",
+    "cancel": "Cancel",
+    "fixed": "The billing region can’t be changed.",
+    "managerChooses": "An organisation owner or admin chooses the billing region."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Choose this organisation’s billing region first.",
+    "BILLING_REGION_IMMUTABLE": "The billing region is already set and can’t be changed.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Only an organisation owner or admin can choose the billing region."
   }
 }
