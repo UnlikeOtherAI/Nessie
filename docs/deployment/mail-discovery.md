@@ -16,10 +16,11 @@ mailboxes, fifteen addresses in total:
 - `salesnerd.live`
 - `unlikeotherai.com`
 
-Their intended Nessie home is the UnlikeOtherAI organisation, selected team
-UnlikeOtherAI, under **Admin → Email addresses → Add address**. Connect through
-that form after infrastructure verification; agent access and Clients
-enrollment are separate decisions.
+Their Nessie home is the UnlikeOtherAI organisation, selected team
+UnlikeOtherAI, under **Admin → Email addresses → Add address**. All fifteen
+were connected through that form on 2026-10-12 after infrastructure
+verification. Agent access and Clients enrollment are separate decisions;
+neither was enabled for these connections.
 
 `support@unlikeotherai.com` predates this setup. Its password and existing mail
 were preserved; a separate app password was issued. The two `hello` mailing
@@ -106,6 +107,16 @@ the wildcard tenant policy would otherwise defer their certificates to the
 on-demand tenant admission gate. See [team hosts](../standards/team-hosts.md).
 The discovery hosts expose only the listed configuration paths.
 
+The Stalwart container hostname is `stalwart`, not the public mail FQDN.
+Docker publishes a container hostname through its embedded DNS on every joined
+network. Using `mail.unlikeotherai.com` there shadows the public DNS record with
+a private container IP inside Nessie, which its mail dialer correctly refuses.
+Keep the `stalwart-admin` alias on `mail-proxy` for Caddy; keep the public mail
+identity and advertised service hostnames in Stalwart settings. Verify
+`mail.unlikeotherai.com` resolves to `178.105.82.46` from the API container and
+passes the shared address-vetting guard before testing a connection. Do not
+weaken private-address checks to accommodate the internal DNS alias.
+
 Back up the host file with mode 600, preserve its bind-mounted inode, validate
 with `caddy validate`, then use `caddy reload`. Do not replace or dump the
 entire shared configuration, which contains unrelated credentials. Stalwart
@@ -142,5 +153,9 @@ all fifteen controlled messages arrived in their INBOX with DKIM signatures,
 and public SMTP accepted every requested recipient. The controlled messages
 from all five domains also passed DKIM and DMARC authentication. Both public resolvers
 returned the mail records, and all ten discovery HTTPS endpoints passed.
+The authenticated Nessie form discovered settings and connected all fifteen
+using only each email address and its app password. Reloading the email-address
+list showed fifteen **Connected** rows shared with UnlikeOtherAI, with no
+agent access assigned.
 This proves the server setup; inbox placement at an external provider and
 actual Apple Mail/Outlook onboarding remain separate client checks.
