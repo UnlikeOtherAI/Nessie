@@ -687,5 +687,21 @@
         }
       }
     }
+  },
+  "newSms": {
+    "open": "Nuovo SMS",
+    "title": "Scrivi un SMS a un cliente",
+    "from": "Da",
+    "to": "Numero di cellulare",
+    "toHelp": "Con il prefisso internazionale, ad esempio +39 312 345 6789.",
+    "message": "Messaggio",
+    "messageHelp": "Inviato dal numero del team e pagato con i suoi crediti prepagati. La conversazione è tua.",
+    "send": "Invia",
+    "cancel": "Annulla",
+    "addressInvalid": "Inserisci il numero con il prefisso internazionale, che inizia con +.",
+    "noCredit": "Il team non ha abbastanza credito prepagato per questo SMS. Aggiungi credito e riprova.",
+    "billingUnavailable": "Gli SMS prepagati non sono configurati su questo server Nessie, quindi non è stato inviato nulla.",
+    "unavailable": "Questo numero ora non può inviare a quella destinazione, quindi non è stato inviato nulla.",
+    "failed": "Non è stato possibile inviare l’SMS. Riprova."
   }
 }

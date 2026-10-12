@@ -696,5 +696,21 @@
         }
       }
     }
+  },
+  "newSms": {
+    "open": "Nová SMS",
+    "title": "Napsat zákazníkovi SMS",
+    "from": "Odesílatel",
+    "to": "Mobilní číslo",
+    "toHelp": "Včetně předvolby země, například +420 777 123 456.",
+    "message": "Zpráva",
+    "messageHelp": "Odejde z čísla týmu a hradí se z jeho předplacených kreditů. Konverzace bude vaše.",
+    "send": "Odeslat",
+    "cancel": "Zrušit",
+    "addressInvalid": "Zadejte číslo s předvolbou země, začínající znakem +.",
+    "noCredit": "Tým nemá na tuto zprávu dost předplaceného kreditu. Doplňte kredit a zkuste to znovu.",
+    "billingUnavailable": "Předplacené SMS nejsou na tomto serveru Nessie nastavené, nic nebylo odesláno.",
+    "unavailable": "Toto číslo teď na tento cíl odesílat nemůže, nic nebylo odesláno.",
+    "failed": "SMS se nepodařilo odeslat. Zkuste to znovu."
   }
 }
