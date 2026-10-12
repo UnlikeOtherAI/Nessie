@@ -7,6 +7,84 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// Installation-owned guides. These never share tenant content envelopes.
+model PlatformSkill {
+  id                 String   @id @default(uuid()) @db.Uuid
+  slug               String   @unique
+  name               String
+  description        String
+  category           String
+  revision           Int      @default(0)
+  publishedReleaseId String?  @map("published_release_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  pages              PlatformSkillPage[]
+  releases           PlatformSkillRelease[]
+  @@map("platform_skills")
+}
+
+model PlatformSkillPage {
+  id                 String   @id @default(uuid()) @db.Uuid
+  skillId            String   @map("skill_id") @db.Uuid
+  parentPageId       String?  @map("parent_page_id") @db.Uuid
+  kind               String
+  title              String
+  path               String
+  status             String   @default("draft")
+  revision           Int      @default(0)
+  publishedVersionId String?  @map("published_version_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  skill              PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  parent             PlatformSkillPage? @relation("PlatformSkillTree", fields: [parentPageId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children           PlatformSkillPage[] @relation("PlatformSkillTree")
+  versions           PlatformSkillVersion[]
+  @@unique([skillId, path])
+  @@index([skillId, parentPageId, id])
+  @@map("platform_skill_pages")
+}
+
+model PlatformSkillVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  pageId        String   @map("page_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  body          String   @db.Text
+  authorId      String   @map("author_id")
+  authorType    String   @default("user") @map("author_type")
+  changeComment String?  @map("change_comment")
+  createdAt     DateTime @default(now()) @map("created_at")
+  page          PlatformSkillPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  @@unique([pageId, versionNumber])
+  @@map("platform_skill_versions")
+}
+
+/// One atomic published bundle; its paths pin immutable document versions.
+model PlatformSkillRelease {
+  id          String   @id @default(uuid()) @db.Uuid
+  skillId     String   @map("skill_id") @db.Uuid
+  name        String
+  description String
+  category    String
+  documents   Json
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  skill       PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  @@index([skillId, createdAt])
+  @@map("platform_skill_releases")
+}
+
+/// Platform audit has no artificial tenant identity.
+model PlatformSkillAudit {
+  id        String   @id @default(uuid()) @db.Uuid
+  skillId   String   @map("skill_id") @db.Uuid
+  actorId   String   @map("actor_id")
+  action    String
+  pageId    String?  @map("page_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([skillId, createdAt])
+  @@map("platform_skill_audit")
+}
+
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
 // (prismaSchemaFolder) is DEFERRED: it is still a Prisma preview feature and
 // enabling it now would destabilize migrations. Revisit once it is GA.

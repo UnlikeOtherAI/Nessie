@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { KnowledgeConflictError } from './errors.js'
+import { assertFolderHasNoContent } from './document-primitives.js'
 import { replaceLabels } from './native-labels.js'
 import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappers.js'
 import { resolveLinksToPage } from './native-links.js'
@@ -65,8 +66,8 @@ export const createPage = async (
   // than dropping it keeps the caller honest — a folder that silently swallowed
   // a body would lose it with no way to notice.
   const isFolder = input.kind === 'folder'
-  if (isFolder && (input.attachmentId || input.body || input.bodyRef)) {
-    throw new KnowledgeConflictError('A folder page cannot carry content')
+  try { assertFolderHasNoContent(input.kind ?? 'document', input) } catch (error) {
+    throw new KnowledgeConflictError((error as Error).message)
   }
   const projection = !isFolder && input.attachmentId
     ? await markdownProjectionForAttachment(
