@@ -270,6 +270,7 @@
       "continuing": "Pokračuji v požadované práci…"
     },
     "loading": "Přemýšlí…",
+    "readingMessages": "Čte nové zprávy…",
     "viewProcess": "Zobrazit myšlenkový postup agenta {{name}}"
   },
   "todo": {

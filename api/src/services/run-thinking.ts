@@ -16,19 +16,22 @@ const THREAD_THINKING_RUN_LIMIT = 10
 
 type ChunkRow = {
   id: bigint
-  kind: 'reasoning' | 'tool' | 'status'
+  kind: RunThinkingEntry['kind']
   content: string
   createdAt: Date
   toolCallId: string | null
+  messageId: string | null
 }
 
 // BigInt ids never survive JSON.stringify — always serialize as decimal strings
-// (the same rule as `Attachment.sizeBytes`).
+// (the same rule as `Attachment.sizeBytes`). A `message` entry carries the chat
+// message it is a copy of; no other entry has one.
 const toEntry = (row: ChunkRow): RunThinkingEntry => ({
   id: row.id.toString(),
   kind: row.kind,
   content: row.content,
   createdAt: row.createdAt.toISOString(),
+  ...(row.messageId ? { messageId: row.messageId } : {}),
 })
 
 // Newest-first read (the index is on (run_id, id)) flipped back into log order.
@@ -42,7 +45,7 @@ const loadTail = async (
     where: { runId },
     orderBy: { id: 'desc' },
     take: limit + 1,
-    select: { id: true, kind: true, content: true, createdAt: true, toolCallId: true },
+    select: { id: true, kind: true, content: true, createdAt: true, toolCallId: true, messageId: true },
   })
   return {
     rows: rows.slice(0, limit).reverse(),
@@ -120,7 +123,7 @@ export const loadThreadThinking = async (
     where: { threadId, status: 'running' },
     orderBy: { createdAt: 'asc' },
     take: THREAD_THINKING_RUN_LIMIT,
-    select: { id: true, agentId: true, replyRootMessageId: true, startedAt: true },
+    select: { id: true, agentId: true, replyRootMessageId: true, startedAt: true, steeringRequesterUserId: true },
   })
 
   const readable = await Promise.all(
@@ -150,6 +153,9 @@ export const loadThreadThinking = async (
         agentId: parseAgentId(run.agentId),
         rootMessageId: run.replyRootMessageId,
         startedAt: run.startedAt?.toISOString() ?? null,
+        // The stored answer, written by the claim that made the run `running`
+        // (the only status listed here); never re-derived from the room.
+        steeringRequesterUserId: run.steeringRequesterUserId,
         entries: tail,
         lastChunkId: tail.at(-1)?.id ?? null,
       }
