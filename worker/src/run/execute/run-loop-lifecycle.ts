@@ -33,18 +33,18 @@ export const createRunLoopLifecycle = (
     describeTool: ToolProgressDescriber
     inference: RunInference
     invocationSink: InvocationRecord[]
-    /** A DeepWater hand-off turn keeps its server-authored prompt and takes nothing mid-run. */
-    isHandoffTurn: boolean
     normalizeToolName: (name: string) => string
+    /** The run's stored `Run.steeringRequesterUserId`: null takes nothing mid-run. */
+    steeringRequesterUserId: string | null
     thinkingRecorder: ThinkingRecorder
   },
 ): Pick<AgenticLoopInput,
   'checkCancelled' | 'checkPaused' | 'checkWorkSettled' | 'compactContext' | 'callbacks' | 'deliverSteering' | 'reviewCompletion'> => {
   const { normalizeToolName } = input
   let continuationPending = false
-  const deliverSteering = createRunSteering(deps, payload, context, {
+  const deliverSteering = createRunSteering(deps, context, {
     crashCheckpoint: input.crashCheckpoint,
-    isHandoffTurn: input.isHandoffTurn,
+    requesterUserId: input.steeringRequesterUserId,
   })
   return {
     ...(deliverSteering ? { deliverSteering } : {}),

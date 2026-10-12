@@ -310,9 +310,15 @@ export type RunClaim =
 // takeover window, measured on the database's clock. `count === 0` means a live
 // executor holds it: the caller acks its job rather than nacking, because the
 // work is being done, just not here.
+//
+// The same statement stores who the run takes steers from mid-run
+// (`steeringRequesterOf`, decided by the caller), so a reader that sees the run
+// `running` sees that answer with it. A caller that names nobody stores null:
+// the run takes nothing mid-run.
 export const claimRunForExecution = async (
   prisma: PrismaClient,
   runId: string,
+  options: { steeringRequesterUserId?: string | null } = {},
 ): Promise<RunClaim> => {
   const token = randomUUID()
   // The CTE reads the pre-update snapshot, so `prior.status` is what the run
@@ -325,7 +331,8 @@ export const claimRunForExecution = async (
     SET status = 'running',
         started_at = now(),
         executor_token = ${token}::uuid,
-        executor_heartbeat_at = now()
+        executor_heartbeat_at = now(),
+        steering_requester_user_id = ${options.steeringRequesterUserId ?? null}::uuid
     FROM prior
     WHERE runs.id = prior.id
       AND (

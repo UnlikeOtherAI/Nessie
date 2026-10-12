@@ -91,8 +91,8 @@ const runTurn = async (lane: Lane, input: {
     },
   } as unknown as RunInference
   const lifecycle = createRunLoopLifecycle({ prisma: {} } as unknown as ExecutionDependencies, payload, context, {
-    crashCheckpoint: {} as never, describeTool: () => '', inference, invocationSink: [], isHandoffTurn: true,
-    normalizeToolName: (name) => name,
+    crashCheckpoint: {} as never, describeTool: () => '', inference, invocationSink: [],
+    normalizeToolName: (name) => name, steeringRequesterUserId: null,
     thinkingRecorder: { appendStatus: async () => {} } as unknown as ThinkingRecorder,
   })
   const result = await runAgenticLoop({
