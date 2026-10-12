@@ -63,6 +63,45 @@ instances mint N different idempotency keys and N reconcile jobs.
   registry walk takes the worker's (`worker/src/index.ts`) — rather than
   opening another pool on the same URL.
 
+### A queue consumer claims because it was told, never on a clock
+
+**The claim loop does not poll.** Every write that makes a job claimable
+announces its topic on `nessie_queue` in the same statement or transaction, so
+the announcement is delivered at commit and never before the row can be read:
+`enqueueQueueJob` and `enqueueRunExecution` (`RETURNING pg_notify(...)`), a
+`nack` back to `pending` (the provider's own statement), and `notifyQueueTopic`
+(`@nessie/db`) for the writers that create or re-pend a row through Prisma. A
+`PgQueueProvider` subscription (`packages/runtime/src/queue-subscription.ts`)
+claims at start, on an announcement of its topic, on a reconnect of the
+process's one `LISTEN` connection (`pg-listener.ts`, `onReconnect`), when the
+topic's earliest delayed job falls due (a timer armed from the database clock,
+so a worker whose clock runs ahead never spins), and after every claim that
+found a job, so a burst drains without waiting. A claim that finds nothing
+leaves it idle. The one-second empty-claim sleep this replaced was the floor
+under every message's latency, twice (`orchestrate.decide`, then
+`run.execute`).
+
+**What a lost announcement leaves behind is found by a sweep, not by the
+pace.** Announcements are lost only while the `LISTEN` connection is down, and
+its reconnect already claims; the connection probes itself every 30 s so a
+silently dead socket is noticed. `PgQueueProvider.reconcile()` — run by every
+worker every 60 s (`startQueueReconcileSweep`, `worker/src/lifecycle.ts`, beside
+the dead-letter sweep) — wakes each subscribed topic holding a due `pending` job
+or a `processing` job past its lock with attempts left. The second case is a
+holder that died without a drain: its job is re-claimed at most a minute after
+its five-minute lock expires, where the old loop took a second. It reads, and
+wakes only this process's own subscriptions, so it needs no claim of its own.
+**A new writer that makes a job claimable without announcing it waits for this
+sweep** — a minute, not a second — so it calls `notifyQueueTopic` on the
+client that wrote the row.
+
+**A subscription holds up to `concurrency` jobs.** Each held job keeps its own
+lock renewal, drain signal and single settle, and the loop claims only while a
+slot is free; a slot freeing after a full claim claims again at once.
+`run.execute` and `orchestrate.decide` run `NESSIE_WORKER_RUN_CONCURRENCY`
+(default 4) per worker process — one worker used to execute one agent run at a
+time for the whole deployment. Every other topic keeps one.
+
 ## 3. Every enqueue carries an idempotency key
 
 **Or the handler's writes are idempotent through a unique constraint, and the
@@ -390,7 +429,8 @@ matches no row. Beside it:
   `runAgenticLoop`; when it fires, the in-flight inference or tool batch has
   `NESSIE_RUN_DRAIN_GRACE_MS` (default 5 s) to land, then the loop throws
   `RunDrainedError`. The run stays `running`, its token and heartbeat are
-  cleared so the next worker claims it on its next poll rather than waiting out
+  cleared so the next worker claims it at once — the nack announces the topic —
+  rather than waiting out
   the takeover window, and the job is nacked with reason `worker_drain`.
 - **An intentional retry hands the run claim back before it nacks the job.** A
   non-final `FatalToolExecutionError` keeps the run `running`, along with its

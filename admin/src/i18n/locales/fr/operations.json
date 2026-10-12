@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} membres",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} membres"
+  },
+  "runTiming": {
+    "title": "Chronologie",
+    "loading": "Chargement de la chronologie…",
+    "loadFailed": "Impossible de charger la chronologie.",
+    "unavailable": "Aucune chronologie n’a encore été enregistrée pour cette exécution. Elle est enregistrée à la fin de l’exécution.",
+    "total": "{{total}} entre le message et la réponse",
+    "stage": {
+      "pickedUp": "Attente de la prise en charge du message",
+      "deciding": "Choix de l’agent qui répond",
+      "queued": "Attente du début de la réponse",
+      "setup": "Préparation : conversation, outils et autorisations",
+      "delivering": "Enregistrement et envoi de la réponse"
+    },
+    "call": {
+      "main": "Appel au modèle pour la réponse, {{lane}}",
+      "utility": "Appel auxiliaire au modèle, {{lane}}",
+      "reviewer": "Appel au modèle pour vérifier une action, {{lane}}",
+      "follow_up_review": "Appel au modèle pour vérifier que la réponse est complète, {{lane}}",
+      "worker": "Appel au modèle par un assistant de tâche, {{lane}}",
+      "unfinished": "Appel au modèle non terminé, {{lane}}"
+    },
+    "lane": {
+      "local": "sur l’ordinateur",
+      "cloud": "dans le cloud",
+      "subscription": "avec un abonnement IA personnel"
+    },
+    "startedAt": "démarré {{at}} après le message",
+    "computerTook": "l’ordinateur l’a pris en charge après {{wait}}",
+    "firstOutput": "premier résultat {{wait}} plus tard",
+    "modelTime": "le modèle a travaillé pendant {{time}}",
+    "promptTokens": "environ {{tokens}} jetons de prompt"
   }
 }

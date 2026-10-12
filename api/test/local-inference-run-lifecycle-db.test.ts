@@ -3,14 +3,13 @@ import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient, type RunStatus } from '@prisma/client'
-import Fastify from 'fastify'
-import { sealLocalInferenceAttempt } from '@nessie/runtime'
-import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
+import { createPgListener, notifyLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
 import type { LocalInferenceResult } from '@nessie/schemas'
-import { registerLocalInferenceAttemptRoutes } from '../src/routes/local-inference-attempt-routes.js'
+
+import { announceLocalInferenceRunCancelled } from '../src/services/local-inference-attempt-cancel.js'
+import { connectHost, socketApp } from './local-inference-socket-harness.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
-const keyRing = { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } }
 
 const fixture = async (t: TestContext) => {
   const prisma = new PrismaClient()
@@ -47,44 +46,48 @@ const fixture = async (t: TestContext) => {
     messages: [{ role: 'user', content: 'Teď odpověz CURRENT_Ω, pls.' }], tools: [],
   }
   await prisma.localInferenceAttempt.create({ data: {
-    id: attemptId, bindingId: request.bindingId, deadlineAt: new Date(request.deadlineAt), hostEpoch: 1, hostId: host.id,
+    id: attemptId, bindingId: request.bindingId, deadlineAt: new Date(request.deadlineAt), hostEpoch: 1,
+    hostId: host.id,
     invocationId: request.invocationId, modelDigest: request.modelDigest, organizationId: org.id,
     requestDigest: 'b'.repeat(64), runFence: request.runFence, runId: run.id,
-    encryptedRequest: Uint8Array.from(sealLocalInferenceAttempt(keyRing, request)),
+    encryptedRequest: Uint8Array.from(sealLocalInferenceAttempt({ activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } }, request)),
   } })
-  const app = Fastify()
-  registerLocalInferenceAttemptRoutes(app, { prisma, encryptionKeyRing: keyRing } as never)
+  const siblingKeys = generateKeyPairSync('ed25519')
+  const siblingPublicKey = siblingKeys.publicKey.export({ type: 'spki', format: 'pem' }).toString()
+  const siblingKey = siblingKeys.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url')
+  const sibling = await prisma.localInferenceHost.create({ data: {
+    organizationId: org.id, custodianUserId: user.id, displayLabel: 'Sibling', transport: 'desktop',
+    publicKey: siblingPublicKey, publicKeyFingerprint: createHash('sha256').update(siblingPublicKey).digest('hex'),
+    inferenceResourceId: resource.id,
+  } })
+  const listener = createPgListener(process.env.DATABASE_URL!)
+  const { app } = await socketApp(t, { prisma, listener })
   t.after(async () => {
-    await app.close()
-    await prisma.localInferenceFrame.deleteMany({ where: { attemptId } })
-    await prisma.localInferenceAttempt.deleteMany({ where: { id: attemptId } })
+    await prisma.localInferenceAttempt.deleteMany({ where: { hostId: { in: [host.id, sibling.id] } } })
     await prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: resource.id } })
-    await prisma.localInferenceHost.delete({ where: { id: host.id } })
+    await prisma.localInferenceChallenge.deleteMany({ where: { hostId: { in: [host.id, sibling.id] } } })
+    await prisma.localInferenceHost.deleteMany({ where: { id: { in: [host.id, sibling.id] } } })
     await prisma.localInferenceResource.delete({ where: { id: resource.id } })
     await prisma.organization.delete({ where: { id: org.id } })
     await prisma.user.delete({ where: { id: user.id } })
     await Promise.all([prisma.$disconnect(), second.$disconnect()])
   })
-  const sequences = new Map<string, number>()
-  const send = (lane: 'poll' | 'control' | 'frame' | 'result', body: unknown) => {
-    const purpose = lane === 'frame' ? 'frames' : lane
-    const sequence = (sequences.get(purpose) ?? 0) + 1
-    sequences.set(purpose, sequence)
-    return app.inject({ method: 'POST', url: `/api/local-inference/daemon/attempts/${lane}`, payload: {
-      [lane === 'result' ? 'receipt' : lane]: body,
-      envelope: signLocalInferenceEnvelope({ body, machinePrivateKey: privateKey, header: {
-        connectionEpoch: '1', hostId: host.id, organizationId: org.id, protocolVersion: 1,
-        purpose, sentAt: new Date().toISOString(), sequence,
-      } }),
+  const connect = async (hostId: string, key: string) => {
+    const challenge = randomUUID().replaceAll('-', '') + randomUUID().replaceAll('-', '')
+    await prisma.localInferenceChallenge.create({ data: {
+      connectionEpoch: 1, digest: createHash('sha256').update(challenge).digest('hex'), expiresAt: new Date(Date.now() + 60_000),
+      hostId, organizationId: org.id, purpose: 'daemon', subjectDigest: 'fixture',
     } })
+    return connectHost(app, { challenge, hostId, organizationId: org.id, privateKey: key })
   }
+  const socket = await connect(host.id, privateKey)
   const requestId = randomUUID()
-  return { prisma, second, run, request, resource,
-    poll: () => send('poll', { requestId }),
-    control: () => send('control', { attemptId, dispatchFence: 1 }),
-    frame: () => send('frame', { attemptId, dispatchFence: 1, sequence: 1,
-      data: Buffer.from(JSON.stringify({ type: 'output_text.delta', text: 'late' })).toString('base64url') }),
-    result: (value: LocalInferenceResult, dispatchFence = 1) => send('result', { attemptId, dispatchFence, result: value }),
+  const frame = () => socket.send(socket.frameMessage({ attemptId, dispatchFence: 1, final: false, sequence: 1,
+    data: Buffer.from(JSON.stringify({ type: 'output_text.delta', text: 'late' })).toString('base64url') }))
+  return { prisma, second, run, request, resource, host, sibling, siblingKey, socket, connect, frame,
+    poll: () => socket.request('claim', { requestId }),
+    control: () => socket.request('accept', { attemptId, dispatchFence: 1 }),
+    result: (value: LocalInferenceResult, dispatchFence = 1) => socket.request('result', { attemptId, dispatchFence, result: value }),
     attempt: () => prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attemptId } }),
   }
 }
@@ -104,7 +107,7 @@ for (const status of ['failed', 'cancelled', 'completed', 'waiting_approval', 'w
   databaseTest(`a ${status} run cannot start queued local inference before its five-minute deadline`, async (t) => {
     const f = await fixture(t)
     await f.prisma.run.update({ where: { id: f.run.id }, data: { status } })
-    assert.equal((await f.poll()).json().data.attempt, null)
+    assert.equal(((await f.poll()).data as { attempt: unknown }).attempt, null)
     assert.equal((await f.attempt()).acceptedAt, null)
     assert.equal(await f.prisma.inferenceResourceAdmission.count({ where: { resourceId: f.resource.id } }), 0)
   })
@@ -138,16 +141,16 @@ databaseTest('terminal run commit serializes with poll on two independent Prisma
   } finally { release() }
   await terminal
   assert.equal(blocked, true, 'poll waits for the owning run status transaction before admitting a request')
-  assert.equal((await poll).json().data.attempt, null)
+  assert.equal(((await poll).data as { attempt: unknown }).attempt, null)
   assert.equal(await f.prisma.inferenceResourceAdmission.count({ where: { resourceId: f.resource.id } }), 0)
 })
 
 databaseTest('a leased request cannot be accepted after run failure, including exact poll replay', async (t) => {
   const f = await fixture(t)
-  assert.equal((await f.poll()).json().data.dispatchFence, 1)
+  assert.equal(((await f.poll()).data as { dispatchFence: unknown }).dispatchFence, 1)
   await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'failed' } })
-  assert.equal((await f.poll()).json().data.dispatchFence, null)
-  assert.equal((await f.control()).json().data.state, 'fenced')
+  assert.equal(((await f.poll()).data as { dispatchFence: unknown }).dispatchFence, null)
+  assert.equal(((await f.control()).data as { state: string }).state, 'fenced')
   assert.equal((await f.attempt()).acceptedAt, null)
   assert.equal((await f.prisma.inferenceResourceAdmission.findFirstOrThrow({
     where: { resourceId: f.resource.id },
@@ -157,11 +160,13 @@ databaseTest('a leased request cannot be accepted after run failure, including e
 databaseTest('cancellation stops accepted control, frames and new results without freeing physical capacity', async (t) => {
   const f = await fixture(t)
   await f.poll()
-  assert.equal((await f.control()).json().data.state, 'active')
+  assert.equal(((await f.control()).data as { state: string }).state, 'active')
   await f.prisma.run.update({ where: { id: f.run.id }, data: { cancelRequestedAt: new Date() } })
-  assert.equal((await f.control()).json().data.state, 'cancelled')
-  assert.equal((await f.frame()).statusCode, 409)
-  assert.equal((await f.result(result())).statusCode, 409)
+  assert.equal(((await f.control()).data as { state: string }).state, 'cancelled')
+  f.frame()
+  const stop = await f.socket.box.next((message) => message.type === 'control')
+  assert.equal(stop.state, 'fenced', 'A frame for an attempt that is no longer live is dropped and the host told.')
+    assert.equal((await f.result(result())).code, 'LOCAL_ATTEMPT_FENCED')
   assert.equal((await f.attempt()).state, 'cancelled')
   assert.equal((await f.prisma.inferenceResourceAdmission.findFirstOrThrow({
     where: { resourceId: f.resource.id },
@@ -173,8 +178,8 @@ databaseTest('an expired delivery lease cannot be replayed for invocation or acc
   await f.poll()
   await f.prisma.localInferenceAttempt.update({ where: { id: f.request.attemptId },
     data: { leaseExpiresAt: new Date(Date.now() - 1000) } })
-  assert.equal((await f.poll()).json().data.dispatchFence, null)
-  assert.equal((await f.control()).json().data.state, 'expired')
+  assert.equal(((await f.poll()).data as { dispatchFence: unknown }).dispatchFence, null)
+  assert.equal(((await f.control()).data as { state: string }).state, 'expired')
   assert.equal((await f.attempt()).acceptedAt, null)
 })
 
@@ -183,12 +188,43 @@ databaseTest('an exact completed receipt survives terminal run and deadline whil
   await f.poll()
   await f.control()
   const value = result()
-  assert.equal((await f.result(value)).statusCode, 200)
+  assert.equal((await f.result(value)).type, 'response')
   await f.prisma.run.update({ where: { id: f.run.id }, data: { status: 'completed' } })
   await f.prisma.localInferenceAttempt.update({ where: { id: f.request.attemptId },
     data: { deadlineAt: new Date(Date.now() - 1000) } })
-  assert.equal((await f.result(value)).statusCode, 200)
-  assert.equal((await f.result(value, 2)).statusCode, 409)
-  assert.equal((await f.poll()).json().data.dispatchFence, null)
+  assert.equal((await f.result(value)).type, 'response')
+  assert.equal((await f.result(value, 2)).code, 'LOCAL_ATTEMPT_FENCED')
+  assert.equal(((await f.poll()).data as { dispatchFence: unknown }).dispatchFence, null)
   assert.equal((await f.attempt()).state, 'completed')
+})
+
+databaseTest('a queued attempt reaches its host and its sibling within 100 ms; only the stamp of the lease follows', async (t) => {
+  const f = await fixture(t)
+  const sibling = await f.connect(f.sibling.id, f.siblingKey)
+  await delay(200) // the LISTEN connection is established on the first subscription
+  const notifiedAt = Date.now()
+  await f.prisma.$transaction((tx) => notifyLocalInferenceAttempt(tx, {
+    attemptId: f.request.attemptId, event: 'queued', hostId: f.host.id,
+  }))
+  const own = await f.socket.box.next((message) => message.type === 'attempt_available')
+  const heard = await sibling.box.next((message) => message.type === 'attempt_available')
+  assert.ok(Number(own.at) - notifiedAt < 100, `host heard after ${Number(own.at) - notifiedAt} ms`)
+  assert.ok(Number(heard.at) - notifiedAt < 100, `sibling heard after ${Number(heard.at) - notifiedAt} ms`)
+  assert.equal(own.hostId, f.host.id)
+  assert.equal(heard.hostId, f.host.id, 'The sibling learns the work is not its own.')
+  assert.equal(((await f.poll()).data as { dispatchFence: unknown }).dispatchFence, 1)
+  assert.ok((await f.attempt()).leasedAt, 'The lease is stamped for stage timing.')
+})
+
+databaseTest('a run cancel is pushed to the host holding its attempt as control', async (t) => {
+  const f = await fixture(t)
+  await delay(200)
+  await f.poll()
+  await f.control()
+  await f.prisma.run.update({ where: { id: f.run.id }, data: { cancelRequestedAt: new Date() } })
+  const announcedAt = Date.now()
+  await announceLocalInferenceRunCancelled(f.prisma, f.run.id)
+  const control = await f.socket.box.next((message) => message.type === 'control')
+  assert.deepEqual({ attemptId: control.attemptId, state: control.state }, { attemptId: f.request.attemptId, state: 'cancelled' })
+  assert.ok(Number(control.at) - announcedAt < 100)
 })

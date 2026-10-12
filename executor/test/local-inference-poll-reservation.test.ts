@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 
-import { createLocalInferenceDaemonApi } from '../src/local-inference-api.js'
+import type { LocalInferenceHostTransport } from '../src/local-inference-api.js'
 import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js'
 import { encodeLocalInferenceFrames } from '../src/local-inference-frames.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
@@ -54,20 +54,16 @@ const loop = (coordinator: LocalInferenceCoordinator, hostId = randomUUID()) => 
   const polls: Array<{ requestId: string; sequence: number }> = []
   let idleBoundary: (() => Promise<void>) | undefined
   const keys = generateKeyPairSync('ed25519')
-  const api = createLocalInferenceDaemonApi({
-    apiBaseUrl: 'https://nessie.test',
-    fetchImpl: async (url, input) => {
-      assert.ok(url.endsWith('/attempts/poll'))
-      const request = JSON.parse(String(input.body)) as {
-        envelope: { sequence: number }; poll: { requestId: string }
-      }
-      polls.push({ requestId: request.poll.requestId, sequence: request.envelope.sequence })
+  let sequence = 0
+  const api: Pick<LocalInferenceHostTransport, 'claim'> = {
+    claim: async (poll) => {
+      polls.push({ requestId: poll.requestId, sequence: ++sequence })
       await idleBoundary?.()
-      return new Response(JSON.stringify({ data: { attempt: null, dispatchFence: null, admission: null } }))
+      return { attempt: null, dispatchFence: null, admission: null }
     },
-  })
+  }
   const host = new LocalInferenceHostLoop({
-    api, coordinator,
+    transport: api as LocalInferenceHostTransport, coordinator,
     identity: {
       connectionEpoch: '1', hostId, organizationId: randomUUID(),
       machinePrivateKey: keys.privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64url'),
@@ -96,7 +92,7 @@ test('idle poll retries its token after a second host holds the Windows coordina
     await mutation?.pending
   }
   assert.equal(firstHost.polls.length, 1)
-  assert.deepEqual(await secondHost.host.pollOnce(), { kind: 'idle' })
+  assert.deepEqual(await secondHost.host.pollOnce(), { kind: 'busy' })
   assert.equal(secondHost.polls.length, 0, 'The second host cannot take a still-reserved poll slot.')
   firstHost.onIdle()
   assert.deepEqual(await firstHost.host.pollOnce(), { kind: 'idle' })

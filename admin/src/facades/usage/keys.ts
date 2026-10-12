@@ -16,6 +16,7 @@ export const usageKeys = {
   storageQuotas: (scope: string) => ['usage', 'storage-quotas', scope] as const,
   local: (by: LocalUsageBy, period: LocalUsagePeriod) => ['usage', 'local', by, period] as const,
   pricing: ['usage', 'pricing'] as const,
+  runTiming: (runId: string) => ['usage', 'run-timing', runId] as const,
   tokenByOutcome: ['usage', 'token-by-outcome'] as const,
   tokenEstimate: ['usage', 'token-estimate'] as const,
   tokenSummary: (groupBy: string) => ['usage', 'token-summary', groupBy] as const,
