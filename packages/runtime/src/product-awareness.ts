@@ -65,3 +65,15 @@ export const buildProductAccess = (input: ProductAccessFacts): string => {
     + 'yes=area operations available; partial=limited operations/resources; no=unavailable here. '
     + 'Selected-team, target/action, connection health and reply-privacy checks still apply.'
 }
+
+/** External chat has no Nessie tool bridge; upstream tools retain their own authority. */
+export const buildExternalProductContext = (
+  agent: ProductAgentIdentity,
+  conversation: ProductConversation,
+) => ({
+  version: 1 as const,
+  product: 'nessie' as const,
+  concepts: NESSIE_CONCEPTS,
+  access: 'Nessie access only (upstream product tools are separate). '
+    + buildProductAccess({ agent, conversation, catalog: { hasOperation: () => false } }),
+})

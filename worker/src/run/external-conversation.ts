@@ -11,6 +11,7 @@ import {
 } from '@nessie/mcp-manage'
 import {
   attributionFromActorContext,
+  buildExternalProductContext,
   recordConnectorUsage,
 } from '@nessie/runtime'
 import {
@@ -107,7 +108,10 @@ const dispatchTurn = async (
   prompt: string,
   callChat: ExternalChatCaller,
 ): Promise<ExternalTurnOutcome> => {
-  const args: Record<string, unknown> = { input: prompt }
+  const args: Record<string, unknown> = {
+    input: prompt,
+    hostContext: buildExternalProductContext(context.agent, context.channel),
+  }
   if (target.conversationId) {
     args.conversationId = target.conversationId
   }
@@ -217,6 +221,14 @@ const dispatchTurn = async (
   }
 
   const parsed = parseChatToolResult(result.output)
+  if (parsed.hostContextVersion !== 1) {
+    return {
+      content: `${target.label} needs an update to support Nessie's conversation context.`,
+      uiCards: [failedCard(target.slug, target.label, 'The external agent did not acknowledge host context version 1.')],
+      runStatus: 'failed',
+      agentStatus: 'error',
+    }
+  }
   if (parsed.conversationId) {
     await writeConversationId(
       deps,
