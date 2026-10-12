@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import { getGoogleCapability, type AuthorizedActionContext } from '@nessie/schemas'
 import { hasNativeAppReach } from './native-app-reach.js'
 import { makeContext } from './prompt.fixture.js'
-import { createMailboxReachDelegates } from '../../../test/support/mailbox-reach.fixture.js'
+import { createMailboxReachDelegates } from '../pa-tools/mailbox-reach.fixture.js'
 
 const actorContext = { actor: { actorType: 'user', actorId: 'person' },
   tenant: { organizationId: 'o', teamId: 'selected-team' }, actionContext: {} } as AuthorizedActionContext
@@ -81,7 +81,8 @@ test('the Personal Assistant has native mail reach only through its current owne
     grants: () => [{ connectionId: row.id, agentId: context.agent.id, grantedByUserId: grantIssuer }],
   })
   const prisma = delegates as unknown as PrismaClient
-  const input = { actorContext, context: { ...context, agent: { ...context.agent, agentKind: 'personal_assistant' } },
+  const input = { actorContext,
+    context: { ...context, agent: { ...context.agent, agentKind: 'personal_assistant' as const } },
     catalog: { hasOperation: (name: string) => name === 'mailbox_read' } }
   assert.equal(await hasNativeAppReach(prisma, input), true)
   grantIssuer = 'previous-owner'
