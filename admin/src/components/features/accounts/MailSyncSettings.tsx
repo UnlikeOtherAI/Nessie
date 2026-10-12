@@ -4,6 +4,7 @@ import type { MailSyncSettings as Settings } from '@nessie/schemas'
 import { useMailSyncSettings, useSetMailSyncSettings } from '../../../facades/accounts/hooks'
 import { Section } from '../../shared/PageBody'
 import { QueryState } from '../../shared/QueryState'
+import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
 
 const PollIntervalForm = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
   const { t } = useTranslation('settingsConnections')
@@ -25,9 +26,13 @@ const PollIntervalForm = ({ accountId, settings }: { accountId: string; settings
           placeholder="10" value={value} onChange={(event) => setValue(event.target.value)} />
       </label>
       <p className="text-sm text-[color:var(--tx2)]">{t('mailSync.defaultHint')}</p>
-      <button className="admin-button w-fit" disabled={write.isPending} type="submit">{t('mailSync.save')}</button>
-      {write.isError ? <p className="text-sm text-[color:var(--danger)]" role="alert">{t('mailSync.saveError')}</p> : null}
-      {write.isSuccess ? <p className="text-sm text-[color:var(--tx2)]" role="status">{t('mailSync.saved')}</p> : null}
+      <FormActions>
+        <button className="admin-button admin-button-primary" disabled={write.isPending} type="submit">
+          {t('mailSync.save')}
+        </button>
+      </FormActions>
+      <FormError>{write.isError ? t('mailSync.saveError') : null}</FormError>
+      <FormSuccess>{write.isSuccess ? t('mailSync.saved') : null}</FormSuccess>
     </form>
   )
 }

@@ -38,7 +38,7 @@ try {
     })
     const page = await context.newPage()
     const url = `${adminUrl}/admin/email-addresses/mailbox:${fixture.ids.mailbox}`
-    await page.goto(url, { timeout: FIRST_PAGE_TIMEOUT_MS })
+    await page.goto(url, { timeout: FIRST_PAGE_TIMEOUT_MS, waitUntil: 'domcontentloaded' })
     await page.getByRole('heading', { name: 'Mail updates', exact: true }).waitFor({ timeout: FIRST_PAGE_TIMEOUT_MS })
     const input = page.getByLabel('Check interval (minutes, optional)')
     await input.fill('3')
