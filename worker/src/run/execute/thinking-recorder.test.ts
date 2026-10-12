@@ -325,8 +325,8 @@ test('a failed message write fails the caller, and the recorder keeps working', 
     () => recorder.appendMessage(tx, { content: 'nimm lieber die Zahlen von 2024', messageId: null }),
     /claim transaction aborted/,
   )
-  assert.deepEqual(written, [])
-  assert.deepEqual(published, [])
+  assert.equal(written.length, 0)
+  assert.equal(published.length, 0)
 
   await recorder.appendToolLine('channel_list')
   assert.deepEqual(written, [{ content: 'Using List Channels.', kind: 'tool' }])
@@ -337,7 +337,7 @@ test('a committed message chunk is announced by id and pointer, never by its wor
   const { published, recorder, tx } = makeHarness()
   const chat = await recorder.appendMessage(tx, { content: 'Skip step four.', messageId: MESSAGE_ID })
   const thought = await recorder.appendMessage(tx, { content: 'use teh 2024 rates pls', messageId: null })
-  assert.deepEqual(published, [], 'a claim that rolls back here has announced nothing')
+  assert.equal(published.length, 0, 'a claim that rolls back here has announced nothing')
 
   await recorder.publishMessage({ chunkId: chat, messageId: MESSAGE_ID })
   await recorder.publishMessage({ chunkId: thought, messageId: null })
