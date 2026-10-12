@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   dispatchLocalInference,
   LocalInferenceDispatchError,
+  localInferenceExpiryError,
   localInferenceFrameEvent,
   localInferenceInvocationId,
   localInferenceRequestDigest,
@@ -100,11 +101,22 @@ test('the effort of a thinking turn is part of the sealed request identity; a si
   assert.equal(localInferenceRequestDigest({ ...base, thinking: true, reasoningEffort: 'low', runFence: 'other' }), low)
 })
 
-test('a timed-out local attempt says whether the computer never took it or took it and did not finish', () => {
-  const never = new LocalInferenceDispatchError('The local inference attempt timed out.', {
-    notice: 'Your computer did not pick up this request within five minutes.' })
+test('lease expiry distinguishes receipt confirmation from model execution without inventing five minutes', () => {
+  const attempt = { acceptedAt: null, failureReason: 'lease_expired',
+    deadlineAt: new Date('2026-10-11T23:56:01.917Z'),
+    leaseExpiresAt: new Date('2026-10-11T23:52:22.093Z'), terminalAt: new Date('2026-10-11T23:52:22.304Z') }
+  const never = localInferenceExpiryError(attempt)
   assert.equal(never.retryable, false)
-  assert.match(never.notice, /did not pick up/)
+  assert.match(never.notice, /did not confirm receipt/)
+  assert.doesNotMatch(never.notice, /five minutes|did not finish/)
+  assert.equal(localInferenceExpiryError({ ...attempt, failureReason: 'deadline_exceeded' }).notice, never.notice)
+  assert.match(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
+    /stopped confirming/)
+  const deadline = { ...attempt, failureReason: 'deadline_exceeded', terminalAt: attempt.deadlineAt }
+  assert.match(localInferenceExpiryError(deadline).notice, /did not pick up.*deadline/)
+  assert.match(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
+    /did not finish.*deadline/)
+  assert.doesNotMatch(localInferenceExpiryError(deadline).notice, /five minutes/)
   assert.match(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, /local model on your computer/)
   assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').retryable, true)
 })

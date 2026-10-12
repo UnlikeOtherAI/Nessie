@@ -29,13 +29,16 @@ export const inspectLocalInferenceAttemptLifecycle = async (tx: Tx, input: {
   const now = input.now ?? new Date()
   const cancelled = run?.status === 'cancelled' || Boolean(run?.cancelRequestedAt)
   const inactive = !run || run.status !== 'running'
-  const expired = attempt.deadlineAt <= now || Boolean(attempt.leaseExpiresAt && attempt.leaseExpiresAt <= now)
+  const deadlineExceeded = attempt.deadlineAt <= now
+  const expired = deadlineExceeded || Boolean(attempt.leaseExpiresAt && attempt.leaseExpiresAt <= now)
   if (!cancelled && !inactive && !expired) return { state: 'active', attempt }
   const state = cancelled ? 'cancelled' : inactive ? 'failed' : 'expired'
-  const failureReason = cancelled ? 'cancelled' : inactive ? 'run_inactive' : 'deadline_exceeded'
+  const failureReason = cancelled ? 'cancelled' : inactive ? 'run_inactive'
+    : deadlineExceeded ? 'deadline_exceeded' : 'lease_expired'
   await tx.localInferenceAttempt.updateMany({
     where: { id: attempt.id, dispatchFence: attempt.dispatchFence, state: { in: ['queued', 'leased', 'accepted'] } },
     data: { state, failureReason, terminalAt: now },
   })
-  return { state: inactive && !cancelled ? 'fenced' : cancelled ? 'cancelled' : 'expired', attempt }
+  return { state: inactive && !cancelled ? 'fenced' : cancelled ? 'cancelled' : 'expired',
+    attempt: { ...attempt, state, failureReason, terminalAt: now } }
 }

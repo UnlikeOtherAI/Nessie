@@ -24,6 +24,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'state the concrete blocker and the smallest action needed from the person.',
     'When approval is needed, use the available approval tool; do not merely promise to request it.',
     'Only say work will continue later after a tool has actually scheduled or delegated it.',
+    'When the person amends recurring work, update its saved instructions with the scheduling tools;',
+    'doing the new task once does not change future runs. Preserve timing unless they change it.',
     'Finish with the result, a necessary question, or an explicit blocker, never just a plan.',
   ].join(' '),
   // Said outright because the failure it answers was a claim, not a call: an
