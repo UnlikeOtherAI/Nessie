@@ -8,6 +8,7 @@ import {
 } from '@nessie/team-admin'
 import { channelRoomTeamId } from '@nessie/db'
 import { z } from 'zod'
+import { agentAnswersOnLocalModel } from '../run/execute/private-builtin-choice.js'
 
 /**
  * A conversation's short title (docs/standards/reply-threads.md → "Titles").
@@ -19,7 +20,10 @@ import { z } from 'zod'
  * the same way the interim title is (`clipConversationTitle`).
  *
  * Optional decoration: with no model, no session identity where Ledger signs,
- * or an answer that is not a title, the interim title simply stays.
+ * or an answer that is not a title, the interim title simply stays. So does a
+ * conversation with an agent on a model on somebody's own computer: the shared
+ * model is a cloud one, which would take that conversation off the computer and
+ * spend credits on work that is otherwise free.
  */
 
 /** How much of the first message the model is shown — a title needs its opening, not all of it. */
@@ -68,13 +72,16 @@ export const executeConversationTitleJob = async (
       channel: { organizationId: payload.organizationId },
     },
     select: {
-      agentId: true,
+      agent: { select: { id: true, localInferenceBindingId: true, provider: true, systemManaged: true } },
       title: true,
       channel: { select: { id: true, projectId: true, teamId: true, project: { select: { teamId: true } } } },
     },
   })
   // Renamed, or already given its short name by an earlier attempt.
-  if (!thread?.agentId || thread.title !== payload.interimTitle) return
+  if (!thread?.agent || thread.title !== payload.interimTitle) return
+  if (await agentAnswersOnLocalModel(deps.prisma, {
+    agent: thread.agent, organizationId: payload.organizationId, readerUserId: payload.origin?.userId ?? null,
+  })) return
 
   const message = await deps.prisma.message.findFirst({
     where: { id: payload.messageId, threadId: payload.threadId, deletedAt: null },
@@ -86,7 +93,7 @@ export const executeConversationTitleJob = async (
   const usage: LedgerAttribution = {
     actorId: payload.origin?.userId ?? 'conversation-title',
     actorType: payload.origin ? 'user' : 'system',
-    agentId: thread.agentId,
+    agentId: thread.agent.id,
     channelId: thread.channel.id,
     correlationId: null,
     organizationId: payload.organizationId,
@@ -134,7 +141,7 @@ export const executeConversationTitleJob = async (
   // The row is the record: a dropped announcement costs the open screen a
   // refresh, never the title.
   await publishConversationUpdated(deps.realtime, {
-    agentId: thread.agentId,
+    agentId: thread.agent.id,
     channelId: thread.channel.id,
     threadId: payload.threadId,
   }).catch((error: unknown) => {
