@@ -140,7 +140,9 @@ drains into a run of its own, with a budget of its own.
   persisted before the checkpoint that holds it, and its files, card state
   and pictures are rendered as the window renders a person's turn. A message
   whose lineage would restrict the run's reply in its room
-  (`roomRestrictionOf`) is not taken. A thought steer is the requester's own
+  (`roomRestrictionOf`) is not taken; it is read as context like any other
+  arrival, through the window's own disclosure, and drains into a run of its
+  own. A thought steer is the requester's own
   words to their own run: it admits no lineage and carries only its text,
   redacted at the same boundary.
 
