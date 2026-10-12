@@ -171,3 +171,27 @@ export const verifySeveralNumbers = async ({ page, origin, artifacts, control })
     assert.equal(count((await control({})).calls, '/purchase'), 2)
   }
 }
+
+/** Back from the number's checkout, paid or not, to the payment it belongs to, never to Channels. */
+export const verifyCheckoutReturn = async ({ page, origin, control }) => {
+  await control({ reset: true, scenario: 'payment' })
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await forgetPurchaseDrafts(page)
+  await page.goto(origin + purchasePath)
+  const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+  await purchaseNumbers(dialog)
+  await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
+  const operationId = new URL(page.url()).searchParams.get('operation')
+  // The checkout's cancel return lands on the app's root, as UOA sends it.
+  await page.goto(origin + '/?uoa_billing=recurring_addon_cancel')
+  await page.waitForURL((url) => url.pathname === '/admin/phone-numbers/new'
+    && url.searchParams.get('operation') === operationId)
+  await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
+  await dialog.getByRole('button', { name: 'Cancel number request', exact: true }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('uoa_billing'), null, 'The outcome is consumed, not kept')
+  // With nothing held, the return is the Numbers list.
+  await control({ reset: true })
+  await page.goto(origin + '/?uoa_billing=recurring_addon_success')
+  await page.waitForURL((url) => url.pathname === '/admin/phone-numbers' && !url.search.includes('uoa_billing'))
+  await page.getByRole('heading', { name: 'Phone numbers', exact: true }).waitFor()
+}

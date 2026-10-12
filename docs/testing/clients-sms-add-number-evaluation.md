@@ -103,6 +103,7 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-04 | Open a country with an unknown closed field and an unknown text field | Radios (or the shared dropdown on a narrow screen) for the closed field, a machine-key label and the provider hint for the text field |
 | SEAM-05 | Open Choose number, then Next | First number ticked, no name field, "Show other numbers" above the list, one monthly price and Next; then one optional name per ticked number and the priced primary button with the count, no consent checkbox and no description |
 | SEAM-11 | Tick two numbers and buy them | Two purchases and two payment rows, one Done once both have settled; Done opens Phone numbers |
+| SEAM-13 | Leave the number's secure checkout by Back or cancel, or finish paying (it returns to `/?uoa_billing=recurring_addon_cancel` or `recurring_addon_success`) | Phone numbers consumes the outcome and reopens the Add number payment step for every held payment (one row each); after a cancel it is the unpaid step with Open secure payment and Cancel number request, after payment the step's poll adds the number; with nothing held, the Numbers list. Never Channels |
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
@@ -110,7 +111,7 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-10 | Choose a number that is taken before Add number is pressed | A full-width alert at the top of the step, in view and focused: "That number has just been taken. Choose another one." with "Code: NUMBER_UNAVAILABLE"; the list is read again without it |
 
 `admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09, SEAM-10),
-`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent, SEAM-11) and the
+`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent, SEAM-11, SEAM-13) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
 
