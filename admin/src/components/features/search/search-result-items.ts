@@ -9,6 +9,7 @@ import type { SearchMarkerSubject } from './SearchResultMarker'
 import { appDetailHref } from '../apps/app-card-presentation'
 import { selectBestPassage } from '../../../lib/highlight-passage'
 import i18n from '../../../i18n/i18n'
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
 
 const searchText = (key: string, fallback: string, values?: Record<string, string>): string => {
   if (!i18n.isInitialized) {
@@ -181,7 +182,8 @@ export const buildSearchResultItems = (
       href: `/channels/${message.channelId}/threads/${message.threadId}`
         + `?messageId=${encodeURIComponent(message.id)}`,
       id: `message:${message.id}`,
-      primary: message.snippet,
+      primary: agentMessageDisplayText({ content: message.snippet,
+        metadata: { agentPresentationNotice: message.notice } }),
       secondary: `${message.authorName} · ${message.channelLabel}`,
       section: 'Messages',
       subject: { kind: 'message' },

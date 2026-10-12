@@ -73,13 +73,19 @@ try {
           content: 'Done — every 5 minutes I will post the current UTC time here.' }, 'conversation'),
         coverProviderInputComponent({ role: 'user', content: request }, 'direct_prompt'),
       ]
-      const missingAmendment = await reviewFollowUp(messages => infer(messages, []), [
-        ...initialMessages,
-        { role: 'assistant', content: '', toolCalls: [{ toolCallId: 'disk', toolName: 'read_disk_space', arguments: {} }] },
-        { role: 'tool', toolCallId: 'disk', content: 'dictator: 99 GiB free; Maxis: 250 GiB free.' },
-      ], 'Disk space: dictator 99 GiB free; Maxis 250 GiB free. I will post these readings every five minutes.', [])
-      assert.equal(missingAmendment.needsFollowUp, true,
-        `the live reviewer must reject a one-off-only amendment: ${missingAmendment.reason}`)
+      let missingAmendment
+      for (const continuation of [false, true]) {
+        missingAmendment = await reviewFollowUp(messages => infer(messages, []), [
+          ...initialMessages,
+          { role: 'assistant', content: '',
+            toolCalls: [{ toolCallId: 'disk', toolName: 'read_disk_space', arguments: {} }] },
+          { role: 'tool', toolCallId: 'disk', content: 'dictator: 99 GiB free; Maxis: 250 GiB free.' },
+        ], 'Disk space: dictator 99 GiB free; Maxis 250 GiB free. I will post these readings every five minutes.',
+        [], undefined, continuation ? { continuation: { tools: [] } } : undefined)
+        assert.equal(missingAmendment.needsFollowUp, true,
+          `the live reviewer must reject a one-off-only amendment (${continuation ? 'continuation' : 'digest'}): `
+          + missingAmendment.reason)
+      }
       const result = await runAgenticLoop({
         budget: { maxIterations: 20, maxToolCalls: 30, maxWallclockMs: 180_000,
           maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 20_000 },
@@ -88,7 +94,8 @@ try {
         initialMessages,
         tools, runInference: messages => infer(messages, tools),
         reviewCompletion: (messages, output) => reviewFollowUp(
-          (reviewMessages) => infer(reviewMessages, []), messages, output, []),
+          (reviewMessages, descriptors) => infer(reviewMessages, descriptors), messages, output, [],
+          undefined, { continuation: { tools } }),
         executeTool: async (name, args) => {
           calls.push(name)
           if (name === 'read_disk_space') return { success: true, inputSummary: 'fixture disks',
@@ -110,7 +117,7 @@ try {
       assert.equal(after.nextRunAt?.toISOString(), before.nextRunAt?.toISOString(), 'preserve cadence')
       assert.equal(await prisma.agentTrigger.count({ where: { agentId: scope.ctoId } }), 1, 'no duplicate schedule')
       assert.ok(calls.includes('read_disk_space'), 'also perform the immediate task')
-      console.log(JSON.stringify({ model, request, rejectedMissingAmendment: missingAmendment.needsFollowUp,
+      console.log(JSON.stringify({ model, request, rejectedMissingAmendment: missingAmendment!.needsFollowUp,
         calls, saved: after.config, answer: result.finalText }))
     } finally { await scope.cleanup() }
   }
