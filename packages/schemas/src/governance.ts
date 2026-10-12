@@ -443,6 +443,7 @@ export const AuditActionSchema = z.enum([
   'mailbox.connection.deleted',
   'mailbox.access.granted',
   'mailbox.access.revoked',
+  'mail.sync.settings.updated',
 ])
 export type AuditAction = z.infer<typeof AuditActionSchema>
 

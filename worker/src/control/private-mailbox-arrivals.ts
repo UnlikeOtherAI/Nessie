@@ -12,6 +12,9 @@ export type PrivateMailboxArrival = {
   userId: string
   teamId: string | null
   receiptId: string
+  uidFrom: number
+  uidUntil: number
+  uidValidity: number
 }
 
 /**
@@ -57,7 +60,8 @@ export const dispatchPrivateMailboxArrival = async (
       },
       dedupeKey: `private-mail-arrival:${input.accountId}:${input.receiptId}`,
       eventType: EMAIL_RECEIVED_EVENT_TYPE,
-      payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId },
+      payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId,
+        uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity },
       source: 'mailbox.events',
     },
   })

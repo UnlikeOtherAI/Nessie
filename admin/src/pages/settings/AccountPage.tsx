@@ -4,6 +4,7 @@ import type { AccountDetail, AccountRecord } from '@nessie/schemas'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+import { MailSyncSettings } from '../../components/features/accounts/MailSyncSettings'
 import { AccountStatusPill } from '../../components/features/accounts/AccountStatusPill'
 import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
@@ -139,6 +140,8 @@ const AccountBody = ({ detail, onGone }: { detail: AccountDetail; onGone: () => 
         <p className="text-sm font-medium text-[color:var(--tx)]" role="status">{account.status.sentence}</p>
       )}
       <KindSections account={account} onGone={onGone} />
+      {account.purpose === 'mail' && (account.kind === 'comms' || account.kind === 'mailbox')
+        ? <MailSyncSettings accountId={account.id} /> : null}
       {/* The component's own first line states the account's rule. */}
       <Section title={t('accountPage.agents')}>
         <AllowAgents accountId={account.id} />

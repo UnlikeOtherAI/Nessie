@@ -33,6 +33,7 @@ export type ConnectorConnectionContext = {
   externalTenantId: string
   externalUserId: string
   credential: CredentialBundle
+  subscriptions?: SubscriptionDescriptor[]
 }
 
 /** Input to {@link CommunicationsConnector.connect} — the OAuth callback. */
