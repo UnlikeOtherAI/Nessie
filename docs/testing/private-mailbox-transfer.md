@@ -15,7 +15,9 @@ and original-attribution settlement of an already admitted SMTP request. Capture
 retest/disconnect requests are refused after direct and away/back transfers;
 held provider success, credential rejection and transient failure cannot return
 old-owner details or change recipient status. Shared-account retest/disconnect
-retain the selected-team admin boundary and credential/grant cascade. The
+retain the selected-team admin boundary and credential/grant cascade. The focused
+command also includes the existing connection diagnostics and manageable-list
+regressions through the public package exports. The
 worker suite checks old-lease revocation and the new owner's inert baseline;
 the API suite checks owner-only admission, trusted mutation origins and the
 strict human-recipient payload. Export the deterministic hosted test encryption
