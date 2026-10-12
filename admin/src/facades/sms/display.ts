@@ -1,3 +1,13 @@
+import type { SmsNumber } from './contracts'
+
+/**
+ * Whether Phone numbers lists a number. A released one is gone, and one whose purchase was cancelled or failed
+ * before the provider gave it to us was never ours; its record stays for recovery, out of the list.
+ */
+export const smsNumberListed = (number: Pick<SmsNumber, 'status' | 'operation'>): boolean =>
+  number.status !== 'released' && !(number.status === 'unacquired' && number.operation?.kind === 'acquire'
+    && ['cancelled', 'failed'].includes(number.operation.state))
+
 /** Region names follow the person's locale, including countries outside the initial review fixtures. */
 export const smsCountryName = (country: string, locale?: string): string =>
   new Intl.DisplayNames(locale, { type: 'region' }).of(country) ?? country
