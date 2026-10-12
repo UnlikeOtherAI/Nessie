@@ -19,20 +19,20 @@ export const mailSyncSettings = async (
     : account.owner.kind === 'team' && viewer.isManager
   if (write && !canManage) return 'forbidden'
   const organizationId = viewer.organizationId
-  const where = target.kind === 'comms'
-    ? { id: target.id, organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId }
-    : { id: target.id, organizationId, ...(account.owner.kind === 'team'
-      ? { ownerUserId: null, teamId: viewer.teamId } : { ownerUserId: viewer.userId }) }
+  const commsWhere = { id: target.id, organizationId, ownerUserId: viewer.userId, teamId: viewer.teamId }
+  const mailboxWhere = { id: target.id, organizationId, ...(account.owner.kind === 'team'
+    ? { ownerUserId: null, teamId: viewer.teamId } : { ownerUserId: viewer.userId }) }
   return prisma.$transaction(async (tx) => {
     // Guard the write again: ownership can change after the account projection.
-    const args = { where, select: { pollIntervalMinutes: true } }
+    const select = { pollIntervalMinutes: true }
     const row = target.kind === 'comms'
-      ? await tx.commsConnection.findFirst(args) : await tx.mailboxConnection.findFirst(args)
+      ? await tx.commsConnection.findFirst({ where: commsWhere, select })
+      : await tx.mailboxConnection.findFirst({ where: mailboxWhere, select })
     if (!row) return null
     if (write) {
       const updated = target.kind === 'comms'
-        ? await tx.commsConnection.updateMany({ where, data: write })
-        : await tx.mailboxConnection.updateMany({ where, data: write })
+        ? await tx.commsConnection.updateMany({ where: commsWhere, data: write })
+        : await tx.mailboxConnection.updateMany({ where: mailboxWhere, data: write })
       if (updated.count !== 1) return null
       await writeAuditEntryInTransaction(tx, {
         organizationId, teamId: viewer.teamId, actorType: 'user', actorId: viewer.userId,
