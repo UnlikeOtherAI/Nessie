@@ -1,4 +1,5 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { SYSTEM_TOOL_FEEDBACK_TOOL } from './builtin-system-tool-feedback.js'
 import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
 import { GOAL_TOOL_DEFINITIONS } from './builtin-goal-tools.js'
@@ -96,6 +97,7 @@ export {
 } from './builtin-memory-tools.js'
 
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  SYSTEM_TOOL_FEEDBACK_TOOL,
   NESSIE_LINK_TOOL_DEFINITION,
   {
     id: 'team_search',

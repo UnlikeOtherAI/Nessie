@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:tool-feedback": "node e2e/tool-feedback/capture.mjs",
     "test:kelpie": "node --test --import tsx test/kelpie-composer.test.ts",
     "test:e2e:kelpie": "node e2e/kelpie/run.mjs",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/browser-sign-in-navigation.test.ts",

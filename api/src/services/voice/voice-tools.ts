@@ -8,11 +8,12 @@ import {
   TOOL_CATALOG_NAME,
   ToolCatalog,
   type LedgerIdentityService,
+  SYSTEM_TOOL_FEEDBACK_TOOL, saveSystemToolFeedback,
 } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { listThreadMessages } from '../message-read-model.js'
-import { VoiceSessionError } from './voice-session.js'
+import { voiceSessionBillingContext, VoiceSessionError } from './voice-session.js'
 
 /**
  * What the assistant can actually do while you are talking to it.
@@ -52,6 +53,7 @@ export const hashToolArguments = (args: Record<string, unknown>): string =>
     .digest('hex')
 
 export type VoiceToolContext = {
+  providerCallId?: string
   actorContext: AuthorizedActionContext
   ledgerIdentity: LedgerIdentityService | null
   prisma: PrismaClient
@@ -200,6 +202,33 @@ const handOffTool: VoiceTool = {
 }
 
 const TOOLS: Record<string, VoiceTool> = {
+  system_tool_feedback: {
+    declaration: { name: SYSTEM_TOOL_FEEDBACK_TOOL.id, description: SYSTEM_TOOL_FEEDBACK_TOOL.description,
+      parameters: SYSTEM_TOOL_FEEDBACK_TOOL.parameters },
+    run: async (args, context) => {
+      if (!context.providerCallId) throw new Error('Feedback requires a voice tool call identity.')
+      const pinned = await voiceSessionBillingContext(context.prisma, context.actorContext, context.session)
+      const channel = await context.prisma.channel.findFirst({
+        where: { id: context.session.channelId, organizationId: context.session.organizationId },
+        select: { projectId: true, project: { select: { teamId: true } } },
+      })
+      if (!channel) throw new VoiceSessionError('VOICE_SESSION_TEAM_REVOKED', 'Call team is unavailable.', 403)
+      const teamId = channel.project?.teamId ?? null
+      const origin = AuthorizedActionContextSchema.parse({
+        ...pinned,
+        tenant: { organizationId: context.session.organizationId,
+          projectId: channel.projectId ?? undefined, teamId: teamId ?? undefined },
+        actionContext: { ...pinned.actionContext, teamId: teamId ?? undefined },
+      })
+      await saveSystemToolFeedback(context.prisma, args, {
+        organizationId: context.session.organizationId,
+        teamId,
+        agentId: context.session.agentId, userId: context.session.userId, runId: null,
+        voiceSessionId: context.session.id, callId: context.providerCallId, actorContext: origin,
+      })
+      return { ok: true, message: 'Procedure feedback saved; semantic indexing is queued.' }
+    },
+  },
   conversation_history: conversationHistoryTool,
   pa_send: handOffTool,
   web_search: webSearchTool,
@@ -248,6 +277,7 @@ const voiceCatalogStateForSession = async (
     && result['catalogRevision'].split(':')[0] === catalog.snapshot().revision.split(':')[0]) {
     catalog.restore(ids)
   }
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   return { catalog, sequence: typeof result?.['catalogSequence'] === 'number'
     ? result['catalogSequence'] : 0 }
 }
@@ -260,6 +290,7 @@ const voiceCatalogForSession = async (
 export const voiceToolDeclarations = (activeIds: readonly string[] = []): Array<Record<string, unknown>> => {
   const catalog = createVoiceToolCatalog()
   catalog.restore(activeIds)
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   return catalog.snapshot().descriptors.map((descriptor) => ({
     name: descriptor.toolName, description: descriptor.description,
     parameters: geminiSchema(descriptor.inputSchema),
@@ -279,7 +310,7 @@ export const voiceSessionCatalog = async (
 }
 
 /** The names the model has, for the system instruction — so it stops guessing. */
-export const voiceToolNames = (): string[] => [TOOL_CATALOG_NAME]
+export const voiceToolNames = (): string[] => ['system_tool_feedback', TOOL_CATALOG_NAME]
 
 export const isVoiceTool = (name: string): boolean => name === TOOL_CATALOG_NAME || name in TOOLS
 
@@ -407,7 +438,7 @@ export const runVoiceToolCall = async (
   if (!catalog.isActive(input.name)) {
     throw new VoiceSessionError('VOICE_TOOL_NOT_LOADED', 'Open and load this operation first.', 409)
   }
-  const result = await runVoiceTool(input.name, input.args, input.context)
+  const result = await runVoiceTool(input.name, input.args, { ...input.context, providerCallId: input.providerCallId })
 
   await prisma.$transaction([
     prisma.voiceToolCall.create({

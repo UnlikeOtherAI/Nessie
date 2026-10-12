@@ -125,3 +125,5 @@ export * from './markdown-publication.js'
 export { liveEntitlementsMatchReader } from './disclosure-viewer.js'
 
 export * from './explicit-personal-thoughts.js'
+export * from './system-tool-feedback.js'
+export * from './builtin-system-tool-feedback.js'

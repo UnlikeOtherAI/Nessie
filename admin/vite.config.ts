@@ -67,6 +67,7 @@ export default defineConfig(({ command, mode }) => {
   const includeFinanceCardsFixture = env.NESSIE_FINANCE_CARDS_E2E_FIXTURE === '1'
   const includeTicketPublicationFixture = env.NESSIE_TICKET_PUBLICATION_E2E_FIXTURE === '1'
   const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
+  const includeToolFeedbackFixture = env.NESSIE_TOOL_FEEDBACK_E2E_FIXTURE === '1'
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
 
   return {
@@ -99,6 +100,7 @@ export default defineConfig(({ command, mode }) => {
     || includeFinanceCardsFixture
     || includeTicketPublicationFixture
     || includeAgentStoreFixture
+    || includeToolFeedbackFixture
     || includeWorkflowDesignerFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
@@ -174,6 +176,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeAgentStoreFixture ? {
             agentStore: resolve(__dirname, 'e2e/agent-store/index.html'),
+          } : {}),
+          ...(includeToolFeedbackFixture ? {
+            toolFeedback: resolve(__dirname, 'e2e/tool-feedback/index.html'),
           } : {}),
           ...(includeWorkflowDesignerFixture ? {
             workflowDesigner: resolve(__dirname, 'e2e/workflow-designer/index.html'),

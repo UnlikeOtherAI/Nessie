@@ -6,6 +6,7 @@ import type {
   ToolCatalog,
 } from '@nessie/runtime'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
@@ -24,6 +25,7 @@ import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js
 const SUB_AGENT_SYSTEM_PROMPT = `You are a focused sub-agent dispatched by another agent to complete a single task using external tools (MCP).
 
 Rules:
+- ${SYSTEM_TOOL_FEEDBACK_INSTRUCTION}
 - Use the available tools to gather facts. Do not invent results.
 - Be concise. Return a short, direct answer the parent can paste into a conversation.
 - If a tool fails, try at most one alternative; otherwise report the failure plainly.
@@ -149,6 +151,7 @@ export const runDelegate = async (
       summary: descriptor.description }])
     ctx.catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
   }
+  ctx.catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {

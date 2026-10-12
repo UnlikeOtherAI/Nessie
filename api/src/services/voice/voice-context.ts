@@ -4,6 +4,7 @@ import {
   DEFAULT_VOICE_NAME,
   VoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   type VoiceName,
   type VoiceSeedTurn,
   type VoiceSessionLimits,
@@ -87,6 +88,7 @@ export const buildVoiceSystemInstruction = (input: {
   userDisplayName: string | null
 }): string => {
   const lines = [
+    SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
     `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,
     'You are talking, not writing. Lead with the answer in one or two spoken sentences, then stop.',
     'Never read markdown, punctuation marks, URLs, or identifiers aloud unless you are asked for them exactly.',

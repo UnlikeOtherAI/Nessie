@@ -71,6 +71,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
@@ -269,7 +270,8 @@ export const runExecutionAgentLoop = async (
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
-    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
+    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined,
+      name === 'system_tool_feedback' ? 'Report system procedure feedback' : describeTool(name, args)),
     wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
     }, work),
