@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} přemýšlí…",
     "thinkingPlaceholder": "… přemýšlí …",
     "messageFrom": "Zpráva od uživatele {{name}}",
-    "openAuthor": "Otevřít uživatele {{name}}"
+    "openAuthor": "Otevřít uživatele {{name}}",
+    "showAll": "Zobrazit vše",
+    "showLess": "Zobrazit méně"
   },
   "header": {
     "personalAssistant": "Osobní asistent",
