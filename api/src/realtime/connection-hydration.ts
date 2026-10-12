@@ -21,8 +21,8 @@ import { defaultFanOutLogger, type RealtimeFanOutLogger } from './watermark.js'
  * would be repaired differently from a fresh one.
  */
 
-// stream.start, stream.reasoning, stream.thinking.tool, stream.delta and
-// stream.document.delta are live-only — don't replay from backlog. A
+// stream.start, stream.reasoning, stream.thinking.* (tool, status, message),
+// stream.delta and stream.document.delta are live-only — don't replay from backlog. A
 // reconnecting client missed the live stream; the final message is already in
 // the messages table, an in-flight run's thought log is re-fetched over REST
 // (GET /api/threads/:threadId/runs/:runId/thinking) and a composing document
@@ -36,6 +36,7 @@ const LIVE_ONLY_THREAD_EVENTS = new Set([
   'stream.reasoning',
   'stream.thinking.tool',
   'stream.thinking.status',
+  'stream.thinking.message',
   'stream.delta',
   'stream.document.delta',
 ])

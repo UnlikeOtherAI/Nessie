@@ -8,6 +8,7 @@ import {
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { RunPauseButton, RunStopButton } from '../../shared/RunStopButton'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
+import { thinkingLineLabel } from './thinking-line-label'
 
 // The ticker is lossy: only this many trailing lines stay in the DOM, and the
 // viewport clips whatever no longer fits. The full record lives in the dialog.
@@ -94,7 +95,7 @@ export const ThinkingBubble = ({
                 ⚙
               </span>
             ) : null}
-            {line.kind === 'status' ? t(`thinking.status.${line.text}`, { defaultValue: t('thinking.loading') }) : line.text}
+            {thinkingLineLabel(line, t)}
           </div>
         ))
       )}

@@ -11,7 +11,8 @@ import type { DocumentStreamEntry } from './document-stream-entries'
 import { upsertNewestThreadMessage, type ThreadMessagePages } from './queries'
 import { classifyStreamResponse, runStreamConnectionLoop, type StreamAttemptOutcome } from './stream-retry'
 import {
-  appendThinkingEntry, reconcileThreadThinking, type PendingStreamMessage, type ThinkingEntryKind, type ThreadThinking,
+  appendThinkingEntry, reconcileThreadThinking, type PendingStreamMessage, type ThinkingEntry, type ThinkingEntryKind,
+  type ThreadThinking,
 } from './thinking'
 import { applyThreadReaction } from './reaction-updates'
 
@@ -31,7 +32,9 @@ type StreamEventData = {
   chunkId?: string
   content?: string
   createdAt?: string
-  messageId?: string
+  // The finished reply on `stream.done`; the chat message a run read on
+  // `stream.thinking.message` (null for a thought steer).
+  messageId?: string | null
   metadata?: Record<string, unknown>
   // Set on `stream.done` when the finished reply draws on restricted sources:
   // its content is withheld from the stream, so the client must refetch through
@@ -39,6 +42,8 @@ type StreamEventData = {
   restricted?: boolean
   rootMessageId?: string | null
   runId: string
+  // `stream.start`: the run's stored `Run.steeringRequesterUserId`.
+  steeringRequesterUserId?: string | null
 }
 
 const THINKING_EVENT_KINDS: Record<string, ThinkingEntryKind> = {
@@ -156,10 +161,32 @@ export const useThreadStream = (threadId?: string): StreamState => {
                   // channel; an id anchors it in that message's thread.
                   rootMessageId: data.rootMessageId ?? null,
                   runId: data.runId,
+                  ...(data.steeringRequesterUserId !== undefined
+                    ? { steeringRequesterUserId: data.steeringRequesterUserId }
+                    : {}),
                   thinking: [],
                 },
               ],
         )
+        return
+      }
+
+      const appendThinking = (entry: ThinkingEntry) =>
+        setPendingMessages((current) =>
+          current.map((message) => {
+            if (message.runId !== data.runId) {
+              return message
+            }
+            const thinking = appendThinkingEntry(message.thinking, entry)
+            return thinking === message.thinking ? message : { ...message, thinking }
+          }),
+        )
+
+      // A message the run read arrives as its chunk and pointer only, never
+      // the text, so the entry is a boundary with nothing to paint but the
+      // fixed line; the dialog reads the words through the thought log.
+      if (frame.event === 'stream.thinking.message') {
+        appendThinking({ content: '', id: data.chunkId, kind: 'message', messageId: data.messageId ?? null })
         return
       }
 
@@ -169,19 +196,7 @@ export const useThreadStream = (threadId?: string): StreamState => {
         if (!content) {
           return
         }
-        setPendingMessages((current) =>
-          current.map((message) => {
-            if (message.runId !== data.runId) {
-              return message
-            }
-            const thinking = appendThinkingEntry(message.thinking, {
-              content,
-              id: data.chunkId,
-              kind: thinkingKind,
-            })
-            return thinking === message.thinking ? message : { ...message, thinking }
-          }),
-        )
+        appendThinking({ content, id: data.chunkId, kind: thinkingKind })
         return
       }
 

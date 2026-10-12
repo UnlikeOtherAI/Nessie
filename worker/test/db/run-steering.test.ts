@@ -65,7 +65,12 @@ runDatabaseTest('T1: one person and one agent — a message sent mid-run joins t
   assert.equal(h.requests.length, 2)
   assert.ok(!h.requests[0]!.includes(STEER), 'the run started before the message was sent')
   assert.ok(h.requests[1]!.includes(STEER), 'the message is in the run\'s next model request')
-  assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  const run = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.equal(run.status, 'completed')
+  // Who the run took steers from is stored by its claim and announced on its
+  // bubble, the one answer every surface compares with the viewer.
+  assert.equal(run.steeringRequesterUserId, room.people[0])
+  assert.equal(h.sse.find((event) => event.event === 'stream.start')?.data.steeringRequesterUserId, room.people[0])
   assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Done, and step four is skipped.'])
   assert.deepEqual(await waiting(h.prisma, room), [], 'the run took the waiting message')
   const events = await steeredEvents(h.prisma, started.taskId)

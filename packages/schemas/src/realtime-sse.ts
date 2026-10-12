@@ -49,11 +49,14 @@ export type SseEventMap = {
   // `rootMessageId` is the resolved reply anchor for this run (null = the reply
   // lands top-level in the channel), so a client can place the live "thinking"
   // surface where the answer will actually appear.
+  // `steeringRequesterUserId` is the run's stored `Run.steeringRequesterUserId`:
+  // who it takes steers from mid-run, null when it takes nothing.
   'stream.start': {
     runId: RunId
     threadId: ThreadId
     agentId: AgentId
     rootMessageId?: string | null
+    steeringRequesterUserId?: string | null
   }
   // `chunkId` is the durable `RunThinkingChunk` id (stringified BigInt) — set
   // when the chunk was persisted, and used by clients to dedupe live events
@@ -63,6 +66,11 @@ export type SseEventMap = {
   'stream.thinking.tool': { runId: RunId; content: string; chunkId?: string }
   // Human-readable platform activity, distinct from model reasoning.
   'stream.thinking.status': { runId: RunId; content: ThinkingStatus; chunkId?: string }
+  // A message the run read mid-run, as its durable chunk. Never the text: the
+  // thread stream has no viewer to filter for, and the words are read through
+  // the thought log's gates. `messageId` names the chat message it was, and is
+  // absent for a thought steer.
+  'stream.thinking.message': { runId: RunId; chunkId: string; messageId?: string | null }
   'stream.delta': { runId: RunId; content: string }
   // `messageId` is absent when the run answered with a reaction: the
   // terminator still fires (clearing the bubble) but there is no message.
@@ -167,6 +175,9 @@ export const StreamStartEventSchema = z.object({
   threadId: ThreadIdSchema,
   // Resolved reply anchor: a root message id, or null for a top-level reply.
   rootMessageId: z.string().uuid().nullish(),
+  // Who the run takes steers from mid-run (`Run.steeringRequesterUserId`).
+  // Optional: a publisher from before it existed sends none.
+  steeringRequesterUserId: z.string().uuid().nullish(),
 })
 export type StreamStartEvent = z.infer<typeof StreamStartEventSchema>
 export const StreamDeltaEventSchema = z.object({
@@ -191,6 +202,14 @@ export const ThinkingStatusSchema = z.enum(['checking_completion', 'continuing']
 export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
 export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
 export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>
+// No `content` key on purpose: zod strips an undeclared one, so a publisher
+// that handed over the text would still put nothing of it on the wire.
+export const StreamThinkingMessageEventSchema = z.object({
+  runId: RunIdSchema,
+  chunkId: NonEmptyStringSchema,
+  messageId: z.string().uuid().nullish(),
+})
+export type StreamThinkingMessageEvent = z.infer<typeof StreamThinkingMessageEventSchema>
 export const StreamDoneEventSchema = z.object({
   metadata: z.record(z.unknown()).optional(),
   agentId: AgentIdSchema.optional(),
@@ -323,6 +342,7 @@ export const SseEventNameSchema = z.enum([
   'stream.reasoning',
   'stream.thinking.tool',
   'stream.thinking.status',
+  'stream.thinking.message',
   'stream.delta',
   'stream.done',
   'message.reaction',
@@ -364,6 +384,10 @@ export const SseEventSchema = z.discriminatedUnion('event', [
   z.object({
     event: z.literal('stream.thinking.status'),
     data: StreamThinkingStatusEventSchema,
+  }),
+  z.object({
+    event: z.literal('stream.thinking.message'),
+    data: StreamThinkingMessageEventSchema,
   }),
   z.object({
     event: z.literal('stream.delta'),

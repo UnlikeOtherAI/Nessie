@@ -657,6 +657,12 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     the run's terminal cleanup takes it off with the trigger's. Budgets carry
     on: a taken message is not a new run, so tokens, tool calls and wall clock
     keep counting against the run that took it.
+  - **The stored requester.** Whether a run takes anything mid-run, and from
+    whom, is decided once (`steeringRequesterOf`) and written by the claim that
+    marks it `running` as `Run.steeringRequesterUserId` (null when it takes
+    nothing); the loop's steering, `stream.start` and the thinking bootstrap
+    carry that one value, and a surface compares it with the viewer rather
+    than re-deriving it.
   - **Two doorways, one message.** The conversation's composer names the
     working agent while such a run is live, and the run's thought-process
     dialog carries the same composer, bare (editor and Send, no toolbar), at
