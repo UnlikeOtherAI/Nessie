@@ -284,7 +284,11 @@ were already written.
   and returns separate configuration confidence and credential-destination
   trust. HTTPS uses `safeFetch` with IP pinning, same-origin redirects, a 64 KiB
   cap, and one three-second budget; declarations/entities are refused by the
-  narrow autoconfig parser. MX and uncorroborated external SRV records may
+  narrow autoconfig parser. A same-origin HTTPS autoconfig document that
+  explicitly declares the requested email domain may delegate its endpoints to
+  a shared server under another domain. A literal XML username must equal the
+  requested address or its local part; it cannot substitute another identity.
+  MX and uncorroborated external SRV records may
   classify but never produce `trustedImapSmtp`. A reviewed long-tail snapshot
   (`mailbox-ispdb.ts`) joins as one more *candidate*, never a short circuit:
   candidates are selected by evidence strength â€” autoconfig 90, mail SRV 85,

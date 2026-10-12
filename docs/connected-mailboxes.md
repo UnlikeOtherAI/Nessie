@@ -89,7 +89,12 @@ Discovery and connection are separate. The discovery request contains the
 address and scope, never a password, and runs the reviewed registry plus MX,
 mail/JMAP/Exchange-Online SRV, and HTTPS autoconfiguration probes within one
 short deadline. MX is only a provider clue. A same-domain or reviewed provider
-configuration is used as-is when connecting; an external SRV target without
+configuration is used as-is when connecting. A domain's HTTPS autoconfiguration
+document may also explicitly delegate mail to a shared server under another
+domain: it must declare the requested email domain and be fetched from that
+domain's standard autoconfiguration URL with cross-origin redirects refused.
+An address-specific username is accepted only when it equals the requested
+address or its local part. An external SRV target without
 corroboration, conflicting provider evidence, or an unknown domain is not, and
 the endpoints are found at connect time instead. JMAP may be recognised, but
 until its connector is installed the flow falls back to IMAP/SMTP.
