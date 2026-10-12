@@ -185,14 +185,22 @@ export const toAttachmentRecord = (row: AttachmentRowLike): AttachmentRecord =>
 // The durable counterpart of the live `stream.reasoning` /
 // `stream.thinking.tool` SSE events. Chunk ids are BigInt columns, serialized
 // as decimal strings (same rule as `Attachment.sizeBytes`).
+//
+// `message` is a message the run read mid-run. This reader accepts it a release
+// before anything writes one: the routes parse their output through this
+// schema, so a replica whose enum lacks a kind answers 500 for every log that
+// holds one (docs/standards/horizontal-scaling/storage-and-realtime.md).
 export const RunThinkingEntrySchema = z.object({
   id: NonEmptyStringSchema,
-  kind: z.enum(['reasoning', 'tool', 'status']),
+  kind: z.enum(['reasoning', 'tool', 'status', 'message']),
   content: z.string(),
   createdAt: TimestampSchema,
   // A tool line's screenshots, on the full log only: the images the call it
   // became returned, as refs the attachment routes serve. Absent when none.
   attachments: ToolCallAttachmentSchema.array().optional(),
+  // A `message` entry's chat message, when it was one; absent for every other
+  // kind and for a thought steer, which lives only in the thought log.
+  messageId: z.string().uuid().nullish(),
 })
 export type RunThinkingEntry = z.infer<typeof RunThinkingEntrySchema>
 
@@ -218,6 +226,9 @@ export const ThreadThinkingSchema = z.object({
     agentId: AgentIdSchema,
     rootMessageId: z.string().uuid().nullable(),
     startedAt: TimestampSchema.nullable(),
+    // `Run.steeringRequesterUserId`: who this run takes steers from mid-run,
+    // null when it takes nothing. A surface compares it with the viewer.
+    steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
   })),

@@ -268,6 +268,7 @@
       "continuing": "Continuando con el trabajo solicitado…"
     },
     "loading": "Pensando…",
+    "readingMessages": "Leyendo mensajes nuevos…",
     "viewProcess": "Ver el proceso de pensamiento de {{name}}"
   },
   "todo": {
