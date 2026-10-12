@@ -482,8 +482,10 @@ export const createSidebarMenuFixtures = ({
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts, so Load more reaches every row.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
+      // No channelId is every room the agent talks in, as the API reads it.
+      const channelId = url.searchParams.get('channelId')
       const rows = (conversationList[listed[1]] ?? [])
-        .filter((row) => row.channel.id === url.searchParams.get('channelId'))
+        .filter((row) => channelId === null || row.channel.id === channelId)
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
