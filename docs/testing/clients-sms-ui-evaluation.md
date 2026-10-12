@@ -910,7 +910,10 @@ as `application.requirements`, and nothing special-cases a country.
 - **A refused action** shows one alert block at the top of the step (or
   beside the control outside the wizard): a translated sentence saying what
   happened and what to do (`smsErrorMessage`, `sms.json` `errors.<CODE>`), the
-  server's code under it, scrolled into view and focused.
+  server's code under it, scrolled into view and focused. A refusal from
+  UnlikeOtherAI billing keeps UOA's own `BILLING_SMS_*` code
+  (`uoaBillingRefusal`), so the sentence says why, not only that billing
+  refused.
 - No SMS screen asks anyone to paste a command, SID, URL or key; the
   unconfigured state names server settings without inputs.
 - Customer-facing copy says "the phone-number provider" and "the provider
