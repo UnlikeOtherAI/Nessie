@@ -31,7 +31,7 @@ type Deps = {
 }
 
 const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
-  row.ownerUserId, row.teamId, row.username, row.imapHost, row.imapPort,
+  row.ownerUserId, row.ownershipRevision, row.teamId, row.username, row.imapHost, row.imapPort,
   row.imapSecurity, row.lastVerifiedAt, row.pollIntervalMinutes,
 ])
 
@@ -66,7 +66,8 @@ export const recordMailboxStatus = async (
     const written = await tx.mailboxConnection.updateMany({
       where: {
         id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now },
-        ownerUserId: current.ownerUserId, teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
+        ownerUserId: current.ownerUserId, ownershipRevision: current.ownershipRevision,
+        teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
         username: current.username, imapHost: current.imapHost, imapPort: current.imapPort,
         imapSecurity: current.imapSecurity, pollIntervalMinutes: current.pollIntervalMinutes,
         mailStatus: current.mailStatus, ...mailboxEventEligibility,

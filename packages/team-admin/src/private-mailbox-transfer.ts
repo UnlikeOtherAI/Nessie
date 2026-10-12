@@ -61,6 +61,8 @@ export const transferPrivateMailbox = async (
     }, data: {
       ownerUserId: input.recipientUserId,
       ownershipRevision: { increment: 1 },
+      eventClaimId: null, eventLeaseUntil: null, eventRetryAt: null,
+      eventMode: null, mailStatus: null, lastMailCheckAt: null, lastMailReconciledAt: null,
     } })
     if (changed.count !== 1) {
       throw new MailboxConnectionError('connection_not_found', 'That private mailbox is no longer yours.')

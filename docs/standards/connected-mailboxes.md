@@ -402,7 +402,9 @@ from UOA stays display-only, joined through stable subject references.
 
 The service locks the mailbox row, compares its captured owner and
 `ownershipRevision`, changes the owner, increments the revision, clears all agent
-grants and appends a structural audit entry in the same transaction. The sealed
+grants, revokes its event lease, clears its arrival baseline and appends a
+structural audit entry in the same transaction. The new listener establishes an
+inert baseline, so transferring does not replay old mail. The sealed
 credential and historical send receipts are preserved. There is no invitation,
 recipient acceptance or shared-mail conversion. The home and doorway are the
 existing private AccountPage's **Transfer mailbox** control and its standard Dialog

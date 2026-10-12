@@ -31,6 +31,9 @@ const fixture = async (t: TestContext) => {
     address: `jakub-${randomUUID()}@example.test`, label: 'Private work mail', username: 'mail-user',
     imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465,
     smtpSecurity: 'tls',
+    eventClaimId: randomUUID(), eventLeaseUntil: new Date(Date.now() + 90_000),
+    eventMode: 'idle', mailStatus: JSON.stringify({ uidNext: 3, uidValidity: 1, messagesVisible: 2 }),
+    lastMailReconciledAt: new Date(),
     credential: { create: { secretCiphertext: sealSecret(key, 'isolated-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
   } })
   const agent = await prisma.agent.create({ data: {
@@ -58,6 +61,10 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   assert.equal(row.ownerUserId, f.recipient.id)
   assert.equal(row.teamId, null)
   assert.equal(row.ownershipRevision, 1)
+  assert.equal(row.eventClaimId, null)
+  assert.equal(row.eventLeaseUntil, null)
+  assert.equal(row.mailStatus, null)
+  assert.equal(row.lastMailReconciledAt, null)
   assert.equal(row.createdByUserId, f.owner.id, 'installer attribution is historical')
   assert.deepEqual(await f.prisma.mailboxConnectionCredential.findUnique({ where: { connectionId: row.id } }), credential)
   assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: row.id } }), 0)
