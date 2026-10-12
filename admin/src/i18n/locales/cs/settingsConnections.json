@@ -769,5 +769,20 @@
       "notNow": "Teď ne",
       "addToClients": "Přidat do Klientů"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Převést schránku",
+    "title": "Převést {{address}}",
+    "description": "Vyberte člověka z tohoto týmu, který bude vlastníkem soukromé schránky.",
+    "loading": "Načítání lidí…",
+    "rosterError": "Adresář týmu se nepodařilo načíst. Zkuste to znovu.",
+    "empty": "V týmu není jiný člen, kterému lze schránku převést.",
+    "to": "Komu",
+    "search": "Hledat lidi",
+    "consequence": "{{name}} bude ihned vlastníkem schránky. Ztratíte přístup a současná oprávnění agentů budou odebrána.",
+    "cancel": "Zrušit",
+    "transfer": "Převést",
+    "transferring": "Převádění…",
+    "failed": "Schránku se nepodařilo převést. Ověřte, že tento člověk stále patří do týmu, a zkuste to znovu."
   }
 }

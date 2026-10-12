@@ -1,0 +1,45 @@
+import { createOnboardingFixtures } from '../mailbox-onboarding/fixtures.mjs'
+
+export const createTransferFixture = () => {
+  const base = createOnboardingFixtures()
+  const id = '55555555-5555-4555-8555-555555555555'
+  const recipientId = '66666666-6666-4666-8666-666666666666'
+  const now = '2026-10-12T12:00:00.000Z'
+  const connection = { id, scope: 'user', ownerUserId: base.ids.user, teamId: null,
+    label: 'Jakub work mail', address: 'jakub@example.test', username: 'jakub@example.test',
+    imapHost: 'mail.example.test', imapPort: 993, imapSecurity: 'tls', smtpHost: 'mail.example.test',
+    smtpPort: 465, smtpSecurity: 'tls', status: 'active', statusReason: null, lastVerifiedAt: now,
+    createdByUserId: base.ids.user, agentIds: [] }
+  const account = { id: `mailbox:${id}`, kind: 'mailbox', service: 'imap', serviceName: 'Email', purpose: 'mail',
+    label: connection.label, detail: connection.address, scope: 'person',
+    owner: { kind: 'person', userId: base.ids.user, displayName: 'Alex Example', isViewer: true },
+    status: { word: 'connected', sentence: 'Connected.', remedy: 'none' }, capabilities: ['Read and send mail'],
+    agents: { rule: 'listed', count: 0, canManage: true }, actions: ['open_mail', 'test', 'disconnect'],
+    integration: null, connectedAt: now, lastActiveAt: now }
+  const user = { id: recipientId, displayName: 'Jakub Example', email: 'jakub@example.test', role: 'member',
+    channelIds: [], activeStatus: null, createdAt: now, updatedAt: now }
+  let transferred = false
+  let reject = false
+  const requests = []
+  const respond = async (route, request) => {
+    const path = new URL(request.url()).pathname
+    const json = (data, status = 200) => route.fulfill({ body: JSON.stringify({ data }), status,
+      contentType: 'application/json' })
+    if (path === '/api/accounts/access-check/capability') return json({ allowed: false })
+    if (path === `/api/accounts/mailbox:${id}`) return json({ account, usedIn: { agents: [], projects: [], channels: [] } })
+    if (path === `/api/accounts/mailbox:${id}/agents`) return json({ accountId: account.id,
+      rule: 'listed', canManage: true, agents: [] })
+    if (path === '/api/mailbox-connections') return json({ connections: transferred ? [] : [connection] })
+    if (path === '/api/accounts') return json({ accounts: transferred ? [] : [account] })
+    if (path === `/api/mailbox-connections/${id}/transfer-recipients`) return json({ users: [user] })
+    if (path === `/api/mailbox-connections/${id}/transfer`) {
+      requests.push(request.postDataJSON())
+      if (reject) return route.fulfill({ status: 403, contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'NOT_PERMITTED', message: 'Recipient is no longer a member.' } }) })
+      transferred = true
+      return json({ transferred: true })
+    }
+    return base.respond(route, request)
+  }
+  return { id, recipientId, requests, respond, reject: (value) => { reject = value } }
+}

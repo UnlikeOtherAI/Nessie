@@ -769,5 +769,20 @@
       "notNow": "Non ora",
       "addToClients": "Aggiungi a Clienti"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Trasferisci casella",
+    "title": "Trasferisci {{address}}",
+    "description": "Scegli una persona di questo team come proprietaria della casella privata.",
+    "loading": "Caricamento persone…",
+    "rosterError": "Impossibile caricare la rubrica del team. Riprova.",
+    "empty": "Non ci sono altri membri del team a cui trasferire questa casella.",
+    "to": "A",
+    "search": "Cerca persone",
+    "consequence": "{{name}} diventerà subito proprietario della casella. Perderai l’accesso e le attuali autorizzazioni degli agenti saranno rimosse.",
+    "cancel": "Annulla",
+    "transfer": "Trasferisci",
+    "transferring": "Trasferimento…",
+    "failed": "Impossibile trasferire la casella. Verifica che questa persona faccia ancora parte del team e riprova."
   }
 }

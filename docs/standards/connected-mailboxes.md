@@ -390,3 +390,26 @@ the authenticated account/organization resets
 the open form. No destination falls back to the first accessible team, and a
 missing team cannot submit a shared-mailbox connection. The Company connections
 scope switch remains an intentional cross-team administration control.
+
+### Direct private mailbox transfer
+
+`transferPrivateMailbox` is the single ownership-change service for SMTP/IMAP
+connections. Only the current private owner may initiate it. The selected team's
+live UOA roster supplies recipients and is re-read for mutation; an unbound
+installation checks its active local roster. Organisation administration standing
+never grants another person's private mailbox. Profile and membership information
+from UOA stays display-only, joined through stable subject references.
+
+The service locks the mailbox row, compares its captured owner and
+`ownershipRevision`, changes the owner, increments the revision, clears all agent
+grants and appends a structural audit entry in the same transaction. The sealed
+credential and historical send receipts are preserved. There is no invitation,
+recipient acceptance or shared-mail conversion. The home and doorway are the
+existing private AccountPage's **Transfer mailbox** control and its standard Dialog
+with the shared RecipientBar, offering humans from the selected team only.
+
+Final private SMTP admission takes the same row lock and checks current owner,
+status and ownership revision. A request admitted before transfer may finish;
+a prepared request cannot be admitted afterward. Provider-live human and agent
+reads check the captured ownership again before returning mail. A transfer away
+and back cannot revive stale work because the revision never goes backward.

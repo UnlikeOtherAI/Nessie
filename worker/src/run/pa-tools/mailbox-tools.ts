@@ -1,5 +1,6 @@
 import {
   dispatchMailboxSendAction,
+  isPrivateMailboxOwnershipCurrent,
   MailboxAccessError,
   mailboxConnectionFailureMessage,
   markMailboxNeedsReauthorization,
@@ -119,7 +120,11 @@ const runAgainstMailbox = async <T>(
   work: () => Promise<T>,
 ): Promise<T> => {
   try {
-    return await work()
+    const result = await work()
+    if (!await isPrivateMailboxOwnershipCurrent(context.prisma, mailbox.connection)) {
+      throw new MailboxAccessError('MAILBOX_NOT_FOUND', 'That mailbox is no longer one I can use.')
+    }
+    return result
   } catch (error) {
     if (isCredentialRejection(error)) {
       // The provider's own wording never travels: not to the connection row,

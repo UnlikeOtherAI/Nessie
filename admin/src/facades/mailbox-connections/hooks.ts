@@ -7,6 +7,7 @@ import type {
   MailboxConnectionScope,
   MailboxDiscoveryResult,
   MailboxTransportSecurity,
+  UserRecord,
 } from '../../lib/api-client'
 import { mailboxConnectionKeys } from './keys'
 import { accountKeys } from '../accounts/keys'
@@ -157,6 +158,35 @@ export const useSetMailboxAgentAccess = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+    },
+  })
+}
+
+export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean) => {
+  const apiClient = useApiClient()
+  return useQuery<{ users: UserRecord[] }>({
+    enabled,
+    staleTime: 0,
+    queryFn: () => apiClient.get(`/api/mailbox-connections/${connectionId}/transfer-recipients`),
+    queryKey: mailboxConnectionKeys.recipients(connectionId),
+  })
+}
+
+export const useTransferPrivateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { connectionId: string; recipientUserId: string }) =>
+      apiClient.post<{ transferred: true }>(`/api/mailbox-connections/${input.connectionId}/transfer`, {
+        recipientUserId: input.recipientUserId,
+      }),
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // A former owner's message pages must not survive an ownership change.
+      queryClient.removeQueries({ queryKey: connectedMailKeys.all })
     },
   })
 }

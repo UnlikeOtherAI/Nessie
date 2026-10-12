@@ -5,4 +5,5 @@
 
 export const mailboxConnectionKeys = {
   list: ['mailbox-connections'] as const,
+  recipients: (connectionId: string) => ['mailbox-connections', connectionId, 'transfer-recipients'] as const,
 }

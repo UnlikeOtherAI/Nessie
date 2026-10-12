@@ -769,5 +769,20 @@
       "notNow": "Nicht jetzt",
       "addToClients": "Zu Kunden hinzufügen"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Postfach übertragen",
+    "title": "{{address}} übertragen",
+    "description": "Wählen Sie eine Person aus diesem Team als Eigentümer des privaten Postfachs.",
+    "loading": "Personen werden geladen…",
+    "rosterError": "Das Teamverzeichnis konnte nicht geladen werden. Versuchen Sie es erneut.",
+    "empty": "Es gibt kein anderes Teammitglied, dem dieses Postfach übertragen werden kann.",
+    "to": "An",
+    "search": "Personen suchen",
+    "consequence": "{{name}} wird sofort Eigentümer des Postfachs. Sie verlieren den Zugriff und die aktuellen Agentenberechtigungen werden entfernt.",
+    "cancel": "Abbrechen",
+    "transfer": "Übertragen",
+    "transferring": "Wird übertragen…",
+    "failed": "Das Postfach konnte nicht übertragen werden. Prüfen Sie die Teammitgliedschaft und versuchen Sie es erneut."
   }
 }

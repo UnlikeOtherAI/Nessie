@@ -255,3 +255,9 @@ export const MailboxDiscoveryResultSchema = z.object({
   }),
 })
 export type MailboxDiscoveryResult = z.infer<typeof MailboxDiscoveryResultSchema>
+
+/** Direct ownership change within the selected team; no invitation is created. */
+export const TransferPrivateMailboxBodySchema = z.object({
+  recipientUserId: z.string().uuid(),
+}).strict()
+export type TransferPrivateMailboxBody = z.infer<typeof TransferPrivateMailboxBodySchema>
