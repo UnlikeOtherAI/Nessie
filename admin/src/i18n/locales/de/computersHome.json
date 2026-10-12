@@ -250,5 +250,16 @@
       "save": "Speichern und Agenten wählen",
       "saving": "Wird gespeichert…"
     }
+  },
+  "sharing": {
+    "private": "Privat",
+    "team": "Team",
+    "label": "Wer kann {{name}} verwenden",
+    "privateHint": "Nur Sie und die von Ihnen ausgewählten Personen oder Projekte können diesen Computer verwenden.",
+    "teamHint": "Alle im Team {{team}} können diesen Computer verwenden. Teamadministratoren können ihn verwalten.",
+    "loading": "Zugriff wird geladen…",
+    "loadFailed": "Der Zugriff konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "saveFailed": "Der Zugriff konnte nicht gespeichert werden. Versuchen Sie es erneut."
   }
 }

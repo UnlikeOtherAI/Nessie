@@ -279,7 +279,8 @@ const TICKET_WORK_EVENT_ROWS: Prisma.MessageWhereInput = {
   })),
 }
 
-const DEFAULT_MESSAGE_PAGE_SIZE = 50
+// What a conversation opens with; the feed reads older pages as a person scrolls up.
+const DEFAULT_MESSAGE_PAGE_SIZE = 40
 const MAX_MESSAGE_PAGE_SIZE = 200
 
 const parseMessageCursor = (

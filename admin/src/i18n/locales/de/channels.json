@@ -825,8 +825,12 @@
       "closeThought": "Denkverlauf schließen",
       "truncated": "Frühere Überlegungen wurden aus diesem Protokoll gekürzt.",
       "stillThinking": "Denkt noch nach — dieser Eintrag wird live aktualisiert.",
-      "replyPosted": "Antwort gesendet. Dies ist das vollständige Protokoll dieses Laufs.",
-      "noThought": "Noch kein Denkverlauf aufgezeichnet."
+      "complete": "{{agent}} arbeitet nicht mehr daran — dies ist das vollständige Protokoll.",
+      "noThought": "Noch kein Denkverlauf aufgezeichnet.",
+      "noThoughtEnded": "Es wurde kein Denkverlauf aufgezeichnet.",
+      "loading": "Denkverlauf wird geladen…",
+      "loadFailed": "Der Denkverlauf konnte nicht geladen werden.",
+      "withheld": "Dieser Denkverlauf ist für Sie nicht verfügbar."
     },
     "voice": {
       "statusConnecting": "Verbindung wird hergestellt…",
