@@ -61,7 +61,7 @@ export const useConnectedMailThreads = (
   const apiClient = useApiClient()
   const cache = useQueryClient()
   useEventStream({ enabled: Boolean(address), onFrame: (frame) => {
-    if (frame.event !== 'mail.changed') return
+    if (frame.event !== 'mail.changed' || typeof frame.data !== 'string') return
     let parsed
     try { parsed = MailChangedEventSchema.safeParse(JSON.parse(frame.data)) } catch { return }
     if (!parsed.success || parsed.data.accountId !== address?.accountId || parsed.data.source !== address.source) return
