@@ -5,6 +5,7 @@ import { imapAttachmentParts, imapTextParts, type ImapBodyPart } from './imap-bo
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
 import { uidWindowEndingAt, withinUidWindow } from './imap-uid-window.js'
 import { parseInboundEmail } from './mime.js'
+import type { EmailClassification } from './classification.js'
 import { sanitizeEmailHtml } from './sanitize-html.js'
 import {
   mailboxThreadToken,
@@ -67,6 +68,8 @@ export const boundedThreadDetailUids = (uids: number[], seedUid: number): number
 }
 
 export type MailboxThreadHeader = MailboxSummary & {
+  classification?: EmailClassification
+  arrivedAt?: string | null
   bodyStructure?: ImapBodyPart[]
   cc: string[]
   inReplyTo: string | null
@@ -81,11 +84,14 @@ const summarizeThreadHeader = async (
   raw: Buffer,
   flags: readonly string[],
   bodyStructure: ImapBodyPart[],
+  arrivedAt?: string | null,
 ): Promise<MailboxThreadHeader> => {
   const parsed = await parseInboundEmail(raw)
   return {
     ...summarize(uid, parsed),
     bodyStructure,
+    classification: parsed.classification,
+    arrivedAt: arrivedAt ?? null,
     cc: parsed.ccAddresses.map((address) => bounded(address, MAX_ADDRESS_CHARS)).slice(0, 100),
     hasAttachments: imapAttachmentParts(bodyStructure).length > 0,
     inReplyTo: parsed.inReplyTo,
@@ -103,7 +109,7 @@ const fetchThreadHeaders = async (session: ImapSession, uids: number[]): Promise
     const batch = await session.fetchMessages(uids.slice(start, start + 20))
     for (const message of batch) {
       headers.push(await summarizeThreadHeader(
-        message.uid, message.raw, message.flags, message.bodyStructure,
+        message.uid, message.raw, message.flags, message.bodyStructure, message.internalDate,
       ))
     }
   }
@@ -390,6 +396,8 @@ export const readMailboxMailConversation = async (
     remainingBody -= boundedBody.length
     messages.push({
       attachments: messageAttachments(bodyStructure),
+      arrivedAt: member.arrivedAt ?? null,
+      automated: member.classification !== undefined && member.classification !== 'normal',
       blockedRemoteContent: sanitized?.blockedRemoteContent ?? false,
       body: boundedBody,
       bodyFormat: textPart.textKind === 'html' ? 'html' : 'text',

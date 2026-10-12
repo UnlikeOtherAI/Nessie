@@ -125,6 +125,10 @@ export const ConnectedMailMessageSchema = z.object({
   body: z.string().max(100_000),
   bodyFormat: z.enum(['text', 'html']),
   blockedRemoteContent: z.boolean(),
+  /** Structural RFC headers identify automatic, bulk and delivery-status mail. */
+  automated: z.boolean().optional(),
+  /** Provider arrival time (IMAP INTERNALDATE), independent of the sender-controlled Date header. */
+  arrivedAt: z.string().datetime().nullable().optional(),
   attachments: z.array(ConnectedMailAttachmentSchema).max(100),
   inReplyTo: z.string().max(1000).nullable(),
 })

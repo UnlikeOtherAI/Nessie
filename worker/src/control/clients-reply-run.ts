@@ -46,14 +46,14 @@ import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serializa
 
 export type ClientsReplySkipReason =
   | 'no_responder' | 'person_owns' | 'paused' | 'channel_not_sending'
-  | 'needs_routing' | 'authority_lost' | 'limit_reached'
+  | 'needs_routing' | 'authority_lost' | 'limit_reached' | 'historical'
 
 export type ClientsReplyRunOutcome =
   | { kind: 'started' | 'pended' | 'folded' }
   | { kind: 'skipped'; reason: ClientsReplySkipReason }
 
 const HOUR_MS = 60 * 60 * 1000
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS' }
+const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' }
 
 const skipped = (reason: ClientsReplySkipReason): ClientsReplyRunOutcome => ({ kind: 'skipped', reason })
 
@@ -99,7 +99,9 @@ export const queueClientsReplyRun = async (
       where: { id: arrival.endpointId, organizationId: arrival.organizationId },
       select: {
         id: true, organizationId: true, teamId: true, label: true, provider: true, status: true,
-        roomChannelId: true, metaPageConnection: { select: { status: true } },
+        roomChannelId: true, monitorUserId: true,
+        mailboxConnection: { select: { status: true, teamId: true } },
+        metaPageConnection: { select: { status: true } },
         smsAllocations: { where: { endedAt: null }, select: { number: { select: {
           status: true, routingReady: true, registrationReady: true,
         } } } },
@@ -118,9 +120,23 @@ export const queueClientsReplyRun = async (
   const smsNumber = endpoint.smsAllocations[0]?.number
   const providerReady = endpoint.provider === 'sms'
     ? smsNumber?.status === 'active' && smsNumber.routingReady && smsNumber.registrationReady
-    : endpoint.metaPageConnection?.status === 'active'
+    : endpoint.provider === 'email'
+      ? endpoint.mailboxConnection?.status === 'active'
+        && endpoint.mailboxConnection.teamId === endpoint.teamId && endpoint.monitorUserId !== null
+      : endpoint.metaPageConnection?.status === 'active'
   if (endpoint.status !== 'active' || !providerReady) {
     return skipped('channel_not_sending')
+  }
+  if (endpoint.provider === 'email') {
+    const [access, message] = await Promise.all([
+      tx.commsEndpointAgentAccess.findUnique({ where: { endpointId_agentId: {
+        endpointId: endpoint.id, agentId: responder.agentId,
+      } }, select: { createdAt: true } }),
+      tx.commsMessage.findFirst({ where: { id: arrival.messageId, conversationId: conversation.id,
+        streamId: arrival.streamId, kind: 'inbound', importedAt: null, noReplyNeededAt: null,
+        repliedAt: null, rfcMessageId: { not: null } }, select: { occurredAt: true } }),
+    ])
+    if (!access || !message || message.occurredAt < access.createdAt) return skipped('historical')
   }
   if (conversation.state === 'needs_routing') return skipped('needs_routing')
   const pause = { organizationId: endpoint.organizationId, conversationId: conversation.id,

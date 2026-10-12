@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { CLIENTS_REPLY_TOOL_ID } from '@nessie/runtime'
 import { CLIENTS_AGENT_REPLY_CAPS, CLIENTS_REPLY_PURPOSE } from '@nessie/schemas'
-import { commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
+import { authorizeCommsMailboxAgent, commsAgentRoleAuthorized, findAgentChannelRole } from '@nessie/team-admin'
 
 import { decodeClientsReplyToken } from '../pa-tools/clients-reply-token.js'
 import { liveApproverOrNull } from './approver.js'
@@ -140,11 +140,13 @@ const assess = async (
   )
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
-  const authorized = target.access.mode === 'auto' && await commsAgentRoleAuthorized(prisma, {
+  const authorized = target.access.mode === 'auto' && (target.endpoint.provider === 'email'
+    ? await authorizeCommsMailboxAgent(prisma, { endpointId: target.endpoint.id, agentId: context.agent.id, sending: true })
+    : await commsAgentRoleAuthorized(prisma, {
     endpointId: target.endpoint.id,
     grantedByUserId: target.access.grantedByUserId,
     organizationId: target.endpoint.organizationId,
-  })
+  }))
   if (!authorized) return ask('role_needs_approval')
   if (input.purpose !== CLIENTS_REPLY_PURPOSE || context.commsConversationId !== token.c) {
     return ask('not_this_conversations_wake')
