@@ -129,7 +129,7 @@ export const createMockApi = () => {
     if (match && method === 'GET') {
       const root = url.searchParams.get('rootMessageId')
       const data = root ? replies[root] ?? [] : main[match[1]] ?? []
-      return route.fulfill({ json: { data, meta: { hasMore: false, nextCursor: null } } })
+      return route.fulfill({ json: { data, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     if (match && method === 'POST') {
       const body = request.postDataJSON()
@@ -163,11 +163,15 @@ export const createMockApi = () => {
       target.inputs.push(input)
       return json(route, view(input), 201)
     }
-    // Reads the reply panel's composer extras make — research readiness, a
-    // computer lease — which this fixture has nothing behind.
+    // Reads the composers' extras make — research readiness, a computer lease,
+    // the project directory — which this fixture has nothing behind.
     if (method === 'GET' && /^\/api\/(deep-water|executor-leases|integrations)/.test(path)) {
       state.tolerated.push(`${method} ${path}`)
       return refuse(route, 404, 'NOT_FOUND')
+    }
+    if (method === 'GET' && path === '/api/projects') {
+      state.tolerated.push(`${method} ${path}`)
+      return json(route, [])
     }
     state.unexpected.push(`${method} ${path}`)
     return refuse(route, 404, 'NOT_FOUND')
