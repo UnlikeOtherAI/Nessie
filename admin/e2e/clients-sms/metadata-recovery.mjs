@@ -109,7 +109,9 @@ export const verifyMetadataRecovery = async ({ page, origin, artifacts, control 
           await page.route(endpoint, (route) => route.fulfill({ status: 400, contentType: 'application/json',
             body: JSON.stringify({ error: { code, message: 'Synthetic address refusal' } }) }), { times: 1 })
           await save().click()
-          await page.getByText('Synthetic address refusal', { exact: true }).waitFor()
+          // The refusal is said in Nessie's words with the server's code, never the server's own text.
+          await page.getByRole('alert').getByText('Code: ' + code, { exact: true }).waitFor()
+          assert.equal(await page.getByText('Synthetic address refusal', { exact: true }).count(), 0)
           await page.waitForFunction(({ id, held }) => Object.entries(localStorage).some(([key, value]) =>
             key.endsWith(':sms-address:' + id) && JSON.parse(value).held === held),
           { id, held: code === 'ADDRESS_UNCERTAIN' })
