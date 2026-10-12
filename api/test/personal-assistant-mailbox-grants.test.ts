@@ -120,7 +120,7 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
     agentId: assistant.id, grantedByUserId: h.ids.users.member, allowed: true,
   })
   const rejection = assert.rejects(pendingGrant,
-    (error: unknown) => error instanceof MailboxConnectionError && error.code === 'not_permitted')
+    (error: unknown) => error instanceof MailboxConnectionError && error.refusal === 'not_permitted')
   release()
   await transfer
   await rejection
