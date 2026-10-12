@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { purchaseNumbers } from './purchase-steps.mjs'
 
 const applicationId = 'b4360372-a950-4de6-8d08-f0e2763777d6'
 const applicationPath = '/admin/phone-numbers/applications/' + applicationId + '?step=requirements'
@@ -99,9 +100,7 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
       + '&application=9e90726b-163e-4bd9-869f-c986ae966e5e&step=chooseNumber'
     await page.goto(origin + purchasePath)
     const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-    await dialog.getByRole('radio', { name: '+44 7700 900789', exact: true }).waitFor({ state: 'attached' })
-    await dialog.getByLabel(/^Number name/).fill('Recoverable request')
-    await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
+    await purchaseNumbers(dialog, { names: { '+44 7700 900789': 'Recoverable request' } })
     await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
     const operationId = new URL(page.url()).searchParams.get('operation')
     const savedUrl = page.url()
@@ -112,15 +111,15 @@ export const verifyDraftHardening = async ({ page, origin, artifacts, control })
       await page.reload()
       await dialog.getByRole('button', { name: 'Check status', exact: true }).waitFor()
       assert.equal(await dialog.getByRole('button', { name: 'Choose number', exact: true }).count(), 0)
-      assert.equal(await dialog.getByRole('radio').count(), 0)
+      assert.equal(await dialog.getByRole('checkbox').count(), 0)
     }
     await control({ operationId, acquisitionState: 'failed', paymentState: 'ended' })
     await page.reload()
     await dialog.getByRole('button', { name: 'Choose number', exact: true }).click()
-    await dialog.getByRole('radio').first().waitFor({ state: 'attached' })
+    await dialog.getByRole('checkbox').first().waitFor({ state: 'attached' })
     // Also recover when the URL loses the operation parameter entirely.
     await page.goto(origin + purchasePath)
-    await dialog.getByRole('radio').first().waitFor({ state: 'attached' })
+    await dialog.getByRole('checkbox').first().waitFor({ state: 'attached' })
     await page.goto(savedUrl)
     await dialog.getByRole('button', { name: 'Choose number', exact: true }).waitFor()
     await page.screenshot({ path: join(artifacts, 'failed-acquisition-' + width + '.png'), fullPage: true })

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { teamId } from './seed.mjs'
+import { purchaseNumbers } from './purchase-steps.mjs'
 
 const purchasePath = '/admin/phone-numbers/new?country=GB&application=9e90726b-163e-4bd9-869f-c986ae966e5e&step=chooseNumber'
 const forgetPurchaseDrafts = (page) => page.evaluate(() => Object.keys(localStorage)
@@ -22,8 +23,7 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await forgetPurchaseDrafts(page)
     await page.goto(origin + purchasePath)
     const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-    await dialog.getByLabel(/^Number name/).fill('Prepaid support')
-    await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
+    await purchaseNumbers(dialog, { names: { '+44 7700 900789': 'Prepaid support' } })
     await dialog.getByRole('heading', { name: 'Pay for this number', exact: true }).waitFor()
     const operationId = new URL(page.url()).searchParams.get('operation')
     assert.ok(operationId)
@@ -81,12 +81,13 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await forgetPurchaseDrafts(page)
     await page.goto(origin + purchasePath)
     const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-    await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
+    await purchaseNumbers(dialog)
     await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
     const operationId = new URL(page.url()).searchParams.get('operation')
     await control({ operationId, paymentState: 'paid' })
     await page.waitForURL(/\/admin\/phone-numbers\/[a-f0-9-]+$/)
-    await page.getByRole('heading', { name: 'United Kingdom SMS', exact: true }).waitFor()
+    // Left unnamed, the number is its own name.
+    await page.getByRole('heading', { name: '+44 7700 900789', exact: true }).waitFor()
     await until(async () => count((await control({})).calls, '/routing') === 1)
     await page.getByText('Setting up messaging…', { exact: true }).waitFor({ state: 'detached' })
     const numberPath = new URL(page.url()).pathname
@@ -112,8 +113,7 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await forgetPurchaseDrafts(page)
     await page.goto(origin + purchasePath)
     const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
-    await dialog.getByLabel(/^Number name/).fill('Cancelled request')
-    await dialog.getByRole('button', { name: 'Add number · EUR 5.50/month', exact: true }).click()
+    await purchaseNumbers(dialog, { names: { '+44 7700 900789': 'Cancelled request' } })
     await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).waitFor()
     const operationId = new URL(page.url()).searchParams.get('operation')
     await control({ operationId, paymentState: 'not_started' })
@@ -135,9 +135,39 @@ export const verifyNumberPayments = async ({ page, origin, artifacts, control })
     await dialog.getByRole('button', { name: 'Check status', exact: true }).click()
     await dialog.getByRole('heading', { name: 'Number request cancelled', exact: true }).waitFor()
     await dialog.getByRole('button', { name: 'Choose number', exact: true }).click()
-    await dialog.getByRole('radio').first().waitFor({ state: 'attached' })
+    await dialog.getByRole('checkbox').first().waitFor({ state: 'attached' })
     assert.equal(new URL(page.url()).searchParams.get('operation'), null)
   }
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })
+}
+
+/** Several numbers at once: one purchase each, in turn, then one payment row each and one Done. */
+export const verifySeveralNumbers = async ({ page, origin, artifacts, control }) => {
+  for (const width of [390, 1280]) {
+    await control({ reset: true, scenario: 'payment' })
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await forgetPurchaseDrafts(page)
+    await page.goto(origin + purchasePath)
+    const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+    await purchaseNumbers(dialog, { numbers: ['+44 7700 900789', '+44 7700 900790'],
+      names: { '+44 7700 900790': 'Sales line' }, price: 'Add 2 numbers · EUR 11.00/month' })
+    await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).nth(1).waitFor()
+    const operations = new URL(page.url()).searchParams.get('operation')?.split(',') ?? []
+    assert.equal(operations.length, 2, 'One operation per number')
+    const purchases = (await control({})).calls.filter((call) => call.path.endsWith('/purchase'))
+    assert.equal(purchases.length, 2, 'One purchase per number')
+    await dialog.getByText('+44 7700 900789', { exact: true }).waitFor()
+    await dialog.getByText('+44 7700 900790', { exact: true }).waitFor()
+    assert.equal(await dialog.getByRole('button', { name: 'Done', exact: true }).count(), 0)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.screenshot({ path: join(artifacts, `payment-several-${width}.png`), fullPage: true })
+    // A reload keeps both payments in place, and a second press of the priced button cannot buy twice.
+    await page.reload()
+    await dialog.getByRole('button', { name: 'Open secure payment', exact: true }).nth(1).waitFor()
+    for (const operationId of operations) await control({ operationId, paymentState: 'paid' })
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await page.waitForURL((url) => url.pathname === '/admin/phone-numbers')
+    assert.equal(count((await control({})).calls, '/purchase'), 2)
+  }
 }

@@ -21,6 +21,8 @@ type CheckboxProps = {
   description?: string
   label: string
   onChange: (checked: boolean) => void
+  /** `row`: one choice in a list, a 44 px row whose whole width toggles it. */
+  target?: 'default' | 'row'
 }
 
 export const Checkbox = ({
@@ -29,25 +31,36 @@ export const Checkbox = ({
   disabled = false,
   label,
   onChange,
+  target = 'default',
 }: CheckboxProps) => {
   const id = useId()
+  const row = target === 'row'
+
+  const box = (
+    <input
+      aria-describedby={description ? `${id}-description` : undefined}
+      checked={checked}
+      // In a row the box follows the label in the document, so it paints above the label's stretched box and is
+      // pressed directly too; `order-first` keeps it on the left.
+      className={`${row ? 'relative order-first ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+      disabled={disabled}
+      id={id}
+      onChange={(event) => onChange(event.target.checked)}
+      type="checkbox"
+    />
+  )
 
   return (
-    <div className="flex items-start gap-2">
-      <input
-        aria-describedby={description ? `${id}-description` : undefined}
-        checked={checked}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
-        disabled={disabled}
-        id={id}
-        onChange={(event) => onChange(event.target.checked)}
-        type="checkbox"
-      />
+    <div className={row ? 'relative flex min-h-11 items-center gap-3 rounded-md border border-[color:var(--sep)] px-3'
+      : 'flex items-start gap-2'}>
+      {row ? null : box}
       <div className="min-w-0">
         <label
           className={[
             'text-sm text-[color:var(--tx)]',
             disabled ? 'opacity-50' : 'cursor-pointer',
+            // The label's own box stretched over the row, so a press anywhere on it toggles the box.
+            row ? 'after:absolute after:inset-0 after:content-[""]' : '',
           ].join(' ')}
           htmlFor={id}
         >
@@ -59,6 +72,7 @@ export const Checkbox = ({
           </div>
         ) : null}
       </div>
+      {row ? box : null}
     </div>
   )
 }

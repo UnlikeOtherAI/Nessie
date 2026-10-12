@@ -8,8 +8,13 @@ import { smsPriceAmount } from '../../../facades/sms/display'
 import { useEffect, useRef, useState } from 'react'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 
-export const NumberPayment = ({ operationId, active = true, onDone, onCancelled }: {
+/**
+ * One number's payment. `onSettled` makes it one row among several: its actions stay inside it, it offers no
+ * Done or Choose number of its own, and it says when it has settled, acquired or ended.
+ */
+export const NumberPayment = ({ operationId, active = true, onDone, onCancelled, onSettled }: {
   operationId: string; active?: boolean; onDone?: (numberId: string) => void; onCancelled?: () => void
+  onSettled?: (operationId: string, numberId: string | null) => void
 }) => {
   const { t, i18n } = useTranslation('sms')
   const { query, refresh, openPayment, complete, cancel } = useSmsNumberPayment(operationId, active)
@@ -41,6 +46,12 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
       if (value.id && value.state !== 'awaiting_payment' && value.state !== 'payment_not_started') done.current?.(value.id)
     }).catch(() => undefined)
   }, [active, canContinue, operationId])
+  const settled = useRef(onSettled)
+  settled.current = onSettled
+  useEffect(() => {
+    if (acquired || cancelled) settled.current?.(operationId, acquired ? result?.id ?? null : null)
+  }, [acquired, cancelled, operationId, result?.id])
+  const stacked = Boolean(onSettled)
   const title = cancelling ? 'payment.cancellingTitle' : cancelled ? 'payment.cancelledTitle'
     : acquired ? 'payment.completeTitle' : canContinue ? 'payment.paidTitle'
     : result?.paymentState === 'payment_pending' ? 'payment.pendingTitle' : 'payment.title'
@@ -78,9 +89,9 @@ export const NumberPayment = ({ operationId, active = true, onDone, onCancelled 
           } })}>{t(needsPaymentStart ? 'payment.next' : 'payment.continue')}</button>}
         {needsNumberRecovery && result?.id && onDone && <button type="button"
           className="admin-button admin-button-primary" onClick={() => onDone(result.id!)}>{t('numberDetails')}</button>}
-        {acquired && result.id && onDone && <button type="button" className="admin-button admin-button-primary"
+        {!stacked && acquired && result.id && onDone && <button type="button" className="admin-button admin-button-primary"
           onClick={() => onDone(result.id!)}>{t('done')}</button>}
-        {cancelled && onCancelled && <button type="button" className="admin-button admin-button-primary"
+        {!stacked && cancelled && onCancelled && <button type="button" className="admin-button admin-button-primary"
           onClick={onCancelled}>{t('chooseNumber')}</button>}
       </WizardActions>
     </>}</SmsQuery>
