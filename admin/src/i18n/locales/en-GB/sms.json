@@ -426,6 +426,14 @@
     "AUTHORITY_UNAVAILABLE": "Your permissions can’t be checked right now. Try again in a few minutes.",
     "SMS_ADMIN_UNAVAILABLE": "Phone numbers are managed by organisation owners and admins. If you are one, try again in a few minutes.",
     "SMS_NOT_CONFIGURED": "SMS isn’t set up on this Nessie server yet.",
-    "SMS_OPERATION_UNAVAILABLE": "The phone-number provider couldn’t complete this right now. Try again in a few minutes."
+    "SMS_OPERATION_UNAVAILABLE": "The phone-number provider couldn’t complete this right now. Try again in a few minutes.",
+    "BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE": "Billing can’t take that number right now. Choose another number, or try again in a few minutes.",
+    "BILLING_SMS_OFFER_UNAVAILABLE": "This number can’t be bought for your organisation right now. Try again later.",
+    "BILLING_SMS_QUOTE_NOT_ACCEPTABLE": "That price can no longer be accepted. Refresh the prices and try again.",
+    "BILLING_SMS_PAYMENT_NOT_ACTIVE": "The payment for this number isn’t active. Start the purchase again.",
+    "BILLING_SMS_NUMBER_NOT_ACTIVE": "This number’s billing isn’t active. Check its status and try again.",
+    "BILLING_SMS_INSUFFICIENT_CREDITS": "There aren’t enough prepaid credits. Add credits and try again.",
+    "UOA_BILLING_UPSTREAM_REJECTED": "Billing refused this. Try again in a few minutes.",
+    "UOA_BILLING_UNCONFIGURED": "Billing isn’t set up on this Nessie server for phone numbers yet."
   }
 }
