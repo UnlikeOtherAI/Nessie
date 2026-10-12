@@ -223,7 +223,7 @@ export const ThoughtProcessDialog = ({
                 {/* Beside the composer for as long as it is there, never in a
                     placeholder the first keystroke would take away. */}
                 {steerComposer && sharedRoom ? (
-                  <span data-testid="thought-process-audience">{t('steering.thought.audience', { agent: agentName })}</span>
+                  <span className="text-balance" data-testid="thought-process-audience">{t('steering.thought.audience', { agent: agentName })}</span>
                 ) : null}
               </div>
               {steerComposer ? <div className="mt-3">{steerComposer}</div> : null}

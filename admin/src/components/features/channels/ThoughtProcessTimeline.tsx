@@ -82,7 +82,7 @@ export const ThoughtProcessTimeline = ({
             <ThoughtPersonRow
               action={messageId && onJumpToMessage ? (
                 <button
-                  className="flex shrink-0 items-center gap-1 rounded font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  className="flex shrink-0 items-center gap-1 rounded font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] pointer-coarse:-my-2.5 pointer-coarse:min-h-11"
                   data-testid="thought-person-jump"
                   onClick={() => onJumpToMessage(messageId)}
                   type="button"
