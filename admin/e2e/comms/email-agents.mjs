@@ -22,7 +22,7 @@ const run = async () => {
       let agents = []
       const candidates = [{ agentId: metaIds.juno, name: 'Support', visibility: 'team' }]
       // Same server contract as the enrolled email route; no provider calls.
-      await h.context.route(`**/api/comms/endpoints/${email}/*`, (route, request) => {
+      await h.context.route(`**/api/comms/endpoints/${email}/**`, (route, request) => {
         const url = new URL(request.url())
         const rest = url.pathname.split(`${email}/`)[1]
         const json = (data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
