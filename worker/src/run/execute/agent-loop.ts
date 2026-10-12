@@ -41,6 +41,7 @@ import {
 } from './prepared-card-call.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
+import { PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness } from './product-awareness.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -118,6 +119,7 @@ export const runExecutionAgentLoop = async (
   })
 
   const contextPlan = buildContextPlan({
+    reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
     model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -248,6 +250,7 @@ export const runExecutionAgentLoop = async (
       )
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    agent: context.agent,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
@@ -422,6 +425,7 @@ export const runExecutionAgentLoop = async (
         return result.outputText
       }) },
     contextPlanForTools: (schemaTokens) => buildContextPlan({
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       contextWindowTokens: context.run.modelContextWindowTokens,
       outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -441,11 +445,13 @@ export const runExecutionAgentLoop = async (
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
+        reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
         contextWindowTokens: context.run.modelContextWindowTokens,
         outputReserveTokens: context.run.modelMaxOutputTokens,
           toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
       return toolImages.infer((prepareMessages) => input.inference.runMain(
-        messages,
+        withProductAwareness(messages, { agent: context.agent, catalog, mcpToolset: input.mcpToolset,
+          executorToolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds }),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
         { prepareMessages },
       ))

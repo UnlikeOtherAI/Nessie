@@ -61,6 +61,8 @@ export const buildContextPlan = (input: {
   toolSchemaTokens: number
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
+  /** Instructions projected at inference time rather than retained in the transcript. */
+  reservedInstructionTokens?: number
 }): ContextPlan => {
   const capacity = input.contextWindowTokens
   const window = Math.floor((capacity && Number.isInteger(capacity) && capacity > 0
@@ -69,7 +71,8 @@ export const buildContextPlan = (input: {
   // transcript budget; keep at least a usable floor for the conversation.
   const reserve = input.outputReserveTokens
   const usable = Math.max(1, window - (reserve && Number.isInteger(reserve) && reserve > 0 ? reserve : 0))
-  const availableTokens = Math.max(Math.floor(usable * 0.25), usable - input.toolSchemaTokens)
+  const availableTokens = Math.max(Math.floor(usable * 0.25),
+    usable - input.toolSchemaTokens - (input.reservedInstructionTokens ?? 0))
   return {
     availableTokens,
     targetTokens: Math.floor(availableTokens * COMPACTION_TARGET_FRACTION),
