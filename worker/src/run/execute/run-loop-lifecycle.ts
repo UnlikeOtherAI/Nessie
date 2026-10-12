@@ -45,6 +45,7 @@ export const createRunLoopLifecycle = (
   const deliverSteering = createRunSteering(deps, context, {
     crashCheckpoint: input.crashCheckpoint,
     requesterUserId: input.steeringRequesterUserId,
+    thoughtLog: input.thinkingRecorder,
   })
   return {
     ...(deliverSteering ? { deliverSteering } : {}),

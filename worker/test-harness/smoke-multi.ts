@@ -45,15 +45,20 @@ const EXPECTED_ANSWER =
 // Long enough that a signal lands mid-inference and the draining process cannot
 // finish the run on its way out.
 const CHAOS_TURN_LATENCY_MS = 8_000
-// The five types `api/src/realtime/hub.ts` deliberately never replays from the
-// backlog: a live preview of state that is durable elsewhere (the finished
-// message, the REST thought log, the document-stream bootstrap), and re-sending
-// them to a client that reconnected after the run ended paints a pending bubble
-// over a finished answer. Check (c) excludes them from "must be re-delivered"
-// and proves each one recoverable instead.
+// The types the hub deliberately never replays from the backlog
+// (`LIVE_ONLY_THREAD_EVENTS`, `api/src/realtime/connection-hydration.ts`): a
+// live preview of state that is durable elsewhere (the finished message, the
+// REST thought log, the document-stream bootstrap), and re-sending them to a
+// client that reconnected after the run ended paints a pending bubble over a
+// finished answer. Check (c) excludes them from "must be re-delivered" and
+// proves each one recoverable instead.
 const LIVE_ONLY_SSE_EVENTS: ReadonlySet<string> = new Set([
-  'stream.start', 'stream.reasoning', 'stream.thinking.tool',
-  'stream.delta', 'stream.document.delta',
+  'stream.start', 'stream.reasoning', 'stream.thinking.tool', 'stream.thinking.status',
+  'stream.thinking.message', 'stream.delta', 'stream.document.delta',
+])
+// The live-only types that announce a durable thought-log chunk by its id.
+const THOUGHT_LOG_SSE_EVENTS: ReadonlySet<string> = new Set([
+  'stream.reasoning', 'stream.thinking.tool', 'stream.thinking.status', 'stream.thinking.message',
 ])
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://nessie:nessie@localhost:55432/nessie'
@@ -350,7 +355,7 @@ const main = async (): Promise<void> => {
     const delivered = [...stream.ids, ...resumed.ids]
     // What "loses nothing" means, stated because the obvious reading is wrong
     // and cost a long hunt. It is NOT "every row above the client's
-    // Last-Event-ID comes back": the hub refuses by design to replay the five
+    // Last-Event-ID comes back": the hub refuses by design to replay the
     // types in `LIVE_ONLY_SSE_EVENTS`, so a run whose thinking and tokens
     // landed during the outage always shows those ids undelivered — the product
     // doing what it says. The promise is that nothing is lost: every durable row
@@ -372,8 +377,7 @@ const main = async (): Promise<void> => {
       ((thinking.body['data'] as { entries?: { id: string }[] } | undefined)?.entries ?? [])
         .map((entry) => entry.id))
     const unrecovered = undelivered.filter((row) =>
-      (row.event_name === 'stream.reasoning' || row.event_name === 'stream.thinking.tool')
-      && !logged.has(String(row.data['chunkId'] ?? '')))
+      THOUGHT_LOG_SSE_EVENTS.has(row.event_name) && !logged.has(String(row.data['chunkId'] ?? '')))
     // A skipped `stream.delta` is a preview of the answer, so what has to survive
     // is the terminator. `stream.done` is durable and is replayed, and it NAMES
     // the finished message — it does not always carry the body: this scenario's

@@ -66,6 +66,13 @@ export const findActiveThreadRun = async (
 export const RUN_STEERED_EVENT = 'run.steered'
 
 /**
+ * What a run a person paused writes on its task as it hands over (the
+ * worker's `prepareRunPause`): who asked and when. Its terminal cleanup reads
+ * it to tell a pause from an ordinary finish.
+ */
+export const RUN_PAUSED_EVENT = 'run.paused'
+
+/**
  * Whether this run already took the message mid-run. Its pending marker is
  * gone by then and the message triggered no run, so this event is the only
  * record that the message is being answered.
