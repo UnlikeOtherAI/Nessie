@@ -77,6 +77,45 @@ test('root and nightly full runs retain every check', () => {
   for (const [key, enabled] of Object.entries(scope)) assert.equal(enabled, true, key);
 });
 
+test('adding a Turbo test task does not compile unrelated native installers', () => {
+  const scope = scopesForFiles(['turbo.json', 'worker/package.json',
+    'worker/src/run/loop-budget.ts', 'packages/runtime/src/budget.ts',
+    'mobile/modules/nessie-voice-call/ios/VoiceCallSession.swift', 'AGENTS.md']);
+  assert.equal(scope.code, true);
+  assert.equal(scope.test_worker, true);
+  assert.equal(scope.desktop, false);
+  assert.equal(scope.windows_native, false);
+});
+
+test('CI scope scripts run their regression checks without product compilers', () => {
+  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs']);
+  assert.equal(scope.test_other, true);
+  for (const key of ['code', 'test_api', 'test_worker', 'test_executors', 'smoke', 'upgrade',
+    'desktop', 'windows_native', 'image_app', 'image_admin', 'image_web']) {
+    assert.equal(scope[key], false, key);
+  }
+});
+
+test('native build recipes and dependencies keep their component gates', () => {
+  for (const file of ['.github/workflows/desktop-ci.yml', 'pnpm-lock.yaml',
+    '.github/actions/install-dependencies/action.yml']) {
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.desktop, true, file);
+    assert.equal(scope.windows_native, true, file);
+  }
+  const docs = scopesForFiles(['desktop/README.md', 'executor/README.md']);
+  assert.equal(docs.desktop, false);
+  assert.equal(docs.windows_native, false);
+});
+
+test('component build inputs select their own image instead of every component', () => {
+  const scope = scopesForFiles(['infrastructure/docker/Dockerfile.admin', 'scripts/dev-ports.mjs']);
+  assert.equal(scope.image_admin, true);
+  for (const key of ['image_app', 'image_web', 'desktop', 'windows_native', 'smoke']) {
+    assert.equal(scope[key], false, key);
+  }
+});
+
 test('main scope uses a successful ancestor of its own workflow, leaving failed changes in the diff', () => {
   const run = (id, extra = {}) => ({ id, conclusion: 'success', event: 'push', head_branch: 'main',
     path: '.github/workflows/ci.yml', head_repository: { full_name: 'UnlikeOtherAI/Nessie' },

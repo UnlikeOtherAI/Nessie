@@ -24,6 +24,7 @@ const row = (provider: 'facebook' | 'instagram' | 'email', grantedScopes: string
   healthRevision: 0, createdAt: new Date(0), updatedAt: new Date(0),
   mailboxConnection: provider === 'email' ? { status: 'active' } : null,
   metaPageConnection: grantedScopes ? { status: 'active', lastVerifiedAt: null, grantedScopes } : null,
+  smsAllocations: [],
   grants: [],
 }) as unknown as CommsEndpointRecordRow
 

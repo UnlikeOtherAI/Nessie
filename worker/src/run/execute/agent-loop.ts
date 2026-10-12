@@ -24,6 +24,7 @@ import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
 import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
 import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
+import { buildClientsTextApprovalHook } from './clients-text-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -172,6 +173,9 @@ export const runExecutionAgentLoop = async (
           ),
           buildClientsReplyApprovalHook(deps.prisma, context, {
             purpose: payload.actorContext.actionContext.purpose,
+            requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+          }),
+          buildClientsTextApprovalHook(deps.prisma, context, {
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),
         ]),

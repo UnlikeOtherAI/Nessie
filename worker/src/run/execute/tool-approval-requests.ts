@@ -1,4 +1,4 @@
-import { CLIENTS_REPLY_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
+import { CLIENTS_REPLY_TOOL_ID, CLIENTS_TEXT_TOOL_ID, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { APPROVAL_ACTIONS, FrozenTicketCommentPublicationSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -175,6 +175,9 @@ export const createToolApprovalRequest = async (
         }
       : input.toolName === CLIENTS_REPLY_TOOL_ID
         ? clientsReplyCardContext(input)
+      : input.toolName === CLIENTS_TEXT_TOOL_ID
+        ? { ...clientsReplyCardContext(input), headline: `Text a customer first on ${
+          typeof input.contextExtra?.clientsChannel === 'string' ? input.contextExtra.clientsChannel : 'an SMS channel'}` }
         : {
           approvalActionType: input.approvalActionType ?? null,
           boundaryReason: input.boundaryReason ?? null,
