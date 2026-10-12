@@ -10,7 +10,7 @@ import {
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { PageBody } from '../components/shared/PageBody'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
@@ -132,7 +132,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                 )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
-              {region && <Section title={t('region.title')}><BillingRegionChoice /></Section>}
+              {region && <BillingRegionChoice title={t('region.title')} />}
               {canReadStatement && (
                 <SettingsGroup title={t('invoices.title')}>
                   <SettingsLinkRow title={t('cycles.view')} to="/admin/billing/cycles" />
