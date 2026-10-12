@@ -929,7 +929,9 @@ mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
 
 An application's page (Admin › Phone numbers › Applications › the application)
 offers Cancel application in its header while no number holds the approval and
-nothing is still running on it (`cancelSmsApplication`,
+nothing is still running on it, and the Applications list offers the same
+action in that row's "⋯" menu (`ApplicationRowMenu`), which never opens the row
+(`cancelSmsApplication`,
 `POST /api/sms/applications/:id/cancel`). What happens at Twilio depends on the
 bundle: a draft, rejected or approved bundle is deleted (its end-user and
 documents stay reusable in the same account); a bundle under review can be
@@ -950,7 +952,8 @@ rows).
 | CANCEL-03 | Cancel an application under review | The confirmation says the review cannot be withdrawn; no provider delete; a later refresh or callback leaves it Cancelled |
 | CANCEL-04 | Reload the cancelled application, then open Applications | Read-only Cancelled view without step tabs; the list shows Cancelled |
 | CANCEL-05 | Start a new application | Add number opens a new application for the same business and country, prefilled, with saved evidence chosen |
+| CANCEL-06 | In Applications, open a cancellable row's "⋯" and cancel | The same confirmation; the list stays open and the row shows Cancelled without a menu; an approval a number uses has no "⋯" |
 
-CANCEL-01, -03 (UI part), -04 and -05 run in `test:e2e:clients-sms`
+CANCEL-01, -03 (UI part), -04, -05 and -06 run in `test:e2e:clients-sms`
 (`admin/e2e/clients-sms/cancellation.mjs`) at 390 and 1280 px; CANCEL-01 to -03
 against the actual API are in `api/test/sms-api.test.ts`.
