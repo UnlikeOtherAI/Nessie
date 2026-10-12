@@ -165,7 +165,11 @@ export const createMockApi = () => {
     }
     // Reads the composers' extras make — research readiness, a computer lease,
     // the project directory — which this fixture has nothing behind.
-    if (method === 'GET' && /^\/api\/(deep-water|executor-leases|integrations)/.test(path)) {
+    if (method === 'GET' && path === '/api/integrations/products') {
+      state.tolerated.push(`${method} ${path}`)
+      return json(route, [])
+    }
+    if (method === 'GET' && /^\/api\/(deep-water|executor-leases)/.test(path)) {
       state.tolerated.push(`${method} ${path}`)
       return refuse(route, 404, 'NOT_FOUND')
     }

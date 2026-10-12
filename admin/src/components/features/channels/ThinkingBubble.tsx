@@ -45,16 +45,17 @@ const openClass = (variant: ThinkingBubbleProps['variant'], oneLine: boolean): s
     'min-w-0 flex-1 cursor-pointer rounded-xl',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]',
     oneLine ? 'flex items-center gap-2' : '',
-    variant === 'compact' ? 'px-2.5 py-1' : oneLine ? 'px-3 py-1.5' : 'px-3 py-2',
+    variant === 'compact' ? (oneLine ? 'px-2.5 py-1' : 'px-2.5 py-1.5') : oneLine ? 'px-3 py-1.5' : 'px-3 py-2',
   ].join(' ')
 
 // "A reply is coming": a dashed, full-width bubble — never a message row — that
 // shows the tail of an agent's live thought process while its run is in flight.
 //
-// It is one line — name, dots, the latest thought, Stop — wherever there is
-// room: always for the compact marker, and for the full bubble on `split`.
-// Only a phone (`single`) gives the full bubble a second row, two lines of the
-// ticker under the name.
+// It is one line — name, dots, the latest thought, its controls — wherever
+// there is room: on `split`, and for the compact marker unless a phone must fit
+// three finger-sized controls beside it. On a phone (`single`) the full bubble
+// takes a second row, two lines of the ticker under the name, and a compact
+// marker with its reply control takes one.
 //
 // It carries the run's Pause and Stop, and before them a reply control — the
 // one click from "I see it working" to "I say something in its exchange": the
@@ -79,7 +80,7 @@ export const ThinkingBubble = ({
   const { t } = useTranslation('channels')
   const layout = useNavigationLayout()
   const compact = variant === 'compact'
-  const oneLine = compact || layout === 'split'
+  const oneLine = layout === 'split' || (compact && !onReply)
   const lines = toThinkingLines(entry.thinking, TICKER_MAX_LINES)
   const open = (event: KeyboardEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     // The feed's rows toggle their hover actions on click; the bubble is its
@@ -92,14 +93,14 @@ export const ThinkingBubble = ({
     <div
       className={[
         'thinking-ticker min-w-0 text-xs leading-4 text-[color:var(--tx3)]',
-        oneLine ? 'thinking-ticker-line h-4 flex-1' : 'mt-1 h-8',
+        oneLine ? 'thinking-ticker-line h-4 flex-1' : compact ? 'mt-1 h-4' : 'mt-1 h-8',
       ].join(' ')}
     >
       {lines.length === 0 ? (
         <div className="italic opacity-80">{t('thinking.loading')}</div>
       ) : (
         lines.map((line) => (
-          <div className={oneLine ? 'truncate' : 'whitespace-pre-wrap break-words'} key={line.key}>
+          <div className={oneLine || compact ? 'truncate' : 'whitespace-pre-wrap break-words'} key={line.key}>
             {line.kind === 'tool' ? (
               <span aria-hidden="true" className="mr-1 opacity-70">
                 ⚙
@@ -143,7 +144,7 @@ export const ThinkingBubble = ({
         </div>
         {ticker}
       </div>
-      <div className={`flex items-center ${compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}`}>
+      <div className={`flex items-center ${oneLine ? (compact ? 'pr-1' : 'pr-1.5') : 'pr-1.5 pt-1.5'}`}>
         {onReply ? (
           <button
             aria-label={t(compact ? 'steering.reply.thread' : 'steering.reply.message', { agent: agentName })}
