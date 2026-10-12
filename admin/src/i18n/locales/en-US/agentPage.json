@@ -136,7 +136,6 @@
     "toolsDescription": "Built-in tools are on unless you switch them off; connected apps and protected tools start off."
   },
   "errors": {
-    "approveLocalModel": "Approve this local model before saving.",
     "createFailed": "The agent could not be created.",
     "modelsLoadFailed": "AI models could not be loaded.",
     "modelsUnconfigured": "AI models are not set up on this Nessie yet. An administrator connects them.",

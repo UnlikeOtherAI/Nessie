@@ -10,6 +10,7 @@ import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/d
 import type { z } from 'zod'
 import type { AgentModelFundingSchema } from '@nessie/schemas'
 import { useAssignAgentModelFunding } from '../../../../facades/agents/model-funding'
+import { usePrepareLocalInferenceBinding } from '../../../../facades/local-inference/hooks'
 import type { AgentModelOption, AgentRecord } from '../../../../lib/api-client'
 import { findModelOption, modelOptionSource, modelSelectionUpdate } from '../designer/model-options'
 import { isSharedDefaultChoice, modelFundingOptions } from '../designer/model-funding-options'
@@ -82,8 +83,8 @@ export const useAgentConfigForm = ({
   const toolCatalog = useDesignerToolCatalog(isOrganizationAdmin)
   const modelOptionsQuery = useAgentModelOptions(agent?.id)
   const allModelOptions = modelOptionsQuery.data
-  // Native consent names an existing person-owned agent, so a new agent starts
-  // on an ordinary model and its Model field becomes the local doorway later.
+  // A local binding names an existing agent, so a new agent starts on an
+  // ordinary model and its Model field becomes the local doorway later.
   const modelOptions = useMemo<AgentModelOption[]>(
     () => (modelOnly
       ? modelFundingOptions(allModelOptions ?? [], agent, funding)
@@ -144,6 +145,8 @@ export const useAgentConfigForm = ({
     initialState, choosableModels, agent?.id, toolCatalog.options,
   )
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
+  // The binding the stored agent runs on, while its local model stays selected.
+  // A newly selected local model has none until Save prepares one.
   const [localBindingId, setLocalBindingId] = useState<string | null>(
     modelOnly ? funding?.currentLocalBindingId ?? null
       : agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
@@ -183,7 +186,9 @@ export const useAgentConfigForm = ({
   const createAgent = useCreateAgent()
   const updateAgent = useUpdateAgent()
   const assignFunding = useAssignAgentModelFunding(agent?.id ?? '', agent?.teamId ?? undefined)
+  const prepareLocal = usePrepareLocalInferenceBinding()
   const isSaving = createAgent.isPending || updateAgent.isPending || assignFunding.isPending
+    || prepareLocal.isPending
 
   const selectedModel = findModelOption(
     modelOptions,
@@ -194,8 +199,8 @@ export const useAgentConfigForm = ({
     state.localManifestDigest,
   )
   const localSelection = selectedModel?.source === 'local'
-  const blocker = localSelection && !localBindingId
-    ? i18n.t('errors.approveLocalModel', { ns: 'agentPage' })
+  const blocker = localSelection && !agent
+    ? i18n.t('localInference.binding.createWithHostedModel', { ns: 'settingsConnections' })
     : saveBlockedReason({
       action: isEdit ? 'save' : 'create',
       hasModel: Boolean(selectedModel),
@@ -216,6 +221,25 @@ export const useAgentConfigForm = ({
     setLocalBindingId(null)
   }, [setModelSelection])
 
+  /**
+   * The binding a local selection saves with: the one the agent already runs
+   * on, or one prepared now for the model just chosen on the person's own
+   * computer. Save activates it; nothing is asked of the computer.
+   */
+  const localBindingFor = async (agentId: string, option: AgentModelOption): Promise<string> => {
+    if (localBindingId) return localBindingId
+    if (!option.localInferenceHostId || !option.localManifestDigest) {
+      throw new Error(i18n.t('localInference.binding.modelUnavailable', { ns: 'settingsConnections' }))
+    }
+    const prepared = await prepareLocal.mutateAsync({
+      agentId,
+      hostId: option.localInferenceHostId,
+      manifestDigest: option.localManifestDigest,
+      modelName: option.model,
+    })
+    return prepared.bindingId
+  }
+
   /** Saves the form; resolves to the stored agent, or null when nothing was saved. */
   const save = async (): Promise<AgentRecord | null> => {
     if (!state.name.trim() || !selectedModel) return null
@@ -225,20 +249,23 @@ export const useAgentConfigForm = ({
         if (!funding || selectedModel.selectionDisabled) return null
         // A built-in also takes a private Ledger or local choice; its shared
         // model is the way back and clears the choice rather than storing a copy.
+        const boundId = localSelection ? await localBindingFor(agent.id, selectedModel) : null
         const selection = selectedModel.modelSubscriptionId ? {
           subscriptionId: selectedModel.modelSubscriptionId,
           model: selectedModel.model, provider: selectedModel.provider,
-        } : localSelection ? (localBindingId ? {
-          localInferenceBindingId: localBindingId, model: selectedModel.model, provider: selectedModel.provider,
-        } : null) : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
+        } : boundId ? {
+          localInferenceBindingId: boundId, model: selectedModel.model, provider: selectedModel.provider,
+        } : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
           model: selectedModel.model, provider: selectedModel.provider,
         } : null
-        if (!selection && (localSelection || !agent.systemManaged || !funding.canRevoke)) return null
+        if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
         await assignFunding.mutateAsync({ expectedVersion: funding.version, selection })
+        setLocalBindingId(boundId)
         markSaved(state)
         return agent
       }
       if (agent) {
+        const boundId = localSelection ? await localBindingFor(agent.id, selectedModel) : null
         const saved = await updateAgent.mutateAsync({
           agentId: agent.id,
           effort: state.effort,
@@ -252,9 +279,10 @@ export const useAgentConfigForm = ({
           systemPrompt: state.systemPrompt,
           // To-dos are not in this body: an existing agent's switch saves on
           // its own as it is pressed (`AgentTodosSetting`).
-          ...modelSelectionUpdate(selectedModel, localBindingId, agent.localInferenceBindingId),
+          ...modelSelectionUpdate(selectedModel, boundId, agent.localInferenceBindingId),
         })
         // The values just sent are the stored agent now.
+        setLocalBindingId(boundId)
         markSaved(state)
         return saved
       }
@@ -302,7 +330,6 @@ export const useAgentConfigForm = ({
     isDirty,
     isEdit,
     isSaving,
-    localBindingId,
     /** What the Design Assistant is shown: the picker's own offer. */
     choosableModels,
     modelOptions,
@@ -324,7 +351,6 @@ export const useAgentConfigForm = ({
     saveError,
     selectedModel: selectedModel ?? null,
     setAvatarAttachmentId,
-    setLocalBindingId,
     state,
     toolCatalog,
   }

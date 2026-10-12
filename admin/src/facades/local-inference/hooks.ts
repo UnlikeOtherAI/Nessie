@@ -10,7 +10,7 @@ export type LocalInferenceHost = {
   lastSeenAt: string | null
   models: Array<{ manifestDigest: string; name: string }>
   paused: boolean
-  status: 'consented_pending_activation' | 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
+  status: 'needs_rebinding' | 'pending' | 'revoked' | 'active' | 'unconfigured'
   transport: 'desktop' | 'executor'
   resource?: {
     resourceId: string
@@ -64,59 +64,14 @@ export const useEnrollLocalInferenceDesktopHost = () => {
   })
 }
 
+/** Prepares the exact binding Save activates. The computer's owner prepares
+ * it for their own agent at Save; nothing is asked of the computer itself. */
 export const usePrepareLocalInferenceBinding = () => {
   const apiClient = useApiClient()
   return useMutation({
     mutationFn: (input: { agentId: string; hostId: string; manifestDigest: string; modelName: string }) => {
       const { agentId, ...body } = input
-      return apiClient.post<{ bindingId: string; challengeId: string; expiresAt: string }>(
-        `/api/agents/${agentId}/local-inference/prepare`, body,
-      )
+      return apiClient.post<{ bindingId: string }>(`/api/agents/${agentId}/local-inference/prepare`, body)
     },
-  })
-}
-
-export const useConfirmLocalInferenceBinding = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; challengeId: string; signature: string }) => {
-      const { agentId, ...body } = input
-      return apiClient.post<{ bindingId: string }>(`/api/agents/${agentId}/local-inference/confirm`, body)
-    },
-  })
-}
-
-/** The Designer observes this server transition rather than treating an
- * executor command or a browser acknowledgement as local-machine consent. */
-export const useLocalInferenceBindingStatus = (
-  agentId: string | undefined,
-  bindingId: string | undefined,
-  enabled = true,
-) => {
-  const apiClient = useApiClient()
-  return useQuery<{ bindingId: string; status: LocalInferenceHost['status'] }>({
-    enabled: enabled && Boolean(agentId) && Boolean(bindingId),
-    // A consent status is authority for one exact agent/binding pair. Keep it
-    // during that pair's refetch only; never replay it onto another approval.
-    placeholderData: (previousData, previousQuery) => (
-      previousQuery?.queryKey[2] === agentId && previousQuery?.queryKey[3] === bindingId
-        ? previousData
-        : undefined
-    ),
-    queryKey: localInferenceKeys.bindingStatus(agentId, bindingId),
-    queryFn: () => apiClient.get(
-      `/api/agents/${agentId ?? ''}/local-inference/bindings/${bindingId ?? ''}/status`,
-    ),
-    refetchInterval: 2_000,
-  })
-}
-
-export const useCheckLocalInferenceBindingStatus = () => {
-  const apiClient = useApiClient()
-  return useMutation({
-    mutationFn: (input: { agentId: string; bindingId: string }) => apiClient.get<{
-      bindingId: string
-      status: LocalInferenceHost['status']
-    }>(`/api/agents/${input.agentId}/local-inference/bindings/${input.bindingId}/status`),
   })
 }
