@@ -1,11 +1,10 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
-import type { AuthorizedActionContext } from '@nessie/schemas'
 
 /** Pairing fixes the connection's team before ownership or sharing grants access. */
 export const executorInSelectedTeamWhere = async (
   prisma: PrismaClient | Prisma.TransactionClient,
-  tenant: AuthorizedActionContext['tenant'],
+  tenant: { organizationId: string; teamId?: string | null },
 ): Promise<Prisma.ExecutorWhereInput> => {
   const teamId = selectedTeamIdOf(tenant)
   if (!isSelectedTeam(teamId)) return { id: { in: [] } }

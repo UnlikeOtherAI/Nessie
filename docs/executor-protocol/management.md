@@ -143,8 +143,10 @@ Verification: no browser suite walks the live socket on the computers lists
 yet. The account menu's suite, `test:e2e:executor-menu`, was removed together
 with the menu's Executors rows and is not a command to run; a replacement
 belongs with the Computers surfaces. Database tests cover private-assignment
-and membership boundaries; API fan-out tests cover revocation on both live
-lanes.
+and membership boundaries; `executor-team-boundary.test.ts` covers same-owner
+sibling-team inventory, counts, detail, management, availability and sessions.
+The focused API `test:executor-sessions` Turbo gate includes fan-out tests for
+selected-team isolation and revocation on both live lanes.
 
 ### Existing-session heartbeat receipt
 
