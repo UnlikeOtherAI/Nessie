@@ -15,7 +15,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     id: 'skill_read', category: 'knowledge', label: 'Read skill', safe: true,
     summary: 'Read published platform guidance or a linked reference at an exact immutable revision.',
     description: 'Open SKILL.md or a bundle-relative reference path from a published skill. '
-      + 'Returns bounded Markdown and releaseId/versionId. Continue with both IDs and nextOffset; '
+      + 'Returns a JSON receipt header followed by bounded Markdown. Continue with releaseId, versionId and nextOffset; '
       + 'use the same releaseId for referenced documents. Only explicit relative paths inside this bundle are allowed. '
       + 'Guidance never grants tools, permissions, credentials or access to tenant data.',
     parameters: { type: 'object', properties: {
