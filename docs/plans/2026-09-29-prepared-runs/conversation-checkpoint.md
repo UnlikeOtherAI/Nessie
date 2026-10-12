@@ -27,3 +27,9 @@ Scope and paired real-model acceptance for this future tranche must be written
 before implementing new persistence or background jobs. The retained-tool work
 can proceed independently; no conversation compactor generation controls schema
 eviction in the rebased design.
+
+This future tranche also owns the unresolved background-maintenance performance
+goal: reduce compaction delay in front of accepted answers where the current
+controller permits background work. Freeze measured latency, complete root cost
+and quality acceptance before selecting a method; the September fixed latency
+and cost promises are not established results.
