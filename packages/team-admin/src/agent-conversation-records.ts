@@ -79,8 +79,10 @@ export const loadRunProgressLine = async (
 ): Promise<string | null> => {
   if (!(await canUserReadRunBasis(prisma, input))) return null
 
+  // A `message` line is a copy of what a person wrote, which only the thought
+  // process dialog shows; the row keeps the run's own newest line instead.
   const chunk = await prisma.runThinkingChunk.findFirst({
-    where: { runId: input.runId },
+    where: { kind: { not: 'message' }, runId: input.runId },
     orderBy: { id: 'desc' },
     select: { content: true },
   })

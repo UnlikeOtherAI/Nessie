@@ -268,6 +268,7 @@
       "continuing": "Ich setze die angeforderte Arbeit fort…"
     },
     "loading": "Denkt nach…",
+    "readingMessages": "Liest neue Nachrichten…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },
   "todo": {
