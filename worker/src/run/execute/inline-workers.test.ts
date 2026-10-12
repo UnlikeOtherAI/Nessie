@@ -17,6 +17,7 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     let workerInvocations: Array<{ invocationId: string }> = []
     const input = {
       agent: { agentKind: 'shared', visibility: 'private' },
+      conversation: { type: 'dm', visibility: 'private' },
       channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
       selectedOperationIds: null, invocationSink: [],
       authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
@@ -49,6 +50,7 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
         const guidance = messages.filter(message => message.role === 'system').map(message => message.content).join('\n')
         assert.match(guidance, /Nessie basics:/)
         assert.match(guidance, /agent=private \(owner-only\)/)
+        assert.match(guidance, /conversation=private DM/)
         if (name === HISTORY_LOOKUP_TOOL_ID) {
           assert.match(guidance, /projects=no; channels=partial; docs=no/)
           assert.match(guidance, /apps use=no, setup=no/)

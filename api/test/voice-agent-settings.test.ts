@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NESSIE_CONCEPTS } from '@nessie/runtime'
 
 import {
   AGENT_SPEAKING_STYLE_PRESETS,
@@ -11,6 +12,7 @@ import {
 import {
   buildVoiceSystemInstruction,
   resolveVoiceName,
+  voiceToolNames,
 } from '../src/services/voice/voice-context.js'
 
 /**
@@ -20,6 +22,17 @@ import {
 
 test('the agent’s own voice wins over the deployment default', () => {
   assert.equal(resolveVoiceName('Kore', { NESSIE_VOICE_GEMINI_VOICE: 'Puck' }), 'Kore')
+})
+
+test('voice receives product concepts and its own direct access, with an explicit typed-work handoff', () => {
+  const instruction = buildVoiceSystemInstruction({ agentName: 'Ada', agentSystemPrompt: null,
+    toolNames: voiceToolNames(), userDisplayName: null })
+  assert.ok(instruction.includes(NESSIE_CONCEPTS))
+  assert.match(instruction, /agent=personal assistant.*conversation=private DM/)
+  assert.match(instruction, /projects=no; channels=partial; docs=no; files=no/)
+  assert.match(instruction, /computers use=no, manage=no; browsers=no; apps use=no, setup=no/)
+  assert.match(instruction, /Use pa_send for work in your typed conversation/)
+  assert.doesNotMatch(instruction, /That is the complete list/)
 })
 
 test('an agent with no voice falls back to the deployment default', () => {
