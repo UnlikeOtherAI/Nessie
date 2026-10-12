@@ -42,13 +42,13 @@ const host = (coordinator: LocalInferenceCoordinator) => {
   const identity = machineKeys()
   let polls = 0
   let boundary: (() => Promise<void>) | undefined
-  api.poll = async () => {
+  api.claim = async () => {
     polls += 1
     await boundary?.()
     return { attempt: null, dispatchFence: null, admission: null }
   }
   const loop = new LocalInferenceHostLoop({
-    api, coordinator, journal: receiptJournal().journal, isPaused: () => false,
+    transport: api, coordinator, journal: receiptJournal().journal, isPaused: () => false,
     origin: 'http://127.0.0.1:11434',
     identity: { machinePrivateKey: identity.privateKey, hostId: randomUUID(), organizationId: ORG_ID, connectionEpoch: '1' },
   })
@@ -65,7 +65,7 @@ test('an idle host cannot repeatedly retake capacity ahead of another host waiti
   const idlePoll = idle.loop.pollOnce()
   await reached.promise
   try {
-    assert.deepEqual(await waiting.loop.pollOnce(), { kind: 'idle' })
+    assert.deepEqual(await waiting.loop.pollOnce(), { kind: 'busy' })
     assert.equal(waiting.polls(), 0, 'The two calls overlap while the idle host holds the real slot.')
   } finally { release.release(); await idlePoll }
   idle.boundary()

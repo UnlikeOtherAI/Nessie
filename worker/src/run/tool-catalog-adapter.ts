@@ -143,14 +143,19 @@ export const executorCatalogOperations = (
   summary: descriptor.description,
 }))
 
-export const createRunToolCatalog = (input: {
+export type RunCatalogInput = {
   builtins: readonly BuiltinToolDefinition[]
   mcpToolset: McpToolset
   executorDescriptors: readonly ToolSchemaDescriptor[]
   additionalGuides?: readonly CatalogGuide[]
   selectedOperationIds?: ReadonlySet<string> | null
   capabilityIds?: ReadonlySet<string> | null
-}): ToolCatalog => {
+}
+
+/** Every operation and guide a run's catalog holds, before any of it is projected. */
+export const runCatalogMembers = (input: RunCatalogInput): {
+  operations: CatalogOperation[]; guides: CatalogGuide[]
+} => {
   const localCall = input.executorDescriptors.find((descriptor) =>
     descriptor.toolName === 'executor_mcp_call')
   const properties = localCall?.inputSchema.properties as {
@@ -189,17 +194,24 @@ export const createRunToolCatalog = (input: {
   })
   guides.push(...deepCrmCatalogGuide(input.mcpToolset))
   guides.push(...(input.additionalGuides ?? []))
-  return new ToolCatalog([
-  ...builtinCatalogOperations(input.builtins),
-  ...mcpCatalogOperations(input.mcpToolset),
-  ...executorCatalogOperations(input.executorDescriptors),
-].filter((operation) => !input.selectedOperationIds
-  || input.selectedOperationIds.has(operation.descriptor.toolName)
-  || operation.descriptor.toolName === 'system_tool_feedback')
-    .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
-      || operation.descriptor.toolName === 'worker_report'
-      || operation.descriptor.toolName === 'system_tool_feedback'),
-  undefined, guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)))
+  return {
+    operations: [
+      ...builtinCatalogOperations(input.builtins),
+      ...mcpCatalogOperations(input.mcpToolset),
+      ...executorCatalogOperations(input.executorDescriptors),
+    ].filter((operation) => !input.selectedOperationIds
+      || input.selectedOperationIds.has(operation.descriptor.toolName)
+      || operation.descriptor.toolName === 'system_tool_feedback')
+      .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
+        || operation.descriptor.toolName === 'worker_report'
+        || operation.descriptor.toolName === 'system_tool_feedback'),
+    guides: guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)),
+  }
+}
+
+export const createRunToolCatalog = (input: RunCatalogInput): ToolCatalog => {
+  const { operations, guides } = runCatalogMembers(input)
+  return new ToolCatalog(operations, undefined, guides)
 }
 
 /** Checkpoints capture the catalog and recorded calls in one durable state write. */

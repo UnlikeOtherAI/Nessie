@@ -35,11 +35,13 @@ export const executeClaimedRun = async (
     invocations: InvocationRecord[]
     streamStarted: boolean
     onLoopResult: (result: LoopResult) => void
+    /** Timing only: setup is done and the first model call is next (`run.stages`). */
+    onSetupDone: () => void
   },
 ) => {
   const { funding: { localLane, subscriptionBinding, budgetGate }, handoffLocator, deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
-    documentStream, executionDeps, thinkingRecorder } = input
+    documentStream, executionDeps, thinkingRecorder, onSetupDone } = input
   const setup = await prepareRunExecution(deps, payload, context, {
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
@@ -97,6 +99,7 @@ export const executeClaimedRun = async (
     subscriptionPinned: subscriptionBinding !== null,
   })
 
+  onSetupDone()
   let reacted = false
   const loopResult = await runExecutionAgentLoop(executionDeps, payload, context, {
     allowedToolIds: setup.allowedToolIds,

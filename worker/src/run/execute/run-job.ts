@@ -7,7 +7,6 @@ import {
   markDeepWaterHandoffRecoveryNeeded,
   QueueRetryAfterError,
   type DeepWaterHandoffRunLocator,
-  type InvocationRecord,
 } from '@nessie/runtime'
 import {
   parseAgentId,
@@ -25,7 +24,7 @@ import { ensureRunPlanContext, markRunPlanStarted } from '../plans.js'
 import { shouldRetryRunWithoutTerminalizing, type QueueAttempt } from '../tool-execution-errors.js'
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
-import { recordRunTimingEvent, summarizeRunTiming } from './run-timing.js'
+import { createRunStageClock, readRunTerminalOutcome, recordRunTimingEvents } from './run-timing.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { runExternalConversation } from '../external-conversation.js'
 import {
@@ -168,6 +167,8 @@ const runJobUnderFence = async (
       channelDecision: true,
       basisScopes: { select: { scopeType: true, scopeId: true } },
       content: true,
+      // The origin every `run.stages` offset is measured from.
+      createdAt: true,
       disclosureSources: {
         select: { sourceAuthorUserId: true, sourceChannelId: true },
       },
@@ -203,8 +204,10 @@ const runJobUnderFence = async (
   // Caller-owned invocation accumulator. The agent loop pushes every inference
   // invocation here live, so a run that throws mid-loop (crash/abort) still
   // carries its partial token spend — the failure path persists it so failed
-  // spend stays attributable in the local ledger (buzz #1659).
-  const invocations: InvocationRecord[] = []
+  // spend stays attributable in the local ledger (buzz #1659). The stage clock
+  // owns it so `run.stages` knows when each call returned (see run-timing.ts).
+  const stageClock = createRunStageClock()
+  const { invocations } = stageClock
   const handoffTeamId =
     payload.actorContext.tenant.teamId ?? payload.actorContext.actionContext.teamId ?? null
   let handoffLocator: DeepWaterHandoffRunLocator | null = null
@@ -341,6 +344,7 @@ const runJobUnderFence = async (
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id)
       : null
+    if (resumeState) stageClock.carryOver(resumeState.invocations)
     if (claim.priorStatus === 'running') {
       console.log(
         resumeState
@@ -384,7 +388,7 @@ const runJobUnderFence = async (
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState, ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted, documentStream, executionDeps, thinkingRecorder,
-      onLoopResult: (result) => { loop.result = result },
+      onLoopResult: (result) => { loop.result = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
     try {
@@ -450,7 +454,11 @@ const runJobUnderFence = async (
         )
         throw failureError
       }
-      if (!(failureError instanceof RunFencedError)) throw failureError
+      if (!(failureError instanceof RunFencedError)) {
+        // The failure path wrote the terminal state before rethrowing; time it.
+        terminalOutcome = await readRunTerminalOutcome(deps.prisma, context.run.id)
+        throw failureError
+      }
       console.warn(
         `[worker] run ${context.run.id} finished on another executor; nothing written here`,
       )
@@ -465,34 +473,18 @@ const runJobUnderFence = async (
     await thinkingRecorder.close()
     await documentStream.close()
 
-    // Record the run's stage-timing breakdown at every terminal state
-    // (completion and failure), reusing timestamps the run already produced.
-    // Skipped when the run never reached terminal in this execution: a
-    // pre-claim early return (`claimedAt` null) or a retry-throw that leaves
-    // the run `running` (`terminalOutcome` null). Best-effort: a timing write
-    // must never turn a finished run into a failed one.
+    // Record the run's timing (`run.timing` totals and `run.stages`) at every
+    // terminal state (completion and failure), reusing timestamps the run
+    // already produced. Skipped when the run never reached terminal in this
+    // execution: a pre-claim early return (`claimedAt` null) or a retry-throw
+    // that leaves the run `running` (`terminalOutcome` null). Best-effort
+    // inside: a timing write must never turn a finished run into a failed one.
     if (claimedAt && terminalOutcome) {
-      try {
-        await recordRunTimingEvent(deps.prisma, {
-          outcome: terminalOutcome,
-          runId: context.run.id,
-          summary: summarizeRunTiming({
-            claimedAt,
-            enqueuedAt: context.run.createdAt,
-            finishedAt: new Date(),
-            invocations: loop.result?.invocations ?? [],
-            toolCount: loop.result?.toolCallsUsed ?? 0,
-            toolMs: loop.result?.toolMs ?? 0,
-          }),
-          taskId: context.task.id,
-        })
-      } catch (timingError) {
-        console.error(
-          '[worker] failed to record run.timing event for run',
-          context.run.id,
-          timingError,
-        )
-      }
+      await recordRunTimingEvents(deps.prisma, {
+        claimedAt, clock: stageClock, context, finishedAt: new Date(), outcome: terminalOutcome,
+        toolCount: loop.result?.toolCallsUsed ?? 0, toolMs: loop.result?.toolMs ?? 0,
+        triggerMessageAt: message.createdAt,
+      })
     }
   }
 }

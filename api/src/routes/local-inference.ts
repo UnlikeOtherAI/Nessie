@@ -5,13 +5,9 @@ import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import {
   LocalInferenceGoodbyeRequestSchema,
   LocalInferenceConsentDisplayRequestSchema,
-  LocalInferenceHeartbeatRequestSchema,
 } from '../contracts/local-inference.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import {
-  authorizeLocalInferenceDaemon,
-  executorLocalInferenceDaemonStillAuthorized,
-} from '../services/local-inference-daemon-auth.js'
+import { authorizeLocalInferenceDaemon } from '../services/local-inference-daemon-auth.js'
 import { registerLocalInferenceDaemonClaimRoutes } from './local-inference-daemon-claim.js'
 import { registerLocalInferenceConsentRoutes } from './local-inference-consent-routes.js'
 import { registerLocalInferenceExecutorHostRoute } from './local-inference-executor-host.js'
@@ -159,77 +155,6 @@ export const registerLocalInferenceRoutes = (app: FastifyInstance, deps: RouteDe
       })),
       meta: { hasMore: false, nextCursor: null, prevCursor: null, total: rows.length },
     }))
-  })
-
-  // A host may advertise only a signed, bounded observation of its own local
-  // Ollama. This route has no user-session substitute: a copied browser cookie
-  // cannot extend a device lease or publish an inventory.
-  app.post('/api/local-inference/daemon/heartbeat', { config: { public: true } }, async (request, reply) => {
-    const body = parseInput(LocalInferenceHeartbeatRequestSchema, request.body, reply)
-    if (!body) return reply
-    const authorization = await authorizeLocalInferenceDaemon(prisma, body.envelope)
-    const host = authorization?.host
-    const verified = authorization
-      ? verifyLocalInferenceEnvelope({
-          body: body.heartbeat,
-          envelope: body.envelope,
-          machinePublicKey: authorization.machinePublicKey,
-        })
-      : { ok: false as const }
-    const sentAt = Date.parse(body.envelope.sentAt)
-    const fresh = Number.isFinite(sentAt) && Math.abs(Date.now() - sentAt) <= 30_000
-    if (
-      !host || !authorization
-      || !verified.ok
-      || !fresh
-      || body.envelope.purpose !== 'heartbeat'
-      || BigInt(body.envelope.connectionEpoch) !== BigInt(host.connectionEpoch)
-    ) {
-      // No distinction between unknown, revoked, stale and unauthenticated
-      // hosts: exposing it would become a tenant/device enumeration oracle.
-      sendApiError(reply, 404, 'LOCAL_HOST_UNAVAILABLE', 'Local host unavailable.')
-      return reply
-    }
-    const accepted = await prisma.$transaction(async (tx) => {
-      if (!await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
-      // A separate purpose lane is deliberate: a long poll never serializes a
-      // fresh heartbeat, while an old signed heartbeat cannot replay forever.
-      await tx.$executeRaw`
-        SELECT pg_advisory_xact_lock(
-          hashtextextended(${`local-inference-host:${host.id}:heartbeat`}::text, 0)
-        )
-      `
-      const sequence = await tx.localInferenceHostSequence.findUnique({
-        where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } },
-        select: { lastSequence: true },
-      })
-      const next = BigInt(body.envelope.sequence)
-      if (sequence && sequence.lastSequence >= next) return false
-      await tx.localInferenceHostSequence.upsert({
-        where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } },
-        create: { hostId: host.id, lastSequence: next, purpose: 'heartbeat' },
-        update: { lastSequence: next },
-      })
-      await tx.localInferenceHost.update({
-        where: { id: host.id },
-        data: {
-          inventory: body.heartbeat.inventory,
-          inventoryObservedAt: new Date(),
-          lastSeenAt: new Date(),
-          // A device may always pause itself, including while it is offline.
-          // Only the custodian's explicit resume route clears that pause: an
-          // old or restarted daemon claiming `paused: false` cannot silently
-          // reverse the owner's decision.
-          ...(body.heartbeat.paused ? { pausedAt: new Date() } : {}),
-        },
-      })
-      return true
-    })
-    if (!accepted) {
-      sendApiError(reply, 409, 'LOCAL_HOST_REPLAY', 'Local host message was already processed.')
-      return reply
-    }
-    return createApiResponse({ serverTime: new Date().toISOString() })
   })
 
   // An orderly Desktop/executor exit is a signed transition. A delayed

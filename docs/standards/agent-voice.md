@@ -160,7 +160,10 @@ because a review requested one: cancellation may end the run before it can conti
 
 The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
-JSON object mode; the existing boolean/reason validation remains strict. A
+JSON object mode; the existing boolean/reason validation remains strict. On a
+local model the review instead continues the main call's own input, persona
+included, so the host reuses its prefix
+([local-ollama-agents.md](local-ollama-agents.md)). A
 provider's unrelated prose is not accepted as a completion decision. A malformed
 review gets one protocol repair using the original transcript, within the same
 run's budget and cancellation checks. A second malformed response fails visibly

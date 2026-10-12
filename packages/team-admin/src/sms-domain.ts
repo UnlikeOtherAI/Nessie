@@ -4,6 +4,7 @@ import { writeAuditEntryInTransaction } from '@nessie/db'
 import type { SmsProviderContext } from './sms-provider-request.js'
 import type { SmsQuoteAuthority } from './sms-provider-pricing.js'
 import type { SmsFinalQuote } from './sms-provider-pricing.js'
+import type { SmsBusinessRegisters } from './sms-business-registers.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 export class SmsDomainError extends Error {
@@ -66,6 +67,8 @@ export type SmsDomainDeps = {
   verifyDestinationReadiness?: (input: {
     numberId: string; country: string; serviceSid: string
   }) => Promise<boolean>
+  /** Official business registers (ARES, Companies House) that prefill an application; absent looks nothing up. */
+  businessRegisters?: SmsBusinessRegisters
   now?: () => Date
 }
 

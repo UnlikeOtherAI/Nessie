@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} membri",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} membri"
+  },
+  "runTiming": {
+    "title": "Tempistica",
+    "loading": "Caricamento della tempistica…",
+    "loadFailed": "Impossibile caricare la tempistica.",
+    "unavailable": "Per questa esecuzione non è ancora stata registrata alcuna tempistica. Viene registrata al termine dell’esecuzione.",
+    "total": "{{total}} dal messaggio alla risposta",
+    "stage": {
+      "pickedUp": "In attesa che il messaggio venga preso in carico",
+      "deciding": "Scelta di chi risponde",
+      "queued": "In attesa di iniziare la risposta",
+      "setup": "Preparazione: conversazione, strumenti e permessi",
+      "delivering": "Salvataggio e invio della risposta"
+    },
+    "call": {
+      "main": "Chiamata al modello per la risposta, {{lane}}",
+      "utility": "Chiamata ausiliaria al modello, {{lane}}",
+      "reviewer": "Chiamata al modello per controllare un’azione, {{lane}}",
+      "follow_up_review": "Chiamata al modello per verificare che la risposta sia completa, {{lane}}",
+      "worker": "Chiamata al modello da parte di un assistente, {{lane}}",
+      "unfinished": "Chiamata al modello non conclusa, {{lane}}"
+    },
+    "lane": {
+      "local": "sul computer",
+      "cloud": "nel cloud",
+      "subscription": "con un abbonamento IA personale"
+    },
+    "startedAt": "iniziata {{at}} dopo il messaggio",
+    "computerTook": "il computer l’ha presa in carico dopo {{wait}}",
+    "firstOutput": "primo output {{wait}} dopo",
+    "modelTime": "il modello ha lavorato per {{time}}",
+    "promptTokens": "circa {{tokens}} token di prompt"
   }
 }

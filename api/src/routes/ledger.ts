@@ -43,6 +43,7 @@ import {
 import {
   clampRunTimingLimit,
   getRecentRunTimings,
+  RunTimingQuerySchema,
 } from '../services/run-timing-summary.js'
 import type { RouteDeps } from './types.js'
 import { registerStorageQuotaRoutes } from './storage-quotas.js'
@@ -130,19 +131,21 @@ export const registerLedgerRoutes = (app: FastifyInstance, deps: RouteDeps): voi
   })
 
   // Operator-only run stage-latency diagnostics: recent per-run wall-clock
-  // breakdowns (queue wait / inference / tool) from worker `run.timing` events.
+  // breakdowns (queue wait / inference / tool) from worker `run.timing` events,
+  // each with its `run.stages` record (queue, setup, every model call,
+  // delivery). `runId` narrows to one run for the Run details Timing section.
   // Wall-clock only — no cost data (that stays with Ledger/UOA).
   app.get('/api/ledger/runs/timing', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!(await requireSuperAdmin(actorContext, reply))) return reply
 
-    const query = request.query as Record<string, string | undefined>
-    const rows = await getRecentRunTimings(
-      prisma,
-      actorContext.tenant.organizationId,
-      clampRunTimingLimit(query['limit']),
-    )
+    const query = parseInput(RunTimingQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const rows = await getRecentRunTimings(prisma, actorContext.tenant.organizationId, {
+      limit: clampRunTimingLimit(query.limit),
+      ...(query.runId ? { runId: query.runId } : {}),
+    })
 
     return createApiResponse({ runs: rows })
   })
