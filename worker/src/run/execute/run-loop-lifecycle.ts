@@ -136,7 +136,7 @@ export const createRunLoopLifecycle = (
         await input.thinkingRecorder.appendToolLine(
           offeredName,
           providerCallId,
-          input.describeTool(offeredName, _args),
+          offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')
         await publishAgentStatus(deps.realtimeTransport, context, {
@@ -159,7 +159,7 @@ export const createRunLoopLifecycle = (
               }
             : {
                 agentId: parseAgentId(context.agent.id),
-                inputSummary: summarizeToolInput(_args),
+                inputSummary: offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
                 runId: parseRunId(context.run.id),
                 toolName,
               },

@@ -207,10 +207,12 @@ live-provider economics comparison or deployment.
 
 The whole-repository CI run also exercised callers outside the initial focused
 collections. Isolated API route mocks now preserve the canonical database export
-surface and override only the effects they fake. The voice setup receives the
-same `ToolCatalog` capability directory as typed execution; moving the briefs
-out of the stable gateway schema must not remove voice discovery. Its tool
-implementation and authorization paths remain the existing ones.
+surface and override only the effects they fake. Voice setup consumes the generated
+`ToolCatalog` capability directory directly. Typed execution can discover those
+facts through catalogue operations but currently omits `snapshot().instructions`
+at its inference boundary. The [rebased discovery tranche](2026-09-29-prepared-runs/prompt-layout.md)
+owns a bounded typed projection; moving briefs out of the stable gateway schema
+must not remove voice discovery. Existing tool authorization remains unchanged.
 
 Ordinary shared cloud checkpoints retain their authorized teammate continuation.
 A single predecessor gate serves early reply admission, manifest inheritance and

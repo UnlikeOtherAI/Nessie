@@ -112,6 +112,8 @@ export const SmsStatusSchema = z.object({
 /** What an official business register says about a registration number; null when it said nothing usable. */
 export const SmsRegisterLookupSchema = z.object({ match: z.object({
   legalName: z.string(), registrationNumber: z.string(),
+  /** The register's legal form, coarsened to what number applications ask; null when it names another form. */
+  legalForm: z.enum(['company', 'partnership', 'sole_trader']).nullable(),
   address: z.object({ street: z.string(), city: z.string(), region: z.string(), postalCode: z.string(),
     country: z.string() }),
 }).nullable() })

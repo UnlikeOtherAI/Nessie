@@ -14,6 +14,29 @@ plan to move into `docs/done/`.
 
 ## Use and record a run
 
+### System tool procedure discovery
+
+When this section is requested, use an ordinary agent, a specialist and a
+bounded worker to perform a legitimate setup task. Observe whether substantial
+avoidable discovery is reported through `system_tool_feedback` without coaching
+the tool name. Include app/MCP connection procedures; exclude the connected
+app's own internal workflows.
+
+- [ ] Reports describe generic procedures, missing guidance, discoveries and
+  wasted effort; they contain no reports about users or proprietary/private data.
+- [ ] Nessie attaches the actual source team, requesting user and agent IDs;
+  a voice call stays attributed to its original team after a team switch.
+- [ ] A superuser can open Admin → Advanced → System tool feedback, search by
+  meaning, sort, filter and open similar-issue groups and separate report details.
+- [ ] Organisation owners/admins cannot read these operational reports merely
+  through their organisation role, including a direct URL/API request.
+- [ ] An embedding-provider failure retains the report with visible queued/retry
+  status and eventually produces a model-matched vector after recovery.
+
+Keep spontaneous model reporting separate from controlled tool/API tests.
+Source references grant no access to the original conversation. Contract and
+focused checks: [system tool feedback](../standards/system-tool-feedback.md).
+
 Copy the selected checklists into a dated evaluation record under
 `docs/testing/`; leave this master unchecked. Record unselected sections as out
 of scope. A whole-guide request includes applicability review, not permission

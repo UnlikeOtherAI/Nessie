@@ -140,7 +140,7 @@ test('an untrusted event\'s wake holds its categories, tool_catalog and nothing 
   const { built, names, mcpToolset } = await assemble(SUPPLIER.purpose)
   t.diagnostic(`${SUPPLIER.name} model-facing tools (${names.length}): ${names.join(', ')}`)
   // Stated here independently of the predicate, so widening it fails this test.
-  const outside = names.filter((name) => name !== TOOL_CATALOG_NAME
+  const outside = names.filter((name) => name !== TOOL_CATALOG_NAME && name !== 'system_tool_feedback'
     && !(definitions.get(name)?.category === 'knowledge' && definitions.get(name)?.safe))
   assert.deepEqual(outside, [], 'no connector, machine, mail, ticket, delegation or write tool')
   assert.ok(names.some((name) => definitions.get(name)?.category === 'knowledge'), 'knowledge reads stay')

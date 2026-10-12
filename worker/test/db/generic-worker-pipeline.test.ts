@@ -66,6 +66,7 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
     await execute(assignment.targetRunId, [call('tool_catalog', { action: 'list' }),
       { ...call('tool_catalog', { action: 'list' }), toolCalls: Array.from({ length: 20 }, (_, cursor) =>
         call('tool_catalog', { action: 'list', cursor, limit: 1 }).toolCalls[0]) },
+      call('tool_catalog', { action: 'open', capabilityId: 'conversation' }),
       call('tool_catalog', { action: 'load', operationIds: ['schedule_task', 'worker_report'] }),
       call('schedule_task', { name: 'Generic worker reminder', instructions: 'Post the fixture reminder.',
         schedule: { at: '2031-01-01T09:00:00Z', kind: 'once' } }),
@@ -75,8 +76,16 @@ runDatabaseTest('generic worker executes a real effect and returns its scoped re
       toolName: 'tool_catalog' }, orderBy: { startedAt: 'asc' } })
     const discovered = JSON.parse(discovery.outputPreview ?? '{}') as { capabilities: { id: string }[] }
     assert(discovered.capabilities.some(entry => entry.id === 'scheduling'))
-    assert(discovered.capabilities.every(entry => ['scheduling', 'agents', 'working-context'].includes(entry.id)),
+    assert(discovered.capabilities.every(entry => ['scheduling', 'agents', 'working-context', 'conversation'].includes(entry.id)),
       'worker discovery must not expose an unrelated parent capability')
+    const catalogCalls = await prisma.toolCall.findMany({ where: { runId: assignment.targetRunId,
+      toolName: 'tool_catalog' } })
+    const conversation = catalogCalls.map(entry => JSON.parse(entry.outputPreview ?? '{}') as {
+      capabilityId?: string; operations?: { id: string }[]
+    }).find(entry => entry.capabilityId === 'conversation')
+    assert(conversation, 'restricted workers can discover the intrinsic feedback tool')
+    assert.deepEqual(conversation.operations?.map(entry => entry.id), ['system_tool_feedback'],
+      'intrinsic feedback must not expose unrelated conversation operations')
     const effects = await prisma.agentTrigger.findMany({ where: { agentId: assignment.targetAgentId } })
     assert.equal(effects.length, 1, 'the worker must create exactly one actual fixture reminder')
     const stored = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: assignment.id } })
