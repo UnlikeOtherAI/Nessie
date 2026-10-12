@@ -98,7 +98,6 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
     assert.deepEqual(new Set(await ids()), new Set([world.executorId, siblingId]))
   } finally {
     await prisma.executor.deleteMany({ where: { id: { in: [siblingId, unplacedId] } } })
-    await prisma.executorAvailabilityCandidate.deleteMany({ where: { organizationId: world.organizationId } })
     await prisma.project.update({ where: { id: projectB.id }, data: { teamId: null } })
     await prisma.team.delete({ where: { id: teamB.id } })
     await prisma.project.delete({ where: { id: projectB.id } })
