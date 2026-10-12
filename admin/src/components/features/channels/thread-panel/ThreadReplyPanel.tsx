@@ -35,6 +35,9 @@ interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
   agentMap: Map<string, AgentRecord>
   channelUsers: UserRecord[]
+  // Every live run of the conversation: a one-on-one room's agent working on
+  // another exchange is what this composer's "after it finishes" says.
+  conversationPendingMessages: PendingStreamMessage[]
   // Structural fact from the page: the channel has at least one agent that
   // could pick a reply up, so the ambient liveness hint is worth showing.
   hasRespondingAgent: boolean
@@ -68,6 +71,7 @@ export const ThreadReplyPanel = ({
   activeChannel,
   agentMap,
   channelUsers,
+  conversationPendingMessages,
   hasRespondingAgent,
   isPersonalAssistantConversation,
   isExternalAgentConversation,
@@ -239,7 +243,7 @@ export const ThreadReplyPanel = ({
     activeChannel, activeThreadId, agents: roomAgents, canPost: replyCanPost, currentUserId: meUserId,
     exchangeRootId: openRootMessageId ?? null, focusComposer: focusReplyComposer,
     idlePlaceholder: t('thread.replyPlaceholder'), jumpHere: messageJump.jumpToMessage, messages: threadMessages,
-    openThread: thread.openThread, pending: pendingMessages, users: channelUsers,
+    openThread: thread.openThread, pending: conversationPendingMessages, users: channelUsers,
   })
   // A room's local-apps launch carries into its own reply thread, so this is
   // the composer its holder keeps using: their lease sits in its toolbar,
