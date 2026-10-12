@@ -92,7 +92,7 @@ export const createMockApi = () => {
     [ids.runShared]: run(ids.runShared, ids.sharedAsk, 2),
     [ids.runThread]: run(ids.runThread, ids.earlyAsk, 4),
   }
-  const state = { messagePosts: [], steers: [], tolerated: [], unexpected: [] }
+  const state = { messagePosts: [], requests: [], steers: [], tolerated: [], unexpected: [] }
   let sent = 0
 
   const allMessages = () => [...Object.values(main).flat(), ...Object.values(replies).flat()]
@@ -110,6 +110,7 @@ export const createMockApi = () => {
     const url = new URL(request.url())
     const { pathname: path } = url
     const method = request.method()
+    state.requests.push(`${method} ${path}${url.search}`)
     if (request.headers().authorization !== `Bearer ${TOKEN}`) {
       state.unexpected.push(`${method} ${path} without the session`)
       return refuse(route, 401, 'UNAUTHORIZED')

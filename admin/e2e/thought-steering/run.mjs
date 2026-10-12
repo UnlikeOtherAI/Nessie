@@ -38,12 +38,17 @@ const WIDTHS = [
   ['phone', { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } }],
 ]
 
+// The API of the proof running now: what the page asked for is printed when it fails.
+let current = null
+
 const open = async (browser, contextOptions, api, caseName) => {
+  current = api
   const context = await browser.newContext({ deviceScaleFactor: 2, ...contextOptions })
   await context.route('**/api/**', api.handle)
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
+  page.on('console', (entry) => { if (entry.type() === 'error') console.log(`[browser] ${entry.text()}`) })
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=${caseName}`)
   await page.locator('[data-message-feed]').waitFor()
   return { context, errors, page }
@@ -303,10 +308,14 @@ const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   for (const [width, options] of WIDTHS) {
-    await oneOnOne(browser, options, width)
-    await endedFirst(browser, options, width)
-    await answeringInThread(browser, options, width)
-    await sharedRoom(browser, options, width)
+    for (const proof of [oneOnOne, endedFirst, answeringInThread, sharedRoom]) {
+      try {
+        await proof(browser, options, width)
+      } catch (error) {
+        console.log(`${proof.name} at ${width} failed; the page asked for:\n  ${current?.state.requests.join('\n  ')}`)
+        throw error
+      }
+    }
   }
   console.log(`Thought steering proofs passed; screenshots: ${screenshots}`)
 } finally {
