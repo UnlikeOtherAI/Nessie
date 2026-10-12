@@ -215,7 +215,7 @@ export const startMockPipeline = async (
   })
 
   const deps: ExecutionDependencies = {
-    localInferenceFrames: createLocalInferenceFrameRelay().frames,
+    localInferenceFrames: createLocalInferenceFrameRelay(),
     modelClient,
     pgListener,
     prisma,
