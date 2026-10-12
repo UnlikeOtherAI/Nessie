@@ -5,7 +5,6 @@ import {
 import {
   buildTriggerPrompt,
   insertMessageBasis,
-  extractTriggerLaunchOrigin,
   isJsonRecord,
 } from '@nessie/runtime'
 import {
