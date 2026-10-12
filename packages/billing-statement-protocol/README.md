@@ -344,5 +344,53 @@ the USD offers, which stay purchasable.
 - When no rate can be read the GBP or EUR offers are left out and the funding
   description says so; a checkout answers `503 BILLING_CREDIT_FX_RATE_UNAVAILABLE`.
   UOA never switches rate source on its own.
-- Automatic top-up stays USD in 5.5.0.
+- Automatic top-up stays USD in 5.5.0; see 5.7.0.
 
+## Reload in the region currency (5.7.0, credits protocol 2.2.0)
+
+A consumer that sends `x-uoa-billing-credits-protocol: 2.2.0` also receives the
+automatic reload options in the billing region's currency: one per refill
+amount (10, 25, 50, 100 and 1,000), each reloading when the balance is worth
+less than a fifth of its refill, up to four reloads a month. 2.2.0 includes
+everything in 2.1.0 and 2.0.0.
+
+- A GBP or EUR option carries `threshold_value` (its threshold in its
+  currency), `credit_rate`, and `refill_payment_amount` and `monthly_cap` in its
+  currency. `threshold` and `refill_credits_received` are what today's rate
+  makes of them. While no rate can be read those options are left out.
+- `automatic_top_up` carries `threshold_value`, `monthly_cap`,
+  `charged_this_month` and `remaining_monthly_cap` in the consented option's
+  currency.
+- The balance is compared with the threshold as a value: each credit lot at the
+  rate it was bought at, credits bought in USD at the rate the region captured
+  when it was chosen. Each reload reads the live rate as it is claimed, just
+  before its off-session PaymentIntent, and its credits are fixed then.
+- A failed reload pauses automatic top-up (`needs_review`) with one
+  `payment_action_required` attention item until the card is updated; there is
+  no retry.
+
+
+## Credits valued in the region currency (5.8.0, credits protocol 2.3.0)
+
+A consumer that sends `x-uoa-billing-credits-protocol: 2.3.0` also receives
+what credits are worth in the billing region's currency. Charges stay in
+credits; these are display values. 2.3.0 includes everything in 2.2.0.
+
+- `credit_balance.value` is the available balance in the region currency, with
+  a `label` such as "€42.18 left" (or "€1.20 owed" for debt, where the amount is
+  negative). Each credit lot counts at the rate it was bought at, so the value
+  never moves with exchange rates. Credits bought in USD before the region was
+  chosen count at the rate captured when it was chosen. It is null while that
+  rate is needed but not known yet. A US region (or none) sees dollars.
+- Each `recent_entries` item carries `value` as a positive amount; `direction`
+  gives the sign. A purchase is worth what was paid for it (credits bought in
+  USD in a GBP or EUR region, their credits at the captured rate). Any other
+  entry is what it drew from (or gave back to) each lot, summed, so a debit that
+  spans two lots is the sum of its two parts. It is null for history from
+  before lots.
+- `region_rate` {currency, usd_per_unit, credits_per_unit, source, as_of,
+  display} is the rate the next credits used are valued at, for showing an
+  estimate such as "≈ €0.04" beside a price in credits. `source` is `purchase`
+  (the oldest remaining credits' purchase rate), `region` (the captured region
+  rate, for credits bought in USD and for debt) or `usd`. It is null while the
+  rate is not known.
