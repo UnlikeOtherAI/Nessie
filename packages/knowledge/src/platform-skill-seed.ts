@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { assertBundlePath, assertDocumentFilename } from './document-primitives.js'
+import { validatePlatformSkillReferences } from './platform-skill-references.js'
 
 export type InitialPlatformSkill = {
   slug: string; name: string; description: string; category: string;
@@ -13,6 +14,7 @@ export const ensureInitialPlatformSkills = async (
   for (const seed of seeds) await prisma.$transaction(async (tx) => {
     await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext('platform-skill-seed:' || ${seed.slug}))`)
     if (await tx.platformSkill.findUnique({ where: { slug: seed.slug }, select: { id: true } })) return
+    validatePlatformSkillReferences(seed.documents)
     if (seed.documents.length > 200 || !seed.documents.some((doc) => doc.path === 'SKILL.md' && doc.body.trim())) {
       throw new Error('Initial platform skill requires SKILL.md and at most 200 documents')
     }

@@ -37,11 +37,11 @@ export const listPlatformSkillVersions = async (
   const page = await prisma.platformSkillPage.findFirst({ where: { id: pageId, skillId }, select: { id: true } })
   if (!page) throw new PlatformSkillError(404, 'Skill document not found')
   const rows = await prisma.platformSkillVersion.findMany({ where: {
-    pageId, ...(input.cursor ? { id: { gt: input.cursor } } : {}),
-  }, orderBy: { id: 'asc' }, take: input.limit + 1 })
+    pageId, ...(input.cursor ? { versionNumber: { lt: Number(input.cursor) } } : {}),
+  }, orderBy: { versionNumber: 'desc' }, take: input.limit + 1 })
   const versions = rows.slice(0, input.limit)
   return { data: versions.map(platformVersionRecord), meta: {
     hasMore: rows.length > input.limit, prevCursor: null,
-    nextCursor: rows.length > input.limit ? versions.at(-1)!.id : null,
+    nextCursor: rows.length > input.limit ? String(versions.at(-1)!.versionNumber) : null,
   } }
 }

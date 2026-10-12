@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import {
-  PlatformSkillError, createPlatformSkill, createPlatformSkillPage, getPlatformSkill,
+  DocumentStructureError, PlatformSkillError, createPlatformSkill, createPlatformSkillPage, getPlatformSkill,
   getPlatformSkillPage, listPlatformSkillPages, listPlatformSkillVersions, listPlatformSkills,
   publishPlatformSkill, restorePlatformSkillVersion, unpublishPlatformSkill,
   updatePlatformSkill, updatePlatformSkillPage,
@@ -10,6 +10,7 @@ import {
   CreatePlatformSkillPageSchema, CreatePlatformSkillSchema, PlatformSkillIdParamsSchema,
   PlatformSkillListQuerySchema, PlatformSkillPageParamsSchema, PublishPlatformSkillSchema,
   RestorePlatformSkillVersionSchema, UpdatePlatformSkillPageSchema, UpdatePlatformSkillSchema,
+  PlatformSkillVersionListQuerySchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -18,14 +19,12 @@ type PlatformSkillRouteDeps = Pick<RouteDeps, 'prisma' | 'requireActorContext' |
 
 /** Entire management tree, including drafts/history, is installation-superuser-only. */
 export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: PlatformSkillRouteDeps): void => {
-  app.addHook('onRoute', (options) => {
-    if (!options.url.startsWith('/api/platform-skills')) return
-    options.preHandler = async (request, reply) => {
+  void app.register(async (app) => {
+    app.addHook('preHandler', async (request, reply) => {
       const actor = deps.requireActorContext(request, reply)
       if (!actor) return reply
       if (!await deps.requireSuperAdmin(actor, reply)) return reply
-    }
-  })
+    })
   const actorId = (request: Parameters<typeof deps.requireActorContext>[0],
     reply: Parameters<typeof deps.requireActorContext>[1]): string | null => {
     const actor = deps.requireActorContext(request, reply)
@@ -33,6 +32,7 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
   }
   const attempt = async (reply: Parameters<typeof deps.requireActorContext>[1], operation: () => Promise<unknown>) => {
     try { return createApiResponse(await operation()) } catch (error) {
+      if (error instanceof DocumentStructureError) return sendApiError(reply, 400, 'VALIDATION_ERROR', error.message)
       if (error instanceof PlatformSkillError) return sendApiError(reply, error.status, 'PLATFORM_SKILL_ERROR', error.message)
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
         return sendApiError(reply, 409, 'CONFLICT', 'This skill slug or document path already exists')
@@ -94,7 +94,7 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
   })
   app.get('/api/platform-skills/:skillId/pages/:pageId/versions', async (request, reply) => {
     const params = parseInput(PlatformSkillPageParamsSchema, request.params, reply, 'params')
-    const query = parseInput(PlatformSkillListQuerySchema, request.query, reply, 'query')
+    const query = parseInput(PlatformSkillVersionListQuerySchema, request.query, reply, 'query')
     if (!params || !query) return reply
     try {
       const result = await listPlatformSkillVersions(deps.prisma, params.skillId, params.pageId, query)
@@ -118,4 +118,5 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
       return attempt(reply, () => operation(deps.prisma, author, params.skillId, body.revision))
     })
   }
+  })
 }

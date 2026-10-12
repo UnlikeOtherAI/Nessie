@@ -1,5 +1,5 @@
 import { listPlatformSkills, readPublishedPlatformSkill } from '@nessie/knowledge'
-import { PlatformSkillListQuerySchema, ReadPlatformSkillSchema } from '@nessie/schemas'
+import { PlatformSkillCatalogueQuerySchema, ReadPlatformSkillSchema } from '@nessie/schemas'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { wrapTool } from './tool-util.js'
 
@@ -8,7 +8,7 @@ export const dispatchPlatformSkillTool = (
   toolName: string, args: Record<string, unknown>, context: BuiltinToolRuntimeContext, inputSummary: string,
 ): Promise<AgenticToolResult> | null => {
   if (toolName === 'skills_list') return wrapTool(inputSummary, async () => {
-    const result = await listPlatformSkills(context.prisma, PlatformSkillListQuerySchema.parse(args), true)
+    const result = await listPlatformSkills(context.prisma, PlatformSkillCatalogueQuerySchema.parse(args), true)
     return { toolName, inputSummary, outputPreview: JSON.stringify(result) }
   })
   if (toolName === 'skill_read') return wrapTool(inputSummary, async () => {
