@@ -52,6 +52,8 @@ try {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     await page.getByText('Saved.', { exact: true }).waitFor()
     assert.deepEqual(writes, [3, null])
+    assert.ok((await input.boundingBox()).height >= 44)
+    assert.ok((await page.getByRole('button', { name: 'Save', exact: true }).boundingBox()).height >= 44)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await page.screenshot({ path: resolve(screenshots, `${width}-account.png`), fullPage: true })
     canManage = false
