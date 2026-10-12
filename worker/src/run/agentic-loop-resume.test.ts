@@ -56,7 +56,8 @@ test('a resumed run inherits the breaker counts its earlier executions earned', 
 
 test('a resumed run does not get a fresh retry budget', async () => {
   let attempts = 0
-  const result = await runAgenticLoop({
+  const originalError = new Error('json parse error: unexpected token')
+  await assert.rejects(runAgenticLoop({
     budget: budget({ maxIterations: 5 }),
     callbacks: noopCallbacks(),
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
@@ -65,17 +66,13 @@ test('a resumed run does not get a fresh retry budget', async () => {
     resume: resumeStateFrom({ retriesUsed: 6 }),
     runInference: async () => {
       attempts += 1
-      throw new Error('json parse error: unexpected token')
+      throw originalError
     },
     tools: [],
-  })
+  }), error => error === originalError)
 
   assert.equal(attempts, 1, 'a spent budget buys no further attempt')
-  assert.equal(
-    result.finalText,
-    'Too many retries. Please try again later.',
-    'the run surfaces the exhausted-retries message rather than retrying from zero',
-  )
+
 })
 
 test('the retries an execution spends are carried in its checkpoints', async () => {

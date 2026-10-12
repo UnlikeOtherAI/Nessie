@@ -337,7 +337,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         allInvocations, cancelled: cancellationRequested,
         deliveredToConversation, followUp, lastAssistantText, messages,
         outputFinalization, result, safeOutputText,
-        reviewCompletion: input.reviewCompletion,
+        reviewCompletion: input.reviewCompletion && ((reviewed, answer, options) =>
+          input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
       })).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
         throw error

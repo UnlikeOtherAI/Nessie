@@ -1,3 +1,4 @@
+import { readAgentMessageNotice } from '@nessie/schemas'
 import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
 import { resolveRunSubscriptionBinding } from './subscription-binding.js'
@@ -9,7 +10,7 @@ import { updateRunStatus, updateTaskStatus, setAgentStatus, applyRunReplyBookkee
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { publishAgentStatus, publishMessageCreated, publishRunUpdated, publishTaskUpdated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
-import { classifyError, userMessageForFailureReason, type FailoverReason } from '../error-classification.js'
+import { classifyError, failureNoticeKeyForReason, type FailoverReason } from '../error-classification.js'
 import { LocalInferenceDispatchError } from './local-inference-dispatch.js'
 import { isInteractiveRun } from './continuation.js'
 import { noteSubscriptionFailure } from './subscription-health.js'
@@ -75,7 +76,7 @@ export const handleRunExecutionFailure = async (
   const messageText =
     input.error instanceof Error ? input.error.message : 'Run execution failed unexpectedly'
   const failureReason = classifyError(input.error)
-  const terminalMessageMetadata = failureReason === 'credits_exhausted'
+  let terminalMessageMetadata = failureReason === 'credits_exhausted'
     ? { ...input.terminalMessageMetadata, orchestrationNotice: {
       kind: 'credits_exhausted', triggerMessageId: payload.messageId,
     } }
@@ -111,12 +112,20 @@ export const handleRunExecutionFailure = async (
   const fallbackMessageId = `run-error:${context.run.id}`
   let terminalMessageId = fallbackMessageId
   let terminalContent =
-    input.terminalMessage ?? userMessageForFailureReason(failureReason, {
+    input.terminalMessage ?? (input.error instanceof LocalInferenceDispatchError
+      ? input.error.notice : failureNoticeKeyForReason(failureReason, {
       rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
-      model: context.agent.model ?? undefined,
-      provider: context.agent.provider ?? undefined,
       ...(input.error instanceof LocalInferenceDispatchError ? { localInferenceNotice: input.error.notice } : {}),
-    })
+    }))
+  if (!input.terminalMessage) {
+    terminalMessageMetadata = { ...terminalMessageMetadata, agentFailureNotice: {
+      key: terminalContent,
+      ...(['provider_rejected', 'image_rejected'].includes(failureReason) ? {
+        ...(context.agent.provider ? { provider: context.agent.provider } : {}),
+        ...(context.agent.model ? { model: context.agent.model } : {}),
+      } : {}),
+    } }
+  }
   let terminalCreatedAt = new Date().toISOString()
   let replyPushMessage: {
     content: string
@@ -158,6 +167,7 @@ export const handleRunExecutionFailure = async (
       replyPushMessage = await postSubscriptionReplacementCard(deps, context, replacement)
       terminalMessageId = replyPushMessage.id
       terminalContent = replyPushMessage.content
+      terminalMessageMetadata = undefined
     } else {
     const errorMessage = await createAgentMessage(deps.prisma, context, {
       agentId: context.agent.id,
@@ -182,14 +192,15 @@ export const handleRunExecutionFailure = async (
     )
 
     await publishMessageCreated(deps.realtimeTransport, context, {
-      content: errorMessage.content,
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
       messageId: errorMessage.id,
       role: errorMessage.role,
       ...(reply ? { reply } : {}),
     })
     replyPushMessage = {
-      content: errorMessage.content,
-      contentVisibility: errorMessage.basis.length > 0 ? 'generic' : 'full',
+      content: readAgentMessageNotice(terminalMessageMetadata) ? '' : errorMessage.content,
+      contentVisibility: readAgentMessageNotice(terminalMessageMetadata) || errorMessage.basis.length > 0
+        ? 'generic' : 'full',
       id: errorMessage.id,
     }
     }
@@ -209,6 +220,7 @@ export const handleRunExecutionFailure = async (
       await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
         agentId: parseAgentId(context.agent.id),
         content: terminalContent,
+        ...(terminalMessageMetadata ? { metadata: terminalMessageMetadata } : {}),
         createdAt: terminalCreatedAt,
         messageId: terminalMessageId,
         ...(context.replyRootMessageId

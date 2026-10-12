@@ -146,7 +146,7 @@ export const suspendTicketPublication = async (
       organizationId: frozen.args.organizationId, teamId: frozen.args.teamId,
     })
     return { decision: 'suspend', approval: { id: approval.id,
-      notice: 'I need your approval before posting this comment and its screenshots.', toolName: 'ticket_comment_add' } }
+      notice: { version: 1, key: 'approval_ticket', partial: false }, toolName: 'ticket_comment_add' } }
   } catch {
     await discardTicketCommentPublication(prisma, fileServiceFor(prisma), { publicationId: frozen.args.publicationId,
       organizationId: frozen.args.organizationId, teamId: frozen.args.teamId })

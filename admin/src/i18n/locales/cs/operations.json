@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} členů",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} členové"
+  },
+  "runTiming": {
+    "title": "Časování",
+    "loading": "Načítání časování…",
+    "loadFailed": "Časování se nepodařilo načíst.",
+    "unavailable": "Pro tento běh zatím není časování zaznamenáno. Zaznamenává se, když běh skončí.",
+    "total": "{{total}} od zprávy po odpověď",
+    "stage": {
+      "pickedUp": "Čekání na převzetí zprávy",
+      "deciding": "Rozhodování, kdo odpoví",
+      "queued": "Čekání na zahájení odpovědi",
+      "setup": "Příprava: konverzace, nástroje a oprávnění",
+      "delivering": "Uložení a odeslání odpovědi"
+    },
+    "call": {
+      "main": "Volání modelu pro odpověď, {{lane}}",
+      "utility": "Pomocné volání modelu, {{lane}}",
+      "reviewer": "Volání modelu, které kontroluje akci, {{lane}}",
+      "follow_up_review": "Volání modelu, které kontroluje úplnost odpovědi, {{lane}}",
+      "worker": "Volání modelu od pomocníka, {{lane}}",
+      "unfinished": "Volání modelu, které nedoběhlo, {{lane}}"
+    },
+    "lane": {
+      "local": "na počítači",
+      "cloud": "v cloudu",
+      "subscription": "v osobním předplatném AI"
+    },
+    "startedAt": "začalo {{at}} po zprávě",
+    "computerTook": "počítač ho převzal po {{wait}}",
+    "firstOutput": "první výstup o {{wait}} později",
+    "modelTime": "model pracoval {{time}}",
+    "promptTokens": "přibližně {{tokens}} tokenů vstupu"
   }
 }

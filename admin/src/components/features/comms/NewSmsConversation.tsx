@@ -31,6 +31,8 @@ export const NewSmsConversation = ({ senders }: { senders: CommsEndpoint[] }) =>
   const sender = senders.find((row) => row.id === endpointId) ?? senders[0]
   if (!sender) return null
   const close = () => { setOpen(false); start.reset() }
+  // A refusal belongs to what was sent; once the person edits, it no longer describes the form.
+  const edit = (set: (value: string) => void) => (value: string) => { set(value); if (start.error) start.reset() }
   const send = () => start.mutate({ endpointId: sender.id, to: to.trim(), body: body.trim(), idempotencyKey: key }, {
     onSuccess: (result) => {
       setOpen(false); setTo(''); setBody(''); setKey(crypto.randomUUID())
@@ -53,11 +55,12 @@ export const NewSmsConversation = ({ senders }: { senders: CommsEndpoint[] }) =>
           </Select>
         </FormField>}
         <FormField label={t('newSms.to')} help={t('newSms.toHelp')} required>
-          <Input autoComplete="tel" inputMode="tel" maxLength={32} onChange={(event) => setTo(event.target.value)}
+          <Input autoComplete="tel" inputMode="tel" maxLength={32} onChange={(event) => edit(setTo)(event.target.value)}
             required type="tel" value={to} />
         </FormField>
         <FormField label={t('newSms.message')} help={t('newSms.messageHelp')} required>
-          <Textarea maxLength={1600} onChange={(event) => setBody(event.target.value)} required rows={5} value={body} />
+          <Textarea maxLength={1600} onChange={(event) => edit(setBody)(event.target.value)} required rows={5}
+            value={body} />
         </FormField>
         <FormError>{start.error ? t(refusals[code] ?? 'newSms.failed') : ''}</FormError>
         <FormActions>

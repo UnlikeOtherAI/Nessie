@@ -14,7 +14,7 @@ import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
-import { createInlineWorkerExecutor } from './inline-workers.js'
+import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
@@ -41,6 +41,7 @@ import {
 } from './prepared-card-call.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
+import { PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness } from './product-awareness.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -70,6 +71,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
@@ -118,6 +120,7 @@ export const runExecutionAgentLoop = async (
   })
 
   const contextPlan = buildContextPlan({
+    reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
     model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -248,6 +251,7 @@ export const runExecutionAgentLoop = async (
       )
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    agent: context.agent,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
@@ -267,7 +271,8 @@ export const runExecutionAgentLoop = async (
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
-    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
+    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined,
+      name === 'system_tool_feedback' ? 'Report system procedure feedback' : describeTool(name, args)),
     wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
     }, work),
@@ -285,7 +290,7 @@ export const runExecutionAgentLoop = async (
       runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
       activeMs: input.executorToolset.timeoutMsFor(
         localProgramTimingName(toolName, args, localPrograms.calls)),
-      orchestration: toolName === 'delegate' || toolName === 'history_lookup',
+      orchestration: isInlineWorkerTool(toolName),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
@@ -422,6 +427,7 @@ export const runExecutionAgentLoop = async (
         return result.outputText
       }) },
     contextPlanForTools: (schemaTokens) => buildContextPlan({
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       contextWindowTokens: context.run.modelContextWindowTokens,
       outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -441,11 +447,13 @@ export const runExecutionAgentLoop = async (
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
+        reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
         contextWindowTokens: context.run.modelContextWindowTokens,
         outputReserveTokens: context.run.modelMaxOutputTokens,
           toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
       return toolImages.infer((prepareMessages) => input.inference.runMain(
-        messages,
+        withProductAwareness(messages, { agent: context.agent, catalog, mcpToolset: input.mcpToolset,
+          executorToolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds }),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
         { prepareMessages },
       ))

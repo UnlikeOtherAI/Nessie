@@ -13,6 +13,28 @@
       "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
     },
+    "test:system-tool-feedback-pipeline": { "dependsOn": ["^build"], "env": ["DATABASE_URL", "TZ"], "cache": false },
+    "test:system-tool-feedback": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    },
+    "eval:conversation-actions": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING",
+        "CONVERSATION_ACTIONS_MODEL_URL"]
+    },
+    "test:local-inference-lifecycle": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
+    "test:conversation-actions": {
+      "dependsOn": ["^build", "@nessie/local-inference-host#build"],
+      "cache": false,
+      "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
+    },
     "@nessie/worker#test:soft-budgets": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build", "@nessie/team-admin#test:soft-budgets"],
       "cache": false,
@@ -71,6 +93,7 @@
         "NESSIE_DEEPCRM_TOOLS_E2E_FIXTURE",
         "NESSIE_FINANCE_CARDS_E2E_FIXTURE",
         "NESSIE_AGENT_STORE_E2E_FIXTURE",
+        "NESSIE_TOOL_FEEDBACK_E2E_FIXTURE",
         "NESSIE_EXECUTOR_LOCAL_MCP_E2E_FIXTURE",
         "NESSIE_EXECUTOR_PAIRING_E2E_FIXTURE",
         "NESSIE_EXECUTOR_DETAIL_E2E_FIXTURE",

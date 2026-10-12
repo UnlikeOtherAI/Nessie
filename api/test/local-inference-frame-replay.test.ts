@@ -1,127 +1,117 @@
 import assert from 'node:assert/strict'
-import { createHash, generateKeyPairSync, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
-import { registerLocalInferenceAttemptRoutes } from '../src/routes/local-inference-attempt-routes.js'
 
-const keyPair = generateKeyPairSync('ed25519')
-const machinePrivateKey = keyPair.privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64url')
-const publicKey = keyPair.publicKey.export({ type: 'spki', format: 'pem' }).toString()
+import { connectHost, connectWorker, machineKeys, socketApp } from './local-inference-socket-harness.js'
 
-const fixture = async (t: TestContext) => {
+/**
+ * Frames never touch Postgres: a host's frame is verified in memory and handed
+ * to the worker watching its attempt. Every database call is counted here, so
+ * a row or a notification per frame fails these tests.
+ */
+const fixture = async (t: TestContext, options: { workerSecret?: string | null } = {}) => {
+  const keys = machineKeys()
   const hostId = randomUUID()
   const organizationId = randomUUID()
   const attemptId = randomUUID()
-  const runId = randomUUID()
-  const host = { id: hostId, organizationId, publicKey, connectionEpoch: 1, executorId: null, transport: 'desktop' }
-  const frames = new Map<number, { digest: string; encryptedData: Uint8Array; acknowledgedAt: Date | null }>()
-  let lastEnvelopeSequence = 0n
-  let current = true
-  let created = 0
+  const calls: string[] = []
+  const count = (name: string) => (result: unknown) => async (..._args: unknown[]) => {
+    calls.push(name)
+    return result
+  }
+  const host = { id: hostId, organizationId, publicKey: keys.publicKey, connectionEpoch: 1, executorId: null,
+    transport: 'desktop', custodianUserId: randomUUID() }
   const tx = {
-    $executeRaw: async () => 0,
-    $queryRaw: async () => [],
-    run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
-    localInferenceAttempt: {
-      findFirst: async ({ where }: { where: { id: string; hostId: string; dispatchFence?: number } }) => {
-        assert.equal(where.id, attemptId)
-        assert.equal(where.hostId, hostId)
-        return current && (where.dispatchFence === undefined || where.dispatchFence === 1)
-          ? { id: attemptId, runId, dispatchFence: 1, state: 'leased', deadlineAt: new Date(Date.now() + 300_000),
-            leaseExpiresAt: new Date(Date.now() + 60_000) } : null
-      },
-    },
-    localInferenceFrame: {
-      findFirst: async ({ where }: { where: { attemptId: string; dispatchFence: number; sequence: number } }) => {
-        assert.equal(where.attemptId, attemptId)
-        assert.equal(where.dispatchFence, 1)
-        return frames.get(where.sequence) ?? null
-      },
-      findMany: async ({ where }: { where: { attemptId: string; dispatchFence: number; acknowledgedAt: null } }) => {
-        assert.equal(where.attemptId, attemptId)
-        assert.equal(where.dispatchFence, 1)
-        assert.equal(where.acknowledgedAt, null)
-        return [...frames.values()].filter((frame) => frame.acknowledgedAt === null)
-      },
-      create: async ({ data }: { data: { digest: string; sequence: number; encryptedData: Uint8Array } }) => {
-        if (frames.has(data.sequence)) throw new Error('unique constraint')
-        frames.set(data.sequence, { ...data, acknowledgedAt: null })
-        created += 1
-      },
-    },
-    localInferenceHostSequence: {
-      findUnique: async () => lastEnvelopeSequence ? { lastSequence: lastEnvelopeSequence } : null,
-      upsert: async ({ create }: { create: { lastSequence: bigint } }) => {
-        lastEnvelopeSequence = create.lastSequence
-      },
-    },
+    $executeRaw: count('$executeRaw')(0),
+    localInferenceChallenge: { updateMany: count('challenge.updateMany')({ count: 1 }) },
+    localInferenceHost: { findFirst: count('host.findFirst')({ id: hostId }) },
   }
   const prisma = {
-    $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
-    executor: { findFirst: async () => null },
-    localInferenceHost: { findFirst: async () => host },
+    $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => { calls.push('$transaction'); return callback(tx) },
+    $executeRaw: count('$executeRaw')(0),
+    executor: { findFirst: count('executor.findFirst')(null) },
+    localInferenceHost: {
+      findFirst: count('host.findFirst')(host),
+      findUnique: count('host.findUnique')({ inferenceResourceId: randomUUID() }),
+    },
+    localInferenceAttempt: {
+      // The attempt this host already holds when it connects: relayable at once.
+      findMany: count('attempt.findMany')([{ id: attemptId, dispatchFence: 1, firstFrameAt: null,
+        deadlineAt: new Date(Date.now() + 300_000) }]),
+      updateMany: count('attempt.updateMany')({ count: 1 }),
+    },
   }
-  const app = Fastify()
-  t.after(() => app.close())
-  registerLocalInferenceAttemptRoutes(app, {
-    prisma, encryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
-  } as never)
-  let envelopeSequence = 0
-  const submit = (sequence: number, text = `frame-${sequence}`) => {
-    const frame = { attemptId, dispatchFence: 1, sequence, data: Buffer.from(text).toString('base64url') }
-    return app.inject({
-      method: 'POST', url: '/api/local-inference/daemon/attempts/frame',
-      payload: {
-        frame,
-        envelope: signLocalInferenceEnvelope({
-          body: frame, machinePrivateKey,
-          header: {
-            connectionEpoch: '1', hostId, organizationId, protocolVersion: 1, purpose: 'frames',
-            sentAt: new Date().toISOString(), sequence: ++envelopeSequence,
-          },
-        }),
-      },
-    })
-  }
-  return { frames, submit, created: () => created, fence: () => { current = false } }
+  const { app } = await socketApp(t, { prisma, ...options })
+  const hostSocket = await connectHost(app, {
+    challenge: 'c'.repeat(43), hostId, organizationId, privateKey: keys.privateKey,
+  })
+  calls.length = 0
+  const frame = (sequence: number, final = false, attempt = attemptId) => ({
+    attemptId: attempt, data: Buffer.from(JSON.stringify({ type: 'output_text.delta', text: `t${sequence}` }))
+      .toString('base64url'), dispatchFence: 1, final, sequence,
+  })
+  return { app, attemptId, calls, frame, hostSocket }
 }
 
-test('a lost acknowledgement of the eighth frame replays without consuming window credit', async (t) => {
-  const state = await fixture(t)
-  for (let sequence = 1; sequence <= 8; sequence += 1) {
-    assert.equal((await state.submit(sequence)).statusCode, 200)
+test('a watched frame reaches the worker within 50 ms with no row and no notification', async (t) => {
+  const f = await fixture(t)
+  const worker = await connectWorker(f.app)
+  worker.send({ type: 'watch', attemptId: f.attemptId, dispatchFence: 1 })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  for (let sequence = 1; sequence <= 5; sequence += 1) {
+    const sentAt = Date.now()
+    f.hostSocket.send(f.hostSocket.frameMessage(f.frame(sequence, sequence === 5)))
+    const relayed = await worker.box.next((message) => message.type === 'frame' && message.sequence === sequence)
+    assert.ok(Number(relayed.at) - sentAt < 50, `frame ${sequence} took ${Number(relayed.at) - sentAt} ms`)
+    assert.equal(relayed.data, f.frame(sequence).data, 'The frame is relayed exactly as the host sent it.')
+    assert.equal(relayed.final, sequence === 5)
   }
-  const replay = await state.submit(8)
-  assert.equal(replay.statusCode, 200)
-  assert.equal(state.created(), 8)
-  assert.equal(state.frames.size, 8)
-  const ninth = await state.submit(9)
-  assert.equal(ninth.statusCode, 409)
-  assert.equal(ninth.json().error.code, 'LOCAL_FRAME_OVERFLOW')
-  state.frames.get(1)!.acknowledgedAt = new Date()
-  assert.equal((await state.submit(9)).statusCode, 200)
-  assert.equal(state.created(), 9)
+  // The first frame stamps the attempt once; nothing else, and never a notify.
+  assert.deepEqual(f.calls, ['attempt.updateMany'])
 })
 
-test('conflicting replay is fenced even when the unacknowledged window is full', async (t) => {
-  const state = await fixture(t)
-  for (let sequence = 1; sequence <= 8; sequence += 1) await state.submit(sequence)
-  const conflict = await state.submit(8, 'changed bytes')
-  assert.equal(conflict.statusCode, 409)
-  assert.equal(conflict.json().error.code, 'LOCAL_ATTEMPT_FENCED')
-  assert.equal(state.created(), 8)
-  assert.equal(state.frames.get(8)!.digest, createHash('sha256').update('frame-8').digest('hex'))
+test('a frame nobody watches is dropped, and only its watcher hears its own attempt', async (t) => {
+  const f = await fixture(t)
+  const other = await connectWorker(f.app)
+  other.send({ type: 'watch', attemptId: randomUUID(), dispatchFence: 1 })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  f.hostSocket.send(f.hostSocket.frameMessage(f.frame(1)))
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  assert.equal(other.box.received.filter((message) => message.type === 'frame').length, 0)
+  assert.equal(f.calls.includes('$executeRaw'), false)
 })
 
-test('an acknowledged replay remains idempotent while an inactive attempt remains fenced', async (t) => {
-  const state = await fixture(t)
-  assert.equal((await state.submit(1)).statusCode, 200)
-  state.frames.get(1)!.acknowledgedAt = new Date()
-  assert.equal((await state.submit(1)).statusCode, 200)
-  state.fence()
-  const fenced = await state.submit(1)
-  assert.equal(fenced.statusCode, 409)
-  assert.equal(fenced.json().error.code, 'LOCAL_ATTEMPT_FENCED')
-  assert.equal(state.created(), 1)
+test('a replayed frame on the same connection is refused in memory, without a database call', async (t) => {
+  const f = await fixture(t)
+  const worker = await connectWorker(f.app)
+  worker.send({ type: 'watch', attemptId: f.attemptId, dispatchFence: 1 })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  const message = f.hostSocket.frameMessage(f.frame(1))
+  f.hostSocket.send(message)
+  await worker.box.next((received) => received.type === 'frame')
+  f.calls.length = 0
+  f.hostSocket.send(message)
+  await new Promise((resolve) => setTimeout(resolve, 100))
+  assert.equal(worker.box.received.filter((received) => received.type === 'frame').length, 0)
+  assert.deepEqual(f.calls, [])
+})
+
+test('a frame for an attempt this host does not hold is dropped and the host is told to stop', async (t) => {
+  const f = await fixture(t)
+  const worker = await connectWorker(f.app)
+  const foreign = randomUUID()
+  worker.send({ type: 'watch', attemptId: foreign, dispatchFence: 1 })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  f.hostSocket.send(f.hostSocket.frameMessage(f.frame(1, false, foreign)))
+  const control = await f.hostSocket.box.next((message) => message.type === 'control')
+  assert.deepEqual({ attemptId: control.attemptId, state: control.state }, { attemptId: foreign, state: 'fenced' })
+  assert.equal(worker.box.received.filter((message) => message.type === 'frame').length, 0)
+})
+
+test('the worker channel requires the internal service secret', async (t) => {
+  const f = await fixture(t)
+  await assert.rejects(connectWorker(f.app, 'x'.repeat(40)), /401/)
+  const unconfigured = await fixture(t, { workerSecret: null })
+  await assert.rejects(connectWorker(unconfigured.app), /401/)
+  await connectWorker(f.app)
 })

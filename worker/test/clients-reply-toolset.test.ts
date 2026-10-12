@@ -102,7 +102,7 @@ test('a clients.reply run holds the Clients tools, tool_catalog and knowledge re
 
   // Stated here independently of the allowlist constant, so widening it fails this test.
   const outside = names.filter((name) => {
-    if (name === TOOL_CATALOG_NAME) return false
+      if (name === TOOL_CATALOG_NAME || name === 'system_tool_feedback') return false
     const tool = definitions.get(name)
     if (!tool) return true
     if (tool.category === 'clients') return false

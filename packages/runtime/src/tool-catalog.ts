@@ -49,6 +49,14 @@ export type ToolCatalogSnapshot = {
 export const TOOL_CATALOG_NAME = 'tool_catalog'
 export const DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES = 24_000
 export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
+/**
+ * The capability-worker door: a builtin held only by a main agent's catalog
+ * (inline and task workers never hold it), always active beside the gateway.
+ */
+export const CAPABILITY_USE_TOOL_ID = 'capability_use'
+/** A capability worker carries one whole group's schemas, so its own budget is wider than a main catalog's. */
+export const CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES = 96_000
+export const CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS = 24_000
 
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
 const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
@@ -86,12 +94,17 @@ const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
   `${descriptor.toolName}: ${descriptor.description} ${JSON.stringify(descriptor.inputSchema)}`.length / 4,
 )
 
-const gateway = (): ToolSchemaDescriptor => ({
+const DOOR_ADVICE = `or hand the work to ${CAPABILITY_USE_TOOL_ID}, naming the capability and group.`
+
+const gateway = (door: boolean): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'Discover available capabilities and open relevant groups to inspect operations or references. '
     + 'Use search with short tool-name keywords to find exact operation IDs without paging full guides. '
     + 'For a local program, search capabilityId="local-computers" with server and query in one call. '
     + 'Load operation IDs, or an operation group, and wait for success before calling them. '
+    + (door ? `For work across a large group, call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId `
+      + 'instead of loading it: a worker holding every operation of that group does the task and returns only '
+      + 'its result. Load single operations for small, repeated calls. ' : '')
     + 'After an operation is not active, check the catalogue, load it if available, and retry once. '
     + 'References are guidance, not callable tools; loading never grants access. '
     + 'Read further pages as needed; follow nextCursor to null before claiming a list is complete. '
@@ -148,13 +161,18 @@ export class ToolCatalog {
         ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
       ])
     }
+    if (this.operations.has(CAPABILITY_USE_TOOL_ID)) this.active.add(CAPABILITY_USE_TOOL_ID)
     this.gateway = this.buildGateway([...this.operations.values()])
     this.availabilityRevision = fingerprint({ gateway: this.gateway,
       operations: [...this.operations.values()], guides })
-    if (size(this.gateway) > this.budgetBytes || tokens(this.gateway) > this.budgetTokens) {
+    const fixed = [this.gateway, ...[...this.active].map((id) => this.operations.get(id)!.descriptor)]
+    if (size(fixed) > this.budgetBytes || fixed.reduce((sum, item) => sum + tokens(item), 0) > this.budgetTokens) {
       throw new Error('Capability briefs exceed the catalog context budget.')
     }
   }
+
+  /** The door is held only where a person's own agent can hand work to a capability worker. */
+  private holdsDoor(): boolean { return this.operations.has(CAPABILITY_USE_TOOL_ID) }
 
   snapshot(): ToolCatalogSnapshot {
     const activeIds = [...this.active].sort(compare)
@@ -199,8 +217,10 @@ export class ToolCatalog {
       proposed.set(id, operation)
     }
     const projectedGateway = this.buildGateway([...proposed.values()])
+    const activeAfter = new Set([...this.active,
+      ...(proposed.has(CAPABILITY_USE_TOOL_ID) ? [CAPABILITY_USE_TOOL_ID] : [])])
     const descriptors = [projectedGateway,
-      ...[...this.active].map((id) => proposed.get(id)!.descriptor)]
+      ...[...activeAfter].map((id) => proposed.get(id)!.descriptor)]
     if (size(descriptors) > this.budgetBytes
       || descriptors.reduce((sum, item) => sum + tokens(item), 0) > this.budgetTokens) {
       throw new Error('Discovery exceeds the catalog context budget. Release unneeded operations first.')
@@ -212,12 +232,13 @@ export class ToolCatalog {
       this.capabilities.set(operation.capabilityId,
         [...(this.capabilities.get(operation.capabilityId) ?? []), operation])
     }
+    for (const id of activeAfter) this.active.add(id)
     this.refreshRevision()
   }
 
   private buildGateway(operations: readonly CatalogOperation[]): ToolSchemaDescriptor {
     if (size(this.directory(operations)) > 24_000) throw new Error('Capability directory exceeds its context budget.')
-    return gateway()
+    return gateway(operations.some((operation) => operation.descriptor.toolName === CAPABILITY_USE_TOOL_ID))
   }
 
   private directory(operations: readonly CatalogOperation[]): string {
@@ -252,7 +273,7 @@ export class ToolCatalog {
   /** A resume rechecks availability by constructing a fresh catalog first. */
   restore(ids: readonly string[]): void {
     this.active.clear()
-    for (const id of ids) {
+    for (const id of [...(this.holdsDoor() ? [CAPABILITY_USE_TOOL_ID] : []), ...ids]) {
       if (!this.operations.has(id)) continue
       const next = [...this.active, id].map((name) => this.operations.get(name)!.descriptor)
       if (size([this.gateway, ...next]) <= this.budgetBytes
@@ -325,7 +346,9 @@ export class ToolCatalog {
             + (group.referenceCount ? `, ${group.referenceCount} references` : '') + ')'
             + (group.brief ? `. ${group.brief}` : '')),
           guide: `Open ${capabilityId} with groupId=${JSON.stringify(id)} for this group's `
-            + (group.referenceCount ? 'operations and references.' : 'operations.'),
+            + (group.referenceCount ? 'operations and references.' : 'operations.')
+            + (this.holdsDoor() && group.operationCount ? ` To work across the whole group, hand the task to `
+              + `${CAPABILITY_USE_TOOL_ID} with this capabilityId and groupId.` : ''),
         })) : []),
         ...selectedReferences.map((entry) => ({ ...entry, kind: 'reference' as const })),
       ].sort((a, b) => compare(a.id, b.id))
@@ -373,11 +396,13 @@ export class ToolCatalog {
           omittedCount: unknown.length - shown.length }), success: false, correctable: true }
       }
       if (action === 'release') {
-        for (const id of ids) this.active.delete(id)
+        // The door stays active: it is part of the gateway, not a loaded selection.
+        const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID)
+        for (const id of released) this.active.delete(id)
         const state = this.snapshot()
-        const receipt = { released: ids, activeIds: state.activeIds, revision: state.revision }
+        const receipt = { released, activeIds: state.activeIds, revision: state.revision }
         return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
-          ? receipt : { released: ids, activeCount: state.activeIds.length, revision: state.revision }),
+          ? receipt : { released, activeCount: state.activeIds.length, revision: state.revision }),
         success: true }
       }
       return this.load(ids)
@@ -406,7 +431,9 @@ export class ToolCatalog {
       const refusal = { reason: 'schema_budget', requiredBytes,
         requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
         activeIds: this.snapshot().activeIds,
-        choices, advice: 'Release unneeded operations or load a smaller selection.' }
+        choices, advice: this.holdsDoor()
+          ? `Release unneeded operations, load a smaller selection, ${DOOR_ADVICE}`
+          : 'Release unneeded operations or load a smaller selection.' }
       const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
         budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
         activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }

@@ -21,6 +21,7 @@ import {
   AgentPublishPage,
   AgentStorePage,
   AgentStoreReviewPage,
+  ToolFeedbackPage,
   AgentStoreSubmissionPage,
   AgentCommunicationPage,
   AgentCommunicationHistoryPage,
@@ -437,6 +438,8 @@ export const router = createBrowserRouter([
       { path: '/admin/advanced/model-levels', element: lazyElement(ModelLevelsPage, 'detail') },
       { path: '/admin/advanced/telemetry', element: lazyElement(TelemetryPage, 'detail') },
       { path: '/admin/advanced/health', element: lazyElement(OpsHealthPage, 'detail') },
+      { path: '/admin/advanced/tool-feedback', element: lazyElement(ToolFeedbackPage, 'list') },
+      { path: '/admin/advanced/tool-feedback/:reportId', element: lazyElement(ToolFeedbackPage, 'detail') },
       { path: '/admin/advanced/agent-store-review', element: lazyElement(AgentStoreReviewPage, 'list') },
       {
         path: '/admin/advanced/agent-store-review/:versionId',

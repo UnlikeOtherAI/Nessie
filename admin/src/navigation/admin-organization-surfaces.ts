@@ -210,6 +210,17 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
 
+  {
+    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    intent: { state: ['query', 'tool', 'status', 'sort', 'page', 'limit', 'similarTo'] },
+    pattern: /^\/admin\/advanced\/tool-feedback$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
+    fillsViewport: true, depth: 2, identityOf: (match) => `tool-feedback:${match[1]}`,
+    keyScope: () => 'tool-feedback',
+    parentOf: () => ({ label: 'System tool feedback', pathname: '/admin/advanced/tool-feedback' }),
+    pattern: /^\/admin\/advanced\/tool-feedback\/([^/]+)$/, root: adminRoot, section: 'admin', type: 'nested',
+  },
   // ── Advanced ─────────────────────────────────────────────────────────────
   {
     fillsViewport: true,

@@ -17,7 +17,12 @@ import type { RunInference } from './run-inference.js'
 const INLINE_CRASH_BYTES = 8_000_000
 export type IsolatedWorkerContext = Awaited<ReturnType<typeof createIsolatedWorkerContextController>>
 
-/** Same controller and source authority; only the per-work storage key differs. */
+/**
+ * Same controller and source authority; only the per-work storage key differs.
+ * A `delegate` or history worker is keyed by its outer tool call; a capability
+ * worker by its capability and group, so its working view holds that worker's
+ * transcript for the whole run and `restoreView` hands it to the next call.
+ */
 export const createIsolatedWorkerContextController = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, parent: RunContext, input: { workerKey: string; inference: RunInference }) => {
   if (!input.workerKey || input.workerKey.length > 2000) throw new ContextDurabilityError('Worker needs its stable outer tool call id')
@@ -98,6 +103,8 @@ export const createIsolatedWorkerContextController = async (deps: ExecutionDepen
     maintain: (messages: import('@nessie/runtime').ProviderMessage[], targetTokens: number) =>
       controller.maintain(messages, targetTokens, generateNote, generateEdit) },
     resume, onCheckpoint, invocationSink, retainResult,
+    /** The admitted working view's messages, or null before this key's first call. */
+    restoreView: controller.restore,
     admitProviderContext: context.admitProviderContext!,
     executeContextView: controller.execute, toolDescriptor: contextViewDescriptor(controller.strategy === 'agent_managed') }
 }

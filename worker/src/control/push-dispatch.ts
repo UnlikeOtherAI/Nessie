@@ -6,7 +6,7 @@ import {
   resolveLiveEntitlementDecision,
   type BasisScopeRow,
 } from '@nessie/runtime'
-import { buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
+import { readAgentMessageNoticeForMessage, buildChannelMessagePath, type PushDispatchJobPayload, type UiLanguage } from '@nessie/schemas'
 import type { PushPayload, WebPushCredentials } from '@nessie/push'
 import { channelRoomTeamId } from '@nessie/db'
 import {
@@ -86,6 +86,8 @@ export type PushDispatchDeps = {
 }
 
 type PushMessage = {
+  metadata: unknown
+  role: string
   isAnnouncement: boolean
   content: string
   deletedAt: Date | null
@@ -236,6 +238,8 @@ export const handlePushDispatch = async (
     select: {
       agentId: true,
       content: true,
+      metadata: true,
+      role: true,
       deletedAt: true,
       isAnnouncement: true,
       agent: { select: { name: true } },
@@ -320,7 +324,7 @@ export const handlePushDispatch = async (
     body: payload.genericNoticeKind
       ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
       : payload.genericBody
-        ?? (showPreview
+        ?? (showPreview && !readAgentMessageNoticeForMessage(replyMessage)
           ? previewOf(protectedReply ? replyMessage.content : payload.contentSnippet)
             || formatPushCopy(locale, 'newMessage')
           : formatPushCopy(locale, replyMessage.agentId ? 'genericReply' : 'newMessage')),

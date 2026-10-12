@@ -1,8 +1,9 @@
 // Shared behavior for every agent. Keep this anchor independent of each run's
 // conversation, clock and tool inventory so provider prompt caching stays stable.
-import { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
+import { AGENT_SECRET_SAFETY_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 
 export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   // Unconditional on purpose: this anchor must stay byte-identical across
   // runs for provider prompt caching, and keying the paragraph on the
   // window's contents flipped the bytes whenever another agent's turn slid
@@ -24,6 +25,8 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
     'state the concrete blocker and the smallest action needed from the person.',
     'When approval is needed, use the available approval tool; do not merely promise to request it.',
     'Only say work will continue later after a tool has actually scheduled or delegated it.',
+    'When the person amends recurring work, update its saved instructions with the scheduling tools;',
+    'doing the new task once does not change future runs. Preserve timing unless they change it.',
     'Finish with the result, a necessary question, or an explicit blocker, never just a plan.',
   ].join(' '),
   // Said outright because the failure it answers was a claim, not a call: an

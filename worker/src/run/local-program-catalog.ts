@@ -56,7 +56,7 @@ export const localProgramOperation = (
   }
 }
 
-export const localProgramServers = (toolset: ExecutorToolset): string[] => {
+export const localProgramServers = (toolset: Pick<ExecutorToolset, 'descriptors'>): string[] => {
   const descriptor = toolset.descriptors.find((item) => item.toolName === 'executor_mcp_call')
   const schema = descriptor?.inputSchema as { properties?: { server?: { enum?: unknown } } } | undefined
   return Array.isArray(schema?.properties?.server?.enum)
