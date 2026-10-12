@@ -66,6 +66,8 @@ const openCase = async (browser, contextOptions) => {
       return route.fulfill({ json: { error: { code: 'UNAUTHORIZED', message: 'Signed out' } }, status: 401 })
     }
     if (path === '/api/auth/me') return route.fulfill({ json: { data: me } })
+    // The mention-invite gate every composer carries reads the directory.
+    if (request.method() === 'GET' && path === '/api/users') return route.fulfill({ json: { data: [] } })
     if (request.method() === 'POST' && path === `/api/threads/${THREAD_ID}/messages`) {
       const body = request.postDataJSON()
       state.posts.push(body)
