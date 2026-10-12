@@ -135,6 +135,9 @@ retain provider metadata, gate document reuse by the same legal business, and
 refresh exact account/regulation bundle status without treating provisional
 approval as purchase permission. User-facing API and document-byte integration
 are still pending at this checkpoint.
+The worker's review sweep repeats that refresh every ten minutes for each
+application still under review (`sweepSmsApplicationReviews`; see
+[deployment configuration](../deployment/configuration.md#clients-sms-runtime)).
 
 The production API now has SMS configuration/status, current mobile inventory,
 regulatory requirement, application draft/status and signed callback routes.
