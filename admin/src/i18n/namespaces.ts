@@ -1,6 +1,6 @@
 /** Feature-owned catalogs loaded by the shared i18next instance. */
 export const translationNamespaces = [
-  'sms',
+  'sms', 'toolFeedback', 'platformSkills',
   'accountMenu', 'shell', 'projects', 'settings', 'nativeShell', 'common', 'feedback', 'inbox',
   'auth', 'search', 'knowledgeFinder', 'knowledgeContent', 'spreadsheet',
   'channels', 'agentConversations', 'agents', 'agentPage', 'opsBudget', 'operations', 'billing', 'triggers',

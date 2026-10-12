@@ -18,6 +18,25 @@ import {
 // further.
 export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    intent: { state: ['category', 'cursor', 'direction', 'page', 'limit', 'trail', 'scope'] },
+    pattern: /^\/admin\/advanced\/skills$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
+    fillsViewport: true, depth: 2, identityOf: (match) => `platform-skill:${match[1]}`,
+    keyScope: () => 'platform-skill', intent: { state: ['folder', 'edit', 'title'] },
+    parentOf: () => ({ label: 'Skills', pathname: '/admin/advanced/skills' }),
+    pattern: /^\/admin\/advanced\/skills\/([^/]+)$/, root: adminRoot, section: 'admin', type: 'nested',
+  },
+  {
+    fillsViewport: true, depth: 3, identityOf: (match) => `platform-skill-page:${match[1]}:${match[2]}`,
+    keyScope: () => 'platform-skill-page', parent: 'origin',
+    intent: { state: ['edit', 'history', 'historycursor', 'historypage', 'historylimit', 'historyscope', 'historytrail'] },
+    parentOf: (match) => ({ label: 'Skills', pathname: `/admin/advanced/skills/${match[1]}` }),
+    pattern: /^\/admin\/advanced\/skills\/([^/]+)\/pages\/([^/]+)$/,
+    root: adminRoot, section: 'admin', type: 'nested',
+  },
+  {
     // What needs a decision, each row a doorway into the page that acts on it.
     // The Organisation group's first row, never Admin's landing.
     fillsViewport: true,
@@ -210,6 +229,17 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
 
+  {
+    fillsViewport: true, depth: 1, parentOf: toAdmin,
+    intent: { state: ['query', 'tool', 'status', 'sort', 'page', 'limit', 'similarTo'] },
+    pattern: /^\/admin\/advanced\/tool-feedback$/, root: adminRoot, section: 'admin', type: 'detail',
+  },
+  {
+    fillsViewport: true, depth: 2, identityOf: (match) => `tool-feedback:${match[1]}`,
+    keyScope: () => 'tool-feedback',
+    parentOf: () => ({ label: 'System tool feedback', pathname: '/admin/advanced/tool-feedback' }),
+    pattern: /^\/admin\/advanced\/tool-feedback\/([^/]+)$/, root: adminRoot, section: 'admin', type: 'nested',
+  },
   // ── Advanced ─────────────────────────────────────────────────────────────
   {
     fillsViewport: true,

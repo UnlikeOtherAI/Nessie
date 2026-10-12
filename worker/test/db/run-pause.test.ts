@@ -128,13 +128,13 @@ runDatabaseTest('T4: a pause stops at the boundary with a checkpoint the notice 
   assert.equal(checkpoint.crashState, null, 'resume uses the durable manifest rather than a serialized machine stack')
 
   const notice = await lastAnswer(h.prisma, room)
-  assert.match(notice.content, /^Opening the quarter\.\nMatched 14 of 61 receipts/)
-  assert.match(notice.content, /_⏸️ This run was paused/)
+  assert.equal(notice.content, PAUSED_WORK, 'persisted body retains the exact partial model output')
   assert.deepEqual((notice.metadata as { runStop: unknown }).runStop, {
     checkpointId: checkpoint.id,
     continuable: true,
     runId: started.runId,
     stopReason: 'paused',
+    notice: { version: 1, key: 'paused', partial: true, continuable: true },
   })
   const paused = await h.prisma.taskEvent.findFirstOrThrow({
     where: { eventType: 'run.paused', taskId: started.taskId },

@@ -52,6 +52,19 @@ export const registerLocalInferenceConsentRoutes = (
     },
     select: { id: true, organizationId: true, ownerUserId: true, systemManaged: true, visibility: true },
   })
+  type LoadedAgent = NonNullable<Awaited<ReturnType<typeof loadAgent>>>
+
+  // A built-in is one shared row nobody edits, but each person may choose the
+  // model their own copy runs on; the service binds that choice to the caller.
+  // Any other agent's local lane is part of its configuration.
+  const assertMayChooseLocalModel = async (actor: AuthorizedActionContext, agent: LoadedAgent) => {
+    if (agent.systemManaged) return
+    await assertAgentEditAuthority(prisma, {
+      organizationId: actor.tenant.organizationId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+      userId: actor.actor.actorId,
+    }, agent)
+  }
 
   app.post('/api/agents/:agentId/local-inference/prepare', async (request, reply) => {
     const actor = requireActorContext(request, reply)
@@ -65,11 +78,7 @@ export const registerLocalInferenceConsentRoutes = (
       return reply
     }
     try {
-      await assertAgentEditAuthority(prisma, {
-        organizationId: actor.tenant.organizationId,
-        uoaIdentity: actor.actionContext.uoaIdentity,
-        userId: actor.actor.actorId,
-      }, agent)
+      await assertMayChooseLocalModel(actor, agent)
       const prepared = await prepareLocalInferenceBinding(prisma, {
         agentId: agent.id,
         ...(actor.actionContext.uoaIdentity
@@ -85,6 +94,7 @@ export const registerLocalInferenceConsentRoutes = (
         manifestDigest: body.manifestDigest,
         modelName: body.modelName,
         organizationId: actor.tenant.organizationId,
+        selectedTeamId: selectedTeamIdOf(actor.tenant),
       })
       reply.header('Cache-Control', 'no-store')
       return createApiResponse({
@@ -132,11 +142,7 @@ export const registerLocalInferenceConsentRoutes = (
       return reply
     }
     try {
-      await assertAgentEditAuthority(prisma, {
-        organizationId: actor.tenant.organizationId,
-        uoaIdentity: actor.actionContext.uoaIdentity,
-        userId: actor.actor.actorId,
-      }, agent)
+      await assertMayChooseLocalModel(actor, agent)
     } catch {
       sendApiError(reply, 403, 'FORBIDDEN', 'You cannot edit this agent.')
       return reply
@@ -146,6 +152,8 @@ export const registerLocalInferenceConsentRoutes = (
         agentId: agent.id,
         id: params.bindingId,
         organizationId: actor.tenant.organizationId,
+        // Somebody else's private choice on the same built-in is not found.
+        scopeUserId: agent.systemManaged ? actor.actor.actorId : '',
       },
       select: { id: true, status: true },
     })

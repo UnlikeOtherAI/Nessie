@@ -166,3 +166,33 @@ test('a blank name is the level\'s default, and turning choices on needs one mod
   assert.deepEqual(choosableModelOptions([mini, foreign], tiers), [mini])
   assert.equal(pickerRows([mini, foreign], null, foreign).at(-1)?.lane, 'current')
 })
+
+const writing = {
+  id: '22222222-2222-4222-8222-222222222222', label: 'Writing and production',
+  guidance: 'Write the finished piece.', model: 'claude-opus-5', provider: 'anthropic',
+}
+const switchedOff = { ...writing, id: '33333333-3333-4333-8333-333333333333', label: 'Kimi drafts', model: 'kimi-k2', provider: 'kimi' }
+
+test('purpose profiles get their own section after a person\'s own models, only when their model is offered', () => {
+  const rows = pickerRows([mini, opus, plan], null, null, [writing, switchedOff])
+  assert.deepEqual(rows.map((row) => [row.lane, row.profile?.label ?? row.option.model]), [
+    ['subscription', 'gpt-5'],
+    ['profile', 'Writing and production'],
+    ['ledger', 'gpt-5-mini'],
+    ['ledger', 'claude-opus-5'],
+  ])
+  // With simple choices on, profiles still lead the organisation's choices.
+  assert.deepEqual(pickerRows([mini, opus], tiers, null, [writing]).map((row) => row.lane), ['profile', 'tier', 'tier'])
+})
+
+test('a profile row reads as its name, its model and its note, and is found by any of them', () => {
+  const [row] = pickerRows([opus], null, null, [writing])
+  assert.equal(pickerRowDetail(row!), 'Claude Opus 5 · Anthropic — Write the finished piece.')
+  assert.equal(filterPickerRows([row!], 'writing', t).length, 1)
+  assert.equal(filterPickerRows([row!], 'finished', t).length, 1)
+  // An agent stores its model: the one profile on it names the field, two sharing it do not.
+  assert.equal(pickerValueLabel(opus, null, t, [writing]), 'Writing and production')
+  assert.equal(pickerValueLabel(opus, null, t, [writing, { ...writing, id: 'x', label: 'Other' }]), 'Claude Opus 5 (claude-opus-5)')
+  // A profile's model stays choosable when simple choices would otherwise hide it.
+  assert.deepEqual(choosableModelOptions([kimi, mini], tiers, [{ ...switchedOff }]).map((option) => option.model), ['kimi-k2', 'gpt-5-mini'])
+})

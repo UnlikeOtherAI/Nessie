@@ -108,11 +108,13 @@ closed when any active dedicated key is missing or malformed. The retired
 `LEDGER_BILLING_READ_APP_KEY_NESSIE` value is removed from the host `.env` by
 the Ledger installer because raw reporting is now UOA-only. The Ledger caller,
 DeepSignal caller, UOA, session, webhook, and sibling-product keys are separate
-principals, not fallbacks. The one optional key, `DEEPWATER_EVENTS_SECRET`
-(DeepWater's research events to Nessie), goes the same way through
-`set-deepwater-events-secret.sh`: installed when the Actions secret is set,
+principals, not fallbacks. The two optional keys, `DEEPWATER_EVENTS_SECRET`
+(DeepWater's research events to Nessie) and `NESSIE_COMPANIES_HOUSE_API_KEY`
+(the UK company register a number application is prefilled from), go the same
+way through `set-deepwater-events-secret.sh` and
+`set-companies-house-api-key.sh`: installed when the Actions secret is set,
 removed from the host `.env` when it is not, and never a reason to fail the
-deploy unless it is malformed.
+deploy unless malformed.
 
 Before images, migrations, or a replacement container start, `redeploy.sh`
 runs `ensure-encryption-key-ring.sh` against the host-only Compose `.env`.
@@ -122,6 +124,18 @@ it never prints either value. A partial ring fails the deploy before migrations.
 After the new API and worker are serving, follow the operator-only rotation
 procedure in [configuration.md](configuration.md#at-rest-encryption-rotation):
 run the command, verify/retry to zero conflicts, then remove the legacy root.
+
+In the same place `redeploy.sh` runs `ensure-internal-service-secret.sh`: the
+standalone worker presents `NESSIE_INTERNAL_SERVICE_SECRET` to every API
+replica on its local-inference channel and refuses to start without it
+([configuration.md](configuration.md), "Worker ↔ API internal channel"), so the
+script generates the value on the host once when the `.env` lacks it, keeps a
+configured one, fails on one shorter than 32 characters, and never prints it.
+The worker has no HTTP surface, so after `nessie-worker` is recreated the
+script watches the container for thirty seconds and fails the deploy, with the
+worker's last log lines, if it is not still running without a restart. The
+first deploy that required the secret (2026-10-12) had passed every gate with
+the worker in a restart loop, because only the API answered health checks.
 
 The workflow rsyncs with `--delete` so files removed from the repo don't linger
 on the host and get compiled into the image (a stale `api/src` copy left by the

@@ -23,6 +23,7 @@ const ID = {
 test('an interactive run tells the person waiting that Ledger credits are exhausted', async () => {
   const messages: Array<{ content: string; role: string }> = []
   const streamEvents: string[] = []
+  let streamDone: Record<string, unknown> | undefined
   // A real `$transaction` hands the callback a client carrying every model, so
   // the stub must too: the message chokepoint writes the row and its basis rows
   // inside one, and a transaction client missing `message` made the write throw
@@ -65,8 +66,9 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
       taskEvent: { create: async () => undefined },
     },
     realtimeTransport: {
-      publishSse: async (_threadId: string, event: string) => {
+      publishSse: async (_threadId: string, event: string, data: Record<string, unknown>) => {
         streamEvents.push(event)
+        if (event === 'stream.done') streamDone = data
       },
       publishWs: async () => undefined,
     },
@@ -120,7 +122,7 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
         },
       ),
       planContext: null,
-      streamStarted: false,
+      streamStarted: true,
     },
   )
 
@@ -128,15 +130,20 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
     {
       agentId: ID.agent,
       content:
-        'Your team has no AI credits remaining. Ask a billing manager to add credits or update billing in Credits and billing (/admin/billing), then try again.',
-      metadata: { orchestrationNotice: {
+        'credits_exhausted',
+      metadata: { agentFailureNotice: { key: 'credits_exhausted' }, orchestrationNotice: {
         kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008',
       } },
       role: 'assistant',
       threadId: ID.thread,
     },
   ])
-  assert.deepEqual(streamEvents, [])
+  assert.deepEqual(streamEvents, ['stream.done'])
+  assert.equal(streamDone?.content, 'credits_exhausted')
+  assert.deepEqual(streamDone?.metadata, {
+    orchestrationNotice: { kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008' },
+    agentFailureNotice: { key: 'credits_exhausted' },
+  })
 })
 
 test('a direct peer failure posts one top-level result and redelivery leaves it alone', async () => {
@@ -240,7 +247,8 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
 
   assert.deepEqual(messages, [{
     agentId: ID.agent,
-    content: 'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.',
+    content: 'credentials_missing',
+    metadata: { agentFailureNotice: { key: 'credentials_missing' } },
     role: 'assistant',
     rootMessageId: null,
     threadId: ID.thread,

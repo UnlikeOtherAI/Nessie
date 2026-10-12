@@ -15,7 +15,9 @@ import type {
   DeepSignalMcpIdentityService,
   EncryptionKeyRingInput,
   LedgerIdentityService,
+  LocalInferenceFrameChannel,
   ModelClient,
+  PgListener,
   PgRealtimeTransport,
   ProviderImage,
   QueueProvider,
@@ -69,7 +71,20 @@ export type ExecutionDependencies = {
    * and then recall is exactly thought recall.
    */
   learnedMemory?: LearnedMemoryService | null
+  /**
+   * Where a local-device dispatch receives its attempt's streamed frames: the
+   * internal channel to the API replicas, or the API's own relay in process.
+   * Frames never reach Postgres. The worker always supplies it; a caller that
+   * does not cannot dispatch to a local host and is told so in words.
+   */
+  localInferenceFrames?: LocalInferenceFrameChannel
   modelClient: ModelClient
+  /**
+   * The process's one Postgres `LISTEN` connection, on which a local-device
+   * dispatch hears its attempt leased, answered or cancelled. Same contract as
+   * `localInferenceFrames`.
+   */
+  pgListener?: PgListener
   prisma: PrismaClient
   queueProvider: QueueProvider
   realtimeTransport: PgRealtimeTransport

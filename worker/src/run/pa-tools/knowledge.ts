@@ -5,6 +5,7 @@ import {
   mapPage,
   pageInclude,
   searchNativePagesHybrid,
+  sliceDocumentRevision,
   type KnowledgePageRecord,
   type KnowledgePageTreeNode,
   type KnowledgeSpaceRecord,
@@ -27,8 +28,6 @@ export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './kn
 
 const MAX_KB_SEARCH_LIMIT = 8
 const DEFAULT_KB_SEARCH_LIMIT = 5
-const DEFAULT_PAGE_READ_CHARS = 12_000
-const MAX_PAGE_READ_CHARS = 20_000
 const MAX_LIST_SPACES = 50
 
 export const resolveKnowledgeDisclosureViewer = async (
@@ -186,15 +185,7 @@ export const runKbPageReadTool = async (
   recordKnowledgeVersionRead(context, version)
 
   const plain = await versionPlainText(context, version, dependencies)
-  const rawOffset = Number(input.offset)
-  const offset = Number.isSafeInteger(rawOffset) && rawOffset >= 0 ? rawOffset : 0
-  const rawLimit = Number(input.limit)
-  const limit = Number.isSafeInteger(rawLimit) && rawLimit > 0
-    ? Math.min(rawLimit, MAX_PAGE_READ_CHARS)
-    : DEFAULT_PAGE_READ_CHARS
-  const end = Math.min(offset + limit, plain.length)
-  const body = plain.slice(Math.min(offset, plain.length), end)
-  const nextOffset = end < plain.length ? end : null
+  const { offset, end, body, nextOffset } = sliceDocumentRevision(plain, input)
 
   const lines = [
     `Title: ${formatNessieResourceLink({ kind: 'document', id: page.id, name: page.title, spaceId: page.spaceId })}`,

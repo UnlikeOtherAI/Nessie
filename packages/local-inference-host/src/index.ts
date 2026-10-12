@@ -16,3 +16,4 @@ export {
   type LocalInferenceEnvelopeVerification,
 } from './signed-envelope.js'
 export * from './resource-proof.js'
+export * from './socket-transport.js'

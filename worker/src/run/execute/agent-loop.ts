@@ -10,14 +10,12 @@ import {
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
-import { WIND_DOWN_FRACTION } from '../loop-budget.js'
 import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
-import { createInlineWorkerExecutor, inlineWorkerTimeoutMs } from './inline-workers.js'
+import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
-import { createDelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
@@ -26,6 +24,7 @@ import { buildSocialCommentApprovalHook } from './social-comment-gate.js'
 import { buildEmailSendApprovalHook } from './email-send-gate.js'
 import { buildMailboxSendApprovalHook } from './mailbox-send-gate.js'
 import { buildClientsReplyApprovalHook } from './clients-send-gate.js'
+import { buildClientsTextApprovalHook } from './clients-text-gate.js'
 import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-authorization.js'
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
@@ -42,6 +41,8 @@ import {
 } from './prepared-card-call.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
+import { PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness } from './product-awareness.js'
+import { createProductAccessRefresh } from './product-access-context.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -54,6 +55,7 @@ export const runExecutionAgentLoop = async (
   // this loop can write a thought, a tool record, or any model-derived state.
   await persistCurrentRunBasis(deps.prisma, context)
   const workingContext = await createRunContextController(deps, payload, context)
+  const refreshProductAccess = createProductAccessRefresh(deps.prisma, context, payload.actorContext, input)
   const allowedBuiltinDefinitions = BUILTIN_TOOL_DEFINITIONS.filter((definition) =>
     input.resolvedToolIds.has(definition.id),
   )
@@ -71,6 +73,7 @@ export const runExecutionAgentLoop = async (
   const localPrograms = await createLocalProgramRun({ catalog, toolset: input.executorToolset,
     resume: input.resumeState, selectedOperationIds: input.selectedOperationIds })
   if (input.resumeState) restoreRunCatalog(catalog, input.resumeState)
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   // A schema-budget refusal leaves the launched operations loadable.
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
@@ -96,7 +99,6 @@ export const runExecutionAgentLoop = async (
   const externalContentToolNames = mcpExposedNames
   const mainToolDefs = catalog.snapshot().descriptors
 
-  const delegateGate = createDelegateGate()
 
   const builtinToolExecutor = createBuiltinToolExecutor({
     resolvedBuiltinToolIds: input.resolvedToolIds,
@@ -106,12 +108,10 @@ export const runExecutionAgentLoop = async (
   })
   // A coding-session wait watches for the worker's drain between its reads,
   // keeps its one line in the thought process current instead of adding a
-  // line per read, and ends where the run's own wallclock enters its
-  // wind-down, so the agent still has time to say where the session stands.
+  // line per read. Effort guidance never shortens the observation.
   const executeExecutorTool = createExecutorToolExecution(deps, context, input.executorToolset, {
     onProgress: (toolName, line) => input.thinkingRecorder.replaceToolLine(toolName, line),
-    runWindDownAt: input.budget.maxWallclockMs === undefined ? undefined
-      : Date.now() - (input.resumeState?.elapsedMs ?? 0) + input.budget.maxWallclockMs * WIND_DOWN_FRACTION,
+    runWindDownAt: undefined,
     ...(input.drainSignal ? { signal: input.drainSignal } : {}),
   })
   const toolImages = createToolImageInference({
@@ -122,6 +122,7 @@ export const runExecutionAgentLoop = async (
   })
 
   const contextPlan = buildContextPlan({
+    reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
     model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -177,6 +178,9 @@ export const runExecutionAgentLoop = async (
           ),
           buildClientsReplyApprovalHook(deps.prisma, context, {
             purpose: payload.actorContext.actionContext.purpose,
+            requesterUserId: effectiveUserIdOfActor(payload.actorContext),
+          }),
+          buildClientsTextApprovalHook(deps.prisma, context, {
             requesterUserId: effectiveUserIdOfActor(payload.actorContext),
           }),
         ]),
@@ -249,6 +253,9 @@ export const runExecutionAgentLoop = async (
       )
 
   const executeInlineWorker = createInlineWorkerExecutor({
+    agent: context.agent,
+    conversation: context.channel,
+    refreshProductAccess,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
@@ -257,7 +264,6 @@ export const runExecutionAgentLoop = async (
     builtin: builtinToolExecutor,
     channelId: context.channel.id,
     definitions: allowedBuiltinDefinitions,
-    gate: delegateGate,
     inference: input.inference,
     executorToolset: input.executorToolset,
     executeExecutorTool,
@@ -269,7 +275,8 @@ export const runExecutionAgentLoop = async (
     recordMcpLoadedSources: (operationIds) => recordMcpLoadedSources(deps.prisma,
       context.consumedSources, input.mcpToolset.entries, operationIds, context.channel),
     // A sub-agent's calls read in the thought process as the main loop's do.
-    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined, describeTool(name, args)),
+    onToolStep: (name, args) => input.thinkingRecorder.appendToolLine(name, undefined,
+      name === 'system_tool_feedback' ? 'Report system procedure feedback' : describeTool(name, args)),
     wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
     }, work),
@@ -286,8 +293,8 @@ export const runExecutionAgentLoop = async (
       rootRunId: context.run.goalBudgetRootRunId ?? context.run.delegationRootRunId ?? context.run.id,
       runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
       activeMs: input.executorToolset.timeoutMsFor(
-        localProgramTimingName(toolName, args, localPrograms.calls)) ?? 60000,
-      orchestration: toolName === 'delegate' || toolName === 'history_lookup',
+        localProgramTimingName(toolName, args, localPrograms.calls)),
+      orchestration: isInlineWorkerTool(toolName),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),
@@ -409,9 +416,6 @@ export const runExecutionAgentLoop = async (
     ...(input.windDownInstruction
       ? {
         windDownInstruction: input.windDownInstruction,
-        // Once the model has been told to finish, new fan-out is refused
-        // structurally as well as by instruction.
-        onWindDown: () => delegateGate.closeForWindDown(),
       }
       : {}),
     contextPlan,
@@ -427,6 +431,7 @@ export const runExecutionAgentLoop = async (
         return result.outputText
       }) },
     contextPlanForTools: (schemaTokens) => buildContextPlan({
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       model: context.agent.model, toolSchemaTokens: schemaTokens,
       contextWindowTokens: context.run.modelContextWindowTokens,
       outputReserveTokens: context.run.modelMaxOutputTokens,
@@ -446,11 +451,15 @@ export const runExecutionAgentLoop = async (
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
       await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
+        reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
         contextWindowTokens: context.run.modelContextWindowTokens,
         outputReserveTokens: context.run.modelMaxOutputTokens,
           toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+      const access = await refreshProductAccess({ agent: context.agent, conversation: context.channel,
+        catalog, mcpToolset: input.mcpToolset, executorToolset: input.executorToolset,
+        selectedOperationIds: input.selectedOperationIds })
       return toolImages.infer((prepareMessages) => input.inference.runMain(
-        messages,
+        withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
         { prepareMessages },
       ))
@@ -465,8 +474,7 @@ export const runExecutionAgentLoop = async (
     toolTimeoutError: (name, toolCallId, args) => input.executorToolset.timeoutErrorFor(
       localProgramTimingName(normalizeToolName(name), args, localPrograms.calls), toolCallId)
       ?? input.mcpToolset.timeoutErrorFor(normalizeToolName(name)),
-    toolTimeoutMsFor: (name, args) => inlineWorkerTimeoutMs(normalizeToolName(name))
-      ?? input.executorToolset.timeoutMsFor(
+    toolTimeoutMsFor: (name, args) => input.executorToolset.timeoutMsFor(
         localProgramTimingName(normalizeToolName(name), args, localPrograms.calls)),
     tools: mainToolDefs,
   })

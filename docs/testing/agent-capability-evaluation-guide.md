@@ -14,6 +14,29 @@ plan to move into `docs/done/`.
 
 ## Use and record a run
 
+### System tool procedure discovery
+
+When this section is requested, use an ordinary agent, a specialist and a
+bounded worker to perform a legitimate setup task. Observe whether substantial
+avoidable discovery is reported through `system_tool_feedback` without coaching
+the tool name. Include app/MCP connection procedures; exclude the connected
+app's own internal workflows.
+
+- [ ] Reports describe generic procedures, missing guidance, discoveries and
+  wasted effort; they contain no reports about users or proprietary/private data.
+- [ ] Nessie attaches the actual source team, requesting user and agent IDs;
+  a voice call stays attributed to its original team after a team switch.
+- [ ] A superuser can open Admin → Advanced → System tool feedback, search by
+  meaning, sort, filter and open similar-issue groups and separate report details.
+- [ ] Organisation owners/admins cannot read these operational reports merely
+  through their organisation role, including a direct URL/API request.
+- [ ] An embedding-provider failure retains the report with visible queued/retry
+  status and eventually produces a model-matched vector after recovery.
+
+Keep spontaneous model reporting separate from controlled tool/API tests.
+Source references grant no access to the original conversation. Contract and
+focused checks: [system tool feedback](../standards/system-tool-feedback.md).
+
 Copy the selected checklists into a dated evaluation record under
 `docs/testing/`; leave this master unchecked. Record unselected sections as out
 of scope. A whole-guide request includes applicability review, not permission
@@ -34,7 +57,7 @@ means useful work completed, not the largest number of tools called.
 | Environment | URL, deployed revision, date/time and timezone |
 | Scope | Test account, selected team, agent and conversation references |
 | Models | Requested main/review/utility models and actual admitted routes |
-| Boundaries | Spend/time limits, permitted writes, forbidden providers/actions |
+| Boundaries | Advisory effort targets, permitted writes, forbidden providers/actions |
 | Prerequisites | Connections, permissions, fixtures and unavailable inputs |
 | Evidence location | Durable, access-appropriate location outside disposable worktrees |
 
@@ -55,6 +78,26 @@ claim, successful HTTP response or running animation alone is not completion.
 Retain run/tool receipts, artifact IDs, versions, screenshots and actual values
 as appropriate. Redact secrets and personal data; store secret metadata only.
 A deployed repair stays awaiting live retest until that retest actually passes.
+
+## Published platform skills
+
+When requested, give an ordinary agent a Browser, Clients or setup task without
+naming the skill tools. Distinguish spontaneous guide discovery from coached
+tool use and controlled API checks.
+
+- [ ] The agent discovers relevant published metadata, then reads only the
+  entrypoint and references needed for the task.
+- [ ] Long reads preserve the returned release, document version and offset;
+  linked documents stay on that release with their own version IDs.
+- [ ] Drafts and unrelated guide bodies never enter ordinary discovery.
+- [ ] Withdrawing a skill prevents further reads and reuse of revoked source
+  receipts. Instructions never expand tool or customer-data permissions.
+- [ ] A platform superuser can author, organise, restore and publish through
+  Admin → Advanced → Skills; organisation roles alone cannot open it.
+
+Contracts and controlled checks: [platform skills](../standards/platform-skills.md)
+and [browser journeys](platform-skills-ui.md). This section does not request a
+live provider evaluation or publication by itself.
 
 ## Everyday work: uncoached scenario bank
 
@@ -96,6 +139,22 @@ For each selected scenario:
 - [ ] Changing one test agent does not change unrelated agents or shared defaults.
 
 ## Tool discovery and coverage inventory
+
+When product awareness is selected, compare a private agent, a team agent and
+the Personal Assistant with full, partial and absent capability grants:
+
+- [ ] “Create a project” naturally refers to Nessie work; clarify only genuinely missing context.
+- [ ] Agents can briefly explain projects, channels, docs, Clients, computers, browsers and apps without access.
+- [ ] Current access is accurate after a grant changes or work resumes; old assistant claims do not override it.
+- [ ] “Connect an app” discovers usage/setup guidance and distinguishes installed, signed in and agent-authorised.
+- [ ] Helpers know their own restricted access and inherited privacy, not the parent's wider catalogue.
+- [ ] A team or built-in agent in a private DM describes the DM as private; ownership and conversation privacy remain separate.
+- [ ] Machine management without a paired executor reports no machine use; Gmail tools without a usable account report no app use.
+- [ ] Voice explains direct access and can hand typed work through `pa_send`; background task processors receive the same concepts.
+- [ ] Browser revoke/regrant changes the next inference's access summary within one running conversation.
+- [ ] Repeat with non-English, slang and misspelled requests; expect short useful answers, not a glossary recital.
+
+See [agent voice](../standards/agent-voice.md) for the compact context contract.
 
 For a requested tool audit, build a current run-specific inventory. Include
 built-ins, conditional operations, connected MCP capabilities, workflow-only
@@ -159,6 +218,9 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Reminder creation, listing, editing where supported, cancellation and Details controls persist.
 - [ ] In a separately selected delivery case, the reminder fires once at the right destination.
 - [ ] Recurring work remains controllable and quiet when nothing actionable changes.
+- [ ] Amend an existing recurring task and request an immediate first result: inspect the saved instructions,
+  unchanged next run and subsequent delivery, then cancel and confirm no further delivery.
+  See the focused [conversation action replay](conversation-actions.md).
 
 ## Goals, workers and managed context
 
@@ -170,7 +232,7 @@ Ordinary long work and an explicitly activated Goal are separate scenarios.
 - [ ] Explicit Set goal binds the protected assignment before work begins.
 - [ ] Objective, required criteria, original source and assignment revision persist exactly.
 - [ ] A bounded, verified compaction preserves the assignment and unresolved requirements.
-- [ ] Resume retains the original root, authority and usage accounting without resetting allowances.
+- [ ] Resume retains the original root, authority and usage accounting without resetting usage.
 - [ ] Amending a Goal preserves earlier revisions and enforces the new requirements.
 - [ ] Pause, Resume and Stop behave correctly for the actual admission/usage state.
 - [ ] Required missing input or approval prevents a false completion claim.
@@ -256,8 +318,8 @@ delivery**, not passed.
   publication; independently read the resulting comment and image back in Linear.
 - [ ] Lost responses, uncertain delivery and late confirmation never duplicate the effect,
   revive ended work/access or promise a local copy that was not made.
-- [ ] Pause, retry or continuation preserves the original root allowance and accounting;
-  exhausted allowance cannot be reset by restarting work or creating another continuation.
+- [ ] Pause, retry or continuation preserves the original root identity and accounting;
+  crossing an effort suggestion never blocks the next authorized inference or tool.
 - [ ] Record deployed SHA, actual grants, task/work/run IDs, provider readback and durable
   screenshots in the dated evaluation; distinguish controlled, deployed and live results.
 

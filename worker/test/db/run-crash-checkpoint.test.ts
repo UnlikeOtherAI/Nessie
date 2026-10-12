@@ -19,7 +19,7 @@ import {
   updateRunStatus,
   withRunExecutorFence,
 } from '../../src/run/execute/lifecycle.js'
-import { PgQueueProvider, QueueRetryAfterError, type QueueSubscription } from '@nessie/runtime'
+import { PgQueueProvider, QueueRetryAfterError, createPgListener, type QueueSubscription } from '@nessie/runtime'
 import { FatalToolExecutionError } from '../../src/run/tool-execution-errors.js'
 import type { LoopResumeState } from '../../src/run/loop-resume.js'
 import { runDatabaseTest } from './support.js'
@@ -373,6 +373,7 @@ runDatabaseTest('a failed hand-back requests one delayed queue redelivery', asyn
 runDatabaseTest('a fatal first queue attempt immediately resumes the same run once', async () => {
   const prisma = new PrismaClient()
   const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 4 })
+  const listener = createPgListener(process.env['DATABASE_URL']!)
   const fixture = await seed(prisma)
   const topic = `test.run-fatal-resume.${randomUUID()}`
   let subscription: QueueSubscription | undefined
@@ -383,7 +384,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
     await prisma.queueJob.create({
       data: { maxAttempts: 3, payload: {}, topic },
     })
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     subscription = provider.subscribe(
       topic,
       async (job) => withRunExecutorFence(fixture.runId, async () => {
@@ -435,6 +436,7 @@ runDatabaseTest('a fatal first queue attempt immediately resumes the same run on
     subscription?.stop()
     await pool.query('DELETE FROM queue_jobs WHERE topic = $1', [topic])
     await cleanup(prisma, fixture)
+    await listener.close()
     await pool.end()
     await prisma.$disconnect()
   }

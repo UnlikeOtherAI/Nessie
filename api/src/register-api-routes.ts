@@ -1,4 +1,6 @@
 import { registerGoalRoutes } from './routes/goals.js'
+import { registerPlatformSkillRoutes } from './routes/platform-skills.js'
+import { registerSystemToolFeedbackRoutes } from './routes/system-tool-feedback.js'
 import { registerKelpieRoutes } from './routes/kelpie.js'
 import { registerKelpieHousekeeping } from './services/kelpie-housekeeping.js'
 import { resumeKelpieJobInTransaction } from '@nessie/team-admin/kelpie'
@@ -299,6 +301,7 @@ export const registerApiRoutes = (
   registerAgentStoreRoutes(app, deps, agentStore)
   registerAgentStorePublishRoutes(app, deps, agentStore)
   registerAgentStoreReviewRoutes(app, deps, agentStore)
+  registerSystemToolFeedbackRoutes(app, deps)
   registerAppConnectionRequestRoutes(app, deps)
   registerAppsRegistryRoutes(app, deps)
   registerAppsConnectRoutes(app, deps)
@@ -336,6 +339,7 @@ export const registerApiRoutes = (
   registerBrowserCloudRoutes(app, { ...deps, dashboardCredentials })
   registerScopedSettingsRoutes(app, deps)
   registerModelTierRoutes(app, deps)
+  registerPlatformSkillRoutes(app, deps)
   registerCustomThemeRoutes(app, deps)
   registerLocalInferenceRoutes(app, deps)
   registerKnowledgeBaseRoutes(app, deps, spreadsheetContext)

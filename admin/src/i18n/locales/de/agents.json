@@ -360,7 +360,8 @@
     "modelSources": {
       "computers": "Deine Computer",
       "subscriptions": "Deine Abos",
-      "ledger": "Ledger-Modelle"
+      "ledger": "Ledger-Modelle",
+      "profiles": "Zweckprofile"
     },
     "openAssistant": "Agenten-Designer öffnen",
     "assistant": "Agenten-Designer",

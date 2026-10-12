@@ -7,7 +7,7 @@ import type {
 } from '@nessie/schemas'
 
 import {
-  accessErrorKey, lifecycleFor, toComputerDetail, type ComputerSources,
+  accessErrorKey, isSessionRunning, lifecycleFor, toComputerDetail, type ComputerSources,
 } from '../src/components/features/executors/home/computer-page-data.js'
 import type { ExecutorAccessViewWithLocalMcp } from '../src/facades/executors/local-mcp.js'
 
@@ -179,6 +179,18 @@ test('sessions join the machine’s report to the ones the reader may watch, new
   assert.equal(computer.running, 2)
   assert.deepEqual(computer.history?.map((entry) => [entry.work, entry.state, entry.channelId]),
     [['coding', 'stopped', other]])
+})
+
+test('a saved native conversation is listed but never counted as running', () => {
+  const saved = { ...session('00000000-0000-4000-8000-000000000004', 'unknown', { origin: 'external' }), closing: false,
+    ownerAgentName: null, ownerKey: `sha256:${'0'.repeat(64)}` }
+  const computer = toComputerDetail(sources({
+    codingSessions: { ...coding, sessions: [...coding.sessions, saved] } as ExecutorCodingSessionListResponse,
+  }))
+  const row = computer.sessions.find((entry) => entry.id === saved.sessionId)
+  assert.equal(row?.status, 'unknown')
+  assert.equal(row && isSessionRunning(row), false)
+  assert.equal(computer.running, 2)
 })
 
 test('a payload this build cannot read asks for an update, not a retry', () => {

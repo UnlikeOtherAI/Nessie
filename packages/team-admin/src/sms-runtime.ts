@@ -7,6 +7,7 @@ import type { PrismaClient } from '@prisma/client'
 import { safeFetch } from '@nessie/runtime'
 import { configuredSmsDestinationReadiness, configuredSmsDestinationCandidates } from './sms-destination-readiness.js'
 import { configuredSmsSenderReadiness } from './sms-sender-readiness.js'
+import { smsBusinessRegisters } from './sms-business-registers.js'
 
 export type CommsSmsRuntime = SmsDomainDeps
 const Config = z.object({
@@ -26,6 +27,7 @@ export const resolveCommsSmsRuntime = (input: {
   endNumberBilling?: SmsDomainDeps['endNumberBilling']
   cancelNumberPayment?: SmsDomainDeps['cancelNumberPayment']
   billingForActor?: SmsDomainDeps['billingForActor']
+  businessRegisters?: SmsDomainDeps['businessRegisters']
 }): CommsSmsRuntime | null => {
   const values = Object.fromEntries(Object.entries(SMS_PROVIDER_SETTINGS)
     .map(([field, name]) => [field, input.env[name]]))
@@ -55,7 +57,10 @@ export const resolveCommsSmsRuntime = (input: {
   }
   const provider = input.provider ?? { config: { ...parsed.data,
     ...(us1?.success ? { us1: us1.data } : {}) }, fetchImpl: safeFetch }
-  return { prisma: input.prisma, provider,
+  const operator = input.env.NESSIE_SMS_OPERATOR_ORGANIZATION_ID?.trim()
+  const operatorOrganizationId = operator && z.string().uuid().safeParse(operator).success ? operator : null
+  if (operator && !operatorOrganizationId) input.warn('NESSIE_SMS_OPERATOR_ORGANIZATION_ID must be an organisation id')
+  return { prisma: input.prisma, provider, operatorOrganizationId,
     quoteAuthority: input.quoteAuthority ?? null, noBundleRequired: input.noBundleRequired ?? (async () => false),
     verifySenderReadiness: input.verifySenderReadiness ?? configuredSmsSenderReadiness({
       prisma: input.prisma, provider, evidence: input.env.NESSIE_SMS_DESTINATION_EVIDENCE,
@@ -71,6 +76,8 @@ export const resolveCommsSmsRuntime = (input: {
     endNumberBilling: input.endNumberBilling,
     cancelNumberPayment: input.cancelNumberPayment,
     billingForActor: input.billingForActor,
+    businessRegisters: input.businessRegisters ?? smsBusinessRegisters({ fetchImpl: safeFetch,
+      companiesHouseApiKey: input.env.NESSIE_COMPANIES_HOUSE_API_KEY }),
     publicInboundUrl: `${origin.origin}/api/comms/webhooks/sms/inbound`,
     publicStatusUrl: `${origin.origin}/api/comms/webhooks/sms/status`,
     publicRegulatoryUrl: `${origin.origin}/api/comms/webhooks/sms/regulatory`,

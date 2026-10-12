@@ -14,7 +14,6 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { formErrorMessage } from '../../facades/forms/form-errors'
 import {
-  useApproveCuratedProfile,
   useCuratedProfiles,
   useEnabledModelOptions,
   useSaveCuratedProfile,
@@ -43,7 +42,9 @@ export const toProfileRow = (profile: CuratedProfile, models: readonly ProfileMo
     name: profile.label,
     provider,
     providerDisplayName: option?.providerDisplayName ?? provider,
-    status: profile.lifecycleStatus === 'draft' ? 'waiting' : profile.lifecycleStatus === 'deprecated' ? 'deprecated' : 'approved',
+    // A draft saved before approval was retired is not offered until its next save publishes it.
+    status: profile.lifecycleStatus === 'deprecated' ? 'retired'
+      : profile.lifecycleStatus === 'approved' && profile.enabled ? 'offered' : 'hidden',
   }
 }
 
@@ -61,8 +62,9 @@ const toDraft = (edit: ProfileEdit): ProfileDraft => ({
 
 /**
  * Model profiles (`/admin/models/profiles`): the organisation's named models
- * for kinds of work, pushed from AI models. Owners and admins only, like the
- * home that opens it.
+ * for kinds of work, pushed from AI models. Any owner or admin writes one and
+ * saving offers it — there is no second approval. Members never reach this
+ * page; they meet the offered profiles in their model pickers.
  */
 export const ModelProfilesPage = () => {
   const { t } = useTranslation('aiModels')
@@ -71,7 +73,6 @@ export const ModelProfilesPage = () => {
   const profiles = useCuratedProfiles(isOrganizationAdmin)
   const models = useEnabledModelOptions(isOrganizationAdmin)
   const save = useSaveCuratedProfile()
-  const approve = useApproveCuratedProfile()
   const [message, setMessage] = useState<{ text: string; tone: 'danger' | 'success' } | null>(null)
   const onBack = () => navigate(modelsHomePath('organisation'))
 
@@ -116,25 +117,16 @@ export const ModelProfilesPage = () => {
     })
   })
 
-  const onApprove = (id: string) => {
-    setMessage(null)
-    approve.mutate(id, {
-      onError: (cause) => setMessage({ text: formErrorMessage(cause, t('profiles.approveFailed')), tone: 'danger' }),
-      onSuccess: () => setMessage({ text: t('profiles.approved'), tone: 'success' }),
-    })
-  }
-
   return (
     <ModelProfilesScreen
       models={options}
       notice={message ? (
         <Notice role={message.tone === 'danger' ? 'alert' : 'status'} size="sm" tone={message.tone}>{message.text}</Notice>
       ) : null}
-      onApprove={onApprove}
       onBack={onBack}
       onSave={onSave}
       profiles={rows}
-      saving={save.isPending || approve.isPending}
+      saving={save.isPending}
     />
   )
 }

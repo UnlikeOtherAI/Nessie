@@ -144,7 +144,6 @@ export const useChannelMessageSurface = ({
   const composer = useChannelComposer({
     activeChannel,
     activeThreadId,
-    threadMessages,
     currentUserId,
     draftKey: channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
     getSendExtras: kelpieComposer.getSendExtras,

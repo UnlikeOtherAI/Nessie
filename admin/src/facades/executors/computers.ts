@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import {
-  ExecutorHostSessionListSchema, ExecutorRecordResponseSchema, ExecutorViewerAccessSchema, MAX_PAGE_LIMIT,
-  type ExecutorCodingSessionStatus,
+  EXECUTOR_CODING_SESSION_OPEN_STATUSES, ExecutorHostSessionListSchema, ExecutorRecordResponseSchema,
+  ExecutorViewerAccessSchema, MAX_PAGE_LIMIT,
 } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { executorKeys } from './keys'
@@ -27,8 +27,6 @@ export const useOwnComputerCount = () => {
   })
 }
 
-const RUNNING: ReadonlySet<ExecutorCodingSessionStatus> = new Set(['starting', 'working', 'waiting_for_input'])
-
 /**
  * How many sessions the reader can open are running on each computer. One
  * read of the sessions they can open, newest report first and as many as one
@@ -43,7 +41,8 @@ export const useRunningSessionCounts = () => {
       const sessions = await client.get(`/api/executor-sessions?limit=${MAX_PAGE_LIMIT}`, ExecutorHostSessionListSchema)
       const counts = new Map<string, number>()
       for (const session of sessions) {
-        if (RUNNING.has(session.status)) counts.set(session.executorId, (counts.get(session.executorId) ?? 0) + 1)
+        if (!EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status)) continue
+        counts.set(session.executorId, (counts.get(session.executorId) ?? 0) + 1)
       }
       return counts
     },

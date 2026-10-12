@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
@@ -9,28 +9,26 @@ import { openExternalAuthorizationUrl } from '../../lib/open-external-url'
 import { SmsActionResultSchema } from './contracts'
 import { smsKeys } from './keys'
 
-/** Status checks never acquire a number. Only an explicit Continue can dispatch it. */
+/** States in which the payment can still settle without anyone pressing anything. */
+const settling = new Set(['payment_required', 'payment_pending'])
+
+/**
+ * Status checks never acquire a number. While the screen is showing an unsettled payment it is checked every
+ * four seconds (a hidden tab is not polled), and `complete` is the one call that buys the number once paid.
+ */
 export const useSmsNumberPayment = (operationId: string, active = true) => {
   const api = useApiClient()
   const cache = useQueryClient()
   const context = useTeamContentContext()
-  const attempts = useRef(0)
-  useEffect(() => { attempts.current = 0 }, [context.generation, operationId])
   const path = '/api/sms/operations/' + encodeURIComponent(operationId)
   const queryKey = smsKeys.payment(context.generation, operationId)
   const query = useQuery({ queryKey, enabled: active, retry: false, refetchOnWindowFocus: false,
-    queryFn: async () => {
-      attempts.current += 1
-      return SmsActionResultSchema.parse(await api.post(path + '/payment-status', {}))
-    },
-    refetchInterval: (query) => active && attempts.current < 5
-      && query.state.data?.paymentState === 'payment_pending' ? 3000 : false,
+    queryFn: async () => SmsActionResultSchema.parse(await api.post(path + '/payment-status', {})),
+    refetchInterval: (query) => active && query.state.data?.state === 'awaiting_payment'
+      && settling.has(query.state.data.paymentState ?? '') ? 4000 : false,
   })
   const refetch = query.refetch
-  const refresh = useCallback(() => {
-    attempts.current = 0
-    void refetch()
-  }, [refetch])
+  const refresh = useCallback(() => { void refetch() }, [refetch])
   useEffect(() => {
     if (!active) return
     return subscribeToAppForeground(refresh)

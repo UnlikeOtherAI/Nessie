@@ -1,5 +1,6 @@
 import type { AgentModelOption } from '../../../../lib/api-client'
 import type { ModelTier } from '../../../../facades/inference-models/model-tiers'
+import type { OfferedModelProfile } from '../../../../facades/inference-profiles/hooks'
 import { findTier, tierName, type Translate } from '../../model-tiers/tier-copy'
 import {
   modelOptionLabel,
@@ -15,14 +16,42 @@ import {
  * Which part of the list a row belongs to. `tier` and `current` exist only in
  * simple mode: the organisation's choices, and the agent's own model when it
  * is not one of them — kept in the list so reopening it never reads as having
- * thrown the choice away.
+ * thrown the choice away. `profile` is the organisation's purpose profiles,
+ * each a named Ledger model, in a section of their own.
  */
-export type PickerLane = 'current' | 'ledger' | 'local' | 'subscription' | 'tier'
+export type PickerLane = 'current' | 'ledger' | 'local' | 'profile' | 'subscription' | 'tier'
 
 export type PickerRow = {
   lane: PickerLane
   option: AgentModelOption
+  profile?: OfferedModelProfile
   tier: ModelTier | null
+}
+
+/**
+ * The offered profiles whose model this picker may offer, by name. A profile
+ * is a Ledger pair, so one whose model is switched off here, or that this
+ * person may not use, is simply not listed — `options` is already the
+ * caller's available set, as it is for the choices.
+ */
+const profileRows = (
+  ledger: readonly AgentModelOption[],
+  profiles: readonly OfferedModelProfile[] | null,
+): PickerRow[] => (profiles ?? []).flatMap((profile) => {
+  const option = ledger.find((candidate) =>
+    candidate.provider === profile.provider && candidate.model === profile.model)
+  return option ? [{ lane: 'profile' as const, option, profile, tier: null }] : []
+})
+
+/** The one offered profile a selection runs on, when exactly one names its model. */
+export const findProfile = (
+  profiles: readonly OfferedModelProfile[] | null,
+  value: Pick<AgentModelOption, 'model' | 'provider' | 'source'>,
+): OfferedModelProfile | null => {
+  if (modelOptionSource(value) !== 'ledger') return null
+  const matches = (profiles ?? []).filter((profile) =>
+    profile.provider === value.provider && profile.model === value.model)
+  return matches.length === 1 ? matches[0]! : null
 }
 
 /**
@@ -40,14 +69,25 @@ export const pickerRows = (
   options: readonly AgentModelOption[],
   tiers: readonly ModelTier[] | null,
   value: AgentModelOption | null,
+  profiles: readonly OfferedModelProfile[] | null = null,
 ): PickerRow[] => {
   const ordered = orderModelOptionsForPicker(options.filter((option) => !option.selectionDisabled))
   const assigned = options.filter((option) => option.selectionDisabled)
     .map((option): PickerRow => ({ lane: 'current', option, tier: null }))
-  if (!tiers) {
-    return [...ordered.map((option) => ({ lane: modelOptionSource(option), option, tier: null })), ...assigned]
-  }
   const ledger = ordered.filter((option) => modelOptionSource(option) === 'ledger')
+  const personal = ordered
+    .filter((option) => modelOptionSource(option) !== 'ledger')
+    .map((option) => ({ lane: modelOptionSource(option), option, tier: null }))
+  // Purpose profiles follow a person's own models and lead the organisation's.
+  const named = profileRows(ledger, profiles)
+  if (!tiers) {
+    return [
+      ...personal,
+      ...named,
+      ...ledger.map((option) => ({ lane: 'ledger' as const, option, tier: null })),
+      ...assigned,
+    ]
+  }
   const choices = [...tiers]
     .sort((left, right) => left.level - right.level)
     .flatMap((tier) => {
@@ -58,10 +98,7 @@ export const pickerRows = (
   const current = value && modelOptionSource(value) === 'ledger' && !findTier(tiers, value)
     ? [{ lane: 'current' as const, option: value, tier: null }]
     : []
-  const personal = ordered
-    .filter((option) => modelOptionSource(option) !== 'ledger')
-    .map((option) => ({ lane: modelOptionSource(option), option, tier: null }))
-  return [...personal, ...choices, ...current, ...assigned]
+  return [...personal, ...named, ...choices, ...current, ...assigned]
 }
 
 /**
@@ -74,26 +111,33 @@ export const pickerRows = (
 export const choosableModelOptions = (
   options: readonly AgentModelOption[],
   tiers: readonly ModelTier[] | null,
+  profiles: readonly OfferedModelProfile[] | null = null,
 ): AgentModelOption[] =>
-  (tiers ? pickerRows(options, tiers, null).map((row) => row.option) : [...options])
+  (tiers ? [...new Set(pickerRows(options, tiers, null, profiles).map((row) => row.option))] : [...options])
     .filter((option) => !option.selectionDisabled)
 
-/** What the field shows for a row: a choice's name, else the model's. */
-export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'tier'>, t: Translate): string =>
-  row.tier ? tierName(row.tier, t) : [
+/** What the field shows for a row: a choice's or a profile's name, else the model's. */
+export const pickerRowTitle = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>, t: Translate): string =>
+  row.tier ? tierName(row.tier, t) : row.profile ? row.profile.label : [
     row.option.source === 'subscription' && row.option.fundingOwnerName
       ? row.option.providerDisplayName : row.option.displayName,
     modelFundingLabel(row.option),
   ].filter(Boolean).join(' — ')
 
-/** The field's text for the selection, which is a choice's name in simple mode. */
+/**
+ * The field's text for the selection: a choice's name in simple mode, else
+ * the one profile that runs on it. An agent stores its model, not a profile,
+ * so a model two profiles share reads as the model itself.
+ */
 export const pickerValueLabel = (
   value: AgentModelOption,
   tiers: readonly ModelTier[] | null,
   t: Translate,
+  profiles: readonly OfferedModelProfile[] | null = null,
 ): string => {
   const tier = tiers ? findTier(tiers, value) : null
-  return tier ? tierName(tier, t) : modelOptionLabel(value)
+  if (tier) return tierName(tier, t)
+  return findProfile(profiles, value)?.label ?? modelOptionLabel(value)
 }
 
 /**
@@ -101,9 +145,9 @@ export const pickerValueLabel = (
  * anybody who wants to know can see it — the one thing simple mode must never
  * hide.
  */
-export const pickerRowDetail = (row: Pick<PickerRow, 'option' | 'tier'>): string =>
-  row.tier
-    ? `${row.option.displayName} · ${row.option.providerDisplayName}`
+export const pickerRowDetail = (row: Pick<PickerRow, 'option' | 'profile' | 'tier'>): string =>
+  row.tier || row.profile
+    ? [`${row.option.displayName} · ${row.option.providerDisplayName}`, row.profile?.guidance].filter(Boolean).join(' — ')
     : modelOptionSubtitle(row.option)
 
 /**
@@ -114,9 +158,8 @@ export const filterPickerRows = (rows: PickerRow[], query: string, t: Translate)
   const terms = searchTerms(query)
   if (terms.length === 0) return rows
   return rows.filter((row) => {
-    const haystack = row.tier
-      ? `${tierName(row.tier, t).toLowerCase()} ${modelOptionSearchText(row.option)}`
-      : modelOptionSearchText(row.option)
+    const named = row.tier ? tierName(row.tier, t) : row.profile ? `${row.profile.label} ${row.profile.guidance}` : ''
+    const haystack = `${named.toLowerCase()} ${modelOptionSearchText(row.option)}`
     return terms.every((term) => haystack.includes(term))
   })
 }

@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   dispatchLocalInference,
   LocalInferenceDispatchError,
+  localInferenceExpiryError,
   localInferenceFrameEvent,
   localInferenceInvocationId,
   localInferenceRequestDigest,
@@ -13,23 +14,25 @@ import {
   finalizeProvenancedProviderInput,
 } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { createLocalInferenceFrameRelay, type PgListener } from '@nessie/runtime'
+
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 test('one omitted coverage token returns unclassified_input before attempt or frame bytes', async () => {
   let attemptBytes = 0
   let frameBytes = 0
   const deps = {
     atRestEncryptionKeyRing: { current: { id: 'test', key: Buffer.alloc(32) } },
+    localInferenceFrames: { watch: () => {
+      frameBytes += 1
+      throw new Error('must not watch frames for an unclassified request')
+    } },
+    pgListener: listener,
     prisma: {
       localInferenceAttempt: {
         create: async () => {
           attemptBytes += 1
           throw new Error('must not persist an unclassified request')
-        },
-      },
-      localInferenceFrame: {
-        create: async () => {
-          frameBytes += 1
-          throw new Error('must not emit an unclassified frame')
         },
       },
     },
@@ -82,6 +85,13 @@ test('a host thinking frame is read in the shared reasoning vocabulary', () => {
   assert.deepEqual(localInferenceFrameEvent({ text: 'Answer.', type: 'output_text.delta' }), { text: 'Answer.' })
 })
 
+test('the host\'s final frame may carry no text and is a no-op, never an invalid frame', () => {
+  assert.deepEqual(localInferenceFrameEvent({ text: '', type: 'output_text.delta' }), {})
+  assert.deepEqual(localInferenceFrameEvent({ text: '', type: 'reasoning_text.delta' }), {})
+  assert.throws(() => localInferenceFrameEvent({ type: 'output_text.delta' }), LocalInferenceDispatchError)
+  assert.throws(() => localInferenceFrameEvent({ type: 'response.completed' }), LocalInferenceDispatchError)
+})
+
 test('an error frame cannot become an empty successful local answer', () => {
   assert.deepEqual(localInferenceFrameEvent({ message: 'ollama_unreachable', retryable: false, type: 'response.error' }), {
     error: 'ollama_unreachable',
@@ -100,12 +110,26 @@ test('the effort of a thinking turn is part of the sealed request identity; a si
   assert.equal(localInferenceRequestDigest({ ...base, thinking: true, reasoningEffort: 'low', runFence: 'other' }), low)
 })
 
-test('a timed-out local attempt says whether the computer never took it or took it and did not finish', () => {
-  const never = new LocalInferenceDispatchError('The local inference attempt timed out.', {
-    notice: 'Your computer did not pick up this request within five minutes.' })
+test('lease expiry distinguishes receipt confirmation from model execution without inventing five minutes', () => {
+  const attempt = { acceptedAt: null, failureReason: 'lease_expired',
+    deadlineAt: new Date('2026-10-11T23:56:01.917Z'),
+    leaseExpiresAt: new Date('2026-10-11T23:52:22.093Z'), terminalAt: new Date('2026-10-11T23:52:22.304Z') }
+  const never = localInferenceExpiryError(attempt)
   assert.equal(never.retryable, false)
-  assert.match(never.notice, /did not pick up/)
-  assert.match(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, /local model on your computer/)
+  assert.equal(never.notice, 'local_receipt_missing')
+  assert.equal(localInferenceExpiryError({ ...attempt, failureReason: 'deadline_exceeded' }).notice, never.notice)
+  assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
+    'local_connection_lost')
+  const deadline = { ...attempt, failureReason: 'deadline_exceeded', terminalAt: attempt.deadlineAt }
+  assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: attempt.leaseExpiresAt }).notice, 'local_connection_lost')
+  assert.equal(localInferenceExpiryError(deadline).notice, 'local_pickup_deadline')
+  assert.equal(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
+    'local_generation_deadline')
+  assert.equal(localInferenceExpiryError(deadline).notice, 'local_pickup_deadline')
+  assert.equal(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
+    'local_generation_deadline')
+  assert.doesNotMatch(localInferenceExpiryError(deadline).notice, /five minutes/)
+  assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, 'local_inference')
   assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').retryable, true)
 })
 
@@ -114,6 +138,8 @@ test('local dispatch overlaps live recipient and binding reads without persistin
   let persisted = false
   const deps = {
     atRestEncryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
+    localInferenceFrames: createLocalInferenceFrameRelay(),
+    pgListener: listener,
     prisma: {
       agentLocalInferenceBinding: { findFirst: async () => {
         reads.push('binding')
@@ -136,4 +162,20 @@ test('local dispatch overlaps live recipient and binding reads without persistin
   }), /selected local host needs repair/)
   assert.deepEqual(reads, ['binding', 'recipient'])
   assert.equal(persisted, false)
+})
+
+test('a process that cannot hear its attempt refuses before any read or write', async () => {
+  let touched = false
+  const deps = {
+    atRestEncryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
+    prisma: new Proxy({}, { get: () => { touched = true; return undefined } }),
+  } as unknown as ExecutionDependencies
+  await assert.rejects(dispatchLocalInference({ deps, context: { run: { id: 'run' } } as unknown as RunContext,
+    binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
+      modelName: 'local-only', numCtx: 8192, revision: 1 },
+    providerInput: finalizeProvenancedProviderInput([
+      coverProviderInputComponent({ content: 'Hello', role: 'user' }, 'direct_prompt'),
+    ]), runFence: 'fence', thinking: false, tools: [],
+  }), /delivery is unavailable/)
+  assert.equal(touched, false)
 })

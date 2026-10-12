@@ -27,6 +27,16 @@ type PageDraft = {
 }
 
 type PageEditorProps = {
+  /** The owning document scope may require literal Markdown and have no labels. */
+  bodyFormat?: 'markdown'
+  createAction?: 'publish' | 'save'
+  labelsEditable?: boolean
+  /** Platform documents can be moved; ordinary Documents keep their existing editor scope. */
+  locationEditable?: boolean
+  editorTitle?: string
+  draftIdentity?: string
+  errorMessage?: (error: unknown) => string
+  submissionError?: string
   // Prefills the title in 'create' mode — used when the editor is opened from
   // an unresolved wikilink's "create this page?" confirmation.
   initialTitle?: string
@@ -80,7 +90,15 @@ const splitLabels = (raw: string): string[] =>
     .filter(Boolean)
 
 export const PageEditor = ({
+  bodyFormat,
+  createAction = 'publish',
+  errorMessage,
+  submissionError,
   initialTitle,
+  labelsEditable = true,
+  locationEditable = false,
+  editorTitle,
+  draftIdentity,
   mode,
   onBack,
   onCancel,
@@ -118,7 +136,7 @@ export const PageEditor = ({
   // `KnowledgePageVersion`, so a debounced flush would turn one edit into
   // dozens of versions and bury the history the version panel exists for.
   // "Save version" therefore stays the deliberate act.
-  const pageDraft = useDraft<PageDraft>(draftKey('kb-page', page?.id ?? 'new'), {
+  const pageDraft = useDraft<PageDraft>(draftKey('kb-page', draftIdentity ?? page?.id ?? 'new'), {
     initial: baseline,
   })
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
@@ -161,7 +179,7 @@ export const PageEditor = ({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const shouldPublish = mode === 'create' && publishOnCreate.current
+    const shouldPublish = mode === 'create' && createAction === 'publish' && publishOnCreate.current
     publishOnCreate.current = true
     if (!title.trim()) {
       setTitleError(t('titleRequired'))
@@ -175,11 +193,11 @@ export const PageEditor = ({
         labels: [...committedLabels, ...splitLabels(labelInput)],
         body,
         changeComment: changeComment.trim() || null,
-        parentPageId: mode === 'create' ? draftParentPageId : undefined,
+        parentPageId: mode === 'create' || locationEditable ? draftParentPageId : undefined,
       }, shouldPublish)
       pageDraft.clear()
     } catch (error) {
-      setFormError(toFormErrors(error).formError ?? t('saveError'))
+      setFormError(errorMessage?.(error) ?? toFormErrors(error).formError ?? t('saveError'))
     }
   }
 
@@ -196,9 +214,9 @@ export const PageEditor = ({
       id: 'save-page',
       label: pending
         ? t('saving')
-        : mode === 'create'
+        : mode === 'create' && createAction === 'publish'
           ? t('publish')
-          : t('saveVersion'),
+          : t(page?.kind === 'folder' ? 'save' : 'saveVersion'),
       onSelect: () => { publishOnCreate.current = true },
       primary: true,
       priority: 100,
@@ -206,7 +224,7 @@ export const PageEditor = ({
     },
   ]
 
-  if (mode === 'create') {
+  if (mode === 'create' && createAction === 'publish') {
     actions.splice(1, 0, {
       disabled: pending,
       form: formId,
@@ -241,7 +259,7 @@ export const PageEditor = ({
       <KnowledgePane
         bottomActions={actions}
         onBack={onBack}
-        title={mode === 'create' ? t('newDocument') : t('editDocument')}
+        title={editorTitle ?? (mode === 'create' ? t('newDocument') : t('editDocument'))}
         titleAside={mode === 'edit' ? (
           <nav aria-label={t('documentLocation')} className="truncate text-sm text-[color:var(--tx3)]" title={location}>
             {location}
@@ -250,7 +268,7 @@ export const PageEditor = ({
       >
         <div className="h-full overflow-y-auto">
           <div className="kb-editor-body mx-auto flex min-h-full w-full max-w-5xl flex-col px-6 py-10 sm:px-10 sm:py-14 lg:px-16">
-            {mode === 'create' ? (
+            {mode === 'create' || locationEditable ? (
               <div className="mb-8 flex items-center gap-2 text-sm text-[color:var(--tx3)]">
                 <span>{t('location')}</span>
                 <span aria-hidden="true">/</span>
@@ -261,7 +279,9 @@ export const PageEditor = ({
                   value={draftParentPageId ?? ''}
                 >
                   <option value="">{spaceName}</option>
-                  {parentOptions(pages).map(({ depth, page: parent }) => (
+                  {parentOptions(pages).filter(({ page: parent }) => parent.id !== page?.id &&
+                    !knowledgePageAncestors(parent, (id) => pageById.get(id)).some((item) => item.id === page?.id)
+                  ).map(({ depth, page: parent }) => (
                     <option key={parent.id} value={parent.id}>
                       {`${'  '.repeat(depth + 1)}${parent.title}`}
                     </option>
@@ -286,8 +306,8 @@ export const PageEditor = ({
               </p>
             ) : null}
 
-            <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
-              {page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body) ? (
+            {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
+              {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (
                 <textarea
                   aria-label={t('markdownSource')}
                   className="min-h-[28rem] w-full flex-1 resize-y bg-transparent font-mono text-sm outline-none"
@@ -299,10 +319,10 @@ export const PageEditor = ({
                 placeholder={t('editorPlaceholder')}
                 value={body}
               />}
-            </div>
+            </div> : null}
 
-            <div className="mt-10 grid gap-2 border-t border-[color:var(--sep)] py-5">
-              <div className="flex min-h-10 flex-wrap items-center gap-2 py-1">
+            {page?.kind !== 'folder' ? <div className="mt-10 grid gap-2 border-t border-[color:var(--sep)] py-5">
+              {labelsEditable ? <div className="flex min-h-10 flex-wrap items-center gap-2 py-1">
                 <svg
                   aria-hidden="true"
                   className="h-4 w-4 shrink-0 text-[color:var(--tx3)]"
@@ -337,7 +357,7 @@ export const PageEditor = ({
                   placeholder={committedLabels.length ? t('addAnotherLabel') : t('addLabels')}
                   value={labelInput}
                 />
-              </div>
+              </div> : null}
               <div className="flex items-center gap-3">
                 <svg
                   aria-hidden="true"
@@ -360,8 +380,8 @@ export const PageEditor = ({
                   value={changeComment}
                 />
               </div>
-            </div>
-            <FormError className="mb-8">{formError}</FormError>
+            </div> : null}
+            <FormError className="mb-8">{formError ?? submissionError}</FormError>
           </div>
         </div>
       </KnowledgePane>

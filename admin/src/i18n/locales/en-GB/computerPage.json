@@ -132,11 +132,11 @@
     "status": {
       "done": "Finished",
       "failed": "Stopped with an error",
-      "unknown": "State unknown",
+      "unknown": "Saved",
       "waiting": "Waiting for the agent",
       "working": "Working"
     },
-    "existing": "already open on the computer",
+    "existing": "started outside Nessie",
     "closeLabel": "Close {{title}}",
     "ticketAuthor": "ticket work under {{author}}’s standing access",
     "ticketHidden": "A ticket’s work under {{author}}’s standing access",

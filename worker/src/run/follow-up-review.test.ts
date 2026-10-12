@@ -3,7 +3,7 @@ import test from 'node:test'
 import type { InferenceResult, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
-import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, reviewFollowUp } from './follow-up-review.js'
+import { CompletionReviewFormatError, reviewFollowUp } from './follow-up-review.js'
 import { classifyError } from './error-classification.js'
 import type { LoopResumeState } from './loop-resume.js'
 
@@ -96,24 +96,43 @@ test('empty-response recovery keeps tools and reviews a premature recovered answ
   assert.deepEqual(noTools, [false, false, false, false])
 })
 
-test('repeated premature answers stop after two corrections, including after crash resume', async () => {
+test('completion continues beyond two corrections, including after crash resume', async () => {
   const checkpoints: LoopResumeState[] = []
   const input = base()
-  const run = async (resume?: LoopResumeState) => runAgenticLoop({
-    ...input, ...(resume ? { resume } : {}),
-    callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
-    runInference: async () => response('I will do it.'),
-    reviewCompletion: async () => ({ needsFollowUp: true, reason: 'No action yet.', invocations: [] }),
-  })
+  const run = async (resume?: LoopResumeState) => {
+    let corrections = resume?.followUpAttempts ?? 0
+    let calls = 0
+    const result = await runAgenticLoop({
+      ...input, ...(resume ? { resume } : {}),
+      callbacks: { ...input.callbacks, onCheckpoint: async (state) => { checkpoints.push(structuredClone(state)) } },
+      runInference: async () => {
+        if (corrections < 4) return response('I will do it.')
+        if (calls === 0) return response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }])
+        return response('Disk: 1 TB.')
+      },
+      reviewCompletion: async () => {
+        const needsFollowUp = calls === 0
+        if (needsFollowUp) corrections += 1
+        return { needsFollowUp, reason: needsFollowUp ? 'No action yet.' : 'The disk was read.', invocations: [] }
+      },
+      executeTool: async () => {
+        calls += 1
+        return { success: true, inputSummary: 'disk', output: '1 TB' }
+      },
+    })
+    assert.equal(calls, 1)
+    assert.equal(result.toolCallsUsed, 1)
+    assert.equal(result.finalText, 'Disk: 1 TB.')
+    assert.equal(result.incompleteReason, null)
+    return result
+  }
   const first = await run()
-  assert.equal(first.incompleteReason, 'follow_up_limit')
-  assert.equal(first.iterations, 3)
-  assert.equal(first.finalText, FOLLOW_UP_LIMIT_MESSAGE)
+  assert.equal(first.iterations, 6)
   const checkpoint = checkpoints.find((state) => state.followUpAttempts === 2)
   assert.ok(checkpoint)
   const resumed = await run(checkpoint)
-  assert.equal(resumed.incompleteReason, 'follow_up_limit')
-  assert.equal(resumed.iterations, checkpoint.iterations + 1)
+  assert.equal(resumed.iterations, 6)
+  assert.ok(checkpoints.some((state) => state.followUpAttempts === 4))
 })
 
 test('review cancellation wins over a decision to finish', async () => {
@@ -135,27 +154,29 @@ test('approval suspension never asks the completion reviewer to bypass it', asyn
     runInference: async () => response('', [{ toolName: 'disk', toolCallId: 'disk-1', arguments: {} }]),
     executeTool: async () => ({
       success: false, inputSummary: 'disk', output: 'Approve access',
-      pendingApproval: { approvalId: 'approval', notice: 'Approve access', toolName: 'disk' },
+      pendingApproval: { approvalId: 'approval', notice: { version: 1, key: 'approval_tool', partial: false, toolName: 'disk' }, toolName: 'disk' },
     }),
     reviewCompletion: async () => { throw new Error('must not review a suspended run') },
   })
   assert.equal(result.pendingApproval?.approvalId, 'approval')
 })
 
-test('review spend stops continuation at the original run budget', async () => {
+test('review spend beyond the target does not prevent completion follow-ups', async () => {
+  let reviews = 0
   const result = await runAgenticLoop({
-    ...base(), runInference: async () => response('I will check.'),
+    ...base(), runInference: async () => response(reviews < 4 ? 'I will check.' : 'Disk: 1 TB.'),
     reviewCompletion: async () => ({
-      needsFollowUp: true, reason: 'Not done.',
+      needsFollowUp: reviews++ < 4, reason: 'Completion decision.',
       invocations: [{
         invocationId: 'review', requestId: 'review', provider: 'openai', model: 'test',
         operationType: 'chat', latencyMs: 0, usage: { totalTokens: 100_000 },
       }],
     }),
   })
-  assert.equal(result.exhaustedBudget, 'tokens')
-  assert.equal(result.iterations, 1)
-  assert.equal(result.totalTokensUsed, 100_000)
+  assert.equal(result.exhaustedBudget, null)
+  assert.equal(result.iterations, 5)
+  assert.equal(result.totalTokensUsed, 500_000)
+  assert.equal(result.finalText, 'Disk: 1 TB.')
 })
 
 test('the completion decision must be an actual boolean and a reason', async () => {
@@ -245,7 +266,7 @@ test('a repaired review can correct a false posting-tool refusal and finish the 
   assert.equal(result.finalText, 'Proč kniha matematiky plakala? Měla příliš mnoho problémů.')
 })
 
-for (const stop of ['cancel', 'budget'] as const) {
+for (const stop of ['cancel'] as const) {
   test(`${stop} takes precedence before a malformed review can be retried`, async () => {
     let reviews = 0
     let cancelled = false
@@ -258,12 +279,11 @@ for (const stop of ['cancel', 'budget'] as const) {
         cancelled = stop === 'cancel'
         return { ...response('invalid'), invocations: [{ invocationId: 'review', requestId: 'test',
           provider: 'openai', model: 'test', operationType: 'chat', latencyMs: 0,
-          usage: { totalTokens: stop === 'budget' ? 100_000 : 1 } }] }
+          usage: { totalTokens: 1 } }] }
       }, messages, answer, sink, null, options),
     })
     assert.equal(reviews, 1)
-    if (stop === 'cancel') assert.equal(result.cancelled, true)
-    else assert.equal(result.exhaustedBudget, 'tokens')
+    assert.equal(result.cancelled, true)
   })
 }
 
@@ -388,3 +408,18 @@ test('completion review requests JSON mode and knows the platform delivers the a
   }, asked('Post a new joke here.'), 'A new joke.', [])
   assert.equal(result.needsFollowUp, false)
 })
+
+for (const continuation of [false, true]) {
+  test(`recurring amendment review requires a saved mutation in ${continuation ? 'continuation' : 'digest'} form`, async () => {
+    const transcript = asked('nah post free hdd spce evry 5 mins, first one now pls')
+    await reviewFollowUp(async (messages, _tools, options) => {
+      const instructions = messages.map(message => message.content ?? '').join('\n')
+      assert.match(instructions, /observed actions since that request contain a successful scheduling-tool result/)
+      assert.match(instructions, /A schedule created in the earlier conversation proves only the old instructions/)
+      assert.equal(options?.continuesMainCall, continuation ? true : undefined)
+      if (continuation) assert.deepEqual(messages.slice(0, transcript.length), transcript)
+      return response('{"needsFollowUp":true,"reason":"The amended schedule was not saved."}')
+    }, transcript, 'I will post disk readings every five minutes.', [], undefined,
+    continuation ? { continuation: { tools: [] } } : undefined)
+  })
+}

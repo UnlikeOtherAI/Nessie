@@ -10,6 +10,29 @@ import type { OrchestrateDecideJobPayload, RunExecuteJobPayload } from '@nessie/
 // Both apps' queue modules re-export these so existing call sites keep their
 // import paths.
 
+/**
+ * The channel every queue consumer listens on; the payload is the topic. A
+ * consumer claims when its topic is named and does not poll, so every write
+ * that makes a job claimable — an insert, a nack back to `pending`, a held job
+ * released — announces it. The announcement rides the writing statement (or
+ * its transaction), so it is delivered at commit and never before the row can
+ * be read. A delayed job is announced too: consumers re-arm their timer for the
+ * earliest future job on that topic.
+ */
+export const QUEUE_NOTIFY_CHANNEL = 'nessie_queue'
+
+/**
+ * Announce a topic for a write that makes a job claimable without going
+ * through `enqueueQueueJob` — a Prisma `queueJob.create`, or a status flipped
+ * back to `pending`. Call it on the same client (transaction) as that write.
+ */
+export const notifyQueueTopic = async (
+  prisma: Pick<PrismaClient, '$executeRaw'>,
+  topic: string,
+): Promise<void> => {
+  await prisma.$executeRaw(Prisma.sql`SELECT pg_notify(${QUEUE_NOTIFY_CHANNEL}, ${topic})`)
+}
+
 export const enqueueQueueJob = async (
   prisma: Pick<PrismaClient, '$executeRaw'>,
   input: {
@@ -53,6 +76,7 @@ export const enqueueQueueJob = async (
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL
         DO UPDATE SET idempotency_key = queue_jobs.idempotency_key
+        RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
       `,
     )
     return Number(touched) > 0
@@ -80,6 +104,7 @@ export const enqueueQueueJob = async (
           ${input.idempotencyKey}
         )
         ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+        RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
       `,
     )
 
@@ -104,6 +129,7 @@ export const enqueueQueueJob = async (
         ${maxAttempts},
         now() + (${delayMs} * interval '1 millisecond')
       )
+      RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
     `,
   )
 
@@ -157,6 +183,7 @@ export const enqueueRunExecution = async (
         SELECT ${RUN_CREDIT_BUDGET_PREPARE_TOPIC}, ${preparationPayload}::jsonb,
           'pending', 0, 10, now(), ${`run-credit-budget:${payload.runId}`}
         FROM run_job
+        RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
       `,
     )
     return Number(enqueued) === 1

@@ -212,7 +212,10 @@ keeps a lock it cannot read for a moment, and refuses to serve rather than
 reset a state file it cannot read.
 
 The bridge writes `spawn.json` when it starts a host and starts no second one
-while that marker is under 15 s old; the host deletes it once it has served
+while that marker is under 15 s old, or, for a detached host, while the
+process it started is still running (up to two minutes) — a host loading the
+executor on a busy machine is slow, not failed, and starting another only adds
+load; the host deletes the marker once it has served
 its first requests. The marker counts the hosts started since one last
 served, so a host that dies before serving — a configuration it cannot load,
 a runtime that cannot start — is not started for ever: after three, the
@@ -595,11 +598,15 @@ who may manage the machine (404 for everyone else), as `{canClose, sessions}`:
   Close.
 
 Each row says its status in words — Working, Waiting for the agent,
-Finished, Stopped with an error or State unknown — and why it stopped as a
+Finished, Stopped with an error or Saved — and why it stopped as a
 sentence ("the computer was turned off"), never the categorical value
 (`sessionReasonWords` in `admin/src/lib/status-sentences.ts`). A session the
 reader may watch, but that the report no longer carries, is listed under
-Earlier as finished.
+Earlier as finished. Saved is a native conversation whose live state the
+executor cannot see (a Codex thread another client owns): it is listed under
+Earlier and never counted as running, because counting it filled a machine's
+"running" with days-old Codex history. Only Working and Waiting count, on the
+computer's page and in the Computers list alike.
 
 Close posts `POST /api/executors/:executorId/coding-sessions/close {ownerKey,
 sessionId}`, the pair exactly as the list gave it. Anyone else who manages the

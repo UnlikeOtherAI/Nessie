@@ -204,6 +204,9 @@ export const executeOrchestrateDecideJob = async (
   deps: OrchestrateDecideDeps,
   payload: OrchestrateDecideJobPayload,
 ): Promise<void> => {
+  // The handler starts here the moment its queue claim succeeds; the run this
+  // decision creates carries the instant for `run.stages`.
+  const decideClaimedAt = new Date()
   const {
     actorContext,
     agentMentions,
@@ -445,5 +448,5 @@ export const executeOrchestrateDecideJob = async (
     decisions = answerInMainChat(decisions)
   }
 
-  await dispatchOrchestratorDecisions(deps, payload, channel, decisions, policyAuthorizer)
+  await dispatchOrchestratorDecisions(deps, payload, channel, decisions, policyAuthorizer, decideClaimedAt)
 }

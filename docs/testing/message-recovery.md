@@ -19,6 +19,26 @@ The composer retains the exact client key and draft on an uncertain network,
 server or invalid-response failure. A fresh HTTP 4xx refusal is explicit. A
 refusal during a retry does not settle the earlier attempt's uncertain result.
 
+An acknowledged send inserts the server's message into the owning feed cache
+before the composer removes its temporary bubble. This applies to ordinary
+chat, reply panels, new-message delivery and agent-conversation opening. A
+history read already in flight is cancelled before that handoff so its older
+snapshot cannot erase the accepted message. The normal entitled history read
+still refreshes the feed. Pending bubbles are never retired by matching text:
+two identical sends are separate attempts.
+
+## Browser handoff gate
+
+Run `pnpm --filter @nessie/admin test:e2e:composer-send-recovery` locally and
+headlessly on the worktree's own ports. It renders the shared composer and
+message feed over a deterministic API fixture. Held history reads cover
+acknowledgement without a visibility gap, an older snapshot arriving after
+acceptance, identical text sent twice, and new-conversation navigation before
+history resolves, alongside the existing uncertain-delivery retry journeys.
+Phone and desktop screenshots are saved under
+`NESSIE_COMPOSER_RECOVERY_ARTIFACTS_DIR` when set; use an evidence directory
+outside a disposable worktree.
+
 ## Focused gate
 
 On a dedicated migrated database, export `DATABASE_URL`, `TZ=UTC` and the CI

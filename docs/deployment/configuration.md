@@ -19,6 +19,8 @@ production settings:
 | DB pool size | `NESSIE_DB_POOL_MAX`, `NESSIE_DB_POOL_MIN` | optional; per-process Postgres pool bounds, default `10` / `2`. One API replica opens `poolMax` Prisma connections + `poolMax` on the shared `pg.Pool` (realtime fan-out, memory capture and thought search all use that one pool) + 1 dedicated LISTEN client — `poolMax * 2 + 1`, i.e. 21 by default. Multiply by replica count and keep the total under Postgres `max_connections`; lower `poolMax` before adding replicas rather than after exhausting connections. |
 | API bind port | `NESSIE_API_PORT`, `PORT` | `NESSIE_API_PORT` wins and is what production pins (the API container's internal `5554`). `PORT` is a lower-precedence fallback for runtimes that choose the port for you (Cloud Run, Heroku, Fly) and inject nothing else; unset, both fall back to `5454`. |
 | Shutdown deadline | `NESSIE_SHUTDOWN_TIMEOUT_MS` | optional; default `25000`. Hard ceiling on the API's and gateway's graceful drain — see "Graceful shutdown and health probes" below. Keep it under the orchestrator's own grace period (`terminationGracePeriodSeconds`, `docker stop -t`) or the runtime SIGKILLs first and the drain buys nothing. |
+| Worker run concurrency | `NESSIE_WORKER_RUN_CONCURRENCY` | optional, worker only; default `4`. How many agent runs (`run.execute`) and engagement decisions (`orchestrate.decide`) one worker process holds at once; every other queue topic runs one job at a time per subscription. Each held run keeps its own queue lease, drain signal and settle, and they share the worker's pool, so raise `NESSIE_DB_POOL_MAX` with it. A value that is not a positive integer stops the worker at startup. The worker's queue claims are woken by Postgres notifications on one extra dedicated `LISTEN` connection (`nessie_queue`, `nessie_local_inference`), not by polling — see [work durability](../standards/horizontal-scaling/work-durability.md#a-queue-consumer-claims-because-it-was-told-never-on-a-clock). |
+| Worker ↔ API internal channel | `NESSIE_API_INTERNAL_ORIGINS`, `NESSIE_INTERNAL_SERVICE_SECRET` | Required for a standalone worker; the worker refuses to start without them. `NESSIE_API_INTERNAL_ORIGINS` is a comma list of in-network API origins, one per replica (production: `http://nessie-api:5554`, the alias every replica carries on the db network; never the bare `api`, which collides on the shared network), parsed as strictly as `NESSIE_LANDING_ORIGIN`; the worker holds one WebSocket to each, on which local-model reply frames reach it without touching Postgres. `NESSIE_INTERNAL_SERVICE_SECRET` (at least 32 characters, the same value on the API and worker containers, never logged) is the bearer on that upgrade. The API reads the same secret to admit the worker; without it the channel answers 401 to every upgrade. The API's embedded local-mode worker uses the API's in-process relay and needs neither. Production sets both in `docker-compose.prod.yml` from the host `.env`; `redeploy.sh` runs `ensure-internal-service-secret.sh` before migrations, which generates `NESSIE_INTERNAL_SERVICE_SECRET` there once when it is missing, keeps a configured one and fails the deploy on one shorter than 32 characters, never printing the value. Origins without a secret, or a shorter secret, stop startup, which is why the redeploy also proves the worker stays up ([redeploying](redeploying.md)). |
 | CORS | `NESSIE_CORS_ORIGINS` | `https://app.nessie.works` (Tauri origins are allowed in code: `tauri://localhost`, `http://tauri.localhost`) |
 | Landing team list | `NESSIE_LANDING_ORIGIN` | `https://nessie.works,https://www.nessie.works` — the exact origins `GET /api/auth/landing-teams` answers, comma-separated like `NESSIE_CORS_ORIGINS` (trimmed, empties dropped). Each entry must be a bare `http(s)` origin; a path, query, fragment, credentials or an unparseable entry fails config load. Deliberately not in `NESSIE_CORS_ORIGINS`. Unset: the landing shows no "Your teams" section ([team-hosts.md](../standards/team-hosts.md)) |
 | Trusted proxy hops | `NESSIE_API_TRUSTED_PROXY_HOPS` | `1` behind the production Caddy proxy; default `0` ignores `X-Forwarded-For`. Also the single trust decision for all auth rate-limit client IP keys — set it correctly or every proxied client shares the proxy's IP bucket. |
@@ -71,6 +73,8 @@ production settings:
 | Clients SMS: API secret | `TWILIO_API_KEY_SECRET` | Secret for API-key authentication; never a webhook signing token or customer payload. |
 | Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
 | Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
+| Clients SMS: operator organisation | `NESSIE_SMS_OPERATOR_ORGANIZATION_ID` | Optional; the Nessie organisation id (`organizations.id`) of the organisation that owns the Twilio account. Number applications from that organisation answer Twilio's business classification and sub-assignment questions as a direct customer; every other organisation applies as the operator's customer. Unset, every organisation is a customer. Not a secret. See [Clients SMS runtime](#clients-sms-runtime). |
+| Clients SMS: business registers | `NESSIE_COMPANIES_HOUSE_API_KEY` (secret) | Optional; the Companies House REST API key (HTTP Basic, the key as username and an empty password, `https://api.company-information.service.gov.uk`) with which a UK registration number on a number application is looked up. Czechia's ARES needs no key. Installed into the production host `.env` for API and worker from the GitHub Actions secret of the same name by `infrastructure/compose/set-companies-house-api-key.sh`, which removes it when the secret is unset; an absent secret never fails the deploy. Unset, UK numbers are simply not looked up. See [Clients SMS runtime](#clients-sms-runtime). |
 | Clients SMS: UOA prices and payment | `UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE`, `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE` (secrets) | Optional; dedicated `uoa_app_` keys for UOA's SMS billing routes, used with the commercial billing boundary above. The entitlement key signs final quotes, quote verification, a number's payment status and prepaid reservations; the customer-lifecycle key starts a number's subscription, the standing incoming hold and an agent's sending grant. Without them the SMS action that needs one refuses with `UOA_BILLING_UNCONFIGURED`, naming the missing key. |
 | Clients SMS: UOA billing recovery | `UOA_SMS_RUNTIME_APP_KEY_NESSIE` (secret) | Optional; the machine key API and worker use, with no person present, to attach or end a number's billing, read and retire standing holds and grants, and claim, settle or release text charges. Without it buying a number refuses with `BILLING_UNAVAILABLE` and the prepaid controls report billing as unavailable. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
@@ -115,6 +119,36 @@ explanation naming the five settings (never their values) and this section. A
 team's Phone numbers tab and the Clients Add channel SMS card say only that SMS
 is not set up on this server. Setting the values and restarting `nessie-api`
 and `nessie-worker` is the whole remedy.
+
+**Who the operator is.** Twilio asks every business number application how the
+number is used: by the business itself (`DIRECT_CUSTOMER`, not sub-assigned) or
+placed by an independent software vendor in a product it sells to that business
+(`INDEPENDENT_SOFTWARE_VENDOR`, sub-assigned). Nobody is asked this in Nessie.
+The one structural fact that answers it is whether the applying organisation is
+the one that owns the Twilio account, named by
+`NESSIE_SMS_OPERATOR_ORGANIZATION_ID` beside the five settings above (API and
+worker). Find the id with
+`SELECT id FROM organizations WHERE external_org_id = '<UOA organisation id>'`.
+An invalid value logs one warning and names no operator. The registration
+authority is answered the same way, from the business's registered country.
+
+**Business registers.** While a person fills in a number application, the
+admin asks `GET /api/sms/registers/:country/:number` (organisation owners and
+admins, like every SMS administration read) once typing pauses. The one adapter
+per country lives in `@nessie/team-admin` `sms-business-registers.ts` and dials
+out through `safeFetch` with redirects refused: Czechia reads ARES
+(`ares.gov.cz`, public, no key, about 500 requests a minute), and the United
+Kingdom reads Companies House when `NESSIE_COMPANIES_HOUSE_API_KEY` is set (600
+requests per five minutes per key; the production key is restricted to the
+production host's IP, so a local or CI server never has a working one). Only an
+active company that answers for exactly the number asked counts as a match; its
+legal name, legal form (company, partnership or sole trader, from ARES
+`pravniForma` or the Companies House company type) and registered office prefill
+the application, all editable. No
+match, a country without an adapter, an unset key and any failure answer
+`{ match: null }`, and the admin shows nothing. Nothing from a register is
+stored except what the person then saves, and no officer or personal data is
+read. Tests inject the transport and never call either register.
 
 The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
 allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and

@@ -1,7 +1,7 @@
 # Local Ollama agents
 
-An existing person-owned agent may pin its generative lane to an Ollama model
-running on that same person's computer. The host connects through a paired
+An existing person-owned agent — or a person's own copy of a built-in — may pin
+its generative lane to an Ollama model running on that same person's computer. The host connects through a paired
 executor or the signed Nessie Desktop application. The worker remains the
 agent runtime: it assembles context, enforces disclosure, authorizes tools,
 records usage and writes conversation state. A local host is only an inference
@@ -13,8 +13,8 @@ The rules below are the standing implementation contract.
 
 ## Authority and scope
 
-- V1 is owner-host-only. The agent owner, host custodian and UOA subject are
-  the same person. A team policy lets each enabled member use their own host;
+- V1 is owner-host-only. The agent owner (on a built-in, the person whose
+  private choice it is), host custodian and UOA subject are the same person. A team policy lets each enabled member use their own host;
   it never offers one member's computer to another.
 - Local inference uses the ordinary typed setting cascade. Organisation
   owners/admins may enable an organisation, team or person. Enabling only
@@ -23,7 +23,16 @@ The rules below are the standing implementation contract.
 - UOA remains the authority for identity, organisation and team membership.
   Allowed, denied and unavailable are distinct live decisions. Unavailable
   fails closed for new disclosure without fabricating a revocation.
-- Only a person-owned, non-system agent may use a local binding. Ownership,
+- A local binding runs a person-owned agent for its owner, or a person's own
+  copy of a built-in for that person. A built-in (the Personal Assistant and
+  the other global agents) is one shared row, so its binding records whose
+  private choice it is (`scope_user_id`); that person must be the host's
+  custodian, one binding per (agent, person) may be active, and the person's
+  private model choice (`model_subscription_agent_grants.local_inference_binding_id`)
+  points at it. It is prepared, approved and saved by that person alone — a
+  built-in has no editor — and runs only in a conversation they are the sole
+  reader of; anywhere else the built-in runs on its shared model. Choosing any
+  other model for it, or the shared one, revokes the binding. Ownership,
   policy or key changes fence the binding and every older host epoch.
 
 The executor's owner-configured OpenAI-compatible extension is specified in
@@ -61,13 +70,12 @@ local-device lane identifier; it does not select the executor transport.
 - Every provider-input component carries closed provenance. An unclassified
   component prevents attempt persistence and delivery. Recipient entitlement
   is re-read at dispatch; an empty disclosure basis is not sufficient proof.
-- Attempts, frames and receipts are bounded, encrypted at rest, deadline- and
+- Attempts and receipts are bounded, encrypted at rest, deadline- and
   epoch-fenced, idempotent across retries and deleted after the documented
-  retention window. The host polls an authenticated control lane while Ollama
-  is active so cancel, expiry and fencing abort a blocked local request.
+  retention window. Frames are never stored.
   The request's absolute deadline is the admitted finite root inference allowance,
   capped by the five-minute transport limit; discovery and queue waiting consume
-  that same allowance. Poll, exact poll replay, acceptance, frames and new results
+  that same allowance. A claim, its exact replay, acceptance and new results
   lock the owning run before the attempt and require a running, uncancelled run
   plus a live deadline and delivery lease. Terminal or parked runs cannot disclose
   new work or accept late generations. A completed exact receipt remains replayable
@@ -75,27 +83,60 @@ local-device lane identifier; it does not select the executor transport.
   and leaves physical admissions occupied until a native terminal proof. An actual
   worker drain preserves the durable invocation; an ordinary transport abort does
   not become a drain or extend the generation's allowance.
+- **One socket, nothing polled.** A host holds one outbound WebSocket to the
+  API (`GET /api/local-inference/daemon/socket`). Its first message is a
+  one-use challenge signed for the host's current connection epoch; the
+  server answers `connected` with a connection id, and every later message is
+  signed over `{ connectionId, body }` with its purpose and a monotonic
+  sequence. The signature is verified in process and each purpose's sequence
+  is held in memory for the connection, so a message cannot be replayed on its
+  own connection, and the connection id stops it on any other. Only the
+  handshake (the challenge row) and the 20-second inventory heartbeat (its
+  durable sequence and the host's availability lease) touch the database; a
+  frame or any other message writes no sequence and takes no advisory lock.
+  A dropped socket reconnects with backoff (1 s doubling to 30 s, jittered)
+  and the same handshake under the same epoch: only a new process claims a new
+  epoch, so a reconnect never fences the run that pinned the host. A generation
+  in flight continues across the drop.
+  The server pushes `attempt_available` when an attempt is queued for the host
+  or for a sibling host on the same physical resource (only the addressed host
+  claims; the sibling holds no slot), and `control` when an attempt is
+  cancelled or fenced. The host claims under its coordinator's poll token when
+  told, after a drop, or when one of its own generations ends; while another
+  process on the machine holds the slot it waits on the coordinator file, not
+  on the server. It sends one acceptance per generation, beside the model
+  request, and never asks for control again; the socket's ping keeps the
+  delivery lease of the attempts it holds. Every API replica listens on
+  `nessie_local_inference` (`queued`, `leased`, `result`, `cancelled`), the
+  replica holding a host's socket pushes to it, and a per-replica
+  reconciliation read once a minute (and on listener reconnect) catches a
+  notification lost while its listener was down.
 - Local text uses the same disclosure gate, secret redaction and durable final
-  message path as hosted inference. Stream frames are ordered and acknowledged;
-  the final receipt must not duplicate already streamed text.
-  The host coalesces a stream's deltas into frames (a 150 ms window or 8 KiB,
-  whichever first, and a new frame at every reasoning/text switch) and delivers
-  them beside the model stream rather than inside it, so a token is never a
-  signed round trip to the server; every frame is delivered before the
-  terminal proof. A frame per token had made the relay, not the model, the
-  pace of every answer, and a thinking turn ran out its five minutes.
-  One host serializes its signed frame lane across active generations. An
-  ambiguous frame delivery retries at most three transmissions, preserving the
-  exact attempt, dispatch fence, frame sequence and bytes while signing a fresh
-  monotonic envelope each time. Attempt cancellation and deadline stop generation
-  frame retries; explicit API refusals and malformed acknowledgements never retry.
-  After exhausted ambiguous delivery, the same open model stream may drain under
-  its existing deadline, control and size limits. Only a validated natural terminal
-  and end of stream prove generation stopped; abort or incomplete drain does not.
-  A recovered terminal proof releases physical capacity but the receipt remains an
-  error. No relay failure starts another model call or becomes `ollama_unreachable`.
+  message path as hosted inference. Frames pass through and are never stored:
+  the replica holding the host's socket hands each frame, exactly as the host
+  sent it, to the worker watching that attempt over the internal channel
+  (`/api/internal/local-inference/channel`, bearer
+  `NESSIE_INTERNAL_SERVICE_SECRET`; the embedded local-mode worker watches in
+  process), and a frame nobody watches is dropped. The only database write a
+  stream makes is one `firstFrameAt` stamp per attempt. The sealed receipt is
+  the only capture: where frames were lost, the worker publishes the rest of
+  the receipt's text, never a duplicate. A frame for an attempt the connection
+  does not hold, or that was stopped, is dropped and the host told to stop.
+  The host coalesces a stream's deltas into frames (a 150 ms window or 4 KiB
+  of text, whichever first, and a new frame at every reasoning/text switch;
+  `@nessie/local-inference-host`) and sends them beside the model stream,
+  unacknowledged; the stream's last frame is marked `final`. A frame per token
+  had made the relay, not the model, the pace of every answer, and a thinking
+  turn ran out its five minutes. A frame that cannot be sent (a dropped
+  socket) is lost, never retried, and never fails the generation.
+  Only a validated natural terminal and end of stream prove generation
+  stopped; abort or incomplete drain does not. A recovered terminal proof
+  releases physical capacity but the receipt remains an error. No relay failure
+  starts another model call or becomes `ollama_unreachable`.
   A successful result already recorded in the encrypted journal retains that
   exact receipt after a lost result ACK; recovery adds no contradictory error frame.
+  The receipt carries the host's own `generationMs` (request sent to end of
+  stream) so transport time and model time are told apart.
   Host failure diagnostics contain only the attempt id, termination-proof flag,
   closed failure codes and HTTP status, never prompts, keys or raw exceptions.
 - A model's separate thinking is asked for on a live, shown turn whose agent
@@ -109,6 +150,20 @@ local-device lane identifier; it does not select the executor transport.
   a shown turn carries the agent's effort as `reasoning_effort` and a silent
   one switches thinking off through `chat_template_kwargs`, because such a
   server thinks at its own default (Strata's is `xhigh`) unless told.
+- The completion review continues the main call instead of starting a new
+  prompt: the exact message list that call sent, unfiltered and in order (its
+  tool pictures through the same image step), then the proposed answer as an
+  assistant turn and one user turn carrying the review task and the delivery
+  facts (`completion_review` provenance), on the same tool descriptors. A host
+  that keeps its conversation cache reuses the whole prefix, so the review
+  costs a short prefill and a hundred-odd decoded tokens, where a separate
+  reviewer prompt re-read ~12,500 tokens from scratch (5.2 s on Strata). It is
+  a silent call: no thinking, `follow_up_review` usage, the same strict
+  decision schema and one corrective request on malformed output. The local
+  request carries no response-format field, so JSON mode is the instruction's
+  alone here. Jev is never asked: the transcript stays in this lane. The other
+  lanes keep the digest reviewer, with Jev first on the Ledger route
+  ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Jev gates").
 - Model-returned tool calls are hostile input. They use invocation-scoped IDs
   and enter the ordinary schema, authorization, approval and effect-ledger
   path. The host never receives a tool credential or executes a Nessie tool.
@@ -119,9 +174,17 @@ local-device lane identifier; it does not select the executor transport.
   call, or a `tool_calls` finish with no call, is the server's protocol error.
 - A local failure is surfaced with the sentence that names what to check on
   that computer, never as "an unexpected error": the computer never picked the
-  request up within five minutes, it took it and did not finish, its server
+  request up before its deadline, it took it and did not finish, its server
   answered in a form Nessie could not read, or its configuration changed. Only
   a server that may have been restarting is retried as transient.
+  Delivery-lease expiry is recorded as `lease_expired`, separately from
+  `deadline_exceeded`. `acceptedAt` proves receipt; reserving physical capacity
+  does not. A lease that expires before acceptance says the computer did not
+  confirm receipt; after acceptance it says the computer stopped confirming the
+  request. Neither claims the model ran for five minutes. Deadline messages name
+  the request's deadline without claiming the five-minute maximum was available.
+  Historical expiry rows are distinguished by their terminal, lease and deadline
+  timestamps. Delivery fencing and physical-capacity settlement remain unchanged.
 - Usage is recorded as `local_device` with stable invocation identity and no
   currency cost. Token, tool, time and paid-tool gates still apply.
 
@@ -163,7 +226,7 @@ binding for activation; an active approval is never replayed as pending consent.
   stopped, the owner can run `local-inference confirm-stopped
   --confirm-ollama-stopped`; persisted terminal proofs must still be acknowledged
   before a slot is reused. Resume alone cannot discard an uncertain call.
-- Poll tokens are written before dispatch and stored uniquely on the attempt.
+- Poll tokens (sent as the socket's `claim`) are written before dispatch and stored uniquely on the attempt.
   A transport recovering a never-started poll asks for that same attempt and
   admission; it cannot choose the next row because a response was interrupted.
   An idle response releases its local slot before the host forgets the poll
@@ -189,7 +252,7 @@ binding for activation; an active approval is never replayed as pending consent.
   never create a generation under an old host epoch or recover an unfinished
   call as a successful final answer.
 - Both updated server and native runtime are required. A host without its shared
-  resource enrollment cannot poll for inference work.
+  resource enrollment cannot claim inference work.
 
 - Availability is a separate server-derived `online | offline | unknown`
   lease. It never reuses human presence or the agent activity state. A busy

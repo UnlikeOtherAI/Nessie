@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { ToolCatalog, type CatalogOperation } from '../src/tool-catalog.js'
+import { CAPABILITY_USE_TOOL_ID, ToolCatalog, type CatalogOperation } from '../src/tool-catalog.js'
 
 const operation = (id: string, schema: Record<string, unknown> = { type: 'object' }): CatalogOperation => ({
   capabilityId: 'mail', capabilityLabel: 'Mail',
@@ -319,4 +319,35 @@ test('catalogue selection refusals stay correctable without changing authority',
     assert.deepEqual(catalog.snapshot(), before, 'a refusal grants no operation')
   }
   assert.equal(catalog.execute({ action: 'load', operationIds: ['read'] }).success, true)
+})
+
+test('the capability-worker door is always active beside the gateway in a catalog that holds it', () => {
+  const door = { ...operation(CAPABILITY_USE_TOOL_ID), capabilityId: 'agents', capabilityLabel: 'Agents',
+    capabilityBrief: 'Hand work to workers.' }
+  const big = (id: string) => ({ ...grouped(id, 'crm'),
+    descriptor: { toolName: id, description: `Use ${id}.`, inputSchema: { type: 'object',
+      properties: { body: { type: 'string', description: 'x'.repeat(3_000) } } } } })
+  const members = [door, ...Array.from({ length: 10 }, (_, index) => big(`crm_${index}`))]
+  const catalog = new ToolCatalog(members)
+  const initial = catalog.snapshot()
+  assert.deepEqual(initial.descriptors.map((item) => item.toolName), ['tool_catalog', CAPABILITY_USE_TOOL_ID])
+  assert.match(initial.descriptors[0]!.description, /call capability_use with its capabilityId and groupId/)
+  assert.deepEqual(JSON.parse(catalog.execute({ action: 'release', operationIds: [CAPABILITY_USE_TOOL_ID] }).output)
+    .released, [])
+  catalog.restore([])
+  assert.deepEqual(catalog.snapshot().activeIds, [CAPABILITY_USE_TOOL_ID], 'a resume keeps the door')
+  const index = JSON.parse(catalog.execute({ action: 'open', capabilityId: 'mail' }).output) as {
+    operations: Array<{ guide: string }> }
+  assert.match(index.operations[0]!.guide, /hand the task to capability_use with this capabilityId and groupId/)
+  const refusal = catalog.execute({ action: 'load', capabilityId: 'mail', groupId: 'crm' })
+  assert.equal(refusal.success, false)
+  assert.match(JSON.parse(refusal.output).advice, /hand the work to capability_use/)
+
+  // A catalog without the door — every inline and task worker's — never mentions it.
+  const worker = new ToolCatalog(members.slice(1))
+  assert.deepEqual(worker.snapshot().activeIds, [])
+  assert.doesNotMatch(worker.snapshot().descriptors[0]!.description, /capability_use/)
+  assert.doesNotMatch(worker.execute({ action: 'open', capabilityId: 'mail' }).output, /capability_use/)
+  catalog.dropOperations([CAPABILITY_USE_TOOL_ID])
+  assert.deepEqual(catalog.snapshot().descriptors, worker.snapshot().descriptors)
 })

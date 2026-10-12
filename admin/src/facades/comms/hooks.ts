@@ -7,6 +7,7 @@ import {
   CommsConversationListResponseSchema,
   CommsMessageListResponseSchema,
   CommsEndpointListResponseSchema,
+  SmsConversationStartResultSchema,
   type CommsConversationDetail,
   type CommsConversationListResponse,
   type CommsMessageListResponse,
@@ -193,4 +194,17 @@ export const useCommsTypingSignal = (conversationId: string) => {
     void api.post(`/api/comms/conversations/${encodeURIComponent(conversationId)}/typing`, input)
       .catch(() => undefined)
   }, [api, conversationId])
+}
+
+/** Text a customer first from an SMS channel; the result names the conversation it opened or already had. */
+export const useStartSmsConversation = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { endpointId: string; to: string; body: string; idempotencyKey: string }) =>
+      SmsConversationStartResultSchema.parse(await api.post('/api/comms/sms/conversations', input)),
+    // The dialog says what was refused, in place; a toast would say it twice, and vaguer.
+    onError: () => undefined,
+    onSettled: async () => { await client.invalidateQueries({ queryKey: customerCommsKeys.all }) },
+  })
 }

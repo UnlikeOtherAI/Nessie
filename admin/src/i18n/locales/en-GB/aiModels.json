@@ -22,8 +22,6 @@
       "none": "None yet · a model named for one kind of work, such as writing",
       "offered_one": "{{count}} offered",
       "offered_other": "{{count}} offered",
-      "waiting_one": "{{count}} needs your approval",
-      "waiting_other": "{{count}} need your approval",
       "hidden_one": "{{count}} hidden",
       "hidden_other": "{{count}} hidden"
     },
@@ -108,7 +106,7 @@
       "whoDecidesOrganisation": "Owners and admins of the organisation decide what may be used at all. A team can switch off more for itself, but never turn on what the organisation turned off. The team beside Organisation is the one you are working in.",
       "whoDecidesTeam": "{{team}} can switch off more, never turn back on: anything the organisation turned off is not listed here. Owners and admins of the organisation change that on the Organisation tab.",
       "choicesAndProfiles": "Simple choices and profiles",
-      "choicesAndProfilesText": "Simple choices turn model names into up to five plain choices, cheapest first, that people pick when they set up an agent. A model profile is a model named for one kind of work, with a note on when to use it, that anyone in the organisation can pick for a task. Neither can bring back a model you switched off.",
+      "choicesAndProfilesText": "Simple choices turn model names into up to five plain choices, cheapest first, that people pick when they set up an agent. A model profile is a model named for one kind of work, with a note on when to use it, that everyone in the organisation can pick from their model lists. Neither can bring back a model you switched off.",
       "ownComputers": "AI on people’s own computers",
       "ownComputersText": "Lets people use a model installed on their own computer, such as a local Ollama. It only allows the setup; each person still chooses their own computer and model. Lock for every team keeps a team from changing it for itself.",
       "words": "What the words mean",
@@ -143,14 +141,12 @@
       "what": "What a profile is",
       "whatText": "A model named for one kind of work — quick discovery, careful review — with a note on when to use it. Anyone in the organisation can pick a profile for a task; the note is what they read.",
       "whoDecides": "Who decides",
-      "whoDecidesText": "Anyone who can open this page can write a profile. An owner or admin approves it before people see it, and can hide it at any time without deleting it. The model behind a profile still has to be on in AI models.",
+      "whoDecidesText": "Organisation owners and admins write profiles. Saving one offers it straight away — there is no separate approval — and it can be hidden at any time without deleting it. Other members never see this page; they pick offered profiles from their model lists. The model behind a profile still has to be on in AI models.",
       "words": "What the words mean",
       "offered": "Offered",
-      "offeredMeaning": "approved and shown, so people can pick it.",
-      "waiting": "Needs approval",
-      "waitingMeaning": "written, but not yet approved by an owner or admin.",
+      "offeredMeaning": "shown in everyone’s model lists, so people can pick it.",
       "hidden": "Hidden",
-      "hiddenMeaning": "approved, but not shown for now.",
+      "hiddenMeaning": "saved, but not shown for now.",
       "retired": "Retired",
       "retiredMeaning": "kept for the tasks that used it; not offered for new ones."
     }
@@ -198,15 +194,13 @@
   "profiles": {
     "title": "Model profiles",
     "back": "Back to AI models",
-    "intro": "A model named for one kind of work, with a note on when to use it. People can pick it once an owner or admin approves it.",
+    "intro": "A model named for one kind of work, with a note on when to use it. Once saved, everyone in the organisation can pick it from their model lists.",
     "new": "New profile",
     "startFirst": "Start from an example:",
     "startMore": "Add an example:",
     "empty": "No profiles yet.",
     "noNote": "No note yet on when to use it.",
     "edit": "Edit {{name}}",
-    "approve": "Approve",
-    "approving": "Approving…",
     "table": {
       "label": "Model profiles",
       "profile": "Profile",
@@ -215,7 +209,6 @@
     },
     "status": {
       "offered": "Offered",
-      "waiting": "Needs approval",
       "hidden": "Hidden",
       "retired": "Retired"
     },
@@ -236,7 +229,7 @@
       "speedPlaceholder": "e.g. a few seconds per answer",
       "data": "Where data goes (optional)",
       "dataPlaceholder": "e.g. stays in the EU",
-      "offer": "Offer to people once approved",
+      "offer": "Offer to people",
       "offerDetail": "Off: saved, but nobody can pick it.",
       "offerOn": "Offer this profile",
       "offerOff": "Stop offering this profile",
@@ -256,8 +249,6 @@
     },
     "saved": "Profile saved.",
     "saveFailed": "Could not save the profile.",
-    "approved": "Profile approved.",
-    "approveFailed": "Could not approve the profile.",
     "loading": "Loading profiles…",
     "loadFailed": "Profiles could not be loaded.",
     "refused": "Only organisation owners and admins manage model profiles."

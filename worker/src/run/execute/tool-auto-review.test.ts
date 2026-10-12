@@ -94,7 +94,11 @@ for (const [reviewer, expectedReason] of [
     assert.equal(suspendedApproval(harness.result, 'mcp_publish'), 'approval-1')
     assert.equal(
       harness.fake.approvalRequests[0]?.['reason'],
-      `Automated review asked for approval before mcp_publish: ${expectedReason}`,
+      expectedReason,
     )
+    assert.deepEqual(harness.result.pendingApproval?.notice, {
+      version: 1, key: reviewer === 'unavailable' ? 'approval_review_unavailable' : 'approval_review_unreliable',
+      partial: false, toolName: 'mcp_publish',
+    })
   })
 }

@@ -293,6 +293,15 @@ export const ExecutorCodingSessionStatusSchema = z.enum([
 export type ExecutorCodingSessionStatus = z.infer<typeof ExecutorCodingSessionStatusSchema>
 
 /**
+ * The statuses of a session that is running now. `unknown` is not one: it is
+ * a saved native conversation whose live state the executor cannot see, and
+ * counting it filled a machine's "running" with days-old Codex history.
+ */
+export const EXECUTOR_CODING_SESSION_OPEN_STATUSES: ReadonlySet<string> = new Set<ExecutorCodingSessionStatus>([
+  'starting', 'working', 'waiting_for_input',
+])
+
+/**
  * One open session as the local-MCP report states it: enough for a person to
  * recognise it and close it, and nothing of what it said or did — no prompt,
  * no transcript, no path. The title is the task's first line as the bridge
@@ -330,6 +339,10 @@ export const ExecutorCodingSessionSummarySchema = z
   .strict()
 export type ExecutorCodingSessionSummary = z.infer<typeof ExecutorCodingSessionSummarySchema>
 
+/**
+ * A report lists open sessions before any other, so while they fit under this
+ * cap it names every open one and an open session missing from it has ended.
+ */
 export const EXECUTOR_CODING_SESSION_REPORT_MAXIMUM = 32
 
 /**

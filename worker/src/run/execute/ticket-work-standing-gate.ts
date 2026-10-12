@@ -35,7 +35,7 @@ export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new S
   'browser_secret_request', 'browser_secret_fill',
   'browser_control',
   'dashboard_source_probe',
-  'delegate', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
+  'delegate', 'capability_use', 'spawn_subtask', 'agent_peer_delegate', 'history_lookup',
   'agent_conversation_start', 'agent_conversation_send',
 ])
 

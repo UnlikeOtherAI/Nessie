@@ -3,6 +3,7 @@ import { SmsBusinessSchema, SmsApplicationSchema, SmsNumberSchema } from '@nessi
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { requireSmsAdmin } from './sms-domain.js'
 import { smsRegulatoryRequirements } from './sms-regulatory-requirements.js'
+import { smsApplicant } from './sms-applicant-fields.js'
 import { SmsRegulationSchema } from './sms-provider-regulatory.js'
 import { smsReadMessagingService, smsListServiceNumbers } from './sms-provider-messaging.js'
 
@@ -92,7 +93,8 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     const requirements = application.regulationSid ? smsRegulatoryRequirements(SmsRegulationSchema.parse({
       sid: application.regulationSid, iso_country: application.country, number_type: 'mobile',
       end_user_type: 'business', requirements: application.requirements,
-    })).requirements : []
+    }), smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId, organizationId: actor.organizationId,
+      businessDetails: business.details })).requirements : []
     return SmsApplicationSchema.parse({
       id: application.id, revision: application.revision, businessId: application.businessId,
         country: application.country,

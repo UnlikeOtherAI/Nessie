@@ -1,9 +1,5 @@
 import {
   AgentAvailabilityProjectionSchema,
-  LocalInferenceAttemptFrameSchema,
-  LocalInferenceAttemptControlSchema,
-  LocalInferenceAttemptPollSchema,
-  LocalInferenceAttemptResultReceiptSchema,
   LocalInferenceSignedEnvelopeSchema,
   LocalInferenceDaemonChallengeSchema,
   LocalInferenceDaemonConnectionSchema,
@@ -62,32 +58,6 @@ export const LocalInferenceBindingStatusResponseSchema = z.object({
 export const LocalInferenceHeartbeatSchema = z.object({
   inventory: z.array(ObservedLocalModelSchema).max(100),
   paused: z.boolean(),
-}).strict()
-
-/** Signed by the machine key; the body digest covers `heartbeat`, not headers. */
-export const LocalInferenceHeartbeatRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  heartbeat: LocalInferenceHeartbeatSchema,
-}).strict()
-
-export const LocalInferenceAttemptPollRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  poll: LocalInferenceAttemptPollSchema,
-}).strict()
-
-export const LocalInferenceAttemptControlRequestSchema = z.object({
-  control: LocalInferenceAttemptControlSchema,
-  envelope: LocalInferenceSignedEnvelopeSchema,
-}).strict()
-
-export const LocalInferenceAttemptFrameRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  frame: LocalInferenceAttemptFrameSchema,
-}).strict()
-
-export const LocalInferenceAttemptResultRequestSchema = z.object({
-  envelope: LocalInferenceSignedEnvelopeSchema,
-  receipt: LocalInferenceAttemptResultReceiptSchema,
 }).strict()
 
 export const LocalInferenceGoodbyeRequestSchema = z.object({

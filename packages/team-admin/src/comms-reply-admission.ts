@@ -11,7 +11,8 @@ export type CommsReplyClaimInput = {
   conversationId: string
   streamId: string
   endpointId: string
-  inReplyToMessageId: string
+  /** The customer message answered; null for a first message that starts the conversation. */
+  inReplyToMessageId: string | null
   idempotencyKey: string
   body: string
   expectedRevision: number

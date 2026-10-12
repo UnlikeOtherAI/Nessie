@@ -3,6 +3,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
+import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import {
   useDeploymentModelCatalog,
@@ -83,7 +84,10 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
   const setEnabled = useSetDeploymentModelEnabled(teamId)
   const testModel = useTestDeploymentModel()
   const tiers = useModelTierSettings(settingScope, teamId)
-  const profiles = useCuratedProfiles(scope.kind === 'organisation')
+  // Profiles are the organisation's and only its owners and admins manage
+  // them, so nobody else is shown the row or asked for the list.
+  const showsProfiles = useIsOrganizationAdmin() && scope.kind === 'organisation'
+  const profiles = useCuratedProfiles(showsProfiles)
   const status = useOrganizationAdministration()
   // The policy's read is refused without the standing, so it is not asked for.
   const policy = useScopedSettings(settingScope, status === 'allowed' ? [SETTING_KEYS.localInferenceEnabled] : [], teamId ?? null)
@@ -242,7 +246,7 @@ export const ModelsScopeHome = ({ scope, scopeStrip, scopeValue, testUnavailable
       organisationAllowed,
     },
     ownComputers,
-    ...(scope.kind === 'organisation' ? { profiles: profilesSummaryOf(profiles.data, profiles.isLoading) } : {}),
+    ...(showsProfiles ? { profiles: profilesSummaryOf(profiles.data, profiles.isLoading) } : {}),
     scope,
   }
 

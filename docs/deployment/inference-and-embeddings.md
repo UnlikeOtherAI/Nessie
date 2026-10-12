@@ -72,7 +72,13 @@ other service takes OpenAI's `reasoning_effort` alone — see
 [docs/standards/inference-reasoning.md](../standards/inference-reasoning.md).
 Ledger renamed that service from `qwen` to `alibaba`; migration
 `20260922080000_rename_qwen_provider_to_alibaba` moves the agents, provider
-rows and budget degrade targets that still named the old id.
+rows and budget degrade targets that still named the old id. Ledger likewise
+folded `gemini-openai` into `gemini`, which now serves Google's
+OpenAI-compatible wire at `/v1/gemini/chat/completions` with no alias for the
+old id; migration `20261011235000_ledger_gemini_service_id` moves every live
+selector (agents, grants, budgets, run pins, team and organisation
+availability, model levels, routing profiles, pending worker and task-set
+assignments, owner-set prices) and leaves spend history under the old id.
 
 ## Embedding model and vector width
 

@@ -5,7 +5,7 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 
-test('a worker waiting for sibling capacity charges only its admitted provider time', async (t) => {
+test('a worker beyond sibling effort targets charges actual provider time', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 9, 7) })
   for (const [key, value] of Object.entries({ NESSIE_MODEL_PROVIDER: 'openai',
     NESSIE_MODEL_API_KEY: 'fixture', OPENAI_API_KEY: 'fixture',
@@ -70,7 +70,7 @@ test('a worker waiting for sibling capacity charges only its admitted provider t
   })
   const messages = [{ role: 'user' as const, content: 'Complete the assigned work.' }]
   await inference.runWorker(messages, [])
-  assert.equal(waits, 1)
+  assert.equal(waits, 0)
   assert.equal(budget.reservations.at(-1)?.activeMs, 20_000, 'sibling waiting is wall time, not provider time')
   assert.equal(budget.reservations.at(-1)?.state, 'confirmed', 'observed in-budget usage must remain confirmed')
   await inference.runWorker(messages, [])

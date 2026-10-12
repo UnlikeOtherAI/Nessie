@@ -687,5 +687,21 @@
         }
       }
     }
+  },
+  "newSms": {
+    "open": "Nuevo SMS",
+    "title": "Enviar un SMS a un cliente",
+    "from": "Desde",
+    "to": "Número de móvil",
+    "toHelp": "Con el prefijo del país, por ejemplo +34 612 345 678.",
+    "message": "Mensaje",
+    "messageHelp": "Se envía desde el número del equipo y se paga con sus créditos prepago. La conversación es tuya.",
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "addressInvalid": "Escribe el número con el prefijo del país, empezando por +.",
+    "noCredit": "El equipo no tiene suficiente crédito prepago para este SMS. Añade crédito y vuelve a intentarlo.",
+    "billingUnavailable": "Los SMS prepago no están configurados en este servidor de Nessie, así que no se envió nada.",
+    "unavailable": "Este número no puede enviar a ese destino ahora mismo, así que no se envió nada.",
+    "failed": "No se pudo enviar el SMS. Vuelve a intentarlo."
   }
 }

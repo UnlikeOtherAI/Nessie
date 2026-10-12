@@ -329,9 +329,12 @@ organisation-, team- or region-blocked pair is refused and an unchanged choice
 still passes. Run admission applies it only while the run's owning team still
 allows the pair; otherwise the built-in runs on its shared model, exactly as
 for somebody who never chose. A shared agent shown model-only gains no Ledger
-choices — its Ledger model is its configuration, edited by its editors — and
-no built-in offers a local model, because a local binding belongs to a
-person-owned agent ([local Ollama agents](local-ollama-agents.md)).
+choices — its Ledger model is its configuration, edited by its editors. A
+built-in also offers the models on the person's own computers: the private row
+then points at the person's own approved binding
+(`local_inference_binding_id`, provider `local/ollama`), activated through the
+same one commit as an agent's Save; see
+[local Ollama agents](local-ollama-agents.md).
 
 The per-agent assignment list and grant-revocation dialog were deliberately
 removed at the user's request: model replacement belongs only to the existing
