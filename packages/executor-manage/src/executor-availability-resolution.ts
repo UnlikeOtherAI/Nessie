@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
+import { channelInTeamWhere, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import {
   ExecutorCapabilityDescriptorSchema,
   ExecutorCandidateHandleSchema,
@@ -53,12 +54,15 @@ const booleanRecord = (value: unknown): Record<string, boolean> =>
 const resolveContext = async (
   prisma: PrismaClient,
   actorUserId: string,
-  organizationId: string,
+  tenant: AuthorizedActionContext['tenant'],
   input: AvailabilityRequest,
 ): Promise<AvailabilityContext> => {
+  const { organizationId } = tenant
+  const teamId = selectedTeamIdOf(tenant)
   if (input.runId) {
     const run = await prisma.run.findFirst({
-      where: { id: input.runId, agentId: input.agentId },
+      where: { id: input.runId, agentId: input.agentId,
+        thread: { channel: { organizationId, AND: [channelInTeamWhere(teamId)] } } },
       select: {
         id: true,
         triggerMessage: { select: { userId: true } },
@@ -83,6 +87,12 @@ const resolveContext = async (
     return { projectId, projectMember: Boolean(membership), runId: run.id }
   }
 
+  if (input.projectId && !await prisma.project.findFirst({
+    where: { id: input.projectId, organizationId, AND: [projectInTeamWhere(teamId)] }, select: { id: true },
+  })) {
+    throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
+      'The requested executor availability target is not available.')
+  }
   const projectMember = input.projectId
     ? await prisma.projectMember.findFirst({
         where: {
@@ -142,7 +152,7 @@ export const resolveExecutorAvailabilityCandidates = async (
   }
 
   const [context, logicalTools] = await Promise.all([
-    resolveContext(prisma, actorUserId, organizationId, input),
+    resolveContext(prisma, actorUserId, actorContext.tenant, input),
     ensureExecutorLogicalTools(prisma, organizationId),
   ])
   await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
