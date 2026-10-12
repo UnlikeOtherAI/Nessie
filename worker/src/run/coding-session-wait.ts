@@ -12,7 +12,10 @@ import type { AgenticToolResult } from './tools.js'
  * early when the session needs the model — its turn ended, it was
  * interrupted, it failed or closed — and when the model should stop watching:
  * the person wrote in this conversation, the run was stopped, the worker is
- * handing the run over, or the run's own time reaches its wind-down.
+ * handing the run over, or the run's own time reaches its wind-down. What the
+ * person wrote decides what the model is told: a steer this run takes follows
+ * the result, so the model reads it before going on; anything else waits for
+ * the run to end, so the model ends its turn.
  *
  * The window is long because every return costs a full-context inference:
  * a coding turn of twenty minutes is two waits, not five. It ends at the run's
@@ -50,7 +53,10 @@ export type CodingWaitOutcome =
   | 'attention'
   /** Ten minutes passed and the coding agent is still working. */
   | 'window'
+  /** The person wrote a message that waits for the run to end. */
   | 'person_wrote'
+  /** The person wrote a steer this run takes at its next boundary, after this result. */
+  | 'person_steered'
   | 'cancelled'
   | 'drained'
   /** The run's own time reached its wind-down; the coding agent may still be working. */
@@ -93,6 +99,12 @@ export type CodingWaitInput = {
   onProgress?: (body: CodingStatusBody, activity: CodingWaitActivity) => Promise<void>
   /** Whether the person has written to this agent in this conversation since the run began. */
   personWrote: () => Promise<boolean>
+  /**
+   * Whether a steer this run takes is waiting (`run-steering.ts`): asked
+   * before `personWrote`, so the wait says which of the two it saw. Absent for
+   * a run that takes no steers.
+   */
+  steeringWaiting?: () => Promise<boolean>
   /** One `session_status` read, whose command expires no later than `expiresBy`. */
   poll: (index: number, expiresBy: Date) => Promise<CodingWaitPoll>
   /**
@@ -201,6 +213,7 @@ export const runCodingSessionWait = async (
   const stopWatching = async (): Promise<CodingWaitOutcome | null> => {
     if (input.signal?.aborted) return 'drained'
     if (await input.stopRequested()) return 'cancelled'
+    if (await input.steeringWaiting?.()) return 'person_steered'
     if (await input.personWrote()) return 'person_wrote'
     return null
   }

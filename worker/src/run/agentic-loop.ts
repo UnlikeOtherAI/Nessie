@@ -116,6 +116,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(input.getToolSnapshot ? { activeToolIds: input.getToolSnapshot().activeIds,
       activeCatalogRevision: input.getToolSnapshot().revision } : {}),
     ...(input.getLocalProgramSources ? { localProgramSources: input.getLocalProgramSources() } : {}),
+    ...(input.arrivals ? { conversationWatermark: input.arrivals.watermark() } : {}),
     followUpAttempts: followUp.attempts,
     budgetRecoveryAttempted,
     compactionAttempts,
@@ -223,6 +224,20 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     // A pause keeps the run's place, so it waits for a re-entered batch to be
     // answered first: that batch's calls are already in the transcript.
     if (!reenteredToolCalls && await pauseRequested()) return paused()
+
+    // The iteration top, the one boundary where what reached the run joins it:
+    // the person's steers and every message that arrived in its conversation
+    // since it last read — after a settled batch, the completion review's
+    // `continuing` hop, or the setup before the first inference — so the next
+    // inference, and the compaction before it, holds them. Only once every stop
+    // above has passed, so a run about to end takes nothing it would not
+    // answer; never on a pass re-entering a batch, whose open exchange takes no
+    // turns, nor while provider-output recovery is pending. An advisory effort
+    // reminder never withholds new instructions.
+    if (!reenteredToolCalls && !outputFinalization.pending && input.arrivals) {
+      messages.push(...await drainGate.expiry(input.arrivals.deliver(
+        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
+    }
 
     // One advisory effort reminder; authorized work continues after the target.
     if (!reenteredToolCalls && input.windDownInstruction && !woundDown && shouldWindDown(budget, {
@@ -398,6 +413,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       signatureCounts,
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
+      // A steer waiting defers the queued calls behind it; the next iteration
+      // top takes it. Not on a re-entry pass, which takes nothing.
+      ...(input.arrivals?.steeringWaiting && !reenteredToolCalls && !outputFinalization.pending
+        ? { steeringWaiting: input.arrivals.steeringWaiting } : {}),
       ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
       ...(input.runSignal ? { runSignal: input.runSignal } : {}),
       ...(budget.toolIdleLimitMs !== undefined ? { idleLimitMs: budget.toolIdleLimitMs } : {}),
@@ -457,14 +476,5 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     }
 
     if (await pauseRequested()) return paused()
-    // What the person sent while the batch ran joins here, beside the loop's
-    // own user-role turns, once every stop above has passed — a run about to
-    // end takes nothing it would not answer. Never on a re-entry pass, whose
-    // batch was answered from its record, nor while provider-output recovery
-    // is pending. An advisory effort reminder never withholds new instructions.
-    if (!reenteredToolCalls && !outputFinalization.pending && input.deliverSteering) {
-      messages.push(...await drainGate.expiry(input.deliverSteering(
-        (turns) => ({ ...snapshot(), messages: [...messages, ...turns] }))))
-    }
   }
 }

@@ -220,6 +220,8 @@ const waitLead = (done: CodingWaitDone, ticket: boolean): string => {
   switch (done.outcome) {
     case 'person_wrote':
       return 'The person sent a message; end your turn now with one line of status; you will read it next.'
+    case 'person_steered':
+      return 'The person sent a message; it follows this result. Read it before continuing.'
     case 'cancelled':
       return 'The person stopped this run. The coding session keeps working; say where it stands in one line.'
     case 'drained':

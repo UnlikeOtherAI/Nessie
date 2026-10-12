@@ -162,7 +162,7 @@ runDatabaseTest('a ticket.work run\'s conversation is only the agent\'s own repl
     threadId: work.threadId,
     ...(ticketWorkAgentId ? { ticketWorkAgentId } : {}),
     viewer: { kind: 'autonomous' },
-  })
+  }).then((read) => read.turns)
   const admitted = await window(s.agentId)
   assert.deepEqual(admitted.map((message) => message.content), [own.content, steer.content])
   // Without the rule the same thread would hand the run everyone's words.

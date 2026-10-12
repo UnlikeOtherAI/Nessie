@@ -25,7 +25,7 @@ const load = (prisma: PrismaClient, input: { exchangeRootMessageId?: string; tic
     threadId: 'thread',
     viewer: { kind: 'autonomous' },
     ...input,
-  })
+  }).then((window) => window.turns)
 
 test('a top-level turn carries its own token and a reply carries its root\'s', async () => {
   const { prisma } = fakeWindowPrisma([

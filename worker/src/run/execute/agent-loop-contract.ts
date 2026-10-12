@@ -1,6 +1,8 @@
 import type { CatalogGuide, InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import type { BudgetLimits } from '../agentic-loop.js'
 import type { LoopResumeState } from '../loop-resume.js'
+import type { ConversationReader } from './conversation-arrivals.js'
+import type { ConversationWatermark } from './conversation-watermark.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
@@ -50,6 +52,12 @@ export type RunExecutionAgentLoopInput = {
     isHandoffTurn: boolean
     /** The run's stored `Run.steeringRequesterUserId` (`run-steering.ts`); null takes nothing mid-run. */
     steeringRequesterUserId: string | null
+    /**
+     * How the run reads its conversation while it works, and where its reading
+     * stands: the crash checkpoint's watermark on a resume, else the window's
+     * (`run-arrivals.ts`).
+     */
+    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
     // Caller-owned accumulator: every main-loop, sub-agent AND compaction
     // invocation is pushed here live, so the run's spend is attributable even if
     // the loop throws before returning (see run-job's failure path).

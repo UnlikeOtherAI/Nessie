@@ -3,10 +3,12 @@ import test from 'node:test'
 
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop, type BudgetLimits } from './agentic-loop.js'
+import type { LoopArrivals } from './agentic-loop-types.js'
 import type { LoopResumeState } from './loop-resume.js'
+import { STEERED_BEFORE_DISPATCH_OUTPUT } from './tool-batch.js'
 
-// Where the loop pauses and where it takes a message its person sent while it
-// worked (docs/standards/tech-and-run-budgets.md → "Active run lifecycle
+// Where the loop pauses and where what reached the run while it worked joins
+// it (docs/standards/tech-and-run-budgets.md → "Active run lifecycle
 // controls", "A message reaches a working run"). The database half — the claim
 // and the checkpoint committed together — is `worker/test/db/run-steering.test.ts`.
 
@@ -102,6 +104,39 @@ test('a cancel requested as well wins over a pause', async () => {
   assert.notEqual(result.paused, true)
 })
 
+
+// What reached the run joins it at the iteration top: after a settled batch,
+// after the completion review's continuing hop, and before the first
+// inference. The deliverer's own half — the claim, the chunks, the conversation
+// read — is `execute/run-arrivals.test.ts` and `worker/test/db/run-*.test.ts`.
+
+const arrivals = (deliver: LoopArrivals['deliver'], over: Partial<LoopArrivals> = {}): LoopArrivals => ({
+  deliver,
+  watermark: () => ({ at: '2026-10-12T09:00:00.000Z', read: [{ at: '2026-10-12T09:00:00.000Z', id: 'm-1' }] }),
+  ...over,
+})
+
+test('a message waiting at the iteration top is in the very next inference, before any', async () => {
+  const steered: ProviderMessage = { content: 'nejdřív jen Q3, prosím', role: 'user' }
+  const seen: ProviderMessage[][] = []
+  let deliveries = 0
+  const result = await runAgenticLoop({
+    budget: budget(),
+    callbacks: callbacks(),
+    arrivals: arrivals(async () => (++deliveries === 1 ? [steered] : [])),
+    executeTool,
+    initialMessages,
+    runInference: async (messages) => {
+      seen.push([...messages])
+      return finalTurn()
+    },
+    tools: [],
+  })
+  assert.equal(result.finalText, 'done')
+  assert.equal(seen.length, 1)
+  assert.equal(seen[0]!.at(-1)?.content, 'nejdřív jen Q3, prosím', 'taken before the first inference')
+})
+
 test('a message taken after a batch is in the next inference, and the state written with it holds it', async () => {
   const steered: ProviderMessage = { content: 'skip step four', role: 'user' }
   const seen: ProviderMessage[][] = []
@@ -110,12 +145,12 @@ test('a message taken after a batch is in the next inference, and the state writ
   const result = await runAgenticLoop({
     budget: budget(),
     callbacks: callbacks(),
-    deliverSteering: async (stateWith) => {
+    arrivals: arrivals(async (stateWith) => {
       deliveries += 1
-      if (deliveries > 1) return []
+      if (deliveries !== 2) return []
       written.push(stateWith([steered]))
       return [steered]
-    },
+    }),
     executeTool,
     initialMessages,
     runInference: async (messages) => {
@@ -125,15 +160,18 @@ test('a message taken after a batch is in the next inference, and the state writ
     tools: [],
   })
   assert.equal(result.finalText, 'done')
-  assert.equal(deliveries, 1, 'only after a batch; the final answer has none')
+  assert.equal(deliveries, 2, 'at each iteration top: before the first inference and after the batch')
   assert.ok(!seen[0]!.some((message) => message.content === 'skip step four'))
   assert.equal(seen[1]!.at(-1)?.content, 'skip step four', 'the newest turn of the next request')
   assert.equal(written[0]!.messages.at(-1), steered)
+  assert.equal(written[0]!.messages.at(-2)?.role, 'tool', 'appended after the settled batch\'s results')
   assert.equal(written[0]!.pendingToolCalls, null, 'written at a settled boundary')
   assert.equal(written[0]!.iterations, 1)
+  assert.deepEqual(written[0]!.conversationWatermark?.read, [{ at: '2026-10-12T09:00:00.000Z', id: 'm-1' }],
+    'every checkpoint carries how far the run has read')
 })
 
-test('a re-entered batch takes no message, and a pause waits for it to be answered', async () => {
+test('a re-entered batch takes nothing; what arrived joins once its calls are answered', async () => {
   const pendingCall = { arguments: { n: 'tc-9' }, toolCallId: 'tc-9', toolName: 'noop' }
   const resume: LoopResumeState = {
     budgetRecoveryAttempted: false,
@@ -157,15 +195,16 @@ test('a re-entered batch takes no message, and a pause waits for it to be answer
     woundDown: false,
   }
   let deliveries = 0
+  let probes = 0
   let tools = 0
   const paused = await runAgenticLoop({
     budget: budget(),
     callbacks: callbacks(),
     checkPaused: async () => true,
-    deliverSteering: async () => {
+    arrivals: arrivals(async () => {
       deliveries += 1
       return []
-    },
+    }),
     executeTool: async () => {
       tools += 1
       return executeTool()
@@ -179,13 +218,16 @@ test('a re-entered batch takes no message, and a pause waits for it to be answer
   assert.equal(tools, 1, 'the re-entered batch was answered before the pause')
   assert.equal(deliveries, 0)
 
+  const stateAtDelivery: LoopResumeState[] = []
   const finished = await runAgenticLoop({
     budget: budget(),
     callbacks: callbacks(),
-    deliverSteering: async () => {
+    arrivals: arrivals(async (stateWith) => {
       deliveries += 1
+      stateAtDelivery.push(stateWith([]))
       return []
-    },
+    }, { steeringWaiting: async () => { probes += 1; return true } }),
+    dispatchesInOrder: () => true,
     executeTool,
     initialMessages,
     resume: { ...resume, messages: [...resume.messages] },
@@ -193,19 +235,70 @@ test('a re-entered batch takes no message, and a pause waits for it to be answer
     tools: [],
   })
   assert.equal(finished.finalText, 'done')
-  assert.equal(deliveries, 0, 'never on the pass that re-enters a batch')
+  assert.equal(probes, 0, 'a re-entered batch is never deferred: its calls are already in the transcript')
+  assert.equal(deliveries, 1, 'never on the pass that re-enters a batch, but at the next iteration top')
+  assert.equal(stateAtDelivery[0]!.messages.at(-1)?.role, 'tool', 'after the re-entered call was answered')
 })
 
-test('an advisory effort reminder keeps accepting new steering until completion', async () => {
+test('a queued in-order call is deferred when a steer waits, and calling it again is not a repeat', async () => {
+  const steer: ProviderMessage = { content: 'nvm, skip the second machine', role: 'user' }
+  const sent: string[] = []
+  const seen: ProviderMessage[][] = []
+  let waiting = false
+  let turn = 0
+  const again = { arguments: { host: 'b' }, toolName: 'executor_command' }
+  const result = await runAgenticLoop({
+    budget: budget(),
+    callbacks: callbacks(),
+    arrivals: arrivals(async () => {
+      if (!waiting) return []
+      waiting = false
+      return [steer]
+    }, { steeringWaiting: async () => waiting }),
+    dispatchesInOrder: (name) => name === 'executor_command',
+    executeTool: async (_name, args, toolCallId) => {
+      sent.push(toolCallId)
+      if (toolCallId === 'first') waiting = true
+      return { inputSummary: JSON.stringify(args), output: 'ran', success: true }
+    },
+    initialMessages,
+    runInference: async (messages) => {
+      seen.push([...messages])
+      turn += 1
+      if (turn === 1) {
+        return inference([
+          { arguments: { host: 'a' }, toolCallId: 'first', toolName: 'executor_command' },
+          { arguments: { q: 'x' }, toolCallId: 'beside', toolName: 'kb_search' },
+          { ...again, toolCallId: 'queued' },
+        ], 'two machines')
+      }
+      // The model calls the deferred command again, and again: neither is a
+      // third identical call, because the one never sent was given back.
+      if (turn === 2) return inference([{ ...again, toolCallId: 'again-1' }], 'still wanted')
+      if (turn === 3) return inference([{ ...again, toolCallId: 'again-2' }], 'once more')
+      return finalTurn()
+    },
+    tools: [],
+  })
+  assert.equal(result.finalText, 'done')
+  assert.deepEqual(sent.sort(), ['again-1', 'again-2', 'beside', 'first'],
+    'the call beside the queue ran, the queued one did not, and its re-issues did')
+  const secondRequest = seen[1]!
+  const deferred = secondRequest.find((message) => message.role === 'tool' && message.toolCallId === 'queued')
+  assert.equal(deferred?.content, STEERED_BEFORE_DISPATCH_OUTPUT)
+  assert.equal(secondRequest.at(-1)?.content, steer.content, 'the person\'s message follows the batch')
+})
+
+test('an advisory effort reminder keeps accepting what arrives until completion', async () => {
   let turn = 0
   let deliveries = 0
   const result = await runAgenticLoop({
     budget: budget({ maxIterations: 6 }),
     callbacks: callbacks(),
-    deliverSteering: async () => {
+    arrivals: arrivals(async () => {
       deliveries += 1
       return []
-    },
+    }),
     executeTool,
     initialMessages,
     runInference: async () => ++turn <= 8 ? toolTurn(`tc-${turn}`) : finalTurn(),
@@ -214,6 +307,6 @@ test('an advisory effort reminder keeps accepting new steering until completion'
   })
   assert.equal(result.woundDown, true)
   assert.equal(result.iterations, 9)
-  assert.equal(deliveries, 8, 'each settled batch can receive steering beyond the effort target')
+  assert.equal(deliveries, 9, 'every iteration top can receive what arrived, beyond the effort target')
   assert.equal(result.finalText, 'done')
 })

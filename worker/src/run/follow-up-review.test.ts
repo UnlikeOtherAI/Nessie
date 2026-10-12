@@ -423,3 +423,22 @@ for (const continuation of [false, true]) {
     continuation ? { continuation: { tools: [] } } : undefined)
   })
 }
+
+// A message read while the run worked (`conversation_update`) is context:
+// another person's reply in another thread is never the request being judged.
+test('a conversation update is read as work, never as the person\'s newest request', async () => {
+  const transcript: ProviderMessage[] = [
+    ...asked('[#a3f9c1] Kolik stojí licence pro celý tým?'),
+    coverProviderInputComponent({ role: 'assistant', content: null,
+      toolCalls: [{ toolName: 'kb_search', toolCallId: 'kb-1', arguments: { q: 'licence' } }] }, 'assistant_output'),
+    coverProviderInputComponent({ role: 'tool', content: '14 seats', toolCallId: 'kb-1' }, 'tool_result'),
+    coverProviderInputComponent({ role: 'system', content: 'While you worked, new messages arrived.' }, 'loop_instruction'),
+    coverProviderInputComponent({ role: 'user', content: '[in #b7e2d4] a co faktura za brezen??' }, 'conversation_update'),
+  ]
+  await reviewFollowUp(async (messages) => {
+    const evidence = JSON.parse(messages[1]!.content!)
+    assert.equal(evidence.latestRequest.content, '[#a3f9c1] Kolik stojí licence pro celý tým?')
+    assert.ok(evidence.workThisTurn.some((turn: { content: string }) => turn.content.includes('faktura')))
+    return response('{"needsFollowUp":false,"reason":"Licence count answered."}')
+  }, transcript, '14 seats for the whole team.', [])
+})
