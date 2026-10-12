@@ -825,7 +825,7 @@
       "closeThought": "Fermer le processus de réflexion",
       "truncated": "Les réflexions précédentes ont été retirées de ce journal.",
       "stillThinking": "Réflexion en cours — mise à jour en direct.",
-      "complete": "N’est plus mis à jour — voici l’historique complet.",
+      "complete": "{{agent}} ne travaille plus dessus — voici l’historique complet.",
       "noThought": "Aucun processus de réflexion enregistré pour le moment.",
       "noThoughtEnded": "Aucun processus de réflexion n’a été enregistré.",
       "loading": "Chargement du processus de réflexion…",

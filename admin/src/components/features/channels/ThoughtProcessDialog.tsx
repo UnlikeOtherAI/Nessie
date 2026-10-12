@@ -243,7 +243,7 @@ export const ThoughtProcessDialog = ({
                       {t('child.thoughtProcess.stillThinking')}
                     </>
                   ) : (
-                    <>{t('child.thoughtProcess.complete')}</>
+                    <>{t('child.thoughtProcess.complete', { agent: agentName })}</>
                   )}
                 </span>
                 {/* Beside the composer for as long as it is there, never in a

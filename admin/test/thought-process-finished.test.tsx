@@ -166,7 +166,7 @@ test('a finished record shows who directed the run, the steer it never read, and
     assert.equal(dialog.querySelectorAll('[data-testid="thought-process-tool"]').length, 1)
     assert.equal(dialog.querySelector('[data-testid="steer-composer"]'), null, 'nothing to write into')
     assert.equal(dialog.querySelector('footer')?.textContent?.trim(),
-      'No longer updating — this is the complete record.')
+      'Maxis is no longer working on this — this is the complete record.')
 
     const send = unread?.querySelector('[data-testid="thought-steer-send-to-chat"]')
     assert.ok(send, '"Send to the chat" is offered')

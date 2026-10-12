@@ -825,7 +825,7 @@
       "closeThought": "Chiudi processo di pensiero",
       "truncated": "I pensieri precedenti sono stati rimossi da questo registro.",
       "stillThinking": "Sta ancora pensando — aggiornamento in tempo reale.",
-      "complete": "Non si aggiorna più — questo è il registro completo.",
+      "complete": "{{agent}} non ci sta più lavorando — questo è il registro completo.",
       "noThought": "Nessun processo di pensiero registrato.",
       "noThoughtEnded": "Non è stato registrato alcun processo di pensiero.",
       "loading": "Caricamento del processo di pensiero…",

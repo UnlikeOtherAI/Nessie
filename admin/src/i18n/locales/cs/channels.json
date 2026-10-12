@@ -827,7 +827,7 @@
       "closeThought": "Zavřít průběh uvažování",
       "truncated": "Starší část tohoto záznamu byla zkrácena.",
       "stillThinking": "Stále přemýšlí — záznam se průběžně aktualizuje.",
-      "complete": "Už se neaktualizuje — toto je úplný záznam.",
+      "complete": "Agent {{agent}} na tom už nepracuje — toto je úplný záznam.",
       "noThought": "Zatím není zaznamenán žádný průběh uvažování.",
       "noThoughtEnded": "Nebyl zaznamenán žádný průběh uvažování.",
       "loading": "Načítání průběhu uvažování…",
