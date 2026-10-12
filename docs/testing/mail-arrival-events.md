@@ -79,6 +79,14 @@ exact owner/team delivery, duplicate replay and the independent backup poll.
 An unconfigured Microsoft tenant is a prerequisite blocker for live Outlook
 acceptance, even when protocol tests pass.
 
+Saved Personal Assistant mail tasks use the focused headless
+`pnpm --filter @nessie/admin test:e2e:agent-triggers --personal-assistant-only`
+journey. It verifies the existing conversation doorway, owner-only destination,
+Instructions and exact account filter at both widths. The API mail-events gate
+also verifies that clearing Instructions persists without changing launch identity;
+the worker gate checks saved tasks retain exact arrival references and stale
+ownership retries settle automatically.
+
 On 2026-10-12, Fedora's isolated `nessie_mail_events` database passed API 3/3,
 worker 16/16 and team-admin 2/2 focused checks with zero skips. The same checkout
 passed agent-mail 158/158, Gmail 66/66 and Microsoft 15/15 protocol/provider

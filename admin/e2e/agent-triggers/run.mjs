@@ -7,6 +7,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { documentDetail, documentForm, documentsFinder } from './documents-run.mjs'
 import { internalEventDetail, internalEventForm } from './internal-events-run.mjs'
 import { socialCommentForm } from './social-comments-run.mjs'
+import { personalAssistantPanel } from './personal-assistant-run.mjs'
 import { triggerPage } from './trigger-page-run.mjs'
 import {
   SHOTS,
@@ -54,8 +55,6 @@ const AGENT_ID = '60000000-0000-4000-8000-000000000001'
 const CHANNEL_ID = '60000000-0000-4000-8000-000000000002'
 const LEADS_ID = '60000000-0000-4000-8000-000000000005'
 const INSTALLATION = '60000000-0000-4000-8000-000000000040'
-const PA_ID = '60000000-0000-4000-8000-000000000050'
-const PA_DM = '60000000-0000-4000-8000-000000000051'
 const BOARD_PROJECT = '60000000-0000-4000-8000-000000000011'
 const BOARD = '60000000-0000-4000-8000-000000000012'
 const DOING = '60000000-0000-4000-8000-000000000014'
@@ -135,6 +134,10 @@ try {
 
   for (const { name, options } of VIEWPORTS) {
     const width = options.viewport.width
+    if (process.argv.includes('--personal-assistant-only')) {
+      await personalAssistantPanel(browser, { name, options, assertTargetLocked })
+      continue
+    }
 
     // 1. The picker, as every create opens.
     {
@@ -223,45 +226,7 @@ try {
       await context.close()
     }
 
-    // 1e. The Personal Assistant's own Triggers tab: each trigger its reader's
-    // own, in their own PA conversation, and never a ticket or document one.
-    {
-      const { context, errors, page } = await openPage(browser, options, 'pa')
-      const panel = page.getByTestId('agent-trigger-panel')
-      await panel.getByText('Only you see these: each one runs as you and answers in this conversation.', { exact: false }).waitFor()
-      await page.screenshot({ path: resolve(SHOTS, `pa-panel-${width}.png`) })
-      await page.getByTestId('agent-trigger-create').click()
-      const dialog = page.getByRole('dialog', { name: 'Create a trigger' })
-      await dialog.waitFor()
-      await settled(page)
-      await dialog.getByText('Choose what wakes up Personal Assistant and how it should run.').waitFor()
-      await assertTargetLocked(dialog, `${name} PA panel`)
-      assert.deepEqual(await radioValues(dialog), WORKFLOW_TYPES, `${name}: the PA holds no ticket or document trigger`)
-      assert.doesNotMatch(await dialog.evaluate((node) => node.outerHTML), AGENT_ONLY, `${name}: neither is named`)
-      const channel = dialog.locator('#trigger-channel')
-      assert.deepEqual(await optionValues(channel), [PA_DM], `${name}: only the reader's own PA conversation`)
-      assert.equal(await channel.inputValue(), PA_DM)
-      await assertNoSidewaysScroll(page, `${name} PA panel`)
-      await page.screenshot({ path: resolve(SHOTS, `pa-panel-create-${width}.png`) })
-      {
-        await dialog.getByText('Event', { exact: true }).click()
-        await dialog.getByLabel('Trigger name').fill('Inbound mail')
-        await dialog.getByLabel('Instructions', { exact: true }).fill('Read each new business email and tell me what needs attention.')
-        await dialog.getByLabel('Event names', { exact: true }).fill('comms.email.received')
-        await dialog.getByLabel('Event filter JSON', { exact: true }).fill('{"connectionId":"business-mail"}')
-        await page.screenshot({ path: resolve(SHOTS, `pa-mail-instructions-${width}.png`) })
-        await dialog.getByRole('button', { name: 'Create trigger', exact: true }).click()
-        await dialog.waitFor({ state: 'detached' })
-        const [created] = await posted(page)
-        assert.equal(created.path, `/api/agents/${PA_ID}/triggers`)
-        assert.equal(created.body.type, 'event')
-        assert.equal(created.body.targetChannelId, PA_DM)
-        assert.deepEqual(created.body.config, { events: ['comms.email.received'], filter: { connectionId: 'business-mail' },
-          prompt: 'Read each new business email and tell me what needs attention.' })
-      }
-      assert.deepEqual(errors, [], `${name}: no page errors`)
-      await context.close()
-    }
+    await personalAssistantPanel(browser, { name, options, assertTargetLocked })
 
     // 2. A ticket trigger: its form, a refusal on the field it names, then the create.
     {
