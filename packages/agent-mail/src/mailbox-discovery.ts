@@ -16,7 +16,7 @@ import {
   mailboxDiscoveryHostname,
   parseMailboxDiscoveryAddress,
 } from './mailbox-discovery-address.js'
-import { parseMailboxAutoconfig } from './mailbox-autoconfig.js'
+import { mailboxAutoconfigDeclaresDomain, parseMailboxAutoconfig } from './mailbox-autoconfig.js'
 import { ispdbForDomain } from './mailbox-ispdb.js'
 import { probeMailboxCapability, type MailboxCapabilityProbe } from './mailbox-probe.js'
 import {
@@ -196,12 +196,17 @@ export const createMailboxDiscoveryService = (deps: MailboxDiscoveryDeps = {}) =
     const seenAutoconfig = new Set<string>()
     for (const xml of xmlBodies) {
       if (!xml) continue
-      const config = parseMailboxAutoconfig(xml)
+      const config = parseMailboxAutoconfig(xml, parsed.email)
       if (!config) continue
-      const key = JSON.stringify(config)
+      // These documents were fetched only from this domain's HTTPS origins,
+      // with same-origin redirects enforced. An explicit domain declaration
+      // corroborates delegation to a shared provider outside that domain;
+      // an external SRV record alone still cannot authorise credentials.
+      const trusted = configTrustedForDomain(config, parsed.domain, registry)
+        || mailboxAutoconfigDeclaresDomain(xml, parsed.domain)
+      const key = JSON.stringify({ config, trusted })
       if (seenAutoconfig.has(key)) continue
       seenAutoconfig.add(key)
-      const trusted = configTrustedForDomain(config, parsed.domain, registry)
       const matchedProvider = providerForPasswordConfig(config, registry)
       findings.push(evidence('autoconfig', trusted ? CANDIDATE_SCORES.autoconfig : 45, trusted, matchedProvider?.family))
       candidates.push({
