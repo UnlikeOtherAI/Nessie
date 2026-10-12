@@ -21,6 +21,7 @@ export const expectedNotice = (notice, catalog, locale) => {
     })
   } else if (notice.key === 'cancelled') suffix = copy[notice.partial ? 'cancelPartial' : 'cancelEmpty']
   else suffix = fill({ approval_tool: 'approvalTool', approval_review: 'approvalReview',
+    approval_review_unavailable: 'approvalReviewUnavailable', approval_review_unreliable: 'approvalReviewUnreliable',
     approval_ticket: 'approvalTicket', access: 'access', deepcrm_approval: 'deepcrmApproval',
     deepcrm_confirm: 'deepcrmConfirm' }[notice.key], notice)
   return { plain: notice.partial ? `${original}\n\n${suffix}` : suffix,

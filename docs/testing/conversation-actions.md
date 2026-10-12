@@ -103,3 +103,7 @@ empty snippet, partial authored text remains searchable, and disclosure/team
 filters still apply. The browser exercises the actual shared search-result
 builder in every viewer locale and after changing locale. Matching and ranking
 continue to use stored content; locale-aware indexing is outside this change.
+
+The focused worker gate includes exhausted resumed retries, both completion-review
+lanes, DeepWater failure delivery, and auto-review approval suspension. Browser
+fixtures also cover the two structurally classified auto-review fallback notices.

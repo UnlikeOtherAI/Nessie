@@ -404,8 +404,10 @@ export const authorizeToolExecution = async (
             toolName,
             ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
           })
-          return { decision: 'suspend', approval: { id: approval.id, notice: { version: 1, key: 'approval_review', partial: false,
-            toolName, reason: review.reason }, toolName } }
+          return { decision: 'suspend', approval: { id: approval.id, notice: review.reasonKey
+            ? { version: 1, key: review.reasonKey === 'unavailable'
+              ? 'approval_review_unavailable' : 'approval_review_unreliable', partial: false, toolName }
+            : { version: 1, key: 'approval_review', partial: false, toolName, reason: review.reason }, toolName } }
         }
         return {
           decision: 'deny',
