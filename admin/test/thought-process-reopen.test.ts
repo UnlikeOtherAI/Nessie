@@ -24,7 +24,8 @@ const agentMessage = (metadata: Record<string, unknown> | undefined) => ({
 })
 
 test('an agent\'s message reopens the run that posted it, through its own thread', () => {
-  assert.deepEqual(postedRunOf(agentMessage({ postedByRunId: RUN }), false), { agentId: AGENT, runId: RUN, threadId: THREAD })
+  assert.deepEqual(postedRunOf(agentMessage({ postedByRunId: RUN }), false),
+    { agentId: AGENT, runId: RUN, threadId: THREAD })
   // A pause notice carries its notice beside the record; the doorway is the same.
   const notice = { runStop: { notice: { continuable: true, key: 'paused', partial: false, version: 1 } } }
   assert.deepEqual(postedRunOf(agentMessage({ ...notice, postedByRunId: RUN }), false)?.runId, RUN)
@@ -52,12 +53,11 @@ test('the full log\'s 404 is the withheld record, and final', () => {
 test('the doorway is the row\'s one action strip, and the dialog the feed\'s one dialog', () => {
   // One surface each (AGENTS.md, Rule zero 4): no second action strip, no
   // second dialog for a finished run.
-  const row = readFileSync(new URL('../src/components/features/channels/ChannelMessageRow.tsx', import.meta.url), 'utf8')
+  const source = (file: string) => readFileSync(new URL(`../src/components/features/channels/${file}`, import.meta.url),
+    'utf8')
+  const row = source('ChannelMessageRow.tsx')
   assert.match(row, /postedRunOf\(message, readOnly\)/)
   assert.match(row, /t\('thinking\.viewProcess', \{ name: displayName \}\)/)
-  const feed = readFileSync(new URL('../src/components/features/channels/ChannelMessageFeed.tsx', import.meta.url), 'utf8')
-  assert.match(feed, /onOpenThoughtProcess=\{openPostedRun\}/)
-  const actions = readFileSync(
-    new URL('../src/components/features/channels/ChannelMessageActions.tsx', import.meta.url), 'utf8')
-  assert.match(actions, /data-testid="message-thought-process"/)
+  assert.match(source('ChannelMessageFeed.tsx'), /onOpenThoughtProcess=\{openPostedRun\}/)
+  assert.match(source('ChannelMessageActions.tsx'), /data-testid="message-thought-process"/)
 })
