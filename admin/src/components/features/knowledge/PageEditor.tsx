@@ -27,6 +27,9 @@ type PageDraft = {
 }
 
 type PageEditorProps = {
+  /** The owning document scope may require literal Markdown and have no labels. */
+  bodyFormat?: 'markdown'
+  labelsEditable?: boolean
   // Prefills the title in 'create' mode — used when the editor is opened from
   // an unresolved wikilink's "create this page?" confirmation.
   initialTitle?: string
@@ -80,7 +83,9 @@ const splitLabels = (raw: string): string[] =>
     .filter(Boolean)
 
 export const PageEditor = ({
+  bodyFormat,
   initialTitle,
+  labelsEditable = true,
   mode,
   onBack,
   onCancel,
@@ -287,7 +292,7 @@ export const PageEditor = ({
             ) : null}
 
             <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
-              {page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body) ? (
+              {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (
                 <textarea
                   aria-label={t('markdownSource')}
                   className="min-h-[28rem] w-full flex-1 resize-y bg-transparent font-mono text-sm outline-none"
@@ -302,7 +307,7 @@ export const PageEditor = ({
             </div>
 
             <div className="mt-10 grid gap-2 border-t border-[color:var(--sep)] py-5">
-              <div className="flex min-h-10 flex-wrap items-center gap-2 py-1">
+              {labelsEditable ? <div className="flex min-h-10 flex-wrap items-center gap-2 py-1">
                 <svg
                   aria-hidden="true"
                   className="h-4 w-4 shrink-0 text-[color:var(--tx3)]"
@@ -337,7 +342,7 @@ export const PageEditor = ({
                   placeholder={committedLabels.length ? t('addAnotherLabel') : t('addLabels')}
                   value={labelInput}
                 />
-              </div>
+              </div> : null}
               <div className="flex items-center gap-3">
                 <svg
                   aria-hidden="true"
