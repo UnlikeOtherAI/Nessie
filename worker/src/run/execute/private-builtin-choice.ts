@@ -1,4 +1,4 @@
-import type { ModelSubscriptionAgentGrant } from '@prisma/client'
+import type { ModelSubscriptionAgentGrant, PrismaClient } from '@prisma/client'
 import { localInferenceOwnerUserId } from '@nessie/schemas'
 import { isModelPairSelectableAtScope, loadScopeDisabledModelPairs } from '@nessie/team-admin'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -58,4 +58,30 @@ export const overlayPrivateBuiltInModelChoice = async (
 export const runLocalInferenceScope = (context: RunContext): { ownerUserId: string | null; scopeUserId: string } => {
   const scopeUserId = context.agent.systemManaged ? context.soleReaderUserId ?? '' : ''
   return { ownerUserId: localInferenceOwnerUserId(context.agent, scopeUserId), scopeUserId }
+}
+
+/**
+ * Whether this agent answers `readerUserId` on a model on somebody's own
+ * computer: its own pin or, on a built-in, that person's private choice. Work
+ * around such a conversation never goes to a cloud model — the conversation is
+ * meant to stay on that computer, and it costs no credits.
+ */
+export const agentAnswersOnLocalModel = async (
+  prisma: Pick<PrismaClient, 'modelSubscriptionAgentGrant'>,
+  input: {
+    agent: { id: string; localInferenceBindingId: string | null; provider: string | null; systemManaged: boolean }
+    organizationId: string
+    readerUserId: string | null
+  },
+): Promise<boolean> => {
+  const { agent } = input
+  if (agent.provider === 'local/ollama' || agent.localInferenceBindingId) return true
+  if (!agent.systemManaged || !input.readerUserId) return false
+  const grant = await prisma.modelSubscriptionAgentGrant.findUnique({
+    select: { localInferenceBindingId: true },
+    where: { organizationId_agentId_scopeUserId: {
+      organizationId: input.organizationId, agentId: agent.id, scopeUserId: input.readerUserId,
+    } },
+  })
+  return Boolean(grant?.localInferenceBindingId)
 }
