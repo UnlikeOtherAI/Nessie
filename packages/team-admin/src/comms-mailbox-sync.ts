@@ -11,6 +11,7 @@ import {
   readConnectedMailConversation,
   ConnectedMailError,
 } from './connected-mail.js'
+import { isCommsMailboxForwardedCopy } from './comms-mailbox-routing.js'
 import type { CommsAgentArrival } from './comms-meta-intake.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import { hasPendingCommsAttachment, queueCommsAttachmentSync } from './comms-attachment-queue.js'
@@ -273,6 +274,8 @@ export const syncCommsMailboxEndpoint = async (
             : message.receivedAt ? new Date(message.receivedAt) : new Date()
           const kind = message.from?.toLowerCase() === endpoint.address.toLowerCase()
             ? 'outbound' : 'inbound'
+          const suppressed = kind === 'inbound' && (message.automated
+            || await isCommsMailboxForwardedCopy(tx, endpoint, message))
           const imported = input.history || !message.arrivedAt || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
           const knownOutbound = kind === 'outbound' && message.messageId
             ? await tx.commsMessage.findFirst({
@@ -328,7 +331,7 @@ export const syncCommsMailboxEndpoint = async (
               authorLabel: message.from,
               occurredAt,
               importedAt: imported ? new Date() : null,
-              noReplyNeededAt: kind === 'inbound' && message.automated ? new Date() : null,
+              noReplyNeededAt: suppressed ? new Date() : null,
               deliveryState: kind === 'outbound' ? 'sent' : null,
               ...(attachments.length > 0 ? { attachmentSummary: attachments } : {}),
             }],
@@ -343,8 +346,8 @@ export const syncCommsMailboxEndpoint = async (
             })
             await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
           }
-          if (kind === 'inbound' && !imported && !message.automated) addedEligibleInbound += 1
-          if (kind === 'inbound' && !imported && !message.automated && message.messageId) {
+          if (kind === 'inbound' && !imported && !suppressed) addedEligibleInbound += 1
+          if (kind === 'inbound' && !imported && !suppressed && message.messageId) {
             latestEligibleId = (await tx.commsMessage.findUniqueOrThrow({
               where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
               select: { id: true },

@@ -106,7 +106,7 @@ export const setCommsEndpointAgentAccess = async (
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
   const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
     organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
-  if (channel?.provider === 'email' && channel.mailboxConnectionId
+  if (input.mode !== null && channel?.provider === 'email' && channel.mailboxConnectionId
     && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId) !== 'allowed') {
     throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
   }
