@@ -9,14 +9,7 @@ import {
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { usePagedList } from '../pagination/usePagedList'
-
-export const platformSkillKeys = {
-  all: ['platform-skills'] as const,
-  authority: ['platform-skills', 'authority'] as const,
-  skill: (id?: string) => ['platform-skills', 'skill', id] as const,
-  pages: (id?: string) => ['platform-skills', 'pages', id] as const,
-  page: (id?: string, pageId?: string) => ['platform-skills', 'page', id, pageId] as const,
-}
+import { platformSkillKeys } from './keys'
 
 /** A live refusal revokes every retained route and removes private cached bodies. Reload rechecks authority. */
 const revoke = (queries: QueryClient, error: unknown) => {
@@ -42,7 +35,7 @@ export const usePlatformSkills = (enabled: boolean, category?: string) => usePag
 
 export const usePlatformSkillCategories = (enabled: boolean) => usePagedList<string>({
   backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50, path: '/api/platform-skills/categories',
-  queryKey: [...platformSkillKeys.all, 'categories'], schema: z.string().array(),
+  queryKey: platformSkillKeys.categories, schema: z.string().array(),
 })
 
 export const usePlatformSkill = (id: string | undefined, enabled: boolean) => {
@@ -86,7 +79,7 @@ export const usePlatformSkillPage = (id: string | undefined, pageId: string | un
 export const usePlatformSkillVersions = (id: string, pageId: string, enabled: boolean) =>
   usePagedList<PlatformSkillVersion>({ backward: 'trail', enabled, gcTime: 0, limit: 25, maxPageSize: 50,
     paramPrefix: 'history', scope: `${id}:${pageId}`, path: `${skillPath(id)}/pages/${pageId}/versions`,
-    queryKey: [...platformSkillKeys.all, 'versions', id, pageId], schema: PlatformSkillVersionSchema.array(),
+    queryKey: platformSkillKeys.versions(id, pageId), schema: PlatformSkillVersionSchema.array(),
   })
 
 export const usePlatformSkillMutation = () => {

@@ -36,6 +36,8 @@ bundle metadata and document cache. A denied read or write removes loaded
 private content across all retained navigation layers and clears the platform
 query cache. Session/account changes use the existing auth query lifecycle;
 a reload rechecks permission. Organisation roles never enable its doorway or reads.
+The facade's cache family lives in `facades/platform-skills/keys.ts`, covered
+by the shared query-key invariants.
 Management pagination caps both URL-restored sizes and the shared footer at
 50, matching the API; other paged surfaces retain their defaults.
 

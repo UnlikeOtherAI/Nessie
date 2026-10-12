@@ -90,7 +90,7 @@ test('organisation controls stay owner-scoped while private metering is instance
   // Reviewing public Agent Store submissions is the instance's, like pricing and telemetry.
   for (const path of [
     '/admin/advanced/pricing', '/admin/advanced/telemetry', '/admin/advanced/agent-store-review',
-    '/admin/advanced/tool-feedback',
+    '/admin/advanced/tool-feedback', '/admin/advanced/skills',
   ]) {
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isOwner: true })), false, path)
     assert.equal(isAdminNavItemVisible(navItem(path), viewer({ isSuperAdmin: true })), true, path)
@@ -102,6 +102,7 @@ test('Advanced holds the rarely used controls, folded, for owners and instance o
     advanced().items.map((item) => [item.path, item.label]),
     [
       ['/admin/advanced/tools', 'Tool registry'],
+      ['/admin/advanced/skills', 'Skills'],
       ['/admin/advanced/access-rules', 'Access rules'],
       ['/admin/advanced/pricing', 'Model pricing'],
       ['/admin/advanced/model-levels', 'Default model levels'],
