@@ -37,7 +37,9 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
       { executorId, principalKind: 'user' as const, userId: world.holderId, role: 'use' as const },
       { executorId, principalKind: 'agent' as const, agentId: world.agentId, role: 'use' as const },
     ]) })
-    const descriptor = await prisma.executorCapabilityRevision.findFirstOrThrow({ where: { executorId: world.executorId } })
+    const descriptor = await prisma.executorCapabilityRevision.findFirstOrThrow({
+      where: { executorId: world.executorId },
+    })
     await prisma.executorCapabilityRevision.create({ data: {
       executorId: siblingId, revision: 1, descriptor: descriptor.descriptor!, signature: descriptor.signature,
       localPolicyDigest: descriptor.localPolicyDigest, reviewStatus: 'active',
