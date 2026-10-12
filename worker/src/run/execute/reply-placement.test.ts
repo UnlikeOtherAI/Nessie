@@ -333,7 +333,7 @@ test('completeRunExecution stamps an id-only todoRef on its assistant reply', as
 
   await complete(deps, makeContext(), 'Done.')
 
-  assert.deepEqual(messageCreates[0]?.data.metadata, { todoRef: { todoId } })
+  assert.deepEqual(messageCreates[0]?.data.metadata, { postedByRunId: RUN_ID, todoRef: { todoId } })
   assert.equal(messageCreates[0]?.data.role, 'assistant')
 })
 
@@ -389,7 +389,9 @@ test('a linked one-on-one answer carries the earlier message it points at', asyn
 
   await complete(deps, context, 'Twelfth of October, as you said.')
 
-  assert.deepEqual(messageCreates[0]?.data.metadata, { messageRef: { messageId: EARLIER_MESSAGE_ID } })
+  assert.deepEqual(messageCreates[0]?.data.metadata, {
+    messageRef: { messageId: EARLIER_MESSAGE_ID }, postedByRunId: RUN_ID,
+  })
 })
 
 test('one-on-one work with nothing to say marks the person’s message done instead', async () => {
@@ -583,7 +585,8 @@ for (const restricted of [false, true]) {
       hadPartialText: true, invocations: [], notice, responseText: 'Původní výsledek. Slang stays put.',
     })
     assert.equal(messageCreates[0]?.data.content, 'Původní výsledek. Slang stays put.')
-    assert.deepEqual(messageCreates[0]?.data.metadata, { runStop: { notice } })
+    // The stop notice records its run, so the thought process reopens from it.
+    assert.deepEqual(messageCreates[0]?.data.metadata, { postedByRunId: RUN_ID, runStop: { notice } })
     const done = sse.find(row => row.event === 'stream.done')!.data
     assert.equal(done.content, restricted ? '' : 'Původní výsledek. Slang stays put.')
     assert.deepEqual(done.metadata, restricted ? undefined : { runStop: { notice } })
@@ -596,7 +599,7 @@ test('approval suspension transports the key and authored review reason without 
   const metadata = { approvalGate: { notice } }
   await postSuspensionNotice(deps, makeContext(ROOT_MESSAGE_ID), { content: 'approval_review', metadata })
   assert.equal(messageCreates[0]?.data.content, 'approval_review')
-  assert.deepEqual(messageCreates[0]?.data.metadata, metadata)
+  assert.deepEqual(messageCreates[0]?.data.metadata, { ...metadata, postedByRunId: RUN_ID })
   assert.deepEqual(sse.find(row => row.event === 'stream.done')?.data.metadata, metadata)
 })
 
@@ -605,5 +608,7 @@ test('a paused partial answer keeps its keyed notice in the durable completion d
   const metadata = { runStop: { notice: { version: 1, key: 'paused', partial: true, continuable: true } } }
   await complete(deps, makeContext(ROOT_MESSAGE_ID), 'Model words remain verbatim.', { messageMetadata: metadata })
   assert.equal(messageCreates[0]?.data.content, 'Model words remain verbatim.')
+  // The pause notice records its run, so the thought process reopens from it.
+  assert.deepEqual(messageCreates[0]?.data.metadata, { ...metadata, postedByRunId: RUN_ID })
   assert.deepEqual((queuedPayloads[0]?.delivery as Record<string, unknown>)?.metadata, metadata)
 })

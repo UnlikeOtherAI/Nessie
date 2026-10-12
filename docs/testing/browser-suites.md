@@ -312,7 +312,12 @@ They run locally on request, never in GitHub Actions; the rules are in
   the line under it until 👀 lands, the bubble under it and its dialog row whose
   jump finds it; a steer the run ended before reading — its reason, "Send to
   the chat" posting once with the steer's key, the row still there after a
-  reload; the readers' line in a shared room and not in a DM; and the bubble's
+  reload, reopened from the pause notice the run left; a finished run reopened
+  from its reply through the message's "View Maxis's thought process" — only
+  what a run posted carries it — with the person's row where it was read, the
+  steer it never read and one "Send to the chat", no composer, and a jump back
+  to the chat message; a record the viewer may not read saying so and nothing
+  else; the readers' line in a shared room and not in a DM; and the bubble's
   reply control putting the caret in the composer that reaches the run, with
   no sideways scroll. `NESSIE_THOUGHT_STEERING_SCREENS` moves its screenshots.
   It proves presentation; the worker and route suites prove consumption. The

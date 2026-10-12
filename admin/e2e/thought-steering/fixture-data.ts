@@ -72,7 +72,8 @@ export const CASES: Record<string, FixtureCase> = {
     threadId: DM_THREAD,
     users: [user(ME, 'Ondřej Rafaj', [id('4')])],
   },
-  // The run is over: what the record says when it is opened again.
+  // Nothing is working: each finished run's record is opened again from what
+  // it posted — its reply, or the notice it left when it was paused.
   'dm-ended': {
     channel: room(id('4'), DM_THREAD, 'Maxis', 'dm'),
     pending: [],
