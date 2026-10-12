@@ -60,6 +60,8 @@ const output = '// Generated from docs/platform-skills by scripts/generate-platf
   + `export const INITIAL_PLATFORM_SKILLS: readonly InitialPlatformSkill[] = ${JSON.stringify(corpus, null, 2)}\n`
 const destination = resolve(root, 'api/src/services/platform-skill-seed-data.ts')
 if (process.argv.includes('--check')) {
-  if (await readFile(destination, 'utf8') !== output) throw new Error('Platform skill seed data is stale; regenerate from Markdown')
+  // A Windows checkout writes CRLF; the sources are compared as LF, so is this.
+  const current = (await readFile(destination, 'utf8')).replaceAll('\r\n', '\n')
+  if (current !== output) throw new Error('Platform skill seed data is stale; regenerate from Markdown')
 } else await writeFile(destination, output)
 console.log(`Validated ${corpus.length} platform skills and ${corpus.reduce((sum, skill) => sum + skill.documents.length, 0)} documents`)
