@@ -92,3 +92,14 @@ workflow/DeepWater message copy remain separate audit findings.
 
 The [conversation notice audit](conversation-notice-audit.md) records separate
 subsystems and remaining wider localization findings.
+
+The focused gate also verifies the local completion-review continuation seals
+its original request and tools. Both digest and continuation prompts require
+a successful saved scheduling mutation for recurring-task amendments; the
+opt-in live evaluator rejects one-off-only answers in both forms.
+
+Message search returns a typed notice beside its snippet: pure key rows have an
+empty snippet, partial authored text remains searchable, and disclosure/team
+filters still apply. The browser exercises the actual shared search-result
+builder in every viewer locale and after changing locale. Matching and ranking
+continue to use stored content; locale-aware indexing is outside this change.

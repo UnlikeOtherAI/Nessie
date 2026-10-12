@@ -70,6 +70,7 @@ try {
       await mixedRow.screenshot({ path: resolve(directory, `${locale}-${width}-partial-budget.png`) })
       const noticeText = catalog.agentFailure.local_receipt_missing
       await page.locator('[data-preview]').getByText(noticeText, { exact: true }).waitFor()
+      await page.locator('[data-search]').getByText(noticeText, { exact: true }).waitFor()
       const excerpt = noticeText.length <= 140 ? noticeText : `${noticeText.slice(0, 140)}\u2026`
       await page.locator('[data-reference]').getByText(excerpt, { exact: true }).waitFor()
       const row = page.locator('[data-message-id="local_receipt_missing"]')
@@ -92,6 +93,8 @@ try {
       await row.getByText(nextCatalog.agentFailure.local_receipt_missing, { exact: true }).waitFor()
       await page.locator('[data-preview]').getByText(nextCatalog.agentFailure.local_receipt_missing, { exact: true })
         .waitFor()
+      await page.locator('[data-search]').getByText(nextCatalog.agentFailure.local_receipt_missing,
+        { exact: true }).waitFor()
       const nextText = nextCatalog.agentFailure.local_receipt_missing
       await page.locator('[data-reference]').getByText(nextText.length <= 140 ? nextText : `${nextText.slice(0, 140)}\u2026`,
         { exact: true }).waitFor()

@@ -5,6 +5,7 @@ import { PrismaClient } from '@prisma/client'
 import { AgentMessagePageSchema, StreamDoneEventSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { getAgentCommunication, listAgentConversationsForUser } from '@nessie/team-admin'
 import { loadAgentMessages } from '../src/services/agent-message-history.js'
+import { searchMessages } from '../src/services/message-search.js'
 import { seed } from './disclosure-read-fixtures.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -50,20 +51,20 @@ databaseTest('failure keys retain their structure through authorized previews, h
     agentId: fixture.agentId, threadId: fixture.threadId, role: 'assistant', content: 'Výsledek zůstává přesně tento.',
     metadata: { runStop: { notice: runNotice } }, createdAt: new Date('2026-10-12T10:00:01Z'),
   } })
-  const partialConversation = (await conversations()).find(row => row.threadId === fixture.threadId)
+  const partialConversation = (await conversations()).data.find(row => row.id === fixture.threadId)
   assert.equal(partialConversation?.lastMessagePreview, partial.content)
   assert.deepEqual(partialConversation?.lastMessageNotice, runNotice)
-  assert.deepEqual((await history()).messages.find(row => row.messageId === partial.id)?.notice, runNotice)
+  assert.deepEqual((await history()).data.items.find(row => row.messageId === partial.id)?.notice, runNotice)
 
   const delegated = await prisma.message.create({ data: {
     agentId: fixture.agentId, threadId: fixture.threadId, role: 'user', content: 'Delegated original words.',
     metadata: { delegatedByAgentId: fixture.agentId, delegatedFromRunId: randomUUID(), runStop: { notice: runNotice } },
     createdAt: new Date('2026-10-12T10:00:02Z'),
   } })
-  const delegatedConversation = (await conversations()).find(row => row.threadId === fixture.threadId)
+  const delegatedConversation = (await conversations()).data.find(row => row.id === fixture.threadId)
   assert.equal(delegatedConversation?.lastMessagePreview, delegated.content)
   assert.deepEqual(delegatedConversation?.lastMessageNotice, runNotice)
-  assert.deepEqual((await history()).messages.find(row => row.messageId === delegated.id)?.notice, runNotice)
+  assert.deepEqual((await history()).data.items.find(row => row.messageId === delegated.id)?.notice, runNotice)
 
   // A role guard preserves human-authored text even if it carries notice-shaped metadata.
   const human = await prisma.message.create({ data: {
@@ -90,6 +91,16 @@ databaseTest('failure keys retain their structure through authorized previews, h
   assert.equal(conversation?.lastMessagePreview, null)
   assert.equal(conversation?.lastMessageNotice, undefined)
   assert.ok(!(await history()).data.items.some(row => row.messageId === restricted.id))
+  const keyedSearch = await searchMessages(prisma, { ...visibility, query: 'provider_rejected' })
+  assert.equal(keyedSearch.find(row => row.id === message.id)?.snippet, '')
+  assert.deepEqual(keyedSearch.find(row => row.id === message.id)?.notice, notice)
+  assert.equal(keyedSearch.find(row => row.id === human.id)?.snippet, human.content)
+  assert.equal(keyedSearch.find(row => row.id === human.id)?.notice, undefined)
+  const partialSearch = await searchMessages(prisma, { ...visibility, query: 'Výsledek' })
+  assert.equal(partialSearch.find(row => row.id === partial.id)?.snippet, partial.content)
+  assert.deepEqual(partialSearch.find(row => row.id === partial.id)?.notice, runNotice)
+  const restrictedSearch = await searchMessages(prisma, { ...visibility, query: 'local_receipt_missing' })
+  assert.ok(!restrictedSearch.some(row => row.id === restricted.id))
   const otherTeam = await loadAgentMessages(prisma, fixture.agentId, {
     cursorSecret: 'notice-history-test', limit: 25, visibility: { ...visibility, teamId: randomUUID() },
   })

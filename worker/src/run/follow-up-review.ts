@@ -89,10 +89,10 @@ const PUBLICATION_RULES = 'Nessie automatically publishes an accepted final answ
   + 'A real approval request or scheduled/delegated continuation can legitimately end this turn; '
   + 'a promise to request or schedule one cannot. '
   + 'For recurring work, distinguish two deliverables: doing the requested task now and saving what '
-  + 'future runs must do. When latestRequest amends a previous recurring request, set true unless '
-  + 'workThisTurn contains a successful scheduling-tool result saving the amended instructions '
+  + 'future runs must do. When the latest request amends a previous recurring request, set true unless '
+  + 'observed actions since that request contain a successful scheduling-tool result saving the amended instructions '
   + '(or a concrete blocker is explained). A current reading and a promise to keep posting it '
-  + 'do not update a saved task. A schedule created in conversationBeforeRequest proves only the '
+  + 'do not update a saved task. A schedule created in the earlier conversation proves only the '
   + 'old instructions, even when its interval remains correct. Reason in the user\'s language.'
 const reviewTask = (answer: string): string => `Judge only whether ${answer} and observed actions above already fulfill `
   + 'the request. Explain what they actually contain or lack. Something the agent could do next '
