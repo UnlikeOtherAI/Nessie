@@ -117,6 +117,7 @@
   "chooseNumber": "Nummer auswählen",
   "availableNumbers": "Verfügbare Mobilnummern",
   "showOtherNumbers": "Andere Nummern anzeigen",
+  "regionNeeded": "Für die Preise braucht die Organisation eine Abrechnungsregion. Wählen Sie sie, um die Preise zu sehen.",
   "digitsToInclude": "Enthaltene Ziffern",
   "digitsPlaceholder": "z. B. 8888",
   "noNumbersWithDigits": "Gerade gibt es keine Nummern mit diesen Ziffern. Versuchen Sie andere Ziffern.",

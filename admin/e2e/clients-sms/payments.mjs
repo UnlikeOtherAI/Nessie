@@ -221,3 +221,31 @@ export const verifyCheckoutReturn = async ({ page, origin, control }) => {
   await page.waitForURL((url) => url.pathname === '/admin/phone-numbers' && !url.search.includes('uoa_billing'))
   await page.getByRole('heading', { name: 'Phone numbers', exact: true }).waitFor()
 }
+
+/**
+ * Prices that wait for the organisation's billing region: the same region choice as Credits and billing, in the
+ * Add number step, and on to the prices once it is set. No dead end.
+ */
+export const verifyRegionDoorway = async ({ page, origin, artifacts, control }) => {
+  for (const width of [1280, 390]) {
+    await control({ reset: true, regionRequired: true })
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await forgetPurchaseDrafts(page)
+    await page.goto(origin + purchasePath)
+    const dialog = page.getByRole('dialog', { name: 'Add number', exact: true })
+    await dialog.getByText('Prices need the organisation’s billing region. Choose it to see them.', { exact: true })
+      .waitFor()
+    assert.equal(await dialog.getByRole('radio', { name: 'United Kingdom · GBP', exact: true }).isChecked(), true)
+    await page.screenshot({ path: join(artifacts, `region-doorway-${width}.png`), fullPage: true })
+    await dialog.getByRole('button', { name: 'Save', exact: true }).click()
+    const confirm = page.getByRole('dialog', { name: 'Set the billing region', exact: true })
+    await confirm.getByText('Prices and charges for this organisation will be in GBP.', { exact: false }).waitFor()
+    await confirm.getByRole('button', { name: 'Set to United Kingdom', exact: true }).click()
+    // Set: the step reads its prices again and carries on.
+    await dialog.getByText('EUR 5.50 per number / month.', { exact: true }).waitFor()
+    assert.equal(await dialog.locator('[data-sms-region-doorway]').count(), 0)
+    await dialog.getByRole('button', { name: 'Next', exact: true }).click()
+    await dialog.getByRole('button', { name: 'Add 1 number · EUR 5.50/month', exact: true }).waitFor()
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+}

@@ -117,6 +117,7 @@
   "chooseNumber": "Choisir un numéro",
   "availableNumbers": "Numéros mobiles disponibles",
   "showOtherNumbers": "Afficher d’autres numéros",
+  "regionNeeded": "Les prix nécessitent la région de facturation de l’organisation. Choisissez-la pour les voir.",
   "digitsToInclude": "Chiffres à inclure",
   "digitsPlaceholder": "ex. 8888",
   "noNumbersWithDigits": "Aucun numéro avec ces chiffres pour le moment. Essayez d’autres chiffres.",

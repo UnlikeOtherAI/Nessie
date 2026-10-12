@@ -117,6 +117,7 @@
   "chooseNumber": "Vybrat číslo",
   "availableNumbers": "Dostupná mobilní čísla",
   "showOtherNumbers": "Zobrazit jiná čísla",
+  "regionNeeded": "Ceny vyžadují fakturační region organizace. Vyberte ho a zobrazí se.",
   "digitsToInclude": "Číslice v čísle",
   "digitsPlaceholder": "např. 8888",
   "noNumbersWithDigits": "Teď nejsou k dispozici žádná čísla s těmito číslicemi. Zkuste jiné číslice.",
