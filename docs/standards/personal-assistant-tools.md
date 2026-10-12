@@ -392,18 +392,20 @@ Organisation → Team → Project → Channel; see
 is, so they are left as-is until the foreign key is flipped.)
 
 - `project_list` → `listProjectsForUser` + `listTeamsForOrganization`. Any
-  active member, matching `GET /api/projects` (owners see every project in the
-  organisation, everybody else the ones they are a `ProjectMember` of) with
-  each project's non-system teams nested, narrowed to those projects — strictly
-  narrower than `GET /api/teams`'s own organisation scope. It is the read that
+  active member, matching `GET /api/projects`, inside the selected team.
+  Organisation owners and admins see that team's projects; other members see
+  the projects their access permits. Associated non-system teams are narrowed
+  by those projects and the selected team. It is the read that
   makes `team_create`'s `projectId` and `channel_create`'s `teamId` usable on a
   project the person merely named. It stamps `project:` scopes only on the
   membership arm: an owner reads by role, so stamping would compute a basis the
   requesting owner does not satisfy (the `recordVisibleAgentRead` reasoning).
-- `project_create` → `createProjectForUser`. **Organisation owner**, matching
-  `POST /api/projects`; carries that route's single owner-membership row and
-  default board columns.
-- `team_create` → `createTeamForUser`. **Organisation owner**, matching `POST
+- `project_create` → `createProjectForUser`. **Any active member with access to
+  the selected team**, matching `POST /api/projects`; defaults to that team and
+  refuses placement in another. It creates the route's single owner-membership
+  row, default board and General channel. Ordinary agents additionally need the
+  live-turn `project_creator` or `project_operator` grant described above.
+- `team_create` → `createTeamForUser`. **Organisation owner or admin**, matching `POST
   /api/teams`; a `projectId` outside the organisation gets the route's own
   indistinguishable "not found".
 
