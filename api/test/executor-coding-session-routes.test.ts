@@ -88,7 +88,8 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
     agent: 'claude', ownerKey, root: 'nessie', sessionId, status, title, updatedAt: observedAt,
   })
   await prisma.executor.create({ data: {
-    id: executorId, label: 'Workstation', organizationId, pairingOwnerUserId: ownerId, profiles: ['workspace_sandbox'],
+    id: executorId,
+    pairingTeamId: team.id, label: 'Workstation', organizationId, pairingOwnerUserId: ownerId, profiles: ['workspace_sandbox'],
     scopeKind: 'private', status: 'online', lastSeenAt: new Date(),
     privateAssignments: { create: [
       { principalKind: 'user', role: 'admin', userId: ownerId },

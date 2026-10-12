@@ -84,7 +84,8 @@ const seed = async (prisma: PrismaClient): Promise<World> => {
   } })
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
   await prisma.executor.create({ data: {
-    id: executorId, organizationId, pairingOwnerUserId: adminId, label: 'Minis', scopeKind: 'organization',
+    id: executorId,
+    pairingTeamId: team.id, organizationId, pairingOwnerUserId: adminId, label: 'Minis', scopeKind: 'organization',
     status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
   } })
   const descriptor = ExecutorCapabilityDescriptorSchema.parse({

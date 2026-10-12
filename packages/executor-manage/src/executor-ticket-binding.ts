@@ -1,3 +1,4 @@
+import { projectOwningTeamId } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   AuthorizedActionContextSchema, TICKET_WORK_PURPOSE, TicketWorkKickoffMetadataSchema,
@@ -82,7 +83,8 @@ export const bindTicketExecutors = async (
     if (await prisma.executorBinding.count({ where: { runId: input.runId, executorId: machine.id } })) continue
     const owner = AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: machine.pairingOwnerUserId },
-      tenant: { organizationId: work.organizationId },
+      tenant: { organizationId: work.organizationId,
+        teamId: await projectOwningTeamId(prisma, work.projectId) ?? undefined },
       actionContext: { requestId: `ticket-machine:${input.runId}` },
     })
     try {
