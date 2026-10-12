@@ -1,5 +1,6 @@
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Reply } from 'lucide-react'
 import type { AgentIdentity } from '../../shared/agent-identity'
 import {
   toThinkingLines,
@@ -19,6 +20,8 @@ type ThinkingBubbleProps = {
   agentName: string
   entry: PendingStreamMessage
   onOpen: (runId: string) => void
+  /** The reply control: where to write to this run's exchange. Absent where there is no composer. */
+  onReply?: () => void
   token: string | null
   // `full` sits where the reply will land (bottom of the channel or of the
   // reply list); `compact` is the marker under a thread's root row.
@@ -53,7 +56,13 @@ const openClass = (variant: ThinkingBubbleProps['variant'], oneLine: boolean): s
 // Only a phone (`single`) gives the full bubble a second row, two lines of the
 // ticker under the name.
 //
-// It carries the run's Stop. The bubble exists exactly while the run streams
+// It carries the run's Pause and Stop, and before them a reply control — the
+// one click from "I see it working" to "I say something in its exchange": the
+// thread opens with its composer focused under a compact marker, and the feed's
+// composer takes the caret for a run answering in the main chat. The bubble
+// itself opens the thought process, where a thought steer is written.
+//
+// The bubble exists exactly while the run streams
 // (`stream.start` to `stream.done`, which a suspension and a cancel both
 // publish), so its presence is the live state Stop needs and its removal is
 // what ends "Stopping…". Stop is a sibling of the open affordance rather than
@@ -63,6 +72,7 @@ export const ThinkingBubble = ({
   agentName,
   entry,
   onOpen,
+  onReply,
   token,
   variant,
 }: ThinkingBubbleProps) => {
@@ -134,6 +144,24 @@ export const ThinkingBubble = ({
         {ticker}
       </div>
       <div className={`flex items-center ${compact ? 'pr-1' : oneLine ? 'pr-1.5' : 'pr-1.5 pt-1.5'}`}>
+        {onReply ? (
+          <button
+            aria-label={t(compact ? 'steering.reply.thread' : 'steering.reply.message', { agent: agentName })}
+            className="admin-run-stop-button"
+            data-testid="run-reply-button"
+            onClick={(event) => {
+              // The feed's rows toggle their hover actions on a click that reaches them.
+              event.stopPropagation()
+              onReply()
+            }}
+            title={t(compact ? 'steering.reply.thread' : 'steering.reply.message', { agent: agentName })}
+            type="button"
+          >
+            <span aria-hidden="true" className="admin-run-stop-frame">
+              <Reply className="h-3 w-3" strokeWidth={2.5} />
+            </span>
+          </button>
+        ) : null}
         <RunPauseButton agentName={agentName} runId={entry.runId} />
         <RunStopButton agentName={agentName} runId={entry.runId} />
       </div>

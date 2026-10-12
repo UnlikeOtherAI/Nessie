@@ -1,13 +1,13 @@
 import { type InfiniteData, keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { AgentConversationRecord, RenameThreadBody } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../lib/api-client'
 import { agentKeys } from '../agents/keys'
 import { invalidateThreadReadProjections } from './read-invalidation'
 import { threadKeys } from './keys'
 import { useApiClient } from '../../providers/ApiClientProvider'
-import { flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
+import { fetchThreadMessage, flattenThreadMessagePages, threadMessagesInfiniteQueryOptions } from './queries'
 import { markThreadActivityReadInCache, type ThreadActivityResponse } from './activity-hooks'
 import type { RunThinkingLog } from './thinking'
 
@@ -63,9 +63,25 @@ export const useThreadMessage = (threadId?: string, messageId?: string) => {
     // Root identity changes must never borrow another reply thread's message.
     placeholderData: undefined,
     queryKey: threadKeys.message(threadId, messageId),
-    queryFn: () => apiClient.get(`/api/threads/${threadId}/messages/${messageId}`),
+    queryFn: () => fetchThreadMessage(apiClient, threadId ?? '', messageId ?? ''),
     enabled: Boolean(threadId) && Boolean(messageId),
   })
+}
+
+/**
+ * Reads one message on demand, through the same cache entry `useThreadMessage`
+ * fills — how a surface that holds only a message's id learns where it lives.
+ */
+export const useLocateThreadMessage = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useCallback(
+    (threadId: string, messageId: string) => queryClient.fetchQuery({
+      queryFn: () => fetchThreadMessage(apiClient, threadId, messageId),
+      queryKey: threadKeys.message(threadId, messageId),
+    }),
+    [apiClient, queryClient],
+  )
 }
 
 /**

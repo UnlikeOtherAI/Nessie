@@ -12,7 +12,7 @@ import { useAgentLivenessHint } from '../../src/components/features/channels/use
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { ChannelComposer } from '../../src/components/features/channels/ChannelComposer'
 import { NO_MENTION_INVITE } from '../../src/components/features/channels/useMentionInviteGate'
-import { workingComposerAgent } from '../../src/components/features/channels/working-agent-composer'
+import { steeringReach } from '../../src/components/features/channels/steering-reach'
 import type { MentionInputHandle } from '../../src/components/shared/MentionInput'
 import { RunStopContinue } from '../../src/components/features/channels/RunStopContinue'
 import { ThinkingBubble } from '../../src/components/features/channels/ThinkingBubble'
@@ -51,6 +51,8 @@ const initialEntries: PendingStreamMessage[] = [
     content: '',
     rootMessageId: null,
     runId: RUN_CHANNEL,
+    // The person the working composer is drawn for started this run.
+    steeringRequesterUserId: 'fixture-person',
     thinking: [
       { content: 'Reading the open tickets on the board.', id: '1', kind: 'reasoning' },
       { content: 'executor_mcp_call kelpie navigate', id: '2', kind: 'tool' },
@@ -117,10 +119,11 @@ const WorkingComposerFixture = ({ pending }: { pending: PendingStreamMessage[] }
   const { t } = useTranslation('channels')
   const mentionRef = useRef<MentionInputHandle | null>(null)
   const [message, setMessage] = useState('')
-  const recipient = workingComposerAgent({
+  const reach = steeringReach({
     channel: { type: 'dm' }, users: [{ id: 'fixture-person' }], currentUserId: 'fixture-person',
     agents: [cto], pending, rootMessageId: null,
   })
+  const recipient = reach?.reach === 'next_step' ? reach.agent.name : null
   return <section aria-label="Working composer">
     <ChannelComposer
       attachments={{ staged: [], error: null, isUploading: false, attachmentIds: [],

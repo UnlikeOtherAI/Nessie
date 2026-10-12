@@ -40,6 +40,8 @@ interface ChannelMessageRowProps {
   message: ThreadMessageRecord
   /** A later message exists in the feed. */
   superseded?: boolean
+  /** The viewer's own message while a working agent will read it: when it will (`steering-reach.ts`). */
+  steeringNote?: string
   channelAdminOnlyPosting?: boolean
   agentMap: Map<string, AgentRecord>
   meDisplayName: string
@@ -82,7 +84,7 @@ interface ChannelMessageRowProps {
 export const ChannelMessageRow = ({
   readOnly = false,
   authorIdentities,
-  message, superseded, agentMap, meDisplayName, meUserId, meAvatar, token,
+  message, superseded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   assistantFallbackName, personalAssistantPresence, isDedicatedAgentConversation,
@@ -283,6 +285,9 @@ export const ChannelMessageRow = ({
           onStartEdit={onStartEdit}
           onSubmitEdit={onSubmitEdit}
         />
+        {steeringNote ? (
+          <p className="mt-0.5 text-xs text-[color:var(--tx3)]" data-testid="steering-sub-line">{steeringNote}</p>
+        ) : null}
       </div>
     </article>
   )

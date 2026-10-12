@@ -27,6 +27,7 @@ import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { useDocumentStreamDialog } from './DocumentStreamDialog'
 import { useThoughtProcessDialog } from './ThoughtProcessDialog'
+import type { FeedSteering } from './feed-steering'
 import { type FeedItem, type OptimisticMessage } from './channel-feed'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
@@ -150,8 +151,9 @@ interface ChannelMessageFeedProps {
   // runs get the full bubble at the bottom; a reply panel is already scoped to
   // one root, so every run it is handed lands at the bottom of its list.
   thinkingSurface?: 'channel' | 'thread'
-  // The thought-process dialog's way to write to the run it shows; absent where no message reaches one.
-  renderThoughtComposer?: (entry: PendingStreamMessage, agentName: string) => ReactNode
+  // Steering a working run from here (`useFeedSteering`): the bubbles' reply
+  // control, the line under the viewer's own message, and what the dialog does.
+  steering?: FeedSteering
 }
 
 export const ChannelMessageFeed = ({
@@ -198,7 +200,7 @@ export const ChannelMessageFeed = ({
   showLivenessHint = false,
   threadId,
   thinkingSurface = 'channel',
-  renderThoughtComposer,
+  steering,
 }: ChannelMessageFeedProps) => {
   const { t } = useTranslation('channels')
   const getPresence = usePresenceLookup()
@@ -263,7 +265,7 @@ export const ChannelMessageFeed = ({
     resolveAgentIdentity,
     threadId,
     token,
-    renderThoughtComposer,
+    steering,
   )
   // Thread-anchored runs render under the message their reply will hang from;
   // only the channel feed shows those, since a reply panel is already scoped.
@@ -285,6 +287,7 @@ export const ChannelMessageFeed = ({
         token={token}
         variant="compact"
         onOpen={openThoughtProcess}
+        onReply={steering?.onReply ? () => steering.onReply?.(entry) : undefined}
       />
     )
   }
@@ -418,6 +421,7 @@ export const ChannelMessageFeed = ({
                   meDisplayName={meDisplayName}
                   meUserId={meUserId}
                   message={item.message}
+                  steeringNote={steering?.subLine?.messageId === item.message.id ? steering.subLine.text : undefined}
                   superseded={index < lastMessageIndex || optimisticMessages.length > 0}
                   personalAssistantPresence={personalAssistantPresence}
                   renderContent={renderContent}
@@ -459,6 +463,7 @@ export const ChannelMessageFeed = ({
           <ChannelLiveStreamTail
             isDedicatedAgentConversation={isDedicatedAgentConversation}
             onOpenThoughtProcess={openThoughtProcess}
+            onReply={steering?.onReply}
             pendingMessages={pendingMessages}
             renderContent={renderContent}
             resolveAgentIdentity={resolveAgentIdentity}

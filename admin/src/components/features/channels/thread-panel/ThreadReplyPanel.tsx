@@ -27,8 +27,9 @@ import { replyComposerDraftKey } from '../composer-draft'
 import { useChannelComposer } from '../useChannelComposer'
 import { useResearchComposerButton } from '../../deep-water/useResearchComposerButton'
 import { useChannelMessageActions } from '../useChannelMessageActions'
-import { workingComposerAgent } from '../working-agent-composer'
+import { useFeedSteering } from '../useFeedSteering'
 import { ExecutorLeaseIndicator } from '../../executors/ExecutorLeaseIndicator'
+import { useArrivalComposerFocus } from './useArrivalComposerFocus'
 
 interface ThreadReplyPanelProps {
   activeChannel: ChannelRecord
@@ -94,11 +95,6 @@ export const ThreadReplyPanel = ({
     rootQuery,
     viewportWidth,
   } = thread
-  const workingAgentName = workingComposerAgent({
-    channel: activeChannel, users: channelUsers, currentUserId: meUserId, pending: pendingMessages,
-    agents: [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)),
-    rootMessageId: openRootMessageId ?? null,
-  })
   const root = rootQuery.data?.message ?? null
   const replies = useMemo(() => repliesQuery.data ?? [], [repliesQuery.data])
   const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
@@ -229,6 +225,22 @@ export const ThreadReplyPanel = ({
     },
   })
   const rootDeleted = Boolean(root?.deletedAt)
+  const replyCanPost = Boolean(root) && !rootDeleted && !root?.requiresConfirmation
+    && activeChannel.viewerCanPost !== false
+  const focusReplyComposer = useCallback(() => mentionRef.current?.focus(), [mentionRef])
+  // Opened from a thinking bubble's reply control: the caret is in the composer.
+  useArrivalComposerFocus(focusReplyComposer, replyCanPost)
+  const roomAgents = useMemo(
+    () => [...agentMap.values()].filter((agent) => agent.channelIds.includes(activeChannel.id)),
+    [activeChannel.id, agentMap],
+  )
+  // The main chat's steering predicate on this reply thread's exchange.
+  const steering = useFeedSteering({
+    activeChannel, activeThreadId, agents: roomAgents, canPost: replyCanPost, currentUserId: meUserId,
+    exchangeRootId: openRootMessageId ?? null, focusComposer: focusReplyComposer,
+    idlePlaceholder: t('thread.replyPlaceholder'), jumpHere: messageJump.jumpToMessage, messages: threadMessages,
+    openThread: thread.openThread, pending: pendingMessages, users: channelUsers,
+  })
   // A room's local-apps launch carries into its own reply thread, so this is
   // the composer its holder keeps using: their lease sits in its toolbar,
   // exactly as the main composer's does. The server answers anyone else with
@@ -314,6 +326,7 @@ export const ThreadReplyPanel = ({
                   pendingMessages={pendingMessages}
                   renderContent={renderContent}
                   showLivenessHint={liveness.visible}
+                  steering={steering.feed}
                   thinkingSurface="thread"
                   threadId={activeThreadId}
                   token={token}
@@ -363,9 +376,7 @@ export const ThreadReplyPanel = ({
                   mentionEntities={mentionEntities}
                   mentionRef={mentionRef}
                   message={message}
-                  placeholder={workingAgentName
-                    ? t('channels.messageWorkingAgent', { recipient: workingAgentName })
-                    : t('thread.replyPlaceholder')}
+                  placeholder={steering.placeholder}
                   onChangeMessage={setMessage}
                   onInsertAtSign={() => mentionRef.current?.insertAtSign()}
                   onInsertEmoji={insertEmoji}

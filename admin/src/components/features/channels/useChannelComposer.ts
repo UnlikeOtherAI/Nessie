@@ -48,6 +48,9 @@ interface UseChannelComposerParams {
   getSendExtras?: () => SendMessageThreadExtras
   // Entity-scoped draft key; null while the owning channel/thread is unknown.
   draftKey: string | null
+  // Where the text goes instead of the thread: a run's own steer route. It
+  // keeps the attempt's key, so a retry is the same request.
+  deliver?: (attempt: { clientMessageId: string; content: string }) => Promise<void>
 }
 
 const newClientMessageId = (): string =>
@@ -59,6 +62,7 @@ export const useChannelComposer = ({
   activeChannel,
   activeThreadId,
   currentUserId,
+  deliver,
   draftKey,
   getSendExtras,
 }: UseChannelComposerParams) => {
@@ -241,7 +245,7 @@ export const useChannelComposer = ({
           await draft.flush()
         }
         // Attachment-only posts appear on the refetch instead of an optimistic bubble.
-        if (attemptText) {
+        if (attemptText && !deliver) {
           const optimistic: OptimisticMessage = {
             clientId: sendAttempt.clientMessageId,
             content: attemptText,
@@ -257,7 +261,9 @@ export const useChannelComposer = ({
           })
         }
         setSendError(null)
-        const result = await sendMessage.mutateAsync({
+        const result = deliver
+          ? await deliver({ clientMessageId: sendAttempt.clientMessageId, content: attemptText }).then(() => null)
+          : await sendMessage.mutateAsync({
           clientMessageId: sendAttempt.clientMessageId,
           content: attemptText,
           ...(sendAttempt.creditBudgetIntent ? { creditBudgetIntent: sendAttempt.creditBudgetIntent } : {}),
@@ -281,7 +287,7 @@ export const useChannelComposer = ({
         setRequiresConfirmation(false)
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
-        if (result.pendingAgentInvites.length > 0) {
+        if (result && result.pendingAgentInvites.length > 0) {
           setPendingAgentInvites((current) => {
             const seen = new Set(current.map((a) => a.id))
             return [...current, ...result.pendingAgentInvites.filter((a) => !seen.has(a.id))]
@@ -323,7 +329,7 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, draft, draftKey, interceptSecret, sendMessage,
+    [activeChannel, attachments, clearDraft, deliver, draft, draftKey, interceptSecret, sendMessage,
       getSendExtras, setDraft, requiresConfirmation, setPendingAgentInvites,
       setPendingInviteMessageIds, setOptimisticMessages, t],
   )
