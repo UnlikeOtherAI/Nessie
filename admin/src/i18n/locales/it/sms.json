@@ -255,6 +255,8 @@
   "numberAddress": "Indirizzo per questo numero",
   "selectAddress": "Seleziona un indirizzo aziendale verificato",
   "addBusinessAddress": "Aggiungi indirizzo aziendale",
+  "registerChecking": "Verifica nel registro ufficiale delle imprese",
+  "registerFound": "Trovata nel registro ufficiale delle imprese",
   "saveAddress": "Salva indirizzo",
   "operationReady": "La configurazione è stata interrotta. Riprendi dal passaggio salvato.",
   "operationPending": "Il fornitore non ha ancora confermato il risultato. Controlla lo stato prima di riprovare.",

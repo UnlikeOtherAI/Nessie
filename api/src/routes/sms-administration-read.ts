@@ -104,6 +104,16 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       checkedAt: new Date().toISOString(), applicationId: null, requirements }
     })
   })
+  // An official register's answer for a registration number, to prefill an application; null says nothing.
+  app.get('/api/sms/registers/:country/:number', async (request, reply) => {
+    if (!await admit(request, reply)) return reply
+    const params = parseInput(z.object({ country: z.string().regex(/^[A-Z]{2}$/),
+      number: z.string().trim().min(1).max(32) }).strict(), request.params, reply, 'params')
+    if (!params) return reply
+    return operation(reply, async (runtime) => ({
+      match: await runtime.businessRegisters?.lookup(params.country, params.number) ?? null,
+    }))
+  })
   app.get('/api/sms/applications/:id/inventory', async (request, reply) => {
     const actor = await admit(request, reply), params = parseInput(z.object({ id: z.string().uuid() }),
       request.params, reply, 'params')
