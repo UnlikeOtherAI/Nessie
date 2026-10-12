@@ -449,7 +449,6 @@
     },
     "instructionsLoadFailed": "Die Anweisungen des Agenten konnten nicht geladen werden.",
     "loadingInstructions": "Agentenanweisungen werden geladen…",
-    "approveLocalModel": "Genehmigen Sie dieses lokale Modell vor dem Speichern.",
     "modelsLoadFailed": "Die Modelle aus dem Katalog konnten nicht geladen werden.",
     "back": "Zurück",
     "cancel": "Abbrechen",

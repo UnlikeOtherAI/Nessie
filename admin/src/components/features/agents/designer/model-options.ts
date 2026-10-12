@@ -152,7 +152,7 @@ export const readTypedQuery = (shown: string, next: string): string => {
   return next.slice(prefix, next.length - suffix)
 }
 
-/** An existing local selection is not a new consent activation. */
+/** An existing local selection is not a new activation. */
 export const modelSelectionUpdate = (
   option: AgentModelOption,
   bindingId: string | null,

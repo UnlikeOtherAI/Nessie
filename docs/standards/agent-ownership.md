@@ -88,7 +88,7 @@ file is the rule**.
   never the team: every agent write first finds the agent inside the selected
   team — `isAgentAccessibleToActor` at the route, or `agentWorkingInTeamWhere`
   composed into the write's own agent lookup (`deleteAgent`,
-  `updateAgentAvatar`, the mailbox writers, the local-model consent routes) —
+  `updateAgentAvatar`, the mailbox writers, the local-model prepare route) —
   so another team's agent answers as a missing one, to an admin and its
   steward alike
   ([team model](team-model.md#the-team-is-the-data-boundary)). A **private** agent is its live owner's

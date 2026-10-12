@@ -72,7 +72,7 @@ after changing backend configuration. This replaces Ollama for that paired
 host; it does not stop or alter Ollama or the inference server.
 
 After its fresh heartbeat, select the local model in the existing agent picker,
-complete exact machine consent, then Save. The inference.localAgents.enabled
+then Save; there is no machine-side approval. The inference.localAgents.enabled
 setting and owner-host restriction still apply. An online executor with an
 offline model API cannot authorize a generation.
 

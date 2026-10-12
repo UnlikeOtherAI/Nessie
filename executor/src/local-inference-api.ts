@@ -64,15 +64,6 @@ export type LocalInferenceDaemonApi = {
   goodbye: (input: {
     envelope: LocalInferenceSignedEnvelope; goodbye: { reason: 'desktop_exit' | 'executor_shutdown'; receipt: string }
   }) => Promise<{ acknowledged: true }>
-  consentDisplay: (input: { challengeId: string; envelope: LocalInferenceSignedEnvelope }) => Promise<{
-    accountReference: string
-    agentLabel: string
-    hostLabel: string
-    modelLabel: string
-    organizationReference: string
-    bindingId: string
-    hostId: string
-  }>
 }
 
 export class LocalInferenceApiError extends Error {
@@ -182,6 +173,5 @@ export const createLocalInferenceDaemonApi = (input: {
     claim: (body) => post('/api/local-inference/daemon/claim', body),
     issueChallenge: (body) => post('/api/local-inference/daemon/challenge', body),
     goodbye: (body) => post('/api/local-inference/daemon/goodbye', body),
-    consentDisplay: (body) => post('/api/local-inference/consent-display', body),
   }
 }

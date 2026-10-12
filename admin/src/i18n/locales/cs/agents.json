@@ -450,7 +450,6 @@
     },
     "instructionsLoadFailed": "Pokyny agenta se nepodařilo načíst.",
     "loadingInstructions": "Načítání pokynů agenta…",
-    "approveLocalModel": "Před uložením schvalte tento místní model.",
     "modelsLoadFailed": "Modely z katalogu se nepodařilo načíst.",
     "back": "Zpět",
     "cancel": "Zrušit",

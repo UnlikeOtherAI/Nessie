@@ -44,7 +44,6 @@ export const LocalInferenceEnvelopePurposeSchema = z.enum([
   'frames',
   'result',
   'goodbye',
-  'consent_display',
 ])
 export type LocalInferenceEnvelopePurpose = z.infer<typeof LocalInferenceEnvelopePurposeSchema>
 
@@ -76,9 +75,9 @@ export const LocalInferenceSignedEnvelopeSchema = LocalInferenceEnvelopeCoreSche
 }).strict()
 export type LocalInferenceSignedEnvelope = z.infer<typeof LocalInferenceSignedEnvelopeSchema>
 
+/** `pending` is prepared by the host's custodian and waits for their Save. */
 export const LocalInferenceBindingStatusSchema = z.enum([
   'pending',
-  'consented_pending_activation',
   'active',
   'needs_rebinding',
   'revoked',
@@ -90,7 +89,6 @@ export type AgentAvailability = z.infer<typeof AgentAvailabilitySchema>
 
 export const LocalInferenceAvailabilityReasonSchema = z.enum([
   'unconfigured',
-  'pending_consent',
   'connecting',
   'offline',
   'paused',
