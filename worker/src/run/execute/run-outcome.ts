@@ -171,7 +171,7 @@ export const handleRunLoopOutcome = async (
       iterations: input.loopResult.iterations,
       memories: input.setup.memories,
       messageMetadata: { runStop: pause.runStopMetadata },
-      responseText: hadPartialText ? `${responseText}\n\n${pause.notice}` : pause.notice,
+      responseText: hadPartialText ? responseText : pause.notice.key,
       toolCallsUsed: input.loopResult.toolCallsUsed,
     })
     return 'completed'
@@ -197,7 +197,7 @@ export const handleRunLoopOutcome = async (
         iterations: input.loopResult.iterations,
         memories: input.setup.memories,
         messageMetadata: { runStop: stopPlan.runStopMetadata },
-        responseText: `${responseText}\n\n${stopPlan.notice}`,
+        responseText: responseText,
         toolCallsUsed: input.loopResult.toolCallsUsed,
       })
     } else {
@@ -211,7 +211,7 @@ export const handleRunLoopOutcome = async (
         error: new Error(`Run stopped at ${classifyBudgetStop(input.loopResult.exhaustedBudget)}`),
         planContext: input.planContext,
         streamStarted: input.streamStarted,
-        terminalMessage: stopPlan.notice,
+        terminalMessage: stopPlan.notice.key,
         terminalMessageMetadata: { runStop: stopPlan.runStopMetadata },
       })
     }

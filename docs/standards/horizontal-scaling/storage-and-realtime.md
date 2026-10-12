@@ -329,3 +329,34 @@ Proxied and signed downloads share `fileContentDisposition`: an ASCII quoted
 filename plus the UTF-8 extended filename parameter preserves generated and
 uploaded Unicode names without invalid HTTP headers. Both paths keep their
 existing authorization, MIME disposition, caching and transfer accounting.
+
+### Sockets are per replica; facts are in Postgres; a reconnect re-reads
+
+**A local-inference host's socket lives on one API replica, and only the
+per-replica registry knows which.** The registry is created in
+`api/src/index.ts` and passed through `RouteDeps`, never module state, and it is
+an address book, not an authority: the attempt rows, their fences and the sealed
+receipt are in Postgres. Every replica listens on `nessie_local_inference`
+(`pg-listener.ts`, one connection per process); the replica holding a host's
+socket pushes `attempt_available` when `queued` names that host or a sibling on
+its `inferenceResourceId`, and the rest ignore it.
+
+**Frames never touch Postgres, so they cannot ride `NOTIFY`.** The worker holds
+one internal WebSocket to every replica (`worker/src/local-inference-channel-client.ts`,
+`NESSIE_API_INTERNAL_ORIGINS` + `NESSIE_INTERNAL_SERVICE_SECRET`): it resolves
+each origin's name to every address behind it — a blue-green swap briefly runs
+two — and tells all of them `watch {attemptId, dispatchFence}`; the replica
+holding the host forwards that attempt's frames and the others have none to
+send. A dropped socket is re-resolved and re-opened with backoff (1 s → 30 s)
+and re-told every live watch. The embedded local-mode worker watches the API's
+in-process relay instead. A frame lost to a drop is a gap: the dispatch stops
+applying at it and the receipt completes the text, so nothing is shown twice.
+
+**What the listener misses while it is down is re-read on reconnect, and what
+is left after that is reconciled at a minute's scale.** `onReconnect` (once
+`LISTEN` is live again) makes every queue subscription claim and every waiting
+dispatch read its attempt; the connection probes itself every 30 s so a dead
+socket is noticed. `PgQueueProvider.reconcile()` runs every 60 s per worker and
+wakes topics with claimable work; a local dispatch otherwise reads its attempt
+only when announced (`leased`, `result`, `cancelled`), at its lease expiry and
+at its deadline. None of these is the pace of a request.

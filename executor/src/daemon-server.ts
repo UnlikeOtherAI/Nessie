@@ -121,16 +121,10 @@ export const serveExecutor = async (
         console.error('[nessie-executor] local inference heartbeat failed:', error instanceof Error ? error.message : String(error))
       }
     })
-    const localInferencePoll = createNonOverlappingExecutorTask(async () => {
-      try {
-        await localInference.supervisor.poll()
-      } catch (error) {
-        console.error('[nessie-executor] local inference poll failed:', error instanceof Error ? error.message : String(error))
-      }
-    })
+    // Local inference has no tick here: its host holds a socket and claims
+    // when Nessie pushes work; only its inventory heartbeat rides the 20 s task.
     const commandInterval = setInterval(() => {
       void commandPoll.run()
-      void localInferencePoll.run()
       void screenPoll.run()
     }, 1_000)
     const interval = setInterval(() => { void heartbeat.run() }, 20_000)
@@ -147,7 +141,6 @@ export const serveExecutor = async (
       await Promise.allSettled([
         ...(commandPoll.current() ? [commandPoll.current()] : []),
         ...(heartbeat.current() ? [heartbeat.current()] : []),
-        ...(localInferencePoll.current() ? [localInferencePoll.current()] : []),
         ...(screenPoll.current() ? [screenPoll.current()] : []),
       ])
       await Promise.allSettled([

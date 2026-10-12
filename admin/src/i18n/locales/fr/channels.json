@@ -1184,5 +1184,33 @@
     "local_connection_lost": "Votre ordinateur ne confirme plus le traitement de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
     "local_pickup_deadline": "Votre ordinateur n’a pas pris en charge cette demande dans le délai imparti. Vérifiez que Nessie Computer y est en cours d’exécution et que son IA apparaît en ligne dans Ordinateurs, puis réessayez.",
     "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent."
+  },
+  "runNotice": {
+    "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",
+    "budgetEmpty": "⚠️ Cette exécution s’est arrêtée avant que je puisse terminer : elle a atteint {{limit}} sans produire de réponse. {{continuation}}",
+    "orgPartial": "⚠️ Je me suis arrêté ici : le budget de l’organisation a mis cette exécution en pause. Les propriétaires ont été informés. La réponse ci-dessus peut être incomplète. {{continuation}}",
+    "orgEmpty": "⚠️ Le budget de l’organisation a mis cette exécution en pause. Les propriétaires ont été informés. {{continuation}}",
+    "iteration_limit": "sa limite d’étapes de raisonnement (étapes : {{count}})",
+    "tool_call_limit": "sa limite d’appels d’outils (appels : {{count}})",
+    "time_limit": "sa limite de temps ({{count}} s)",
+    "token_limit": "sa limite de jetons (jetons : {{count}})",
+    "cost_limit": "sa limite de coût configurée",
+    "repeated_tool_calls": "le seuil de protection contre les appels d’outils répétés en boucle",
+    "continueAuto": "Reprise automatique à partir d’un point de contrôle enregistré (partie {{part}}).",
+    "continueReply": "Répondez pour reprendre à partir du point de contrôle enregistré.",
+    "continuePartial": "Répondez pour que je continue.",
+    "continueEmpty": "Répondez pour que je réessaie, idéalement avec une demande plus ciblée.",
+    "pausePartial": "⏸️ Cette exécution a été mise en pause ici. La réponse ci-dessus peut donc être incomplète. {{continuation}}",
+    "pauseEmpty": "⏸️ Cette exécution a été mise en pause avant de produire une réponse. {{continuation}}",
+    "pauseContinue": "Répondez ou appuyez sur Poursuivre pour reprendre là où l’exécution s’est arrêtée.",
+    "pauseRestart": "Le point d’arrêt n’a pas pu être enregistré. Répondez pour que je recommence.",
+    "cancelPartial": "⚠️ Cette exécution a été annulée. La réponse ci-dessus peut être incomplète. Envoyez un nouveau message pour continuer.",
+    "cancelEmpty": "⚠️ Cette exécution a été annulée avant de produire une réponse. Envoyez un nouveau message pour réessayer.",
+    "approvalTool": "⚠️ J’ai besoin d’une approbation avant de pouvoir exécuter {{toolName}}.",
+    "approvalReview": "La vérification automatique demande une approbation avant l’exécution de {{toolName}} : {{reason}}",
+    "approvalTicket": "J’ai besoin de votre approbation avant de publier ce commentaire et ses captures d’écran.",
+    "access": "En attente d’un accès à {{resourceRef}} avant d’effectuer {{operation}}. La tâche conserve cette étape inachevée et ne reprendra qu’après vérification de l’autorisation actuelle.",
+    "deepcrmApproval": "⚠️ DeepCRM demande une approbation avant que je puisse exécuter {{toolName}}.",
+    "deepcrmConfirm": "⚠️ DeepCRM demande à la personne à l’origine de la demande de confirmer {{toolName}} avant que je puisse continuer."
   }
 }

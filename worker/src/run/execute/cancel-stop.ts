@@ -1,3 +1,4 @@
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
@@ -30,12 +31,9 @@ import { recordTicketWorkRunSpend } from './ticket-work-setup.js'
 // user always sees why the run stopped. `hadPartialText` switches between "the
 // answer above is incomplete" and "no answer was produced" framing, matching
 // `buildBudgetStopNotice`.
-export const buildCancelStopNotice = (hadPartialText: boolean): string =>
-  hadPartialText
-    ? '_⚠️ This run was cancelled. The answer above may be incomplete — '
-      + 'send a new message to continue._'
-    : '⚠️ This run was cancelled before it produced an answer. '
-      + 'Send a new message to try again.'
+export const buildCancelStopNotice = (hadPartialText: boolean): AgentRunNotice => ({
+  version: 1, key: 'cancelled', partial: hadPartialText,
+})
 
 // Structured, queryable record of the cancellation on the run's task, mirroring
 // the `run.budget_exhausted` event (the Run row has no metadata column). Carries
@@ -83,7 +81,7 @@ export const finalizeCancelledRun = async (
     invocations: InvocationRecord[]
     responseText: string
     hadPartialText: boolean
-    notice: string
+    notice: AgentRunNotice
   },
 ): Promise<void> => {
   await persistInvocationLedgerEvents(deps.prisma, {
@@ -95,14 +93,15 @@ export const finalizeCancelledRun = async (
   await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
 
   const terminalContent = input.hadPartialText
-    ? `${input.responseText}\n\n${input.notice}`
-    : input.notice
+    ? input.responseText
+    : input.notice.key
 
   // Partial text is drawn from the same context the completed reply would have
   // used, so cancellation stamps exactly like completion.
   const message = await createAgentMessage(deps.prisma, context, {
     agentId: context.agent.id,
     content: terminalContent,
+    metadata: { runStop: { notice: input.notice } },
     role: 'assistant',
     threadId: context.run.threadId,
     ...(context.replyRootMessageId
@@ -121,21 +120,22 @@ export const finalizeCancelledRun = async (
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),
     content: restricted ? '' : terminalContent,
+    ...(restricted ? {} : { metadata: { runStop: { notice: input.notice } } }),
     createdAt: message.createdAt.toISOString(),
     messageId: message.id,
     runId: parseRunId(context.run.id),
     ...(restricted ? { restricted: true } : {}),
   })
   await publishMessageCreated(deps.realtimeTransport, context, {
-    content: terminalContent,
+    content: input.hadPartialText ? terminalContent : '',
     messageId: message.id,
     role: 'assistant',
     ...(restricted ? { restricted: true } : {}),
     ...(reply ? { reply } : {}),
   })
   const replyPushMessage = {
-    content: message.content,
-    contentVisibility: message.basis.length > 0 ? 'generic' as const : 'full' as const,
+    content: '',
+    contentVisibility: 'generic' as const,
     id: message.id,
   }
 

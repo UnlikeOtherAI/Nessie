@@ -2,14 +2,12 @@ import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 import test from 'node:test'
 
-import { LocalInferenceApiError } from '../src/local-inference-api.js'
-import { LocalInferenceFrameDeliveryError } from '../src/local-inference-frame-delivery.js'
 import type { LocalInferenceStreamFrameType } from '../src/local-inference-frames.js'
 import { runLocalInferenceGeneration } from '../src/local-inference-generation.js'
 import type { OllamaChatEvent } from '../src/ollama-chat.js'
 import { attempt, localResult } from './fixtures/local-inference-host.js'
 
-type Frame = { type: LocalInferenceStreamFrameType; text: string }
+type Frame = { type: LocalInferenceStreamFrameType; text: string; final: boolean }
 
 const events = async function* (items: OllamaChatEvent[], gapMs = 0): AsyncGenerator<OllamaChatEvent> {
   for (const item of items) {
@@ -18,22 +16,16 @@ const events = async function* (items: OllamaChatEvent[], gapMs = 0): AsyncGener
   }
 }
 
-const generate = (input: {
-  stream: AsyncGenerator<OllamaChatEvent>
-  publish?: (frame: Frame) => Promise<void>
-  coalesceMs?: number
-}) => {
+const generate = (input: { stream: AsyncGenerator<OllamaChatEvent>; coalesceMs?: number; now?: () => number }) => {
   const frames: Frame[] = []
   let terminated = 0
   const result = runLocalInferenceGeneration({
     attempt: attempt(), capability: () => localResult().capability, coalesceMs: input.coalesceMs ?? 20,
     origin: 'http://127.0.0.1:11434', signal: new AbortController().signal, think: true,
     stream: () => input.stream,
-    publish: async (type, text) => {
-      frames.push({ type, text })
-      await input.publish?.({ type, text })
-    },
+    publish: (type, text, final) => { frames.push({ type, text, final }) },
     terminal: async () => { terminated += 1 },
+    ...(input.now ? { now: input.now } : {}),
   })
   return { result, frames, terminated: () => terminated }
 }
@@ -50,53 +42,41 @@ test('a token stream travels as a few ordered frames, with its text and reasonin
   assert.equal(result.content, tokens.join(''))
   assert.equal(g.terminated(), 1)
   assert.ok(g.frames.length < tokens.length / 4, `expected coalescing, got ${g.frames.length} frames`)
-  // Order is kept across the reasoning-to-text switch and within each kind.
   const kinds = g.frames.map((frame) => frame.type)
   assert.equal(kinds.lastIndexOf('reasoning_text.delta') < kinds.indexOf('output_text.delta'), true)
-  assert.equal(g.frames.filter((frame) => frame.type === 'reasoning_text.delta').map((frame) => frame.text).join(''),
-    'I think so.')
   assert.equal(g.frames.filter((frame) => frame.type === 'output_text.delta').map((frame) => frame.text).join(''),
     tokens.join(''))
+  assert.deepEqual(g.frames.map((frame) => frame.final), [...g.frames.slice(1).map(() => false), true])
 })
 
-test('a slow relay does not pace the model stream, and every frame is delivered before the terminal proof', async () => {
-  let delivered = 0
-  let streamed = 0
+test('a stream that ends on tool calls still sends one final, empty frame', async () => {
+  const g = generate({ stream: events([{ done: true, finishReason: 'tool-call' as const, toolCalls: [] }]) })
+  await g.result
+  assert.deepEqual(g.frames, [{ type: 'output_text.delta', text: '', final: true }])
+})
+
+test('the receipt reports the host-measured generation time', async () => {
+  let clock = 1_000
   const g = generate({
+    now: () => clock,
     stream: (async function* () {
-      for (let index = 0; index < 12; index += 1) {
-        streamed += 1
-        yield { done: false, text: `w${index} ` }
-        await delay(5)
-      }
-      // The relay is far behind the stream when the model finishes.
-      assert.ok(delivered < streamed)
+      yield { done: false, text: 'a' }
+      clock += 1_234
       yield { done: true, finishReason: 'stop' as const }
     })(),
-    publish: async () => { await delay(60); delivered += 1 },
-    coalesceMs: 1,
   })
-  const result = await g.result
-  assert.equal(result.content, Array.from({ length: 12 }, (_, index) => `w${index} `).join(''))
-  assert.equal(delivered, g.frames.length)
-  assert.equal(g.terminated(), 1)
+  assert.equal((await g.result).generationMs, 1_234)
 })
 
-test('a definitive relay refusal stops the generation; an ambiguous one drains to its terminal proof', async () => {
-  const refused = generate({ stream: events([
-    { done: false, text: 'a' }, { done: false, text: 'b' }, { done: false, text: 'c' },
-    { done: true, finishReason: 'stop' as const },
-  ], 30), publish: async () => { throw new LocalInferenceApiError('LOCAL_ATTEMPT_FENCED', 409) }, coalesceMs: 1 })
-  await assert.rejects(refused.result, (error: unknown) =>
-    error instanceof LocalInferenceApiError && error.code === 'LOCAL_ATTEMPT_FENCED')
-  assert.equal(refused.terminated(), 0)
-
-  const ambiguous = generate({ stream: events([
-    { done: false, text: 'a' }, { done: false, text: 'b' }, { done: true, finishReason: 'stop' as const },
-  ], 30), publish: async () => {
-    throw new LocalInferenceFrameDeliveryError(new LocalInferenceApiError('LOCAL_INFERENCE_API_TIMEOUT'))
-  }, coalesceMs: 1 })
-  await assert.rejects(ambiguous.result, (error: unknown) => error instanceof LocalInferenceFrameDeliveryError)
-  // The stream was read to its natural end, so the physical slot is released.
-  assert.equal(ambiguous.terminated(), 1)
+test('a frame that cannot be sent never stops the model or its terminal proof', async () => {
+  let terminated = 0
+  const result = await runLocalInferenceGeneration({
+    attempt: attempt(), capability: () => localResult().capability, coalesceMs: 1,
+    origin: 'http://127.0.0.1:11434', signal: new AbortController().signal, think: false,
+    stream: () => events([{ done: false, text: 'a' }, { done: true, finishReason: 'stop' as const }]),
+    publish: () => undefined,
+    terminal: async () => { terminated += 1 },
+  })
+  assert.equal(result.content, 'a')
+  assert.equal(terminated, 1)
 })

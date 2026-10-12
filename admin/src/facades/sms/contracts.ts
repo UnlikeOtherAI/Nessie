@@ -3,6 +3,8 @@ export {
   SmsEligibilitySchema as EligibilitySchema, SmsVerificationSchema as VerificationSchema,
   SmsApplicationSchema as ApplicationSchema, SmsNumberSchema as NumberSchema,
   SmsInventorySchema as InventorySchema, SmsDirectorySchema as DirectorySchema,
-  SmsActionResultSchema, SmsStatusSchema,
+  SmsActionResultSchema, SmsStatusSchema, SmsRegisterLookupSchema,
 } from '@nessie/schemas'
-export type { SmsApplication, SmsBusiness, SmsNumber, SmsEligibility, SmsFinalQuote } from '@nessie/schemas'
+export type {
+  SmsApplication, SmsBusiness, SmsNumber, SmsEligibility, SmsFinalQuote, SmsRegisterMatch,
+} from '@nessie/schemas'

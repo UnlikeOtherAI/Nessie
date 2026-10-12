@@ -8,6 +8,7 @@ import { useSmsDirectory, useSmsStatus } from '../../facades/sms/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
+import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
 
 const tabs = ['numbers', 'applications'] as const
 
@@ -47,6 +48,8 @@ export const SmsNumbersPage = () => {
             <p className="text-xs">{directory.data?.businesses.find((business) => business.id === row.businessId)?.name
               || t('businessDetailsNeeded')}</p></div> },
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
+          { key: 'actions', header: t('applicationActions'), headerSrOnly: true, compact: true, width: '3rem',
+            render: (row) => <ApplicationRowMenu application={row} /> },
         ]} />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

@@ -1186,5 +1186,33 @@
     "local_connection_lost": "Váš počítač přestal potvrzovat zpracování tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
     "local_pickup_deadline": "Váš počítač nepřevzal tento požadavek ve stanoveném čase. Zkontrolujte, že na něm běží aplikace Nessie Computer a že se jeho AI v sekci Počítače zobrazuje jako online, a zkuste to znovu.",
     "local_generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta."
+  },
+  "runNotice": {
+    "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",
+    "budgetEmpty": "⚠️ Tento běh se zastavil dříve, než jsem mohl práci dokončit: dosáhl {{limit}}, aniž vytvořil odpověď. {{continuation}}",
+    "orgPartial": "⚠️ Tady jsem se zastavil: běh byl pozastaven kvůli rozpočtu organizace. Vlastníci byli upozorněni. Odpověď výše může být neúplná. {{continuation}}",
+    "orgEmpty": "⚠️ Tento běh byl pozastaven kvůli rozpočtu organizace. Vlastníci byli upozorněni. {{continuation}}",
+    "iteration_limit": "limitu kroků uvažování (počet kroků: {{count}})",
+    "tool_call_limit": "limitu volání nástrojů (počet volání: {{count}})",
+    "time_limit": "časového limitu ({{count}} s)",
+    "token_limit": "limitu tokenů (počet tokenů: {{count}})",
+    "cost_limit": "nastaveného limitu nákladů",
+    "repeated_tool_calls": "ochranného limitu proti opakovanému volání nástrojů ve smyčce",
+    "continueAuto": "Automaticky pokračuji z uloženého kontrolního bodu (část {{part}}).",
+    "continueReply": "Odpovězte, abych mohl pokračovat z uloženého kontrolního bodu.",
+    "continuePartial": "Odpovězte, abych mohl pokračovat.",
+    "continueEmpty": "Odpovězte, abych to mohl zkusit znovu, ideálně s užším zadáním.",
+    "pausePartial": "⏸️ Tento běh byl zde pozastaven, takže odpověď výše může být neúplná. {{continuation}}",
+    "pauseEmpty": "⏸️ Tento běh byl pozastaven dříve, než vytvořil odpověď. {{continuation}}",
+    "pauseContinue": "Odpovězte nebo stiskněte Pokračovat a navážu tam, kde jsem skončil.",
+    "pauseRestart": "Místo přerušení se nepodařilo uložit. Odpovězte, abych mohl začít znovu.",
+    "cancelPartial": "⚠️ Tento běh byl zrušen. Odpověď výše může být neúplná. Pro pokračování pošlete novou zprávu.",
+    "cancelEmpty": "⚠️ Tento běh byl zrušen dříve, než vytvořil odpověď. Pošlete novou zprávu a zkusím to znovu.",
+    "approvalTool": "⚠️ Než spustím {{toolName}}, potřebuji schválení.",
+    "approvalReview": "Automatická kontrola vyžaduje schválení před spuštěním {{toolName}}: {{reason}}",
+    "approvalTicket": "Než zveřejním tento komentář a jeho snímky obrazovky, potřebuji vaše schválení.",
+    "access": "Čekám na přístup k {{resourceRef}} před provedením operace {{operation}}. Úloha tento nedokončený krok uchovává a bude pokračovat až po ověření aktuálního oprávnění.",
+    "deepcrmApproval": "⚠️ DeepCRM vyžaduje schválení, než mohu spustit {{toolName}}.",
+    "deepcrmConfirm": "⚠️ Než budu moci pokračovat, musí osoba, která o akci požádala, v DeepCRM potvrdit {{toolName}}."
   }
 }

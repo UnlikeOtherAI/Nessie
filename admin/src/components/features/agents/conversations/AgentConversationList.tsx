@@ -324,7 +324,8 @@ export const AgentConversationList = ({
             {presentation === 'panel' ? (
               <span className="block truncate text-xs text-[color:var(--tx2)]">{agentMessageDisplayText({
                 content: exchange.lastMessagePreview,
-                ...(exchange.lastMessageNotice ? { metadata: { agentFailureNotice: exchange.lastMessageNotice } } : {}),
+                ...(exchange.lastMessageNotice
+                  ? { metadata: { agentPresentationNotice: exchange.lastMessageNotice } } : {}),
               })}</span>
             ) : null}
           </span>

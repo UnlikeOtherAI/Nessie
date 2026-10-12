@@ -62,17 +62,33 @@ deadline. No notice invents an elapsed duration.
 
 `pnpm --filter @nessie/admin test:e2e:conversation-actions` starts this worktree's
 Vite source server and runs headless Chromium against the real message row.
-It checks all 39 run-failure notice keys in seven languages at 390 and
-1280 pixels, asserts no horizontal overflow, and saves screenshots under
+It checks all 39 run-failure notice keys plus 34 mixed stop/approval/access
+cases in seven languages at 390 and 1280 pixels, asserts no horizontal overflow, and saves screenshots under
 `e2e/screenshots/conversation-actions`. Set `CHROMIUM_PATH` when needed.
 The suite does not run in CI. Unknown notice keys show a localized generic failure; ordinary authored content
 remains untouched. No generated conversation text is interpreted to select a notice.
 
 Run failures persist keys and structured metadata, including on `stream.done`.
-The focused worker gate includes error classification, retry terminalization and
-failure persistence tests. Provider/local refusals preserve their original error
+The focused worker gate includes error classification, retry terminalization,
+failure and cancellation persistence, suspension SSE delivery, durable pause
+completion metadata, stop/checkpoint state, DeepCRM approval routing and push
+reread tests. API database coverage checks authorized history, conversation and
+mailbox previews, human-role guards, delegated partial notices and withheld/team
+boundaries. Provider/local refusals preserve their original error
 for terminalization rather than becoming synthetic model completions. Preview,
 reference and copy text are resolved by the shared frontend notice formatter.
+The browser performs actual copy actions and switches locale on open rows,
+conversation previews and reference excerpts. It preserves original partial
+text, human-authored content and historical unversioned notices, and saves
+compact receipt/provider/partial-budget screenshots for visual review.
+
+Mixed messages persist partial model output alone, with a typed `version: 1`
+notice in existing stop/approval metadata or `accessNotice`. A key stands in
+only when no partial answer exists; new notices never disappear as empty
+messages. Numbers use the viewer's locale. Checkpoint/continuation state and
+owner attribution remain structural; historical English-bearing rows gain no
+second suffix. Approval-request card headlines/reasons and independent
+workflow/DeepWater message copy remain separate audit findings.
 
 The [conversation notice audit](conversation-notice-audit.md) records separate
 subsystems and remaining wider localization findings.

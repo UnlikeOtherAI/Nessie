@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Pool } from 'pg'
 
 import { PgQueueProvider, type QueueJob } from '../src/queue.js'
+import type { PgListener } from '../src/pg-listener.js'
 
 // Several subscriptions to one topic inside one process — the worker runs four
 // on `executor.command`, because each job there is held for its command's whole
@@ -14,6 +15,11 @@ import { PgQueueProvider, type QueueJob } from '../src/queue.js'
 // database can show that: the row lock is the whole mechanism.
 
 const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
+
+// Every job here is seeded before its subscription starts, so the start-up
+// claim finds it; these cases are about claims and settles, not wake-ups, and
+// listen for nothing.
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 const seedPendingJob = async (pool: Pool, topic: string): Promise<string> => {
   const id = randomUUID()
@@ -36,7 +42,7 @@ const deferred = (): { promise: Promise<void>; resolve: () => void } => {
 runIfDatabase('subscriptions on one topic run different jobs at once, each exactly once', async () => {
   const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 10 })
   const topic = `test.queue-concurrent-claim.${randomUUID()}`
-  const provider = new PgQueueProvider(pool)
+  const provider = new PgQueueProvider(pool, { listener })
   const lanes = 4
   const seeded = await Promise.all(Array.from({ length: lanes }, () => seedPendingJob(pool, topic)))
   const claimed: string[] = []
@@ -55,7 +61,7 @@ runIfDatabase('subscriptions on one topic run different jobs at once, each exact
     running -= 1
   }
   const subscriptions = Array.from({ length: lanes }, () => (
-    provider.subscribe(topic, handler, { pollIntervalMs: 25 })
+    provider.subscribe(topic, handler)
   ))
 
   try {

@@ -160,10 +160,10 @@ test('a paused run keeps its place: a paused checkpoint, continuable whoever sta
     continuable: true,
     runId: 'run-1',
     stopReason: 'paused',
+    notice: { version: 1, key: 'paused', partial: true, continuable: true },
   })
   assert.equal(upserts[0]?.create.reason, 'paused')
-  assert.match(pause.notice, /^_⏸️ This run was paused here/)
-  assert.match(pause.notice, /press Continue/)
+  assert.deepEqual(pause.notice, { version: 1, key: 'paused', partial: true, continuable: true })
   const paused = events.find((event) => event.data.eventType === 'run.paused')
   assert.equal(paused?.data.payload.pausedByUserId, 'user-7')
   assert.equal(paused?.data.payload.pauseRequestedAt, PAUSED_AT.toISOString())
@@ -180,9 +180,9 @@ test('a pause whose checkpoint could not be written says so and offers nothing t
       loopResult: loopResult({ woundDown: false }), priorGeneration: 0,
     },
   )
-  assert.deepEqual(pause.runStopMetadata, { continuable: false, runId: 'run-1', stopReason: 'paused' })
-  assert.equal(pause.notice, buildPauseStopNotice(false, false))
-  assert.match(pause.notice, /could not be saved/)
+  assert.deepEqual(pause.runStopMetadata, { continuable: false, runId: 'run-1', stopReason: 'paused',
+    notice: { version: 1, key: 'paused', partial: false, continuable: false } })
+  assert.deepEqual(pause.notice, buildPauseStopNotice(false, false))
 })
 
 test('the effort reminder keeps authorized work available and requires retrievable evidence', () => {
@@ -230,8 +230,8 @@ test('shared root exhaustion saves a mechanical checkpoint but cannot auto-conti
       loopResult: { ...loopResult(), exhaustedBudget: 'root_allowance' }, priorGeneration: 0 })
     assert.equal(plan.continuation.kind, 'none')
     assert.equal(plan.runStopMetadata.continuable, false)
-    assert.match(plan.notice, /execution allowance/)
-    assert.doesNotMatch(plan.notice, /Reply to continue|Continuing automatically/)
+    assert.ok(plan.notice.key === 'budget' && plan.notice.reason === 'root_allowance'
+      && plan.notice.continuation === 'none')
   }
   assert.equal(upserts.length, 2)
   assert(upserts.every(row => row.create.reason === 'root_allowance'))

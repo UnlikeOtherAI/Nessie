@@ -1,3 +1,4 @@
+import { expectedNotice, original } from './expected-notice.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -7,6 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const directory = resolve(REPO_ROOT, 'e2e/screenshots/conversation-actions')
 await mkdir(directory, { recursive: true })
+const mixedCases = JSON.parse(await readFile(new URL('./mixed-cases.json', import.meta.url)))
 const admin = await startAdmin({ reuseExisting: false })
 let browser
 try {
@@ -51,6 +53,21 @@ try {
       }
       await page.locator('[data-message-id="authored"]').getByText('Original server message.', { exact: true }).waitFor()
       await page.locator('[data-message-id="invalid_key"]').getByText(catalog.agentFailure.unknown, { exact: true }).waitFor()
+      for (const [id, notice] of Object.entries(mixedCases)) {
+        const row = page.locator(`[data-message-id="${id}"] .admin-message-markdown`)
+        assert.equal(await row.innerText(), expectedNotice(notice, catalog, locale).plain)
+      }
+      await page.locator('[data-message-id="historical"]').getByText('The original English stop suffix.', { exact: true })
+        .waitFor()
+      await page.locator('[data-message-id="human_notice"]').getByText(original, { exact: true }).waitFor()
+      assert.equal(await page.locator('[data-message-id="delegated_notice"] .admin-message-markdown').innerText(),
+        expectedNotice({ key: 'cancelled', partial: true }, catalog, locale).plain)
+      const mixedRow = page.locator('[data-message-id="budget_token_limit_True"]')
+      await mixedRow.hover()
+      await mixedRow.getByRole('button', { name: catalog.messageActions.copy, exact: true }).click()
+      assert.equal(await page.evaluate(() => window.__copiedNotice),
+        expectedNotice(mixedCases.budget_token_limit_True, catalog, locale).markdown)
+      await mixedRow.screenshot({ path: resolve(directory, `${locale}-${width}-partial-budget.png`) })
       const noticeText = catalog.agentFailure.local_receipt_missing
       await page.locator('[data-preview]').getByText(noticeText, { exact: true }).waitFor()
       const excerpt = noticeText.length <= 140 ? noticeText : `${noticeText.slice(0, 140)}\u2026`
@@ -73,6 +90,13 @@ try {
       const nextCatalog = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${nextLocale}/channels.json`)))
       await page.locator('[data-switch-locale]').click()
       await row.getByText(nextCatalog.agentFailure.local_receipt_missing, { exact: true }).waitFor()
+      await page.locator('[data-preview]').getByText(nextCatalog.agentFailure.local_receipt_missing, { exact: true })
+        .waitFor()
+      const nextText = nextCatalog.agentFailure.local_receipt_missing
+      await page.locator('[data-reference]').getByText(nextText.length <= 140 ? nextText : `${nextText.slice(0, 140)}\u2026`,
+        { exact: true }).waitFor()
+      assert.equal(await mixedRow.locator('.admin-message-markdown').innerText(),
+        expectedNotice(mixedCases.budget_token_limit_True, nextCatalog, nextLocale).plain)
       await row.hover()
       await row.getByRole('button', { name: nextCatalog.messageActions.copy, exact: true }).click()
       assert.equal(await page.evaluate(() => window.__copiedNotice), nextCatalog.agentFailure.local_receipt_missing)

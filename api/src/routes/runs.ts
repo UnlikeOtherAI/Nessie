@@ -4,6 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { parseAgentId, parseChannelId, parseOrganizationId, parseRunId } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { announceClosedAgentCards } from '../services/agent-card-closed-announce.js'
+import { announceLocalInferenceRunCancelled } from '../services/local-inference-attempt-cancel.js'
 import {
   continueRun,
   type NotContinuableDetail,
@@ -82,6 +83,12 @@ export const registerRunRoutes = (app: FastifyInstance, deps: RouteDeps): void =
       runId,
     })
 
+    if (result.kind === 'cancelled' || result.kind === 'cancel_requested') {
+      // A local model generating for this run stops now, not at its deadline.
+      await announceLocalInferenceRunCancelled(prisma, runId).catch((error: unknown) => {
+        request.log.warn({ err: error, runId }, 'local inference cancel announcement failed')
+      })
+    }
     switch (result.kind) {
       case 'not_found':
         sendApiError(reply, 404, 'RUN_NOT_FOUND', 'Run not found')

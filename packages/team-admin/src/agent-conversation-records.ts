@@ -4,7 +4,8 @@ import {
 } from '@nessie/runtime'
 import {
   CONVERSATION_PREVIEW_MAX_CHARS, CONVERSATION_PROGRESS_LINE_MAX_CHARS,
-  readAgentFailureNotice, type AgentFailureNotice, parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
+  agentNoticePreservesContent, readAgentMessageNoticeForMessage, type AgentMessageNotice,
+  parseAgentId, parseChannelId, parseRunId, parseThreadId, parseUserId,
   type ActiveRunStatus, type AgentConversationRecord, type RunOutcome, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import { loadLastMessageAtByThread, loadUnreadCountsByThread } from './channel-records.js'
@@ -158,8 +159,8 @@ const loadLastMessagePreviews = async (
     uoaIdentity: UoaSessionIdentity | undefined
     userId: string
   },
-): Promise<Map<string, { content: string; notice?: AgentFailureNotice }>> => {
-  const previews = new Map<string, { content: string; notice?: AgentFailureNotice }>()
+): Promise<Map<string, { content: string; notice?: AgentMessageNotice }>> => {
+  const previews = new Map<string, { content: string; notice?: AgentMessageNotice }>()
   if (input.threadIds.length === 0) return previews
 
   const rows = await prisma.$queryRaw<PreviewRow[]>(Prisma.sql`
@@ -202,8 +203,8 @@ const loadLastMessagePreviews = async (
     // preview that carried the message's own newlines would either be clipped
     // by CSS or push the row's height around.
     const preview = row.content.replace(/\s+/g, ' ').trim()
-    const notice = row.role === 'assistant' ? readAgentFailureNotice(row.metadata) : null
-    if (notice) previews.set(row.thread_id, { content: '', notice })
+    const notice = readAgentMessageNoticeForMessage(row)
+    if (notice) previews.set(row.thread_id, { content: agentNoticePreservesContent(notice) ? preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) : '', notice })
     else if (preview) previews.set(row.thread_id, { content: preview.slice(0, CONVERSATION_PREVIEW_MAX_CHARS) })
   }
   return previews

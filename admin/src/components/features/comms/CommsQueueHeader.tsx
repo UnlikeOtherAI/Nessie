@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { ChevronDown, Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { CommsConversationStateSchema, type CommsConversationSort } from '@nessie/schemas'
@@ -33,7 +33,9 @@ export const useInboxStateLabel = () => {
  * sort, beside an Unreplied switch. Search takes the first row while it is
  * open, and stays open while a search applies.
  */
-export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, state, titleTag, view }: {
+export const CommsQueueHeader = ({ actions, onSearch, onSort, onState, search, sort, state, titleTag, view }: {
+  /** What a person can start from the queue, beside search: a first text on SMS. */
+  actions?: ReactNode
   onSearch: (value: string) => void
   onSort: (sort: CommsConversationSort) => void
   onState: (state: CommsInboxState) => void
@@ -111,6 +113,7 @@ export const CommsQueueHeader = ({ onSearch, onSort, onState, search, sort, stat
               </>}
               <span className="truncate text-sm text-[color:var(--tx3)]">{view}</span>
             </div>
+            {actions}
             <button
               aria-label={t('search.label')}
               className="comms-icon-button shrink-0"

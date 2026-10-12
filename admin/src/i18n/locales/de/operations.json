@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} Mitglieder",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} Mitglieder"
+  },
+  "runTiming": {
+    "title": "Zeitablauf",
+    "loading": "Zeitablauf wird geladen…",
+    "loadFailed": "Der Zeitablauf konnte nicht geladen werden.",
+    "unavailable": "Für diesen Lauf ist noch kein Zeitablauf erfasst. Er wird erfasst, wenn der Lauf endet.",
+    "total": "{{total}} von der Nachricht bis zur Antwort",
+    "stage": {
+      "pickedUp": "Warten, bis die Nachricht aufgenommen wird",
+      "deciding": "Entscheiden, wer antwortet",
+      "queued": "Warten auf den Start der Antwort",
+      "setup": "Vorbereitung: Unterhaltung, Werkzeuge und Berechtigungen",
+      "delivering": "Antwort speichern und senden"
+    },
+    "call": {
+      "main": "Modellaufruf für die Antwort, {{lane}}",
+      "utility": "Hilfsaufruf des Modells, {{lane}}",
+      "reviewer": "Modellaufruf zur Prüfung einer Aktion, {{lane}}",
+      "follow_up_review": "Modellaufruf zur Prüfung, ob die Antwort vollständig ist, {{lane}}",
+      "worker": "Modellaufruf eines Helfers, {{lane}}",
+      "unfinished": "Modellaufruf, der nicht abgeschlossen wurde, {{lane}}"
+    },
+    "lane": {
+      "local": "auf dem Computer",
+      "cloud": "in der Cloud",
+      "subscription": "über ein persönliches KI-Abo"
+    },
+    "startedAt": "gestartet {{at}} nach der Nachricht",
+    "computerTook": "der Computer hat ihn nach {{wait}} übernommen",
+    "firstOutput": "erste Ausgabe {{wait}} später",
+    "modelTime": "das Modell arbeitete {{time}}",
+    "promptTokens": "etwa {{tokens}} Prompt-Tokens"
   }
 }

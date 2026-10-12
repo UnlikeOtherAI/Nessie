@@ -1184,5 +1184,33 @@
     "local_connection_lost": "Ihr Computer bestätigt die Verarbeitung dieser Anfrage an das lokale Modell nicht mehr. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
     "local_pickup_deadline": "Ihr Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit übernommen. Prüfen Sie, ob Nessie Computer dort läuft und die KI unter Computer als online angezeigt wird, und versuchen Sie es erneut.",
     "local_generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten."
+  },
+  "runNotice": {
+    "budgetPartial": "⚠️ Ich habe hier angehalten, weil dieser Lauf {{limit}} erreicht hat. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",
+    "budgetEmpty": "⚠️ Dieser Lauf wurde vor dem Abschluss angehalten: Er hat {{limit}} erreicht, ohne eine Antwort zu erstellen. {{continuation}}",
+    "orgPartial": "⚠️ Ich habe hier angehalten: Das Budget der Organisation hat diesen Lauf pausiert. Die Eigentümer wurden benachrichtigt. Die obige Antwort ist möglicherweise unvollständig. {{continuation}}",
+    "orgEmpty": "⚠️ Das Budget der Organisation hat diesen Lauf pausiert. Die Eigentümer wurden benachrichtigt. {{continuation}}",
+    "iteration_limit": "sein Limit für Denkschritte (Schritte: {{count}})",
+    "tool_call_limit": "sein Limit für Werkzeugaufrufe (Aufrufe: {{count}})",
+    "time_limit": "sein Zeitlimit ({{count}} s)",
+    "token_limit": "sein Tokenlimit (Tokens: {{count}})",
+    "cost_limit": "sein konfiguriertes Kostenlimit",
+    "repeated_tool_calls": "die Schutzgrenze gegen wiederholte Werkzeugaufrufe in einer Schleife",
+    "continueAuto": "Automatische Fortsetzung ab einem gespeicherten Kontrollpunkt (Teil {{part}}).",
+    "continueReply": "Antworten Sie, um ab dem gespeicherten Kontrollpunkt fortzufahren.",
+    "continuePartial": "Antworten Sie, damit ich fortfahre.",
+    "continueEmpty": "Antworten Sie, damit ich es erneut versuche, möglichst mit einer enger gefassten Anfrage.",
+    "pausePartial": "⏸️ Dieser Lauf wurde hier pausiert. Die obige Antwort ist daher möglicherweise unvollständig. {{continuation}}",
+    "pauseEmpty": "⏸️ Dieser Lauf wurde pausiert, bevor er eine Antwort erstellt hat. {{continuation}}",
+    "pauseContinue": "Antworten Sie oder wählen Sie „Fortsetzen“, um an der unterbrochenen Stelle weiterzumachen.",
+    "pauseRestart": "Die unterbrochene Stelle konnte nicht gespeichert werden. Antworten Sie, damit ich neu beginne.",
+    "cancelPartial": "⚠️ Dieser Lauf wurde abgebrochen. Die obige Antwort ist möglicherweise unvollständig. Senden Sie eine neue Nachricht, um fortzufahren.",
+    "cancelEmpty": "⚠️ Dieser Lauf wurde abgebrochen, bevor er eine Antwort erstellt hat. Senden Sie eine neue Nachricht, um es erneut zu versuchen.",
+    "approvalTool": "⚠️ Bevor ich {{toolName}} ausführen kann, brauche ich eine Genehmigung.",
+    "approvalReview": "Die automatische Prüfung verlangt eine Genehmigung vor der Ausführung von {{toolName}}: {{reason}}",
+    "approvalTicket": "Bevor ich diesen Kommentar und seine Screenshots veröffentliche, brauche ich Ihre Genehmigung.",
+    "access": "Warte auf Zugriff auf {{resourceRef}}, bevor {{operation}} ausgeführt wird. Der Auftrag behält diesen unerledigten Schritt bei und wird erst fortgesetzt, wenn die aktuelle Berechtigung überprüft wurde.",
+    "deepcrmApproval": "⚠️ DeepCRM benötigt eine Genehmigung, bevor ich {{toolName}} ausführen kann.",
+    "deepcrmConfirm": "⚠️ Bevor ich fortfahren kann, muss die anfragende Person in DeepCRM {{toolName}} bestätigen."
   }
 }

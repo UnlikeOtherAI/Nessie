@@ -7,7 +7,7 @@ import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import { executorApi } from './api-client.js'
 import { signExecutorDaemonPayload } from './daemon-signature.js'
 import { createLocalInferenceDaemonApi } from './local-inference-api.js'
-import { LocalInferenceHostLoop } from './local-inference-host.js'
+import { startLocalInferenceHostSession, type LocalInferenceHostSession } from './local-inference-host-session.js'
 import { LocalInferenceCoordinator } from './local-inference-coordinator.js'
 import { EncryptedLocalInferenceReceiptJournal } from './local-inference-receipts.js'
 import { DEFAULT_OLLAMA_ORIGIN } from './ollama-client.js'
@@ -23,7 +23,7 @@ import {
 const RECEIPT_FILE = 'local-inference-receipts.json'
 
 type ConnectedLocalInference = {
-  loop: LocalInferenceHostLoop
+  session: LocalInferenceHostSession
   state: ExecutorLocalState
 }
 
@@ -87,10 +87,10 @@ const claimLocalHost = async (
 }
 
 /**
- * Claim the local host immediately after its parent executor claim. The host
- * identity and receipt key remain in the executor's owner-only state; a
- * descriptor, workspace grant, browser process, or Nessie itself never sees
- * the receipt key.
+ * Claim the local host immediately after its parent executor claim, then open
+ * its socket. The host identity and receipt key remain in the executor's
+ * owner-only state; a descriptor, workspace grant, browser process, or Nessie
+ * itself never sees the receipt key.
  */
 export const connectExecutorLocalInference = async (
   stateDir: string,
@@ -141,11 +141,10 @@ export const connectExecutorLocalInference = async (
     }) },
     write: (value) => replaceReceiptFile(path, value),
   }, Buffer.from(connected.localInference.receiptJournalKey, 'base64url'))
-  const api = createLocalInferenceDaemonApi({ apiBaseUrl: connected.apiBaseUrl })
   const endpoint = await readLocalOpenAiConfig(stateDir)
   return {
-    loop: new LocalInferenceHostLoop({
-      api,
+    session: startLocalInferenceHostSession({
+      apiBaseUrl: connected.apiBaseUrl,
       ...(endpoint ? { backend: createLocalOpenAiBackend(() => readLocalOpenAiConfig(stateDir)) } : {}),
       coordinator: await LocalInferenceCoordinator.open(),
       identity: {
