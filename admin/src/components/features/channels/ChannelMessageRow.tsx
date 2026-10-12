@@ -38,8 +38,8 @@ interface ChannelMessageRowProps {
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
   message: ThreadMessageRecord
-  /** A later message exists in the feed. */
-  superseded?: boolean
+  /** Long text folds behind "Show all". */
+  folded?: boolean
   /** The viewer's own message while a working agent will read it: when it will (`steering-reach.ts`). */
   steeringNote?: string
   channelAdminOnlyPosting?: boolean
@@ -84,7 +84,7 @@ interface ChannelMessageRowProps {
 export const ChannelMessageRow = ({
   readOnly = false,
   authorIdentities,
-  message, superseded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
+  message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
   assistantFallbackName, personalAssistantPresence, isDedicatedAgentConversation,
@@ -268,7 +268,7 @@ export const ChannelMessageRow = ({
           isExternalAgentConversation={isExternalAgentConversation}
           meUserId={meUserId}
           message={message}
-          superseded={superseded}
+          folded={folded}
           resolveReactorName={resolveReactorName}
           resolveThreadParticipant={resolveThreadParticipant}
           renderContent={renderContent}
