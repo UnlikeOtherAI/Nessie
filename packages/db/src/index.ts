@@ -140,6 +140,13 @@ export {
   type RunExecutionClaim,
   type RunExecutionClaimOptions,
 } from './run-claim.js'
+export {
+  transitionRunTerminal,
+  type RunTerminalGuard,
+  type RunTerminalTransactionClient,
+  type RunTerminalTransition,
+  type RunTerminalTransitionInput,
+} from './run-terminal.js'
 
 // Single source of truth for the Prisma connection across api/, worker/, and the
 // seed CLI. A module-scoped singleton means that when the worker runs embedded in
