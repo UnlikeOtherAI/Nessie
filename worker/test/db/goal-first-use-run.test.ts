@@ -5,6 +5,7 @@ import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { getGoal, updateGoal } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { threadLabelOf, withThreadLabel } from '../../src/run/execute/thread-token.js'
 import { ExplicitGoalIntentAdmissionError, loadExplicitGoalIntent } from '../../src/run/execute/explicit-goal-intent.js'
 import { catalogTurn, startOneOnOneHarness, type OneOnOneHarness, type ScriptedTurn } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -245,7 +246,9 @@ runDatabaseTest('human Goal Pause and Resume finish the same protected assignmen
     assert.deepEqual(carried?.sources, block.sources, 'frozen source lineage stays exact')
     assert.deepEqual(carried?.messages, block.messages)
   }
-  assert(JSON.parse(h.requests[0]!).messages.some((message: { content?: string }) => message.content === ORIGINAL))
+  // The person's exact bytes, after the thread label every transcript turn opens with.
+  const asked = withThreadLabel(threadLabelOf({ id: started.messageId, rootMessageId: null }), ORIGINAL)
+  assert(JSON.parse(h.requests[0]!).messages.some((message: { content?: string }) => message.content === asked))
   assert.equal((await getGoal(h.prisma, started.payload.actorContext, owner)).state, 'complete')
   assert.equal(h.inferenceRequests.length, 3)
 })

@@ -1,5 +1,6 @@
 import { readContextView } from './context-state-store.js'
 import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
+import { RUN_PAUSED_EVENT } from '@nessie/db'
 import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
 import type { AgentRunNotice, RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
@@ -265,7 +266,7 @@ export const prepareRunPause = async (
   })
   await deps.prisma.taskEvent.create({
     data: {
-      eventType: 'run.paused',
+      eventType: RUN_PAUSED_EVENT,
       payload: {
         checkpointId: handover?.checkpointId ?? null,
         costCents: input.loopResult.totalCostCents,

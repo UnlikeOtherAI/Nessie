@@ -7,6 +7,7 @@ import {
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 
 export const registerSmsAdministrationReads = (app: FastifyInstance, context: SmsAdministrationContext) => {
@@ -127,14 +128,21 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
       if (!application) throw new SmsDomainError('NOT_FOUND', 404)
       const numbers = await smsMobileInventory(runtime.provider, application.country, query.digits)
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
+      let quotationIssue: 'BILLING_REGION_REQUIRED' | null = null
       if (actor.billing) {
         try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
           authority: (await actor.billing()).authority,
           organizationId: actor.organizationId, country: application.country })
-        } catch { /* Honest quotation unavailable. */ }
+        } catch (error) {
+          // Honest quotation unavailable; a missing billing region is the one reason the person can fix here.
+          if (error instanceof UoaBillingError && error.code === 'BILLING_REGION_REQUIRED') {
+            quotationIssue = 'BILLING_REGION_REQUIRED'
+          }
+        }
       }
       return { numbers, monthlyQuote: quotes.find((quote) => quote.direction === 'monthly') ?? null,
-        messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'), quotation: quotes.length ? 'available' : 'unavailable' }
+        messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'),
+        quotation: quotes.length ? 'available' : 'unavailable', quotationIssue }
     })
   })
 }

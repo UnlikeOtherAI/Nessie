@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { MessageReactionEventSchema } from '@nessie/schemas'
+import { threadTokenOf } from '../../src/run/execute/thread-token.js'
 import { startRoomHarness } from './room-run-harness.js'
 import { runDatabaseTest } from './support.js'
 
@@ -50,7 +51,9 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
     asUserId: room.ownerId, question: 'Můžeš mi to vysvětlit?', text: 'Here is the explanation.',
   })
   assert.ok(reply.posted.rootMessageId)
-  assert.match(reply.sent, /inside the current message reply thread/)
+  // A top-level question in a shared room opens its own thread, named by its token.
+  const token = threadTokenOf(reply.posted.rootMessageId)
+  assert.ok(reply.sent.includes(`Your answer is posted inside the thread ${token} that opens under the message you were asked in.`))
   assert.deepEqual(started, [scheduled.runId, reply.runId])
   await harness.deliver(reply.runId)
   const events = await harness.prisma.$queryRaw<Array<{ event_name: string }>>`

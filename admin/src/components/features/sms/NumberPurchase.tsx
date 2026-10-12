@@ -20,6 +20,7 @@ import { BusinessAddress } from './BusinessAddress'
 import { NumberChoice } from './NumberChoice'
 import { NumberNames } from './NumberNames'
 import { NumberPayments } from './NumberPayments'
+import { BillingRegionChoice } from '../billing/BillingRegionChoice'
 
 // `numbers` is null until the person ticks; the first offered number is ticked for them until then.
 const PurchaseDraft = z.object({ numbers: z.array(z.string()).nullable(), names: z.record(z.string()).default({}),
@@ -161,6 +162,14 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       void navigate(added.length === 1 ? '/admin/phone-numbers/' + added[0] : '/admin/phone-numbers')
     }
   }
+  // Prices wait for the organisation's billing region: the same choice as Credits and billing, here, and on to
+  // the prices once it is set.
+  const regionNeeded = inventory.data?.quotationIssue === 'BILLING_REGION_REQUIRED'
+    || failure?.detail?.code === 'BILLING_REGION_REQUIRED'
+  const prices = regionNeeded ? <div className="grid gap-2" data-sms-region-doorway>
+    <p className="font-medium">{t('regionNeeded')}</p>
+    <BillingRegionChoice onSet={() => { setFailure(null); action.reset(); void inventory.refetch() }} />
+  </div> : <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
   const failureNotice = failure && <SmsError error={{ ...failure.detail, message: t('numberNotAdded', {
     number: failure.number, reason: failure.detail?.message ?? '' }) }} />
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
@@ -184,7 +193,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       {failureNotice}
       <NumberNames numbers={ticked} names={names}
         onName={(number, name) => change((current) => ({ ...current, names: { ...current.names, [number]: name } }))} />
-      <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
+      {prices}
       <WizardActions onBack={() => go('chooseNumber')} busy={submitting} active={active}>
         {quoted && !expired ? <button type="button" className="admin-button admin-button-primary"
           disabled={!canChoose || submitting} onClick={() => { void purchase() }}>{t('addNumbersPrice', {
@@ -205,7 +214,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       {restriction && <BusinessAddress application={application} business={business} value={addressId}
         autoSelect="first" restriction={restriction}
         onChange={(value) => change((current) => ({ ...current, addressId: value }))} />}
-      <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
+      {prices}
       <WizardActions onBack={onBack} active={active}>
         <button type="button" className="admin-button admin-button-primary" disabled={!canChoose}
           onClick={() => go('names')}>{t('next')}</button>

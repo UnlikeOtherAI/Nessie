@@ -379,5 +379,28 @@
     "unavailable": "Al momento non possiamo verificare l’accesso alla fatturazione.",
     "retry": "Riprova",
     "back": "Torna al lavoro"
+  },
+  "region": {
+    "title": "Regione di fatturazione",
+    "loading": "Caricamento della regione di fatturazione…",
+    "loadFailed": "Non è stato possibile caricare la regione di fatturazione.",
+    "explanation": "Scegli dove viene fatturata questa organizzazione. I prezzi dei numeri di telefono e degli SMS sono nella sua valuta.",
+    "names": {
+      "UK": "Regno Unito",
+      "US": "Stati Uniti",
+      "EUROPE": "Europa"
+    },
+    "save": "Salva",
+    "confirmTitle": "Imposta la regione di fatturazione",
+    "confirmBody": "La regione di fatturazione non potrà essere modificata in seguito. Prezzi e addebiti di questa organizzazione saranno in {{currency}}.",
+    "confirm": "Imposta su {{region}}",
+    "cancel": "Annulla",
+    "fixed": "La regione di fatturazione non può essere modificata.",
+    "managerChooses": "La regione di fatturazione la sceglie un proprietario o un amministratore dell’organizzazione."
+  },
+  "errors": {
+    "BILLING_REGION_REQUIRED": "Scegli prima la regione di fatturazione di questa organizzazione.",
+    "BILLING_REGION_IMMUTABLE": "La regione di fatturazione è già impostata e non può essere modificata.",
+    "BILLING_ORG_MANAGER_REQUIRED": "Solo un proprietario o un amministratore dell’organizzazione può scegliere la regione di fatturazione."
   }
 }

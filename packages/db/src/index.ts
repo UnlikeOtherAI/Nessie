@@ -106,11 +106,18 @@ export {
   type ThreadRunClaimOutcome,
 } from './thread-serialization.js'
 export {
+  claimSteeringInputs,
   claimSteeringMessages,
+  dropWaitingSteeringInputs,
   findSteeringCandidates,
+  recordSteeringInputChunk,
   steeredMessageIdsOfRun,
+  type ChatSteeringCandidate,
   type SteeringCandidate,
+  type SteeringSlot,
+  type ThoughtSteeringCandidate,
 } from './thread-steering.js'
+export { RUN_PAUSED_EVENT } from './thread-run-claim.js'
 
 // Single source of truth for the Prisma connection across api/, worker/, and the
 // seed CLI. A module-scoped singleton means that when the worker runs embedded in

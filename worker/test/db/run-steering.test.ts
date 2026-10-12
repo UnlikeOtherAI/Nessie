@@ -6,6 +6,7 @@ import type { PrismaClient } from '@prisma/client'
 
 import {
   catalogTurn,
+  killedAtTheCheckpoint,
   startOneOnOneHarness,
   type OneOnOneHarness,
   type OneOnOneRoom,
@@ -94,35 +95,7 @@ runDatabaseTest('T1: one person and one agent — a message sent mid-run joins t
 })
 
 // The claim of the waiting rows and the checkpoint holding their turns are one
-// transaction. This kills the worker between the two: the checkpoint's write
-// inside the claim fails and the job's drain signal fires at the same instant.
-const killedAtTheCheckpoint = (prisma: PrismaClient, kill: () => void): PrismaClient => {
-  const crashingTx = (tx: object): object => new Proxy(tx, {
-    get(target, property) {
-      const value = Reflect.get(target, property, target) as unknown
-      if (typeof value !== 'function') return value
-      if (property !== '$executeRaw') return value.bind(target)
-      return (query: unknown, ...values: unknown[]) => {
-        if (Array.isArray(query) && query.join('').includes('INSERT INTO run_checkpoints')) {
-          kill()
-          throw new Error('worker died between taking the messages and checkpointing them')
-        }
-        return (value as (...args: unknown[]) => unknown).call(target, query, ...values)
-      }
-    },
-  })
-  return new Proxy(prisma, {
-    get(target, property) {
-      const value = Reflect.get(target, property, target) as unknown
-      if (property === '$transaction') {
-        return (work: unknown, options?: unknown) => typeof work === 'function'
-          ? target.$transaction((tx) => (work as (tx: object) => Promise<unknown>)(crashingTx(tx)), options as never)
-          : target.$transaction(work as never, options as never)
-      }
-      return typeof value === 'function' ? value.bind(target) : value
-    },
-  })
-}
+// transaction; `killedAtTheCheckpoint` kills the worker between the two.
 
 runDatabaseTest('T2: a worker killed between taking the message and checkpointing it answers it exactly once', async (t) => {
   const h = await useHarness()

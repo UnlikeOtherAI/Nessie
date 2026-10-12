@@ -301,3 +301,34 @@ issued document bytes are not rewritten or translated by Nessie. Both pages reus
 `PageBody`, including its shared gutters and narrow-screen sizing. The billing
 client keeps its short-lived endpoint-bound actor signer in a separate service;
 authentication, native scope evidence and expiry are unchanged.
+
+## Billing region
+
+Every organisation has one billing region — United Kingdom (GBP), United
+States (USD) or Europe (EUR) — chosen once by an owner or admin and never
+changed. UOA owns it; Nessie stores nothing and decides nothing about it.
+`GET /api/billing/region` relays the `billing_region` block of UOA's
+`POST /billing/v1/organisation-billing` read, and `POST /api/billing/region`
+relays the once-only choice to `BILLING_ORG_REGION_PATH`, both with the
+customer-lifecycle app key and an actor assertion for that exact endpoint, and
+both answers validated against the protocol's `billingRegionViewV1JsonSchema`
+(`api/src/services/uoa-billing-region.ts`). UOA answers the same region again
+with no write, a different one with `BILLING_REGION_IMMUTABLE`, and anyone but
+an owner or admin with `BILLING_ORG_MANAGER_REQUIRED`; Nessie relays those codes
+(`uoaBillingRefusal`) and says them in its own words.
+
+The choice lives on Admin › Credits and billing as `BillingRegionChoice`,
+rendered from UOA's display model: unset and `can_set`, the three regions with
+the suggested one chosen, one Save and a confirmation that names the currency;
+set, the region as plain text with no edit control; unset without `can_set`,
+who chooses it. The same component is the doorway wherever an SMS price or
+purchase waits for a region (`BILLING_REGION_REQUIRED`). AI usage stays USD in
+every region.
+
+The region read waits for the billing capability's scope, and a query that
+waits is neither loading nor failed, so the choice reads the pair through
+`billingRegionState` (`admin/src/facades/billing/region.ts`): loading until
+both have answered, the failure of whichever failed, and nothing at all —
+section heading included — for a session with no billing capability or a
+capability with no scope. Rendering the body before an answer took
+`/admin/billing` down in production.

@@ -341,3 +341,47 @@ test('machine-reach facts ride behind the clock and never touch the anchor or it
     'no facts, no message',
   )
 })
+
+// A turn's thread label opens its first line (docs/standards/reply-threads.md
+// → "Reply threads (#233)"), ahead of everything the prompt adds to it.
+test('the thread label opens a turn, ahead of an author name and an attachment note', () => {
+  const conversation: StoredConversationMessage[] = [
+    { content: '', role: 'user', threadLabel: '[#a3f9c1]',
+      attachmentNote: '[attached: receipts.png (image/png, 80 KB, id=att-3)]' },
+    { content: 'have a look', role: 'user', threadLabel: '[in #a3f9c1]',
+      attachmentNote: '[attached: spec.pdf (application/pdf, 40 KB, id=att-9)]' },
+    { content: 'The migration is still pending.', role: 'assistant', threadLabel: '[in #a3f9c1]',
+      authorAgentId: OTHER_AGENT_ID, authorAgentName: 'Boron' },
+    { content: 'I checked the deploy.', role: 'assistant', threadLabel: '[#b7e2d4]', authorAgentId: ACTING_AGENT_ID },
+  ]
+  const messages = buildModelPrompt(conversation, makeContext('Aria'), 'what next?', null)
+  assert.deepEqual(messages.slice(1, 5).map((message) => message.content), [
+    '[#a3f9c1] [attached: receipts.png (image/png, 80 KB, id=att-3)]',
+    '[in #a3f9c1] have a look\n[attached: spec.pdf (application/pdf, 40 KB, id=att-9)]',
+    '[in #a3f9c1] Boron: The migration is still pending.',
+    '[#b7e2d4] I checked the deploy.',
+  ])
+})
+
+test('the request is found by its raw content and labelled alike whether it is kept or appended', () => {
+  const trigger = { id: 'c0ffee11-0000-4000-8000-000000000003', rootMessageId: 'a3f9c1d2-0000-4000-8000-000000000001' }
+  const earlier: StoredConversationMessage = { content: 'Here are the receipts.', role: 'user', threadLabel: '[#a3f9c1]' }
+  const asked: StoredConversationMessage = { content: 'Sort them.', role: 'user', threadLabel: '[in #a3f9c1]' }
+
+  // In the window as its last turn: matched on what the person wrote, so it is
+  // not appended a second time.
+  const kept = buildModelPrompt([earlier, asked], makeContext('Aria'), 'Sort them.', null, { trigger })
+  assert.equal(kept.filter((message) => message.role === 'user' && message.content?.endsWith('Sort them.')).length, 1)
+  assert.equal(kept.at(-1)?.content, '[in #a3f9c1] Sort them.')
+
+  // Not in the window: appended from the prompt with the same label.
+  const appended = buildModelPrompt([earlier], makeContext('Aria'), 'Sort them.', null, { trigger })
+  assert.equal(appended.at(-1)?.content, '[in #a3f9c1] Sort them.')
+  assert.equal(appended.filter((message) => message.role === 'user').length, 2)
+
+  // A top-level request carries its own token.
+  const topLevel = buildModelPrompt([], makeContext('Aria'), 'Sort them.', null, {
+    trigger: { id: trigger.id, rootMessageId: null },
+  })
+  assert.equal(topLevel.at(-1)?.content, '[#c0ffee] Sort them.')
+})
