@@ -76,13 +76,10 @@ databaseTest('private assistant grants exclude team mail, other owners and other
     assert.ok(!listed.includes(denied.id))
     assert.equal((await allow(h, h.ids.mailboxPersonal, denied.id, true)).statusCode, 404)
   }
-  for (const changes of [{ ownerUserId: h.ids.users.other }]) {
-    await prisma.agent.update({ where: { id: assistant.id }, data: changes })
-    assert.ok(!(await grants(h, h.ids.mailboxPersonal)).agents.some((row) => row.agentId === assistant.id))
-    assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 404)
-    await prisma.agent.update({ where: { id: assistant.id },
-      data: { ownerUserId: null, delegationMode: 'act_as_requesting_user' } })
-  }
+  await assert.rejects(prisma.agent.update({
+    where: { id: assistant.id }, data: { ownerUserId: h.ids.users.other },
+  }), /agents_owner_requires_org_scoped_shared_agent_chk/,
+  'the database prevents assigning a person as owner of the organization assistant blueprint')
   for (const person of ['admin', 'owner', 'other'] as const) {
     h.as(person)
     assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 403,
