@@ -14,6 +14,8 @@ import {
   BILLING_PRESENTATION_HEADER,
   BILLING_PRESENTATION_VERSION,
   BILLING_ORG_REGION_PATH,
+  BILLING_REGION_PROTOCOL_HEADER,
+  BILLING_REGION_PROTOCOL_VERSION,
   BILLING_SMS_PATHS,
   type BillingCustomerLocale,
 } from '@unlikeotherai/billing-statement-protocol'
@@ -240,6 +242,8 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 }
 
 const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+/** The organisation-billing read and the region set negotiate the region protocol (1.1.0 adds `suggested_from`). */
+const REGION_PROTOCOL_PATHS: ReadonlySet<string> = new Set(['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH])
 /** The credits read and a one-time top-up's checkout negotiate the credits protocol. */
 const CREDITS_PROTOCOL_PATHS: ReadonlySet<string> = new Set([BILLING_CREDITS_READ_PATH, BILLING_CREDITS_TOP_UP_PATH])
 
@@ -304,6 +308,9 @@ const requestBilling = async (
           // of one of those offers says so too.
           ...(CREDITS_PROTOCOL_PATHS.has(path) ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
+          } : {}),
+          ...(REGION_PROTOCOL_PATHS.has(path) ? {
+            [BILLING_REGION_PROTOCOL_HEADER]: BILLING_REGION_PROTOCOL_VERSION,
           } : {}),
         },
         ...(method === 'GET' ? {} : { body: JSON.stringify(body) }),

@@ -1,4 +1,4 @@
-import type { BillingRegionV1 } from '@unlikeotherai/billing-statement-protocol'
+import type { BillingRegionV1, BillingRegionViewV1 } from '@unlikeotherai/billing-statement-protocol'
 
 // The European Union, the other EEA members and Switzerland: UOA's own set (suggestedBillingRegion), so a region
 // Nessie prefills is the one UOA would suggest for the same country.
@@ -54,16 +54,16 @@ export const currentBrowserSignals = (): { timeZone?: string; language?: string 
 
 /**
  * The region to prefill, the first answer winning: UOA's suggestion when it comes from the organisation's billing
- * country, then the country the API saw the request come from, then the browser's own. UOA always sends a
- * suggestion and sends US when it knows no billing country, so only a UK or Europe suggestion is known to be one.
+ * country (`suggested_from`, region protocol 1.1.0), whatever region it names; then the country the API saw the
+ * request come from; then the browser's own. A suggestion with no source is UOA's US default, which says nothing.
  */
 export const detectBillingRegion = ({ suggested, detectedCountry, browser }: {
-  /** UOA's `suggested_region`, for an organisation that exists. */
-  suggested?: BillingRegionV1
+  /** UOA's suggestion, for an organisation that exists. */
+  suggested?: Pick<BillingRegionViewV1, 'suggested_region' | 'suggested_from'>
   /** `detectedCountry` from `/api/auth/me`. */
   detectedCountry?: string | null
   browser: { timeZone?: string; language?: string }
 }): BillingRegionV1 => {
-  if (suggested && suggested !== 'US') return suggested
+  if (suggested?.suggested_from === 'billing_country') return suggested.suggested_region
   return billingRegionForCountry(detectedCountry ?? browserCountry(browser))
 }
