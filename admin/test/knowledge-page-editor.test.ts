@@ -19,10 +19,11 @@ test('the page editor is a borderless writing canvas with descriptive placeholde
   assert.equal(enGBKnowledgeContent.titlePlaceholder, 'Give this document a title…')
   assert.match(editor, /aria-label=\{t\('documentTitle'\)\}/)
   assert.match(editor, /kb-document-title/)
-  assert.match(editor, /title=\{mode === 'create' \? t\('newDocument'\) : t\('editDocument'\)\}/)
+  assert.match(editor, /title=\{editorTitle \?\? \(mode === 'create' \? t\('newDocument'\) : t\('editDocument'\)\)\}/)
   assert.match(editor, /\? t\('publish'\)/)
   assert.match(editor, /label: pending \? t\('saving'\) : t\('saveDraft'\)/)
-  assert.match(editor, /mode === 'create' && publishOnCreate\.current/)
+  assert.match(editor, /mode === 'create' && createAction === 'publish' && publishOnCreate\.current/)
+  assert.match(editor, /createAction = 'publish'/)
   assert.match(styles, /\.kb-reader,\s*\.kb-editor-body\s*\{[^}]*container-type: inline-size/)
   assert.match(editor, /className="[^"]*kb-editor-body/)
   assert.match(styles, /\.kb-document-title\s*\{[^}]*font-size: clamp\(1\.5rem, 8cqi, 4rem\)/)
@@ -55,7 +56,8 @@ test('new pages can choose only an existing folder as their parent', () => {
   assert.match(editor, /aria-label=\{t\('folder'\)\}/)
   assert.match(editor, /page\.kind === 'folder'/)
   assert.match(editor, /parentOptions\(pages\)/)
-  assert.match(editor, /parentPageId: mode === 'create' \? draftParentPageId : undefined/)
+  assert.match(editor, /parentPageId: mode === 'create' \|\| locationEditable \? draftParentPageId : undefined/)
+  assert.match(editor, /locationEditable = false/)
   assert.match(workspace, /pages=\{pages\}/)
   // "Documents", not "Pages": the section, the root row and the editor's
   // breadcrumb all say the word the owner uses.
@@ -101,7 +103,8 @@ test('new documents can be published in the create flow while drafts stay unpubl
   assert.match(editor, /onSubmit: \(input: SavePageInput, publish\?: boolean\)/)
   assert.match(mutations, /async \(input: SavePageInput, publish = false\)/)
   assert.match(mutations, /if \(publish\) await publishPageMutation\.mutateAsync\(\{ pageId: created\.id \}\)/)
-  assert.match(editor, /mode === 'create'[\s\S]*?\? t\('publish'\)[\s\S]*?: t\('saveVersion'\)/)
+  assert.match(editor, /mode === 'create' && createAction === 'publish'[\s\S]*?\? t\('publish'\)/)
+  assert.match(editor, /: t\(page\?\.kind === 'folder' \? 'save' : 'saveVersion'\)/)
 })
 
 test('the open folder expands into the next column of the Finder', () => {

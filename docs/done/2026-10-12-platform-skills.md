@@ -113,7 +113,8 @@ publication, reference navigation, Back, conflicts and live access revocation.
 Organisation owners, administrators and members are denied on direct URLs.
 The shared version comparison fits a phone. Admin typechecking, seven-language
 translation lint, navigation/layer lint, Markdown structure and test discovery
-checks passed. These journeys do not claim live-provider or uncoached-model
+checks passed. All 2,492 admin unit tests passed through Turbo with zero skips,
+including cache-key, navigation and shared-editor contracts. These journeys do not claim live-provider or uncoached-model
 evaluation; that remains optional in the capability evaluation guide.
 
 Ondrej removed the mandatory UI approval checkpoint; the
