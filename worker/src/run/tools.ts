@@ -1,5 +1,6 @@
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
+import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
@@ -142,6 +143,7 @@ const executeBuiltinToolUncorrected = async (
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   const inputSummary = summarizeToolInput(args)
+  if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
     return wrapTool(inputSummary, () => runTaskSetTool(toolName, context, args))

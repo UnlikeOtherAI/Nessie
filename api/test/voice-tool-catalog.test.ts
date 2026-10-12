@@ -40,7 +40,7 @@ const fake = () => {
 test('voice setup and reconnect declarations use the same selected catalog state', async () => {
   const { call, prisma } = fake()
   const initial = await voiceSessionCatalog(prisma as never, 'session-1')
-  assert.deepEqual(initial.functionDeclarations.map((item) => item['name']), ['tool_catalog'])
+  assert.deepEqual(initial.functionDeclarations.map((item) => item['name']), ['tool_catalog', 'system_tool_feedback'])
   assert.equal(JSON.stringify(initial.functionDeclarations).includes('additionalProperties'), false)
   assert.equal((initial.functionDeclarations[0]?.['parameters'] as { type: string }).type, 'OBJECT')
   const outbound = buildSetupPayload({ model: 'gemini-live', voiceName: 'Puck',
@@ -48,14 +48,14 @@ test('voice setup and reconnect declarations use the same selected catalog state
   assert.equal(JSON.stringify(outbound).includes('additionalProperties'), false)
   assert.deepEqual(((outbound['setup'] as { tools: Array<{ functionDeclarations: Array<{
     name: string
-  }> }> }).tools[0]?.functionDeclarations ?? []).map((item) => item.name), ['tool_catalog'])
+  }> }> }).tools[0]?.functionDeclarations ?? []).map((item) => item.name), ['tool_catalog', 'system_tool_feedback'])
   assert.deepEqual(createVoiceToolCatalog().snapshot().activeIds, [])
 
   const loaded = await call('load-1', 'tool_catalog',
     { action: 'load', operationIds: ['web_search', 'pa_send'] })
   assert.equal(loaded.result['ok'], true)
   assert.deepEqual(loaded.catalog?.functionDeclarations.map((item) => item['name']),
-    ['tool_catalog', 'pa_send', 'web_search'])
+    ['tool_catalog', 'pa_send', 'system_tool_feedback', 'web_search'])
   const resumed = await voiceSessionCatalog(prisma as never, 'session-1')
   assert.equal(resumed.revision, loaded.catalog?.revision)
   assert.deepEqual(resumed.functionDeclarations, loaded.catalog?.functionDeclarations)
@@ -63,7 +63,7 @@ test('voice setup and reconnect declarations use the same selected catalog state
   const released = await call('drop-1', 'tool_catalog',
     { action: 'release', operationIds: ['web_search'] })
   assert.deepEqual(released.catalog?.functionDeclarations.map((item) => item['name']),
-    ['tool_catalog', 'pa_send'])
+    ['tool_catalog', 'pa_send', 'system_tool_feedback'])
 })
 
 test('a repeated catalog call replays its result without charging a second call', async () => {
@@ -88,7 +88,7 @@ test('concurrent catalog loads serialize and retain both selections', async () =
   assert.equal(second.result['ok'], true)
   const state = await voiceSessionCatalog(prisma as never, 'session-1')
   assert.deepEqual(state.functionDeclarations.map((item) => item['name']),
-    ['tool_catalog', 'pa_send', 'web_search'])
+    ['tool_catalog', 'pa_send', 'system_tool_feedback', 'web_search'])
   assert.equal(session.toolCallCount, 2)
   session.status = 'ended'
   await assert.rejects(() => call('late', 'tool_catalog', { action: 'list' }),

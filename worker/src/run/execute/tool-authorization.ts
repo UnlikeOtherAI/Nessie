@@ -153,6 +153,12 @@ export const authorizeToolExecution = async (
     return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
   }
 
+  // Intrinsic procedural feedback uses no requester-owned capability and must
+  // remain available even when a product tool grant or approval is missing.
+  if (toolName === 'system_tool_feedback') {
+    return { decision: 'allow', executionArgs: args, toolActorContext }
+  }
+
   // Receipt metadata is admitted before the existing external-content gate;
   // opening bytes only at dispatch would stamp private provenance too late.
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)

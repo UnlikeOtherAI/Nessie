@@ -15,9 +15,26 @@ const read = async (fetchImpl: SmsProviderTransport, url: string, headers: Recor
   return response.ok ? response.json() as Promise<unknown> : null
 }
 
+type LegalForm = SmsRegisterMatch['legalForm']
+// ARES `pravniForma` (the Czech Statistical Office's classification): 100-109 are people in business, 111 and 113
+// are general and limited partnerships, 112 and 121 are limited and joint-stock companies.
+const aresLegalForm = (code: string | undefined): LegalForm => {
+  const value = Number(code)
+  if (value >= 100 && value <= 109) return 'sole_trader'
+  if (value === 111 || value === 113) return 'partnership'
+  return value === 112 || value === 121 ? 'company' : null
+}
+// Companies House `type`; a sole trader is never in the register.
+const chPartnerships = new Set(['llp', 'limited-partnership', 'scottish-partnership'])
+const chCompanies = new Set(['ltd', 'plc', 'private-unlimited', 'old-public-company', 'private-limited-guarant-nsc',
+  'private-limited-guarant-nsc-limited-exemption', 'private-limited-shares-section-30-exemption',
+  'private-unlimited-nsc'])
+const chLegalForm = (type: string | undefined): LegalForm => !type ? null
+  : chCompanies.has(type) ? 'company' : chPartnerships.has(type) ? 'partnership' : null
+
 // Czechia: ARES (Ministry of Finance), public, no key. The IČO is eight digits, zero-padded.
 const text = z.string().optional(), count = z.number().optional()
-const AresSubject = z.object({ ico: z.string(), obchodniJmeno: z.string().min(1), datumZaniku: text,
+const AresSubject = z.object({ ico: z.string(), obchodniJmeno: z.string().min(1), datumZaniku: text, pravniForma: text,
   sidlo: z.object({ nazevUlice: text, nazevCastiObce: text, cisloDomovni: count, cisloOrientacni: count,
     cisloOrientacniPismeno: text, nazevObce: text, nazevKraje: text, psc: count, kodStatu: text }).optional() })
 const ares: Adapter = async (number, fetchImpl) => {
@@ -32,7 +49,8 @@ const ares: Adapter = async (number, fetchImpl) => {
   const orientation = seat.cisloOrientacni ? `${seat.cisloOrientacni}${seat.cisloOrientacniPismeno ?? ''}` : undefined
   const house = [seat.cisloDomovni, orientation].filter((part) => part !== undefined).join('/')
   const psc = seat.psc ? String(seat.psc).padStart(5, '0') : ''
-  return { legalName: parsed.data.obchodniJmeno, registrationNumber: ico, address: {
+  return { legalName: parsed.data.obchodniJmeno, registrationNumber: ico,
+    legalForm: aresLegalForm(parsed.data.pravniForma), address: {
     street: [seat.nazevUlice ?? seat.nazevCastiObce, house].filter(Boolean).join(' '),
     city: seat.nazevObce ?? '', region: seat.nazevKraje ?? '',
     postalCode: psc ? `${psc.slice(0, 3)} ${psc.slice(3)}` : '', country: seat.kodStatu ?? 'CZ' } }
@@ -40,6 +58,7 @@ const ares: Adapter = async (number, fetchImpl) => {
 
 // United Kingdom: Companies House, an API key as the Basic username with an empty password.
 const ChCompany = z.object({ company_name: z.string().min(1), company_number: z.string(), company_status: z.string(),
+  type: z.string().optional(),
   registered_office_address: z.object({ premises: z.string().optional(), address_line_1: z.string().optional(),
     address_line_2: z.string().optional(), locality: z.string().optional(), region: z.string().optional(),
     postal_code: z.string().optional() })
@@ -53,7 +72,8 @@ const companiesHouse = (key: string): Adapter => async (number, fetchImpl) => {
     { Authorization: 'Basic ' + Buffer.from(`${key}:`).toString('base64') }))
   if (!parsed.success || parsed.data.company_number !== padded || parsed.data.company_status !== 'active') return null
   const office = parsed.data.registered_office_address ?? {}
-  return { legalName: parsed.data.company_name, registrationNumber: padded, address: {
+  return { legalName: parsed.data.company_name, registrationNumber: padded,
+    legalForm: chLegalForm(parsed.data.type), address: {
     street: [office.premises, office.address_line_1, office.address_line_2].filter(Boolean).join(', '),
     city: office.locality ?? '', region: office.region ?? '', postalCode: office.postal_code ?? '', country: 'GB' } }
 }
