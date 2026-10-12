@@ -36,6 +36,7 @@ import {
 } from './personal-assistant-presence'
 import { useResolveReactorName } from './useResolveReactorName'
 import { useCollapsedFeedDates } from './useCollapsedFeedDates'
+import { useWatchedArrivals } from './useWatchedArrivals'
 import { FeedConversationContext } from './feed-conversation'
 import { buildFeedMessageRefs, FeedMessageRefsContext } from './feed-message-refs'
 import { Skeleton } from '../../primitives/Skeleton'
@@ -298,6 +299,7 @@ export const ChannelMessageFeed = ({
     personalAssistantPresenceByIdentity,
   })
   const { collapsedDateKeys, toggleDateKey, visibleFeedItems } = useCollapsedFeedDates(feedItems, revealMessageId)
+  const watchedArrival = useWatchedArrivals(feedItems, !historyStatus?.initialQuery?.isLoading, threadId)
   // Index of the last actual message; a deleted message only leaves a tombstone
   // bubble when something follows it (otherwise it just disappears).
   const lastMessageIndex = visibleFeedItems.reduce(
@@ -418,7 +420,10 @@ export const ChannelMessageFeed = ({
                   meDisplayName={meDisplayName}
                   meUserId={meUserId}
                   message={item.message}
-                  superseded={index < lastMessageIndex || optimisticMessages.length > 0}
+                  // Long text folds unless the viewer watched it arrive and
+                  // nothing has been written after it yet.
+                  folded={!watchedArrival(item.message.id) || index < lastMessageIndex
+                    || optimisticMessages.length > 0}
                   personalAssistantPresence={personalAssistantPresence}
                   renderContent={renderContent}
                   resolveReactorName={resolveReactorName}

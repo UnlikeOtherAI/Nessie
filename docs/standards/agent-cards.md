@@ -446,10 +446,11 @@ this standard, not an exception to it.
   `resolveCardResponseDecisions` would queue a second reply. It stays an
   ordinary, editable message: it is the person's own words, stamped with no
   `agentCardResponse`, exactly like the prepared typed answer above. A run
-  parked inside a reply thread reads a root-scoped window, and that window
-  holds a main-chat message that answered one of its cards (`loadConversation`
-  in `worker/src/run/execute/prompt.ts`), so the continuation sees the answer
-  wherever the card is. A ticket's work thread, a card message with a
+  parked inside a reply thread reads its room and, besides, that thread's
+  whole exchange, which holds a main-chat message that answered one of its
+  cards even after the room window has moved past it (`loadConversation` in
+  `worker/src/run/execute/prompt-conversation.ts`), so the continuation sees
+  the answer wherever the card is. A ticket's work thread, a card message with a
   disclosure basis (a typed message does not inherit it as a press does), a
   reply inside a thread, and a room with another person or agent keep the old
   behaviour: the message pends behind the parked run. A claim that wins but

@@ -7,12 +7,15 @@ import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 /**
- * A long message folds once somebody writes after it.
+ * A long message is folded unless the viewer watched it arrive and nothing
+ * has been written after it.
  *
- * Pins: the story stays whole while it is the newest message; a reply folds
- * it to 240px with "Show all", animating rather than snapping; "Show all"
- * restores it and "Show less" folds it again; a short message never folds;
- * under reduced motion the fold has no transition.
+ * Pins: a long story already in the conversation when it loads is folded,
+ * even as the last message, without animating; a story that arrives while the
+ * viewer watches stays whole; a reply folds it to 240px with "Show all",
+ * animating rather than snapping; "Show all" restores it and "Show less"
+ * folds it again; a short message never folds; under reduced motion the fold
+ * has no transition.
  */
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/collapsible-messages')
@@ -45,7 +48,7 @@ const openFixture = async (browser, options = {}) => {
   page.setDefaultNavigationTimeout(180_000)
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`${ADMIN_URL}/e2e/collapsible-messages/index.html`)
-  await storyText(page).waitFor()
+  await page.locator('#msg-old-story [data-message-collapsed]').waitFor()
   return { context, errors, page }
 }
 
@@ -55,18 +58,27 @@ try {
   await mkdir(screenshots, { recursive: true })
   const { context, errors, page } = await openFixture(browser)
 
+  const oldStory = page.locator('#msg-old-story [data-message-collapsed]')
+  assert.equal(await oldStory.getAttribute('data-message-collapsed'), 'true',
+    'a story already there on load is folded, even as the last message')
+  assert.equal(await oldStory.evaluate((node) => node.style.transition), '', 'loading folded does not animate')
+  assert.equal(Math.round(await oldStory.evaluate((node) => node.getBoundingClientRect().height)), 240)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, '0-loaded-folded.png') })
+
+  await page.evaluate(() => window.__collapsibleFixture.arrive())
+  await storyText(page).waitFor()
   assert.equal(await storyText(page).getAttribute('data-message-collapsed'), 'false')
-  assert.ok(await heightOf(page) > 600, 'the newest story renders whole')
-  assert.equal(await page.getByRole('button', { name: 'Show all' }).count(), 0)
-  await page.screenshot({ fullPage: true, path: resolve(screenshots, '1-newest-whole.png') })
+  assert.ok(await heightOf(page) > 600, 'a story the viewer watched arrive renders whole')
+  assert.equal(await page.locator('#msg-story').getByRole('button', { name: 'Show all' }).count(), 0)
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, '1-watched-whole.png') })
 
   await page.evaluate(() => window.__collapsibleFixture.reply())
   await page.waitForTimeout(120)
   const midway = await heightOf(page)
   assert.ok(midway > 240 && midway < 900, `the fold animates (height mid-way ${midway})`)
   await page.waitForTimeout(600)
-  assert.equal(Math.round(await heightOf(page)), 240, 'a superseded story folds to 240px')
-  const showAll = page.getByRole('button', { name: 'Show all' })
+  assert.equal(Math.round(await heightOf(page)), 240, 'a reply folds the watched story to 240px')
+  const showAll = page.locator('#msg-story').getByRole('button', { name: 'Show all' })
   assert.equal(await showAll.getAttribute('aria-expanded'), 'false')
   assert.equal(await page.locator('#msg-ask [data-message-collapsed]').count(), 0, 'a short message never folds')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '2-folded-after-reply.png') })
@@ -74,7 +86,7 @@ try {
   await showAll.click()
   await page.waitForTimeout(600)
   assert.ok(await heightOf(page) > 600, 'Show all restores the whole story')
-  const showLess = page.getByRole('button', { name: 'Show less' })
+  const showLess = page.locator('#msg-story').getByRole('button', { name: 'Show less' })
   assert.equal(await showLess.getAttribute('aria-expanded'), 'true')
   await page.screenshot({ fullPage: true, path: resolve(screenshots, '3-expanded.png') })
 
@@ -85,6 +97,8 @@ try {
   await context.close()
 
   const reduced = await openFixture(browser, { reducedMotion: 'reduce' })
+  await reduced.page.evaluate(() => window.__collapsibleFixture.arrive())
+  await storyText(reduced.page).waitFor()
   await reduced.page.evaluate(() => window.__collapsibleFixture.reply())
   await reduced.page.waitForTimeout(50)
   assert.equal(Math.round(await heightOf(reduced.page)), 240, 'reduced motion folds without a transition')

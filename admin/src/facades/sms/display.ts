@@ -20,6 +20,15 @@ export const smsPriceAmount = (amount: string, locale?: string): string => {
   return whole + separator + fraction.padEnd(2, '0')
 }
 
+/** An authoritative decimal times a whole count, exactly: "1.15" × 3 is "3.45", never a floating-point sum. */
+export const smsPriceTimes = (amount: string, count: number): string => {
+  const [integer = '0', fraction = ''] = amount.split('.')
+  const scaled = BigInt(integer + fraction) * BigInt(count)
+  if (!fraction) return scaled.toString()
+  const digits = scaled.toString().padStart(fraction.length + 1, '0')
+  return digits.slice(0, -fraction.length) + '.' + digits.slice(-fraction.length)
+}
+
 /**
  * What the SMS card in Clients › Add channel offers. A server without the provider says so to
  * everyone; otherwise only an organisation owner or admin can open Phone numbers, so a member is

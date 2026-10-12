@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
 import { resumeSuspendedRun, type GoalBudgetState } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
+import { threadLabelOf, withThreadLabel } from '../../src/run/execute/thread-token.js'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import {
@@ -23,11 +24,18 @@ import { runDatabaseTest } from './support.js'
 
 const ORIGINAL = '  Rebuild the VAT position Ω-009 for the last quarter.\nKeep checksum 00:Č:0042 exact.  '
 const PAUSED_WORK = `Opening the quarter.\n${CHECKPOINT_NOTE}`
+/** The request as the model reads it: its thread label, then the person's exact bytes. */
+const originalTurn = async (prisma: PrismaClient, runId: string): Promise<string> => {
+  const { triggerMessageId } = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+  assert(triggerMessageId)
+  return withThreadLabel(threadLabelOf({ id: triggerMessageId, rootMessageId: null }), ORIGINAL)
+}
 const pausedView = async (prisma: PrismaClient, runId: string) => {
   const view = await readContextView(prisma, runId)
   assert(view)
+  const asked = await originalTurn(prisma, runId)
   const original = view.manifest.blocks.find(block => block.retention === 'protected'
-    && block.messages.some(message => message.content === ORIGINAL))
+    && block.messages.some(message => message.content === asked))
   assert(original, 'the exact original request remains a protected durable block')
   assert(view.manifest.blocks.some(block => block.messages.some(message => message.content === PAUSED_WORK)),
     'meaningful paused work remains in the durable working manifest')
@@ -49,13 +57,14 @@ const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRun
   assert.equal(resumedRun.goalBudgetRootRunId, sourceRun.goalBudgetRootRunId,
     'reply/Continue retain the existing technical root rather than admitting fresh zero usage')
   const source = await pausedView(h.prisma, sourceRunId)
+  const asked = await originalTurn(h.prisma, sourceRunId)
   const resumed = await readContextView(h.prisma, resumedRunId)
   assert(resumed)
   assert(resumed.manifest.blocks.some(block => block.retention === 'protected'
-    && block.hash === source.original.hash && block.messages.some(message => message.content === ORIGINAL)))
+    && block.hash === source.original.hash && block.messages.some(message => message.content === asked)))
   assert(resumed.manifest.blocks.some(block => block.messages.some(message => message.content === PAUSED_WORK)))
   const request = JSON.parse(h.requests[0]!) as { messages: Array<{ content?: string }> }
-  assert(request.messages.some(message => message.content === ORIGINAL), 'provider receives the exact original bytes')
+  assert(request.messages.some(message => message.content === asked), 'provider receives the exact original bytes')
   assert(request.messages.some(message => message.content === PAUSED_WORK), 'provider receives meaningful paused work')
   assert.equal(h.requests.length, 1, 'resume makes one main request')
   for (const body of h.inferenceRequests) {

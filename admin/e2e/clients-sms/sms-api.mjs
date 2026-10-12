@@ -33,6 +33,9 @@ export const createSmsApi = () => {
   const inquiries = new Map()
   const calls = []
   let fault = null
+  // No billing region yet: prices refuse with BILLING_REGION_REQUIRED until one is set.
+  let billingRegion = null
+  let regionRequired = false
   // Numbers somebody else bought since the list was read: gone from the next read, refused when chosen.
   const taken = new Set()
   let requiresPayment = false
@@ -41,12 +44,18 @@ export const createSmsApi = () => {
   const payments = new Map()
   const prepaid = new Map()
   const fundingKeys = new Set()
+  // Answers before billing's payment page is readable: the next N payment answers carry no checkout address.
+  let checkoutHidden = 0
+  const checkoutUrl = (number) => {
+    if (payments.get(number.operation.id) !== 'payment_required') return null
+    if (checkoutHidden > 0) { checkoutHidden -= 1; return null }
+    return 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture'
+  }
   const paymentResult = (number) => ({ id: number.id, operationId: number.operation.id,
     phoneNumber: number.number, paymentQuote: sampleQuote(number.country, 'monthly', '5.50'),
     state: payments.get(number.operation.id) === 'not_started' ? 'payment_not_started' : number.operation.state,
     paymentState: payments.get(number.operation.id) === 'not_started' ? undefined : payments.get(number.operation.id),
-    checkoutUrl: payments.get(number.operation.id) === 'payment_required'
-      ? 'https://checkout.stripe.com/c/pay/cs_test_sms_fixture' : null })
+    checkoutUrl: checkoutUrl(number) })
   const numberById = (id) => {
     const number = state.numbers.find((row) => row.id === id)
     if (!number) throw error('Number unavailable.', 404)
@@ -62,7 +71,7 @@ export const createSmsApi = () => {
     if (!business) throw error('Business unavailable.', 404)
     return business
   }
-  const handle = async ({ path, method, body = {}, teamId, role, origin }) => {
+  const handle = async ({ path, method, body = {}, teamId, role, origin, query = new URLSearchParams() }) => {
     calls.push({ path, method }) // Do not log evidence, QR URLs, tokens or session data.
     const parts = path.split('/').filter(Boolean)
     const [, , resource, id, operation] = parts
@@ -228,8 +237,14 @@ export const createSmsApi = () => {
           DE: { number: '+49 151 0000 0789', monthly: '7.50', segment: '0.092' },
         }[application.country]
         if (!quote) throw error('No mobile number quote is available for this country.', 409)
+        if (regionRequired && !billingRegion) return { numbers: [quote.number].map((number) => ({ number,
+          country: application.country, mobile: true, sms: true, addressRequirements: 'none' })),
+        monthlyQuote: null, messageQuotes: [], quotation: 'unavailable', quotationIssue: 'BILLING_REGION_REQUIRED' }
         return { numbers: [quote.number, quote.number.replace(/789$/, '790'), quote.number.replace(/789$/, '791')]
           .map((number) => ({ number, country: application.country, mobile: true, sms: true, addressRequirements: 'none' }))
+          // As the provider's Contains: the digits anywhere in the number.
+          .filter((candidate) => !query.get('digits')
+            || candidate.number.replace(/\D/g, '').includes(query.get('digits')))
           .filter((candidate) => !taken.has(candidate.number)
             && !state.numbers.some((owned) => owned.number === candidate.number)),
           monthlyQuote: sampleQuote(application.country, 'monthly', quote.monthly),
@@ -356,7 +371,8 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
-      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear()
+      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
+      billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
@@ -396,6 +412,18 @@ export const createSmsApi = () => {
     },
     failNext: (message) => { fault = message },
     takeNumber: (number) => { taken.add(number) },
+    hideCheckout: (count) => { checkoutHidden = count },
+    requireRegion: () => { regionRequired = true },
+    billingRegion: (method, body, role) => {
+      const manager = ['owner', 'admin'].includes(role)
+      if (method === 'POST') {
+        if (!manager) throw error('refused', 403, 'BILLING_ORG_MANAGER_REQUIRED')
+        if (billingRegion && billingRegion !== body.region) throw error('refused', 409, 'BILLING_REGION_IMMUTABLE')
+        billingRegion = body.region
+      }
+      return { region: billingRegion, currency: billingRegion ? { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[billingRegion] : null,
+        suggested_region: 'UK', suggested_currency: 'GBP', can_set: manager && !billingRegion }
+    },
     acquisitionEvent: (id, status) => {
       const number = state.numbers.find((row) => row.operation?.id === id)
       if (!number || !payments.has(id)) throw error('Acquisition unavailable.', 404)

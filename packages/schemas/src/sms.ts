@@ -91,6 +91,8 @@ export const SmsInventorySchema = z.object({
     addressRequirements: z.enum(['none', 'any', 'local', 'foreign']),
   })), monthlyQuote: SmsFinalQuoteSchema.nullable(), messageQuotes: z.array(SmsFinalQuoteSchema),
   quotation: z.enum(['available', 'unavailable']),
+  /** Why prices are unavailable when billing named a reason the person can act on: no billing region yet. */
+  quotationIssue: z.enum(['BILLING_REGION_REQUIRED']).nullable().optional(),
 })
 export const SmsDirectorySchema = z.object({
   businesses: z.array(SmsBusinessSchema), numbers: z.array(SmsNumberSchema), applications: z.array(

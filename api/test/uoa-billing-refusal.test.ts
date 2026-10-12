@@ -38,3 +38,14 @@ test('a prepaid refusal must be exactly UOA\'s own', async () => {
   assert.equal((await uoaBillingRefusal(respond(402, { ...exact, extra: 1 }), BILLING_SMS_PATHS.reserve)).code,
     'UOA_BILLING_RESPONSE_INVALID')
 })
+
+test('a missing billing region is relayed from SMS and region routes; only the region route relays its 403', async () => {
+  const required = await uoaBillingRefusal(respond(409, { code: 'BILLING_REGION_REQUIRED' }), BILLING_SMS_PATHS.quote)
+  assert.equal(required.code, 'BILLING_REGION_REQUIRED')
+  assert.equal(required.statusCode, 409)
+  const manager = await uoaBillingRefusal(respond(403, { code: 'BILLING_ORG_MANAGER_REQUIRED' }),
+    '/billing/v1/organisation-billing/region')
+  assert.equal(manager.code, 'BILLING_ORG_MANAGER_REQUIRED')
+  assert.equal((await uoaBillingRefusal(respond(403, { code: 'BILLING_ORG_MANAGER_REQUIRED' }),
+    BILLING_SMS_PATHS.quote)).code, 'UOA_BILLING_FORBIDDEN')
+})
