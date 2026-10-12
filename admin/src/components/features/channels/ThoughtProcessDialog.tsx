@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { AgentIdentity } from '../../shared/agent-identity'
-import { isRunThinkingWithheld, useRunThinkingLog } from '../../../facades/threads/hooks'
+import { isRunThinkingWithheld, useRunThinkingLog } from '../../../facades/threads/run-thinking-log'
 import {
   countSettledToolLines,
   mergeThinkingEntries,

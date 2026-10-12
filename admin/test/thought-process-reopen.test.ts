@@ -5,7 +5,7 @@ import test from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
 
 import { postedRunOf } from '../src/components/features/channels/posted-run'
-import { isRunThinkingWithheld } from '../src/facades/threads/hooks'
+import { isRunThinkingWithheld } from '../src/facades/threads/run-thinking-log'
 
 /**
  * A finished run's thought process stays reachable from what the run posted:
