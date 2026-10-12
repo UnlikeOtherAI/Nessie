@@ -5,6 +5,12 @@ export const PlatformSkillPageParamsSchema = PlatformSkillIdParamsSchema.extend(
 export const PlatformSkillListQuerySchema = z.object({
   cursor: z.string().uuid().optional(), limit: z.coerce.number().int().min(1).max(50).default(20),
 })
+export const PlatformSkillManagementListQuerySchema = PlatformSkillListQuerySchema.extend({
+  category: z.string().min(1).max(120).optional(),
+})
+export const PlatformSkillCategoryListQuerySchema = PlatformSkillListQuerySchema.extend({
+  cursor: z.string().min(1).max(120).optional(),
+})
 export const PlatformSkillCatalogueQuerySchema = PlatformSkillListQuerySchema.extend({
   limit: z.coerce.number().int().min(1).max(20).default(10),
 })

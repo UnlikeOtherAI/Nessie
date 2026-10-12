@@ -1,6 +1,15 @@
 import type { PrismaClient } from '@prisma/client'
 import { PlatformSkillError, platformPageRecord, platformSkillRecord, platformVersionRecord } from './platform-skill-read.js'
 
+/** Distinct category names are grouped in SQL before the bounded page is returned. */
+export const listPlatformSkillCategories = async (prisma: PrismaClient, input: { cursor?: string; limit: number }) => {
+  const rows = await prisma.platformSkill.groupBy({ by: ['category'],
+    where: input.cursor ? { category: { gt: input.cursor } } : {}, orderBy: { category: 'asc' }, take: input.limit + 1 })
+  const data = rows.slice(0, input.limit).map((row) => row.category)
+  return { data, meta: { hasMore: rows.length > input.limit, prevCursor: null,
+    nextCursor: rows.length > input.limit ? data.at(-1)! : null } }
+}
+
 export const getPlatformSkill = async (prisma: PrismaClient, skillId: string) => {
   const skill = await prisma.platformSkill.findUnique({ where: { id: skillId } })
   if (!skill) throw new PlatformSkillError(404, 'Skill not found')
