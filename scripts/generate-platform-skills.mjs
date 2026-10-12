@@ -44,8 +44,8 @@ for (const [slug, category] of Object.entries(groups)) {
       if (token.type !== 'link_open') continue
       const href = token.attrGet('href')
       if (!href || /^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//') || href.startsWith('#')) continue
-      const path = href.split('#')[0]
-      if (!path.endsWith('.md')) continue
+      const path = decodeURIComponent(href.split('#')[0])
+      if (!path.split('?')[0].endsWith('.md')) continue
       const targetPath = posix.join(posix.dirname(document.path), path)
       if (!validPath(path) || !validPath(targetPath) || !documents.some((target) => target.path === targetPath)) {
         throw new Error(`${slug}/${document.path} has an invalid bundle reference: ${path}`)
