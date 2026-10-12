@@ -15,9 +15,11 @@ import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import type { RunInference } from './run-inference.js'
+import type { ProductAgentIdentity } from './product-awareness.js'
 
 /** Both disposable worker paths share the same admission, schema and deadline boundary. */
 export const createInlineWorkerExecutor = (input: {
+  agent: ProductAgentIdentity
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
@@ -59,6 +61,7 @@ export const createInlineWorkerExecutor = (input: {
     try {
       const result = name === HISTORY_LOOKUP_TOOL_ID
         ? await runHistoryLookup(args, {
+          agent: input.agent,
           workerContext,
           contextWindowTokens: input.contextWindowTokens,
           outputReserveTokens: input.outputReserveTokens,
@@ -73,6 +76,8 @@ export const createInlineWorkerExecutor = (input: {
           runInference: input.inference.runWorker,
         })
         : await runDelegate(args, {
+          agent: input.agent,
+          selectedOperationIds: input.selectedOperationIds,
           workerContext,
           contextWindowTokens: input.contextWindowTokens,
           outputReserveTokens: input.outputReserveTokens,
