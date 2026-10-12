@@ -37,6 +37,7 @@ export type ComputersHomeProps = {
   sessionsHref?: string
   shell: ComputersShell
   teamName: string
+  teamId?: string
   title: string
 }
 
@@ -51,7 +52,7 @@ export type ComputersHomeProps = {
 export const ComputersHome = ({
   data, footer, initialHelpOpen, loading = false, manifest, nessieAddress, now = Date.now(), onAddComputer,
   onConnectThisComputer, onOpenComputer, onPrewarmComputer, onReviewDrafts, scrollKey, sessionsHref, shell, teamName,
-  title,
+  teamId, title,
 }: ComputersHomeProps) => {
   const { t } = useTranslation('computersHome')
   const { t: te } = useTranslation('executors')
@@ -108,6 +109,7 @@ export const ComputersHome = ({
                 onOpen={onOpenComputer}
                 onPrewarm={onPrewarmComputer}
                 teamName={teamName}
+                teamId={teamId}
               />
             ) : null}
             {hasComputers && data.firstTime ? (
