@@ -16,8 +16,18 @@ const proofDir = process.env.NESSIE_BILLING_REGION_PROOF_DIR ?? join(homedir(), 
 const packageRoot = new URL('../../../packages/billing-statement-protocol/', import.meta.url)
 const creditsFixture = JSON.parse(await readFile(new URL('fixtures/billing-credits-v1.example.json', packageRoot)))
 const addonsFixture = JSON.parse(await readFile(new URL('fixtures/billing-recurring-addons-v1.example.json', packageRoot)))
-const usdCredits = { ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
+// Credits protocol 2.3.0 values every view in the region's currency; a USD region's are dollars.
+const valuedIn = (credits, currency, symbol, perUnit) => ({ ...credits,
+  credit_balance: { ...credits.credit_balance, value: { amount: '29.77', amount_minor: '2977', currency,
+    display: `${symbol}29.77`, label: `${symbol}29.77 left` } },
+  recent_entries: credits.recent_entries.map((entry, index) => ({ ...entry, value: { amount: `${index + 4}`,
+    amount_minor: `${index + 4}00`, currency, display: `${symbol}${index + 4}.00` } })),
+  region_rate: { currency, usd_per_unit: perUnit, credits_per_unit: String(Number(perUnit) * 1000),
+    source: 'purchase', as_of: '2026-10-12T12:00:00.000Z',
+    display: `1 ${currency} ≈ ${(Number(perUnit) * 1000).toLocaleString('en-GB', { maximumFractionDigits: 0 })} credits` } })
+const fixtureCredits = { ...creditsFixture, storefront: { ...creditsFixture.storefront, identifier: 'nessie' },
   subject: { ...creditsFixture.subject, user_id: ids.user, organisation_id: ids.org, team_id: ids.team } }
+const usdCredits = valuedIn(fixtureCredits, 'USD', 'US$', '1')
 const [usdOffer] = usdCredits.funding_policy.offers
 const rate = { currency: 'EUR', usd_per_unit: '1.1464', source: 'stripe', as_of: '2026-10-12T12:00:00.000Z',
   display: 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when you start the payment.' }
@@ -56,7 +66,7 @@ const eurReload = (amount) => {
     monthly_cap: euros(String(Number(amount) * 4)), setup_action: withId(usdReload.setup_action),
     update_action: withId(usdReload.update_action) }
 }
-const eurCredits = { ...usdCredits,
+const eurCredits = { ...valuedIn(fixtureCredits, 'EUR', '€', '1.1464'),
   funding_policy: { ...usdCredits.funding_policy, offers: ['10', '25', '50', '100', '1000'].map(eurOffer) },
   automatic_top_up: { ...usdCredits.automatic_top_up, threshold: creditsAt('10'), threshold_value: euros('10'),
     refill_offer_id: 'eur_50', monthly_cap: euros('200'), charged_this_month: euros('0'),
@@ -96,6 +106,20 @@ try {
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
         await page.goto(`${ADMIN_URL}/admin/billing`)
+        await page.getByTestId('remaining-credits').waitFor()
+        if (region === 'EUROPE') {
+          // The balance, each entry and the next credits' rate in euros, as UOA values them.
+          await page.getByTestId('remaining-credits-value').getByText('€29.77 left', { exact: true }).waitFor()
+          await page.getByText('· −€4.00', { exact: true }).waitFor()
+          await page.getByText('· +€5.00', { exact: true }).waitFor()
+          await page.getByTestId('billing-region-rate').getByText('· 1 EUR ≈ 1,146 credits', { exact: true }).waitFor()
+          await shot('balance')
+        } else {
+          assert.equal(await page.getByTestId('remaining-credits-value').count(), 0, 'No dollar value line')
+          assert.equal(await page.getByTestId('billing-region-rate').count(), 0, 'No dollar rate line')
+          assert.equal(await page.getByText('US$4.00', { exact: false }).count(), 0, 'No dollar entry values')
+          await shot('balance')
+        }
         await page.getByRole('button', { name: 'Buy credits', exact: true }).click()
         const dialog = page.getByRole('dialog')
         if (region === 'EUROPE') {

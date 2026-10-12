@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { creditOfferRate, creditOfferTerms, reloadOptionTerms } from '../src/facades/billing/credit-offers.js'
+import {
+  creditOfferRate, creditOfferTerms, regionCurrencyValue, reloadOptionTerms,
+} from '../src/facades/billing/credit-offers.js'
 
 const usd = {
   payment_amount: { amount: '20', amount_minor: '2000', currency: 'USD' as const, display: 'US$20.00' },
@@ -48,4 +50,13 @@ test('a region-currency reload reads its threshold as UOA\'s value, its credits 
     refill_credits_received: eur.credits_received,
     credit_rate: rate,
   }, translate), { threshold: '€10.00 (≈11,464 credits)', credits: '≈57,320 credits', rate: rate.display })
+})
+
+test('only a GBP or EUR value is shown; a USD region\'s, or none, stays as it was', () => {
+  const euro = { amount: '29.77', amount_minor: '2977', currency: 'EUR', display: '€29.77' }
+  assert.equal(regionCurrencyValue(euro), euro)
+  assert.equal(regionCurrencyValue({ ...euro, currency: 'GBP' })?.currency, 'GBP')
+  assert.equal(regionCurrencyValue({ ...euro, currency: 'USD' }), null)
+  assert.equal(regionCurrencyValue(null), null)
+  assert.equal(regionCurrencyValue(undefined), null)
 })
