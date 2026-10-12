@@ -404,7 +404,7 @@ dbTest('transferring a local agent fences the old owner host instead of falling 
   })
 })
 
-dbTest('Designer Save rejects a consent whose host connection epoch rotated', async () => {
+dbTest('Designer Save rejects a prepared binding whose host connection epoch rotated', async () => {
   await withDb(async (prisma) => {
     const agent = await createPersonOwnedAgent(prisma)
     const host = await prisma.localInferenceHost.create({
@@ -455,7 +455,7 @@ dbTest('Designer Save rejects a consent whose host connection epoch rotated', as
         policyVersion: 1,
         preparedEditorTokenVersion: 0,
         preparedEditorUserId: stewardUserId,
-        status: 'consented_pending_activation',
+        status: 'pending',
       },
     })
 

@@ -79,7 +79,7 @@ export const resolveTaskSetProcessor = async (
   const { userId } = await assertTaskSetActor(deps.prisma, actor)
   if (processor.provider === 'local/ollama') {
     if (!processor.localInferenceBindingId || processor.modelSubscriptionId) {
-      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Select an already approved local model binding.')
+      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Select a local model already saved on one of your agents.')
     }
     const binding = await deps.prisma.agentLocalInferenceBinding.findFirst({ where: {
       id: processor.localInferenceBindingId, organizationId: actor.tenant.organizationId,
@@ -92,7 +92,7 @@ export const resolveTaskSetProcessor = async (
       id: binding.hostId, custodianUserId: userId, organizationId: actor.tenant.organizationId, revokedAt: null,
     } }) : null
     if (!binding || !agent || !host) {
-      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Approve this exact local model in Agent Designer first.', 403)
+      throw new TaskSetError('TASK_SET_LOCAL_CONSENT', 'Save this local model on one of your agents in Agent Designer first.', 403)
     }
     return { agentId: agent.id, capacityKey: `local:${host.inferenceResourceId ?? host.id}`, pin: {
       kind: 'local', bindingId: binding.id, hostId: host.id,

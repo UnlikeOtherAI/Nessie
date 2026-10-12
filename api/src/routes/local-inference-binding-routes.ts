@@ -5,14 +5,9 @@ import { agentWorkingInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { assertAgentEditAuthority } from '@nessie/team-admin'
 
-import {
-  ConfirmLocalInferenceBindingBodySchema,
-  LocalInferenceBindingStatusResponseSchema,
-  PrepareLocalInferenceBindingBodySchema,
-} from '../contracts/local-inference.js'
+import { PrepareLocalInferenceBindingBodySchema } from '../contracts/local-inference.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
-  confirmLocalInferenceBinding,
   LocalInferenceBindingError,
   prepareLocalInferenceBinding,
 } from '../services/local-inference-bindings.js'
@@ -21,20 +16,19 @@ import { controlLocalInferenceResource } from '../services/local-inference-resou
 
 const HostIdParamsSchema = z.object({ hostId: z.string().uuid() })
 const AgentIdParamsSchema = z.object({ agentId: z.string().uuid() })
-const BindingStatusParamsSchema = AgentIdParamsSchema.extend({ bindingId: z.string().uuid() })
 
 const sendBindingError = (reply: FastifyReply, error: unknown): boolean => {
   if (!(error instanceof LocalInferenceBindingError)) return false
   const status = error.code === 'NOT_FOUND' ? 404
     : error.code === 'ENTITLEMENT_UNAVAILABLE' ? 503
-      : error.code.endsWith('CONFLICT') || error.code === 'CHALLENGE_INVALID' ? 409
+      : error.code.endsWith('CONFLICT') ? 409
         : 403
   sendApiError(reply, status, error.code, error.message)
   return true
 }
 
-/** Browser preparation and signed native consent, with Save deliberately absent. */
-export const registerLocalInferenceConsentRoutes = (
+/** Preparing a local model for Save, and the custodian's host controls. */
+export const registerLocalInferenceBindingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
 ): void => {
@@ -97,91 +91,7 @@ export const registerLocalInferenceConsentRoutes = (
         selectedTeamId: selectedTeamIdOf(actor.tenant),
       })
       reply.header('Cache-Control', 'no-store')
-      return createApiResponse({
-        bindingId: prepared.bindingId,
-        challengeId: prepared.challengeId,
-        expiresAt: prepared.expiresAt.toISOString(),
-      })
-    } catch (error) {
-      if (sendBindingError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  // The signed machine consent is addressed to the exact agent, not merely the
-  // host. The server derives the host solely from the prepared one-use
-  // challenge and Save remains the only activation commit.
-  app.post('/api/agents/:agentId/local-inference/confirm', { config: { public: true } }, async (request, reply) => {
-    const params = parseInput(AgentIdParamsSchema, request.params, reply, 'params')
-    const body = parseInput(ConfirmLocalInferenceBindingBodySchema, request.body, reply)
-    if (!params || !body) return reply
-    try {
-      reply.header('Cache-Control', 'no-store')
-      return createApiResponse(await confirmLocalInferenceBinding(prisma, {
-        agentId: params.agentId,
-        challengeId: body.challengeId,
-        signature: body.signature,
-      }))
-    } catch (error) {
-      if (sendBindingError(reply, error)) return reply
-      throw error
-    }
-  })
-
-  // The executor confirms out of band. The Designer is allowed to select the
-  // resulting binding only after this owner-authorized read observes the exact
-  // server transition; a local button or copied command output cannot do it.
-  app.get('/api/agents/:agentId/local-inference/bindings/:bindingId/status', async (request, reply) => {
-    const actor = requireActorContext(request, reply)
-    if (!actor || !requireUserActor(actor, reply)) return reply
-    const params = parseInput(BindingStatusParamsSchema, request.params, reply, 'params')
-    if (!params) return reply
-    const agent = await loadAgent(actor, params.agentId)
-    if (!agent) {
-      sendApiError(reply, 404, 'NOT_FOUND', 'Agent not found.')
-      return reply
-    }
-    try {
-      await assertMayChooseLocalModel(actor, agent)
-    } catch {
-      sendApiError(reply, 403, 'FORBIDDEN', 'You cannot edit this agent.')
-      return reply
-    }
-    const binding = await prisma.agentLocalInferenceBinding.findFirst({
-      where: {
-        agentId: agent.id,
-        id: params.bindingId,
-        organizationId: actor.tenant.organizationId,
-        // Somebody else's private choice on the same built-in is not found.
-        scopeUserId: agent.systemManaged ? actor.actor.actorId : '',
-      },
-      select: { id: true, status: true },
-    })
-    if (!binding) {
-      sendApiError(reply, 404, 'NOT_FOUND', 'Local model approval not found.')
-      return reply
-    }
-    reply.header('Cache-Control', 'no-store')
-    return createApiResponse(LocalInferenceBindingStatusResponseSchema.parse({
-      bindingId: binding.id,
-      status: binding.status,
-    }))
-  })
-
-  // Compatibility for the headless executor command. It is equally
-  // machine-signed and cannot activate a lane; new direct Desktop code uses
-  // the canonical agent path above.
-  app.post('/api/local-inference/hosts/:hostId/confirm', { config: { public: true } }, async (request, reply) => {
-    const params = parseInput(HostIdParamsSchema, request.params, reply, 'params')
-    const body = parseInput(ConfirmLocalInferenceBindingBodySchema, request.body, reply)
-    if (!params || !body) return reply
-    try {
-      reply.header('Cache-Control', 'no-store')
-      return createApiResponse(await confirmLocalInferenceBinding(prisma, {
-        challengeId: body.challengeId,
-        hostId: params.hostId,
-        signature: body.signature,
-      }))
+      return createApiResponse({ bindingId: prepared.bindingId })
     } catch (error) {
       if (sendBindingError(reply, error)) return reply
       throw error
@@ -215,7 +125,7 @@ export const registerLocalInferenceConsentRoutes = (
       }
       if (action === 'revoke') {
         await prisma.agentLocalInferenceBinding.updateMany({
-          where: { hostId: params.hostId, status: { in: ['active', 'consented_pending_activation', 'pending'] } },
+          where: { hostId: params.hostId, status: { in: ['active', 'pending'] } },
           data: { reason: 'host_revoked', status: 'revoked' },
         })
       }
