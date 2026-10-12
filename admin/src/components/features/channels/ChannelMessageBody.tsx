@@ -1,9 +1,10 @@
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isCreditRefusalMessage } from '../../../facades/billing/message-notice'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 import {
-  isResearchRunRefMessage, readLocalInferenceExpiryCode, readSpecialistTeamRef, readTaskListPresentation,
+  isResearchRunRefMessage, readSpecialistTeamRef, readTaskListPresentation,
 } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
@@ -108,7 +109,7 @@ export const ChannelMessageBody = ({
 }: ChannelMessageBodyProps) => {
   const { t } = useTranslation('channels')
   const creditRefusal = message.role === 'assistant' && isCreditRefusalMessage(message.metadata)
-  const expiryCode = message.role === 'assistant' ? readLocalInferenceExpiryCode(message.metadata) : null
+  const displayContent = agentMessageDisplayText(message)
   const voiceCall = readVoiceCallRecord(message.metadata)
   const attachments = useMessageAttachments((message.attachmentCount ?? 1) > 0 ? message.id : null)
   const transcriptAttachment = voiceCall?.transcriptAttachmentId
@@ -184,13 +185,13 @@ export const ChannelMessageBody = ({
           {creditRefusal || carriesAgentCard || carriesWebSearchCard || carriesResearchCard || carriesTaskList
             || specialistTeam || outcomeJobId || voiceCall || readMailSurfaceDoorway(message.metadata) ? null : (
             <MessageMarkdown renderInlineText={renderContent}>
-              {expiryCode ? t(`localInferenceExpiry.${expiryCode}`) : message.content}
+              {displayContent}
             </MessageMarkdown>
           )}
           {voiceCall ? (
             <VoiceCallMessage
               compacted={voiceCall.compacted}
-              content={message.content}
+              content={displayContent}
               transcriptAttachmentId={voiceCall.transcriptAttachmentId}
               transcriptAttachment={transcriptAttachment}
             />
@@ -277,7 +278,7 @@ export const ChannelMessageBody = ({
           readOnly={readOnly}
           canDelete={canDelete}
           canEdit={canEdit && !message.requiresConfirmation}
-          content={message.content}
+          content={displayContent}
           currentUserId={meUserId}
           messageId={message.id}
           requiresConfirmation={message.requiresConfirmation}

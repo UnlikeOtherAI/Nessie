@@ -138,3 +138,24 @@ test('a direct message is named without a channel mark and previews words, not M
   assert.equal(apnsPayloads[0]?.subtitle, 'Personal Assistant')
   assert.equal(apnsPayloads[0]?.body, 'Created the test person "Nessie agent check". Record id: f7c7')
 })
+
+
+test('a keyed failure stays generic after an entitled push recipient rereads the persisted message', async () => {
+  const state: FakeState = {
+    channel: { label: 'General' }, creds: [apnsCred()], deleted: [],
+    members: [member('asking-user')], secrets: [apnsSecret()],
+    message: {
+      agent: { name: 'Smith' }, agentId: 'agent-1', basisScopes: [], user: null,
+      content: 'local_receipt_missing', metadata: { agentFailureNotice: { key: 'local_receipt_missing' } },
+    },
+    tokens: [{ id: 't1', userId: 'asking-user', token: 'tok-asking', platform: 'ios' }],
+    users: [{ id: 'asking-user', preferences: null }],
+  }
+  const { apnsPayloads, senders } = recordingSenders()
+  await handlePushDispatch(
+    { prisma: makeFakePrisma(state), encryptionKeyRing: ENCRYPTION_KEY_RING, senders },
+    payload({ authorUserId: undefined, contentVisibility: 'generic',
+      contentSnippet: 'local_receipt_missing', recipientUserIds: ['asking-user'] }),
+  )
+  assert.equal(apnsPayloads[0]?.body, 'An agent reply is ready.')
+})
