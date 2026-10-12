@@ -52,6 +52,8 @@ remain partial because their catalogues cannot prove unrestricted access.
 CRM, support, app use and app setup have independent states. These are tool
 availability facts, never new authorization: selected-team, target/action,
 source disclosure, connection and per-call checks remain authoritative.
+App use includes native mail, calendar, social and call integrations, whose
+usage guides are separate from the connected-app catalogue.
 Only final authorised catalogue membership counts, including loadable tools;
 merely listing a guide or knowing a concept gives no access.
 

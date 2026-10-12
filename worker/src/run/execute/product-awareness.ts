@@ -14,7 +14,8 @@ export const NESSIE_CONCEPTS = [
   'Clients = CRM (people/companies/deals in DeepCRM) + customer support/communication inboxes. '
     + 'Computers/machines = paired executors for permitted commands/local apps. '
     + 'Browsers interact with websites, locally or in the cloud; web search finds information.',
-  'Apps = connected external services. In tool_catalog, open connected-apps for usage or apps for discovery/setup; '
+  'Apps = connected external services. In tool_catalog, open connected-apps/native-service guides for usage '
+    + 'or apps for discovery/setup; '
     + 'reuse connections and follow install/sign-in guidance. Without setup access, direct the person to Apps '
     + 'or their Personal Assistant. Installed, signed in and agent-authorised are separate.',
   'Private agents serve their owner only; team agents work in permitted shared rooms. Neither gets blanket access. '
@@ -52,7 +53,9 @@ export const buildProductAccess = (input: ProductAwarenessInput): string => {
   // A connected service exposes only its authorised subset; its full authority
   // cannot be inferred from the size of the catalogue it returned.
   const crmAccess: Access = crm.length ? 'partial' : 'no'
-  const appsAccess: Access = connected.some((entry) => !entry.deepCrm) ? 'partial' : 'no'
+  // Native account integrations use builtin guides rather than connected-apps.
+  const nativeApps = area('email-calendar', 'agent-mailbox', 'social', 'calls') !== 'no'
+  const appsAccess: Access = connected.some((entry) => !entry.deepCrm) || nativeApps ? 'partial' : 'no'
   const machineTools = [...(input.executorToolset?.handledNames ?? [])].filter((name) =>
     has(name) || ((name === 'executor_mcp_tools' || name === 'executor_mcp_call')
       && (!input.selectedOperationIds || input.selectedOperationIds.has(name))))

@@ -32,7 +32,7 @@ test('every concept remains present without access; short questions retain their
     assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready', 'local inference provenance remains valid')
   }
   assert.ok(NESSIE_CONCEPTS.split(/\s+/).length <= 170, 'keep the shared concept budget small')
-  assert.match(NESSIE_CONCEPTS, /connected-apps for usage or apps for discovery\/setup/)
+  assert.match(NESSIE_CONCEPTS, /connected-apps\/native-service guides for usage or apps for discovery\/setup/)
   assert.doesNotMatch(NESSIE_CONCEPTS, /project_create|channel_list|browser_open/)
 })
 
@@ -62,6 +62,8 @@ test('CRM, support, app setup and installed app use are independent', () => {
     /clients CRM=no, support=yes;.*apps use=no, setup=no/)
   assert.match(buildProductAccess({ ...connection, catalog: catalog(['service-read']) }),
     /apps use=partial, setup=no/)
+  assert.match(buildProductAccess({ ...connection, catalog: catalog(['gmail_search']) }),
+    /apps use=partial, setup=no/, 'native integrations are usable without an MCP app connection')
   assert.match(buildProductAccess({ ...connection, catalog: catalog() }), /apps use=no, setup=no/)
 })
 
