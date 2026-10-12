@@ -4,9 +4,10 @@ import type { PrismaClient } from '@prisma/client'
 import { SMS_REVIEW_RECHECK_MS, sweepSmsApplicationReviews } from '../src/sms-application-review.js'
 import type { SmsDomainDeps } from '../src/sms-domain.js'
 
-const account = 'AC' + 'a'.repeat(32), regulation = 'RN' + 'r'.repeat(32)
+const account = 'AC' + 'a'.repeat(32), regulation = 'RN' + 'c'.repeat(32)
 const now = new Date('2026-10-12T12:00:00Z')
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000)
+// Provider identifiers are hexadecimal, so the fixture ids are hex digits.
 type Row = { id: string; status: string; bundleSid: string | null; cancelledAt: Date | null
   checkedAt: Date | null; revision: number; regulationSid: string; validUntil: Date | null }
 const row = (id: string, values: Partial<Row>): Row => ({ id, status: 'reviewing', bundleSid: 'BU' + id.repeat(32),
@@ -57,12 +58,12 @@ test('the sweep checks applications under review, oldest check first, and skips 
     row('d', { checkedAt: minutesAgo(60), cancelledAt: minutesAgo(1) }),
     row('e', { checkedAt: minutesAgo(60), status: 'approved' }),
     row('f', { checkedAt: minutesAgo(60), bundleSid: null }),
-    row('g', { checkedAt: minutesAgo(11), status: 'provisional' }),
+    row('0', { checkedAt: minutesAgo(11), status: 'provisional' }),
   ]
   const { deps, bundles } = fake(rows)
   const result = await sweepSmsApplicationReviews(deps)
   assert.deepEqual(result, { due: 3, synced: 3 })
-  assert.deepEqual(bundles, ['BU' + 'b'.repeat(32), 'BU' + 'a'.repeat(32), 'BU' + 'g'.repeat(32)])
+  assert.deepEqual(bundles, ['BU' + 'b'.repeat(32), 'BU' + 'a'.repeat(32), 'BU' + '0'.repeat(32)])
   assert.equal(rows.find((item) => item.id === 'a')?.status, 'approved')
   assert.equal(rows.find((item) => item.id === 'c')?.status, 'reviewing', 'Checked five minutes ago: not yet')
   assert.equal(rows.find((item) => item.id === 'd')?.status, 'reviewing', 'Cancelled: never followed again')
