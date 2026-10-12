@@ -3,7 +3,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'skills_list', category: 'knowledge', label: 'Skills catalogue', safe: true,
-    summary: 'List compact published platform guidance; skills are instructions, not extra capabilities.',
+    summary: 'List published platform skill names, categories and descriptions.',
     description: 'List a bounded page of published skill names, categories and descriptions. '
       + 'Use skill_read to open the relevant SKILL.md; the catalogue contains no instructions or document bodies.',
     parameters: { type: 'object', properties: {
@@ -13,7 +13,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'skill_read', category: 'knowledge', label: 'Read skill', safe: true,
-    summary: 'Read published platform guidance or a linked reference at an exact immutable revision.',
+    summary: 'Read published skill instructions or references at an immutable revision.',
     description: 'Open SKILL.md or a bundle-relative reference path from a published skill. '
       + 'Returns a JSON receipt header followed by bounded Markdown. Continue with releaseId, versionId and nextOffset; '
       + 'use the same releaseId for referenced documents. Only explicit relative paths inside this bundle are allowed. '

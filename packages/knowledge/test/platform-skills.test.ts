@@ -29,6 +29,83 @@ test('scope-free document primitives bound content and reject filesystem and net
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('moving and archiving a folder withdraws every previously published descendant', async () => {
+  const prisma = new PrismaClient(), operatorId = randomUUID()
+  let skillId: string | undefined
+  try {
+    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`, displayName: operatorId, superAdmin: true } })
+    const skill = await createPlatformSkill(prisma, operatorId,
+      { slug: `archive-${randomUUID()}`, name: 'Archive', description: 'Folder withdrawal', category: 'Authoring' })
+    skillId = skill.id
+    await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'document', title: 'SKILL.md', body: '[Guide](references/nested/guide.md)' })
+    const folder = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'references' })
+    const nested = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'nested', parentPageId: folder.id })
+    const guide = await createPlatformSkillPage(prisma, operatorId, skillId,
+      { kind: 'document', title: 'guide.md', parentPageId: nested.id, body: 'Withdraw this guide' })
+    const target = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'destination' })
+    await publishPlatformSkill(prisma, operatorId, skillId, (await getPlatformSkill(prisma, skillId)).revision)
+    const pinned = await readPublishedPlatformSkill(prisma, { skillId, path: 'references/nested/guide.md' })
+    await updatePlatformSkillPage(prisma, operatorId, skillId, folder.id,
+      { revision: (await getPlatformSkillPage(prisma, skillId, folder.id)).revision,
+        title: 'moved', parentPageId: target.id, status: 'archived' })
+    for (const pageId of [folder.id, nested.id, guide.id]) {
+      const archived = await getPlatformSkillPage(prisma, skillId, pageId)
+      assert.equal(archived.status, 'archived'); assert.ok(archived.path.startsWith('destination/moved'))
+    }
+    await assert.rejects(readPublishedPlatformSkill(prisma,
+      { skillId, path: pinned.path, releaseId: pinned.releaseId, versionId: pinned.versionId }), /withdrawn/)
+    await assert.rejects(authorizePublishedPlatformSkillVersion(prisma,
+      { id: pinned.versionId, version: pinned.releaseId, hash: pinned.contentHash }), /revoked/)
+    await assert.rejects(publishPlatformSkill(prisma, operatorId, skillId,
+      (await getPlatformSkill(prisma, skillId)).revision), /Missing skill reference/)
+  } finally {
+    if (skillId) {
+      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
+      await prisma.platformSkill.delete({ where: { id: skillId } })
+    }
+    await prisma.user.deleteMany({ where: { id: operatorId } }); await prisma.$disconnect()
+  }
+})
+
+dbTest('creation and folder moves share the eight-segment path depth bound', async () => {
+  const prisma = new PrismaClient(), operatorId = randomUUID()
+  let skillId: string | undefined
+  try {
+    await prisma.user.create({ data: { id: operatorId, email: `${operatorId}@platform.test`, displayName: operatorId, superAdmin: true } })
+    const skill = await createPlatformSkill(prisma, operatorId,
+      { slug: `depth-${randomUUID()}`, name: 'Depth', description: 'Path bounds', category: 'Authoring' })
+    skillId = skill.id
+    let parentPageId: string | null = null
+    const folders: string[] = []
+    for (let depth = 1; depth <= 8; depth += 1) {
+      const folder = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: `level${depth}`, parentPageId })
+      folders.push(folder.id); parentPageId = folder.id
+    }
+    const leaf = await createPlatformSkillPage(prisma, operatorId, skillId,
+      { kind: 'document', title: 'boundary.md', parentPageId: folders[6]!, body: 'Boundary' })
+    assert.equal(leaf.path.split('/').length, 8)
+    await assert.rejects(createPlatformSkillPage(prisma, operatorId, skillId,
+      { kind: 'document', title: 'too-deep.md', parentPageId: folders[7]!, body: 'Too deep' }), /eight levels/)
+    const move = await createPlatformSkillPage(prisma, operatorId, skillId, { kind: 'folder', title: 'movable' })
+    const child = await createPlatformSkillPage(prisma, operatorId, skillId,
+      { kind: 'document', title: 'child.md', parentPageId: move.id, body: 'Move' })
+    const moved = await updatePlatformSkillPage(prisma, operatorId, skillId, move.id,
+      { revision: move.revision, parentPageId: folders[5]! })
+    assert.equal((await getPlatformSkillPage(prisma, skillId, child.id)).path.split('/').length, 8)
+    await assert.rejects(updatePlatformSkillPage(prisma, operatorId, skillId, move.id,
+      { revision: moved.revision, parentPageId: folders[6]! }), /eight levels/)
+    assert.equal((await getPlatformSkillPage(prisma, skillId, move.id)).path, moved.path)
+  } finally {
+    if (skillId) {
+      await prisma.platformSkillAudit.deleteMany({ where: { skillId } })
+      await prisma.platformSkillPage.updateMany({ where: { skillId }, data: { parentPageId: null } })
+      await prisma.platformSkill.delete({ where: { id: skillId } })
+    }
+    await prisma.user.deleteMany({ where: { id: operatorId } }); await prisma.$disconnect()
+  }
+})
 dbTest('platform guides retain draft boundaries, immutable releases, safe ownership, revocation and truthful authorship', async () => {
   const prisma = new PrismaClient()
   const operatorId = randomUUID(), memberId = randomUUID(), owned: string[] = []
