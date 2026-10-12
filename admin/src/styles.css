@@ -4611,6 +4611,16 @@ html[data-desktop-platform='linux'] #root {
   pointer-events: none;
 }
 
+/* At rest the composer is one line, so is its hint: a placeholder longer than
+   the line ends in an ellipsis rather than wrapping under the one-line editor,
+   where its second line was cut through. Opened, it wraps in full. */
+.admin-compose[data-expanded='false'] .mention-editor.is-empty::before {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .reaction-pill {
   display: inline-flex;
   align-items: center;

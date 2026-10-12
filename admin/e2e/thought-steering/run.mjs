@@ -48,7 +48,12 @@ const open = async (browser, contextOptions, api, caseName) => {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', (error) => errors.push(String(error)))
-  page.on('console', (entry) => { if (entry.type() === 'error') console.log(`[browser] ${entry.text()}`) })
+  page.on('console', (entry) => {
+    // A 404 the fixture answers on purpose (a picture nobody uploaded) is not news.
+    if (entry.type() === 'error' && !entry.text().startsWith('Failed to load resource')) {
+      console.log(`[browser] ${entry.text()}`)
+    }
+  })
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=${caseName}`)
   await page.locator('[data-message-feed]').waitFor()
   return { context, errors, page }
@@ -66,6 +71,12 @@ const at = (page) => ({
 
 const placeholder = async (editor) => editor.getAttribute('data-placeholder')
 
+// At rest a composer is one line, its hint included: nothing wraps under it.
+const oneLineAtRest = async (editor, label) => {
+  const { client, scroll } = await editor.evaluate((node) => ({ client: node.clientHeight, scroll: node.scrollHeight }))
+  assert.ok(scroll <= client + 1, `${label}: the hint stays on one line (${scroll} > ${client})`)
+}
+
 const noSideScroll = async (page, label) => {
   const { inner, scroll } = await page.evaluate(() => ({
     inner: window.innerWidth, scroll: document.documentElement.scrollWidth,
@@ -73,7 +84,13 @@ const noSideScroll = async (page, label) => {
   assert.ok(scroll <= inner, `${label}: no sideways scroll (${scroll} > ${inner})`)
 }
 
+// A picture is taken once the screen has settled: a dialog's entrance, a
+// composer opening. The thinking dots run for ever and are not waited on.
+const settled = (page) => page.waitForFunction(() => document.getAnimations()
+  .every((animation) => animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity))
+
 const shot = async (page, name, width) => {
+  await settled(page)
   await noSideScroll(page, name)
   await page.screenshot({ path: resolve(screenshots, `${name}-${width}.png`) })
 }
@@ -117,6 +134,7 @@ const oneOnOne = async (browser, options, width) => {
   const { context, errors, page } = await open(browser, options, api, 'dm')
   const { bubble, dialog, editor, row } = at(page)
   assert.equal(await placeholder(editor), 'Message Maxis — it reads this at its next step')
+  await oneLineAtRest(editor, 'next step')
   assert.equal(await bubble.count(), 1)
   assert.equal(await bubble.getAttribute('data-variant'), 'full')
   // 👀 is already on the message it works from: that row says nothing more.
@@ -251,6 +269,7 @@ const answeringInThread = async (browser, options, width) => {
   const { context, errors, page } = await open(browser, options, api, 'dm-thread')
   const { bubble, editor, panel, panelEditor } = at(page)
   assert.equal(await placeholder(editor), 'Maxis is answering in a thread. Reply there to change what it is doing')
+  await oneLineAtRest(editor, 'answering in a thread')
   const link = page.getByTestId('steering-thread-link')
   assert.equal(await link.textContent(), 'Reply in Maxis’s thread')
   assert.equal(await bubble.getAttribute('data-variant'), 'compact')
@@ -285,6 +304,8 @@ const sharedRoom = async (browser, options, width) => {
   assert.equal(await placeholder(editor), 'Message #sales or @mention an agent')
   assert.equal(await page.getByTestId('steering-sub-line').count(), 0)
   assert.ok(await before(at(page).row(ids.sharedAsk), bubble), 'the compact bubble under its root')
+  // A phone has no room for the ticker beside three finger-sized controls.
+  assert.equal(await bubble.getAttribute('data-one-line'), width === 'phone' ? null : 'true')
   await shot(page, '15-shared-room', width)
 
   await openDialog(page, bubble)

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Check } from 'lucide-react'
 import type { ViewableAttachment } from '../../shared/AttachmentViewer'
 import { ToolScreenshots } from '../../shared/ToolScreenshots'
 import { thinkingLineLabel } from './thinking-line-label'
@@ -47,7 +47,14 @@ export const ThoughtProcessTimeline = ({
 
   const sendToChat = (steer: { content: string; id: string }) => {
     const state = chat[steer.id]
-    if (state === 'sent') return <span data-testid="thought-steer-sent">{t('steering.thought.sentToChat')}</span>
+    if (state === 'sent') {
+      return (
+        <span className="flex items-center gap-1" data-testid="thought-steer-sent">
+          <Check aria-hidden="true" className="h-3.5 w-3.5" />
+          {t('steering.thought.sentToChat')}
+        </span>
+      )
+    }
     return (
       <>
         {state === 'failed' ? (
@@ -75,12 +82,13 @@ export const ThoughtProcessTimeline = ({
             <ThoughtPersonRow
               action={messageId && onJumpToMessage ? (
                 <button
-                  className="flex shrink-0 items-center gap-1 rounded text-xs font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  className="flex shrink-0 items-center gap-1 rounded font-semibold text-[var(--accent)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                   data-testid="thought-person-jump"
                   onClick={() => onJumpToMessage(messageId)}
                   type="button"
                 >
-                  {t('steering.thought.jump')}
+                  {/* A button inherits the body font (styles.css), so the size sits on the label. */}
+                  <span className="text-xs">{t('steering.thought.jump')}</span>
                   <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
                 </button>
               ) : undefined}

@@ -91,13 +91,14 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
 
   const threadLink = runThread && input.canPost ? (
     <button
-      className="flex items-center gap-1.5 px-5 pb-1 text-xs font-semibold text-[var(--accent)] hover:underline"
+      className="flex items-center gap-1.5 self-start px-5 pb-1 font-semibold text-[var(--accent)] hover:underline"
       data-testid="steering-thread-link"
       onClick={() => openThread(runThread, { focusComposer: true })}
       type="button"
     >
       <Reply aria-hidden="true" className="h-3.5 w-3.5" />
-      {t('steering.composer.openThread', { agent })}
+      {/* A button inherits the body font (styles.css), so the size sits on the label. */}
+      <span className="text-xs">{t('steering.composer.openThread', { agent })}</span>
     </button>
   ) : null
 

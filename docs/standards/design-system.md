@@ -756,7 +756,8 @@ working run"), and every piece reuses a part that already exists:
   44px under a finger. Its name says where it goes: "Reply to Fin's thread"
   under a compact marker, "Message Fin" for a run answering where the composer
   is. It is drawn only where the surface has a composer the viewer may send
-  from.
+  from. Three finger-sized controls leave a phone's compact marker no room
+  for its ticker, so there it takes a second row with one ticker line.
 - **The line under the viewer's own message is message meta.** "Fin reads this
   at its next step" or "Fin will see this after it finishes" sits under the
   body of the viewer's own newest message in the exchange, in the row's muted
