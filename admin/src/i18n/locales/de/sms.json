@@ -255,6 +255,8 @@
   "numberAddress": "Adresse für diese Nummer",
   "selectAddress": "Verifizierte Geschäftsadresse auswählen",
   "addBusinessAddress": "Geschäftsadresse hinzufügen",
+  "registerChecking": "Abgleich mit dem amtlichen Unternehmensregister",
+  "registerFound": "Im amtlichen Unternehmensregister gefunden",
   "saveAddress": "Adresse speichern",
   "operationReady": "Die Einrichtung wurde unterbrochen. Fahren Sie beim letzten gespeicherten Schritt fort.",
   "operationPending": "Der Anbieter hat das Ergebnis noch nicht bestätigt. Prüfen Sie den Status vor einem erneuten Versuch.",
