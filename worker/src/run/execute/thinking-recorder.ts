@@ -1,5 +1,5 @@
-import type { PrismaClient, RunThinkingChunkKind } from '@prisma/client'
-import { parseRunId, type ThinkingStatus } from '@nessie/schemas'
+import type { Prisma, PrismaClient, RunThinkingChunkKind } from '@prisma/client'
+import { parseRunId, type SseEvent, type ThinkingStatus } from '@nessie/schemas'
 import { BUILTIN_TOOL_DEFINITIONS, type PgRealtimeTransport } from '@nessie/runtime'
 
 /**
@@ -18,6 +18,10 @@ export const describeToolProgress = (toolName: string): string => {
 // been waiting long enough for the bubble to look live.
 export const REASONING_FLUSH_BYTES = 2048
 export const REASONING_FLUSH_MS = 250
+
+// The kinds the recorder writes and publishes with their text. A `message`
+// chunk is written in the caller's transaction and announced without it.
+type TextChunkKind = Exclude<RunThinkingChunkKind, 'message'>
 
 export type ThinkingRecorder = {
   /** Durable platform activity; immediately replaces older live reasoning in the bubble. */
@@ -38,6 +42,26 @@ export type ThinkingRecorder = {
    * two calls in flight shared, links nothing.
    */
   linkToolCall: (callId: string, toolCallId: string) => Promise<void>
+  /**
+   * A message the run read mid-run, as one `message` chunk written inside the
+   * caller's transaction (the steering claim, `run-steering.ts`), so it exists
+   * only if the claim commits. Buffered reasoning is flushed first, so the
+   * chunk sorts after the thought it interrupted. `content` is the text as the
+   * run took it; `messageId` the chat message it was, null for a thought
+   * steer. Answers the chunk id; a failure propagates, because the claim must
+   * not commit without its chunk. Publishes nothing: see `publishMessage`.
+   */
+  appendMessage: (
+    tx: Prisma.TransactionClient,
+    input: { content: string; messageId: string | null },
+  ) => Promise<bigint>
+  /**
+   * Announce a `message` chunk once the transaction that wrote it committed:
+   * `stream.thinking.message` with the chunk id and pointer, never the text,
+   * which is read through the thought log's gates. Never called for a claim
+   * that rolled back.
+   */
+  publishMessage: (chunk: { chunkId: bigint; messageId: string | null }) => Promise<void>
   /** Final flush. Idempotent, and safe to call from a `finally`. */
   close: () => Promise<void>
   /**
@@ -74,7 +98,8 @@ type RecorderInput = {
  * `thread_stream_events` write volume.
  *
  * Capturing a thought process is never worth failing a run over: every error is
- * swallowed with a `console.warn`.
+ * swallowed with a `console.warn` — except a `message` chunk's write, which is
+ * part of the caller's transaction and fails it.
  */
 export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder => {
   let buffer = ''
@@ -98,23 +123,23 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
     }
   }
 
-  const publish = async (kind: RunThinkingChunkKind, chunkId: bigint, content: string): Promise<void> => {
+  const announce = async (event: SseEvent['event'], data: SseEvent['data']): Promise<void> => {
     if (input.isRestricted?.()) {
       return
     }
-    await input.realtimeTransport.publishSse(
-      input.threadId,
-      kind === 'reasoning' ? 'stream.reasoning' : `stream.thinking.${kind}`,
-      {
-        // BigInt is not JSON-serializable — always hand the wire a string.
-        chunkId: chunkId.toString(),
-        content,
-        runId: parseRunId(input.runId),
-      },
-    )
+    await input.realtimeTransport.publishSse(input.threadId, event, data)
   }
 
-  const write = async (kind: RunThinkingChunkKind, content: string, toolName?: string): Promise<bigint | null> => {
+  const publish = async (kind: TextChunkKind, chunkId: bigint, content: string): Promise<void> => {
+    await announce(kind === 'reasoning' ? 'stream.reasoning' : `stream.thinking.${kind}`, {
+      // BigInt is not JSON-serializable — always hand the wire a string.
+      chunkId: chunkId.toString(),
+      content,
+      runId: parseRunId(input.runId),
+    })
+  }
+
+  const write = async (kind: TextChunkKind, content: string, toolName?: string): Promise<bigint | null> => {
     try {
       const chunk = await input.prisma.runThinkingChunk.create({
         data: { content, kind, runId: input.runId },
@@ -139,9 +164,12 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
     await write('reasoning', pending)
   }
 
-  const enqueue = (work: () => Promise<void>): Promise<void> => {
-    queue = queue.then(work, work)
-    return queue
+  // Answers what the work answers, failure included; the queue itself never
+  // holds a rejection, so the next item runs whatever this one did.
+  const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
+    const done = queue.then(work, work)
+    queue = done.then(() => undefined, () => undefined)
+    return done
   }
 
   const scheduleFlush = (): void => {
@@ -194,6 +222,28 @@ export const createThinkingRecorder = (input: RecorderInput): ThinkingRecorder =
           })
         } catch (error) {
           console.warn('[worker] thinking recorder failed to link a tool line', input.runId, error)
+        }
+      })
+    },
+    appendMessage: (tx, message) => enqueue(async () => {
+      // What the run thought before it read the message belongs before it.
+      await flushReasoning()
+      const chunk = await tx.runThinkingChunk.create({
+        data: { content: message.content, kind: 'message', messageId: message.messageId, runId: input.runId },
+        select: { id: true },
+      })
+      return chunk.id
+    }),
+    publishMessage: async (chunk) => {
+      await enqueue(async () => {
+        try {
+          await announce('stream.thinking.message', {
+            chunkId: chunk.chunkId.toString(),
+            messageId: chunk.messageId,
+            runId: parseRunId(input.runId),
+          })
+        } catch (error) {
+          console.warn('[worker] thinking recorder failed to announce a message chunk', input.runId, error)
         }
       })
     },
