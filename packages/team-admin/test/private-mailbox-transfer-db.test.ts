@@ -3,10 +3,16 @@ import { randomUUID } from 'node:crypto'
 import test, { type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
+import { SmtpError } from '@nessie/agent-mail'
 import { transferPrivateMailbox, isPrivateMailboxOwnershipCurrent } from '../src/private-mailbox-transfer.js'
 import { dispatchMailboxSendAction } from '../src/mailbox-send-actions.js'
 import { mailboxForActor } from '../src/connected-mail.js'
 import { resolveMailboxForToolCall } from '../src/mailbox-connection-access.js'
+import {
+  deleteMailboxConnection,
+  loadManageableMailboxConnection,
+  verifyMailboxConnection,
+} from '../src/mailbox-connection-management.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 const key = 'private-mailbox-transfer-isolated-test-key'
@@ -52,6 +58,93 @@ const fixture = async (t: TestContext) => {
   })
   return { prisma, organization, owner, recipient, other, team, connection, agent, input }
 }
+
+const transferWithOptionalReturn = async (f: Awaited<ReturnType<typeof fixture>>, returnToOwner: boolean) => {
+  await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true })
+  if (returnToOwner) await transferPrivateMailbox(f.prisma, {
+    ...f.input, ownerUserId: f.recipient.id, recipientUserId: f.owner.id,
+  }, { authorizeRecipient: async () => true })
+}
+
+for (const returnToOwner of [false, true]) {
+  const cycle = returnToOwner ? 'away and back' : 'to another person'
+  dbTest(`captured management cannot verify or disconnect after transfer ${cycle}`, async (t) => {
+    const f = await fixture(t)
+    const captured = await loadManageableMailboxConnection(f.prisma, {
+      actor: { role: 'member', teamId: f.team.id, userId: f.owner.id },
+      connectionId: f.connection.id, organizationId: f.organization.id,
+    })
+    await transferWithOptionalReturn(f, returnToOwner)
+    let tests = 0
+    await assert.rejects(verifyMailboxConnection(f.prisma, captured, {
+      encryptionSecret: key, testConnection: async () => { tests++; return { folder: 'INBOX', messagesVisible: 3 } },
+    }), { refusal: 'connection_not_found' })
+    assert.equal(tests, 0, 'an already stale management request never dials')
+    await assert.rejects(deleteMailboxConnection(f.prisma, captured), { refusal: 'connection_not_found' })
+    const ownerUserId = returnToOwner ? f.owner.id : f.recipient.id
+    const current = await loadManageableMailboxConnection(f.prisma, {
+      actor: { role: 'member', teamId: f.team.id, userId: ownerUserId },
+      connectionId: f.connection.id, organizationId: f.organization.id,
+    })
+    assert.equal(current.ownerUserId, ownerUserId)
+    assert.equal(current.lastVerifiedAt, null)
+    await deleteMailboxConnection(f.prisma, current)
+    assert.equal(await f.prisma.mailboxConnection.findUnique({ where: { id: current.id } }), null)
+    assert.equal(await f.prisma.mailboxConnectionCredential.findUnique({ where: { connectionId: current.id } }), null)
+  })
+
+  for (const outcome of ['success', 'credential rejection', 'transient failure']) {
+    dbTest(`admitted retest ${outcome} cannot write or disclose after transfer ${cycle}`, async (t) => {
+      const f = await fixture(t)
+      let entered!: () => void
+      const admitted = new Promise<void>((resolve) => { entered = resolve })
+      let finish!: () => void
+      const held = new Promise<void>((resolve) => { finish = resolve })
+      const checking = verifyMailboxConnection(f.prisma, f.connection, {
+        encryptionSecret: key, testConnection: async () => {
+          entered()
+          await held
+          if (outcome === 'credential rejection') throw new SmtpError('Denied', 535, 'auth')
+          if (outcome === 'transient failure') throw new SmtpError('Unavailable', 421, 'transient')
+          return { folder: 'INBOX', messagesVisible: 12 }
+        },
+      })
+      const refused = assert.rejects(checking, { refusal: 'connection_not_found' })
+      await admitted
+      await transferWithOptionalReturn(f, returnToOwner)
+      finish()
+      await refused
+      const current = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })
+      assert.equal(current.ownerUserId, returnToOwner ? f.owner.id : f.recipient.id)
+      assert.equal(current.ownershipRevision, returnToOwner ? 2 : 1)
+      assert.equal(current.status, 'active')
+      assert.equal(current.statusReason, null)
+      assert.equal(current.lastVerifiedAt, null, 'late verification never changes the recipient status')
+    })
+  }
+}
+
+dbTest('shared mailbox management keeps selected-team admin gates and current retest/disconnect', async (t) => {
+  const f = await fixture(t)
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.connection.id }, data: { ownerUserId: null, teamId: f.team.id, status: 'needs_reauthorization' },
+  })
+  const input = { connectionId: f.connection.id, organizationId: f.organization.id }
+  await assert.rejects(loadManageableMailboxConnection(f.prisma, { ...input,
+    actor: { role: 'member', teamId: f.team.id, userId: f.owner.id } }), { refusal: 'not_permitted' })
+  await assert.rejects(loadManageableMailboxConnection(f.prisma, { ...input,
+    actor: { role: 'admin', teamId: randomUUID(), userId: f.owner.id } }), { refusal: 'connection_not_found' })
+  const shared = await loadManageableMailboxConnection(f.prisma, { ...input,
+    actor: { role: 'admin', teamId: f.team.id, userId: f.owner.id } })
+  assert.equal((await verifyMailboxConnection(f.prisma, shared, {
+    encryptionSecret: key, testConnection: async () => ({ folder: 'INBOX', messagesVisible: 3 }),
+  })).ok, true)
+  const verified = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: shared.id } })
+  assert.equal(verified.status, 'active')
+  assert.ok(verified.lastVerifiedAt)
+  await deleteMailboxConnection(f.prisma, shared)
+  assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: shared.id } }), 0)
+})
 
 dbTest('private transfer moves ownership, seals stay unchanged, prior access fails and audit is atomic', async (t) => {
   const f = await fixture(t)

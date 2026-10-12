@@ -6,7 +6,6 @@ import {
   normalizeAddress,
   resolveMailboxEndpoints,
   SmtpError,
-  testMailboxConnection,
   type MailboxLegResolution,
   type MailboxResolution,
   type MailSecurity,
@@ -28,7 +27,6 @@ import {
 
 import {
   mailboxDialOptions,
-  mailboxEndpointsFor,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
 
@@ -454,124 +452,4 @@ export const listMailboxConnectionsForUser = async (
     },
   })
   return rows.map(presentMailboxConnection)
-}
-
-/**
- * Connections the caller can actually mutate.
- *
- * Deliberately narrower than `listMailboxConnectionsForUser`: membership grants
- * visibility of a shared mailbox, not authority over it. The Personal
- * Assistant lists through this one because every id it returns is a valid
- * argument to the lifecycle tools — `loadManageableMailboxConnection` refuses a
- * shared mailbox for anyone but an owner or admin, so the broader list was
- * offering a member ids whose every mutation would be refused.
- *
- * The predicate mirrors that refusal exactly: own personal mailbox, or a shared
- * one when the actor manages the organisation.
- */
-export const listManageableMailboxConnectionsForUser = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; actor: ActingMember },
-): Promise<MailboxConnectionRecord[]> => {
-  const sharedWhere: Prisma.MailboxConnectionWhereInput = MANAGER_ROLES.has(input.actor.role)
-    ? { teamId: input.actor.teamId }
-    : { id: { in: [] } }
-
-  const rows = await prisma.mailboxConnection.findMany({
-    include: { agentAccess: { select: { agentId: true } } },
-    orderBy: { createdAt: 'asc' },
-    where: {
-      organizationId: input.organizationId,
-      OR: [{ ownerUserId: input.actor.userId }, sharedWhere],
-    },
-  })
-  return rows.map(presentMailboxConnection)
-}
-
-/**
- * The connection this caller may administer, or a refusal.
- *
- * One predicate behind every mutation — rename, retest, disconnect, and every
- * agent-access change — so the three can never disagree about who is allowed.
- */
-export const loadManageableMailboxConnection = async (
-  prisma: PrismaClient,
-  input: { organizationId: string; actor: ActingMember; connectionId: string },
-): Promise<MailboxConnectionRow> => {
-  const connection = await prisma.mailboxConnection.findFirst({
-    where: { id: input.connectionId, organizationId: input.organizationId },
-  })
-  if (!connection) {
-    throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
-  }
-  const isOwnPersonal = connection.ownerUserId === input.actor.userId
-  // Another team's shared mailbox is gone as far as this team is concerned.
-  if (!isOwnPersonal && connection.teamId !== null && connection.teamId !== input.actor.teamId) {
-    throw new MailboxConnectionError('connection_not_found', 'That mailbox connection is gone.')
-  }
-  const isSharedManager = connection.teamId !== null && MANAGER_ROLES.has(input.actor.role)
-  if (!isOwnPersonal && !isSharedManager) {
-    throw new MailboxConnectionError(
-      'not_permitted',
-      'Only the person who connected this mailbox, or an owner or admin for a shared one, can change it.',
-    )
-  }
-  return connection
-}
-
-/**
- * Re-run the test against the stored credential and record the verdict.
- *
- * A provider rejection flips the connection to `needs_reauthorization` with the
- * remedy in words. Anything else leaves the status alone: a mail server that is
- * briefly unreachable is not a credential a person needs to re-enter, and
- * saying so would send them to fix something that is not broken.
- */
-export const verifyMailboxConnection = async (
-  prisma: PrismaClient,
-  connection: MailboxConnectionRow,
-  options: { encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput },
-): Promise<{
-  ok: boolean
-  detail: string
-  failureCode?: Uppercase<MailboxConnectionTestFailure>
-}> => {
-  const endpoints = await mailboxEndpointsFor(prisma, connection, options.encryptionSecret)
-  try {
-    const result = await testMailboxConnection(endpoints, mailboxDialOptions())
-    await prisma.mailboxConnection.update({
-      data: { lastVerifiedAt: new Date(), status: 'active', statusReason: null },
-      where: { id: connection.id },
-    })
-    return {
-      detail: `${result.folder} is reachable (${result.messagesVisible} messages) and sending works.`,
-      ok: true,
-    }
-  } catch (error) {
-    const failure = mailboxConnectionTestFailure(error)
-    const detail = mailboxConnectionFailureMessage(failure)
-    if (failure === 'credential_rejected') {
-      await prisma.mailboxConnection.update({
-        data: { status: 'needs_reauthorization', statusReason: detail },
-        where: { id: connection.id },
-      })
-    }
-    return { detail, failureCode: failure.toUpperCase() as Uppercase<MailboxConnectionTestFailure>, ok: false }
-  }
-}
-
-/** Only the provider saying "no" is a credential problem. */
-export const isCredentialRejection = (error: unknown): boolean =>
-  typeof error === 'object'
-  && error !== null
-  && 'kind' in error
-  && (error as { kind?: string }).kind === 'auth'
-
-export const deleteMailboxConnection = async (
-  prisma: PrismaClient,
-  connectionId: string,
-): Promise<void> => {
-  // The credential and every access row cascade with it, so disconnecting is
-  // one act rather than three a caller could half-finish.
-  await prisma.mailboxConnection.delete({ where: { id: connectionId } })
 }
