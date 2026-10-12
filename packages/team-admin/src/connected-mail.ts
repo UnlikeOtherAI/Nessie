@@ -283,7 +283,7 @@ export const listConnectedMailThreads = async (
   } catch (error) {
     if (error instanceof ConnectedMailError) throw error
     if (error instanceof MailboxCredentialMissingError || (error instanceof ImapError && error.kind === 'auth')) {
-      await markMailboxNeedsReauthorization(prisma, connection.id)
+      await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     if (error instanceof ImapError && error.kind === 'not_found' && input.cursor) {
@@ -338,7 +338,7 @@ export const readConnectedMailConversation = async (
   } catch (error) {
     if (error instanceof ConnectedMailError) throw error
     if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
-      await markMailboxNeedsReauthorization(prisma, connection.id)
+      await markMailboxNeedsReauthorization(prisma, connection.id, connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     throw new ConnectedMailError('PROVIDER_FAILED')

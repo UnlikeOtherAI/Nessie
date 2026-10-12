@@ -180,7 +180,7 @@ export const useTransferPrivateMailbox = () => {
     mutationFn: (input: { connectionId: string; recipientUserId: string }) =>
       apiClient.post(`/api/mailbox-connections/${input.connectionId}/transfer`, {
         recipientUserId: input.recipientUserId,
-      }, MailboxTransferResultSchema),
+      }, undefined, MailboxTransferResultSchema),
     onError: () => undefined,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })

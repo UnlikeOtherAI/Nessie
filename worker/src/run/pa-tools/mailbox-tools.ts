@@ -130,7 +130,7 @@ const runAgainstMailbox = async <T>(
       // The provider's own wording never travels: not to the connection row,
       // and not into this run's transcript, where a hostile mail server would
       // be writing directly into the model's context.
-      await markMailboxNeedsReauthorization(context.prisma, mailbox.connection.id)
+      await markMailboxNeedsReauthorization(context.prisma, mailbox.connection.id, mailbox.connection)
       throw new Error(
         `${mailboxConnectionFailureMessage('credential_rejected')} `
         + 'The mailbox needs reconnecting before I can use it.',
