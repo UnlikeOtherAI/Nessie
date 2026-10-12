@@ -53,3 +53,12 @@ test('the first answer wins: UOA\'s billing-country suggestion, then the API\'s 
   // Nothing known at all bills as the US.
   assert.equal(detectBillingRegion({ browser: {} }), 'US')
 })
+
+test('an existing organisation prefills as creation does, starting from UOA\'s suggestion', () => {
+  // UnlikeOtherAI's own case: no invoice billing country, so UOA suggests US, for a person in the UK.
+  const london = { timeZone: 'Europe/London', language: 'en-GB' }
+  assert.equal(detectBillingRegion({ suggested: 'US', detectedCountry: 'GB', browser: london }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: 'US', detectedCountry: null, browser: london }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: 'US', browser: { timeZone: 'UTC', language: 'en-GB' } }), 'UK')
+  assert.equal(detectBillingRegion({ suggested: 'EUROPE', detectedCountry: 'GB', browser: london }), 'EUROPE')
+})
