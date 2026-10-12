@@ -408,3 +408,18 @@ test('completion review requests JSON mode and knows the platform delivers the a
   }, asked('Post a new joke here.'), 'A new joke.', [])
   assert.equal(result.needsFollowUp, false)
 })
+
+for (const continuation of [false, true]) {
+  test(`recurring amendment review requires a saved mutation in ${continuation ? 'continuation' : 'digest'} form`, async () => {
+    const transcript = asked('nah post free hdd spce evry 5 mins, first one now pls')
+    await reviewFollowUp(async (messages, _tools, options) => {
+      const instructions = messages.map(message => message.content ?? '').join('\n')
+      assert.match(instructions, /observed actions since that request contain a successful scheduling-tool result/)
+      assert.match(instructions, /A schedule created in the earlier conversation proves only the old instructions/)
+      assert.equal(options?.continuesMainCall, continuation ? true : undefined)
+      if (continuation) assert.deepEqual(messages.slice(0, transcript.length), transcript)
+      return response('{"needsFollowUp":true,"reason":"The amended schedule was not saved."}')
+    }, transcript, 'I will post disk readings every five minutes.', [], undefined,
+    continuation ? { continuation: { tools: [] } } : undefined)
+  })
+}
