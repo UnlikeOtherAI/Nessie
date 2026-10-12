@@ -1,9 +1,9 @@
-import { fenceSmsApplicationNumbers } from './sms-regulatory-callback.js'
+import { syncSmsApplicationStatus } from './sms-application-review.js'
 import { z } from 'zod'
 import { SmsCountryCode } from './sms-provider-request.js'
 import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './sms-domain.js'
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
-import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
+import { smsRegulations } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
 import { smsApplicant } from './sms-applicant-fields.js'
 
@@ -109,31 +109,9 @@ export const saveSmsApplicationDraft = async (
     return updated
   })
 }
-const statusMap = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'reviewing',
-  'twilio-rejected': 'rejected', 'twilio-approved': 'approved', 'provisionally-approved': 'provisional' } as const
+/** The admin's Check status: the same sync the review sweep runs, for an application this actor owns. */
 export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: SmsActor, id: string) => {
   await requireSmsAdmin(deps.prisma, actor)
-  const application = await ownSmsApplication(deps.prisma, actor, id)
-  // A cancelled application no longer follows its provider review.
-  if (!application.bundleSid || application.status === 'cancelled') return application
-  const bundle = await smsReadBundle(deps.provider, application.bundleSid)
-  if (bundle.account_sid !== deps.provider.config.accountSid || bundle.regulation_sid !== application.regulationSid) {
-    throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')
-  }
-  const expired = bundle.valid_until && new Date(bundle.valid_until) <= (deps.now?.() ?? new Date())
-  const updated = await deps.prisma.$transaction(async (tx) => {
-    await requireSmsAdmin(tx, actor)
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sms-application:${id}`}))`
-    const current = await ownSmsApplication(tx, actor, id)
-    if (current.revision !== application.revision || current.bundleSid !== application.bundleSid) {
-      throw new SmsDomainError('APPLICATION_CHANGED')
-    }
-    return tx.smsApplication.update({ where: { id }, data: {
-      status: expired ? 'expired' : statusMap[bundle.status], validUntil: bundle.valid_until ? new Date(
-        bundle.valid_until) : null,
-      checkedAt: new Date(), revision: { increment: 1 },
-    } })
-  })
-  if (updated.status !== 'approved') await fenceSmsApplicationNumbers(deps, id)
-  return updated
+  await ownSmsApplication(deps.prisma, actor, id)
+  return syncSmsApplicationStatus(deps, id)
 }

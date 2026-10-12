@@ -893,7 +893,9 @@ as `application.requirements`, and nothing special-cases a country.
 - **Review** is a compact summary, the prefilled contact email, one factual
   sentence (Twilio reviews it; the decision appears here and in Applications)
   and Submit application.
-- **Pending** applications refresh from the provider once a minute while open;
+- **Pending** applications refresh from the provider once a minute while open,
+  and the worker's review sweep checks every one under review every ten
+  minutes whether or not anybody has it open;
   an approval inside the wizard moves on to Choose number.
 - **Choose number** is a radio list with the first number chosen, the name
   "<Country> SMS" (editable), one monthly final price and "SMS is charged per
