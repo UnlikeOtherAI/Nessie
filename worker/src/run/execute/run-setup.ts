@@ -292,7 +292,8 @@ export const prepareRunExecution = async (
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
       hasIntegrationGuide: true,
-      hasPlatformSkills: resolvedToolIds.has('skills_list') && resolvedToolIds.has('skill_read'),
+      hasPlatformSkills: resolvedToolIds.has('skills_list') && resolvedToolIds.has('skill_read')
+        && (!context.workerAssignment || context.workerAssignment.capabilityIds.includes('knowledge')),
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
       todoFacts: admission.todoFacts,
       memory: { hasSave: resolvedToolIds.has('memory_save'), hasSearch: resolvedToolIds.has('memory_search') },
