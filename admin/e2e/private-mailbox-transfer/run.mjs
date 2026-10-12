@@ -8,7 +8,7 @@ import { createTransferFixture } from './fixtures.mjs'
 
 const artifacts = resolve(process.env.NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_DIR
   || resolve(homedir(), '.cache/nessie-test-evidence/private-mailbox-transfer'),
-new Date().toISOString().replace(/[:.]/g, '-'))
+  new Date().toISOString().replace(/[:.]/g, '-'))
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true,
@@ -35,16 +35,20 @@ try {
     await page.getByRole('button', { name: 'Transfer mailbox', exact: true }).click({ timeout: 120000 })
     const dialog = page.getByRole('dialog', { name: 'Transfer jakub@example.test' })
     await dialog.getByPlaceholder('Search people').fill('external@example.test')
-    assert.equal(await dialog.getByRole('option').count(), 0, 'arbitrary email cannot be selected')
+    assert.equal(await dialog.getByRole('button', { name: /Jakub Example/ }).count(), 0,
+      'arbitrary email cannot select a roster person')
+    assert.equal(await dialog.getByRole('button', { name: 'Transfer', exact: true }).isDisabled(), true)
     await dialog.getByPlaceholder('Search people').fill('Jakub')
-    await dialog.getByRole('option', { name: /Jakub Example/ }).click()
+    await dialog.getByRole('button', { name: /Jakub Example/ }).waitFor()
+    await page.screenshot({ path: resolve(artifacts, `${width}-picker.png`), fullPage: true })
+    await dialog.getByRole('button', { name: /Jakub Example/ }).click()
     await dialog.getByText(/Jakub Example will own this mailbox immediately/).waitFor()
     await page.screenshot({ path: resolve(artifacts, `${width}-selected.png`), fullPage: true })
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     assert.equal(fixture.requests.length, 0, 'cancel sends nothing')
     await page.getByRole('button', { name: 'Transfer mailbox', exact: true }).click()
     await dialog.getByPlaceholder('Search people').fill('Jakub')
-    await dialog.getByRole('option', { name: /Jakub Example/ }).click()
+    await dialog.getByRole('button', { name: /Jakub Example/ }).click()
     fixture.reject(true)
     await dialog.getByRole('button', { name: 'Transfer', exact: true }).click()
     await dialog.getByRole('alert').waitFor()
