@@ -19,6 +19,7 @@ import {
   parseRunId,
   parseThreadId,
   type IntegrationUiCard,
+  type AgentFailureNotice,
   type McpTransportConfig,
   type RunExecuteJobPayload,
 } from '@nessie/schemas'
@@ -94,6 +95,7 @@ const looksLikeAuthError = (text: string): boolean => AUTH_ERROR_PATTERN.test(te
 
 type ExternalTurnOutcome = {
   content: string
+  agentFailureNotice?: AgentFailureNotice
   uiCards: IntegrationUiCard[]
   external?: { product: string; conversationId: string | null; turnId: string | null }
   runStatus: 'completed' | 'failed'
@@ -223,8 +225,9 @@ const dispatchTurn = async (
   const parsed = parseChatToolResult(result.output)
   if (parsed.hostContextVersion !== 1) {
     return {
-      content: `${target.label} needs an update to support Nessie's conversation context.`,
-      uiCards: [failedCard(target.slug, target.label, 'The external agent did not acknowledge host context version 1.')],
+      content: 'format',
+      agentFailureNotice: { key: 'format', provider: target.label },
+      uiCards: [failedCard(target.slug, target.label, 'HOST_CONTEXT_VERSION_UNSUPPORTED')],
       runStatus: 'failed',
       agentStatus: 'error',
     }
@@ -272,6 +275,7 @@ const finalizeTurn = async (
   onMessageCreated?: () => void,
 ): Promise<void> => {
   const metadata: Record<string, unknown> = { uiCards: outcome.uiCards }
+  if (outcome.agentFailureNotice) metadata.agentFailureNotice = outcome.agentFailureNotice
   if (outcome.external) {
     metadata.external = outcome.external
   }
@@ -297,6 +301,7 @@ const finalizeTurn = async (
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),
     content: outcome.content,
+    metadata,
     createdAt: message.createdAt.toISOString(),
     messageId: message.id,
     runId: parseRunId(context.run.id),

@@ -388,7 +388,13 @@ test('an upstream that ignores host context cannot silently claim a completed co
     success: true, raw: {}, output: JSON.stringify({ reply: 'unsupported', hostContextVersion: 2 }),
   })))
   assert.equal(captured.runStatus.at(-1), 'failed')
-  assert.match(lastMessage(captured).content, /needs an update/)
+  assert.equal(lastMessage(captured).content, 'format')
+  const metadata = lastMessage(captured).metadata as Record<string, unknown>
+  assert.deepEqual(metadata.agentFailureNotice, { key: 'format', provider: 'DeepSignal' })
+  assert.deepEqual((captured.sse.find(event => event.event === 'stream.done')?.data as {
+    metadata: Record<string, unknown>
+  }).metadata.agentFailureNotice, metadata.agentFailureNotice)
+  assert.equal(cardAt(captured, 0).summary, 'HOST_CONTEXT_VERSION_UNSUPPORTED')
   assert.equal(captured.threadMetadata.length, 0)
 })
 
