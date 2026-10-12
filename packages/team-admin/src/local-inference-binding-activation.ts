@@ -28,15 +28,17 @@ const localModelIsStillEligible = (
 }
 
 /**
- * The Designer's one activation commit.  Preparation, native consent and Save
- * each have different authority; this routine keeps the final compare-and-swap
- * beside the reusable agent writer instead of leaving an API-only back door.
+ * The Designer's one activation commit. The host's custodian prepares the
+ * exact binding and the same person's Save activates it; there is no
+ * machine-side approval. This routine keeps the final compare-and-swap beside
+ * the reusable agent writer instead of leaving an API-only back door, and it
+ * re-proves owner-host-only: the saving person is the computer's custodian
+ * and the agent's owner (on a built-in, the person whose private choice it is).
  *
  * On a built-in the binding is one person's private choice (`scopeUserId`):
- * that person must be the host's custodian, and activating it replaces only
- * their own earlier binding on that agent.
+ * activating it replaces only their own earlier binding on that agent.
  */
-export const activateConsentedLocalInferenceBinding = async (
+export const activateLocalInferenceBinding = async (
   tx: Prisma.TransactionClient,
   input: {
     actor: AgentEditActor
@@ -66,7 +68,7 @@ export const activateConsentedLocalInferenceBinding = async (
       id: input.bindingId,
       organizationId: input.organizationId,
       scopeUserId: input.scopeUserId,
-      status: 'consented_pending_activation',
+      status: 'pending',
     },
     select: {
       agentEditRevision: true,
@@ -92,7 +94,7 @@ export const activateConsentedLocalInferenceBinding = async (
   ) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
-      'The local consent, model, or policy changed before this form was saved.',
+      'The local computer, model, or policy changed before this form was saved.',
     )
   }
 
@@ -163,6 +165,7 @@ export const activateConsentedLocalInferenceBinding = async (
       || uoaLink.uoaTokenVersion !== binding.preparedEditorUoaTokenVersion
     ))
     || !ownerUserId || ownerUserId !== host.custodianUserId
+    || input.actor.userId !== host.custodianUserId
     || input.agent.updatedAt.getTime() !== binding.agentEditRevision.getTime()
     || host.authorizationRevision !== binding.hostAuthorizationRevision
     || host.connectionEpoch !== binding.hostConnectionEpoch
@@ -173,7 +176,7 @@ export const activateConsentedLocalInferenceBinding = async (
   ) {
     throw new AgentManagementError(
       AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
-      'The local consent, model, or policy changed before this form was saved.',
+      'The local computer, model, or policy changed before this form was saved.',
     )
   }
 
