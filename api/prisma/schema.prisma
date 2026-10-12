@@ -6618,6 +6618,34 @@ model Task {
 /// Semantic projection of the ticket's title, purpose and detail. Canonical
 /// ticket text remains on Task; this row is replaced whenever that text hash
 /// or the configured embedding model changes.
+model SystemToolFeedback {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  teamId            String?  @map("team_id") @db.Uuid
+  agentId           String   @map("agent_id") @db.Uuid
+  runId             String?  @map("run_id") @db.Uuid
+  voiceSessionId    String?  @map("voice_session_id") @db.Uuid
+  userId            String?  @map("user_id") @db.Uuid
+  toolCallId        String   @unique @map("tool_call_id")
+  title             String
+  expected          String
+  discovered        String
+  effort            String
+  tools             String[]
+  suggestedFix      String?  @map("suggested_fix")
+  contentHash       String   @map("content_hash")
+  embeddingOrigin   Json     @map("embedding_origin")
+  embedding         Unsupported("vector")?
+  embeddingModel    String?  @map("embedding_model")
+  embeddingStatus   String   @default("pending") @map("embedding_status")
+  embeddingError    String?  @map("embedding_error")
+  embeddingAttempts Int      @default(0) @map("embedding_attempts")
+  nextEmbeddingAt   DateTime @default(now()) @map("next_embedding_at") @db.Timestamptz
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("system_tool_feedback")
+}
+
 model TaskEmbedding {
   id             String                 @id @default(uuid()) @db.Uuid
   taskId         String                 @unique @map("task_id") @db.Uuid

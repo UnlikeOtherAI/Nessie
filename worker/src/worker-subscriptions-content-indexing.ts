@@ -28,6 +28,8 @@ import { executeConversationTitleJob } from './control/conversation-title.js'
 import { executeCommsContactJudgeJob } from './control/comms-contact-judge.js'
 import { executeCommsContactNameEmbedJob } from './control/comms-contact-name-embed.js'
 import { executeTaskEmbedJob } from './control/task-embed.js'
+import { executeSystemToolFeedbackEmbed, sweepSystemToolFeedbackEmbeddings } from './control/system-tool-feedback-embed.js'
+import { SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, SystemToolFeedbackEmbedPayloadSchema } from '@nessie/schemas'
 import {
   SPREADSHEET_COMPACT_TOPIC,
   SpreadsheetCompactJobPayloadSchema,
@@ -61,6 +63,11 @@ export const registerContentIndexingSubscriptions = (
   deps: WorkerCoreSubscriptionDeps, ledgerSigningConfigured: boolean,
 ): void => {
   const { abortSignal, fileService, ledgerIdentity, modelClient, pool, prisma, realtimeTransport, subscribe } = deps
+  subscribe(SYSTEM_TOOL_FEEDBACK_EMBED_TOPIC, async (job) => {
+    if (!modelClient) throw new Error('Feedback embeddings require a configured model client.')
+    await executeSystemToolFeedbackEmbed({ modelClient, prisma },
+      SystemToolFeedbackEmbedPayloadSchema.parse(job.payload))
+  }, { signal: abortSignal })
   // One model cache for this process, shared by both spreadsheet jobs: closure
   // state of this registration, never module scope. A busy page compacted twice
   // in a minute is loaded once.
@@ -152,6 +159,9 @@ export const registerContentIndexingSubscriptions = (
     spreadsheetSweepInFlight = true
     void withSweepLock(pool, SPREADSHEET_SWEEP_LOCK, async () => {
       for (const [label, run] of [
+        ['system-tool-feedback', async () => {
+          if (modelClient) await sweepSystemToolFeedbackEmbeddings(prisma, modelClient.embeddingModel)
+        }],
         ['idle-compact', () => sweepIdleSpreadsheets(prisma)],
         ['prune', () => pruneSpreadsheetOpBatches(prisma)],
         ['engine-migrate', () => sweepStaleSpreadsheetEngines(prisma)],

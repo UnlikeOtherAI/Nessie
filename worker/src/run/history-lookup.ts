@@ -10,6 +10,7 @@ import {
 } from '@nessie/runtime'
 
 import { runAgenticLoop } from './agentic-loop.js'
+import { SYSTEM_TOOL_FEEDBACK_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_TOOL_ID } from '@nessie/schemas'
 import { buildContextPlan } from './context-window.js'
 import { builtinCatalogOperations } from './tool-catalog-adapter.js'
 import type { DelegateExecuteContext, DelegateRunner } from './delegate.js'
@@ -24,12 +25,13 @@ import {
 } from './execute/product-awareness.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 
-/** Everything the sub-agent may call. It reads messages and nothing else. */
-export const HISTORY_LOOKUP_TOOL_IDS = [MESSAGE_HISTORY_TOOL_ID, 'message_search'] as const
+/** History reads plus the intrinsic, procedure-only feedback sink; no other capabilities. */
+export const HISTORY_LOOKUP_TOOL_IDS = [MESSAGE_HISTORY_TOOL_ID, 'message_search', SYSTEM_TOOL_FEEDBACK_TOOL_ID] as const
 
 const HISTORY_LOOKUP_SYSTEM_PROMPT = `You are a focused sub-agent. Another agent sent you to read one conversation's history and answer one question about it.
 
 Rules:
+- ${SYSTEM_TOOL_FEEDBACK_INSTRUCTION}
 - Read with message_history. Pass the returned nextBefore as before to go further back, until you can answer or the history ends.
 - Use message_search only to check whether one specific phrase was said.
 - Answer only from what the messages say. Quote exact wording when the question is about what was said.
@@ -121,6 +123,7 @@ export const runHistoryLookup = async (
       (definition) => definition.id === operation.descriptor.toolName,
     )!),
   })))
+  catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   if (ctx.workerContext) {
     const descriptor = ctx.workerContext.toolDescriptor
     catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
@@ -162,7 +165,7 @@ export const runHistoryLookup = async (
           success: false,
         }
       }
-      const boundArgs = { ...toolArgs, channelId: ctx.channelId }
+      const boundArgs = toolName === SYSTEM_TOOL_FEEDBACK_TOOL_ID ? toolArgs : { ...toolArgs, channelId: ctx.channelId }
       const authorization = await ctx.authorizeSubAgentTool(toolName, boundArgs)
       if (authorization.decision !== 'allow') {
         return authorization.decision === 'deny'

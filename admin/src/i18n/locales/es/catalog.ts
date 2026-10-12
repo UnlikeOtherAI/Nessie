@@ -1,3 +1,4 @@
+import toolFeedback from './toolFeedback.json'
 import kelpie from './kelpie.json'
 import sms from './sms.json'
 import type { TranslationNamespace } from '../../namespaces'
@@ -96,4 +97,5 @@ export default {
   executors,
   statusSentences,
   sms,
+  toolFeedback,
 } satisfies Record<TranslationNamespace, unknown>

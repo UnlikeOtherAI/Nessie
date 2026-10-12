@@ -34,7 +34,7 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
  * local program — is never held.
  */
 export const clientsReplyRunHolds = (toolName: string): boolean => {
-  if (toolName === TOOL_CATALOG_NAME) return true
+  if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   // Texting someone first acts on another conversation: a customer's message never reaches it.
   if (toolName === CLIENTS_TEXT_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
