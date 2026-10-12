@@ -705,6 +705,28 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     nothing); the loop's steering, `stream.start` and the thinking bootstrap
     carry that one value, and a surface compares it with the viewer rather
     than re-deriving it.
+  - **A thought steer's route.** What the requester types into the run's
+    thought process goes to `POST /api/runs/:runId/steer` `{ id, content }`
+    (`api/src/routes/run-steering.ts`, `api/src/services/run-steering-inputs.ts`),
+    never to the thread: it is kept as a `RunSteeringInput` addressed to that
+    run alone, and `id` — the composer's `clientMessageId` — is its retry key.
+    The run is resolved inside the caller's selected team exactly as Cancel
+    resolves it, and anyone who is not its `steeringRequesterUserId` gets the
+    `RUN_NOT_FOUND` a missing run gets; a repeat of the same `id` by the same
+    person for the same run returns that row whatever has happened to the run
+    since (200), and the same `id` anywhere else is `STEERING_INPUT_ID_CONFLICT`
+    (409). Then a run that is not `running` is `RUN_NOT_STEERABLE` (409) — a
+    queued run has no bubble and a suspended run's continuation is a new run —
+    an empty or over-length body is a validation error, and a credential gets
+    the chat send's own `SECRET_INTERCEPTED` (422) before anything is written.
+    The insert holds a share lock on the run row, so the run cannot leave
+    `running` before the row commits and the terminal marking that follows
+    always sees it. Both thinking reads return each person's own inputs as
+    `steeringInputs` with `state` (`waiting`, `taken` with its `chunkId`,
+    `dropped` with its `dropReason`) — the full log also for a finished run —
+    and every `message` entry names its `authorUserId`: the chat message's
+    sender, or the author of the input it was read from. A run whose thinking
+    the viewer is withheld carries none of either.
   - **Two doorways, two kinds of message.** A *chat steer* is an ordinary
     message typed into the feed or a reply panel; it stays in the chat and the
     run answering that exchange takes it. A *thought steer* is typed into the
