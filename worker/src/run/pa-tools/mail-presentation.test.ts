@@ -124,6 +124,7 @@ test('mail_present stamps disclosure and publishes only the restricted message s
       source: 'mailbox',
       threadId: 'provider-thread-7',
     },
+    postedByRunId: IDS.run,
   })
   assert.equal(events.length, 1)
   assert.equal(events[0]?.event, 'message.new')
@@ -148,6 +149,7 @@ test('mail_present keeps a selected review list structural and bounded', async (
       source: 'mailbox',
       threadIds: ['provider-thread-1', 'provider-thread-2'],
     },
+    postedByRunId: IDS.run,
   })
 })
 
@@ -247,6 +249,7 @@ test('a Gmail draft doorway stamps its owner basis and never publishes draft cop
       mode: 'compose',
       source: 'gmail',
     },
+    postedByRunId: IDS.run,
   })
   assert.deepEqual(draftMessageUpdates, [{
     data: { messageId: IDS.message },
