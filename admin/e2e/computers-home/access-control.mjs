@@ -74,7 +74,7 @@ try {
       'an owner sees actual whole-team sharing, not ownership as privacy')
     assert.equal(await control('Marek’s PC').count(), 1, 'a delegated administrator can change access')
     assert.equal(await control('Build server').count(), 0, 'use access does not grant a control')
-    assert.equal(await page.getByRole('cell', { name: 'Everyone in Product', exact: true }).count(), 1)
+    assert.equal(await page.getByText('Everyone in Product', { exact: true }).filter({ visible: true }).count(), 1)
     await selected('Studio Mac', 'Team').click()
     await page.waitForFunction(() => [...document.querySelectorAll('[role="radiogroup"]')]
       .filter((node) => node.getAttribute('aria-label') === 'Who can use Studio Mac')
