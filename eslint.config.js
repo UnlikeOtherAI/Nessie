@@ -690,7 +690,6 @@ export default [
       'web/src/pages/api.tsx', // 503
       'web/src/pages/executors.tsx', // 852
       'worker/src/control/workflows.ts', // 1015
-      'worker/src/run/execute/run-job.ts', // 508
       'worker/src/run/pa-tools/agent-conversations.ts', // 564
       'worker/src/run/workflows.ts', // 580
       'worker/src/worker-subscriptions-core.ts', // 600
