@@ -46,6 +46,8 @@ const waiting = (prisma: PrismaClient, room: OneOnOneRoom) =>
 const working = (prisma: PrismaClient, room: OneOnOneRoom, messageId: string) =>
   prisma.messageReaction.count({ where: { agentId: room.agentId, emoji: '👀', messageId } })
 
+const occurrences = (haystack: string, needle: string): number => haystack.split(needle).length - 1
+
 const answers = (prisma: PrismaClient, room: OneOnOneRoom) =>
   prisma.message.findMany({ where: { role: 'assistant', threadId: room.threadId } })
 
@@ -133,13 +135,17 @@ runDatabaseTest('T2: a worker killed between taking the message and checkpointin
   assert.ok(crashState, 'the successor has a checkpoint to resume from')
   assert.ok(!JSON.stringify(crashState.messages).includes(STEER))
 
-  // A successor takes the run over in place and takes the message at its own
-  // next boundary.
+  // A successor takes the run over in place: it answers the re-entered batch
+  // from its record and takes the message at the iteration top that follows,
+  // before its first request. From there the message is in its transcript, so
+  // every request holds it exactly once — taken once, never offered twice.
+  const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
-  assert.equal(h.requests.filter((request) => request.includes(STEER)).length, 1, 'offered to the model once')
-  assert.ok(h.requests.at(-1)!.includes(STEER))
+  const successor = h.requests.slice(before)
+  assert.ok(successor.length >= 2, 'the successor asked the model more than once')
+  for (const request of successor) assert.equal(occurrences(request, STEER), 1, 'offered once in every request')
   assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Reconciled, without step four.'])
   assert.deepEqual(await waiting(h.prisma, room), [])
   assert.equal((await steeredEvents(h.prisma, started.taskId)).length, 1)

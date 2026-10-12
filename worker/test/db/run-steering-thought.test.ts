@@ -32,6 +32,8 @@ const useHarness = async (): Promise<OneOnOneHarness> => {
 const messageChunks = (prisma: PrismaClient, runId: string) =>
   prisma.runThinkingChunk.findMany({ where: { kind: 'message', runId }, orderBy: { id: 'asc' } })
 
+const occurrences = (haystack: string, needle: string): number => haystack.split(needle).length - 1
+
 const inputOf = (prisma: PrismaClient, id: string) => prisma.runSteeringInput.findUniqueOrThrow({ where: { id } })
 
 const working = (prisma: PrismaClient, room: OneOnOneRoom, messageId: string) =>
@@ -181,11 +183,17 @@ runDatabaseTest('a claim that does not commit leaves no chunk and announces noth
   assert.deepEqual((await h.prisma.runThreadPendingMessage.findMany({ where: { threadId: room.threadId } }))
     .map((row) => row.messageId), [ids['chat']])
 
+  // The successor answers the re-entered batch from its record and takes both
+  // at the iteration top that follows, before its first request; each is then
+  // in its transcript, so every request holds each exactly once.
+  const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  const successor = h.requests.slice(before)
+  assert.ok(successor.length >= 2, 'the successor asked the model more than once')
   for (const text of [CHAT, LAST]) {
-    assert.equal(h.requests.filter((request) => request.includes(text)).length, 1, `offered once: ${text}`)
+    for (const request of successor) assert.equal(occurrences(request, text), 1, `offered once: ${text}`)
   }
   const chunks = await messageChunks(h.prisma, started.runId)
   assert.deepEqual(chunks.map((chunk) => chunk.messageId), [ids['chat'], null])
