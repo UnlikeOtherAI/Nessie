@@ -413,3 +413,6 @@ status and ownership revision. A request admitted before transfer may finish;
 a prepared request cannot be admitted afterward. Provider-live human and agent
 reads check the captured ownership again before returning mail. A transfer away
 and back cannot revive stale work because the revision never goes backward.
+
+Focused boundaries and the desktop/phone journey are in
+[private mailbox transfer verification](../testing/private-mailbox-transfer.md).

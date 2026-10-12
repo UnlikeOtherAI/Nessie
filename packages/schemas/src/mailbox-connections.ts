@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { UserRecordSchema } from './directory-records.js'
 
 /**
  * API contracts for SMTP/IMAP mailbox connections — agent email Model A.
@@ -261,3 +262,7 @@ export const TransferPrivateMailboxBodySchema = z.object({
   recipientUserId: z.string().uuid(),
 }).strict()
 export type TransferPrivateMailboxBody = z.infer<typeof TransferPrivateMailboxBodySchema>
+
+export const MailboxTransferRecipientsSchema = z.object({ users: UserRecordSchema.array() })
+export type MailboxTransferRecipients = z.infer<typeof MailboxTransferRecipientsSchema>
+export const MailboxTransferResultSchema = z.object({ transferred: z.literal(true) })
