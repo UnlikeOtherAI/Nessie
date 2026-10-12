@@ -38,3 +38,11 @@ export const reloadOptionTerms = (option: Pick<ReloadOption, 'threshold' | 'thre
     : option.refill_credits_received.display,
   rate: option.credit_rate?.display ?? null,
 })
+
+/**
+ * A credits view's region-currency value (credits protocol 2.3.0: the balance or an entry), or null when there is
+ * none to show. A USD region's is credits at 1,000 per dollar, which the view already says, so it stays as it
+ * was; only GBP and EUR are shown, and the next credits' rate beside them.
+ */
+export const regionCurrencyValue = <T extends { currency: string }>(value: T | null | undefined): T | null =>
+  value && value.currency !== 'USD' ? value : null
