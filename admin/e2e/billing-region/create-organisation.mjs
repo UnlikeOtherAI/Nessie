@@ -93,6 +93,10 @@ try {
       const errors = []
       page.on('pageerror', (error) => errors.push(error.stack ?? String(error)))
       const name = `${viewport.name}-${refused ? 'refused' : 'created'}`
+      const until = async (check, what) => {
+        for (let tries = 0; tries < 300 && !check(); tries += 1) await page.waitForTimeout(100)
+        assert.ok(check(), `Timed out waiting for ${what}`)
+      }
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
         await page.goto(`${ADMIN_URL}/channels`)
@@ -115,9 +119,9 @@ try {
         await shot('form')
         await dialog.getByRole('button', { name: 'Create organisation', exact: true }).click()
         if (!refused) {
-          await page.waitForFunction(() => document.querySelector('[role="dialog"]') === null)
-          assert.ok(steps.includes('land'), 'The person lands in the new team')
-          assert.match(new URL(page.url()).pathname, /^\/channels/u)
+          // The switch remounts the shell under the dialog, so the landing is the flow's own last step.
+          await until(() => steps.includes('land'), 'the landing in the new team')
+          await page.waitForURL((url) => url.pathname.startsWith('/channels'))
           assert.deepEqual(steps, [
             'create {"name":"Acme Europe","slug":"acme-europe"}',
             `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
