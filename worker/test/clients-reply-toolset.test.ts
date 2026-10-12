@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   BUILTIN_TOOL_IDS,
+  CLIENTS_TEXT_TOOL_ID,
   CLIENTS_TOOL_IDS,
   TOOL_CATALOG_NAME,
   type ToolCatalog,
@@ -108,7 +109,11 @@ test('a clients.reply run holds the Clients tools, tool_catalog and knowledge re
     return !(tool.category === 'knowledge' && tool.safe)
   })
   assert.deepEqual(outside, [], 'no connector, machine, browser, mail, delegation, schedule or write tool')
-  for (const id of CLIENTS_TOOL_IDS) assert.ok(names.includes(id), `${id} is offered`)
+  for (const id of CLIENTS_TOOL_IDS.filter((tool) => tool !== CLIENTS_TEXT_TOOL_ID)) {
+    assert.ok(names.includes(id), `${id} is offered`)
+  }
+  // A customer's message never reaches the tool that texts someone else first.
+  assert.ok(!names.includes(CLIENTS_TEXT_TOOL_ID))
   assert.ok(!names.includes('crm_delete_contact'))
   assert.ok(!names.includes('executor_run_command'))
   assert.ok(names.some((name) => definitions.get(name)?.category === 'knowledge'), 'knowledge reads stay')
@@ -128,7 +133,7 @@ test('the same agent on any other run keeps its connector, its machine and every
   }
 })
 
-test('an agent with no Clients channel is offered none of the four tools', async () => {
+test('an agent with no Clients channel is offered none of the Clients tools', async () => {
   const { names } = await assemble({ clientsReply: false, clientsChannels: false })
   assert.deepEqual(CLIENTS_TOOL_IDS.filter((id) => names.includes(id)), [])
   assert.ok(names.includes('web_search'), 'only the Clients tools are withheld')
@@ -142,7 +147,10 @@ test('authorization refuses by name on a customer\'s wake, whatever view offered
     assert.ok(clientsReplyRunRefusal(name, wake), name)
     assert.equal(clientsReplyRunRefusal(name, person), null, `${name} is not confined outside a wake`)
   }
-  for (const name of [...CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME, 'kb_search']) {
+  for (const name of [...CLIENTS_TOOL_IDS.filter((tool) => tool !== CLIENTS_TEXT_TOOL_ID), TOOL_CATALOG_NAME,
+    'kb_search']) {
     assert.equal(clientsReplyRunRefusal(name, wake), null, name)
   }
+  assert.ok(clientsReplyRunRefusal(CLIENTS_TEXT_TOOL_ID, wake))
+  assert.equal(clientsReplyRunRefusal(CLIENTS_TEXT_TOOL_ID, person), null)
 })

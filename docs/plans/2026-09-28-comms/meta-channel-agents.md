@@ -251,7 +251,19 @@ authored by the agent with the reason, records `automation_paused`, and
 queues one attention alert (§7). It is the one state change an agent may make
 to a conversation.
 
-The handlers are `worker/src/run/pa-tools/clients-tools.ts`, reached through
+`clients_text` texts a customer who has not written yet, from an SMS channel
+the agent was added to (`endpointId` when it is on several), with the number in
+international form. It opens the conversation and sends through the same
+`startCommsSmsConversation` a person's first text uses, so the role, the
+grantor's standing, the agent limits, the prepaid hold and the destination
+check all apply; a number that already has a conversation sends nothing and
+names it. A customer's wake never holds it (`clients-reply-setup.ts`), and
+every call waits for a person (`clients-text-gate.ts`): the run's requester
+when they look after the channel, else its monitor, else a manager. Its card
+names the channel only.
+
+The handlers are `worker/src/run/pa-tools/clients-tools.ts` (and
+`clients-text-tool.ts`), reached through
 a new `dispatchClientsTool` in `worker/src/run/clients-tool-dispatch.ts`,
 called from `executeBuiltinToolUncorrected` as `dispatchMailTool` is.
 

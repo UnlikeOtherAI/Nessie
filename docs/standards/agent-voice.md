@@ -37,8 +37,35 @@ Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming
 metadata can only update a streaming session; completion remains content-free
 and the existing authorized detail read hydrates the final state.
-Machine-reach facts define executors as connected computers with command and
-local-app tools, so an agent never has to infer that meaning from the name.
+Every Nessie reasoning agent receives the same compact product glossary,
+including private/team agents, projects, channels/threads, docs/attachments,
+Clients (CRM and customer communication), computers/executors, browsers, apps
+and schedules. Concepts remain present with no access. Apps point to the
+existing catalogue's usage and setup guides, with Apps/Personal Assistant as
+the setup doorway when this agent cannot install or connect a service.
+
+`worker/src/run/execute/product-awareness.ts` adds a separate current access
+line at each task-inference boundary: **yes** means the area's builtin
+operations are available, **partial** a subset of operations/resources, and
+**no** no available operations here. Connected services and bound computers
+remain partial because their catalogues cannot prove unrestricted access.
+CRM, support, app use and app setup have independent states. These are tool
+availability facts, never new authorization: selected-team, target/action,
+source disclosure, connection and per-call checks remain authoritative.
+App use includes native mail, calendar, social and call integrations, whose
+usage guides are separate from the connected-app catalogue.
+Only final authorised catalogue membership counts, including loadable tools;
+merely listing a guide or knowing a concept gives no access.
+
+The glossary is stable beside the existing cache anchor; access rides after
+conversation history. This projection is rebuilt after recovery/compaction
+and is not added to conversational history. Disposable delegates and history
+helpers get their own narrowed catalogues and inherited private/team identity;
+durable workers use the normal task runner. External-product chat proxies do
+not run a Nessie model and retain their external product's prompt contract.
+The focused non-DB regression is `DATABASE_URL=… pnpm exec turbo run
+test:product-awareness --filter=@nessie/worker --concurrency=2`; then rebuild
+the worker. It checks injected context, not live-model interpretation.
 
 For action requests, the shared prompt explicitly explains that a text-only
 reply ends the turn: a promise does not schedule execution. Agents must use
@@ -49,11 +76,12 @@ pending. Before accepting a normal non-empty text-only answer, the main runner
 asks its utility model for `{needsFollowUp, reason}` against the conversation
 and tool results — unless Jev is already sure the answer finishes the turn
 ([tech-and-run-budgets.md](tech-and-run-budgets.md) → "Jev gates"). A true decision continues the same run, preserving its tool
-history and authorization, at most twice. The counter survives crash resume;
-the check's inference counts toward the same budget. Approval/card suspensions,
-wind-down, and provider-output recovery retain their existing stop behavior.
-Malformed decisions fail visibly; repeated premature answers end with an
-explicit failure instead of another promise. No phrase matching decides intent.
+history and authorization, until the requested work finishes or encounters a
+concrete blocker. The correction count survives crash resume for accounting;
+it never caps continuation. The check's inference counts toward the same usage
+ledger. Approval/card suspensions, cancellation and provider-output recovery
+retain their existing behavior. Effort targets only guide the prompt.
+Malformed decisions fail visibly. No phrase matching decides intent.
 This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
@@ -128,8 +156,7 @@ bootstrap. These chunks use the same run disclosure gate as reasoning. The
 bubble remains below streamed answers until the run ends, including when the
 agent legitimately continues after output.
 “Continuing” is recorded when the next work iteration starts, never merely
-because a review requested one: cancellation, budgets or the follow-up limit
-may end the run before it can continue.
+because a review requested one: cancellation may end the run before it can continue.
 
 The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests

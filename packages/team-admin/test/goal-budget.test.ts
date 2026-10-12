@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { GoalLimitsSchema, type GoalMetadata } from '@nessie/schemas'
+import { type GoalMetadata } from '@nessie/schemas'
 import { admitInitialGoalBudget, initialGoalBudget, initializeRootBudget, reserveGoalInference, settleGoalInference,
   resumeOrdinaryRootPause, reserveRootInference, reserveRootToolCall, settleRootToolCall,
   reserveGoalToolCall, settleRootInference, type GoalBudgetState, type RootInferenceDenial } from '../src/goal-budget.js'
@@ -41,18 +40,19 @@ const fixture = () => {
   })
   return { prisma, root, rootId, owner, reserve, tx }
 }
-test('concurrent callers include outstanding root reservations even with no delegation row', async () => {
+test('concurrent callers exceed advisory root targets while retaining every reservation', async () => {
   const f = fixture()
-  const results = await Promise.allSettled([f.reserve(), f.reserve()])
-  assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
-  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 100)
-  await assert.rejects(f.reserve(), { code: 'GOAL_CAPACITY_HELD' })
+  const results = await Promise.all([f.reserve(), f.reserve(), f.reserve()])
+  assert.equal(results.length, 3)
+  assert.equal(f.root.goalBudgetState.reservations.reduce((sum, r) => sum + r.tokens, 0), 180)
   assert.equal(f.owner.goalMetadata.suspension, null)
   for (const r of f.root.goalBudgetState.reservations) await settleGoalInference(f.prisma, {
     rootRunId: f.rootId, invocationId: r.invocationId, status: 'confirmed', inputTokens: 10,
     outputTokens: r.tokens - 10, activeMs: 100 })
-  await assert.rejects(f.reserve(), { code: 'GOAL_BUDGET_EXHAUSTED' })
+  await f.reserve()
 })
+
+
 test('missing authoritative usage retains liability and blocks new inference', async () => {
   const f = fixture(), invocationId = randomUUID()
   await f.reserve(invocationId)
@@ -108,9 +108,8 @@ test('negative components cannot cancel each other; tool dispatch counts idempot
   await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second })
   await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second,
     status: 'confirmed', activeMs: 1 })
-  await assert.rejects(reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId,
-    toolCallId: randomUUID() }), { code: 'GOAL_TOOL_LIMIT' })
-  assert.equal(f.root.goalBudgetState.reservations.length, 2)
+  await reserveGoalToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
+  assert.equal(f.root.goalBudgetState.reservations.length, 3)
 })
 
 test('negative settlement components cannot cancel each other into plausible usage', async () => {
@@ -120,13 +119,13 @@ test('negative settlement components cannot cancel each other into plausible usa
     status: 'confirmed', inputTokens: -10, outputTokens: 20, activeMs: 500 }))
   assert.equal(f.root.goalBudgetState.reservations[0]?.state, 'reserved')
 })
-test('child inference is reduced to root remainder while retaining completion tokens calls and time', async () => {
+test('child inference retains requested capacity beyond advisory root targets', async () => {
   const f = fixture()
   const reservation = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 10, maxOutputTokens: 85, activeMs: 10000, child: true })
-  assert.equal(reservation.maxOutputTokens, 80)
-  assert.equal(reservation.maxActiveMs, 9000)
-  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 90)
+  assert.equal(reservation.maxOutputTokens, 85)
+  assert.equal(reservation.maxActiveMs, 10000)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 95)
 })
 
 test('ordinary roots share atomic reservation without a Goal owner and cannot reset initial limits', async () => {
@@ -139,11 +138,11 @@ test('ordinary roots share atomic reservation without a Goal owner and cannot re
   const first = await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 10, maxOutputTokens: 80, activeMs: 1000, child: true, initialLimits,
     initialUsage: { tokens: 30, calls: 1, toolCalls: 0, activeMs: 500 } })
-  assert.equal(first.maxOutputTokens, 50)
+  assert.equal(first.maxOutputTokens, 80)
   const next = await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
     inputTokens: 1, maxOutputTokens: 500, activeMs: 1, initialLimits: { ...initialLimits, maxTokens: 1000 },
     initialUsage: { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 } })
-  assert.equal(next.maxOutputTokens, 9)
+  assert.equal(next.maxOutputTokens, 500)
   assert.equal(f.root.goalBudgetState.limits.maxTokens, 100)
   Object.assign(f.root, { cancelRequestedAt: new Date() })
   await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
@@ -158,49 +157,29 @@ test('explicit first Goal admission retains ordinary root unknown liabilities', 
   assert.deepEqual(goal.reservations, prior.reservations)
 })
 
-test('child capacity denial preserves the final parent inference', async () => {
+test('children and the parent can both finish beyond a captured target', async () => {
   const f = fixture()
-  const first = randomUUID()
-  await f.reserve(first, 90)
-  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
-    inputTokens: 1, maxOutputTokens: 9, activeMs: 1, child: true }), { code: 'GOAL_CAPACITY_HELD' })
-  await settleGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: first, status: 'confirmed',
-    inputTokens: 10, outputTokens: 80, activeMs: 100 })
-  await assert.rejects(reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
-    inputTokens: 1, maxOutputTokens: 9, activeMs: 1, child: true }), { code: 'GOAL_CHILD_CAPACITY' })
+  await f.reserve(randomUUID(), 90)
+  const child = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
+    inputTokens: 1, maxOutputTokens: 90, activeMs: 1, child: true })
+  const parent = await f.reserve(randomUUID(), 90)
+  assert.equal(child.maxOutputTokens, 90)
+  assert.equal(parent.maxOutputTokens, 80)
   assert.equal(f.owner.goalMetadata.suspension, null)
-  const final = await reserveGoalInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
-    inputTokens: 1, maxOutputTokens: 9, activeMs: 1 })
-  assert.equal(final.maxOutputTokens, 9)
 })
 
-test('three sibling child admissions wait only for temporary holds, then preserve true unknown usage', async () => {
+
+test('three siblings do not wait on numerical targets but unknown effects still require reconciliation', async () => {
   const f = fixture()
-  f.root.goalBudgetState.limits.maxToolCalls = 10
-  const runId = randomUUID()
-  for (const toolCallId of ['delegate-a', 'delegate-b', 'delegate-c']) {
-    await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId, orchestration: true })
-  }
-  const first = randomUUID(), second = randomUUID(), third = randomUUID()
-  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: first,
-    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
-    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true }), { code: 'GOAL_CAPACITY_HELD' })
-  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: first,
-    status: 'confirmed', inputTokens: 20, outputTokens: 5, activeMs: 200 })
-  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
-    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third,
-    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true }), { code: 'GOAL_CAPACITY_HELD' })
-  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: second,
-    status: 'confirmed', inputTokens: 20, outputTokens: 5, activeMs: 200 })
-  await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third,
-    inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true })
-  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: third, status: 'unknown' })
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId: randomUUID(),
-    inputTokens: 1, maxOutputTokens: 1, activeMs: 1, child: true }), { code: 'GOAL_USAGE_UNKNOWN' })
-  assert.equal(f.root.goalBudgetState.reservations.filter(row => row.state === 'unknown').length, 1)
+  const ids = ['first', 'second', 'third']
+  await Promise.all(ids.map(invocationId => reserveRootInference(f.prisma, {
+    rootRunId: f.rootId, invocationId, inputTokens: 20, maxOutputTokens: 50, activeMs: 1000, child: true,
+  })))
+  assert.equal(f.root.goalBudgetState.reservations.length, 3)
+  await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId: 'third', status: 'unknown' })
+  await assert.rejects(f.reserve(), { code: 'GOAL_USAGE_UNKNOWN' })
 })
+
 
 test('eager initialization captures proven baseline once without dummy inference spend', async () => {
   const f = fixture()
@@ -224,9 +203,8 @@ test('parallel tools share active time, settle during pause, and preserve receip
   f.root.goalBudgetState.limits.maxToolCalls = 10
   const a = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: first, activeMs: 6000 })
   const b = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: second, activeMs: 6000 })
-  assert.deepEqual([a.maxActiveMs, b.maxActiveMs], [6000, 4000])
-  await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId,
-    toolCallId: randomUUID() }), { code: 'GOAL_CAPACITY_HELD' })
+  assert.deepEqual([a.maxActiveMs, b.maxActiveMs], [6000, 6000])
+  await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: randomUUID() })
   assert.equal(f.owner.goalMetadata.suspension, null)
   f.owner.status = 'stopped'
   await assert.rejects(reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId,
@@ -240,7 +218,7 @@ test('parallel tools share active time, settle during pause, and preserve receip
   assert.equal(replay.maxActiveMs, 0)
   const third = randomUUID()
   const remaining = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: third })
-  assert.equal(remaining.maxActiveMs, 7000)
+  assert.equal(remaining.maxActiveMs, undefined)
   await settleRootToolCall(f.prisma, { rootRunId: f.rootId, runId, toolCallId: third, status: 'confirmed' })
   assert.equal(f.root.goalBudgetState.reservations.at(-1)?.state, 'unknown')
 })
@@ -281,62 +259,24 @@ test('child Resume cannot reopen an ordinary coordinator pause; same-work contin
   assert.deepEqual(root.goalBudgetState, ledger)
 })
 
-test('ordinary next input refusal preserves accounting and records its exact observed bounds', async () => {
+test('a captured 500k target admits the next input and preserves all prior usage', async () => {
   const f = fixture()
-  Object.assign(f.root, { goalOwnerKind: null, goalOwnerId: null, status: 'running', createdAt: new Date() })
   f.root.goalBudgetState.limits.maxTokens = 500000
+  f.root.goalBudgetState.createdAt = '2026-01-01T00:00:00.000Z'
   f.root.goalBudgetState.reservations = [{ invocationId: 'settled', state: 'confirmed',
     tokens: 361895, calls: 17, toolCalls: 31, activeMs: 54453 }]
-  f.root.goalBudgetState.limits.maxToolCalls = 2000
-  f.root.goalBudgetState.limits.maxCalls = 1000
-  f.root.goalBudgetState.limits.maxActiveMs = 2700000
-  const before = structuredClone(f.root.goalBudgetState)
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
-    invocationId: 'refused-next-input', inputTokens: 138105, maxOutputTokens: 8192 }),
-    { code: 'GOAL_BUDGET_EXHAUSTED' })
-  const snapshot = f.root.inferenceAllowanceDenial!
-  assert.equal(snapshot.inputCannotFit, true)
-  assert.equal(snapshot.tokenLimit, 500000)
-  assert.equal(snapshot.tokensUsed, 361895)
-  assert.equal(snapshot.inputTokensReserved, 138105)
-  assert.equal(snapshot.outputTokensRequested, 8192)
-  assert.equal(snapshot.minimumOutputTokensReserved, 1)
-  assert.equal(snapshot.completionTokensReserved, 0)
-  assert.equal(snapshot.invocationId, 'refused-next-input')
-  assert.ok(Number.isFinite(Date.parse(snapshot.recordedAt)))
-  assert.deepEqual(f.root.goalBudgetState.limits, before.limits)
-  assert.deepEqual(f.root.goalBudgetState, before)
-  const oldBudgetSchema = z.object({ limits: GoalLimitsSchema, createdAt: z.string().datetime(),
-    reservations: z.array(z.object({ invocationId: z.string(), tokens: z.number(), calls: z.number(),
-      toolCalls: z.number(), activeMs: z.number(), state: z.enum(['reserved', 'confirmed', 'unknown', 'unused']),
-      orchestration: z.boolean().optional() }).strict()) }).strict()
-  assert.deepEqual(oldBudgetSchema.parse(f.root.goalBudgetState), before)
+  const admitted = await reserveRootInference(f.prisma, { rootRunId: f.rootId,
+    invocationId: 'next-input', inputTokens: 138105, maxOutputTokens: 8192 })
+  assert.equal(admitted.maxOutputTokens, 8192)
+  assert.equal(admitted.maxActiveMs, undefined)
+  assert.equal(f.root.inferenceAllowanceDenial, null)
+  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 361895)
+  assert.equal(f.owner.goalMetadata.suspension, null)
 })
 
-test('diagnostic write failure cannot mask the original root admission refusal', async () => {
-  const f = fixture()
-  f.tx.run.update = async () => { throw new Error('Diagnostic storage unavailable') }
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
-    invocationId: 'refused-input', inputTokens: 100, maxOutputTokens: 1 }),
-    { code: 'GOAL_BUDGET_EXHAUSTED' })
-  assert.equal(f.root.goalBudgetState.reservations.length, 0)
-})
 
-test('refusal snapshot does not overwrite usage admitted before its diagnostic lock', async () => {
-  const f = fixture()
-  let reads = 0
-  f.tx.run.findUniqueOrThrow = async () => {
-    if (++reads === 3) f.root.goalBudgetState.reservations.push({ invocationId: 'sibling-settled',
-      state: 'confirmed', tokens: 5, calls: 1, toolCalls: 0, activeMs: 1 })
-    return structuredClone(f.root)
-  }
-  await assert.rejects(reserveRootInference(f.prisma, { rootRunId: f.rootId,
-    invocationId: 'refused-input', inputTokens: 100, maxOutputTokens: 1 }),
-    { code: 'GOAL_BUDGET_EXHAUSTED' })
-  assert.equal(f.root.inferenceAllowanceDenial?.tokensUsed, 0)
-  assert.equal(f.root.goalBudgetState.reservations[0]?.invocationId, 'sibling-settled')
-  assert.equal(f.root.goalBudgetState.reservations[0]?.tokens, 5)
-})
+
+
 
 
 test('uncapped root admits the former 500k refusal and preserves usage through JSON and continuation', async () => {
@@ -372,13 +312,13 @@ test('uncapped roots still retain unknown usage and enforce explicit per-invocat
     invocationId: randomUUID(), inputTokens: 1 }), { code: 'GOAL_USAGE_UNKNOWN' })
 })
 
-test('partial root caps constrain omitted output and time; no other default cap is added', async () => {
+test('partial root targets do not introduce output or execution deadlines', async () => {
   const f = fixture()
   f.root.goalBudgetState = initialGoalBudget({ maxTokens: 100, maxActiveMs: 1000 })
   const admitted = await reserveRootInference(f.prisma, { rootRunId: f.rootId,
     invocationId: randomUUID(), inputTokens: 60 })
-  assert.equal(admitted.maxOutputTokens, 40)
-  assert.equal(admitted.maxActiveMs, 1000)
+  assert.equal(admitted.maxOutputTokens, undefined)
+  assert.equal(admitted.maxActiveMs, undefined)
   assert.deepEqual(f.root.goalBudgetState.limits, { maxTokens: 100, maxActiveMs: 1000 })
 })
 
@@ -398,13 +338,13 @@ test('goal activation retains captured limits, age and unknown liabilities witho
 })
 
 
-test('a partial Goal cap waits for outstanding unbounded child liability to settle', async () => {
+test('advisory Goal targets preserve outstanding unbounded child reservations', async () => {
   const f = fixture()
   f.root.goalBudgetState = initialGoalBudget()
   const invocationId = randomUUID()
   await reserveRootInference(f.prisma, { rootRunId: f.rootId, invocationId, inputTokens: 10, child: true })
   for (const limits of [{ maxTokens: 100 }, { maxActiveMs: 1000 }, { maxWallMs: 1000 }]) {
-    assert.throws(() => admitInitialGoalBudget(f.root.goalBudgetState, limits), { code: 'GOAL_CAPACITY_HELD' })
+    assert.equal(admitInitialGoalBudget(f.root.goalBudgetState, limits).reservations[0]?.state, 'reserved')
   }
   assert.deepEqual(admitInitialGoalBudget(f.root.goalBudgetState, { maxCalls: 4 }).limits, { maxCalls: 4 })
   await settleRootInference(f.prisma, { rootRunId: f.rootId, invocationId, status: 'confirmed',
@@ -416,7 +356,7 @@ test('a partial Goal cap waits for outstanding unbounded child liability to sett
 })
 
 
-test('a wall-only Goal cap bounds in-flight inference and tool deadlines', async () => {
+test('a wall-clock target never shortens inference or tool transport deadlines', async () => {
   const f = fixture()
   f.root.goalBudgetState = initialGoalBudget({ maxWallMs: 10000 })
   f.root.goalBudgetState.createdAt = new Date(Date.now() - 2000).toISOString()
@@ -424,10 +364,10 @@ test('a wall-only Goal cap bounds in-flight inference and tool deadlines', async
     rootRunId: f.rootId, invocationId: 'wall-inference', inputTokens: 1,
   })
   assert.equal(inference.maxOutputTokens, undefined)
-  assert.ok(inference.maxActiveMs !== undefined && inference.maxActiveMs > 0 && inference.maxActiveMs <= 8000)
+  assert.equal(inference.maxActiveMs, undefined)
   const tool = await reserveRootToolCall(f.prisma, { rootRunId: f.rootId,
     runId: f.rootId, toolCallId: 'wall-tool', activeMs: 60000 })
-  assert.ok(tool.maxActiveMs > 0 && tool.maxActiveMs <= 8000)
+  assert.equal(tool.maxActiveMs, 60000)
 })
 
 

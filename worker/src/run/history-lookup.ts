@@ -20,6 +20,9 @@ import { summarizeToolInput } from './tool-util.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
+import {
+  PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness, type ProductAgentIdentity,
+} from './execute/product-awareness.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 
 /** History reads plus the intrinsic, procedure-only feedback sink; no other capabilities. */
@@ -38,6 +41,7 @@ Rules:
 - ${AGENT_SECRET_SAFETY_INSTRUCTION}`
 
 export type HistoryLookupContext = {
+  agent?: ProductAgentIdentity
   workerContext?: DelegateExecuteContext['workerContext']
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -200,13 +204,15 @@ export const runHistoryLookup = async (
     initialMessages,
     getToolSnapshot: () => catalog.snapshot(),
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       contextWindowTokens: ctx.contextWindowTokens,
       outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
+      const informed = withProductAwareness(messages, { agent: ctx.agent, catalog })
       return ctx.runInference(
-        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
+        await ctx.workerContext?.admitProviderContext(informed) ?? informed,
         snapshot?.descriptors ?? catalog.snapshot().descriptors,
         {
           signal,

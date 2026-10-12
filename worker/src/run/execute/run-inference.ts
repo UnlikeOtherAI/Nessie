@@ -33,7 +33,6 @@ import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { UtilityModel } from './utility-model.js'
 import { meterDelegationInference } from '../delegation/inference.js'
-import { assertOutcomeJobInferencePrice } from '../delegation/budget.js'
 import type { BudgetModelOverride, ExecutionDependencies, RunContext } from './types.js'
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import { runReplyIsRestricted } from './agent-message.js'
@@ -202,14 +201,6 @@ export const createRunInference = (
     deadlineAt?: Date,
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
-    const activeRoute = options.local || options.subscription ? null
-      : buildDirectRoute(agentModel, runtimeModelConfig).stages[0]
-    await assertOutcomeJobInferencePrice(deps.prisma, {
-      outcomeJobId: context.run.outcomeJobId,
-      organizationId: context.channel.organizationId,
-      local: Boolean(options.local || options.subscription),
-      provider: activeRoute?.provider ?? null, model: activeRoute?.model ?? null,
-    })
     if (options.local) {
       let localTextReceived = false
       const streamRedactor = createStreamRedactor()

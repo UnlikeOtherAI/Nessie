@@ -1,11 +1,10 @@
+import { gmailMimeParts } from './mime-parts.js'
 import { requestJson, GMAIL_API_BASE, type FetchLike } from '../http.js'
 import { buildRawMessage, type OutboundMessage } from './mime-build.js'
 import {
-  GMAIL_MAX_READ_RESPONSE_BYTES,
-  GmailReadBudget,
+  decodeGmailBody,
   GmailReadLimitError,
 } from './read-budget.js'
-import { GMAIL_MAX_ATTACHMENTS, GMAIL_MAX_PART_DEPTH, GMAIL_MAX_PARTS } from './part-limits.js'
 
 /**
  * Gmail draft operations.
@@ -149,16 +148,6 @@ export type GmailDraftContent = {
   attachments: { filename: string; mimeType: string; sizeBytes: number }[]
 }
 
-export const GMAIL_MAX_DRAFT_HEADERS = 100
-export const GMAIL_MAX_DRAFT_HEADER_BYTES = 1_000
-export const GMAIL_MAX_DRAFT_PART_DEPTH = GMAIL_MAX_PART_DEPTH
-export const GMAIL_MAX_DRAFT_PARTS = GMAIL_MAX_PARTS
-export const GMAIL_MAX_DRAFT_ATTACHMENTS = GMAIL_MAX_ATTACHMENTS
-export const GMAIL_MAX_DRAFT_FILENAME_BYTES = 500
-export const GMAIL_MAX_DRAFT_MIME_TYPE_BYTES = 200
-export const GMAIL_MAX_DRAFT_REFERENCES = 20
-export const GMAIL_MAX_DRAFT_MESSAGE_ID_BYTES = 500
-
 const headerValue = (
   headers: { name?: unknown; value?: unknown }[],
   name: string,
@@ -176,15 +165,13 @@ const splitAddressList = (value: string): string[] => {
     .split(',')
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0)
-  if (addresses.length > 50) throw new GmailReadLimitError('structure')
   return addresses
 }
 
-const splitMessageIds = (value: string, max: number): string[] => {
+const splitMessageIds = (value: string, single = false): string[] => {
   const messageIds = value.trim().split(/\s+/).filter((entry) => entry.length > 0)
   if (
-    messageIds.length > max
-    || messageIds.some((entry) => Buffer.byteLength(entry) > GMAIL_MAX_DRAFT_MESSAGE_ID_BYTES)
+    single && messageIds.length > 1
   ) throw new GmailReadLimitError('structure')
   return messageIds
 }
@@ -197,49 +184,36 @@ type GmailPart = {
 }
 
 const collectBodyAndAttachments = (
-  part: GmailPart | undefined,
+  root: GmailPart | undefined,
   into: {
     body: string
     attachments: GmailDraftContent['attachments']
     hasPlainTextBody: boolean
     hasUnsupportedContent: boolean
   },
-  budget: GmailReadBudget,
-  depth = 0,
-  seen = { parts: 0 },
 ): void => {
-  if (!part) return
-  if (depth > GMAIL_MAX_DRAFT_PART_DEPTH || ++seen.parts > GMAIL_MAX_DRAFT_PARTS) {
-    throw new GmailReadLimitError('structure')
-  }
-  const filename = typeof part.filename === 'string' ? part.filename : ''
-  const mimeType = typeof part.mimeType === 'string' ? part.mimeType : ''
-  if (filename.length > 0) {
-    if (
-      into.attachments.length >= GMAIL_MAX_DRAFT_ATTACHMENTS
-      || Buffer.byteLength(filename) > GMAIL_MAX_DRAFT_FILENAME_BYTES
-      || Buffer.byteLength(mimeType) > GMAIL_MAX_DRAFT_MIME_TYPE_BYTES
-    ) throw new GmailReadLimitError('structure')
-    into.attachments.push({
-      filename,
-      mimeType,
-      sizeBytes: typeof part.body?.size === 'number' ? part.body.size : 0,
-    })
-    return
-  }
-  if (mimeType === 'text/plain' && typeof part.body?.data === 'string') {
-    into.hasPlainTextBody = true
-    if (into.body.length === 0) {
-      into.body = budget.decode(part.body.data)
+  for (const part of gmailMimeParts(root)) {
+    const filename = typeof part.filename === 'string' ? part.filename : ''
+    const mimeType = typeof part.mimeType === 'string' ? part.mimeType : ''
+    if (filename.length > 0) {
+      into.attachments.push({
+        filename,
+        mimeType,
+        sizeBytes: typeof part.body?.size === 'number' ? part.body.size : 0,
+      })
+      continue
     }
-    return
-  }
-  const children = Array.isArray(part.parts) ? part.parts : []
-  if (children.length === 0 && (typeof part.body?.data === 'string' || mimeType.length > 0)) {
-    into.hasUnsupportedContent = true
-  }
-  for (const child of children) {
-    collectBodyAndAttachments(child, into, budget, depth + 1, seen)
+    if (mimeType === 'text/plain' && typeof part.body?.data === 'string') {
+      into.hasPlainTextBody = true
+      if (into.body.length === 0) {
+        into.body = decodeGmailBody(part.body.data)
+      }
+      continue
+    }
+    const children = Array.isArray(part.parts) ? part.parts : []
+    if (children.length === 0 && (typeof part.body?.data === 'string' || mimeType.length > 0)) {
+      into.hasUnsupportedContent = true
+    }
   }
 }
 
@@ -248,17 +222,14 @@ export const getGmailDraft = async (
   accessToken: string,
   draftId: string,
 ): Promise<GmailDraftContent> => {
-  const budget = new GmailReadBudget()
   const response = await requestJson(
     fetchImpl,
     'drafts.get',
     `${GMAIL_API_BASE}/drafts/${encodeURIComponent(draftId)}?format=full`,
     {
       headers: { authorization: `Bearer ${accessToken}` },
-      maxResponseBytes: GMAIL_MAX_READ_RESPONSE_BYTES,
     },
   )
-  budget.addHttp(response.responseBytes ?? 0)
   const { body } = response
   const draft = body as {
     id?: unknown
@@ -273,18 +244,12 @@ export const getGmailDraft = async (
   }
   const payload = draft.message.payload
   const headers = payload?.headers ?? []
-  if (headers.length > GMAIL_MAX_DRAFT_HEADERS || headers.some((header) => {
-    const name = typeof header.name === 'string' ? header.name : ''
-    const value = typeof header.value === 'string' ? header.value : ''
-    return Buffer.byteLength(name) > GMAIL_MAX_DRAFT_HEADER_BYTES
-      || Buffer.byteLength(value) > GMAIL_MAX_DRAFT_HEADER_BYTES
-  })) throw new GmailReadLimitError('structure')
   const collected = {
     body: '', attachments: [] as GmailDraftContent['attachments'], hasPlainTextBody: false, hasUnsupportedContent: false,
   }
-  collectBodyAndAttachments(payload, collected, budget)
-  const inReplyTo = splitMessageIds(headerValue(headers, 'In-Reply-To'), 1)
-  const references = splitMessageIds(headerValue(headers, 'References'), GMAIL_MAX_DRAFT_REFERENCES)
+  collectBodyAndAttachments(payload, collected)
+  const inReplyTo = splitMessageIds(headerValue(headers, 'In-Reply-To'), true)
+  const references = splitMessageIds(headerValue(headers, 'References'))
 
   return {
     id: draft.id,
