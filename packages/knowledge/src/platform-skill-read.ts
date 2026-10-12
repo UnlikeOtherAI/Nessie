@@ -38,11 +38,11 @@ export const platformPageRecord = (row: PlatformSkillPage & { versions: Platform
   })
 
 export const listPlatformSkills = async (
-  prisma: PrismaClient, input: { cursor?: string; limit: number }, publishedOnly = false,
+  prisma: PrismaClient, input: { cursor?: string; limit: number; category?: string }, publishedOnly = false,
 ) => {
   const rows = await prisma.platformSkill.findMany({
     where: { ...(input.cursor ? { id: { gt: input.cursor } } : {}),
-      ...(publishedOnly ? { publishedReleaseId: { not: null } } : {}) },
+      ...(publishedOnly ? { publishedReleaseId: { not: null } } : input.category ? { category: input.category } : {}) },
     orderBy: { id: 'asc' }, take: input.limit + 1,
   })
   const page = rows.slice(0, input.limit)
