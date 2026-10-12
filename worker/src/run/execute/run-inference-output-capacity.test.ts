@@ -7,11 +7,11 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from '../inference-transport.fixture.js'
+import { routeInferenceTo } from '../inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 // Exercise the actual run factory, root ledger, graph and DeepSeek wire adapter.
 // Contents are synthetic; only the observed production input bound is retained.

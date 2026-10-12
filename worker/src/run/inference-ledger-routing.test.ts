@@ -14,11 +14,11 @@ import {
   AGENT_ID, ORGANIZATION_ID, actorContext, attribution, ledgerInferenceCatalogResponse, ledgerInferenceSse, modelConfig,
 } from './inference-ledger.fixture.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from './inference-transport.fixture.js'
+import { routeInferenceTo } from './inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 test('provider-record Ledger URL signs complete identity after route resolution', async () => {
   let queryCount = 0

@@ -12,11 +12,11 @@ import { persistInvocationLedgerEvents } from '../inference.js'
 import { reviewProposedToolAction } from './auto-review.js'
 import { reserveChildInferenceAfterSibling } from './root-budget-retry.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from '../inference-transport.fixture.js'
+import { routeInferenceTo } from '../inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 let localTechnicalBudget = {
   limits: { maxTokens: 500_000, maxCalls: 1000, maxToolCalls: 2000,

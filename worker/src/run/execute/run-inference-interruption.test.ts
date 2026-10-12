@@ -9,11 +9,11 @@ import { RunInterruption } from './run-control.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from '../inference-transport.fixture.js'
+import { routeInferenceTo } from '../inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 // A streamed cloud model call listens to the run's Stop and Pause, and lives
 // while it streams: every delta restarts the idle limit, the first token's

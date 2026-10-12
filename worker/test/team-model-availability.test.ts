@@ -5,11 +5,11 @@ import { AgentModelSelectionError } from '@nessie/team-admin'
 
 import { runAgentCreateTool } from '../src/run/pa-tools/provisioning.js'
 import { beforeEach as beforeInferenceTest } from 'node:test'
-import { inferenceOnGlobalFetch } from '../src/run/inference-transport.fixture.js'
+import { routeInferenceTo } from '../src/run/inference-transport.fixture.js'
 
 // Provider requests travel on the inference transport; this file stands its
 // fake provider in for `globalThis.fetch`.
-beforeInferenceTest(inferenceOnGlobalFetch)
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 const teamId = '11111111-1111-4111-8111-111111111111'
 const organizationId = '22222222-2222-4222-8222-222222222222'
