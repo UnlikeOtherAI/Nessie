@@ -533,6 +533,8 @@ UIDVALIDITY does not notify. Each opted-in trigger supplies its captured team;
 private accounts acquire no ambient team or shared audience. Gmail and Outlook
 reuse their native arrival path. Dispatch and delivery retries recheck current
 owner access, live UOA team authority and the owner's private destination.
+Private arrivals also capture the ownership revision; transferring an account
+away and back cannot revive a previous owner's queued notification or retry.
 Shared mailbox listeners never infer a Personal Assistant subscription.
 Native provider arrival queues likewise contain only account/message/thread
 identifiers, time and structural attachment presence. Sender names, addresses,

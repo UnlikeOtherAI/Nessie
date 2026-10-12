@@ -272,6 +272,7 @@ export const queueTriggerRun = async (
     const mail = await loadEmailArrivalOwner(prisma, {
       connectionId: input.payload['connectionId'],
       source: input.payload['source'],
+      ownershipRevision: input.payload['ownershipRevision'],
       teamId: origin.teamId,
       organizationId: origin.organizationId,
       ownerUserId: origin.userId,

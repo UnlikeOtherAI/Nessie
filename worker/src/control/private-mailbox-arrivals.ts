@@ -31,7 +31,7 @@ export const dispatchPrivateMailboxArrival = async (
   const mailbox = await tx.mailboxConnection.findFirst({ where: {
     id: input.accountId, organizationId: input.organizationId,
     ownerUserId: input.userId, teamId: null, status: 'active',
-  }, select: { id: true } })
+  }, select: { id: true, ownershipRevision: true } })
   if (!mailbox) return
   const watchers = await tx.agentTrigger.findMany({ where: {
     enabled: true, status: 'active', type: 'event',
@@ -61,7 +61,8 @@ export const dispatchPrivateMailboxArrival = async (
       dedupeKey: `private-mail-arrival:${input.accountId}:${input.receiptId}`,
       eventType: EMAIL_RECEIVED_EVENT_TYPE,
       payload: { connectionId: input.accountId, source: input.source, receiptId: input.receiptId,
-        uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity },
+        uidFrom: input.uidFrom, uidUntil: input.uidUntil, uidValidity: input.uidValidity,
+        ownershipRevision: mailbox.ownershipRevision },
       source: 'mailbox.events',
     },
   })
