@@ -222,36 +222,51 @@ the agent answered both. Three surfaces show its fate while the run lives.
 
 ### On the ticker
 
-PR #1180's `taking_message` status: *"Reading your new message…"* replaces the
-old plan's latest line on the bubble in the feed, under the root and in the
-panel, the moment the claim commits.
+The `message` chunk (below) renders on the ticker as *"Reading your new
+message…"*, replacing the old plan's latest line on the bubble in the feed,
+under the root and in the panel, the moment the claim commits — the line
+PR #1180 planned as a `taking_message` status, carried by the chunk instead.
 
 ### In the thought process
 
 The thought-process dialog is a timeline — reasoning, tool lines, statuses —
 and the person's interjections belong on it, at the point they were read:
 
-- **A durable interjection row.** The `taking_message` status chunk carries
-  the message it took: `RunThinkingChunk.messageId`, a nullable app-enforced
-  pointer exactly like `toolCallId`, written in the same `appendStatus` call
-  from `deliver`. One migration, one column, one index on `(runId, id)` which
-  exists. A delivery that takes several waiting messages writes one status
-  row per message, in seq order.
+- **The message is persisted in the thought log itself.** A fourth
+  `RunThinkingChunkKind`, `message`: `content` is the person's text exactly
+  as the run took it, and `RunThinkingChunk.messageId` — a nullable
+  app-enforced pointer exactly like `toolCallId` — names the feed message it
+  was. `deliver` (`run-steering.ts`) writes one `message` chunk per taken
+  message, in seq order, in the same claim transaction that deletes the
+  waiting rows and writes `run.steered`, so the log and the claim agree even
+  when the worker dies between them. One migration: the enum value and the
+  column. The chunk replaces PR #1180's `taking_message` status rather than
+  sitting beside it — one event, one row — and that plan should adopt it; the
+  ticker renders the kind as *"Reading your new message…"* the way it renders
+  a status today.
+- **Why a copy, not only a pointer.** The thought process is the record of
+  what the run read, and a taken message is by construction unrestricted in
+  its room (one whose lineage would restrict the reply is never taken), so the
+  copy discloses nothing the thread's visibility gate does not already allow.
+  The log stays readable on its own — no feed lookup, no fetch for a reply in
+  a thread the viewer never opened — and a message later edited or deleted in
+  the feed still shows in the log as the run saw it, with the pointer leading
+  to the live row or its tombstone. `MessageRefChip`'s no-copy rule is a rule
+  for a *reply* carrying another message's text into a new audience; this is
+  the run's own transcript.
 - **Rendered** as a message row inside the timeline — the person's avatar
-  (`IdentityTile`), name and text — resolved from the reader's own feed by id,
-  fetched by id when the feed has not loaded it (a reply in a thread the
-  viewer has not opened), never a copy kept on the chunk; a message the
-  viewer may not read renders the withheld placeholder, as `MessageRefChip`
-  does. The bootstrap and full-log routes already return chunks; they add the
-  pointer.
+  (`IdentityTile`), name and the chunk's text — with the author resolved from
+  the pointer (`messageId` → `userId`), and a jump to the message in the feed
+  or the thread panel. The bootstrap and full-log routes already return
+  chunks; they add the kind and the pointer.
 - **While it waits.** A message the viewer just sent from the dialog's
   composer, or from the feed into this exchange, is shown as one client-only
   row pinned at the foot of the timeline — their message with the same
   sub-line as the feed's (*"Fin reads this at its next step"* /
-  *"…after it finishes"*). When the durable status row naming that message
+  *"…after it finishes"*). When the durable `message` chunk naming it
   arrives, the pinned row is dropped and the durable row stands where the
   message was read. One row in the end, in the honest place.
-- The ticker line and the dialog row are the same event seen at two sizes;
+- The ticker line and the dialog row are the same chunk seen at two sizes;
   the dialog's row shows the text, the ticker shows that there is one.
 
 ## Decisions made
@@ -279,8 +294,9 @@ Three slices, each shippable alone with its tests and docs:
 2. **Reach and the shapes (Part B).** After PR #1180's slice 1 (reach) and the
    sibling branch (thought-process composer) land: `steeringReach`, the three
    placeholders, the bubble's reply control, the feed sub-line.
-3. **The interjection row (Part C).** `RunThinkingChunk.messageId`, the
-   status write, the dialog's durable and pinned rows.
+3. **The persisted message (Part C).** The `message` chunk kind and
+   `RunThinkingChunk.messageId`, written in the steering claim; the ticker
+   line; the dialog's durable and pinned rows.
 
 ## Tests
 
@@ -303,8 +319,11 @@ Three slices, each shippable alone with its tests and docs:
   thread panel and the dialog; a requester in a shared room's thread gets
   `next_step`; another person gets `after_finish`; the one-on-one main chat
   with a thread-anchored run gets `after_finish` with the run's root.
-- `thinking-recorder.test.ts`: a `taking_message` status row carries the
-  message id; the bootstrap and full-log routes return it.
+- `thinking-recorder.test.ts`: a `message` chunk carries the text and the
+  message id and renders on the ticker as the reading line; `run-steering`
+  tests: the chunk is written inside the claim transaction, one per taken
+  message, none when the claim does not commit; the bootstrap and full-log
+  routes return the kind and the pointer.
 - Browser, headless and local: the sibling branch's `thought-steering` suite
   gains a case — a message sent from the dialog shows the pinned row, then the
   durable row with the person's name once taken, and 👀 in the feed; a second
@@ -318,7 +337,7 @@ Three slices, each shippable alone with its tests and docs:
   decides where, never what.
 - `docs/standards/tech-and-run-budgets.md` → "A message reaches a working
   run": the three composer shapes, the feed sub-line, the bubble's reply
-  control and the interjection row, beside PR #1180's additions.
+  control and the persisted `message` chunk, beside PR #1180's additions.
 - `docs/standards/design-system.md`: the reply control as the third media
   control on the bubble; the sub-line as message meta.
 - `docs/plans/2026-10-09-steering-reach-boundaries-and-visibility.md`: a
