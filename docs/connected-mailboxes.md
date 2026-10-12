@@ -59,6 +59,19 @@ Two scopes, and the difference matters:
 | Which runs reach it | Only ones acting **as you** — you asking directly, or a schedule you set up under your own account | Any run by an agent you gave access to |
 | Who can manage it | You. Not your org owner, not an admin | An owner or an admin |
 
+The place you connect it sets its privacy. **Your settings → Connected accounts
+→ Mail and calendar** connects a private mailbox; **Admin → Email addresses →
+Add address** connects a mailbox shared with the selected team. Another team's
+members cannot read that shared mailbox, and organisation owners and admins
+cannot read another person's private one. A team mailbox's row and detail page
+say **Shared with** followed by the team's name; personal mailboxes appear in
+your own Connected accounts.
+
+There is no privacy switch on an existing connection. To change its scope,
+disconnect it and reconnect from the other home. Choose agents separately in
+**Agents with access**: making a mailbox team-wide does not grant any agent
+access, and reconnecting does not carry over the old connection's grants.
+
 Start with the mailbox address. A personal Google or Microsoft account goes
 straight to its provider's sign-in page when that connector is available; a
 shared mailbox never uses that personal OAuth route. Everything else asks for
