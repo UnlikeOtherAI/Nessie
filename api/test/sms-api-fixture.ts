@@ -70,7 +70,7 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
   }, attachNumberBilling: async () => {}, endNumberBilling: async () => {},
   // A register stand-in: no test calls ARES or Companies House.
   businessRegisters: { lookup: async (country, registrationNumber) => country === 'CZ'
-    && registrationNumber === '00006947' ? { legalName: 'Ministerstvo financí', registrationNumber,
+    && registrationNumber === '00006947' ? { legalName: 'Ministerstvo financí', registrationNumber, legalForm: null,
       address: { street: 'Letenská 525/15', city: 'Praha', region: 'Hlavní město Praha', postalCode: '118 00',
         country: 'CZ' } } : null } })
   if (!smsRuntime) throw new Error('Fixture runtime configuration refused')

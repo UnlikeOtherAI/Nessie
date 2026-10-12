@@ -912,8 +912,9 @@ as `application.requirements`, and nothing special-cases a country.
   pauses, when the registered country has one Nessie reads (Czechia: ARES;
   United Kingdom: Companies House, with its key set). A spinner sits beside
   the number while the check runs; a match shows a green tick, fills the legal
-  name and opens the new-address form with the registered office, all still
-  editable. No match, another country, an unset key or a failure show nothing
+  name and the type of business (when the application asks it) and opens the
+  new-address form with the registered office and its country, all still
+  editable. Without a match a new address starts in the registered country. No match, another country, an unset key or a failure show nothing
   at all: no message, no button, no retry.
 
 | ID | Actions | Expected result |

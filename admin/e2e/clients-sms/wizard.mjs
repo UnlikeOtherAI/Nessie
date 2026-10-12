@@ -95,6 +95,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await address.getByLabel(/^Street address/).waitFor()
   assert.equal(await address.getByLabel(/^Street address/).inputValue(), 'Letenská 525/15')
   assert.equal(await address.getByLabel(/^Postcode/).inputValue(), '118 00')
+  assert.equal(await address.getByLabel(/^Country/).inputValue(), 'CZ')
   for (const [label, value] of [['Business name', 'Sample partner s.r.o.'], ['Street address', 'Ukázková 1'],
     ['City', 'Praha'], ['Region / state', 'Praha'], ['Postcode', '110 00']]) {
     await address.getByLabel(new RegExp('^' + label)).fill(value)
