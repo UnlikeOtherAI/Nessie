@@ -9,7 +9,7 @@ const teamId = 'bbbbbbbb-0000-4000-8000-000000000001'
 const otherTeamId = 'bbbbbbbb-0000-4000-8000-000000000002'
 const userId = 'aaaaaaaa-0000-4000-8000-000000000001'
 const output = resolve(REPO_ROOT, 'e2e/screenshots/computer-access')
-const fixture = `${ADMIN_URL}/e2e/computers-home/index.html?state=some&sharing=1&help=1`
+const fixture = `${ADMIN_URL}/e2e/computers-home/index.html?state=some&sharing=1`
 await assertFreshServersAvailable()
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
@@ -64,7 +64,7 @@ try {
         availablePeople: [], availableProjects: [],
       } } })
     })
-    const url = fixture + (scenario.sidebar ? '&sidebar=wide' : '')
+    const url = `${fixture}&help=${scenario.width === 390 ? '0' : '1'}` + (scenario.sidebar ? '&sidebar=wide' : '')
     await page.goto(url)
     const control = (name = 'Studio Mac') => page.getByRole('radiogroup', { name: `Who can use ${name}`, exact: true })
     const selected = (name, value) => control(name).getByRole('radio', { name: value, exact: true })
@@ -94,6 +94,7 @@ try {
     await page.waitForFunction(() => [...document.querySelectorAll('[aria-label="Who can use Studio Mac"] button')]
       .every((button) => button.disabled))
     await page.setViewportSize({ width: scenario.width === 390 ? 1600 : 390, height: 900 })
+    if (scenario.width !== 390) await page.getByRole('button', { name: 'Hide help', exact: true }).click()
     assert.equal(await selected('Studio Mac', 'Team').isDisabled(), true)
     releaseWrite()
     heldWrite = undefined
@@ -106,6 +107,7 @@ try {
       .every((node) => node.querySelector('[role="radio"][aria-checked="true"]')?.textContent === 'Team'))
     assert.equal(await page.getByRole('alert').count(), 0, 'retry clears the refusal in both responsive copies')
     await page.setViewportSize({ width: scenario.width, height: 900 })
+    if (scenario.width !== 390) await page.getByRole('button', { name: 'Show help', exact: true }).click()
     await page.screenshot({ animations: 'disabled', path: resolve(output, `${scenario.name}.png`) })
     const bounds = await control().boundingBox()
     assert.ok(bounds && bounds.width > 100 && bounds.x >= 0 && bounds.x + bounds.width <= scenario.width,
