@@ -22,12 +22,12 @@ const PollIntervalForm = ({ accountId, settings }: { accountId: string; settings
     }}>
       <label className="grid gap-1 text-sm">
         <span>{t('mailSync.interval')}</span>
-        <input className="admin-input" max={1440} min={1} type="number" step={1}
+        <input className="admin-input min-h-11" max={1440} min={1} type="number" step={1}
           placeholder="10" value={value} onChange={(event) => setValue(event.target.value)} />
       </label>
       <p className="text-sm text-[color:var(--tx2)]">{t('mailSync.defaultHint')}</p>
       <FormActions>
-        <button className="admin-button admin-button-primary" disabled={write.isPending} type="submit">
+        <button className="admin-button admin-button-primary min-h-11" disabled={write.isPending} type="submit">
           {t('mailSync.save')}
         </button>
       </FormActions>
