@@ -9,6 +9,7 @@ import {
   BILLING_CREDITS_PROTOCOL_HEADER,
   BILLING_CREDITS_PROTOCOL_VERSION,
   BILLING_CREDITS_READ_PATH,
+  BILLING_CREDITS_TOP_UP_PATH,
   BILLING_LOCALE_HEADER,
   BILLING_PRESENTATION_HEADER,
   BILLING_PRESENTATION_VERSION,
@@ -239,6 +240,8 @@ const billingUrl = (settings: BillingSettings, path: string): URL => {
 }
 
 const ORGANISATION_LIFECYCLE_PATHS: readonly string[] = ['/billing/v1/organisation-billing', BILLING_ORG_REGION_PATH]
+/** The credits read and a one-time top-up's checkout negotiate the credits protocol. */
+const CREDITS_PROTOCOL_PATHS: ReadonlySet<string> = new Set([BILLING_CREDITS_READ_PATH, BILLING_CREDITS_TOP_UP_PATH])
 
 const requestBilling = async (
   settings: BillingSettings,
@@ -297,7 +300,9 @@ const requestBilling = async (
             [BILLING_PRESENTATION_HEADER]: BILLING_PRESENTATION_VERSION,
             [BILLING_LOCALE_HEADER]: deps.presentationLocale,
           } : {}),
-          ...(path === BILLING_CREDITS_READ_PATH ? {
+          // Credits protocol 2.1.0: the read offers credits in the billing region's currency, and the checkout
+          // of one of those offers says so too.
+          ...(CREDITS_PROTOCOL_PATHS.has(path) ? {
             [BILLING_CREDITS_PROTOCOL_HEADER]: BILLING_CREDITS_PROTOCOL_VERSION,
           } : {}),
         },
