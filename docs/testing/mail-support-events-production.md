@@ -1,7 +1,10 @@
 # Support mail and arrival events — production verification
 
-This record covers the UnlikeOtherAI team's mail setup on 12 October 2026.
-It distinguishes provisioned resources from tested provider traffic. Follow
+This record captures the UnlikeOtherAI team's mail setup before deploying the
+responder and arrival-event changes on 12 October 2026. It distinguishes
+provisioned resources from tested provider traffic at that point. Subsequent
+live acceptance is recorded in the delivery evidence outside disposable
+worktrees. Follow
 [connected mailboxes](../connected-mailboxes.md) for the product contract.
 
 ## Scope and configuration
@@ -70,7 +73,7 @@ not restart services or bypass the exact-SHA promotion gate. Creating the
 subscription alone does not prove Gmail watches, webhook validation, or
 mail arrival delivery; those checks remain pending.
 
-## Acceptance still required
+## Post-deployment acceptance checklist
 
 1. Integrate and deploy the email responder and arrival-event implementation
    through the required green pull-request workflow.
