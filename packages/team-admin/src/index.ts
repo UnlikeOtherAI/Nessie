@@ -511,3 +511,6 @@ export * from './sms-provider-lookup.js'
 export * from './sms-financial-recovery.js'
 export * from './sms-prepaid-retirement.js'
 export * from './sms-agent-prepaid.js'
+
+export { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
+export { sendCommsMailboxReply, CommsMailboxReplyError, type CommsMailboxReplyInput } from './comms-mailbox-reply.js'

@@ -11,6 +11,8 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointMonitor,
+  authorizeCommsMailboxAgent,
+  findChannelResponder,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -18,6 +20,8 @@ import {
   ConnectedMailError,
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
+
+import { queueClientsReplyRun } from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
@@ -79,6 +83,10 @@ export const syncEnrolledCommsEndpoint = async (
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
+  const responder = await findChannelResponder(deps.prisma, endpoint.id)
+  const responderAuthorized = responder !== null && await authorizeCommsMailboxAgent(deps.prisma, {
+    endpointId: endpoint.id, agentId: responder.agentId, sending: true,
+  })
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
@@ -87,6 +95,9 @@ export const syncEnrolledCommsEndpoint = async (
       history: false,
       monitorOnly: true,
     }, {
+      onEligibleInbound: async (tx, arrival) => {
+        if (responderAuthorized) await queueClientsReplyRun(tx, arrival)
+      },
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
       authorizeRead: () => authorizeCommsEndpointMonitor(

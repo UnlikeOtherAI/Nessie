@@ -46,6 +46,35 @@ Plan and as-built deltas:
 
 ### Shared mailbox enrollment in Clients
 
+An enrolled email channel offers the existing **Agents** control in
+**Clients → Channels → channel details**. A manager can give an eligible
+same-team shared agent **Helps when asked**, **Drafts for approval**, or
+**Replies automatically**. One agent may be the responder. Email sending
+still requires the separate channel activation and an active shared mailbox.
+The agent acts as itself, with no effective human identity: its delegation
+requires the granting manager and named monitor's current team entitlement.
+`clients_reply` uses the existing customer-wake, disclosure and reply-limit
+approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+
+A new eligible incoming message and its Clients responder wake commit in one
+transaction. Eligibility uses the provider's IMAP `INTERNALDATE`, never the
+sender-controlled RFC Date, and begins after enrollment, sender activation
+and the responder grant. Explicit history import, duplicate messages, the
+mailbox's own outgoing mail and structural automatic/bulk/delivery-status
+messages cannot wake the responder. Automatic replies carry
+`Auto-Submitted: auto-replied`; suppressed incoming messages remain visible
+and require no automatic reply. Missing trusted arrival time or RFC reply
+reference cannot trigger an automatic send. A completed live scan also marks
+the history baseline complete for an empty or short mailbox; reaching the
+last page never replays already stored history.
+
+Human and agent Clients email replies share `sendCommsMailboxReply`, the
+durable stream claim and SMTP dispatch admission. Dispatch rechecks the
+current agent role, same team, manager grant, live monitor, paused/taken-over
+conversation and send fence. Ambiguous SMTP delivery retains its claim and
+is never automatically retried.
+
+
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores
 bounded provider history as operational `CommsConversation`, `CommsStream`, and
