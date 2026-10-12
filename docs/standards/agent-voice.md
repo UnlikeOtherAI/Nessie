@@ -59,6 +59,11 @@ This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
 
+Amending recurring work needs a confirmed saved schedule change. Performing the
+new task once does not amend future runs. The shared prompt, Jev's completion
+question and generative completion review all state this distinction; the
+scheduling tool accepts an existing task ID and preserves omitted timing.
+
 Readiness and completion describe the requested work, including its required
 inputs, preparation and approvals. Saving its plan does not finish that work.
 This replaces the shared status-reporting sentence; it does not add a second

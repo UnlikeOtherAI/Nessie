@@ -110,6 +110,8 @@ export const reviewFollowUp = async (
         + 'Set true if it refuses to give the requested answer at that resolved location solely because '
         + 'it lacks a send/post tool: that is not a real blocker. This delivery contract does not grant '
         + 'access to other conversations or change future schedules; genuine limitations still apply. '
+        + 'An amendment to recurring work requires a confirmed change to the saved schedule instructions; '
+        + 'performing the new task once does not satisfy its future runs. '
         + 'Set true when the answer only promises or plans work that has not actually been done, '
         + 'or tool results leave an authorized next step unfinished. A tool call is evidence of an attempt, '
         + 'not necessarily success. Set false for a complete answer, a necessary question, or an explicit '

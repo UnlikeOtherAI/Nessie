@@ -1,8 +1,10 @@
 import { Prisma } from '@prisma/client'
+import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
 import { resolveScheduleTarget } from './schedule-target.js'
+import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 
@@ -95,6 +97,7 @@ const parseSchedule = (raw: unknown): ParsedSchedule => {
 export const runScheduleTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: {
+    id?: unknown
     instructions?: unknown
     name?: unknown
     schedule?: unknown
@@ -102,6 +105,7 @@ export const runScheduleTaskTool = async (
   },
 ): Promise<ToolExecutionResult> => {
   const instructions = requireString(input.instructions, 'instructions')
+  if (input.id !== undefined) return amendScheduledTask(context, input, instructions)
   const parsed = parseSchedule(input.schedule)
   const userId = resolveEffectiveUserId(context)
   if (context.channel.dashboardId && !userId) {
@@ -230,6 +234,9 @@ const buildOwnedScheduleWhere = (
   agentId: context.agentId,
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
+    { targetChannel: {
+      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context)),
+    } },
     ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId
       ? [{ config: { path: ['createdByUserId'], equals: userId } }]
@@ -264,10 +271,12 @@ const describeStoredSchedule = (config: unknown): string => {
 
 export const runListScheduledTasksTool = async (
   context: BuiltinToolRuntimeContext,
+  input: { id?: unknown } = {},
 ): Promise<ToolExecutionResult> => {
   const userId = resolveEffectiveUserId(context)
+  const id = input.id === undefined ? undefined : requireString(input.id, 'id')
   const allTriggers = await context.prisma.agentTrigger.findMany({
-    where: buildOwnedScheduleWhere(context, userId),
+    where: { ...buildOwnedScheduleWhere(context, userId), ...(id ? { id } : {}) },
     orderBy: [{ enabled: 'desc' }, { nextRunAt: 'asc' }],
     take: 50,
     select: {
@@ -277,6 +286,7 @@ export const runListScheduledTasksTool = async (
       enabled: true,
       status: true,
       nextRunAt: true,
+      targetThreadId: true,
       targetChannel: { select: { label: true } },
     },
   })
@@ -298,8 +308,9 @@ export const runListScheduledTasksTool = async (
     const state = trigger.enabled ? 'active' : 'cancelled'
     const next = trigger.nextRunAt ? trigger.nextRunAt.toISOString() : 'n/a'
     return (
-      `- [${trigger.id}] ${label ? `${label}: ` : ''}${prompt.slice(0, 80)} — ` +
-      `${describeStoredSchedule(trigger.config)} → ${channel} (${state}, next ${next})`
+      `- [${trigger.id}] ${label ? `${label}: ` : ''}${id ? prompt : prompt.slice(0, 80)} — ` +
+      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${trigger.targetThreadId ?? 'General'}; ` +
+      `${state}, next ${next})`
     )
   })
 
@@ -307,6 +318,59 @@ export const runListScheduledTasksTool = async (
     inputSummary: 'list',
     outputPreview: `Your scheduled tasks:\n${lines.join('\n')}`,
     toolName: 'list_scheduled_tasks',
+  }
+}
+
+/** Amend the durable task in place; an immediate answer never changes its next prompt. */
+const amendScheduledTask = async (
+  context: BuiltinToolRuntimeContext,
+  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown },
+  instructions: string,
+): Promise<ToolExecutionResult> => {
+  const id = requireString(input.id, 'id')
+  if (input.target !== undefined) throw new Error('An amendment keeps its destination; omit target.')
+  const userId = resolveEffectiveUserId(context)
+  const owned = buildOwnedScheduleWhere(context, userId)
+  const trigger = await context.prisma.agentTrigger.findFirst({
+    where: { ...owned, id, enabled: true, status: 'active', type: { in: ['scheduled', 'interval'] } },
+  })
+  if (!trigger || !scheduleBelongsToCaller(trigger.config, userId)) {
+    throw new Error(`No active scheduled task found matching id "${id}".`)
+  }
+  const config = { ...asRecord(trigger.config) }
+  const timingKeys = ['mode', 'at', 'cron', 'timezone', 'interval_minutes']
+  const requested = input.schedule === undefined ? null : parseSchedule(input.schedule)
+  const parsed = requested && (trigger.type !== requested.type
+    || timingKeys.some(key => config[key] !== requested.config[key])) ? requested : null
+  if (parsed) {
+    for (const key of timingKeys) delete config[key]
+    Object.assign(config, parsed.config)
+  }
+  config['prompt'] = instructions
+  const nextRunAt = parsed
+    ? computeInitialScheduleRunAt({ config, now: new Date(), type: parsed.type })
+    : trigger.nextRunAt
+  if (parsed && !nextRunAt) throw new Error('The schedule was invalid (check the cron expression or interval).')
+  const name = input.name === undefined ? trigger.name : requireString(input.name, 'name')
+  // Compare the configuration read above so a concurrent amendment cannot be
+  // overwritten. A scheduler claim also fences amendments: its finalization
+  // otherwise could overwrite the new cadence using its earlier snapshot.
+  const updated = await context.prisma.agentTrigger.updateMany({
+    where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
+      AND: [...owned.AND, { config: { equals: trigger.config } }] },
+    data: { config: config as Prisma.InputJsonValue, name,
+      ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+  })
+  if (updated.count !== 1) {
+    throw new Error('The scheduled task changed, was cancelled or is being dispatched. Read it again before amending it.')
+  }
+  return {
+    inputSummary: name ?? instructions.slice(0, 80),
+    outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
+      + `Saved instructions: ${instructions}\nRuns ${describeStoredSchedule(config)}. `
+      + 'Destination and authorizer unchanged. '
+      + (parsed ? `Next run: ${nextRunAt!.toISOString()}.` : 'Existing next run time preserved.'),
+    toolName: 'schedule_task',
   }
 }
 

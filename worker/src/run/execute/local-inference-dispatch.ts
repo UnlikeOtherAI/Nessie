@@ -68,15 +68,30 @@ export class LocalInferenceDispatchError extends Error {
 
 const FIVE_MINUTES = 5 * 60_000
 
-/** Which five minutes ran out: the host never took the request, or it took it and did not finish. */
-const timedOut = (admitted: boolean): LocalInferenceDispatchError => new LocalInferenceDispatchError(
-  'The local inference attempt timed out.',
-  { notice: admitted
-    ? 'The local model on your computer did not finish within five minutes. Try a shorter request, or lower '
-      + 'this agent\'s effort.'
-    : 'Your computer did not pick up this request within five minutes. Check that Nessie Computer is running '
-      + 'there and that its AI shows as online under Computers, then try again.' },
-)
+/** Capacity reservation is not acceptance; a delivery lease is not the model's deadline. */
+export const localInferenceExpiryError = (attempt: {
+  acceptedAt: Date | null; deadlineAt: Date; leaseExpiresAt: Date | null;
+  terminalAt: Date | null; failureReason: string | null;
+} | null): LocalInferenceDispatchError => {
+  // Older rows labelled both expiry causes deadline_exceeded. Their recorded
+  // terminal time still proves when only the delivery lease had expired.
+  const leaseExpired = attempt?.failureReason === 'lease_expired' || Boolean(attempt?.terminalAt
+    && attempt.leaseExpiresAt && attempt.leaseExpiresAt <= attempt.terminalAt
+    && attempt.terminalAt < attempt.deadlineAt)
+  const accepted = Boolean(attempt?.acceptedAt)
+  const notice = leaseExpired
+    ? accepted
+      ? 'Your computer stopped confirming this local model request. Check that Nessie Computer is running '
+        + 'and connected, then try again.'
+      : 'Your computer did not confirm receipt of this local model request before its delivery lease expired. '
+        + 'Check that Nessie Computer is running and connected, then try again.'
+    : accepted
+      ? 'The local model on your computer did not finish before this request\'s deadline. '
+        + 'Try a shorter request, or lower this agent\'s effort.'
+      : 'Your computer did not pick up this request before its deadline. Check that Nessie Computer is running '
+        + 'there and that its AI shows as online under Computers, then try again.'
+  return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice })
+}
 
 const canonicalJson = (value: unknown): string => {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
@@ -352,7 +367,7 @@ export const dispatchLocalInference = async (input: {
         await consumeFrames()
         return decodeReceipt(atRestEncryptionKeyRing, input.binding, invocationId, row.encryptedResult)
       }
-      if (state === 'expired') throw timedOut(row?.resourceAdmissionId !== null)
+      if (state === 'expired') throw localInferenceExpiryError(row)
       if (state !== 'active') {
         throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
       }
@@ -379,7 +394,7 @@ export const dispatchLocalInference = async (input: {
     data: { failureReason: 'deadline_exceeded', state: 'expired', terminalAt: new Date() },
   })
   const expired = await input.deps.prisma.localInferenceAttempt.findUnique({
-    where: { id: request.attemptId }, select: { resourceAdmissionId: true },
+    where: { id: request.attemptId },
   })
-  throw timedOut(expired?.resourceAdmissionId !== null && expired?.resourceAdmissionId !== undefined)
+  throw localInferenceExpiryError(expired)
 }

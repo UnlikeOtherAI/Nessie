@@ -5,7 +5,7 @@ import type { TestContext } from 'node:test'
 import { openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
-import { dispatchLocalInference } from '../../src/run/execute/local-inference-dispatch.js'
+import { dispatchLocalInference, LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch.js'
 import { loadRunContext } from '../../src/run/execute/lifecycle.js'
 import { RunDrainedError } from '../../src/run/loop-resume.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from '../../src/run/execute/provenanced-provider-input.js'
@@ -41,12 +41,15 @@ const fixture = async (t: TestContext) => {
   } })
   await prisma.scopedSetting.create({ data: { organizationId: scope.organizationId, scope: 'organization',
     key: 'inference.localAgents.enabled', value: true, updatedByUserId: scope.userId } })
-  await prisma.agent.update({ where: { id: agent.id }, data: { provider: 'local/ollama', localInferenceBindingId: stored.id } })
+  await prisma.agent.update({ where: { id: agent.id },
+    data: { provider: 'local/ollama', localInferenceBindingId: stored.id } })
   await prisma.run.update({ where: { id: seeded.runId }, data: { status: 'running', executorToken: randomUUID() } })
   const context = await loadRunContext(prisma, seeded.payload)
   assert(context)
   t.after(async () => {
-    const attempts = await prisma.localInferenceAttempt.findMany({ where: { runId: seeded.runId }, select: { id: true } })
+    const attempts = await prisma.localInferenceAttempt.findMany({
+      where: { runId: seeded.runId }, select: { id: true },
+    })
     await prisma.localInferenceFrame.deleteMany({ where: { attemptId: { in: attempts.map(row => row.id) } } })
     await prisma.localInferenceAttempt.deleteMany({ where: { runId: seeded.runId } })
     await prisma.agentLocalInferenceBinding.delete({ where: { id: stored.id } })
@@ -101,6 +104,23 @@ runDatabaseTest('ordinary transport abort cancels queued work instead of treatin
   assert.equal((await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attempt.id } })).state, 'cancelled')
 })
 
+runDatabaseTest('an unaccepted delivery lease expires before the model deadline with an accurate notice', async (t) => {
+  const f = await fixture(t)
+  const outcome = f.dispatch().catch(error => error as unknown)
+  const attempt = await f.waitForAttempt()
+  await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: {
+    state: 'leased', resourceAdmissionId: randomUUID(), leaseExpiresAt: new Date(Date.now() - 1000),
+  } })
+  const error = await outcome
+  assert.ok(error instanceof LocalInferenceDispatchError)
+  assert.match(error.notice, /did not confirm receipt/)
+  assert.doesNotMatch(error.notice, /five minutes|did not finish/)
+  const terminal = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attempt.id } })
+  assert.equal(terminal.state, 'expired')
+  assert.equal(terminal.failureReason, 'lease_expired')
+  assert.ok(terminal.terminalAt! < terminal.deadlineAt)
+})
+
 runDatabaseTest('a genuine drain retains its exact invocation and a completed receipt recovers after run termination', async (t) => {
   const f = await fixture(t)
   const controller = new AbortController()
@@ -123,7 +143,8 @@ runDatabaseTest('a genuine drain retains its exact invocation and a completed re
   await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: { state: 'completed',
     terminalAt: new Date(), encryptedResult: Uint8Array.from(sealLocalInferenceAttempt(keyRing, result)) } })
   await f.prisma.run.update({ where: { id: f.seeded.runId }, data: { status: 'completed' } })
-  await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: { deadlineAt: new Date(Date.now() - 1000) } })
+  await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id },
+    data: { deadlineAt: new Date(Date.now() - 1000) } })
   assert.equal((await f.dispatch()).outputText, 'CURRENT_Ω')
   assert.equal(await f.prisma.localInferenceAttempt.count({ where: { runId: f.seeded.runId } }), 1)
 })
