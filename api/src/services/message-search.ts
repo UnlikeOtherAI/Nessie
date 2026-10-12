@@ -6,6 +6,8 @@ import { toVectorLiteral } from '@nessie/retrieval'
 import { buildPrefixTsQuery } from '@nessie/runtime'
 import {
   EMBEDDING_DIMENSIONS,
+  agentNoticePreservesContent,
+  readAgentMessageNoticeForMessage,
   parseAgentId,
   parseChannelId,
   parseThreadId,
@@ -29,6 +31,8 @@ type MessageSearchRow = {
   channel_id: string
   channel_label: string
   content: string
+  role: string
+  metadata: unknown
   created_at: Date
   agent_id: string | null
   user_id: string | null
@@ -155,6 +159,8 @@ export const searchMessages = async (
         c."id" AS channel_id,
         c."label" AS channel_label,
         m."content",
+        m."role",
+        m."metadata",
         m."created_at",
         m."agent_id",
         m."user_id",
@@ -201,6 +207,8 @@ export const searchMessages = async (
       e.channel_id,
       e.channel_label,
       e."content",
+      e."role",
+      e."metadata",
       e."created_at",
       e."agent_id",
       e."user_id",
@@ -215,15 +223,19 @@ export const searchMessages = async (
     LIMIT ${limit}
   `)
 
-  return rows.map((row) => ({
-    id: row.id,
-    threadId: parseThreadId(row.thread_id),
-    channelId: parseChannelId(row.channel_id),
-    channelLabel: row.channel_label,
-    snippet: buildSearchSnippet(row.content, input.query),
-    createdAt: row.created_at.toISOString(),
-    authorName: row.author_name ?? 'Unknown',
-    agentId: row.agent_id ? parseAgentId(row.agent_id) : undefined,
-    userId: row.user_id ?? undefined,
-  }))
+  return rows.map((row) => {
+    const notice = readAgentMessageNoticeForMessage(row)
+    return {
+      id: row.id,
+      threadId: parseThreadId(row.thread_id),
+      channelId: parseChannelId(row.channel_id),
+      channelLabel: row.channel_label,
+      snippet: notice && !agentNoticePreservesContent(notice) ? '' : buildSearchSnippet(row.content, input.query),
+      ...(notice ? { notice } : {}),
+      createdAt: row.created_at.toISOString(),
+      authorName: row.author_name ?? 'Unknown',
+      agentId: row.agent_id ? parseAgentId(row.agent_id) : undefined,
+      userId: row.user_id ?? undefined,
+    }
+  })
 }
