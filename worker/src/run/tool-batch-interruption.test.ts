@@ -60,6 +60,7 @@ for (const kind of ['stop', 'pause'] as const) {
         toolCalls: [{ arguments: { query: 'acme' }, toolCallId: 'tc-1', toolName: 'mcp_crm_search' }],
       })
       void batch.finally(() => { outcome.done = true })
+      await settle()
       t.mock.timers.tick(10 * MINUTE)
       await settle()
       assert.equal(outcome.done, false, 'the call was cut short while nobody asked')
@@ -114,6 +115,7 @@ test('a tool that shows a sign of life every 29 minutes for two hours is never c
     idleLimitMs: IDLE_LIMIT_MS, runSignal: run.watch.signal, signatureCounts: new Map(),
     toolCalls: [{ arguments: {}, toolCallId: 'tc-1', toolName: 'coding_session_wait' }],
   })
+  await settle()
   for (let minute = 0; minute < 150; minute += 1) {
     t.mock.timers.tick(MINUTE)
     await settle(3)
@@ -134,6 +136,7 @@ test('a call silent for the whole idle limit is cut off and ends the run with th
     runSignal: run.watch.signal, signatureCounts: new Map(),
     toolCalls: [{ arguments: {}, toolCallId: 'tc-1', toolName: 'mcp_crm_search' }],
   }).catch((error: unknown) => error)
+  await settle()
   t.mock.timers.tick(IDLE_LIMIT_MS - 1)
   await settle()
   assert.equal(observed.signal?.aborted, false, 'cut off before the limit')
@@ -155,6 +158,7 @@ test('a tool\'s own deadline wins over the idle limit, longer or shorter', async
     signatureCounts: new Map(), toolTimeoutMsFor: () => 45 * MINUTE,
     toolCalls: [{ arguments: {}, toolCallId: 'tc-1', toolName: 'executor_command_run' }],
   })
+  await settle()
   t.mock.timers.tick(31 * MINUTE)
   await settle()
   assert.equal(observed.signal?.aborted, false, 'the idle limit overrode the tool\'s own deadline')

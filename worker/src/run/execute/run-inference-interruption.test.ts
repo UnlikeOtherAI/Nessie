@@ -22,6 +22,12 @@ const delta = (content: string) => sse({ id: 'c', object: 'chat.completion.chunk
 const settle = async (turns = 20): Promise<void> => {
   for (let turn = 0; turn < turns; turn += 1) await new Promise((resolve) => setImmediate(resolve))
 }
+/** Turn the event loop until the provider has the request, without moving the mocked clock. */
+const requested = async (provider: { requests: number }): Promise<void> => {
+  for (let turn = 0; turn < 500 && provider.requests === 0; turn += 1) await settle(1)
+  assert.equal(provider.requests, 1, 'the model call never reached the provider')
+  await settle()
+}
 
 const harness = async (t: TestContext, control?: AbortSignal) => {
   for (const [key, value] of Object.entries({ NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_API_KEY: 'fixture',
@@ -93,7 +99,7 @@ for (const kind of ['stop', 'pause'] as const) {
       const control = new AbortController()
       const h = await harness(t, control.signal)
       const call = h.inference.runMain(h.messages, []).catch((error: unknown) => error)
-      await settle()
+      await requested(h.provider)
       h.provider.push(delta('The quarter'))
       await settle()
       control.abort(new RunInterruption(kind))
@@ -109,7 +115,7 @@ test('a streamed call that keeps streaming is never cut off, its first token wai
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
   const h = await harness(t)
   const call = h.inference.runMain(h.messages, [])
-  await settle()
+  await requested(h.provider)
   // The first token arrives 29 minutes in, then one every 29 minutes for two hours.
   for (let beat = 0; beat < 5; beat += 1) {
     t.mock.timers.tick(29 * MINUTE)
@@ -126,7 +132,7 @@ test('a streamed call silent for the whole idle limit is cut off, naming the mod
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
   const h = await harness(t)
   const call = h.inference.runMain(h.messages, []).catch((error: unknown) => error)
-  await settle()
+  await requested(h.provider)
   h.provider.push(delta('Starting'))
   await settle()
   t.mock.timers.tick(WORK_IDLE_LIMIT_MS - 1)
