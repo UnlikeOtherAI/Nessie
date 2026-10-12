@@ -38,7 +38,12 @@ const run = async () => {
       })
       fixture.setEmailAgentManagement(true)
       await h.goto('/comms/accounts')
-      await page.getByText('support@example.com', { exact: true }).click()
+      try { await page.getByText('support@example.com', { exact: true }).click() }
+      catch (error) {
+        await page.screenshot({ path: join(shots, `${viewport}-failure.png`), fullPage: true })
+        throw new Error(`${error.message}\n${(await page.locator('body').innerText()).slice(0, 1600)}\n`
+          + JSON.stringify(h.errors))
+      }
       await page.waitForURL(`**/comms/accounts/${email}`)
       const section = page.getByRole('region', { name: 'Agents', exact: true })
       await section.getByRole('combobox', { name: 'Choose an agent' }).selectOption(metaIds.juno)
