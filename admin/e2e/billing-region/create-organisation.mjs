@@ -96,8 +96,11 @@ try {
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
         await page.goto(`${ADMIN_URL}/channels`)
+        // The landing opens the first channel; a menu opened before that move would close with it.
+        await page.waitForURL((url) => /^\/channels\/[^/]+$/u.test(url.pathname))
         await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
-        await page.getByRole('button', { name: 'Add team', exact: true }).filter({ visible: true }).click()
+        await page.getByRole('menu', { name: 'Teams', exact: true })
+          .getByRole('button', { name: 'Add team', exact: true }).click()
         const dialog = page.getByRole('dialog', { name: 'Create an organisation' })
         await dialog.getByPlaceholder('e.g. Acme Ltd').fill('Acme Europe')
         const europe = dialog.getByRole('radio', { name: 'Europe · EUR' })
@@ -112,7 +115,9 @@ try {
         await shot('form')
         await dialog.getByRole('button', { name: 'Create organisation', exact: true }).click()
         if (!refused) {
-          await page.waitForURL((url) => url.pathname === '/channels' && steps.includes('land'))
+          await page.waitForFunction(() => document.querySelector('[role="dialog"]') === null)
+          assert.ok(steps.includes('land'), 'The person lands in the new team')
+          assert.match(new URL(page.url()).pathname, /^\/channels/u)
           assert.deepEqual(steps, [
             'create {"name":"Acme Europe","slug":"acme-europe"}',
             `switch ${JSON.stringify({ organizationId: created.externalOrgId, teamId: created.externalTeamId })}`,
