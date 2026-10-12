@@ -47,6 +47,7 @@
     "test:e2e:reminder-details-real": "node e2e/reminder-control/details-real.mjs",
     "test:e2e:agent-proposal-card": "node e2e/agent-proposal-card/run.mjs",
     "test:e2e:announcements": "node e2e/announcements/run.mjs",
+    "test:e2e:announcement-strip": "node e2e/announcements/strip.mjs",
     "test:ticket-source-work": "node --test --import tsx test/private-ticket-trigger-form.test.ts",
     "test:e2e:ticket-publication": "node e2e/ticket-publication/run.mjs",
     "test:e2e:private-ticket-work": "node e2e/agent-triggers/private-home-run.mjs",
