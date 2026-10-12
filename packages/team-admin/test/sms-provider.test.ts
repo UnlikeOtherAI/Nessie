@@ -159,3 +159,20 @@ test('a chosen number is asked for exactly, with the inventory filters, because 
   assert.equal(await smsFindAvailableNumber(provider, 'CZ', '+447366321981'), null,
     'A number of another country is not the chosen one')
 })
+
+test('digits a person wants in the number are the provider search, and anything else is refused before it', async () => {
+  const asked: (string | null)[] = []
+  const provider = context(null)
+  provider.fetchImpl = async (url) => {
+    asked.push(new URL(String(url)).searchParams.get('Contains'))
+    return Response.json({ available_phone_numbers: [{ phone_number: '+447888870430', iso_country: 'GB',
+      address_requirements: 'none', capabilities: { SMS: true } }] })
+  }
+  assert.equal((await smsMobileInventory(provider, 'GB', '8888'))[0]?.number, '+447888870430')
+  await smsMobileInventory(provider, 'GB')
+  assert.deepEqual(asked, ['8888', null])
+  for (const digits of ['8', '12345678901', '88a8', '+447']) {
+    await assert.rejects(smsMobileInventory(provider, 'GB', digits))
+  }
+  assert.equal(asked.length, 2)
+})
