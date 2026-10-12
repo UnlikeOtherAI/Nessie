@@ -26,7 +26,7 @@ are bounded, and pin the revision across continuation. Reading instructions
 does not grant tools, customer data, browser sessions or permission to act.
 
 Only the orchestrator edits the agents' main system prompt, as explicitly
-requested by Ondrej. It will contain only the minimum discovery/loading guidance.
+requested by Ondrej. It contains only the minimum discovery/loading guidance.
 Detailed workflows belong in the library, not in every model request. Existing
 security, source authority and task-admission instructions remain intact.
 
@@ -49,7 +49,8 @@ separate narrow boundary. Drafts and unpublished material never reach ordinary
 agent discovery. Local references cannot escape the skill or fetch remote URLs.
 Initial provisioning is idempotent and never overwrites a superuser's edits.
 
-Folders provide categories. Keep the first release focused on writing,
+Categories group skill bundles; each bundle contains folders and Markdown
+documents. Keep the first release focused on writing,
 organising, publishing and using guides. Marketplace, ratings, executable skill
 bundles and tenant skill-authoring are outside this request.
 
@@ -90,28 +91,32 @@ The focused server gate is `pnpm exec turbo run test:platform-skills
 Export the hosted-mode test encryption fixture and `TZ=UTC` as required by
 the [testing standard](../standards/testing.md). Browser journeys remain local.
 
-## Current status
+## Implementation and verification
 
 The three Sol tranches have been integrated into `codex/platform-skills`:
 platform storage/API/runtime, five original guides with nine references, and
-the shared Documents preview. The orchestrator alone added the main prompt's
+the production admin surface using shared Documents components. The orchestrator alone added the main prompt's
 43-word discovery doorway. It appears only when both skill readers survive
 the resolved tool policy and contains no guide bodies or catalogue entries.
 
-Verified on Maxis: 48 focused server tests passed with zero skips, the API and
+Verified on Maxis: 88 focused server tests passed with zero skips, the API and
 worker builds passed, and scoped lint passed. Tests used a dedicated PostgreSQL database
 in the Fedora VM. The database, API and worker legs cover publication, drafts,
 permissions, references, withdrawal, bounded output, the main prompt and existing
 document reads. Source/generated corpus correspondence also passed.
 
-The UI preview passed headless journeys at 1280 and 390 pixels, including
-create/edit/read, linked-reference navigation and Back. The shared version
-comparison now fits a phone. Admin typechecking, translation catalogue lint,
-Markdown structure and test discovery checks passed.
+The preview and production router passed headless journeys at 1280 and 390
+pixels, with genuine touch input on the phone. Production journeys exercise
+the real shell and components over controlled HTTP fixtures: category and
+bundle pagination, authoring, moving and archiving folders/documents, history,
+publication, reference navigation, Back, conflicts and live access revocation.
+Organisation owners, administrators and members are denied on direct URLs.
+The shared version comparison fits a phone. Admin typechecking, seven-language
+translation lint, navigation/layer lint, Markdown structure and test discovery
+checks passed. These journeys do not claim live-provider or uncoached-model
+evaluation; that remains optional in the capability evaluation guide.
 
-**Pending:** production admin route/data wiring and translations, live UI
-verification, then required CI checks and the single final PR/merge. Ondrej
-removed the mandatory UI approval checkpoint; the
+Ondrej removed the mandatory UI approval checkpoint; the
 [UI design skill](../../skills/ui-design/SKILL.md) now permits implementation
 to continue after sharing the preview. Visual verification remains required.
-No final PR has been opened; this is not yet a shipped capability.
+The final integrated branch merges only after its required CI checks pass.

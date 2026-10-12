@@ -8,6 +8,7 @@ import type {
 import { buildVersionDiff, type VersionDiffOperation } from './version-history-diff'
 
 type VersionHistoryProps = {
+  authorLabel?: (authorType: KnowledgeVersionRecord['authorType']) => string
   canRestore: boolean
   onDownload: (versionId: string) => void
   onRestore: (versionId: string) => void
@@ -60,6 +61,7 @@ const renderSide = (diff: VersionDiffOperation[], side: 'old' | 'current') => (
 )
 
 export const VersionHistory = ({
+  authorLabel,
   canRestore,
   onDownload,
   onRestore,
@@ -98,7 +100,8 @@ export const VersionHistory = ({
           <div className="border-b border-[color:var(--sep)] p-4 text-sm text-[color:var(--tx2)]">
             <div className="font-semibold text-[var(--tx)]">v{selectedVersion.versionNumber}</div>
             <div className="mt-1">
-              {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language), author: selectedVersion.authorType })}
+              {t('versionCreatedBy', { date: new Date(selectedVersion.createdAt).toLocaleString(i18n.language),
+                author: authorLabel?.(selectedVersion.authorType) ?? selectedVersion.authorType })}
             </div>
             {selectedVersion.changeComment ? (
               <div className="mt-2">{selectedVersion.changeComment}</div>

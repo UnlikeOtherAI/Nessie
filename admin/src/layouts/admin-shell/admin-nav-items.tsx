@@ -307,6 +307,10 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { path: '/admin/advanced/tools', label: 'Tool registry', organizationAdminOnly: true, leading: { icon: 'tools' } },
       {
+        path: '/admin/advanced/skills', label: 'Skills', visibleTo: (viewer) => viewer.isSuperAdmin,
+        leading: { icon: 'book' },
+      },
+      {
         path: '/admin/advanced/access-rules',
         label: 'Access rules',
         organizationAdminOnly: true,
@@ -393,6 +397,7 @@ const ADMIN_NAV_ITEM_TRANSLATION_KEYS: Record<string, string> = {
   '/admin/advanced/pricing': 'modelPricing',
   '/admin/advanced/model-levels': 'modelLevels',
   '/admin/advanced/telemetry': 'telemetry',
+  '/admin/advanced/skills': 'skills',
   '/admin/advanced/announcements': 'announcements',
   '/admin/advanced/health': 'systemHealth',
   '/admin/advanced/tool-feedback': 'toolFeedback',

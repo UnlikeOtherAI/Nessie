@@ -2,7 +2,7 @@
 
 This is the earlier marketplace and promotion proposal, not a description of
 available tools or shipped UI. The current platform-superuser document library
-is tracked in [the platform skills plan](plans/2026-10-12-platform-skills.md).
+is tracked in [the completed platform skills plan](done/2026-10-12-platform-skills.md).
 That work does not implement the marketplace, ratings or automatic promotion
 described below. Its implementation and verification status belong to that plan.
 
