@@ -8,12 +8,11 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
-<<<<<<< HEAD
     "test:system-tool-feedback": {
       "dependsOn": ["^build"],
       "env": ["DATABASE_URL", "TZ"],
       "cache": false
-=======
+    },
     "@nessie/worker#test:soft-budgets": {
       "dependsOn": ["^build", "@nessie/local-inference-host#build", "@nessie/team-admin#test:soft-budgets"],
       "cache": false,
@@ -28,7 +27,6 @@
       "dependsOn": ["^build", "@nessie/local-inference-host#build"],
       "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"]
->>>>>>> origin/main
     },
     "test:kelpie": {
       "dependsOn": ["^build"],
