@@ -304,7 +304,7 @@ try {
 
     // The run ends: the record stays, images included.
     await page.evaluate(() => { window.__toolScreenshotsFixture.streamDone() })
-    await dialog.getByText('No longer updating — this is the complete record.').waitFor()
+    await dialog.getByText('CTO is no longer working on this — this is the complete record.').waitFor()
     assert.equal(await thumbnails.count(), 2)
     assert.deepEqual(state.unexpected, [])
     assert.deepEqual(errors, [])

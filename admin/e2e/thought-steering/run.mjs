@@ -374,7 +374,7 @@ const reopenedFromReply = async (browser, options, width) => {
   await shot(page, '18-reply-doorway', width)
   await press(width, doorway(ids.earlyReply))
   await dialog.waitFor()
-  await dialog.getByText('No longer updating — this is the complete record.').waitFor()
+  await dialog.getByText('Maxis is no longer working on this — this is the complete record.').waitFor()
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'nothing to write to: the run is over')
 
   // The person's chat message, where the run read it, with their picture and name.

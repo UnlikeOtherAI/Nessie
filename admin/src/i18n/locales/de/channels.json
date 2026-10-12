@@ -825,7 +825,7 @@
       "closeThought": "Denkverlauf schließen",
       "truncated": "Frühere Überlegungen wurden aus diesem Protokoll gekürzt.",
       "stillThinking": "Denkt noch nach — dieser Eintrag wird live aktualisiert.",
-      "complete": "Wird nicht mehr aktualisiert — dies ist das vollständige Protokoll.",
+      "complete": "{{agent}} arbeitet nicht mehr daran — dies ist das vollständige Protokoll.",
       "noThought": "Noch kein Denkverlauf aufgezeichnet.",
       "noThoughtEnded": "Es wurde kein Denkverlauf aufgezeichnet.",
       "loading": "Denkverlauf wird geladen…",
