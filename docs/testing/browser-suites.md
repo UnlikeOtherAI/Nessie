@@ -24,6 +24,11 @@ They run locally on request, never in GitHub Actions; the rules are in
 - Clients creation and spreadsheet-import verification follow
   [the client import evaluation](../testing/client-import-e2e.md), using this
   worktree's ports and a dedicated migrated database for API tests.
+- **Platform skills browser coverage:** the [Skills journeys](platform-skills-ui.md)
+  exercise the real Admin route over controlled API fixtures, including its
+  superuser doorway, pagination, authoring, history and publication at desktop
+  and phone sizes. Server authority is covered separately by the focused
+  `test:platform-skills` gate with a dedicated migrated database.
 - **Clients SMS Admin review:** [journeys and acceptance cases](clients-sms-ui-evaluation.md)
   cover organisation businesses and numbers, team agent assignment and SMS in
   the existing Clients inbox. Start `pnpm --filter @nessie/admin dev:sms-review`

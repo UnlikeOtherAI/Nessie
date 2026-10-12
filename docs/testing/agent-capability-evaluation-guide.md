@@ -79,6 +79,26 @@ Retain run/tool receipts, artifact IDs, versions, screenshots and actual values
 as appropriate. Redact secrets and personal data; store secret metadata only.
 A deployed repair stays awaiting live retest until that retest actually passes.
 
+## Published platform skills
+
+When requested, give an ordinary agent a Browser, Clients or setup task without
+naming the skill tools. Distinguish spontaneous guide discovery from coached
+tool use and controlled API checks.
+
+- [ ] The agent discovers relevant published metadata, then reads only the
+  entrypoint and references needed for the task.
+- [ ] Long reads preserve the returned release, document version and offset;
+  linked documents stay on that release with their own version IDs.
+- [ ] Drafts and unrelated guide bodies never enter ordinary discovery.
+- [ ] Withdrawing a skill prevents further reads and reuse of revoked source
+  receipts. Instructions never expand tool or customer-data permissions.
+- [ ] A platform superuser can author, organise, restore and publish through
+  Admin → Advanced → Skills; organisation roles alone cannot open it.
+
+Contracts and controlled checks: [platform skills](../standards/platform-skills.md)
+and [browser journeys](platform-skills-ui.md). This section does not request a
+live provider evaluation or publication by itself.
+
 ## Everyday work: uncoached scenario bank
 
 Adapt fictional names and industries without inserting the desired mechanism.
