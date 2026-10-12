@@ -730,16 +730,17 @@ at least a 44px target. The close control reserves its own space beside a
 shrinkable title. Inline form choices pass the existing `TabBar.touchTarget`
 option, as do billing and usage filters. Desktop geometry is unchanged.
 
-### Long messages fold once answered
+### Long messages fold unless being read
 
-A message's text stays whole while it is the newest message in the feed. When
-anyone writes after it — including the viewer's own optimistic send — text
-taller than 400px folds to 240px behind a fade, with "Show all" / "Show less"
-below (`CollapsibleMessageText`, fed `superseded` by `ChannelMessageFeed`).
-The fold animates only when it happens on screen or is toggled; history that
-loads already answered renders folded, and reduced motion skips the
-transition. Cards and attachments never fold. `pnpm --filter @nessie/admin
-test:e2e:collapsible-messages` pins it.
+Message text taller than 400px is folded to 240px behind a fade, with
+"Show all" / "Show less" below (`CollapsibleMessageText`). The one exception
+is a message the viewer watched arrive — one that appeared after the
+conversation's history loaded (`useWatchedArrivals`) — which stays whole until
+anyone writes after it, including the viewer's own optimistic send; then it
+folds with an animation. A conversation opened or reloaded shows every long
+message folded, the last one included, without animating. Reduced motion skips
+the transition. Cards and attachments never fold. `pnpm --filter
+@nessie/admin test:e2e:collapsible-messages` pins it.
 
 ## The help rail
 
