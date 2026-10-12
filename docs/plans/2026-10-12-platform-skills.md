@@ -84,6 +84,12 @@ No native builds are needed for an unchanged native app.
 - Relevant headless UI journeys and desktop/phone screenshots pass locally;
   translations and required CI checks pass before the one final PR merges.
 
+The focused server gate is `pnpm exec turbo run test:platform-skills
+--filter=@nessie/knowledge --filter=@nessie/api --filter=@nessie/worker
+--concurrency=2`, with `DATABASE_URL` exported for a dedicated migrated database.
+Export the hosted-mode test encryption fixture and `TZ=UTC` as required by
+the [testing standard](../standards/testing.md). Browser journeys remain local.
+
 ## Current status
 
 Architecture and ownership agreed. Three Sol tranches are in progress. The UI
