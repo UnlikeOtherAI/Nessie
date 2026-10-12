@@ -14,7 +14,8 @@ export const authorizeMailEvents = async (
   })
   if (decision.status !== 'allowed') return decision.status
   const entitlement = decision.entitlements
-  if (entitlement.organizationId !== input.organizationId || entitlement.userId !== input.userId) return 'denied'
+  if (entitlement.organizationId !== input.organizationId
+    || entitlement.userId !== input.userId) return 'denied'
   if (entitlement.kind === 'uoa') {
     return (!input.teamId || entitlement.teamIds.includes(input.teamId))
       && (!input.requireManager || isAdminRole(entitlement.organizationRole)) ? 'allowed' : 'denied'

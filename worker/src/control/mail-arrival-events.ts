@@ -159,7 +159,8 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         })
         // Ownership, credentials, endpoints and cadence changes restart the
         // socket rather than using credentials captured before the edit.
-        if (!current || await authorize(deps, current) !== 'allowed' || listenerIdentity(current) !== listenerIdentity(listener.row)) {
+        if (!current || await authorize(deps, current) !== 'allowed'
+          || listenerIdentity(current) !== listenerIdentity(listener.row)) {
           listener.controller.abort()
           continue
         }
