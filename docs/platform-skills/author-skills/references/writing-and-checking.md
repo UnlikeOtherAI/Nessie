@@ -8,13 +8,14 @@ failures show a specific gap.
 ## Read what already exists
 
 Use `skills_list` to browse the compact published catalog. Read an applicable
-entrypoint with `skill_read` using its returned `skillId` and `path:
-"SKILL.md"`. Keep the returned `releaseId` and `versionId` for later pages
-or references from that same skill. The read is bounded; follow its offsets
-when there is more content.
+entrypoint with `skill_read`, passing the catalogue entry's `id` as `skillId`
+and `path: "SKILL.md"`. Continue that document with its returned `releaseId`,
+`versionId` and `nextOffset`. Reads are bounded.
 
 Read a linked resource with its exact bundle-relative path, for example
-`references/review-the-mapping.md`, carrying the same release and version.
+`references/review-the-mapping.md`, carrying the same `releaseId`. Omit
+`versionId` on the first read of a different document; use that document's
+returned version and offset for its continuation.
 Absolute paths, URLs and traversal paths are not skill resources. These
 read tools do not create or publish a skill. Prepare reviewed Markdown for
 the platform superuser's **Admin → Advanced → Skills** workflow.
