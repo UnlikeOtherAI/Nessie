@@ -601,16 +601,16 @@ before 3 writes:
 5. **Reach and the shapes (Part B).** After PR #1180's reach lands:
    `steeringReach`, the three placeholders, the bubble's reply control, the
    feed sub-line.
-7. **Stop now, idle never total (Part D).** Independent of every other slice;
-   ships first if it is ready first. The control watch and run-scoped signal,
-   the interrupted-call results, far-side cancellation, `WORK_IDLE_LIMIT_MS`
-   with reset-on-data for tools and inference, the local pickup/generation
-   split, the failure notice. It lands before slice 6 touches `tool-batch.ts`.
 6. **Live extension (Part A, "While the run works").** After PR #1180's
    boundaries and slice 3: the watermark in the checkpoint, the per-boundary
    read, the `conversation_update` provenance and the review's blindness to
    it, the gated `loop_instruction`, and the `message` chunk for a context
    turn.
+7. **Stop now, idle never total (Part D).** Independent of every other slice;
+   ships first if it is ready first. The control watch and run-scoped signal,
+   the interrupted-call results, far-side cancellation, `WORK_IDLE_LIMIT_MS`
+   with reset-on-data for tools and inference, the local pickup/generation
+   split, the failure notice. It lands before slice 6 touches `tool-batch.ts`.
 
 Every user-visible string above lands in all seven locales under
 `pnpm lint:translations`.
