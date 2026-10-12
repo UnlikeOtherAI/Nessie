@@ -1,7 +1,8 @@
+import { pinnedFetch } from '@nessie/runtime'
 import { createPublicKey, verify, type JsonWebKey } from 'node:crypto'
 
 type Key = JsonWebKey & { kid: string }
-type Deps = { audience: string; serviceAccount: string; fetch?: typeof fetch; now?: () => number }
+type Deps = { audience: string; serviceAccount: string; fetch?: typeof pinnedFetch; now?: () => number }
 
 /** Fixed Google JWKS, bounded cache, and an exact Pub/Sub push identity. */
 export const createGmailPushVerifier = (deps: Deps) => {
@@ -12,7 +13,7 @@ export const createGmailPushVerifier = (deps: Deps) => {
   const fetchKeys = async () => {
     if (!fetching) fetching = (async () => {
       lastFetchedAt = (deps.now ?? Date.now)()
-      const response = await (deps.fetch ?? fetch)('https://www.googleapis.com/oauth2/v3/certs', {
+      const response = await (deps.fetch ?? pinnedFetch)('https://www.googleapis.com/oauth2/v3/certs', {
         signal: AbortSignal.timeout(5_000), redirect: 'error',
       })
       if (!response.ok) throw new Error('Google signing keys unavailable')

@@ -261,7 +261,10 @@ const runSyncPhase = async (
       if (phase !== 'history' && persisted.inserted > 0) {
         const originals = new Map(result.events.map((event) => [event.canonicalMessageId, event]))
         await dispatchEmailArrivals(prisma, connection, persisted.insertedEvents
-          .flatMap((receipt) => { const original = originals.get(receipt.canonicalMessageId); return original ? [original] : [] }))
+          .flatMap((receipt) => {
+            const original = originals.get(receipt.canonicalMessageId)
+            return original ? [original] : []
+          }))
       }
       if (result.subscriptions?.length) {
         await recordSubscriptions(prisma, connection, result.subscriptions)

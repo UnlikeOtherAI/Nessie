@@ -42,7 +42,8 @@ export const renewMicrosoftMailSubscriptions = async (
   notificationUrl: string | undefined,
   now: number,
 ): Promise<SubscriptionDescriptor[]> => {
-  if (!notificationUrl || !connection.credential.scopes.some((scope) => /^Mail\.Read(?:Write)?$/i.test(scope))) return []
+  if (!notificationUrl
+    || !connection.credential.scopes.some((scope) => /^Mail\.Read(?:Write)?$/i.test(scope))) return []
   const url = new URL(notificationUrl)
   if (url.protocol !== 'https:' || url.username || url.password || url.hash) throw new Error('Graph requires an HTTPS receiver')
   // Three days is below Graph's 10,080-minute ceiling for Outlook messages.
@@ -82,7 +83,8 @@ export const renewMicrosoftMailSubscriptions = async (
       && row.resource === 'me/messages' && row.id && row.clientState
       && row.expirationDateTime && Date.parse(row.expirationDateTime) > now)
     if (!recovered?.id || !recovered.clientState || !recovered.expirationDateTime) throw error
-    return [{ externalSubscriptionId: recovered.id, clientState: recovered.clientState, expiresAt: recovered.expirationDateTime }]
+    return [{ externalSubscriptionId: recovered.id, clientState: recovered.clientState,
+      expiresAt: recovered.expirationDateTime }]
   }
   const created = body as { id?: string; expirationDateTime?: string }
   if (!created.id || !created.expirationDateTime || !Number.isFinite(Date.parse(created.expirationDateTime))) {
