@@ -105,8 +105,8 @@ export const recordMailboxStatus = async (
     : current.teamId
       ? [{ kind: 'team' as const, organizationId, teamId: parseTeamId(current.teamId) }]
       : []
-  if (scopes.length > 0) await deps.realtimeTransport.publishWs(scopes, 'mail.changed', {
-    accountId: connection.id, source: 'mailbox',
+  if (scopes.length > 0) await deps.realtimeTransport.publishWs(scopes, {
+    event: 'mail.changed', data: { accountId: connection.id, source: 'mailbox' },
   })
 }
 
