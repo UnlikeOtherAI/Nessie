@@ -325,6 +325,14 @@ who chooses it. The same component is the doorway wherever an SMS price or
 purchase waits for a region (`BILLING_REGION_REQUIRED`). AI usage stays USD in
 every region.
 
+The region read waits for the billing capability's scope, and a query that
+waits is neither loading nor failed, so the choice reads the pair through
+`billingRegionState` (`admin/src/facades/billing/region.ts`): loading until
+both have answered, the failure of whichever failed, and nothing at all —
+section heading included — for a session with no billing capability or a
+capability with no scope. Rendering the body before an answer took
+`/admin/billing` down in production.
+
 **Set as the organisation is created.** The create-organisation form
 (`CreateTeamDialog`) asks for the region with the same component in its
 `creation` context — the three regions, the detected one chosen, and "Prices

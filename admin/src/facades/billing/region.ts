@@ -25,12 +25,12 @@ export const billingRegionKey = (scope: { userId: string; organisationId: string
  * The organisation's billing region, as UOA states it: chosen or not, what it suggests, and whether this person
  * may choose. Keyed by the billing capability scope, like every other UOA billing read.
  */
-export const useBillingRegion = ({ enabled = true }: { enabled?: boolean } = {}) => {
+export const useBillingRegion = () => {
   const api = useApiClient()
   const capability = useUoaBillingCapability()
   const scope = capability.data?.scope
   return useQuery<BillingRegionViewV1>({
-    enabled: enabled && scope !== undefined,
+    enabled: scope !== undefined,
     queryKey: billingRegionKey(scope),
     queryFn: () => api.get('/api/billing/region'),
     retry: false, staleTime: 0,
@@ -47,6 +47,31 @@ export const BILLING_REGION_UNSET_PATH = `/admin/billing?${BILLING_REGION_INTENT
 /** Choose the session organisation's region through the relay; UOA decides who may. */
 export const postBillingRegion = (api: Pick<ApiClient, 'post'>, region: BillingRegionV1) =>
   api.post<BillingRegionViewV1>('/api/billing/region', { region })
+
+type QueryFacts = { isPending: boolean; isError: boolean; fetchStatus: 'fetching' | 'paused' | 'idle' }
+
+/** What the region section can show, read from the billing capability and the region read together. */
+export type BillingRegionState =
+  | { kind: 'loading' }
+  | { kind: 'error'; failed: 'capability' | 'region' }
+  | { kind: 'none' }
+  | { kind: 'view'; view: BillingRegionViewV1 }
+
+/**
+ * The region read waits for the capability's scope, and a query that waits is neither loading nor failed, so its
+ * own flags alone would let the section render with no answer. Loading lasts until both have answered; a
+ * capability nobody is asking for (no session) or one with no scope shows nothing; only an answer is a view.
+ */
+export const billingRegionState = (
+  capability: QueryFacts & { data?: { scope?: unknown } },
+  region: Omit<QueryFacts, 'fetchStatus'> & { data?: BillingRegionViewV1 },
+): BillingRegionState => {
+  if (capability.isError) return { kind: 'error', failed: 'capability' }
+  if (capability.isPending) return capability.fetchStatus === 'idle' ? { kind: 'none' } : { kind: 'loading' }
+  if (!capability.data?.scope) return { kind: 'none' }
+  if (region.isError) return { kind: 'error', failed: 'region' }
+  return region.data ? { kind: 'view', view: region.data } : { kind: 'loading' }
+}
 
 /** Choose the region, once. UOA keeps it; afterwards every UOA billing read is read again. */
 export const useSetBillingRegion = () => {

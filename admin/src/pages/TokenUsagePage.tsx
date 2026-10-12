@@ -10,9 +10,9 @@ import {
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { PageBody, Section } from '../components/shared/PageBody'
+import { PageBody } from '../components/shared/PageBody'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
-import { BILLING_REGION_INTENT, useBillingRegion } from '../facades/billing/region'
+import { BILLING_REGION_INTENT } from '../facades/billing/region'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
@@ -65,14 +65,11 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
   // region comes first, under an alert saying why until it is chosen.
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: region })
   const regionFirst = region && regionIntent.value === 'unset'
-  const regionView = useBillingRegion({ enabled: regionFirst })
-  const regionSection = region && <Section title={t('region.title')}>
-    {regionFirst && regionView.data?.region === null && <Notice padding="lg" role="alert" tone="warning">
+  const regionSection = region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
+    ? <Notice padding="lg" role="alert" tone="warning">
       <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>
       <p className="mt-1 text-sm">{t('region.unsetBody')}</p>
-    </Notice>}
-    <BillingRegionChoice />
-  </Section>
+    </Notice> : undefined} />
 
   if (!me) {
     return (
