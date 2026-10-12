@@ -23,6 +23,8 @@ const MessageCodeBlock = ({ children, node, ...props }: ComponentProps<'pre'> & 
 }
 
 interface MessageMarkdownProps {
+  /** A document scope may resolve links to other documents in its own tree. */
+  renderLink?: (link: { href?: string; children: ReactNode }) => ReactNode
   /** A contained preview can resolve only its own reviewed image inventory. */
   renderImage?: (image: { src?: string; alt?: string }) => ReactNode
   /**
@@ -81,6 +83,7 @@ export const MessageMarkdown = ({
   children,
   resolveAttachmentImages = false,
   renderImage,
+  renderLink,
   renderInlineText,
   streaming = false,
 }: MessageMarkdownProps) => {
@@ -103,7 +106,9 @@ export const MessageMarkdown = ({
           : {
               img: ({ alt }: { alt?: string }) => <ImagePlaceholder alt={alt} />,
             }),
-      a: ({ children: linkChildren, node: _node, ...props }) => (
+      a: ({ children: linkChildren, node: _node, ...props }) => renderLink ? renderLink({
+        href: props.href, children: linkChildren,
+      }) : (
         <a
           {...props}
           rel="noreferrer noopener"
@@ -168,7 +173,7 @@ export const MessageMarkdown = ({
         <th {...props}>{renderTextChildren(cellChildren, renderInlineText)}</th>
       ),
     }),
-    [allowRemoteImages, renderImage, renderInlineText, resolveAttachmentImages, t],
+    [allowRemoteImages, renderImage, renderInlineText, renderLink, resolveAttachmentImages, t],
   )
 
   return (

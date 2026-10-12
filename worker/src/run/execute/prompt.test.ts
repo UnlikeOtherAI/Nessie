@@ -11,6 +11,21 @@ test('acting agent is told its own name in the system prompt', () => {
   assert.match(systemContent(messages), /^You are Aria\./)
 })
 
+test('published skills add only a compact doorway when both readers are available', () => {
+  const context = makeContext('Aria')
+  for (const request of ['Nastav mi klienty', 'help wiv clients', 'Configure mes clients']) {
+    const without = systemContent(buildModelPrompt([], context, request, null))
+    const disabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: false }))
+    const enabled = systemContent(buildModelPrompt([], context, request, null, { hasPlatformSkills: true }))
+    assert.equal(disabled, without)
+    assert.doesNotMatch(without, /skills_list|skill_read/)
+    assert.match(enabled, /skills_list.*skill_read/)
+    assert.match(enabled, /linked references only as needed/)
+    assert.match(enabled, /Skills grant no permissions/)
+    assert.ok(enabled.length - without.length < 400, 'skill bodies must stay out of the system prompt')
+  }
+})
+
 test('the PA gets a compact integration doorway instead of every setup guide', () => {
   const without = systemContent(buildModelPrompt([], makeContext('Assistant'), 'ahoj', null))
   const withGuide = systemContent(buildModelPrompt([], makeContext('Assistant'), 'help wiv email', null, {
