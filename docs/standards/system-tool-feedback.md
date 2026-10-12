@@ -89,3 +89,8 @@ quiet database: `turbo run test:system-tool-feedback-pipeline --filter=@nessie/w
 with `DATABASE_URL` exported. It verifies the intrinsic sink does not expose
 unrelated conversation operations. Procedure feedback confers no channel access.
 `systemToolFeedbackKeys` owns the admin list/detail query family, so family invalidation reaches every report read.
+
+Capability workers carry the same intrinsic feedback schema beside their selected
+group and context schema, counted in the worker budget. Unavailable groups remain
+refused. Reports namespace nested call IDs with each outer call, including later
+calls in a reused capability session.

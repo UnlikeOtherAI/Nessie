@@ -1,0 +1,112 @@
+import crypto from 'node:crypto'
+
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { settleLocalInferenceAttemptAdmission } from '@nessie/runtime'
+import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
+import type {
+  LocalInferenceSignedEnvelope, LocalInferenceTermination, ObservedLocalModel,
+} from '@nessie/schemas'
+
+import {
+  authorizeLocalInferenceDaemon,
+  executorLocalInferenceDaemonStillAuthorized,
+  type LocalInferenceDaemonAuthorization,
+} from './local-inference-daemon-auth.js'
+
+const ENVELOPE_FRESHNESS_MS = 30_000
+
+const challengeDigest = (challenge: string): string => crypto.createHash('sha256').update(challenge).digest('hex')
+
+/** A signed header is only ever accepted within this window of the server's clock. */
+export const localInferenceEnvelopeIsFresh = (envelope: { sentAt: string }, now = Date.now()): boolean => {
+  const sentAt = Date.parse(envelope.sentAt)
+  return Number.isFinite(sentAt) && Math.abs(now - sentAt) <= ENVELOPE_FRESHNESS_MS
+}
+
+/**
+ * The host socket's handshake: a one-use challenge signed for the host's
+ * current connection epoch. Unlike the connection claim it does not advance
+ * the epoch, so a dropped socket that reconnects stays the same connection of
+ * the same process; only a new process claims (and fences the old one).
+ */
+export const openLocalInferenceDaemonSocket = async (
+  prisma: PrismaClient,
+  input: { challenge: string; envelope: LocalInferenceSignedEnvelope },
+): Promise<LocalInferenceDaemonAuthorization | null> => {
+  const authorization = await authorizeLocalInferenceDaemon(prisma, input.envelope)
+  const host = authorization?.host
+  if (!host || !authorization || input.envelope.purpose !== 'claim' || !localInferenceEnvelopeIsFresh(input.envelope)
+    || BigInt(input.envelope.connectionEpoch) !== BigInt(host.connectionEpoch)) return null
+  const verified = verifyLocalInferenceEnvelope({
+    body: { challenge: input.challenge }, envelope: input.envelope, machinePublicKey: authorization.machinePublicKey,
+  })
+  if (!verified.ok) return null
+  const opened = await prisma.$transaction(async (tx) => {
+    if (!await executorLocalInferenceDaemonStillAuthorized(tx, authorization)) return false
+    const consumed = await tx.localInferenceChallenge.updateMany({
+      where: {
+        connectionEpoch: host.connectionEpoch, consumedAt: null, digest: challengeDigest(input.challenge),
+        expiresAt: { gt: new Date() }, hostId: host.id, purpose: 'daemon',
+      },
+      data: { consumedAt: new Date() },
+    })
+    if (consumed.count !== 1) return false
+    const current = await tx.localInferenceHost.findFirst({
+      where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null }, select: { id: true },
+    })
+    return current !== null
+  })
+  return opened ? authorization : null
+}
+
+/**
+ * The host's 20-second inventory report. Its sequence stays durable (one row
+ * per host and purpose) because it extends the host's availability lease; an
+ * old signed heartbeat can never extend it again.
+ */
+export const recordLocalInferenceHeartbeat = async (prisma: PrismaClient, input: {
+  authorization: LocalInferenceDaemonAuthorization
+  heartbeat: { inventory: ObservedLocalModel[]; paused: boolean }
+  sequence: number
+}): Promise<'recorded' | 'fenced' | 'replay'> => prisma.$transaction(async (tx) => {
+  const host = input.authorization.host
+  if (!await executorLocalInferenceDaemonStillAuthorized(tx, input.authorization)) return 'fenced'
+  await tx.$executeRaw`
+    SELECT pg_advisory_xact_lock(hashtextextended(${`local-inference-host:${host.id}:heartbeat`}::text, 0))
+  `
+  const previous = await tx.localInferenceHostSequence.findUnique({
+    where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } }, select: { lastSequence: true },
+  })
+  const next = BigInt(input.sequence)
+  if (previous && previous.lastSequence >= next) return 'replay'
+  await tx.localInferenceHostSequence.upsert({
+    where: { hostId_purpose: { hostId: host.id, purpose: 'heartbeat' } },
+    create: { hostId: host.id, lastSequence: next, purpose: 'heartbeat' },
+    update: { lastSequence: next },
+  })
+  const updated = await tx.localInferenceHost.updateMany({
+    where: { connectionEpoch: host.connectionEpoch, id: host.id, revokedAt: null },
+    data: {
+      inventory: input.heartbeat.inventory, inventoryObservedAt: new Date(), lastSeenAt: new Date(),
+      // A device may always pause itself, including while offline. Only the
+      // custodian's resume route clears that pause; a restarted daemon saying
+      // `paused: false` cannot silently reverse the owner's decision.
+      ...(input.heartbeat.paused ? { pausedAt: new Date() } : {}),
+    },
+  })
+  return updated.count === 1 ? 'recorded' : 'fenced'
+})
+
+/**
+ * A sibling transport proves the same enrolled resource and may replay its
+ * coordinator's durable confirmation after the original host exits.
+ */
+export const settleLocalInferenceTermination = async (tx: Prisma.TransactionClient, input: {
+  hostId: string; termination: LocalInferenceTermination
+}): Promise<boolean> => {
+  const host = await tx.localInferenceHost.findFirst({
+    where: { id: input.hostId, inferenceResourceId: input.termination.resourceId }, select: { id: true },
+  })
+  if (!host) return false
+  return settleLocalInferenceAttemptAdmission(tx, input.termination)
+}

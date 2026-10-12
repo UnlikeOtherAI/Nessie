@@ -60,12 +60,22 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   // Registration authority, classification and sub-assignment are Nessie's answers; the person gives the country.
   assert.equal(await page.getByLabel(/^Registered in/).inputValue(), '')
   await page.getByLabel(/^Registered in/).selectOption('CZ')
+  const found = page.getByRole('img', { name: 'Found in the official business register', exact: true })
+  const unknownLookup = page.waitForResponse((response) => response.url().endsWith('/api/sms/registers/CZ/DEMO-CZ-003'))
   for (const [label, value] of [
     ['Legal business name', 'Sample partner s.r.o.'], ['Business registration number', 'DEMO-CZ-003'],
     ['Business website', 'https://example.com'], ['Representative’s first name', 'Sam'],
     ['Representative’s last name', 'Example'], ['Representative’s mobile number', '+447700900900'],
     ['Representative’s work email', 'sam@example.com'],
   ]) await page.getByLabel(new RegExp('^' + label)).fill(value)
+  // A number the register does not know gets no mark and no message; one it knows gets a tick, its legal name
+  // and its registered office as the address to add, all still editable.
+  await unknownLookup
+  assert.equal(await found.count(), 0)
+  await page.getByLabel(/^Business registration number/).fill('00006947')
+  await found.waitFor()
+  assert.equal(await page.getByLabel(/^Legal business name/).inputValue(), 'Ministerstvo financí')
+  await flowShot('04a-register-found')
   await assertNoProviderSlop(page)
   assert.equal(await page.getByRole('radio').count(), 0, 'No classification or sub-assignment question')
   await page.getByRole('button', { name: 'Add a note', exact: true }).click()
@@ -82,7 +92,9 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   assert.equal(await page.getByLabel(/^Registered in/).inputValue(), 'CZ')
   // A new business has no address yet: the document asks for one, then saves it in place.
   const address = page.getByRole('group', { name: 'Business address', exact: true })
-  await address.getByRole('button', { name: 'Add a business address', exact: true }).click()
+  await address.getByLabel(/^Street address/).waitFor()
+  assert.equal(await address.getByLabel(/^Street address/).inputValue(), 'Letenská 525/15')
+  assert.equal(await address.getByLabel(/^Postcode/).inputValue(), '118 00')
   for (const [label, value] of [['Business name', 'Sample partner s.r.o.'], ['Street address', 'Ukázková 1'],
     ['City', 'Praha'], ['Region / state', 'Praha'], ['Postcode', '110 00']]) {
     await address.getByLabel(new RegExp('^' + label)).fill(value)
@@ -95,16 +107,18 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await wizardMove('Next')
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'sam@example.com')
-  await dialog.getByText('Twilio reviews the application for United Kingdom.', { exact: false }).waitFor()
+  await dialog.getByText('The phone-number provider reviews the application for United Kingdom.', { exact: false }).waitFor()
   await dialog.getByText('Czechia', { exact: true }).waitFor()
   await page.getByLabel('Application contact email', { exact: false }).fill('applications@example.com')
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
   await page.reload()
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.com')
   await assertNoProviderSlop(page)
+  assert.equal(await dialog.getByText('Business address', { exact: true }).count(), 1,
+    'A document named for its slot is said once')
   await flowShot('05-review-before-submit')
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
-  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   await flowShot('06-application-pending')
   pass('Two businesses ask once; a new business is entered once, with registration, classification and sub-assignment answered by Nessie')
 
@@ -171,6 +185,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByLabel(/^Business tax id/).waitFor()
   await page.getByText('Steuernummer or USt-IdNr.', { exact: false }).waitFor()
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await assertNoProviderSlop(page)
   await flowShot('08-prefilled-requirements')
   pass('One business skips the choice; saved answers and evidence prefill; unknown keys take the generic path')
 
@@ -180,7 +195,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await wizardMove('Next')
   await page.getByLabel('Legal business', { exact: true }).selectOption(czBusiness)
   await wizardMove('Next')
-  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   assert.ok(page.url().includes('application=fa3b0969-d3ce-477b-8931-9723e9fc3534'))
   await open('/admin/phone-numbers/new?country=FR', 'Add number')
   await page.getByText('Current requirements have not been verified', { exact: false }).waitFor()

@@ -4,7 +4,7 @@ import { ContextDurabilityError } from './context-state-store.js'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
-import { reviewFollowUp } from '../follow-up-review.js'
+import { reviewFollowUp, type CompletionReviewOptions } from '../follow-up-review.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
@@ -55,9 +55,19 @@ export const createRunLoopLifecycle = (
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
       await input.thinkingRecorder.appendStatus('checking_completion')
+      const { tools, ...reviewOptions } = options ?? {}
+      // A local host still holds the main call's prefix, so the review continues
+      // that call. The other lanes ask Jev, then a fresh reviewer over a digest.
+      let continuation: CompletionReviewOptions['continuation']
+      if (input.inference.lane === 'local') {
+        if (!tools) throw new Error('The completion review needs the tools of the call it continues.')
+        continuation = { tools }
+      }
       const review = await reviewFollowUp(
-        input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide,
-        { ...options, replyPlacement: replyDestination(context.replyRootMessageId) },
+        input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide, {
+          ...reviewOptions, replyPlacement: replyDestination(context.replyRootMessageId),
+          ...(continuation ? { continuation } : {}),
+        },
       )
       continuationPending = review.needsFollowUp
       return review

@@ -441,6 +441,7 @@ export const runLoop = async (input: {
       liveRequester: true,
       initialMessages: [coverProviderInputComponent({ content: 'go', role: 'user' }, 'direct_prompt')],
       inference: {
+        lane: 'cloud',
         decide: null,
         workerModelSnapshot: { version: 1, provider: 'openai', model: 'gpt-5-mini', effort: 'medium',
           temperature: null, lane: 'cloud', contextStrategy: 'standard', contextPolicyRevision: 'standard:1' },

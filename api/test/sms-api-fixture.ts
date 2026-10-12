@@ -67,7 +67,12 @@ export const createSmsApiFixture = async ({ configured = true }: { configured?: 
     TWILIO_ACCOUNT_SID: config.accountSid, TWILIO_API_KEY_SID: config.apiKeySid,
     TWILIO_API_KEY_SECRET: config.apiKeySecret, TWILIO_AUTH_TOKEN: config.webhookAuthToken,
     NESSIE_SMS_PUBLIC_ORIGIN: 'https://sms-api.example.test',
-  }, attachNumberBilling: async () => {}, endNumberBilling: async () => {} })
+  }, attachNumberBilling: async () => {}, endNumberBilling: async () => {},
+  // A register stand-in: no test calls ARES or Companies House.
+  businessRegisters: { lookup: async (country, registrationNumber) => country === 'CZ'
+    && registrationNumber === '00006947' ? { legalName: 'Ministerstvo financí', registrationNumber,
+      address: { street: 'Letenská 525/15', city: 'Praha', region: 'Hlavní město Praha', postalCode: '118 00',
+        country: 'CZ' } } : null } })
   if (!smsRuntime) throw new Error('Fixture runtime configuration refused')
   transport.seedNumber(number.providerSid!, number.number,
     `${smsRuntime.publicInboundUrl}?allocation=${allocation.id}`)

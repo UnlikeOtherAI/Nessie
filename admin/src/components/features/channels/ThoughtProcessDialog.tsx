@@ -22,6 +22,7 @@ import { useOverlay } from '../../overlays/useOverlay'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { useAttachmentViewer, type ViewableAttachment } from '../../shared/AttachmentViewer'
 import { ToolScreenshots } from '../../shared/ToolScreenshots'
+import { RunTimingSection } from '../usage/RunTimingSection'
 
 type ThoughtProcessDialogProps = {
   agent: AgentIdentity | null
@@ -167,6 +168,10 @@ export const ThoughtProcessDialog = ({
                 </p>
               ) : null}
               <ThoughtProcessBody blocks={blocks} onOpenScreenshot={openAttachment} token={token} emptyLabel={t('child.thoughtProcess.noThought')} />
+              {/* Recorded when the run ends, so it joins the finished record only. */}
+              {streaming ? null : (
+                <RunTimingSection className="mt-5 border-t border-[var(--sep)] pt-4" runId={entry.runId} />
+              )}
             </div>
 
             <footer className="flex flex-shrink-0 items-center gap-2 border-t border-[var(--sep)] px-5 py-3 text-xs text-[color:var(--tx3)]">

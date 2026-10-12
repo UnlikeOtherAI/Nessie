@@ -14,7 +14,7 @@ import { buildContextPlan } from '../context-window.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
 import { createLocalProgramRun, localProgramTimingName } from '../local-program-catalog.js'
 import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
-import { createInlineWorkerExecutor } from './inline-workers.js'
+import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { buildBrowserActApprovalHook } from '../browser-cloud/act-approval-gate.js'
@@ -290,7 +290,7 @@ export const runExecutionAgentLoop = async (
       runId: context.run.id, toolCallId, child: Boolean(context.run.delegationRootRunId), signal,
       activeMs: input.executorToolset.timeoutMsFor(
         localProgramTimingName(toolName, args, localPrograms.calls)),
-      orchestration: toolName === 'delegate' || toolName === 'history_lookup',
+      orchestration: isInlineWorkerTool(toolName),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
     if (toolName === CONTEXT_VIEW_TOOL) return { inputSummary: summarizeToolInput(args),

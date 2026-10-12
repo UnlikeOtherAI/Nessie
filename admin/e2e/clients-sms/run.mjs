@@ -155,7 +155,7 @@ try {
   await page.getByRole('button', { name: 'Check status', exact: true }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
-  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   pass('J17: QR / same-device handoff, provider return and separate pending application')
 
   await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', status: 'rejected' })
@@ -224,6 +224,9 @@ try {
   await textDialog.getByText('Enter the number with its country code', { exact: false }).waitFor()
   assert.equal(await textDialog.getByLabel(/^Message/).inputValue(), 'Hello, your order is ready to collect.')
   await textDialog.getByLabel(/^Mobile number/).fill('+44 7700 900321')
+  // The refusal described what was sent; once the number is edited it goes, and it was never also a toast.
+  assert.equal(await textDialog.getByText('Enter the number with its country code', { exact: false }).count(), 0)
+  assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await shot('09-new-text-message')
   await textDialog.getByRole('button', { name: 'Send', exact: true }).click()
