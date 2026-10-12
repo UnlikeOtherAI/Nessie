@@ -74,6 +74,8 @@ export type MailboxMailConversation = {
     body: string
     bodyFormat: 'text' | 'html'
     blockedRemoteContent: boolean
+    automated?: boolean
+    arrivedAt?: string | null
     attachments: { filename: string; contentType: string; sizeBytes: number }[]
     messageId: string | null
     inReplyTo: string | null

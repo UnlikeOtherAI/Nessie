@@ -222,3 +222,15 @@ test('readiness names the exact missing variables rather than degrading quietly'
   assert.equal(ready.ready, true)
   assert.equal(ready.ready === true ? ready.config.domain : null, 'nessie.works')
 })
+
+
+test('configured automatic reply emits RFC loop protection and parses as non-normal mail', async () => {
+  const mime = buildOutboundMime({ fromAddress: 'support@example.test', to: ['customer@example.test'],
+    subject: 'Support', text: "Hello, I'm a good helper.", messageId: 'auto@example.test',
+    autoSubmitted: 'auto-replied' })
+  assert.match(mime, /^Auto-Submitted: auto-replied$/m)
+  assert.notEqual((await parseInboundEmail(mime)).classification, 'normal')
+  const ordinary = buildOutboundMime({ fromAddress: 'support@example.test', to: ['customer@example.test'],
+    subject: 'Support', text: 'Hello', messageId: 'person@example.test' })
+  assert.equal(/^Auto-Submitted:/m.test(ordinary), false)
+})

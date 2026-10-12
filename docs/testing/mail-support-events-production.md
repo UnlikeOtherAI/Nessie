@@ -23,8 +23,13 @@ It distinguishes provisioned resources from tested provider traffic. Follow
   address and app password; the live inbox loaded successfully. Its connection
   is `74312ec9-4e8f-40fb-9c00-29aed579ffbb`, with no team or shared-agent grants.
 - `jakub@unlikeotherai.com` received a dedicated mail-app password which passed
-  IMAP and SMTP authentication. It is saved in the same private Desktop file;
-  the primary password was preserved and no Nessie connection exists.
+  IMAP and SMTP authentication. Its primary password was subsequently reset at
+  the user's request; both primary and app passwords passed public TLS IMAP
+  and SMTP authentication and are saved in the private Desktop file. Its
+  temporary private connection under Ondrej and immediate transfer to Jakub
+  remain pending. The recipient does not accept an invitation: the owner
+  selects a real person from the selected-team roster in the shared recipient
+  picker and transfers ownership directly.
 - The requested Personal Assistant notification scope is exactly
   `ondrej.rafaj@gmail.com` and `ondrej@unlikeotherai.com`. Notification acceptance
   is pending; the fifteen shared team mailboxes are excluded.
@@ -81,6 +86,9 @@ mail arrival delivery; those checks remain pending.
 6. Verify authenticated Gmail notification ingestion and durable watch state.
    Microsoft native OAuth is not configured on this instance, so live Graph
    subscription acceptance requires that provider setup.
+7. Connect Jakub's mailbox privately under Ondrej, transfer it to Jakub through
+   the real-person recipient popup, and verify that the old owner loses mail
+   access and prior grants and queued work cannot retain it.
 
 Credentials and message bodies are excluded from this record. The requested
 password file is stored privately outside the repository and worktrees.

@@ -6,6 +6,7 @@ import {
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'
 import { mailboxConnectionFailureMessage } from './mailbox-connections.js'
+import { mailboxPersonalAssistantWhere } from './mailbox-agent-access.js'
 
 /**
  * Which connected mailbox a run may touch, and as whom.
@@ -61,11 +62,20 @@ export const listReachableMailboxes = async (
   prisma: PrismaClient,
   input: { organizationId: string; agentId: string; effectiveUserId: string | null },
 ): Promise<ReachableMailbox[]> => {
+  const agent = await prisma.agent.findFirst({
+    where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
+      OR: [{ systemManaged: false }, ...(input.effectiveUserId
+        ? [mailboxPersonalAssistantWhere(input.effectiveUserId)] : [])] },
+    select: { systemManaged: true },
+  })
+  if (!agent) return []
   const rows = await prisma.mailboxConnection.findMany({
     orderBy: { createdAt: 'asc' },
     where: {
-      agentAccess: { some: { agentId: input.agentId } },
+      agentAccess: { some: { agentId: input.agentId,
+        ...(agent.systemManaged ? { grantedByUserId: input.effectiveUserId } : {}) } },
       organizationId: input.organizationId,
+      ...(agent.systemManaged ? { ownerUserId: input.effectiveUserId, teamId: null } : {}),
       // A disabled or reauthorization-pending mailbox is deliberately absent
       // rather than present-and-failing: the tool says there is no mailbox, and
       // the connector card is where the remedy lives.
