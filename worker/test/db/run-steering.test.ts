@@ -210,7 +210,7 @@ runDatabaseTest('T2: a drained worker resumes its claimed message after the in-f
   assert.equal((await runsIn(h.prisma, room)).length, 1)
 })
 
-runDatabaseTest('T3: a room with a second person — the message waits and drains as it always has', async (t) => {
+runDatabaseTest('T3: a room with a second person — the message is read, waits and drains as it always has', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t, 2)
   const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
@@ -225,7 +225,9 @@ runDatabaseTest('T3: a room with a second person — the message waits and drain
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal(h.requests.length, 2)
-  assert.ok(h.requests.every((request) => !request.includes(STEER)), 'the working run is not handed it')
+  // The working run reads it as context, as everything arriving in its
+  // conversation is read; it does not take it, mark it or answer it.
+  assert.ok(h.requests[1]!.includes(STEER), 'read while the run worked')
   assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
   assert.deepEqual(await steeredEvents(h.prisma, started.taskId), [])
   assert.equal(await working(h.prisma, room, steerId), 0)
