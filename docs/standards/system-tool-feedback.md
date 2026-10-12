@@ -88,3 +88,4 @@ The restricted generic-worker pipeline regression runs only against a dedicated,
 quiet database: `turbo run test:system-tool-feedback-pipeline --filter=@nessie/worker`
 with `DATABASE_URL` exported. It verifies the intrinsic sink does not expose
 unrelated conversation operations. Procedure feedback confers no channel access.
+`systemToolFeedbackKeys` owns the admin list/detail query family, so family invalidation reaches every report read.
