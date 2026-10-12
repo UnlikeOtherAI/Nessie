@@ -63,8 +63,9 @@ The place you connect it sets its privacy. **Your settings → Connected account
 → Mail and calendar** connects a private mailbox; **Admin → Email addresses →
 Add address** connects a mailbox shared with the selected team. Another team's
 members cannot read that shared mailbox, and organisation owners and admins
-cannot read another person's private one. The account's row and detail page
-show whether it belongs to you or to the team.
+cannot read another person's private one. A team mailbox's row and detail page
+say **Shared with** followed by the team's name; personal mailboxes appear in
+your own Connected accounts.
 
 There is no privacy switch on an existing connection. To change its scope,
 disconnect it and reconnect from the other home. Choose agents separately in
