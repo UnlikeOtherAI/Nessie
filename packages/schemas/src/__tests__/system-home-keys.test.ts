@@ -10,6 +10,7 @@ import {
   isPrivateAgentHomeKey,
   legacySelfDmKey,
   parsePrivateAgentHomeKey,
+  parseSharedAgentDmKey,
   parseSystemHomeKey,
   personalAssistantHomeKey,
   personDmKey,
@@ -72,4 +73,16 @@ test('an external-agent DM names its SSO team on the stem every shape shares', (
   assert.equal(externalAgentProductSlugOf(stem), 'deepsignal', 'the legacy team-less shape too')
   assert.equal(externalAgentProductSlugOf(`pa:${ORG}:${ME}:${TEAM}`), null)
   assert.equal(externalAgentProductSlugOf(null), null)
+})
+
+test('a shared-agent DM key reads back into its one person and agent', () => {
+  const key = sharedAgentDmKey({ agentId: AGENT, organizationId: ORG, teamId: TEAM, userId: ME })
+  assert.deepEqual(parseSharedAgentDmKey(key), { agentId: AGENT, organizationId: ORG, teamId: TEAM, userId: ME })
+  assert.equal(parseSharedAgentDmKey(`${key}:extra`), null)
+  const home = privateAgentHomeKey({ agentId: AGENT, organizationId: ORG, ownerUserId: ME })
+  assert.equal(parseSharedAgentDmKey(home), null)
+  assert.equal(parseSharedAgentDmKey(personDmKey({ organizationId: ORG, teamId: TEAM, userIds: [ME, YOU] })), null)
+  assert.equal(parseSharedAgentDmKey(
+    groupDmKey({ agentIds: [AGENT], organizationId: ORG, teamId: TEAM, userIds: [ME, YOU] })), null)
+  assert.equal(parseSharedAgentDmKey(null), null)
 })

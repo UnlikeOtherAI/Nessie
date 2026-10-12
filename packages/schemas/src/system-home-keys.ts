@@ -77,6 +77,16 @@ export const externalAgentProductSlugOf = (dmKey: string | null | undefined): st
 export const sharedAgentDmKey = (input: Person & { agentId: string }): string =>
   [input.organizationId, input.teamId, input.userId, 'agent', input.agentId].join(':')
 
+/** A shared-agent DM key read back into its parts; null for any other key. */
+export const parseSharedAgentDmKey = (
+  dmKey: string | null | undefined,
+): (Person & { agentId: string }) | null => {
+  const [organizationId, teamId, userId, kind, agentId, ...rest] = dmKey?.split(':') ?? []
+  return kind === 'agent' && organizationId && teamId && userId && agentId && rest.length === 0
+    ? { agentId, organizationId, teamId, userId }
+    : null
+}
+
 /**
  * Two people's DM, in one team. A self-DM passes the same person twice and
  * keeps both segments (`org:team:me:me`), the shape it has always had.
