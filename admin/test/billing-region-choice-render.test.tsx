@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { JSDOM } from 'jsdom'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { I18nextProvider } from 'react-i18next'
@@ -28,13 +29,13 @@ const me = { context: { organizationId: 'org', teamId: 'team' }, session: { sess
 const sessionScope = { organizationId: 'org', sessionId: 'session', teamId: 'team', userId: 'user' }
 const scope = { organisationId: 'uoa-org', teamId: 'uoa-team', tokenVersion: 3, userId: 'uoa-user' }
 
-const render = (seed: (client: QueryClient) => void, title?: string): string => {
+const render = (seed: (client: QueryClient) => void, title?: string, session: object = me): string => {
   const client = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false } } })
   seed(client)
   try {
     return renderToStaticMarkup(createElement(I18nextProvider, { i18n },
       createElement(QueryClientProvider, { client },
-        createElement(AuthSessionContext.Provider, { value: { me } as unknown as AuthSessionContextValue },
+        createElement(AuthSessionContext.Provider, { value: { me: session } as unknown as AuthSessionContextValue },
           createElement(ApiClientProvider, { client: apiClient },
             createElement(BillingRegionChoice, { title }))))))
   } finally {
@@ -64,4 +65,24 @@ test('a capability with its scope waits for the region, then shows the choice', 
       suggested_currency: 'GBP', can_set: true })
   })
   assert.match(markup, /United Kingdom · GBP/)
+})
+
+/** The region an organisation's choice opens on, for UOA's suggestion and the country `/api/auth/me` saw. */
+const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', detectedCountry: string): string | undefined => {
+  const markup = render((client) => {
+    client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true, canReadStatement: false, scope })
+    client.setQueryData(billingRegionKey(scope), { region: null, currency: null, suggested_region: suggested,
+      suggested_currency: { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[suggested], can_set: true })
+  }, 'Billing region', { ...me, detectedCountry })
+  return new JSDOM(markup).window.document.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
+}
+
+test('an organisation opens on the detected region, as creation does', () => {
+  // UOA's US is its no-billing-country default, so the person's own country decides: the production case.
+  assert.equal(prefilled('US', 'GB'), 'UK')
+  assert.equal(prefilled('US', 'CZ'), 'EUROPE')
+  assert.equal(prefilled('US', 'JP'), 'US')
+  // A UK or Europe suggestion comes from the organisation's billing country, and wins.
+  assert.equal(prefilled('EUROPE', 'GB'), 'EUROPE')
+  assert.equal(prefilled('UK', 'CZ'), 'UK')
 })

@@ -3,6 +3,7 @@
 // and the channel feed. Deliberately React-free so it is unit-testable.
 
 import type { ToolCallAttachment } from '@nessie/schemas'
+import type { RunSteeringInputView } from '../runs/steering'
 import { readableThinking, readableToolProgress } from './thinking-presentation'
 
 // `message` is a message the run read mid-run. Its content is a person's own
@@ -44,8 +45,11 @@ export type PendingStreamMessage = {
   thinking: ThinkingEntry[]
 }
 
-type ThinkingLogEntry = {
+export type ThinkingLogEntry = {
   attachments?: ToolCallAttachment[]
+  // A `message` entry's author: the chat message's, or the run's requester for
+  // a thought steer. Absent from a server that predates the field.
+  authorUserId?: string | null
   content: string
   createdAt: string
   id: string
@@ -62,6 +66,8 @@ export type ThreadThinkingRun = {
   rootMessageId: string | null
   runId: string
   startedAt: string | null
+  // The viewer's own thought steers to this run; absent from an older server.
+  steeringInputs?: RunSteeringInputView[]
   // Absent from a server that predates the field.
   steeringRequesterUserId?: string | null
 }
@@ -79,14 +85,19 @@ export type RunThinkingLog = {
     rootMessageId: string | null
     status: string
   }
+  // The viewer's own thought steers to this run, with their outcome; absent
+  // from a server that predates them.
+  steeringInputs?: RunSteeringInputView[]
   truncated: boolean
 }
 
 // A coalesced unit of thought: consecutive reasoning flushes read as one
 // passage, each tool call as its own line. A `message` block's `text` is always
-// empty: its surface renders the fixed line in its place.
+// empty: its surface renders the fixed line in its place, and only the dialog
+// reads the words, from the log entry its `chunkId` names.
 export type ThinkingBlock = {
   attachments?: ToolCallAttachment[]
+  chunkId?: string
   key: string
   kind: ThinkingEntryKind
   text: string
@@ -199,7 +210,7 @@ export const toThinkingBlocks = (entries: ThinkingEntry[]): ThinkingBlock[] => {
     flushReasoning()
     if (entry.kind === 'message') {
       // The content stays behind: a block is what every surface paints.
-      blocks.push({ key: `message-${key}`, kind: 'message', text: '' })
+      blocks.push({ ...(entry.id ? { chunkId: entry.id } : {}), key: `message-${key}`, kind: 'message', text: '' })
       return
     }
     const text = entry.kind === 'tool'

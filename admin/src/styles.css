@@ -1810,6 +1810,13 @@ html[data-desktop-platform='linux'] #root {
   height: var(--topbar-h);
 }
 
+/* The authenticated shell owns explicit drag regions in its top row. Keep
+   that whole stacking context above the route-independent frame drag layer
+   so the frame cannot swallow the announcement's link or close button. */
+.desktop-window-frame .admin-frame {
+  z-index: calc(var(--layer-stack) + 1);
+}
+
 .desktop-window-frame-controls {
   position: absolute;
   z-index: var(--layer-card);
@@ -4609,6 +4616,16 @@ html[data-desktop-platform='linux'] #root {
   content: attr(data-placeholder);
   color: var(--tx3);
   pointer-events: none;
+}
+
+/* At rest the composer is one line, so is its hint: a placeholder longer than
+   the line ends in an ellipsis rather than wrapping under the one-line editor,
+   where its second line was cut through. Opened, it wraps in full. */
+.admin-compose[data-expanded='false'] .mention-editor.is-empty::before {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .reaction-pill {

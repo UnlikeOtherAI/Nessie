@@ -1220,5 +1220,33 @@
     "deepcrmConfirm": "⚠️ DeepCRM richiede che la persona che ha avviato la richiesta confermi {{toolName}} prima che io possa continuare.",
     "approvalReviewUnavailable": "La revisione automatica non era disponibile. Ho bisogno della tua approvazione prima di poter eseguire {{toolName}}.",
     "approvalReviewUnreliable": "La revisione automatica non ha potuto formulare una decisione affidabile. Ho bisogno della tua approvazione prima di poter eseguire {{toolName}}."
+  },
+  "steering": {
+    "readsAtNextStep": "{{agent}} lo leggerà al prossimo passo",
+    "seesAfterFinish": "{{agent}} lo vedrà quando avrà finito",
+    "composer": {
+      "afterFinish": "Scrivi a {{agent}} — lo vedrà quando avrà finito",
+      "inThread": "{{agent}} sta rispondendo in un thread. Rispondi lì per cambiare ciò che sta facendo",
+      "openThread": "Rispondi nel thread di {{agent}}",
+      "thought": "Guida {{agent}} — lo leggerà al prossimo passo"
+    },
+    "reply": {
+      "message": "Scrivi a {{agent}}",
+      "thread": "Rispondi nel thread di {{agent}}"
+    },
+    "thought": {
+      "audience": "Chiunque possa aprire il ragionamento di {{agent}} può leggerlo",
+      "finished": "{{agent}} ha finito prima di leggerlo",
+      "jump": "Vai al messaggio",
+      "noFiles": "Il ragionamento accetta solo testo. Invia i file nella chat.",
+      "notSteerable": "Il lavoro di {{agent}} è terminato; invialo invece nella chat",
+      "paused": "Il lavoro di {{agent}} è stato messo in pausa prima che lo leggesse",
+      "sendToChat": "Invia nella chat",
+      "sendToChatFailed": "Impossibile inviarlo nella chat.",
+      "sendingToChat": "Invio in corso…",
+      "sentToChat": "Inviato nella chat",
+      "stopped": "Il lavoro di {{agent}} è stato fermato prima che lo leggesse",
+      "suspended": "{{agent}} è in attesa di un’approvazione e non l’ha letto"
+    }
   }
 }

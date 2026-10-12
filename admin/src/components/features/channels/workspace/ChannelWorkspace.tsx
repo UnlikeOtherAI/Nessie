@@ -28,7 +28,6 @@ import { useChannelCall } from './useChannelCall'
 import { useChannelTab } from './useChannelTab'
 import { useConversationsColumnFit } from './useConversationsColumnFit'
 import { useChannelTitleFavorite } from './useChannelTitleFavorite'
-import { workingComposerAgent } from '../working-agent-composer'
 import { useChannelParticipants } from './useChannelParticipants'
 import { useChannelChatTools } from './useChannelChatTools'
 import { useChannelMessageSurface } from './useChannelMessageSurface'
@@ -273,20 +272,15 @@ export const ChannelWorkspace = ({ onRouteBack, scope }: {
     visibleActiveTab,
   })
   // In a conversation the message reaches exactly one agent — that is what a
-  // conversation is — so the placeholder names it rather than the room.
-  const idleComposePlaceholder = inConversation && conversationThreadAgent
+  // conversation is — so the placeholder names it rather than the room. While a
+  // run works the surface says what a message does to it (`useFeedSteering`).
+  const composePlaceholder = inConversation && conversationThreadAgent
     ? t('channels.messageRecipient', { recipient: conversationThreadAgent.name })
     : isPersonalAssistantConversation
       ? t('channels.messagePersonalAssistant')
       : activeChannel?.type === 'dm'
         ? t('channels.messageRecipient', { recipient: activeChannel.label })
         : t('channels.messageRoom', { channel: activeChannel?.label ?? t('channels.channelFallback') })
-  const steeringAgentName = workingComposerAgent({
-    channel: activeChannel, users: channelUsers, agents: boundAgents, currentUserId: me?.user.id,
-    pending: messageSurface.pendingMessages, rootMessageId: null,
-  })
-  const composePlaceholder = steeringAgentName
-    ? t('channels.messageWorkingAgent', { recipient: steeringAgentName }) : idleComposePlaceholder
 
   // A conversation's Details: the pushed screen on `single`, a sheet on
   // `split`, and the header's two doorways into it.
