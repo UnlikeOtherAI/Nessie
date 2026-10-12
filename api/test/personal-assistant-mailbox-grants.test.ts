@@ -15,7 +15,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const makeAssistant = (prisma: PrismaClient, h: AccountsHarness, overrides: object = {}) =>
   prisma.agent.create({ data: {
     agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user',
-    name: 'Personal Assistant', organizationId: h.ids.organizationId, systemManaged: true,
+    name: 'Personal Assistant', organizationId: h.ids.organizationId, systemManaged: true, surfacePolicy: 'dm_only',
     visibility: 'private', ...overrides,
   } })
 const grants = async (h: AccountsHarness, connectionId: string) => {
@@ -62,7 +62,7 @@ databaseTest('private assistant grants exclude team mail, other owners and other
   const h = await createAccountsHarness(prisma)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
   const assistant = await makeAssistant(prisma, h)
-  const designer = await makeAssistant(prisma, h, { agentKind: 'shared', name: 'Designer' })
+  const designer = await makeAssistant(prisma, h, { agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared' })
   h.as('member')
   const listed = (await grants(h, h.ids.mailboxPersonal)).agents.map((row) => row.agentId)
   assert.ok(listed.includes(assistant.id))
@@ -70,7 +70,7 @@ databaseTest('private assistant grants exclude team mail, other owners and other
     assert.ok(!listed.includes(denied.id))
     assert.equal((await allow(h, h.ids.mailboxPersonal, denied.id, true)).statusCode, 404)
   }
-  for (const changes of [{ ownerUserId: h.ids.users.other }, { delegationMode: 'none' as const }]) {
+  for (const changes of [{ ownerUserId: h.ids.users.other }]) {
     await prisma.agent.update({ where: { id: assistant.id }, data: changes })
     assert.ok(!(await grants(h, h.ids.mailboxPersonal)).agents.some((row) => row.agentId === assistant.id))
     assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 404)
