@@ -449,7 +449,6 @@
     },
     "instructionsLoadFailed": "Impossibile caricare le istruzioni dell’agente.",
     "loadingInstructions": "Caricamento delle istruzioni dell’agente…",
-    "approveLocalModel": "Approva questo modello locale prima di salvare.",
     "modelsLoadFailed": "Impossibile caricare i modelli dal catalogo.",
     "back": "Indietro",
     "cancel": "Annulla",

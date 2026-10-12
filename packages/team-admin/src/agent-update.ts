@@ -34,7 +34,7 @@ import {
   mergeGenericAgentToolPolicy,
 } from './agent-tool-policy-core.js'
 import { AGENT_OWNER_MEMBERSHIP_SELECT, mapAgentRecord } from './agent-record.js'
-import { activateConsentedLocalInferenceBinding } from './local-inference-binding-activation.js'
+import { activateLocalInferenceBinding } from './local-inference-binding-activation.js'
 
 /**
  * Rewriting an agent, under the acting person's live authority.
@@ -66,7 +66,7 @@ export type UpdateAgentRecordInput = {
    * written, so a Ledger selection actively clears a stale subscription.
    */
   modelSubscriptionId?: string | null
-  /** Set only by the Designer's Save of an exact consented local binding. */
+  /** Set only by the Designer's Save of an exact local binding its saver prepared. */
   localInferenceBindingId?: string | null
   name?: string
   /** undefined = leave stewardship alone; null = return to the unowned pool. */
@@ -159,10 +159,10 @@ export const updateAgentRecord = async (
     const transfersOwnership =
       existing.modelSubscriptionId !== null
       && changesOwner
-    // A host consent is always personal to its original owner/custodian. Keep
+    // A local binding is always personal to its original owner/custodian. Keep
     // the explicit local pin so the transferred agent fails closed instead of
     // silently moving prompt bytes to Ledger, but fence every outstanding
-    // consent before the new owner is written.
+    // binding before the new owner is written.
     const transfersLocalInferenceOwnership =
       existing.localInferenceBindingId !== null
       && changesOwner
@@ -218,7 +218,7 @@ export const updateAgentRecord = async (
     if (transfersLocalInferenceOwnership && input.localInferenceBindingId !== undefined) {
       throw new AgentManagementError(
         AGENT_MANAGEMENT_ERROR_CODES.LOCAL_BINDING_CONFLICT,
-        'Transfer this agent separately from choosing a local model. The new owner must consent on their own host.',
+        'Transfer this agent separately from choosing a local model. The new owner chooses one on their own computer.',
       )
     }
     if (input.localInferenceBindingId !== undefined) {
@@ -228,7 +228,7 @@ export const updateAgentRecord = async (
           'Choose another model before removing a local model selection.',
         )
       }
-      localBinding = await activateConsentedLocalInferenceBinding(tx, {
+      localBinding = await activateLocalInferenceBinding(tx, {
         actor,
         agent: existing,
         bindingId: input.localInferenceBindingId,
@@ -243,7 +243,7 @@ export const updateAgentRecord = async (
         where: {
           agentId,
           organizationId: input.organizationId,
-          status: { in: ['active', 'consented_pending_activation', 'pending'] },
+          status: { in: ['active', 'pending'] },
         },
       })
     }

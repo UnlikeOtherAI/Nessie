@@ -20,8 +20,6 @@ pub(super) struct DirectHostSupervisor {
     /// must establish a fresh server lease before it may process anything.
     child: Option<Child>,
     parent_liveness: Option<ChildStdin>,
-    host_id: Option<String>,
-    organization_id: Option<String>,
 }
 
 impl DirectHostSupervisor {
@@ -92,8 +90,6 @@ impl DirectHostSupervisor {
         }
         self.child = Some(child);
         self.parent_liveness = Some(stdin);
-        self.host_id = Some(host_id.to_owned());
-        self.organization_id = Some(organization_id.to_owned());
         Ok(())
     }
 
@@ -112,13 +108,6 @@ impl DirectHostSupervisor {
             self.parent_liveness.take();
         }
         running
-    }
-
-    pub(super) fn host_context(&self) -> Result<(String, String), String> {
-        match (self.host_id.clone(), self.organization_id.clone()) {
-            (Some(host), Some(organization)) => Ok((host, organization)),
-            _ => Err("Nessie Desktop could not verify the local host confirmation.".to_owned()),
-        }
     }
 }
 

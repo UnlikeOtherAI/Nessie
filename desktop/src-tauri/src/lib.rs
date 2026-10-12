@@ -102,7 +102,6 @@ pub fn run() {
             local_inference::local_inference_rotate_machine_key,
             local_inference::local_inference_start_direct_host,
             local_inference::local_inference_stop_direct_host,
-            local_inference::local_inference_sign_binding_consent,
             shell::desktop_set_badge,
             shell::desktop_set_chrome,
             document_window::desktop_open_document_window,

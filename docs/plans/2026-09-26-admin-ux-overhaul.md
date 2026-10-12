@@ -641,7 +641,7 @@ functions with no consumer today (§9).
 | Agent info drawer ("name info", no settings), the channel Agent panel's Edit agent | Keep the drawer's summary; both link to the agent's page |
 | Agent header: avatar quick edit (generate, upload, crop, remove), status pill, Stop, ownership Transfer / Take | The page's header and Settings › Ownership (same) |
 | Edit tab › Basics: name, role, visibility, system prompt, parent | Instructions (prompt) and Settings (name, role, visibility) |
-| Edit tab › Model: combobox (computers, plans, hosted), Link a personal subscription, Organisation models link, Approve local model, Check executor approval | Settings › Model (same) |
+| Edit tab › Model: combobox (computers, plans, hosted), Link a personal subscription, Organisation models link | Settings › Model (same) |
 | Edit tab › Behavior: reasoning effort, run limits (tokens, tool calls, steps, minutes, cents), voice, manner | Settings › Effort and limits (plain units), Settings › Voice; manner → Instructions |
 | Edit tab › To-dos switch | Settings › To-dos |
 | Designer › Tools (create only) | Access tab, available at creation too |
@@ -833,8 +833,9 @@ defect, not a simplification.
   assignment and sharing apply immediately, as the sharing standard says;
   reach into a run is opened only by a person; standing machine access is the
   trigger author's card with End.
-- An agent's local model needs device-side approval and never falls back to
-  the cloud; the own-computer policy is a scoped setting.
+- An agent's local model is pinned by its owner's Save on their own computer,
+  with no device-side approval, and never falls back to the cloud; the
+  own-computer policy is a scoped setting.
 - Ownership decides edit rights field by field; visibility is fixed after
   creation; a private agent is its owner's alone.
 - Model availability is the live catalogue plus an exception list; a team only
