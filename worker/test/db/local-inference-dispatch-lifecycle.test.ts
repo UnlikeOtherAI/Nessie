@@ -113,8 +113,7 @@ runDatabaseTest('an unaccepted delivery lease expires before the model deadline 
   } })
   const error = await outcome
   assert.ok(error instanceof LocalInferenceDispatchError)
-  assert.match(error.notice, /did not confirm receipt/)
-  assert.doesNotMatch(error.notice, /five minutes|did not finish/)
+  assert.equal(error.notice, 'local_receipt_missing')
   const terminal = await f.prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id: attempt.id } })
   assert.equal(terminal.state, 'expired')
   assert.equal(terminal.failureReason, 'lease_expired')

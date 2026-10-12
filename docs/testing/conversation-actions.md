@@ -13,7 +13,7 @@ Export `DATABASE_URL`, `TZ=UTC` and the hosted test encryption ring described in
 [testing](../standards/testing.md), then run:
 
 ```sh
-pnpm exec turbo run test:conversation-actions --filter=@nessie/worker --filter=@nessie/runtime --concurrency=2
+pnpm exec turbo run test:conversation-actions --filter=@nessie/worker --filter=@nessie/runtime --filter=@nessie/api --concurrency=2
 ```
 
 The suite checks saved instruction replacement, unchanged and changed timing,
@@ -62,8 +62,17 @@ deadline. No notice invents an elapsed duration.
 
 `pnpm --filter @nessie/admin test:e2e:conversation-actions` starts this worktree's
 Vite source server and runs headless Chromium against the real message row.
-It checks all four structured expiry codes in seven languages at 390 and
+It checks all 39 run-failure notice keys in seven languages at 390 and
 1280 pixels, asserts no horizontal overflow, and saves screenshots under
 `e2e/screenshots/conversation-actions`. Set `CHROMIUM_PATH` when needed.
-The suite does not run in CI. Unknown metadata leaves ordinary message content
-untouched. No generated conversation text is interpreted to select a notice.
+The suite does not run in CI. Unknown notice keys show a localized generic failure; ordinary authored content
+remains untouched. No generated conversation text is interpreted to select a notice.
+
+Run failures persist keys and structured metadata, including on `stream.done`.
+The focused worker gate includes error classification, retry terminalization and
+failure persistence tests. Provider/local refusals preserve their original error
+for terminalization rather than becoming synthetic model completions. Preview,
+reference and copy text are resolved by the shared frontend notice formatter.
+
+The [conversation notice audit](conversation-notice-audit.md) records separate
+subsystems and remaining wider localization findings.

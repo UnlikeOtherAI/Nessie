@@ -1,0 +1,58 @@
+import { z } from 'zod'
+
+/** Server-generated copy is a key; clients translate it for the viewer. */
+export const AgentFailureNoticeKeySchema = z.enum([
+  'credentials_missing',
+  'credentials_scope',
+  'auth_permanent',
+  'auth',
+  'provider_forbidden',
+  'rate_limit',
+  'root_usage_unknown',
+  'requester_identity',
+  'identity_authority_unavailable',
+  'billing',
+  'billing_configuration',
+  'provider_connection_unavailable',
+  'context_overflow',
+  'transient',
+  'overloaded',
+  'model_not_found',
+  'content_filter',
+  'private_agent_placement',
+  'global_agent_placement',
+  'format',
+  'empty_response',
+  'provider_output_limit',
+  'unknown',
+  'provider_rejected',
+  'image_rejected',
+  'timeout',
+  'credits_exhausted',
+  'root_allowance_exhausted',
+  'root_input_allowance',
+  'local_inference',
+  'local_configuration',
+  'local_endpoint_unavailable',
+  'local_endpoint_protocol',
+  'local_response_too_large',
+  'local_context_overflow',
+  'local_receipt_missing',
+  'local_connection_lost',
+  'local_pickup_deadline',
+  'local_generation_deadline',
+])
+export type AgentFailureNoticeKey = z.infer<typeof AgentFailureNoticeKeySchema>
+export const AgentFailureNoticeSchema = z.object({
+  key: AgentFailureNoticeKeySchema,
+  provider: z.string().optional(),
+  model: z.string().optional(),
+})
+export type AgentFailureNotice = z.infer<typeof AgentFailureNoticeSchema>
+
+export const readAgentFailureNotice = (metadata: unknown): AgentFailureNotice | null => {
+  const parsed = z.object({ agentFailureNotice: AgentFailureNoticeSchema }).safeParse(metadata)
+  if (parsed.success) return parsed.data.agentFailureNotice
+  return metadata && typeof metadata === 'object' && 'agentFailureNotice' in metadata
+    ? { key: 'unknown' } : null
+}

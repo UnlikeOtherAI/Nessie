@@ -20,6 +20,11 @@ try {
         localStorage.setItem('nessie.admin.token', 'expiry-fixture')
         localStorage.setItem('nessie.language', language)
       }, locale)
+      await context.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+          writeText: async text => { window.__copiedNotice = text },
+        } })
+      })
       const errors = []
       await context.route('**/api/**', (route) => {
         const path = new URL(route.request().url()).pathname
@@ -37,20 +42,44 @@ try {
       page.on('pageerror', (error) => errors.push(error.message))
       page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
       await page.goto(`${ADMIN_URL}/e2e/conversation-actions/index.html`, { timeout: 180_000 })
-      for (const [code, text] of Object.entries(catalog.localInferenceExpiry)) {
+      for (const [code, template] of Object.entries(catalog.agentFailure)) {
+        const text = template.replace('{{providerDetail}}', '').replace('{{modelDetail}}', '')
         await page.locator(`[data-message-id="${code}"]`).getByText(text, { exact: true }).waitFor().catch(async (error) => {
           throw new Error(`${error.message}\n${errors.join('\n')}\n${await page.locator('body').innerText()}`
             + `\n${admin.output().slice(-6000)}`)
         })
       }
-      await page.locator('[data-message-id="unknown"]').getByText('Original server message.', { exact: true }).waitFor()
+      await page.locator('[data-message-id="authored"]').getByText('Original server message.', { exact: true }).waitFor()
+      await page.locator('[data-message-id="invalid_key"]').getByText(catalog.agentFailure.unknown, { exact: true }).waitFor()
+      const noticeText = catalog.agentFailure.local_receipt_missing
+      await page.locator('[data-preview]').getByText(noticeText, { exact: true }).waitFor()
+      const excerpt = noticeText.length <= 140 ? noticeText : `${noticeText.slice(0, 140)}\u2026`
+      await page.locator('[data-reference]').getByText(excerpt, { exact: true }).waitFor()
+      const row = page.locator('[data-message-id="local_receipt_missing"]')
+      await row.hover()
+      await row.getByRole('button', { name: catalog.messageActions.copy, exact: true }).click()
+      assert.equal(await page.evaluate(() => window.__copiedNotice), noticeText)
+      const details = catalog.agentFailure.provider_rejected
+        .replace('{{providerDetail}}', ' (openrouter)').replace('{{modelDetail}}', ' `example/model`')
+      await page.locator('[data-message-id="provider_details"]').getByText(details.replaceAll('`', ''), { exact: true })
+        .waitFor()
+      await row.screenshot({ path: resolve(directory, `${locale}-${width}-receipt.png`) })
+      await page.locator('[data-message-id="provider_details"]')
+        .screenshot({ path: resolve(directory, `${locale}-${width}-provider.png`) })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
       await page.screenshot({ path: resolve(directory, `${locale}-${width}.png`), fullPage: true })
       assert.deepEqual(errors, [])
+      const nextLocale = locale === 'cs' ? 'en-GB' : 'cs'
+      const nextCatalog = JSON.parse(await readFile(resolve(REPO_ROOT, `admin/src/i18n/locales/${nextLocale}/channels.json`)))
+      await page.locator('[data-switch-locale]').click()
+      await row.getByText(nextCatalog.agentFailure.local_receipt_missing, { exact: true }).waitFor()
+      await row.hover()
+      await row.getByRole('button', { name: nextCatalog.messageActions.copy, exact: true }).click()
+      assert.equal(await page.evaluate(() => window.__copiedNotice), nextCatalog.agentFailure.local_receipt_missing)
       await context.close()
     }
   }
-  console.log('Expiry notices: all four causes, seven locales, phone and desktop; unknown metadata preserves the message.')
+  console.log('Key-only failures: all known causes, seven locales, phone and desktop, previews, copy, live locale change.')
 } finally {
   await browser?.close()
   await stopProcess(admin)
