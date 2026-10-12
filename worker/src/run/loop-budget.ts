@@ -9,7 +9,11 @@ export type BudgetLimits = {
   maxWallclockMs?: number
   maxTokens?: number
   maxCostCents?: number
-  toolTimeoutMs?: number
+  /**
+   * How long a tool call without a deadline of its own may show no sign of
+   * life before it is cut off; undefined lets such a call run until it ends.
+   */
+  toolIdleLimitMs?: number
 }
 
 export type BudgetExhaustionReason =

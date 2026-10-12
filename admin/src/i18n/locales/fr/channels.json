@@ -1185,7 +1185,10 @@
     "local_receipt_missing": "Votre ordinateur n’a pas confirmé la réception de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
     "local_connection_lost": "Votre ordinateur ne confirme plus le traitement de cette demande destinée au modèle local. Vérifiez que Nessie Computer est en cours d’exécution et connecté, puis réessayez.",
     "local_pickup_deadline": "Votre ordinateur n’a pas pris en charge cette demande dans le délai imparti. Vérifiez que Nessie Computer y est en cours d’exécution et que son IA apparaît en ligne dans Ordinateurs, puis réessayez.",
-    "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent."
+    "local_generation_deadline": "Le modèle local de votre ordinateur n’a pas terminé cette demande dans le délai imparti. Essayez une demande plus courte ou réduisez l’effort de cet agent.",
+    "work_idle": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie.",
+    "work_idle_one": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minute.",
+    "work_idle_other": "{{agent}} a cessé d’attendre : {{subject}} n’a donné aucun signe de vie pendant {{count}} minutes."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Je me suis arrêté ici car cette exécution a atteint {{limit}}. La réponse ci-dessus peut être incomplète. {{continuation}}",

@@ -1187,7 +1187,11 @@
     "local_receipt_missing": "Váš počítač nepotvrdil přijetí tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
     "local_connection_lost": "Váš počítač přestal potvrzovat zpracování tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
     "local_pickup_deadline": "Váš počítač nepřevzal tento požadavek ve stanoveném čase. Zkontrolujte, že na něm běží aplikace Nessie Computer a že se jeho AI v sekci Počítače zobrazuje jako online, a zkuste to znovu.",
-    "local_generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta."
+    "local_generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta.",
+    "work_idle": "{{agent}} už nečeká: od {{subject}} nepřišla žádná známka života.",
+    "work_idle_one": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minutu žádná známka života.",
+    "work_idle_few": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minuty žádná známka života.",
+    "work_idle_other": "{{agent}} už nečeká: od {{subject}} nepřišla {{count}} minut žádná známka života."
   },
   "runNotice": {
     "budgetPartial": "⚠️ Tady jsem se zastavil, protože tento běh dosáhl {{limit}}. Odpověď výše může být neúplná. {{continuation}}",

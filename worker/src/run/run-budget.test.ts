@@ -11,6 +11,8 @@ import {
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
   RUN_BACKSTOP_DEFAULTS,
+  resolveWorkIdleLimitMs,
+  WORK_IDLE_LIMIT_MS,
 } from './run-budget.js'
 
 test('an agent with no configured limits has no technical execution caps', () => {
@@ -32,8 +34,9 @@ test('explicit run limits win per dimension; absent keys keep the backstop', () 
 
 test('ordinary and ticket work have the same uncapped defaults and retain explicit limits', () => {
   for (const purpose of [undefined, 'ticket.work', 'agent.peer_delegation']) {
-    const defaults = resolveEffectiveRunBudget(null, {}, purpose)
-    assert.deepEqual(JSON.parse(JSON.stringify(defaults)), {})
+    const { toolIdleLimitMs, ...caps } = resolveEffectiveRunBudget(null, {}, purpose)
+    assert.deepEqual(JSON.parse(JSON.stringify(caps)), {})
+    assert.equal(toolIdleLimitMs, WORK_IDLE_LIMIT_MS, 'the idle limit is not a cap on work that moves')
     assert.equal(resolveEffectiveRunBudget({ maxTokens: 10_000 }, {}, purpose).maxTokens, 10_000)
   }
 })
@@ -69,6 +72,18 @@ test('delegate sub-agents run on the fixed small envelope', () => {
   assert.equal(DELEGATE_BUDGET.maxWallclockMs, 90_000)
   assert.equal(DELEGATE_BUDGET.maxTokens, 30_000)
   assert.equal(DELEGATE_BUDGET.maxCostCents, 100)
+})
+
+test('the idle limit is thirty minutes unless a deployment sets its own', () => {
+  assert.equal(WORK_IDLE_LIMIT_MS, 30 * 60_000)
+  assert.equal(resolveWorkIdleLimitMs({}), WORK_IDLE_LIMIT_MS)
+  assert.equal(resolveWorkIdleLimitMs({ NESSIE_WORK_IDLE_LIMIT_MS: '' }), WORK_IDLE_LIMIT_MS)
+  assert.equal(resolveEffectiveRunBudget(null, { NESSIE_WORK_IDLE_LIMIT_MS: '7200000' }).toolIdleLimitMs, 7_200_000)
+  for (const raw of ['soon', '0', '-1', '1.5', 'Infinity']) {
+    assert.throws(() => resolveWorkIdleLimitMs({ NESSIE_WORK_IDLE_LIMIT_MS: raw }), /NESSIE_WORK_IDLE_LIMIT_MS/)
+  }
+  // A sub-agent's calls are bounded by its own small envelope, not the idle limit.
+  assert.equal(DELEGATE_BUDGET.toolIdleLimitMs, undefined)
 })
 
 test('continuation counts read their env with sane defaults', () => {

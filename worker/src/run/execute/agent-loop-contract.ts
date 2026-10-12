@@ -25,6 +25,8 @@ export type RunExecutionAgentLoopInput = {
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     /** The queue's per-job abort signal; a drain stops the loop through it. */
     drainSignal?: AbortSignal
+    /** The run-scoped Stop/Pause signal (`run-control.ts`); every tool call listens to it. */
+    runSignal?: AbortSignal
     /** State from this run's own crash checkpoint, when it is being resumed. */
     resumeState?: LoopResumeState
     /** Explicit lease takeover of this physical run, with no crash snapshot. */

@@ -219,12 +219,20 @@ export const createToolExecutionRecorder = (input: {
     return result
   }
 
+  // A result that arrives after its call was cut short — the person's Stop or
+  // Pause, a timeout, the idle limit — is one the model never saw: the batch
+  // already answered the call. Recording it would tell a re-entry the call
+  // completed when the transcript says it did not.
+  const settled = <T>(signal: AbortSignal | undefined, result: T): T => {
+    signal?.throwIfAborted()
+    return result
+  }
   const { prepareTool } = input
   return {
     executeTool: async (toolName, args, toolCallId, signal) => {
       const already = results.get(toolCallId)
       if (already) return { ...already, toolCallId }
-      return record(toolName, toolCallId, await input.executeTool(toolName, args, toolCallId, signal))
+      return record(toolName, toolCallId, settled(signal, await input.executeTool(toolName, args, toolCallId, signal)))
     },
     prepareTool: prepareTool
       ? async (toolName, args, toolCallId) => {
@@ -235,7 +243,7 @@ export const createToolExecutionRecorder = (input: {
         const prepared = await prepareTool(toolName, args, toolCallId)
         if (prepared.kind === 'suspend') return prepared
         return {
-          execute: async (signal) => record(toolName, toolCallId, await prepared.execute(signal)),
+          execute: async (signal) => record(toolName, toolCallId, settled(signal, await prepared.execute(signal))),
           kind: 'execute',
         }
       }

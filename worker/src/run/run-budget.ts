@@ -3,6 +3,8 @@ import { findActivePricingProfile } from '@nessie/runtime'
 import { AgentRunLimitsSchema, type AgentRunLimits } from '@nessie/schemas'
 import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
 
+type Env = Record<string, string | undefined>
+
 // Effective run budget.
 //
 // `Agent.effort` maps ONLY to the provider's reasoning effort; it is no longer a
@@ -15,13 +17,28 @@ import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
 // the smaller configured target drives the prompt reminder. See
 // docs/standards/tech-and-run-budgets.md.
 
-const TOOL_TIMEOUT_MS = undefined
+/**
+ * The one limit on work that shows no sign of life: a tool call without a
+ * deadline of its own, a streamed model call, a local model's generation. Every
+ * sign of life restarts it and nothing that is still producing data is cut off
+ * (tech-and-run-budgets.md → active-run lifecycle controls). A deployment that
+ * needs longer sets `NESSIE_WORK_IDLE_LIMIT_MS`; there is no lower default.
+ */
+export const WORK_IDLE_LIMIT_MS = 30 * 60_000
+
+export const resolveWorkIdleLimitMs = (env: Env = process.env): number => {
+  const raw = env['NESSIE_WORK_IDLE_LIMIT_MS']
+  if (raw === undefined || raw.trim() === '') return WORK_IDLE_LIMIT_MS
+  const value = Number(raw)
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    throw new Error('NESSIE_WORK_IDLE_LIMIT_MS must be a positive whole number of milliseconds')
+  }
+  return value
+}
 
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
 export const DEFAULT_AUTO_CONTINUATIONS = 2
-
-type Env = Record<string, string | undefined>
 
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
@@ -38,7 +55,7 @@ const nonNegativeInt = (raw: string | undefined, fallback: number): number => {
 
 export const resolveRunBackstop = (
   env: Env = process.env,
-): Omit<BudgetLimits, 'toolTimeoutMs'> => ({
+): Omit<BudgetLimits, 'toolIdleLimitMs'> => ({
   maxCostCents: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_COST_CENTS'], RUN_BACKSTOP_DEFAULTS.maxCostCents),
   maxIterations: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_ITERATIONS'], RUN_BACKSTOP_DEFAULTS.maxIterations),
   maxTokens: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_TOKENS'], RUN_BACKSTOP_DEFAULTS.maxTokens),
@@ -71,7 +88,7 @@ export const resolveEffectiveRunBudget = (
     maxTokens: cap(runLimits?.maxTokens, backstop.maxTokens),
     maxToolCalls: cap(runLimits?.maxToolCalls, backstop.maxToolCalls),
     maxWallclockMs: cap(runLimits?.maxWallclockMs, backstop.maxWallclockMs),
-    toolTimeoutMs: TOOL_TIMEOUT_MS,
+    toolIdleLimitMs: resolveWorkIdleLimitMs(env),
   }
 }
 
@@ -91,7 +108,7 @@ export const DELEGATE_BUDGET = {
   maxTokens: 30_000,
   maxToolCalls: 10,
   maxWallclockMs: 90_000,
-  toolTimeoutMs: undefined,
+  toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
 
 // A history lookup pages back through one conversation, and every page it has
@@ -104,7 +121,7 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxTokens: 60_000,
   maxToolCalls: 12,
   maxWallclockMs: 120_000,
-  toolTimeoutMs: undefined,
+  toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
 
 export const resolveAutoContinuations = (env: Env = process.env): number =>

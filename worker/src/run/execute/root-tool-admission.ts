@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import { rethrowRootBudgetAdmission } from './root-budget-retry.js'
+import { runInterruptionOf } from './run-control.js'
 
 /** One pre-effect allowance/deadline/settlement path shared by main and inline tools. */
 export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
@@ -38,8 +39,13 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
     // An inline orchestrator spends exactly its one outer tool call. Nested
     // inference and effects have their own reservations, including unknown
     // liabilities; a rejected child admission cannot make this outer call
-    // unknown or poison already admitted siblings.
-    await settleRootToolCall(prisma, { ...input, status: reservation.orchestration ? 'confirmed' : 'unknown',
+    // unknown or poison already admitted siblings. A person's Stop or Pause
+    // ended the call on purpose: its time is known to here, and an unknown
+    // state would refuse the Continue that follows a Pause. Whether its effect
+    // happened stays the effect ledger's question (`tool-effect-ledger.ts`).
+    const interrupted = runInterruptionOf(controller.signal) !== null
+    await settleRootToolCall(prisma, { ...input,
+      status: reservation.orchestration || interrupted ? 'confirmed' : 'unknown',
       activeMs: reservation.orchestration ? 0 : Date.now() - startedAt })
     throw error
   } finally {

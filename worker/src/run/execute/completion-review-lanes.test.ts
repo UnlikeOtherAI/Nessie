@@ -97,7 +97,7 @@ const runTurn = async (lane: Lane, input: {
   })
   const result = await runAgenticLoop({
     budget: { maxIterations: 10, maxToolCalls: 10, maxWallclockMs: 60_000,
-      maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 1_000 },
+      maxTokens: 100_000, maxCostCents: 100_000, toolIdleLimitMs: 1_000 },
     callbacks: { onIterationStart: async () => {}, onTextDelta: async () => {}, onBudgetExhausted: async () => {},
       onToolCallStart: async () => {}, onToolCallEnd: async () => {} },
     initialMessages: transcript(),

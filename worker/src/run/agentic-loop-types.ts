@@ -112,12 +112,18 @@ export type AgenticLoopInput = {
     snapshot?: ToolCatalogSnapshot,
   ) => Promise<InferenceResult>
   toolTimeoutError?: (toolName: string, toolCallId: string, args: Record<string, unknown>) => Error | null
-  /** A tool's own timeout; undefined keeps `budget.toolTimeoutMs`. */
+  /** A tool's own deadline; undefined runs the call under `budget.toolIdleLimitMs` instead. */
   toolTimeoutMsFor?: (toolName: string, args: Record<string, unknown>) => number | undefined
   tools: ToolSchemaDescriptor[]
   windDownInstruction?: string
   onWindDown?: () => void
   drainSignal?: AbortSignal
+  /**
+   * The run-scoped control signal (`execute/run-control.ts`): aborted the moment
+   * the person presses Stop or Pause, so the call or inference in flight ends
+   * now; the boundary checks then decide the exit.
+   */
+  runSignal?: AbortSignal
   /** Machine checkpoint from the same run; restored calls are never re-dispatched. */
   resume?: LoopResumeState
   /**

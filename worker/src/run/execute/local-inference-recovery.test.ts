@@ -7,6 +7,7 @@ import { dispatchLocalInference, recoverCompletedLocalInferenceResult } from './
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
 
 // The receipt is already there at the first read, so nothing here waits on a
 // notification or a frame.
@@ -96,7 +97,7 @@ const fixture = () => {
       Object.assign(attempt, changes)
     },
     dispatch: () => dispatchLocalInference({
-      binding, context, deps: {
+      binding, context, idleLimitMs: WORK_IDLE_LIMIT_MS, deps: {
         atRestEncryptionKeyRing: keyRing, localInferenceFrames: createLocalInferenceFrameRelay(), pgListener: listener,
         prisma,
       } as unknown as ExecutionDependencies,

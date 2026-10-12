@@ -13,6 +13,7 @@ import { createConsumedSourceSink } from './disclosure-basis.js'
 import { dispatchLocalInference } from './local-inference-dispatch.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
 
 // The dispatch's wait, with the database, the listener and the API replicas
 // faked: frames stream through the relay and never become rows; the attempt
@@ -107,9 +108,10 @@ const fixture = () => {
   const streamed: string[] = []
   const thought: string[] = []
   const settled = { done: false }
-  const start = () => {
+  const start = (options: { idleLimitMs?: number; signal?: AbortSignal } = {}) => {
     const outcome = dispatchLocalInference({
-      binding, context, deps: {
+      binding, context, idleLimitMs: options.idleLimitMs ?? WORK_IDLE_LIMIT_MS,
+      ...(options.signal ? { signal: options.signal } : {}), deps: {
         atRestEncryptionKeyRing: keyRing, localInferenceFrames: relay, pgListener: listener.listener, prisma,
       } as unknown as ExecutionDependencies,
       onReasoningDelta: async (text) => { thought.push(text) },

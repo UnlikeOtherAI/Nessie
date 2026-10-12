@@ -21,7 +21,7 @@ const fatalLoopInput = (executeTool: () => Promise<never>) => ({
     maxIterations: 1,
     maxToolCalls: 1,
     maxWallclockMs: 10_000,
-    toolTimeoutMs: 5,
+    toolIdleLimitMs: 5,
   },
   callbacks: {
     onIterationStart: async () => {},
@@ -86,7 +86,7 @@ test('fatal errors wait for every started same-batch sibling before retry', asyn
       maxIterations: 1,
       maxToolCalls: 2,
       maxWallclockMs: 10_000,
-      toolTimeoutMs: 1_000,
+      toolIdleLimitMs: 1_000,
     },
     callbacks: {
       onIterationStart: async () => {},

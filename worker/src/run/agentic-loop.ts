@@ -191,6 +191,16 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     await callbacks.onBudgetExhausted(reason)
     return finish(reason)
   }
+  // Stop or Pause aborts the model call in flight through `input.runSignal`.
+  // Whatever that call threw on its way out, the same flags the boundaries read
+  // decide the exit, so an interruption never reads as a failed run.
+  const interruptedExit = async (error: unknown): Promise<{ exit: LoopResult }> => {
+    if (input.runSignal?.aborted) {
+      if (await cancellationRequested()) return { exit: await finish(null, lastAssistantText, true) }
+      if (await pauseRequested()) return { exit: await paused() }
+    }
+    throw error
+  }
 
   const maintainContext = createLoopContextMaintenance(input, {
     messages, governor: compactionGovernor, getPlan: () => contextPlan,
@@ -252,7 +262,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         messages.splice(0, messages.length, ...prepared)
         await checkpoint()
       }
-      await maintainContext(iterations)
+      const maintained = await maintainContext(iterations).then(() => null, interruptedExit)
+      if (maintained) return maintained.exit
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
       // before allowing the main model call.
@@ -276,11 +287,12 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         && (currentAdmission.requestedOutputTokens !== 0 || !budgetRecoveryAttempted)
         && compactionLastIteration !== iterations) {
         if (currentAdmission.requestedOutputTokens === 0) budgetRecoveryAttempted = true
-        await maintainContext(
+        const recovered = await maintainContext(
           iterations,
           true,
           currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens,
-        )
+        ).then(() => null, interruptedExit)
+        if (recovered) return recovered.exit
         // Re-admit the utility spend and rebuilt note before the main call.
         spend = meterSpend(allInvocations, cacheReadWeight)
         await checkpoint()
@@ -319,9 +331,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         contextPlan.targetTokens,
       )).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        throw error
+        return interruptedExit(error)
       })
       if (!result) return stop('root_allowance')
+      if ('exit' in result) return result.exit
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
@@ -341,9 +354,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
           input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
       })).catch((error: unknown) => {
         if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        throw error
+        return interruptedExit(error)
       })
       if (!completion) return stop('root_allowance')
+      if ('exit' in completion) return completion.exit
       spend = meterSpend(allInvocations, cacheReadWeight)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
       if (completion.kind === 'continue') {
@@ -385,9 +399,11 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       // The same cooperative probe, between the batch's in-order calls too.
       ...(input.checkCancelled ? { stopRequested: cancellationRequested } : {}),
       ...(input.checkWorkSettled ? { workSettled: () => input.checkWorkSettled!('effects') } : {}),
+      ...(input.runSignal ? { runSignal: input.runSignal } : {}),
+      ...(budget.toolIdleLimitMs !== undefined ? { idleLimitMs: budget.toolIdleLimitMs } : {}),
       toolCalls,
       toolTimeoutError: input.toolTimeoutError,
-      toolTimeoutMsFor: (toolName, args) => input.toolTimeoutMsFor?.(toolName, args) ?? budget.toolTimeoutMs,
+      ...(input.toolTimeoutMsFor ? { toolTimeoutMsFor: input.toolTimeoutMsFor } : {}),
     }))
     totalToolMs += batch.toolMs
     deliveredToConversation ||= batch.deliveredToConversation

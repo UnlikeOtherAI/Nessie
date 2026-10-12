@@ -26,7 +26,7 @@ import { runDatabaseTest } from './support.js'
 // Here the script receives that person's answer as an explicit next-turn input.
 const budget: BudgetLimits = {
   maxCostCents: 1_000_000, maxIterations: 30, maxTokens: 1_000_000,
-  maxToolCalls: 30, maxWallclockMs: 1_000_000, toolTimeoutMs: 60_000,
+  maxToolCalls: 30, maxWallclockMs: 1_000_000, toolIdleLimitMs: 60_000,
 }
 const choice = {
   schemaVersion: 1, title: 'Account for the receipt',

@@ -12,6 +12,7 @@ import { assertExecutorHoldsRun } from './lifecycle.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import type { AdmittedRunFunding } from './run-funding-admission.js'
 import { createRunInference } from './run-inference.js'
+import { watchRunControl, type RunControlWatch } from './run-control.js'
 import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunRecorders } from './run-recorders.js'
 import { prepareRunExecution, runArmToolIds } from './run-setup.js'
@@ -85,8 +86,14 @@ export const executeClaimedRun = async (
       providerKey: budgetGate.modelOverride?.provider ?? context.agent.provider,
     }).catch(() => null)
 
+  // One Stop/Pause watch per execution (`run-control.ts`), started with the
+  // loop: it feeds the run-scoped signal every tool call and model call of the
+  // loop listens to, and is disposed the moment the loop returns, so the
+  // outcome's own handover — a paused run's checkpoint — is never cut short.
+  let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
     budgetModelOverride: budgetGate.modelOverride,
+    controlSignal: () => control?.current(),
     local: localLane.kind === 'local'
       ? { binding: localLane.binding, runFence: claimToken }
       : null,
@@ -101,34 +108,40 @@ export const executeClaimedRun = async (
 
   onSetupDone()
   let reacted = false
+  // Everything that can throw is settled before the watch starts polling.
+  const crashCheckpoint = createCrashCheckpointWriter(
+    deps.prisma,
+    {
+      agentId: context.agent.id,
+      organizationId: String(context.channel.organizationId),
+      rootMessageId: context.replyRootMessageId ?? null,
+      runId: context.run.id,
+      taskId: context.task.id,
+      threadId: context.run.threadId,
+    },
+    claimToken,
+  )
+  const budget = resolveRunJobBudget(context.agent.runLimits, payload.actorContext)
+  // Resolved once per run against the model this run will actually use
+  // (the budget gate's degrade override wins over the agent's own).
+  const cacheReadWeight = await resolveCacheReadWeight(deps.prisma, {
+    model: budgetGate.modelOverride?.model ?? context.agent.model,
+    organizationId: context.channel.organizationId,
+    provider: budgetGate.modelOverride?.provider ?? context.agent.provider,
+  })
+  control = watchRunControl(deps.prisma, context.run.id)
   const loopResult = await runExecutionAgentLoop(executionDeps, payload, context, {
     allowedToolIds: setup.allowedToolIds,
     ...(signal ? { drainSignal: signal } : {}),
+    runSignal: control.signal,
     ...(resumeState ? { resumeState } : {}),
     recoverDurableView,
-    crashCheckpoint: createCrashCheckpointWriter(
-      deps.prisma,
-      {
-        agentId: context.agent.id,
-        organizationId: String(context.channel.organizationId),
-        rootMessageId: context.replyRootMessageId ?? null,
-        runId: context.run.id,
-        taskId: context.task.id,
-        threadId: context.run.threadId,
-      },
-      claimToken,
-    ),
+    crashCheckpoint,
     onReacted: () => {
       reacted = true
     },
-    budget: resolveRunJobBudget(context.agent.runLimits, payload.actorContext),
-    // Resolved once per run against the model this run will actually use
-    // (the budget gate's degrade override wins over the agent's own).
-    cacheReadWeight: await resolveCacheReadWeight(deps.prisma, {
-      model: budgetGate.modelOverride?.model ?? context.agent.model,
-      organizationId: context.channel.organizationId,
-      provider: budgetGate.modelOverride?.provider ?? context.agent.provider,
-    }),
+    budget,
+    cacheReadWeight,
     // The loop's per-iteration probe is also where this executor finds out it
     // has been fenced out: `assertExecutorHoldsRun` throws as soon as a
     // heartbeat has seen the takeover, so the run is abandoned at the next
@@ -159,7 +172,7 @@ export const executeClaimedRun = async (
     // their server-authored prompt byte-identical.
     windDownInstruction:
       isInteractiveRun(payload) && !handoffLocator ? WIND_DOWN_INSTRUCTION : null,
-  })
+  }).finally(control.dispose)
   onLoopResult(loopResult)
   // The stream contract is `stream.done` LAST: flush the recorder before any
   // terminal path publishes it, or a trailing `stream.reasoning` would arrive
