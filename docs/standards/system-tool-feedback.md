@@ -60,6 +60,11 @@ a group around the selected report, excluding the anchor and admitting indexed
 reports with cosine similarity at least 0.70. Scores express similarity, not
 confidence. Each incident keeps its own detail/provenance; grouping never merges
 or deletes reports. Counts and pagination apply to the same candidate predicate.
+Inside a group, the search field explicitly searches text within that group.
+Text/tool input updates URL state immediately and debounces requests by 300 ms
+to avoid generating query embeddings for each keystroke. Changing a filter
+resets pagination; an explicit date sort remains honored after a search starts.
+All seven supported locales provide the same controls and source-ID labels.
 
 Focused verification uses `DATABASE_URL=… pnpm exec turbo run
 test:system-tool-feedback --filter=@nessie/api --filter=@nessie/worker
@@ -72,3 +77,14 @@ external directory. Ports follow the shared resolver and browser discovery uses
 `CHROMIUM_PATH` or Playwright's installed Chromium. The evaluation starts its own
 admin unless `TOOL_FEEDBACK_REUSE_ADMIN=1` explicitly authorises this worktree's
 already-running server; it never chooses another worktree's ports automatically.
+The suite also runs the live page in a deterministic transport fixture, covering
+filter/search/group/sort/pagination and refusal for member/admin/owner sessions.
+It then opens the actual app router and shell with intercepted API responses,
+verifying the Advanced doorway, lazy routes, detail/reload/Back and superuser
+visibility. These are mocked-transport browser checks; the focused PostgreSQL
+suite separately verifies the real API authorization and semantic predicates.
+
+The restricted generic-worker pipeline regression runs only against a dedicated,
+quiet database: `turbo run test:system-tool-feedback-pipeline --filter=@nessie/worker`
+with `DATABASE_URL` exported. It verifies the intrinsic sink does not expose
+unrelated conversation operations. Procedure feedback confers no channel access.

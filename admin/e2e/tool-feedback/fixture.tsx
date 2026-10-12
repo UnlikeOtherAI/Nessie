@@ -27,7 +27,7 @@ export const words = {
   noRequester: 'No requesting user', loading: 'Loading report…',
   notApplicable: 'Not applicable', noTeam: 'No selected team',
 }
-const id = (n: number) => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+export const id = (n: number) => `70000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 export const sample: SystemToolFeedbackReport = {
   id: id(1), organizationId: id(2), teamId: id(3), agentId: id(4), userId: id(5), runId: id(6), voiceSessionId: null,
   title: 'App connection instructions did not name the next step',

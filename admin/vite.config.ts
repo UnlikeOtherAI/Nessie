@@ -179,6 +179,7 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeToolFeedbackFixture ? {
             toolFeedback: resolve(__dirname, 'e2e/tool-feedback/index.html'),
+            toolFeedbackRouted: resolve(__dirname, 'e2e/tool-feedback/routed.html'),
           } : {}),
           ...(includeWorkflowDesignerFixture ? {
             workflowDesigner: resolve(__dirname, 'e2e/workflow-designer/index.html'),
