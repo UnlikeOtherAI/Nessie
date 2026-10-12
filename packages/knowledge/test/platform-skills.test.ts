@@ -29,7 +29,8 @@ test('scope-free document primitives bound content and reject filesystem and net
     body: '[Guide](<Práce s klienty.md#section>) [Encoded](Pr%C3%A1ce%20s%20klienty.md)' }), ['references/Práce s klienty.md'])
   for (const href of ['%2e%2e/outside.md', '%2Foutside.md', 'a%5Cb.md', 'a%00b.md',
     'a%3Ab.md', 'a%2520b.md', 'a%23b.md', 'a.md?query', '%2e%2e/a.md%23section', 'bad%ZZ.md']) {
-    assert.throws(() => platformSkillReferences({ path: 'SKILL.md', body: `[Escape](${href})` }), /relative path|encoded skill reference/)
+    assert.throws(() => platformSkillReferences({ path: 'SKILL.md', body: `[Escape](${href})` }),
+      /relative path|encoded skill reference/, href)
   }
   assert.throws(() => validatePlatformSkillReferences([{ path: 'SKILL.md', body: '[Missing](references/a.md)' }]), /Missing/)
 })
