@@ -114,13 +114,10 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       id: `conversation:${conversation.id}`,
       kind: 'row',
       label: title,
-      // The box every title starts after: a run's dot, or nothing.
-      leading: conversation.activeRun === null ? <span /> : (
-        <>
-          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[color:var(--success)]" />
-          <span className="sr-only">{t('list.runningNow')}</span>
-        </>
-      ),
+      // An empty box, so every title starts where "New conversation" does.
+      // No run dot: in this menu a green dot is the agent's own "its local
+      // model is online", and a conversation must not wear it.
+      leading: <span />,
       onSelect: () => void navigate(to),
       prewarm: to,
       selection: conversation.id === activeThreadId ? 'current' : undefined,

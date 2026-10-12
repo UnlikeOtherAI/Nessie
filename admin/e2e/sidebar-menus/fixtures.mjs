@@ -143,7 +143,14 @@ const CTO_TITLES = [
 ]
 const conversations = {
   [ids.cto]: CTO_TITLES.map((title, index) =>
-    conversation(ids.cto, ids.ctoDm, 'CTO', index, { title, unreadCount: index === 1 ? 2 : 0 })),
+    conversation(ids.cto, ids.ctoDm, 'CTO', index, {
+      title,
+      unreadCount: index === 1 ? 2 : 0,
+      // One conversation is mid-run, so a run marker on a row would show.
+      ...(index === 0 ? {
+        activeRun: { id: uuid(9100), status: 'running', startedAt: recently, progressLine: null },
+      } : {}),
+    })),
   [ids.pa]: ['Plan my week', 'Summarise yesterday'].map((title, index) =>
     conversation(ids.pa, ids.paDm, 'Personal Assistant', index, { title })),
 }

@@ -25,6 +25,8 @@ import { ComposerShell, useSendSlotWidth } from '../../shared/ComposerShell'
 import { type VoiceDictationState, voiceDictationBlocksSubmit } from './voice-dictation-state'
 
 interface ChannelComposerProps {
+  /** The editor and Send only — the thought-process dialog's way to steer a run. */
+  bare?: boolean
   canSetGoal?: boolean
   mentionRef: RefObject<MentionInputHandle | null>
   mentionEntities: MentionEntity[]
@@ -63,6 +65,7 @@ interface ChannelComposerProps {
 }
 
 export const ChannelComposer = ({
+  bare = false,
   canSetGoal = false,
   mentionRef,
   mentionEntities,
@@ -130,8 +133,8 @@ export const ChannelComposer = ({
     // grows to the home indicator's inset there when that is larger
     // (`--nessie-native-home-clearance`); it is unset everywhere else.
     <div
-      className="flex-shrink-0 px-5"
-      style={{
+      className={bare ? 'flex-shrink-0' : 'flex-shrink-0 px-5'}
+      style={bare ? undefined : {
         paddingBottom:
           'calc(max(14px, var(--nessie-native-home-clearance, 0px)) + var(--nessie-native-dock-clearance, 0px))',
       }}
@@ -194,8 +197,9 @@ export const ChannelComposer = ({
         </p>
       ) : null}
       <ComposerShell
+        className={bare ? 'admin-compose-bare' : undefined}
         expandedByContent={expandedByContent}
-        sendWidth={hasUnresolvedAttempt ? sendWidth : null}
+        sendWidth={bare || hasUnresolvedAttempt ? sendWidth : null}
         onSubmit={(event) => {
           if (voiceDictationBlocksSubmit(voiceState)) {
             event.preventDefault()
@@ -222,7 +226,7 @@ export const ChannelComposer = ({
             placeholder={placeholder}
           />
           <ComposerAttachments attachments={attachments} />
-          <div className="admin-compose-bar">
+          {bare ? null : <div className="admin-compose-bar">
           <div className={`admin-compose-actions flex items-center gap-1 ${hasUnresolvedAttempt ? 'invisible' : ''}`}>
             <button
               className={toolbarButtonClass}
@@ -311,20 +315,20 @@ export const ChannelComposer = ({
               type="file"
             />
           </div>
-          </div>
+          </div>}
         </div>
         {/* Pinned to the composer's bottom line rather than sitting in the
             toolbar, so Send holds its place on screen while the editor grows
             upward past it. */}
         <div className="admin-compose-send-slot" ref={sendSlotRef}>
-          <VoiceDictationControl
+          {bare ? null : <VoiceDictationControl
             disabled={composerLocked}
             onInsertTranscript={(text) => {
               mentionRef.current?.insertDictationText(text)
               mentionRef.current?.focus()
             }}
             onStateChange={setVoiceState}
-          />
+          />}
           <button
             aria-label={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}
             title={t(hasUnresolvedAttempt ? 'composer.retrySend' : 'composer.sendMessage')}

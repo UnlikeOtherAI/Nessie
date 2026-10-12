@@ -299,6 +299,13 @@ They run locally on request, never in GitHub Actions; the rules are in
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](../standards/executor-local-mcp.md).
+- **Thought-process steering:** run
+  `pnpm --filter @nessie/admin test:e2e:thought-steering`. A pure fixture suite
+  on the dev server: the run's thought-process dialog carries the bare
+  composer (editor and Send) while it works, Send and Enter post one ordinary
+  top-level message, and the run's end removes it, at 1280 and 390 px. The
+  rule is in [`docs/standards/tech-and-run-budgets.md`](../standards/tech-and-run-budgets.md)
+  → "A message reaches a working run".
 - **Agent Store real-stack coverage:** run
   `pnpm --filter @nessie/admin test:e2e:agent-store-real` against its dedicated
   database; its focused server gate is `turbo run test:agent-store` with

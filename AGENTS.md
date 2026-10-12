@@ -260,6 +260,7 @@ Explicit goal ownership, root technical admission and criterion-linked completio
 - Clients creation and spreadsheet-import verification follow [the client import evaluation](docs/testing/client-import-e2e.md), using this worktree's ports and a dedicated migrated database for API tests.
 - Executor pairing, independent account/server connections on each platform, live presence on the computers lists, and their browser verification are documented in [docs/executor-pairing.md](docs/executor-pairing.md) and [docs/executor-protocol/management.md](docs/executor-protocol/management.md).
   The shared macOS/Windows console and machine-only, per-team resource permissions follow [local executor controls](docs/executor-local-controls.md).
+  Shared browser requests and product-specific session operations follow [browser control](docs/standards/browser-control.md).
 - Direct machine access from private agent chat and its self-reminders follows [executor sharing](docs/standards/executor-sharing.md); named internal links and the `nessie_link` tool follow [agent voice](docs/standards/agent-voice.md).
 - Conversation check-back reminders and their in-context controls follow [ticket-work reminders](docs/standards/ticket-work-reminders.md).
 - Saved recurring-task amendments use `schedule_task` with the existing task ID; the contract and focused `test:conversation-actions` gate are in [personal-assistant tools](docs/standards/personal-assistant-tools.md#amend-recurring-conversation-work).
@@ -344,8 +345,8 @@ when one changes, the same turn updates it, not this section.
   Gemini Live socket itself and audio flows device↔Google.
   Read [`docs/standards/voice-calling.md`](docs/standards/voice-calling.md)
   before writing code here.
-- Personal Kelpie account connectivity, outbound gateway authentication, exact-tab
-  jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
+- Personal Kelpie account connectivity, outbound gateway authentication, canonical
+  browser-control requests, exact-tab jobs and durable completion follow [Kelpie connectivity](docs/standards/kelpie-connectivity.md).
 - **Stack, agentic-loop run budgets and run lifecycle.** The stack itself, the
   advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.

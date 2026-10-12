@@ -10,10 +10,10 @@ import { hasDocumentComposeTool } from './execute/run-inference.js'
 
 test('every builtin has one complete capability membership and guide', () => {
   const operations = builtinCatalogOperations(BUILTIN_TOOL_DEFINITIONS)
-  assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length)
+  assert.equal(operations.length, BUILTIN_TOOL_DEFINITIONS.length - 3)
   assert.deepEqual(
     new Set(operations.map((operation) => operation.descriptor.toolName)).size,
-    BUILTIN_TOOL_DEFINITIONS.length,
+    BUILTIN_TOOL_DEFINITIONS.length - 3,
   )
   for (const operation of operations) {
     assert.ok(operation.capabilityId)
@@ -30,7 +30,7 @@ test('every builtin has one complete capability membership and guide', () => {
     operations.map((operation) => operation.descriptor)) / 3)
   assert.equal(initial.schemaTokens, estimateToolSchemaTokens(initial.descriptors))
   for (const [capabilityId, expected] of [
-    ['browser', 'browser_open'], ['email-calendar', 'mailbox_search'],
+    ['browser', 'browser_control'], ['email-calendar', 'mailbox_search'],
   ] as const) {
     let cursor: number | null = 0
     let found = false
@@ -64,6 +64,34 @@ test('every builtin has one complete capability membership and guide', () => {
     assert.equal(catalog.execute({ action: 'load', operationIds: [compose.descriptor.toolName] }).success, true)
     assert.equal(hasDocumentComposeTool(catalog.snapshot().descriptors), true)
   }
+})
+
+test('common browser control, account-connected Kelpie tools and product extras fit the catalogue budget', () => {
+  const browser = BUILTIN_TOOL_DEFINITIONS.filter((item) => item.category === 'browser')
+  const operations = builtinCatalogOperations(browser)
+  const names = operations.map((item) => item.descriptor.toolName)
+  assert.ok(names.includes('browser_control'))
+  const accountNames = names.filter((name) => name.startsWith('kelpie_'))
+  assert.deepEqual(accountNames.sort(), ['kelpie_browser', 'kelpie_browsers', 'kelpie_collect', 'kelpie_job'])
+  for (const legacy of ['browser_act', 'browser_observe', 'browser_tabs']) assert.ok(!names.includes(legacy))
+  const catalog = new ToolCatalog(operations)
+  const loaded = catalog.execute({ action: 'load', operationIds: names })
+  assert.equal(loaded.success, true, loaded.output)
+  assert.ok(catalog.snapshot().schemaBytes <= 24_000)
+  assert.ok(catalog.snapshot().schemaTokens <= 6_000)
+  const before = browser.filter((tool) => tool.id !== 'browser_control').map((tool) => ({
+    toolName: tool.id, description: tool.description, inputSchema: tool.parameters,
+  }))
+  const after = operations.map((item) => item.descriptor)
+  const account = after.filter((item) => item.toolName.startsWith('kelpie_'))
+  console.log('Combined browser and account-connected catalogue measurements:', JSON.stringify({
+    compatibilityOperations: before.length, commonOperations: after.length,
+    accountOperations: account.length,
+    compatibilityBytes: Buffer.byteLength(JSON.stringify(before)),
+    commonBytes: Buffer.byteLength(JSON.stringify(after)),
+    accountDescriptorBytes: Buffer.byteLength(JSON.stringify(account)),
+    loadedBytes: catalog.snapshot().schemaBytes, loadedEstimatedTokens: catalog.snapshot().schemaTokens,
+  }))
 })
 
 test('connected-app capability opens a service index before its operation group', () => {

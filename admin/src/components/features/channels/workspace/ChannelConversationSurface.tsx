@@ -22,6 +22,8 @@ import { ChannelSearchPanel } from '../ChannelSearchPanel'
 import { ChannelTabBar } from '../ChannelTabBar'
 import { ChannelTabPanels } from '../ChannelTabPanels'
 import { ExternalAgentIntro } from '../ExternalAgentIntro'
+import { ThoughtProcessComposer } from '../ThoughtProcessComposer'
+import { steerableRunAgent } from '../working-agent-composer'
 import { AgentSessionHome, type AgentSessionHomeProps } from '../../agents/conversations/AgentSessionHome'
 import { AgentConversationBrowser } from '../../agents/conversations/AgentConversationBrowser'
 import type { ChannelTitleFavorite } from '../ChannelFavoriteButton'
@@ -241,6 +243,18 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
   const callerName = activeCall?.startedByDisplayName ?? null
+  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
+  const renderThoughtComposer = (entry: PendingStreamMessage, agentName: string) =>
+    canPostHere && activeChannel && activeThreadId && steerableRunAgent(
+      { agents: boundAgents, channel: activeChannel, currentUserId: me.user.id, users: channelUsers }, entry,
+    ) ? (
+      <ThoughtProcessComposer activeChannel={activeChannel} activeThreadId={activeThreadId}
+        agentName={agentName} currentUserId={me.user.id} key={entry.runId} runId={entry.runId}
+        onSend={() => {
+          feedScroll.pinToBottom()
+          channelLiveness.markSent()
+        }} />
+    ) : null
 
   return (
     <div
@@ -339,6 +353,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   optimisticMessages={composer.optimisticMessages}
                   pendingMessages={pendingMessages}
                   renderContent={renderContent}
+                  renderThoughtComposer={renderThoughtComposer}
                   showLivenessHint={channelLiveness.visible}
                   threadId={activeThreadId ?? undefined}
                   token={token}

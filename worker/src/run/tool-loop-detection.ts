@@ -210,7 +210,10 @@ export const countToolCall = (
   const signature = `${toolName}:${JSON.stringify(args)}`
   const streakKey = streakKeyOf(toolName, args)
   const streak = (counts.get(streakKey) ?? 0) + 1
-  const observation = OBSERVATION_TOOL_NAMES.has(toolName)
+  const commonObservation = (toolName === 'browser_control' || toolName === 'executor_browser_control')
+    && isRecord(args.request)
+    && ['tab.snapshot', 'tab.screenshot', 'tabs.list'].includes(String(args.request.method))
+  const observation = OBSERVATION_TOOL_NAMES.has(toolName) || commonObservation
   // Any call ends every streak it does not continue, so at most one survives;
   // a call that can change something also ends every settled wait.
   for (const key of [...counts.keys()]) {

@@ -189,7 +189,6 @@ export const AgentConversationList = ({
     // The press that asked for this row's blink, or null: it is the key
     // suffix as much as the flag, so pressing twice plays it twice.
     const blink = flash && flash.conversationId === conversation.id ? flash.press : null
-    const running = conversation.activeRun !== null
     const elsewhere =
       showAllRooms || (activeChannelId !== null && conversation.channel.id !== activeChannelId)
     const age = formatConversationTime(conversation.lastActivityAt)
@@ -200,8 +199,8 @@ export const AgentConversationList = ({
       onSelect?.(conversation)
     }
     if (presentation === 'column') {
-      // A chat app's history row: the title alone, the run dot or unread count
-      // after it, and no rule between rows — the fill is the selection.
+      // A chat app's history row: the title alone, the unread count after it,
+      // and no rule between rows — the fill is the selection.
       return (
         <div key={key} role="listitem">
           <button
@@ -231,12 +230,7 @@ export const AgentConversationList = ({
                 {conversationRoomLabel(conversation.channel)}
               </span>
             ) : null}
-            {running ? (
-              <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 rounded-full bg-[color:var(--success)]" />
-            ) : (
-              <UnreadBadge value={conversation.unreadCount} />
-            )}
-            {running ? <span className="sr-only">{t('list.runningNow')}</span> : null}
+            <UnreadBadge value={conversation.unreadCount} />
           </button>
         </div>
       )
@@ -258,21 +252,12 @@ export const AgentConversationList = ({
           {...prewarmRowHandlers(prewarm, to)}
         >
           {/*
-            The reserved gutter: a run dot, an unread count, or nothing,
-            so every title in the list starts at the same x. It is as wide
-            as the widest of the three rather than as wide as the dot —
-            a badge that grew the slot would undo the alignment the slot
-            exists for.
+            The reserved gutter: an unread count or nothing, so every title
+            in the list starts at the same x. No run dot — a green dot is
+            the agent's "its local model is online", never a conversation's.
           */}
           <span className="flex w-6 flex-shrink-0 justify-center pt-1.5">
-            {running ? (
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[color:var(--success)]"
-              />
-            ) : (
-              <UnreadBadge value={conversation.unreadCount} />
-            )}
+            <UnreadBadge value={conversation.unreadCount} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-sm font-semibold text-[color:var(--tx)]">
@@ -292,7 +277,6 @@ export const AgentConversationList = ({
               </Pill>
             ) : null}
           </span>
-          {running ? <span className="sr-only">{t('list.runningNow')}</span> : null}
         </button>
       </div>
     )

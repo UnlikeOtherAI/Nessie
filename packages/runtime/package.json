@@ -29,7 +29,7 @@
     "test:product-awareness": "node --test --import tsx test/product-awareness-wire.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts",
     "test:conversation-actions": "node --test --test-concurrency=1 --import tsx test/run-decisions.test.ts test/builtin-tool-summaries.test.ts",
-    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts",
+    "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts test/browser-control-tool.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"test/deepwater-*.test.ts\"",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/builtin-sheet-tools.test.ts",
@@ -44,7 +44,8 @@
     "test:checklists": "node --test --import tsx test/builtin-ticket-tools.test.ts test/builtin-tool-summaries.test.ts",
     "test:document-recovery": "node --test --test-concurrency=1 --import tsx test/file-content-disposition.test.ts test/attachment-download.test.ts",
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts test/private-ticket-work-authority-db.test.ts",
-    "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/budget-evaluate.test.ts test/budget-admission-race.test.ts"
+    "test:soft-budgets": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/budget-evaluate.test.ts test/budget-admission-race.test.ts",
+    "test:browser-control": "node --test --import tsx test/browser-control-tool.test.ts test/builtin-tool-summaries.test.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1124.0",
@@ -54,6 +55,7 @@
     "@nessie/db": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@prisma/client": "^6.17.1",
+    "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.5.0",
     "markdown-it": "^14.2.0",
     "pg": "^8.16.3",

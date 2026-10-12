@@ -20,7 +20,9 @@ export const untrustedBrowserData = (body: string): string => [
   'END UNTRUSTED EXTERNAL DATA',
 ].join('\n')
 
-export type BrowserToolOutcome = { output: string; success: boolean; cardId?: string }
+export type BrowserToolOutcome = {
+  output: string; success: boolean; cardId?: string; imageRefs?: import('../tool-images.js').ToolImageRef[]
+}
 
 export type BrowserToolContext = BuiltinToolRuntimeContext & {
   cloudBrowser?: CloudBrowserDeps

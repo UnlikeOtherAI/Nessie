@@ -412,6 +412,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   (WebKit); the Clients browser suite walks all seven locales at 320, 390 and
   1280 px to hold it.
   The opened editor must sit above Send before a draft screenshot is accepted.
+  A run's thought-process dialog uses it `bare`: the editor and Send only — no
+  toolbar, no dictation — so focus never unfolds anything and the growing
+  editor keeps Send's measured clearance (`.admin-compose-bare`).
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
   window: the holder's executor lease chip ("Minis · local apps · until 21:40 ·

@@ -339,3 +339,26 @@ test('a batch turns a stalled wait’s report into the loop nudge, and a wait th
   assert.equal(refused.loopNudge, CODING_WAIT_NEEDS_YOU_NUDGE)
   assert.equal(refused.results[0]?.success, false)
 })
+
+
+test('common snapshots reset after gestures while repeated common mutations retain cumulative limits', () => {
+  for (const toolName of ['browser_control', 'executor_browser_control']) {
+    const counts = new Map<string, number>()
+    const snapshot = { request: { version: 1, method: 'tab.snapshot', tabId: 'a', params: {} } }
+    for (let step = 0; step < 6; step += 1) {
+      assert.equal(countToolCall(counts, toolName, snapshot), null)
+      countToolCall(counts, toolName, { request: { version: 1, method: 'page.scroll', tabId: 'a',
+        params: { deltaY: step + 1 } } })
+    }
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot), null)
+    assert.equal(countToolCall(counts, toolName, snapshot)?.nudge, REPEATED_OBSERVATION_NUDGE)
+    const click = { request: { version: 1, method: 'tab.click', tabId: 'a', params: { ref: 'same' } } }
+    assert.equal(countToolCall(counts, toolName, click), null)
+    countToolCall(counts, toolName, snapshot)
+    assert.equal(countToolCall(counts, toolName, click), null)
+    countToolCall(counts, toolName, snapshot)
+    assert.equal(countToolCall(counts, toolName, click)?.nudge, REPEATED_CALL_NUDGE)
+  }
+})
