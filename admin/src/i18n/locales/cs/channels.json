@@ -1145,5 +1145,11 @@
     "unknownSender": "Neznámý odesílatel",
     "noSubject": "(Bez předmětu)",
     "retry": "Zkusit znovu"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Váš počítač nepotvrdil přijetí tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
+    "connection_lost": "Váš počítač přestal potvrzovat zpracování tohoto požadavku pro místní model. Zkontrolujte, že aplikace Nessie Computer běží a je připojená, a zkuste to znovu.",
+    "pickup_deadline": "Váš počítač nepřevzal tento požadavek ve stanoveném čase. Zkontrolujte, že na něm běží aplikace Nessie Computer a že se jeho AI v sekci Počítače zobrazuje jako online, a zkuste to znovu.",
+    "generation_deadline": "Místní model na vašem počítači nedokončil tento požadavek ve stanoveném čase. Zkuste kratší požadavek nebo snižte úsilí tohoto agenta."
   }
 }

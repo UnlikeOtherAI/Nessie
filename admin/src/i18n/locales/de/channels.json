@@ -1143,5 +1143,11 @@
     "unknownSender": "Unbekannter Absender",
     "noSubject": "(Kein Betreff)",
     "retry": "Erneut versuchen"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Ihr Computer hat den Empfang dieser Anfrage an das lokale Modell nicht bestätigt. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
+    "connection_lost": "Ihr Computer bestätigt die Verarbeitung dieser Anfrage an das lokale Modell nicht mehr. Prüfen Sie, ob Nessie Computer läuft und verbunden ist, und versuchen Sie es erneut.",
+    "pickup_deadline": "Ihr Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit übernommen. Prüfen Sie, ob Nessie Computer dort läuft und die KI unter Computer als online angezeigt wird, und versuchen Sie es erneut.",
+    "generation_deadline": "Das lokale Modell auf Ihrem Computer hat diese Anfrage nicht innerhalb der vorgesehenen Zeit abgeschlossen. Versuchen Sie eine kürzere Anfrage oder reduzieren Sie den Denkaufwand dieses Agenten."
   }
 }

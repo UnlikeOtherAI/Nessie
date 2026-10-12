@@ -113,6 +113,11 @@ labels; model-written conversation text and suggested questions remain data.
 Conversation records mark an absent stored title with `titleIsDefault`; the
 client translates that generated label while preserving every authored title,
 including one that happens to match the English default.
+Local-model expiry messages carry a server-authored `localInferenceExpiry.code`.
+The shared conversation row translates the four known causes for the viewer;
+the persisted plain-text notice remains available to models and other clients.
+The code describes receipt, confirmation or deadline evidence, never language or
+interpreted message text. Existing push-message content remains unchanged.
 
 All user-visible application text belongs in catalogs: navigation, forms,
 validation, empty/loading/error states, dialogs, notifications and accessible

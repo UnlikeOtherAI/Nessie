@@ -8,6 +8,7 @@ import {
   LocalInferenceResultSchema,
   type LocalInferenceAttemptRequest,
   type LocalInferenceReasoningEffort,
+  type LocalInferenceExpiryCode,
 } from '@nessie/schemas'
 import {
   inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, openLocalInferenceAttempt, sealLocalInferenceAttempt,
@@ -57,12 +58,16 @@ export class LocalInferenceDispatchError extends Error {
   override readonly name = 'LocalInferenceDispatchError'
   readonly notice: string
   readonly retryable: boolean
+  readonly expiryCode?: LocalInferenceExpiryCode
 
-  constructor(message: string, options: { notice?: string; retryable?: boolean } = {}) {
+  constructor(message: string, options: {
+    notice?: string; retryable?: boolean; expiryCode?: LocalInferenceExpiryCode;
+  } = {}) {
     super(message)
     const known = HOST_FAILURE_NOTICES[message]
     this.notice = options.notice ?? known?.notice ?? LOCAL_NOTICE
     this.retryable = options.retryable ?? known?.retryable ?? false
+    this.expiryCode = options.expiryCode
   }
 }
 
@@ -90,7 +95,10 @@ export const localInferenceExpiryError = (attempt: {
         + 'Try a shorter request, or lower this agent\'s effort.'
       : 'Your computer did not pick up this request before its deadline. Check that Nessie Computer is running '
         + 'there and that its AI shows as online under Computers, then try again.'
-  return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice })
+  const expiryCode: LocalInferenceExpiryCode = leaseExpired
+    ? accepted ? 'connection_lost' : 'receipt_missing'
+    : accepted ? 'generation_deadline' : 'pickup_deadline'
+  return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice, expiryCode })
 }
 
 const canonicalJson = (value: unknown): string => {

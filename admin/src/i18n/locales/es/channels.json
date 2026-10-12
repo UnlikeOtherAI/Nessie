@@ -1143,5 +1143,11 @@
     "unknownSender": "Remitente desconocido",
     "noSubject": "(Sin asunto)",
     "retry": "Reintentar"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Tu ordenador no confirmó la recepción de esta solicitud para el modelo local. Comprueba que Nessie Computer esté en ejecución y conectado, e inténtalo de nuevo.",
+    "connection_lost": "Tu ordenador ha dejado de confirmar el procesamiento de esta solicitud para el modelo local. Comprueba que Nessie Computer esté en ejecución y conectado, e inténtalo de nuevo.",
+    "pickup_deadline": "Tu ordenador no recogió esta solicitud dentro del plazo previsto. Comprueba que Nessie Computer esté en ejecución y que su IA aparezca en línea en Ordenadores, e inténtalo de nuevo.",
+    "generation_deadline": "El modelo local de tu ordenador no terminó esta solicitud dentro del plazo previsto. Prueba una solicitud más corta o reduce el esfuerzo de este agente."
   }
 }

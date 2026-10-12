@@ -4,7 +4,8 @@ import { PrismaClient } from '@prisma/client'
 import { buildNextScheduledRunAt, buildTriggerPrompt } from '@nessie/runtime'
 import { runCancelScheduledTaskTool, runListScheduledTasksTool, runScheduleTaskTool } from '../../src/run/schedule-tools.js'
 import { operatorContext, seedProjectOperatorWorld } from './project-operator-fixture.js'
-import { runDatabaseTest } from './support.js'
+import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
+import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 runDatabaseTest('the amended recurring task retains its identity, cadence and authorizer in PostgreSQL', async (t) => {
   const prisma = new PrismaClient()
@@ -55,4 +56,34 @@ runDatabaseTest('the amended recurring task retains its identity, cadence and au
   assert.equal(cancelled.enabled, false)
   assert.equal(cancelled.status, 'paused')
   await assert.rejects(runScheduleTaskTool(context, { id: before.id, instructions: 'restart' }), /No active/)
+})
+
+runDatabaseTest('the scheduler fires the amended instructions and cancellation prevents the next occurrence', async (t) => {
+  const prisma = new PrismaClient()
+  await assertGlobalQueuesQuiet(prisma)
+  const s = await seedProjectOperatorWorld(prisma)
+  let threadId: string | undefined
+  t.after(async () => {
+    if (threadId) await prisma.queueJob.deleteMany({ where: { payload: { path: ['threadId'], equals: threadId } } })
+    await s.cleanup()
+    await prisma.$disconnect()
+  })
+  const context = await operatorContext(prisma, s, s.ownerId)
+  threadId = context.run.threadId
+  await prisma.channelMember.create({ data: { channelId: s.engId, userId: s.ownerId } })
+  await runScheduleTaskTool(context, { instructions: 'Post the time', schedule: { kind: 'interval', every_minutes: 5 } })
+  const trigger = await prisma.agentTrigger.findFirstOrThrow({ where: { agentId: s.ctoId } })
+  const instructions = 'Report free disk space for all connected machines.'
+  await runScheduleTaskTool(context, { id: trigger.id, instructions })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: trigger.nextRunAt! })
+  const run = await prisma.run.findFirstOrThrow({ where: { triggerId: trigger.id } })
+  const kickoff = await prisma.message.findUniqueOrThrow({ where: { id: run.triggerMessageId! } })
+  assert.equal(kickoff.content, instructions)
+  assert.equal(kickoff.threadId, threadId)
+  assert.equal(run.status, 'pending')
+  const advanced = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })
+  assert.equal(advanced.nextRunAt!.getTime() - trigger.nextRunAt!.getTime(), 5 * 60_000)
+  await runCancelScheduledTaskTool(context, { id: trigger.id })
+  await sweepDueScheduledTriggers(prisma, { limit: 10, now: advanced.nextRunAt! })
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: trigger.id } }), 1)
 })

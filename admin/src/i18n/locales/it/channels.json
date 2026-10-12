@@ -1143,5 +1143,11 @@
     "unknownSender": "Mittente sconosciuto",
     "noSubject": "(Nessun oggetto)",
     "retry": "Riprova"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Il computer non ha confermato la ricezione di questa richiesta per il modello locale. Verifica che Nessie Computer sia in esecuzione e connesso, poi riprova.",
+    "connection_lost": "Il computer ha smesso di confermare l’elaborazione di questa richiesta per il modello locale. Verifica che Nessie Computer sia in esecuzione e connesso, poi riprova.",
+    "pickup_deadline": "Il computer non ha preso in carico questa richiesta entro il tempo previsto. Verifica che Nessie Computer sia in esecuzione e che la sua IA risulti online nella sezione Computer, poi riprova.",
+    "generation_deadline": "Il modello locale sul computer non ha completato questa richiesta entro il tempo previsto. Prova una richiesta più breve o riduci lo sforzo di questo agente."
   }
 }

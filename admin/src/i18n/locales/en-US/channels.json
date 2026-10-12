@@ -1143,5 +1143,11 @@
     "unknownSender": "Unknown sender",
     "noSubject": "(No subject)",
     "retry": "Retry"
+  },
+  "localInferenceExpiry": {
+    "receipt_missing": "Your computer did not confirm receipt of this local model request. Check that Nessie Computer is running and connected, then try again.",
+    "connection_lost": "Your computer stopped confirming this local model request. Check that Nessie Computer is running and connected, then try again.",
+    "pickup_deadline": "Your computer did not pick up this request before its deadline. Check that Nessie Computer is running there and that its AI shows as online under Computers, then try again.",
+    "generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort."
   }
 }
