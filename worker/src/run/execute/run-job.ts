@@ -44,6 +44,7 @@ import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-p
 import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
 import { buildScopes } from './scopes.js'
 import { createRunRecorders } from './run-recorders.js'
+import { steeringRequesterOf } from './run-steering.js'
 import { handleRunFailurePath } from './run-failure-path.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { assertGlobalAgentRunPlacement } from './global-agent-placement.js'
@@ -276,7 +277,10 @@ const runJobUnderFence = async (
     const funding = await admitRunFunding(deps, payload, context, handoffLocator)
     if (!funding) return
     const { subscriptionBinding } = funding
-    const claim = await claimRunForExecution(deps.prisma, context.run.id)
+    // Decided once, over the revalidated payload, and stored by the claim: the
+    // loop's steering, `stream.start` and every reader share this one answer.
+    const steeringRequesterUserId = steeringRequesterOf(payload, context, handoffLocator !== null)
+    const claim = await claimRunForExecution(deps.prisma, context.run.id, { steeringRequesterUserId })
     if (!claim.claimed) {
       if (handoffLocator) {
         await markDeepWaterHandoffRecoveryNeeded(deps.prisma, {
@@ -314,6 +318,7 @@ const runJobUnderFence = async (
       // thinking surface to the right surface from the first token.
       rootMessageId: context.replyRootMessageId ?? null,
       runId: parseRunId(context.run.id),
+      steeringRequesterUserId,
       threadId: parseThreadId(context.run.threadId),
     })
     streamStarted = true
@@ -381,7 +386,7 @@ const runJobUnderFence = async (
       trigger: { id: payload.messageId, rootMessageId: message.rootMessageId },
       claimToken: claim.token, resumeState,
       recoverDurableView: claim.priorStatus === 'running' && !resumeState, ...(options.signal ? { signal: options.signal } : {}),
-      invocations, streamStarted, documentStream, executionDeps, thinkingRecorder,
+      invocations, streamStarted, documentStream, executionDeps, thinkingRecorder, steeringRequesterUserId,
       onLoopResult: (result) => { loop.result = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {

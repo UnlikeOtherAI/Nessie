@@ -1,5 +1,5 @@
 import { smsCountryName } from '../../../facades/sms/display'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -74,7 +74,7 @@ const AgentAssignment = ({ number }: { number: SmsNumber }) => {
     <p className="text-sm text-[color:var(--tx2)]">{t('prepaidMessages')}</p>
     {agentId && <p className="text-sm text-[color:var(--tx2)]">{t('prepaid.agentConsent')}</p>}
     <SmsError error={!action.error ? undefined : isSmsPrepaidUnavailable(action.error)
-      ? t('prepaid.agentBillingUnavailable') : formErrorMessage(action.error, action.error.message)} />
+      ? t('prepaid.agentBillingUnavailable') : smsErrorMessage(action.error)} />
     <div><button type="button" className="admin-button admin-button-primary"
       disabled={action.isPending || !number.canManage}
       onClick={() => action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,

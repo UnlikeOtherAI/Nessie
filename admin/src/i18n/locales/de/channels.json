@@ -146,7 +146,9 @@
     "namedThinking": "{{name}} denkt nach…",
     "thinkingPlaceholder": "… denkt nach …",
     "messageFrom": "Nachricht von {{name}}",
-    "openAuthor": "{{name}} öffnen"
+    "openAuthor": "{{name}} öffnen",
+    "showAll": "Alles anzeigen",
+    "showLess": "Weniger anzeigen"
   },
   "header": {
     "personalAssistant": "Persönlicher Assistent",
@@ -268,6 +270,7 @@
       "continuing": "Ich setze die angeforderte Arbeit fort…"
     },
     "loading": "Denkt nach…",
+    "readingMessages": "Liest neue Nachrichten…",
     "viewProcess": "Gedankenprozess von {{name}} anzeigen"
   },
   "todo": {

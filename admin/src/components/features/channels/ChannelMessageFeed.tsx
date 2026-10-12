@@ -418,6 +418,7 @@ export const ChannelMessageFeed = ({
                   meDisplayName={meDisplayName}
                   meUserId={meUserId}
                   message={item.message}
+                  superseded={index < lastMessageIndex || optimisticMessages.length > 0}
                   personalAssistantPresence={personalAssistantPresence}
                   renderContent={renderContent}
                   resolveReactorName={resolveReactorName}

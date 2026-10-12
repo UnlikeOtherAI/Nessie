@@ -7,7 +7,7 @@ import { FormField } from '../../shared/FormField'
 import { Input } from '../../shared/FormControls'
 import { useSmsAction } from '../../../facades/sms/hooks'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { SmsError, SmsStatus } from './SmsPage'
 import { ApplicationRequirements } from './ApplicationRequirements'
 import { IdentityVerification } from './IdentityVerification'
@@ -96,6 +96,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   </>
   if (step !== 'review') return null
   return <Section title={t(reviewTitle)}>
+    <SmsError error={draft.error ?? smsErrorMessage(action.error)} />
     {application.operation && <SmsOperation operation={application.operation} />}
     {editable && <>
       <p>{t('reviewOutcome', { country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
@@ -123,8 +124,6 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     </div>}
     {editable && <p role="status" className="text-xs text-[color:var(--tx2)]">{t(draft.saving ? 'saving'
       : draft.dirty || draft.error ? 'draftOnDevice' : 'draftSaved')}</p>}
-    <SmsError error={draft.error
-      ?? (action.error ? formErrorMessage(action.error, action.error.message) : undefined)} />
     {!editable && <p role="status">{t(statusExplanation)}</p>}
     <ol className="grid gap-4">{application.history.map((event, index) => <li key={index}
       className="border-l-2 border-[color:var(--sep)] pl-4"><SmsStatus status={event.status} />

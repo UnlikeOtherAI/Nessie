@@ -86,6 +86,7 @@
     "test:e2e:project-team-channel": "node e2e/project-usability/project-team-channel.mjs",
     "test:e2e:project-usability": "node e2e/project-usability/run.mjs",
     "test:e2e:run-stop": "node e2e/run-stop/run.mjs",
+    "test:e2e:collapsible-messages": "node e2e/collapsible-messages/run.mjs",
     "test:e2e:spreadsheet-shell": "node e2e/spreadsheet-shell/run.mjs",
     "test:e2e:spreadsheets": "node e2e/spreadsheets/run.mjs",
     "test:e2e:tabbar-full": "node e2e/tabbar-full/run.mjs",

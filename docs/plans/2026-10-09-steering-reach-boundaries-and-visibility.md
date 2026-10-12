@@ -6,6 +6,13 @@ reaches a working run" in
 [tech-and-run-budgets.md](../standards/tech-and-run-budgets.md), which stays
 the rule once this lands.
 
+> **Superseded in part by
+> [2026-10-12-steering-window-and-interface.md](2026-10-12-steering-window-and-interface.md).**
+> §3's `taking_message` status is replaced by a persisted `message` chunk in
+> the thought log, and `requesterUserId` on `stream.start` by the stored
+> `Run.steeringRequesterUserId`. Reach (§1), boundaries (§2) and framing (§4)
+> stand, and are implemented with that plan.
+
 ## What exists
 
 - **Steering**, in one shape only (`worker/src/run/execute/run-steering.ts`,

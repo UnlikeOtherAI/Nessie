@@ -28,16 +28,31 @@ export const smsMobileCountries = async (context: SmsProviderContext) => {
     .map((country) => ({ country: country.country_code, name: country.country }))
 }
 
-/** Only this resource can establish mobile inventory; never fall back to Local. */
-export const smsMobileInventory = async (context: SmsProviderContext, country: string) => {
+/** Digits a person wants in the number, as the provider's `Contains` pattern takes them: 2 to 10 digits. */
+export const SmsDigits = z.string().regex(/^\d{2,10}$/)
+
+const mobileNumbers = async (context: SmsProviderContext, country: string, query: Record<string, string>) => {
   SmsCountryCode.parse(country)
   const result = inventory.parse(await smsProviderRequest(context, 'api',
-    `${accountPath(context)}/AvailablePhoneNumbers/${country}/Mobile.json?SmsEnabled=true&PageSize=30`))
+    `${accountPath(context)}/AvailablePhoneNumbers/${country}/Mobile.json?`
+    + new URLSearchParams({ SmsEnabled: 'true', ...query })))
   return result.available_phone_numbers.filter((item) => item.iso_country === country && item.capabilities.sms
     && (context.config.region !== 'ie1' || !item.phone_number.startsWith('+1')))
     .map((item) => ({ number: item.phone_number, country, mobile: true as const, sms: true as const,
       addressRequirements: item.address_requirements, available: item.address_requirements === 'none' }))
 }
+
+/**
+ * Only this resource can establish mobile inventory; never fall back to Local. The provider answers a different
+ * sample of its numbers on every read, so this is what to offer, never what to look a chosen number up in.
+ */
+export const smsMobileInventory = async (context: SmsProviderContext, country: string, digits?: string) =>
+  mobileNumbers(context, country, { ...(digits ? { Contains: SmsDigits.parse(digits) } : {}), PageSize: '30' })
+
+/** Whether one chosen number is still available, asked for exactly; null when it is not. */
+export const smsFindAvailableNumber = async (context: SmsProviderContext, country: string, number: string) =>
+  (await mobileNumbers(context, country, { Contains: SmsE164.parse(number), PageSize: '5' }))
+    .find((item) => item.number === number) ?? null
 
 /** Called only after a durable claim. A timeout must be reconciled, never purchased again. */
 export const smsAcquireNumber = async (context: SmsProviderContext, input: {

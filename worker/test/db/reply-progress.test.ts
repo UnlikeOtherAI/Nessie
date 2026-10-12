@@ -28,6 +28,9 @@ runDatabaseTest('scheduled and interactive replies announce work before setup an
   const room = await harness.seedRoom(t, ['Owner', 'Colleague'])
   const scheduled = await harness.fire(room, 'Here is a new joke.')
   assert.equal(scheduled.posted.rootMessageId, null)
+  // A scheduled fire has no live person to take steers from: its claim stored nobody.
+  const scheduledRun = await harness.prisma.run.findUniqueOrThrow({ where: { id: scheduled.runId } })
+  assert.equal(scheduledRun.steeringRequesterUserId, null)
   assert.match(scheduled.sent, /Writing the requested content as your answer is how you post it there/)
   assert.match(scheduled.sent, /new top-level message/)
   const requests = scheduled.sent.split('\n').map((line) => JSON.parse(line) as Record<string, unknown>)

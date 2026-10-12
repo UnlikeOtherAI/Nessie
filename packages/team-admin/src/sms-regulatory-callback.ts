@@ -4,6 +4,7 @@ import type { SmsDomainDeps } from './sms-domain.js'
 import { smsSid } from './sms-provider-request.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
 import { advanceCommsEndpointFences } from './comms-reply-admission.js'
+import { alertSmsApplicationDecision } from './sms-application-decision-alert.js'
 
 /** Signed regulatory notifications are hints: exact account/bundle and a fresh resource read own the status. */
 export const applySmsRegulatoryCallback = async (deps: SmsDomainDeps, fields: Record<string, string>) => {
@@ -26,10 +27,12 @@ export const applySmsRegulatoryCallback = async (deps: SmsDomainDeps, fields: Re
     if (current.revision !== application.revision || current.bundleSid !== event.BundleSID) {
       throw new SmsDomainError('APPLICATION_CHANGED')
     }
-    await tx.smsApplication.update({ where: { id: application.id }, data: {
+    const updated = await tx.smsApplication.update({ where: { id: application.id }, data: {
       status: expired ? 'expired' : status[bundle.status], checkedAt: new Date(),
       validUntil: bundle.valid_until ? new Date(bundle.valid_until) : null, revision: { increment: 1 },
     } })
+    await alertSmsApplicationDecision(tx, { applicationId: application.id, country: current.country,
+      previous: current.status, status: updated.status })
   })
   if (!expired && bundle.status === 'twilio-approved') return
   await fenceSmsApplicationNumbers(deps, application.id)
