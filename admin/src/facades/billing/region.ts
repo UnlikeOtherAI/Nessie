@@ -1,0 +1,43 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { BillingRegionV1, BillingRegionViewV1 } from '@unlikeotherai/billing-statement-protocol'
+import { useMutation } from '../../providers/useContentMutation'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { billingKeys } from './keys'
+import { useUoaBillingCapability } from './hooks'
+
+export type { BillingRegionV1, BillingRegionViewV1 }
+
+/** The three regions in the order they are offered, each with the currency it bills in. */
+export const BILLING_REGIONS: readonly { region: BillingRegionV1; currency: 'GBP' | 'USD' | 'EUR' }[] = [
+  { region: 'UK', currency: 'GBP' }, { region: 'US', currency: 'USD' }, { region: 'EUROPE', currency: 'EUR' },
+]
+
+/**
+ * The organisation's billing region, as UOA states it: chosen or not, what it suggests, and whether this person
+ * may choose. Keyed by the billing capability scope, like every other UOA billing read.
+ */
+export const useBillingRegion = () => {
+  const api = useApiClient()
+  const capability = useUoaBillingCapability()
+  const scope = capability.data?.scope
+  return useQuery<BillingRegionViewV1>({
+    enabled: scope !== undefined,
+    queryKey: [...billingKeys.region, scope?.userId, scope?.organisationId, scope?.teamId, scope?.tokenVersion],
+    queryFn: () => api.get('/api/billing/region'),
+    retry: false, staleTime: 0,
+  })
+}
+
+/** Choose the region, once. UOA keeps it; afterwards every UOA billing read is read again. */
+export const useSetBillingRegion = () => {
+  const api = useApiClient()
+  const cache = useQueryClient()
+  return useMutation({
+    // The region choice renders its own refusal beside the choice.
+    onError: () => undefined,
+    mutationFn: (region: BillingRegionV1) => api.post<BillingRegionViewV1>('/api/billing/region', { region }),
+    onSuccess: async () => {
+      await cache.invalidateQueries({ queryKey: billingKeys.region })
+    },
+  })
+}
