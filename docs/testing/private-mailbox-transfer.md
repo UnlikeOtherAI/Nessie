@@ -11,7 +11,11 @@ It exercises direct ownership change and same-transaction audit, unchanged seale
 credentials, removed agent grants, old-owner and old-agent denial, immediate
 recipient access, self/non-team/cross-tenant/shared refusals, live-directory
 refusal, concurrent transfers, away/back revision fencing, blocked prepared SMTP
-and original-attribution settlement of an already admitted SMTP request. The
+and original-attribution settlement of an already admitted SMTP request. Captured
+retest/disconnect requests are refused after direct and away/back transfers;
+held provider success, credential rejection and transient failure cannot return
+old-owner details or change recipient status. Shared-account retest/disconnect
+retain the selected-team admin boundary and credential/grant cascade. The
 worker suite checks old-lease revocation and the new owner's inert baseline;
 the API suite checks owner-only admission, trusted mutation origins and the
 strict human-recipient payload. Export the deterministic hosted test encryption
