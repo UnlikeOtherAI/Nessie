@@ -184,6 +184,7 @@ export const ChannelOverlays = ({
         meDisplayName={me.user.displayName}
         meUserId={me.user.id}
         mentionEntities={mentionEntities}
+        conversationPendingMessages={pendingMessages}
         pendingMessages={threadPendingMessages}
         renderContent={renderContent}
         thread={replyThread}

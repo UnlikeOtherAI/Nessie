@@ -1220,5 +1220,33 @@
     "deepcrmConfirm": "⚠️ DeepCRM needs the person who requested this to confirm {{toolName}} before I can continue.",
     "approvalReviewUnavailable": "The automated reviewer was unavailable. I need your approval before I can run {{toolName}}.",
     "approvalReviewUnreliable": "The automated reviewer could not produce a reliable decision. I need your approval before I can run {{toolName}}."
+  },
+  "steering": {
+    "readsAtNextStep": "{{agent}} reads this at its next step",
+    "seesAfterFinish": "{{agent}} will see this after it finishes",
+    "composer": {
+      "afterFinish": "Message {{agent}} — it will see this after it finishes",
+      "inThread": "{{agent}} is answering in a thread. Reply there to change what it is doing",
+      "openThread": "Reply in {{agent}}’s thread",
+      "thought": "Steer {{agent}} — it reads this at its next step"
+    },
+    "reply": {
+      "message": "Message {{agent}}",
+      "thread": "Reply to {{agent}}’s thread"
+    },
+    "thought": {
+      "audience": "Everyone who can open {{agent}}’s thought process can read this",
+      "finished": "{{agent}} finished before reading this",
+      "jump": "Jump to message",
+      "noFiles": "A thought process takes words only. Send files in the chat.",
+      "notSteerable": "{{agent}} has stopped; send this to the chat instead",
+      "paused": "{{agent}} was paused before reading this",
+      "sendToChat": "Send to the chat",
+      "sendToChatFailed": "Couldn’t send it to the chat.",
+      "sendingToChat": "Sending…",
+      "sentToChat": "Sent to the chat",
+      "stopped": "{{agent}} was stopped before reading this",
+      "suspended": "{{agent}} is waiting for an approval and did not read this"
+    }
   }
 }

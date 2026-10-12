@@ -781,15 +781,34 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     and every `message` entry names its `authorUserId`: the chat message's
     sender, or the author of the input it was read from. A run whose thinking
     the viewer is withheld carries none of either.
-  - **Two doorways, one message.** The conversation's composer names the
-    working agent while such a run is live, and the run's thought-process
-    dialog carries the same composer, bare (editor and Send, no toolbar), at
-    its foot while the run streams — only for the steered agent's main-chat
-    run (`steerableRunAgent`, `admin/.../working-agent-composer.ts`). Both send
-    the same ordinary message; the dialog's has no toolbar extras, so nothing
-    it sends drains alone. The worker already reads and marks thought steers;
-    the run's own steer route, which the dialog's send moves to, is not built
-    yet, so nothing writes one today.
+  - **Two doorways, two kinds of message.** A *chat steer* is an ordinary
+    message typed into the feed or a reply panel; it stays in the chat and the
+    run answering that exchange takes it. A *thought steer* is typed into the
+    run's thought-process dialog, goes to that one run
+    (`POST /api/runs/:runId/steer`, `{ id, content }`, the composer's retry key
+    as `id`) and is kept only in its thought log — never in the feed, in any
+    room. Which composer promises what is one client predicate over the stored
+    requester, `steeringReach` (`admin/.../channels/steering-reach.ts`): *next
+    step* when the viewer's own live run answers the composer's exchange (any
+    room for a reply thread, a one-on-one room for the main chat); *after it
+    finishes* only in a one-on-one room whose agent is answering another
+    exchange — the main chat's composer then says the agent is answering in a
+    thread and links it; the plain placeholder everywhere else, because a
+    shared room's engagement is the model's call. The same predicate draws the
+    quiet line under the viewer's own newest message until the run's 👀 lands
+    on it, and the thinking bubble's reply control puts the caret in the
+    composer that reaches the run — the thread's under a compact marker, opened
+    through `useReplyThread` with the `focusComposer` arrival, the feed's for a
+    main-chat run. The dialog's composer is the same composer, bare (editor
+    and Send, no toolbar, no files), drawn while the run streams for its stored
+    requester alone, in any room (`useFeedSteering`). The dialog shows every
+    message the run read as the person's row — picture, name, words, and a jump
+    to a chat message — where it was read; the viewer's unread thought steers
+    wait at its foot, and one the run ended before reading keeps its reason
+    (finished, stopped, paused, waiting for an approval) with one "Send to the
+    chat", which posts it with the steer's id as the message's key. In a room
+    anyone else can open, the footer says the thought process is theirs to read
+    too.
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 
