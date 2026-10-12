@@ -105,6 +105,7 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-11 | Tick two numbers and buy them | Two purchases and two payment rows, one Done once both have settled; Done opens Phone numbers |
 | SEAM-12 | Buy a number while billing's payment page is not readable yet, then reload later before it is | Right after the purchase: "Preparing secure payment…" with a spinner, no Continue to payment, and Open secure payment appears by itself; a later visit without the page says "Setup was interrupted" with Continue to payment |
 | SEAM-13 | Leave the number's secure checkout by Back or cancel, or finish paying (it returns to `/?uoa_billing=recurring_addon_cancel` or `recurring_addon_success`) | Phone numbers consumes the outcome and reopens the Add number payment step for every held payment (one row each); after a cancel it is the unpaid step with Open secure payment and Cancel number request, after payment the step's poll adds the number; with nothing held, the Numbers list. Never Channels |
+| SEAM-14 | Open Choose number before the organisation has a billing region (prices answer `BILLING_REGION_REQUIRED`) | The step offers the billing region choice in place of the prices (the suggested region chosen), Save asks to confirm the currency, and once set the prices appear and the purchase carries on; a purchase refused the same way shows the same choice under its alert |
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
@@ -112,7 +113,7 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-10 | Choose a number that is taken before Add number is pressed | A full-width alert at the top of the step, in view and focused: "That number has just been taken. Choose another one." with "Code: NUMBER_UNAVAILABLE"; the list is read again without it |
 
 `admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09, SEAM-10),
-`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent, SEAM-11, SEAM-12, SEAM-13) and the
+`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent, SEAM-11, SEAM-12, SEAM-13, SEAM-14) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
 

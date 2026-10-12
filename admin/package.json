@@ -149,6 +149,7 @@
     "test:e2e:navigation-footers": "node e2e/navigation-forms/footers.mjs",
     "test:e2e:agent-communications": "node e2e/agent-communications/run.mjs",
     "test:e2e:billing-invoices": "node e2e/billing-invoices/run.mjs",
+    "test:e2e:billing-region": "node e2e/billing-region/run.mjs",
     "test:e2e:composer-send-recovery": "node e2e/composer-send-recovery/run.mjs",
     "test:e2e:billing-recovery": "node e2e/billing-recovery/run.mjs",
     "test:e2e:billing-attention": "node e2e/billing-attention/run.mjs",

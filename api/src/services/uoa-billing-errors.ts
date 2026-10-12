@@ -12,8 +12,9 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_SSO_REQUIRED'
       | 'UOA_BILLING_UNCONFIGURED'
       | 'UOA_BILLING_UPSTREAM_REJECTED'
-      // UOA's own refusal of an SMS billing action, relayed by its code (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`).
-      | `BILLING_SMS_${string}`,
+      // UOA's own refusal of an SMS or billing-region action, relayed by its code
+      // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
+      | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED',
     message: string,
     public readonly statusCode: number,
   ) {
@@ -42,6 +43,14 @@ export const readUoaBillingJson = async (response: Response): Promise<unknown> =
   }
 }
 
+/** The `code` of UOA's error body, or undefined when there is none to read. */
+const readCode = async (response: Response): Promise<string | undefined> => {
+  const body = await readUoaBillingJson(response.clone()).catch(() => null)
+  const code = body && typeof body === 'object' && !Array.isArray(body) ? (body as Record<string, unknown>).code
+    : undefined
+  return typeof code === 'string' ? code : undefined
+}
+
 /**
  * What a non-2xx billing response becomes. An SMS prepaid refusal must be exactly UOA's own; any other SMS billing
  * refusal is relayed by its `BILLING_SMS_*` code from the error body, so a person is told why ("that number can't
@@ -60,6 +69,11 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
       'UnlikeOtherAI billing returned an invalid SMS prepaid refusal.', 502)
   }
   const reauthRequired = response.status === 401
+  // A region choice by somebody who is not an owner or admin is UOA's own refusal, said as such.
+  const managerRequired = response.status === 403 && path === '/billing/v1/organisation-billing/region'
+    && await readCode(response) === 'BILLING_ORG_MANAGER_REQUIRED'
+  if (managerRequired) return new UoaBillingError('BILLING_ORG_MANAGER_REQUIRED',
+    'UnlikeOtherAI billing refused the region choice (BILLING_ORG_MANAGER_REQUIRED).', 403)
   const forbidden = response.status === 403
   const relayedStatus = [400, 404, 409, 410, 422, 503].includes(
     response.status,
@@ -67,13 +81,11 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
   let safeStatus = relayedStatus ? response.status : 502
   let code: UoaBillingError['code'] = 'UOA_BILLING_UPSTREAM_REJECTED'
   let message = `UnlikeOtherAI billing rejected the request with status ${response.status}.`
-  const refused = relayedStatus && path.startsWith('/billing/v1/sms/')
-    ? await readUoaBillingJson(response).catch(() => null) : null
-  const refusal = refused && typeof refused === 'object' && !Array.isArray(refused)
-    ? (refused as Record<string, unknown>).code : undefined
-  if (typeof refusal === 'string' && /^BILLING_SMS_[A-Z0-9_]{1,64}$/.test(refusal)) {
-    code = refusal as `BILLING_SMS_${string}`
-    message = `UnlikeOtherAI billing refused the SMS action (${refusal}).`
+  const refusal = relayedStatus && (path.startsWith('/billing/v1/sms/')
+    || path.startsWith('/billing/v1/organisation-billing')) ? await readCode(response) : undefined
+  if (refusal && /^BILLING_(SMS|REGION)_[A-Z0-9_]{1,64}$/.test(refusal)) {
+    code = refusal as `BILLING_SMS_${string}` | `BILLING_REGION_${string}`
+    message = `UnlikeOtherAI billing refused the action (${refusal}).`
   }
   if (reauthRequired) {
     safeStatus = 401
