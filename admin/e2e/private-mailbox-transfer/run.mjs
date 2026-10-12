@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createTransferFixture } from './fixtures.mjs'
 
 const artifacts = resolve(process.env.NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_DIR
@@ -58,6 +59,8 @@ try {
     await dialog.waitFor({ state: 'detached' })
     await page.waitForURL((url) => url.pathname === '/settings/accounts'
       && (!url.searchParams.has('tab') || url.searchParams.get('tab') === 'mail'))
+    if (width === 390) await waitForStackSettled(page)
+    await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
     await page.screenshot({ path: resolve(artifacts, `${width}-transferred.png`), fullPage: true })
     assert.deepEqual(fixture.requests, [
       { recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId },
