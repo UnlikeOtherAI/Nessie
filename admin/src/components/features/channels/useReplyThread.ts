@@ -13,6 +13,14 @@ import { usePhoneNavigation } from '../../../layouts/admin-shell/PhoneNavigation
 import { useReducedMotion } from '../../../navigation/reduced-motion'
 import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider'
 import { channelConversationPath } from '../../../lib/channel-route'
+import { focusComposerState } from '../agents/conversations/conversation-intent'
+
+/**
+ * What an opening carries besides its root: the caret in the reply composer on
+ * arrival (the bubble's reply control), or one message to scroll to and flash
+ * (`?messageId=`, the panel's own message jump — the alert links' intent).
+ */
+export type OpenThreadOptions = { focusComposer?: boolean; messageId?: string }
 
 interface UseReplyThreadParams {
   activeChannel: ChannelRecord | null
@@ -84,7 +92,7 @@ export const useReplyThread = ({
   }, [openRootMessageId])
 
   const openThread = useCallback(
-    (rootId: string) => {
+    (rootId: string, options: OpenThreadOptions = {}) => {
       if (!channelId || !activeThreadId) {
         return
       }
@@ -92,7 +100,8 @@ export const useReplyThread = ({
       // passes through the tap-outside handler on the way here. Opening always
       // wins over a close that same click just started.
       cancelPendingClose()
-      navigate(`${replyPath}/replies/${rootId}`)
+      const jump = options.messageId ? `?messageId=${encodeURIComponent(options.messageId)}` : ''
+      navigate(`${replyPath}/replies/${rootId}${jump}`, options.focusComposer ? { state: focusComposerState() } : undefined)
     },
     [activeThreadId, cancelPendingClose, channelId, navigate, replyPath],
   )
