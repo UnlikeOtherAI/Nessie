@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { AgentIdentity } from '../../shared/agent-identity'
-import { useRunThinkingLog } from '../../../facades/threads/hooks'
+import { isRunThinkingWithheld, useRunThinkingLog } from '../../../facades/threads/run-thinking-log'
 import {
   countSettledToolLines,
   mergeThinkingEntries,
@@ -22,8 +21,9 @@ import { OverlayPortal } from '../../overlays/OverlayPortal'
 import { useOverlay } from '../../overlays/useOverlay'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
+import { QueryState } from '../../shared/QueryState'
 import { RunTimingSection } from '../usage/RunTimingSection'
-import type { ThoughtDialogSteering, ThoughtSteerHandlers } from './feed-steering'
+import type { ThoughtSteerHandlers } from './feed-steering'
 import { toThoughtTimeline } from './thought-timeline'
 import { ThoughtProcessTimeline } from './ThoughtProcessTimeline'
 import { useThoughtLogRefresh } from './useThoughtLogRefresh'
@@ -41,7 +41,7 @@ type ThoughtProcessDialogProps = {
   /** Somebody besides the viewer can open this room, and so this record. */
   sharedRoom?: boolean
   // The run is still publishing; false once `stream.done` removed it and the
-  // reply landed in the feed.
+  // reply landed in the feed, and for a run reopened from a message it posted.
   streaming: boolean
   threadId?: string
   token: string | null
@@ -82,6 +82,12 @@ export const ThoughtProcessDialog = ({
   // before its call has returned anything — and only it carries the words of a
   // message the run read and the viewer's thought steers with their outcome.
   const logQuery = useRunThinkingLog(threadId, entry.runId)
+  // Somebody withheld the run's answer is withheld the thinking that produced
+  // it — the log answers 404 — and is told so, with nothing else drawn, when
+  // none of it reached them live either. Short of that, a run with nothing
+  // held yet (one reopened after it ended has only the log) waits for the log.
+  const nothingHeld = !logQuery.data && entry.thinking.length === 0
+  const withheld = nothingHeld && isRunThinkingWithheld(logQuery.error)
   const liveBlocks = toThinkingBlocks(entry.thinking)
   const inputs = logQuery.data?.steeringInputs
   useThoughtLogRefresh(logQuery.refetch, logQuery.dataUpdatedAt, {
@@ -92,7 +98,11 @@ export const ThoughtProcessDialog = ({
   })
   // Opened from inside this modal, so the viewer takes the blocking layer.
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token, { blocking: true })
-  const { chat, local, sendToChat, steers } = useThoughtSteers(threadId, entry.rootMessageId)
+  // "Send to the chat" posts into the run's own exchange, which the log names
+  // for a run that has no live entry.
+  const { chat, local, sendToChat, steers } = useThoughtSteers(
+    threadId, logQuery.data?.run.rootMessageId ?? entry.rootMessageId,
+  )
   const items = useMemo(() => toThoughtTimeline({
     blocks: toThinkingBlocks(mergeThinkingEntries(entry.thinking, toThinkingEntries(logQuery.data?.entries))),
     inputs: inputs ?? [],
@@ -179,34 +189,51 @@ export const ThoughtProcessDialog = ({
               }}
               ref={scrollRef}
             >
-              {logQuery.data?.truncated ? (
-                <p className="mb-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
-                  {t('child.thoughtProcess.truncated')}
+              {withheld ? (
+                <p className="py-8 text-center text-sm text-[color:var(--tx3)]" data-testid="thought-process-withheld">
+                  {t('child.thoughtProcess.withheld')}
                 </p>
-              ) : null}
-              <ThoughtProcessTimeline
-                agentName={agentName}
-                chat={chat}
-                emptyLabel={t('child.thoughtProcess.noThought')}
-                items={items}
-                onJumpToMessage={onJumpToMessage ? (messageId) => {
-                  close()
-                  onJumpToMessage(messageId)
-                } : undefined}
-                onOpenScreenshot={openAttachment}
-                onSendToChat={sendToChat}
-                token={token}
-                viewerUserId={me?.user.id ?? null}
-              />
-              {/* Recorded when the run ends, so it joins the finished record only. */}
-              {streaming ? null : (
-                <RunTimingSection className="mt-5 border-t border-[var(--sep)] pt-4" runId={entry.runId} />
+              ) : nothingHeld ? (
+                <QueryState
+                  errorLabel={t('child.thoughtProcess.loadFailed')}
+                  loadingLabel={t('child.thoughtProcess.loading')}
+                  query={logQuery}
+                >
+                  {() => null}
+                </QueryState>
+              ) : (
+                <>
+                  {logQuery.data?.truncated ? (
+                    <p className="mb-3 rounded-lg border border-dashed border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+                      {t('child.thoughtProcess.truncated')}
+                    </p>
+                  ) : null}
+                  <ThoughtProcessTimeline
+                    agentName={agentName}
+                    chat={chat}
+                    emptyLabel={t(streaming ? 'child.thoughtProcess.noThought' : 'child.thoughtProcess.noThoughtEnded')}
+                    items={items}
+                    onJumpToMessage={onJumpToMessage ? (messageId) => {
+                      close()
+                      onJumpToMessage(messageId)
+                    } : undefined}
+                    onOpenScreenshot={openAttachment}
+                    onSendToChat={sendToChat}
+                    token={token}
+                    viewerUserId={me?.user.id ?? null}
+                  />
+                  {/* Recorded when the run ends, so it joins the finished record only. */}
+                  {streaming ? null : (
+                    <RunTimingSection className="mt-5 border-t border-[var(--sep)] pt-4" runId={entry.runId} />
+                  )}
+                </>
               )}
             </div>
 
-            <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
+            {withheld ? null : <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[color:var(--tx3)]">
-                <span className="flex items-center gap-2">
+                {/* Balanced, so a phone never leaves one word on the second line. */}
+                <span className="flex items-center gap-2 text-balance">
                   {streaming ? (
                     <>
                       <span className="thinking-dots" aria-hidden="true">
@@ -217,7 +244,7 @@ export const ThoughtProcessDialog = ({
                       {t('child.thoughtProcess.stillThinking')}
                     </>
                   ) : (
-                    <>{t('child.thoughtProcess.replyPosted')}</>
+                    <>{t('child.thoughtProcess.complete', { agent: agentName })}</>
                   )}
                 </span>
                 {/* Beside the composer for as long as it is there, never in a
@@ -227,75 +254,11 @@ export const ThoughtProcessDialog = ({
                 ) : null}
               </div>
               {steerComposer ? <div className="mt-3">{steerComposer}</div> : null}
-            </footer>
+            </footer>}
           </div>
         </div>
       </OverlayPortal>
       {attachmentViewer}
     </>
   )
-}
-
-// What the feed resolved for a run's agent: its identity (which the agent
-// identity directory answers for system-managed agents too) plus the label
-// this surface should use.
-type ResolvedAgentIdentity = {
-  agent: AgentIdentity | null
-  name: string
-}
-
-/**
- * Owns the thought-process dialog for a feed. The dialog outlives the bubble on
- * purpose: `stream.done` removes the pending entry (and its bubble), but a
- * reader who opened the record keeps it until they close it, so the last known
- * entry is retained here rather than in the bubble.
- */
-export const useThoughtProcessDialog = (
-  pendingMessages: PendingStreamMessage[],
-  resolveAgentIdentity: (agentId: string) => ResolvedAgentIdentity,
-  threadId: string | undefined,
-  token: string | null,
-  // The surface decides whether a run takes a thought steer, who else can read
-  // its record, and where a message it read lives.
-  steering?: ThoughtDialogSteering,
-) => {
-  const [runId, setRunId] = useState<string | null>(null)
-  const [retained, setRetained] = useState<PendingStreamMessage | null>(null)
-  const live = runId
-    ? pendingMessages.find((message) => message.runId === runId) ?? null
-    : null
-
-  useEffect(() => {
-    if (!runId) {
-      setRetained(null)
-      return
-    }
-    if (live) {
-      setRetained(live)
-    }
-  }, [live, runId])
-
-  const entry = live ?? (retained && retained.runId === runId ? retained : null)
-  const identity = entry ? resolveAgentIdentity(entry.agentId) : null
-  const openThoughtProcess = useCallback((nextRunId: string) => setRunId(nextRunId), [])
-
-  return {
-    openThoughtProcess,
-    thoughtProcessDialog:
-      entry && identity ? (
-        <ThoughtProcessDialog
-          agent={identity.agent}
-          agentName={identity.name}
-          composer={steering?.renderComposer
-            ? (steers) => steering.renderComposer?.(entry, identity.name, steers) : undefined}
-          entry={entry}
-          onJumpToMessage={steering?.onJumpToMessage}
-          sharedRoom={steering?.sharedRoom}
-          streaming={Boolean(live)}
-          threadId={threadId}
-          token={token}
-          onClose={() => setRunId(null)}
-        />
-      ) : null,
-  }
 }
