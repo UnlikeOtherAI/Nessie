@@ -392,5 +392,7 @@ about the credits a refill buys; and UOA's rate line. The monthly figures above
 the options are the consented option's, in its currency. Nessie computes none
 of these. A USD offer or option reads exactly as before ("Price: US$20.00 ·
 receive 20,000 credits"). A checkout UOA refuses while it can read no rate is
-relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such. The
+relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such, once:
+every hosted billing action and the automatic top-up's select and disable
+render their own refusal, so their hooks keep the app-wide toast out of it. The
 browser journey is `test:e2e:billing-region-credits`.

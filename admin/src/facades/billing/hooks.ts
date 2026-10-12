@@ -181,6 +181,9 @@ const useHostedBillingMutation = <TVariables,>(
   const context = useTeamContentContext()
   const locale = useBillingLocale()
   return useMutation<BillingHostedRedirectResponse, unknown, TVariables>({
+    // Every hosted billing action renders its own refusal beside it (billingActionErrorMessage), in UOA's words;
+    // the app-wide toast would say a second, vaguer thing over it.
+    onError: () => undefined,
     mutationFn: async (value) => openBillingHostedRedirect(
       await apiClient.post<BillingHostedRedirectResponse>(billingApiUrl(path(value), locale), body?.(value)), context,
     ),
@@ -200,6 +203,8 @@ export const useUoaBillingAutoTopUpSelect = () => {
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
   return useMutation<void, unknown, string>({
+    // The automatic top-up dialog renders its own refusal.
+    onError: () => undefined,
     mutationFn: (optionId) => apiClient.post(
       billingApiUrl(`/api/billing/credits/auto-top-up/options/${optionId}/select`, locale),
     ),
@@ -212,6 +217,8 @@ export const useUoaBillingAutoTopUpDisable = () => {
   const queryClient = useQueryClient()
   const locale = useBillingLocale()
   return useMutation<void>({
+    // The automatic top-up dialog renders its own refusal.
+    onError: () => undefined,
     mutationFn: () => apiClient.post(billingApiUrl('/api/billing/credits/auto-top-up/disable', locale)),
     onSuccess: () => invalidateFunding(queryClient),
   })

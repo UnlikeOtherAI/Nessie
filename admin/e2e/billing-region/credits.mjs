@@ -111,6 +111,9 @@ try {
           await dialog.getByText('Today’s exchange rate can’t be read right now, so this top-up can’t start. '
             + 'Try again in a few minutes.', { exact: true }).waitFor()
           assert.deepEqual(checkouts, ['eur_50'])
+          // Said once, beside the action, and not again as the app's generic toast.
+          await page.waitForTimeout(500)
+          assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
           await shot('rate-unavailable')
           await page.keyboard.press('Escape')
           await page.getByRole('button', { name: /^Automatic top-up · / }).click()
