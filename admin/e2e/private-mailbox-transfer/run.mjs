@@ -51,7 +51,9 @@ try {
     await dialog.getByRole('button', { name: 'Transfer', exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
     await page.waitForURL(/\/settings\/accounts\?tab=mail/)
-    assert.deepEqual(fixture.requests, [{ recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId }])
+    assert.deepEqual(fixture.requests, [
+      { recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId },
+    ])
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`PASS ${width}px transfer, cancel, refusal and direct recipient payload`)
