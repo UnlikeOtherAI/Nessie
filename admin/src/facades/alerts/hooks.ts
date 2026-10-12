@@ -205,6 +205,13 @@ export const getAlertLink = (
     // The app page's line says what stopped, with Sync as me beside it.
     return { to: DEEP_CRM_APP_PATH }
   }
+  if (alert.kind === 'sms_application_decision') {
+    // The application's own page: choose a number, see why it was rejected, or what renewal needs. A row whose
+    // summary could not be read still opens the applications.
+    const decided = alert.smsApplicationDecision
+    return { to: decided ? `/admin/phone-numbers/applications/${decided.applicationId}`
+      : '/admin/phone-numbers?tab=applications' }
+  }
   if (alert.kind === 'budget_alert') {
     // Budgets are changed where their usage is read: Usage and limits.
     return { to: '/admin/usage' }

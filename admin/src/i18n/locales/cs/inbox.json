@@ -35,6 +35,12 @@
   },
   "alertRow": {
     "someone": "Někdo",
+    "smsApplicationDecision": {
+      "approved": "Vaše žádost o SMS číslo ({{country}}) byla schválena — vyberte číslo",
+      "rejected": "Vaše žádost o SMS číslo ({{country}}) byla zamítnuta — podívejte se proč",
+      "expired": "Platnost vaší žádosti o SMS číslo ({{country}}) vypršela",
+      "unknown": "O žádosti o SMS číslo bylo rozhodnuto"
+    },
     "teamInvitation": "Pozvánka do týmu",
     "invitedBy": "Pozvánka do {{target}} od {{name}}",
     "invitedTo": "Pozvánka do {{target}}",
