@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "test:product-awareness": {
+      "dependsOn": ["^build"],
+      "env": ["DATABASE_URL", "TZ"],
+      "cache": false
+    }
+  }
+}

@@ -148,6 +148,10 @@ the Personal Assistant with full, partial and absent capability grants:
 - [ ] Current access is accurate after a grant changes or work resumes; old assistant claims do not override it.
 - [ ] “Connect an app” discovers usage/setup guidance and distinguishes installed, signed in and agent-authorised.
 - [ ] Helpers know their own restricted access and inherited privacy, not the parent's wider catalogue.
+- [ ] A team or built-in agent in a private DM describes the DM as private; ownership and conversation privacy remain separate.
+- [ ] Machine management without a paired executor reports no machine use; Gmail tools without a usable account report no app use.
+- [ ] Voice explains direct access and can hand typed work through `pa_send`; background task processors receive the same concepts.
+- [ ] Browser revoke/regrant changes the next inference's access summary within one running conversation.
 - [ ] Repeat with non-English, slang and misspelled requests; expect short useful answers, not a glossary recital.
 
 See [agent voice](../standards/agent-voice.md) for the compact context contract.

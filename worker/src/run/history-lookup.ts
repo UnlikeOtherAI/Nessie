@@ -42,6 +42,7 @@ Rules:
 
 export type HistoryLookupContext = {
   agent?: ProductAgentIdentity
+  conversation?: DelegateExecuteContext['conversation']
   workerContext?: DelegateExecuteContext['workerContext']
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -210,7 +211,7 @@ export const runHistoryLookup = async (
       toolSchemaTokens: schemaTokens }),
     runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
-      const informed = withProductAwareness(messages, { agent: ctx.agent, catalog })
+      const informed = withProductAwareness(messages, { agent: ctx.agent, conversation: ctx.conversation, catalog })
       return ctx.runInference(
         await ctx.workerContext?.admitProviderContext(informed) ?? informed,
         snapshot?.descriptors ?? catalog.snapshot().descriptors,
