@@ -109,6 +109,13 @@ export const SmsStatusSchema = z.object({
   configured: z.boolean(), quotation: z.enum(['available', 'unavailable']),
   hostedIdentity: z.literal('unavailable'), geoPermissionManagement: z.literal('console'),
 })
+/** What an official business register says about a registration number; null when it said nothing usable. */
+export const SmsRegisterLookupSchema = z.object({ match: z.object({
+  legalName: z.string(), registrationNumber: z.string(),
+  address: z.object({ street: z.string(), city: z.string(), region: z.string(), postalCode: z.string(),
+    country: z.string() }),
+}).nullable() })
+export type SmsRegisterMatch = NonNullable<z.infer<typeof SmsRegisterLookupSchema>['match']>
 export const SmsActionResultSchema = z.object({ id: Id.optional(), operationId: Id.optional(),
   state: z.string().optional(), checkoutUrl: z.string().url().nullable().optional(),
   phoneNumber: z.string().optional(), paymentQuote: SmsFinalQuoteSchema.optional(),
@@ -119,3 +126,13 @@ export type SmsApplication = z.infer<typeof SmsApplicationSchema>
 export type SmsNumber = z.infer<typeof SmsNumberSchema>
 export type SmsEligibility = z.infer<typeof SmsEligibilitySchema>
 export type SmsInventory = z.infer<typeof SmsInventorySchema>
+
+/** A person texts a customer first, from one of the selected team's SMS channels. */
+export const SmsConversationStartInputSchema = z.object({
+  endpointId: Id, to: z.string().trim().min(1).max(32), body: z.string().trim().min(1).max(1600),
+  idempotencyKey: Id,
+}).strict()
+/** The conversation the text opened, or the one the number already has on the channel (`existing`, nothing sent). */
+export const SmsConversationStartResultSchema = z.object({
+  conversationId: Id, existing: z.boolean(), messageId: Id.nullable(), deliveryState: z.string().nullable(),
+})

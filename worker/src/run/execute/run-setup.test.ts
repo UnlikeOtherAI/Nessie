@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
 
 import { resolveAgentTools } from '../tool-policy.js'
 import {
@@ -41,7 +41,7 @@ test('an ordinary turn of a to-do agent withholds nothing but the event result t
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true })],
-    ['delegate', EVENT_RESULT_SUBMIT_TOOL_ID],
+    ['delegate', CAPABILITY_USE_TOOL_ID, EVENT_RESULT_SUBMIT_TOOL_ID],
   )
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false })].sort(),

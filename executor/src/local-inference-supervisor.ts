@@ -1,19 +1,20 @@
+import { LocalInferenceApiError } from './local-inference-api.js'
 import { connectExecutorLocalInference } from './local-inference-runtime.js'
-import type { LocalInferencePollOutcome } from './local-inference-host.js'
 import type { ExecutorLocalState } from './state-store.js'
-import { LocalInferencePollPump } from './local-inference-poll-pump.js'
 
 export type ExecutorLocalInferenceSupervisor = {
   heartbeat: () => Promise<void>
-  poll: () => Promise<LocalInferencePollOutcome>
   reconnect: (state: ExecutorLocalState) => Promise<ExecutorLocalState>
   stop: () => Promise<void>
 }
 
+type Connected = Awaited<ReturnType<typeof connectExecutorLocalInference>>
+
 /**
- * Keep the local host tied to the executor daemon lifecycle. A reconnect is a
- * fresh local-host claim, so the server fences any previous process before it
- * can receive another sealed attempt.
+ * Keep the local host tied to the executor daemon lifecycle. Its socket
+ * reconnects by itself and a generation in flight continues across a drop;
+ * only a refusal of the host's authority starts over with a fresh claim,
+ * which fences any previous process before it can receive another attempt.
  */
 export const startExecutorLocalInferenceSupervisor = async (
   stateDir: string,
@@ -21,26 +22,33 @@ export const startExecutorLocalInferenceSupervisor = async (
   connectLocal: typeof connectExecutorLocalInference = connectExecutorLocalInference,
 ): Promise<{ state: ExecutorLocalState; supervisor: ExecutorLocalInferenceSupervisor }> => {
   let desiredState = state
-  let connected: Awaited<ReturnType<typeof connectExecutorLocalInference>> | null = null
-  let pump: LocalInferencePollPump | null = null
+  let connected: Connected | null = null
   // The daemon's stderr is the only place a lost local host says why, so each
   // distinct reason is written once, not every twenty seconds; the server's
   // Offline state is what the person sees, this is what the operator reads.
   let lastFailure: string | null = null
-  const diagnose = (stage: 'connect' | 'heartbeat', error: unknown): void => {
+  const diagnose = (stage: 'connect' | 'heartbeat' | 'socket', error: unknown): void => {
     const reason = error instanceof Error ? error.message : String(error)
     if (reason === lastFailure) return
     lastFailure = reason
     console.error(`[nessie-executor] local inference ${stage} failed:`, reason)
   }
+  const disconnect = async (): Promise<void> => {
+    const current = connected
+    connected = null
+    await current?.session.stop()
+  }
   const connect = async (nextState: ExecutorLocalState): Promise<ExecutorLocalState> => {
-    await pump?.stop()
+    await disconnect()
     desiredState = nextState
-    connected = await connectLocal(stateDir, desiredState)
-    pump = new LocalInferencePollPump(connected.loop, (error) => {
-      console.error('[nessie-executor] local inference poll failed:', error instanceof Error ? error.message : String(error))
+    const next = await connectLocal(stateDir, desiredState)
+    connected = next
+    desiredState = next.state
+    void next.session.refused.then(async () => {
+      if (connected !== next) return
+      diagnose('socket', new Error('LOCAL_HOST_UNAVAILABLE'))
+      await disconnect()
     })
-    desiredState = connected.state
     return desiredState
   }
   try {
@@ -48,7 +56,7 @@ export const startExecutorLocalInferenceSupervisor = async (
   } catch (error) {
     // Local inference is an optional sibling of the paired executor. Its
     // policy/route may be unavailable while browser, command and MCP work must
-    // remain live; the regular daemon loop will retry this bounded operation.
+    // remain live; the regular daemon heartbeat retries this bounded operation.
     diagnose('connect', error)
     connected = null
   }
@@ -61,23 +69,21 @@ export const startExecutorLocalInferenceSupervisor = async (
           if (!connected) await connect(desiredState)
           const live = connected
           if (!live) return
-          await live.loop.heartbeat()
+          await live.session.heartbeat()
           if (lastFailure !== null) {
             lastFailure = null
             console.error('[nessie-executor] local inference host recovered.')
           }
         } catch (error) {
           diagnose(stage, error)
-          await pump?.stop()
-          pump = null
-          connected = null
+          // Nessie refused the host itself: claim afresh next time. A dropped
+          // socket or a busy local server is not a refusal and keeps the host.
+          if (stage === 'connect' || error instanceof LocalInferenceApiError && error.status !== undefined) {
+            await disconnect()
+          }
         }
       },
-      poll: async () => {
-        pump?.tick()
-        return { kind: 'idle' }
-      },
-      stop: async () => { await pump?.stop(); pump = null; connected = null },
+      stop: disconnect,
       reconnect: async (nextState) => {
         try {
           return await connect(nextState)

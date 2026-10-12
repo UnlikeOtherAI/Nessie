@@ -12,8 +12,14 @@ import {
   type QueueJobClaim,
   type QueueSubscription,
 } from '../src/queue.js'
+import type { PgListener } from '../src/pg-listener.js'
 
 const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
+
+// Every job here is seeded before its subscription starts, so the start-up
+// claim finds it; these cases are about claims and settles, not wake-ups, and
+// listen for nothing.
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 // Every case owns a topic nobody else can name, so its claims, acks and nacks
 // are scoped to its own rows even though the database is shared — no global
@@ -104,7 +110,7 @@ const deferred = <T = void>(): { promise: Promise<T>; resolve: (value: T) => voi
 runIfDatabase('a draining subscription claims nothing more', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     await seedPendingJob(pool, topic, { seq: 1 })
     await seedPendingJob(pool, topic, { seq: 2 })
 
@@ -118,7 +124,6 @@ runIfDatabase('a draining subscription claims nothing more', async () => {
         claimed.resolve()
         await release.promise
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -146,7 +151,7 @@ runIfDatabase('a draining subscription claims nothing more', async () => {
 runIfDatabase('a handler that completes during a drain is acked', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     const jobId = await seedPendingJob(pool, topic, { seq: 1 })
 
     const claimed = deferred()
@@ -157,7 +162,6 @@ runIfDatabase('a handler that completes during a drain is acked', async () => {
         claimed.resolve()
         await release.promise
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -186,7 +190,7 @@ runIfDatabase('two consecutive lock-renewal failures abort the handler and settl
     const topic = uniqueTopic()
     // A one-second TTL renews once a second, so two consecutive misses land in
     // about two seconds instead of the production three-and-a-bit minutes.
-    const provider = new PgQueueProvider(pool, { lockTtlSeconds: 1 })
+    const provider = new PgQueueProvider(pool, { listener, lockTtlSeconds: 1 })
     const jobId = await seedPendingJob(pool, topic, { seq: 1 })
 
     const claimed = deferred()
@@ -209,7 +213,6 @@ runIfDatabase('two consecutive lock-renewal failures abort the handler and settl
         // thief left `pending`, and the assertions are stable.
         subscription?.stop()
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -247,7 +250,7 @@ runIfDatabase('two consecutive lock-renewal failures abort the handler and settl
 runIfDatabase('the claim timeout arm skips a job already at max_attempts', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     // Older, so `ORDER BY enqueued_at` offers it first: if the guard is missing
     // this is the row that gets claimed.
     const maxedOut = await seedStuckJob(pool, topic, {
@@ -269,7 +272,6 @@ runIfDatabase('the claim timeout arm skips a job already at max_attempts', async
         handledIds.push(job.id)
         subscription?.stop()
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -333,7 +335,7 @@ const DRAIN_DEADLINE_REASON = 'worker_drain_timeout'
 runIfDatabase('a handler completing as the deadline fires applies exactly one settle write', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     const jobId = await seedPendingJob(pool, topic, { seq: 1 })
 
     // Every terminal statement this subscription issues, in order. The
@@ -366,7 +368,6 @@ runIfDatabase('a handler completing as the deadline fires applies exactly one se
         claimed.resolve()
         await release.promise
       },
-      { pollIntervalMs: 25 },
     )
 
     try {
@@ -406,7 +407,7 @@ runIfDatabase('a handler completing as the deadline fires applies exactly one se
 runIfDatabase('a job abandoned on the deadline is nacked once and its straggler never acks', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     const jobId = await seedPendingJob(pool, topic, { seq: 1 })
 
     const applied: string[] = []
@@ -429,7 +430,6 @@ runIfDatabase('a job abandoned on the deadline is nacked once and its straggler 
         claimed.resolve()
         await release.promise
       },
-      { pollIntervalMs: 25 },
     )
 
     try {

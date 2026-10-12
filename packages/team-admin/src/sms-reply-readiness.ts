@@ -6,7 +6,8 @@ import { smsReadServiceMembership, smsReadMessagingService } from './sms-provide
 import { smsDestinationCountry } from './sms-provider-lookup.js'
 
 /** Provider/legal readiness and monetary admission are fresh and independent of a cached active flag. */
-export const smsReplyDependencies = (runtime: SmsDomainDeps, input: CommsSmsReplyInput): CommsSmsReplyDeps => ({
+export const smsReplyDependencies = (runtime: SmsDomainDeps,
+  input: Pick<CommsSmsReplyInput, 'organizationId' | 'prepaid'>): CommsSmsReplyDeps => ({
   provider: runtime.provider, publicStatusUrl: runtime.publicStatusUrl,
   prepaid: input.prepaid,
   authorizeDestination: async ({ numberId, address }) => {

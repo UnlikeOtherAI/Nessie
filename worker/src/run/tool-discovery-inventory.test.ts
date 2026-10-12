@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
 import { getGlobalAgentBlueprint, listGlobalAgentBlueprints } from '@nessie/team-admin'
 import { builtinCatalogOperations, createRunToolCatalog } from './tool-catalog-adapter.js'
 import { resolveAgentTools, type AgentKind } from './tool-policy.js'
@@ -61,8 +61,10 @@ for (const persona of personas) test(`${persona.name}: every admitted builtin is
     const id = operation.descriptor.toolName
     const answer = catalog.execute({ action: 'load', operationIds: [id] })
     assert.equal(answer.success, true, `${id}: ${answer.output}`)
-    assert.deepEqual(catalog.snapshot().activeIds, [id])
-    assert.deepEqual(catalog.snapshot().descriptors[1], operation.descriptor)
+    // The capability-worker door is always active beside the gateway; it is not a load.
+    assert.deepEqual(catalog.snapshot().activeIds
+      .filter((active) => active === id || active !== CAPABILITY_USE_TOOL_ID), [id])
+    assert.deepEqual(catalog.snapshot().descriptors.find((item) => item.toolName === id), operation.descriptor)
     assert.equal(catalog.execute({ action: 'release', operationIds: [id] }).success, true)
   }
   const withheld = BUILTIN_TOOL_DEFINITIONS.filter((tool) => !allowedIds.has(tool.id))

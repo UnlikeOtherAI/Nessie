@@ -76,12 +76,15 @@ export const registerWorkerCoreSubscriptions = (deps: WorkerCoreSubscriptionDeps
     encryptionKeyRing,
     fileService,
     ledgerIdentity,
+    localInferenceFrames,
     mcpSecrets,
     modelClient,
+    pgListener,
     pool,
     prisma,
     queueProvider,
     realtimeTransport,
+    runConcurrency,
     runnerLabelPrefix,
     subscribe,
     subscriptionSecrets,
@@ -138,15 +141,14 @@ subscribe(
         executorCommandEncryptionSecret: encryptionKeyRing,
         learnedMemory,
         ledgerIdentity,
+        localInferenceFrames,
         mcpSecrets,
         modelClient,
+        pgListener,
         prisma,
         queueProvider,
         realtimeTransport,
-        searchConfig: {
-          modelClient,
-          pool,
-        },
+        searchConfig: { modelClient, pool },
         subscriptionSecrets,
       },
       payload,
@@ -154,9 +156,7 @@ subscribe(
       { signal },
     )
   },
-  {
-    signal: abortSignal,
-  },
+  { concurrency: runConcurrency, signal: abortSignal },
 )
 subscribe(GOAL_DISPATCH_TOPIC, async (job) => {
   await dispatchGoalContinuation(prisma, job.payload)
@@ -174,8 +174,10 @@ subscribe(
         atRestEncryptionKeyRing: encryptionKeyRing,
         executorCommandEncryptionSecret: encryptionKeyRing,
         ledgerIdentity,
+        localInferenceFrames,
         mcpSecrets,
         modelClient,
+        pgListener,
         prisma,
         queueProvider,
         realtimeTransport,
@@ -206,12 +208,9 @@ subscribe(
   'orchestrate.decide',
   async (job) => {
     const payload = OrchestrateDecideJobPayloadSchema.parse(job.payload)
-    await executeOrchestrateDecideJob(
-      { modelClient, decisionClient, prisma, realtimeTransport },
-      payload,
-    )
+    await executeOrchestrateDecideJob({ modelClient, decisionClient, prisma, realtimeTransport }, payload)
   },
-  { signal: abortSignal },
+  { concurrency: runConcurrency, signal: abortSignal },
 )
 // Fail fast at startup, not per-notification: a malformed VAPID configuration
 // disables web push with one clear warning.

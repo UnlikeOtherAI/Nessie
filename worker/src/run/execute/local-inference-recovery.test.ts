@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { sealLocalInferenceAttempt } from '@nessie/runtime'
+import { createLocalInferenceFrameRelay, sealLocalInferenceAttempt, type PgListener } from '@nessie/runtime'
 import type { LocalInferenceResult } from '@nessie/schemas'
 import { dispatchLocalInference, recoverCompletedLocalInferenceResult } from './local-inference-dispatch.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+
+// The receipt is already there at the first read, so nothing here waits on a
+// notification or a frame.
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 const fixture = () => {
   const ownerUserId = randomUUID()
@@ -32,11 +36,12 @@ const fixture = () => {
   const state = { epoch: 1, enabled: true, ownerUserId, creates: 0, expired: 0, online: true, revoked: false }
   let attempt: {
     id: string; invocationId: string; requestDigest: string; modelDigest: string; deadlineAt: Date;
-    state: string; encryptedResult: Uint8Array;
+    dispatchFence: number; state: string; encryptedResult: Uint8Array;
   } | null = null
   const prisma = {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>): Promise<unknown> => fn(prisma),
     $queryRaw: async () => [],
+    $executeRaw: async () => 1,
     run: { findUnique: async () => ({ status: 'running', cancelRequestedAt: null }) },
     agentLocalInferenceBinding: { findFirst: async () => ({ ...binding, id: binding.bindingId, policyVersion: 0 }) },
     localInferenceHost: { findFirst: async () => ({
@@ -47,7 +52,7 @@ const fixture = () => {
         capabilities: ['text'], manifestDigest: binding.manifestDigest, name: binding.modelName,
         numCtxCap: 8192, remoteHost: null, remoteModel: null, reportedAt: new Date().toISOString(), sizeBytes: 100,
       }],
-    }) },
+    }), findUnique: async () => ({ inferenceResourceId: null }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ id: 'local-fixture-membership' }) },
     scopedSetting: { findMany: async () => [{
@@ -56,14 +61,16 @@ const fixture = () => {
     localInferencePolicyVersion: { findUnique: async () => ({ version: 0 }) },
     channelMember: { findMany: async () => [] }, teamMember: { findMany: async () => [] },
     projectMember: { findMany: async () => [] }, agent: { findMany: async () => [] },
-    localInferenceFrame: { findFirst: async () => null },
     localInferenceAttempt: {
       findFirst: async () => attempt,
       findUnique: async () => attempt,
       findMany: async () => attempt ? [attempt] : [],
-      create: async ({ data }: { data: NonNullable<typeof attempt> }) => {
+      create: async ({ data }: { data: Omit<NonNullable<typeof attempt>, 'dispatchFence'> }) => {
         state.creates += 1
-        attempt = { ...data, state: 'completed', encryptedResult: sealLocalInferenceAttempt(keyRing, result) }
+        attempt = {
+          ...data, dispatchFence: 1, state: 'completed', encryptedResult: sealLocalInferenceAttempt(keyRing, result),
+        }
+        return { dispatchFence: 1 }
       },
       updateMany: async ({ data }: { data: Partial<NonNullable<typeof attempt>> }) => {
         state.expired += 1
@@ -89,7 +96,10 @@ const fixture = () => {
       Object.assign(attempt, changes)
     },
     dispatch: () => dispatchLocalInference({
-      binding, context, deps: { atRestEncryptionKeyRing: keyRing, prisma } as unknown as ExecutionDependencies,
+      binding, context, deps: {
+        atRestEncryptionKeyRing: keyRing, localInferenceFrames: createLocalInferenceFrameRelay(), pgListener: listener,
+        prisma,
+      } as unknown as ExecutionDependencies,
       providerInput, runFence: randomUUID(), thinking: false, tools: [],
     }),
   }
