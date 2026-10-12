@@ -434,6 +434,14 @@
     "AUTHORITY_UNAVAILABLE": "Vos autorisations ne peuvent pas être vérifiées pour le moment. Réessayez dans quelques minutes.",
     "SMS_ADMIN_UNAVAILABLE": "Les numéros de téléphone sont gérés par les propriétaires et administrateurs de l’organisation. Si c’est votre cas, réessayez dans quelques minutes.",
     "SMS_NOT_CONFIGURED": "Les SMS ne sont pas encore configurés sur ce serveur Nessie.",
-    "SMS_OPERATION_UNAVAILABLE": "Le fournisseur de numéros de téléphone n’a pas pu terminer l’action pour le moment. Réessayez dans quelques minutes."
+    "SMS_OPERATION_UNAVAILABLE": "Le fournisseur de numéros de téléphone n’a pas pu terminer l’action pour le moment. Réessayez dans quelques minutes.",
+    "BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE": "La facturation ne peut pas prendre ce numéro pour le moment. Choisissez un autre numéro ou réessayez dans quelques minutes.",
+    "BILLING_SMS_OFFER_UNAVAILABLE": "Ce numéro ne peut pas être acheté pour votre organisation pour le moment. Réessayez plus tard.",
+    "BILLING_SMS_QUOTE_NOT_ACCEPTABLE": "Ce prix ne peut plus être accepté. Actualisez les prix et réessayez.",
+    "BILLING_SMS_PAYMENT_NOT_ACTIVE": "Le paiement de ce numéro n’est pas actif. Recommencez l’achat.",
+    "BILLING_SMS_NUMBER_NOT_ACTIVE": "La facturation de ce numéro n’est pas active. Vérifiez son statut et réessayez.",
+    "BILLING_SMS_INSUFFICIENT_CREDITS": "Les crédits prépayés ne suffisent pas. Ajoutez des crédits et réessayez.",
+    "UOA_BILLING_UPSTREAM_REJECTED": "La facturation a refusé l’action. Réessayez dans quelques minutes.",
+    "UOA_BILLING_UNCONFIGURED": "La facturation des numéros de téléphone n’est pas encore configurée sur ce serveur Nessie."
   }
 }

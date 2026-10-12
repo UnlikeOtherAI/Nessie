@@ -434,6 +434,14 @@
     "AUTHORITY_UNAVAILABLE": "Ihre Berechtigungen können gerade nicht geprüft werden. Versuchen Sie es in ein paar Minuten erneut.",
     "SMS_ADMIN_UNAVAILABLE": "Telefonnummern verwalten Inhaber und Administratoren der Organisation. Wenn Sie dazugehören, versuchen Sie es in ein paar Minuten erneut.",
     "SMS_NOT_CONFIGURED": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet.",
-    "SMS_OPERATION_UNAVAILABLE": "Der Telefonnummern-Anbieter konnte das gerade nicht abschließen. Versuchen Sie es in ein paar Minuten erneut."
+    "SMS_OPERATION_UNAVAILABLE": "Der Telefonnummern-Anbieter konnte das gerade nicht abschließen. Versuchen Sie es in ein paar Minuten erneut.",
+    "BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE": "Die Abrechnung kann diese Nummer gerade nicht übernehmen. Wählen Sie eine andere Nummer oder versuchen Sie es in ein paar Minuten erneut.",
+    "BILLING_SMS_OFFER_UNAVAILABLE": "Diese Nummer kann für Ihre Organisation gerade nicht gekauft werden. Versuchen Sie es später erneut.",
+    "BILLING_SMS_QUOTE_NOT_ACCEPTABLE": "Dieser Preis kann nicht mehr angenommen werden. Aktualisieren Sie die Preise und versuchen Sie es erneut.",
+    "BILLING_SMS_PAYMENT_NOT_ACTIVE": "Die Zahlung für diese Nummer ist nicht aktiv. Starten Sie den Kauf erneut.",
+    "BILLING_SMS_NUMBER_NOT_ACTIVE": "Die Abrechnung dieser Nummer ist nicht aktiv. Prüfen Sie ihren Status und versuchen Sie es erneut.",
+    "BILLING_SMS_INSUFFICIENT_CREDITS": "Das Prepaid-Guthaben reicht nicht. Laden Sie Guthaben auf und versuchen Sie es erneut.",
+    "UOA_BILLING_UPSTREAM_REJECTED": "Die Abrechnung hat das abgelehnt. Versuchen Sie es in ein paar Minuten erneut.",
+    "UOA_BILLING_UNCONFIGURED": "Die Abrechnung für Telefonnummern ist auf diesem Nessie-Server noch nicht eingerichtet."
   }
 }

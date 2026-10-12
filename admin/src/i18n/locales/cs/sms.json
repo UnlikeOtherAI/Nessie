@@ -435,6 +435,14 @@
     "AUTHORITY_UNAVAILABLE": "Vaše oprávnění teď nelze ověřit. Zkuste to za pár minut znovu.",
     "SMS_ADMIN_UNAVAILABLE": "Telefonní čísla spravují vlastníci a správci organizace. Pokud jím jste, zkuste to za pár minut znovu.",
     "SMS_NOT_CONFIGURED": "SMS zatím na tomto serveru Nessie nejsou nastavené.",
-    "SMS_OPERATION_UNAVAILABLE": "Poskytovatel telefonních čísel to teď nedokázal dokončit. Zkuste to za pár minut znovu."
+    "SMS_OPERATION_UNAVAILABLE": "Poskytovatel telefonních čísel to teď nedokázal dokončit. Zkuste to za pár minut znovu.",
+    "BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE": "Fakturace toto číslo teď nemůže přijmout. Vyberte jiné číslo nebo to zkuste za pár minut znovu.",
+    "BILLING_SMS_OFFER_UNAVAILABLE": "Toto číslo teď pro vaši organizaci nelze koupit. Zkuste to později.",
+    "BILLING_SMS_QUOTE_NOT_ACCEPTABLE": "Tuto cenu už nelze přijmout. Obnovte ceny a zkuste to znovu.",
+    "BILLING_SMS_PAYMENT_NOT_ACTIVE": "Platba za toto číslo není aktivní. Začněte nákup znovu.",
+    "BILLING_SMS_NUMBER_NOT_ACTIVE": "Fakturace tohoto čísla není aktivní. Zkontrolujte jeho stav a zkuste to znovu.",
+    "BILLING_SMS_INSUFFICIENT_CREDITS": "Předplacený kredit nestačí. Doplňte kredit a zkuste to znovu.",
+    "UOA_BILLING_UPSTREAM_REJECTED": "Fakturace to odmítla. Zkuste to za pár minut znovu.",
+    "UOA_BILLING_UNCONFIGURED": "Fakturace telefonních čísel zatím na tomto serveru Nessie není nastavená."
   }
 }
