@@ -48,7 +48,8 @@ export const sendCommsMailboxReply = async (
     const sameAuthor = input.author.kind === 'agent' ? previous.authorAgentId === input.author.agentId
       : previous.authorUserId === input.author.userId
     if (!sameAuthor || previous.conversationId !== input.conversationId || previous.streamId !== input.streamId
-      || previous.body !== input.body || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
+      || previous.body !== input.body
+      || !commsReplySentFiles(previous.attachmentSummary, files.map((file) => file.id))) {
       throw new CommsMailboxReplyError(409, 'SEND_KEY_REUSED', 'This send request changed')
     }
     if (!await input.authorize()) throw unavailable()

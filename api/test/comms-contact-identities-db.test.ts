@@ -67,7 +67,9 @@ dbTest('the intake captures one identity per address, reuses it, and refuses an 
 
     const first = await sync([{ id: 'thread-jana', from: '"Jana Nováková" <jana@example.cz>' }])
     assert.equal(first.createdIdentityIds.length, 1)
-    const identity = await prisma.commsContactIdentity.findUniqueOrThrow({ where: { id: first.createdIdentityIds[0]! } })
+    const identity = await prisma.commsContactIdentity.findUniqueOrThrow({
+      where: { id: first.createdIdentityIds[0]! },
+    })
     assert.equal(identity.senderKey, 'jana@example.cz')
     assert.equal(identity.senderLabel, 'Jana Nováková')
     assert.equal(identity.nameKey, 'jana nováková')
