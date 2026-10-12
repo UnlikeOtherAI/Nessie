@@ -5,6 +5,33 @@ it is read when the work touches tests rather than loaded into every session.
 `AGENTS.md` → "Workflow" carries the one-line summary and points here; **this
 file is the rule.**
 
+## Verification scope
+
+Verification requirements apply only to components modified by the current
+task. Select checks from the task/PR diff against its merge-base, including
+uncommitted edits. Work merged by another session is not part of that diff.
+Run focused tests and build the dependencies they need; do not compile,
+package, install or visually test an unchanged app as a generic completion gate.
+An explicit user request for a build, release or broader evaluation supplies
+its own scope.
+
+Native compilation and installer verification require changes to the native
+component's source, packaging, build recipe or toolchain dependencies. An agent
+token-limit change, a new Turbo test task, a CI scope regression test or prose
+change does not by itself require a Windows MSI compiler or another app build.
+Root JavaScript checks run with `node --test`; the Turbo requirement below
+applies to package tests and their workspace dependencies.
+
+The required CI check names remain present. Each unchanged component reports a
+successful explicit skip before installing its toolchain or compiling its
+artifacts. Shared workspace configuration can widen the Turbo graph without
+widening native packaging. CI orchestration scripts run their regression checks;
+root paths are not a blanket reason to build every component.
+
+Automated main CI still carries unverified changes from its trusted ancestor,
+and scheduled audits or unavailable history retain full verification. These
+automated policies do not expand an agent's local task scope.
+
 ## How tests are invoked
 
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
@@ -49,8 +76,14 @@ dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
 `packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared
 packages. The other-packages leg runs for its own source trees and Prisma schema
 changes. Every leg still reports a successful explicit skip when it has no
-relevant inputs, so the required `Test` check remains present. Root-level
-workflow and build inputs force all legs. Main compares against a trusted,
+relevant inputs, so the required `Test` check remains present. Shared workspace
+build inputs widen the Turbo test graph. Unrelated root scripts, workflow files
+and infrastructure paths do not widen every component's gates. Native bundles
+and Windows installers follow their own source and build inputs, independently
+of the Turbo graph; adding a focused test task to `turbo.json` leaves both off.
+CI orchestration changes run root regression tests without product compilation.
+Each production image follows its own Dockerfile and build-script inputs.
+Main compares against a trusted,
 successful push run on an ancestor of the current commit, using the same
 workflow (`ci.yml` for server checks, `desktop-ci.yml` for native checks).
 It selects from the latest 100 successful main push runs. This keeps failed
