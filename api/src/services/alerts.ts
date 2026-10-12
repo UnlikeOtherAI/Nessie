@@ -9,6 +9,7 @@ import {
   type PaginationDirection,
   type PaginationMeta,
   ClientsAttentionSummarySchema,
+  SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -186,6 +187,10 @@ const mapAlertRecord = (
     ? { billingTeamId: alert.billingTeamId, billingAttention: billingAttentionKind(alert) }
     : {}),
   ...(alert.kind === 'agent_store' ? { agentStore: agentStoreSummary(alert) } : {}),
+  // Which application, country and decision, as written when the decision was recorded.
+  ...(alert.kind === 'sms_application_decision'
+    ? { smsApplicationDecision: SmsApplicationDecisionSummarySchema.safeParse(alert.metadata).data ?? null }
+    : {}),
   metadata: alertMetadata(alert),
   actorUserId: alert.actorUserId,
   actorAgentId: alert.actorAgentId ?? alert.message?.agentId ?? null,
