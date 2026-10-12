@@ -1,6 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 
-import { createAgentMessage, replaceAgentMessageContent } from './agent-message.js'
+import { createAgentMessage, postedByRunStamp, replaceAgentMessageContent } from './agent-message.js'
 import type { RunContext } from './types.js'
 
 /**
@@ -140,7 +140,10 @@ export const foldWatchStatus = async (
         content: input.content,
         editedAt: input.now,
         messageId: existing.id,
+        // The line now holds this sweep's words, so it reopens this sweep's
+        // thought process.
         metadata: {
+          ...postedByRunStamp(context, input.threadId),
           [WATCH_STATUS_METADATA_KEY]: {
             lastRunAt: input.now.toISOString(),
             lastRunId: input.lastRunId,
