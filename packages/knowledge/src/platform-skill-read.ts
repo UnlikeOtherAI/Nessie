@@ -2,6 +2,7 @@ import type { PrismaClient, PlatformSkill, PlatformSkillPage, PlatformSkillVersi
 import { createHash } from 'node:crypto'
 import { ReadPlatformSkillSchema, PlatformSkillPageSchema, PlatformSkillSchema, PlatformSkillVersionSchema } from '@nessie/schemas'
 import { assertBundlePath, sliceDocumentRevision } from './document-primitives.js'
+import { platformSkillReferences } from './platform-skill-references.js'
 
 export class PlatformSkillError extends Error {
   constructor(public readonly status: number, message: string) { super(message) }
@@ -81,7 +82,8 @@ export const readPublishedPlatformSkill = async (prisma: PrismaClient, raw: unkn
     if (!version) throw new PlatformSkillError(404, 'Published document revision not found')
     return { skillId: skill.id, name: release.name, releaseId: release.id, path,
       versionId: version.id, versionNumber: version.versionNumber,
-      contentHash: createHash('sha256').update(version.body).digest('hex'), ...sliceDocumentRevision(version.body, input) }
+      contentHash: createHash('sha256').update(version.body).digest('hex'),
+      references: platformSkillReferences({ path, body: version.body }), ...sliceDocumentRevision(version.body, input) }
   })
 }
 

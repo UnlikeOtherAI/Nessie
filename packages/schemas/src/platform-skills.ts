@@ -5,6 +5,12 @@ export const PlatformSkillPageParamsSchema = PlatformSkillIdParamsSchema.extend(
 export const PlatformSkillListQuerySchema = z.object({
   cursor: z.string().uuid().optional(), limit: z.coerce.number().int().min(1).max(50).default(20),
 })
+export const PlatformSkillCatalogueQuerySchema = PlatformSkillListQuerySchema.extend({
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+})
+export const PlatformSkillVersionListQuerySchema = PlatformSkillListQuerySchema.extend({
+  cursor: z.string().regex(/^[1-9][0-9]{0,9}$/).optional(),
+})
 export const CreatePlatformSkillSchema = z.object({
   slug: z.string().regex(/^[a-z][a-z0-9-]{0,79}$/),
   name: z.string().trim().min(1).max(120), description: z.string().trim().min(1).max(600),
@@ -15,7 +21,9 @@ export const UpdatePlatformSkillSchema = CreatePlatformSkillSchema.omit({ slug: 
 })
 export const CreatePlatformSkillPageSchema = z.object({
   parentPageId: z.string().uuid().nullable().optional(),
-  kind: z.enum(['folder', 'document']), title: z.string().trim().min(1).max(160),
+  kind: z.enum(['folder', 'document']),
+  title: z.string().trim().min(1).max(160).refine((title) => !/[\\/\u0000-\u001f:%?#]/u.test(title)
+    && title !== '.' && title !== '..', 'Use a single safe filename or folder name'),
   body: z.string().max(200_000).optional(), changeComment: z.string().max(500).optional(),
 })
 export const UpdatePlatformSkillPageSchema = CreatePlatformSkillPageSchema.omit({ kind: true }).partial().extend({

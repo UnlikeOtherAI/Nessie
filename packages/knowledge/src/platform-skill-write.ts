@@ -4,6 +4,7 @@ import type {
   UpdatePlatformSkillPageSchema,
 } from '@nessie/schemas'
 import { assertDocumentFilename, assertFolderHasNoContent } from './document-primitives.js'
+import { platformSkillReferences, validatePlatformSkillReferences } from './platform-skill-references.js'
 import { PlatformSkillError, platformPageRecord, platformSkillRecord } from './platform-skill-read.js'
 
 type Tx = Prisma.TransactionClient
@@ -79,6 +80,7 @@ export const createPlatformSkillPage = async (
     throw new PlatformSkillError(409, 'A skill bundle supports at most 200 pages')
   }
   const path = `${await parentPath(tx, skillId, input.parentPageId)}${input.title}`
+  if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
   const page = await tx.platformSkillPage.create({ data: {
     skillId, parentPageId: input.parentPageId, kind: input.kind, title: input.title, path,
     status: input.kind === 'folder' ? 'published' : 'draft',
@@ -100,6 +102,7 @@ const updatePageInTransaction = async (
   if (page.kind === 'document' && !title.endsWith('.md')) throw new PlatformSkillError(400, 'Skill documents use .md filenames')
   const parentPageId = input.parentPageId === undefined ? page.parentPageId : input.parentPageId
   const path = `${await parentPath(tx, skillId, parentPageId)}${title}`
+  if (input.body !== undefined) platformSkillReferences({ path, body: input.body })
   if (path.startsWith(`${page.path}/`)) throw new PlatformSkillError(409, 'A folder cannot contain itself')
   if (page.kind === 'folder' && (input.title !== undefined || input.parentPageId !== undefined)) {
     const descendants = await tx.platformSkillPage.findMany({
@@ -154,6 +157,7 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     if (!pages.some((page) => page.path === 'SKILL.md' && page.versions[0]?.body.trim())) {
       throw new PlatformSkillError(409, 'A skill requires a nonempty root SKILL.md before publication')
     }
+    validatePlatformSkillReferences(pages.map((page) => ({ path: page.path, body: page.versions[0]!.body })))
     const documents = Object.fromEntries(pages.map((page) => [page.path,
       { pageId: page.id, versionId: page.versions[0]!.id }]))
     const release = await tx.platformSkillRelease.create({ data: {
@@ -169,7 +173,9 @@ export const publishPlatformSkill = async (prisma: PrismaClient, actorId: string
     return { releaseId: release.id }
   })
 
-export const unpublishPlatformSkill = async (prisma: PrismaClient, actorId: string, skillId: string, revision: number) =>
+export const unpublishPlatformSkill = async (
+  prisma: PrismaClient, actorId: string, skillId: string, revision: number,
+) =>
   prisma.$transaction(async (tx) => {
     await assertOperator(tx, actorId)
     const skill = await lockSkill(tx, skillId)
@@ -177,7 +183,8 @@ export const unpublishPlatformSkill = async (prisma: PrismaClient, actorId: stri
     await tx.platformSkillRelease.updateMany({ where: { skillId, revokedAt: null }, data: { revokedAt: new Date() } })
     await tx.platformSkillPage.updateMany({ where: { skillId, kind: 'document', status: 'published' },
       data: { publishedVersionId: null, status: 'draft', revision: { increment: 1 } } })
-    await tx.platformSkill.update({ where: { id: skillId }, data: { publishedReleaseId: null, revision: { increment: 1 } } })
+    await tx.platformSkill.update({ where: { id: skillId },
+      data: { publishedReleaseId: null, revision: { increment: 1 } } })
     await audit(tx, actorId, skillId, 'skill.unpublished')
     return { unpublished: true }
   })

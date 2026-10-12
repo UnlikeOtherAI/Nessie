@@ -1,11 +1,13 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises'
-import { dirname, resolve, relative } from 'node:path'
+import { dirname, resolve, relative, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const sourceArgument = process.argv.indexOf('--source-root')
 const sourceRoot = sourceArgument < 0 ? root : resolve(process.argv[sourceArgument + 1])
 const source = resolve(sourceRoot, 'docs/platform-skills')
+const MarkdownIt = createRequire(resolve(root, 'packages/knowledge/package.json'))('markdown-it')
 const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clients: 'Product guidance',
   'setup-clients': 'Product guidance', 'author-skills': 'Authoring' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
@@ -38,9 +40,14 @@ for (const [slug, category] of Object.entries(groups)) {
   if (name.length > 120 || description.length > 600) throw new Error(`${slug} catalogue metadata exceeds bounds`)
   for (const document of documents) {
     if (!validPath(document.path) || document.body.length > 200_000) throw new Error(`Invalid guide ${document.path}`)
-    for (const link of document.body.matchAll(/\[[^\]]*\]\(([^\s)]+)\)/gu)) {
-      const path = link[1]
-      if (!validPath(path) || !documents.some((target) => target.path === path)) {
+    for (const block of new MarkdownIt().parse(document.body, {})) for (const token of block.children ?? []) {
+      if (token.type !== 'link_open') continue
+      const href = token.attrGet('href')
+      if (!href || /^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//') || href.startsWith('#')) continue
+      const path = href.split('#')[0]
+      if (!path.endsWith('.md')) continue
+      const targetPath = posix.join(posix.dirname(document.path), path)
+      if (!validPath(path) || !validPath(targetPath) || !documents.some((target) => target.path === targetPath)) {
         throw new Error(`${slug}/${document.path} has an invalid bundle reference: ${path}`)
       }
     }
