@@ -80,7 +80,8 @@ export const createInlineWorkerExecutor = (input: {
             ? args['channelId'].trim() : input.channelId,
           definitions: input.definitions,
           executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
-            input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
+            input.builtin.execute(tool, values, actor,
+              tool === 'system_tool_feedback' ? `${toolCallId}:${id}` : id, { signal, expiresBy }),
           runInference: input.inference.runWorker,
         })
         : await runDelegate(args, {
@@ -100,7 +101,7 @@ export const createInlineWorkerExecutor = (input: {
           authorizeSubAgentTool: input.authorize(mcpNames),
           executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
             signal, expiresBy) =>
-            input.builtin.execute(tool, values, actor, id, {
+            input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${toolCallId}:${id}` : id, {
                 gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
               }),
           builtinNames: new Set(definitions.map((definition) => definition.id)),

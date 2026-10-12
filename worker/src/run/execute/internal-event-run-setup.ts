@@ -54,7 +54,7 @@ export const internalEventRunOf = (
 
 /** Whether a run of this entry may hold a tool of this name. */
 export const internalEventRunHolds = (entry: InternalEventDefinition, toolName: string): boolean => {
-  if (toolName === TOOL_CATALOG_NAME) return true
+  if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   if (toolName === EVENT_RESULT_SUBMIT_TOOL_ID) return entry.result !== null
   // Named out by the entry whatever its categories admit: a read that records no source.
   if (entry.excludedTools?.includes(toolName)) return false

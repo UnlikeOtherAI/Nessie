@@ -14,6 +14,7 @@
     }
   },
   "scripts": {
+    "test:system-tool-feedback": "node --test --test-concurrency=1 --import tsx test/system-tool-feedback.test.ts test/clients-reply-toolset.test.ts src/run/execute/internal-event-run-setup.test.ts src/run/execute/prompt.test.ts src/run/history-lookup.test.ts src/run/delegate.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-selection.test.ts test/agentic-loop-kelpie-wait.test.ts test/agentic-loop-card-wait.test.ts test/tool-policy.test.ts src/run/project-operator-admission.test.ts src/run/execute/browser-grant-revocation.test.ts src/run/execute/tool-authorization-proof.test.ts",
     "test:deepwater-research": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx \"test/db/deep-water-*.test.ts\"",
     "test:sheet-export": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx src/run/pa-tools/message-delivery.test.ts test/db/spreadsheet-export-delivery.test.ts test/db/spreadsheet-format-literals.test.ts",

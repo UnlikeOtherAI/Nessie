@@ -34,7 +34,7 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
  * local program — is never held.
  */
 export const clientsReplyRunHolds = (toolName: string): boolean => {
-  if (toolName === TOOL_CATALOG_NAME) return true
+  if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
