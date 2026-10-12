@@ -10,7 +10,7 @@ import { Section } from '../../shared/PageBody'
 import { useSmsAction, useSmsCountries, useSmsCountry, useSmsDirectory } from '../../../facades/sms/hooks'
 import type { SmsApplication } from '../../../facades/sms/contracts'
 import { useTabParam } from '../../../navigation/useTabParam'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { SmsError, SmsQuery } from './SmsPage'
 import { NumberBusinessChoice } from './NumberBusinessChoice'
 import { ApplicationStep } from './ApplicationStep'
@@ -70,7 +70,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     else startFor(usable[0]?.id ?? null)
   }
   useEffect(() => { focus.current?.focus(); focus.current?.scrollIntoView({ block: 'nearest' }) }, [step])
-  const error = action.error ? formErrorMessage(action.error, action.error.message) : undefined
+  const error = smsErrorMessage(action.error)
   return <Dialog open onClose={onClose} size="lg" title={t('addNumber')} dismissDisabled={action.isPending}
     footer={<div ref={setFooter} />}>
     <WizardFooter.Provider value={footer}>
@@ -86,6 +86,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
       </div>
       <SmsQuery query={options}>{() => <SmsQuery query={directory}>{() => <>
         {step === 'country' && <Section title={t('chooseCountry')} description={t('countryExplanation')}>
+          <SmsError error={error} />
           <FormField label={t('numberCountry')}><Select value={country}
             onChange={(event) => setCountry(event.target.value)}>
             <option value="">{t('selectCountry')}</option>
@@ -95,7 +96,6 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
           {country && <SmsQuery query={requirements}>{() => selected && <><p className="text-sm">{selected.reason}</p>
             {isOperator && <a href={selected.source} target="_blank" rel="noreferrer" className="text-sm text-[color:var(--lnk)]">
               {t('countryRequirements')}</a>}</>}</SmsQuery>}
-          <SmsError error={error} />
           <WizardActions busy={action.isPending}><button type="button" className="admin-button admin-button-secondary"
             onClick={onClose}>{t('cancel')}</button><button type="button" className="admin-button admin-button-primary"
             disabled={blocked || action.isPending} onClick={nextCountry}>{t('next')}</button></WizardActions>

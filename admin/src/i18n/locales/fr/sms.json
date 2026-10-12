@@ -403,5 +403,29 @@
   "cancelledExplanation": "Cette demande a été annulée. Commencez-en une nouvelle pour refaire une demande pour cette entreprise et ce pays.",
   "startNewApplication": "Commencer une nouvelle demande",
   "cancelApplicationInUse": "Un numéro de téléphone utilise cette demande, elle ne peut donc pas être annulée. Libérez d’abord le numéro.",
-  "cancelApplicationPending": "Une opération est encore en cours sur cette demande. Vérifiez son état, puis réessayez."
+  "cancelApplicationPending": "Une opération est encore en cours sur cette demande. Vérifiez son état, puis réessayez.",
+  "errors": {
+    "generic": "Impossible de terminer l’action. Réessayez.",
+    "codeLabel": "Code : {{code}}",
+    "NUMBER_UNAVAILABLE": "Ce numéro vient d’être pris. Choisissez-en un autre.",
+    "QUOTE_CHANGED": "Le prix a changé pendant votre choix. Vérifiez le nouveau prix et réessayez.",
+    "APPROVAL_REQUIRED": "Cette demande n’est pas encore approuvée pour un numéro. Attendez la fin de l’examen du fournisseur.",
+    "ADDRESS_REQUIRED": "Ce numéro nécessite une adresse professionnelle. Choisissez-en ou ajoutez-en une, puis réessayez.",
+    "ADDRESS_COUNTRY_MISMATCH": "Ce numéro nécessite une adresse dans un autre pays. Choisissez une adresse adaptée, puis réessayez.",
+    "ADDRESS_CHANGED": "L’adresse professionnelle a changé pendant votre choix. Choisissez-la de nouveau, puis réessayez.",
+    "APPLICATION_CHANGED": "La demande a été modifiée dans une autre fenêtre. Rechargez-la et réessayez.",
+    "REVISION_CHANGED": "Quelqu’un a enregistré une modification avant vous. Rechargez et réessayez.",
+    "NUMBER_CHANGED": "Ce numéro a été modifié dans une autre fenêtre. Rechargez et réessayez.",
+    "BILLING_UNAVAILABLE": "La facturation est injoignable pour le moment. Réessayez dans quelques minutes.",
+    "OPERATION_KEY_REUSED": "Cette requête a déjà servi pour un autre numéro. Rechargez la page et choisissez de nouveau.",
+    "PAYMENT_SCOPE_CHANGED": "Le paiement ne correspond plus à ce numéro. Recommencez l’achat.",
+    "ROUTING_PENDING": "La configuration des messages de ce numéro se termine. Réessayez dans un instant.",
+    "TEAM_UNAVAILABLE": "Cette équipe ne peut pas utiliser ce numéro. Choisissez une autre équipe.",
+    "NOT_FOUND": "Cet élément n’existe plus. Rechargez la page.",
+    "FORBIDDEN": "Seuls les propriétaires et administrateurs de l’organisation peuvent faire cela.",
+    "AUTHORITY_UNAVAILABLE": "Vos autorisations ne peuvent pas être vérifiées pour le moment. Réessayez dans quelques minutes.",
+    "SMS_ADMIN_UNAVAILABLE": "Les numéros de téléphone sont gérés par les propriétaires et administrateurs de l’organisation. Si c’est votre cas, réessayez dans quelques minutes.",
+    "SMS_NOT_CONFIGURED": "Les SMS ne sont pas encore configurés sur ce serveur Nessie.",
+    "SMS_OPERATION_UNAVAILABLE": "Le fournisseur de numéros de téléphone n’a pas pu terminer l’action pour le moment. Réessayez dans quelques minutes."
+  }
 }

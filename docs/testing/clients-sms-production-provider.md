@@ -50,7 +50,7 @@ Reads are separately retryable. API-key secrets do not authenticate webhooks.
 | --- | --- |
 | Monthly cost input | [Phone-number pricing](https://www.twilio.com/docs/phone-numbers/pricing): select exactly one mobile `current_price`; nullable country response is unavailable. |
 | Message cost input | [Messaging pricing](https://www.twilio.com/docs/messaging/api/pricing): preserve separate destination/carrier/MCC/MNC/type and inbound/outbound rates. |
-| Mobile inventory | [Mobile resource](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource): query Mobile with `SmsEnabled=true`; refuse other-country or unsupported entries. |
+| Mobile inventory | [Mobile resource](https://www.twilio.com/docs/phone-numbers/api/availablephonenumber-mobile-resource): query Mobile with `SmsEnabled=true`; refuse other-country or unsupported entries. The listing is a different sample on every read; purchase confirms the chosen number with `Contains=<E.164>` and the same filters. |
 | Exact acquisition, routing and release | [Incoming numbers](https://www.twilio.com/docs/phone-numbers/api/incomingphonenumber-resource): exact PhoneNumber, optional BundleSid, number-owned SmsUrl; DELETE releases. |
 | Dynamic regulatory requirements | [Regulations](https://www.twilio.com/docs/phone-numbers/regulatory/api/regulations): country/mobile/business with constraints; never infer no-bundle eligibility from an empty or incomplete list. |
 | Legal end user | [End users](https://www.twilio.com/docs/phone-numbers/regulatory/api/end-users): business attributes are provider submission evidence, not SSO human profiles. |

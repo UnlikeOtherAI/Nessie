@@ -403,5 +403,29 @@
   "cancelledExplanation": "Tato žádost byla zrušena. Pro opětovné podání za tuto firmu a zemi začněte novou.",
   "startNewApplication": "Začít novou žádost",
   "cancelApplicationInUse": "Tuto žádost používá telefonní číslo, proto ji nelze zrušit. Nejprve číslo uvolněte.",
-  "cancelApplicationPending": "Na této žádosti ještě něco probíhá. Zkontrolujte její stav a zkuste to znovu."
+  "cancelApplicationPending": "Na této žádosti ještě něco probíhá. Zkontrolujte její stav a zkuste to znovu.",
+  "errors": {
+    "generic": "Akci se nepodařilo dokončit. Zkuste to znovu.",
+    "codeLabel": "Kód: {{code}}",
+    "NUMBER_UNAVAILABLE": "Toto číslo právě obsadil někdo jiný. Vyberte jiné.",
+    "QUOTE_CHANGED": "Cena se mezitím změnila. Zkontrolujte novou cenu a zkuste to znovu.",
+    "APPROVAL_REQUIRED": "Tato žádost zatím není schválená pro číslo. Počkejte, až kontrola u poskytovatele skončí.",
+    "ADDRESS_REQUIRED": "Toto číslo vyžaduje firemní adresu. Vyberte nebo přidejte adresu a zkuste to znovu.",
+    "ADDRESS_COUNTRY_MISMATCH": "Toto číslo vyžaduje adresu v jiné zemi. Vyberte vhodnou adresu a zkuste to znovu.",
+    "ADDRESS_CHANGED": "Firemní adresa se mezitím změnila. Vyberte ji znovu a zkuste to znovu.",
+    "APPLICATION_CHANGED": "Žádost se změnila v jiném okně. Načtěte ji znovu a zkuste to znovu.",
+    "REVISION_CHANGED": "Někdo uložil změnu dříve. Načtěte stránku znovu a zkuste to znovu.",
+    "NUMBER_CHANGED": "Toto číslo se změnilo v jiném okně. Načtěte stránku znovu a zkuste to znovu.",
+    "BILLING_UNAVAILABLE": "Fakturace je teď nedostupná. Zkuste to za pár minut znovu.",
+    "OPERATION_KEY_REUSED": "Tento požadavek už byl použit pro jiné číslo. Načtěte stránku znovu a vyberte číslo znovu.",
+    "PAYMENT_SCOPE_CHANGED": "Platba už neodpovídá tomuto číslu. Začněte nákup znovu.",
+    "ROUTING_PENDING": "Nastavení zpráv pro toto číslo se ještě dokončuje. Zkuste to za chvíli znovu.",
+    "TEAM_UNAVAILABLE": "Tento tým nemůže toto číslo používat. Vyberte jiný tým.",
+    "NOT_FOUND": "Tato položka už neexistuje. Načtěte stránku znovu.",
+    "FORBIDDEN": "Toto mohou dělat jen vlastníci a správci organizace.",
+    "AUTHORITY_UNAVAILABLE": "Vaše oprávnění teď nelze ověřit. Zkuste to za pár minut znovu.",
+    "SMS_ADMIN_UNAVAILABLE": "Telefonní čísla spravují vlastníci a správci organizace. Pokud jím jste, zkuste to za pár minut znovu.",
+    "SMS_NOT_CONFIGURED": "SMS zatím na tomto serveru Nessie nejsou nastavené.",
+    "SMS_OPERATION_UNAVAILABLE": "Poskytovatel telefonních čísel to teď nedokázal dokončit. Zkuste to za pár minut znovu."
+  }
 }

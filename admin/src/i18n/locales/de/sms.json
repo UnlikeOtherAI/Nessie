@@ -403,5 +403,29 @@
   "cancelledExplanation": "Dieser Antrag wurde storniert. Beginnen Sie einen neuen, um für dieses Unternehmen und Land erneut zu beantragen.",
   "startNewApplication": "Neuen Antrag beginnen",
   "cancelApplicationInUse": "Eine Telefonnummer nutzt diesen Antrag, daher kann er nicht storniert werden. Geben Sie zuerst die Nummer frei.",
-  "cancelApplicationPending": "An diesem Antrag läuft noch ein Vorgang. Prüfen Sie den Status und versuchen Sie es dann erneut."
+  "cancelApplicationPending": "An diesem Antrag läuft noch ein Vorgang. Prüfen Sie den Status und versuchen Sie es dann erneut.",
+  "errors": {
+    "generic": "Das konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+    "codeLabel": "Code: {{code}}",
+    "NUMBER_UNAVAILABLE": "Diese Nummer wurde gerade vergeben. Wählen Sie eine andere.",
+    "QUOTE_CHANGED": "Der Preis hat sich während der Auswahl geändert. Prüfen Sie den neuen Preis und versuchen Sie es erneut.",
+    "APPROVAL_REQUIRED": "Dieser Antrag ist noch nicht für eine Nummer genehmigt. Warten Sie, bis die Prüfung beim Anbieter abgeschlossen ist.",
+    "ADDRESS_REQUIRED": "Diese Nummer braucht eine Geschäftsadresse. Wählen oder ergänzen Sie eine und versuchen Sie es erneut.",
+    "ADDRESS_COUNTRY_MISMATCH": "Diese Nummer braucht eine Adresse in einem anderen Land. Wählen Sie eine passende Adresse und versuchen Sie es erneut.",
+    "ADDRESS_CHANGED": "Die Geschäftsadresse hat sich während der Auswahl geändert. Wählen Sie sie erneut und versuchen Sie es noch einmal.",
+    "APPLICATION_CHANGED": "Der Antrag wurde in einem anderen Fenster geändert. Laden Sie ihn neu und versuchen Sie es erneut.",
+    "REVISION_CHANGED": "Jemand hat zuerst eine Änderung gespeichert. Laden Sie neu und versuchen Sie es erneut.",
+    "NUMBER_CHANGED": "Diese Nummer wurde in einem anderen Fenster geändert. Laden Sie neu und versuchen Sie es erneut.",
+    "BILLING_UNAVAILABLE": "Die Abrechnung ist gerade nicht erreichbar. Versuchen Sie es in ein paar Minuten erneut.",
+    "OPERATION_KEY_REUSED": "Diese Anfrage wurde bereits für eine andere Nummer verwendet. Laden Sie die Seite neu und wählen Sie erneut.",
+    "PAYMENT_SCOPE_CHANGED": "Die Zahlung passt nicht mehr zu dieser Nummer. Starten Sie den Kauf erneut.",
+    "ROUTING_PENDING": "Die Nachrichteneinrichtung für diese Nummer wird noch abgeschlossen. Versuchen Sie es gleich erneut.",
+    "TEAM_UNAVAILABLE": "Dieses Team kann diese Nummer nicht verwenden. Wählen Sie ein anderes Team.",
+    "NOT_FOUND": "Das gibt es nicht mehr. Laden Sie die Seite neu.",
+    "FORBIDDEN": "Das können nur Inhaber und Administratoren der Organisation.",
+    "AUTHORITY_UNAVAILABLE": "Ihre Berechtigungen können gerade nicht geprüft werden. Versuchen Sie es in ein paar Minuten erneut.",
+    "SMS_ADMIN_UNAVAILABLE": "Telefonnummern verwalten Inhaber und Administratoren der Organisation. Wenn Sie dazugehören, versuchen Sie es in ein paar Minuten erneut.",
+    "SMS_NOT_CONFIGURED": "SMS ist auf diesem Nessie-Server noch nicht eingerichtet.",
+    "SMS_OPERATION_UNAVAILABLE": "Der Telefonnummern-Anbieter konnte das gerade nicht abschließen. Versuchen Sie es in ein paar Minuten erneut."
+  }
 }

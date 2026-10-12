@@ -1,4 +1,4 @@
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -120,6 +120,7 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
         }
       } })
     }}>
+      <SmsError error={smsErrorMessage(action.error)} />
       {available.length === 0 ? <p>{t('noInventory')}</p>
         : <ChoiceGroup variant="card" label={t('availableNumber')} value={chosen}
           options={available.map((row) => ({ value: row.number, label: row.number }))}
@@ -129,7 +130,6 @@ export const NumberPurchase = ({ application, business, onBack, active = true }:
       {addressRequired && <BusinessAddress application={application} business={business} value={addressId}
         autoSelect="first" onChange={(value) => change('addressId', value)} restriction={selected.addressRequirements} />}
       <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
-      <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
       <WizardActions onBack={onBack} busy={action.isPending || inventory.isFetching} active={active}>
         {quoted && !expired ? <button className="admin-button admin-button-primary"
           disabled={!canPurchase || action.isPending} type="submit" form={formId}>{t('addNumberPrice', {
