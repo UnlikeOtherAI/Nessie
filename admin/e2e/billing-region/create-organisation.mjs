@@ -100,8 +100,9 @@ try {
       const shot = (step) => page.screenshot({ path: resolve(proofDir, `${name}-${step}.png`), fullPage: true })
       try {
         await page.goto(`${ADMIN_URL}/channels`)
-        // The landing opens the first channel; a menu opened before that move would close with it.
-        await page.waitForURL((url) => /^\/channels\/[^/]+$/u.test(url.pathname))
+        // A wide landing opens the first channel; a menu opened before that move would close with it.
+        await page.waitForURL(viewport.width < 768 ? (url) => url.pathname === '/channels'
+          : (url) => /^\/channels\/[^/]+$/u.test(url.pathname))
         await page.getByRole('button', { name: 'Switch team', exact: true }).filter({ visible: true }).click()
         await page.getByRole('menu', { name: 'Teams', exact: true })
           .getByRole('button', { name: 'Add team', exact: true }).click()
