@@ -12,8 +12,11 @@ UOA-owned profile or membership data.
 
 The operator writes a short plain-text message, optionally gives it an internal
 path (for example `/projects`) or an HTTP(S) link, and switches it on. The
-entire text area is the link. The strip is at the top of the authenticated app,
-before the page or the mobile menu. Its X stores the current revision in that
+entire text area is the link. The strip sits below the global top bar and above
+the page or mobile menu. The desktop title bar keeps the first row, so its
+window controls and drag region cannot intercept the strip's link or X.
+On mobile shells without a global top bar, the strip stays above the page.
+Its X stores the current revision in that
 device's local storage. Closing it on one device does not close it elsewhere;
 editing and saving creates a new revision that can be shown again. A dismissed
 revision has no retrieval surface for the reader.
@@ -76,3 +79,11 @@ The headless `pnpm --filter @nessie/admin test:e2e:announcements` suite drives
 two accounts on an isolated install, uploads a preview image, checks the desktop
 dialog and phone page, and verifies that an iPad shell retires the channel
 creation column while News is open.
+
+The headless `pnpm --filter @nessie/admin test:e2e:announcement-strip` suite
+uses the authenticated app with mock API responses and the desktop shell's web
+contract. It verifies pointer dismissal, dismissal after reload, a new revision,
+keyboard dismissal and the strip link on Windows, Linux, macOS, web and phone
+layouts. Screenshots are saved outside the checkout under
+`~/.nessie/testing/announcement-strip` (override with `ANNOUNCEMENT_STRIP_SHOTS_DIR`).
+This checks browser hit targets; it does not build or launch native binaries.
