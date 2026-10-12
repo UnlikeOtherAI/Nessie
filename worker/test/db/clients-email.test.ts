@@ -4,7 +4,7 @@ import { connect, createServer, type Socket } from 'node:net'
 import test from 'node:test'
 
 import {
-  buildOutboundMime, closeSmtpSession, runSmtpHandshake, sendOverSmtp, SmtpError,
+  buildOutboundMime, closeSmtpSession, parseInboundEmail, runSmtpHandshake, sendOverSmtp, SmtpError,
 } from '@nessie/agent-mail'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, CLIENTS_REPLY_PURPOSE, type ConnectedMailMessage } from '@nessie/schemas'
@@ -118,7 +118,8 @@ const withSmtp = async (run: (send: NonNullable<ConnectedMailDeps['sendMailbox']
   const send: NonNullable<ConnectedMailDeps['sendMailbox']> = async (endpoints, mail) => {
     const socket = connect({ host: '127.0.0.1', port: (server.address() as { port: number }).port })
     const session = await runSmtpHandshake(socket, endpoints.smtp,
-      { username: endpoints.username, password: endpoints.password }, { timeoutMs: 2_000 })
+      { username: endpoints.username, password: endpoints.password },
+      { timeoutMs: 2_000, clientName: 'nessie-email-test' })
     try { await sendOverSmtp(session, { from: endpoints.address, recipients: mail.to,
       mime: buildOutboundMime({ ...mail, fromAddress: endpoints.address }) }) }
     finally { closeSmtpSession(session) }
@@ -164,7 +165,7 @@ databaseTest('new email intake commits an agent wake, reads a token, sends once 
       assert.equal(received.length, 1)
       assert.match(received[0]!, /^Auto-Submitted: auto-replied$/m)
       assert.ok(received[0]!.includes(`In-Reply-To: <${inbound.messageId}>`))
-      assert.match(received[0]!, /Hello, I'm a good helper\./)
+      assert.equal((await parseInboundEmail(received[0]!)).textBody, "Hello, I'm a good helper.")
     })
     const outbound = await prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id, kind: 'outbound' } })
     assert.equal(outbound.authorAgentId, agentId)

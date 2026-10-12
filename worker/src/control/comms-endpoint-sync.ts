@@ -94,7 +94,7 @@ export const syncEnrolledCommsEndpoint = async (
     }, {
       onEligibleInbound: async (tx, arrival) => {
         const current = await findChannelResponder(tx, endpoint.id)
-        if (current && current.agentId === authorizedResponder?.agentId
+        if (current && authorizedResponder && current.agentId === authorizedResponder.agentId
           && current.grantorUserId === authorizedResponder.grantorUserId) await queueClientsReplyRun(tx, arrival)
       },
       encryptionSecret: deps.encryptionSecret,
