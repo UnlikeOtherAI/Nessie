@@ -1211,6 +1211,8 @@
     "approvalTicket": "Necesito tu aprobación antes de publicar este comentario y sus capturas de pantalla.",
     "access": "Esperando acceso a {{resourceRef}} antes de ejecutar {{operation}}. La tarea conserva este paso sin terminar y solo se reanudará cuando se verifique la autorización actual.",
     "deepcrmApproval": "⚠️ DeepCRM requiere aprobación antes de que pueda ejecutar {{toolName}}.",
-    "deepcrmConfirm": "⚠️ DeepCRM requiere que la persona que hizo la solicitud confirme {{toolName}} antes de que pueda continuar."
+    "deepcrmConfirm": "⚠️ DeepCRM requiere que la persona que hizo la solicitud confirme {{toolName}} antes de que pueda continuar.",
+    "approvalReviewUnavailable": "La revisión automática no estaba disponible. Necesito tu aprobación antes de poder ejecutar {{toolName}}.",
+    "approvalReviewUnreliable": "La revisión automática no pudo tomar una decisión fiable. Necesito tu aprobación antes de poder ejecutar {{toolName}}."
   }
 }

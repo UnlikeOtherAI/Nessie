@@ -314,5 +314,17 @@
     "key": "deepcrm_confirm",
     "partial": true,
     "toolName": "crm.update"
+  },
+  "approval_review_unavailable": {
+    "version": 1,
+    "key": "approval_review_unavailable",
+    "partial": false,
+    "toolName": "mcp_publish"
+  },
+  "approval_review_unreliable": {
+    "version": 1,
+    "key": "approval_review_unreliable",
+    "partial": false,
+    "toolName": "mcp_publish"
   }
 }

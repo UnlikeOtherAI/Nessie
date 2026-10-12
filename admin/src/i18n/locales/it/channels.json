@@ -1211,6 +1211,8 @@
     "approvalTicket": "Ho bisogno della tua approvazione prima di pubblicare questo commento e i suoi screenshot.",
     "access": "In attesa dell’accesso a {{resourceRef}} prima di eseguire {{operation}}. L’attività conserva questo passaggio incompleto e riprenderà solo dopo la verifica dell’autorizzazione attuale.",
     "deepcrmApproval": "⚠️ DeepCRM richiede un’approvazione prima che io possa eseguire {{toolName}}.",
-    "deepcrmConfirm": "⚠️ DeepCRM richiede che la persona che ha avviato la richiesta confermi {{toolName}} prima che io possa continuare."
+    "deepcrmConfirm": "⚠️ DeepCRM richiede che la persona che ha avviato la richiesta confermi {{toolName}} prima che io possa continuare.",
+    "approvalReviewUnavailable": "La revisione automatica non era disponibile. Ho bisogno della tua approvazione prima di poter eseguire {{toolName}}.",
+    "approvalReviewUnreliable": "La revisione automatica non ha potuto formulare una decisione affidabile. Ho bisogno della tua approvazione prima di poter eseguire {{toolName}}."
   }
 }

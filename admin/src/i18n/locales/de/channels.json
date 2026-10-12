@@ -1211,6 +1211,8 @@
     "approvalTicket": "Bevor ich diesen Kommentar und seine Screenshots veröffentliche, brauche ich Ihre Genehmigung.",
     "access": "Warte auf Zugriff auf {{resourceRef}}, bevor {{operation}} ausgeführt wird. Der Auftrag behält diesen unerledigten Schritt bei und wird erst fortgesetzt, wenn die aktuelle Berechtigung überprüft wurde.",
     "deepcrmApproval": "⚠️ DeepCRM benötigt eine Genehmigung, bevor ich {{toolName}} ausführen kann.",
-    "deepcrmConfirm": "⚠️ Bevor ich fortfahren kann, muss die anfragende Person in DeepCRM {{toolName}} bestätigen."
+    "deepcrmConfirm": "⚠️ Bevor ich fortfahren kann, muss die anfragende Person in DeepCRM {{toolName}} bestätigen.",
+    "approvalReviewUnavailable": "Die automatische Prüfung war nicht verfügbar. Bevor ich {{toolName}} ausführen kann, brauche ich Ihre Genehmigung.",
+    "approvalReviewUnreliable": "Die automatische Prüfung konnte keine verlässliche Entscheidung treffen. Bevor ich {{toolName}} ausführen kann, brauche ich Ihre Genehmigung."
   }
 }
