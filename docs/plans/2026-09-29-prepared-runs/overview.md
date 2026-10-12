@@ -1,7 +1,8 @@
 # Prepared runs: discovery and retained tool selections
 
 Written 2026-09-29; rebased 2026-10-12 against Nessie
-`96dde695df3a012f4d89622dc0a00769733bccca`. This is a plan, not a claim that
+`f93ef848e46f90966dddd8c7e8c9e5a81ddaa5df` after PR #1212 merged. The second
+review input was frozen at `37f4c248a`, based on `96dde695d`. This is a plan, not a claim that
 the remaining changes have shipped. The [September proposal](../../done/2026-09-29-prepared-runs/overview.md)
 is retained as historical material; its D1–D3/N1–N11 sequence no longer governs delivery.
 
@@ -20,8 +21,8 @@ merged code, the deployed revision and parallel branches.
 - The catalogue now supports compact `search`, scoped purpose metadata and
   dynamically inspected local programs. Exact operations remain lazy.
 - Generic `delegate` and durable `spawn_subtask` workers use the parent's admitted
-  model lane and independent contexts. The pending capability-worker adapter in
-  PR #1212 is the owner of `capability_use`; this plan extends that mechanism.
+  model lane and independent contexts. PR #1212 merged the capability-worker
+  adapter during the rebase; this plan extends its `capability_use` mechanism.
 - The October working-context controller owns protected requests, source admission,
   compaction, evidence and continuation. Tool retention must use those boundaries.
 - Product awareness already supplies a small concept primer and live access facts.
@@ -50,7 +51,7 @@ merged code, the deployed revision and parallel branches.
 2. **R2 — retained selections.** Persist narrowly scoped, bounded hints and local
    program identities; reconstruct them under current authority on a fresh turn.
    Explicitly distinguish fresh preparation from crash resume.
-3. **R3 — capability-worker integration.** Build on PR #1212 once available;
+3. **R3 — capability-worker integration.** Extend the merged PR #1212 adapter;
    include reviewed dynamic local-program groups and prevent child discovery
    outside its admitted projection. Use durable workers for interactive waits.
 4. **R4 — paired verification.** Compare direct, retained-direct and capability

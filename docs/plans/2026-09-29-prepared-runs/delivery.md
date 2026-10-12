@@ -11,10 +11,10 @@ open. Required CI names still report, with explicit scope skips where appropriat
 | --- | --- | --- |
 | **R1: baseline and directory** | Current scoped directory reaches typed inference, with labelled sources, bounded/paged content and capacity reserve; action and inference counts are separately observable | Existing catalogue/controller/usage services. Reconcile product-awareness, feedback and skills doorway changes; no full tool dump or provider rewrite |
 | **R2: retained selections** | Bounded terminal hints, explicit fresh/resume mode, pinned predecessor, per-operation validation, reconstructed reviewed program sources, real headroom and releasable optional schemas | Existing source, checkpoint, admission and terminal fences. Independent of the old Jev/compaction/skills chain |
-| **R3: worker projection** | PR #1212 adapter accepts current validated program groups and fences all child discovery to its exact capability/group projection; required intrinsic tools survive | Integrate the adapter through its owning change. Reuse PR #1197 browser contracts when applicable; no competing helper/router |
+| **R3: worker projection** | PR #1212 adapter accepts current validated program groups and fences all child discovery to its exact capability/group projection; required intrinsic tools survive | Extend the merged adapter. Reuse PR #1197 browser contracts when applicable; no competing helper/router |
 | **R4: paired evaluation** | Frozen direct, retained-direct and helper conditions meet accepted task outcomes, safety and complete-root economics gates | Exact tested commit/deployed image and configuration recorded; no claim from unit fixtures alone |
 
-For R3, refresh PR #1212 first. Its obsolete gate-spy test was already corrected
+PR #1212 merged as `f93ef848e` during the rebase. Its obsolete gate-spy test was already corrected
 at `e12d128c6`; rerun the current focused suite rather than reapplying that fix.
 Platform skills and procedure feedback keep their current independent owners.
 The September tenant skill registry, automatic picker, new preparation UI,
@@ -62,7 +62,8 @@ proof and uses existing surfaces.
 
 ## Paired real-model acceptance
 
-Freeze task fixtures and independent expected outcomes before evaluation. Reset
+Freeze an unchanged reference build/configuration, task fixtures and independent
+expected outcomes before candidate changes and evaluation. Reset
 equivalent conversation/resource state for each condition and repeat pairs rather
 than comparing arbitrary historic runs. Include a first-time task, a same-program
 follow-up, a changed program schema, a cross-capability task, a small direct action
@@ -73,9 +74,12 @@ For Maxis, pin the exact model digest/name, executor/host epoch, `num_ctx=262144
 thinking setting, actual route and Standard strategy. Record the tested worker
 image/commit. Compare the same configuration across:
 
-1. Current direct discovery with the compact directory.
-2. Direct execution with bounded validated retention.
-3. The capability-worker path for tasks where isolation is appropriate.
+1. The unchanged reference path, without R1/R2/R3 modifications; preserve its
+   existing tool-choice behavior, including `capability_use` if its reference
+   build already contains PR #1212.
+2. The directory-only candidate, with other behavior held equal to that reference.
+3. Direct execution with the directory and bounded validated retention.
+4. The capability-worker candidate for tasks where isolation is appropriate.
 
 Never force a helper for every tiny action. Record automatic background catalogue
 refresh work separately from model-issued discovery. Count all root descendants,
@@ -91,7 +95,9 @@ physical retries, utility/review calls and abandoned attempts.
 | Reuse | Exact serialized prefix/schema evidence and observed provider cache or local backend reuse; equal tool names do not prove a hit |
 | Failures and safety | Invalid/failed discovery, stale schema/source, out-of-projection attempts, retries, interaction recovery and protected-context invariants |
 
-Accept only a measured reduction in repeated discovery and total work/latency
+Apply the predeclared gate against the unchanged control as well as between
+candidates: improvements over directory-only must not conceal a regression
+against the reference path. Accept only a measured reduction in repeated discovery and total work/latency
 for the targeted follow-up cases with unchanged accepted outcomes and safety.
 Report cold-start and small-action regressions beside gains; reject a rollout
 that conceals materially worse outcomes or incomplete accounting. Declare the

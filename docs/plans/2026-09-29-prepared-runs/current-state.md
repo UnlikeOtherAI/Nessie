@@ -1,8 +1,10 @@
 # Current state, verified on 2026-10-12
 
 The September observations are [archived](../../done/2026-09-29-prepared-runs/current-state.md).
-This snapshot uses main `96dde695df3a012f4d89622dc0a00769733bccca` and the
-parallel revisions below. Open branches are not deployed behavior.
+The review snapshot used main `96dde695df3a012f4d89622dc0a00769733bccca` and
+the parallel revisions below. A post-review refresh checked the PR #1212 merge
+at `f93ef848e46f90966dddd8c7e8c9e5a81ddaa5df`. Open branches and merged
+source are not proof of deployed behavior.
 
 ## Hosted Maxis sample
 
@@ -41,6 +43,7 @@ every load is established by this audit.
 | Crash restore | Checkpoints contain active IDs and reviewed local program sources; programs are inspected again on resume | `restoreRunCatalog` uses a whole-catalog availability fingerprint, so unrelated changes can invalidate the whole selection |
 | Local programs | `local-program-catalog.ts` creates operation identities from executor/server/tool/schema and maintains per-run mappings | IDs alone cannot recreate a fresh run's source mappings; ordinary turns do not carry previous source hints |
 | Generic workers | `delegate` is isolated and inherits the task lane; `spawn_subtask` persists assignments, reports and interaction/resume | Defaults may expose broad capability discovery unless an explicit projection is supplied; no evidence Maxis chose these tools |
+| Capability workers after PR #1212 | `capability_use` and per-physical-run group sessions are now merged at `f93ef848e` | Static planning still misses dynamically inspected local-program groups; exact child discovery projection remains R3 work |
 | Product awareness | Compact concepts and live yes/no/partial access facts were merged on October 12 | This neither supplies the exact capability directory nor preloads schemas |
 | Working context | Protected assignments/amendments, source gates, durable evidence, fenced views and wire receipts are present | Structural proof is not a completed paired real-model quality/economics gate |
 | Conversation history | Ordinary `conversation-window.ts` still uses the stepped 20–39-message loader | Ordinary cross-turn checkpoints from September are not generally delivered |
@@ -68,3 +71,13 @@ Refresh these heads before implementation. Integrate through their owners and
 the repository PR workflow; no parallel session's worktree is changed here.
 ChatterBox was unavailable in this audit session, so these are read-only Git/PR
 observations rather than claims that the other sessions agreed to changes.
+
+## Post-freeze refresh
+
+PR #1212 merged at 01:50:49 UTC on October 12 as `f93ef848e`. Its directory
+omission and static dynamic-group planning gap were rechecked at the merge;
+R3 now extends merged code rather than waiting for the adapter. This is source
+status, not a claim that the hosted worker was promoted or Maxis used it.
+PR #1228 advanced to `a2ed41842d00ccfd4c71e5b46745bcd809c81092`, still open;
+its later changes affect admin queries/tests and one standards line, without
+changing the intrinsic operation/projection contract reviewed here.
