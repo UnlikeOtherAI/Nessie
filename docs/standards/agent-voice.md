@@ -81,6 +81,9 @@ DeepSignal applies this request-local context at every inference across all role
 packs and awaited child agents; it is never transcript or memory content.
 Every external chat result must acknowledge `hostContextVersion: 1`; missing or
 unsupported acknowledgement fails the turn with an update-required card.
+The failure body uses the existing localized `format` notice; its card carries
+the protocol diagnostic `HOST_CONTEXT_VERSION_UNSUPPORTED`, with the same notice
+metadata on `stream.done` and the persisted message.
 The upstream contract and rollout order are in
 [external tool integration](../external-tool-integration.md#external-agent-products-deepsignal).
 
