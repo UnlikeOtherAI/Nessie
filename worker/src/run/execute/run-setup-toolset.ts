@@ -53,7 +53,12 @@ export const admitRunToolset = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   context: RunContext,
-  input: { deepWaterHandoffGuard: DeepWaterHandoffGuard; isHandoffTurn: boolean },
+  input: {
+    deepWaterHandoffGuard: DeepWaterHandoffGuard
+    isHandoffTurn: boolean
+    /** Whether a steer the run takes is waiting (`steeringProbeOf`); absent for a run that takes none. */
+    steeringWaiting?: (() => Promise<boolean>) | undefined
+  },
 ) => {
   const [explicitGoalIntent, { allowedBuiltinIds: admittedToolIds, selectedOperationIds }, agentRecord,
     designInvocation] = await joinInOrder(
@@ -212,7 +217,9 @@ export const admitRunToolset = async (
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
         toolPolicy,
       }),
-      executor: async () => prepareRunExecutorToolset(deps, { context, hostOutput, payload, ticketWork, toolPolicy }),
+      executor: async () => prepareRunExecutorToolset(deps, {
+        context, hostOutput, payload, steeringWaiting: input.steeringWaiting, ticketWork, toolPolicy,
+      }),
     }),
     todoScope && (resolvedToolIds.has('todo_start') || resolvedToolIds.has('todo_template_propose'))
       ? loadAgentTodoPromptFacts(deps.prisma, {

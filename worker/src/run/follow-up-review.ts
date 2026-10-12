@@ -52,7 +52,9 @@ export class CompletionReviewFormatError extends Error {
 /**
  * The turns the person wrote: stored conversation, the run's own prompt, and a
  * message they sent while it worked. A tool's pictures and a loop instruction
- * are `user` turns too, but they are not the request.
+ * are `user` turns too, but they are not the request; nor is a message that
+ * arrived in the conversation while the run worked (`conversation_update`) —
+ * the run reads it, and whatever answers it is decided apart from this run.
  */
 const isPersonTurn: PersonTurnPredicate = (message) => {
   const adapter = providerInputAdapterOf(message)

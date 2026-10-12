@@ -120,6 +120,8 @@ export const buildExecutorToolset = async (
      * ticket's own (`ticket-work-coding-sessions.ts`).
      */
     ticketWork?: readonly TicketWorkCodingScope[] | null
+    /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
+    steeringWaiting?: () => Promise<boolean>
   },
 ): Promise<ExecutorToolset> => {
   const encryptionSecret = input.encryptionSecret
@@ -357,6 +359,7 @@ export const buildExecutorToolset = async (
       ...codingWaitRunChecks(prisma, {
         agentId: input.agentId, runId: input.runId, ...(ticketWork ? { ticketWorkId: ticketWork.workId } : {}),
       }),
+      ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
     })
     : null
   const codingSessions = baseCodingSessions && ticketWork
