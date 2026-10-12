@@ -40,7 +40,11 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
   const [params, setParams] = useSearchParams()
   const operationParam = params.get('operation')?.split(',').filter(Boolean) ?? []
   const directory = useSmsDirectory()
-  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length)
+  // The digits typed, and those the list was read with: typing searches nothing until Show other numbers.
+  const [digits, setDigits] = useState('')
+  const [searched, setSearched] = useState('')
+  const inventory = useSmsInventory(application.id, application.status === 'approved' && !operationParam.length,
+    searched)
   const recovery = useDraft<Draft>(draftKey('sms-purchase', application.id), {
     initial: { numbers: null, names: {}, addressId: '', settledOperationIds: [], attempts: {} },
     revive: (value) => { const parsed = PurchaseDraft.safeParse(value); return parsed.success ? parsed.data : null },
@@ -94,7 +98,13 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
     const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
   }, [])
-  const showOther = () => { setFailure(null); void inventory.refetch() }
+  const showOther = () => {
+    setFailure(null); action.reset()
+    if (digits !== searched) setSearched(digits)
+    else void inventory.refetch()
+  }
+  // Moving between the steps leaves an earlier refusal behind.
+  const go = (next: 'chooseNumber' | 'names') => { setFailure(null); action.reset(); onStep(next) }
   const purchase = async () => {
     // Pressing the button that carries the price is the acceptance of that price for every ticked number.
     if (!monthly || !canChoose || Date.parse(monthly.expiresAt) <= Date.now()) return
@@ -143,11 +153,18 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
   const failureNotice = failure && <SmsError error={{ ...failure.detail, message: t('numberNotAdded', {
     number: failure.number, reason: failure.detail?.message ?? '' }) }} />
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
-  if (paymentOperations.length) return <NumberPayments operationIds={paymentOperations} active={active}
+  // A purchase refused before any payment began is told on the step it was pressed on, even when its claim left
+  // an operation for the payment step to continue later.
+  if (paymentOperations.length && !(failure && !operationParam.length)) return <NumberPayments operationIds={paymentOperations} active={active}
     notice={failureNotice} onNumber={(id) => { void navigate('/admin/phone-numbers/' + id) }}
     onAll={() => { recovery.clear(); void navigate('/admin/phone-numbers') }} onCancelled={() => {
-      recovery.clear(); setFailure(null); onStep('chooseNumber')
-      setParams((current) => { const next = new URLSearchParams(current); next.delete('operation'); return next })
+      recovery.clear(); setFailure(null); action.reset()
+      // One update of the address: back to choosing, with the payment gone. Two would race, and the last wins.
+      setParams((current) => {
+        const next = new URLSearchParams(current)
+        next.delete('operation'); next.set('step', 'chooseNumber')
+        return next
+      }, { replace: true })
       void inventory.refetch()
     }} />
   if (step === 'names') return <Section title={t('nameNumbers')}>
@@ -156,7 +173,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       <NumberNames numbers={ticked} names={names}
         onName={(number, name) => change((current) => ({ ...current, names: { ...current.names, [number]: name } }))} />
       <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
-      <WizardActions onBack={() => onStep('chooseNumber')} busy={submitting} active={active}>
+      <WizardActions onBack={() => go('chooseNumber')} busy={submitting} active={active}>
         {quoted && !expired ? <button type="button" className="admin-button admin-button-primary"
           disabled={!canChoose || submitting} onClick={() => { void purchase() }}>{t('addNumbersPrice', {
             count: ticked.length, currency: monthly.currency,
@@ -171,6 +188,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
     <SmsQuery query={inventory}>{() => <div className="grid min-w-0 gap-5">
       {failureNotice}
       <NumberChoice available={available} ticked={ticked} reading={inventory.isFetching} onShowOther={showOther}
+        digits={digits} searched={searched} onDigits={setDigits}
         onTick={(next) => change((current) => ({ ...current, numbers: next }))} />
       {restriction && <BusinessAddress application={application} business={business} value={addressId}
         autoSelect="first" restriction={restriction}
@@ -178,7 +196,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       <NumberPrices monthly={monthly} expired={expired} quotation={inventory.data?.quotation} />
       <WizardActions onBack={onBack} active={active}>
         <button type="button" className="admin-button admin-button-primary" disabled={!canChoose}
-          onClick={() => onStep('names')}>{t('next')}</button>
+          onClick={() => go('names')}>{t('next')}</button>
       </WizardActions>
     </div>}</SmsQuery>
   </Section>

@@ -28,6 +28,9 @@ export const smsMobileCountries = async (context: SmsProviderContext) => {
     .map((country) => ({ country: country.country_code, name: country.country }))
 }
 
+/** Digits a person wants in the number, as the provider's `Contains` pattern takes them: 2 to 10 digits. */
+export const SmsDigits = z.string().regex(/^\d{2,10}$/)
+
 const mobileNumbers = async (context: SmsProviderContext, country: string, query: Record<string, string>) => {
   SmsCountryCode.parse(country)
   const result = inventory.parse(await smsProviderRequest(context, 'api',
@@ -43,8 +46,8 @@ const mobileNumbers = async (context: SmsProviderContext, country: string, query
  * Only this resource can establish mobile inventory; never fall back to Local. The provider answers a different
  * sample of its numbers on every read, so this is what to offer, never what to look a chosen number up in.
  */
-export const smsMobileInventory = (context: SmsProviderContext, country: string) =>
-  mobileNumbers(context, country, { PageSize: '30' })
+export const smsMobileInventory = (context: SmsProviderContext, country: string, digits?: string) =>
+  mobileNumbers(context, country, { ...(digits ? { Contains: SmsDigits.parse(digits) } : {}), PageSize: '30' })
 
 /** Whether one chosen number is still available, asked for exactly; null when it is not. */
 export const smsFindAvailableNumber = async (context: SmsProviderContext, country: string, number: string) =>
