@@ -201,8 +201,44 @@ export const RunThinkingEntrySchema = z.object({
   // A `message` entry's chat message, when it was one; absent for every other
   // kind and for a thought steer, which lives only in the thought log.
   messageId: z.string().uuid().nullish(),
+  // Who wrote a `message` entry: the chat message's author, or for a thought
+  // steer the author of the input it was read from. Present (null when the
+  // person is gone or an agent wrote it) on every `message` entry, absent on
+  // every other kind.
+  authorUserId: z.string().uuid().nullish(),
 })
 export type RunThinkingEntry = z.infer<typeof RunThinkingEntrySchema>
+
+// ─── Thought steers ─────────────────────────────────────────────────────────
+// A thought steer is typed into a working run's thought process and addressed
+// to that run alone (`POST /api/runs/:runId/steer`); it is never a chat
+// message. The row is kept with its outcome: waiting until the run reads it,
+// then `taken` with the chunk it was read as, or `dropped` with why the run
+// ended first. Both thinking reads return the viewer's own inputs.
+export const RunSteeringInputViewSchema = z.object({
+  id: z.string().uuid(),
+  runId: RunIdSchema,
+  content: z.string(),
+  createdAt: TimestampSchema,
+  state: z.enum(['waiting', 'taken', 'dropped']),
+  dropReason: z.enum(['finished', 'stopped', 'paused', 'suspended']).nullable(),
+  // The `message` chunk the run read it as, a decimal string like every chunk id.
+  chunkId: NonEmptyStringSchema.nullable(),
+})
+export type RunSteeringInputView = z.infer<typeof RunSteeringInputViewSchema>
+
+export const SteerRunBodySchema = z
+  .object({
+    // Client-made retry key (the composer's `clientMessageId`): a repeat of
+    // the same id by the same person for the same run is the same input.
+    id: z.string().uuid(),
+    content: z
+      .string()
+      .max(CHAT_MESSAGE_MAX_CHARS)
+      .refine((content) => content.trim().length > 0, { message: 'A steer needs some text' }),
+  })
+  .strict()
+export type SteerRunBody = z.infer<typeof SteerRunBodySchema>
 
 export const RunThinkingLogSchema = z.object({
   run: z.object({
@@ -215,6 +251,9 @@ export const RunThinkingLogSchema = z.object({
   entries: RunThinkingEntrySchema.array(),
   // True when older entries were elided from the head of the log.
   truncated: z.boolean(),
+  // The viewer's own thought steers to this run, oldest first — also once the
+  // run has ended, so a dropped one and its offer survive a reload.
+  steeringInputs: RunSteeringInputViewSchema.array(),
 })
 export type RunThinkingLog = z.infer<typeof RunThinkingLogSchema>
 
@@ -231,6 +270,9 @@ export const ThreadThinkingSchema = z.object({
     steeringRequesterUserId: z.string().uuid().nullable(),
     entries: RunThinkingEntrySchema.array(),
     lastChunkId: NonEmptyStringSchema.nullable(),
+    // The viewer's own thought steers to this run, oldest first; empty for a
+    // run whose thinking the viewer is withheld.
+    steeringInputs: RunSteeringInputViewSchema.array(),
   })),
 })
 export type ThreadThinking = z.infer<typeof ThreadThinkingSchema>
