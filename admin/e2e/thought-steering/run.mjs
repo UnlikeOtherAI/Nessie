@@ -278,7 +278,10 @@ const endedFirst = async (browser, options, width) => {
   // record, which still says why.
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
   await page.locator('[data-message-feed]').waitFor()
-  await openFromMessage(page, width, ids.pauseNotice, 'paused before it produced an answer')
+  const fromNotice = await revealActions(page, width, ids.pauseNotice, 'paused before it produced an answer')
+  await shot(page, '11-dm-pause-notice-doorway', width)
+  await press(width, fromNotice)
+  await dialog.waitFor()
   const again = page.getByTestId('thought-person-row').filter({ hasText: words })
   await again.getByText('Maxis was paused before reading this').waitFor()
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'no composer on a finished record')
