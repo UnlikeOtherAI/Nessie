@@ -422,7 +422,8 @@ export const createSmsApi = () => {
         billingRegion = body.region
       }
       return { region: billingRegion, currency: billingRegion ? { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[billingRegion] : null,
-        suggested_region: 'UK', suggested_currency: 'GBP', can_set: manager && !billingRegion }
+        suggested_region: 'UK', suggested_currency: 'GBP', suggested_from: 'billing_country',
+        can_set: manager && !billingRegion }
     },
     acquisitionEvent: (id, status) => {
       const number = state.numbers.find((row) => row.operation?.id === id)

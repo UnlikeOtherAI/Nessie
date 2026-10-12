@@ -86,7 +86,7 @@ dbTest('growing indexes bound their rows and keep complete catalogues and existi
     assert.equal(memberPage.meta.total, 24)
     await prisma.executor.createMany({ data: ids.map((id, index) => ({
       id, organizationId, pairingOwnerUserId: index < 12 ? userId : foreignUserId,
-      scopeKind: 'organization' as const, label: id, createdAt,
+      scopeKind: 'organization' as const, pairingTeamId: teamId, label: id, createdAt,
     })) })
     const actor = {
       actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },

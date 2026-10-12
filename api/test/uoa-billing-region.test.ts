@@ -9,7 +9,8 @@ import { actorContext, env, prisma, subjectBody } from './uoa-billing-statement-
 const lifecycleKey = `uoa_app_${'l'.repeat(32)}`
 const regionEnv = { ...env, UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE: lifecycleKey }
 const unset = { region: null, currency: null, suggested_region: 'UK', suggested_currency: 'GBP', can_set: true }
-type Seen = { url: string; appKey: string | null; audience: string; body: Record<string, unknown> }
+type Seen = { url: string; appKey: string | null; audience: string; protocol: string | null
+  body: Record<string, unknown> }
 const transport = (respond: () => Response) => {
   const seen: Seen[] = []
   const fetchImpl = (async (input: string | URL, init?: RequestInit) => {
@@ -18,6 +19,7 @@ const transport = (respond: () => Response) => {
     const payload = JSON.parse(Buffer.from(actor.split('.')[1] ?? '', 'base64url').toString('utf8')) as
       Record<string, unknown>
     seen.push({ url: input.toString(), appKey: headers.get('x-uoa-app-key'), audience: String(payload.aud),
+      protocol: headers.get('x-uoa-billing-region-protocol'),
       body: JSON.parse(String(init?.body)) as Record<string, unknown> })
     return respond()
   }) as typeof fetch
@@ -68,4 +70,19 @@ test('without the lifecycle key nothing is sent', async () => {
     fetchImpl: (async () => Response.json(unset)) as typeof fetch }),
   (error: unknown) => error instanceof UoaBillingError && error.code === 'UOA_BILLING_UNCONFIGURED')
   assert.equal(seen.length, 0)
+})
+
+test('both region calls ask for region protocol 1.1.0, and its suggested_from is relayed as UOA states it', async () => {
+  for (const suggested_from of ['billing_country', null] as const) {
+    const view = { ...unset, suggested_region: 'US', suggested_currency: 'USD', suggested_from }
+    const read = transport(() => Response.json({ organisation_id: 'uoa-org', active: true, assumed_at: null,
+      released_at: null, billing_region: view }))
+    assert.deepEqual(await getUoaBillingRegion(prisma() as never, actorContext as never, read.deps), view)
+    const set = transport(() => Response.json({ ...view, region: 'US', currency: 'USD', can_set: false }))
+    await setUoaBillingRegion(prisma() as never, actorContext as never, 'US', set.deps)
+    assert.deepEqual([read.seen[0]?.protocol, set.seen[0]?.protocol], ['1.1.0', '1.1.0'])
+  }
+  const offProtocol = transport(() => Response.json({ ...unset, suggested_from: 'visitor_country' }))
+  await assert.rejects(setUoaBillingRegion(prisma() as never, actorContext as never, 'UK', offProtocol.deps),
+    (error: unknown) => error instanceof UoaBillingError && error.code === 'UOA_BILLING_RESPONSE_INVALID')
 })

@@ -63,7 +63,7 @@ const OrganisationRegion = ({ onSet, title, unsetNotice }: OrganisationProps) =>
   const region = useBillingRegion()
   const state = billingRegionState(capability, region)
   const save = useSetBillingRegion()
-  const detected = useDetectedBillingRegion(region.data?.suggested_region)
+  const detected = useDetectedBillingRegion(region.data)
   const [chosen, setChosen] = useState<BillingRegionV1 | null>(null)
   const [confirming, setConfirming] = useState(false)
   const label = (value: BillingRegionV1) => t(`region.names.${value}`)
