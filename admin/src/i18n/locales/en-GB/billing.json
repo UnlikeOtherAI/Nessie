@@ -82,6 +82,7 @@
     "buyAmount": "Buy {{amount}}",
     "offers": "Offers",
     "offerTerms": "Price: {{price}} · receive {{credits}}",
+    "regionOfferTerms": "{{price}} buys ≈{{credits}} (≈ {{usd}})",
     "unavailableReason": "{{reason}}",
     "noAvailableOffers": "No available offers",
     "unavailable": "Unavailable"
@@ -404,6 +405,7 @@
   "errors": {
     "BILLING_REGION_REQUIRED": "Choose this organisation’s billing region first.",
     "BILLING_REGION_IMMUTABLE": "The billing region is already set and can’t be changed.",
-    "BILLING_ORG_MANAGER_REQUIRED": "Only an organisation owner or admin can choose the billing region."
+    "BILLING_ORG_MANAGER_REQUIRED": "Only an organisation owner or admin can choose the billing region.",
+    "BILLING_CREDIT_FX_RATE_UNAVAILABLE": "Today’s exchange rate can’t be read right now, so this top-up can’t start. Try again in a few minutes."
   }
 }
