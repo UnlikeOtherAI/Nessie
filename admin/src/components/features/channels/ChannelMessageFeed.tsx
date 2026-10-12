@@ -150,6 +150,8 @@ interface ChannelMessageFeedProps {
   // runs get the full bubble at the bottom; a reply panel is already scoped to
   // one root, so every run it is handed lands at the bottom of its list.
   thinkingSurface?: 'channel' | 'thread'
+  // The thought-process dialog's way to write to the run it shows; absent where no message reaches one.
+  renderThoughtComposer?: (entry: PendingStreamMessage, agentName: string) => ReactNode
 }
 
 export const ChannelMessageFeed = ({
@@ -196,6 +198,7 @@ export const ChannelMessageFeed = ({
   showLivenessHint = false,
   threadId,
   thinkingSurface = 'channel',
+  renderThoughtComposer,
 }: ChannelMessageFeedProps) => {
   const { t } = useTranslation('channels')
   const getPresence = usePresenceLookup()
@@ -260,6 +263,7 @@ export const ChannelMessageFeed = ({
     resolveAgentIdentity,
     threadId,
     token,
+    renderThoughtComposer,
   )
   // Thread-anchored runs render under the message their reply will hang from;
   // only the channel feed shows those, since a reply panel is already scoped.

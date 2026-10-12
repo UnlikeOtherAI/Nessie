@@ -17,8 +17,8 @@ const fixture = (executorId: string, calls: unknown[], toolName = 'terminal_sess
         return { inputSummary: '', output: executorId, success: true }
       },
     },
-    dispatch: async (name, args, callId) => {
-      calls.push({ executorId, name, args, callId })
+    dispatch: async (name, args, callId, options) => {
+      calls.push({ executorId, name, args, callId, options })
       return { inputSummary: '', output: executorId, success: true }
     },
     mcpCatalog: async () => ({ failure: { inputSummary: '', output: executorId, success: false } }),
@@ -62,4 +62,16 @@ test('missing, foreign and unsupported machine choices never dispatch a command'
     assert.equal(result.correctable, true)
   }
   assert.deepEqual(calls, [])
+})
+
+test('common browser dispatch retains the selected machine’s expiry and abort signal', async () => {
+  const calls: unknown[] = []
+  const toolset = combineExecutorToolsets(['mac', 'windows'].map((executorId) => ({
+    executorId, label: executorId, toolset: fixture(executorId, calls, 'executor_browser_control'),
+  })))
+  const options = { expiresBy: new Date(Date.now() + 10_000), signal: new AbortController().signal }
+  const request = { version: 1, method: 'tab.snapshot', tabId: 'session_mac', params: {} }
+  await toolset.dispatch('executor_browser_control', { executorId: 'mac', request }, 'call-browser', options)
+  assert.deepEqual(calls, [{ executorId: 'mac', name: 'executor_browser_control', args: { request },
+    callId: 'call-browser', options }])
 })
