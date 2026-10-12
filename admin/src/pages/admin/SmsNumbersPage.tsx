@@ -9,8 +9,13 @@ import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { SmsPage, SmsQuery, SmsStatus } from '../../components/features/sms/SmsPage'
 import { SmsAvailability } from '../../components/features/sms/SmsAvailability'
 import { ApplicationRowMenu } from '../../components/features/sms/ApplicationCancellation'
+import { useEffect } from 'react'
+import { useConsumedIntents } from '../../navigation/intent'
+import { parseUoaRecurringAddonReturn, UOA_BILLING_CHECKOUT_RETURN_PARAMETER } from '../../facades/billing/checkout-return'
+import { smsHeldPaymentPath } from '../../facades/sms/payment-return'
 
 const tabs = ['numbers', 'applications'] as const
+const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 
 export const SmsNumbersPage = () => {
   const { t, i18n } = useTranslation('sms')
@@ -20,6 +25,18 @@ export const SmsNumbersPage = () => {
   const [tab, setTab] = useTabParam('tab', tabs, 'numbers')
   const canManage = useIsOrganizationAdmin()
   const configured = status.data?.configured
+  // Back from a number's subscription checkout, paid or not: continue its payment where it was left.
+  const checkoutReturn = useConsumedIntents(checkoutIntent)
+  const returned = parseUoaRecurringAddonReturn(checkoutReturn.values.uoa_billing) !== null
+  const numbers = directory.data?.numbers
+  useEffect(() => {
+    // After the intent's own strip of the address has committed, so it cannot replace this move.
+    if (!returned || !numbers || checkoutReturn.pending) return
+    const path = smsHeldPaymentPath(numbers)
+    if (path) void navigate(path, { replace: true })
+    // Once per return: the serial marks the arrival, and the directory is read only to find its payment.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutReturn.serial, checkoutReturn.pending, returned, Boolean(numbers)])
   return <SmsPage title={t('phoneNumbers')} help="help.numbers" actions={canManage && configured ? [{
     id: 'add-number', label: t('addNumber'), priority: 1, primary: true,
     onSelect: () => void navigate('/admin/phone-numbers/new'),
