@@ -304,6 +304,7 @@
   },
   "prepaidMessages": "Los SMS utilizan los créditos prepagados del equipo asignado. Añade crédito antes de enviar mensajes. Los textos largos pueden contener varios segmentos SMS de pago.",
   "payment": {
+    "preparing": "Preparando el pago seguro…",
     "title": "Pagar este número",
     "next": "Continuar al pago",
     "pay": "Abrir pago seguro",
