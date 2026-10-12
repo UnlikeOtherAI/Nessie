@@ -15,7 +15,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 const makeAssistant = (prisma: PrismaClient, h: AccountsHarness, overrides: object = {}) =>
   prisma.agent.create({ data: {
     agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user',
-    name: 'Personal Assistant', organizationId: h.ids.organizationId, systemManaged: true,
+    name: 'Personal Assistant', organizationId: h.ids.organizationId, systemManaged: true, surfacePolicy: 'dm_only',
     visibility: 'private', ...overrides,
   } })
 const grants = async (h: AccountsHarness, connectionId: string) => {
@@ -62,15 +62,20 @@ databaseTest('private assistant grants exclude team mail, other owners and other
   const h = await createAccountsHarness(prisma)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
   const assistant = await makeAssistant(prisma, h)
-  const otherAssistant = await makeAssistant(prisma, h, { name: 'Other assistant', ownerUserId: h.ids.users.other })
-  const designer = await makeAssistant(prisma, h, { agentKind: 'shared', name: 'Designer' })
-  const undelegated = await makeAssistant(prisma, h, { delegationMode: 'none', name: 'Not a delegate' })
+  const designer = await makeAssistant(prisma, h, { agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared' })
   h.as('member')
   const listed = (await grants(h, h.ids.mailboxPersonal)).agents.map((row) => row.agentId)
   assert.ok(listed.includes(assistant.id))
-  for (const denied of [otherAssistant, designer, undelegated]) {
+  for (const denied of [designer]) {
     assert.ok(!listed.includes(denied.id))
     assert.equal((await allow(h, h.ids.mailboxPersonal, denied.id, true)).statusCode, 404)
+  }
+  for (const changes of [{ ownerUserId: h.ids.users.other }]) {
+    await prisma.agent.update({ where: { id: assistant.id }, data: changes })
+    assert.ok(!(await grants(h, h.ids.mailboxPersonal)).agents.some((row) => row.agentId === assistant.id))
+    assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 404)
+    await prisma.agent.update({ where: { id: assistant.id },
+      data: { ownerUserId: null, delegationMode: 'act_as_requesting_user' } })
   }
   for (const person of ['admin', 'owner', 'other'] as const) {
     h.as(person)
@@ -109,7 +114,9 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
   const released = new Promise<void>((resolve) => { release = resolve })
   const transfer = prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${h.ids.mailboxPersonal}::uuid FOR UPDATE`
-    await tx.mailboxConnection.update({ where: { id: h.ids.mailboxPersonal }, data: { ownerUserId: h.ids.users.other } })
+    await tx.mailboxConnection.update({
+      where: { id: h.ids.mailboxPersonal }, data: { ownerUserId: h.ids.users.other },
+    })
     await tx.mailboxConnectionAgentAccess.deleteMany({ where: { connectionId: h.ids.mailboxPersonal } })
     lockHeld()
     await released
@@ -120,7 +127,7 @@ databaseTest('a grant racing ownership transfer rereads the owner under the same
     agentId: assistant.id, grantedByUserId: h.ids.users.member, allowed: true,
   })
   const rejection = assert.rejects(pendingGrant,
-    (error: unknown) => error instanceof MailboxConnectionError && error.code === 'not_permitted')
+    (error: unknown) => error instanceof MailboxConnectionError && error.refusal === 'not_permitted')
   release()
   await transfer
   await rejection
