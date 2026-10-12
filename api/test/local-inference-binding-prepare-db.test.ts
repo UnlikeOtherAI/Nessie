@@ -67,7 +67,9 @@ const seed = async (prisma: PrismaClient) => {
 type Fixture = Awaited<ReturnType<typeof seed>>
 
 const cleanup = async (prisma: PrismaClient, f: Fixture) => {
-  await prisma.agent.updateMany({ where: { organizationId: f.organizationId }, data: { localInferenceBindingId: null } })
+  await prisma.agent.updateMany({
+    where: { organizationId: f.organizationId }, data: { localInferenceBindingId: null },
+  })
   await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: f.organizationId } })
   await prisma.localInferenceHost.deleteMany({ where: { organizationId: f.organizationId } })
   await prisma.localInferencePolicyVersion.deleteMany({ where: { organizationId: f.organizationId } })
