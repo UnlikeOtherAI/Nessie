@@ -65,6 +65,15 @@ test('the same host, no address, or a malformed address navigates in-app', () =>
   }
 })
 
+test('a caller with somewhere the person must go lands there in the team, on either kind of move', () => {
+  const landingPath = '/admin/billing?billing_region=unset'
+  const facts = { canonicalOrigin: null, currentHostIsTenant: false, currentHostServesApp: true, landingPath }
+  assert.deepEqual(teamSwitchDestination({ ...facts, currentHost: 'app.nessie.works', inNativeShell: false, teamUrl }),
+    { kind: 'document', href: `${teamUrl}${landingPath}` })
+  assert.deepEqual(teamSwitchDestination({ ...facts, currentHost: 'app.nessie.works', inNativeShell: true, teamUrl }),
+    { kind: 'in-app', path: landingPath })
+})
+
 test('an organisation portal never navigates in-app, which would reload the portal', () => {
   const portal = {
     canonicalOrigin,

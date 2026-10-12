@@ -319,8 +319,46 @@ an owner or admin with `BILLING_ORG_MANAGER_REQUIRED`; Nessie relays those codes
 
 The choice lives on Admin › Credits and billing as `BillingRegionChoice`,
 rendered from UOA's display model: unset and `can_set`, the three regions with
-the suggested one chosen, one Save and a confirmation that names the currency;
+the detected one chosen, one Save and a confirmation that names the currency;
 set, the region as plain text with no edit control; unset without `can_set`,
 who chooses it. The same component is the doorway wherever an SMS price or
 purchase waits for a region (`BILLING_REGION_REQUIRED`). AI usage stays USD in
 every region.
+
+**Set as the organisation is created.** The create-organisation form
+(`CreateTeamDialog`) asks for the region with the same component in its
+`creation` context — the three regions, the detected one chosen, and "Prices
+and charges will be in <currency>. This can't be changed later." UOA's create
+call does not carry it: once UOA has created the organisation and the session
+has switched onto it, `useCreateOrganization` sets it through
+`POST /api/billing/region` with the bearer the switch produced, so as the new
+owner, and only then lands in the team. A refused set rolls nothing back: the
+organisation exists, and the person lands on Credits and billing with the
+one-shot `billing_region=unset` intent, which puts the region first under an
+alert saying it could not be set, until it is chosen.
+
+**What is prefilled** (`detectBillingRegion`,
+`admin/src/facades/billing/region-detection.ts`), the first answer winning:
+
+1. UOA's `suggested_region`, when it comes from the organisation's billing
+   country. UOA always sends one and sends `US` when it knows no billing
+   country, so only a `UK` or `EUROPE` suggestion is known to be one; a `US`
+   suggestion falls through. A new organisation has no invoice profile, so this
+   never applies at creation.
+2. `detectedCountry` on `GET /api/auth/me`: the country of the request address,
+   from the pinned, bundled GeoLite2 database (`visitorCountry`,
+   `api/src/services/visitor-country.ts`, shared with the homepage region) on
+   `request.ip` under the trusted-proxy policy. Production DNS is Cloudflare
+   DNS-only, so no `CF-IPCountry` header arrives and none is read. It is read
+   afresh on each `/me` read, null for an address that names no country, and
+   never stored.
+3. The browser: the country of its IANA time zone (a table of the UK's and
+   Europe's zones; any other real zone is elsewhere), or, for UTC and `Etc/…`,
+   the region of `navigator.language`.
+
+The country maps as UOA's `suggestedBillingRegion` does: GB is the UK; the EU,
+the other EEA members (IS, LI, NO) and CH are Europe; anything else, unknown
+included, is the US. Country codes are structural facts, so this is no content
+judgement. The browser journey is `pnpm --filter @nessie/admin
+test:e2e:billing-region-creation` (create with Europe prefilled and set, and a
+refused set landing on Credits and billing), beside `test:e2e:billing-region`.

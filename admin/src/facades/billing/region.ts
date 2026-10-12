@@ -1,7 +1,11 @@
+import { useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { ApiClient } from '@nessie/client-core'
 import type { BillingRegionV1, BillingRegionViewV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { currentBrowserSignals, detectBillingRegion } from './region-detection'
 import { billingKeys } from './keys'
 import { useUoaBillingCapability } from './hooks'
 
@@ -21,17 +25,28 @@ export const billingRegionKey = (scope: { userId: string; organisationId: string
  * The organisation's billing region, as UOA states it: chosen or not, what it suggests, and whether this person
  * may choose. Keyed by the billing capability scope, like every other UOA billing read.
  */
-export const useBillingRegion = () => {
+export const useBillingRegion = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const api = useApiClient()
   const capability = useUoaBillingCapability()
   const scope = capability.data?.scope
   return useQuery<BillingRegionViewV1>({
-    enabled: scope !== undefined,
+    enabled: enabled && scope !== undefined,
     queryKey: billingRegionKey(scope),
     queryFn: () => api.get('/api/billing/region'),
     retry: false, staleTime: 0,
   })
 }
+
+/**
+ * The one-shot intent (docs/navigation/overview.md §8) a new organisation lands on Credits and billing with when
+ * its region could not be set as it was created: the page asks for the region first, and says why.
+ */
+export const BILLING_REGION_INTENT = 'billing_region'
+export const BILLING_REGION_UNSET_PATH = `/admin/billing?${BILLING_REGION_INTENT}=unset`
+
+/** Choose the session organisation's region through the relay; UOA decides who may. */
+export const postBillingRegion = (api: Pick<ApiClient, 'post'>, region: BillingRegionV1) =>
+  api.post<BillingRegionViewV1>('/api/billing/region', { region })
 
 /** Choose the region, once. UOA keeps it; afterwards every UOA billing read is read again. */
 export const useSetBillingRegion = () => {
@@ -40,9 +55,19 @@ export const useSetBillingRegion = () => {
   return useMutation({
     // The region choice renders its own refusal beside the choice.
     onError: () => undefined,
-    mutationFn: (region: BillingRegionV1) => api.post<BillingRegionViewV1>('/api/billing/region', { region }),
+    mutationFn: (region: BillingRegionV1) => postBillingRegion(api, region),
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: billingKeys.region })
     },
   })
+}
+
+/**
+ * The region to prefill for this person (`detectBillingRegion`): UOA's suggestion for an organisation that exists,
+ * then the country `/api/auth/me` saw this session's requests come from, then the browser's.
+ */
+export const useDetectedBillingRegion = (suggested?: BillingRegionV1): BillingRegionV1 => {
+  const detectedCountry = useAuthSession().me?.detectedCountry
+  const browser = useMemo(currentBrowserSignals, [])
+  return detectBillingRegion({ suggested, detectedCountry, browser })
 }

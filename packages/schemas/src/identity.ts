@@ -288,6 +288,9 @@ export const MeResponseSchema = z.object({
   // Present (including as []) only when this process has a verified UOA
   // directory response. A cold-cache local fallback has no invite knowledge.
   uoaPendingInvites: z.array(UoaPendingTeamInviteSchema).optional(),
+  // The country this read came from, by its address (ISO 3166-1 alpha-2), or null when the address names none.
+  // Only `GET /api/auth/me` sets it, afresh on each read; it prefills choices and is never stored.
+  detectedCountry: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
 })
 export type MeResponse = z.infer<typeof MeResponseSchema>
 

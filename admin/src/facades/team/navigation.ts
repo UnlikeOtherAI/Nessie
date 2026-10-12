@@ -22,6 +22,10 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * `lib/tenant-navigation.ts` now, and this hook is what makes that one line at
  * each call site.
  *
+ * `landingPath` is where in the team to land: the team landing, unless the
+ * caller has somewhere the person must go first (a new organisation whose
+ * billing region could not be set lands on Credits and billing).
+ *
  * Call it AFTER the switch has resolved. The destination assumes the session
  * is already on the target team, which is what lets the canonical origin be a
  * complete answer for a team with no address of its own.
@@ -31,7 +35,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
  * canonical origin from the props the host gate resolved, so it calls the
  * shared policy directly with `currentHostServesApp: false`.
  */
-export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) => {
+export const useTeamSwitchNavigation = (): ((teamId: string, landingPath?: string) => Promise<void>) => {
   // The address is read with the bearer the switch just produced, not the one
   // this render was given: after a switch to another signed-in account, the
   // previous account's bearer cannot look up the new account's team.
@@ -41,7 +45,7 @@ export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) =
   // team, so a switch to any other team has to leave it.
   const { data: tenantHost } = useTenantHost()
 
-  return useCallback(async (teamId: string): Promise<void> => {
+  return useCallback(async (teamId: string, landingPath = TEAM_LANDING_PATH): Promise<void> => {
     const destination = await resolveTeamSwitchDestination({
       // Only meaningful on a tenant host — on the canonical origin the app is
       // already where it belongs and nothing needs an origin to leave for.
@@ -51,11 +55,12 @@ export const useTeamSwitchNavigation = (): ((teamId: string) => Promise<void>) =
       currentHostServesApp: true,
       fetchTeamUrl: () => fetchTeamHostUrl(createApiClient(readCurrentToken()), teamId),
       inNativeShell: isNativeShell(),
+      landingPath,
     })
     if (destination.kind === 'document') {
       window.location.assign(destination.href)
       return
     }
-    void navigate(TEAM_LANDING_PATH, { replace: true })
+    void navigate(landingPath, { replace: true })
   }, [navigate, readCurrentToken, tenantHost])
 }

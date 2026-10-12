@@ -184,10 +184,11 @@ export const createAdminOrganizationSurfaces = (adminRoot: string): Surface[] =>
     type: 'detail',
   },
   {
-    // The billing service sends a checkout back here with its outcome.
+    // The billing service sends a checkout back here with its outcome, and a new organisation whose billing
+    // region could not be set lands here once to choose it.
     fillsViewport: true,
     depth: 1,
-    intent: { consume: ['uoa_billing'] },
+    intent: { consume: ['uoa_billing', 'billing_region'] },
     parentOf: toAdmin,
     pattern: /^\/admin\/billing$/,
     root: adminRoot,
