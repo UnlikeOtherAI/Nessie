@@ -519,10 +519,14 @@ Configure them as an **Event** trigger on that assistant in **Admin → Automati
 with `events: ["comms.email.received"]` and an explicit `filter.connectionId`
 from Connected accounts. The existing automation list and assistant trigger
 controls provide the home and doorways; pause or edit the same saved trigger
-to change notifications.
+to change notifications. Its **Instructions** field saves the agent's task in
+`config.prompt`, reads it back on edit, and shows it on every wake. The event
+names and account filter remain under Advanced; notes remain descriptive only.
 
 For a private SMTP/IMAP account, also filter `source: "mailbox"`. An established
-IMAP UIDNEXT increase queues a content-free arrival receipt transactionally;
+IMAP UIDNEXT increase queues a content-free arrival receipt transactionally,
+including `uidFrom` (inclusive), `uidUntil` (exclusive) and `uidValidity` so the
+assistant can read every newly arrived message without replaying the inbox;
 connecting the account, importing history, expunging mail or resetting
 UIDVALIDITY does not notify. Each opted-in trigger supplies its captured team;
 private accounts acquire no ambient team or shared audience. Gmail and Outlook
