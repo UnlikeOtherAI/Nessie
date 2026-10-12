@@ -33,6 +33,31 @@ export const useBillingRegion = () => {
   })
 }
 
+type QueryFacts = { isPending: boolean; isError: boolean; fetchStatus: 'fetching' | 'paused' | 'idle' }
+
+/** What the region section can show, read from the billing capability and the region read together. */
+export type BillingRegionState =
+  | { kind: 'loading' }
+  | { kind: 'error'; failed: 'capability' | 'region' }
+  | { kind: 'none' }
+  | { kind: 'view'; view: BillingRegionViewV1 }
+
+/**
+ * The region read waits for the capability's scope, and a query that waits is neither loading nor failed, so its
+ * own flags alone would let the section render with no answer. Loading lasts until both have answered; a
+ * capability nobody is asking for (no session) or one with no scope shows nothing; only an answer is a view.
+ */
+export const billingRegionState = (
+  capability: QueryFacts & { data?: { scope?: unknown } },
+  region: Omit<QueryFacts, 'fetchStatus'> & { data?: BillingRegionViewV1 },
+): BillingRegionState => {
+  if (capability.isError) return { kind: 'error', failed: 'capability' }
+  if (capability.isPending) return capability.fetchStatus === 'idle' ? { kind: 'none' } : { kind: 'loading' }
+  if (!capability.data?.scope) return { kind: 'none' }
+  if (region.isError) return { kind: 'error', failed: 'region' }
+  return region.data ? { kind: 'view', view: region.data } : { kind: 'loading' }
+}
+
 /** Choose the region, once. UOA keeps it; afterwards every UOA billing read is read again. */
 export const useSetBillingRegion = () => {
   const api = useApiClient()
