@@ -155,7 +155,8 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
   if (application.status !== 'approved') return <p>{t('approvalBeforePurchase')}</p>
   // A purchase refused before any payment began is told on the step it was pressed on, even when its claim left
   // an operation for the payment step to continue later.
-  if (paymentOperations.length && !(failure && !operationParam.length)) return <NumberPayments operationIds={paymentOperations} active={active}
+  const paying = paymentOperations.length > 0 && !(failure && !operationParam.length)
+  if (paying) return <NumberPayments operationIds={paymentOperations} active={active}
     notice={failureNotice} onNumber={(id) => { void navigate('/admin/phone-numbers/' + id) }}
     onAll={() => { recovery.clear(); void navigate('/admin/phone-numbers') }} onCancelled={() => {
       recovery.clear(); setFailure(null); action.reset()

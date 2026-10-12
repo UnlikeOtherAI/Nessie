@@ -70,7 +70,8 @@ export const useSmsInventory = (applicationId: string, enabled: boolean, digits 
     )),
     // A re-read replaces the offered numbers, so it happens only when the person asks or a purchase needs it;
     // while a search reads, the last list holds its place.
-    placeholderData: (previous) => previous, staleTime: Infinity, refetchOnWindowFocus: false, refetchOnReconnect: false,
+    placeholderData: (previous) => previous, staleTime: Infinity,
+    refetchOnWindowFocus: false, refetchOnReconnect: false,
   })
 }
 
