@@ -438,7 +438,7 @@ test('a conversation update is read as work, never as the person\'s newest reque
   await reviewFollowUp(async (messages) => {
     const evidence = JSON.parse(messages[1]!.content!)
     assert.equal(evidence.latestRequest.content, '[#a3f9c1] Kolik stojí licence pro celý tým?')
-    assert.ok(evidence.workThisTurn.some((turn: { content: string }) => turn.content.includes('faktura')))
+    assert.ok(evidence.workThisTurn.some((turn: { content: string | null }) => turn.content?.includes('faktura')))
     return response('{"needsFollowUp":false,"reason":"Licence count answered."}')
   }, transcript, '14 seats for the whole team.', [])
 })
