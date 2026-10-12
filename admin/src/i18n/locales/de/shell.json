@@ -68,6 +68,7 @@
       "backTodos": "Zurück zu den Aufgaben",
       "backConversations": "Zurück zu den Unterhaltungen",
       "backAiModels": "Zurück zu KI-Modelle",
+      "skills": "Fähigkeiten",
       "toolFeedback": "Feedback zu Systemwerkzeugen"
     },
     "projectsRail": "Projekte",
@@ -214,7 +215,8 @@
         "operationsUsage": "Operative Nutzung",
         "phoneNumbers": "Telefonnummern",
         "emailAddresses": "E-Mail-Adressen",
-        "toolFeedback": "Feedback zu Systemwerkzeugen"
+        "skills": "Fähigkeiten",
+      "toolFeedback": "Feedback zu Systemwerkzeugen"
       },
       "scopeLabel": "Bereich",
       "moreInSection": "Weitere in diesem Bereich",

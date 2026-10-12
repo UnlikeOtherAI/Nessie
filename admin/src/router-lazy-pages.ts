@@ -295,3 +295,6 @@ export const AgentCommunicationHistoryPage = lazy(() =>
 )
 
 export const ToolFeedbackPage = lazy(() => import('./pages/admin/ToolFeedbackPage').then((m) => ({ default: m.ToolFeedbackPage })))
+export const PlatformSkillsPage = lazy(() =>
+  import('./pages/admin/PlatformSkillsPage').then((m) => ({ default: m.PlatformSkillsPage })),
+)
