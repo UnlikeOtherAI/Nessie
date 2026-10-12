@@ -27,7 +27,7 @@ const fixture = (input: { own?: boolean; role?: string; actorType?: 'user' | 'ag
     } } } as unknown as PrismaClient,
     requireActorContext: () => actor, isJsonContentType: () => true,
     parseHeaderValue: (value: string | undefined) => value,
-    allowedCorsOrigins: new Set(['https://app.example.test']),
+    allowedCorsOrigins: new Set(['https://app.example.test']), config: { mode: 'local' },
   } as unknown as RouteDeps)
   return { app, reads }
 }
