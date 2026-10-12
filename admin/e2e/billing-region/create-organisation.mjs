@@ -128,10 +128,10 @@ try {
             + 'below.', { exact: true }).waitFor()
           const choice = page.getByRole('radio', { name: 'Europe · EUR' })
           assert.equal(await choice.isChecked(), true, 'The billing page prefills the same region')
-          // The region section comes first, ahead of the credits.
+          // The region comes first, ahead of the credits.
           const regionTop = await page.getByRole('heading', { name: 'Billing region' }).boundingBox()
-          const alertTop = await alert.boundingBox()
-          assert.ok(regionTop && alertTop && regionTop.y < alertTop.y)
+          const creditsTop = await page.getByTestId('uoa-billing-credits').boundingBox()
+          assert.ok(regionTop && creditsTop && regionTop.y < creditsTop.y, 'The region section leads the page')
           await shot('unset')
           await page.getByRole('button', { name: 'Save', exact: true }).click()
           await page.getByRole('dialog', { name: 'Set the billing region' })
