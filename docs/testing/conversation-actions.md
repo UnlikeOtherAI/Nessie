@@ -62,7 +62,7 @@ deadline. No notice invents an elapsed duration.
 
 `pnpm --filter @nessie/admin test:e2e:conversation-actions` starts this worktree's
 Vite source server and runs headless Chromium against the real message row.
-It checks all 39 run-failure notice keys plus 34 mixed stop/approval/access
+It checks all 39 run-failure notice keys plus 36 mixed stop/approval/access
 cases in seven languages at 390 and 1280 pixels, asserts no horizontal overflow, and saves screenshots under
 `e2e/screenshots/conversation-actions`. Set `CHROMIUM_PATH` when needed.
 The suite does not run in CI. Unknown notice keys show a localized generic failure; ordinary authored content

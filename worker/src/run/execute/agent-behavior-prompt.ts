@@ -1,8 +1,9 @@
 // Shared behavior for every agent. Keep this anchor independent of each run's
 // conversation, clock and tool inventory so provider prompt caching stays stable.
-import { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
+import { AGENT_SECRET_SAFETY_INSTRUCTION, SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 
 export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   // Unconditional on purpose: this anchor must stay byte-identical across
   // runs for provider prompt caching, and keying the paragraph on the
   // window's contents flipped the bytes whenever another agent's turn slid

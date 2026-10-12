@@ -67,7 +67,8 @@
       "backRecords": "Zpět na záznamy",
       "backTodos": "Zpět na úkoly",
       "backConversations": "Zpět na konverzace",
-      "backAiModels": "Zpět na AI modely"
+      "backAiModels": "Zpět na AI modely",
+      "toolFeedback": "Zpětná vazba k systémovým nástrojům"
     },
     "projectsRail": "Projekty",
     "helpAndFeedback": "Nápověda a zpětná vazba"
@@ -212,7 +213,8 @@
         "customerRecords": "Záznamy zákazníků",
         "operationsUsage": "Provozní využití",
         "phoneNumbers": "Telefonní čísla",
-        "emailAddresses": "E-mailové adresy"
+        "emailAddresses": "E-mailové adresy",
+        "toolFeedback": "Zpětná vazba k systémovým nástrojům"
       },
       "scopeLabel": "Rozsah",
       "moreInSection": "Další v této oblasti",

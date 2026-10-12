@@ -750,6 +750,8 @@ before writing code here.
 
 ## Embeddings — routed separately, one pinned width
 
+Intrinsic procedure-only agent feedback, trusted source IDs, durable semantic indexing and the super-admin review surface follow [system tool feedback](docs/standards/system-tool-feedback.md).
+
 Embeddings are configured independently of chat (`NESSIE_EMBEDDING_*`,
 resolved once in `createModelClient`), and
 `EMBEDDING_DIMENSIONS` is the single source of truth for the vector width —

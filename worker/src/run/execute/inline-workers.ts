@@ -74,7 +74,7 @@ export const createInlineWorkerExecutor = (input: {
   const createWorkerContext = input.createWorkerContext
   const workerTools = (
     catalog: DelegateExecuteContext['catalog'], localPrograms: DelegateExecuteContext['localPrograms'],
-    workerContext: IsolatedWorkerContext, signal: AbortSignal | undefined,
+    workerContext: IsolatedWorkerContext, signal: AbortSignal | undefined, outerCallId: string,
   ): DelegateExecuteContext & { workerContext: IsolatedWorkerContext } => ({
     agent: input.agent,
     selectedOperationIds: input.selectedOperationIds,
@@ -94,7 +94,7 @@ export const createInlineWorkerExecutor = (input: {
     authorizeSubAgentTool: input.authorize(mcpNames),
     executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved, gmailDraftSendStandingAuthorized,
       signal, expiresBy) =>
-      input.builtin.execute(tool, values, actor, id, {
+      input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${outerCallId}:${id}` : id, {
           gmailDraftSendApproved, gmailDraftSendStandingAuthorized, signal, expiresBy,
         }),
     builtinNames: new Set(definitions.map((definition) => definition.id)),
@@ -144,13 +144,13 @@ export const createInlineWorkerExecutor = (input: {
   }
   const useCapability = async (
     args: Record<string, unknown>, use: CapabilityUse, opening: Promise<CapabilitySession>,
-    signal: AbortSignal | undefined,
+    signal: AbortSignal | undefined, toolCallId: string,
   ): Promise<AgenticToolResult> => {
     const session = await opening
     // One call at a time per worker: each continues the transcript the last left.
     const call = session.queue.then(() => settle(args, () => session.workerContext.invocationSink, () =>
       runCapabilityWorker(use, session.plan,
-        workerTools(session.catalog, session.localPrograms, session.workerContext, signal))))
+        workerTools(session.catalog, session.localPrograms, session.workerContext, signal, toolCallId))))
     session.queue = call.catch(() => undefined)
     return call
   }
@@ -170,7 +170,7 @@ export const createInlineWorkerExecutor = (input: {
       const open = sessions.get(key)
       const plan = open ? null : planCapabilityWorker(runCatalogMembers(catalogInput), use)
       if (plan && !('systemPrompt' in plan)) return outer(plan)
-      return useCapability(args, use, open ?? openSession(key, plan!), signal)
+      return useCapability(args, use, open ?? openSession(key, plan!), signal, toolCallId)
     }
     const catalog = createRunToolCatalog(catalogInput)
     const workerContext = await createWorkerContext(toolCallId)
@@ -190,9 +190,9 @@ export const createInlineWorkerExecutor = (input: {
           ? args['channelId'].trim() : input.channelId,
         definitions: input.definitions,
         executeBuiltinTool: (tool, values, id, actor, signal, expiresBy) =>
-          input.builtin.execute(tool, values, actor, id, { signal, expiresBy }),
+          input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${toolCallId}:${id}` : id, { signal, expiresBy }),
         runInference: input.inference.runWorker,
       })
-      : runDelegate(args, workerTools(catalog, localPrograms, workerContext, signal)))
+      : runDelegate(args, workerTools(catalog, localPrograms, workerContext, signal, toolCallId)))
   }
 }

@@ -200,9 +200,11 @@ export const runCatalogMembers = (input: RunCatalogInput): {
       ...mcpCatalogOperations(input.mcpToolset),
       ...executorCatalogOperations(input.executorDescriptors),
     ].filter((operation) => !input.selectedOperationIds
-      || input.selectedOperationIds.has(operation.descriptor.toolName))
+      || input.selectedOperationIds.has(operation.descriptor.toolName)
+      || operation.descriptor.toolName === 'system_tool_feedback')
       .filter((operation) => !input.capabilityIds || input.capabilityIds.has(operation.capabilityId)
-        || operation.descriptor.toolName === 'worker_report'),
+        || operation.descriptor.toolName === 'worker_report'
+        || operation.descriptor.toolName === 'system_tool_feedback'),
     guides: guides.filter((guide) => !input.capabilityIds || input.capabilityIds.has(guide.capabilityId)),
   }
 }

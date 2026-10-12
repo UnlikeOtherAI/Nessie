@@ -44,7 +44,8 @@ const coverage = (available: number, total: number): Access =>
 export const buildProductAccess = (input: ProductAwarenessInput): string => {
   const has = (id: string) => input.catalog.hasOperation(id)
   const area = (...categories: string[]): Access => {
-    const tools = BUILTIN_TOOL_DEFINITIONS.filter((tool) => categories.includes(tool.category))
+    const tools = BUILTIN_TOOL_DEFINITIONS.filter((tool) => categories.includes(tool.category)
+      && tool.id !== 'system_tool_feedback')
     return coverage(tools.filter((tool) => has(tool.id)).length, tools.length)
   }
   const connected = input.mcpToolset?.entries.filter((entry) => has(entry.exposedName)) ?? []
