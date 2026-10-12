@@ -20,7 +20,10 @@ An error on a key needs its correction, not a guessed new schema.
 After saving, confirm the page says the records are in use, then open
 **Clients → Contacts → Customer records**. People use their own sign-in;
 agents use the requesting person's authority. The save enables team agent
-access, while each agent's **Access** tab still selects which tools it may use.
+access and discovers DeepCRM's current tool groups and guides. Each agent's
+**Access** tab controls its granted operations. A run's `deep-crm` capability
+in `tool_catalog` shows only the operations it can use; use those operations
+for record work when available.
 
 ## HubSpot
 
