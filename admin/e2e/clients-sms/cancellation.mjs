@@ -53,6 +53,29 @@ export const verifyApplicationCancellation = async ({ page, origin, artifacts, c
     const { calls } = await control({})
     assert.equal(calls.filter((call) => call.path.endsWith('/cancel')).length, 1)
   }
+  // The Applications list offers the same action in each cancellable row's menu, without opening the row.
+  for (const width of [390, 1280]) {
+    await control({ reset: true })
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
+    await page.goto(origin + '/admin/phone-numbers?tab=applications')
+    const rows = page.getByRole('row')
+    const approvedRow = rows.filter({ hasText: 'United Kingdom' }).filter({ hasText: 'UnlikeOtherAI Ltd' })
+    await approvedRow.waitFor()
+    assert.equal(await approvedRow.getByRole('button', { name: 'Application actions', exact: true }).count(), 0,
+      'An approval that numbers use has no row menu')
+    const pendingRow = rows.filter({ hasText: 'Czechia' }).filter({ hasText: 'UnlikeOtherAI s.r.o.' })
+    await pendingRow.getByRole('button', { name: 'Application actions', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Cancel application', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Cancel application', exact: true })
+    await dialog.getByText('Twilio’s review can’t be withdrawn and will still finish', { exact: false }).waitFor()
+    assert.equal(new URL(page.url()).pathname, '/admin/phone-numbers', 'The row menu never opens the row')
+    await page.screenshot({ path: join(artifacts, `cancel-row-menu-${width}.png`), fullPage: true })
+    await dialog.getByRole('button', { name: 'Cancel application', exact: true }).click()
+    await pendingRow.getByText('Cancelled', { exact: true }).waitFor()
+    assert.equal(await pendingRow.getByRole('button', { name: 'Application actions', exact: true }).count(), 0)
+    assert.equal(new URL(page.url()).pathname, '/admin/phone-numbers')
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
   await control({ reset: true })
   await page.setViewportSize({ width: 390, height: 844 })
 }
