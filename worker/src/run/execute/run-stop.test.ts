@@ -185,10 +185,11 @@ test('a pause whose checkpoint could not be written says so and offers nothing t
   assert.match(pause.notice, /could not be saved/)
 })
 
-test('the wind-down instruction forbids new work and asks for a plain handover', () => {
-  assert.match(WIND_DOWN_INSTRUCTION, /Do not open new lines of work/)
-  assert.match(WIND_DOWN_INSTRUCTION, /deliver your best\s+complete answer/i)
-  assert.match(WIND_DOWN_INSTRUCTION, /what is done and what remains/)
+test('the effort reminder keeps authorized work available and requires retrievable evidence', () => {
+  assert.match(WIND_DOWN_INSTRUCTION, /This is advice, not a limit/)
+  assert.match(WIND_DOWN_INSTRUCTION, /continue the authorized tools, reads and reasoning/)
+  assert.match(WIND_DOWN_INSTRUCTION, /Do not substitute snippets or guesses/)
+  assert.doesNotMatch(WIND_DOWN_INSTRUCTION, /Do not open new lines of work|what remains/)
 })
 
 test('technical root binding alone preserves ordinary continuation; an explicit Goal owns its wake', async () => {

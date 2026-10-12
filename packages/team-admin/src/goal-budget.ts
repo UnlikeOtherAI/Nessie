@@ -4,13 +4,6 @@ import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
 
 export const DEFAULT_GOAL_LIMITS: GoalLimits = {}
-const within = (amount: number, limit: number | undefined): boolean => limit === undefined || amount <= limit
-const bound = (requested: number | undefined, available: number | undefined): number | undefined =>
-  requested === undefined ? available : available === undefined ? requested : Math.min(requested, available)
-const remaining = (limit: number | undefined, used: number): number | undefined =>
-  limit === undefined ? undefined : limit - used
-const wallRemaining = (budget: { limits: GoalLimits; createdAt: string }): number | undefined =>
-  remaining(budget.limits.maxWallMs, Date.now() - Date.parse(budget.createdAt))
 const Reservation = z.object({
   invocationId: z.string(), tokens: z.number().int().nonnegative(), calls: z.number().int().nonnegative(),
   toolCalls: z.number().int().nonnegative(), activeMs: z.number().int().nonnegative(),
@@ -40,13 +33,6 @@ export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFA
     'Initialize the existing root with authoritative usage before admitting a goal')
   const admitted = initialGoalBudget(limits)
   const previous = Budget.parse(prior)
-  if (previous.reservations.some(reservation =>
-    (reservation.state === 'reserved' || reservation.state === 'unknown')
-      && ((limits.maxTokens !== undefined && reservation.unboundedTokens)
-        || ((limits.maxActiveMs !== undefined || limits.maxWallMs !== undefined) && reservation.unboundedActiveMs)))) {
-    throw new GoalBudgetError('GOAL_CAPACITY_HELD',
-      'An unbounded invocation must settle before this execution dimension can be capped')
-  }
   for (const key of Object.keys(previous.limits) as (keyof GoalLimits)[]) {
     const captured = previous.limits[key]
     if (captured !== undefined) admitted.limits[key] = Math.min(captured, limits[key] ?? captured)
@@ -156,68 +142,20 @@ prisma.$transaction(async (tx) => {
     id: owner.id }, owner.status, metadata).state : root.cancelRequestedAt || root.pauseRequestedAt
     || ['cancelled', 'failed'].includes(root.status) ? 'blocked' : 'active'
   if (state !== 'active') throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
-  if (budget.limits.maxWallMs !== undefined && Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
-    throw new GoalBudgetError('GOAL_WALL_LIMIT', 'The goal wall-clock allowance is exhausted')
-  }
   if (budget.reservations.some((r) => r.state === 'unknown')) {
     throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage must be reconciled before spending')
   }
-  const used = budget.reservations.reduce((total, r) => ({
-    tokens: total.tokens + r.tokens, calls: total.calls + r.calls,
-    toolCalls: total.toolCalls + r.toolCalls, activeMs: total.activeMs + r.activeMs,
-  }), { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
   const boundedInput = z.number().int().nonnegative().parse(input.inputTokens)
   const requestedOutput = z.number().int().positive().optional().parse(input.maxOutputTokens)
-  const completionReserve = input.child && budget.limits.maxTokens !== undefined
-    ? Math.min(4096, Math.floor(budget.limits.maxTokens / 10)) : 0
-  const callReserve = input.child ? 1 : 0
-  const timeReserve = input.child && budget.limits.maxActiveMs !== undefined
-    ? Math.min(60000, Math.floor(budget.limits.maxActiveMs / 10)) : 0
-  const boundedOutput = bound(requestedOutput, remaining(budget.limits.maxTokens,
-    used.tokens + boundedInput + completionReserve))
-  const boundedTime = bound(wallRemaining(budget),
-    bound(z.number().int().positive().optional().parse(input.activeMs),
-      remaining(budget.limits.maxActiveMs, used.activeMs + timeReserve)))
-  const refusal = (code: string) => new GoalBudgetError(code,
-    'The shared goal execution allowance cannot admit the next model request', {
-      invocationId: input.invocationId, code, recordedAt: new Date().toISOString(),
-      tokenLimit: budget.limits.maxTokens, tokensUsed: used.tokens,
-      inputTokensReserved: boundedInput, outputTokensRequested: requestedOutput,
-      minimumOutputTokensReserved: 1, completionTokensReserved: completionReserve,
-      inputCannotFit: !within(used.tokens + boundedInput + 1 + completionReserve, budget.limits.maxTokens),
-    })
-  if ((boundedOutput !== undefined && boundedOutput <= 0) || (boundedTime !== undefined && boundedTime <= 0)
-    || !within(used.calls + 1 + callReserve, budget.limits.maxCalls)) {
-    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) => {
-      const baseline = reservationUsage(settled)
-      return within(baseline.tokens + boundedInput + 1 + completionReserve, budget.limits.maxTokens)
-        && within(baseline.calls + 1 + callReserve, budget.limits.maxCalls)
-        && within(baseline.activeMs + 1 + timeReserve, budget.limits.maxActiveMs)
-        && within(baseline.toolCalls + (input.toolCalls ?? 0), budget.limits.maxToolCalls)
-    })
-    throw refusal(code)
-  }
+  const requestedTime = z.number().int().positive().optional().parse(input.activeMs)
+  // Stored cumulative limits are advice, including on existing roots.
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
-    tokens: boundedInput + (boundedOutput ?? 0), toolCalls: input.toolCalls ?? 0,
-    activeMs: boundedTime ?? 0,
-    ...(boundedOutput === undefined ? { unboundedTokens: true } : {}),
-    ...(boundedTime === undefined ? { unboundedActiveMs: true } : {}) })
-  if (!within(amount.tokens + used.tokens + completionReserve, budget.limits.maxTokens)
-    || !within(1 + used.calls, budget.limits.maxCalls)
-    || !within(amount.toolCalls + used.toolCalls, budget.limits.maxToolCalls)
-    || !within(amount.activeMs + used.activeMs, budget.limits.maxActiveMs)) {
-    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) => {
-      const baseline = reservationUsage(settled)
-      return within(baseline.tokens + boundedInput + 1 + completionReserve, budget.limits.maxTokens)
-        && within(baseline.calls + 1 + callReserve, budget.limits.maxCalls)
-        && within(baseline.activeMs + 1 + timeReserve, budget.limits.maxActiveMs)
-        && within(baseline.toolCalls + amount.toolCalls, budget.limits.maxToolCalls)
-    })
-    throw refusal(code)
-  }
+    tokens: boundedInput + (requestedOutput ?? 0), toolCalls: input.toolCalls ?? 0, activeMs: requestedTime ?? 0,
+    ...(requestedOutput === undefined ? { unboundedTokens: true } : {}),
+    ...(requestedTime === undefined ? { unboundedActiveMs: true } : {}) })
   budget.reservations.push(amount)
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
-  return { maxOutputTokens: boundedOutput, maxActiveMs: boundedTime, reservationId: input.invocationId }
+  return { maxOutputTokens: requestedOutput, maxActiveMs: requestedTime, reservationId: input.invocationId }
 }).catch(async (error: unknown) => {
   if (error instanceof GoalBudgetError && error.inferenceDenial) {
     try {
@@ -280,7 +218,7 @@ export const settleRootInference = (prisma: PrismaClient, input: RootSettlement)
 /** Reserve before effects. Replay identifies a collision; only the effect ledger proves cached completion. */
 export const reserveRootToolCall = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; toolCallId: string; child?: boolean; activeMs?: number; orchestration?: boolean
-}): Promise<{ maxActiveMs: number; reservationId: string; replay: boolean; orchestration: boolean }> =>
+}): Promise<{ maxActiveMs?: number; reservationId: string; replay: boolean; orchestration: boolean }> =>
 prisma.$transaction(async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
@@ -290,37 +228,16 @@ prisma.$transaction(async (tx) => {
       || ['cancelled', 'failed'].includes(root.status)) {
     throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal tool dispatch is suspended')
   }
-  if (budget.limits.maxWallMs !== undefined && Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
-    throw new GoalBudgetError('GOAL_WALL_LIMIT', 'The goal wall-clock allowance is exhausted')
-  }
   if (budget.reservations.some((r) => r.state === 'unknown')) {
     throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage must be reconciled before spending')
   }
   const previous = budget.reservations.find((r) => r.invocationId === invocationId)
   if (previous) return { maxActiveMs: 0, reservationId: invocationId, replay: true,
     orchestration: Boolean(previous.orchestration) }
-  const used = budget.reservations.reduce((sum, r) => sum + r.toolCalls, 0)
-  if (budget.limits.maxToolCalls !== undefined && used + (input.child ? 1 : 0) >= budget.limits.maxToolCalls) {
-    const held = rootCapacityDenial(budget, Boolean(input.child), (settled) =>
-      within(reservationUsage(settled).toolCalls + (input.child ? 1 : 0) + 1, budget.limits.maxToolCalls)) === 'GOAL_CAPACITY_HELD'
-    const code = held ? 'GOAL_CAPACITY_HELD'
-      : input.child && used < budget.limits.maxToolCalls ? 'GOAL_CHILD_CAPACITY' : 'GOAL_TOOL_LIMIT'
-    throw new GoalBudgetError(code, 'The shared goal tool allowance is exhausted')
-  }
   const orchestration = Boolean(input.orchestration)
-  const activeUsed = budget.reservations.reduce((sum, r) => sum + r.activeMs, 0)
-  const completionReserve = input.child && budget.limits.maxActiveMs !== undefined
-    ? Math.min(60000, Math.floor(budget.limits.maxActiveMs / 10)) : 0
-  const activeMs = orchestration ? 0 : bound(wallRemaining(budget),
-    bound(z.number().int().positive().parse(input.activeMs ?? 60000),
-      remaining(budget.limits.maxActiveMs, activeUsed + completionReserve)))!
-  if (!orchestration && activeMs <= 0) {
-    const code = rootCapacityDenial(budget, Boolean(input.child), (settled) =>
-      within(reservationUsage(settled).activeMs + 1 + completionReserve, budget.limits.maxActiveMs))
-    throw new GoalBudgetError(code, 'The shared root active execution allowance is exhausted')
-  }
-  budget.reservations.push({ invocationId, state: 'reserved', tokens: 0, calls: 0, toolCalls: 1, activeMs,
-    orchestration })
+  const activeMs = orchestration ? 0 : z.number().int().positive().optional().parse(input.activeMs)
+  budget.reservations.push({ invocationId, state: 'reserved', tokens: 0, calls: 0, toolCalls: 1, activeMs: activeMs ?? 0,
+    ...(activeMs === undefined ? { unboundedActiveMs: true } : {}), orchestration })
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
   return { maxActiveMs: activeMs, reservationId: invocationId, replay: false, orchestration }
 }).catch(async (error: unknown) => {
@@ -345,33 +262,11 @@ export const settleRootToolCall = async (prisma: PrismaClient, input: {
 export const goalBudgetBlocker = (raw: unknown): string | null => {
   const budget = Budget.parse(raw)
   if (budget.reservations.some((r) => r.state === 'unknown')) return 'Execution usage must be reconciled before spending'
-  if (budget.limits.maxWallMs !== undefined && Date.now() - Date.parse(budget.createdAt) >= budget.limits.maxWallMs) {
-    return 'The goal wall-clock allowance is exhausted'
-  }
-  const used = budget.reservations.reduce((sum, r) => ({ tokens: sum.tokens + r.tokens, calls: sum.calls + r.calls,
-    tools: sum.tools + r.toolCalls, activeMs: sum.activeMs + r.activeMs }), { tokens: 0, calls: 0,
-      tools: 0, activeMs: 0 })
-  return !within(used.tokens + 1, budget.limits.maxTokens) || !within(used.calls + 1, budget.limits.maxCalls)
-    || !within(used.tools + 1, budget.limits.maxToolCalls) || !within(used.activeMs + 1, budget.limits.maxActiveMs)
-    ? 'The shared goal execution allowance is exhausted' : null
+  return null
 }
 
 export const goalBudgetHasUnknownUsage = (raw: unknown): boolean =>
   Budget.parse(raw).reservations.some((reservation) => reservation.state === 'unknown')
-
-const reservationUsage = (reservations: GoalBudgetState['reservations']) => reservations.reduce((total, row) => ({
-  tokens: total.tokens + row.tokens, calls: total.calls + row.calls,
-  toolCalls: total.toolCalls + row.toolCalls, activeMs: total.activeMs + row.activeMs,
-}), { tokens: 0, calls: 0, toolCalls: 0, activeMs: 0 })
-
-const rootCapacityDenial = (budget: GoalBudgetState, child: boolean,
-  fitsWithoutReserved?: (settled: GoalBudgetState['reservations']) => boolean): string => {
-  const settled = budget.reservations.filter((r) => r.state !== 'reserved')
-  if (settled.length !== budget.reservations.length && (fitsWithoutReserved
-    ? fitsWithoutReserved(settled) : !goalBudgetBlocker({ ...budget, reservations: settled }))) return 'GOAL_CAPACITY_HELD'
-  if (child && !goalBudgetBlocker(budget)) return 'GOAL_CHILD_CAPACITY'
-  return 'GOAL_BUDGET_EXHAUSTED'
-}
 
 const suspendGoalBudget = async (prisma: PrismaClient, rootRunId: string, error: unknown): Promise<void> => {
   if (!(error instanceof GoalBudgetError) || !['GOAL_BUDGET_EXHAUSTED', 'GOAL_USAGE_UNKNOWN',

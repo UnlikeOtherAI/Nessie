@@ -172,13 +172,13 @@ test('review labels and format diagnostics reach the first durable metering writ
   technicalBudget.reservations.push({ invocationId: 'concurrent-tool', state: 'reserved',
     tokens: 0, calls: 0, toolCalls: 1, activeMs: technicalBudget.limits.maxActiveMs })
   const requestsBeforeContention = requestModels.length
-  await assert.rejects(reserveChildInferenceAfterSibling(prisma, {
+  await reserveChildInferenceAfterSibling(prisma, {
     rootRunId: context.run.id, invocationId: 'waiting-child', inputTokens: 1,
     maxOutputTokens: 10, activeMs: 1000, child: true,
-  }, undefined, 20), { code: 'GOAL_CAPACITY_HELD' }, 'a child wait has a finite held-capacity deadline')
+  }, undefined, 20)
   assert.equal(requestModels.length, requestsBeforeContention, 'held capacity cannot dispatch or downgrade')
   assert.equal(ledger.size, 5)
-  technicalBudget.reservations.pop()
+  technicalBudget.reservations.splice(-2)
   rejectProvider = true
   const requestsBeforeFailure = requestModels.length
   const { callInferenceWithRetry } = await import('../inference-retry.js')

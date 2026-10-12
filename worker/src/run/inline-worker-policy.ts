@@ -8,7 +8,6 @@ export const INLINE_WORKER_DENIED_TOOL_IDS = new Set([
   'outcome_job_save_team', 'outcome_job_finish', 'outcome_job_stop',
 ])
 
-export const inlineWorkerSignal = (maxWallclockMs: number, parent?: AbortSignal): AbortSignal => {
-  const deadline = AbortSignal.timeout(maxWallclockMs)
-  return parent ? AbortSignal.any([parent, deadline]) : deadline
-}
+/** Helpers inherit cancellation; an effort suggestion cannot install a timer. */
+export const inlineWorkerSignal = (_suggestedWallclockMs: number, parent?: AbortSignal): AbortSignal =>
+  parent ?? new AbortController().signal
