@@ -8,6 +8,7 @@ import { countryOptions } from '../../../lib/countries'
 import { smsRequirementControl, smsRequirementHint, smsRequirementLabel,
   smsRequirementOptions } from '../../../facades/sms/requirement-display'
 import { SmsError } from './SmsPage'
+import { Icon } from '../../primitives/icons'
 
 type Requirement = SmsApplication['requirements'][number]
 
@@ -25,9 +26,23 @@ export const RegisteredCountryField = ({ value, onChange, error }: {
   </FormField>
 }
 
+/** A quiet register check beside a registration number: a spinner while it runs, a tick on a match, else nothing. */
+export type RegisterCheck = 'checking' | 'found' | null
+const RegisterMark = ({ check }: { check: RegisterCheck }) => {
+  const { t } = useTranslation('sms')
+  if (!check) return null
+  const label = t(check === 'found' ? 'registerFound' : 'registerChecking')
+  return <span role="img" aria-label={label} title={label} className={'pointer-events-none absolute inset-y-0 right-3 '
+    + 'flex items-center ' + (check === 'found' ? 'text-[color:var(--success-text)]' : 'text-[color:var(--tx2)]')}>
+    <Icon name={check === 'found' ? 'check' : 'loader'} size="sm"
+      className={check === 'checking' ? 'motion-safe:animate-spin' : undefined} />
+  </span>
+}
+
 /** One answer a person gives: a choice for a closed value set, a note behind "Add a note", or text. */
-export const RequirementField = ({ requirement, value, onChange, error }: {
+export const RequirementField = ({ requirement, value, onChange, error, check = null }: {
   requirement: Requirement; value: string; onChange: (value: string) => void; error?: string
+  check?: RegisterCheck
 }) => {
   const { t } = useTranslation('sms')
   const [noting, setNoting] = useState(false)
@@ -51,7 +66,10 @@ export const RequirementField = ({ requirement, value, onChange, error }: {
       <option value="">{t('selectAnswer')}</option>
       {smsRequirementOptions(requirement, t).map((option) => <option key={option.value} value={option.value}>
         {option.label}</option>)}
-    </Select> : <Input required={requirement.required} type={requirement.type === 'email' ? 'email' : 'text'}
-      value={value} onChange={(event) => onChange(event.target.value)} />}
+    </Select> : <div className="relative">
+      <Input required={requirement.required} type={requirement.type === 'email' ? 'email' : 'text'}
+        className={check ? 'pr-9' : undefined} value={value} onChange={(event) => onChange(event.target.value)} />
+      <RegisterMark check={check} />
+    </div>}
   </FormField>
 }
