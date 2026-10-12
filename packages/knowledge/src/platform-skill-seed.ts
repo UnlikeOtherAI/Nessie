@@ -12,7 +12,7 @@ export const ensureInitialPlatformSkills = async (
   prisma: PrismaClient, seeds: readonly InitialPlatformSkill[],
 ): Promise<void> => {
   for (const seed of seeds) await prisma.$transaction(async (tx) => {
-    await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext('platform-skill-seed:' || ${seed.slug}))`)
+    await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtext('platform-skill-seed:' || ${seed.slug}))`)
     if (await tx.platformSkill.findUnique({ where: { slug: seed.slug }, select: { id: true } })) return
     validatePlatformSkillReferences(seed.documents)
     if (seed.documents.length > 200 || !seed.documents.some((doc) => doc.path === 'SKILL.md' && doc.body.trim())) {
