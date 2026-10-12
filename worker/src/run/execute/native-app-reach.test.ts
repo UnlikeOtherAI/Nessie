@@ -81,7 +81,8 @@ test('the Personal Assistant has native mail reach only through its current owne
     grants: () => [{ connectionId: row.id, agentId: context.agent.id, grantedByUserId: grantIssuer }],
   })
   const prisma = delegates as unknown as PrismaClient
-  const input = { actorContext, context: { ...context, agent: { ...context.agent, agentKind: 'personal_assistant' } },
+  const input = { actorContext,
+    context: { ...context, agent: { ...context.agent, agentKind: 'personal_assistant' as const } },
     catalog: { hasOperation: (name: string) => name === 'mailbox_read' } }
   assert.equal(await hasNativeAppReach(prisma, input), true)
   grantIssuer = 'previous-owner'
