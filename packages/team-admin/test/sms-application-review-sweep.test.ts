@@ -9,15 +9,16 @@ const now = new Date('2026-10-12T12:00:00Z')
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000)
 // Provider identifiers are hexadecimal, so the fixture ids are hex digits.
 type Row = { id: string; status: string; bundleSid: string | null; cancelledAt: Date | null
-  checkedAt: Date | null; revision: number; regulationSid: string; validUntil: Date | null }
+  checkedAt: Date | null; revision: number; regulationSid: string; validUntil: Date | null; country: string }
 const row = (id: string, values: Partial<Row>): Row => ({ id, status: 'reviewing', bundleSid: 'BU' + id.repeat(32),
-  cancelledAt: null, checkedAt: null, revision: 1, regulationSid: regulation, validUntil: null, ...values })
+  cancelledAt: null, checkedAt: null, revision: 1, regulationSid: regulation, validUntil: null, country: 'GB', ...values })
 
 type Where = { status: { in: string[] }; bundleSid: { not: null }; cancelledAt: null
   OR: [{ checkedAt: null }, { checkedAt: { lt: Date } }] }
 /** Enough of Prisma for the sweep: its selection evaluated over rows, and the sync's lock, read and update. */
 const fake = (rows: Row[], failing = new Set<string>()) => {
   const bundles: string[] = []
+  const alerts: { eventKey: string; userId: string; metadata: unknown }[] = []
   const matches = (item: Row, where: Where) => where.status.in.includes(item.status) && item.bundleSid !== null
     && item.cancelledAt === null && (item.checkedAt === null || item.checkedAt < where.OR[1].checkedAt.lt)
   const client = {
@@ -33,6 +34,10 @@ const fake = (rows: Row[], failing = new Set<string>()) => {
       },
     },
     smsNumber: { findMany: async () => [] },
+    smsOperation: { findFirst: async () => ({ actorUserId: 'submitter', organizationId: 'organisation' }) },
+    userAlert: { createMany: async ({ data }: { data: typeof alerts }) => {
+      for (const row of data) if (!alerts.some((alert) => alert.eventKey === row.eventKey)) alerts.push(row)
+    } },
     $executeRaw: async () => 1,
     $transaction: async <T>(run: (tx: unknown) => Promise<T>) => run(client),
   }
@@ -47,7 +52,7 @@ const fake = (rows: Row[], failing = new Set<string>()) => {
         valid_until: null })
     },
   } } as unknown as SmsDomainDeps
-  return { deps, bundles }
+  return { deps, bundles, alerts }
 }
 
 test('the sweep checks applications under review, oldest check first, and skips cancelled and recent ones', async () => {
@@ -60,7 +65,7 @@ test('the sweep checks applications under review, oldest check first, and skips 
     row('f', { checkedAt: minutesAgo(60), bundleSid: null }),
     row('0', { checkedAt: minutesAgo(11), status: 'provisional' }),
   ]
-  const { deps, bundles } = fake(rows)
+  const { deps, bundles, alerts } = fake(rows)
   const result = await sweepSmsApplicationReviews(deps)
   assert.deepEqual(result, { due: 3, synced: 3 })
   assert.deepEqual(bundles, ['BU' + 'b'.repeat(32), 'BU' + 'a'.repeat(32), 'BU' + '0'.repeat(32)])
@@ -68,6 +73,12 @@ test('the sweep checks applications under review, oldest check first, and skips 
   assert.equal(rows.find((item) => item.id === 'c')?.status, 'reviewing', 'Checked five minutes ago: not yet')
   assert.equal(rows.find((item) => item.id === 'd')?.status, 'reviewing', 'Cancelled: never followed again')
   assert.deepEqual(rows.find((item) => item.id === 'a')?.checkedAt, now)
+  // Each approval the pass recorded tells the person who submitted it, once.
+  assert.deepEqual(alerts.map((alert) => alert.eventKey).sort(), ['a', 'b', '0'].map((id) =>
+    `sms-application-decision:${id}:approved`).sort())
+  assert.ok(alerts.every((alert) => alert.userId === 'submitter'))
+  await sweepSmsApplicationReviews(deps)
+  assert.equal(alerts.length, 3, 'An application already decided is neither due again nor alerted twice')
 })
 
 test('ten minutes is the gate, a limit bounds a pass, and one failure does not stop the rest', async () => {
