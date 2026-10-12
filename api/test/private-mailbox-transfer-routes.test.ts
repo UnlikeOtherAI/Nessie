@@ -40,7 +40,9 @@ for (const role of ['member', 'admin', 'owner']) test(`a ${role} cannot enumerat
     const transfer = await f.app.inject({ method: 'POST', url: `/api/mailbox-connections/${mailboxId}/transfer`,
       headers: { origin: 'https://app.example.test' }, payload: { recipientUserId } })
     assert.equal(transfer.statusCode, 404)
-    assert.deepEqual(f.reads, Array(2).fill({ where: { id: mailboxId, organizationId, ownerUserId: userId, teamId: null } }))
+    assert.deepEqual(f.reads, Array(2).fill({ where: {
+      id: mailboxId, organizationId, ownerUserId: userId, teamId: null,
+    } }))
   } finally { await f.app.close() }
 })
 
