@@ -191,8 +191,8 @@ export type RunContext = {
   emailMailboxId?: string | null
   /**
    * The one person who can read this run's destination, when that is
-   * structural: the member of the Personal Assistant's DM or a global agent's
-   * home (`soleReaderOfChannel`). Loaded once with the context, like the
+   * structural: the member of the Personal Assistant's DM, a global or private
+   * agent's home, or a person's DM with a shared agent (`soleReaderOfChannel`). Loaded once with the context, like the
    * email conversation below, for the same per-delta reason.
    */
   soleReaderUserId?: string | null
