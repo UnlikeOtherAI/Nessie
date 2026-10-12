@@ -393,6 +393,7 @@
   "settingUpMessaging": "Configurando la mensajería…",
   "chooseTeam": "Elegir un equipo",
   "cancelApplication": "Cancelar la solicitud",
+  "applicationActions": "Acciones de la solicitud",
   "keepApplication": "Mantener la solicitud",
   "cancelApplicationConfirm": "¿Cancelar esta solicitud? Seguirá en Solicitudes como cancelada y podrás empezar una nueva para esta empresa y este país.",
   "cancelApplicationReviewing": "¿Cancelar esta solicitud? La revisión de Twilio no se puede retirar y terminará igualmente, pero Nessie no usará su resultado. La solicitud seguirá en Solicitudes como cancelada y podrás empezar una nueva para esta empresa y este país.",
