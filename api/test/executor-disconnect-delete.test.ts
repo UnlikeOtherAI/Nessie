@@ -35,10 +35,11 @@ dbTest('an account without a password disconnects an executor, then deletes it f
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
+  const teamId = randomUUID()
   const pairedId = randomUUID()
   const pendingId = randomUUID()
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   const app = Fastify()
@@ -47,12 +48,16 @@ dbTest('an account without a password disconnects an executor, then deletes it f
   } as unknown as RouteDeps)
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor delete test' } })
+    const project = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: project.id, name: 'Machine team' } })
     // An SSO account: no password hash, so no fresh factor can be checked.
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Owner' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
     await prisma.executor.createMany({ data: [
-      { id: pairedId, organizationId, label: 'Studio Mac', scopeKind: 'organization', pairingOwnerUserId: userId, status: 'offline' },
-      { id: pendingId, organizationId, label: 'Never paired', scopeKind: 'organization', pairingOwnerUserId: userId },
+      { id: pairedId, organizationId, pairingTeamId: teamId, label: 'Studio Mac',
+        scopeKind: 'organization', pairingOwnerUserId: userId, status: 'offline' },
+      { id: pendingId, organizationId, pairingTeamId: teamId, label: 'Never paired',
+        scopeKind: 'organization', pairingOwnerUserId: userId },
     ] })
 
     await applyLifecycle(app, pairedId, 'revoke')
