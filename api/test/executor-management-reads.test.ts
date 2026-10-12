@@ -47,12 +47,15 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
   } as unknown as RouteDeps)
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Executor list test' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: anchor.id, name: 'Machine team' } })
     await prisma.user.createMany({ data: [userId, otherUserId].map((id) => ({ id, email: `${id}@example.test`, displayName: id })) })
     await prisma.organizationMember.createMany({ data: [
       { organizationId, userId, role: 'owner' }, { organizationId, userId: otherUserId, role: 'owner' },
     ] })
     await prisma.executor.create({ data: {
-      id: executorId, organizationId, label: 'Private workstation', scopeKind: 'private', pairingOwnerUserId: userId,
+      id: executorId, organizationId,
+      pairingTeamId: teamId, label: 'Private workstation', scopeKind: 'private', pairingOwnerUserId: userId,
       privateAssignments: { create: { principalKind: 'user', userId, role: 'admin' } },
     } })
     const prepared = await prepareExecutorAccessChange(prisma, actor, {
@@ -211,6 +214,8 @@ dbTest('agent policy and executor access commit together only after a valid cont
     })
   try {
     await prisma.organization.create({ data: { id: organizationId, name: 'Atomic executor access test' } })
+    const anchor = await prisma.project.create({ data: { organizationId, name: 'Machine team' } })
+    await prisma.team.create({ data: { id: teamId, projectId: anchor.id, name: 'Machine team' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Admin' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'owner' } })
     const tools = await ensureExecutorLogicalTools(prisma, organizationId)
@@ -219,7 +224,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
       id: agentId, name: agentId, organizationId, teamId, toolPolicy: { [policyKey]: true },
     } })
     await prisma.executor.create({ data: {
-      id: executorId, organizationId, pairingOwnerUserId: userId,
+      id: executorId, organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
       label: 'Shared workstation', scopeKind: 'organization', status: 'online',
     } })
     const descriptor = ExecutorCapabilityDescriptorSchema.parse({
@@ -334,7 +339,7 @@ dbTest('agent policy and executor access commit together only after a valid cont
     // Hold the new grant transaction after its policy write. Removal from the
     // old machine must wait before reading grants elsewhere, then see this grant.
     await prisma.executor.create({ data: {
-      id: secondExecutorId, organizationId, pairingOwnerUserId: userId,
+      id: secondExecutorId, organizationId, pairingTeamId: teamId, pairingOwnerUserId: userId,
       label: 'Second machine', scopeKind: 'organization', status: 'online',
     } })
     await prisma.executorCapabilityRevision.create({ data: {

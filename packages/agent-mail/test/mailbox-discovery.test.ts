@@ -153,9 +153,64 @@ test('domain-controlled autoconfig yields trusted generic settings without revea
   assert.equal(result.evidence.some((item) => item.source === 'autoconfig'), true)
 })
 
-test('autoconfig rejects arbitrary username templates and registry endpoint security mismatches', async () => {
+const sharedProviderXml = (email: string, declaredDomain = 'company.example'): string => `
+  <clientConfig version="1.1"><emailProvider id="${declaredDomain}">
+    <domain>${declaredDomain}</domain>
+    <incomingServer type="imap"><hostname>mail.provider.example</hostname>
+      <port>993</port><socketType>SSL</socketType><username>${email}</username>
+    </incomingServer>
+    <outgoingServer type="smtp"><hostname>mail.provider.example</hostname>
+      <port>465</port><socketType>SSL</socketType><username>${email}</username>
+    </outgoingServer>
+  </emailProvider></clientConfig>`
+
+test('domain HTTPS autoconfig delegates to a shared host with the requested literal username', async () => {
+  const probe = stubProbe('confirmed')
+  const result = await service({ probe, xml: sharedProviderXml('hello@company.example') })(
+    'hello@company.example',
+  )
+  assert.equal(result.authentication.strategy, 'password')
+  assert.equal(result.ui.requiresProviderConfirmation, false)
+  assert.equal(result.ui.requiresManualSettings, false)
+  assert.equal(result.trustedImapSmtp?.username, 'email_address')
+  assert.equal(result.trustedImapSmtp?.imap.host, 'mail.provider.example')
+  assert.equal(result.trustedImapSmtp?.smtp.port, 465)
+  assert.equal(probe.calls.length, 1)
+})
+
+test('delegation needs this domain declaration and a verified TLS capability probe', async () => {
+  const probe = stubProbe('confirmed')
+  const wrongDomain = await service({
+    probe, xml: sharedProviderXml('hello@company.example', 'another.example'),
+  })('hello@company.example')
+  assert.equal(wrongDomain.trustedImapSmtp, undefined)
+  assert.deepEqual(probe.calls, [])
+
+  const insecure = await service({
+    probe: stubProbe('insecure'), xml: sharedProviderXml('hello@company.example'),
+  })('hello@company.example')
+  assert.equal(insecure.trustedImapSmtp, undefined)
+  assert.equal(insecure.credentialDestinationTrust, 0)
+})
+
+test('a later domain declaration corroborates the same configuration without permitting cross-origin redirects', async () => {
+  const result = await createMailboxDiscoveryService({
+    dns: { mx: async () => [], srv: async () => [] },
+    probe: stubProbe('confirmed'),
+    fetch: async (url, _init, options) => {
+      assert.equal(options.redirectPolicy, 'same-origin')
+      if (!url.pathname.endsWith('config-v1.1.xml')) return new Response(null, { status: 404 })
+      const domain = url.hostname === 'company.example' ? 'another.example' : 'company.example'
+      return new Response(sharedProviderXml('hello@company.example', domain))
+    },
+  })('hello@company.example')
+  assert.equal(result.trustedImapSmtp?.imap.host, 'mail.provider.example')
+  assert.equal(result.ui.requiresProviderConfirmation, false)
+})
+
+test('autoconfig rejects unrelated literal usernames and registry endpoint security mismatches', async () => {
   const customUsername = await service({
-    xml: `<clientConfig><emailProvider><incomingServer type="imap"><hostname>imap.mail.example</hostname><port>993</port><socketType>SSL</socketType><username>person</username></incomingServer><outgoingServer type="smtp"><hostname>smtp.mail.example</hostname><port>465</port><socketType>SSL</socketType><username>person</username></outgoingServer></emailProvider></clientConfig>`,
+    xml: `<clientConfig><emailProvider><incomingServer type="imap"><hostname>imap.mail.example</hostname><port>993</port><socketType>SSL</socketType><username>another-person</username></incomingServer><outgoingServer type="smtp"><hostname>smtp.mail.example</hostname><port>465</port><socketType>SSL</socketType><username>another-person</username></outgoingServer></emailProvider></clientConfig>`,
   })('person@mail.example')
   assert.equal(customUsername.authentication.strategy, 'manual')
 

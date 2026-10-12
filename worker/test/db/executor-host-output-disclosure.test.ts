@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, parseOrganizationId, parseUserId } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
@@ -86,9 +86,6 @@ runDatabaseTest('host program output reaches its launch project’s board only f
     await prisma.agent.create({
       data: { id: agentId, name: 'CTO', organizationId, toolPolicy: { ...toolPolicy, ticket_board_create: true } },
     })
-    await seedLocalAppsExecutor(prisma, actor, {
-      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
-    })
 
     const projectFor = async (name: string) => {
       const project = await prisma.project.create({ data: { name: `${name}-${suffix}`, organizationId } })
@@ -110,6 +107,10 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       return { id: channel.id, projectId: home.projectId, teamId: home.teamId }
     }
     const product = await projectFor('product')
+    actor.tenant.teamId = parseTeamId(product.teamId)
+    await seedLocalAppsExecutor(prisma, actor, {
+      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
+    })
     const elsewhere = await projectFor('elsewhere')
     // One team holds both projects: across teams the project guard, not the
     // disclosure gate, would answer first.
@@ -127,7 +128,7 @@ runDatabaseTest('host program output reaches its launch project’s board only f
       actorContext: {
         actionContext: { effectiveUserId: parseUserId(ownerId), requestId: randomUUID() },
         actor: { actorId: parseUserId(ownerId), actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId: parseOrganizationId(organizationId) },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(product.teamId) },
       },
       agentId,
       agentKind,

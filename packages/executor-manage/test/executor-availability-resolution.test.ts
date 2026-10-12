@@ -6,12 +6,13 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveExecutorAvailabilityCandidates } from '../src/index.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
+const teamId = '00000000-0000-4000-8000-000000000006'
 const actorUserId = '00000000-0000-4000-8000-000000000002'
 const agentId = '00000000-0000-4000-8000-000000000003'
 
 const actorContext = {
   actor: { actorId: actorUserId, actorType: 'user' as const },
-  tenant: { organizationId },
+  tenant: { organizationId, teamId },
 } as never
 
 const descriptor = {
@@ -45,6 +46,7 @@ const availabilityPrisma = (
   executor: ReturnType<typeof availableExecutor>,
   created: Array<Record<string, unknown>>,
 ): PrismaClient => ({
+  team: { findFirst: async () => ({ externalTeamId: null }) },
   agent: {
     findFirst: async () => ({
       id: agentId,

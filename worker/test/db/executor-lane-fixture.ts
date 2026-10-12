@@ -66,6 +66,7 @@ export const seedLocalAppsExecutor = async (
 ): Promise<void> => {
   await prisma.executor.create({ data: {
     id: input.executorId, organizationId: input.organizationId, pairingOwnerUserId: input.userId,
+    pairingTeamId: actor.tenant.teamId,
     label: 'Owner workstation', scopeKind: 'private', status: 'online', lastSeenAt: new Date(),
     profiles: ['workspace_sandbox'],
     privateAssignments: { create: { principalKind: 'user', userId: input.userId, role: 'admin' } },

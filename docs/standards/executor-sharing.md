@@ -23,6 +23,11 @@ with (named only to a reader who may open that project) — from the
 whose a computer is and how the reader reaches it; the People tab names its
 exact audience.
 
+The shared Computers table uses its available content width, including the
+space left by the sidebar and help rail. Below 48rem, access and active session
+counts read beneath the computer name; at wider widths they have their own
+columns. These facts remain visible without colliding with the name or status.
+
 **Agents** assigns or removes an eligible agent immediately. The server changes
 its assignment, operation grants and logical tool policy in one transaction.
 The acting person must manage the machine and have the existing authority over
@@ -61,8 +66,14 @@ launch leases and unattended ticket policies retain their separate rules.
   because they administer the team. Organisation ownership alone grants no
   access to a personal executor.
 
-All membership checks are live. Inventory and realtime presence share the same
-entitlement; an ambient session team never hides an otherwise entitled machine.
+All membership checks are live. The selected team is the boundary for inventory,
+counts, detail and management reads, availability, sessions and realtime presence.
+A connection paired to another team is absent even for its pairing owner or an
+organisation administrator. Switching teams reveals only that team's connections.
+The stored pairing reference matches the selected team's local or UOA team id.
+Older connections without that reference follow their explicit sharing team or
+project team; an unplaced personal connection fails closed. Ownership and sharing
+permissions apply only after this boundary.
 The project page explicitly filters that inventory by project and whole-team
 shares. Sharing candidates belong to the connection's team. Private projects
 are offered only to their members. Removing access fences existing commands and

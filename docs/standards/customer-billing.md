@@ -348,11 +348,13 @@ alert saying it could not be set, until it is chosen.
 **What is prefilled** (`detectBillingRegion`,
 `admin/src/facades/billing/region-detection.ts`), the first answer winning:
 
-1. UOA's `suggested_region`, when it comes from the organisation's billing
-   country. UOA always sends one and sends `US` when it knows no billing
-   country, so only a `UK` or `EUROPE` suggestion is known to be one; a `US`
-   suggestion falls through. A new organisation has no invoice profile, so this
-   never applies at creation.
+1. UOA's `suggested_region`, when `suggested_from` is `billing_country`: the
+   organisation's invoice billing country, whatever region it names, US
+   included. Nessie sends `x-uoa-billing-region-protocol: 1.1.0` on the
+   organisation-billing read and the region set (`REGION_PROTOCOL_PATHS`,
+   `api/src/services/uoa-billing-client.ts`) to receive it. A `null` (or absent)
+   source is UOA's US default with no country behind it, so it falls through. A
+   new organisation has no invoice profile, so this never applies at creation.
 2. `detectedCountry` on `GET /api/auth/me`: the country of the request address,
    from the pinned, bundled GeoLite2 database (`visitorCountry`,
    `api/src/services/visitor-country.ts`, shared with the homepage region) on
