@@ -1,3 +1,4 @@
+import { AgentFailureNoticeSchema } from './agent-failure-notice.js'
 import { z } from 'zod'
 
 import { AgentIdSchema, RunIdSchema, TaskIdSchema, ThreadIdSchema } from './ids.js'
@@ -99,6 +100,7 @@ export const AgentMessageSchema = z.object({
   messageId: NonEmptyStringSchema,
   role: MessageRoleSchema,
   contentPreview: z.string(),
+  notice: AgentFailureNoticeSchema.optional(),
   fullContent: z.string(),
   threadId: ThreadIdSchema,
   timestamp: TimestampSchema,

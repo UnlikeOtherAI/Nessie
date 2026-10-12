@@ -107,22 +107,22 @@ test('lease expiry distinguishes receipt confirmation from model execution witho
     leaseExpiresAt: new Date('2026-10-11T23:52:22.093Z'), terminalAt: new Date('2026-10-11T23:52:22.304Z') }
   const never = localInferenceExpiryError(attempt)
   assert.equal(never.retryable, false)
-  assert.equal(never.expiryCode, 'receipt_missing')
-  assert.match(never.notice, /did not confirm receipt/)
+  assert.equal(never.notice, 'local_receipt_missing')
+  assert.equal(never.notice, 'local_receipt_missing')
   assert.doesNotMatch(never.notice, /five minutes|did not finish/)
   assert.equal(localInferenceExpiryError({ ...attempt, failureReason: 'deadline_exceeded' }).notice, never.notice)
-  assert.match(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
-    /stopped confirming/)
+  assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
+    'local_connection_lost')
   const deadline = { ...attempt, failureReason: 'deadline_exceeded', terminalAt: attempt.deadlineAt }
-  assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: attempt.leaseExpiresAt }).expiryCode, 'connection_lost')
-  assert.equal(localInferenceExpiryError(deadline).expiryCode, 'pickup_deadline')
-  assert.equal(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).expiryCode,
-    'generation_deadline')
-  assert.match(localInferenceExpiryError(deadline).notice, /did not pick up.*deadline/)
-  assert.match(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
-    /did not finish.*deadline/)
+  assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: attempt.leaseExpiresAt }).notice, 'local_connection_lost')
+  assert.equal(localInferenceExpiryError(deadline).notice, 'local_pickup_deadline')
+  assert.equal(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
+    'local_generation_deadline')
+  assert.equal(localInferenceExpiryError(deadline).notice, 'local_pickup_deadline')
+  assert.equal(localInferenceExpiryError({ ...deadline, acceptedAt: attempt.leaseExpiresAt }).notice,
+    'local_generation_deadline')
   assert.doesNotMatch(localInferenceExpiryError(deadline).notice, /five minutes/)
-  assert.match(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, /local model on your computer/)
+  assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').notice, 'local_inference')
   assert.equal(new LocalInferenceDispatchError('local_inference_delivery_failed').retryable, true)
 })
 
