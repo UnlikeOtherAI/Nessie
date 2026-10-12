@@ -80,9 +80,9 @@ export const ThoughtProcessComposer = ({
           composer.setOversizePaste(null)
           composer.mentionRef.current?.insertText(trimmed)
         }}
-        onSendAsFile={(text) => {
+        onSendAsFile={async (text) => {
           onSend()
-          void composer.sendAsFile(text)
+          await composer.sendAsFile(text)
         }}
         open={composer.oversizePaste !== null}
         pastedText={composer.oversizePaste ?? ''}
