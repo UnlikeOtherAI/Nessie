@@ -373,17 +373,24 @@ judgement. The browser journey is `pnpm --filter @nessie/admin
 test:e2e:billing-region-creation` (create with Europe prefilled and set, and a
 refused set landing on Credits and billing), beside `test:e2e:billing-region`.
 
-**Credits bought in the region currency** (credits protocol 2.1.0, package
-5.5.0). Credits stay one USD unit, 1,000 per dollar. Nessie sends
-`x-uoa-billing-credits-protocol: 2.1.0` on the credits read and on a one-time
-top-up's checkout (`CREDITS_PROTOCOL_PATHS`,
-`api/src/services/uoa-billing-client.ts`), so a UK or Europe organisation's
-offers come in GBP or EUR, each carrying UOA's live `credit_rate`. Buy credits
-renders them from UOA's own figures (`creditOfferTerms`,
+**Credits bought and reloaded in the region currency** (credits protocol
+2.2.0, package 5.7.0). Credits stay one USD unit, 1,000 per dollar. Nessie
+sends `x-uoa-billing-credits-protocol: 2.2.0` on the credits read, a one-time
+top-up's checkout, and the setup and update of an automatic reload
+(`CREDITS_PROTOCOL_PATHS`, `api/src/services/uoa-billing-client.ts`), so a UK or
+Europe organisation's offers and reload options come in GBP or EUR, each
+carrying UOA's live `credit_rate`. UOA reads the header on the credits read
+alone; each action picks a frozen option from that read. Buy credits renders the
+offers from UOA's own figures (`creditOfferTerms`,
 `admin/src/facades/billing/credit-offers.ts`): "€50.00 buys ≈57,320 credits
 (≈ US$57.32)", with UOA's rate line stated once, because those credits are fixed
-only when the checkout is created. A USD offer reads exactly as before ("Price:
-US$20.00 · receive 20,000 credits"). A checkout UOA refuses while it can read no
-rate is relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such.
-Automatic top-up stays USD in this protocol. The browser journey is
-`test:e2e:billing-region-credits`.
+only when the checkout is created. Automatic top-up renders a reload option the
+same way (`reloadOptionTerms`): its threshold as UOA's `threshold_value` beside
+about the credits it is ("€10.00 (≈11,464 credits)"), because UOA compares the
+balance's value with it; its refill price and monthly cap in their currency;
+about the credits a refill buys; and UOA's rate line. The monthly figures above
+the options are the consented option's, in its currency. Nessie computes none
+of these. A USD offer or option reads exactly as before ("Price: US$20.00 ·
+receive 20,000 credits"). A checkout UOA refuses while it can read no rate is
+relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such. The
+browser journey is `test:e2e:billing-region-credits`.

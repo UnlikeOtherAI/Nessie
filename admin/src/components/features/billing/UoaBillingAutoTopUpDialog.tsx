@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { BillingCreditsManagerV1 } from '@unlikeotherai/billing-statement-protocol'
 import { useTranslation } from 'react-i18next'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
+import { reloadOptionTerms } from '../../../facades/billing/credit-offers'
 import {
   useUoaBillingAutoTopUpDisable,
   useUoaBillingAutoTopUpRecover,
@@ -29,6 +30,8 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
     ?? automatic.options.find((option) => option.selected) ?? automatic.options[0]
   const action = selected && (selected.setup_action.enabled || !selected.update_action.enabled
     ? selected.setup_action : selected.update_action)
+  // A UK or Europe organisation reloads in its region's currency at today's rate, in UOA's words.
+  const terms = selected && reloadOptionTerms(selected, (key, values) => t(key, values))
   const pending = setup.isPending || select.isPending || disable.isPending || recover.isPending
   const error = [setup.error, select.error, disable.error, recover.error]
     .find((value): value is Error => value instanceof Error)
@@ -54,13 +57,16 @@ export const UoaBillingAutoTopUpDialog = ({ credits, onClose, open }: {
             disabled: pending,
           }))}
           value={selected?.setup_action.request.body.option_id ?? ''} variant="card" />
-        {selected && (
-          <KeyValueList items={[
-            { label: t('autoTopUp.threshold'), value: selected.threshold.display },
-            { label: t('autoTopUp.refillPrice'), value: selected.refill_payment_amount.display },
-            { label: t('autoTopUp.refillCredits'), value: selected.refill_credits_received.display },
-            { label: t('autoTopUp.monthlyCap'), value: selected.monthly_cap.display },
-          ]} layout="grid" />
+        {selected && terms && (
+          <>
+            <KeyValueList items={[
+              { label: t('autoTopUp.threshold'), value: terms.threshold },
+              { label: t('autoTopUp.refillPrice'), value: selected.refill_payment_amount.display },
+              { label: t('autoTopUp.refillCredits'), value: terms.credits },
+              { label: t('autoTopUp.monthlyCap'), value: selected.monthly_cap.display },
+            ]} layout="grid" />
+            {terms.rate && <p className="text-xs text-[color:var(--tx3)]">{terms.rate}</p>}
+          </>
         )}
         {action && (
           <>
