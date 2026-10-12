@@ -12,6 +12,7 @@ import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
+import { BILLING_REGION_INTENT } from '../facades/billing/region'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
@@ -60,6 +61,15 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
   const continuePaymentError = billingActionErrorMessage(paymentRefresh.continuePaymentError)
   const returnPath = readBillingReturn()
   const showReturn = checkoutReturn !== null || paymentRefresh.status !== 'idle'
+  // A new organisation whose region could not be set as it was created lands here once with this intent: the
+  // region comes first, under an alert saying why until it is chosen.
+  const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: region })
+  const regionFirst = region && regionIntent.value === 'unset'
+  const regionSection = region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
+    ? <Notice padding="lg" role="alert" tone="warning">
+      <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>
+      <p className="mt-1 text-sm">{t('region.unsetBody')}</p>
+    </Notice> : undefined} />
 
   if (!me) {
     return (
@@ -121,6 +131,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
           )}
           {view === 'usage' ? (
             <>
+              {regionFirst && regionSection}
               {/* The prototype's order: balance, then the plan and what is
                   subscribed, then where the credits went, then the paperwork. */}
               <UoaBillingCreditsPanel
@@ -132,7 +143,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
                 )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
-              {region && <BillingRegionChoice title={t('region.title')} />}
+              {!regionFirst && regionSection}
               {canReadStatement && (
                 <SettingsGroup title={t('invoices.title')}>
                   <SettingsLinkRow title={t('cycles.view')} to="/admin/billing/cycles" />

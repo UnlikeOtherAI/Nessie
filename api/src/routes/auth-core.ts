@@ -38,6 +38,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { buildExternalAuthAuthorizeUrl } from '../services/external-auth.js'
 import { attemptPersonalAssistantAvatar } from '../services/personal-assistant-avatar.js'
+import { visitorCountry } from '../services/visitor-country.js'
 import { ensureSystemAgentsForMember } from '../services/system-agents-bootstrap.js'
 import {
   buildConfigJwt,
@@ -173,7 +174,10 @@ export const registerAuthCoreRoutes = (
     }
     const authenticatedState = await authenticateRequest(request, reply)
     if (!authenticatedState) return reply
-    return createApiResponse(MeResponseSchema.parse(authenticatedState.me))
+    // Where this read comes from, for prefilling a choice such as a new organisation's billing region. Read
+    // afresh on every call and never stored.
+    const detectedCountry = await visitorCountry(request.ip)
+    return createApiResponse(MeResponseSchema.parse({ ...authenticatedState.me, detectedCountry }))
   })
 
   app.patch('/api/auth/me/preferences', async (request, reply) => {

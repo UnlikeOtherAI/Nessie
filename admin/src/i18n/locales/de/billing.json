@@ -385,6 +385,7 @@
     "loading": "Abrechnungsregion wird geladen…",
     "loadFailed": "Die Abrechnungsregion konnte nicht geladen werden.",
     "explanation": "Wählen Sie, wo diese Organisation abgerechnet wird. Preise für Telefonnummern und SMS-Gebühren sind in ihrer Währung.",
+    "creationHelp": "Preise und Gebühren werden in {{currency}} berechnet. Das lässt sich später nicht ändern.",
     "names": {
       "UK": "Vereinigtes Königreich",
       "US": "Vereinigte Staaten",
@@ -396,7 +397,9 @@
     "confirm": "Auf {{region}} festlegen",
     "cancel": "Abbrechen",
     "fixed": "Die Abrechnungsregion kann nicht geändert werden.",
-    "managerChooses": "Inhaber oder Administratoren der Organisation wählen die Abrechnungsregion."
+    "managerChooses": "Inhaber oder Administratoren der Organisation wählen die Abrechnungsregion.",
+    "unsetTitle": "Abrechnungsregion wählen",
+    "unsetBody": "Die Organisation wurde erstellt, aber ihre Abrechnungsregion konnte nicht festgelegt werden. Wählen Sie sie unten aus."
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Wählen Sie zuerst die Abrechnungsregion dieser Organisation.",
