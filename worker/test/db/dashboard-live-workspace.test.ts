@@ -203,8 +203,10 @@ runDatabaseTest('dashboard tools create, present, and edit one live conversation
     orderBy: { createdAt: 'desc' },
     where: { agentId: fixture.agentId, threadId: fixture.threadId },
   })
+  // The card records the run that posted it, so its thought process reopens from it.
   assert.deepEqual(cardMessage.metadata, {
     dashboardPresentation: { dashboardId: dashboard.id, schemaVersion: 1 },
+    postedByRunId: fixture.runId,
   })
 
   context.toolCallId = randomUUID()
