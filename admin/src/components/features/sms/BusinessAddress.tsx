@@ -29,10 +29,12 @@ const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUS
  * the only one, or (for a number purchase) the first one.
  */
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label,
-  autoSelect = 'only', suggestion }: {
+  autoSelect = 'only', suggestion, defaultCountry }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
   restriction?: 'none' | 'any' | 'local' | 'foreign'; label?: string; autoSelect?: 'only' | 'first'
   suggestion?: SmsAddressSuggestion
+  /** Where a new address starts when nobody has chosen its country yet: the business's registered country. */
+  defaultCountry?: string
 }) => {
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
@@ -86,7 +88,12 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     {business.addresses.filter((row) => row.operationId && ['dispatching', 'uncertain'].includes(row.state))
       .map((row) => <SmsOperation key={row.id} operation={{ id: row.operationId!, kind: 'address', state: row.state }} />)}
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
-      onClick={() => setCreating(true)}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
+      onClick={() => {
+        if (defaultCountry && allowed(defaultCountry) && fields.country === initial.fields.country) {
+          setFields({ ...fields, country: defaultCountry })
+        }
+        setCreating(true)
+      }}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
       {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} required label={t('addressFields.' + key)}>
         {key === 'country' ? <Select required value={fields.country}

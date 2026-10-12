@@ -11,7 +11,7 @@ import { WizardActions } from './WizardActions'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
 import type { SmsApplicationDraft } from './application-draft'
 import { smsDocumentLabel, smsRequirementControl } from '../../../facades/sms/requirement-display'
-import { smsRequirementPrefill } from '../../../facades/sms/requirement-prefill'
+import { smsRegisterLegalFormChoice, smsRequirementPrefill } from '../../../facades/sms/requirement-prefill'
 import { RegisteredCountryField, RequirementField } from './RequirementField'
 
 const registrationKeys = ['business_registration_number', 'business_id']
@@ -31,7 +31,8 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     || fields[requirement.when.key] === requirement.when.equals)
     && (!requirement.internal || smsRequirementControl(requirement.key) === 'registeredCountry'))
   // The registration number is checked quietly against the registered country's official register; a match
-  // fills the legal name and offers the registered office as the business address, both still editable.
+  // fills the legal name and the legal form and offers the registered office as the business address, all
+  // still editable.
   const registrationKey = shown.find((requirement) => registrationKeys.includes(requirement.key))?.key
   const registration = (registrationKey ? fields[registrationKey] ?? '' : '').trim()
   const register = useSmsRegisterLookup(registeredCountry, registration)
@@ -43,6 +44,10 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     applied.current = registeredCountry + ' ' + registration
     if (shown.some((requirement) => requirement.key === 'business_name')
       && fields.business_name !== match.legalName) draft.setField('business_name', match.legalName)
+    for (const requirement of shown) {
+      const choice = smsRegisterLegalFormChoice(requirement, match.legalForm)
+      if (choice && fields[requirement.key] !== choice) draft.setField(requirement.key, choice)
+    }
     // Keyed on the match alone: the fields it writes must not re-run it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [match])
@@ -85,6 +90,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
           help={requirement.hint || undefined} required={requirement.required} error={issue(requirement.key)}>
           <ApplicationDocument application={application} business={business} fields={fields}
             requirement={requirement} run={draft.run} suggestedAddress={suggestedAddress}
+            registeredCountry={registeredCountry}
             value={documents.find((id) => business.documents.some((document) =>
               document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
             onChange={(selectedId) => draft.setDocumentIds((current) => [...current.filter((id) => id !== selectedId

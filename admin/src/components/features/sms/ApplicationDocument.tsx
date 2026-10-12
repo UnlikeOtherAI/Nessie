@@ -23,13 +23,15 @@ const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string
  * one row; the upload form appears only when nothing matches, or after Replace.
  */
 export const ApplicationDocument = ({ application, business, requirement, value, onChange, run, fields,
-  suggestedAddress }: {
+  suggestedAddress, registeredCountry }: {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
   /** The application's current answers; a document attribute the application also asks is taken from them. */
   fields: Record<string, string>
   /** The registered office an official register returned, offered when an address must be added. */
   suggestedAddress?: SmsAddressSuggestion
+  /** The country the business is registered in, which a new address starts in. */
+  registeredCountry?: string
 }) => {
   const { t, i18n } = useTranslation('sms')
   const upload = useSmsAction()
@@ -136,6 +138,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
       .map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business}
         label={smsRequirementLabel(field, t)} suggestion={suggestedAddress}
+        defaultCountry={registeredCountry}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
       : <FormField key={field.key} label={smsRequirementLabel(field, t)}
         help={smsRequirementHint(field, t) || undefined}>
