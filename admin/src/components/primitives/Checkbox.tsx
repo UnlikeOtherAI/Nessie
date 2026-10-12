@@ -42,7 +42,8 @@ export const Checkbox = ({
       <input
         aria-describedby={description ? `${id}-description` : undefined}
         checked={checked}
-        className={`${row ? '' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
+        // In a row the box stays above the label's stretched box, so it is pressed directly as well.
+        className={`${row ? 'relative z-10 ' : 'mt-0.5 '}h-4 w-4 shrink-0 accent-[var(--accent)]`}
         disabled={disabled}
         id={id}
         onChange={(event) => onChange(event.target.checked)}
