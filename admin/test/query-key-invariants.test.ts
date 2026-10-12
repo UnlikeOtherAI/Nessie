@@ -42,6 +42,9 @@ const ROOT_EXCEPTIONS: Record<string, string> = {
   'taskKeys.documents':
     'Task documents are invalidated by their own mutations (facades/knowledge/task-docs-hooks.ts); '
     + 'no task mutation changes them, and the board sweep over ["tasks"] would misread the shape.',
+  'smsKeys.inventory':
+    'The provider answers a different random sample of its numbers on every read. Every SMS action '
+    + 'invalidates ["sms"], which would swap the numbers a person is choosing from under their ticks.',
   'smsKeys.register':
     'An official business register\'s answer about a registration number (ARES, Companies House). '
     + 'No SMS action changes it, and every SMS action invalidates ["sms"], which would re-ask the register '
