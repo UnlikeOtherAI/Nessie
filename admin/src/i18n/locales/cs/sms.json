@@ -305,6 +305,7 @@
   },
   "prepaidMessages": "SMS se hradí z předplacených kreditů přiděleného týmu. Před odesíláním doplňte kredit. Delší zprávy mohou mít několik zpoplatněných SMS částí.",
   "payment": {
+    "preparing": "Připravujeme zabezpečenou platbu…",
     "title": "Platba za číslo",
     "next": "Pokračovat k platbě",
     "pay": "Otevřít zabezpečenou platbu",

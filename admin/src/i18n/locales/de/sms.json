@@ -304,6 +304,7 @@
   },
   "prepaidMessages": "SMS werden mit vorausbezahltem Guthaben des zugewiesenen Teams bezahlt. Laden Sie vor dem Senden Guthaben auf. Längere Texte können aus mehreren kostenpflichtigen SMS-Segmenten bestehen.",
   "payment": {
+    "preparing": "Sichere Zahlung wird vorbereitet…",
     "title": "Diese Nummer bezahlen",
     "next": "Weiter zur Zahlung",
     "pay": "Sichere Zahlung öffnen",
