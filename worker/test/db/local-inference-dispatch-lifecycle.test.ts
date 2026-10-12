@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { TestContext } from 'node:test'
-import { openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
+import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL,
+  notifyLocalInferenceAttempt, openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { dispatchLocalInference, LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch.js'
@@ -23,6 +24,13 @@ const keyRing = { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } 
 const fixture = async (t: TestContext) => {
   const pipeline = await startMockPipeline({ workers: 0 })
   const { prisma } = pipeline
+  // A ready listener prevents its initial onReconnect reread from masking a missing leased announcement.
+  const pgListener = createPgListener(process.env['DATABASE_URL']!)
+  t.after(() => pgListener.close())
+  await new Promise<void>(resolve => {
+    const unsubscribe = pgListener.subscribe(LOCAL_INFERENCE_WAKE_CHANNEL, () => undefined, { onReconnect: resolve })
+    t.after(unsubscribe)
+  })
   const scope = await seedScope(prisma, 'local-dispatch-lifecycle')
   const seeded = await seedRun(prisma, scope, 'Teď odpověz CURRENT_Ω, pls.')
   const publicKey = generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'pem' }).toString()
@@ -58,9 +66,20 @@ const fixture = async (t: TestContext) => {
   ])
   const binding = { bindingId: stored.id, hostEpoch: host.connectionEpoch, hostId: host.id,
     manifestDigest, modelName, numCtx: stored.numCtx, revision: stored.revision }
+  let queuedReadObserved: () => void = () => undefined
+  const queuedRead = new Promise<void>(resolve => { queuedReadObserved = resolve })
+  const dispatchPrisma = prisma.$extends({ query: { localInferenceAttempt: {
+    async findFirst({ args, query }) {
+      const row = await query(args)
+      if (row?.state === 'queued') queuedReadObserved()
+      return row
+    },
+  } } }) as unknown as typeof prisma
   const dispatch = (signal?: AbortSignal, deadlineAt?: Date) => dispatchLocalInference({ binding, context,
-    deps: { ...pipeline.deps, atRestEncryptionKeyRing: keyRing }, providerInput, runFence: randomUUID(),
-    thinking: false, tools: [], ...(signal ? { signal } : {}), ...(deadlineAt ? { deadlineAt } : {}) })
+    deps: { ...pipeline.deps, prisma: dispatchPrisma, pgListener, atRestEncryptionKeyRing: keyRing },
+    providerInput,
+    runFence: randomUUID(), thinking: false, tools: [],
+    ...(signal ? { signal } : {}), ...(deadlineAt ? { deadlineAt } : {}) })
   const waitForAttempt = async () => {
     for (let check = 0; check < 250; check += 1) {
       const attempt = await prisma.localInferenceAttempt.findFirst({ where: { runId: seeded.runId } })
@@ -69,7 +88,7 @@ const fixture = async (t: TestContext) => {
     }
     throw new Error('The seeded local request was not persisted')
   }
-  return { prisma, seeded, binding, dispatch, waitForAttempt }
+  return { prisma, seeded, binding, dispatch, waitForAttempt, queuedRead }
 }
 
 runDatabaseTest('the exact finite inference deadline is sealed and timeout expires queued work immediately', async (t) => {
@@ -101,12 +120,20 @@ runDatabaseTest('ordinary transport abort cancels queued work instead of treatin
 })
 
 runDatabaseTest('an unaccepted delivery lease expires before the model deadline with an accurate notice', async (t) => {
+  const controller = new AbortController()
+  t.after(() => controller.abort())
   const f = await fixture(t)
-  const outcome = f.dispatch().catch(error => error as unknown)
+  const outcome = f.dispatch(controller.signal, new Date(Date.now() + 10_000)).catch(error => error as unknown)
   const attempt = await f.waitForAttempt()
-  await f.prisma.localInferenceAttempt.update({ where: { id: attempt.id }, data: {
-    state: 'leased', resourceAdmissionId: randomUUID(), leaseExpiresAt: new Date(Date.now() - 1000),
-  } })
+  // Force the CI ordering: the dispatcher already read queued state and has no lease clock yet.
+  await f.queuedRead
+  await f.prisma.$transaction(async tx => {
+    await tx.localInferenceAttempt.update({ where: { id: attempt.id }, data: {
+      state: 'leased', resourceAdmissionId: randomUUID(), leaseExpiresAt: new Date(Date.now() - 1000),
+    } })
+    // The real polling service announces this transition in the same transaction.
+    await notifyLocalInferenceAttempt(tx, { attemptId: attempt.id, event: 'leased', hostId: f.binding.hostId })
+  })
   const error = await outcome
   assert.ok(error instanceof LocalInferenceDispatchError)
   assert.equal(error.notice, 'local_receipt_missing')
