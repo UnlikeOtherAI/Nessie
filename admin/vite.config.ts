@@ -68,6 +68,7 @@ export default defineConfig(({ command, mode }) => {
   const includeTicketPublicationFixture = env.NESSIE_TICKET_PUBLICATION_E2E_FIXTURE === '1'
   const includeAgentStoreFixture = env.NESSIE_AGENT_STORE_E2E_FIXTURE === '1'
   const includeWorkflowDesignerFixture = env.NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE === '1'
+  const includePlatformSkillsFixture = env.NESSIE_PLATFORM_SKILLS_E2E_FIXTURE === '1'
 
   return {
     ...(executorApiPublicUrl ? {
@@ -100,6 +101,7 @@ export default defineConfig(({ command, mode }) => {
     || includeTicketPublicationFixture
     || includeAgentStoreFixture
     || includeWorkflowDesignerFixture
+    || includePlatformSkillsFixture
     || includeExecutorLocalMcpFixture
     || includeExecutorPairingFixture
     || includeExecutorDetailFixture
@@ -177,6 +179,9 @@ export default defineConfig(({ command, mode }) => {
           } : {}),
           ...(includeWorkflowDesignerFixture ? {
             workflowDesigner: resolve(__dirname, 'e2e/workflow-designer/index.html'),
+          } : {}),
+          ...(includePlatformSkillsFixture ? {
+            platformSkills: resolve(__dirname, 'e2e/platform-skills/index.html'),
           } : {}),
           ...(includeExecutorLocalMcpFixture ? {
             executorLocalMcp: resolve(__dirname, 'e2e/executor-local-mcp/index.html'),
