@@ -72,6 +72,8 @@ type UsePagedListOptions<TData, TItem> = {
   gcTime?: number
   /** Fallback before the URL chooses a page size. */
   limit?: number
+  /** A narrower server contract also bounds restored URL page sizes. */
+  maxPageSize?: number
   /**
    * Filters, search and sort, already resolved by the caller. Changing any of
    * them returns to the first page — a cursor names a row in the previous
@@ -140,6 +142,7 @@ export const usePagedList = <TItem, TData = TItem[]>({
   gcTime,
   items: selectItems,
   limit: configuredLimit = DEFAULT_PAGE_LIMIT,
+  maxPageSize,
   meta: selectMeta,
   params = {},
   paramPrefix = '',
@@ -162,7 +165,8 @@ export const usePagedList = <TItem, TData = TItem[]>({
   // An absent parameter is `Number(null)`, i.e. 0, which is finite: reading it
   // as a saved size silently replaced every caller's configured limit with 25.
   const savedLimit = searchParams.get(limitKey)
-  const limit = resolvePageSize(savedLimit === null ? configuredLimit : Number(savedLimit))
+  const limit = Math.min(resolvePageSize(savedLimit === null ? configuredLimit : Number(savedLimit)),
+    maxPageSize ?? Infinity)
   const trailed = backward === 'trail'
   const direction = !trailed && scopeMatches && searchParams.get(directionKey) === 'backward' ? 'backward' : 'forward'
   const page = scopeMatches ? Number(searchParams.get(pageKey) ?? '0') || 0 : 0

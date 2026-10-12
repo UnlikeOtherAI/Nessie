@@ -1,19 +1,23 @@
 import { randomUUID } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
-import { deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing } from '@nessie/config'
+import {
+  deriveRuntimeCapabilities, loadConfig, resolveEncryptionKeyRing, resolveInternalServiceConfig,
+} from '@nessie/config'
 import {
   createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createFileService,
   createLedgerIdentityServiceFromEnv,
   createModelClient,
+  createPgListener,
   createPgPool,
   getStorage,
   isLedgerEndpoint,
   PgQueueProvider,
   PgRealtimeTransport,
   recordInferenceUsage,
+  type LocalInferenceFrameChannel,
   type QueueSubscription,
 } from '@nessie/runtime'
 import { getPrismaClient } from '@nessie/db'
@@ -24,7 +28,10 @@ import {
   closeTransportsWithDeadline,
   drainQueueSubscriptions,
   memoiseShutdown,
+  resolveRunConcurrency,
+  startQueueReconcileSweep,
 } from './lifecycle.js'
+import { createLocalInferenceChannelClient } from './local-inference-channel-client.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { registerWorkerCoreSubscriptions } from './worker-subscriptions-core.js'
 import { registerWorkerIntegrationSubscriptions } from './worker-subscriptions-integrations.js'
@@ -68,24 +75,48 @@ const isMainModule = (): boolean =>
   Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]!).href
 
 export const startWorker = async (
-  options: { standalone?: boolean } = {},
+  options: {
+    standalone?: boolean
+    /**
+     * The API's own frame relay, when the API embeds this worker in local
+     * mode. A standalone worker instead opens the internal channel to every
+     * API replica named by `NESSIE_API_INTERNAL_ORIGINS`.
+     */
+    localInferenceFrames?: LocalInferenceFrameChannel
+  } = {},
 ): Promise<{ stop: () => Promise<void> }> => {
   // Only a standalone worker process owns the OS signals. When the api embeds
   // the worker (import('@nessie/worker') + startWorker()), registering signal
   // handlers here would hijack the api's SIGINT/SIGTERM and exit the whole
   // process before Fastify drains and api onClose hooks run.
   const standalone = options.standalone ?? isMainModule()
+  // Refused before anything is opened: a worker that cannot hear a local
+  // model's reply would accept runs it can only time out.
+  const runConcurrency = resolveRunConcurrency()
+  const internalService = resolveInternalServiceConfig()
+  if (!options.localInferenceFrames && internalService.apiOrigins.length === 0) {
+    throw new Error(
+      'The worker cannot receive local-model replies: set NESSIE_API_INTERNAL_ORIGINS (every API replica) and '
+      + 'NESSIE_INTERNAL_SERVICE_SECRET, or run the worker embedded in the API.',
+    )
+  }
   const pool = createPgPool(databaseUrl, {
     max: config.database.poolMax,
     min: config.database.poolMin,
   })
+  // The process's one LISTEN connection for wake-ups: queue topics and
+  // local-inference attempt facts. Closed last, after the drain.
+  const pgListener = createPgListener(databaseUrl)
+  const frameChannelClient = options.localInferenceFrames || !internalService.serviceSecret
+    ? null
+    : createLocalInferenceChannelClient({ origins: internalService.apiOrigins, secret: internalService.serviceSecret })
+  const localInferenceFrames = options.localInferenceFrames ?? frameChannelClient
+  if (!localInferenceFrames) throw new Error('NESSIE_INTERNAL_SERVICE_SECRET is required with NESSIE_API_INTERNAL_ORIGINS.')
 
-  // Postgres is the queue, by decision, not by fallback: the polling loop is
-  // correct at N instances and the half-built Pub/Sub adapter beside it was
-  // push-mode, could not delay a job, and deduplicated per process
-  // (docs/standards/horizontal-scaling/overview.md; audit 5.14). It and the branch that
-  // warned about it are gone.
-  const queueProvider = new PgQueueProvider(pool)
+  // Postgres is the queue, by decision, not by fallback (docs/standards/
+  // horizontal-scaling/overview.md; audit 5.14). Its claim loops wake on
+  // `nessie_queue` notifications rather than polling.
+  const queueProvider = new PgQueueProvider(pool, { listener: pgListener })
   const realtimeTransport = new PgRealtimeTransport(pool, databaseUrl)
   // Same chokepoint the api builds (api/src/index.ts) — the worker only ever
   // reads bytes back out (knowledge.extract), it never stores/deletes, but the
@@ -218,12 +249,15 @@ export const startWorker = async (
     encryptionKeyRing,
     fileService,
     ledgerIdentity,
+    localInferenceFrames,
     mcpSecrets,
     modelClient,
+    pgListener,
     pool,
     prisma,
     queueProvider,
     realtimeTransport,
+    runConcurrency,
     runnerLabelPrefix,
     subscribe,
     subscriptionSecrets,
@@ -273,6 +307,8 @@ export const startWorker = async (
   const deepCrmToolsSweep = startDeepCrmToolsSweep({
     connection: deepCrm, pool, prisma, realtime: realtimeTransport,
   })
+  // Catches only what a lost notification left behind; never the pace of a job.
+  const queueReconcileSweep = startQueueReconcileSweep(() => queueProvider.reconcile())
   const deepWater = startDeepWaterWorker({
     abortSignal: abortController.signal,
     embeddingModel: modelClient.embeddingModel ?? null,
@@ -314,6 +350,7 @@ export const startWorker = async (
     for (const subscription of subscriptions) {
       subscription.stop()
     }
+    clearInterval(queueReconcileSweep)
     sweeps.stop()
     clientsSweeps.stop()
     deepCrmToolsSweep.stop()
@@ -343,6 +380,8 @@ export const startWorker = async (
     // platform SIGKILLed it, defeating the bound the settle window exists to
     // provide.
     await closeTransportsWithDeadline([
+      { close: async () => frameChannelClient?.close(), label: 'local inference channel' },
+      { close: () => pgListener.close(), label: 'postgres listener' },
       { close: () => realtimeTransport.close(), label: 'realtime transport' },
       { close: () => pool.end(), label: 'postgres pool' },
       { close: () => prisma.$disconnect(), label: 'prisma client' },

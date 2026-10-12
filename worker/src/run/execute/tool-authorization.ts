@@ -153,6 +153,12 @@ export const authorizeToolExecution = async (
     return { decision: 'deny', result: toolDeniedResult(toolName, args, { message: confinedRefusal, reason }) }
   }
 
+  // Intrinsic procedural feedback uses no requester-owned capability and must
+  // remain available even when a product tool grant or approval is missing.
+  if (toolName === 'system_tool_feedback') {
+    return { decision: 'allow', executionArgs: args, toolActorContext }
+  }
+
   // Receipt metadata is admitted before the existing external-content gate;
   // opening bytes only at dispatch would stamp private provenance too late.
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
@@ -341,7 +347,7 @@ export const authorizeToolExecution = async (
         decision: 'suspend',
         approval: {
           id: approval.id,
-          notice: `⚠️ I need approval before I can run ${toolName}.`,
+          notice: { version: 1, key: 'approval_tool', partial: false, toolName },
           toolName,
         },
       }
@@ -400,12 +406,15 @@ export const authorizeToolExecution = async (
             interactive: auth.resumeState.interactive,
             messageId: auth.resumeState.messageId,
             policyRuleId: policyDecision.policyRuleId,
-            reason: notice,
+            reason: review.reason,
             toolCallId,
             toolName,
             ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
           })
-          return { decision: 'suspend', approval: { id: approval.id, notice, toolName } }
+          return { decision: 'suspend', approval: { id: approval.id, notice: review.reasonKey
+            ? { version: 1, key: review.reasonKey === 'unavailable'
+              ? 'approval_review_unavailable' : 'approval_review_unreliable', partial: false, toolName }
+            : { version: 1, key: 'approval_review', partial: false, toolName, reason: review.reason }, toolName } }
         }
         return {
           decision: 'deny',

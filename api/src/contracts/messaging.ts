@@ -1,5 +1,6 @@
 import {
   AgentIdSchema,
+  AgentMessageNoticeSchema,
   AgentMentionSchema,
   ChannelIdSchema,
   CHAT_MESSAGE_MAX_CHARS,
@@ -303,6 +304,7 @@ export const MessageSearchResultSchema = z.object({
   channelId: ChannelIdSchema,
   channelLabel: z.string(),
   snippet: z.string(),
+  notice: AgentMessageNoticeSchema.optional(),
   createdAt: TimestampSchema,
   authorName: z.string(),
   agentId: AgentIdSchema.nullish(),

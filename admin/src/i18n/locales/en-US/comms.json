@@ -687,5 +687,21 @@
         }
       }
     }
+  },
+  "newSms": {
+    "open": "New text message",
+    "title": "Text a customer",
+    "from": "From",
+    "to": "Mobile number",
+    "toHelp": "With its country code, for example +44 7700 900123.",
+    "message": "Message",
+    "messageHelp": "Sent from the team’s number and paid from its prepaid credits. The conversation is yours.",
+    "send": "Send",
+    "cancel": "Cancel",
+    "addressInvalid": "Enter the number with its country code, starting with +.",
+    "noCredit": "The team doesn’t have enough prepaid credit for this text. Add credit, then try again.",
+    "billingUnavailable": "Prepaid texts aren’t set up on this Nessie server, so nothing was sent.",
+    "unavailable": "This number can’t send to that destination right now, so nothing was sent.",
+    "failed": "The text couldn’t be sent. Try again."
   }
 }

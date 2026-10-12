@@ -1,7 +1,7 @@
 import { readContextView } from './context-state-store.js'
 import { settleGoalTurn } from '../outcome-jobs/goal-dispatch.js'
 import type { InvocationRecord, ProviderMessage } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { AgentRunNotice, RunExecuteJobPayload } from '@nessie/schemas'
 import type { LoopResult } from '../agentic-loop.js'
 import {
   buildBudgetStopNotice,
@@ -20,36 +20,34 @@ import { enqueueAutoContinuation, isInteractiveRun, shouldAutoContinue } from '.
 import type { RunInference } from './run-inference.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-// The graceful stop (spec §3, §5, §6): the loop has already reserved headroom,
-// so the run can still afford one bounded model call to write down what it
-// learned before the notice goes out.
+// Explicit stops and historical stop records retain their checkpoint delivery.
+// Advisory effort reminders do not enter this path or create a handover.
 //
 // Everything here is best-effort around the *delivery* of the stop: a failed
 // note, checkpoint, or continuation must never turn a stopped run into a
 // crashed one — the user still gets their partial answer and an explanation.
 
-// Wind-down (spec §3a): injected by the loop as a one-time system message when
-// an interactive, non-handoff run crosses WIND_DOWN_FRACTION of any budget
-// dimension. The model — not a notice — decides what it can hand over; the
-// hard stop below remains only as insurance when it overruns the reserve.
+// One prompt suggestion after a configured effort target; execution remains available.
 export const WIND_DOWN_INSTRUCTION =
-  'Budget notice: this run is approaching its limit and the system will stop '
-  + 'it soon. Do not open new lines of work (no new sub-agents, searches, or '
-  + 'research jobs). Using only what you already have, deliver your best '
-  + 'complete answer to the user now. If parts are unfinished, say plainly '
-  + 'what is done and what remains — the user can reply to have you continue.'
+  'Efficiency suggestion: this run has reached its suggested effort target. '
+  + 'Keep the remaining work focused and avoid unnecessary repetition or fan-out. '
+  + 'This is advice, not a limit: continue the authorized tools, reads and reasoning '
+  + 'needed to finish the request. Do not substitute snippets or guesses for evidence '
+  + 'you can still retrieve.'
+
 
 export type RunStopPlan = {
   checkpointId: string | null
   goalToolCallsUsed?: number
   continuation: StopContinuation
-  notice: string
+  notice: AgentRunNotice
   /** Written onto the notice message so admin can render Continue (§6). */
   runStopMetadata: {
     checkpointId?: string
     continuable: boolean
     runId: string
     stopReason: string
+    notice?: AgentRunNotice
   }
 }
 
@@ -168,6 +166,8 @@ export const prepareRunStop = async (
       continuable: canContinue && checkpointId !== null && continuation.kind === 'reply',
       runId: context.run.id,
       stopReason,
+      notice: buildBudgetStopNotice(input.loopResult.exhaustedBudget, input.loopResult,
+        input.hadPartialText, continuation),
     },
   }
 }
@@ -235,14 +235,9 @@ export const prepareWindDownHandover = async (
 
 // Member-visible copy for a paused run, appended to (or standing in for) its
 // partial answer. Units of work only, like every stop notice.
-export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean): string => {
-  const next = continuable
-    ? 'Reply or press Continue to pick up where it stopped.'
-    : 'Its place could not be saved; reply to have me start again.'
-  return hadPartialText
-    ? `_⏸️ This run was paused here, so the answer above may be incomplete. ${next}_`
-    : `⏸️ This run was paused before it produced an answer. ${next}`
-}
+export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean): AgentRunNotice => ({
+  version: 1, key: 'paused', partial: hadPartialText, continuable,
+})
 
 /**
  * A run a person paused (`POST /api/runs/:id/pause`): the wind-down handover
@@ -262,7 +257,7 @@ export const prepareRunPause = async (
     loopResult: LoopResult
     priorGeneration: number
   },
-): Promise<{ notice: string; runStopMetadata: RunStopPlan['runStopMetadata'] }> => {
+): Promise<{ notice: AgentRunNotice; runStopMetadata: RunStopPlan['runStopMetadata'] }> => {
   const handover = await prepareWindDownHandover(deps, payload, context, { ...input, reason: 'paused' })
   const request = await deps.prisma.run.findUnique({
     where: { id: context.run.id },
@@ -287,7 +282,8 @@ export const prepareRunPause = async (
   })
   return {
     notice: buildPauseStopNotice(input.hadPartialText, handover !== null),
-    runStopMetadata: handover ?? { continuable: false, runId: context.run.id, stopReason: 'paused' },
+    runStopMetadata: { ...(handover ?? { continuable: false, runId: context.run.id, stopReason: 'paused' }),
+      notice: buildPauseStopNotice(input.hadPartialText, handover !== null) },
   }
 }
 

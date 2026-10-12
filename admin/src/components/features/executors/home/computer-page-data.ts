@@ -62,6 +62,14 @@ const SESSION_STATUS: Record<ExecutorCodingSessionStatus, ComputerSession['statu
   waiting_for_input: 'waiting', working: 'working',
 }
 
+/**
+ * Whether a session is running now. A saved native conversation (`unknown`)
+ * is not: its live state cannot be seen, and counting it filled a computer's
+ * "running" with days-old Codex history.
+ */
+export const isSessionRunning = (session: Pick<ComputerSession, 'status'>): boolean =>
+  session.status === 'working' || session.status === 'waiting'
+
 const HISTORY_STATE: Record<ExecutorSessionSummaryResponse['status'], ComputerHistoryEntry['state']> = {
   active: 'running', attention: 'attention', detached: 'detached', failed: 'failed', pending: 'starting', stopped: 'stopped',
 }
@@ -204,7 +212,7 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
     name: record.label,
     os: record.platformFacts?.platform.os ?? null,
     presence,
-    running: sessions.filter((session) => ['unknown', 'waiting', 'working'].includes(session.status)).length,
+    running: sessions.filter(isSessionRunning).length,
     sessions,
     sessionsUnchecked: canManage && codingSessionsUnchecked(access),
     sharing: canManage && sharing ? {

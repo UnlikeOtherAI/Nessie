@@ -48,6 +48,7 @@ import {
   type CommandRecord,
 } from './session-requests.js'
 import { composeCodingStatus, deriveCodingStatus } from './status.js'
+import { openFirst } from './session-report.js'
 import { readSessionScreen, sessionScreenText } from './session-view.js'
 import { terminalLaunch } from './terminal-launch.js'
 import {
@@ -438,7 +439,7 @@ export const createCodingBridge = async (loaded: LoadedCodingSessionsConfig): Pr
       })
     }
     sessions.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
-    return { sessions: sessions.slice(0, 32) }
+    return { sessions: openFirst(sessions) }
   }
 
   return {

@@ -1,5 +1,6 @@
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
+import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
@@ -88,6 +89,7 @@ import { dispatchDelegationTool } from './delegation/tools.js'
 import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
+import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { TICKET_ACTIVITY_TOOL_RUNNERS } from './pa-tools/tickets.js'
@@ -142,6 +144,9 @@ const executeBuiltinToolUncorrected = async (
   dependencies: BuiltinToolDependencies = DEFAULT_BUILTIN_TOOL_DEPENDENCIES,
 ): Promise<AgenticToolResult> => {
   const inputSummary = summarizeToolInput(args)
+  const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
+  if (platformSkillTool) return platformSkillTool
+  if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
     return wrapTool(inputSummary, () => runTaskSetTool(toolName, context, args))
@@ -406,6 +411,7 @@ const executeBuiltinToolUncorrected = async (
     case 'schedule_task':
       return wrapTool(inputSummary, () =>
         runScheduleTaskTool(context, {
+          id: args.id,
           instructions: args.instructions,
           name: args.name,
           schedule: args.schedule,
@@ -413,7 +419,7 @@ const executeBuiltinToolUncorrected = async (
         }),
       )
     case 'list_scheduled_tasks':
-      return wrapTool(inputSummary, () => runListScheduledTasksTool(context))
+      return wrapTool(inputSummary, () => runListScheduledTasksTool(context, { id: args.id }))
     case 'cancel_scheduled_task':
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),

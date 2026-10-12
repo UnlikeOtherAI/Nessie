@@ -1,9 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
+import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
   VoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   type VoiceName,
   type VoiceSeedTurn,
   type VoiceSessionLimits,
@@ -13,8 +15,7 @@ import { listThreadMessages } from '../message-read-model.js'
 import { createVoiceToolCatalog } from './voice-tools.js'
 
 /**
- * What the model is told at the start of a call, and what it is allowed to
- * spend during one.
+ * What the model is told at the start of a call, including advisory effort guidance.
  */
 
 /**
@@ -39,11 +40,10 @@ const positiveInt = (raw: string | undefined, fallback: number): number => {
 }
 
 /**
- * Server-enforced ceilings for one call.
+ * Advisory effort targets for one call.
  *
- * These are the call's own budget, not the agentic loop's: Gemini Live spend
- * never reaches the local token ledger, so nothing else would ever stop a call
- * that was left connected.
+ * Historical wire fields remain positive targets. Neither the relay nor the native
+ * client refuses work or ends a call when these targets are reached.
  */
 export const resolveVoiceLimits = (env: NodeJS.ProcessEnv = process.env): VoiceSessionLimits => ({
   maxDurationMs: positiveInt(env['NESSIE_VOICE_MAX_DURATION_MS'], DEFAULT_MAX_DURATION_MS),
@@ -86,7 +86,12 @@ export const buildVoiceSystemInstruction = (input: {
   toolNames: string[]
   userDisplayName: string | null
 }): string => {
+  const catalog = input.toolNames.includes('tool_catalog') ? createVoiceToolCatalog()
+    : { hasOperation: (name: string) => input.toolNames.includes(name) }
   const lines = [
+    SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+    'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
+      + 'never refuse a tool or end the call because of a duration or tool-count target.',
     `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,
     'You are talking, not writing. Lead with the answer in one or two spoken sentences, then stop.',
     'Never read markdown, punctuation marks, URLs, or identifiers aloud unless you are asked for them exactly.',
@@ -101,8 +106,14 @@ export const buildVoiceSystemInstruction = (input: {
     // Without this the model invents a plausible-sounding toolset when asked
     // what it can do — it did exactly that on the first real call, claiming
     // real-time search before it had any.
-    `The tools you actually have on this call are: ${input.toolNames.join(', ')}. That is the complete list.`,
-    'If you are asked what you can do, answer from that list and nothing else. Never claim a capability you cannot name there.',
+    `The tools currently loaded on this call are: ${input.toolNames.join(', ')}.`,
+    'Use the loaded tools or discover available operations through tool_catalog. Never invent capabilities.',
+    NESSIE_CONCEPTS,
+    buildProductAccess({ agent: { agentKind: 'personal_assistant' }, conversation: { type: 'dm' }, catalog }),
+    ...(catalog.hasOperation('pa_send') ? [
+      'These flags describe direct access on this call. Use pa_send for work in your typed conversation; '
+        + 'that run checks its own access. Report completion only after its result.',
+    ] : []),
   ]
   if (input.toolNames.includes('tool_catalog')) {
     lines.push('', createVoiceToolCatalog().snapshot().instructions)

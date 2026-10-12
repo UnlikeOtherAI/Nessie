@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, CLIENTS_TEXT_TOOL_ID, CLIENTS_TOOL_IDS, TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { CLIENTS_REPLY_PURPOSE, type ToolCategoryId } from '@nessie/schemas'
 import { agentHasClientChannel } from '@nessie/team-admin'
 
@@ -34,7 +34,9 @@ const DEFINITIONS = new Map(BUILTIN_TOOL_DEFINITIONS.map((tool) => [tool.id, too
  * local program — is never held.
  */
 export const clientsReplyRunHolds = (toolName: string): boolean => {
-  if (toolName === TOOL_CATALOG_NAME) return true
+  if (toolName === TOOL_CATALOG_NAME || toolName === 'system_tool_feedback') return true
+  // Texting someone first acts on another conversation: a customer's message never reaches it.
+  if (toolName === CLIENTS_TEXT_TOOL_ID) return false
   const tool = DEFINITIONS.get(toolName)
   if (!tool) return false
   const rule = CLIENTS_REPLY_RUN_TOOL_CATEGORIES[tool.category]
@@ -46,7 +48,7 @@ export const CLIENTS_REPLY_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set(
   BUILTIN_TOOL_DEFINITIONS.filter((tool) => !clientsReplyRunHolds(tool.id)).map((tool) => tool.id),
 )
 
-/** The four Clients tools, withheld from an agent that holds no channel. */
+/** The Clients tools, withheld from an agent that holds no channel. */
 export const CLIENTS_TOOL_ID_SET: ReadonlySet<string> = new Set(CLIENTS_TOOL_IDS)
 
 export const CLIENTS_REPLY_RUN_REFUSAL = 'A customer\'s message woke this run, so it holds only the Clients '

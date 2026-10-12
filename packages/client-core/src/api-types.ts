@@ -1,5 +1,6 @@
 import type {
   AgentRecord,
+  AgentMessageNotice,
   ChannelRecord,
   MailboxConnectionDiagnosis,
   MailboxConnectionRecord,
@@ -249,6 +250,7 @@ export type MessageSearchResult = {
   channelId: string
   channelLabel: string
   snippet: string
+  notice?: AgentMessageNotice
   createdAt: string
   authorName: string
   agentId?: string | null

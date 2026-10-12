@@ -46,7 +46,7 @@ export const PrivateConversationSourceSchema = z.object({
 export type AdmittedSourceVersion = {
   sharedIntoChannelId?: string
   sharedByUserId?: string
-  kind: 'knowledge_version' | 'message'
+  kind: 'knowledge_version' | 'message' | 'platform_skill_version'
   id: string
   version: string
   hash: string
@@ -177,7 +177,9 @@ export const createConsumedSourceSink = (): ConsumedSourceSink => {
     record({ scopeId: source.sourceChannelId, scopeType: 'channel' }, sharedBy)
     const key = `${source.sourceChannelId}:${source.sourceAuthorUserId ?? 'unknown'}`
     if (!privateConversationSources.has(key)) {
-      privateConversationSources.set(key, source)
+      privateConversationSources.set(key, {
+        sourceAuthorUserId: source.sourceAuthorUserId, sourceChannelId: source.sourceChannelId,
+      })
     }
   }
 

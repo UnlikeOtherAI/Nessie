@@ -4,7 +4,7 @@ import { admitGoalResume, inheritRunContextFields } from '@nessie/team-admin'
 import { channelRoomTeamId } from '@nessie/db'
 import { enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy } from '../thread-serialization.js'
-import { delegationBudgetState, MAX_COORDINATOR_RETURNS } from './budget.js'
+import { delegationBudgetState } from './budget.js'
 import {
   assertDelegationLineageReadable, createDelegationMessage, delegationActor,
   delegationLineage, lockDelegationJob, TERMINAL_DELEGATION_STATES,
@@ -88,13 +88,6 @@ export const returnDelegationResults = async (
     if (await isThreadRunSlotBusy(tx, {
       agentId: parent.agentId, threadId: parent.threadId, principalUserId: parent.principalUserId ?? undefined,
     })) return
-    const returns = await tx.run.count({
-      where: { delegationRootRunId: source.rootRunId, continuationOfRunId: { not: null } },
-    })
-    if (returns >= MAX_COORDINATOR_RETURNS) {
-      await tx.run.update({ where: { id: source.rootRunId }, data: { cancelRequestedAt: new Date() } })
-      return
-    }
     const notes = await tx.message.findUnique({ where: { threadId_clientMessageId: {
       threadId: parent.threadId, clientMessageId: `delegation-result:${parent.id}`,
     } }, include: { basisScopes: true, disclosureSources: true } })

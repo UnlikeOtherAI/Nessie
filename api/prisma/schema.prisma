@@ -7,6 +7,84 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// Installation-owned guides. These never share tenant content envelopes.
+model PlatformSkill {
+  id                 String   @id @default(uuid()) @db.Uuid
+  slug               String   @unique
+  name               String
+  description        String
+  category           String
+  revision           Int      @default(0)
+  publishedReleaseId String?  @map("published_release_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  pages              PlatformSkillPage[]
+  releases           PlatformSkillRelease[]
+  @@map("platform_skills")
+}
+
+model PlatformSkillPage {
+  id                 String   @id @default(uuid()) @db.Uuid
+  skillId            String   @map("skill_id") @db.Uuid
+  parentPageId       String?  @map("parent_page_id") @db.Uuid
+  kind               String
+  title              String
+  path               String
+  status             String   @default("draft")
+  revision           Int      @default(0)
+  publishedVersionId String?  @map("published_version_id") @db.Uuid
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+  skill              PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  parent             PlatformSkillPage? @relation("PlatformSkillTree", fields: [parentPageId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children           PlatformSkillPage[] @relation("PlatformSkillTree")
+  versions           PlatformSkillVersion[]
+  @@unique([skillId, path])
+  @@index([skillId, parentPageId, id])
+  @@map("platform_skill_pages")
+}
+
+model PlatformSkillVersion {
+  id            String   @id @default(uuid()) @db.Uuid
+  pageId        String   @map("page_id") @db.Uuid
+  versionNumber Int      @map("version_number")
+  body          String   @db.Text
+  authorId      String   @map("author_id")
+  authorType    String   @default("user") @map("author_type")
+  changeComment String?  @map("change_comment")
+  createdAt     DateTime @default(now()) @map("created_at")
+  page          PlatformSkillPage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  @@unique([pageId, versionNumber])
+  @@map("platform_skill_versions")
+}
+
+/// One atomic published bundle; its paths pin immutable document versions.
+model PlatformSkillRelease {
+  id          String   @id @default(uuid()) @db.Uuid
+  skillId     String   @map("skill_id") @db.Uuid
+  name        String
+  description String
+  category    String
+  documents   Json
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  skill       PlatformSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  @@index([skillId, createdAt])
+  @@map("platform_skill_releases")
+}
+
+/// Platform audit has no artificial tenant identity.
+model PlatformSkillAudit {
+  id        String   @id @default(uuid()) @db.Uuid
+  skillId   String   @map("skill_id") @db.Uuid
+  actorId   String   @map("actor_id")
+  action    String
+  pageId    String?  @map("page_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  @@index([skillId, createdAt])
+  @@map("platform_skill_audit")
+}
+
 // NOTE: This is a single ~2k-line schema by design. Splitting it across files
 // (prismaSchemaFolder) is DEFERRED: it is still a Prisma preview feature and
 // enabling it now would destabilize migrations. Revisit once it is GA.
@@ -3722,10 +3800,10 @@ model Agent {
   effort                         AgentEffort                     @default(medium)
   systemPrompt                   String?                         @map("system_prompt")
   toolPolicy                     Json?                           @map("tool_policy")
-  // Optional explicit per-run caps ({ maxTokens?, maxToolCalls?, maxIterations?,
-  // maxWallclockMs?, maxCostCents? }). Absent key = that dimension is governed
-  // only by the deployment backstop. `effort` no longer implies spend caps —
-  // see docs/plans/2026-08-05-run-budgets-context-and-research-routing.md.
+  // Optional advisory effort targets ({ maxTokens?, maxToolCalls?, maxIterations?,
+  // maxWallclockMs?, maxCostCents? }). Stored and deployment values never refuse
+  // chat/tool dispatch. `effort` controls reasoning independently —
+  // see docs/standards/tech-and-run-budgets.md.
   runLimits                      Json?                           @map("run_limits")
   contextLearningEnabled Boolean @default(false) @map("context_learning_enabled")
   activeContextPolicyRevision String? @map("active_context_policy_revision")
@@ -4345,6 +4423,12 @@ model Run {
   startedAt                           DateTime?                       @map("started_at")
   finishedAt                          DateTime?                       @map("finished_at")
   createdAt                           DateTime                        @default(now()) @map("created_at")
+  // Wall-clock stamps written by the orchestrator that created this run and
+  // read only by `run.stages` timing: when its `orchestrate.decide` job was
+  // claimed, and when the decision reached the run write. Null for a run made
+  // any other way.
+  decideClaimedAt                     DateTime?                       @map("decide_claimed_at")
+  decidedAt                           DateTime?                       @map("decided_at")
   // Cooperative-cancel signal. Set by POST /api/runs/:id/cancel; the agentic
   // loop polls it between iterations and between tool-call batches and exits via
   // the classified-stop machinery with reason `cancelled`. Also recorded on a
@@ -6614,6 +6698,34 @@ model Task {
 /// Semantic projection of the ticket's title, purpose and detail. Canonical
 /// ticket text remains on Task; this row is replaced whenever that text hash
 /// or the configured embedding model changes.
+model SystemToolFeedback {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId    String   @map("organization_id") @db.Uuid
+  teamId            String?  @map("team_id") @db.Uuid
+  agentId           String   @map("agent_id") @db.Uuid
+  runId             String?  @map("run_id") @db.Uuid
+  voiceSessionId    String?  @map("voice_session_id") @db.Uuid
+  userId            String?  @map("user_id") @db.Uuid
+  toolCallId        String   @unique @map("tool_call_id")
+  title             String
+  expected          String
+  discovered        String
+  effort            String
+  tools             String[]
+  suggestedFix      String?  @map("suggested_fix")
+  contentHash       String   @map("content_hash")
+  embeddingOrigin   Json     @map("embedding_origin")
+  embedding         Unsupported("vector")?
+  embeddingModel    String?  @map("embedding_model")
+  embeddingStatus   String   @default("pending") @map("embedding_status")
+  embeddingError    String?  @map("embedding_error")
+  embeddingAttempts Int      @default(0) @map("embedding_attempts")
+  nextEmbeddingAt   DateTime @default(now()) @map("next_embedding_at") @db.Timestamptz
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("system_tool_feedback")
+}
+
 model TaskEmbedding {
   id             String                 @id @default(uuid()) @db.Uuid
   taskId         String                 @unique @map("task_id") @db.Uuid
@@ -10438,6 +10550,10 @@ model AgentLocalInferenceBinding {
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
   agentId                  String                      @map("agent_id") @db.Uuid
+  /// Empty for a person-owned agent, whose owner is the host's custodian. On a
+  /// built-in it names the person whose private model choice this is, and one
+  /// binding per (agent, person) may be active.
+  scopeUserId              String                      @default("") @map("scope_user_id") @db.VarChar(36)
   hostId                   String                      @map("host_id") @db.Uuid
   modelName                String                      @map("model_name")
   manifestDigest           String                      @map("manifest_digest")
@@ -10511,7 +10627,11 @@ model LocalInferenceAttempt {
   state              LocalInferenceAttemptState @default(queued)
   leaseExpiresAt     DateTime?                  @map("lease_expires_at")
   deadlineAt         DateTime                   @map("deadline_at")
+  /// When a host claimed the attempt over its socket (stage timing).
+  leasedAt           DateTime?                  @map("leased_at")
   acceptedAt         DateTime?                  @map("accepted_at")
+  /// When the first streamed frame for the attempt was relayed (stage timing).
+  firstFrameAt       DateTime?                  @map("first_frame_at")
   terminalAt         DateTime?                  @map("terminal_at")
   encryptedRequest   Bytes?                     @map("encrypted_request")
   encryptedResult    Bytes?                     @map("encrypted_result")
@@ -10525,21 +10645,6 @@ model LocalInferenceAttempt {
   @@index([runId, state])
   @@index([terminalAt])
   @@map("local_inference_attempts")
-}
-
-model LocalInferenceFrame {
-  id            String   @id @default(uuid()) @db.Uuid
-  attemptId     String   @map("attempt_id") @db.Uuid
-  dispatchFence Int      @map("dispatch_fence")
-  sequence      Int
-  encryptedData Bytes    @map("encrypted_data")
-  digest        String
-  acknowledgedAt DateTime? @map("acknowledged_at")
-  createdAt     DateTime @default(now()) @map("created_at")
-
-  @@unique([attemptId, dispatchFence, sequence])
-  @@index([attemptId, acknowledgedAt, sequence])
-  @@map("local_inference_frames")
 }
 
 enum SettingScope {
@@ -11920,12 +12025,16 @@ model SmsApplication {
   submittedAt DateTime? @map("submitted_at")
   validUntil DateTime? @map("valid_until")
   checkedAt DateTime? @map("checked_at")
+  // Set when the application was cancelled (status `cancelled`); the row stays as read-only history.
+  cancelledAt DateTime? @map("cancelled_at")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   business SmsBusiness @relation(fields: [businessId], references: [id], onDelete: Restrict)
   numbers SmsNumber[]
   operations SmsOperation[]
-  @@unique([businessId, country])
+  // One open application per business and country: a partial unique index in the migration
+  // (`sms_applications_open_business_country_key`, WHERE status <> 'cancelled'), which Prisma cannot express.
+  @@index([businessId, country])
   @@map("sms_applications")
 }
 
@@ -12819,6 +12928,8 @@ model McpCredentialFailure {
 /// it names the sole reader of a private built-in home. Contains no profile or secret.
 /// A private built-in selection may instead name a Ledger pair the person's team
 /// allows: subscriptionId is then null and the organisation's credits fund it.
+/// Or it names a model on the person's own computer through their active
+/// binding (localInferenceBindingId, provider `local/ollama`).
 model ModelSubscriptionAgentGrant {
   id String @id @default(uuid()) @db.Uuid
   organizationId String @map("organization_id") @db.Uuid
@@ -12826,6 +12937,7 @@ model ModelSubscriptionAgentGrant {
   scopeUserId String @default("") @map("scope_user_id") @db.VarChar(36)
   supplierUserId String @map("supplier_user_id") @db.Uuid
   subscriptionId String? @map("subscription_id") @db.Uuid
+  localInferenceBindingId String? @map("local_inference_binding_id") @db.Uuid
   provider String
   model String
   version String @default(uuid()) @db.Uuid

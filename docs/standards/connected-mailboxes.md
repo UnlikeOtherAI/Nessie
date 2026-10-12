@@ -220,10 +220,10 @@ the named monitor's unresolved authorization failure.
   **Edit** actions; Send uses the same human Gmail draft route, while Edit
   opens that same composer. The later agent send still crosses the existing
   approval gate.
-- **Provider input and external side effects are bounded and replay-safe.**
-  Gmail response streams stop at the per-request cap before JSON parsing;
-  aggregate provider and decoded-body budgets span the whole read, and metadata
-  fan-out has a fixed concurrency ceiling. Gmail draft create and SMTP send
+- **Complete Gmail reads and external side effects are replay-safe.**
+  Agent message/thread/draft reads impose no cumulative HTTP/body-byte or MIME
+  count/depth allowance. Iterative MIME traversal reads complete valid messages;
+  human cards keep bounded previews. Metadata fan-out retains a concurrency ceiling. Gmail draft create and SMTP send
   actions use durable user or run/tool-call identities. Changed content cannot
   reuse an earlier Gmail create action, and an ambiguous Gmail or SMTP outcome
   is terminal rather than eligible for an automatic retry. Mail audit entries
@@ -242,9 +242,8 @@ the named monitor's unresolved authorization failure.
   expose a resend. A live SMTP replay reports `dispatching` without another
   dial; only its stale-claim sweep may mark it unknown. Gmail drafts containing
   attachments or non-plain MIME remain provider-owned, show their metadata, and
-  offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing is
-  bounded for response, headers, parts, nesting, attachments, filenames, and
-  decoded bodies.
+  offer Gmail rather than a lossy PATCH or local Send. Gmail MIME parsing validates provider structure without refusing valid headers,
+  parts, nesting, attachments, filenames or decoded bodies for an effort budget.
 - **Exact mail approval is private and short-lived.** A pending
   `gmail_draft_send` or `mailbox_send` approval may fetch one frozen full
   envelope/body preview only for its pinned approver; public approval reads

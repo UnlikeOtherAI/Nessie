@@ -4,14 +4,17 @@ import type { ExecutionDependencies } from '../run/execute/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-dbTest('the real processor transport commits ordered results, dependencies and one artifact without a receiver', async (t) => {
+dbTest('processor effort targets permit ordered results, dependencies and one artifact without a receiver', async (t) => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
   const server = await createMockLlmServer({ scenario: parseScenario({
     name: 'task-set-results', turns: [{ text: '{"summary":"完成"}', usage: { inputTokens: 12, outputTokens: 8 } }],
   }) })
   t.after(() => server.close())
   const values = { NESSIE_MODEL_PROVIDER: 'openai', NESSIE_MODEL_API_KEY: 'mock-token',
-    OPENAI_API_KEY: 'mock-token', NESSIE_MODEL_BASE_URL: `${server.url}/v1` }
+    OPENAI_API_KEY: 'mock-token', NESSIE_MODEL_BASE_URL: `${server.url}/v1`,
+    NESSIE_RUN_BACKSTOP_MAX_TOKENS: '1', NESSIE_RUN_BACKSTOP_MAX_COST_CENTS: '1',
+    NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS: '1', NESSIE_RUN_BACKSTOP_MAX_ITERATIONS: '1',
+    NESSIE_RUN_BACKSTOP_MAX_TOOL_CALLS: '1' }
   for (const [key, value] of Object.entries(values)) {
     const previous = process.env[key]
     process.env[key] = value
@@ -59,6 +62,11 @@ dbTest('the real processor transport commits ordered results, dependencies and o
   assert.equal((await f.prisma.taskSetItem.findUniqueOrThrow({ where: { id: second.id } })).status, 'pending')
   await executeTaskSet(f.deps, f.set.id)
   assert.equal(server.stats().requests, 2)
+  for (const request of requests) {
+    assert.ok(request.messages.some(message => message.content.includes('Nessie basics:')))
+    assert.match(request.messages.at(-1)?.content ?? '', /projects=no; channels=no; docs=no; files=no/)
+    assert.match(request.messages.at(-1)?.content ?? '', /conversation=/)
+  }
   const input = JSON.parse(requests[1]!.messages.find((message) => message.role === 'user')!.content) as {
     dependencies: Array<{ id: string; result: string }>;
   }

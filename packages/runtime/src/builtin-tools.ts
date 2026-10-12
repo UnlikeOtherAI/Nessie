@@ -1,10 +1,12 @@
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
+import { SYSTEM_TOOL_FEEDBACK_TOOL } from './builtin-system-tool-feedback.js'
 import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
 import { SPECIALIST_TOOL_DEFINITIONS } from './builtin-specialist-tools.js'
 import { GOAL_TOOL_DEFINITIONS } from './builtin-goal-tools.js'
 import { OUTCOME_JOB_TOOL_DEFINITIONS } from './builtin-outcome-job-tools.js'
 import { HISTORY_TOOL_DEFINITIONS } from './builtin-history-tools.js'
 import { DELEGATE_TOOL_DEFINITION, WORKER_REPORT_TOOL, SPAWN_SUBTASK_TOOL } from './builtin-worker-tools.js'
+import { CAPABILITY_USE_TOOL_ID } from './tool-catalog.js'
 import {
   CONVERSATION_REFERENCE_TOOL_DEFINITION,
   NESSIE_LINK_TOOL_DEFINITION,
@@ -41,6 +43,7 @@ import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
 import { INTEGRATION_TOOL_DEFINITIONS } from './builtin-integration-tools.js'
 import { KB_COMMENT_TOOL_DEFINITIONS } from './builtin-kb-comment-tools.js'
 import { KB_TOOL_DEFINITIONS } from './builtin-kb-tools.js'
+import { PLATFORM_SKILL_TOOL_DEFINITIONS } from './builtin-skill-tools.js'
 import { MEMORY_TOOL_DEFINITIONS } from './builtin-memory-tools.js'
 import { SHEET_TOOL_DEFINITIONS } from './builtin-sheet-tools.js'
 import { TASK_SET_TOOL_DEFINITIONS } from './builtin-task-set-tools.js'
@@ -95,7 +98,29 @@ export {
   type MemorySaveKind,
 } from './builtin-memory-tools.js'
 
+// A capability worker: dispatched inline by the worker like `delegate`, never
+// through the builtin executor, and claimed like it (not `safe`: the worker
+// calls the group's operations, writes included). Always active in a main
+// agent's catalog (`ToolCatalog`); no inline or task worker holds it.
+export const CAPABILITY_USE_TOOL_DEFINITION: BuiltinToolDefinition = {
+  id: CAPABILITY_USE_TOOL_ID, category: 'agents', label: 'Capability Worker',
+  summary: 'Hand a task to a worker holding every operation of one capability group.',
+  description: 'Hand a task to a worker that holds every operation of one capability, or of one of its groups, '
+    + 'already loaded, and get back only its result. Use it for work across a large group instead of loading '
+    + 'that group here. Calls for the same group in this run continue the same worker, which keeps what it '
+    + 'learned. The worker sees only the task and context you write and cannot ask you questions.',
+  parameters: { type: 'object', properties: {
+    capabilityId: { type: 'string', description: 'Exact capability ID from tool_catalog.' },
+    groupId: { type: 'string', description: 'Exact group ID from the opened capability; omit when it has none.' },
+    task: { type: 'string', description: 'A self-contained task for the worker.' },
+    context: { type: 'string', description: 'Optional facts the worker needs, in plain words.' },
+  }, required: ['capabilityId', 'task'] },
+  safe: false,
+}
+
 export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...PLATFORM_SKILL_TOOL_DEFINITIONS,
+  SYSTEM_TOOL_FEEDBACK_TOOL,
   NESSIE_LINK_TOOL_DEFINITION,
   {
     id: 'team_search',
@@ -276,6 +301,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   SPAWN_SUBTASK_TOOL,
   DELEGATE_TOOL_DEFINITION,
+  CAPABILITY_USE_TOOL_DEFINITION,
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
   WEB_FETCH_TOOL_DEFINITION,

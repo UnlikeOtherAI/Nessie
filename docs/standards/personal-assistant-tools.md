@@ -18,8 +18,9 @@ file is the rule**.
   are the pattern: `agent_list` and `channel_create` (`provisioning.ts`) and
   `project_list` (`team-structure.ts`) are member-level because their routes
   carry only `requireActorContext`, while `project_create` and `team_create`
-  (also `team-structure.ts`) are organisation-owner-or-admin because `POST /api/projects`
-  and `POST /api/teams` carry `requireOrgAdmin`; binding reproduces all four gates of
+  (also `team-structure.ts`) mirror the current creation routes: any active member
+  may create a project in their selected team; team creation requires organisation
+  administration. Binding reproduces all four gates of
   `POST /api/agents/:agentId/bindings` (channel membership, the system-channel
   refusal, owner-or-admin, `checkPolicy('agent','bind')`); trigger creation parses the
   route's own `CreateAgentTriggerBodySchema` and refuses a schedule with no UOA
@@ -391,18 +392,20 @@ Organisation → Team → Project → Channel; see
 is, so they are left as-is until the foreign key is flipped.)
 
 - `project_list` → `listProjectsForUser` + `listTeamsForOrganization`. Any
-  active member, matching `GET /api/projects` (owners see every project in the
-  organisation, everybody else the ones they are a `ProjectMember` of) with
-  each project's non-system teams nested, narrowed to those projects — strictly
-  narrower than `GET /api/teams`'s own organisation scope. It is the read that
+  active member, matching `GET /api/projects`, inside the selected team.
+  Organisation owners and admins see that team's projects; other members see
+  the projects their access permits. Associated non-system teams are narrowed
+  by those projects and the selected team. It is the read that
   makes `team_create`'s `projectId` and `channel_create`'s `teamId` usable on a
   project the person merely named. It stamps `project:` scopes only on the
   membership arm: an owner reads by role, so stamping would compute a basis the
   requesting owner does not satisfy (the `recordVisibleAgentRead` reasoning).
-- `project_create` → `createProjectForUser`. **Organisation owner**, matching
-  `POST /api/projects`; carries that route's single owner-membership row and
-  default board columns.
-- `team_create` → `createTeamForUser`. **Organisation owner**, matching `POST
+- `project_create` → `createProjectForUser`. **Any active member with access to
+  the selected team**, matching `POST /api/projects`; defaults to that team and
+  refuses placement in another. It creates the route's single owner-membership
+  row, default board and General channel. Ordinary agents additionally need the
+  live-turn `project_creator` or `project_operator` grant described above.
+- `team_create` → `createTeamForUser`. **Organisation owner or admin**, matching `POST
   /api/teams`; a `projectId` outside the organisation gets the route's own
   indistinguishable "not found".
 
@@ -556,6 +559,35 @@ the scrub, the withheld password values, the download refusal — is in
 
 ## Integration setup on demand
 
+### Amend recurring conversation work
+
+The existing `schedule_task` accepts an optional `id` from
+`list_scheduled_tasks`. With an ID it replaces the saved instructions on that
+active task; without one it creates a task and requires `schedule`. An amendment
+can omit `schedule` and `name` to retain the cadence, next run and label. A changed
+cadence replaces the old timing fields and computes a new next run; restating
+the same cadence preserves the next occurrence. Destination,
+creator and launch authority stay unchanged. An amendment never creates a second
+task, revives a cancelled one, or overwrites a concurrent configuration change.
+An in-flight scheduler claim refuses the amendment for retry, so its old timing
+snapshot cannot overwrite the new cadence when that dispatch finishes.
+Already-dispatched work retains its admitted input; subsequent fires read the
+updated prompt. List, amend and cancel stay inside the selected team and the
+caller's ownership. Exact-ID listing returns complete instructions and the
+destination conversation so the model can preserve requirements it did not change.
+
+The owning surface remains the conversation's Triggers tab, with chat as the
+in-context entry point. The shared agent guidance and both completion judges
+distinguish saving a recurring amendment from performing the task once. A request
+to start now and change later runs needs both actions. Intent remains model-judged;
+no message-content matcher selects a schedule or interprets an amendment.
+
+The focused `test:conversation-actions` Turbo gate covers amendments, local
+delivery expiry, completion review, and the existing selected-team
+`project_create` grant. See [testing](testing.md).
+
+### Discover operations
+
 Every inference boundary carries the same execution-scoped `tool_catalog`
 snapshot: bounded capability briefs, paginated guides, and only the exact
 operations the model selected. Builtins, connected apps and local computers
@@ -612,6 +644,14 @@ unknown group with the same sentence `open` gives. A successful load returns
 the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
 model's arguments — is what records a connected app's source scope for
 disclosure.
+
+A main agent's catalogue also holds `capability_use`, always active beside
+`tool_catalog` and never releasable. The gateway text, each group doorway in an
+opened capability and a schema-budget refusal point work across a large group
+at it: a capability worker holding that group's operations does the task and
+returns only its result ([generic workers](generic-workers.md#capability-workers)).
+`load` of single operations stays for small, repeated calls. Inline and task
+workers never hold the door, and their gateway text never mentions it.
 
 Catalogue selection and schema-budget refusals are correctable tool results:
 the model can open the guide, choose available operations, or release schemas

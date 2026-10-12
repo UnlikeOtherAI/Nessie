@@ -1,9 +1,10 @@
+import { userMessageForFailureReason } from './failure-notice-test-copy.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { LedgerIdentityError, UOA_SUBJECT_FORBIDDEN_CODE } from '@nessie/runtime'
 
-import { classifyError, resolveRecovery, userMessageForFailureReason } from './error-classification.js'
+import { classifyError, resolveRecovery } from './error-classification.js'
 
 /**
  * A run whose model call cannot be signed as the person it acts for (Water

@@ -17,7 +17,8 @@ import { ModelCombobox } from '../../agents/designer/ModelCombobox'
 import { PageIcon } from './ModelsHome'
 import { MODELS_GUIDE_HREF } from './ModelsHelpRail'
 
-export type ProfileStatus = 'approved' | 'deprecated' | 'waiting'
+/** Offered: people can pick it. Hidden: saved, but nobody can. Retired: kept for the work that used it. */
+export type ProfileStatus = 'hidden' | 'offered' | 'retired'
 
 /** One model profile: a model named for one kind of work, with a note on when to use it. */
 export type ProfileRow = {
@@ -56,9 +57,8 @@ export type ModelProfilesScreenProps = {
   initialEditor?: { kind: 'new' } | { kind: 'profile'; id: string }
   initialHelpOpen?: boolean
   models: ProfileModelOption[]
-  /** What the last save or approval said. */
+  /** What the last save said. */
   notice?: ReactNode
-  onApprove: (id: string) => void
   onBack: () => void
   /** Resolves once the save landed, so the editor closes; a refusal keeps it open with the notice. */
   onSave: (draft: ProfileEdit, id?: string) => Promise<boolean>
@@ -91,7 +91,6 @@ const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
         <HelpRailTerms
           terms={[
             { meaning: t('help.profiles.offeredMeaning'), term: t('help.profiles.offered') },
-            { meaning: t('help.profiles.waitingMeaning'), term: t('help.profiles.waiting') },
             { meaning: t('help.profiles.hiddenMeaning'), term: t('help.profiles.hidden') },
             { meaning: t('help.profiles.retiredMeaning'), term: t('help.profiles.retired') },
           ]}
@@ -102,12 +101,7 @@ const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
   )
 }
 
-/** The pill a row wears: offered, needs approval, hidden, or retired. */
-const statusOf = (row: ProfileRow): { key: string; tone: PillTone } => {
-  if (row.status === 'waiting') return { key: 'profiles.status.waiting', tone: 'warning' }
-  if (row.status === 'deprecated') return { key: 'profiles.status.retired', tone: 'muted' }
-  return row.enabled ? { key: 'profiles.status.offered', tone: 'success' } : { key: 'profiles.status.hidden', tone: 'muted' }
-}
+const PILLS: Record<ProfileStatus, PillTone> = { hidden: 'muted', offered: 'success', retired: 'muted' }
 
 /**
  * Admin › AI models › Model profiles: the organisation's named models for
@@ -115,7 +109,7 @@ const statusOf = (row: ProfileRow): { key: string; tone: PillTone } => {
  * starting points while there is room for them. A row opens its editor.
  */
 export const ModelProfilesScreen = ({
-  initialEditor, initialHelpOpen, models, notice, onApprove, onBack, onSave, profiles, saving = false,
+  initialEditor, initialHelpOpen, models, notice, onBack, onSave, profiles, saving = false,
 }: ModelProfilesScreenProps) => {
   const { t } = useTranslation('aiModels')
   const { t: commonT } = useTranslation('common')
@@ -141,27 +135,9 @@ export const ModelProfilesScreen = ({
       .filter((starter) => !profiles.some((profile) => profile.name === starter.name))
     : []
 
-  const status = (row: ProfileRow) => {
-    const pill = statusOf(row)
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <Pill radius="chip" tone={pill.tone} uppercase={false}>{t(pill.key)}</Pill>
-        {row.status === 'waiting' ? (
-          <button
-            className="admin-button admin-button-secondary admin-button-compact"
-            disabled={saving}
-            onClick={(event) => {
-              event.stopPropagation()
-              onApprove(row.id)
-            }}
-            type="button"
-          >
-            {t('profiles.approve')}
-          </button>
-        ) : null}
-      </div>
-    )
-  }
+  const status = (row: ProfileRow) => (
+    <Pill radius="chip" tone={PILLS[row.status]} uppercase={false}>{t(`profiles.status.${row.status}`)}</Pill>
+  )
 
   const columns: DataTableColumn<ProfileRow>[] = [
     {
@@ -196,7 +172,7 @@ export const ModelProfilesScreen = ({
       key: 'status',
       render: status,
       secondary: true,
-      width: '13rem',
+      width: '9rem',
     },
   ]
 

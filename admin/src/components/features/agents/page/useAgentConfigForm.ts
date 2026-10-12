@@ -4,6 +4,7 @@ import { useAgentModelOptions, useCreateAgent, useUpdateAgent } from '../../../.
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useEffectiveModelTiers } from '../../../../facades/inference-models/model-tiers'
+import { useOfferedModelProfiles } from '../../../../facades/inference-profiles/hooks'
 import { buildToolPolicy, useDesignerToolCatalog } from '../../../../facades/designer/tool-catalog'
 import type { AgentFormState, AgentVisibilityValue } from '../../../../facades/designer/types'
 import type { z } from 'zod'
@@ -51,7 +52,9 @@ const SAVED_FIELDS = [
   'voiceName',
 ] as const satisfies ReadonlyArray<keyof AgentFormState>
 
-const MODEL_FIELDS = ['model', 'provider', 'modelSubscriptionId'] as const
+const MODEL_FIELDS = [
+  'model', 'provider', 'modelSubscriptionId', 'localInferenceHostId', 'localManifestDigest',
+] as const
 
 const differs = (left: AgentFormState, right: Partial<AgentFormState>): boolean =>
   SAVED_FIELDS.some((field) => JSON.stringify(left[field]) !== JSON.stringify(right[field]))
@@ -94,9 +97,13 @@ export const useAgentConfigForm = ({
   // — so a read that failed lists every model rather than blocking the picker.
   const tiersQuery = useEffectiveModelTiers(agent?.id)
   const modelTiers = !modelOnly && tiersQuery.data?.enabled ? tiersQuery.data.tiers : null
+  // The organisation's purpose profiles, offered by name beside the models.
+  // Like the choices they only name what is already available, so a read
+  // that failed lists the models without them.
+  const modelProfiles = useOfferedModelProfiles().data ?? null
   const choosableModels = useMemo(
-    () => choosableModelOptions(modelOptions, modelTiers),
-    [modelOptions, modelTiers],
+    () => choosableModelOptions(modelOptions, modelTiers, modelProfiles),
+    [modelOptions, modelProfiles, modelTiers],
   )
   // The levels in force whether or not the picker is restricted to them: what
   // Simple setup offers, as the choices this person may actually make here.
@@ -111,8 +118,9 @@ export const useAgentConfigForm = ({
     return {
       effort: agent.effort ?? 'medium',
       contextStrategy: agent.systemManaged ? 'standard' : agent.contextStrategy ?? 'standard',
-      localInferenceHostId: '',
-      localManifestDigest: '',
+      // A built-in's private local choice names its computer and model build.
+      localInferenceHostId: (modelOnly ? funding?.current?.localInferenceHostId : undefined) ?? '',
+      localManifestDigest: (modelOnly ? funding?.current?.localManifestDigest : undefined) ?? '',
       model: (modelOnly ? funding?.current?.model ?? funding?.sharedDefault?.model ?? agent.model : agent.model) ?? '',
       // Which linked account the agent already spends, so an edit that never
       // touches the model cannot re-point it at another one.
@@ -137,7 +145,8 @@ export const useAgentConfigForm = ({
   )
   const [avatarAttachmentId, setAvatarAttachmentId] = useState<string | undefined>()
   const [localBindingId, setLocalBindingId] = useState<string | null>(
-    agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
+    modelOnly ? funding?.currentLocalBindingId ?? null
+      : agent?.provider === 'local/ollama' ? agent.localInferenceBindingId ?? null : null,
   )
   const [saveError, setSaveError] = useState<string | null>(null)
 
@@ -214,15 +223,17 @@ export const useAgentConfigForm = ({
     try {
       if (agent && modelOnly) {
         if (!funding || selectedModel.selectionDisabled) return null
-        // A built-in also takes a private Ledger choice; its shared model is the
-        // way back and clears the choice rather than storing a copy of it.
+        // A built-in also takes a private Ledger or local choice; its shared
+        // model is the way back and clears the choice rather than storing a copy.
         const selection = selectedModel.modelSubscriptionId ? {
           subscriptionId: selectedModel.modelSubscriptionId,
           model: selectedModel.model, provider: selectedModel.provider,
-        } : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
+        } : localSelection ? (localBindingId ? {
+          localInferenceBindingId: localBindingId, model: selectedModel.model, provider: selectedModel.provider,
+        } : null) : agent.systemManaged && !isSharedDefaultChoice(selectedModel, funding) ? {
           model: selectedModel.model, provider: selectedModel.provider,
         } : null
-        if (!selection && (!agent.systemManaged || !funding.canRevoke)) return null
+        if (!selection && (localSelection || !agent.systemManaged || !funding.canRevoke)) return null
         await assignFunding.mutateAsync({ expectedVersion: funding.version, selection })
         markSaved(state)
         return agent
@@ -299,6 +310,8 @@ export const useAgentConfigForm = ({
     modelOptionsError,
     /** The simple choices in force, or null when the picker lists every model. */
     modelTiers,
+    /** The organisation's offered purpose profiles, for the picker's own section. */
+    modelProfiles,
     modelsLoading: modelOptionsQuery.isLoading,
     /** Whether any scope has set levels at all, usable here or not. */
     hasModelLadder: (modelLadder?.length ?? 0) > 0,

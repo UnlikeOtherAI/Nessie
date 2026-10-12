@@ -22,6 +22,7 @@ export type PaginationFooterProps = {
   /** Always at least one while a pager is shown. */
   pageCount: number
   pageSize: number
+  maxPageSize?: number
 }
 
 /**
@@ -43,6 +44,7 @@ export const PaginationFooter = ({
   page,
   pageCount,
   pageSize,
+  maxPageSize,
 }: PaginationFooterProps) => {
   const { t } = useTranslation('common')
   // Nothing to page: every row is already on screen, so the strip would be two
@@ -107,7 +109,8 @@ export const PaginationFooter = ({
             size="compact"
             value={pageSize}
           >
-            {PAGE_SIZE_OPTIONS.map((size) => <option key={size} value={size}>{size}</option>)}
+            {PAGE_SIZE_OPTIONS.filter((size) => !maxPageSize || size <= maxPageSize)
+              .map((size) => <option key={size} value={size}>{size}</option>)}
           </Select>
         </label>
       </div>

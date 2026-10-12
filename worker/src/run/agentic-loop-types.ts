@@ -43,7 +43,7 @@ export type LoopResult = {
   rootInputAllowanceDenied?: boolean
   exhaustedBudget: BudgetExhaustionReason | null
   /** A provider success remained empty after the loop's bounded recovery. */
-  incompleteReason?: 'empty_provider_response' | 'provider_output_limit' | 'follow_up_limit' | null
+  incompleteReason?: 'empty_provider_response' | 'provider_output_limit' | null
   pendingApproval?: ToolApprovalSuspension | null
   pendingInput?: AgentCardSuspension | null
   /** Cooperative cancellation keeps any partial answer without a budget stop. */
@@ -97,8 +97,13 @@ export type AgenticLoopInput = {
   prepareTool?: PrepareToolFn
   initialMessages: ProviderMessage[]
   invocationSink?: InvocationRecord[]
+  /**
+   * `messages` are the ones the reviewed main call was given; `tools` are the
+   * descriptors it carried, which the loop's call site always supplies.
+   */
   reviewCompletion?: (
-    messages: ProviderMessage[], outputText: string, options?: CompletionReviewOptions,
+    messages: ProviderMessage[], outputText: string,
+    options?: Pick<CompletionReviewOptions, 'malformedOutput'> & { tools?: ToolSchemaDescriptor[] },
   ) => Promise<FollowUpDecision>
   runInference: (
     messages: ProviderMessage[],

@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} miembros",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} miembros"
+  },
+  "runTiming": {
+    "title": "Tiempos",
+    "loading": "Cargando los tiempos…",
+    "loadFailed": "No se pudieron cargar los tiempos.",
+    "unavailable": "Todavía no se han registrado tiempos para esta ejecución. Se registran cuando la ejecución termina.",
+    "total": "{{total}} desde el mensaje hasta la respuesta",
+    "stage": {
+      "pickedUp": "Esperando a que se recoja el mensaje",
+      "deciding": "Decidiendo quién responde",
+      "queued": "Esperando para empezar la respuesta",
+      "setup": "Preparación: conversación, herramientas y permisos",
+      "delivering": "Guardando y enviando la respuesta"
+    },
+    "call": {
+      "main": "Llamada al modelo para la respuesta, {{lane}}",
+      "utility": "Llamada auxiliar al modelo, {{lane}}",
+      "reviewer": "Llamada al modelo para revisar una acción, {{lane}}",
+      "follow_up_review": "Llamada al modelo para comprobar que la respuesta está completa, {{lane}}",
+      "worker": "Llamada al modelo de un asistente de tareas, {{lane}}",
+      "unfinished": "Llamada al modelo que no terminó, {{lane}}"
+    },
+    "lane": {
+      "local": "en el ordenador",
+      "cloud": "en la nube",
+      "subscription": "con un plan de IA personal"
+    },
+    "startedAt": "empezó {{at}} después del mensaje",
+    "computerTook": "el ordenador la recogió tras {{wait}}",
+    "firstOutput": "primera salida {{wait}} después",
+    "modelTime": "el modelo trabajó durante {{time}}",
+    "promptTokens": "unos {{tokens}} tokens de prompt"
   }
 }

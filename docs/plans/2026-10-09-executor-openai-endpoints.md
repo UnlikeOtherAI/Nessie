@@ -136,6 +136,22 @@ model's — the model tool-called cleanly in two seconds when asked directly:
 Failures on this lane now surface with the sentence naming what to check on
 that computer (`LocalInferenceDispatchError.notice`).
 
+## As built: socket transport (2026-10-11)
+
+The host no longer polls. It holds one signed WebSocket to the API, claims
+when Nessie pushes `attempt_available` (or after a reconnect, or when its own
+generation ends), and learns of cancel and fence from a pushed `control`
+instead of a 250 ms control request. Frames are relayed to the waiting worker
+without a database row or notification; the sealed receipt, which now carries
+the host's `generationMs`, is the only capture. A dropped socket reconnects
+under the same connection epoch, so an API deploy no longer fences a running
+local agent. The contract is in
+[local-ollama-agents.md](../standards/local-ollama-agents.md) under "Execution
+and storage"; the measured effect belongs to the stage timing in
+[the overhead plan](2026-10-11-local-inference-overhead-and-capability-workers.md).
+Installed executors and Desktop must be updated with the API: the HTTP poll,
+control, frame and result routes are gone.
+
 ## Verification
 
 Product path on 2026-10-11, on a local stack on Minis (fresh database, this

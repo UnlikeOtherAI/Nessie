@@ -101,6 +101,13 @@ export const smsProviderFixture = () => {
         evaluations.push(row); return respond('evaluation', row)
       }
       if (method === 'POST') { bundle.status = value('Status'); return respond('submit', bundle) }
+      if (method === 'DELETE') {
+        // Twilio deletes only draft, rejected and approved bundles; a bundle under review stays.
+        if (!['draft', 'twilio-rejected', 'twilio-approved'].includes(String(bundle.status))) {
+          return json({ code: 21701 }, 400)
+        }
+        bundles.delete(bundleMatch[1]!); return new Response(null, { status: 204 })
+      }
       return json(bundle)
     }
     if (path.endsWith('/Addresses.json')) {

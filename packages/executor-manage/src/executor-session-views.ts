@@ -1,6 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { ExecutorSessionScreenSchema, type AuthorizedActionContext, type ExecutorSessionViewExchange } from '@nessie/schemas'
+import {
+  EXECUTOR_CODING_SESSION_OPEN_STATUSES, EXECUTOR_CODING_SESSION_REPORT_MAXIMUM, ExecutorSessionScreenSchema,
+  type AuthorizedActionContext, type ExecutorSessionViewExchange,
+} from '@nessie/schemas'
 
 import { decryptExecutorCommandJson, encryptExecutorCommandJson } from './executor-command-codec.js'
 import { authorizeExecutorDaemonControlCall } from './executor-daemon.js'
@@ -46,6 +49,22 @@ export const exchangeExecutorSessionViews = async (
       await tx.executorHostSession.updateMany({
         where: { executorId: input.executorId, sessionId, ownerKey, reportedAt: { lte: metadata.reportedAt } },
         data: metadata,
+      })
+    }
+    // While its open sessions fit under the cap, the inventory names every open one, so an open
+    // session it no longer carries has ended. A native Claude session that ends is never reported
+    // closed, it just disappears, so without this it counted as running forever.
+    const reported = input.sessions ?? []
+    const open = reported.filter((session) => EXECUTOR_CODING_SESSION_OPEN_STATUSES.has(session.status))
+    if (input.sessions && open.length < EXECUTOR_CODING_SESSION_REPORT_MAXIMUM) {
+      await tx.executorHostSession.updateMany({
+        where: {
+          executorId: input.executorId, status: { in: [...EXECUTOR_CODING_SESSION_OPEN_STATUSES] },
+          sessionId: { notIn: reported.map((session) => session.sessionId) },
+          // A report that arrives late never ends a session a newer one already named.
+          reportedAt: { lte: new Date(input.observedAt) },
+        },
+        data: { status: 'closed' },
       })
     }
     await tx.executorHostSession.updateMany({

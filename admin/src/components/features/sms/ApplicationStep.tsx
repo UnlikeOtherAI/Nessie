@@ -1,6 +1,6 @@
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
-import { useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { FormField } from '../../shared/FormField'
@@ -21,14 +21,38 @@ import { useSmsApplicationDraft } from './application-draft'
 
 const SubmissionKey = z.object({ signature: z.string(), idempotencyKey: z.string().uuid() }).nullable()
 
+const waiting = ['pending', 'reviewing', 'provisional']
+
+/** While a submitted application is open, ask the provider for its decision once a minute. */
+const useReviewPolling = (application: SmsApplication, active: boolean) => {
+  const refresh = useSmsAction()
+  // The mutation object is new on every render; the timer must survive the directory's own refetches.
+  const latest = useRef(refresh.mutate)
+  latest.current = refresh.mutate
+  const polling = active && waiting.includes(application.status)
+  useEffect(() => {
+    if (!polling) return
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') latest.current({ path: 'applications/' + application.id + '/refresh' })
+    }, 60_000)
+    return () => window.clearInterval(timer)
+  }, [polling, application.id])
+}
+
 /** One application form, shared by the acquisition wizard and its saved detail. */
-export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone }: {
+export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone, inWizard = false }: {
   application: SmsApplication; business: SmsBusiness; step: string
   onStep: (step: 'requirements' | 'verification' | 'review' | 'chooseNumber') => void; onBack?: () => void; onDone?: () => void
+  /** In Add number an approval moves straight on to choosing the number. */
+  inWizard?: boolean
 }) => {
   const isOperator = useIsSuperAdmin()
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
+  useReviewPolling(application, step === 'review')
+  useEffect(() => {
+    if (inWizard && step === 'review' && application.status === 'approved') onStep('chooseNumber')
+  }, [inWizard, step, application.status, onStep])
   const formId = useId()
   const draft = useSmsApplicationDraft(application)
   const contactEmail = draft.contactEmail ?? draft.fields.email ?? business.email
@@ -74,8 +98,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
   return <Section title={t(reviewTitle)}>
     {application.operation && <SmsOperation operation={application.operation} />}
     {editable && <>
-      <p>{t('reviewExplanation', { business: business.name, country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
-      <p>{t('newApproval')}</p>
+      <p>{t('reviewOutcome', { country: smsCountryName(application.country, i18n.resolvedLanguage) })}</p>
       <ApplicationSummary application={{ ...application, contactEmail: null }} business={business} />
       <form id={formId} onSubmit={(event) => {
         event.preventDefault()

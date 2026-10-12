@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { SmsDirectorySchema, SmsInventorySchema, SmsStatusSchema } from '@nessie/schemas'
+import { SmsDirectorySchema, SmsInventorySchema, SmsRegisterLookupSchema, SmsStatusSchema } from '@nessie/schemas'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 import { lockSmsNumber } from '@nessie/team-admin'
 
@@ -31,6 +31,14 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     assert.equal(quote.quotation, 'unavailable')
     assert.equal(quote.numbers[0]?.mobile, true)
     assert.equal(fixture.transport.requests.some((row) => row.path.includes('/Pricing') || row.path.includes('/Countries/GB')), false)
+    const register = await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: owner })
+    assert.equal(register.statusCode, 200, register.body)
+    assert.equal(SmsRegisterLookupSchema.parse(register.json().data).match?.legalName, 'Ministerstvo financí')
+    const unknown = await fixture.app.inject({ url: '/api/sms/registers/CZ/12345678', headers: owner })
+    assert.deepEqual(unknown.json().data, { match: null })
+    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: member })).statusCode, 403,
+      'Only somebody who may apply for a number may ask a register')
+    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/cz/1', headers: owner })).statusCode, 400)
     const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
     const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
       headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })
@@ -64,7 +72,7 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(created.statusCode, 200, created.body)
     const id = created.json().data.id
     const partial = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/draft`, headers,
-      payload: { revision: 0, fields: { business_name: '' }, documentIds: [] } })
+      payload: { revision: 0, fields: { business_name: '' }, documentIds: [], registeredCountry: 'GB' } })
     assert.equal(partial.statusCode, 200, partial.body)
     const invalid = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/save`, headers,
       payload: { revision: 1, fields: { business_name: '' }, documentIds: [] } })
@@ -92,7 +100,8 @@ test('new business starts a legal draft; partial draft differs from validated co
     assert.equal(valid.statusCode, 200, valid.body)
     const application = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id },
       include: { business: true } })
-    assert.deepEqual(application.business.details, { business_name: 'Legal example' })
+    // The registered country is the business's own fact, kept beside its answers for later applications.
+    assert.deepEqual(application.business.details, { business_name: 'Legal example', country: 'GB' })
     fixture.transport.controls.loseNext = 'end-user'
     const submit = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/submit`, headers,
       payload: { revision: 3, idempotencyKey: randomUUID(), contactEmail: 'legal@example.test' } })
@@ -138,6 +147,36 @@ test('new business starts a legal draft; partial draft differs from validated co
       { key: 'address_sids', message: 'Choose the accepted business address.' },
     ])
     assert.equal(rejected.status, 'draft', 'A failed evaluation must not submit or approve the bundle')
+    // Cancelling a draft deletes its provider bundle; the business can then apply again for the country.
+    const cancelDraft = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${czId}/cancel`,
+      headers, payload: { revision: rejected.revision } })
+    assert.equal(cancelDraft.statusCode, 200, cancelDraft.body)
+    const cancelledDraft = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id: czId } })
+    assert.equal(cancelledDraft.status, 'cancelled')
+    assert.ok(cancelledDraft.cancelledAt)
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE'
+      && row.path.endsWith('/Bundles/' + rejected.bundleSid)).length, rejected.bundleSid ? 1 : 0)
+    const again = await fixture.app.inject({ method: 'POST', url: '/api/sms/applications', headers,
+      payload: { country: 'CZ', businessId: application.businessId } })
+    assert.equal(again.statusCode, 200, again.body)
+    assert.notEqual(again.json().data.id, czId, 'A new application replaces the cancelled one, which stays as history')
+    // A bundle under review can be neither deleted nor withdrawn: the cancellation is Nessie's alone.
+    const pending = await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })
+    const deletes = fixture.transport.requests.filter((row) => row.method === 'DELETE').length
+    const cancelPending = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/cancel`,
+      headers, payload: { revision: pending.revision } })
+    assert.equal(cancelPending.statusCode, 200, cancelPending.body)
+    assert.equal(fixture.transport.requests.filter((row) => row.method === 'DELETE').length, deletes)
+    const refreshed = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${id}/refresh`,
+      headers, payload: {} })
+    assert.equal(refreshed.statusCode, 200, refreshed.body)
+    assert.equal((await fixture.prisma.smsApplication.findUniqueOrThrow({ where: { id } })).status, 'cancelled',
+      'A later provider decision is no longer applied')
+    // An approval a number still uses is never cancelled.
+    const used = await fixture.app.inject({ method: 'POST', url: `/api/sms/applications/${fixture.application.id}/cancel`,
+      headers, payload: { revision: fixture.application.revision } })
+    assert.equal(used.statusCode, 409, used.body)
+    assert.equal(used.json().error.code, 'APPLICATION_IN_USE')
   } finally { await fixture.close() }
 })
 

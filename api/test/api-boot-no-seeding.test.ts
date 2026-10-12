@@ -26,6 +26,7 @@ const bootSource = readFileSync(
 )
 
 const RECONCILE_ONLY_WORK = [
+  'ensureInitialPlatformSkills',
   'seedDefaultPolicies',
   'backfillProtectedMcpToolGrants',
   'reconcilePersonalAssistantDefaultToolGrantsAtStartup',

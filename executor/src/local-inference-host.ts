@@ -1,19 +1,16 @@
 import {
-  LOCAL_INFERENCE_PROTOCOL_VERSION,
   LocalInferenceResourceAdmissionSchema,
   LocalInferenceResourceControlSchema,
+  type LocalInferenceAttemptControlState,
   type LocalInferenceAttemptRequest,
   type LocalInferenceResult,
-  type LocalInferenceEnvelopePurpose,
-  type ModelCapabilitySnapshot,
-  type ObservedLocalModel,
 } from '@nessie/schemas'
-import { signLocalInferenceEnvelope, signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
+import { signLocalInferenceResourceAttachment } from '@nessie/local-inference-host'
 
 import {
   LocalInferenceApiError,
   type LocalInferenceAttemptLease,
-  type LocalInferenceDaemonApi,
+  type LocalInferenceHostTransport,
   type LocalInferenceResultReceipt as ApiResultReceipt,
 } from './local-inference-api.js'
 import {
@@ -21,25 +18,22 @@ import {
   LocalInferenceReceiptError,
   type LocalInferenceResultReceipt as JournalResultReceipt,
 } from './local-inference-receipts.js'
-import {
-  isStructurallyLocalOllamaModel,
-  observeOllamaInventory,
-  type ObservedOllamaModel,
-} from './ollama-observed.js'
+import { observeOllamaInventory } from './ollama-observed.js'
 import { type OllamaFetch } from './ollama-client.js'
 import {
   LocalInferenceSlotFencedError, type LocalInferenceCoordinator, type LocalInferenceCoordinatorLease,
 } from './local-inference-coordinator.js'
 import { encodeLocalInferenceFrames, type LocalInferenceStreamFrameType } from './local-inference-frames.js'
-import { LocalInferenceFrameDelivery } from './local-inference-frame-delivery.js'
 import { runLocalInferenceGeneration } from './local-inference-generation.js'
 import { localInferenceFailure, type LocalInferenceFailure } from './local-inference-failure.js'
 import type { LocalInferenceBackend } from './local-inference-backend.js'
-
-const CONTROL_POLL_INTERVAL_MS = 250
+import {
+  capabilityFor, deadlinePassed, errorResult, knownCapabilities, matchesSelectedModel, publishedModel,
+  type EligibleModel,
+} from './local-inference-host-model.js'
 
 /**
- * The server answered the poll itself and refused it (a client error), so it
+ * The server answered the claim itself and refused it (a client error), so it
  * admitted nothing under this token. Only a lost or timed-out answer leaves
  * an admission the same token must go back for.
  */
@@ -56,101 +50,21 @@ export type LocalInferenceHostIdentity = {
 
 export type LocalInferencePollOutcome =
   | { kind: 'idle' }
+  | { kind: 'busy' }
   | { kind: 'refused'; reason: 'protected_storage_unavailable' }
   | { attemptId: string; kind: 'completed' }
   | { attemptId: string; kind: 'fenced' }
 
-type EligibleModel = ObservedOllamaModel
-
-const knownCapabilities = (model: ObservedOllamaModel): ObservedLocalModel['capabilities'] => {
-  const capabilities = new Set<ObservedLocalModel['capabilities'][number]>()
-  // These are documented Ollama capability values, not a model-name heuristic.
-  if (model.capabilities.includes('completion')) capabilities.add('text')
-  if (model.capabilities.includes('tools')) capabilities.add('tools')
-  if (model.capabilities.includes('structured_output')) capabilities.add('json_schema')
-  if (model.capabilities.includes('thinking')) capabilities.add('thinking')
-  return [...capabilities]
-}
-
-const publishedModel = (model: ObservedOllamaModel, reportedAt: string): ObservedLocalModel => ({
-  capabilities: knownCapabilities(model),
-  ...(model.identitySource ? { identitySource: model.identitySource } : {}),
-  manifestDigest: model.manifestDigest,
-  name: model.name,
-  numCtxCap: model.numCtxCap,
-  ...(model.maxOutputTokens ? { maxOutputTokens: model.maxOutputTokens } : {}),
-  ...(model.modelRevision ? { modelRevision: model.modelRevision } : {}),
-  remoteHost: model.remoteHost,
-  remoteModel: model.remoteModel,
-  reportedAt,
-  sizeBytes: model.sizeBytes,
-})
-
-const deadlinePassed = (attempt: LocalInferenceAttemptRequest, now: Date): boolean => (
-  new Date(attempt.deadlineAt).valueOf() <= now.valueOf()
-)
-
-const matchesSelectedModel = (
-  model: ObservedOllamaModel,
-  attempt: LocalInferenceAttemptRequest,
-): model is EligibleModel => (
-  isStructurallyLocalOllamaModel(model)
-  && model.name === attempt.modelName
-  && model.manifestDigest === attempt.modelDigest
-)
-
-const capabilityFor = (
-  attempt: LocalInferenceAttemptRequest,
-  model: EligibleModel,
-  now: Date,
-): ModelCapabilitySnapshot => ({
-  discoveredAt: now.toISOString(),
-  lastVerifiedAt: now.toISOString(),
-  ...(model.numCtxCap === null ? {} : { maxInputTokens: model.numCtxCap }),
-  ...((model.maxOutputTokens ?? attempt.maxOutputTokens) === undefined ? {}
-    : { maxOutputTokens: model.maxOutputTokens ?? attempt.maxOutputTokens }),
-  model: attempt.modelName,
-  provider: 'local_device',
-  source: model.identitySource === 'owner_configuration' ? 'manual' as const : 'live' as const,
-  structuredOutputMode: knownCapabilities(model).includes('json_schema') ? 'native-json' as const : 'text-only' as const,
-  supportsChat: true,
-  supportsEmbeddings: false,
-  supportsModelDiscovery: true,
-  supportsStreaming: true,
-  supportsVision: false,
-  systemPromptMode: 'native' as const,
-  toolCallingMode: knownCapabilities(model).includes('tools') ? 'native' as const : 'disabled' as const,
-  toolResultMode: 'native-tool-message' as const,
-  usageReporting: {
-    cachedInputTokens: false,
-    cachedOutputTokens: false,
-    cacheReadTokens: false,
-    cacheWriteTokens: false,
-    inputTokens: true,
-    outputTokens: true,
-    providerReportedCost: false,
-  },
-})
-
-const errorResult = (
-  attempt: LocalInferenceAttemptRequest,
-  model: EligibleModel,
-  now: Date,
-): LocalInferenceResult => ({
-  capability: capabilityFor(attempt, model, now),
-  content: null,
-  finishReason: 'error',
-  modelDigest: attempt.modelDigest,
-  remoteHost: null,
-  remoteModel: null,
-  toolCalls: [],
-  usage: { inputTokens: null, outputTokens: null },
-})
+/** A claim's answer; a started generation runs on, and `completion` settles when it ends. */
+export type LocalInferenceClaimOutcome =
+  | LocalInferencePollOutcome
+  | { attemptId: string; completion: Promise<LocalInferencePollOutcome>; kind: 'started' }
 
 /**
  * A single-host relay loop. Nothing in its public surface permits a model to
  * select a URL, header, command or a different local model. The pairing/native
- * layer supplies its already-authorized identity and protected receipt journal.
+ * layer supplies its already-authorized identity and protected receipt journal;
+ * the transport signs and carries every message.
  */
 export class LocalInferenceHostLoop {
   #active = new Map<string, AbortController>()
@@ -158,26 +72,19 @@ export class LocalInferenceHostLoop {
   #polling = false
   #stopped = false
   #pendingPoll: LocalInferenceCoordinatorLease | null = null
-  #sequences = new Map<LocalInferenceEnvelopePurpose, number>()
-  #frames: LocalInferenceFrameDelivery
 
   constructor(private readonly dependencies: {
-    api: LocalInferenceDaemonApi
+    transport: LocalInferenceHostTransport
     backend?: LocalInferenceBackend
     coordinator: Pick<LocalInferenceCoordinator, 'identity' | 'control' | 'syncControl' | 'healthReason' | 'acquire' | 'flushTerminations'>
     fetchImpl?: OllamaFetch
     identity: LocalInferenceHostIdentity
     isPaused: () => boolean
     journal: EncryptedLocalInferenceReceiptJournal
-    controlIntervalMs?: number
     now?: () => Date
     onFailure?: (failure: LocalInferenceFailure & { attemptId: string; generationTerminated: boolean }) => void
     origin: string
-  }) {
-    this.#frames = new LocalInferenceFrameDelivery({
-      api: dependencies.api, envelope: (frame) => this.envelope('frames', frame),
-    })
-  }
+  }) {}
 
   async heartbeat(): Promise<void> {
     await this.syncResource()
@@ -185,14 +92,24 @@ export class LocalInferenceHostLoop {
     const inventory = this.dependencies.backend
       ? { models: await this.dependencies.backend.observe() }
       : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
-    const heartbeat = {
+    await this.dependencies.transport.heartbeat({
       inventory: inventory.models.map((model) => publishedModel(model, now.toISOString())),
       paused: this.dependencies.isPaused() || (await this.dependencies.coordinator.control()).paused,
-    }
-    await this.dependencies.api.heartbeat({ envelope: this.envelope('heartbeat', heartbeat), heartbeat })
+    })
   }
 
+  /** Claim once and wait for whatever it started to finish. */
   async pollOnce(): Promise<LocalInferencePollOutcome> {
+    const outcome = await this.claimOnce()
+    return outcome.kind === 'started' ? outcome.completion : outcome
+  }
+
+  /**
+   * Replay what is owed, reserve a local slot, and claim under its token.
+   * Answers as soon as the claim is settled; a leased generation continues
+   * beside the next claim, so one host can fill every configured slot.
+   */
+  async claimOnce(): Promise<LocalInferenceClaimOutcome> {
     if (this.#polling || this.#stopped || this.dependencies.isPaused()) return { kind: 'idle' }
     this.#polling = true
     let pollingReleased = false
@@ -213,12 +130,11 @@ export class LocalInferenceHostLoop {
       if (pending[0]) return { attemptId: pending[0].attemptId, kind: 'completed' }
       await this.flushTerminations()
       slot = this.#pendingPoll ?? await this.dependencies.coordinator.acquire(this.dependencies.identity.hostId)
-      if (!slot) return { kind: 'idle' }
+      if (!slot) return { kind: 'busy' }
       this.#pendingPoll = slot
-      const poll = { requestId: slot.requestId }
       let lease: LocalInferenceAttemptLease
       try {
-        lease = await this.dependencies.api.poll({ envelope: this.envelope('poll', poll), poll })
+        lease = await this.dependencies.transport.claim({ requestId: slot.requestId })
       } catch (error) {
         refused = definitivePollRefusal(error)
         throw error
@@ -240,7 +156,7 @@ export class LocalInferenceHostLoop {
         answered = true
         slot = null
         const termination = { ...admission, attemptId: lease.attempt.attemptId, confirmed: true }
-        await this.dependencies.api.terminateAttempt({ envelope: this.envelope('termination', termination), termination })
+        await this.dependencies.transport.terminate(termination)
         return { attemptId: lease.attempt.attemptId, kind: 'fenced' }
       }
       bound = true
@@ -271,27 +187,34 @@ export class LocalInferenceHostLoop {
       ran = true
       this.#pendingPoll = null
       releasePoll()
-      return await this.run(lease.attempt, lease.dispatchFence, slot)
+      const { attempt, dispatchFence } = { attempt: lease.attempt, dispatchFence: lease.dispatchFence }
+      const bodySlot = slot
+      const completion = (async () => {
+        try { return await this.run(attempt, dispatchFence, bodySlot) }
+        finally { await this.flushTerminations() }
+      })()
+      return { attemptId: attempt.attemptId, completion, kind: 'started' }
     } finally {
       try {
         if (answered && bound && !pollingReleased) this.#pendingPoll = null
         if (slot && (answered || refused) && !bound) {
           // A busy shared mutation can refuse release. Keep its token until
-          // release is durable, so the next poll can settle this same slot.
+          // release is durable, so the next claim can settle this same slot.
           // A slot another transport already reclaimed needs no release.
           try { await slot.releaseIdle() }
           catch (error) { if (!(error instanceof LocalInferenceSlotFencedError)) throw error }
           this.#pendingPoll = null
         }
         if (slot && bound && !ran) await slot.finish(true)
-        await this.flushTerminations()
+        if (!ran) await this.flushTerminations()
         if (this.#stopped && this.#pendingPoll) await this.#pendingPoll.abandonPoll()
       } finally { releasePoll() }
     }
   }
 
-  cancel(attemptId: string): void {
-    this.#active.get(attemptId)?.abort('cancelled')
+  /** A pushed cancel or fence aborts the model request it names, at once. */
+  applyControl(attemptId: string, state: Exclude<LocalInferenceAttemptControlState, 'active'>): void {
+    this.#active.get(attemptId)?.abort(state)
   }
 
   /** Stop every in-flight local request when this host loses its authority. */
@@ -312,31 +235,25 @@ export class LocalInferenceHostLoop {
     this.#frameSequences.set(attempt.attemptId, 1)
     const remainingMs = new Date(attempt.deadlineAt).valueOf() - this.now().valueOf()
     const deadlineTimer = setTimeout(() => controller.abort('deadline_exceeded'), Math.max(1, remainingMs))
-    let controlPending = false
-    const controlTimer = setInterval(() => {
-      if (controlPending || controller.signal.aborted) return
-      controlPending = true
-      const control = { attemptId: attempt.attemptId, dispatchFence }
-      void this.dependencies.api.control({ envelope: this.envelope('control', control), control })
-        .then((response) => {
-          if (response.state !== 'active') controller.abort(response.state)
-        })
-        .catch(() => undefined)
-        .finally(() => { controlPending = false })
-    }, this.dependencies.controlIntervalMs ?? CONTROL_POLL_INTERVAL_MS)
     let model: EligibleModel | undefined
     try {
       model = await this.selectedModel(attempt)
       if (model === undefined || (attempt.tools.length > 0 && !knownCapabilities(model).includes('tools'))) {
-        await this.submitErrorFrame(attempt, dispatchFence, model === undefined ? 'model_missing' : 'unsupported_capability')
+        this.submitErrorFrame(attempt, dispatchFence, model === undefined ? 'model_missing' : 'unsupported_capability')
         return { attemptId: attempt.attemptId, kind: 'fenced' }
       }
       if (model.numCtxCap !== null && attempt.numCtx > model.numCtxCap) {
-        await this.submitErrorFrame(attempt, dispatchFence, 'context_too_large')
+        this.submitErrorFrame(attempt, dispatchFence, 'context_too_large')
         return { attemptId: attempt.attemptId, kind: 'fenced' }
       }
 
       invoked = true
+      // The one acceptance, beside the model request rather than before it: a
+      // cancel that landed since the claim still stops the stream at once,
+      // and a later one is pushed as `control`. Nothing here asks again.
+      void this.dependencies.transport.accept({ attemptId: attempt.attemptId, dispatchFence })
+        .then((answer) => { if (answer.state !== 'active') controller.abort(answer.state) })
+        .catch(() => undefined)
       const result = await this.invoke(attempt, dispatchFence, model, controller.signal, async () => {
         await slot.finish(true)
         confirmed = true
@@ -358,7 +275,7 @@ export class LocalInferenceHostLoop {
       // poison its already streamed answer with a new error frame or receipt.
       if (receiptRecorded) return { attemptId: attempt.attemptId, kind: 'completed' }
       if (model === undefined) return { attemptId: attempt.attemptId, kind: 'fenced' }
-      await this.submitErrorFrame(attempt, dispatchFence, failure.code).catch(() => undefined)
+      this.submitErrorFrame(attempt, dispatchFence, failure.code)
       const receipt = { attemptId: attempt.attemptId, dispatchFence, result: errorResult(attempt, model, this.now()) }
       try {
         await this.dependencies.journal.record(receipt)
@@ -370,7 +287,6 @@ export class LocalInferenceHostLoop {
       return { attemptId: attempt.attemptId, kind: 'completed' }
     } finally {
       clearTimeout(deadlineTimer)
-      clearInterval(controlTimer)
       this.#active.delete(attempt.attemptId)
       this.#frameSequences.delete(attempt.attemptId)
       if (!confirmed) { controller.abort('host_failed'); await slot.finish(!invoked) }
@@ -389,36 +305,29 @@ export class LocalInferenceHostLoop {
       fetchImpl: this.dependencies.fetchImpl, origin: this.dependencies.origin, signal, terminal,
       stream: this.dependencies.backend?.stream,
       think: attempt.thinking === true && knownCapabilities(model).includes('thinking'),
-      publish: async (type: LocalInferenceStreamFrameType, text: string) => {
-        for (const data of encodeLocalInferenceFrames(type, text)) {
-          await this.#frames.submit({
-            attemptId: attempt.attemptId, data, dispatchFence,
-            sequence: this.nextFrameSequence(attempt.attemptId),
-          }, signal)
-        }
+      publish: (type: LocalInferenceStreamFrameType, text: string, final: boolean) => {
+        const encoded = encodeLocalInferenceFrames(type, text, final)
+        encoded.forEach((data, index) => this.dependencies.transport.frame({
+          attemptId: attempt.attemptId, data, dispatchFence, final: final && index === encoded.length - 1,
+          sequence: this.nextFrameSequence(attempt.attemptId),
+        }))
       },
     })
   }
 
-  private async submitErrorFrame(
-    attempt: LocalInferenceAttemptRequest,
-    dispatchFence: number,
-    code: string,
-    signal?: AbortSignal,
-  ): Promise<void> {
-    const frame = {
+  /** The stream's last word when it failed: relayed if anyone is watching, never stored. */
+  private submitErrorFrame(attempt: LocalInferenceAttemptRequest, dispatchFence: number, code: string): void {
+    this.dependencies.transport.frame({
       attemptId: attempt.attemptId,
       data: Buffer.from(JSON.stringify({ message: code, retryable: false, type: 'response.error' })).toString('base64url'),
-      dispatchFence,
-      sequence: this.nextFrameSequence(attempt.attemptId),
-    }
-    await this.#frames.submit(frame, signal)
+      dispatchFence, final: true, sequence: this.nextFrameSequence(attempt.attemptId),
+    })
   }
 
   private async submitReceipt(receipt: JournalResultReceipt): Promise<void> {
     const apiReceipt: ApiResultReceipt = receipt
     try {
-      await this.dependencies.api.submitResult({ envelope: this.envelope('result', apiReceipt), receipt: apiReceipt })
+      await this.dependencies.transport.result(apiReceipt)
     } catch (error) {
       // A current signed host may learn that an expired/fenced result can no
       // longer be accepted; discard that receipt without re-running its model.
@@ -435,21 +344,20 @@ export class LocalInferenceHostLoop {
       connectionEpoch: this.dependencies.identity.connectionEpoch, hostId: this.dependencies.identity.hostId,
       organizationId: this.dependencies.identity.organizationId, publicKey: coordinator.identity.publicKey,
     }
-    const resource = {
+    const control = await this.dependencies.transport.attachResource({
       attachment: {
         ...attachment, signature: signLocalInferenceResourceAttachment(attachment, coordinator.identity.privateKey),
       },
       controlRevision: current.controlRevision, healthReason: await coordinator.healthReason(), paused: current.paused,
       ...(requestedAction ? { action: requestedAction } : {}),
-    }
-    const control = await this.dependencies.api.attachResource({ envelope: this.envelope('resource', resource), resource })
+    })
     await coordinator.syncControl(LocalInferenceResourceControlSchema.parse(control), requestedAction)
     await this.flushTerminations()
   }
 
   private async flushTerminations(): Promise<void> {
     await this.dependencies.coordinator.flushTerminations(async (termination) => {
-      await this.dependencies.api.terminateAttempt({ envelope: this.envelope('termination', termination), termination })
+      await this.dependencies.transport.terminate(termination)
     })
   }
 
@@ -458,27 +366,6 @@ export class LocalInferenceHostLoop {
       ? { models: await this.dependencies.backend.observe() }
       : await observeOllamaInventory(this.dependencies.origin, this.dependencies.fetchImpl)
     return inventory.models.find((model) => matchesSelectedModel(model, attempt))
-  }
-
-  private envelope(purpose: LocalInferenceEnvelopePurpose, body: unknown) {
-    const next = (this.#sequences.get(purpose) ?? 0) + 1
-    this.#sequences.set(purpose, next)
-    return signLocalInferenceEnvelope({
-      body,
-      header: {
-        connectionEpoch: this.dependencies.identity.connectionEpoch,
-        ...(this.dependencies.identity.executorConnectionEpoch === undefined
-          ? {}
-          : { executorConnectionEpoch: this.dependencies.identity.executorConnectionEpoch }),
-        hostId: this.dependencies.identity.hostId,
-        organizationId: this.dependencies.identity.organizationId,
-        protocolVersion: LOCAL_INFERENCE_PROTOCOL_VERSION,
-        purpose,
-        sentAt: this.now().toISOString(),
-        sequence: next,
-      },
-      machinePrivateKey: this.dependencies.identity.machinePrivateKey,
-    })
   }
 
   private isCurrentLease(attempt: LocalInferenceAttemptRequest): boolean {

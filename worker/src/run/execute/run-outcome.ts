@@ -20,7 +20,6 @@ import {
   applyRunStopContinuation,
   prepareRunPause,
   prepareRunStop,
-  prepareWindDownHandover,
 } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { resolveRollingWatch } from './watch-status-gate.js'
@@ -172,7 +171,7 @@ export const handleRunLoopOutcome = async (
       iterations: input.loopResult.iterations,
       memories: input.setup.memories,
       messageMetadata: { runStop: pause.runStopMetadata },
-      responseText: hadPartialText ? `${responseText}\n\n${pause.notice}` : pause.notice,
+      responseText: hadPartialText ? responseText : pause.notice.key,
       toolCallsUsed: input.loopResult.toolCallsUsed,
     })
     return 'completed'
@@ -198,7 +197,7 @@ export const handleRunLoopOutcome = async (
         iterations: input.loopResult.iterations,
         memories: input.setup.memories,
         messageMetadata: { runStop: stopPlan.runStopMetadata },
-        responseText: `${responseText}\n\n${stopPlan.notice}`,
+        responseText: responseText,
         toolCallsUsed: input.loopResult.toolCallsUsed,
       })
     } else {
@@ -212,7 +211,7 @@ export const handleRunLoopOutcome = async (
         error: new Error(`Run stopped at ${classifyBudgetStop(input.loopResult.exhaustedBudget)}`),
         planContext: input.planContext,
         streamStarted: input.streamStarted,
-        terminalMessage: stopPlan.notice,
+        terminalMessage: stopPlan.notice.key,
         terminalMessageMetadata: { runStop: stopPlan.runStopMetadata },
       })
     }
@@ -231,9 +230,7 @@ export const handleRunLoopOutcome = async (
       runId: context.run.id,
     })
     await handleRunExecutionFailure(deps, payload, context, {
-      error: input.loopResult.incompleteReason === 'follow_up_limit'
-        ? new Error('The agent did not complete its work after two corrective continuations')
-        : input.loopResult.incompleteReason === 'provider_output_limit'
+      error: input.loopResult.incompleteReason === 'provider_output_limit'
         ? new ProviderOutputLimitError()
         : new EmptyProviderResponseError(),
       planContext: input.planContext,
@@ -243,19 +240,6 @@ export const handleRunLoopOutcome = async (
     return 'failed'
   }
 
-  const windDownMetadata =
-    input.loopResult.woundDown
-    && !input.handoffLocator
-    && responseText.trim().length > 0
-      ? await prepareWindDownHandover(deps, payload, context, {
-        goal: input.prompt,
-        inference: input.inference,
-        invocationSink: input.invocations,
-        loopResult: input.loopResult,
-        priorGeneration: input.setup.checkpoint?.generation ?? 0,
-        reason: 'wound_down',
-      })
-      : null
   const rollingWatch = await resolveRollingWatch(deps, payload, context, {
     decide: input.inference.decide,
     responseText,
@@ -271,7 +255,6 @@ export const handleRunLoopOutcome = async (
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
-    ...(windDownMetadata ? { messageMetadata: { runStop: windDownMetadata } } : {}),
     responseText,
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),

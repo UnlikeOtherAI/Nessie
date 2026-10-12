@@ -13,6 +13,8 @@ import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '
 
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { authorizeToolExecution } from './tool-authorization.js'
+import { createProductAccessRefresh } from './product-access-context.js'
+import { buildProductAccess } from './product-awareness.js'
 import type { RunContext } from './types.js'
 
 /**
@@ -60,6 +62,27 @@ const authorize = (toolName: string, currentPolicy: Record<string, boolean> | nu
     deepWaterHandoffGuard: { suppressBuiltin: async () => false } as never,
     emitAudit: async (_actor, input) => { audited.push(String(input.reason)) },
   })
+
+test('successive inference projections observe browser revocation and regrant on the same catalogue', async () => {
+  let policy: Record<string, boolean> = { [BROWSER_OPEN_TOOL_ID]: true }
+  let reads = 0
+  const prisma = { agent: { findUnique: async () => {
+    reads += 1; return { toolPolicy: policy }
+  } } } as unknown as PrismaClient
+  const catalog = { hasOperation: (name: string) => name === BROWSER_OPEN_TOOL_ID }
+  const refresh = createProductAccessRefresh(prisma, context(), actor(), {
+    allowedToolIds: new Set([BROWSER_OPEN_TOOL_ID]), identityToolIds: new Set(),
+    projectDelegatedToolIds: new Set(), projectOperatorToolIds: new Set(), liveRequester: true,
+  })
+  assert.match(buildProductAccess(await refresh({ catalog })), /browsers=partial/)
+  policy = {}
+  assert.match(buildProductAccess(await refresh({ catalog })), /browsers=no/)
+  policy = { [BROWSER_OPEN_TOOL_ID]: true }
+  assert.match(buildProductAccess(await refresh({ catalog })), /browsers=partial/)
+  assert.match(buildProductAccess(await refresh({ catalog: { hasOperation: () => false } })), /browsers=no/)
+  assert.equal(reads, 3, 'narrow helpers do not probe unrelated grants')
+  assert.equal(catalog.hasOperation(BROWSER_OPEN_TOOL_ID), true, 'revocation does not mutate the run snapshot')
+})
 
 test('a Browser switch turned off mid-run refuses the running agent’s next browser call', async () => {
   for (const toolName of [

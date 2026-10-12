@@ -134,6 +134,7 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
       onLocalBindingChange={form.setLocalBindingId}
       onSelect={form.onModelSelect}
       options={form.modelOptions}
+      profiles={form.modelProfiles}
       provider={form.state.provider}
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}

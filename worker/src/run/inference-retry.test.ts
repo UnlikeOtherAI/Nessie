@@ -83,3 +83,12 @@ test('an unknown root liability preserves the primary failure without retry or s
   }, { remaining: 6, total: 6 }, 1000), error => error === failure)
   assert.equal(calls, 1)
 })
+
+import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
+test('provider and local failures keep their original error for key-only terminalization', async () => {
+  for (const failure of [new Error('provider request failed with HTTP 403'),
+    new LocalInferenceDispatchError('endpoint_protocol_error')]) {
+    await assert.rejects(callInferenceWithRetry([{ content: 'hello', role: 'user' }],
+      async () => { throw failure }, { remaining: 6, total: 6 }, 1000), error => error === failure)
+  }
+})

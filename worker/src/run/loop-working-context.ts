@@ -6,7 +6,7 @@ import { normalizeLegacyCompactionNotes } from './context-compaction.js'
 import { estimateMessagesTokens, groupMessages, trimConversationToFit } from './context-management.js'
 import { buildToolImagesMessage } from './tool-images.js'
 import { truncateToolResult } from './tool-util.js'
-import { MAX_COMPACTIONS_PER_RUN, type ContextPlan, type CompactionGovernor } from './context-window.js'
+import type { ContextPlan, CompactionGovernor } from './context-window.js'
 import { coverCompactedProviderInput, coverProviderInputComponent, deriveProviderInputComponent }
   from './execute/provenanced-provider-input.js'
 
@@ -80,10 +80,10 @@ export const persistLoopTerminalContext = async (input: AgenticLoopInput,
 
 export const createLoopContextMaintenance = (input: AgenticLoopInput, options: {
   messages: ProviderMessage[]; governor: CompactionGovernor; getPlan: () => ContextPlan;
-  getAttempts: () => number; recordAttempt: (iteration: number) => void;
+  recordAttempt: (iteration: number) => void;
   checkpoint: () => Promise<void>;
 }) => {
-  const { messages, governor: compactionGovernor, getPlan, getAttempts, recordAttempt, checkpoint } = options
+  const { messages, governor: compactionGovernor, getPlan, recordAttempt, checkpoint } = options
   // Fold the elder transcript into a rolling work-state note. Safe here and
   // only here: the previous tool batch has fully settled, so no group is open.
   // A failed or unavailable compaction degrades to emergency truncation rather
@@ -99,7 +99,6 @@ export const createLoopContextMaintenance = (input: AgenticLoopInput, options: {
     if (!force && !compactionGovernor.shouldAttempt({
       iteration, transcriptTokens, triggerTokens: getPlan().triggerTokens,
     })) return
-    if (force && getAttempts() >= MAX_COMPACTIONS_PER_RUN) return
     compactionGovernor.recordAttempt(iteration)
     recordAttempt(iteration)
     // Persist before utility work so a crash cannot repeat recovery spending.

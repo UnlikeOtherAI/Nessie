@@ -5,7 +5,7 @@ import {
   SmsLegalAddress, createSmsLegalAddress, purchaseSmsNumber, allocateSmsNumber, pauseSmsNumber, releaseSmsNumber,
   configureSmsNumberRouting, resumeSmsNumberRouting, reconcileSmsNumberRouting, reconcileSmsAcquisition,
   reconcileSmsRelease, reconcileSmsLegalAddress, SmsDomainError, createUoaSmsRuntime, cancelSmsNumberPayment,
-  submitSmsApplication, resumeSmsApplicationSubmission,
+  submitSmsApplication, resumeSmsApplicationSubmission, cancelSmsApplication,
   setSmsDestinationPermission,
 } from '@nessie/team-admin'
 import { parseInput } from '../lib/api.js'
@@ -67,13 +67,21 @@ export const registerSmsAdministrationActions = (app: FastifyInstance, context: 
   for (const action of ['draft', 'save'] as const) app.post(`/api/sms/applications/:id/${action}`, async (request, reply) => {
     const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
     const body = parseInput(Revision.extend({ fields: z.record(z.string()), documentIds: z.array(z.string().uuid()),
-      contactEmail: z.string().email().nullable().optional() })
+      contactEmail: z.string().email().nullable().optional(),
+      registeredCountry: z.string().regex(/^[A-Z]{2}$/).optional() })
       .strict(), request.body, reply)
     if (!actor || !params || !body) return reply
     return operation(reply, async (sms) => {
       const result = await saveSmsApplicationDraft(sms, actor, { ...body, applicationId: params.id }, action === 'save')
       return { id: result.id }
     })
+  })
+  app.post('/api/sms/applications/:id/cancel', async (request, reply) => {
+    const actor = await admit(request, reply, true), params = parseInput(Id, request.params, reply, 'params')
+    const body = parseInput(Revision.strict(), request.body, reply)
+    if (!actor || !params || !body) return reply
+    return operation(reply, async (sms) => ({ id: (await cancelSmsApplication(sms, actor,
+      { applicationId: params.id, revision: body.revision })).id }))
   })
   app.post('/api/sms/applications/:id/refresh', async (request, reply) => {
     const actor = await admit(request, reply, true, true), params = parseInput(Id, request.params, reply, 'params')

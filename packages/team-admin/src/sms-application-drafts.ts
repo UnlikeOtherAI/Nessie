@@ -5,6 +5,7 @@ import { SmsDomainError, ownSmsApplication, requireSmsAdmin, smsAudit } from './
 import type { SmsActor, SmsDomainDeps } from './sms-domain.js'
 import { smsRegulations, smsReadBundle } from './sms-provider-regulatory.js'
 import { smsApplicationFields, smsRegulatoryRequirements, smsValidateApplicationEvidence } from './sms-regulatory-requirements.js'
+import { smsApplicant } from './sms-applicant-fields.js'
 
 const Create = z.object({ country: SmsCountryCode, businessId: z.string().uuid().nullable(),
   business: z.record(z.string()).optional(), newBusiness: z.literal(true).optional() }).strict()
@@ -25,14 +26,17 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
       organizationId: actor.organizationId, details: input.business ?? {},
     } }) : null
     if (!business) throw new SmsDomainError('BUSINESS_REQUIRED')
-    const prior = await tx.smsApplication.findUnique({ where: { businessId_country: { businessId: business.id,
-      country: input.country } } })
+    // A cancelled application is history; the business may apply again for the country.
+    const prior = await tx.smsApplication.findFirst({ where: { businessId: business.id, country: input.country,
+      status: { not: 'cancelled' } } })
     if (prior) return prior
     const application = await tx.smsApplication.create({ data: { businessId: business.id, country: input.country,
       regulationSid: regulation?.sid ?? null, requirements: regulation?.requirements ?? {},
       fields: regulation ? smsApplicationFields(regulation,
         Object.fromEntries(Object.entries(z.record(z.string()).parse(business.details))
-          .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key)))) : {},
+          .filter(([key]) => mapped?.requirements.some((field) => field.type !== 'document' && field.key === key))),
+        smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId, organizationId: actor.organizationId,
+          businessDetails: business.details })) : {},
       issues: [], status: mapped ? 'draft' : 'approved', checkedAt: new Date(),
     } })
     await smsAudit(tx, actor, 'application.create', application.id)
@@ -41,32 +45,40 @@ export const createSmsApplication = async (deps: SmsDomainDeps, actor: SmsActor,
 }
 const Save = z.object({ applicationId: z.string().uuid(), revision: z.number().int().nonnegative(),
   fields: z.record(z.string().max(2000)), documentIds: z.array(z.string().uuid()).max(30),
-  contactEmail: z.string().email().nullable().optional() }).strict()
+  contactEmail: z.string().email().nullable().optional(),
+  /** The legal business's registered country, which Nessie answers registration questions from. */
+  registeredCountry: SmsCountryCode.optional() }).strict()
 export const saveSmsApplicationDraft = async (
   deps: SmsDomainDeps, actor: SmsActor, raw: z.infer<typeof Save>, validateFields = false,
 ) => {
   const input = Save.parse(raw)
   await requireSmsAdmin(deps.prisma, actor)
   const observed = await ownSmsApplication(deps.prisma, actor, input.applicationId)
+  const businessDetails = { ...z.record(z.string()).parse(observed.business.details),
+    ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }
+  const applicant = smsApplicant({ operatorOrganizationId: deps.operatorOrganizationId,
+    organizationId: actor.organizationId, businessDetails })
+  let internalKeys: string[] = []
   if (observed.regulationSid) {
     const regulation = (await smsRegulations(deps.provider, observed.country))
       .find((entry) => entry.sid === observed.regulationSid)
     if (!regulation) throw new SmsDomainError('REGULATORY_METADATA_UNAVAILABLE')
-    const mapped = smsRegulatoryRequirements(regulation)
+    const mapped = smsRegulatoryRequirements(regulation, applicant)
     const fields = mapped.requirements.filter((entry) => entry.type !== 'document')
+    internalKeys = fields.filter((entry) => entry.internal).map((entry) => entry.key)
     const unknownField = Object.keys(input.fields)
       .some((key) => !mapped.metadata.end_user.some((entity) => entity.fields.includes(key)))
     if (unknownField) {
       throw new SmsDomainError('APPLICATION_FIELD_UNAVAILABLE', 400)
     }
-    input.fields = smsApplicationFields(regulation, input.fields)
+    input.fields = smsApplicationFields(regulation, input.fields, applicant)
     if (validateFields && fields.some((field) => field.required && !input.fields[field.key]?.trim())) {
       throw new SmsDomainError('APPLICATION_FIELDS_REQUIRED', 400)
     }
     if (validateFields) {
       const documents = await deps.prisma.smsDocument.findMany({ where: { id: { in: input.documentIds },
         businessId: observed.businessId, status: 'ready' } })
-      if (smsValidateApplicationEvidence(regulation, input.fields, documents).length) {
+      if (smsValidateApplicationEvidence(regulation, input.fields, documents, applicant).length) {
         throw new SmsDomainError('APPLICATION_EVIDENCE_REQUIRED', 400)
       }
     }
@@ -87,9 +99,12 @@ export const saveSmsApplicationDraft = async (
       fields: input.fields, documentIds: [...new Set(input.documentIds)], revision: { increment: 1 },
       ...(input.contactEmail !== undefined ? { contactEmail: input.contactEmail } : {}),
     } })
-    if (validateFields) await tx.smsBusiness.update({ where: { id: application.businessId }, data: {
-      details: input.fields, revision: { increment: 1 },
-    } })
+    // Business facts accumulate across its countries' applications, which is what later applications prefill from.
+    const answers = validateFields ? Object.fromEntries(Object.entries(input.fields).filter(([key]) =>
+      !internalKeys.includes(key))) : {}
+    if (validateFields || input.registeredCountry) await tx.smsBusiness.update({ where: { id: application.businessId },
+      data: { details: { ...z.record(z.string()).parse(application.business.details), ...answers,
+        ...(input.registeredCountry ? { country: input.registeredCountry } : {}) }, revision: { increment: 1 } } })
     await smsAudit(tx, actor, 'application.save', application.id)
     return updated
   })
@@ -99,7 +114,8 @@ const statusMap = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'r
 export const refreshSmsApplicationStatus = async (deps: SmsDomainDeps, actor: SmsActor, id: string) => {
   await requireSmsAdmin(deps.prisma, actor)
   const application = await ownSmsApplication(deps.prisma, actor, id)
-  if (!application.bundleSid) return application
+  // A cancelled application no longer follows its provider review.
+  if (!application.bundleSid || application.status === 'cancelled') return application
   const bundle = await smsReadBundle(deps.provider, application.bundleSid)
   if (bundle.account_sid !== deps.provider.config.accountSid || bundle.regulation_sid !== application.regulationSid) {
     throw new SmsDomainError('APPLICATION_PROVIDER_MISMATCH')

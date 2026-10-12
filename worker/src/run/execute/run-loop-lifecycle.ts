@@ -4,7 +4,7 @@ import { ContextDurabilityError } from './context-state-store.js'
 import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
-import { reviewFollowUp } from '../follow-up-review.js'
+import { reviewFollowUp, type CompletionReviewOptions } from '../follow-up-review.js'
 import { summarizeToolInput } from '../tool-util.js'
 import { persistCurrentRunBasis, runReplyIsRestricted } from './agent-message.js'
 import type { CrashCheckpointWriter } from './crash-checkpoint.js'
@@ -55,9 +55,19 @@ export const createRunLoopLifecycle = (
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
       await input.thinkingRecorder.appendStatus('checking_completion')
+      const { tools, ...reviewOptions } = options ?? {}
+      // A local host still holds the main call's prefix, so the review continues
+      // that call. The other lanes ask Jev, then a fresh reviewer over a digest.
+      let continuation: CompletionReviewOptions['continuation']
+      if (input.inference.lane === 'local') {
+        if (!tools) throw new Error('The completion review needs the tools of the call it continues.')
+        continuation = { tools }
+      }
       const review = await reviewFollowUp(
-        input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide,
-        { ...options, replyPlacement: replyDestination(context.replyRootMessageId) },
+        input.inference.runUtility, messages, outputText, input.invocationSink, input.inference.decide, {
+          ...reviewOptions, replyPlacement: replyDestination(context.replyRootMessageId),
+          ...(continuation ? { continuation } : {}),
+        },
       )
       continuationPending = review.needsFollowUp
       return review
@@ -100,8 +110,8 @@ export const createRunLoopLifecycle = (
       }),
     callbacks: {
       onIterationStart: async (iteration) => {
-        // A rejected draft may still terminate at a budget, cancellation or
-        // follow-up limit. Announce continuation only when work actually resumes.
+        // A rejected draft may still be cancelled before its next iteration.
+        // Announce continuation only when work actually resumes.
         if (continuationPending) {
           continuationPending = false
           await input.thinkingRecorder.appendStatus('continuing')
@@ -126,7 +136,7 @@ export const createRunLoopLifecycle = (
         await input.thinkingRecorder.appendToolLine(
           offeredName,
           providerCallId,
-          input.describeTool(offeredName, _args),
+          offeredName === 'system_tool_feedback' ? 'Report system procedure feedback' : input.describeTool(offeredName, _args),
         )
         await setAgentStatus(deps.prisma, context.agent.id, 'executing')
         await publishAgentStatus(deps.realtimeTransport, context, {
@@ -149,7 +159,7 @@ export const createRunLoopLifecycle = (
               }
             : {
                 agentId: parseAgentId(context.agent.id),
-                inputSummary: summarizeToolInput(_args),
+                inputSummary: offeredName === 'system_tool_feedback' ? 'System procedure feedback' : summarizeToolInput(_args),
                 runId: parseRunId(context.run.id),
                 toolName,
               },

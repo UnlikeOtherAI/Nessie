@@ -5,6 +5,7 @@ import {
   type DisclosureViewer,
 } from '@nessie/runtime'
 
+import { runLocalInferenceScope } from './private-builtin-choice.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 type RecipientAuthorizationInput = {
@@ -37,7 +38,7 @@ export const authorizeLocalInferenceRecipient = async (
   deps: ExecutionDependencies,
   context: RunContext,
 ): Promise<boolean> => {
-  const ownerUserId = context.agent.ownerUserId
+  const { ownerUserId } = runLocalInferenceScope(context)
   if (!ownerUserId) return false
   const decision = await resolveLiveEntitlementDecision(deps.prisma, {
     allowStoredIdentity: true,

@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
+import { ADMIN_URL } from '../navigation/lib/config.mjs'
+import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { installTransport } from './transport.mjs'
+
+const output = resolve(process.env.PLATFORM_SKILLS_SCREENSHOT_DIRECTORY ?? 'e2e/platform-skills/screenshots')
+const home = '/admin/advanced/skills'
+const server = await startAdmin({ reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1' })
+const browser = await launchBrowser()
+try {
+  await mkdir(output, { recursive: true })
+  for (const width of process.env.PLATFORM_SKILLS_VIEWPORTS?.split(',').map(Number) ?? [1280, 390]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, locale: 'en-GB', reducedMotion: 'reduce' })
+    const { state, id } = await installTransport(context)
+    const page = await context.newPage(), errors = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => { if(message.type()==='error') console.log('Browser console:',message.text()) })
+    page.setDefaultTimeout(20_000)
+    const open = async (path = home) => page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded', timeout: 180_000 })
+    const visible = (locator) => locator.filter({ visible: true }).first()
+    const row = (title) => visible(page.locator('[data-finder-row]').filter({ hasText: title }))
+    const action = async (name) => {
+      const button = page.getByRole('button', { name, exact: true }).filter({ visible: true })
+      if (await button.last().click({ timeout: 1500 }).then(() => true).catch(() => false)) return
+      await visible(page.getByRole('button', { name: 'More page actions', exact: true })).click()
+      await page.getByRole('menu').waitFor()
+      return visible(page.getByRole('menu')).getByText(name, { exact: true }).click()
+    }
+    const shoot = async (name) => {
+      await waitForStackSettled(page)
+      const currentRows = page.locator('[data-phone-navigation-layer="current"]').first().locator('[data-finder-row]')
+      if (width === 390 && await currentRows.count()) {
+        assert.equal(await currentRows.evaluateAll(rows => rows.every(row => row.getBoundingClientRect().height >= 44)), true, 'Touch rows are at least 44px')
+      }
+      await page.screenshot({ path: resolve(output, `app-${name}-${width}.png`), fullPage: true, animations: 'disabled' })
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name)
+      assert.deepEqual(errors, [], name)
+    }
+    try {
+      await open('/admin/advanced/tools')
+      await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
+      await row('Browser').waitFor()
+      assert.equal(new URL(page.url()).pathname, home)
+      await shoot('categories')
+      await open(`${home}?limit=100`)
+      await row('Product guidance').waitFor()
+      assert(state.calls.filter(call => call.path.startsWith('/api/platform-skills/categories')).at(-1).path.includes('limit=50'))
+      assert.equal(await page.getByLabel('Items per page', { exact: true }).locator('option[value="100"]').count(), 0)
+      await open()
+      await row('Browser').waitFor()
+      await action('Next page')
+      await row('Product guidance').waitFor()
+      assert(state.calls.some((call) => call.path.includes('categories?') && call.path.includes('cursor=')))
+      await shoot('categories-page2')
+      await action('Previous page')
+      await row('Browser').click()
+      await row('Browser automation').waitFor()
+      assert(state.calls.some((call) => call.path.includes('category=Browser')))
+      await action('Next page')
+      await row('Browser guidance 31').waitFor()
+      await shoot('skills-page2')
+      await open(`${home}/${id(1)}`)
+      await row('SKILL.md').waitFor()
+      await shoot('bundle')
+      await row('SKILL.md').click()
+      await page.getByText('Start with the page.', { exact: false }).last().waitFor()
+      await shoot('detail')
+      await visible(page.locator('[data-phone-navigation-layer="current"] header')
+        .getByRole('button', { name: 'Skills', exact: true })).click()
+      await row('SKILL.md').waitFor()
+      await row('SKILL.md').click()
+      await page.getByRole('link', { name: 'linked reference', exact: true }).waitFor()
+      await page.getByRole('link', { name: 'linked reference', exact: true }).click()
+      await page.getByText('Inspect the current page before acting.', { exact: true }).last().waitFor()
+      assert.equal(new URL(page.url()).pathname, `${home}/${id(1)}/pages/${id(72)}`)
+      await visible(page.getByRole('button', { name: /Back/ })).click()
+      await page.getByRole('link', { name: 'linked reference', exact: true }).waitFor()
+      await page.reload()
+      await page.getByRole('link', { name: 'linked reference', exact: true }).waitFor()
+      await action('Edit')
+      await page.getByLabel('Markdown source', { exact: true }).fill('# Browser automation\n\nUpdated browser guidance.')
+      await page.getByLabel('Folder', { exact: true }).selectOption(id(71))
+      state.failNext = 400
+      await action('Save version')
+      await page.getByText('Could not save the skill.', { exact: true }).last().waitFor()
+      state.failNext = 409
+      await action('Save version')
+      await page.getByText(/This skill changed. Refresh before saving/).last().waitFor()
+      assert.equal(await page.getByLabel('Markdown source', { exact: true }).inputValue(),
+        '# Browser automation\n\nUpdated browser guidance.')
+      await shoot('conflict')
+      await action('Save version')
+      await page.getByText('Updated browser guidance.', { exact: true }).last().waitFor()
+      assert.equal(state.pages[0].parentPageId, id(71), 'Existing document location persists')
+      assert.equal(state.calls.filter((call) => call.method === 'PATCH').at(-1).body.parentPageId, id(71))
+      await action('Version history')
+      await page.getByRole('dialog').waitFor()
+      await page.getByRole('radio', { name: 'v24', exact: true }).click()
+      assert.equal(await page.getByRole('button', { name: /Download/ }).count(), 0)
+      await shoot('history')
+      await page.getByRole('dialog').getByRole('button', { name: 'Next page', exact: true }).click()
+      await page.getByRole('radio', { name: 'v1', exact: true }).waitFor()
+      await page.getByRole('radio', { name: 'v1', exact: true }).click()
+      await action('Restore as new version')
+      await page.getByText('Earlier guidance restored as a new version. Publish when ready.', { exact: true }).last().waitFor()
+      assert.equal(state.pages[0].latestVersion.body, '# Earlier browser guidance\n\nRead before acting.')
+      await action('Edit')
+      await page.getByLabel('Folder', { exact: true }).selectOption('')
+      await action('Save version')
+      await page.getByText('Version saved. Publish the skill when ready.', { exact: true }).last().waitFor()
+      assert.equal(state.pages[0].parentPageId, null, 'SKILL.md is returned to the bundle root before publication')
+      await action('Publish skill')
+      await page.getByText('Skill published. Agents can load this guidance.', { exact: true }).last().waitFor()
+      assert.equal(state.skills[0].publishedReleaseId, id(900), 'Raw releaseId receipt accepted')
+      await open(`${home}/${id(1)}`)
+      await row('references').click()
+      await action('Edit folder')
+      await page.getByLabel('Document title', { exact: true }).fill('guides')
+      await action('Save')
+      await page.getByRole('heading', { name: 'guides', exact: true }).waitFor()
+      assert.equal(state.pages[1].title, 'guides')
+      await open(`${home}/${id(1)}`)
+      await action('New folder')
+      await page.getByLabel('Folder name', { exact: true }).fill('archive')
+      await page.getByLabel('Folder name', { exact: true }).press('Enter')
+      await row('archive').waitFor()
+      await row('guides').click()
+      await action('Edit folder')
+      const archive = state.pages.find((item) => item.title === 'archive')
+      await page.getByLabel('Folder', { exact: true }).selectOption(archive.id)
+      await action('Save')
+      await page.getByRole('heading', { name: 'guides', exact: true }).waitFor()
+      assert.equal(state.pages[1].parentPageId, archive.id, 'Existing folder move persists')
+      await open(`${home}/${id(1)}`)
+      await action('Skill details')
+      await page.getByLabel('Category', { exact: true }).fill('Authoring')
+      await action('Save details')
+      await page.getByText('Details saved. Publish the skill when ready.', { exact: true }).last().waitFor()
+      assert.equal(state.skills[0].category, 'Authoring')
+      await action('Unpublish skill')
+      await page.getByRole('dialog').getByRole('button', { name: 'Unpublish skill', exact: true }).click()
+      await page.getByText('Skill unpublished. Agents can no longer load it.', { exact: true }).last().waitFor()
+      assert.equal(state.skills[0].publishedReleaseId, null, 'Raw unpublished receipt accepted')
+      await shoot('unpublished')
+      await row('archive').click()
+      await action('Archive')
+      await page.getByRole('dialog').getByRole('button', { name: 'Archive', exact: true }).click()
+      await page.getByText('Item archived. Publish the remaining guidance when ready.', { exact: true }).last().waitFor()
+      assert.equal(state.calls.filter((call) => call.method === 'PATCH').at(-1).body.status, 'archived')
+      assert.equal(await row('archive').count(), 0)
+      await shoot('archived')
+      await open()
+      await action('New skill')
+      await page.getByLabel('Name', { exact: true }).fill('Write reports')
+      await page.getByLabel('When should an agent use it?', { exact: true }).fill('When a person asks for a report.')
+      await page.getByLabel('Category', { exact: true }).fill('Authoring')
+      await action('Write instructions')
+      await page.getByLabel('Document title', { exact: true }).waitFor()
+      assert.equal(await page.getByLabel('Document title', { exact: true }).inputValue(), 'SKILL.md')
+      await page.getByLabel('Markdown source', { exact: true }).fill('# Reports\n\nStart with the conclusion.')
+      await shoot('create')
+      await action('Save version')
+      await page.getByText('Start with the conclusion.', { exact: true }).last().waitFor()
+      assert(state.pages.some((item) => item.skillId === id(500) && item.title === 'SKILL.md'))
+      state.denied = true
+      await action('Edit')
+      await visible(page.getByRole('heading', { name: 'Edit document', exact: true })).waitFor()
+      await visible(page.getByLabel('Markdown source', { exact: true })).fill('Unsaved words')
+      await action('Save version')
+      await visible(page.getByText('Platform superuser access required', { exact: true })).last().waitFor()
+      assert.equal(await page.getByLabel('Markdown source').count(), 0, 'Revocation removes loaded private body')
+      await shoot('revoked')
+      state.denied = false; state.empty = true
+      await open()
+      await page.getByText('Add the first skill', { exact: true }).last().waitFor()
+      await shoot('empty')
+      state.empty = false
+      for (const role of ['owner', 'admin', 'member']) {
+        state.superAdmin = false; state.role = role; state.calls.length = 0
+        for (const at of [home, `${home}/${id(1)}/pages/${id(70)}`]) {
+        await open(at)
+        await visible(page.getByText('Only platform superusers can manage skills. Organisation owners and admins do not have access.',
+          { exact: true })).waitFor()
+        assert.equal(await page.getByRole('link', { name: 'Skills', exact: true }).count(), 0)
+        assert.deepEqual(state.calls, [], `${role} receives no platform reads`)
+        }
+      }
+      await shoot('denied')
+    } catch (error) {
+      await page.screenshot({ path: resolve(output, `app-failure-${width}.png`), fullPage: true })
+      console.log('Failure', page.url(), errors, state.calls.slice(-5), await page.locator('body').innerText())
+      throw error
+    } finally { await context.close() }
+  }
+  console.log(`Real Skills router, shell, authoring, history, publication and access journeys passed: ${output}`)
+} finally {
+  await browser.close()
+  if (process.env.PLATFORM_SKILLS_KEEP_SERVER !== '1') await stopProcess(server)
+}
