@@ -10,7 +10,8 @@ import {
 import { Notice } from '../components/primitives/Notice'
 import { billingActionErrorMessage } from '../facades/billing/action-errors'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { PageBody } from '../components/shared/PageBody'
+import { PageBody, Section } from '../components/shared/PageBody'
+import { BillingRegionChoice } from '../components/features/billing/BillingRegionChoice'
 import { SettingsGroup, SettingsLinkRow } from '../components/shared/SettingsRows'
 import { clearBillingReturn, readBillingReturn } from '../navigation/billing-return'
 import { useBillingReturnRefresh } from '../facades/billing/useBillingReturnRefresh'
@@ -32,7 +33,11 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
  * component and only its name changes. Local telemetry is never rendered here
  * (Admin › Usage and limits is that).
  */
-const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey: string }) => {
+const CreditsScreen = ({ eyebrowKey, titleKey, region = false }: {
+  eyebrowKey: string; titleKey: string
+  /** The organisation's billing region: the organisation's page shows it, the member's projection does not. */
+  region?: boolean
+}) => {
   const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
@@ -127,6 +132,7 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
                 )}
                 onViewStatement={canReadStatement ? () => setView('statement') : undefined}
               />
+              {region && <Section title={t('region.title')}><BillingRegionChoice /></Section>}
               {canReadStatement && (
                 <SettingsGroup title={t('invoices.title')}>
                   <SettingsLinkRow title={t('cycles.view')} to="/admin/billing/cycles" />
@@ -143,7 +149,8 @@ const CreditsScreen = ({ eyebrowKey, titleKey }: { eyebrowKey: string; titleKey:
 }
 
 /** Admin › Credits and billing — where a billing checkout returns. */
-export const BillingPage = () => <CreditsScreen eyebrowKey="page.organisationEyebrow" titleKey="page.creditsAndBillingTitle" />
+export const BillingPage = () => <CreditsScreen eyebrowKey="page.organisationEyebrow" titleKey="page.creditsAndBillingTitle"
+  region />
 
 /** Your settings › Usage — the member's projection of the same page. */
 export const PersonalUsagePage = () => <CreditsScreen eyebrowKey="page.yourSettingsEyebrow" titleKey="page.usageTitle" />
