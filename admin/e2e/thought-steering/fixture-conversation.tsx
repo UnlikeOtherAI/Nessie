@@ -6,7 +6,6 @@ import { ChannelComposer } from '../../src/components/features/channels/ChannelC
 import { ChannelMessageFeed } from '../../src/components/features/channels/ChannelMessageFeed'
 import { buildFeedItems } from '../../src/components/features/channels/channel-feed'
 import { channelComposerDraftKey } from '../../src/components/features/channels/composer-draft'
-import { ThoughtProcessDialog } from '../../src/components/features/channels/ThoughtProcessDialog'
 import { ThreadReplyPanel } from '../../src/components/features/channels/thread-panel/ThreadReplyPanel'
 import { useChannelComposer } from '../../src/components/features/channels/useChannelComposer'
 import { useFeedSteering } from '../../src/components/features/channels/useFeedSteering'
@@ -18,7 +17,7 @@ import {
 } from '../../src/facades/threads/thinking'
 import { useStickToBottom } from '../../src/hooks/useStickToBottom'
 import { useAuthSession } from '../../src/providers/AuthSessionProvider'
-import { maxis, ME, RECEIPT_THINKING, RUN_MAIN, type FixtureCase } from './fixture-data'
+import { maxis, ME, type FixtureCase } from './fixture-data'
 
 declare global {
   interface Window {
@@ -42,13 +41,12 @@ const agentMap = new Map([[maxis.id, maxis]])
  * reply panel and steering hook over the real API client — with the runs it
  * shows driven the way the thread stream drives them.
  */
-export const Conversation = ({ fixture, reopened }: { fixture: FixtureCase; reopened: boolean }) => {
+export const Conversation = ({ fixture }: { fixture: FixtureCase }) => {
   const { t, i18n } = useTranslation('channels')
   const { me, token } = useAuthSession()
   const queries = useQueryClient()
   const { channel, threadId, users } = fixture
   const [pending, setPending] = useState<PendingStreamMessage[]>(fixture.pending)
-  const [recordOpen, setRecordOpen] = useState(reopened)
 
   useEffect(() => {
     window.__steeringFixture = {
@@ -144,15 +142,6 @@ export const Conversation = ({ fixture, reopened }: { fixture: FixtureCase; reop
           key={`${thread.activeThreadId}:${thread.openRootMessageId}`} meAvatar={{}} meDisplayName={meName}
           meUserId={ME} mentionEntities={[]} pendingMessages={selectPendingForRoot(pending, thread.openRootMessageId)}
           renderContent={(text) => text} thread={thread} token={token}
-        />
-      ) : null}
-      {recordOpen ? (
-        // The finished run's record, opened again after a reload.
-        <ThoughtProcessDialog
-          agent={{ id: maxis.id, name: maxis.name, role: 'Bookkeeper' }} agentName={maxis.name}
-          entry={{ agentId: maxis.id, content: '', rootMessageId: null, runId: RUN_MAIN, thinking: RECEIPT_THINKING }}
-          onClose={() => setRecordOpen(false)} onJumpToMessage={steering.feed.onJumpToMessage}
-          sharedRoom={steering.feed.sharedRoom} streaming={false} threadId={threadId} token={token}
         />
       ) : null}
     </div>

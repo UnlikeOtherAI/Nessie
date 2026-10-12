@@ -17,7 +17,8 @@ import { Conversation } from './fixture-conversation'
  * thought-process dialog and composers over the real API client, with the
  * runner (`run.mjs`) answering `/api/**` and driving the live runs through
  * `window.__steeringFixture`. `?case=` picks the room — `dm`, `dm-thread`,
- * `dm-ended` (the finished run's record, reopened) or `shared`.
+ * `dm-ended` (no run working: finished runs reopened from what they posted)
+ * or `shared`.
  */
 
 const TOKEN = 'thought-steering-fixture'
@@ -54,7 +55,7 @@ const router = createMemoryRouter([{
       { path: ':channelId/threads/:threadId/replies/:rootMessageId' },
       { path: ':channelId/threads/:threadId' },
     ],
-    element: <Conversation fixture={fixture} reopened={caseName === 'dm-ended'} />,
+    element: <Conversation fixture={fixture} />,
     path: '/channels',
   }],
   element: <Frame />,

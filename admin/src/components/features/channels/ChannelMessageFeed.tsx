@@ -26,7 +26,7 @@ import { AgentLivenessHint } from './AgentLivenessHint'
 import { ThinkingBubble } from './ThinkingBubble'
 import { useAttachmentViewer } from '../../shared/AttachmentViewer'
 import { useDocumentStreamDialog } from './DocumentStreamDialog'
-import { useThoughtProcessDialog } from './ThoughtProcessDialog'
+import { useThoughtProcessDialog } from './useThoughtProcessDialog'
 import type { FeedSteering } from './feed-steering'
 import { type FeedItem, type OptimisticMessage } from './channel-feed'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
@@ -261,7 +261,7 @@ export const ChannelMessageFeed = ({
     documentStore ?? emptyDocumentStore,
     threadId,
   )
-  const { openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(
+  const { openPostedRun, openThoughtProcess, thoughtProcessDialog } = useThoughtProcessDialog(
     pendingMessages,
     resolveAgentIdentity,
     threadId,
@@ -439,6 +439,7 @@ export const ChannelMessageFeed = ({
                   onChangeEditingContent={onChangeEditingContent}
                   onConfirmDelete={onConfirmDelete}
                   onOpenAttachment={openAttachment}
+                  onOpenThoughtProcess={openPostedRun}
                   onOpenThread={onOpenThread}
                   onSelectAgent={onSelectAgent}
                   onSelectUser={onSelectUser}

@@ -106,6 +106,7 @@ export const ProjectComputersSection = ({ projectId }: { projectId: string }) =>
             onOpen={(id) => void navigate(computerPath(id))}
             onPrewarm={(id) => prewarm(computerPath(id))}
             teamName={activeTeam(me)?.label ?? words('team.yours')}
+            teamId={me?.context.teamId}
           />
         )}
       </QueryState>

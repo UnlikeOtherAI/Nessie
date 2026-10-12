@@ -15,7 +15,13 @@ An executor belongs to the person who paired it. Pairing uses the current team
 and starts personal; there is no organisation-wide grant or team selector in
 this flow. The pairing owner remains an administrator. A connection belongs to
 one team; distinct connections on a computer retain independent access.
-The Computers list says how its reader reaches each connection — Yours,
+The Computers list offers **Private / Team** on each connection the reader
+administers, using the existing sharing read and write. Private removes the
+whole-team grant; individually chosen people and projects retain their grants.
+Team lets everyone in the selected team use it and lets that team's
+administrators manage it. The choice reflects saved sharing, stays disabled
+while a change is saving, and reports refusals without changing its selection.
+Readers who cannot administer a connection see how it was shared —
 Shared by its owner (the only place the owner's name is disclosed, and only to
 a person that owner named), Everyone in the team, or the project it is shared
 with (named only to a reader who may open that project) — from the

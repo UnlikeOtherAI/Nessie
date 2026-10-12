@@ -250,5 +250,16 @@
       "save": "Guardar y elegir agentes",
       "saving": "Guardando…"
     }
+  },
+  "sharing": {
+    "private": "Privado",
+    "team": "Equipo",
+    "label": "Quién puede usar {{name}}",
+    "privateHint": "Solo tú y las personas o proyectos que elijas pueden usar este ordenador.",
+    "teamHint": "Todos en {{team}} pueden usar este ordenador. Los administradores del equipo pueden gestionarlo.",
+    "loading": "Cargando acceso…",
+    "loadFailed": "No se pudo cargar el acceso.",
+    "retry": "Reintentar",
+    "saveFailed": "No se pudo guardar el acceso. Inténtalo de nuevo."
   }
 }
