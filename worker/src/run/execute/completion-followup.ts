@@ -1,3 +1,4 @@
+import { readAgentMessageNotice } from '@nessie/schemas'
 import {
   parseAgentId,
   parseRunId,
@@ -98,6 +99,7 @@ export const executeRunCompletionFollowup = async (
     await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
       agentId: parseAgentId(context.agent.id),
       content: delivery.restricted ? '' : delivery.content,
+      ...(!delivery.restricted && delivery.metadata ? { metadata: delivery.metadata } : {}),
       createdAt: delivery.createdAt,
       messageId: delivery.messageId,
       runId: parseRunId(context.run.id),
@@ -106,7 +108,7 @@ export const executeRunCompletionFollowup = async (
     }, { idempotencyKey: key('stream-done') })
     await publishMessageCreated(deps.realtimeTransport, context, {
       authoredByOwner: delivery.authoredByOwner,
-      content: delivery.content,
+      content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,
       messageId: delivery.messageId,
       role: delivery.role,
       ...(delivery.restricted ? { restricted: true } : {}),
@@ -233,8 +235,8 @@ export const executeRunCompletionFollowup = async (
   await settleGoalTurn(deps.prisma, payload.source, { toolCalls: payload.toolCallsUsed })
   if (delivery.kind === 'message') {
     await enqueueInteractiveReplyPush(deps, payload.source, context, {
-      content: delivery.content,
-      contentVisibility: delivery.restricted ? 'generic' : 'full',
+      content: readAgentMessageNotice(delivery.metadata) ? '' : delivery.content,
+      contentVisibility: readAgentMessageNotice(delivery.metadata) || delivery.restricted ? 'generic' : 'full',
       id: delivery.messageId,
     }, { required: true })
   } else if (delivery.kind === 'reaction') {

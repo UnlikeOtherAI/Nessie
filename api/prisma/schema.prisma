@@ -4343,6 +4343,12 @@ model Run {
   startedAt                           DateTime?                       @map("started_at")
   finishedAt                          DateTime?                       @map("finished_at")
   createdAt                           DateTime                        @default(now()) @map("created_at")
+  // Wall-clock stamps written by the orchestrator that created this run and
+  // read only by `run.stages` timing: when its `orchestrate.decide` job was
+  // claimed, and when the decision reached the run write. Null for a run made
+  // any other way.
+  decideClaimedAt                     DateTime?                       @map("decide_claimed_at")
+  decidedAt                           DateTime?                       @map("decided_at")
   // Cooperative-cancel signal. Set by POST /api/runs/:id/cancel; the agentic
   // loop polls it between iterations and between tool-call batches and exits via
   // the classified-stop machinery with reason `cancelled`. Also recorded on a
@@ -10511,7 +10517,11 @@ model LocalInferenceAttempt {
   state              LocalInferenceAttemptState @default(queued)
   leaseExpiresAt     DateTime?                  @map("lease_expires_at")
   deadlineAt         DateTime                   @map("deadline_at")
+  /// When a host claimed the attempt over its socket (stage timing).
+  leasedAt           DateTime?                  @map("leased_at")
   acceptedAt         DateTime?                  @map("accepted_at")
+  /// When the first streamed frame for the attempt was relayed (stage timing).
+  firstFrameAt       DateTime?                  @map("first_frame_at")
   terminalAt         DateTime?                  @map("terminal_at")
   encryptedRequest   Bytes?                     @map("encrypted_request")
   encryptedResult    Bytes?                     @map("encrypted_result")
@@ -10525,21 +10535,6 @@ model LocalInferenceAttempt {
   @@index([runId, state])
   @@index([terminalAt])
   @@map("local_inference_attempts")
-}
-
-model LocalInferenceFrame {
-  id            String   @id @default(uuid()) @db.Uuid
-  attemptId     String   @map("attempt_id") @db.Uuid
-  dispatchFence Int      @map("dispatch_fence")
-  sequence      Int
-  encryptedData Bytes    @map("encrypted_data")
-  digest        String
-  acknowledgedAt DateTime? @map("acknowledged_at")
-  createdAt     DateTime @default(now()) @map("created_at")
-
-  @@unique([attemptId, dispatchFence, sequence])
-  @@index([attemptId, acknowledgedAt, sequence])
-  @@map("local_inference_frames")
 }
 
 enum SettingScope {

@@ -14,23 +14,25 @@ import {
   finalizeProvenancedProviderInput,
 } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { createLocalInferenceFrameRelay, type PgListener } from '@nessie/runtime'
+
+const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
 test('one omitted coverage token returns unclassified_input before attempt or frame bytes', async () => {
   let attemptBytes = 0
   let frameBytes = 0
   const deps = {
     atRestEncryptionKeyRing: { current: { id: 'test', key: Buffer.alloc(32) } },
+    localInferenceFrames: { watch: () => {
+      frameBytes += 1
+      throw new Error('must not watch frames for an unclassified request')
+    } },
+    pgListener: listener,
     prisma: {
       localInferenceAttempt: {
         create: async () => {
           attemptBytes += 1
           throw new Error('must not persist an unclassified request')
-        },
-      },
-      localInferenceFrame: {
-        create: async () => {
-          frameBytes += 1
-          throw new Error('must not emit an unclassified frame')
         },
       },
     },
@@ -108,8 +110,6 @@ test('lease expiry distinguishes receipt confirmation from model execution witho
   const never = localInferenceExpiryError(attempt)
   assert.equal(never.retryable, false)
   assert.equal(never.notice, 'local_receipt_missing')
-  assert.equal(never.notice, 'local_receipt_missing')
-  assert.doesNotMatch(never.notice, /five minutes|did not finish/)
   assert.equal(localInferenceExpiryError({ ...attempt, failureReason: 'deadline_exceeded' }).notice, never.notice)
   assert.equal(localInferenceExpiryError({ ...attempt, acceptedAt: new Date('2026-10-11T23:51:24Z') }).notice,
     'local_connection_lost')
@@ -131,6 +131,8 @@ test('local dispatch overlaps live recipient and binding reads without persistin
   let persisted = false
   const deps = {
     atRestEncryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
+    localInferenceFrames: createLocalInferenceFrameRelay(),
+    pgListener: listener,
     prisma: {
       agentLocalInferenceBinding: { findFirst: async () => {
         reads.push('binding')
@@ -153,4 +155,20 @@ test('local dispatch overlaps live recipient and binding reads without persistin
   }), /selected local host needs repair/)
   assert.deepEqual(reads, ['binding', 'recipient'])
   assert.equal(persisted, false)
+})
+
+test('a process that cannot hear its attempt refuses before any read or write', async () => {
+  let touched = false
+  const deps = {
+    atRestEncryptionKeyRing: { activeVersion: 'fixture', keys: { fixture: 'fixture-secret' } },
+    prisma: new Proxy({}, { get: () => { touched = true; return undefined } }),
+  } as unknown as ExecutionDependencies
+  await assert.rejects(dispatchLocalInference({ deps, context: { run: { id: 'run' } } as unknown as RunContext,
+    binding: { bindingId: 'binding', hostEpoch: 1, hostId: 'host', manifestDigest: 'a'.repeat(64),
+      modelName: 'local-only', numCtx: 8192, revision: 1 },
+    providerInput: finalizeProvenancedProviderInput([
+      coverProviderInputComponent({ content: 'Hello', role: 'user' }, 'direct_prompt'),
+    ]), runFence: 'fence', thinking: false, tools: [],
+  }), /delivery is unavailable/)
+  assert.equal(touched, false)
 })

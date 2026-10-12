@@ -1,4 +1,4 @@
-import { AgentFailureNoticeSchema } from './agent-failure-notice.js'
+import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 
 import {
@@ -111,7 +111,7 @@ export const AgentConversationRecordSchema = z.object({
    * reveal that something newer exists.
    */
   lastMessagePreview: z.string().nullable(),
-  lastMessageNotice: AgentFailureNoticeSchema.optional(),
+  lastMessageNotice: AgentMessageNoticeSchema.optional(),
   unreadCount: z.number().int().nonnegative(),
   activeRun: AgentConversationActiveRunSchema.nullable(),
   /**

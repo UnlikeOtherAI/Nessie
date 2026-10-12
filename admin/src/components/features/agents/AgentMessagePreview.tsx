@@ -35,8 +35,8 @@ export const AgentMessagePreview = ({ messages }: AgentMessagePreviewProps) => {
           </div>
           <div className="mt-3 text-sm leading-6 text-[color:var(--tx2)]">
             {compactPreview(agentMessageDisplayText({
-              content: message.contentPreview, role: message.role,
-              ...(message.notice ? { metadata: { agentFailureNotice: message.notice } } : {}),
+              content: message.contentPreview, role: message.notice ? 'assistant' : message.role,
+              ...(message.notice ? { metadata: { agentPresentationNotice: message.notice } } : {}),
             }))}
           </div>
         </Card>

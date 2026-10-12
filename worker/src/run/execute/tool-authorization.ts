@@ -340,7 +340,7 @@ export const authorizeToolExecution = async (
         decision: 'suspend',
         approval: {
           id: approval.id,
-          notice: `⚠️ I need approval before I can run ${toolName}.`,
+          notice: { version: 1, key: 'approval_tool', partial: false, toolName },
           toolName,
         },
       }
@@ -399,12 +399,13 @@ export const authorizeToolExecution = async (
             interactive: auth.resumeState.interactive,
             messageId: auth.resumeState.messageId,
             policyRuleId: policyDecision.policyRuleId,
-            reason: notice,
+            reason: review.reason,
             toolCallId,
             toolName,
             ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
           })
-          return { decision: 'suspend', approval: { id: approval.id, notice, toolName } }
+          return { decision: 'suspend', approval: { id: approval.id, notice: { version: 1, key: 'approval_review', partial: false,
+            toolName, reason: review.reason }, toolName } }
         }
         return {
           decision: 'deny',

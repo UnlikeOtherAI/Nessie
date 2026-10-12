@@ -1184,5 +1184,33 @@
     "local_connection_lost": "Your computer stopped confirming this local model request. Check that Nessie Computer is running and connected, then try again.",
     "local_pickup_deadline": "Your computer did not pick up this request before its deadline. Check that Nessie Computer is running there and that its AI shows as online under Computers, then try again.",
     "local_generation_deadline": "The local model on your computer did not finish before this request’s deadline. Try a shorter request, or lower this agent’s effort."
+  },
+  "runNotice": {
+    "budgetPartial": "⚠️ I stopped here because this run reached {{limit}}. The answer above may be incomplete. {{continuation}}",
+    "budgetEmpty": "⚠️ This run stopped before I could finish: it reached {{limit}} without producing an answer. {{continuation}}",
+    "orgPartial": "⚠️ I stopped here: this run was paused by the organization's budget — owners have been notified. The answer above may be incomplete. {{continuation}}",
+    "orgEmpty": "⚠️ This run was paused by the organization's budget — owners have been notified. {{continuation}}",
+    "iteration_limit": "its reasoning-step limit (steps: {{count}})",
+    "tool_call_limit": "its tool-call limit (tool calls: {{count}})",
+    "time_limit": "its time limit ({{count}}s)",
+    "token_limit": "its token limit (tokens: {{count}})",
+    "cost_limit": "its configured cost limit",
+    "repeated_tool_calls": "the loop-detection guard (a repeated tool-call loop)",
+    "continueAuto": "Continuing automatically from a saved checkpoint (part {{part}}).",
+    "continueReply": "Reply to continue from the saved checkpoint.",
+    "continuePartial": "Reply to have me continue.",
+    "continueEmpty": "Reply to have me try again, ideally with a narrower request.",
+    "pausePartial": "⏸️ This run was paused here, so the answer above may be incomplete. {{continuation}}",
+    "pauseEmpty": "⏸️ This run was paused before it produced an answer. {{continuation}}",
+    "pauseContinue": "Reply or press Continue to pick up where it stopped.",
+    "pauseRestart": "Its place could not be saved; reply to have me start again.",
+    "cancelPartial": "⚠️ This run was cancelled. The answer above may be incomplete — send a new message to continue.",
+    "cancelEmpty": "⚠️ This run was cancelled before it produced an answer. Send a new message to try again.",
+    "approvalTool": "⚠️ I need approval before I can run {{toolName}}.",
+    "approvalReview": "Automated review asked for approval before {{toolName}}: {{reason}}",
+    "approvalTicket": "I need your approval before posting this comment and its screenshots.",
+    "access": "Waiting for access to {{resourceRef}} before {{operation}}. The job retains this unfinished step and will resume only after the live grant is verified.",
+    "deepcrmApproval": "⚠️ DeepCRM needs an approval before I can run {{toolName}}.",
+    "deepcrmConfirm": "⚠️ DeepCRM needs the person who requested this to confirm {{toolName}} before I can continue."
   }
 }

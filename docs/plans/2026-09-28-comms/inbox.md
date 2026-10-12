@@ -194,6 +194,22 @@ asked the Inbox to match ([review](../2026-10-10-clients-first-run-review.md)
   the name, the preview and both pills truncate, and the time, the badge, the
   wait and the assignee never do.
 
+### Texting a customer first
+
+When the person may send from one of the selected team's SMS channels (the
+endpoint record's `canReply`, which for SMS is its current number being
+active, routed and registered, plus a responder or manager grant), the
+queue's first row carries a New text message button (`NewSmsConversation.tsx`).
+It asks only what the person alone knows — the mobile number with its country
+code and the words — and the channel only when there are several, then calls
+`POST /api/comms/sms/conversations`. The server opens the conversation for that
+number on the channel, held by the sender, and sends through the reply's own
+path (`startCommsSmsConversation`: claim, fences, prepaid hold, destination
+check). A number that already has a conversation on the channel sends nothing
+and opens that conversation. A refusal decided before sending (an address
+without a country code, too little prepaid credit) keeps the words and takes a
+new send key for the next try.
+
 ## 3. Conversation header (`CommsReader.tsx`)
 
 One row, 56px, with a bottom border:

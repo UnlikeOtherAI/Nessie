@@ -4,7 +4,7 @@ import test from 'node:test'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { Pool } from 'pg'
-import { PgQueueProvider, type QueueSubscription } from '@nessie/runtime'
+import { PgQueueProvider, createPgListener, type PgListener, type QueueSubscription } from '@nessie/runtime'
 
 import {
   drainQueueSubscriptions,
@@ -69,11 +69,14 @@ const seedPendingJob = async (pool: Pool, topic: string): Promise<string> => {
   return id
 }
 
-const withPool = async (run: (pool: Pool) => Promise<void>): Promise<void> => {
+const withPool = async (run: (pool: Pool, listener: PgListener) => Promise<void>): Promise<void> => {
   const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 4 })
+  // The process's one LISTEN connection, which the queue provider requires.
+  const listener = createPgListener(process.env['DATABASE_URL']!)
   try {
-    await run(pool)
+    await run(pool, listener)
   } finally {
+    await listener.close()
     await pool.end()
   }
 }
@@ -105,9 +108,9 @@ const aborted = (signal: AbortSignal): Promise<void> =>
 runDatabaseTest(
   'the in-flight handler hears the drain when it starts, not when it times out',
   async () => {
-    await withPool(async (pool) => {
+    await withPool(async (pool, listener) => {
       const topic = uniqueTopic()
-      const provider = new PgQueueProvider(pool)
+      const provider = new PgQueueProvider(pool, { listener })
       const jobId = await seedPendingJob(pool, topic)
 
       const claimed = deferred()
@@ -166,12 +169,12 @@ runDatabaseTest(
 runDatabaseTest(
   'the drain waits for an abandoned handler to finish its last write',
   async () => {
-    await withPool(async (pool) => {
+    await withPool(async (pool, listener) => {
       const topic = uniqueTopic()
       // A topic nothing subscribes to, so the marker row is only ever touched by
       // the handler's own final write.
       const markerTopic = uniqueTopic()
-      const provider = new PgQueueProvider(pool)
+      const provider = new PgQueueProvider(pool, { listener })
       const jobId = await seedPendingJob(pool, topic)
       // Stands in for the run row the real handler releases on its way out: a
       // write issued AFTER it has been told to wind down, through the very pool
@@ -232,9 +235,9 @@ runDatabaseTest(
 runDatabaseTest(
   'a handler that outlives the deadline is nacked, and its job is claimable at once',
   async () => {
-    await withPool(async (pool) => {
+    await withPool(async (pool, listener) => {
       const topic = uniqueTopic()
-      const provider = new PgQueueProvider(pool)
+      const provider = new PgQueueProvider(pool, { listener })
       const jobId = await seedPendingJob(pool, topic)
 
       const claimed = deferred()

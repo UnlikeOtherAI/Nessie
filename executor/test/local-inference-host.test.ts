@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
 
-import { verifyLocalInferenceEnvelope } from '@nessie/local-inference-host'
 import type { LocalInferenceAttemptRequest } from '@nessie/schemas'
 import { LocalInferenceAttemptFrameSchema } from '@nessie/schemas'
 
@@ -20,7 +19,7 @@ test('the host relays a fixed typed Ollama request and signs independent daemon 
   const { journal } = receiptJournal()
   const { api, calls } = apiFor(attempt())
   const loop = new LocalInferenceHostLoop({
-    api,
+    transport: api,
     coordinator: await coordinatorFixture(t),
     fetchImpl: ollama([
       { done: false, message: { content: 'hello' }, model: 'local:latest' },
@@ -42,16 +41,10 @@ test('the host relays a fixed typed Ollama request and signs independent daemon 
     JSON.stringify({ type: 'output_text.delta', text: 'hello' }))
   assert.equal(calls.results[0]?.receipt.result.content, 'hello')
   assert.equal(calls.results[0]?.receipt.result.usage.outputTokens, 2)
-
-  const heartbeat = calls.heartbeats[0]
-  assert.ok(heartbeat)
-  const envelope = heartbeat.envelope
-  assert.equal(envelope.purpose, 'heartbeat')
-  assert.equal(verifyLocalInferenceEnvelope({
-    body: heartbeat.heartbeat,
-    envelope,
-    machinePublicKey: keys.publicKey,
-  }).ok, true)
+  assert.equal(typeof calls.results[0]?.receipt.result.generationMs, 'number')
+  assert.equal(calls.frames[0]?.frame.final, true, 'The stream ends on a final frame.')
+  assert.equal(calls.accepts.length, 1, 'The host accepts once and never asks for control again.')
+  assert.equal(calls.heartbeats[0]?.heartbeat.paused, false)
 })
 
 test('a model without a reported context size still produces a signed receipt', async (t) => {
@@ -59,7 +52,7 @@ test('a model without a reported context size still produces a signed receipt', 
   const { journal } = receiptJournal()
   const { api, calls } = apiFor(attempt())
   const loop = new LocalInferenceHostLoop({
-    api,
+    transport: api,
     coordinator: await coordinatorFixture(t),
     fetchImpl: ollama([
       { done: false, message: { content: 'hello' }, model: 'local:latest' },
@@ -73,7 +66,6 @@ test('a model without a reported context size still produces a signed receipt', 
 
   assert.deepEqual(await loop.pollOnce(), { attemptId: ATTEMPT_ID, kind: 'completed' })
   assert.equal(calls.results[0]?.receipt.result.content, 'hello')
-  assert.equal(calls.results[0]?.envelope.purpose, 'result')
 })
 
 test('a remote marker in any streamed chat object aborts acceptance', async (t) => {
@@ -81,7 +73,7 @@ test('a remote marker in any streamed chat object aborts acceptance', async (t) 
   const { journal } = receiptJournal()
   const { api, calls } = apiFor(attempt())
   const loop = new LocalInferenceHostLoop({
-    api,
+    transport: api,
     coordinator: await coordinatorFixture(t),
     fetchImpl: ollama([{ done: true, message: {}, model: 'local:latest', remote_model: 'cloud:latest' }]),
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
@@ -107,7 +99,7 @@ test('a durable encrypted receipt is retried without dialing Ollama again', asyn
   const { api, calls } = apiFor(attempt())
   let ollamaCalls = 0
   const loop = new LocalInferenceHostLoop({
-    api,
+    transport: api,
     coordinator: await coordinatorFixture(t),
     fetchImpl: ((url, init) => {
       ollamaCalls += 1
@@ -132,14 +124,14 @@ test('a lost poll response keeps its exact request token and cannot admit a seco
   const { api } = apiFor(attempt())
   const coordinator = await coordinatorFixture(t)
   const ids: string[] = []
-  const original = api.poll
-  api.poll = async (input) => {
-    ids.push(input.poll.requestId)
+  const original = api.claim
+  api.claim = async (input) => {
+    ids.push(input.requestId)
     if (ids.length === 1) throw new Error('response interrupted after server commit')
     return original(input)
   }
   const loop = new LocalInferenceHostLoop({
-    api, coordinator, fetchImpl: ollama([{ done: true, message: { content: 'done' } }]),
+    transport: api, coordinator, fetchImpl: ollama([{ done: true, message: { content: 'done' } }]),
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
     isPaused: () => false, journal, origin: 'http://127.0.0.1:11434',
   })
@@ -159,7 +151,7 @@ test('one host can fill two configured slots while a third call waits', async (t
   await coordinator.syncControl({
     resourceId: RESOURCE_ID, capacity: 2, controlRevision: 1, paused: false, healthReason: null,
   })
-  api.poll = async () => ({
+  api.claim = async () => ({
     admission: { ...ADMISSION, admissionId: randomUUID(), fence: randomUUID() },
     attempt: { ...attempt(), attemptId: randomUUID() }, dispatchFence: 1,
   })
@@ -175,7 +167,7 @@ test('one host can fill two configured slots while a third call waits', async (t
     })))
     : ollama([])(url, init)
   const loop = new LocalInferenceHostLoop({
-    api, coordinator, fetchImpl,
+    transport: api, coordinator, fetchImpl,
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
     isPaused: () => false, journal, origin: 'http://127.0.0.1:11434',
   })
@@ -188,47 +180,73 @@ test('one host can fill two configured slots while a third call waits', async (t
   await until(1)
   const second = loop.pollOnce()
   await until(2)
-  assert.deepEqual(await loop.pollOnce(), { kind: 'idle' })
+  assert.deepEqual(await loop.pollOnce(), { kind: 'busy' })
   for (const finish of finishes) finish()
   assert.equal((await first).kind, 'completed')
   assert.equal((await second).kind, 'completed')
 })
 
-test('a signed control response aborts a blocked Ollama stream before its next frame', async (t) => {
+const blockedChat = (onAbort: () => void, started: () => void): OllamaFetch => ((url, init) => {
+  if (url.endsWith('/api/chat')) {
+    started()
+    const signal = init?.signal as AbortSignal
+    return Promise.resolve(new Response(new ReadableStream({
+      start(controller) {
+        signal.addEventListener('abort', () => { onAbort(); controller.error(new Error('aborted')) }, { once: true })
+      },
+    })))
+  }
+  return ollama([])(url, init)
+}) as OllamaFetch
+
+test('a pushed cancel aborts a blocked Ollama stream at once, with no control request', async (t) => {
   const keys = machineKeys()
   const { journal } = receiptJournal()
   const { api, calls } = apiFor(attempt())
   let aborted = false
-  api.control = async () => ({ state: 'cancelled' })
+  let started!: () => void
+  const invoked = new Promise<void>((resolve) => { started = resolve })
   const loop = new LocalInferenceHostLoop({
-    api,
+    transport: api,
     coordinator: await coordinatorFixture(t),
-    controlIntervalMs: 1,
-    fetchImpl: ((url, init) => {
-      if (url.endsWith('/api/chat')) {
-        const signal = init?.signal as AbortSignal
-        return Promise.resolve(new Response(new ReadableStream({
-          start(controller) {
-            signal.addEventListener('abort', () => {
-              aborted = true
-              controller.error(new Error('aborted'))
-            }, { once: true })
-          },
-        })))
-      }
-      return ollama([])(url, init)
-    }) as OllamaFetch,
+    fetchImpl: blockedChat(() => { aborted = true }, () => started()),
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
     isPaused: () => false,
     journal,
     origin: 'http://127.0.0.1:11434',
   })
-
-  await loop.pollOnce()
-
+  const outcome = loop.pollOnce()
+  await invoked
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(aborted, false)
+  assert.equal(calls.accepts.length, 1, 'One acceptance, and no further control request while blocked.')
+  const pushedAt = Date.now()
+  loop.applyControl(ATTEMPT_ID, 'cancelled')
+  await outcome
   assert.equal(aborted, true)
-  assert.equal(calls.frames.length, 1)
-  assert.match(Buffer.from(calls.frames[0]?.frame.data ?? '', 'base64url').toString('utf8'), /cancelled/)
+  assert.ok(Date.now() - pushedAt < 1_000)
+  assert.equal(calls.accepts.length, 1)
+  assert.match(Buffer.from(calls.frames.at(-1)?.frame.data ?? '', 'base64url').toString('utf8'), /response.error/)
+  assert.equal(calls.frames.at(-1)?.frame.final, true)
+})
+
+test('an acceptance answered cancelled aborts the stream it raced', async (t) => {
+  const keys = machineKeys()
+  const { journal } = receiptJournal()
+  const { api } = apiFor(attempt())
+  let aborted = false
+  api.accept = async () => ({ state: 'cancelled' })
+  const loop = new LocalInferenceHostLoop({
+    transport: api,
+    coordinator: await coordinatorFixture(t),
+    fetchImpl: blockedChat(() => { aborted = true }, () => undefined),
+    identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
+    isPaused: () => false,
+    journal,
+    origin: 'http://127.0.0.1:11434',
+  })
+  await loop.pollOnce()
+  assert.equal(aborted, true)
 })
 
 test('the chat transport refuses a remote result before yielding an event', async () => {
@@ -335,7 +353,7 @@ test('tool ids are scoped to the durable invocation, not an Ollama-local counter
 
 test('frame transport rejects malformed base64url before it reaches storage', () => {
   assert.equal(LocalInferenceAttemptFrameSchema.safeParse({
-    attemptId: ATTEMPT_ID, data: '%', dispatchFence: 1, sequence: 1,
+    attemptId: ATTEMPT_ID, data: '%', dispatchFence: 1, final: false, sequence: 1,
   }).success, false)
 })
 
@@ -346,14 +364,14 @@ test('a poll the server refuses outright releases its reservation; a lost answer
   const coordinator = await coordinatorFixture(t)
   const ids: string[] = []
   let answer: 'refuse' | 'lose' | 'idle' = 'refuse'
-  api.poll = async (input) => {
-    ids.push(input.poll.requestId)
+  api.claim = async (input) => {
+    ids.push(input.requestId)
     if (answer === 'refuse') throw new LocalInferenceApiError('LOCAL_HOST_FENCED', 409)
     if (answer === 'lose') throw new LocalInferenceApiError('LOCAL_INFERENCE_API_TIMEOUT')
     return { attempt: null, dispatchFence: null, admission: null }
   }
   const loop = new LocalInferenceHostLoop({
-    api, coordinator, fetchImpl: ollama([]),
+    transport: api, coordinator, fetchImpl: ollama([]),
     identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
     isPaused: () => false, journal, origin: 'http://127.0.0.1:11434',
   })
@@ -378,16 +396,16 @@ test('an answer for a token whose slot was reclaimed is terminated honestly, nev
   const { api, calls } = apiFor(attempt())
   const coordinator = await coordinatorFixture(t)
   const terminations: unknown[] = []
-  api.terminateAttempt = async (input) => { terminations.push(input.termination); return { acknowledged: true } }
+  api.terminate = async (termination) => { terminations.push(termination); return { acknowledged: true } }
   let generations = 0
-  const original = api.poll
-  api.poll = async (input) => {
+  const original = api.claim
+  api.claim = async (input) => {
     // Another transport reclaims the slot while this answer is in flight.
     await (await import('node:fs/promises')).unlink(`${(coordinator as unknown as { directory: string }).directory}/slot-0.json`)
     return original(input)
   }
   const loop = new LocalInferenceHostLoop({
-    api, coordinator,
+    transport: api, coordinator,
     fetchImpl: ((url, init) => {
       if (url.endsWith('/api/chat')) generations += 1
       return ollama([{ done: true, message: { content: 'never' } }])(url, init)
