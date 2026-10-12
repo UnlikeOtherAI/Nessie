@@ -9,6 +9,7 @@ import {
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { claimRunForExecution, startExecutorHeartbeat } from './lifecycle.js'
+import { cancelRunAtClaim } from './cancel-stop.js'
 import type { RunJobTriggerMessage } from './run-job-admission.js'
 import type { RunJobState } from './run-job-dispositions.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -26,7 +27,8 @@ export type HeldRunClaim = {
  *
  * `null` means this execution does not hold the run and the job is finished:
  * the run is terminal or a live executor holds it, and re-delivering the job
- * would only race that executor. Each step advances `state` as it lands, so
+ * would only race that executor; or its Stop was requested, and it was ended
+ * here without executing (`cancelRunAtClaim`). Each step advances `state` as it lands, so
  * the job's dispositions stop exactly what was started even when a later step
  * throws.
  */
@@ -38,6 +40,12 @@ export const claimAndStartRunJob = async (
   input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage },
 ): Promise<HeldRunClaim | null> => {
   const claim = await claimRunForExecution(deps.prisma, context.run.id)
+  if (!claim.claimed && claim.reason === 'cancel_requested') {
+    // Stop was requested before this execution could start: end the run,
+    // never execute it. It never started, so it records no stage timing.
+    await cancelRunAtClaim(deps, payload, context)
+    return null
+  }
   if (!claim.claimed) {
     if (input.handoffLocator) {
       await markDeepWaterHandoffRecoveryNeeded(deps.prisma, {

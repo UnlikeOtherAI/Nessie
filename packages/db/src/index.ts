@@ -112,6 +112,35 @@ export {
   type SteeringCandidate,
 } from './thread-steering.js'
 
+export {
+  ACTIVE_RUN_STATUSES,
+  EXECUTOR_TAKEOVER_MS,
+  executorLiveSql,
+  linkedRunJobLiveSql,
+  queueJobLiveSql,
+  RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX,
+  RUN_RECOVERY_PREDICATES,
+  RUN_STOP_DEADLINE_INTERVAL,
+  RUN_STOP_DEADLINE_MS,
+  RUN_WAIT_KINDS,
+  runCancelDeadlinePassedSql,
+  runCancelRequestedSql,
+  runClaimableSql,
+  runHasRecoveryPathSql,
+  runOrphanedSql,
+  runRecoveryPredicateSql,
+  runRecoveryRegisteredSql,
+  runWaitOpenSql,
+  taskSetStarterLiveSql,
+  type RunRecoveryPredicate,
+  type RunWaitKind,
+} from './run-recovery.js'
+export {
+  claimRunExecution,
+  type RunExecutionClaim,
+  type RunExecutionClaimOptions,
+} from './run-claim.js'
+
 // Single source of truth for the Prisma connection across api/, worker/, and the
 // seed CLI. A module-scoped singleton means that when the worker runs embedded in
 // the API process (local mode), both halves share ONE connection pool instead of

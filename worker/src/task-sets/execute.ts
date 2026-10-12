@@ -131,7 +131,10 @@ export const executeTaskSet = async (deps: Deps, id: string, signal?: AbortSigna
     if ('blocked' in admitted) throw new TaskSetBlocked(admitted.blocked)
     claim = admitted
     await withRunExecutorFence(claim.attempt.runId, async () => {
-      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId)
+      // A task set's pause and cancel set the attempt run's `cancel_requested_at`;
+      // the claim admits it so the attempt settles (`TaskSetWait('paused')`)
+      // under this claim instead of being left unclaimed.
+      const execution = await claimRunForExecution(deps.prisma, admitted.attempt.runId, { cancelRequested: 'admit' })
       if (!execution.claimed) return
       const heartbeat = startExecutorHeartbeat(deps.prisma, admitted.attempt.runId)
       try {

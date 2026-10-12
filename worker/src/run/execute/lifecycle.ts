@@ -3,6 +3,11 @@ import { randomUUID } from 'node:crypto'
 
 import type { PrismaClient } from '@prisma/client'
 import {
+  claimRunExecution,
+  EXECUTOR_TAKEOVER_MS,
+  type RunExecutionClaimOptions,
+} from '@nessie/db'
+import {
   applyReplyBookkeeping,
   QueueRetryAfterError,
   type PgRealtimeTransport,
@@ -29,13 +34,9 @@ export class RunFencedError extends Error {
   }
 }
 
-/**
- * How long an executor may go silent before another may take its run. Applied
- * with the database's clock, never the worker's: with N workers the comparison
- * is between machines whose clocks drift.
- */
-const EXECUTOR_TAKEOVER_INTERVAL = '2 minutes'
-export const EXECUTOR_TAKEOVER_MS = 2 * 60 * 1000
+// How long an executor may go silent before another may take its run is
+// `EXECUTOR_TAKEOVER_MS` in `@nessie/db` (`run-recovery.ts`), applied with the
+// database's clock by the claim statement there.
 const EXECUTOR_HEARTBEAT_MS = 30_000
 
 type ExecutorFence = { fenced: boolean; runId: string; token: string | null }
@@ -295,55 +296,50 @@ export type RunClaim =
     priorStatus: RunStatus
     token: string
   }
-  | { claimed: false; priorStatus: null; token: null }
+  | {
+    claimed: false
+    /**
+     * The run was claimable but its Stop was requested, so it was left
+     * unclaimed: the caller ends it rather than executing it.
+     */
+    reason: 'cancel_requested'
+    priorStatus: RunStatus
+    token: null
+  }
+  | {
+    claimed: false
+    /** Terminal, suspended, held by a live executor, or (`priorStatus: null`) gone. */
+    reason: 'not_claimable'
+    priorStatus: RunStatus | null
+    token: null
+  }
 
 // Atomic start claim: flips a still-claimable run to `running` and stamps this
-// executor's fencing token in a single statement. A terminal run
-// (completed/failed/cancelled) matches nothing, so a re-driven job for a
-// finished run is not resurrected.
+// executor's fencing token in one compare-and-set statement
+// (`claimRunExecution`, `@nessie/db`). A terminal run matches nothing, so a
+// re-driven job for a finished run is not resurrected; nor is a run cancelled,
+// suspended or claimed while the statement waited for its row lock — the
+// conditions are evaluated on the locked row, not on a snapshot from before
+// the wait.
 //
-// `running` stays in the WHERE, but no longer unconditionally. It used to be
-// admitted outright because the queue's lock renewal made a re-claim mean
-// "the previous worker crashed" — true with one worker, false with N, where the
-// previous executor may simply have missed a renewal or be slow. So a `running`
-// run is admitted only when its executor has gone silent for longer than the
-// takeover window, measured on the database's clock. `count === 0` means a live
-// executor holds it: the caller acks its job rather than nacking, because the
-// work is being done, just not here.
+// A `running` run is admitted only when its executor has gone silent for
+// longer than the takeover window, measured on the database's clock. A refusal
+// because a live executor holds it means the caller acks its job rather than
+// nacking, because the work is being done, just not here.
+//
+// A claimable run whose Stop was requested is refused with `cancel_requested`
+// by default, so it is never executed; `cancelRequested: 'admit'` is for a
+// caller that honours the Stop itself under the claim (task sets).
 export const claimRunForExecution = async (
   prisma: PrismaClient,
   runId: string,
+  options: RunExecutionClaimOptions = {},
 ): Promise<RunClaim> => {
   const token = randomUUID()
-  // The CTE reads the pre-update snapshot, so `prior.status` is what the run
-  // carried when the statement started — which is how the caller learns it is
-  // taking a run over rather than starting one, and therefore whether to look
-  // for a crash checkpoint.
-  const rows = await prisma.$queryRaw<{ prior_status: RunStatus }[]>`
-    WITH prior AS (SELECT id, status, executor_heartbeat_at FROM runs WHERE id = ${runId}::uuid)
-    UPDATE runs
-    SET status = 'running',
-        started_at = now(),
-        executor_token = ${token}::uuid,
-        executor_heartbeat_at = now()
-    FROM prior
-    WHERE runs.id = prior.id
-      AND (
-        prior.status = 'pending'
-        OR (
-          prior.status = 'running'
-          AND (
-            prior.executor_heartbeat_at IS NULL
-            OR prior.executor_heartbeat_at < now() - ${EXECUTOR_TAKEOVER_INTERVAL}::interval
-          )
-        )
-      )
-    RETURNING prior.status AS prior_status
-  `
-  const priorStatus = rows[0]?.prior_status
-  if (rows.length !== 1 || !priorStatus) return { claimed: false, priorStatus: null, token: null }
+  const claim = await claimRunExecution(prisma, runId, token, options)
+  if (!claim.claimed) return { ...claim, token: null }
   registerExecutorFence(runId, token)
-  return { claimed: true, priorStatus, token }
+  return { claimed: true, priorStatus: claim.priorStatus, token }
 }
 
 export const setAgentStatus = async (

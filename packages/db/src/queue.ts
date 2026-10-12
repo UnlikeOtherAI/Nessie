@@ -3,6 +3,7 @@ import type { PrismaClient } from '@prisma/client'
 import { withDelegatedSystemDmIdentity } from '@nessie/schemas'
 import { RUN_CREDIT_BUDGET_PREPARE_TOPIC } from '@nessie/schemas'
 import type { OrchestrateDecideJobPayload, RunExecuteJobPayload } from '@nessie/schemas'
+import { RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX } from './run-recovery.js'
 
 // Prisma-level queue enqueue primitives shared by the API and the worker. The
 // queue is a plain Postgres table (`queue_jobs`); inserting the job row inside
@@ -181,7 +182,7 @@ export const enqueueRunExecution = async (
         INSERT INTO queue_jobs (topic, payload, status, attempt, max_attempts,
           enqueued_at, idempotency_key)
         SELECT ${RUN_CREDIT_BUDGET_PREPARE_TOPIC}, ${preparationPayload}::jsonb,
-          'pending', 0, 10, now(), ${`run-credit-budget:${payload.runId}`}
+          'pending', 0, 10, now(), ${`${RUN_CREDIT_BUDGET_PREPARATION_KEY_PREFIX}${payload.runId}`}
         FROM run_job
         RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
       `,
