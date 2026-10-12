@@ -302,7 +302,7 @@ dbTest('a retried hand-off is one message, one run and one unit of budget', asyn
   }
 })
 
-dbTest('the call cannot start unbounded work: the tool budget covers hand-offs', async () => {
+dbTest('the call can hand off work beyond its advisory tool target', async () => {
   const seeded = await seed('voice-pa-send-budget')
   const app = await appFor(seeded)
   try {
@@ -310,10 +310,9 @@ dbTest('the call cannot start unbounded work: the tool budget covers hand-offs',
       data: { toolCallCount: 3 },
       where: { id: seeded.sessionId },
     })
-    const refused = await paSend(app, seeded.sessionId, 'One more thing')
-    assert.equal(refused.statusCode, 429)
-    assert.equal(refused.json().error.code, 'VOICE_TOOL_LIMIT')
-    assert.equal(await seeded.prisma.message.count({ where: { threadId: seeded.threadId } }), 0)
+    const accepted = await paSend(app, seeded.sessionId, 'One more thing')
+    assert.equal(accepted.statusCode, 201)
+    assert.equal(await seeded.prisma.message.count({ where: { threadId: seeded.threadId } }), 1)
   } finally {
     await app.close()
     await teardown(seeded)

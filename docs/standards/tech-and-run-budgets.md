@@ -1,12 +1,12 @@
-# Stack, agentic-loop run budgets and run lifecycle
+# Stack, advisory effort targets and run lifecycle
 
 Authoritative standard, moved verbatim out of
 the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
-Designed specialist jobs and their temporary branches share one root budget,
-durable inference metering and cancellation. Their bounds, automatic return
+Designed specialist jobs and their temporary branches share one root accounting state,
+durable inference metering and cancellation. Their advisory targets, automatic return
 and authority follow [specialist teams](specialist-teams.md).
 Utility purpose and completion-review format diagnostics are attached in the
 inference factory before eager usage persistence. The first ledger row is
@@ -53,8 +53,8 @@ composers, new conversations, computer-run launchers and agent settings omit
 them. New form submissions send no credit budget intent and agent edits leave
 any stored default untouched. API/tool credit settings and UOA enforcement
 remain available; an older unresolved message keeps its original frozen intent
-when retried. The worker's `Agent.runLimits` JSON remains a private technical backstop and is
-never a customer financial allowance or converted to credits.
+when retried. The worker's historical `Agent.runLimits` JSON supplies advisory effort targets;
+it never blocks chat or tools and is never converted to customer credits.
 Outcome-job approval cards and customer detail APIs expose team, action and
 delivery decisions without the planner's private token ceilings, USD estimates
 or provider price sources. Those estimates remain internal planning evidence;
@@ -75,28 +75,19 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 - Node/TypeScript (strict mode), Fastify, Prisma + PostgreSQL
 - Multi-tenancy: Organisation → Team → Project → Channel ([team-model.md](team-model.md)) with `organization_id` scoping on all child tables
 - RBAC policy engine with deny-overrides; OIDC SSO with PKCE
-- Agentic loop — run budgets (2026-08-05 redesign). The model and the failures
-  behind each rule are the spec's:
-  [docs/plans/2026-08-05-run-budgets-context-and-research-routing.md](../plans/2026-08-05-run-budgets-context-and-research-routing.md)
-  — effective-token metering and the cache-read weight (§2a), the 80%
-  wind-down and the ~90% reserved-headroom stop with its `RunCheckpoint`
-  (§3/§3a), mid-run org-`Budget` recheck (§4), checkpoint continuation and the
-  admin Continue (§5/§6), TaskEvents (§7), per-model context window and real
-  compaction (§8), research routing (§9). Facts not restated there:
-  - `Agent.effort` (`none | low | medium | high | xhigh`) maps **only** to the
-    provider's reasoning control; it never implies a spend cap. `none` is the
-    off switch each dialect spells its own way, and whether a turn also
-    carries the provider's thinking switch is the connector dialect's
-    decision, made per turn ([inference-reasoning.md](inference-reasoning.md)). Per-dimension technical caps are optional `Agent.runLimits` and explicit deployment limits
-    (`NESSIE_RUN_BACKSTOP_MAX_{TOKENS,TOOL_CALLS,ITERATIONS,WALLCLOCK_MS,COST_CENTS}`,
-    unset by default; the tighter explicitly configured value governs each
-    dimension (`worker/src/run/run-budget.ts`). Malformed configured values fail
-    closed. Ticket work has no additional automatic cumulative ceiling. New
-    built-in CFO agents do not receive technical run limits; stored agent limits
-    and captured root budgets remain unchanged.
-  - A stop is classified `iteration_limit` / `tool_call_limit` / `time_limit` /
-    `token_limit` / `cost_limit` / `repeated_tool_calls` / `org_budget_blocked`
-    (`budget-stop.ts`); member-visible copy carries **no currency figures**.
+- **Chat and tool effort targets are advisory.** This supersedes the hard-stop
+  design in the historical [run-budget plan](../plans/2026-08-05-run-budgets-context-and-research-routing.md).
+  `Agent.runLimits`, deployment backstop fields, captured Goal/root limits and
+  helper targets can trigger one efficiency suggestion in the prompt. Tokens,
+  cost estimates, iterations, tool counts and elapsed time never refuse a
+  provider/tool invocation, shrink its output, suspend its owner or skip completion
+  review. This applies to existing finite roots as well as new ones.
+  - `Agent.effort` controls provider reasoning only; see [inference reasoning](inference-reasoning.md).
+  - Usage, reservations, immutable root identity and replay settlement remain
+    durable across continuation, helpers and crash recovery. Unknown execution
+    outcomes require reconciliation; authority, pause and cancellation still
+    prevent dispatch. Provider context capacity and required protocol output fields
+    describe an actual model request, rather than a cumulative effort target.
   - Terminal input repeats are counted per session until a different input is
     sent to that session. Enter after a new command must remain usable through
     the entire run. Reading the screen or using another session does not reset
@@ -104,11 +95,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     retain their cumulative repeat guard.
   - Main conversational turns do not set an application output-token cap.
     The common system prompt asks for complete, proportionate communication;
-    real context and run/org spend budgets remain independent safeguards.
+    real model context capacity and UOA-owned credit admission remain independent.
     Shared utility and task-worker inference also omit the former blanket 2,048
     output cap. Purpose-specific extraction limits remain explicit at their
-    callers. Metering includes utility calls; a run budget can still overshoot
-    by the cost of its last provider call before the next budget check.
+    callers. Metering includes utility calls; exceeding an effort target never stops the next call.
     A protocol which requires an output field may use only its provider
     catalogue's advertised maximum. Kimi's Messages lane discovers `/v1/models`
     and uses `max_output_tokens`, or its advertised `context_length` when Kimi
@@ -124,11 +114,11 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 
   - Normal text-only completion is checked by a metered utility-model
     `{needsFollowUp, reason}` decision. A true decision continues the same run
-    at most twice, without changing its permissions or replaying completed
-    tools. The correction count is checkpointed and existing cancellation,
-    approval, provider-recovery and budget stops take precedence. A malformed
-    decision gets one strict protocol repair, metered and gated by the same run
-    limits; it never counts as evidence that the work is done. The inference
+    until the requested work finishes or encounters a concrete blocker, without
+    changing its permissions or replaying completed tools. The correction count
+    is checkpointed for accounting, never as a stop gate. Existing cancellation,
+    approval and provider-recovery stops take precedence. A malformed
+    decision gets one strict protocol repair, metered against the same accounting root; it never counts as evidence that the work is done. The inference
     service forwards the caller's abort signal to both streamed and nonstreamed
     provider requests so timeout and cancellation reach the transport. See
     [agent voice](agent-voice.md) for the completion contract.
@@ -158,16 +148,12 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     lasts minutes, so this pays in a live conversation and in a run's own
     calls, never in a once-a-day schedule. Only the verified instance operator
     may inspect cache-read telemetry; customer Usage and limits shows credits.
-  - Non-interactive runs (`payload.interactive !== true`) never ask and
-    auto-continue up to `NESSIE_RUN_AUTO_CONTINUATIONS` (default 2), yielding to
-    the per-(agent, thread) slot when busy. `delegate` sub-agents take a fixed
-    small budget capped by `NESSIE_MAX_DELEGATES_PER_RUN` (16) and — like
-    compaction — use `NESSIE_UTILITY_MODEL` when it resolves through the run's
-    own org provider. A `history_lookup` sub-agent counts against the same
-    allowance and runs on the same model, under its own envelope
-    (`HISTORY_LOOKUP_BUDGET`: 8 iterations, 12 tool calls, 60,000 tokens,
-    120 s), wider than a delegate's because each page it has read rides in
-    its next call.
+  - Non-interactive continuations retain their original root, authority and
+    usage. `delegate` and `history_lookup` inherit cancellation and share that
+    root; their former iteration, token, call and duration ceilings are prompt
+    suggestions. Neither a cumulative helper count nor the effort reminder
+    refuses new authorized helpers. Task-worker model inheritance follows
+    [generic workers](generic-workers.md).
   - Tool results (builtin, MCP, `delegate`) are truncated **middle-out** at the
     single loop chokepoint (head ~70% / tail ~30%, idempotent). Per-tool caps:
     4,000 chars for `web_search`/`web_fetch`/`document_read`, 12,000 for raw
@@ -181,8 +167,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     ([file-storage.md](file-storage.md)).
   - **Tool timeouts are per tool.** `executeToolBatch` asks
     `toolTimeoutMsFor(toolName)`: an executor tool gets its command TTL plus
-    `EXECUTOR_TOOL_TIMEOUT_MARGIN_MS` (10 s), every other tool the budget's
-    `toolTimeoutMs` (75 s main, 25 s delegate). An executor timeout raises the
+    `EXECUTOR_TOOL_TIMEOUT_MARGIN_MS` (10 s), ordinary tools have no blanket application timer. Explicit executor command
+    TTLs and provider/network timeouts remain transport contracts. An executor timeout raises the
     same fatal `ExecutorUnknownOutcomeError` as an expired TTL — the run is
     requeued and its replay reports an unknown outcome — never a retriable
     "timed out", because the command may still complete on the machine and a
@@ -205,38 +191,12 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     read whose own TTL runs out is an unknown outcome like any command, and a
     late read whose expiry the deadline shortened just ends the wait with what
     it has. Nothing is outstanding on the machine's lane between reads. The
-    window also ends where the run's own wallclock enters its wind-down
-    (`WIND_DOWN_FRACTION` of `maxWallclockMs`, passed by the agent loop as
-    `runWindDownAt`): the wait then answers "This run is nearly out of time…"
-    and the agent still has the rest of the run to say where the session
-    stands; a wait begun past that point reads once and returns. The command
-    TTLs live in `worker/src/run/executor-command-timing.ts`; `mcp.tools`/`mcp.call` use
-    `EXECUTOR_MCP_COMMAND_TTL_MS` (140 s) from `@nessie/schemas`
-    `executor-timing.ts`, which must stay ≥ the daemon's worst case for one
-    command (a 10 s start + one 60 s call deadline, which also bounds a whole
-    `tools/list` walk; the reporter's probe yields to commands) + upload
-    budget (50 s) + lane overhead (20 s); `executor/test/mcp-timing.test.ts`
-    pins it against the session manager's
-    `EXECUTOR_MCP_DAEMON_COMMAND_WORST_CASE_MS`.
+    An advisory run-duration target never shortens that wait or refuses a later
+    wait. Each completed observation still shares the run's normal context and
+    durable accounting; the model receives proportional-effort guidance.
 
-    **What a coding wait costs.** Its reads cost nothing against the run's
-    budgets; each time a wait *returns*, the model reads the whole context
-    again — one full-context inference per return, which counts the run's
-    context size against the 500 000-token backstop every time (an uncached
-    30–40 k-token CTO context reaches the 80 % wind-down in ten to thirteen
-    inferences). The window is long for that reason: a twenty-minute coding
-    turn is two waits, not five, so start → turn → review → correction →
-    second turn → review → reply is about nine inferences where a four-minute
-    window took thirteen. A turn longer than what is left of the run
-    (`maxTurnMinutes` defaults to 45, as does the wallclock backstop) outlives
-    it; nothing wakes the agent when that turn ends, and the person learns of
-    it by writing again — a known gap, recorded as a follow-up in
-    [the plan](../plans/2026-09-22-executor-local-apps/coding-sessions.md) →
-    "Follow-ups".
-
-    **Ticket work** runs are clamped to `TICKET_WORK_RUN_CEILING`
-    (`worker/src/run/run-budget.ts`) whatever the agent's own limits say,
-    and a ticket's wait reads for at most a minute: the agent starts or
+    **Ticket work** has no additional cumulative chat/tool ceiling. Its wait
+    reads for at most a minute: the agent starts or
     steers the coding agent and ends its turn, and the turn's end wakes it
     (T5). Around the runs sit the ticket's and the policy's own limits —
     `wakesPerTicket` and `startsPerDay` on the trigger, `ticketHours`,
@@ -313,7 +273,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
       by the session the wait names, not by its arguments' text, so an extra
       key or a double-encoded object does not get round it.
     - **End the turn** — the person wrote in the conversation or stopped the
-      run, or the run's wallclock entered its wind-down. Every later wait in
+      run, or an explicit transport deadline ended the observation. Every later wait in
       the run would stop for the same reason, so every one of them is refused
       with "Stop waiting and end your turn now with one line saying where the
       coding session stands…".
@@ -400,39 +360,14 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     toolCount }`, no cost data (`run-timing.ts`), written after the status flip
     so it can never fail a finished run. Owners: `GET /api/ledger/runs/timing`.
 
-- **Budget and storage-quota admission are atomic, and say what they promise.**
-  A run enters through `admitRunToBudget` (`packages/runtime/src/budget.ts`),
-  not `evaluateBudget`: for an `enforce`/`degrade` budget with a limit it takes
-  `pg_advisory_xact_lock` on the governing scope, reads recorded spend **plus
-  the ceilings of runs already admitted and not yet settled**
-  (`budget_reservations`, written from the tighter configured agent/deployment
-  envelope or the governing policy's finite dimension), and reserves inside one transaction. The guarantee is that
-  admissions for one scope are serialised and a run that has recorded nothing
-  yet is counted at its **full ceiling**, so two runs that fit one at a time but
-  not together can never both be admitted, however many replicas are admitting.
-  **State its limit alongside it** — an overclaimed cap is worse than an
-  honestly documented soft one. The reservation is dropped by
-  `recordInferenceUsage` on the run's **first** recorded usage (leaving the
-  estimate beside the real number would double-count it), so from then on the
-  run counts at what it has recorded, not at what it may still spend: "past the
-  cap by at most one ceiling" is exact only while the competing runs have not
-  started spending, and across a period of long, partially-recorded runs the
-  excess is bounded by their unrecorded headroom instead. Bounding a single
-  run's own total remains the envelope's and the mid-run recheck's job.
-  Reservations are an estimate, so only admission reads them: `/admin/usage`,
-  `listBudgetStatuses` and the mid-run recheck stay on recorded spend. A
-  reservation is ignored once its run is terminal, and swept in
-  `worker/src/control/budget-reservation-sweep.ts`. `warn`/`unlimited`/`off`
-  never take the lock. The storage quota is the same shape:
-  `withStorageAdmission` (`packages/runtime/src/storage-quota.ts`) runs the
-  check and the `storage_usage_events` writes in one transaction under the
-  organisation's lock, which makes it exact rather than "exact modulo
-  concurrent uploads". **Both** paths that store bytes go through it — the
-  upload itself (`files/index.ts`) and the deferred preview backfill
-  (`files/attachment-thumbnails.ts`, whose pre-check is only a cheap early-out);
-  a preview is stored bytes like any other, so a check that is not atomic with
-  the write making it visible would reopen the same race. What the guarantee
-  rests on is that `FileService` is the only writer of those bytes.
+- **Local scoped spending targets are advisory.** `evaluateBudget`, `checkBudget`
+  and `admitRunToBudget` share one observational policy. Historical `enforce` and
+  `degrade` modes continue to select the configured scope and produce usage alerts,
+  but they cannot block humans, automations or API tools, reserve a scope ceiling,
+  or replace the selected model. Actual usage remains ledger-backed.
+  Storage admission is separate: `withStorageAdmission` checks physical byte
+  quotas atomically with storage usage writes, including upload and preview
+  backfill. UOA remains the authority for purchased credits and its explicit policies.
 - **Which budget governs a run, and where an owner reads it** (local ops only,
   never UOA credits). A run's budget is its project's, then its team's, then its
   organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
@@ -450,8 +385,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an
   alert snapshot, and `applyBudgetGate` fires **at most once per budget scope per
   period** when cumulative spend first crosses `Budget.warnThresholdPercent`
-  ('threshold') or first blocks a run ('blocked'). Alerting runs AFTER the verdict
-  is applied and swallows its own errors, so blocking behaviour is unchanged.
+  ('threshold'). Historical blocked markers remain readable. Alert failures
+  never change the advisory allow decision.
   Durable crash-safe dedupe = a `budget_alerts` marker row unique on
   `(scopeType, scopeId, periodStart, kind)`; each alert emits a
   `budget.threshold_alert` `TaskEvent` and enqueues `budget.alert-dispatch`.
@@ -490,13 +425,14 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
-  - **Budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
+  - **Historical budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
     and **suspension** (`run-suspend.ts`, reason `approval_required` /
-    `card_response` / `wound_down`) all write the
+    `card_response`, with `wound_down` retained for historical records) all write the
     model-authored `note` + `sources`: an affordance a *person* acts on, resumed
     by a NEW run through `POST /api/runs/:id/continue` or the worker's
     auto-continuation. Untrusted narrative, re-injected under an explicit
-    untrusted framing.
+    untrusted framing. New effort reminders never write a stopped-work handover
+    or Continue affordance, and they keep accepting in-run steering messages.
   - **Who resumes one** (`loadRunCheckpointForRun`). A continuation claimed
     for it — the Continue press, an approval or card resume, the worker's
     auto-continuation, each after its own gate — or a person's own reply in
@@ -704,7 +640,9 @@ source URLs.
 
 Compaction runs automatically at the context threshold and when output admission
 requires more space. It uses the run's utility model when configured, otherwise
-the run model. This is deliberately machine-only: no separate page, user action,
+the run model. There is no lifetime compaction count cap; the existing iteration
+cooldown paces ordinary maintenance, and a context-capacity recovery can force it.
+This is deliberately machine-only: no separate page, user action,
 or HTTP service is required. People receive the normal answer or saved checkpoint;
 the internal summary is context for the next inference.
 
@@ -727,20 +665,12 @@ follow [generic workers](generic-workers.md). General task helpers use the
 parent's admitted model and effort; `NESSIE_UTILITY_MODEL` applies only to
 identified utility work. A shared root reservation may enforce a real output
 bound independently of communication-length guidance.
-Concurrent inline helpers reserve inference against the same root before each
-provider dispatch. A child waits for a sibling's temporary reservation only at
-that admission boundary, with a finite deadline and the same invocation identity;
-it never replays an already entered delegate or resets the allowance. Once
-confirmed usage settles, the next child can use the released headroom. Sibling
-waiting counts toward the existing wall deadline; active provider time starts
-only after successful root admission, beside the provider's active deadline.
-Confirmed in-budget provider usage therefore remains confirmed after contention.
-If the
-remaining allowance cannot support a child, that helper returns a failed tool
-result while admitted siblings finish. The entered outer delegate costs its
-known orchestration tool call even when child admission fails; nested inference
-and effects retain their separate reservations. Unconfirmed provider or tool
-effects remain unknown liabilities and block further spending until reconciled.
+Concurrent inline helpers record each provider invocation against the shared
+root with its original identity. Captured numeric targets cannot deny a child,
+reserve parent completion headroom or make siblings wait for a target to refill.
+Per-invocation output capacities come from the caller/provider and active timers
+only from an explicit transport deadline. Unconfirmed provider or tool effects
+remain unknown liabilities requiring reconciliation.
 On Goal helper return, an actual unknown root reservation keeps the existing
 usage-specific failure reason and member message; a user pause or other Goal
 suspension is not described as unknown spend.
@@ -818,59 +748,35 @@ was loaded, it applies the same `pinnedRunCloudModelFields` projection used by
 normal RunContext loading before funding. Persisted pins and the actual provider
 request therefore agree even after the Agent model changes.
 
-An existing complete cloud provider/model pin is also a pinned route at budget
-admission without an Outcome profile. A degrade verdict blocks before dispatch
-instead of silently substituting another model; ordinary unpinned work keeps
-its existing degrade policy.
+Local scoped usage targets never replace or refuse a pinned provider/model route.
+The selected route retains its own actual provider and UOA admission contracts.
 
-### Shared-root input reservation refusal
+## Advisory targets and authoritative receipts
 
-A root can refuse its next model request while confirmed token usage remains below
-its technical ceiling. Admission must reserve the conservative input bound plus
-at least one output token (and any child completion headroom) before dispatch.
-The root's confirmed usage, including cached input, remains accounted for; a
-refusal does not mean that UOA purchased credits have run out. Buying credits or
-changing a later agent default does not replenish this captured technical root.
-There is no supported ordinary-chat allowance-extension control. A reply retains
-the same root and cannot promise continuation after this refusal.
+All positive historical technical dimensions are advice, including captured
+finite roots. New roots may omit dimensions without a numeric sentinel. Goal
+activation and continuations retain every receipt, known usage and root identity;
+there is no capacity reset to obtain or exhausted-target state to resume.
 
-The existing private `Run.inferenceAllowanceDenial` retains the exact
-observed token ceiling, usage and next request bounds, code and timestamp for
-authorized operational diagnosis. Its write preserves any concurrently admitted
-usage and cannot mask the original refusal. Chat exposes only the safe reason
-that the next model request cannot fit the remaining allowance, never root IDs,
-internal counts or a claim about monetary cost. Context compaction remains a
-paid utility request admitted against the same root; it is not a budget reset.
+Inference/tool reservation serializes identity and live owner admission, then
+records requested per-call capacity and measured usage. It never subtracts
+cumulative targets from the next request. Missing authoritative usage, an
+unconfirmed effect or a provider overrun beyond its actual per-call envelope
+retains unknown liability. Cancellation, pause and source authority remain live.
+Omitted active deadlines install no timer; helpers and ordinary tools have no
+blanket duration timer. Explicit transport contracts still expire independently.
 
-## Optional technical execution caps
+Voice tool counts and call duration are advisory too, in the API and native
+client. Complete valid Gmail messages, threads and drafts have no cumulative
+HTTP/body or MIME-read allowance; iterative traversal avoids stack exhaustion.
+Human-facing mail cards retain bounded previews without refusing the underlying
+read. See [connected mailboxes](connected-mailboxes.md).
 
-New ordinary, Goal and ticket-work roots keep durable reservations and usage
-accounting with omitted technical limit dimensions. No large numeric sentinel,
-`Infinity` or `null` represents an uncapped dimension. Partial explicit caps
-constrain only their dimensions. Goal activation keeps the original root age,
-all reservations and the tighter of existing/supplied limits; neither a new
-physical continuation nor an omitted goal field replenishes captured capacity.
-Existing captured finite roots are not rewritten based on their numeric values.
-
-Unbounded inference output/time envelopes are recorded explicitly on their
-reservation. Verified actual usage remains counted; missing authoritative usage
-still retains unknown liability and blocks dispatch. A finite caller/provider
-output envelope or configured root cap remains finite and overruns retain their
-liability. Omitted root time caps do not install an abort deadline; transport,
-network, tool timeouts, finite classifiers and disposable delegate/history
-lookup envelopes remain in place. Provider-required output bounds still come
-from verified provider metadata. Cancellation, pause and authority are unchanged.
-
-UOA credits and configured organization/team/project budgets remain independent.
-An uncapped run holds the governing scope policy's full finite cost/token cap
-for an unspecified estimate dimension under the existing advisory admission
-lock. It does not reserve zero against that policy. First recorded usage releases
-the estimate as before; the policy remains a soft recorded-spend gate with the
-same human/degrade rules, not a new hard per-run ceiling or an exact spend promise.
-
-The JSON schema change applies to new accounting states. Older workers cannot
-interpret omitted dimensions/unbounded reservation flags and fail closed;
-promotion must use the updated worker before admitting new uncapped work.
+Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
+`TZ=UTC`, then run `pnpm exec turbo run test:soft-budgets --filter=@nessie/runtime
+--filter=@nessie/team-admin --filter=@nessie/comms-google --filter=@nessie/worker
+--filter=@nessie/api --concurrency=2`. Team-admin, worker and API database tests run in that order.
+These are server/unit checks; browser/native UI suites never enter CI.
 
 Physical-run takeover is fenced independently of technical caps: its unfinished
 inference or tool receipt must settle before the successor resumes. Inference

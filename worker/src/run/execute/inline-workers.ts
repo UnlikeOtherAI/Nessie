@@ -11,18 +11,11 @@ import { createRunToolCatalog } from '../tool-catalog-adapter.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import { createLocalProgramRun } from '../local-program-catalog.js'
-import { DELEGATE_BUDGET, HISTORY_LOOKUP_BUDGET, type DelegateGate } from '../run-budget.js'
 import { summarizeToolInput } from '../tool-util.js'
 import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import type { RunInference } from './run-inference.js'
 import type { ProductAgentIdentity } from './product-awareness.js'
-
-export const inlineWorkerTimeoutMs = (name: string): number | undefined => {
-  if (name === 'delegate') return DELEGATE_BUDGET.maxWallclockMs + 5_000
-  if (name === HISTORY_LOOKUP_TOOL_ID) return HISTORY_LOOKUP_BUDGET.maxWallclockMs + 5_000
-  return undefined
-}
 
 /** Both disposable worker paths share the same admission, schema and deadline boundary. */
 export const createInlineWorkerExecutor = (input: {
@@ -33,7 +26,6 @@ export const createInlineWorkerExecutor = (input: {
   builtin: ReturnType<typeof createBuiltinToolExecutor>
   channelId: string
   definitions: BuiltinToolDefinition[]
-  gate: DelegateGate
   inference: RunInference
   invocationSink: InvocationRecord[]
   mcpToolset: McpToolset
@@ -56,9 +48,6 @@ export const createInlineWorkerExecutor = (input: {
     signal?.throwIfAborted()
     if (!toolCallId || !input.createWorkerContext) return {
       inputSummary: summarizeToolInput(args), output: 'The isolated worker context is unavailable.', success: false,
-    }
-    if (!input.gate.tryAcquire()) return {
-      inputSummary: summarizeToolInput(args), output: input.gate.overLimitMessage(name), success: false,
     }
     const catalog = createRunToolCatalog({
       builtins: definitions, mcpToolset: input.mcpToolset,

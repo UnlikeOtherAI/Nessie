@@ -17,7 +17,8 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   input.signal?.addEventListener('abort', forwardAbort, { once: true })
   // Reservation awaits database locks; cancellation may already have happened while waiting.
   if (input.signal?.aborted) forwardAbort()
-  const expiresBy = reservation.orchestration ? undefined : new Date(Date.now() + reservation.maxActiveMs)
+  const expiresBy = reservation.orchestration || reservation.maxActiveMs === undefined
+    ? undefined : new Date(Date.now() + reservation.maxActiveMs)
   const timer = expiresBy ? setTimeout(() => controller.abort(new Error('Shared root tool active-time limit reached')),
     reservation.maxActiveMs) : null
   let rejectAbort: () => void = () => undefined

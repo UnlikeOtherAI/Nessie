@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { listGmailMailThreads, readGmailMailThread } from '../src/gmail/mail-surface.js'
-import { GmailReadLimitError } from '../src/gmail/read-budget.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -113,19 +112,17 @@ test('Gmail thread metadata requests are concurrent but bounded', async () => {
   assert.ok(peak <= 8, `metadata concurrency must be bounded, received ${peak}`)
 })
 
-test('Gmail rejects a thread whose decoded bodies exceed the aggregate budget', async () => {
-  await assert.rejects(
-    readGmailMailThread(async () => response({ messages: [{
+test('Gmail opens a thread beyond the former decoded-body budget', async () => {
+  const conversation = await readGmailMailThread(async () => response({ messages: [{
       id: 'message-1', internalDate: '2000', payload: {
         headers: [{ name: 'Subject', value: 'Too large' }], mimeType: 'text/plain',
         body: { data: b64('x'.repeat(300 * 1024)) },
       }, threadId: 'thread-1',
-    }] }), 'token', 'thread-1'),
-    GmailReadLimitError,
-  )
+    }] }), 'token', 'thread-1')
+  assert.equal(conversation.messages.length, 1)
 })
 
-test('Gmail mail surface rejects deep and wide MIME trees before traversal', async () => {
+test('Gmail mail surface reads deep and wide valid MIME trees', async () => {
   const deep: { mimeType: string; parts?: unknown[] } = { mimeType: 'multipart/mixed' }
   let cursor = deep
   for (let index = 0; index <= 20; index += 1) {
@@ -138,12 +135,10 @@ test('Gmail mail surface rejects deep and wide MIME trees before traversal', asy
     parts: Array.from({ length: 201 }, () => ({ mimeType: 'text/plain', body: { data: b64('x') } })),
   }
   for (const payload of [deep, wide]) {
-    await assert.rejects(
-      readGmailMailThread(async () => response({ messages: [{
+    const conversation = await readGmailMailThread(async () => response({ messages: [{
         id: 'message-1', payload, threadId: 'thread-1',
-      }] }), 'token', 'thread-1'),
-      GmailReadLimitError,
-    )
+      }] }), 'token', 'thread-1')
+    assert.equal(conversation.messages.length, 1)
   }
 })
 

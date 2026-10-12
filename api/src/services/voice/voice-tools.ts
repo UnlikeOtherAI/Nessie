@@ -356,8 +356,6 @@ export const runVoiceToolCall = async (
         select: { toolCallCount: true, maxToolCalls: true, status: true } })
       if (session.status !== 'active') throw new VoiceSessionError(
         'VOICE_SESSION_ENDED', 'This call has ended.', 409)
-      if (session.toolCallCount >= session.maxToolCalls) throw new VoiceSessionError(
-        'VOICE_TOOL_LIMIT', 'This call has used all the tool calls it is allowed.', 429)
       const catalog = await voiceCatalogForSession(tx, input.session.id)
       const answer = catalog.execute(input.args)
       const state = catalog.snapshot()
@@ -391,16 +389,6 @@ export const runVoiceToolCall = async (
       )
     }
     return { result: (existing.result ?? {}) as Record<string, unknown>, replayed: true }
-  }
-
-  // The per-call ceiling is real spend protection: each tool result is
-  // re-sent to Gemini on every later turn of the conversation.
-  if (input.session.toolCallCount >= input.session.maxToolCalls) {
-    throw new VoiceSessionError(
-      'VOICE_TOOL_LIMIT',
-      'This call has used all the tool calls it is allowed.',
-      429,
-    )
   }
 
   const catalog = await voiceCatalogForSession(prisma, input.session.id)
