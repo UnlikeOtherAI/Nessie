@@ -46,7 +46,7 @@ const mobileNumbers = async (context: SmsProviderContext, country: string, query
  * Only this resource can establish mobile inventory; never fall back to Local. The provider answers a different
  * sample of its numbers on every read, so this is what to offer, never what to look a chosen number up in.
  */
-export const smsMobileInventory = (context: SmsProviderContext, country: string, digits?: string) =>
+export const smsMobileInventory = async (context: SmsProviderContext, country: string, digits?: string) =>
   mobileNumbers(context, country, { ...(digits ? { Contains: SmsDigits.parse(digits) } : {}), PageSize: '30' })
 
 /** Whether one chosen number is still available, asked for exactly; null when it is not. */
