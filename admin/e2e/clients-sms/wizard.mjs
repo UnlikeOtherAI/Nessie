@@ -102,6 +102,8 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.reload()
   assert.equal(await page.getByLabel('Application contact email', { exact: false }).inputValue(), 'applications@example.com')
   await assertNoProviderSlop(page)
+  assert.equal(await dialog.getByText('Business address', { exact: true }).count(), 1,
+    'A document named for its slot is said once')
   await flowShot('05-review-before-submit')
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
   await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
@@ -171,6 +173,7 @@ export const verifyWizardJourneys = async ({ page, control, open, shot, flowShot
   await page.getByLabel(/^Business tax id/).waitFor()
   await page.getByText('Steuernummer or USt-IdNr.', { exact: false }).waitFor()
   await page.getByText('Draft saved automatically.', { exact: true }).waitFor()
+  await assertNoProviderSlop(page)
   await flowShot('08-prefilled-requirements')
   pass('One business skips the choice; saved answers and evidence prefill; unknown keys take the generic path')
 

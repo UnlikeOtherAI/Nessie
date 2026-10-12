@@ -224,6 +224,9 @@ try {
   await textDialog.getByText('Enter the number with its country code', { exact: false }).waitFor()
   assert.equal(await textDialog.getByLabel(/^Message/).inputValue(), 'Hello, your order is ready to collect.')
   await textDialog.getByLabel(/^Mobile number/).fill('+44 7700 900321')
+  // The refusal described what was sent; once the number is edited it goes, and it was never also a toast.
+  assert.equal(await textDialog.getByText('Enter the number with its country code', { exact: false }).count(), 0)
+  assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await shot('09-new-text-message')
   await textDialog.getByRole('button', { name: 'Send', exact: true }).click()

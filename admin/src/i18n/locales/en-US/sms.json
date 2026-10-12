@@ -9,7 +9,7 @@
   "documentFile": "Document file",
   "documentFileUnknown": "Add a PDF, JPEG or PNG if available. Twilio’s review will confirm whether a file is required.",
   "allowSending": "Allow sending",
-  "approvalExpiredClient": "This approval has expired. Contact your Nessie administrator to arrange renewal, then check the status here before adding another number.",
+  "approvalExpiredClient": "This approval has expired. Ask whoever runs your Nessie server to renew it, then check the status here before adding another number.",
   "approvalExpired": "This approval has expired. Renewal is not supported in Nessie yet. After renewal is completed with Twilio, check the status here before adding another number.",
   "applicationContactEmail": "Application contact email",
   "applicationContactEmailHelp": "Twilio sends application status updates to this address.",
@@ -263,7 +263,7 @@
   "setUpMessaging": "Set up messaging",
   "registrationUnverified": "Messaging registration has not been verified. Sending stays unavailable until the required checks pass.",
   "notConfigured": {
-    "client": "SMS is not available yet. Contact your Nessie administrator to enable phone numbers and text messages.",
+    "client": "SMS isn’t turned on for this organization yet. Whoever runs your Nessie server can turn on phone numbers and text messages.",
     "title": "SMS isn’t set up on this Nessie server yet",
     "body": "Phone numbers, number applications and SMS channels in Clients all need this server’s connection to Twilio, the SMS provider. Whoever runs your Nessie server adds it; until then there is nothing to set up here.",
     "settingsLead": "They set these five settings for both the API and the worker, then restart both:",

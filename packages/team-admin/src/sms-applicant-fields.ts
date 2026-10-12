@@ -56,3 +56,8 @@ export const smsDescribedOptions = (description: string): string[] => {
   const match = enumerated.exec(description)
   return match?.[1] ? [...new Set(match[1].split(',').map((value) => value.trim()))] : []
 }
+
+/** The description without its sentence listing the values: once they are choices, the list says nothing more. */
+const enumeratedSentence = new RegExp(`[^.]*${enumerated.source}\\.?`)
+export const smsDescribedHint = (description: string): string => smsDescribedOptions(description).length
+  ? description.replace(enumeratedSentence, '').replace(/\s+/g, ' ').trim() : description
