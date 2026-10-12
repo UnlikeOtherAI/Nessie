@@ -232,7 +232,8 @@ export const ThoughtProcessDialog = ({
 
             {withheld ? null : <footer className="flex-shrink-0 border-t border-[var(--sep)] px-5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[color:var(--tx3)]">
-                <span className="flex items-center gap-2">
+                {/* Balanced, so a phone never leaves one word on the second line. */}
+                <span className="flex items-center gap-2 text-balance">
                   {streaming ? (
                     <>
                       <span className="thinking-dots" aria-hidden="true">
