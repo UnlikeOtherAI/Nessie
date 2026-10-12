@@ -38,7 +38,8 @@ test('nothing else offers it', () => {
   assert.equal(postedRunOf(agentMessage({ postedByRunId: '' }), false), null)
   assert.equal(postedRunOf(agentMessage({ postedByRunId: 42 }), false), null)
   // A person's words are theirs, whatever their metadata says.
-  assert.equal(postedRunOf({ ...agentMessage({ postedByRunId: RUN }), agentId: null, role: 'user' }), false), null)
+  const person = { ...agentMessage({ postedByRunId: RUN }), agentId: null, role: 'user' as const }
+  assert.equal(postedRunOf(person, false), null)
   // A projection that cannot post has nowhere to send an unread steer.
   assert.equal(postedRunOf(agentMessage({ postedByRunId: RUN }), true), null)
 })
