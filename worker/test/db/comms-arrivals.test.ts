@@ -40,6 +40,7 @@ const seed = async (t: TestContext) => {
       teamId: team.id,
       ownerUserId: owner.id,
       provider: 'google',
+      initialSyncCompletedAt: new Date(),
       externalTenantId: owner.email,
       externalUserId: owner.email,
       grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
@@ -132,6 +133,14 @@ runDatabaseTest('Gmail sync announces only newly inserted incremental mail', asy
   fixture.setEvents([fixture.mail('new', 'A new question')])
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1)
+  const receipts = await fixture.prisma.commsEvent.findMany({ where: { connectionId: fixture.connection.id } })
+  for (const receipt of receipts) {
+    assert.equal(receipt.contentText, null)
+    assert.equal(receipt.contentHtml, null)
+    assert.equal(receipt.subject, null)
+    assert.equal(receipt.senderEmail, null)
+    assert.deepEqual(receipt.attachments, [])
+  }
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1, 'replay does not announce the same message')
   fixture.setEvents([fixture.mail('new', 'Updated content')])

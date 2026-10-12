@@ -769,5 +769,15 @@
       "notNow": "Teď ne",
       "addToClients": "Přidat do Klientů"
     }
+  },
+  "mailSync": {
+    "title": "Aktualizace pošty",
+    "description": "Pokud je poskytovatel podporuje, přijímejte okamžité aktualizace a pravidelně kontrolujte zmeškanou poštu.",
+    "interval": "Interval kontroly (minuty, volitelné)",
+    "defaultHint": "Prázdné pole znamená kontrolu každých 10 minut. Zvolte 1–1440 minut.",
+    "save": "Uložit",
+    "saved": "Uloženo.",
+    "saveError": "Uložení se nezdařilo. Zkuste to znovu.",
+    "everyMinutes": "Kontrola každých {{minutes}} minut."
   }
 }

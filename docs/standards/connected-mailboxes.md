@@ -390,3 +390,32 @@ the authenticated account/organization resets
 the open form. No destination falls back to the first accessible team, and a
 missing team cannot submit a shared-mailbox connection. The Company connections
 scope switch remains an intentional cross-team administration control.
+
+## Arrival events and recovery cadence
+
+The worker owns authenticated IMAP IDLE sockets through expiring database
+claims. Current ownership, credential endpoints and live UOA subject/epoch/team
+entitlement are rechecked before dial/read and each lease renewal. Shared
+listeners use the connecting manager's authority; unavailable UOA checks fail
+closed and retry. Native watch renewal and sync use the same live-authority
+helper. A revoked owner or local Gmail read block stops further mail use.
+
+IMAP observations compare UIDVALIDITY, UIDNEXT and visible count through a
+transactional fingerprint CAS. Only an established UIDNEXT increase with the
+same UIDVALIDITY is an arrival trigger; changed status still invalidates the
+provider-live UI and wakes explicitly enrolled Clients endpoints. The optional
+arrival hook runs inside the CAS transaction, so a caller can enqueue a durable,
+content-free notification under captured owner/team authority. Initial baseline
+and history imports never trigger replies. Concurrent sync jobs retry behind
+leases; expired leases and provider cursors recover without manual row edits.
+
+Reconciliation timestamps are independent of event/status timestamps. Every
+account retains a ten-minute recovery poll; the account settings page's optional
+1–1440 minute interval is owner/team-manager managed and audited. Gmail watch
+renews daily; Graph renews before expiry and handles lifecycle recovery. Google
+push requires a signed exact audience and push service-account identity; Graph
+requires its retained constant-time clientState check. Tokens never enter queue
+headers or logs. Native normalized mail persistence is a content-free replay
+receipt, and the migration removes former copied mail body/profile fields.
+
+See [configuration and tests](../testing/mail-arrival-events.md).

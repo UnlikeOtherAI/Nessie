@@ -1,0 +1,75 @@
+# Mail arrival events
+
+Mail arrivals use IMAP IDLE, Gmail Pub/Sub or Graph change notifications. Every
+account also retains a separate reconciliation poll, default ten minutes. Its
+existing account page owns the optional 1–1440 minute interval; personal owners
+and selected-team managers can edit it. No new agent access is implied.
+
+## Deployment
+
+API and worker receive the same host-only environment through production
+Compose's existing `.env` `env_file`:
+
+- `NESSIE_COMMS_GOOGLE_PUBSUB_TOPIC`: fully-qualified Pub/Sub topic in the Google
+  OAuth client's project. Grant `gmail-api-push@system.gserviceaccount.com` only
+  the topic's Publisher role.
+- `NESSIE_COMMS_GOOGLE_PUBSUB_AUDIENCE`: exact push audience, normally
+  `https://api.nessie.works/api/comms/webhooks/google`.
+- `NESSIE_COMMS_GOOGLE_PUBSUB_SERVICE_ACCOUNT`: dedicated authenticated push
+  service-account email. Create the push subscription with this identity and
+  audience; grant Pub/Sub's service agent token creation only on that identity.
+  No service-account keys are required. The receiver verifies Google's RSA JWT,
+  issuer, audience, expiry, verified email and exact push identity. JWKS refresh
+  is bounded even for unknown signing keys or upstream failures.
+- Native Microsoft uses the existing `NESSIE_COMMS_MICROSOFT_CLIENT_ID` and
+  optional secret, plus HTTPS `NESSIE_API_PUBLIC_URL`. The receiver is
+  `${NESSIE_API_PUBLIC_URL}/api/comms/webhooks/microsoft`, for notification and
+  lifecycle challenges. Existing delegated Mail.Read/ReadWrite consent is
+  required; watch setup requests no broader scope.
+
+Watches initialize even before the first sync timestamp and renew automatically
+(Gmail daily, Graph before expiry). Graph clientState is checked against its
+retained subscription nonce. Lifecycle notifications request recovery; a lost
+create result can recover an existing subscription for the same receiver and
+resource. Expired cursors run an inert history baseline before new arrivals.
+UOA-owned connections require the existing stored subject/epoch and a live
+exact-team entitlement before new use and renewal; unavailable authority fails
+closed. IMAP sockets keep the existing TLS/address protections and expiring DB
+ownership. Servers without IDLE use the recovery poll.
+
+## Focused checks
+
+Use an exclusive migrated database and export `DATABASE_URL`; run on Fedora or
+Maxis with bounded concurrency. These tasks build their prerequisites through
+Turbo and exercise real Postgres rows, leases, queue dedupe, account settings
+authorization, watch initialization and content-free receipts:
+
+```sh
+DATABASE_URL=… pnpm exec turbo run test:mail-events --filter=@nessie/api --filter=@nessie/worker --filter=@nessie/team-admin --concurrency=2
+DATABASE_URL=… pnpm exec turbo run test --filter=@nessie/agent-mail --filter=@nessie/comms-google --filter=@nessie/comms-microsoft --concurrency=2
+```
+
+The protocol tests use real loopback sockets only through the protocol handshake
+seam, never an address-validation bypass. JWT tests sign fixture RSA tokens and
+check unknown-key fetch bounds. Graph tests cover nonce checks, expiry, removed
+subscription recreation and ambiguous-create recovery.
+
+For the account UI, run the existing Vite dev loop with this worktree's ports,
+then the local-only headless journey:
+
+```sh
+NESSIE_API_PORT=… NESSIE_ADMIN_PORT=… pnpm --filter @nessie/admin test:e2e:mail-sync-settings
+```
+
+The real admin renders at 1280px and 390px with intercepted API fixtures. It
+checks save, reload, reset to default, read-only access, overflow and screenshots.
+Browser suites never run in CI. This proves the settings flow; production
+acceptance separately checks live listener/watch rows, a controlled new email,
+exact owner/team delivery, duplicate replay and the independent backup poll.
+An unconfigured Microsoft tenant is a prerequisite blocker for live Outlook
+acceptance, even when protocol tests pass.
+
+Sources: [IMAP IDLE](https://www.rfc-editor.org/rfc/rfc2177),
+[Gmail push](https://developers.google.com/workspace/gmail/api/guides/push),
+[authenticated Pub/Sub push](https://cloud.google.com/pubsub/docs/authenticate-push-subscriptions),
+[Graph lifecycle recovery](https://learn.microsoft.com/en-us/graph/change-notifications-lifecycle-events).

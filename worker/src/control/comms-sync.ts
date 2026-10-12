@@ -1,5 +1,10 @@
+import { authorizeMailEvents, commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-sync-claim.js'
+import type { PgRealtimeTransport } from '@nessie/runtime'
+import { parseOrganizationId, parseUserId } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { Prisma } from '@prisma/client'
+import { mailArrivalReceipt } from './comms-mail-receipt.js'
 import { dispatchEmailArrivals } from './comms-arrival-triggers.js'
 import {
   ConnectorNotRegisteredError,
@@ -7,13 +12,11 @@ import {
   listIncrementalPollingConnectors,
   resolveConnector,
   SyncCursorExpiredError,
-  type CommsProviderId,
   type SyncCheckpoint,
 } from '@nessie/comms-connect'
 import { COMMS_SYNC_INCREMENTAL_TOPIC, COMMS_SYNC_INCREMENTAL_SWEEP_TOPIC } from '@nessie/schemas'
 import type {
   CommsIncrementalSweepJobPayload,
-  CommsSubscriptionsRenewJobPayload,
   CommsSyncIncrementalJobPayload,
   CommsSyncInitialJobPayload,
 } from '@nessie/schemas'
@@ -21,7 +24,6 @@ import { enqueueQueueJob } from '@nessie/db'
 import {
   persistNormalizedEvents,
   recordSubscriptions,
-  toConnectorContext,
 } from './comms-persistence.js'
 
 /**
@@ -35,13 +37,14 @@ import {
 
 export type CommsSyncDeps = {
   prisma: PrismaClient
+  resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
+  realtimeTransport?: Pick<PgRealtimeTransport, 'publishWs'>
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
 }
 
 /** Safety valve so a misbehaving connector cannot loop forever inside one job. */
 const MAX_PAGES_PER_RUN = 100
 
-const DEFAULT_RENEW_WINDOW_MS = 60 * 60 * 1000
 const DEFAULT_INCREMENTAL_SWEEP_LIMIT = 100
 
 /**
@@ -95,18 +98,13 @@ const loadConnection = (prisma: PrismaClient, connectionId: string) =>
  * keep importing into Nessie long after their access was revoked.
  */
 const isConnectionOwnerActive = async (
-  prisma: PrismaClient,
-  connection: { organizationId: string; ownerUserId: string },
+  deps: CommsSyncDeps,
+  connection: { organizationId: string; ownerUserId: string; teamId: string },
 ): Promise<boolean> => {
-  const membership = await prisma.organizationMember.findFirst({
-    where: {
-      organizationId: connection.organizationId,
-      userId: connection.ownerUserId,
-      deactivatedAt: null,
-    },
-    select: { id: true },
-  })
-  return membership !== null
+  const decision = await authorizeMailEvents(deps.prisma, { organizationId: connection.organizationId,
+    userId: connection.ownerUserId, teamId: connection.teamId }, deps.resolveEntitlements)
+  if (decision === 'unavailable') throw new Error('Live mail authority unavailable')
+  return decision === 'allowed'
 }
 
 /**
@@ -139,13 +137,24 @@ const getOrCreateSyncJob = async (
     return { job, alreadyComplete: false }
   }
 
+  const baseline = !latest && params.phase === 'incremental'
+    ? await prisma.commsSyncJob.findFirst({
+      where: { connectionId: params.connectionId, phase: 'history', status: 'completed' },
+      orderBy: { createdAt: 'desc' },
+    }) : null
+  const watchBaseline = !latest && !baseline && params.phase === 'incremental'
+    ? await prisma.commsSubscription.findFirst({
+      where: { connectionId: params.connectionId, provider: 'google', status: 'active' },
+      orderBy: { createdAt: 'asc' }, select: { clientState: true },
+    }) : null
   const job = await prisma.commsSyncJob.create({
     data: {
       connectionId: params.connectionId,
       resourceId: params.resourceId ?? null,
       phase: params.phase,
       status: 'running',
-      cursor: latest?.cursor ?? null,
+      cursor: latest?.cursor ?? baseline?.cursor
+        ?? (watchBaseline?.clientState ? JSON.stringify({ historyId: watchBaseline.clientState }) : null),
       oldestImportedAt: latest?.oldestImportedAt ?? null,
       newestImportedAt: latest?.newestImportedAt ?? null,
     },
@@ -163,7 +172,7 @@ const checkpointFromJob = (
 
 const runSyncPhase = async (
   deps: CommsSyncDeps,
-  payload: { connectionId: string; resourceId?: string },
+  payload: { connectionId: string; resourceId?: string; reconcile?: boolean },
   phase: SyncPhase,
 ): Promise<void> => {
   const { prisma, encryptionSecret } = deps
@@ -172,17 +181,29 @@ const runSyncPhase = async (
     console.warn(`[comms-sync] connection ${payload.connectionId} not found`)
     return
   }
-  if (connection.status === 'disconnected') {
+  if (connection.status !== 'active') {
     console.warn(`[comms-sync] connection ${connection.id} is disconnected — skipping`)
     return
   }
-  if (!(await isConnectionOwnerActive(prisma, connection))) {
+  if (!(await isConnectionOwnerActive(deps, connection))) {
     console.warn(
       `[comms-sync] connection ${connection.id} owner is deactivated — skipping`,
     )
     return
   }
 
+  if (!commsMailSyncEnabled(connection)) return
+  const claimId = await claimCommsSync(prisma, connection.id)
+  if (!claimId) throw new Error('Communications sync already in progress')
+  try {
+  if (phase === 'incremental' && !connection.initialSyncCompletedAt
+    && (connection.provider === 'microsoft' || (connection.provider === 'google'
+      && !await prisma.commsSubscription.findFirst({
+        where: { connectionId: connection.id, provider: 'google', status: 'active' }, select: { id: true },
+      })))) phase = 'history'
+  if (phase === 'incremental' && await prisma.commsSyncJob.findFirst({
+    where: { connectionId: connection.id, phase: 'history', status: { not: 'completed' } },
+  })) phase = 'history'
   const { job, alreadyComplete } = await getOrCreateSyncJob(prisma, {
     connectionId: payload.connectionId,
     resourceId: payload.resourceId,
@@ -207,27 +228,40 @@ const runSyncPhase = async (
     throw error
   }
 
-  const context = toConnectorContext(connection, encryptionSecret)
+  const context = await loadCommsSyncCredential(prisma, { connectionId: connection.id, encryptionSecret })
 
   try {
     let checkpoint = checkpointFromJob(job)
     let completed = false
     for (let page = 0; page < MAX_PAGES_PER_RUN; page += 1) {
+      await renewCommsSyncClaim(prisma, connection.id, claimId)
       const result =
         phase === 'history'
           ? await connector.runInitialSync(context, checkpoint)
           : await connector.runIncrementalSync(context, checkpoint)
 
+      await renewCommsSyncClaim(prisma, connection.id, claimId)
+      if (!(await isConnectionOwnerActive(deps, connection))) throw new Error('Communications owner access ended')
       const persisted = await persistNormalizedEvents(
         prisma,
         { connectionId: connection.id, organizationId: connection.organizationId },
-        result.events,
+        connection.provider === 'google' || connection.provider === 'microsoft'
+          ? result.events.map(mailArrivalReceipt) : result.events,
       )
       // Only the incremental path fires arrival triggers. The history back-fill
       // inserts a whole mailbox, and a trigger per historical email would be a
       // thousand runs for an automation somebody set up expecting one.
+      if (phase !== 'history' && result.events.length > 0 && deps.realtimeTransport
+        && (connection.provider === 'google' || connection.provider === 'microsoft')) {
+        await deps.realtimeTransport.publishWs([{ kind: 'user',
+          organizationId: parseOrganizationId(connection.organizationId),
+          userId: parseUserId(connection.ownerUserId),
+        }], 'mail.changed', { accountId: connection.id, source: connection.provider === 'google' ? 'gmail' : 'microsoft' })
+      }
       if (phase !== 'history' && persisted.inserted > 0) {
-        await dispatchEmailArrivals(prisma, connection, persisted.insertedEvents)
+        const originals = new Map(result.events.map((event) => [event.canonicalMessageId, event]))
+        await dispatchEmailArrivals(prisma, connection, persisted.insertedEvents
+          .flatMap((receipt) => { const original = originals.get(receipt.canonicalMessageId); return original ? [original] : [] }))
       }
       if (result.subscriptions?.length) {
         await recordSubscriptions(prisma, connection, result.subscriptions)
@@ -270,6 +304,7 @@ const runSyncPhase = async (
       where: { id: connection.id },
       data: {
         lastSuccessfulSyncAt: new Date(),
+        ...(payload.reconcile ? { lastMailReconciledAt: new Date() } : {}),
         ...(phase === 'history' && !connection.initialSyncCompletedAt
           ? { initialSyncCompletedAt: new Date() }
           : {}),
@@ -325,6 +360,7 @@ const runSyncPhase = async (
     })
     throw error
   }
+  } finally { await releaseCommsSync(prisma, connection.id, claimId) }
 }
 
 export const executeCommsInitialSyncJob = (
@@ -338,9 +374,8 @@ export const executeCommsIncrementalSyncJob = (
 ): Promise<void> => runSyncPhase(deps, payload, 'incremental')
 
 /**
- * Reconcile active, initially-synced connections that may not have a webhook
- * lane. Graph mail uses this path; every connector must opt in explicitly, so
- * webhook-backed providers stay out without scheduler branches.
+ * Reconcile every active mail connection on its own cadence, independently
+ * of webhook activity. A connector must explicitly opt into this lane.
  */
 export const executeCommsIncrementalSweepJob = async (
   deps: Pick<CommsSyncDeps, 'prisma'>,
@@ -355,20 +390,23 @@ export const executeCommsIncrementalSweepJob = async (
     where: {
       provider: payload.provider,
       status: 'active',
-      initialSyncCompletedAt: { not: null },
       ...(payload.afterId ? { id: { gt: payload.afterId } } : {}),
     },
     orderBy: { id: 'asc' },
     // Read one extra row so a full page only queues a continuation when a
     // later connection really exists; no first-page account can starve.
     take: limit + 1,
-    select: { id: true },
+    select: { id: true, lastMailReconciledAt: true, pollIntervalMinutes: true,
+      provider: true, grantedScopes: true, disabledCapabilities: true },
   })
   const connections = candidates.slice(0, limit)
   for (const connection of connections) {
+    if (!commsMailSyncEnabled(connection)) continue
+    const intervalMs = (connection.pollIntervalMinutes ?? 10) * 60_000
+    if (connection.lastMailReconciledAt && Date.now() - connection.lastMailReconciledAt.getTime() < intervalMs) continue
     await enqueueQueueJob(deps.prisma, {
       topic: COMMS_SYNC_INCREMENTAL_TOPIC,
-      payload: { connectionId: connection.id },
+      payload: { connectionId: connection.id, reconcile: true },
       idempotencyKey:
         `comms-poll-incremental:${payload.provider}:${connection.id}:${payload.bucket}`,
     })
@@ -389,50 +427,4 @@ export const executeCommsIncrementalSweepJob = async (
   }
 }
 
-/**
- * Renewal sweep: find every active subscription expiring within the window and
- * ask each connection's connector to renew it. Connections whose provider has
- * no registered connector are skipped cleanly; a per-connection failure is
- * logged and does not abort the sweep.
- */
-export const renewCommsSubscriptions = async (
-  deps: CommsSyncDeps,
-  payload: CommsSubscriptionsRenewJobPayload,
-): Promise<void> => {
-  const { prisma, encryptionSecret } = deps
-  const withinMs = payload.withinMs ?? DEFAULT_RENEW_WINDOW_MS
-  const threshold = new Date(Date.now() + withinMs)
-
-  const due = await prisma.commsSubscription.findMany({
-    where: { status: 'active', expiresAt: { lte: threshold } },
-    include: { connection: { include: { credential: true } } },
-  })
-
-  const connections = new Map<string, (typeof due)[number]['connection']>()
-  for (const subscription of due) {
-    connections.set(subscription.connection.id, subscription.connection)
-  }
-
-  for (const connection of connections.values()) {
-    if (connection.status === 'disconnected' || !connection.credential) {
-      continue
-    }
-    if (!(await isConnectionOwnerActive(prisma, connection))) {
-      continue
-    }
-    try {
-      const connector = resolveConnector(connection.provider as CommsProviderId)
-      const context = toConnectorContext(connection, encryptionSecret)
-      const descriptors = await connector.renewSubscriptions(context)
-      await recordSubscriptions(prisma, connection, descriptors)
-    } catch (error) {
-      if (error instanceof ConnectorNotRegisteredError) {
-        continue
-      }
-      console.error(
-        `[comms-sync] subscription renewal failed for connection ${connection.id}`,
-        error,
-      )
-    }
-  }
-}
+export { renewCommsSubscriptions } from './comms-subscriptions.js'

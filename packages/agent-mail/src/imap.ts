@@ -364,6 +364,53 @@ export class ImapSession {
     return payload
   }
 
+  /** RFC 2177: IDLE is entered only when advertised, and DONE ends its ownership. */
+  async idle(input: { signal: AbortSignal; durationMs: number; onChange: () => Promise<void> }): Promise<void> {
+    this.tagCounter += 1
+    const tag = `n${this.tagCounter}`
+    await this.write(tag, ['IDLE'])
+    const continuation = await this.wire.readLine()
+    if (!continuation.startsWith('+')) throw new ImapError('The mail server refused IDLE.', 'protocol')
+    let done = false
+    let closeTimer: ReturnType<typeof setTimeout> | undefined
+    const finish = () => {
+      if (done) return
+      done = true
+      closeTimer = setTimeout(() => this.wire.close(), 10_000)
+      try { this.wire.write('DONE\r\n') } catch { /* Socket failure is surfaced by the reader. */ }
+    }
+    const timer = setTimeout(finish, input.durationMs)
+    input.signal.addEventListener('abort', finish, { once: true })
+    if (input.signal.aborted) finish()
+    try {
+      let bytes = 0
+      let changed = false
+      for (;;) {
+        const line = await this.wire.readLine(input.durationMs + 10_000)
+        bytes += line.length
+        if (bytes > MAX_COMMAND_RESPONSE_BYTES || LITERAL_HEADER.test(line)) {
+          throw new ImapError('The mail server sent an invalid IDLE response.', 'protocol')
+        }
+        if (line.startsWith(`${tag} `)) {
+          if (!/^OK\b/i.test(line.slice(tag.length + 1))) {
+            throw new ImapError('The mail server stopped IDLE.', 'protocol')
+          }
+          break
+        }
+        if (/^\*\s+BYE\b/i.test(line)) throw new ImapError('The mail server closed IDLE.', 'protocol')
+        if (/^\*\s+\d+\s+(?:EXISTS|EXPUNGE|FETCH)\b/i.test(line)) {
+          changed = true
+          finish()
+        }
+      }
+      if (changed && !input.signal.aborted) await input.onChange()
+    } finally {
+      clearTimeout(timer)
+      clearTimeout(closeTimer)
+      input.signal.removeEventListener('abort', finish)
+    }
+  }
+
   close(): void {
     try {
       this.wire.write('nX LOGOUT\r\n')

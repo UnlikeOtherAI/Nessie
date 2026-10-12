@@ -4,6 +4,8 @@ import { COMMS_WEBHOOK_PROCESS_TOPIC, type CommsProvider } from '@nessie/schemas
 import { enqueueQueueJob } from '@nessie/db'
 import type { RequestWithRawBody } from '../lib/server-context.js'
 import type { RouteDeps } from './types.js'
+import { createGmailPushVerifier } from '../services/gmail-push-auth.js'
+import { z } from 'zod'
 
 /**
  * Public (unauthenticated) inbound provider webhooks for the Individual
@@ -52,6 +54,10 @@ export const registerCommsWebhookRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma } = deps
+  const verifyGoogle = createGmailPushVerifier({
+    audience: process.env.NESSIE_COMMS_GOOGLE_PUBSUB_AUDIENCE ?? '',
+    serviceAccount: process.env.NESSIE_COMMS_GOOGLE_PUBSUB_SERVICE_ACCOUNT ?? '',
+  })
 
   const handleDelivery = async (
     request: FastifyRequest,
@@ -63,16 +69,17 @@ export const registerCommsWebhookRoutes = (
         topic: COMMS_WEBHOOK_PROCESS_TOPIC,
         payload: {
           provider,
-          headers: flattenHeaders(request),
+          // Authenticated Google bearer tokens must never enter the queue.
+          headers: provider === 'google' || provider === 'microsoft' ? {} : flattenHeaders(request),
           query: flattenQuery(request),
           rawBody: readRawBody(request),
           receivedAt: new Date().toISOString(),
         },
       })
-    } catch (error) {
+    } catch {
       // Never fail the provider: the reconciliation sweep recovers a dropped
       // delivery. Log and still ack.
-      request.log.error({ err: error, provider }, 'comms webhook enqueue failed')
+      request.log.error({ provider }, 'comms webhook enqueue failed')
     }
     return reply.code(200).send({ ok: true })
   }
@@ -94,6 +101,20 @@ export const registerCommsWebhookRoutes = (
   app.post(
     '/api/comms/webhooks/google',
     { config: { public: true } },
-    async (request, reply) => handleDelivery(request, reply, 'google'),
+    async (request, reply) => {
+      if (!(await verifyGoogle(request.headers.authorization))) {
+        return reply.code(401).send({ ok: false })
+      }
+      return handleDelivery(request, reply, 'google')
+    },
   )
+
+  app.post('/api/comms/webhooks/microsoft', { config: { public: true } }, async (request, reply) => {
+    const parsed = z.object({ validationToken: z.string().min(1).max(4096).optional() })
+      .passthrough().safeParse(request.query)
+    if (!parsed.success) return reply.code(400).send({ ok: false })
+    // Graph verifies both notification and lifecycle URLs using this challenge.
+    if (parsed.data.validationToken) return reply.type('text/plain').code(200).send(parsed.data.validationToken)
+    return handleDelivery(request, reply, 'microsoft')
+  })
 }
