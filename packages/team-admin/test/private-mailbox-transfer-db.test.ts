@@ -153,3 +153,36 @@ dbTest('an SMTP request admitted before transfer settles with original owner and
     sendMailbox: async () => { sends++ } }), { code: 'NOT_FOUND' })
   assert.equal(sends, 1)
 })
+
+
+dbTest('transfer while credentials resolve blocks final SMTP admission', async (t) => {
+  const f = await fixture(t)
+  let resolving!: () => void
+  const entered = new Promise<void>((resolve) => { resolving = resolve })
+  let finish!: () => void
+  const held = new Promise<void>((resolve) => { finish = resolve })
+  const original = f.prisma.mailboxConnectionCredential.findUnique.bind(f.prisma.mailboxConnectionCredential)
+  f.prisma.mailboxConnectionCredential.findUnique = (async (args: Parameters<typeof original>[0]) => {
+    const value = await original(args)
+    resolving()
+    await held
+    return value
+  }) as typeof original
+  let sends = 0
+  const requestId = randomUUID()
+  const send = dispatchMailboxSendAction(f.prisma, {
+    clientRequestId: requestId, connection: f.connection, ownerUserId: f.owner.id,
+    organizationId: f.organization.id, mail: { idempotencyKey: requestId, to: ['customer@example.test'],
+      body: 'Controlled test', subject: 'Transfer test' },
+  }, { encryptionSecret: key, sendMailbox: async () => { sends++ } })
+  const failed = assert.rejects(send, { code: 'NOT_FOUND' })
+  await entered
+  try { await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true }) }
+  finally { finish(); f.prisma.mailboxConnectionCredential.findUnique = original }
+  await failed
+  assert.equal(sends, 0)
+  const receipt = await f.prisma.mailboxSendAction.findUniqueOrThrow({ where: {
+    connectionId_clientRequestId: { connectionId: f.connection.id, clientRequestId: requestId },
+  } })
+  assert.equal(receipt.state, 'ready', 'no provider call was admitted')
+})

@@ -50,7 +50,9 @@ export const registerPrivateMailboxTransferRoutes = (app: FastifyInstance, deps:
   app.get('/api/mailbox-connections/:id/transfer-recipients', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    if (actor.actor.actorType !== 'user') return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
+    if (actor.actor.actorType !== 'user') {
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
+    }
     const params = parseInput(IdSchema, request.params, reply)
     if (!params) return reply
     try {
@@ -65,7 +67,9 @@ export const registerPrivateMailboxTransferRoutes = (app: FastifyInstance, deps:
   app.post('/api/mailbox-connections/:id/transfer', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
-    if (actor.actor.actorType !== 'user') return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
+    if (actor.actor.actorType !== 'user') {
+      return sendApiError(reply, 403, 'FORBIDDEN', 'Only the owner can transfer a mailbox.')
+    }
     if (!requireMailMutationRequest(request, reply, deps)) return reply
     const params = parseInput(IdSchema, request.params, reply)
     const body = parseInput(TransferPrivateMailboxBodySchema, request.body, reply)
