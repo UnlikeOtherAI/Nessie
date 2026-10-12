@@ -96,3 +96,22 @@ export const canReceiveEmailArrival = async (
     && channelRoomTeamId(channel) === input.teamId
     && soleReaderOfChannel(channel) === input.ownerUserId
 }
+
+/** The same owner and private-home checks apply to a queued delivery retry. */
+export const resolveEmailArrivalRunOwner = async (
+  prisma: PrismaClient,
+  input: { payload: Record<string, unknown>; config: unknown; targetChannelId: string | null },
+): Promise<string | null> => {
+  const origin = extractTriggerLaunchOrigin(input.config)
+  if (!origin) return null
+  const mail = await loadEmailArrivalOwner(prisma, {
+    connectionId: input.payload['connectionId'], source: input.payload['source'],
+    ownershipRevision: input.payload['ownershipRevision'], teamId: origin.teamId,
+    organizationId: origin.organizationId, ownerUserId: origin.userId,
+  })
+  if (!mail || !(await canReceiveEmailArrival(prisma, {
+    ownerUserId: mail.ownerUserId, organizationId: origin.organizationId,
+    config: input.config, targetChannelId: input.targetChannelId, teamId: mail.teamId, workflow: false,
+  }))) return null
+  return mail.ownerUserId
+}

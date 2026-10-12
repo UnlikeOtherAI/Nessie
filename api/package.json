@@ -60,7 +60,7 @@
     "test:ticket-source-work": "node --test --test-concurrency=1 --import tsx test/ticket-work-contracts-postgres.test.ts test/private-agent-lifecycle.test.ts",
     "test:ticket-display": "node --test --test-concurrency=1 --import tsx test/ticket-person-names.test.ts test/ticket-actor-routes.test.ts test/ticket-work-view-routes.test.ts test/ticket-work-private-thread-routes.test.ts test/mcp-task-activity.test.ts test/task-comments-routes.test.ts test/task-attachments-routes.test.ts",
     "test:local-memory": "node --test --test-concurrency=1 --import tsx test/agent-local-memories-db.test.ts test/agent-memories-forget-db.test.ts",
-    "test:mail-events": "node --test --test-concurrency=1 --import tsx test/gmail-push-auth.test.ts test/mail-sync-settings.test.ts",
+    "test:mail-events": "node --test --test-concurrency=1 --import tsx test/gmail-push-auth.test.ts test/mail-sync-settings.test.ts test/personal-assistant-trigger-routes.test.ts",
     "test:private-mailboxes": "node --test --test-concurrency=1 --import tsx test/private-mailbox-transfer-routes.test.ts"
   },
   "dependencies": {

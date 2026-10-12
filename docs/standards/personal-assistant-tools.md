@@ -523,6 +523,9 @@ controls provide the home and doorways; pause or edit the same saved trigger
 to change notifications. Its **Instructions** field saves the agent's task in
 `config.prompt`, reads it back on edit, and shows it on every wake. The event
 names and account filter remain under Advanced; notes remain descriptive only.
+Clearing Instructions saves an explicit empty prompt. Every admitted mail wake
+appends bounded, structural account and message/UID references to its task,
+including when a saved prompt replaces the default trigger description.
 
 For a private SMTP/IMAP account, also filter `source: "mailbox"`. An established
 IMAP UIDNEXT increase queues a content-free arrival receipt transactionally,
@@ -535,6 +538,9 @@ reuse their native arrival path. Dispatch and delivery retries recheck current
 owner access, live UOA team authority and the owner's private destination.
 Private arrivals also capture the ownership revision; transferring an account
 away and back cannot revive a previous owner's queued notification or retry.
+An existing failed delivery whose owner or private destination is no longer
+authorized keeps its failure history and stops retrying. Temporary authority
+unavailability remains retryable.
 Shared mailbox listeners never infer a Personal Assistant subscription.
 Native provider arrival queues likewise contain only account/message/thread
 identifiers, time and structural attachment presence. Sender names, addresses,

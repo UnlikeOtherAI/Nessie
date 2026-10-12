@@ -8,6 +8,7 @@ import { TriggerEventDispatchJobPayloadSchema } from '@nessie/schemas'
 import { executeCommsIncrementalSyncJob, executeCommsInitialSyncJob } from '../../src/control/comms-sync.js'
 import { dispatchEventTriggers } from '../../src/control/trigger-events.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
+import { reattemptTriggerDelivery } from '../../src/control/trigger-retry-dispatch.js'
 import { dispatchPrivateMailboxArrival } from '../../src/control/private-mailbox-arrivals.js'
 import { runDatabaseTest } from './support.js'
 
@@ -172,7 +173,8 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   assert.deepEqual(await queued(), [], 'connecting an account does not opt into notifications')
   for (const target of [own, foreign, shared]) await fixture.prisma.agentTrigger.update({
     where: { id: target.trigger.id }, data: { config: {
-      ...target.config, filter: { connectionId: mailbox.id, source: 'mailbox' },
+      ...target.config, prompt: 'Process every arriving business email and notify me.',
+      filter: { connectionId: mailbox.id, source: 'mailbox' },
     } },
   })
   await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
@@ -188,15 +190,38 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },
   })
   assert.deepEqual(deliveries.map((delivery) => delivery.triggerId), [own.trigger.id])
+  const kickoff = await fixture.prisma.message.findFirstOrThrow({
+    where: { threadId: own.thread.id, role: 'system' }, include: { basisScopes: true },
+  })
+  assert.ok(kickoff.content.includes('Process every arriving business email and notify me.'))
+  for (const part of [`"connectionId":"${mailbox.id}"`, '"uidFrom":15', '"uidUntil":18', '"uidValidity":1']) {
+    assert.ok(kickoff.content.includes(part), 'saved instructions retain the exact current arrival references')
+  }
+  assert.deepEqual(kickoff.basisScopes.map((scope) => scope.scopeId), [fixture.owner.id])
+  const failed = await fixture.prisma.agentTriggerDelivery.create({ data: {
+    triggerId: own.trigger.id, source: job.source, status: 'failed', retryCount: 1,
+    dedupeKey: 'private-arrival-retry', nextRetryAt: new Date(),
+    payload: { eventType: job.eventType, ...job.payload } as Prisma.InputJsonValue,
+  } })
   await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: {
     ownershipRevision: { increment: 2 },
   } })
   await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'returned-private-mailbox-owner' })
-  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1,
+  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: {
+    triggerId: own.trigger.id, status: { not: 'failed' },
+  } }), 1,
     'ownership moving away and back cannot revive an old queued arrival')
+  await reattemptTriggerDelivery(fixture.prisma, {
+    triggerId: own.trigger.id, type: 'event', source: job.source, payload: failed.payload,
+    dedupeKey: failed.dedupeKey!, reuseDeliveryId: failed.id, retryCount: failed.retryCount,
+  })
+  const stopped = await fixture.prisma.agentTriggerDelivery.findUniqueOrThrow({ where: { id: failed.id } })
+  assert.equal(stopped.nextRetryAt, null, 'a stale arrival retry settles instead of renewing forever')
+  assert.equal(stopped.retryCount, 2)
+  assert.equal(stopped.status, 'failed', 'retain the failed occurrence as evidence')
   await fixture.prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { status: 'disconnected' } })
   await dispatchEventTriggers(fixture.prisma, { ...job, dedupeKey: 'disconnected-private-mailbox' })
-  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 1)
+  assert.equal(await fixture.prisma.agentTriggerDelivery.count({ where: { triggerId: own.trigger.id } }), 2)
   await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, {
     ...arrival, teamId: fixture.team.id, receiptId: randomUUID(),
   }))
@@ -208,6 +233,9 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
   const own = await fixture.createTrigger(fixture.owner.id)
   const foreign = await fixture.createTrigger(fixture.colleague.id)
   const shared = await fixture.createTrigger(fixture.owner.id, true)
+  await fixture.prisma.agentTrigger.update({ where: { id: own.trigger.id }, data: {
+    config: { ...own.config, prompt: 'Notify me of this Gmail arrival.' },
+  } })
   fixture.setEvents([fixture.mail('new', 'A private question')])
   await fixture.incremental()
   const job = (await fixture.jobs())[0]!
@@ -220,6 +248,11 @@ runDatabaseTest('arrival delivery stays in its owner home and carries user prove
     where: { threadId: own.thread.id, role: 'system' },
     include: { basisScopes: true },
   })
+  assert.ok(message.content.includes('Notify me of this Gmail arrival.'))
+  for (const part of [`"connectionId":"${fixture.connection.id}"`, '"messageId":"new"', '"threadId":"thread-new"']) {
+    assert.ok(message.content.includes(part), 'saved instructions preserve exact Gmail message references')
+  }
+  assert.ok(!message.content.includes('Printer question'), 'subject stays at the provider')
   assert.deepEqual(message.basisScopes.map(({ scopeType, scopeId }) => ({ scopeType, scopeId })), [
     { scopeType: 'user', scopeId: fixture.owner.id },
   ])

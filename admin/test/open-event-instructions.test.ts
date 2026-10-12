@@ -15,7 +15,7 @@ test('editing personal mail instructions preserves the task and exact account fi
   assert.deepEqual('payload' in saved ? saved.payload.config : null, config)
   const cleared = buildSubmitPayload({ ...edited, prompt: '' }, 'edit', record)
   assert.deepEqual('payload' in cleared ? cleared.payload.config : null,
-    { events: config.events, filter: config.filter })
+    { events: config.events, filter: config.filter, prompt: '' })
 })
 
 test('open event validation cannot save malformed filters or lend instructions to workflows', () => {

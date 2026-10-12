@@ -27,6 +27,7 @@ export const buildOpenEventConfig = (form: {
       return { error: 'The event filter under Advanced must be valid JSON.' }
     }
   }
-  const prompt = form.targetKind === 'agent' ? form.prompt?.trim() : undefined
-  return { config: { events, ...(filter ? { filter } : {}), ...(prompt ? { prompt } : {}) } }
+  // The server merges config patches, so an explicit empty value clears saved instructions.
+  const instructions = form.targetKind === 'agent' ? { prompt: form.prompt?.trim() ?? '' } : {}
+  return { config: { events, ...(filter ? { filter } : {}), ...instructions } }
 }
