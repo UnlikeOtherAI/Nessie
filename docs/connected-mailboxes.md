@@ -19,7 +19,8 @@ After a team administrator enrolls the mailbox, the named manager monitor's
 current team access is checked on each automatic receive-only refresh. The
 Clients Channels account card shows whether the mailbox or monitor needs
 reconnection; its mailbox settings link opens the existing shared-account
-controls. The queue checks enrolled mail about once a minute. A manager can
+controls. IMAP IDLE wakes enrolled mail immediately when the server supports it.
+A separate recovery check runs every ten minutes by default. A manager can
 also refresh immediately using their own mailbox access; that action does not
 clear a separate warning about the configured automatic monitor. This receive
 path does not activate Clients sending.
@@ -299,3 +300,26 @@ raw socket to an address somebody typed:
 
 Structured email cards (inline expansion, fixed selections, desktop reader and
 mobile page) follow [connected mailboxes](standards/connected-mailboxes.md).
+
+## Receiving updates
+
+Mail uses provider events where available: authenticated IMAP IDLE for connected
+mailboxes (including Stalwart), Gmail watch through authenticated Pub/Sub, and
+Microsoft Graph change/lifecycle subscriptions. Reconnects and expiring native
+subscriptions recover automatically. A separate reconciliation check runs every
+**10 minutes**, even while events are arriving; servers without events use that
+check alone. An email account's existing settings page has **Mail updates**:
+leave the optional interval blank for ten minutes, or choose 1–1440 minutes.
+Only the personal owner or the selected team's managers may change it.
+
+Ordinary IMAP listeners store selected-folder counters only. Native mail sync
+stores content-free replay receipts and provider cursors; mail bodies, subjects,
+attachments and sender profiles stay with the provider. Old native mail copies
+are scrubbed by the arrival-events migration. Only explicitly enrolled Clients
+mailboxes retain their existing bounded operational history. Private arrival
+signals reach only their owner; shared signals reach only their own team. New
+UIDs can feed an explicitly configured notification trigger; a baseline,
+expunge, or UIDVALIDITY reset does not count as new mail.
+
+Deployment prerequisites and focused verification are in
+[mail arrival events](testing/mail-arrival-events.md).

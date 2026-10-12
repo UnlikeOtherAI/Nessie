@@ -45,13 +45,15 @@ export const sweepCommsEndpoints = async (
     },
     orderBy: { id: 'asc' },
     take: limit + 1,
-    select: { id: true },
+    select: { id: true, lastReconciledAt: true, mailboxConnection: { select: { pollIntervalMinutes: true } } },
   })
   const endpoints = candidates.slice(0, limit)
   for (const endpoint of endpoints) {
+    const intervalMs = (endpoint.mailboxConnection?.pollIntervalMinutes ?? 10) * 60_000
+    if (endpoint.lastReconciledAt && Date.now() - endpoint.lastReconciledAt.getTime() < intervalMs) continue
     await enqueueQueueJob(prisma, {
       topic: COMMS_ENDPOINT_SYNC_TOPIC,
-      payload: { endpointId: endpoint.id },
+      payload: { endpointId: endpoint.id, reconcile: true },
       idempotencyKey: `comms-endpoint-sync:${endpoint.id}:${payload.bucket}`,
     })
   }
@@ -86,6 +88,7 @@ export const syncEnrolledCommsEndpoint = async (
       actorUserId: monitorUserId,
       history: false,
       monitorOnly: true,
+      reconcile: payload.reconcile,
     }, {
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
@@ -104,8 +107,8 @@ export const syncEnrolledCommsEndpoint = async (
   } catch (error) {
     if (error instanceof CommsMailboxReadAuthorizationError) return
     if (error instanceof CommsMailboxReadUnavailableError) throw error
-    if (error instanceof CommsMailboxSyncClaimLostError
-      || error instanceof CommsMailboxSyncInProgressError) return
+    if (error instanceof CommsMailboxSyncInProgressError) throw error
+    if (error instanceof CommsMailboxSyncClaimLostError) return
     if (error instanceof ConnectedMailError && error.code === 'NEEDS_REAUTHORIZATION') return
     if (error instanceof Error && error.message === 'COMMS_ENDPOINT_NOT_AVAILABLE') return
     throw error

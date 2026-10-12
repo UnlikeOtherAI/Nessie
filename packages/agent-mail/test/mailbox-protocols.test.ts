@@ -180,12 +180,34 @@ describe('SMTP client', () => {
 })
 
 describe('IMAP client', () => {
+  test('IDLE coalesces arrivals and completes DONE before issuing another command', async () => {
+    const { port, seen } = await imapServer('change')
+    const session = await ImapSession.handshake(await openSocket(port), endpoint('tls'),
+      { password: 'fixture', username: 'mail@example.test' }, options)
+    let changes = 0
+    await session.idle({ signal: new AbortController().signal, durationMs: 1000,
+      onChange: async () => { changes += 1; assert.equal(seen.at(-1), 'DONE') } })
+    assert.equal(changes, 1)
+    assert.equal(seen.filter((line) => line === 'DONE').length, 1)
+    session.close()
+  })
+
+  test('IDLE timeout exits cleanly without inventing an arrival', async () => {
+    const { port } = await imapServer('quiet')
+    const session = await ImapSession.handshake(await openSocket(port), endpoint('tls'),
+      { password: 'fixture', username: 'mail@example.test' }, options)
+    let changes = 0
+    await session.idle({ signal: new AbortController().signal, durationMs: 10, onChange: async () => { changes += 1 } })
+    assert.equal(changes, 0)
+    session.close()
+  })
+
   /**
    * A server that consumes literals **by count**, the way a real IMAP server
    * must. Splitting its input on CRLF instead would tear a literal apart and
    * the test would be measuring the fake, not the client.
    */
-  const imapServer = async (): Promise<{ port: number; seen: string[] }> => {
+  const imapServer = async (idle?: 'change' | 'quiet'): Promise<{ port: number; seen: string[] }> => {
     const seen: string[] = []
     const server = createServer((socket) => {
       // The client destroys its socket on close; the reset that follows is
@@ -216,6 +238,11 @@ describe('IMAP client', () => {
           const leadingTag = /^(n\d+)\s/.exec(line)
           if (leadingTag?.[1]) tag = leadingTag[1]
 
+          if (idle && line.endsWith(' IDLE')) {
+            socket.write('+ idling\r\n' + (idle === 'change' ? '* 2 EXISTS\r\n* 3 EXISTS\r\n' : ''))
+            continue
+          }
+          if (line === 'DONE') { socket.write(`${tag} OK idle ended\r\n`); continue }
           const literal = /\{(\d+)\}$/.exec(line)
           if (literal) {
             completingSelect = /\sSELECT\s+\{\d+\}$/i.test(line)

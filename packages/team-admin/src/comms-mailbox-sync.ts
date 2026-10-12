@@ -74,6 +74,7 @@ export const syncCommsMailboxEndpoint = async (
     actorUserId: string
     history: boolean
     monitorOnly: boolean
+    reconcile?: boolean
   },
   deps: MailDeps,
 ) => {
@@ -102,6 +103,7 @@ export const syncCommsMailboxEndpoint = async (
       OR: [{ syncClaimId: null }, { syncLeaseUntil: { lt: claimTime } }],
     },
     data: {
+      ...(input.reconcile ? { lastReconciledAt: claimTime } : {}),
       syncClaimId: claimId,
       syncLeaseUntil: new Date(claimTime.getTime() + SYNC_LEASE_MS),
       ...(input.monitorOnly || endpoint.monitorUserId === input.actorUserId

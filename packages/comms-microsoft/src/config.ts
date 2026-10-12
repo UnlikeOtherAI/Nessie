@@ -13,6 +13,7 @@ export type MicrosoftConnectorDeps = {
   fetch: FetchLike
   clientId: string
   clientSecret?: string
+  notificationUrl?: string
   pageSize?: number
   now?: () => number
 }
