@@ -118,7 +118,7 @@ through broad parent executor wrappers. Intrinsic context, report and feedback
 operations required by their owners survive the projection; nested worker
 creation remains disabled. Guides and purpose metadata use the same source gates.
 
-`capability_use` sessions are per physical parent run in the pending adapter.
+`capability_use` sessions are per physical parent run in the merged adapter.
 This is not ordinary cross-turn specialist continuity. Use `spawn_subtask` for
 durable work that needs clarification, login, approval, restart or continuation;
 pass an explicit narrow capability projection rather than relying on broad
