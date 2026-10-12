@@ -348,11 +348,13 @@ alert saying it could not be set, until it is chosen.
 **What is prefilled** (`detectBillingRegion`,
 `admin/src/facades/billing/region-detection.ts`), the first answer winning:
 
-1. UOA's `suggested_region`, when it comes from the organisation's billing
-   country. UOA always sends one and sends `US` when it knows no billing
-   country, so only a `UK` or `EUROPE` suggestion is known to be one; a `US`
-   suggestion falls through. A new organisation has no invoice profile, so this
-   never applies at creation.
+1. UOA's `suggested_region`, when `suggested_from` is `billing_country`: the
+   organisation's invoice billing country, whatever region it names, US
+   included. Nessie sends `x-uoa-billing-region-protocol: 1.1.0` on the
+   organisation-billing read and the region set (`REGION_PROTOCOL_PATHS`,
+   `api/src/services/uoa-billing-client.ts`) to receive it. A `null` (or absent)
+   source is UOA's US default with no country behind it, so it falls through. A
+   new organisation has no invoice profile, so this never applies at creation.
 2. `detectedCountry` on `GET /api/auth/me`: the country of the request address,
    from the pinned, bundled GeoLite2 database (`visitorCountry`,
    `api/src/services/visitor-country.ts`, shared with the homepage region) on
@@ -370,3 +372,18 @@ included, is the US. Country codes are structural facts, so this is no content
 judgement. The browser journey is `pnpm --filter @nessie/admin
 test:e2e:billing-region-creation` (create with Europe prefilled and set, and a
 refused set landing on Credits and billing), beside `test:e2e:billing-region`.
+
+**Credits bought in the region currency** (credits protocol 2.1.0, package
+5.5.0). Credits stay one USD unit, 1,000 per dollar. Nessie sends
+`x-uoa-billing-credits-protocol: 2.1.0` on the credits read and on a one-time
+top-up's checkout (`CREDITS_PROTOCOL_PATHS`,
+`api/src/services/uoa-billing-client.ts`), so a UK or Europe organisation's
+offers come in GBP or EUR, each carrying UOA's live `credit_rate`. Buy credits
+renders them from UOA's own figures (`creditOfferTerms`,
+`admin/src/facades/billing/credit-offers.ts`): "€50.00 buys ≈57,320 credits
+(≈ US$57.32)", with UOA's rate line stated once, because those credits are fixed
+only when the checkout is created. A USD offer reads exactly as before ("Price:
+US$20.00 · receive 20,000 credits"). A checkout UOA refuses while it can read no
+rate is relayed as `BILLING_CREDIT_FX_RATE_UNAVAILABLE` (503) and said as such.
+Automatic top-up stays USD in this protocol. The browser journey is
+`test:e2e:billing-region-credits`.

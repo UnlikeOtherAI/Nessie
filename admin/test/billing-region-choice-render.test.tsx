@@ -68,21 +68,23 @@ test('a capability with its scope waits for the region, then shows the choice', 
 })
 
 /** The region an organisation's choice opens on, for UOA's suggestion and the country `/api/auth/me` saw. */
-const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', detectedCountry: string): string | undefined => {
+const prefilled = (suggested: 'UK' | 'US' | 'EUROPE', from: 'billing_country' | null,
+  detectedCountry: string): string | undefined => {
   const markup = render((client) => {
     client.setQueryData(billingCapabilityKey(sessionScope), { canManageBilling: true, canReadStatement: false, scope })
     client.setQueryData(billingRegionKey(scope), { region: null, currency: null, suggested_region: suggested,
-      suggested_currency: { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[suggested], can_set: true })
+      suggested_currency: { UK: 'GBP', US: 'USD', EUROPE: 'EUR' }[suggested], suggested_from: from, can_set: true })
   }, 'Billing region', { ...me, detectedCountry })
   return new JSDOM(markup).window.document.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
 }
 
 test('an organisation opens on the detected region, as creation does', () => {
-  // UOA's US is its no-billing-country default, so the person's own country decides: the production case.
-  assert.equal(prefilled('US', 'GB'), 'UK')
-  assert.equal(prefilled('US', 'CZ'), 'EUROPE')
-  assert.equal(prefilled('US', 'JP'), 'US')
-  // A UK or Europe suggestion comes from the organisation's billing country, and wins.
-  assert.equal(prefilled('EUROPE', 'GB'), 'EUROPE')
-  assert.equal(prefilled('UK', 'CZ'), 'UK')
+  // UOA's US with no billing country is its default, so the person's own country decides: the production case.
+  assert.equal(prefilled('US', null, 'GB'), 'UK')
+  assert.equal(prefilled('US', null, 'CZ'), 'EUROPE')
+  assert.equal(prefilled('US', null, 'JP'), 'US')
+  // A suggestion from the organisation's billing country wins, whatever region it names.
+  assert.equal(prefilled('US', 'billing_country', 'GB'), 'US')
+  assert.equal(prefilled('EUROPE', 'billing_country', 'GB'), 'EUROPE')
+  assert.equal(prefilled('UK', 'billing_country', 'CZ'), 'UK')
 })

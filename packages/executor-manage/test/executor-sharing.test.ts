@@ -53,7 +53,7 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     assert.equal((await listExecutorsForProject(prisma, world.memberContext, world.projectId)).length, 1)
     assert.equal((await listExecutorsForProject(prisma, world.memberContext, foreignProject.id)).length, 0)
     assert.equal(await canReadExecutorStatus(prisma, { executorId: world.executorId,
-      organizationId: world.organizationId, userId: world.memberId }), true)
+      organizationId: world.organizationId, teamId: team.id, userId: world.memberId }), true)
     assert.equal((await available(world.projectId)).candidates.length, 1)
     assert.equal((await available()).candidates.length, 0, 'project grant does not authorize unrelated work')
     await prisma.project.update({ where: { id: world.projectId }, data: { visibility: 'protected' } })
@@ -68,7 +68,7 @@ dbTest('sharing grants use by team or project, administration only explicitly or
     await prisma.teamMember.delete({ where: { teamId_userId: { teamId: team.id, userId: world.memberId } } })
     assert.equal((await available()).candidates.length, 0, 'departed members lose use without stale ACL copies')
     assert.equal(await canReadExecutorStatus(prisma, { executorId: world.executorId,
-      organizationId: world.organizationId, userId: world.memberId }), false)
+      organizationId: world.organizationId, teamId: team.id, userId: world.memberId }), false)
     await change({ kind: 'team', enabled: false })
     assert.equal(await manage(world.holderId), null)
   } finally {

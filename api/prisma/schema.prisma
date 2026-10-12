@@ -6924,7 +6924,7 @@ model Executor {
   projectId              String?                         @map("project_id") @db.Uuid
   scopeKind              ExecutorScopeKind               @map("scope_kind")
   pairingOwnerUserId     String                          @map("pairing_owner_user_id") @db.Uuid
-  /// Informational stable team reference; scopeKind remains the authorization boundary.
+  /// Stable pairing team reference (local or UOA id); checked before scope/ownership entitlements.
   pairingTeamId          String?                         @map("pairing_team_id")
   label                  String
   profiles               ExecutorProfile[]               @default([])

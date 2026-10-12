@@ -1,3 +1,4 @@
+import { projectOwningTeamId } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type RunExecuteJobPayload } from '@nessie/schemas'
 
@@ -129,7 +130,8 @@ const bindAfterChecks = async (
   const authorContext = AuthorizedActionContextSchema.parse({
     actionContext: { requestId: `standing-policy:${policy.id}:${run.runId}` },
     actor: { actorId: policy.authorUserId, actorType: 'user' },
-    tenant: { organizationId: record.organizationId },
+    tenant: { organizationId: record.organizationId,
+        teamId: await projectOwningTeamId(prisma, record.projectId) ?? undefined },
   })
   try {
     const availability = await resolveExecutorAvailabilityCandidates(prisma, authorContext, {

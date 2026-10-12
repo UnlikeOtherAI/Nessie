@@ -1,3 +1,5 @@
+import { BILLING_CREDITS_TOP_UP_PATH } from '@unlikeotherai/billing-statement-protocol'
+
 /** UnlikeOtherAI billing's refusals as Nessie relays them: a code of a closed vocabulary and a safe status. */
 export class UoaBillingError extends Error {
   constructor(
@@ -14,7 +16,9 @@ export class UoaBillingError extends Error {
       | 'UOA_BILLING_UPSTREAM_REJECTED'
       // UOA's own refusal of an SMS or billing-region action, relayed by its code
       // (`BILLING_SMS_MOBILE_NUMBER_UNAVAILABLE`, `BILLING_REGION_REQUIRED`, `BILLING_ORG_MANAGER_REQUIRED`).
-      | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED',
+      | `BILLING_SMS_${string}` | `BILLING_REGION_${string}` | 'BILLING_ORG_MANAGER_REQUIRED'
+      // A region-currency top-up while UOA can read no exchange rate (credits protocol 2.1.0).
+      | 'BILLING_CREDIT_FX_RATE_UNAVAILABLE',
     message: string,
     public readonly statusCode: number,
   ) {
@@ -74,6 +78,12 @@ export const uoaBillingRefusal = async (response: Response, path: string): Promi
     && await readCode(response) === 'BILLING_ORG_MANAGER_REQUIRED'
   if (managerRequired) return new UoaBillingError('BILLING_ORG_MANAGER_REQUIRED',
     'UnlikeOtherAI billing refused the region choice (BILLING_ORG_MANAGER_REQUIRED).', 403)
+  // A GBP or EUR top-up's checkout while no exchange rate can be read: worth trying again later, and said so.
+  if (response.status === 503 && path === BILLING_CREDITS_TOP_UP_PATH
+    && await readCode(response) === 'BILLING_CREDIT_FX_RATE_UNAVAILABLE') {
+    return new UoaBillingError('BILLING_CREDIT_FX_RATE_UNAVAILABLE',
+      'UnlikeOtherAI billing can read no exchange rate for this top-up (BILLING_CREDIT_FX_RATE_UNAVAILABLE).', 503)
+  }
   const forbidden = response.status === 403
   const relayedStatus = [400, 404, 409, 410, 422, 503].includes(
     response.status,
