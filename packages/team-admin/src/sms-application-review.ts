@@ -1,6 +1,7 @@
 import { fenceSmsApplicationNumbers } from './sms-regulatory-callback.js'
 import { SmsDomainError, type SmsDomainDeps } from './sms-domain.js'
 import { smsReadBundle } from './sms-provider-regulatory.js'
+import { alertSmsApplicationDecision } from './sms-application-decision-alert.js'
 
 const statusMap = { draft: 'draft', 'pending-review': 'pending', 'in-review': 'reviewing',
   'twilio-rejected': 'rejected', 'twilio-approved': 'approved', 'provisionally-approved': 'provisional' } as const
@@ -30,11 +31,14 @@ export const syncSmsApplicationStatus = async (deps: SmsDomainDeps, id: string) 
       || current.status === 'cancelled') {
       throw new SmsDomainError('APPLICATION_CHANGED')
     }
-    return tx.smsApplication.update({ where: { id }, data: {
+    const changed = await tx.smsApplication.update({ where: { id }, data: {
       status: expired ? 'expired' : statusMap[bundle.status], validUntil: bundle.valid_until ? new Date(
         bundle.valid_until) : null,
       checkedAt: deps.now?.() ?? new Date(), revision: { increment: 1 },
     } })
+    await alertSmsApplicationDecision(tx, { applicationId: id, country: current.country,
+      previous: current.status, status: changed.status })
+    return changed
   })
   if (updated.status !== 'approved') await fenceSmsApplicationNumbers(deps, id)
   return updated
