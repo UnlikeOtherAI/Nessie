@@ -46,13 +46,15 @@ export const ToolFeedbackView = ({ words: w, reports, total, filters, onChange, 
               placeholder={w.toolPlaceholder} />
           </label>
           <label className="grid gap-1 text-sm">{w.indexing}
-            <Select value={filters.status} onChange={(event) => onChange({ status: event.target.value, page: 1 })}>
+            <Select aria-label={w.indexing} value={filters.status}
+              onChange={(event) => onChange({ status: event.target.value, page: 1 })}>
               {(['all', 'indexed', 'pending', 'failed'] as const)
                 .map((value) => <option key={value} value={value}>{w[value]}</option>)}
             </Select>
           </label>
           <label className="grid gap-1 text-sm">{w.sort}
-            <Select value={filters.sort} onChange={(event) => onChange({ sort: event.target.value, page: 1 })}>
+            <Select aria-label={w.sort} value={filters.sort}
+              onChange={(event) => onChange({ sort: event.target.value, page: 1 })}>
               {(['newest', 'oldest', ...(filters.query || groupTitle ? ['similarity' as const] : [])] as const)
                 .map((value) => <option key={value} value={value}>{w[value]}</option>)}
             </Select>

@@ -50,3 +50,5 @@ export const SystemToolFeedbackListSchema = z.object({
 export type SystemToolFeedbackInput = z.infer<typeof SystemToolFeedbackInputSchema>
 export type SystemToolFeedbackReport = z.infer<typeof SystemToolFeedbackReportSchema>
 export type SystemToolFeedbackQuery = z.infer<typeof SystemToolFeedbackQuerySchema>
+
+export type SystemToolFeedbackList = z.infer<typeof SystemToolFeedbackListSchema>

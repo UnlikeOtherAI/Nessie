@@ -67,7 +67,8 @@
       "backRecords": "Retour aux fiches",
       "backTodos": "Retour aux tâches",
       "backConversations": "Retour aux conversations",
-      "backAiModels": "Retour aux modèles d’IA"
+      "backAiModels": "Retour aux modèles d’IA",
+      "toolFeedback": "Retours sur les outils système"
     },
     "projectsRail": "Projets",
     "helpAndFeedback": "Aide et commentaires"
@@ -212,7 +213,8 @@
         "customerRecords": "Fiches clients",
         "operationsUsage": "Utilisation opérationnelle",
         "phoneNumbers": "Numéros de téléphone",
-        "emailAddresses": "Adresses e-mail"
+        "emailAddresses": "Adresses e-mail",
+        "toolFeedback": "Retours sur les outils système"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",
