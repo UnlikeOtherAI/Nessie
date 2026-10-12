@@ -82,8 +82,12 @@ Computers is one shared Admin doorway because Admin and Your settings show the
 same set of computers the reader can use; the existing
 `/admin/personal/computers` route remains available and activates that shared
 Computers home. The AI models home keeps its own model scope switch, while
-Agent Store review and System tool feedback remain super-admin-only Advanced
-destinations. Tool feedback opens from the Advanced home and uses one nested
+Skills, Agent Store review and System tool feedback remain super-admin-only Advanced
+destinations. Skills owns `/admin/advanced/skills`: category and pagination are URL state,
+with nested skill bundles and document routes. Its Markdown editor is a nested
+stage; history uses a dialog and a scoped cursor trail. Folder, category and
+document navigation use the shared Back resolver, including linked references.
+Tool feedback opens from the Advanced home and uses one nested
 report route; the list's query, tool, indexing state, sort, pagination and
 similarity anchor are URL state, so reload and the navigation ledger's Back
 restore the selected view. HubSpot

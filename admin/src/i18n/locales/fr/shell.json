@@ -68,6 +68,7 @@
       "backTodos": "Retour aux tâches",
       "backConversations": "Retour aux conversations",
       "backAiModels": "Retour aux modèles d’IA",
+      "skills": "Compétences",
       "toolFeedback": "Retours sur les outils système"
     },
     "projectsRail": "Projets",
@@ -214,7 +215,8 @@
         "operationsUsage": "Utilisation opérationnelle",
         "phoneNumbers": "Numéros de téléphone",
         "emailAddresses": "Adresses e-mail",
-        "toolFeedback": "Retours sur les outils système"
+        "skills": "Compétences",
+      "toolFeedback": "Retours sur les outils système"
       },
       "scopeLabel": "Portée",
       "moreInSection": "Autres options dans cette section",

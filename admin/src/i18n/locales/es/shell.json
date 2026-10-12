@@ -68,6 +68,7 @@
       "backTodos": "Volver a las tareas",
       "backConversations": "Volver a las conversaciones",
       "backAiModels": "Volver a Modelos de IA",
+      "skills": "Habilidades",
       "toolFeedback": "Comentarios sobre herramientas del sistema"
     },
     "projectsRail": "Proy.",
@@ -214,7 +215,8 @@
         "operationsUsage": "Uso operativo",
         "phoneNumbers": "Números de teléfono",
         "emailAddresses": "Direcciones de correo",
-        "toolFeedback": "Comentarios sobre herramientas del sistema"
+        "skills": "Habilidades",
+      "toolFeedback": "Comentarios sobre herramientas del sistema"
       },
       "scopeLabel": "Ámbito",
       "moreInSection": "Más en esta sección",
