@@ -461,6 +461,7 @@ export const runLoop = async (input: {
         runUtility,
       },
       isHandoffTurn: false,
+      steeringRequesterUserId: null,
       invocationSink,
       mcpToolset,
       resolvedToolIds: input.resolvedBuiltinToolIds ?? new Set([builtinName, 'delegate']),

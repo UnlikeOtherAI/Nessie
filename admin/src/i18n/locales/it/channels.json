@@ -270,6 +270,7 @@
       "continuing": "Proseguo con il lavoro richiesto…"
     },
     "loading": "Ragionamento…",
+    "readingMessages": "Lettura dei nuovi messaggi…",
     "viewProcess": "Visualizza il ragionamento di {{name}}"
   },
   "todo": {

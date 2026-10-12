@@ -23,6 +23,7 @@ import { AgentAvatar } from '../../shared/AgentAvatar'
 import { useAttachmentViewer, type ViewableAttachment } from '../../shared/AttachmentViewer'
 import { ToolScreenshots } from '../../shared/ToolScreenshots'
 import { RunTimingSection } from '../usage/RunTimingSection'
+import { thinkingLineLabel } from './thinking-line-label'
 
 type ThoughtProcessDialogProps = {
   agent: AgentIdentity | null
@@ -248,7 +249,7 @@ const ThoughtProcessBody = ({
             className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-[color:var(--tx2)]"
             key={block.key}
           >
-            {block.kind === 'status' ? t(`thinking.status.${block.text}`, { defaultValue: t('thinking.loading') }) : block.text}
+            {thinkingLineLabel(block, t)}
           </p>
         ),
       )}
