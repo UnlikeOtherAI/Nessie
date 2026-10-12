@@ -825,8 +825,12 @@
       "closeThought": "Cerrar proceso de pensamiento",
       "truncated": "Se recortaron del registro los pensamientos anteriores.",
       "stillThinking": "Sigue pensando — esto se actualiza en directo.",
-      "replyPosted": "Respuesta publicada. Este es el registro completo de la ejecución.",
-      "noThought": "Aún no hay ningún proceso de pensamiento registrado."
+      "complete": "Ya no se actualiza — este es el registro completo.",
+      "noThought": "Aún no hay ningún proceso de pensamiento registrado.",
+      "noThoughtEnded": "No se registró ningún proceso de pensamiento.",
+      "loading": "Cargando el proceso de pensamiento…",
+      "loadFailed": "No se pudo cargar el proceso de pensamiento.",
+      "withheld": "Este proceso de pensamiento no está disponible para ti."
     },
     "voice": {
       "statusConnecting": "Conectando…",

@@ -10,12 +10,18 @@ export const ids = {
   agent: id(3),
   anna: id(23),
   annaAsk: id(111),
+  annaReply: id(113),
   dmAsk: id(103),
   dmThread: id(2),
   earlyAsk: id(101),
   earlyReply: id(102),
+  earlySteer: id(105),
+  earlyThoughtSteer: id(401),
   earlyThreadReply: id(104),
   me: id(22),
+  pauseNotice: id(301),
+  runAnna: id(9),
+  runEarly: id(8),
   runMain: id(1),
   runShared: id(7),
   runThread: id(6),
@@ -32,14 +38,21 @@ const at = (minute) => new Date(Date.UTC(2026, 9, 12, 8, minute)).toISOString()
 
 const eyes = (messageId) => ({ agentId: ids.agent, createdAt: at(59), emoji: '👀', id: `eyes-${messageId}`, messageId })
 
-const message = ({ content, createdAt, messageId, reactions = [], rootMessageId = null, threadId, userId = null }) => ({
+// An agent's message carries `postedByRunId` when a run posted it, as the
+// worker writes it: the doorway back to that run's thought process.
+const message = ({
+  content, createdAt, messageId, postedByRunId = null, reactions = [], rootMessageId = null, runStop, threadId,
+  userId = null,
+}) => ({
   agentId: userId ? null : ids.agent,
   attachmentCount: 0,
   author: userId ? { ...people[userId], avatarAttachmentId: null, avatarUrl: null } : null,
   content,
   createdAt,
   id: messageId,
-  metadata: userId ? { authorship: 'person' } : {},
+  metadata: userId ? { authorship: 'person' } : {
+    ...(postedByRunId ? { postedByRunId } : {}), ...(runStop ? { runStop } : {}),
+  },
   reactions,
   replyCount: 0,
   role: userId ? 'user' : 'assistant',
@@ -60,20 +73,49 @@ const thinkingEntries = (count) => [
   ['4', 'tool', 'executor_terminal_run: grep -h "Total" ~/Receipts/2026-09/*.txt'],
 ].slice(0, count).map(([chunk, kind, content], index) => ({ content, createdAt: at(index), id: chunk, kind }))
 
+export const EARLY_STEER = 'Put the Alza ones under Electronics.'
+export const EARLY_THOUGHT_STEER = 'Skip the duplicates folder, those are already filed.'
+
+// The run that sorted the receipts, long finished: it read the person's chat
+// message mid-run, and ended before reading their thought steer.
+const earlyRun = () => ({
+  ended: true,
+  entries: [
+    { content: 'Reading the file names in ~/Receipts/2026-09 to find each supplier.', createdAt: at(1), id: '11',
+      kind: 'reasoning' },
+    { content: 'executor_terminal_run: ls ~/Receipts/2026-09', createdAt: at(1), id: '12', kind: 'tool' },
+    { authorUserId: ids.me, content: EARLY_STEER, createdAt: at(2), id: '13', kind: 'message',
+      messageId: ids.earlySteer },
+    { content: 'Alza goes under Electronics, as asked; everything else by supplier.', createdAt: at(3), id: '14',
+      kind: 'reasoning' },
+    { content: 'executor_terminal_run: mkdir -p ~/Receipts/2026-09/Electronics', createdAt: at(3), id: '15',
+      kind: 'tool' },
+  ],
+  inputs: [{ content: EARLY_THOUGHT_STEER, createdAt: at(4), dropReason: 'finished', id: ids.earlyThoughtSteer,
+    runId: ids.runEarly, state: 'dropped' }],
+  run: { agentId: ids.agent, id: ids.runEarly, rootMessageId: null, status: 'completed' },
+  threadId: ids.dmThread,
+})
+
 export const createMockApi = () => {
   const main = {
     [ids.dmThread]: [
       { ...message({ content: 'Can you sort the September receipts into folders?', createdAt: at(1),
         messageId: ids.earlyAsk, threadId: ids.dmThread, userId: ids.me }),
       lastReplyAt: at(3), replyCount: 1, replyParticipantIds: [ids.agent] },
+      message({ content: EARLY_STEER, createdAt: at(2), messageId: ids.earlySteer, reactions: [eyes(ids.earlySteer)],
+        threadId: ids.dmThread, userId: ids.me }),
       message({ content: 'Done — they are in ~/Receipts/2026-09, one folder per supplier.', createdAt: at(5),
-        messageId: ids.earlyReply, threadId: ids.dmThread }),
+        messageId: ids.earlyReply, postedByRunId: ids.runEarly, threadId: ids.dmThread }),
       message({ content: 'Now total the September receipts by supplier, please.', createdAt: at(50),
         messageId: ids.dmAsk, reactions: [eyes(ids.dmAsk)], threadId: ids.dmThread, userId: ids.me }),
     ],
     [ids.sharedThread]: [
       message({ content: 'Has anyone pulled the Q3 numbers yet?', createdAt: at(40),
         messageId: ids.annaAsk, threadId: ids.sharedThread, userId: ids.anna }),
+      // Anna's run read her own mail: the room has the answer, not the thinking.
+      message({ content: 'Q3 sales so far are 412,800 EUR, up 6% on Q2.', createdAt: at(41),
+        messageId: ids.annaReply, postedByRunId: ids.runAnna, threadId: ids.sharedThread }),
       message({ content: '@Maxis can you pull the Q3 sales total from the ledger?', createdAt: at(50),
         messageId: ids.sharedAsk, reactions: [eyes(ids.sharedAsk)], threadId: ids.sharedThread, userId: ids.me }),
     ],
@@ -83,15 +125,18 @@ export const createMockApi = () => {
       messageId: ids.earlyThreadReply, rootMessageId: ids.earlyAsk, threadId: ids.dmThread })],
     [ids.sharedAsk]: [],
   }
-  const run = (runId, rootMessageId, count) => ({
+  const run = (runId, rootMessageId, count, threadId) => ({
     ended: false, entries: thinkingEntries(count), inputs: [],
-    run: { agentId: ids.agent, id: runId, rootMessageId, status: 'running' },
+    run: { agentId: ids.agent, id: runId, rootMessageId, status: 'running' }, threadId,
   })
   const runs = {
-    [ids.runMain]: run(ids.runMain, null, 4),
-    [ids.runShared]: run(ids.runShared, ids.sharedAsk, 2),
-    [ids.runThread]: run(ids.runThread, ids.earlyAsk, 4),
+    [ids.runEarly]: earlyRun(),
+    [ids.runMain]: run(ids.runMain, null, 4, ids.dmThread),
+    [ids.runShared]: run(ids.runShared, ids.sharedAsk, 2, ids.sharedThread),
+    [ids.runThread]: run(ids.runThread, ids.earlyAsk, 4, ids.dmThread),
   }
+  // A run whose thinking the viewer may not read: the full log answers 404.
+  const withheld = new Set([ids.runAnna])
   const state = { messagePosts: [], requests: [], steers: [], tolerated: [], unexpected: [] }
   let sent = 0
 
@@ -147,6 +192,7 @@ export const createMockApi = () => {
       return json(route, { message: created, pendingAgentInvites: [] }, 201)
     }
     match = path.match(/^\/api\/threads\/[^/]+\/runs\/([^/]+)\/thinking$/)
+    if (match && method === 'GET' && withheld.has(match[1])) return refuse(route, 404, 'RUN_NOT_FOUND')
     if (match && method === 'GET' && runs[match[1]]) {
       const { entries, inputs, run: record } = runs[match[1]]
       return json(route, { entries, run: record, steeringInputs: inputs.map(view), truncated: false })
@@ -203,7 +249,8 @@ export const createMockApi = () => {
     think: (runId, chunkId, content) => {
       runs[runId].entries.push({ content, createdAt: at(59), id: chunkId, kind: 'reasoning' })
     },
-    // The run ends with steers unread: the cleanup records why.
+    // The run ends with steers unread: the cleanup records why. A paused run
+    // leaves its notice where it answers, recording the run that posted it.
     endRun: (runId, reason) => {
       const target = runs[runId]
       target.ended = true
@@ -211,6 +258,13 @@ export const createMockApi = () => {
       for (const input of target.inputs) {
         if (input.state === 'waiting') Object.assign(input, { dropReason: reason, state: 'dropped' })
       }
+      if (reason !== 'paused') return
+      const notice = { continuable: false, key: 'paused', partial: false, version: 1 }
+      const { rootMessageId } = target.run
+      const posted = message({ content: 'paused', createdAt: at(58), messageId: ids.pauseNotice, postedByRunId: runId,
+        rootMessageId, runStop: { continuable: false, notice, runId, stopReason: 'paused' }, threadId: target.threadId })
+      if (rootMessageId) (replies[rootMessageId] ??= []).push(posted)
+      else (main[target.threadId] ??= []).push(posted)
     },
   }
 }

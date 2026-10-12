@@ -782,6 +782,22 @@ working run"), and every piece reuses a part that already exists:
   the dialog's footer status row carries "Everyone who can open Fin's thought
   process can read this" at its end, wrapping under the status at phone width
   rather than truncating, for as long as the composer is there.
+- **The record stays reachable from what the run posted.** An agent's message
+  that records the run that posted it (`metadata.postedByRunId`, read by
+  `posted-run.ts`) — its reply, or the notice it left when it was stopped,
+  paused, failed or waiting — carries one more button in the message's own
+  action strip (`ChannelMessageActions`), after Reply: lucide's `Brain` in the
+  shared `SharedActionButton`, named "View Fin's thought process"
+  (`thinking.viewProcess`). A person's message and a read-only projection
+  never carry it. It opens the feed's one dialog (`useThoughtProcessDialog`,
+  `openPostedRun`) — live, with its composer, while the run still streams, and
+  otherwise its **finished record**: every row the live dialog draws, read
+  from the full log, a footer saying "No longer updating — this is the
+  complete record.", and no composer. It is the same overlay on `split` and
+  `single`. While nothing is held yet it shows the shared `QueryState` loading
+  line. A record the viewer may not read — the log answers 404 — says "This
+  thought process isn't available to you." centred in the body, and nothing
+  else: no rows, no footer.
 
 ## The help rail
 

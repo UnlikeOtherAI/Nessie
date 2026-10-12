@@ -7,11 +7,14 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Check, Copy, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
+import { Brain, Check, Copy, Pencil, Reply, Smile, Trash2 } from 'lucide-react'
 import type { MessageReaction } from '../../../lib/api-client'
 import { EmojiReactionButton } from '../../shared/EmojiReactionButton'
 import { SharedActionButton, SharedActionToolbar } from '../../shared/ActionToolbar'
 import { ReactionPills, type ResolveReactorName } from './ReactionPills'
+
+/** "View Fin's thought process" on a message a run posted (`postedRunOf`). */
+export type MessageThoughtProcessAction = { label: string; onOpen: () => void }
 
 type ChannelMessageActionsProps = {
   /** A projected exchange can be copied, but has no message mutations. */
@@ -24,6 +27,8 @@ type ChannelMessageActionsProps = {
   requiresConfirmation?: boolean
   reactions: MessageReaction[]
   resolveReactorName: ResolveReactorName
+  /** The thought process of the run that posted this message, reopened after it ended. */
+  thoughtProcess?: MessageThoughtProcessAction
   touchActionsOpen?: boolean
   onAddReaction: (messageId: string, emoji: string) => void
   onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
@@ -50,6 +55,7 @@ export const ChannelMessageActions = ({
   requiresConfirmation,
   reactions,
   resolveReactorName,
+  thoughtProcess,
   touchActionsOpen = false,
   onAddReaction,
   onConfirmDelete,
@@ -123,6 +129,17 @@ export const ChannelMessageActions = ({
             type="button"
           >
             <Reply aria-hidden="true" />
+          </SharedActionButton>
+        ) : null}
+        {thoughtProcess ? (
+          <SharedActionButton
+            aria-label={thoughtProcess.label}
+            data-testid="message-thought-process"
+            onClick={thoughtProcess.onOpen}
+            title={thoughtProcess.label}
+            type="button"
+          >
+            <Brain aria-hidden="true" />
           </SharedActionButton>
         ) : null}
         {!readOnly && canEdit ? (
