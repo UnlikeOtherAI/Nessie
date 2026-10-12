@@ -12,6 +12,11 @@ export const BILLING_REGIONS: readonly { region: BillingRegionV1; currency: 'GBP
   { region: 'UK', currency: 'GBP' }, { region: 'US', currency: 'USD' }, { region: 'EUROPE', currency: 'EUR' },
 ]
 
+/** The region read's key: the billing capability scope, as every other UOA billing read is keyed. */
+export const billingRegionKey = (scope: { userId: string; organisationId: string; teamId: string;
+  tokenVersion: number } | undefined) => [...billingKeys.region, scope?.userId ?? 'pending',
+  scope?.organisationId ?? 'pending', scope?.teamId ?? 'pending', scope?.tokenVersion ?? -1] as const
+
 /**
  * The organisation's billing region, as UOA states it: chosen or not, what it suggests, and whether this person
  * may choose. Keyed by the billing capability scope, like every other UOA billing read.
@@ -22,7 +27,7 @@ export const useBillingRegion = () => {
   const scope = capability.data?.scope
   return useQuery<BillingRegionViewV1>({
     enabled: scope !== undefined,
-    queryKey: [...billingKeys.region, scope?.userId, scope?.organisationId, scope?.teamId, scope?.tokenVersion],
+    queryKey: billingRegionKey(scope),
     queryFn: () => api.get('/api/billing/region'),
     retry: false, staleTime: 0,
   })
