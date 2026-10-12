@@ -3,7 +3,7 @@ import test, { type TestContext } from 'node:test'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { InferenceAbortedError } from '../inference-abort.js'
-import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
+import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import { WorkIdleError } from '../work-idle.js'
 import { RunInterruption } from './run-control.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'

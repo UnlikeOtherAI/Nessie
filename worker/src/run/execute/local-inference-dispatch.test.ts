@@ -15,7 +15,7 @@ import {
 } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { createLocalInferenceFrameRelay, type PgListener } from '@nessie/runtime'
-import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
+import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 
 const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
