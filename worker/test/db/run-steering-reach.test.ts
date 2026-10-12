@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 
-import { STEERING_INSTRUCTION } from '../../src/run/execute/run-steering.js'
+import { CONVERSATION_UPDATE_INSTRUCTION } from '../../src/run/execute/run-arrivals.js'
 import {
   catalogTurn,
   startOneOnOneHarness,
@@ -14,8 +14,10 @@ import { runDatabaseTest } from './support.js'
 // The reach of a chat steer (docs/standards/tech-and-run-budgets.md → "A
 // message reaches a working run"): a working run takes its requester's message
 // in its own exchange — the reply thread it answers in, in any room, or the
-// main chat of a one-on-one room — and nothing from another thread, the main
-// chat of a threaded run, or another sender. Through the real run executor;
+// main chat of a one-on-one room — as a steer it answers. Everything else that
+// arrives — another thread, the main chat of a threaded run, another sender —
+// it reads as context and does not answer: no working marker, and the message
+// still waits to drain into a run of its own. Through the real run executor;
 // only inference is the mock provider, and every request it receives is
 // recorded.
 
@@ -39,7 +41,7 @@ const messageChunks = (prisma: PrismaClient, runId: string) =>
 
 const REPLY = 'jen pro tým v Brně — a bez té vrtačky, prosím'
 
-runDatabaseTest('a room with another person: the run answering in a thread takes its requester\'s reply there and nothing else', async (t) => {
+runDatabaseTest('a room with another person: the run answering in a thread takes its requester\'s reply there and reads the rest', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t, 2)
   const [requester, colleague] = room.people as [string, string]
@@ -70,29 +72,35 @@ runDatabaseTest('a room with another person: the run answering in a thread takes
   assert.equal(h.requests.length, 2)
   const next = h.requests[1]!
   assert.ok(next.includes(REPLY), 'the reply in the run\'s own thread is in its next request')
-  assert.ok(next.includes(STEERING_INSTRUCTION.slice(0, 40)), 'framed as arriving while it worked')
-  for (const other of ['Use the 2024 price list.', 'also chek the VAT pls', 'Tohle patří jinam.']) {
-    assert.ok(h.requests.every((request) => !request.includes(other)), `not taken: ${other}`)
-  }
+  assert.ok(next.includes(CONVERSATION_UPDATE_INSTRUCTION.slice(0, 40)), 'framed as arriving while it worked')
+  const others = ['Use the 2024 price list.', 'also chek the VAT pls', 'Tohle patří jinam.']
+  for (const other of others) assert.ok(next.includes(other), `read as context: ${other}`)
+  const at = [REPLY, ...others].map((text) => next.indexOf(text))
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'in the order they arrived')
+  // Read is not taken: the rest still wait for a run of their own, unmarked.
   assert.deepEqual(await waiting(h.prisma, room), [sent['colleague'], sent['topLevel'], sent['otherThread']])
   assert.equal(await working(h.prisma, room, sent['reply']!), 1, 'the taken reply carries the working marker')
-  assert.equal(await working(h.prisma, room, sent['topLevel']!), 0)
+  for (const key of ['colleague', 'topLevel', 'otherThread']) {
+    assert.equal(await working(h.prisma, room, sent[key]!), 0, `${key} is context, not a steer`)
+  }
 
-  // The thought log holds what it read, where it read it, and the stream
-  // announces the chunk without its words.
+  // The thought log holds everything it read, where it read it, and the
+  // stream announces each chunk without its words.
   const chunks = await messageChunks(h.prisma, started.runId)
-  assert.deepEqual(chunks.map((chunk) => [chunk.content, chunk.messageId]), [[REPLY, sent['reply']]])
-  const announced = h.sse.filter((event) => event.event === 'stream.thinking.message')
-  assert.deepEqual(announced.map((event) => event.data), [
-    { chunkId: chunks[0]!.id.toString(), messageId: sent['reply'], runId: started.runId },
+  assert.deepEqual(chunks.map((chunk) => [chunk.content, chunk.messageId]), [
+    [REPLY, sent['reply']], [others[0], sent['colleague']], [others[1], sent['topLevel']], [others[2], sent['otherThread']],
   ])
+  const announced = h.sse.filter((event) => event.event === 'stream.thinking.message')
+  assert.deepEqual(announced.map((event) => event.data), chunks.map((chunk) => ({
+    chunkId: chunk.id.toString(), messageId: chunk.messageId, runId: started.runId,
+  })))
 
   await h.deliver(started.runId)
   const runs = await h.prisma.run.findMany({ where: { threadId: room.threadId } })
   assert.ok(runs.every((each) => each.triggerMessageId !== sent['reply']), 'no follow-up run answers the taken reply')
 })
 
-runDatabaseTest('a one-on-one room: a run answering in an earlier thread takes a reply there; a top-level message waits', async (t) => {
+runDatabaseTest('a one-on-one room: a run answering in an earlier thread takes a reply there; a top-level message is read and waits', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t)
   const earlier = await h.post(room, { content: 'Reconcile September.' })
@@ -114,10 +122,12 @@ runDatabaseTest('a one-on-one room: a run answering in an earlier thread takes a
   assert.equal(run.replyRootMessageId, earlier)
   assert.equal(run.steeringRequesterUserId, room.people[0])
   assert.ok(h.requests[1]!.includes('Skip the Makita drill.'))
-  assert.ok(h.requests.every((request) => !request.includes('Unrelated: book the dentist.')),
-    'a top-level message is not part of a threaded run\'s exchange')
-  assert.deepEqual(await waiting(h.prisma, room), [sent['topLevel']])
-  assert.deepEqual((await messageChunks(h.prisma, started.runId)).map((chunk) => chunk.messageId), [sent['reply']])
+  assert.ok(h.requests[1]!.includes('Unrelated: book the dentist.'),
+    'a top-level message is not part of a threaded run\'s exchange, but the run reads it')
+  assert.deepEqual(await waiting(h.prisma, room), [sent['topLevel']], 'and it waits for a run of its own')
+  assert.equal(await working(h.prisma, room, sent['topLevel']!), 0)
+  assert.deepEqual((await messageChunks(h.prisma, started.runId)).map((chunk) => chunk.messageId),
+    [sent['topLevel'], sent['reply']], 'both read, in the order they arrived')
   await h.deliver(started.runId)
 })
 

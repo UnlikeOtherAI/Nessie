@@ -10,6 +10,7 @@
 
 import type { InvocationRecord, ProviderMessage, ProviderToolCall } from '@nessie/runtime'
 import type { CompactionGovernor } from './context-window.js'
+import type { ConversationWatermark } from './execute/conversation-watermark.js'
 import type { ExecuteToolFn, ExecutedToolResult, PrepareToolFn } from './tool-batch.js'
 import type { OutputFinalizationReason } from './output-finalization.js'
 import type { ToolImageRef } from './tool-images.js'
@@ -79,6 +80,12 @@ export type LoopResumeState = {
   localProgramSources?: Array<{ server: string; executorId?: string }>
   /** Corrective continuations already used; retained across worker restart. */
   followUpAttempts?: number
+  /**
+   * How far the run had read its conversation (`execute/conversation-watermark.ts`),
+   * so a resumed run appends each message that arrived while it worked once.
+   * Absent from a checkpoint written before the run read while it worked.
+   */
+  conversationWatermark?: ConversationWatermark | null
   /** The run-budget zero-output compaction recovery has already been spent. */
   budgetRecoveryAttempted: boolean
   compactionAttempts: number

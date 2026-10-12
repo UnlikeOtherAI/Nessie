@@ -17,6 +17,7 @@ import {
   OBSERVATION_TOOL_NAMES,
   REPEATED_CALL_NUDGE,
   REPEATED_OBSERVATION_NUDGE,
+  releaseToolCall,
   restoreLoopCounts,
   strongerNudge,
   WATCH_TOOL_NAMES,
@@ -56,6 +57,25 @@ test('the third identical call of an ordinary tool is refused, whatever came bet
   assert.equal(countToolCall(counts, 'kb_search', { q: 'x' }), null)
   assert.equal(countToolCall(counts, 'web_fetch', { url: 'b' }), null)
   assert.equal(countToolCall(counts, 'kb_search', { q: 'x' })?.nudge, REPEATED_CALL_NUDGE)
+})
+
+test('a call released before it was sent gives back only its own count', () => {
+  const counts = new Map<string, number>()
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null)
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null)
+  // The person wrote while the second one was queued, so it never ran.
+  releaseToolCall(counts, 'executor_command', { host: 'b' })
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' }), null, 're-issued, it is the second attempt')
+  assert.equal(countToolCall(counts, 'executor_command', { host: 'b' })?.nudge, REPEATED_CALL_NUDGE)
+
+  const watch = new Map<string, number>()
+  countToolCall(watch, LIST, listKelpie)
+  countToolCall(watch, LIST, listKelpie)
+  releaseToolCall(watch, LIST, listKelpie)
+  releaseToolCall(watch, LIST, listKelpie)
+  assert.deepEqual([...watch.keys()], [], 'an observation streak given back to nothing leaves no key')
+  releaseToolCall(watch, LIST, listKelpie)
+  assert.deepEqual([...watch.keys()], [], 'and releasing what was never counted does nothing')
 })
 
 test('browser observations remain usable after navigation, including checkpoint resume', () => {

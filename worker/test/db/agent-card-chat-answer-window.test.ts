@@ -100,7 +100,7 @@ runDatabaseTest('a continuation reads the chat message that answered its card, i
       ...(exchangeRootMessageId ? { exchangeRootMessageId } : {}),
       threadId: thread.id,
       viewer,
-    })
+    }).then((read) => read.turns)
     // The run answers in the thread its trigger is a reply in.
     const threadWindow = await window(trigger.rootMessageId ?? undefined)
     const contents = threadWindow.map((turn) => turn.content)

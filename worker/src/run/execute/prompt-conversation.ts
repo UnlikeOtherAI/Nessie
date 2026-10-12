@@ -7,6 +7,7 @@ import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
 import { loadMessageCardNotes } from '../message-cards.js'
 import { conversationWindowSize } from './conversation-window.js'
+import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
 import type { StoredConversationMessage } from './types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
@@ -30,7 +31,7 @@ export const withMessageNotes = (message: StoredConversationMessage): string => 
 // so a vision-capable model can look at what was posted.
 export const toPersonTurn = (
   message: StoredConversationMessage,
-  adapter: 'conversation' | 'steering_message',
+  adapter: 'conversation' | 'conversation_update' | 'steering_message',
 ): ProviderMessage => coverProviderInputComponent({
   content: withThreadLabel(message.threadLabel, withMessageNotes(message)),
   role: 'user',
@@ -73,49 +74,80 @@ const roomSharedTurns = async (
   })
 }
 
+/** Where a run's conversation is: its container thread, narrowed for a `ticket.work` run. */
+export type ConversationScope = {
+  threadId: string
+  /**
+   * A `ticket.work` run's agent: the conversation is then only that agent's
+   * own replies and the steer messages people who can edit the board wrote in
+   * the work thread (`ticketWorkConversationWhere`).
+   */
+  ticketWorkAgentId?: string
+}
+
+/**
+ * How every read of a run's conversation is admitted: the window it opens
+ * with and each message that arrives while it works (`conversation-arrivals.ts`)
+ * pass the same disclosure, lineage and rendering (`admitConversationTurns`).
+ */
+export type ConversationAdmission = {
+  organizationId: string
+  // The one FileService chokepoint, so a turn's images can be inlined for a
+  // vision-capable model. Omit it and turns still name their attachments.
+  files?: FileService
+  /**
+   * Who the conversation is being assembled for. Required, not optional: a new
+   * caller must decide rather than silently bypass the predicate. Autonomous
+   * runs pass `{ kind: 'autonomous' }` and see only unrestricted turns.
+   */
+  viewer: DisclosureViewer
+  /**
+   * The run's provenance sink. Admitted turns' bases are unioned into it so a
+   * reply derived from the transcript inherits their restriction.
+   */
+  consumedSources: ConsumedSourceSink
+  /**
+   * Set for a run that reads its room as the room does (`readsRoomHistoryAsRoom`):
+   * what admitting a turn's lineage would add to the run's reply basis
+   * (`addedReplyRestriction`). A turn that would add anything is withheld
+   * like one the viewer cannot read, so the room's own history is never what
+   * restricts such a run's post.
+   */
+  addedRestriction?: (scopes: readonly BasisScope[]) => readonly BasisScope[]
+}
+
+/** The turns a run opens with, and how far they read (the run's first watermark). */
+export type ConversationWindow = {
+  turns: StoredConversationMessage[]
+  /** Null for a conversation that held nothing a run reads. */
+  watermark: ConversationWatermark | null
+}
+
 export const loadConversation = async (
   prisma: PrismaClient,
-  input: {
-    organizationId: string
-    // The one FileService chokepoint, so the window's images can be inlined for
-    // a vision-capable model. Omit it and turns still name their attachments.
-    files?: FileService
+  input: ConversationAdmission & ConversationScope & {
     /**
      * The root of the reply thread this run answers in (`replyRootMessageId`).
      * The room is read either way; with a root, that exchange is read in full
      * besides, however far back it is (`readConversationWindows`).
      */
     exchangeRootMessageId?: string | undefined
-    threadId: string
-    /**
-     * A `ticket.work` run's agent: the window is then only that agent's own
-     * replies and the steer messages people who can edit the board wrote in
-     * the work thread (`ticketWorkConversationWhere`).
-     */
-    ticketWorkAgentId?: string
-    /**
-     * Who this window is being assembled for. Required, not optional: a new
-     * caller must decide rather than silently bypass the predicate. Autonomous
-     * runs pass `{ kind: 'autonomous' }` and see only unrestricted turns.
-     */
-    viewer: DisclosureViewer
-    /**
-     * The run's provenance sink. Admitted turns' bases are unioned into it so a
-     * reply derived from the transcript inherits their restriction.
-     */
-    consumedSources: ConsumedSourceSink
-    /**
-     * Set for a run that reads its room as the room does (`readsRoomHistoryAsRoom`):
-     * what admitting a turn's lineage would add to the run's reply basis
-     * (`addedReplyRestriction`). A turn that would add anything is withheld
-     * like one the viewer cannot read, so the room's own history is never what
-     * restricts such a run's post.
-     */
-    addedRestriction?: (scopes: readonly BasisScope[]) => readonly BasisScope[]
   },
-): Promise<StoredConversationMessage[]> => {
+): Promise<ConversationWindow> => {
   const ordered = await readConversationWindows(prisma, input)
+  return { turns: await admitConversationTurns(prisma, input, ordered), watermark: watermarkAfter(null, ordered) }
+}
 
+/**
+ * The shared seam: stored turns, in order, as the run reads them. Withheld
+ * turns become the placeholder, admitted ones join the run's sink with their
+ * receipts, and their files, card state and pictures are loaded.
+ */
+export const admitConversationTurns = async (
+  prisma: PrismaClient,
+  input: ConversationAdmission,
+  ordered: readonly ConversationTurnRow[],
+): Promise<StoredConversationMessage[]> => {
   // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
   // server-authored placeholder rather than vanishing: a silent gap makes the
   // model invent continuity across a hole it cannot see.
@@ -210,7 +242,8 @@ export const loadConversation = async (
   })
 }
 
-const CONVERSATION_TURN_SELECT = {
+/** What a run reads of each message in its conversation. */
+export const CONVERSATION_TURN_SELECT = {
   id: true,
   content: true,
   createdAt: true,
@@ -233,12 +266,25 @@ const CONVERSATION_TURN_SELECT = {
   },
 } satisfies Prisma.MessageSelect
 
+export type ConversationTurnRow = Prisma.MessageGetPayload<{ select: typeof CONVERSATION_TURN_SELECT }>
+
+/**
+ * Every message a run reads of its conversation: the container thread, every
+ * reply thread in it included, less `system` rows — a PA scheduled kickoff
+ * prompt and the like, which never leak into a transcript; the run receives
+ * its own prompt directly. A `ticket.work` run is narrowed to its own work.
+ */
+export const roomConversationWhere = (scope: ConversationScope) => ({
+  threadId: scope.threadId,
+  deletedAt: null,
+  role: { not: 'system' as const },
+  ...(scope.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(scope.ticketWorkAgentId)] } : {}),
+})
+
 /**
  * The turns a run reads, before disclosure: two windows, one transcript.
  *
- * The *room window* is the container thread, every reply thread in it
- * included, less `system` rows — a PA scheduled kickoff prompt and the like,
- * which never leak into the window; the run receives its own prompt directly.
+ * The *room window* is the run's conversation (`roomConversationWhere`).
  * A run answering in a reply thread also reads that *exchange window*: the
  * root, its replies, and a main-chat message that answered one of its cards (a
  * typed reply to a waiting card stays where the person wrote it, and the run
@@ -252,14 +298,9 @@ const CONVERSATION_TURN_SELECT = {
  */
 const readConversationWindows = async (
   prisma: PrismaClient,
-  input: { exchangeRootMessageId?: string | undefined; threadId: string; ticketWorkAgentId?: string },
-) => {
-  const room = {
-    threadId: input.threadId,
-    deletedAt: null,
-    role: { not: 'system' as const },
-    ...(input.ticketWorkAgentId ? { AND: [ticketWorkConversationWhere(input.ticketWorkAgentId)] } : {}),
-  }
+  input: ConversationScope & { exchangeRootMessageId?: string | undefined },
+): Promise<ConversationTurnRow[]> => {
+  const room = roomConversationWhere(input)
   const readWindow = async (where: Prisma.MessageWhereInput) => {
     const total = await prisma.message.count({ where })
     const newestFirst = await prisma.message.findMany({

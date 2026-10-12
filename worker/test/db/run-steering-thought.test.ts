@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 
 import type { PrismaClient } from '@prisma/client'
 
+import { CONVERSATION_UPDATE_INSTRUCTION } from '../../src/run/execute/run-arrivals.js'
 import { STEERING_INSTRUCTION } from '../../src/run/execute/run-steering.js'
 import {
   catalogTurn,
@@ -30,6 +31,8 @@ const useHarness = async (): Promise<OneOnOneHarness> => {
 
 const messageChunks = (prisma: PrismaClient, runId: string) =>
   prisma.runThinkingChunk.findMany({ where: { kind: 'message', runId }, orderBy: { id: 'asc' } })
+
+const occurrences = (haystack: string, needle: string): number => haystack.split(needle).length - 1
 
 const inputOf = (prisma: PrismaClient, id: string) => prisma.runSteeringInput.findUniqueOrThrow({ where: { id } })
 
@@ -110,7 +113,7 @@ runDatabaseTest('thought and chat steers are read together, in arrival order, on
   assert.equal(await h.prisma.run.count({ where: { threadId: room.threadId } }), 1)
 })
 
-runDatabaseTest('in a room with another person a thought steer reaches the main-chat run a chat message cannot', async (t) => {
+runDatabaseTest('in a room with another person a thought steer reaches the main-chat run a chat message only informs', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t, 2)
   const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
@@ -127,7 +130,10 @@ runDatabaseTest('in a room with another person a thought steer reaches the main-
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.ok(h.requests[1]!.includes(FIRST), 'addressed to the run, so no room gate applies')
-  assert.ok(h.requests.every((request) => !request.includes(CHAT)), 'the main chat of a shared room still waits')
+  // The main chat of a shared room is read, as everything that arrives is,
+  // and framed as context; it is not this run's to answer, so it still waits.
+  assert.ok(h.requests[1]!.includes(CHAT))
+  assert.ok(h.requests[1]!.includes(CONVERSATION_UPDATE_INSTRUCTION.slice(0, 40)))
   assert.ok((await inputOf(h.prisma, ids['thought']!)).takenAt)
   assert.deepEqual((await h.prisma.runThreadPendingMessage.findMany({ where: { threadId: room.threadId } }))
     .map((row) => row.messageId), [ids['chat']])
@@ -177,11 +183,17 @@ runDatabaseTest('a claim that does not commit leaves no chunk and announces noth
   assert.deepEqual((await h.prisma.runThreadPendingMessage.findMany({ where: { threadId: room.threadId } }))
     .map((row) => row.messageId), [ids['chat']])
 
+  // The successor answers the re-entered batch from its record and takes both
+  // at the iteration top that follows, before its first request; each is then
+  // in its transcript, so every request holds each exactly once.
+  const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
+  const successor = h.requests.slice(before)
+  assert.ok(successor.length >= 2, 'the successor asked the model more than once')
   for (const text of [CHAT, LAST]) {
-    assert.equal(h.requests.filter((request) => request.includes(text)).length, 1, `offered once: ${text}`)
+    for (const request of successor) assert.equal(occurrences(request, text), 1, `offered once: ${text}`)
   }
   const chunks = await messageChunks(h.prisma, started.runId)
   assert.deepEqual(chunks.map((chunk) => chunk.messageId), [ids['chat'], null])

@@ -639,7 +639,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   loop returns, so a paused run's own handover is never cut short.
 - **Idle, never total.** Nothing that is still producing data is cut off by a
   clock. One limit, `WORK_IDLE_LIMIT_MS` (thirty minutes,
-  `worker/src/run/run-budget.ts`; a deployment that needs longer sets
+  `packages/runtime/src/work-idle-limit.ts`; a deployment that needs longer sets
   `NESSIE_WORK_IDLE_LIMIT_MS`, and there is no lower default), ends a tool call
   without a deadline of its own, a streamed cloud model call, or a local
   model's generation only after that long with no sign of life, and every sign
@@ -651,8 +651,18 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   `worker/src/run/work-idle.ts`). A tool that surfaces nothing runs from its
   start. Reaching the limit fails the run with the typed `work_idle` notice,
   "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}}
-  minutes.", naming the tool or the model. A non-streamed model call carries no
-  idle limit; Stop and Pause still reach it.
+  minutes.", naming the tool or the model. A cloud provider's inference
+  request travels on its own transport (`inferenceTransport`,
+  `packages/runtime/src/inference/inference-transport.ts`): undici's fetch on
+  one shared dispatcher whose own clocks — `headersTimeout`, the wait for the
+  response's headers, and `bodyTimeout`, the wait between two of its chunks —
+  are this same limit instead of undici's five minutes, so a non-streamed
+  answer that takes ten minutes to write, or a model that thinks for minutes
+  without streaming, is waited for; a request to a host a person names (a
+  personal DeepSeek key, a subscription lane) passes the same clocks through
+  `safeFetch`'s `dispatcherTimeouts`. A non-streamed call's only clock is that
+  transport's, and Stop and Pause still reach it. Health checks, model lists and
+  embeddings keep undici's defaults.
 - **What keeps its own clock.** A deadline that is a tool's own published
   contract wins over the idle limit: an executor command's TTL plus margin
   (130 s for `mcp.call`), the coding-session wait's 10.5 minutes, a connector's
@@ -661,157 +671,13 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   budgets. A local attempt keeps a five-minute pickup deadline, because a
   computer that never takes the request up is nobody being there, not slowness
   ([local-ollama-agents.md](local-ollama-agents.md) → "Execution and storage").
-  Node's `fetch` (undici), which carries cloud provider requests, still ends a
-  request whose response sends nothing for five minutes — no headers, or no
-  next chunk (undici's `headersTimeout` and `bodyTimeout`) — before the idle
-  limit would.
-- **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
-  `packages/db/src/thread-steering.ts`). A run whose person is live takes two
-  kinds of steer from that person while it is `running`, at its next settled
-  tool batch, as user turns its one final message answers; no second run
-  starts for them. A **chat steer** is an ordinary message in the run's own
-  exchange: a reply in the thread the run answers in (its
-  `replyRootMessageId`), in any room, or a top-level message when it answers
-  in the main chat — and then only in a one-on-one room, the orchestrator's
-  own predicate `isOneOnOneAgentRoom`: a DM whose only member is the person
-  talking, with exactly one agent. A **thought steer** is a
-  `RunSteeringInput` typed into the run's own thought process: addressed to
-  that run alone, it has no exchange and needs no room. The run must be
-  interactive with that person as its live requester, and not delegated work,
-  a row that drains alone or a DeepWater hand-off. A chat steer's waiting row
-  must be provably an ordinary message: interactive, written by the requester
-  with the composer's authorship mark (`isPersonAuthoredMessageMetadata`), in
-  the run's exchange, not a card's answer, and not a row that drains alone,
-  carries pinned instructions or its own credit cap, a trigger fire or a
-  scheduled to-do. Every condition is structural; the orchestrator decided the
-  message was this agent's when it pended it, and nothing reads it again.
-  Everything else waits and drains exactly as before — another sender's row,
-  a reply in another thread, a top-level message for a run answering in a
-  thread, the main chat of a room with another person or another agent. The
-  run takes nothing on a pass re-entering a crashed or prepared batch, once it
-  is winding down or owes its no-tools finalisation, or when a stop, cancel or
-  pause check has just ended it; a chat message it does not take drains into a
-  run of its own, with a budget of its own.
-  - **Framed, in arrival order.** A delivery adds one `loop_instruction`
-    before the person's turns — "The person wrote while you worked; their
-    message follows. Take it into account from here — change or drop what you
-    planned if it changes the task — and answer everything in one final
-    message." — pushed only when something is taken, and held in the same
-    crash checkpoint as the turns. Both kinds come in one arrival order
-    (`createdAt`, then `seq`), each a bare person turn under `steering_message`,
-    which the completion review counts as the person's newest request; the
-    instruction is not the request.
-  - **Taken atomically with the crash checkpoint.** One transaction takes the
-    rows — the chat rows under the slot's advisory lock (deleted, with the
-    run's `run.steered` `TaskEvent` naming the messages), the thought steers by
-    one guarded `UPDATE … WHERE taken_at IS NULL AND dropped_at IS NULL` that
-    stamps `taken_at` — writes one thought-log chunk per steer, persists the
-    run basis and writes the crash checkpoint whose transcript holds the new
-    turns (`CrashCheckpointWriter.writeWithin`, fenced on `executor_token`). A
-    worker that dies before the commit leaves every row waiting — taken at a
-    later boundary, or drained or dropped when the run ends — and one that dies
-    after resumes with the turns in its transcript, so a steer is answered once
-    either way. A state too large to checkpoint takes nothing, and a commit
-    whose acknowledgement was lost is decided by what landed: the `run.steered`
-    event for a chat steer, `taken_at` for a thought steer. The drain never
-    sees a taken row, and `claimThreadRunOrPend` answers `duplicate` for a
-    message the run in flight has taken, so a redelivered decide job cannot
-    pend it again.
-  - **The thought log holds every steer the run read.** Each is one
-    `RunThinkingChunk` of kind `message`, written by
-    `ThinkingRecorder.appendMessage` inside the claim's transaction: it goes
-    through the recorder's per-run queue and flushes buffered reasoning first,
-    so the chunk sorts after the thought it interrupted, and a failure fails
-    the claim rather than being swallowed. `content` is the text exactly as
-    taken; `messageId` names the chat message, and is null for a thought
-    steer, whose row names the chunk instead (`chunkId`). Only after the claim
-    commits is `stream.thinking.message` published — chunk id and pointer,
-    never the text, withheld like every chunk while the reply is restricted —
-    and after a lost acknowledgement only for chunks that exist. A rolled-back
-    claim leaves no chunk and publishes nothing.
-  - **Admitted as a trigger is.** A chat steer's lineage
-    (`admitTriggerMessageLineage`) feeds the run's `ConsumedSourceSink` and is
-    persisted before the checkpoint that holds it, and its files, card state
-    and pictures are rendered as the window renders a person's turn. A message
-    whose lineage would restrict the run's reply in its room
-    (`roomRestrictionOf`) is not taken. A thought steer is the requester's own
-    words to their own run: it admits no lineage and carries only its text,
-    redacted at the same boundary.
-  - The 👀 working marker goes on a taken chat message when the claim commits,
-    and the run's terminal cleanup takes it off with the trigger's; a thought
-    steer has no message to mark. Budgets carry on: a steer is not a new run,
-    so tokens, tool calls and wall clock keep counting against the run that
-    took it.
-  - **An unread thought steer is kept with its reason.** When the run's
-    execution ends first, every thought steer still waiting is marked
-    `dropped_at` with `drop_reason` — `stopped` for a cancelled run, `paused`
-    for one that ended by its pause handover (its `run.paused` event),
-    `suspended` for one parked `waiting_approval` or `waiting_input`, and
-    `finished` otherwise — by the same guarded statement shape, so one taken at
-    the last boundary keeps `taken_at` and never gets both (a `CHECK` backs
-    it). Terminal transitions mark in `cleanupTerminalRun`; a suspension is not
-    one, so `updateRunStatus` marks in its suspended branch. Nothing is
-    deleted, drained into a follow-up run or folded into a continuation: the
-    steer was addressed to a run that is over.
-  - **The stored requester.** Whether a run takes anything mid-run, and from
-    whom, is decided once (`steeringRequesterOf`) and written by the claim that
-    marks it `running` as `Run.steeringRequesterUserId` (null when it takes
-    nothing); the loop's steering, `stream.start` and the thinking bootstrap
-    carry that one value, and a surface compares it with the viewer rather
-    than re-deriving it.
-  - **A thought steer's route.** What the requester types into the run's
-    thought process goes to `POST /api/runs/:runId/steer` `{ id, content }`
-    (`api/src/routes/run-steering.ts`, `api/src/services/run-steering-inputs.ts`),
-    never to the thread: it is kept as a `RunSteeringInput` addressed to that
-    run alone, and `id` — the composer's `clientMessageId` — is its retry key.
-    The run is resolved inside the caller's selected team exactly as Cancel
-    resolves it, and anyone who is not its `steeringRequesterUserId` gets the
-    `RUN_NOT_FOUND` a missing run gets; a repeat of the same `id` by the same
-    person for the same run returns that row whatever has happened to the run
-    since (200), and the same `id` anywhere else is `STEERING_INPUT_ID_CONFLICT`
-    (409). Then a run that is not `running` is `RUN_NOT_STEERABLE` (409) — a
-    queued run has no bubble and a suspended run's continuation is a new run —
-    an empty or over-length body is a validation error, and a credential gets
-    the chat send's own `SECRET_INTERCEPTED` (422) before anything is written.
-    The insert holds a share lock on the run row, so the run cannot leave
-    `running` before the row commits and the terminal marking that follows
-    always sees it. Both thinking reads return each person's own inputs as
-    `steeringInputs` with `state` (`waiting`, `taken` with its `chunkId`,
-    `dropped` with its `dropReason`) — the full log also for a finished run —
-    and every `message` entry names its `authorUserId`: the chat message's
-    sender, or the author of the input it was read from. A run whose thinking
-    the viewer is withheld carries none of either.
-  - **Two doorways, two kinds of message.** A *chat steer* is an ordinary
-    message typed into the feed or a reply panel; it stays in the chat and the
-    run answering that exchange takes it. A *thought steer* is typed into the
-    run's thought-process dialog, goes to that one run
-    (`POST /api/runs/:runId/steer`, `{ id, content }`, the composer's retry key
-    as `id`) and is kept only in its thought log — never in the feed, in any
-    room. Which composer promises what is one client predicate over the stored
-    requester, `steeringReach` (`admin/.../channels/steering-reach.ts`): *next
-    step* when the viewer's own live run answers the composer's exchange (any
-    room for a reply thread, a one-on-one room for the main chat); *after it
-    finishes* only in a one-on-one room whose agent is answering another
-    exchange — the main chat's composer then says the agent is answering in a
-    thread and links it; the plain placeholder everywhere else, because a
-    shared room's engagement is the model's call. The same predicate draws the
-    quiet line under the viewer's own newest message until the run's 👀 lands
-    on it, and the thinking bubble's reply control puts the caret in the
-    composer that reaches the run — the thread's under a compact marker, opened
-    through `useReplyThread` with the `focusComposer` arrival, the feed's for a
-    main-chat run. The dialog's composer is the same composer, bare (editor
-    and Send, no toolbar, no files), drawn while the run streams for its stored
-    requester alone, in any room (`useFeedSteering`). The dialog shows every
-    message the run read as the person's row — picture, name, words, and a jump
-    to a chat message — where it was read; the viewer's unread thought steers
-    wait at its foot, and one the run ended before reading keeps its reason
-    (finished, stopped, paused, waiting for an approval) with one "Send to the
-    chat", which posts it with the steer's id as the message's key. In a room
-    anyone else can open, the footer says the thought process is theirs to read
-    too. The record stays readable after the run, from what it posted: the
-    reply and any stop, pause or failure notice record the run
-    (`metadata.postedByRunId`, [reply-threads.md](reply-threads.md)) and reopen
-    its thought process, the people's rows and any unread steer included.
+- **A message reaches a working run.** The person a run works for steers it
+  while it works — a chat steer in the run's own exchange, or a thought steer
+  typed into its thought process — and every run reads everything else that
+  arrives in its conversation as context: extended, never replaced. Reach, the
+  three boundaries, the live extension and its watermark, the framing, the
+  claim, the thought log, unread thought steers, the steer route and the two
+  doorways are in [working-run-messages.md](working-run-messages.md).
 - MCP connector management (REST, not JSON-RPC): `api/src/routes/mcp.ts`
 - MDNS/Bonjour — backend advertises `_nessie._tcp` for local network discovery
 

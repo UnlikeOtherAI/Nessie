@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createInferenceService } from '../src/inference/service.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 for (const streaming of [false, true]) {
   test(`inference service forwards cancellation to the ${streaming ? 'streamed' : 'nonstreamed'} provider call`, async () => {

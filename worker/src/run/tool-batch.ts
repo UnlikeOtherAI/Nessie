@@ -9,7 +9,9 @@ import { isFatalToolExecutionError } from './tool-execution-errors.js'
 import { WorkIdleError } from './work-idle.js'
 import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import type { ToolImageRef } from './tool-images.js'
-import { countToolCall, noteWatchProgress, strongerNudge, type WatchReport } from './tool-loop-detection.js'
+import {
+  countToolCall, noteWatchProgress, releaseToolCall, strongerNudge, type WatchReport,
+} from './tool-loop-detection.js'
 import { summarizeToolInput } from './tool-util.js'
 
 export type ToolApprovalSuspension = {
@@ -103,6 +105,10 @@ export type PrepareToolFn = (
 /** What an in-order call answers when the person stopped the run before it was sent. */
 export const STOPPED_BEFORE_DISPATCH_OUTPUT = 'Not run: the person stopped this run before this call was sent.'
 
+/** What an in-order call answers when the person wrote while it waited to be sent. */
+export const STEERED_BEFORE_DISPATCH_OUTPUT = 'Not run: the person wrote while this call was queued. Their message '
+  + 'follows; decide whether this call is still wanted and call it again if so.'
+
 const recordIdOf = (error: unknown): string | undefined =>
   error instanceof Error && typeof (error as Error & { toolCallRecordId?: unknown }).toolCallRecordId === 'string'
     ? (error as Error & { toolCallRecordId: string }).toolCallRecordId
@@ -144,6 +150,17 @@ export const executeToolBatch = async (input: {
    * waited out all five. A call already sent still runs to its end.
    */
   stopRequested?: () => Promise<boolean>
+  /**
+   * Asked after the Stop probe before each in-order call is sent: whether the
+   * person the run works for wrote a steer it will take. The person's message
+   * outranks queued work as Stop does: once one waits, that call and every
+   * in-order call behind it answer `STEERED_BEFORE_DISPATCH_OUTPUT` instead of
+   * being sent, and the loop-detection count each took is given back, so a
+   * re-issue is its first attempt. A call already sent runs to its end; calls
+   * dispatched beside the batch are all in flight already. A probe that cannot
+   * read is no steer.
+   */
+  steeringWaiting?: () => Promise<boolean>
   /** Strong owner-state probe before queued dispatch. Failure cannot authorize an effect. */
   workSettled?: () => Promise<boolean>
   /**
@@ -361,10 +378,19 @@ export const executeToolBatch = async (input: {
     toolName: toolCall.toolName,
   })
   let inOrder: Promise<unknown> = Promise.resolve()
+  let steered = false
+  const deferredForSteer = (call: PreparedToolCall): ExecutedToolResult => {
+    releaseToolCall(input.signatureCounts, countedName(call.toolCall), call.toolCall.arguments)
+    return { ...stoppedBeforeDispatch(call), output: STEERED_BEFORE_DISPATCH_OUTPUT }
+  }
   const settled = await Promise.allSettled(prepared.map((call) => {
     if (!input.dispatchesInOrder?.(call.toolCall.toolName, call.toolCall.arguments)) return runPrepared(call)
     const queued = inOrder.then(async () => {
       if (await input.stopRequested?.().catch(() => false)) return stoppedBeforeDispatch(call)
+      if (steered || await input.steeringWaiting?.().catch(() => false)) {
+        steered = true
+        return deferredForSteer(call)
+      }
       if (await input.workSettled?.()) return { ...stoppedBeforeDispatch(call),
         output: 'This call was not dispatched because the assigned work is already settled.' }
       return runPrepared(call)

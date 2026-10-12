@@ -21,14 +21,13 @@ import {
   type RunExecuteJobPayload,
   type WorkerModelSnapshot,
 } from '@nessie/schemas'
-import { KB_DOCUMENT_COMPOSE_TOOL_ID } from '@nessie/runtime'
+import { KB_DOCUMENT_COMPOSE_TOOL_ID, resolveWorkIdleLimitMs } from '@nessie/runtime'
 import type { DelegateToolResultCapture } from '../delegate.js'
 import {
   buildDirectRoute, persistInvocationLedgerEvents, runInferenceGraph, type PrepareProviderMessages,
 } from '../inference.js'
 import { runInterruptionOf } from './run-control.js'
 import { InferenceAbortedError } from '../inference-abort.js'
-import { resolveWorkIdleLimitMs } from '../run-budget.js'
 import { noteWorkActivity, startIdleWatchdog, WorkIdleError } from '../work-idle.js'
 import { createProviderRequestHeadersResolver } from '../inference-identity.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
