@@ -22,17 +22,29 @@ test('ordinary agents receive policy-aware instructional reads without extra man
 
 test('skill dispatch paginates summaries and stamps immutable public sources without a tenant audience restriction', async () => {
   const skillId = randomUUID(), releaseId = randomUUID(), pageId = randomUUID(), versionId = randomUUID()
-  const body = '# Guide\nRead [detail](references/detail.md).\n' + 'x'.repeat(30_000)
+  const body = '# Guide\nRead [detail](references/detail.md).\n' + '\\"\n'.repeat(10_000)
   const sources = createConsumedSourceSink()
   let catalogueLimit = 0
   const row = { id: skillId, slug: 'example', publishedReleaseId: releaseId }
   const prisma = {
-    platformSkill: { findMany: async (input: { take: number }) => { catalogueLimit = input.take; return [row] },
-      findUnique: async () => row },
-    platformSkillRelease: { findFirst: async () => ({ id: releaseId, skillId, name: 'Example', category: 'Browser',
-      description: 'When to use it', documents: { 'SKILL.md': { pageId, versionId } } }) },
-    platformSkillPage: { findFirst: async () => ({ id: pageId }) },
-    platformSkillVersion: { findFirst: async () => ({ id: versionId, versionNumber: 1, body }) },
+    platformSkill: { findMany: async (input: { take: number; where: unknown }) => {
+      assert.deepEqual(input.where, { publishedReleaseId: { not: null } })
+      catalogueLimit = input.take; return [row]
+    }, findUnique: async (input: { where: unknown }) => {
+      assert.deepEqual(input.where, { id: skillId }); return row
+    } },
+    platformSkillRelease: { findFirst: async (input: { where: unknown }) => {
+      assert.deepEqual(input.where, { id: releaseId, skillId, revokedAt: null })
+      return { id: releaseId, skillId, name: 'Example', category: 'Browser',
+        description: 'When to use it', documents: { 'SKILL.md': { pageId, versionId } } }
+    } },
+    platformSkillPage: { findFirst: async (input: { where: unknown }) => {
+      assert.deepEqual(input.where, { id: pageId, skillId, kind: 'document', status: { not: 'archived' } })
+      return { id: pageId }
+    } },
+    platformSkillVersion: { findFirst: async (input: { where: unknown }) => {
+      assert.deepEqual(input.where, { id: versionId, pageId }); return { id: versionId, versionNumber: 1, body }
+    } },
     $transaction: async (operation: (tx: unknown) => Promise<unknown>) => operation(prisma),
   } as unknown as PrismaClient
   const context = { prisma, consumedSources: sources } as BuiltinToolRuntimeContext
@@ -41,15 +53,50 @@ test('skill dispatch paginates summaries and stamps immutable public sources wit
   assert.doesNotMatch(catalogue.output, /# Guide|references\/detail/)
   const read = await dispatchPlatformSkillTool('skill_read', { skillId, limit: 100 }, context, 'read')!
   assert.equal(read.success, true)
-  const result = JSON.parse(read.output)
-  assert.equal(result.body.length, 100); assert.equal(result.nextOffset, 100)
+  const headerEnd = read.output.indexOf('\n\n')
+  const result = JSON.parse(read.output.slice(0, headerEnd))
+  assert.equal(read.output.slice(headerEnd + 2).length, 100); assert.equal(result.nextOffset, 100)
   assert.deepEqual(result.references, ['references/detail.md'])
   assert.deepEqual(sources.list(), [])
   assert.deepEqual(sources.admittedVersions!(), [{ kind: 'platform_skill_version', id: versionId,
     version: releaseId, hash: createHash('sha256').update(body).digest('hex') }])
+  const fullWindow = await dispatchPlatformSkillTool('skill_read', { skillId, limit: 20_000 }, context, 'read')!
+  assert.equal(fullWindow.success, true); assert.ok(fullWindow.output.length < 32_000)
+  const fullHeaderEnd = fullWindow.output.indexOf('\n\n')
+  assert.equal(JSON.parse(fullWindow.output.slice(0, fullHeaderEnd)).nextOffset, 20_000)
+  assert.equal(fullWindow.output.slice(fullHeaderEnd + 2), body.slice(0, 20_000))
   const denied = await dispatchPlatformSkillTool('skill_read', { skillId, path: '../tenant.md' }, context, 'read')!
   assert.equal(denied.success, false)
   const tooMany = await dispatchPlatformSkillTool('skills_list', { limit: 50 }, context, 'catalogue')!
   assert.equal(tooMany.success, false)
   assert.equal(dispatchPlatformSkillTool('skill_write', {}, context, 'write'), null)
+})
+
+test('catalogue byte budget resumes after the last returned skill without skipping fetched rows', async () => {
+  const rows = Array.from({ length: 21 }, (_, index) => ({
+    id: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`, slug: `skill-${index}`,
+    publishedReleaseId: randomUUID(),
+  }))
+  const prisma = {
+    platformSkill: { findMany: async (input: { take: number; where: { id?: { gt: string } } }) =>
+      rows.filter((row) => !input.where.id || row.id > input.where.id.gt).slice(0, input.take) },
+    platformSkillRelease: { findFirst: async (input: { where: { id: string; skillId: string; revokedAt: null } }) => {
+      const row = rows.find((candidate) => candidate.id === input.where.skillId
+        && candidate.publishedReleaseId === input.where.id)
+      assert.equal(input.where.revokedAt, null)
+      return row && { id: row.publishedReleaseId, name: row.slug, category: 'Browser', description: '\u0000'.repeat(600) }
+    } },
+  } as unknown as PrismaClient
+  const context = { prisma } as BuiltinToolRuntimeContext
+  const seen: string[] = []
+  let cursor: string | undefined
+  do {
+    const result = await dispatchPlatformSkillTool('skills_list', { limit: 20, cursor }, context, 'catalogue')!
+    assert.equal(result.success, true); assert.ok(result.output.length <= 28_000)
+    const page = JSON.parse(result.output) as { data: { id: string }[]; meta: { hasMore: boolean; nextCursor: string } }
+    seen.push(...page.data.map((row) => row.id))
+    if (page.meta.hasMore) assert.equal(page.meta.nextCursor, page.data.at(-1)!.id)
+    cursor = page.meta.hasMore ? page.meta.nextCursor : undefined
+  } while (cursor)
+  assert.deepEqual(seen, rows.map((row) => row.id))
 })
