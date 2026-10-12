@@ -250,7 +250,7 @@ export const dispatchMailboxSendAction = async (
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
       })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
+      await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     throw error
@@ -286,7 +286,7 @@ export const dispatchMailboxSendAction = async (
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
       })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
+      await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     if (isDeterministicPreDataRejection(error)) {

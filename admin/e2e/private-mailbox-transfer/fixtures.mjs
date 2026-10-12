@@ -25,6 +25,8 @@ export const createTransferFixture = () => {
     const path = decodeURIComponent(new URL(request.url()).pathname)
     const json = (data, status = 200) => route.fulfill({ body: JSON.stringify({ data }), status,
       contentType: 'application/json' })
+    if (path === `/api/accounts/mailbox:${id}/mail-sync`) return json({
+      pollIntervalMinutes: null, defaultPollIntervalMinutes: 10, canManage: true })
     if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
     if (path === `/api/accounts/mailbox:${id}`) return json({ account, usedIn: { agents: [], projects: [], automations: [], browsers: [], hiddenCount: 0 } })
     if (path === `/api/accounts/mailbox:${id}/agents`) return json({ subjectId: account.id,
