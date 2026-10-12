@@ -150,6 +150,8 @@ export const buildModelPrompt = (
     hasAccountConnectionsTool?: boolean
     /** PA schema discovery is present, so setup instructions can stay deferred. */
     hasIntegrationGuide?: boolean
+    /** `capability_use` is in this run's resolved builtins: large groups go to a capability worker. */
+    hasCapabilityWorkers?: boolean
     /** True when `browser_login_request` is in this run's resolved builtin toolset. */
     hasBrowserLoginRequestTool?: boolean
     /**
@@ -192,6 +194,8 @@ export const buildModelPrompt = (
     options.hasIntegrationGuide
       ? 'Use tool_catalog to inspect available capabilities and load the exact operations needed. '
         + 'Explore relevant guides before concluding that an action is unavailable.'
+        + (options.hasCapabilityWorkers ? ' For work across a large group of operations, hand the task to '
+          + 'capability_use with its capabilityId and groupId instead of loading the group.' : '')
       : '',
     options.routing ? buildResearchRoutingBlock(options.routing) ?? '' : '',
     buildDeepCrmRoutingBlock(options.deepCrm) ?? '',

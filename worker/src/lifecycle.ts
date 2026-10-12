@@ -47,20 +47,46 @@ export const resolveDrainTimeoutMs = (
     : DEFAULT_WORKER_DRAIN_TIMEOUT_MS
 }
 
+// How many runs (`run.execute`) and engagement decisions (`orchestrate.decide`)
+// one worker process holds at once. Each in-flight run keeps its own queue
+// lease, drain signal and settle; the database pool is shared, so raise
+// `NESSIE_DB_POOL_MAX` with it. Read here, like the drain timeout, because only
+// the worker reads it. A malformed value refuses to start rather than silently
+// running one job at a time.
+export const DEFAULT_WORKER_RUN_CONCURRENCY = 4
+
+export const resolveRunConcurrency = (env: NodeJS.ProcessEnv = process.env): number => {
+  const raw = env['NESSIE_WORKER_RUN_CONCURRENCY']
+  if (raw === undefined || raw.trim() === '') return DEFAULT_WORKER_RUN_CONCURRENCY
+  const configured = Number(raw)
+  if (!Number.isSafeInteger(configured) || configured < 1) {
+    throw new Error(`NESSIE_WORKER_RUN_CONCURRENCY must be a positive integer, got "${raw}".`)
+  }
+  return configured
+}
+
 // How often to dead-letter the rows `claimNextJob`'s timeout arm now refuses:
 // `processing`, past their lock and already at `max_attempts`. Without the
 // sweep those rows sit `processing` forever once the claim stops re-taking
 // them.
 export const DEAD_QUEUE_SWEEP_INTERVAL_MS = 60_000
 
-// The sweep itself is a set-based UPDATE, so every replica may run it on its
-// own interval: a second instance's pass is a no-op for the rows this one
-// already moved. The in-flight flag is per process and correct that way — it
+// How often the queue is reconciled against the table. The claim loops are
+// woken by notifications, which are lost only while the listener is down — and
+// a reconnect already claims — so this pass finds work only when something
+// else went wrong: a job whose holder died with its lock, or a write that made
+// a job claimable without announcing it. It is never the pace of a job.
+export const QUEUE_RECONCILE_INTERVAL_MS = 60_000
+
+// Both sweeps are set-based reads or writes, so every replica may run them on
+// its own interval: a second instance's pass is a no-op for what this one
+// already did. The in-flight flag is per process and correct that way — it
 // only stops one process stacking overlapping passes on a slow database, and
 // nothing outside this process needs to see it.
-export const startDeadQueueJobSweep = (
+const startQueueSweep = (
+  label: string,
   sweep: () => Promise<unknown>,
-  options: { intervalMs?: number } = {},
+  intervalMs: number,
 ): ReturnType<typeof setInterval> => {
   let inFlight = false
 
@@ -72,13 +98,25 @@ export const startDeadQueueJobSweep = (
     inFlight = true
     void sweep()
       .catch((error: unknown) => {
-        console.error('[worker.queue-dead-sweep] failed', error)
+        console.error(`[worker.${label}] failed`, error)
       })
       .finally(() => {
         inFlight = false
       })
-  }, options.intervalMs ?? DEAD_QUEUE_SWEEP_INTERVAL_MS)
+  }, intervalMs)
 }
+
+export const startDeadQueueJobSweep = (
+  sweep: () => Promise<unknown>,
+  options: { intervalMs?: number } = {},
+): ReturnType<typeof setInterval> =>
+  startQueueSweep('queue-dead-sweep', sweep, options.intervalMs ?? DEAD_QUEUE_SWEEP_INTERVAL_MS)
+
+export const startQueueReconcileSweep = (
+  reconcile: () => Promise<unknown>,
+  options: { intervalMs?: number } = {},
+): ReturnType<typeof setInterval> =>
+  startQueueSweep('queue-reconcile', reconcile, options.intervalMs ?? QUEUE_RECONCILE_INTERVAL_MS)
 
 export type DrainResult = {
   // True when an abandoned handler was STILL running when the settle window

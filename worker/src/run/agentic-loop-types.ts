@@ -97,8 +97,13 @@ export type AgenticLoopInput = {
   prepareTool?: PrepareToolFn
   initialMessages: ProviderMessage[]
   invocationSink?: InvocationRecord[]
+  /**
+   * `messages` are the ones the reviewed main call was given; `tools` are the
+   * descriptors it carried, which the loop's call site always supplies.
+   */
   reviewCompletion?: (
-    messages: ProviderMessage[], outputText: string, options?: CompletionReviewOptions,
+    messages: ProviderMessage[], outputText: string,
+    options?: Pick<CompletionReviewOptions, 'malformedOutput'> & { tools?: ToolSchemaDescriptor[] },
   ) => Promise<FollowUpDecision>
   runInference: (
     messages: ProviderMessage[],

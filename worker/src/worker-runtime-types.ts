@@ -9,6 +9,8 @@ import {
   PgQueueProvider,
   PgRealtimeTransport,
   type EncryptionKeyRingInput,
+  type LocalInferenceFrameChannel,
+  type PgListener,
 } from '@nessie/runtime'
 import { getPrismaClient } from '@nessie/db'
 import { createSubscriptionSecretStoreFromEnv } from '@nessie/model-subscriptions'
@@ -27,12 +29,18 @@ export type WorkerCoreSubscriptionDeps = {
   encryptionKeyRing: EncryptionKeyRingInput
   fileService: ReturnType<typeof createFileService>
   ledgerIdentity: ReturnType<typeof createLedgerIdentityServiceFromEnv>
+  // Where a local-device dispatch receives its frames, and the listener it
+  // waits on; both built once per process in `index.ts`.
+  localInferenceFrames: LocalInferenceFrameChannel
   mcpSecrets: RunDependencies['mcpSecrets']
   modelClient: ReturnType<typeof createModelClient>
+  pgListener: PgListener
   pool: ReturnType<typeof createPgPool>
   prisma: ReturnType<typeof getPrismaClient>
   queueProvider: PgQueueProvider
   realtimeTransport: PgRealtimeTransport
+  /** `NESSIE_WORKER_RUN_CONCURRENCY`: runs and engagement decisions held at once. */
+  runConcurrency: number
   runnerLabelPrefix: string
   subscribe: PgQueueProvider['subscribe']
   subscriptionSecrets: ReturnType<typeof createSubscriptionSecretStoreFromEnv>
