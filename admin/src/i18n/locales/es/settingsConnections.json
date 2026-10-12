@@ -770,6 +770,21 @@
       "addToClients": "Añadir a Clientes"
     }
   },
+  "mailboxTransfer": {
+    "open": "Transferir buzón",
+    "title": "Transferir {{address}}",
+    "description": "Elige a alguien de este equipo como propietario de este buzón privado.",
+    "loading": "Cargando personas…",
+    "rosterError": "No se pudo cargar el directorio del equipo. Inténtalo de nuevo.",
+    "empty": "No hay otro miembro del equipo al que transferir este buzón.",
+    "to": "Para",
+    "search": "Buscar personas",
+    "consequence": "{{name}} será propietario del buzón de inmediato. Perderás el acceso y se eliminarán los permisos actuales de los agentes.",
+    "cancel": "Cancelar",
+    "transfer": "Transferir",
+    "transferring": "Transfiriendo…",
+    "failed": "No se pudo transferir el buzón. Comprueba que esta persona siga en el equipo e inténtalo de nuevo."
+  },
   "mailSync": {
     "title": "Actualizaciones de correo",
     "description": "Recibe actualizaciones instantáneas cuando tu proveedor las admita, con una comprobación periódica del correo perdido.",

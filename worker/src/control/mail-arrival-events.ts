@@ -31,7 +31,7 @@ type Deps = {
 }
 
 const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
-  row.ownerUserId, row.teamId, row.username, row.imapHost, row.imapPort,
+  row.ownerUserId, row.ownershipRevision, row.teamId, row.username, row.imapHost, row.imapPort,
   row.imapSecurity, row.lastVerifiedAt, row.pollIntervalMinutes,
 ])
 
@@ -67,7 +67,8 @@ export const recordMailboxStatus = async (
     const written = await tx.mailboxConnection.updateMany({
       where: {
         id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: writeAt },
-        ownerUserId: current.ownerUserId, teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
+        ownerUserId: current.ownerUserId, ownershipRevision: current.ownershipRevision,
+        teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
         username: current.username, imapHost: current.imapHost, imapPort: current.imapPort,
         imapSecurity: current.imapSecurity, pollIntervalMinutes: current.pollIntervalMinutes,
         mailStatus: current.mailStatus, ...mailboxEventEligibility,
@@ -151,14 +152,15 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           onMode: async (mode) => {
             retryMs = mailPollIntervalMs(row.pollIntervalMinutes)
             await deps.prisma.mailboxConnection.updateMany({
-              where: { id: row.id, eventClaimId: claimId }, data: { eventMode: mode },
+              where: { id: row.id, eventClaimId: claimId, ownershipRevision: row.ownershipRevision },
+              data: { eventMode: mode },
             })
           },
         })
       } catch (error) {
         retryMs = 60_000
         if (!controller.signal.aborted && error instanceof ImapError && error.kind === 'auth') {
-          await markMailboxNeedsReauthorization(deps.prisma, row.id)
+          await markMailboxNeedsReauthorization(deps.prisma, row.id, row)
         }
         // Provider responses and credentials are never logged. The poll remains
         // available after a network failure, and reconnects retry independently.
@@ -187,7 +189,8 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         }
         const renewAt = new Date()
         const renewed = await deps.prisma.mailboxConnection.updateMany({
-          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: renewAt }, ...mailboxEventEligibility },
+          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: renewAt },
+            ownershipRevision: current.ownershipRevision, ...mailboxEventEligibility },
           data: { eventLeaseUntil: new Date(renewAt.getTime() + LEASE_MS) },
         })
         if (renewed.count !== 1) { listener.controller.abort(); continue }
@@ -209,7 +212,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           if (checked) listener.row = checked
         } catch (error) {
           if (error instanceof ImapError && error.kind === 'auth') {
-            await markMailboxNeedsReauthorization(deps.prisma, id)
+            await markMailboxNeedsReauthorization(deps.prisma, id, current)
             listener.controller.abort()
           }
         }
@@ -230,7 +233,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         const claimAt = new Date()
         const claimed = await deps.prisma.mailboxConnection.updateMany({
           where: {
-            id: row.id, ...mailboxEventEligibility,
+            id: row.id, ownershipRevision: row.ownershipRevision, ...mailboxEventEligibility,
             OR: [{ eventLeaseUntil: null }, { eventLeaseUntil: { lt: claimAt } }],
           },
           data: { eventClaimId: claimId, eventLeaseUntil: new Date(claimAt.getTime() + LEASE_MS) },

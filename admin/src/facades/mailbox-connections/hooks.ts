@@ -1,3 +1,4 @@
+import { MailboxTransferRecipientsSchema, MailboxTransferResultSchema } from '@nessie/schemas'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 
@@ -157,6 +158,36 @@ export const useSetMailboxAgentAccess = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
       void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+    },
+  })
+}
+
+export const usePrivateMailboxRecipients = (connectionId: string, enabled: boolean) => {
+  const apiClient = useApiClient()
+  return useQuery({
+    enabled,
+    staleTime: 0,
+    queryFn: () => apiClient.get(`/api/mailbox-connections/${connectionId}/transfer-recipients`,
+      MailboxTransferRecipientsSchema),
+    queryKey: mailboxConnectionKeys.recipients(connectionId),
+  })
+}
+
+export const useTransferPrivateMailbox = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { connectionId: string; recipientUserId: string }) =>
+      apiClient.post(`/api/mailbox-connections/${input.connectionId}/transfer`, {
+        recipientUserId: input.recipientUserId,
+      }, undefined, MailboxTransferResultSchema),
+    onError: () => undefined,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: mailboxConnectionKeys.list })
+      void queryClient.invalidateQueries({ queryKey: accountKeys.all })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      // A former owner's message pages must not survive an ownership change.
+      queryClient.removeQueries({ queryKey: connectedMailKeys.all })
     },
   })
 }
