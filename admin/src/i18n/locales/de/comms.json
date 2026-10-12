@@ -687,5 +687,21 @@
         }
       }
     }
+  },
+  "newSms": {
+    "open": "Neue SMS",
+    "title": "Kunden per SMS anschreiben",
+    "from": "Von",
+    "to": "Mobilnummer",
+    "toHelp": "Mit Ländervorwahl, zum Beispiel +49 151 23456789.",
+    "message": "Nachricht",
+    "messageHelp": "Wird von der Nummer des Teams gesendet und mit dessen Prepaid-Guthaben bezahlt. Das Gespräch gehört Ihnen.",
+    "send": "Senden",
+    "cancel": "Abbrechen",
+    "addressInvalid": "Geben Sie die Nummer mit Ländervorwahl ein, beginnend mit +.",
+    "noCredit": "Das Team hat nicht genug Prepaid-Guthaben für diese SMS. Laden Sie Guthaben auf und versuchen Sie es erneut.",
+    "billingUnavailable": "Prepaid-SMS sind auf diesem Nessie-Server nicht eingerichtet, daher wurde nichts gesendet.",
+    "unavailable": "Diese Nummer kann gerade nicht an dieses Ziel senden, daher wurde nichts gesendet.",
+    "failed": "Die SMS konnte nicht gesendet werden. Versuchen Sie es erneut."
   }
 }

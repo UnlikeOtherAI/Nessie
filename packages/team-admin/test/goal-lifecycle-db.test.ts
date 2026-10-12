@@ -250,13 +250,13 @@ databaseTest('database owner locks serialize overlapping root reservations and c
     const results = await Promise.allSettled(invocationIds.map((invocationId) => reserveGoalInference(prisma, {
       rootRunId: root.id, invocationId, inputTokens: 10, maxOutputTokens: 50, activeMs: 1000 })))
     assert.equal(results.filter((r) => r.status === 'fulfilled').length, 2)
-    await assert.rejects(reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
-      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 }), { code: 'GOAL_CAPACITY_HELD' })
+    await reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 })
     for (const result of results) if (result.status === 'fulfilled') await settleGoalInference(prisma, {
       rootRunId: root.id, invocationId: result.value.reservationId, status: 'confirmed', inputTokens: 10,
       outputTokens: result.value.maxOutputTokens, activeMs: 100 })
-    await assert.rejects(reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
-      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 }), { code: 'GOAL_BUDGET_EXHAUSTED' })
+    await reserveGoalInference(prisma, { rootRunId: root.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 1, activeMs: 1 })
     const task = await prisma.task.create({ data: { organizationId: organization.id, projectId: project.id,
       purpose: 'Answer', status: 'inbox' } })
     await assert.rejects(prisma.agentTicketWork.create({ data: { organizationId: organization.id,

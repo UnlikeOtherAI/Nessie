@@ -6,6 +6,43 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
+test('branch CLI checks the task diff rather than unrelated main changes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nessie-task-scope-'))
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+  try {
+    git('init', '-q', '-b', 'main')
+    git('config', 'user.email', 'ci-scope@example.invalid')
+    git('config', 'user.name', 'CI scope fixture')
+    writeFileSync(join(root, 'README.md'), 'baseline')
+    git('add', '.'); git('commit', '-qm', 'baseline')
+    git('switch', '-qc', 'task')
+    writeFileSync(join(root, 'turbo.json'), '{"tasks":{"test:focused":{}}}')
+    git('add', '.'); git('commit', '-qm', 'focused test configuration')
+    git('switch', '-q', 'main')
+    mkdirSync(join(root, 'desktop'))
+    writeFileSync(join(root, 'desktop', 'unrelated.rs'), '// another task')
+    git('add', '.'); git('commit', '-qm', 'unrelated desktop work')
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+    git('switch', '-q', 'task')
+    const outputs = join(root, 'outputs')
+    const environment = join(root, 'environment')
+    const script = fileURLToPath(new URL('./ci-scope.mjs', import.meta.url))
+    const env = { ...process.env, GITHUB_REF: 'refs/heads/task', GITHUB_EVENT_NAME: 'push',
+      CI_SCOPE_BASE: 'origin/main', GITHUB_BASE_REF: '', CI_TEST_GROUP: 'worker-unit',
+      GITHUB_OUTPUT: outputs, GITHUB_ENV: environment }
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const values = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => line.split('=')))
+    assert.equal(values.full, '1')
+    assert.equal(values.test_leg, '1')
+    assert.equal(values.turbo_scope, '')
+    assert.equal(values.desktop, '')
+    assert.equal(values.windows_native, '')
+    assert.ok(values.base)
+    assert.equal(readFileSync(environment, 'utf8'), `TURBO_SCM_BASE=${values.base}\n`)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
 test('main CLI carries unverified changes and the verified SHA through path gates and Turbo',
   { skip: process.platform === 'win32' }, () => {
     const root = mkdtempSync(join(tmpdir(), 'nessie-main-scope-'))

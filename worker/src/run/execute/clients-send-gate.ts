@@ -178,7 +178,7 @@ export const evaluateClientsSendGate = async (
  */
 export const clientsReplyApprover = async (
   prisma: PrismaClient,
-  input: { target: ClientsSendTarget; requesterUserId: string | null },
+  input: { target: Pick<ClientsSendTarget, 'assignedUserId' | 'endpoint'>; requesterUserId: string | null },
 ): Promise<string | null> => {
   const { endpoint } = input.target
   const organizationId = endpoint.organizationId

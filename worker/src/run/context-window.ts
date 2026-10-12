@@ -61,6 +61,8 @@ export const buildContextPlan = (input: {
   toolSchemaTokens: number
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
+  /** Instructions projected at inference time rather than retained in the transcript. */
+  reservedInstructionTokens?: number
 }): ContextPlan => {
   const capacity = input.contextWindowTokens
   const window = Math.floor((capacity && Number.isInteger(capacity) && capacity > 0
@@ -69,7 +71,8 @@ export const buildContextPlan = (input: {
   // transcript budget; keep at least a usable floor for the conversation.
   const reserve = input.outputReserveTokens
   const usable = Math.max(1, window - (reserve && Number.isInteger(reserve) && reserve > 0 ? reserve : 0))
-  const availableTokens = Math.max(Math.floor(usable * 0.25), usable - input.toolSchemaTokens)
+  const availableTokens = Math.max(Math.floor(usable * 0.25),
+    usable - input.toolSchemaTokens - (input.reservedInstructionTokens ?? 0))
   return {
     availableTokens,
     targetTokens: Math.floor(availableTokens * COMPACTION_TARGET_FRACTION),
@@ -77,10 +80,9 @@ export const buildContextPlan = (input: {
   }
 }
 
-// Compaction costs a model call, so it is rate-limited within a run: at least
-// two iterations between attempts, and a hard attempt ceiling.
+// Avoid repeating maintenance on adjacent iterations. The total number of
+// compactions is accounting only; long runs retain the ability to maintain context.
 export const COMPACTION_ITERATION_COOLDOWN = 2
-export const MAX_COMPACTIONS_PER_RUN = 6
 
 export type CompactionGovernor = {
   shouldAttempt: (input: { iteration: number; transcriptTokens: number; triggerTokens?: number }) => boolean
@@ -88,16 +90,13 @@ export type CompactionGovernor = {
 }
 
 export const createCompactionGovernor = (plan: ContextPlan): CompactionGovernor => {
-  let attempts = 0
   let lastAttemptIteration = -Infinity
   return {
     recordAttempt: (iteration) => {
-      attempts += 1
       lastAttemptIteration = iteration
     },
     shouldAttempt: ({ iteration, transcriptTokens, triggerTokens }) =>
       transcriptTokens > (triggerTokens ?? plan.triggerTokens)
-      && attempts < MAX_COMPACTIONS_PER_RUN
       && iteration - lastAttemptIteration >= COMPACTION_ITERATION_COOLDOWN,
   }
 }
