@@ -59,6 +59,7 @@ import type { WorkerSweepDeps } from './worker-runtime-types.js'
 import { startTaskSetSweep } from './task-sets/register.js'
 import { sweepDueAgentReminders } from './control/agent-reminder-fire.js'
 import { startTicketWorkSweep } from './control/ticket-work-sweep.js'
+import { startSmsApplicationReviewSweep } from './control/sms-application-review-sweep.js'
 
 export const startWorkerSweeps = (
   deps: WorkerSweepDeps,
@@ -66,6 +67,7 @@ export const startWorkerSweeps = (
   const stopExecutorStatusSweep = startExecutorStatusSweep(deps)
   const stopTaskSetSweep = startTaskSetSweep(deps)
   const stopTicketWorkSweep = startTicketWorkSweep(deps)
+  const stopSmsApplicationReviewSweep = startSmsApplicationReviewSweep(deps)
   const {
     abortSignal,
     automaticMembershipEnabled,
@@ -552,6 +554,7 @@ const executorLeaseExpiryInterval = setInterval(() => {
       stopExecutorStatusSweep()
       stopTaskSetSweep()
       stopTicketWorkSweep()
+      stopSmsApplicationReviewSweep()
       clearInterval(triggerSweepInterval)
       clearInterval(gmailSendSweepInterval)
       clearInterval(activeCallExpiryInterval)
