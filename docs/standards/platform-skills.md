@@ -3,7 +3,7 @@
 The platform library holds reusable product instructions. Its human home is
 **Admin → Advanced → Skills**, using the shared Documents folder browser,
 Markdown editor, reader and version history. The production doorway is still
-awaiting preview approval; the [implementation plan](../plans/2026-10-12-platform-skills.md)
+awaiting production wiring; the [implementation plan](../plans/2026-10-12-platform-skills.md)
 records delivery status. The [local preview guide](../testing/platform-skills-ui.md)
 describes the verified mock journeys.
 
