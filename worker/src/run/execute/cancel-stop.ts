@@ -6,7 +6,13 @@ import { persistInvocationLedgerEvents } from '../inference.js'
 import { markDelegationStepFinished, markRunPlanFinished } from '../plans.js'
 import { maybeContinueParentWorkflow } from './parent-workflow.js'
 import { buildScopes } from './scopes.js'
-import { setAgentStatus, updateRunStatus, updateTaskStatus, applyRunReplyBookkeeping } from './lifecycle.js'
+import {
+  applyRunReplyBookkeeping,
+  claimRunForExecution,
+  setAgentStatus,
+  updateRunStatus,
+  updateTaskStatus,
+} from './lifecycle.js'
 import {
   publishAgentStatus,
   publishMessageCreated,
@@ -233,4 +239,28 @@ export const handleCancelStop = async (
     notice: buildCancelStopNotice(hadPartialText),
     responseText,
   })
+}
+
+/**
+ * A claim found the run's Stop requested (`claimRunForExecution` refused it
+ * with `cancel_requested`), so the run must end without executing. Until the
+ * terminal primitive's call sites land (docs/plans/2026-10-12-run-liveness-and-ownership.md,
+ * D0 and D2: `transitionRunTerminal` under the `no_live_executor` guard, its
+ * notice posted by the `run.terminal.followup` handler), it ends the way the
+ * loop's own Stop would have ended it at its first boundary: claimed for the
+ * cancellation alone — fenced, so only one claimant writes it — then finalized
+ * by `handleCancelStop` with nothing run. Returns false when another execution
+ * holds or ended the run first; nothing is written then.
+ */
+export const cancelRunAtClaim = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+): Promise<boolean> => {
+  const claim = await claimRunForExecution(deps.prisma, context.run.id, { cancelRequested: 'admit' })
+  if (!claim.claimed) return false
+  await handleCancelStop(deps, payload, context, null, {
+    invocations: [], iterations: 0, toolCallsUsed: 0, totalCostCents: 0, totalTokensUsed: 0, wallclockMs: 0,
+  }, '')
+  return true
 }
