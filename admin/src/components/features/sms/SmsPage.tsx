@@ -68,10 +68,18 @@ export const SmsError = ({ error }: { error: string | SmsErrorDetail | undefined
   </div>
 }
 
+/** What an SMS screen shows while the data it needs is read: a spinner and the word, where the content will be. */
+export const SmsLoading = () => {
+  const { t } = useTranslation('sms')
+  return <div role="status" className="flex min-h-24 items-center justify-center gap-2 py-8 text-sm
+    text-[color:var(--tx2)]"><Icon name="loader" size="sm" className="motion-safe:animate-spin" />{t('loading')}</div>
+}
+
 export const SmsQuery = ({ query, children, empty }: {
   query: { isError: boolean; isLoading: boolean; refetch: () => unknown }; children: () => ReactNode; empty?: boolean
 }) => {
   const { t } = useTranslation('sms')
+  if (query.isLoading) return <SmsLoading />
   return <QueryState query={query} isEmpty={empty} errorLabel={t('loadFailed')}
     loadingLabel={t('loading')} emptyLabel={t('notFound')}>{children}</QueryState>
 }
