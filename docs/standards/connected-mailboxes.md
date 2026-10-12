@@ -465,6 +465,13 @@ status and ownership revision. A request admitted before transfer may finish;
 a prepared request cannot be admitted afterward. Provider-live human and agent
 reads check the captured ownership again before returning mail. A transfer away
 and back cannot revive stale work because the revision never goes backward.
+Retest and disconnect use the same captured tenant, owner, team and revision.
+Disconnect deletes through an atomic comparison; an old owner cannot delete the
+recipient's connection. Retest checks before dialing and conditionally records
+its verdict after provider work, refusing late results and status changes when
+ownership has moved. Already admitted provider tests may finish. A fresh current
+owner can still retest a connection needing reauthorization. Shared management
+keeps its existing selected-team owner/admin gates.
 
 Focused boundaries and the desktop/phone journey are in
 [private mailbox transfer verification](../testing/private-mailbox-transfer.md).
