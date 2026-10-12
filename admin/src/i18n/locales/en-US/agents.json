@@ -449,7 +449,6 @@
     },
     "instructionsLoadFailed": "The agent instructions could not be loaded.",
     "loadingInstructions": "Loading agent instructions…",
-    "approveLocalModel": "Approve this local model before saving.",
     "modelsLoadFailed": "Ledger models could not be loaded.",
     "back": "Back",
     "cancel": "Cancel",

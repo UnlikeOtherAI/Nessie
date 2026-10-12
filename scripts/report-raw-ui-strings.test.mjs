@@ -28,7 +28,7 @@ test('finds multiline and nested JSX copy and visible attributes', () => {
 test('ignores protocol examples and code while retaining real controls', () => {
   const source = `
     export const Page = () => <div>
-      <code>nessie-executor local-inference-confirm --challenge</code>
+      <code>nessie-executor connect --state-dir</code>
       <Input placeholder="Europe/London" />
       <Input placeholder="https://example.com" />
       <span aria-hidden="true">Aa</span>

@@ -52,7 +52,6 @@ export const fakeAgentConfigForm = (
   isDirty: false,
   isEdit: overrides.isEdit ?? true,
   isSaving: false,
-  localBindingId: null,
   modelOnly: false,
   modelOptions: [],
   modelOptionsError: undefined,
@@ -62,7 +61,6 @@ export const fakeAgentConfigForm = (
   saveError: null,
   selectedModel: null,
   setAvatarAttachmentId: noop,
-  setLocalBindingId: noop,
   state: designerState(overrides.state),
   toolCatalog: { groups: [], isError: false, isLoading: false, options: [] },
 } as unknown as AgentConfigForm)

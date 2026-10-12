@@ -107,6 +107,10 @@ enum LocalInferenceTransport {
   desktop
 }
 
+/// `pending` is prepared by the host's custodian and activated by their Save.
+/// `consented_pending_activation` is retired (the machine-side approval was
+/// removed); nothing writes or reads it, and it stays only because dropping an
+/// enum value would break the previous release during a blue-green swap.
 enum LocalInferenceBindingStatus {
   pending
   consented_pending_activation
@@ -10544,8 +10548,10 @@ model LocalInferencePolicyVersion {
   @@map("local_inference_policy_versions")
 }
 
-/// Consent is intentionally inactive until the ordinary Agent Designer Save
-/// transaction atomically selects it.  The history remains after revocation.
+/// Prepared by the host's custodian, for their own agent, and inactive until
+/// the same person's Agent Designer Save atomically selects it. There is no
+/// machine-side approval: owner-host-only is enforced on the server. The
+/// history remains after revocation.
 model AgentLocalInferenceBinding {
   id                       String                      @id @default(uuid()) @db.Uuid
   organizationId           String                      @map("organization_id") @db.Uuid
@@ -10560,19 +10566,22 @@ model AgentLocalInferenceBinding {
   capabilitySnapshot       Json                        @map("capability_snapshot")
   numCtx                   Int                         @map("num_ctx")
   agentEditRevision        DateTime                    @map("agent_edit_revision")
-  /// The exact editor and their server credential generation that prepared
-  /// this consent. Save cannot be completed by a different browser session.
+  /// The exact editor (the host's custodian) and their server credential
+  /// generation that prepared this binding. Save cannot be completed by a
+  /// different person or browser session.
   preparedEditorUserId     String?                     @map("prepared_editor_user_id") @db.Uuid
   preparedEditorTokenVersion Int?                      @map("prepared_editor_token_version")
   /// UOA deployments also retain the opaque subject/version provenance that
-  /// the live account link must still prove at confirmation and Save.
+  /// the live account link must still prove at Save.
   preparedEditorUoaSubject String?                     @map("prepared_editor_uoa_subject")
   preparedEditorUoaTokenVersion Int?                   @map("prepared_editor_uoa_token_version")
-  /// Re-pairing and key repair must invalidate an unactivated consent too.
+  /// Re-pairing and key repair must invalidate an unactivated binding too.
   hostAuthorizationRevision Int?                       @map("host_authorization_revision")
   hostConnectionEpoch      Int?                        @map("host_connection_epoch")
   policyVersion            Int                         @map("policy_version")
   revision                 Int                         @default(1)
+  // The three consent columns are retired with the machine-side approval and
+  // never written; a dropped column breaks the previous release during a swap.
   consentDigest            String?                     @map("consent_digest")
   consentedByUserId        String?                     @map("consented_by_user_id") @db.Uuid
   consentedAt              DateTime?                   @map("consented_at")
@@ -10588,8 +10597,7 @@ model AgentLocalInferenceBinding {
   @@map("agent_local_inference_bindings")
 }
 
-/// A hashed, one-use, short-lived consent capability.  Display text stays in
-/// the canonical signed native projection and is never trusted from a webview.
+/// A hashed, one-use, short-lived daemon connection challenge.
 model LocalInferenceChallenge {
   id                String   @id @default(uuid()) @db.Uuid
   organizationId    String   @map("organization_id") @db.Uuid
@@ -10597,7 +10605,8 @@ model LocalInferenceChallenge {
   bindingId         String?  @map("binding_id") @db.Uuid
   digest            String   @unique
   subjectDigest     String   @map("subject_digest")
-  /// `binding` is designer consent; `daemon` is a 60-second connection claim.
+  /// Only `daemon` (a 60-second connection claim) is issued; `binding` was the
+  /// retired machine-side model approval and remains only as the column default.
   purpose           String   @default("binding")
   connectionEpoch   Int?     @map("connection_epoch")
   expiresAt         DateTime @map("expires_at")

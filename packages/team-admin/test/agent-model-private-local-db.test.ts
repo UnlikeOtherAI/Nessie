@@ -62,14 +62,14 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
     }],
   } })
   const [hostA, hostB] = await Promise.all([hostOf(a.id), hostOf(b.id)])
-  // The consented, not yet active, state the prepare route and the computer's approval leave behind.
-  const consented = (agentId: string, editor: typeof a, hostId: string, scopeUserId: string, revision: Date) =>
+  // The prepared, not yet active, state the prepare route leaves behind.
+  const prepared = (agentId: string, editor: typeof a, hostId: string, scopeUserId: string, revision: Date) =>
     prisma.agentLocalInferenceBinding.create({ data: {
       organizationId: org.id, agentId, hostId, scopeUserId, modelName, manifestDigest: digest,
       capabilitySnapshot: { capabilities: ['text'] }, numCtx: 4096, agentEditRevision: revision,
       preparedEditorUserId: editor.id, preparedEditorTokenVersion: editor.tokenVersion,
       hostAuthorizationRevision: 1, hostConnectionEpoch: 1, policyVersion: 0,
-      status: 'consented_pending_activation', consentedByUserId: editor.id, consentedAt: now,
+      status: 'pending',
     } })
   const actor = (person: typeof a) => AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: person.id, roles: ['member'] },
@@ -86,13 +86,13 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   const statusOf = async (id: string) =>
     (await prisma.agentLocalInferenceBinding.findUniqueOrThrow({ where: { id } })).status
 
-  const bindingA = await consented(assistant.id, a, hostA.id, a.id, assistant.updatedAt)
-  const bindingB = await consented(assistant.id, b, hostB.id, b.id, assistant.updatedAt)
-  // Somebody else's approved binding is not this person's to activate.
-  await assert.rejects(choose(a, assistant.id, null, local(bindingB.id)), /local consent, model, or policy changed/)
+  const bindingA = await prepared(assistant.id, a, hostA.id, a.id, assistant.updatedAt)
+  const bindingB = await prepared(assistant.id, b, hostB.id, b.id, assistant.updatedAt)
+  // Somebody else's prepared binding is not this person's to activate.
+  await assert.rejects(choose(a, assistant.id, null, local(bindingB.id)), /local computer, model, or policy changed/)
   // A binding on another person's computer cannot be one's own private choice.
-  const foreignHost = await consented(assistant.id, a, hostB.id, a.id, assistant.updatedAt)
-  await assert.rejects(choose(a, assistant.id, null, local(foreignHost.id)), /local consent, model, or policy changed/)
+  const foreignHost = await prepared(assistant.id, a, hostB.id, a.id, assistant.updatedAt)
+  await assert.rejects(choose(a, assistant.id, null, local(foreignHost.id)), /local computer, model, or policy changed/)
 
   await choose(a, assistant.id, null, local(bindingA.id))
   await choose(b, assistant.id, null, local(bindingB.id))
@@ -115,7 +115,7 @@ dbTest('each person runs their own copy of a built-in on a model on their own co
   assert.equal(await statusOf(bindingB.id), 'revoked')
   assert.equal(await choiceOf(b), null)
 
-  const onOrdinary = await consented(ordinary.id, a, hostA.id, '', ordinary.updatedAt)
+  const onOrdinary = await prepared(ordinary.id, a, hostA.id, '', ordinary.updatedAt)
   await assert.rejects(choose(a, ordinary.id, null, local(onOrdinary.id)), /Only a built-in agent/)
   await assert.rejects(prisma.modelSubscriptionAgentGrant.create({ data: {
     organizationId: org.id, agentId: ordinary.id, scopeUserId: '', supplierUserId: a.id,

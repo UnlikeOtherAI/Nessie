@@ -8,7 +8,7 @@ import { findTier, tierDescription } from '../../model-tiers/tier-copy'
 import { ModelCombobox } from './ModelCombobox'
 import { findProfile } from './model-picker-rows'
 import { ModelUnavailableNotice } from './ModelUnavailableNotice'
-import { LocalModelBindingApproval } from '../../local-inference/LocalModelBindingApproval'
+import { LocalModelNotice } from '../../local-inference/LocalModelNotice'
 
 type AgentModelFieldProps = {
   disabled: boolean
@@ -17,7 +17,6 @@ type AgentModelFieldProps = {
   loading: boolean
   model: string
   onSelect: (option: AgentModelOption) => void
-  onLocalBindingChange: (bindingId: string | null) => void
   options: AgentModelOption[]
   /** The organisation's offered purpose profiles, listed in their own section. */
   profiles?: readonly OfferedModelProfile[] | null
@@ -77,7 +76,7 @@ const SelectionDetail = ({ profiles, selected, tiers }: {
 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
-  agentId, disabled, error, loading, model, onLocalBindingChange, onSelect, options, profiles = null, provider,
+  agentId, disabled, error, loading, model, onSelect, options, profiles = null, provider,
   selected, streaming, tiers = null,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
@@ -100,15 +99,7 @@ export const AgentModelField = ({
       />
       {unavailable ? <ModelUnavailableNotice model={model} /> : null}
       {selected ? <SelectionDetail profiles={profiles} selected={selected} tiers={tiers} /> : null}
-      {selected?.source === 'local' ? (
-        <LocalModelBindingApproval
-          agentId={agentId}
-          disabled={disabled}
-          key={`${selected.localInferenceHostId ?? 'none'}:${selected.localManifestDigest ?? 'none'}`}
-          onBindingChange={onLocalBindingChange}
-          option={selected}
-        />
-      ) : null}
+      {selected?.source === 'local' ? <LocalModelNotice agentId={agentId} option={selected} /> : null}
       <p className="form-field-help text-xs leading-5 text-[color:var(--tx3)]">
         {t('overhaul.localIntro')}{' '}
         <Link className="underline" to="/settings/accounts?tab=ai">{t('overhaul.connectedAccounts')}</Link>

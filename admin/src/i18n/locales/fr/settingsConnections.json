@@ -442,7 +442,7 @@
     },
     "host": {
       "revoked": "Accès révoqué : reconnectez cet ordinateur avant qu’un agent puisse l’utiliser.",
-      "needsRebinding": "Un nouveau consentement est nécessaire avant de pouvoir exécuter un agent.",
+      "needsRebinding": "Choisissez de nouveau le modèle dans les paramètres de l’agent avant que cet ordinateur puisse l’exécuter.",
       "terminationUncertain": "Vérifiez sur cet ordinateur que la précédente requête Ollama est terminée avant de reprendre les modèles locaux.",
       "paused": "En pause : reprenez lorsque cet ordinateur peut recevoir une requête d’agent.",
       "unknown": "État inconnu : Nessie ne peut pas vérifier cette connexion pour le moment.",
@@ -468,20 +468,8 @@
       "disconnectTitle": "Déconnecter les modèles locaux ?"
     },
     "binding": {
-      "createWithHostedModel": "Créez d’abord cet agent avec un modèle hébergé. Rouvrez ensuite sa section Modèle pour autoriser un modèle sur votre ordinateur.",
-      "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau.",
-      "confirmFailed": "Nessie n’a pas pu confirmer que l’autorisation de ce modèle local est prête à être enregistrée.",
-      "prepareFailed": "Impossible de préparer l’autorisation du modèle local.",
-      "approved": "Cet ordinateur a autorisé le modèle local choisi. Enregistrez l’agent pour l’activer.",
-      "approveBeforeSave": "Le modèle choisi reste sur votre ordinateur. Autorisez précisément cet agent et ce modèle avant de pouvoir l’activer avec Enregistrer.",
-      "preparing": "Préparation de l’autorisation…",
-      "approve": "Autoriser le modèle local",
-      "openDesktop": "Ouvrez Nessie Desktop sur l’ordinateur exécutant Ollama pour autoriser cette liaison ; le navigateur ne peut pas utiliser sa clé.",
-      "approveInExecutor": "Autorisez cette liaison depuis l’exécuteur associé, puis revenez ici pour enregistrer dans le concepteur.",
-      "openExecutorControls": "Ouvrir les commandes de l’exécuteur",
-      "checking": "Vérification de l’autorisation…",
-      "check": "Vérifier l’autorisation de l’exécuteur",
-      "waiting": "Nessie attend toujours l’autorisation signée de cet exécuteur."
+      "createWithHostedModel": "Créez d’abord cet agent avec un modèle hébergé. Rouvrez ensuite sa section Modèle pour choisir un modèle sur votre ordinateur.",
+      "modelUnavailable": "Ce modèle local n’est plus disponible. Actualisez Comptes connectés, puis choisissez-le de nouveau."
     }
   },
   "accountsPresentation": {
