@@ -4,7 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import { getGoogleCapability, type AuthorizedActionContext } from '@nessie/schemas'
 import { hasNativeAppReach } from './native-app-reach.js'
 import { makeContext } from './prompt.fixture.js'
-import { createMailboxReachDelegates } from '../../../test/support/mailbox-reach.fixture.js'
+import { createMailboxReachDelegates } from '../pa-tools/mailbox-reach.fixture.js'
 
 const actorContext = { actor: { actorType: 'user', actorId: 'person' },
   tenant: { organizationId: 'o', teamId: 'selected-team' }, actionContext: {} } as AuthorizedActionContext

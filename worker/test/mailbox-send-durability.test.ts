@@ -9,7 +9,7 @@ import {
   runMailboxSendTool,
 } from '../src/run/pa-tools/mailbox-tools.js'
 import type { BuiltinToolRuntimeContext } from '../src/run/tool-types.js'
-import { createMailboxReachDelegates } from './support/mailbox-reach.fixture.js'
+import { createMailboxReachDelegates } from '../src/run/pa-tools/mailbox-reach.fixture.js'
 
 const ids = {
   agent: '00000000-0000-4000-8000-000000000201',
