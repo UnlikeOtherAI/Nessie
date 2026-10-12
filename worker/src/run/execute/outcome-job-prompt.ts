@@ -23,11 +23,11 @@ export const loadOutcomeJobPromptFacts = async (
     `Destination: ${proposal.scope.destination
       ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'origin conversation'}.`,
     `Deliverables: ${proposal.deliverables.join('; ') || 'none listed'}.`,
-    `Budget: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
+    `Suggested effort: ${proposal.budget.maxCostCents === undefined ? '' : `$${(proposal.budget.maxCostCents / 100).toFixed(2)} USD; `}`
       + `${proposal.budget.maxTokens === undefined ? '' : `${proposal.budget.maxTokens} tokens; `}`
       + `${proposal.budget.maxToolCalls === undefined ? '' : `${proposal.budget.maxToolCalls} tool calls`}.`,
     'Judge each action against this agreed scope and the live permission for its resource. '
-      + 'Ask for a focused revision before a material scope, audience, destination or budget change.',
+      + 'Ask for a focused revision before a material scope, audience, destination change. Effort targets are suggestions; continue authorized work needed to finish.',
   ].join('\n') : null
   return {
     hasStart: toolIds.has('outcome_job_start'), hasOpen: toolIds.has('outcome_job_open'),

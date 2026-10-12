@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { createGmailDraft, getGmailDraft } from '../src/gmail/drafts.js'
-import { GmailReadLimitError } from '../src/gmail/read-budget.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -22,17 +21,16 @@ const draft = (payload: unknown) => ({
   },
 })
 
-test('Gmail draft reads reject decoded bodies beyond the explicit budget', async () => {
-  await assert.rejects(
-    getGmailDraft(async () => response(draft({
-      headers: [{ name: 'To', value: 'person@example.test' }],
-      mimeType: 'text/plain', body: { data: b64('x'.repeat(300 * 1024)) },
-    })), 'token', 'draft-1'),
-    GmailReadLimitError,
-  )
+test('Gmail draft reads retain bodies beyond the former byte budget', async () => {
+  const body = 'x'.repeat(600 * 1024)
+  const result = await getGmailDraft(async () => response(draft({
+    headers: [{ name: 'To', value: 'person@example.test' }],
+    mimeType: 'text/plain', body: { data: b64(body) },
+  })), 'token', 'draft-1')
+  assert.equal(result.body, body)
 })
 
-test('Gmail draft reads reject recursive MIME trees before traversal grows unbounded', async () => {
+test('Gmail draft reads traverse deeply nested valid MIME without a read budget', async () => {
   const root: { mimeType: string; parts?: unknown[] } = { mimeType: 'multipart/mixed' }
   let cursor = root
   for (let index = 0; index <= 20; index += 1) {
@@ -40,10 +38,8 @@ test('Gmail draft reads reject recursive MIME trees before traversal grows unbou
     cursor.parts = [child]
     cursor = child
   }
-  await assert.rejects(
-    getGmailDraft(async () => response(draft(root)), 'token', 'draft-1'),
-    GmailReadLimitError,
-  )
+  const result = await getGmailDraft(async () => response(draft(root)), 'token', 'draft-1')
+  assert.equal(result.id, 'draft-1')
 })
 
 test('Gmail draft marks multipart alternatives as non-editable rather than flattening HTML', async () => {

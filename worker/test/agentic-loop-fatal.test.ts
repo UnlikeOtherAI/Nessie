@@ -203,11 +203,12 @@ test('a scoped fatal timeout aborts the loop', async () => {
   assert.equal(timeoutClassifications, 1)
 })
 
-test('an ordinary tool timeout remains a model-visible failure', async () => {
-  const result = await runAgenticLoop(
-    fatalLoopInput(async () => new Promise<never>(() => undefined)),
-  )
-  assert.equal(result.exhaustedBudget, 'tool_calls')
+test('an ordinary tool timeout remains a model-visible failure without a run budget stop', async () => {
+  const input = fatalLoopInput(async () => new Promise<never>(() => undefined))
+  let calls = 0
+  const result = await runAgenticLoop({ ...input, runInference: async () => ++calls === 1
+    ? input.runInference() : { ...await input.runInference(), outputText: 'The transport timed out.', toolCalls: [] } })
+  assert.equal(result.exhaustedBudget, null)
   assert.equal(result.toolCallsUsed, 1)
 })
 

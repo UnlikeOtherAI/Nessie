@@ -95,18 +95,19 @@ export type PrepareToolFn = (
   toolCallId: string,
 ) => Promise<PreparedToolExecution>
 
-const DEFAULT_TOOL_TIMEOUT_MS = 30_000
+const DEFAULT_TOOL_TIMEOUT_MS = undefined
 
 /** What an in-order call answers when the person stopped the run before it was sent. */
 export const STOPPED_BEFORE_DISPATCH_OUTPUT = 'Not run: the person stopped this run before this call was sent.'
 
 const withTimeout = async <T>(
   promise: Promise<T>,
-  timeoutMs: number,
+  timeoutMs: number | undefined,
   label: string,
   timeoutError?: () => Error | null,
   onTimeout?: () => void,
 ): Promise<T> => {
+  if (timeoutMs === undefined) return promise
   let timer: ReturnType<typeof setTimeout>
   const timeoutPromise = new Promise<never>((_, reject) => {
     timer = setTimeout(

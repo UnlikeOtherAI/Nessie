@@ -85,10 +85,10 @@ test('warn budget past threshold: allow verdict, level warn (no alert below)', a
   assert.equal(evaluation.alert?.percentUsed, 85)
 })
 
-test('enforce budget over cap: block verdict, level over', async () => {
+test('legacy enforce target over threshold: allow verdict, level over', async () => {
   const prisma = makePrisma([budget()], { spentUsd: 120, spentTokens: 0 })
   const evaluation = await evaluateBudget(prisma, scope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'block')
+  assert.equal(evaluation.decision.action, 'allow')
   assert.equal(evaluation.alert?.level, 'over')
 })
 
@@ -155,7 +155,7 @@ test('a project set to Inherit falls through to its team budget', async () => {
     { spentUsd: 120, spentTokens: 0 },
   )
   const evaluation = await evaluateBudget(prisma, nestedScope, { isHuman: false })
-  assert.equal(evaluation.decision.action, 'block')
+  assert.equal(evaluation.decision.action, 'allow')
   assert.equal(evaluation.alert?.scopeType, 'team')
 })
 
@@ -193,6 +193,7 @@ test('checkBudget verdict is identical to evaluateBudget.decision', async () => 
     const prisma = makePrisma([b], usage)
     const viaCheck = await checkBudget(prisma, scope, { isHuman })
     const viaEvaluate = (await evaluateBudget(prisma, scope, { isHuman })).decision
+    assert.deepEqual(viaCheck, { action: 'allow' })
     assert.deepEqual(viaCheck, viaEvaluate)
   }
 })

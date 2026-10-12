@@ -94,3 +94,17 @@ test('concurrent catalog loads serialize and retain both selections', async () =
   await assert.rejects(() => call('late', 'tool_catalog', { action: 'list' }),
     /This call has ended/)
 })
+
+
+test('catalog tools continue beyond the call target and replay remains exactly once', async () => {
+  const { call, rows, session } = fake()
+  session.maxToolCalls = 1
+  session.toolCallCount = 40
+  const args = { action: 'load', operationIds: ['pa_send'] }
+  const first = await call('over-target', 'tool_catalog', args)
+  assert.equal(first.result['ok'], true)
+  const replay = await call('over-target', 'tool_catalog', args)
+  assert.equal(replay.replayed, true)
+  assert.equal(session.toolCallCount, 41)
+  assert.equal(rows.length, 1)
+})

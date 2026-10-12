@@ -62,9 +62,6 @@ const isReviewEvidence = (message: ProviderMessage): boolean => {
     && adapter !== 'global_catalogue' && adapter !== 'wind_down' && adapter !== 'loop_instruction'
 }
 
-export const FOLLOW_UP_LIMIT_MESSAGE =
-  'I could not finish the requested work after trying to continue. No further action is running.'
-
 /**
  * Semantic judgement belongs to the model, never to matching phrases in the
  * reply. Jev (`decide`) answers first: when it is sure the answer finishes
