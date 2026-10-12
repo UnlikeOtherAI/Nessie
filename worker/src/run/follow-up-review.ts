@@ -110,15 +110,19 @@ export const reviewFollowUp = async (
         + 'Set true if it refuses to give the requested answer at that resolved location solely because '
         + 'it lacks a send/post tool: that is not a real blocker. This delivery contract does not grant '
         + 'access to other conversations or change future schedules; genuine limitations still apply. '
-        + 'An amendment to recurring work requires a confirmed change to the saved schedule instructions; '
-        + 'performing the new task once does not satisfy its future runs. '
         + 'Set true when the answer only promises or plans work that has not actually been done, '
         + 'or tool results leave an authorized next step unfinished. A tool call is evidence of an attempt, '
         + 'not necessarily success. Set false for a complete answer, a necessary question, or an explicit '
         + 'blocker requiring the person or an external event. Do not invent new work, repeat completed '
         + 'actions, bypass permissions, or continue after the requested number of calls. '
         + 'A real approval request or scheduled/delegated continuation can legitimately end this turn; '
-        + 'a promise to request or schedule one cannot. Reason in the user\'s language.',
+        + 'a promise to request or schedule one cannot. '
+        + 'For recurring work, distinguish two deliverables: doing the requested task now and saving what '
+        + 'future runs must do. When latestRequest amends a previous recurring request, set true unless '
+        + 'workThisTurn contains a successful scheduling-tool result saving the amended instructions '
+        + '(or a concrete blocker is explained). A current reading and a promise to keep posting it '
+        + 'do not update a saved task. A schedule created in conversationBeforeRequest proves only the '
+        + 'old instructions, even when its interval remains correct. Reason in the user\'s language.',
     },
     {
       role: 'user',

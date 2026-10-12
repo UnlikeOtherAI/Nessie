@@ -39,6 +39,12 @@ project creation grants have a focused gate: export `DATABASE_URL`, `TZ=UTC`
 and the hosted test encryption ring, then run `pnpm exec turbo run
 test:conversation-actions --filter=@nessie/worker --filter=@nessie/runtime
 --concurrency=2`. It includes PostgreSQL coverage and no native or browser builds.
+The opt-in `eval:conversation-actions --filter=@nessie/worker` Turbo task uses
+the same database and an existing OpenAI-compatible provider at loopback port
+8080 (`CONVERSATION_ACTIONS_MODEL_URL` overrides its `/v1` URL). It runs the
+real agent loop and completion review, with real schedule writes and synthetic
+disk results, against English, Czech and misspelled amendments. It requires a
+dedicated database whose name includes `conversation_actions` and never runs in CI.
 
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
 - **A package's test scripts never build another package.** Turbo's `test` task already builds every workspace dependency first (`^build`), and it runs different packages' suites at the same time. A `pretest` that re-ran `tsc` for a shared package rewrote that package's `dist` while other suites were importing it; `tsc` does not write a file atomically, so a concurrent import read a half-written module and failed with `does not provide an export named …` for an export that exists. `@nessie/mcp-manage`, `@nessie/knowledge` and `@nessie/api` each had such a `pretest`; it failed worker suites in CI (`builtin-tools.js`, `budget-admin.js`) whenever the rebuild overlapped them. Declare the dependency in `package.json` so `^build` covers it, and run the package through Turbo.
