@@ -72,6 +72,14 @@ export const threadMessagesInfiniteQueryOptions = (
     : threadKeys.messages(threadId),
 })
 
+/** One message by id — what it says and the reply root it hangs under. */
+export const fetchThreadMessage = (
+  apiClient: ApiClient,
+  threadId: string,
+  messageId: string,
+): Promise<{ message: ThreadMessageRecord }> =>
+  apiClient.get(`/api/threads/${threadId}/messages/${messageId}`)
+
 /** Chronological, duplicate-free rows from newest-page-first query data. */
 export const flattenThreadMessagePages = (
   pages: ThreadMessagePages | undefined,

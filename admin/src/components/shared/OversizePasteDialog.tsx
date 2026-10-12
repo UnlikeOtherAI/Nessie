@@ -8,6 +8,8 @@ type Props = {
   onInsertTrimmed: (trimmed: string) => void
   // Upload the pasted text as a `.txt` attachment and send it with the message.
   // Returns once the upload + send has completed (or rejects on failure).
+  // Absent where a paste cannot become a file (a run's thought process): the
+  // choice is not offered.
   onSendAsFile?: (text: string) => Promise<void>
   open: boolean
   pastedText: string
@@ -15,8 +17,8 @@ type Props = {
 
 /**
  * Shown when a paste would push the composer over the chat character limit.
- * The user can cancel the paste, insert the first `limit` characters, or send
- * the whole paste as a `.txt` attachment via `onSendAsFile`.
+ * The user can cancel the paste, insert the first `limit` characters, or —
+ * where `onSendAsFile` is given — send the whole paste as a `.txt` attachment.
  */
 export const OversizePasteDialog = ({
   limit,
@@ -82,21 +84,22 @@ export const OversizePasteDialog = ({
           >
             {t('oversize.insertFirst', { count: limit, formattedCount: formatCount(limit) })}
           </button>
-          <button
-            className="admin-button admin-button-primary"
-            disabled={!onSendAsFile || sending}
-            onClick={() => {
-              if (!onSendAsFile) return
-              setError(null)
-              setSending(true)
-              onSendAsFile(pastedText)
-                .catch(() => setError(t('oversize.uploadFailed')))
-                .finally(() => setSending(false))
-            }}
-            type="button"
-          >
-            {sending ? t('oversize.sending') : t('oversize.sendAsFile')}
-          </button>
+          {onSendAsFile ? (
+            <button
+              className="admin-button admin-button-primary"
+              disabled={sending}
+              onClick={() => {
+                setError(null)
+                setSending(true)
+                onSendAsFile(pastedText)
+                  .catch(() => setError(t('oversize.uploadFailed')))
+                  .finally(() => setSending(false))
+              }}
+              type="button"
+            >
+              {sending ? t('oversize.sending') : t('oversize.sendAsFile')}
+            </button>
+          ) : null}
         </div>
         {error ? (
           <p className="text-sm text-[color:var(--danger-text)]">{error}</p>
