@@ -36,14 +36,17 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
   keys.push(`mail-arrival:${mailbox.id}:`)
   const arrivals: unknown[] = []
   const sent: Array<{ scopes: unknown; data: unknown }> = []
-  const deps = { prisma, onArrival: async (_tx: unknown, input: unknown) => { arrivals.push(input) }, realtimeTransport: { publishWs: async (scopes: unknown, _event: unknown, data: unknown) => {
+  const deps = { prisma, onArrival: async (_tx: unknown, input: unknown) => { arrivals.push(input) },
+    realtimeTransport: { publishWs: async (scopes: unknown, _event: unknown, data: unknown) => {
     sent.push({ scopes, data })
   } } }
   const first = { messagesVisible: 1, uidNext: 2, uidValidity: 1 }
   await recordMailboxStatus(deps, mailbox, claimId, first)
   assert.equal(sent.length, 0, 'baseline is not an arrival')
   const next = { ...first, uidNext: 3, messagesVisible: 2 }
-  await Promise.all([recordMailboxStatus(deps, mailbox, claimId, next), recordMailboxStatus(deps, mailbox, claimId, next)])
+  await Promise.all([
+    recordMailboxStatus(deps, mailbox, claimId, next), recordMailboxStatus(deps, mailbox, claimId, next),
+  ])
   assert.equal(sent.length, 1)
   assert.equal(arrivals.length, 1)
   assert.deepEqual(sent[0]?.scopes, [{ kind: 'user', organizationId: org.id, userId: user.id }])
