@@ -6,7 +6,6 @@
 
 import type { InferenceResult, ProviderMessage } from '@nessie/runtime'
 import { classifyError, resolveRecovery, type RetryBudget } from './error-classification.js'
-import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 import { isInferenceAbortedError } from './inference-abort.js'
 import { trimConversationToFit } from './context-management.js'
 
@@ -64,19 +63,9 @@ export const callInferenceWithRetry = async (
         throw error
       }
 
-      if (recovery.action === 'surface_error') {
-        return {
-          correlationId: undefined,
-          finishReason: 'error',
-          invocations: [],
-          model: '',
-          // A local host's failure already names what to check on that computer.
-          outputText: error instanceof LocalInferenceDispatchError ? error.notice : recovery.userMessage,
-          provider: 'openai',
-          requestId: '',
-          toolCalls: [],
-        }
-      }
+      // Failure handling persists a display key and ends the run as failed.
+      // A provider refusal must never become a synthetic model answer.
+      if (recovery.action === 'surface_error') throw error
 
       throw error
     }

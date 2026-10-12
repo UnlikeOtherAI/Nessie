@@ -113,6 +113,32 @@ labels; model-written conversation text and suggested questions remain data.
 Conversation records mark an absent stored title with `titleIsDefault`; the
 client translates that generated label while preserving every authored title,
 including one that happens to match the English default.
+Server-generated run failures persist a stable key as content and an
+`agentFailureNotice` metadata record; optional provider/model identifiers remain
+structured data. No English notice is stored beside the key. The shared message
+row resolves the viewer's current catalog at display time, as do copy actions,
+message-reference excerpts and conversation-list previews. `stream.done` carries
+the same metadata so the immediate reply does not expose the key while waiting
+for a refetch. Conversation records carry `lastMessageNotice` independently of
+plain authored previews. Unknown notice keys show the localized generic failure;
+model and human content remain unchanged. Failure pushes use the existing generic
+reply notification, keeping keys out of OS notifications. Locale remains client/
+UOA-owned; no locale mirror is introduced by notice persistence.
+
+Pause, cancel, budget, approval and access message notices use the same typed
+presentation contract. Existing `runStop` and `approvalGate` metadata carries a
+`notice` with `version: 1`; exact resource waits use `accessNotice.notice`. The
+message body stores original partial model output alone, or the key when no
+answer exists. The client appends a translated suffix, formats work counts in
+the viewer's locale, and preserves model-authored review reasons. Historical
+rows without that explicit envelope retain their exact existing content; no
+English suffix is detected or stripped. Delegated owner posts retain their
+attribution and may carry a mixed notice only with both valid server-stamped
+delegation IDs and no person-authorship marker. Ordinary human messages do not
+opt in. The same eligibility check governs previews and push rereads. These
+message notices do not localize unrelated approval-request headlines/reasons
+or other card payloads; remaining paths are recorded in the
+[conversation notice audit](../testing/conversation-notice-audit.md).
 
 All user-visible application text belongs in catalogs: navigation, forms,
 validation, empty/loading/error states, dialogs, notifications and accessible
@@ -188,3 +214,8 @@ helpers resolve the shared i18n language when called, not when imported, so an
 open screen follows a language change. Number and currency formatting uses the
 same active locale; estimated USD remains USD. Budget identifiers, enforcement,
 periods and stored amounts are unchanged.
+
+Automated-review transport and format failures carry structural fallback reason
+keys. Conversation notices translate those application-authored reasons; genuine
+model-review reasons remain authored text. Approval-request card reasons are a
+separate presentation contract recorded in the conversation notice audit.

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:e2e:tool-feedback": "node e2e/tool-feedback/capture.mjs && node e2e/tool-feedback/routed.mjs",
     "test:kelpie": "node --test --import tsx test/kelpie-composer.test.ts",
     "test:e2e:kelpie": "node e2e/kelpie/run.mjs",
     "test:finance-ci-repair": "node --test --test-concurrency=1 --import tsx test/browser-sign-in-navigation.test.ts",
@@ -161,7 +162,8 @@
     "test:e2e:clients-sms-production": "node e2e/clients-sms/production.mjs",
     "test:e2e:clients-sms-unconfigured": "node e2e/clients-sms/production-unconfigured.mjs",
     "test:e2e:clients-sms-providers": "node e2e/clients-sms/regression.mjs",
-    "test:e2e:platform-skills": "node e2e/platform-skills/run.mjs"
+    "test:e2e:platform-skills": "node e2e/platform-skills/run.mjs",
+    "test:e2e:conversation-actions": "node e2e/conversation-actions/run.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

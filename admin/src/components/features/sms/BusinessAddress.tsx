@@ -19,6 +19,8 @@ const AddressFields = z.object({ customerName: z.string(), street: z.string(), c
 const AddressDraft = z.object({ fields: AddressFields,
   submittedFields: AddressFields.nullable().default(null),
   idempotencyKey: z.string().uuid(), held: z.boolean() })
+/** An address to offer in the new-address form, such as the registered office an official register returned. */
+export type SmsAddressSuggestion = z.infer<typeof AddressFields>
 /** Refusals that settle the attempt, so the next save is a new request rather than a replay. */
 const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUSED', 'VALIDATION_ERROR'])
 
@@ -27,9 +29,12 @@ const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUS
  * the only one, or (for a number purchase) the first one.
  */
 export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label,
-  autoSelect = 'only' }: {
+  autoSelect = 'only', suggestion, defaultCountry }: {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
   restriction?: 'none' | 'any' | 'local' | 'foreign'; label?: string; autoSelect?: 'only' | 'first'
+  suggestion?: SmsAddressSuggestion
+  /** Where a new address starts when nobody has chosen its country yet: the business's registered country. */
+  defaultCountry?: string
 }) => {
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
@@ -55,6 +60,19 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   const preferred = usable.length === 1 || autoSelect === 'first' ? usable[0]?.id : undefined
   // A fitting address is used without asking; the chooser stays to change it.
   useEffect(() => { if (!value && preferred) onChange(preferred) }, [value, preferred, onChange])
+  // A suggested address opens the new-address form filled in, still editable, when no fitting address is chosen
+  // and no earlier attempt is in flight. Each suggestion is offered once.
+  const offered = useRef('')
+  const suggested = suggestion ? JSON.stringify(suggestion) : ''
+  useEffect(() => {
+    if (!suggestion || offered.current === suggested || value || preferred || recovery.draft.held
+      || recovery.restored || !allowed(suggestion.country)) return
+    offered.current = suggested
+    setFields(suggestion)
+    setCreating(true)
+    // Keyed on the suggestion's content: a new object with the same address is the same offer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [suggested, value, preferred, recovery.restored])
   const valid = (Object.keys(fields) as (keyof typeof fields)[]).every((key) =>
     fields[key].trim().length > 0 && fields[key].trim().length <= fieldLimits[key])
     && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
@@ -70,7 +88,12 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     {business.addresses.filter((row) => row.operationId && ['dispatching', 'uncertain'].includes(row.state))
       .map((row) => <SmsOperation key={row.id} operation={{ id: row.operationId!, kind: 'address', state: row.state }} />)}
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
-      onClick={() => setCreating(true)}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
+      onClick={() => {
+        if (defaultCountry && allowed(defaultCountry) && fields.country === initial.fields.country) {
+          setFields({ ...fields, country: defaultCountry })
+        }
+        setCreating(true)
+      }}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
       {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key} required label={t('addressFields.' + key)}>
         {key === 'country' ? <Select required value={fields.country}

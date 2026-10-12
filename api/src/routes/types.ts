@@ -11,6 +11,7 @@ import type { CaptureConfig } from '@nessie/memory'
 import type { LifecycleState } from '../lifecycle.js'
 import type { createRealtimeHub } from '../realtime/hub.js'
 import type { createThoughtService } from '../services/thoughts.js'
+import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js'
 import type { SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
 
@@ -63,4 +64,10 @@ export type RouteDeps = ServerContext & {
    * connector UI does.
    */
   mcpSecretStore: SecretStore
+  /**
+   * This replica's local-inference transport: the host sockets and worker
+   * channels it holds, its frame watch table, and the listener-driven pushes.
+   * One per built app, never module state (`services/local-inference-wake.ts`).
+   */
+  localInferenceRelay: LocalInferenceRelayHub
 }

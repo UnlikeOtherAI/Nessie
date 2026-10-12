@@ -37,8 +37,35 @@ Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming
 metadata can only update a streaming session; completion remains content-free
 and the existing authorized detail read hydrates the final state.
-Machine-reach facts define executors as connected computers with command and
-local-app tools, so an agent never has to infer that meaning from the name.
+Every Nessie reasoning agent receives the same compact product glossary,
+including private/team agents, projects, channels/threads, docs/attachments,
+Clients (CRM and customer communication), computers/executors, browsers, apps
+and schedules. Concepts remain present with no access. Apps point to the
+existing catalogue's usage and setup guides, with Apps/Personal Assistant as
+the setup doorway when this agent cannot install or connect a service.
+
+`worker/src/run/execute/product-awareness.ts` adds a separate current access
+line at each task-inference boundary: **yes** means the area's builtin
+operations are available, **partial** a subset of operations/resources, and
+**no** no available operations here. Connected services and bound computers
+remain partial because their catalogues cannot prove unrestricted access.
+CRM, support, app use and app setup have independent states. These are tool
+availability facts, never new authorization: selected-team, target/action,
+source disclosure, connection and per-call checks remain authoritative.
+App use includes native mail, calendar, social and call integrations, whose
+usage guides are separate from the connected-app catalogue.
+Only final authorised catalogue membership counts, including loadable tools;
+merely listing a guide or knowing a concept gives no access.
+
+The glossary is stable beside the existing cache anchor; access rides after
+conversation history. This projection is rebuilt after recovery/compaction
+and is not added to conversational history. Disposable delegates and history
+helpers get their own narrowed catalogues and inherited private/team identity;
+durable workers use the normal task runner. External-product chat proxies do
+not run a Nessie model and retain their external product's prompt contract.
+The focused non-DB regression is `DATABASE_URL=… pnpm exec turbo run
+test:product-awareness --filter=@nessie/worker --concurrency=2`; then rebuild
+the worker. It checks injected context, not live-model interpretation.
 
 For action requests, the shared prompt explicitly explains that a text-only
 reply ends the turn: a promise does not schedule execution. Agents must use
@@ -58,6 +85,11 @@ Malformed decisions fail visibly. No phrase matching decides intent.
 This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
+
+Amending recurring work needs a confirmed saved schedule change. Performing the
+new task once does not amend future runs. The shared prompt, Jev's completion
+question and generative completion review all state this distinction; the
+scheduling tool accepts an existing task ID and preserves omitted timing.
 
 Readiness and completion describe the requested work, including its required
 inputs, preparation and approvals. Saving its plan does not finish that work.
@@ -133,7 +165,10 @@ because a review requested one: cancellation may end the run before it can conti
 
 The completion reviewer knows the platform delivers accepted
 final answers automatically. Its cloud utility inference explicitly requests
-JSON object mode; the existing boolean/reason validation remains strict. A
+JSON object mode; the existing boolean/reason validation remains strict. On a
+local model the review instead continues the main call's own input, persona
+included, so the host reuses its prefix
+([local-ollama-agents.md](local-ollama-agents.md)). A
 provider's unrelated prose is not accepted as a completion decision. A malformed
 review gets one protocol repair using the original transcript, within the same
 run's budget and cancellation checks. A second malformed response fails visibly
@@ -180,7 +215,23 @@ inline preview and full-reader behavior in [connected mailboxes](connected-mailb
 
 ## Payment consent
 
+Every Nessie-run agent also receives one shared sentence to report avoidable
+system-tool procedure discovery through the intrinsic `system_tool_feedback`
+tool. It excludes users, private/company-proprietary data and connected-app
+internals. Typed, bounded worker and live voice paths reuse the same wording;
+see [system tool feedback](system-tool-feedback.md).
+
 Shared agent guidance asks for explicit human consent before payments and
 chargeable purchases, with concrete payment details through existing cards.
 See [financial guidance](financial-guidance.md) for scope, prior consent and
 retry handling. This is guidance, not a new runtime financial gate.
+
+## Server-authored run notices
+
+Failure, pause, cancel, budget, approval and exact access-wait message notices
+are structural keys and parameters, translated by the frontend for the current
+viewer. Fixed English text never becomes an assistant's model output. Mixed
+messages preserve the model's partial answer and review reason as data; the
+versioned notice suffix is appended only at display/copy time. Historical
+messages without that explicit marker remain unchanged. See
+[localization](localization.md) and [conversation verification](../testing/conversation-actions.md).

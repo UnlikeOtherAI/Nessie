@@ -26,3 +26,7 @@ here; **this file is the rule.**
 - A width-change migration drops the HNSW index, nulls the vectors, `ALTER COLUMN`s, and recreates the index (see `20260811120000_embeddings_1024_dimensions`); the `match_thoughts_*` functions need no change — PostgreSQL discards the typmod on function parameters.
 
 Spec: [docs/deployment/inference-and-embeddings.md](../deployment/inference-and-embeddings.md).
+
+Operational system-tool feedback uses the same model client and canonical width,
+with source/model/attempt fences, durable retries and bounded model-change
+recovery; see [system tool feedback](system-tool-feedback.md).

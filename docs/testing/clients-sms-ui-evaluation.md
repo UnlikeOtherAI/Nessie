@@ -908,6 +908,19 @@ as `application.requirements`, and nothing special-cases a country.
   already chosen; Save is still the person's.
 - No SMS screen asks anyone to paste a command, SID, URL or key; the
   unconfigured state names server settings without inputs.
+- Customer-facing copy says "the phone-number provider" and "the provider
+  review", never "Twilio"; only operator-only guidance (Console settings,
+  account permissions, the unconfigured server's settings and an operator's
+  expired approval) names Twilio. A value list a provider description states is
+  the choice and never repeats as its hint.
+- **Official registers** check the registration number quietly once typing
+  pauses, when the registered country has one Nessie reads (Czechia: ARES;
+  United Kingdom: Companies House, with its key set). A spinner sits beside
+  the number while the check runs; a match shows a green tick, fills the legal
+  name and the type of business (when the application asks it) and opens the
+  new-address form with the registered office and its country, all still
+  editable. Without a match a new address starts in the registered country. No match, another country, an unset key or a failure show nothing
+  at all: no message, no button, no retry.
 
 | ID | Actions | Expected result |
 | --- | --- | --- |
@@ -919,8 +932,9 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
+| SEAM-09 | Registered in Czechia, type a number the register does not know, then IČO 00006947 | Nothing beside the unknown number; for the known one a tick, the legal name "Ministerstvo financí" and the business address form showing "Letenská 525/15", "118 00" |
 
-`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams),
+`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09),
 `payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
@@ -929,7 +943,9 @@ mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
 
 An application's page (Admin › Phone numbers › Applications › the application)
 offers Cancel application in its header while no number holds the approval and
-nothing is still running on it (`cancelSmsApplication`,
+nothing is still running on it, and the Applications list offers the same
+action in that row's "⋯" menu (`ApplicationRowMenu`), which never opens the row
+(`cancelSmsApplication`,
 `POST /api/sms/applications/:id/cancel`). What happens at Twilio depends on the
 bundle: a draft, rejected or approved bundle is deleted (its end-user and
 documents stay reusable in the same account); a bundle under review can be
@@ -950,7 +966,8 @@ rows).
 | CANCEL-03 | Cancel an application under review | The confirmation says the review cannot be withdrawn; no provider delete; a later refresh or callback leaves it Cancelled |
 | CANCEL-04 | Reload the cancelled application, then open Applications | Read-only Cancelled view without step tabs; the list shows Cancelled |
 | CANCEL-05 | Start a new application | Add number opens a new application for the same business and country, prefilled, with saved evidence chosen |
+| CANCEL-06 | In Applications, open a cancellable row's "⋯" and cancel | The same confirmation; the list stays open and the row shows Cancelled without a menu; an approval a number uses has no "⋯" |
 
-CANCEL-01, -03 (UI part), -04 and -05 run in `test:e2e:clients-sms`
+CANCEL-01, -03 (UI part), -04, -05 and -06 run in `test:e2e:clients-sms`
 (`admin/e2e/clients-sms/cancellation.mjs`) at 390 and 1280 px; CANCEL-01 to -03
 against the actual API are in `api/test/sms-api.test.ts`.

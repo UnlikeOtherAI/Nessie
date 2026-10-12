@@ -3,8 +3,9 @@ import type { PrismaClient } from '@prisma/client'
 const RETENTION_MS = 60 * 60_000
 
 /**
- * Bounds encrypted local prompt/output transport independently of a host's
- * liveness. The caller owns the cluster-wide sweep lock.
+ * Bounds encrypted local prompt and receipt storage independently of a
+ * host's liveness. Frames are never stored, so the attempt row is all there
+ * is to retire. The caller owns the cluster-wide sweep lock.
  */
 export const sweepExpiredLocalInferenceTransport = async (
   prisma: PrismaClient,
@@ -22,14 +23,6 @@ export const sweepExpiredLocalInferenceTransport = async (
     where: { terminalAt: { lte: cutoff } },
     select: { id: true },
     take: 200,
-  })
-  await prisma.localInferenceFrame.deleteMany({
-    where: {
-      OR: [
-        { acknowledgedAt: { lte: cutoff } },
-        ...(terminal.length ? [{ attemptId: { in: terminal.map((attempt) => attempt.id) } }] : []),
-      ],
-    },
   })
   if (terminal.length) {
     await prisma.localInferenceAttempt.deleteMany({ where: { id: { in: terminal.map((attempt) => attempt.id) } } })

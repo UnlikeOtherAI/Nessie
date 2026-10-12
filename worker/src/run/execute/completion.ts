@@ -191,6 +191,10 @@ export const completeRunExecution = async (
 
         delivery = {
           authoredByOwner: delegatedOwnerId !== null,
+          ...(Object.keys(extraMetadata).length > 0 ? { metadata: { ...extraMetadata,
+            ...(delegatedOwnerId
+              ? { delegatedByAgentId: context.agent.id, delegatedFromRunId: context.run.id } : {}),
+          } } : {}),
           content: assistantMessage.content,
           createdAt: assistantMessage.createdAt.toISOString(),
           kind: 'message',

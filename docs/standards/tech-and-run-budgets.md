@@ -313,6 +313,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     (`RunInference.decide`) is the installation's Ledger route attributed to
     the run; a run on a personal subscription or a local model has none, so
     its evidence stays in its own lane and it keeps the generative judges.
+    On a local model the completion review is not a digest at all: it
+    continues the main call's exact provider input, persona included, with
+    the answer and one review turn appended, so the host reuses the prefix it
+    already processed ([local-ollama-agents.md](local-ollama-agents.md)).
     Jev's usage is recorded in the installation's usage ledger, not in the
     run's invocation totals (about $0.00003 a call). The security judges —
     tool auto-review, the send boundary and disclosure sharing — stay
@@ -355,10 +359,36 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     choices instead of truncated JSON. Earlier tool results remain subject to
     ordinary result caps and history compaction.
   - Every run records a wall-clock-only stage breakdown at its terminal state
-    (completion **and** failure) as a `run.timing` `TaskEvent` — `{ outcome,
-    runId, queueWaitMs, totalMs, inferenceMs, inferenceCount, toolMs,
-    toolCount }`, no cost data (`run-timing.ts`), written after the status flip
-    so it can never fail a finished run. Owners: `GET /api/ledger/runs/timing`.
+    (completion, classified stops **and** a crash the failure path
+    terminalized) as a `run.timing` `TaskEvent` — `{ outcome, runId,
+    queueWaitMs, totalMs, inferenceMs, inferenceCount, toolMs, toolCount }`,
+    no cost data (`run-timing.ts`), written after the status flip so it can
+    never fail a finished run. A local call's inference time is its attempt's
+    `acceptedAt → terminalAt`, the time the host held it, because its receipt
+    carries no latency.
+  - Beside it, `run.stages` (`run-timing-stages.ts`, `RunStageTiming`
+    version 1) records each boundary as a millisecond offset from the trigger
+    message's `createdAt`: the decide job's claim and decision
+    (`Run.decideClaimedAt` / `Run.decidedAt`, written by the orchestrator's run
+    create and null for runs made any other way), run creation, claim, end of
+    setup, every model call in dispatch order, and delivery. A call's
+    `purpose` is the label its invocation already carries for the ledger
+    (`utilityPurpose`, `taskWorker`, else `main`). A local call is timed from
+    its attempt row, matched on `invocationId` — dispatched (row created),
+    leased and first frame (once the transport writes those instants on the
+    row), accepted, result (`terminalAt`), and the host's own `generationMs`
+    from the receipt; a local call that never returned is listed without a
+    purpose, which lives only in the sealed request timing never opens. A cloud
+    or subscription call has only its latency, so its result is when the run
+    recorded it in its invocation sink and its dispatch that minus the latency;
+    a call a resumed run carried over from an earlier execution has no such
+    instant and is left out. Main calls carry `promptTokensByAdapter`, the
+    prompt estimated per provider-input source adapter (`length / 4`, tool
+    descriptors under `tool_schemas`). `GET /api/ledger/runs/timing`
+    (super-admin, `?runId=` for one run) returns each row with its `stages`,
+    and the Run details dialogs — the thought process opened from a reply, and
+    a specialist assignment's Run details — show it as a **Timing** section to
+    a platform operator only.
 
 - **Local scoped spending targets are advisory.** `evaluateBudget`, `checkBudget`
   and `admitRunToBudget` share one observational policy. Historical `enforce` and

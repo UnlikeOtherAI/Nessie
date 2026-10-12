@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createHmac, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { SmsDirectorySchema, SmsInventorySchema, SmsStatusSchema } from '@nessie/schemas'
+import { SmsDirectorySchema, SmsInventorySchema, SmsRegisterLookupSchema, SmsStatusSchema } from '@nessie/schemas'
 import { createSmsApiFixture } from './sms-api-fixture.js'
 import { lockSmsNumber } from '@nessie/team-admin'
 
@@ -31,6 +31,14 @@ test('real auth and SMS routes expose provider management while UOA quotes are u
     assert.equal(quote.quotation, 'unavailable')
     assert.equal(quote.numbers[0]?.mobile, true)
     assert.equal(fixture.transport.requests.some((row) => row.path.includes('/Pricing') || row.path.includes('/Countries/GB')), false)
+    const register = await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: owner })
+    assert.equal(register.statusCode, 200, register.body)
+    assert.equal(SmsRegisterLookupSchema.parse(register.json().data).match?.legalName, 'Ministerstvo financí')
+    const unknown = await fixture.app.inject({ url: '/api/sms/registers/CZ/12345678', headers: owner })
+    assert.deepEqual(unknown.json().data, { match: null })
+    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/CZ/00006947', headers: member })).statusCode, 403,
+      'Only somebody who may apply for a number may ask a register')
+    assert.equal((await fixture.app.inject({ url: '/api/sms/registers/cz/1', headers: owner })).statusCode, 400)
     const mutationHeaders = { ...owner, origin: 'http://localhost:5455' }
     const routing = await fixture.app.inject({ method: 'POST', url: `/api/sms/numbers/${fixture.number.id}/routing`,
       headers: mutationHeaders, payload: { revision: 0, idempotencyKey: randomUUID() } })

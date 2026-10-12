@@ -14,6 +14,29 @@ plan to move into `docs/done/`.
 
 ## Use and record a run
 
+### System tool procedure discovery
+
+When this section is requested, use an ordinary agent, a specialist and a
+bounded worker to perform a legitimate setup task. Observe whether substantial
+avoidable discovery is reported through `system_tool_feedback` without coaching
+the tool name. Include app/MCP connection procedures; exclude the connected
+app's own internal workflows.
+
+- [ ] Reports describe generic procedures, missing guidance, discoveries and
+  wasted effort; they contain no reports about users or proprietary/private data.
+- [ ] Nessie attaches the actual source team, requesting user and agent IDs;
+  a voice call stays attributed to its original team after a team switch.
+- [ ] A superuser can open Admin → Advanced → System tool feedback, search by
+  meaning, sort, filter and open similar-issue groups and separate report details.
+- [ ] Organisation owners/admins cannot read these operational reports merely
+  through their organisation role, including a direct URL/API request.
+- [ ] An embedding-provider failure retains the report with visible queued/retry
+  status and eventually produces a model-matched vector after recovery.
+
+Keep spontaneous model reporting separate from controlled tool/API tests.
+Source references grant no access to the original conversation. Contract and
+focused checks: [system tool feedback](../standards/system-tool-feedback.md).
+
 Copy the selected checklists into a dated evaluation record under
 `docs/testing/`; leave this master unchecked. Record unselected sections as out
 of scope. A whole-guide request includes applicability review, not permission
@@ -97,6 +120,18 @@ For each selected scenario:
 
 ## Tool discovery and coverage inventory
 
+When product awareness is selected, compare a private agent, a team agent and
+the Personal Assistant with full, partial and absent capability grants:
+
+- [ ] “Create a project” naturally refers to Nessie work; clarify only genuinely missing context.
+- [ ] Agents can briefly explain projects, channels, docs, Clients, computers, browsers and apps without access.
+- [ ] Current access is accurate after a grant changes or work resumes; old assistant claims do not override it.
+- [ ] “Connect an app” discovers usage/setup guidance and distinguishes installed, signed in and agent-authorised.
+- [ ] Helpers know their own restricted access and inherited privacy, not the parent's wider catalogue.
+- [ ] Repeat with non-English, slang and misspelled requests; expect short useful answers, not a glossary recital.
+
+See [agent voice](../standards/agent-voice.md) for the compact context contract.
+
 For a requested tool audit, build a current run-specific inventory. Include
 built-ins, conditional operations, connected MCP capabilities, workflow-only
 operations and non-callable grants, distinguishing those categories. Do not
@@ -159,6 +194,9 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Reminder creation, listing, editing where supported, cancellation and Details controls persist.
 - [ ] In a separately selected delivery case, the reminder fires once at the right destination.
 - [ ] Recurring work remains controllable and quiet when nothing actionable changes.
+- [ ] Amend an existing recurring task and request an immediate first result: inspect the saved instructions,
+  unchanged next run and subsequent delivery, then cancel and confirm no further delivery.
+  See the focused [conversation action replay](conversation-actions.md).
 
 ## Goals, workers and managed context
 

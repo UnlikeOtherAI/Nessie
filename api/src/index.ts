@@ -7,8 +7,10 @@ import cors from '@fastify/cors'
 import multipart from '@fastify/multipart'
 import websocket from '@fastify/websocket'
 import Fastify from 'fastify'
+import { resolveInternalServiceConfig } from '@nessie/config'
 import {
   createFileService,
+  createPgListener,
   createDeepCrmMcpIdentityServiceFromEnv,
   createDeepSignalMcpIdentityServiceFromEnv,
   createLedgerDecisionClient,
@@ -27,6 +29,7 @@ import { runReconcile } from './db/reconcile-cli.js'
 import { startApiMaintenance } from './services/api-maintenance.js'
 import { createMcpSecretResolver, createPgSecretStore } from '@nessie/mcp-manage'
 import { createThoughtService } from './services/thoughts.js'
+import { createLocalInferenceRelayHub } from './services/local-inference-wake.js'
 import { runKnowledgeInferenceRequestContext } from './services/knowledge-inference-origin.js'
 import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
@@ -217,6 +220,9 @@ export const buildApp = async (
   //     replica count against Postgres `max_connections`, and size with
   //     NESSIE_DB_POOL_MAX / NESSIE_DB_POOL_MIN.
   const memoryPool = realtimeHub.pool
+  // This replica's local-inference transport: host sockets, worker channels and their wake-ups.
+  const localInferenceRelay = createLocalInferenceRelayHub({ listener: createPgListener(databaseUrl), prisma,
+    workerSecret: resolveInternalServiceConfig().serviceSecret })
   const messageMemoryCaptureConfig = sharedModelClient
     ? { pool: memoryPool, modelClient: sharedModelClient, ...(decisionClient ? { decisionClient } : {}) }
     : null
@@ -288,6 +294,7 @@ export const buildApp = async (
   // client before ending the pool it owns — the same pool `memoryPool` aliases,
   // so there is no second `end()` here), then Prisma disconnects.
   app.addHook('onClose', async () => {
+    await localInferenceRelay.close()
     await realtimeHub.close()
     await disconnectPrismaClient()
   })
@@ -312,21 +319,13 @@ export const buildApp = async (
   // Wire the Individual Communications Connector adapters into the shared
   // registry so the OAuth callback (`connect`) and disconnect paths resolve.
   const commsProviders = registerCommsConnectorsFromEnv(process.env)
-  console.log(
-    `[api] comms connectors registered: ${
-      commsProviders.length > 0 ? commsProviders.join(', ') : 'none'
-    }`,
-  )
+  console.log(`[api] comms connectors registered: ${commsProviders.length > 0 ? commsProviders.join(', ') : 'none'}`)
 
   // Board-source adapters, into the same shared registry the worker uses, so
   // the OAuth start/callback and the container picker resolve the same
   // adapters that run the sync.
   const boardProviders = registerBoardSourceAdaptersFromEnv(process.env)
-  console.log(
-    `[api] board-source adapters registered: ${
-      boardProviders.length > 0 ? boardProviders.join(', ') : 'none'
-    }`,
-  )
+  console.log(`[api] board-source adapters registered: ${boardProviders.length > 0 ? boardProviders.join(', ') : 'none'}`)
 
   // This server's drain flag: created here, read by the health routes, flipped
   // by the drain. One per built app, so an embedder hosting two of them drains
@@ -351,6 +350,7 @@ export const buildApp = async (
     // from the general secret store: that folder also holds a person's ordinary
     // captured secrets, and an identity scoped to it could read them all.
     subscriptionSecrets: createSubscriptionSecretStoreFromEnv(),
+    localInferenceRelay,
   }
 
   registerApiRoutes(app, deps, { smsRuntime: options.smsRuntime })
@@ -429,7 +429,7 @@ export const buildApp = async (
   // the live connections the hub tracks (Fastify's own close leaves in-flight
   // requests alone, and an open SSE stream is an in-flight request) and has to
   // flip the flag the health routes read (`src/lifecycle.ts`).
-  return { app, lifecycle, realtimeHub }
+  return { app, lifecycle, localInferenceFrames: localInferenceRelay.frames, realtimeHub }
 }
 
 export const startApiServer = async () => {
@@ -448,7 +448,7 @@ export const startApiServer = async () => {
   }
   const { config, logBootstrapUrl, prisma, resolveBootstrapState } = serverContext
 
-  const { app, lifecycle, realtimeHub } = await buildApp({ serverContext })
+  const { app, lifecycle, localInferenceFrames, realtimeHub } = await buildApp({ serverContext })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {
     logBootstrapUrl(initialBootstrapState)
@@ -468,7 +468,7 @@ export const startApiServer = async () => {
       console.log(`[reconcile] ${message}`)
     })
     const { startWorker } = await import('@nessie/worker')
-    const embeddedWorker = await startWorker()
+    const embeddedWorker = await startWorker({ localInferenceFrames })
     app.addHook('onClose', async () => {
       await embeddedWorker.stop()
     })

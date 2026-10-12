@@ -2,10 +2,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
-import { DirectorySchema, EligibilitySchema, InventorySchema, SmsActionResultSchema, SmsStatusSchema } from './contracts'
+import {
+  DirectorySchema, EligibilitySchema, InventorySchema, SmsActionResultSchema, SmsRegisterLookupSchema, SmsStatusSchema,
+} from './contracts'
 import { smsKeys } from './keys'
 import { useIsOrganizationAdmin } from '../auth/hooks'
 import { CommsEndpointAgentCandidatesSchema } from '@nessie/schemas'
+import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 
 export const useSmsStatus = (enabled = true) => {
   const api = useApiClient()
@@ -64,6 +67,27 @@ export const useSmsInventory = (applicationId: string, enabled: boolean) => {
       '/api/sms/applications/' + encodeURIComponent(applicationId) + '/inventory',
     )),
   })
+}
+
+/**
+ * What the official register of `country` says about a registration number, asked once typing pauses. Quiet by
+ * design: no match, a country without a register, a register Nessie has no key for and a failure all read as
+ * no match, and the person carries on with what they typed.
+ */
+export const useSmsRegisterLookup = (country: string, registrationNumber: string) => {
+  const api = useApiClient()
+  const configured = useSmsConfigured()
+  const number = registrationNumber.trim()
+  const typed = country + ' ' + number
+  const settled = useDebouncedValue(typed, 600) === typed
+  const query = useQuery({
+    enabled: configured && settled && /^[A-Z]{2}$/.test(country) && number.length >= 2 && number.length <= 32,
+    queryKey: smsKeys.register(country, number),
+    queryFn: async () => SmsRegisterLookupSchema.parse(await api.get('/api/sms/registers/'
+      + encodeURIComponent(country) + '/' + encodeURIComponent(number))).match,
+    retry: false, staleTime: Infinity, gcTime: 30 * 60_000,
+  })
+  return { checking: settled && query.isFetching, match: settled ? query.data ?? null : null }
 }
 
 export const useSmsAction = () => {

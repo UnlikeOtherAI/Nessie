@@ -7,16 +7,20 @@ import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { runStatusSentence } from '../../../../lib/status-sentences'
 import { Dialog } from '../../../shared/Dialog'
 import { QueryState } from '../../../shared/QueryState'
+import { RunTimingSection } from '../../usage/RunTimingSection'
 import { ToolExecutionLog } from '../ToolExecutionLog'
 
 type SelectedRun = { agentId: string; runId: string; name: string }
 
-const ToolDetails = ({ run }: { run: SelectedRun }) => {
+const RunDetails = ({ run }: { run: SelectedRun }) => {
   const { t } = useTranslation('specialistTeams')
   const query = useRunToolCalls(run.agentId, run.runId)
-  return <QueryState query={query} loadingLabel={t('loadingRun')} errorLabel={t('runUnavailable')}>
-    {() => <ToolExecutionLog entries={query.data ?? []} />}
-  </QueryState>
+  return <div className="grid gap-5">
+    <QueryState query={query} loadingLabel={t('loadingRun')} errorLabel={t('runUnavailable')}>
+      {() => <ToolExecutionLog entries={query.data ?? []} />}
+    </QueryState>
+    <RunTimingSection runId={run.runId} />
+  </div>
 }
 
 const DELEGATION_STATES = ['queued', 'working', 'awaiting_input', 'completed', 'failed', 'cancelled']
@@ -76,7 +80,7 @@ export const SpecialistJobRuns = ({ graph, refresh }: { graph: AgentSpecialistGr
     </ul>
     <Dialog open={Boolean(selected)} onClose={() => setSelected(null)} size="lg"
       title={selected ? t('runFor', { name: selected.name }) : t('runDetails')}>
-      {selected ? <ToolDetails key={selected.runId} run={selected} /> : null}
+      {selected ? <RunDetails key={selected.runId} run={selected} /> : null}
     </Dialog>
   </div>
 }

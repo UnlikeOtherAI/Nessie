@@ -3,7 +3,7 @@ import crypto from 'node:crypto'
 
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 
-import type { LocalInferenceDaemonApi } from '../src/local-inference-api.js'
+import type { LocalInferenceHostTransport } from '../src/local-inference-api.js'
 import { LocalInferenceHostLoop } from '../src/local-inference-host.js'
 import { LocalInferenceCoordinator } from '../src/local-inference-coordinator.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../src/local-inference-receipts.js'
@@ -51,26 +51,17 @@ let heartbeatModels = 0
 let result: LocalInferenceResult | undefined
 const streamed: string[] = []
 const hostErrors: string[] = []
-const api: LocalInferenceDaemonApi = {
+const transport: LocalInferenceHostTransport = {
   attachResource: async () => ({
     ...resource, resourceId: admission.resourceId, healthReason: await coordinator.healthReason(),
   }),
-  terminateAttempt: async () => ({ acknowledged: true }),
-  claim: async () => { throw new Error('The isolated live smoke starts from an already claimed host.') },
-  consentDisplay: async () => { throw new Error('The live smoke does not bypass native consent.') },
-  control: async () => ({ state: 'active' }),
-  goodbye: async () => ({ acknowledged: true }),
-  heartbeat: async ({ heartbeat }) => {
-    heartbeatModels = heartbeat.inventory.length
-    return { serverTime: new Date().toISOString() }
-  },
-  issueChallenge: async () => { throw new Error('The isolated live smoke starts from an already claimed host.') },
-  poll: async () => {
+  accept: async () => ({ state: 'active' }),
+  claim: async () => {
     if (offered) return { admission: null, attempt: null, dispatchFence: null }
     offered = true
     return { admission, attempt, dispatchFence: 1 }
   },
-  submitFrame: async ({ frame }) => {
+  frame: (frame) => {
     const event = JSON.parse(Buffer.from(frame.data, 'base64url').toString('utf8')) as {
       text?: unknown
       type?: unknown
@@ -83,12 +74,16 @@ const api: LocalInferenceDaemonApi = {
       assert.equal(typeof event.text, 'string')
       streamed.push(event.text as string)
     }
-    return { acknowledged: true }
   },
-  submitResult: async ({ receipt }) => {
+  heartbeat: async (heartbeat) => {
+    heartbeatModels = heartbeat.inventory.length
+    return { serverTime: new Date().toISOString() }
+  },
+  result: async (receipt) => {
     result = receipt.result
     return { acknowledged: true }
   },
+  terminate: async () => ({ acknowledged: true }),
 }
 
 let protectedReceipt: { ciphertext: string; iv: string; tag: string; version: 1 } | undefined
@@ -98,7 +93,7 @@ const journal = new EncryptedLocalInferenceReceiptJournal({
   write: async (value) => { protectedReceipt = value },
 }, crypto.randomBytes(32))
 const loop = new LocalInferenceHostLoop({
-  api,
+  transport,
   coordinator,
   identity: { connectionEpoch: '1', hostId, machinePrivateKey, organizationId },
   isPaused: () => false,

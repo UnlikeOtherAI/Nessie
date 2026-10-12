@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readAgentMessageNoticeForMessage } from '@nessie/schemas'
 
 import { handleRunExecutionFailure } from './failure.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -25,8 +26,10 @@ const ID = {
 }
 
 test('a DeepWater wake that fails tells the thread; an ordinary unattended fire does not', async () => {
-  const messages: Array<{ content: string; role: string; rootMessageId: string | null }> = []
-  const create = async ({ data }: { data: { content: string; role: string; rootMessageId?: string } }) => {
+  const messages: Array<{ content: string; role: string; rootMessageId: string | null; metadata?: unknown }> = []
+  const create = async ({ data }: {
+    data: { content: string; role: string; rootMessageId?: string; metadata?: unknown }
+  }) => {
     messages.push({ ...data, rootMessageId: data.rootMessageId ?? null })
     return {
       content: data.content,
@@ -115,5 +118,6 @@ test('a DeepWater wake that fails tells the thread; an ordinary unattended fire 
   const refused = Object.assign(new Error('UOA delegation exchange failed'), { requesterIdentityRefused: true as const })
   await fail('deep_water.delivery', '00000000-0000-4000-8000-000000000113', refused)
   assert.equal(messages.length, 2)
-  assert.match(messages[1]?.content ?? '', /your sign-in has changed\. Sign in again/)
+  assert.equal(messages[1]?.content, 'requester_identity')
+  assert.deepEqual(readAgentMessageNoticeForMessage(messages[1]!), { key: 'requester_identity' })
 })

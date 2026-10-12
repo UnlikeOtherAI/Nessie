@@ -1,3 +1,4 @@
+import { agentMessageDisplayText } from '../../../../i18n/agent-failure-notice'
 import { useState } from 'react'
 import { faChevronDown, faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -321,7 +322,11 @@ export const AgentConversationList = ({
               {exchange.title}
             </span>
             {presentation === 'panel' ? (
-              <span className="block truncate text-xs text-[color:var(--tx2)]">{exchange.lastMessagePreview}</span>
+              <span className="block truncate text-xs text-[color:var(--tx2)]">{agentMessageDisplayText({
+                content: exchange.lastMessagePreview,
+                ...(exchange.lastMessageNotice
+                  ? { metadata: { agentPresentationNotice: exchange.lastMessageNotice } } : {}),
+              })}</span>
             ) : null}
           </span>
           {elsewhere ? (

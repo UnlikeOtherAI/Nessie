@@ -1,5 +1,6 @@
 import { MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID } from '@nessie/runtime'
 import { runNessieLink } from './nessie-link.js'
+import { runSystemToolFeedback } from './system-tool-feedback.js'
 import { runMemorySaveTool, runMemorySearchTool } from './pa-tools/memory-tools.js'
 import { TASK_SET_TOOL_RUNNERS, runTaskSetTool } from './task-set-tools.js'
 import { resolveDashboardToolServices } from './pa-tools/dashboard-context.js'
@@ -145,6 +146,7 @@ const executeBuiltinToolUncorrected = async (
   const inputSummary = summarizeToolInput(args)
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
   if (platformSkillTool) return platformSkillTool
+  if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
     return wrapTool(inputSummary, () => runTaskSetTool(toolName, context, args))
@@ -409,6 +411,7 @@ const executeBuiltinToolUncorrected = async (
     case 'schedule_task':
       return wrapTool(inputSummary, () =>
         runScheduleTaskTool(context, {
+          id: args.id,
           instructions: args.instructions,
           name: args.name,
           schedule: args.schedule,
@@ -416,7 +419,7 @@ const executeBuiltinToolUncorrected = async (
         }),
       )
     case 'list_scheduled_tasks':
-      return wrapTool(inputSummary, () => runListScheduledTasksTool(context))
+      return wrapTool(inputSummary, () => runListScheduledTasksTool(context, { id: args.id }))
     case 'cancel_scheduled_task':
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),

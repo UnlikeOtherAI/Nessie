@@ -4,6 +4,7 @@ import {
   DEFAULT_VOICE_NAME,
   VoiceNameSchema,
   VOICE_SECRET_SAFETY_INSTRUCTION,
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   type VoiceName,
   type VoiceSeedTurn,
   type VoiceSessionLimits,
@@ -85,6 +86,7 @@ export const buildVoiceSystemInstruction = (input: {
   userDisplayName: string | null
 }): string => {
   const lines = [
+    SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
     'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
       + 'never refuse a tool or end the call because of a duration or tool-count target.',
     `You are ${input.agentName}, speaking with ${input.userDisplayName ?? 'the person you assist'} on a live phone call.`,

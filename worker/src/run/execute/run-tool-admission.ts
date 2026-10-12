@@ -1,5 +1,5 @@
 import {
-  BUILTIN_TOOL_DEFINITIONS, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
+  BUILTIN_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID, HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
   MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, TODO_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import { TICKET_WORK_PURPOSE, ticketChecklistPolicyValue, type InternalEventDefinition } from '@nessie/schemas'
@@ -159,7 +159,7 @@ export const resolveWithheldRunToolIds = (input: {
   ...(input.filesystemToolsWithoutRoots ?? []),
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
-  ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID] : []),
+  ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID, CAPABILITY_USE_TOOL_ID] : []),
   ...(input.todosEnabled ? [] : TODO_TOOL_IDS),
   ...(input.ticketWork ? TICKET_WORK_PERSON_TOOL_IDS : []),
   ...(input.ticketWorkStanding ? TICKET_WORK_STANDING_WITHHELD_TOOL_IDS : []),
