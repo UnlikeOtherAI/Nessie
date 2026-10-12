@@ -21,8 +21,10 @@ const fatalLoopInput = (executeTool: () => Promise<never>) => ({
     maxIterations: 1,
     maxToolCalls: 1,
     maxWallclockMs: 10_000,
-    toolIdleLimitMs: 5,
   },
+  // The tool's own deadline, as an executor command's TTL is: a stalled call
+  // times out on it rather than on the idle limit.
+  toolTimeoutMsFor: () => 5,
   callbacks: {
     onIterationStart: async () => {},
     onToolCallStart: async () => {},
