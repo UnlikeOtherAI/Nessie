@@ -36,7 +36,7 @@ dbTest('presence follows private assignments, live membership and organization b
     await publishExecutorStatus(prisma, {
       publishWs: async (scopes, event) => {
         published = true
-        assert.deepEqual(scopes, [{ kind: 'executor_inventory', organizationId: world.organizationId, teamId: world.holderContext.tenant.teamId }])
+        assert.deepEqual(scopes, [{ kind: 'executor_inventory', organizationId: world.organizationId }])
         const parsed = WsEventSchema.parse({ ...event, type: 'event', ts: now.toISOString() })
         if (parsed.event !== 'executor.status.changed') throw new Error('wrong status event')
         assert.equal(parsed.data.status, 'offline')
