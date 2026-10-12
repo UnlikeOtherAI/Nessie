@@ -12,7 +12,7 @@ export {
   restorePlatformSkillVersion, publishPlatformSkill, unpublishPlatformSkill,
 } from './platform-skill-write.js'
 export {
-  assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,
+  DocumentStructureError, assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,
 } from './document-primitives.js'
 export {
   CORE_DOCUMENT_ROLES,

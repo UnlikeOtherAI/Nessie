@@ -1,9 +1,10 @@
 /** Scope-free document invariants shared by tenant Documents and platform guides. */
+export class DocumentStructureError extends Error {}
 export const assertFolderHasNoContent = (
   kind: string, input: { body?: string | null; bodyRef?: string | null; attachmentId?: string | null },
 ): void => {
   if (kind === 'folder' && (input.body || input.bodyRef || input.attachmentId)) {
-    throw new Error('A folder page cannot carry content')
+    throw new DocumentStructureError('A folder page cannot carry content')
   }
 }
 
@@ -23,13 +24,13 @@ export const sliceDocumentRevision = (
 export const assertBundlePath = (path: string): string => {
   if (!path || path.length > 500 || /[\\\u0000-\u001f:%?#]/u.test(path)
     || path.startsWith('/') || path.split('/').some((part) => !part || part === '.' || part === '..')) {
-    throw new Error('Reference must be a relative path inside this skill bundle')
+    throw new DocumentStructureError('Reference must be a relative path inside this skill bundle')
   }
   return path
 }
 
 export const assertDocumentFilename = (title: string): string => {
   assertBundlePath(title)
-  if (title.includes('/')) throw new Error('Document titles must be a single path segment')
+  if (title.includes('/')) throw new DocumentStructureError('Document titles must be a single path segment')
   return title
 }

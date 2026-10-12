@@ -8,7 +8,7 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Use skill_read to open the relevant SKILL.md; the catalogue contains no instructions or document bodies.',
     parameters: { type: 'object', properties: {
       cursor: { type: 'string', description: 'nextCursor from the preceding catalogue page' },
-      limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum summaries, default 20' },
+      limit: { type: 'integer', minimum: 1, maximum: 20, description: 'Maximum summaries, default 10' },
     } },
   },
   {
