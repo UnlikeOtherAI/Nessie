@@ -16,7 +16,7 @@ const makeAssistant = (prisma: PrismaClient, h: AccountsHarness, overrides: obje
   prisma.agent.create({ data: {
     agentKind: 'personal_assistant', delegationMode: 'act_as_requesting_user',
     name: 'Personal Assistant', organizationId: h.ids.organizationId, systemManaged: true, surfacePolicy: 'dm_only',
-    visibility: 'private', ...overrides,
+    visibility: 'team', ...overrides,
   } })
 const grants = async (h: AccountsHarness, connectionId: string) => {
   const reply = await h.app.inject({ method: 'GET', url: `/api/accounts/mailbox:${connectionId}/agents` })
@@ -66,7 +66,9 @@ databaseTest('private assistant grants exclude team mail, other owners and other
   const h = await createAccountsHarness(prisma)
   t.after(async () => { await h.close(); await prisma.$disconnect() })
   const assistant = await makeAssistant(prisma, h)
-  const designer = await makeAssistant(prisma, h, { agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared' })
+  const designer = await makeAssistant(prisma, h, {
+    agentKind: 'shared', delegationMode: 'none', name: 'Designer', surfacePolicy: 'shared',
+  })
   h.as('member')
   const listed = (await grants(h, h.ids.mailboxPersonal)).agents.map((row) => row.agentId)
   assert.ok(listed.includes(assistant.id))
