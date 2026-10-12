@@ -32,10 +32,10 @@ export const ensureInitialPlatformSkills = async (
         const folderPath = segments.slice(0, depth).join('/')
         let folderId = folders.get(folderPath)
         if (!folderId) {
-          const folder = await tx.platformSkillPage.create({ data: {
+          const folder: { id: string } = await tx.platformSkillPage.create({ data: {
             skillId: skill.id, title: assertDocumentFilename(segments[depth - 1]!), path: folderPath,
             parentPageId, kind: 'folder', status: 'published',
-          } })
+          }, select: { id: true } })
           folderId = folder.id; folders.set(folderPath, folderId)
         }
         parentPageId = folderId
