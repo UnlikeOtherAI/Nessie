@@ -276,7 +276,8 @@ export const syncCommsMailboxEndpoint = async (
             ? 'outbound' : 'inbound'
           const suppressed = kind === 'inbound' && (message.automated
             || await isCommsMailboxForwardedCopy(tx, endpoint, message))
-          const imported = input.history || !message.arrivedAt || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
+          const imported = input.history || !message.arrivedAt
+            || occurredAt < (endpoint.senderActivatedAt ?? endpoint.createdAt)
           const knownOutbound = kind === 'outbound' && message.messageId
             ? await tx.commsMessage.findFirst({
               where: {

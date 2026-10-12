@@ -141,7 +141,9 @@ const assess = async (
   const ask = (reason: NonNullable<ClientsSendGateDecision['reason']>, extra: Partial<ClientsSendGateDecision> = {}) =>
     ({ decision: { externalSources, reason, required: true, ...extra }, target })
   const authorized = target.access.mode === 'auto' && (target.endpoint.provider === 'email'
-    ? await authorizeCommsMailboxAgent(prisma, { endpointId: target.endpoint.id, agentId: context.agent.id, sending: true })
+    ? await authorizeCommsMailboxAgent(prisma, {
+      endpointId: target.endpoint.id, agentId: context.agent.id, sending: true,
+    })
     : await commsAgentRoleAuthorized(prisma, {
     endpointId: target.endpoint.id,
     grantedByUserId: target.access.grantedByUserId,

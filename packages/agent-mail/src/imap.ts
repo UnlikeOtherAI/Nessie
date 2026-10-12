@@ -305,7 +305,9 @@ export class ImapSession {
   /** Fetch headers and MIME metadata only; message bodies use bounded sections. */
   async fetchMessages(
     uids: number[],
-  ): Promise<{ uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null }[]> {
+  ): Promise<Array<{
+    uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+  }>> {
     if (uids.length === 0) return []
     const headers = 'FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES AUTO-SUBMITTED PRECEDENCE '
       + 'LIST-ID LIST-UNSUBSCRIBE RETURN-PATH CONTENT-TYPE X-AUTO-RESPONSE-SUPPRESS X-AUTOREPLY X-AUTORESPOND'
@@ -314,7 +316,9 @@ export class ImapSession {
     const set = uids.join(',')
     const result = await this.run([`UID FETCH ${set} (UID FLAGS INTERNALDATE ${item})`])
 
-    const messages: { uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null }[] = []
+    const messages: Array<{
+      uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+    }> = []
     for (const response of result.untagged) {
       if (!/\bFETCH\b/i.test(response.text)) continue
       const uidMatch = /\bUID\s+(\d+)/i.exec(response.text)

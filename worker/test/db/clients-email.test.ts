@@ -25,7 +25,8 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type MailFixture = ClientsFixture & {
   endpointId: string; mailboxId: string; teamId: string; address: string
-  sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string) => ReturnType<typeof syncCommsMailboxEndpoint>
+  sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string)
+    => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
 
