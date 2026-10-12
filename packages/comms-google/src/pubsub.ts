@@ -50,14 +50,15 @@ export const decodePubSubNotification = (
     throw new GmailPubSubDecodeError('message.data is not base64 JSON')
   }
   const inner = asRecord(decoded)
-  if (!inner || typeof inner.emailAddress !== 'string') {
+  if (!inner || typeof inner.emailAddress !== 'string'
+    || inner.emailAddress.length > 320 || !/^[^\s@]+@[^\s@]+$/.test(inner.emailAddress)) {
     throw new GmailPubSubDecodeError('missing emailAddress')
   }
-  if (inner.historyId === undefined || inner.historyId === null) {
+  if (typeof inner.historyId !== 'string' || !/^\d{1,30}$/.test(inner.historyId)) {
     throw new GmailPubSubDecodeError('missing historyId')
   }
   return {
-    emailAddress: inner.emailAddress,
+    emailAddress: inner.emailAddress.toLowerCase(),
     historyId: String(inner.historyId),
     messageId: typeof message.messageId === 'string' ? message.messageId : undefined,
     subscription:

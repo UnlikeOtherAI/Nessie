@@ -769,5 +769,15 @@
       "notNow": "Nicht jetzt",
       "addToClients": "Zu Kunden hinzufügen"
     }
+  },
+  "mailSync": {
+    "title": "E-Mail-Aktualisierungen",
+    "description": "Sofortige Aktualisierungen, sofern der Anbieter sie unterstützt, mit regelmäßiger Prüfung auf übersehene E-Mails.",
+    "interval": "Prüfintervall (Minuten, optional)",
+    "defaultHint": "Leer lassen, um alle 10 Minuten zu prüfen. Wählen Sie 1–1440 Minuten.",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "saveError": "Speichern fehlgeschlagen. Erneut versuchen.",
+    "everyMinutes": "Prüfung alle {{minutes}} Minuten."
   }
 }

@@ -1,0 +1,229 @@
+import { randomUUID } from 'node:crypto'
+import { ImapError, readMailboxStatus, watchMailboxChanges, type MailboxStatus } from '@nessie/agent-mail'
+import { enqueueQueueJob } from '@nessie/db'
+import type { PgRealtimeTransport, EncryptionKeyRingInput } from '@nessie/runtime'
+import { COMMS_ENDPOINT_SYNC_TOPIC, parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
+import {
+  authorizeMailEvents,
+  mailboxDialOptions, mailboxEndpointsFor, markMailboxNeedsReauthorization,
+  type MailboxConnectionRow,
+} from '@nessie/team-admin'
+import type { Prisma, PrismaClient } from '@prisma/client'
+
+const LEASE_MS = 90_000
+const TICK_MS = 30_000
+const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements'>, row: MailboxConnectionRow) =>
+  authorizeMailEvents(deps.prisma, { organizationId: row.organizationId,
+    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId, requireManager: row.ownerUserId === null,
+  }, deps.resolveEntitlements)
+
+type Deps = {
+  prisma: PrismaClient
+  encryptionKeyRing: EncryptionKeyRingInput
+  realtimeTransport: Pick<PgRealtimeTransport, 'publishWs'>
+  abortSignal: AbortSignal
+  watch?: typeof watchMailboxChanges
+  readStatus?: typeof readMailboxStatus
+  onArrival?: (tx: Prisma.TransactionClient, input: { organizationId: string; accountId: string;
+    source: 'mailbox'; userId: string; teamId: string | null; receiptId: string }) => Promise<void>
+  resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
+}
+
+const listenerIdentity = (row: MailboxConnectionRow): string => JSON.stringify([
+  row.ownerUserId, row.teamId, row.username, row.imapHost, row.imapPort,
+  row.imapSecurity, row.lastVerifiedAt, row.pollIntervalMinutes,
+])
+
+export const mailPollIntervalMs = (minutes: number | null): number => (minutes ?? 10) * 60_000
+
+/** Current ownership is checked on every renewal; a private listener dies with its owner. */
+export const mailboxEventEligibility = {
+  status: 'active' as const,
+  OR: [
+    { ownerUserId: { not: null }, ownerMembership: { deactivatedAt: null } },
+    { ownerUserId: null, teamId: { not: null } },
+  ],
+}
+
+/** Status changes invalidate provider-live mail and wake only explicitly enrolled Clients. */
+export const recordMailboxStatus = async (
+  deps: Pick<Deps, 'prisma' | 'realtimeTransport' | 'resolveEntitlements' | 'onArrival'>,
+  connection: MailboxConnectionRow,
+  claimId: string,
+  status: MailboxStatus,
+  reconcile = false,
+): Promise<void> => {
+  const fingerprint = JSON.stringify(status)
+  const now = new Date()
+  const current = await deps.prisma.mailboxConnection.findFirst({
+    where: { id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
+  })
+  if (!current || await authorize(deps, current) !== 'allowed') return
+  const eventId = randomUUID()
+  const changed = await deps.prisma.$transaction(async (tx) => {
+    const written = await tx.mailboxConnection.updateMany({
+      where: {
+        id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now },
+        mailStatus: current.mailStatus, ...mailboxEventEligibility,
+      },
+      data: { mailStatus: fingerprint, lastMailCheckAt: now, ...(reconcile ? { lastMailReconciledAt: now } : {}) },
+    })
+    if (written.count !== 1 || current.mailStatus === null || current.mailStatus === fingerprint) return false
+    const previous = JSON.parse(current.mailStatus) as MailboxStatus
+    const userId = current.ownerUserId ?? current.createdByUserId
+    if (deps.onArrival && userId && previous.uidValidity === status.uidValidity
+      && previous.uidNext !== null && status.uidNext !== null && status.uidNext > previous.uidNext) {
+      await deps.onArrival(tx, { organizationId: current.organizationId, accountId: current.id,
+        source: 'mailbox', userId, teamId: current.teamId, receiptId: eventId })
+    }
+    const endpoint = await tx.commsEndpoint.findFirst({
+      where: {
+        mailboxConnectionId: connection.id, status: { in: ['active', 'read_only'] },
+        monitorUserId: { not: null },
+      },
+      select: { id: true },
+    })
+    if (endpoint) await enqueueQueueJob(tx, {
+      topic: COMMS_ENDPOINT_SYNC_TOPIC,
+      payload: { endpointId: endpoint.id },
+      idempotencyKey: `mail-arrival:${connection.id}:${eventId}`,
+    })
+    return true
+  })
+  if (!changed) return
+  const organizationId = parseOrganizationId(connection.organizationId)
+  const scopes = current.ownerUserId
+    ? [{ kind: 'user' as const, organizationId, userId: parseUserId(current.ownerUserId) }]
+    : current.teamId
+      ? [{ kind: 'team' as const, organizationId, teamId: parseTeamId(current.teamId) }]
+      : []
+  if (scopes.length > 0) await deps.realtimeTransport.publishWs(scopes, 'mail.changed', {
+    accountId: connection.id, source: 'mailbox',
+  })
+}
+
+/** Each process owns only DB-leased sockets; another replica recovers a crashed holder. */
+export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: () => Promise<void> } => {
+  const listeners = new Map<string, { claimId: string; controller: AbortController; row: MailboxConnectionRow }>()
+  let busy = false
+  let stopped = false
+  const release = async (id: string, claimId: string, retryAt: Date) => {
+    await deps.prisma.mailboxConnection.updateMany({
+      where: { id, eventClaimId: claimId },
+      data: { eventClaimId: null, eventLeaseUntil: null, eventRetryAt: retryAt },
+    })
+  }
+  const launch = (row: MailboxConnectionRow, claimId: string) => {
+    const controller = new AbortController()
+    listeners.set(row.id, { claimId, controller, row })
+    void (async () => {
+      let retryMs = 60_000
+      try {
+        if (await authorize(deps, row) !== 'allowed') return
+        const endpoints = await mailboxEndpointsFor(deps.prisma, row, deps.encryptionKeyRing)
+        let firstStatus = true
+        await (deps.watch ?? watchMailboxChanges)(endpoints, mailboxDialOptions(), {
+          signal: controller.signal,
+          onStatus: async (status) => {
+            await recordMailboxStatus(deps, row, claimId, status, firstStatus)
+            firstStatus = false
+          },
+          onMode: async (mode) => {
+            retryMs = mailPollIntervalMs(row.pollIntervalMinutes)
+            await deps.prisma.mailboxConnection.updateMany({
+              where: { id: row.id, eventClaimId: claimId }, data: { eventMode: mode },
+            })
+          },
+        })
+      } catch (error) {
+        retryMs = 60_000
+        if (!controller.signal.aborted && error instanceof ImapError && error.kind === 'auth') {
+          await markMailboxNeedsReauthorization(deps.prisma, row.id)
+        }
+        // Provider responses and credentials are never logged. The poll remains
+        // available after a network failure, and reconnects retry independently.
+      } finally {
+        listeners.delete(row.id)
+        await release(row.id, claimId, new Date(Date.now() + retryMs))
+      }
+    })().catch(() => { /* A failed DB release is recovered by lease expiry. */ })
+  }
+  const tick = async () => {
+    if (busy || stopped || deps.abortSignal.aborted) return
+    busy = true
+    try {
+      const now = new Date()
+      for (const [id, listener] of listeners) {
+        const current = await deps.prisma.mailboxConnection.findFirst({
+          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
+        })
+        // Ownership, credentials, endpoints and cadence changes restart the
+        // socket rather than using credentials captured before the edit.
+        if (!current || await authorize(deps, current) !== 'allowed' || listenerIdentity(current) !== listenerIdentity(listener.row)) {
+          listener.controller.abort()
+          continue
+        }
+        const renewed = await deps.prisma.mailboxConnection.updateMany({
+          where: { id, eventClaimId: listener.claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
+          data: { eventLeaseUntil: new Date(now.getTime() + LEASE_MS) },
+        })
+        if (renewed.count !== 1) { listener.controller.abort(); continue }
+        const refreshed = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
+        if (refreshed) listener.row = refreshed
+        if (current.lastMailReconciledAt
+          && now.getTime() - current.lastMailReconciledAt.getTime() < mailPollIntervalMs(current.pollIntervalMinutes)) continue
+        try {
+          const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
+          const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions())
+          await recordMailboxStatus(deps, current, listener.claimId, status, true)
+          const checked = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
+          if (checked) listener.row = checked
+        } catch (error) {
+          if (error instanceof ImapError && error.kind === 'auth') {
+            await markMailboxNeedsReauthorization(deps.prisma, id)
+            listener.controller.abort()
+          }
+        }
+      }
+      const rows = await deps.prisma.mailboxConnection.findMany({
+        where: {
+          AND: [mailboxEventEligibility,
+            { OR: [{ eventLeaseUntil: null }, { eventLeaseUntil: { lt: now } }] },
+            { OR: [{ eventRetryAt: null }, { eventRetryAt: { lte: now } }] }],
+        },
+        orderBy: { eventRetryAt: 'asc' }, take: 100,
+      })
+      for (const row of rows) {
+        if (listeners.has(row.id) || stopped || deps.abortSignal.aborted) continue
+        if (await authorize(deps, row) !== 'allowed') continue
+        const claimId = randomUUID()
+        const claimed = await deps.prisma.mailboxConnection.updateMany({
+          where: {
+            id: row.id, ...mailboxEventEligibility,
+            OR: [{ eventLeaseUntil: null }, { eventLeaseUntil: { lt: now } }],
+          },
+          data: { eventClaimId: claimId, eventLeaseUntil: new Date(now.getTime() + LEASE_MS) },
+        })
+        if (claimed.count === 1) {
+          const claimedRow = await deps.prisma.mailboxConnection.findUnique({ where: { id: row.id } })
+          if (claimedRow) launch(claimedRow, claimId)
+        }
+      }
+    } finally { busy = false }
+  }
+  const timer = setInterval(() => void tick().catch(() => {
+    // Fail closed on database loss: sockets must not outlive their leases.
+    for (const listener of listeners.values()) listener.controller.abort()
+  }), TICK_MS)
+  timer.unref()
+  const stop = () => {
+    stopped = true
+    clearInterval(timer)
+    for (const listener of listeners.values()) listener.controller.abort()
+  }
+  deps.abortSignal.addEventListener('abort', stop, { once: true })
+  void tick().catch(() => {
+    for (const listener of listeners.values()) listener.controller.abort()
+  })
+  return { stop, tick }
+}

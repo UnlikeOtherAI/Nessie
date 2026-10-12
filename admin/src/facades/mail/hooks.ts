@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMutation } from '../../providers/useContentMutation'
 import {
+  MailChangedEventSchema,
   ConnectedMailAccountRecordSchema,
   ConnectedMailConversationSchema,
   ConnectedMailPageSchema,
@@ -17,6 +18,7 @@ import type {
 } from '@nessie/schemas'
 
 import { useApiClient } from '../../providers/ApiClientProvider'
+import { useEventStream } from '../realtime/event-stream'
 import { gmailKeys } from '../gmail/keys'
 import type { GmailDraftActionStatus } from '../gmail/hooks'
 import { connectedMailKeys } from './keys'
@@ -57,6 +59,14 @@ export const useConnectedMailThreads = (
   input: { cursor?: string; pageSize: number; query: string; unreadOnly: boolean },
 ) => {
   const apiClient = useApiClient()
+  const cache = useQueryClient()
+  useEventStream({ enabled: Boolean(address), onFrame: (frame) => {
+    if (frame.event !== 'mail.changed') return
+    let parsed
+    try { parsed = MailChangedEventSchema.safeParse(JSON.parse(frame.data)) } catch { return }
+    if (!parsed.success || parsed.data.accountId !== address?.accountId || parsed.data.source !== address.source) return
+    void cache.invalidateQueries({ queryKey: connectedMailKeys.all })
+  } })
   return useQuery<ConnectedMailPage<ConnectedMailThreadSummary>>({
     enabled: Boolean(address),
     queryKey: connectedMailKeys.threads(address ?? { accountId: '', source: 'gmail' }, input),

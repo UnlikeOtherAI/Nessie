@@ -769,5 +769,15 @@
       "notNow": "Ahora no",
       "addToClients": "Añadir a Clientes"
     }
+  },
+  "mailSync": {
+    "title": "Actualizaciones de correo",
+    "description": "Recibe actualizaciones instantáneas cuando tu proveedor las admita, con una comprobación periódica del correo perdido.",
+    "interval": "Intervalo de comprobación (minutos, opcional)",
+    "defaultHint": "Deja en blanco para comprobar cada 10 minutos. Elige 1–1440 minutos.",
+    "save": "Guardar",
+    "saved": "Guardado.",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "everyMinutes": "Comprobación cada {{minutes}} minutos."
   }
 }
