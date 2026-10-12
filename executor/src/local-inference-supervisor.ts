@@ -12,6 +12,16 @@ type Connected = Awaited<ReturnType<typeof connectExecutorLocalInference>>
 
 /** Half the challenge bucket's window: a claim refused for rate, not authority, is not retried every heartbeat. */
 const RATE_LIMIT_BACKOFF_MS = 5 * 60_000
+/** How long a heartbeat waits for a freshly claimed host's socket to open before leaving it to reconnect alone. */
+const SOCKET_READY_WAIT_MS = 15_000
+
+/** Settles true when the socket opened, false when Nessie refused it, null when neither happened in time. */
+const socketReady = (session: Connected['session']): Promise<boolean | null> => new Promise((resolve) => {
+  const timer = setTimeout(() => resolve(null), SOCKET_READY_WAIT_MS)
+  timer.unref()
+  void session.connected.then(() => { clearTimeout(timer); resolve(true) })
+  void session.refused.then(() => { clearTimeout(timer); resolve(false) })
+})
 
 /**
  * Keep the local host tied to the executor daemon lifecycle. Its socket
@@ -73,12 +83,23 @@ export const startExecutorLocalInferenceSupervisor = async (
     state: desiredState,
     supervisor: {
       heartbeat: async () => {
-        const stage = connected ? 'heartbeat' : 'connect'
+        let stage: 'connect' | 'heartbeat' = connected ? 'heartbeat' : 'connect'
         if (!connected && Date.now() < claimNotBefore) return
         try {
           if (!connected) await connect(desiredState)
           const live = connected
           if (!live) return
+          // The claim answers before the socket opens, and the socket retries
+          // on its own. A heartbeat sent into a socket still opening fails as
+          // unreachable; counted against the claim it closed the socket, the
+          // next heartbeat claimed afresh (two challenges), and the loop kept
+          // the shared challenge bucket empty. So: the first heartbeat waits
+          // for `connected`, and from here on a failure is the heartbeat's.
+          if (stage === 'connect') {
+            const ready = await socketReady(live.session)
+            if (ready !== true) return
+          }
+          stage = 'heartbeat'
           await live.session.heartbeat()
           if (lastFailure !== null) {
             lastFailure = null
