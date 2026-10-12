@@ -54,3 +54,28 @@ test('local reconnect failure retains the latest core executor state', async () 
   })
   assert.equal(await local.supervisor.reconnect(latest), latest)
 })
+
+test('a claim refused for rate waits five minutes before the next claim, then recovers', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
+  const state = { executorId: 'executor-1' } as never
+  let connects = 0
+  let limited = true
+  const live = session(async () => undefined)
+  const connect = async () => {
+    connects += 1
+    if (limited) throw new LocalInferenceApiError('RATE_LIMITED', 429)
+    return { session: live.session, state }
+  }
+  const local = await startExecutorLocalInferenceSupervisor('state-dir', state, connect as never)
+  assert.equal(connects, 1)
+  limited = false
+  t.mock.timers.tick(20_000)
+  await local.supervisor.heartbeat()
+  assert.equal(connects, 1, 'twenty seconds after a 429, the heartbeat does not spend two more challenges')
+  t.mock.timers.tick(4 * 60_000)
+  await local.supervisor.heartbeat()
+  assert.equal(connects, 1, 'still inside the five-minute wait')
+  t.mock.timers.tick(60_000)
+  await local.supervisor.heartbeat()
+  assert.equal(connects, 2, 'after the wait the host is claimed again')
+})
