@@ -4,6 +4,7 @@ import test, { type TestContext } from 'node:test'
 
 import { verifyLocalInferenceEnvelope, localInferenceSocketSignedBody } from '@nessie/local-inference-host'
 
+import { LocalInferenceApiError } from '../src/local-inference-api.js'
 import { startLocalInferenceHostSession } from '../src/local-inference-host-session.js'
 import type { LocalInferenceSocketLike } from '../src/local-inference-socket.js'
 import type { OllamaFetch } from '../src/ollama-client.js'
@@ -165,4 +166,37 @@ test('a claim whose answer was lost goes back with the same token after reconnec
   const [, lost, replayed] = nessie.requestsOf('claim')
   assert.equal(replayed!.body.requestId, lost!.body.requestId)
   assert.notEqual(replayed!.connectionId, lost!.connectionId)
+})
+
+test('a rate-limited challenge is retried after the longest step, never taken as a refusal', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const keys = machineKeys()
+  const nessie = new FakeNessie(keys.publicKey)
+  nessie.answer = (kind) => kind === 'claim' ? IDLE : { acknowledged: true }
+  let challenges = 0
+  let refused = false
+  const session = startLocalInferenceHostSession({
+    apiBaseUrl: 'https://nessie.test',
+    challenge: async () => {
+      challenges += 1
+      if (challenges === 1) throw new LocalInferenceApiError('RATE_LIMITED', 429)
+      return 'c'.repeat(43)
+    },
+    coordinator: await coordinatorFixture(t), fetchImpl: ollama([]),
+    identity: { connectionEpoch: '1', hostId: HOST_ID, machinePrivateKey: keys.privateKey, organizationId: ORG_ID },
+    isPaused: () => false, journal: receiptJournal().journal, open: nessie.open, origin: 'http://127.0.0.1:11434',
+    onError: () => undefined,
+  })
+  t.after(() => session.stop())
+  void session.refused.then(() => { refused = true })
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(challenges, 1)
+  assert.equal(nessie.sockets.length, 0, 'no socket is opened without a challenge')
+  t.mock.timers.tick(20_000)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(challenges, 1, 'the retry waits the longest step (about thirty seconds), not the first')
+  t.mock.timers.tick(20_000)
+  await session.connected
+  assert.equal(challenges, 2)
+  assert.equal(refused, false, 'being told to slow down is not a refusal of the host\'s authority')
 })
