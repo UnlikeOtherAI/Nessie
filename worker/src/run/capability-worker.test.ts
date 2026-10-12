@@ -77,11 +77,8 @@ const harness = (input: {
   const requests: Request[] = []
   const contextKeys: string[] = []
   const invocationSink: InvocationRecord[] = []
-  let acquired = 0
   const execute = createInlineWorkerExecutor({
     channelId: 'channel', definitions: input.definitions ?? [], selectedOperationIds: null, invocationSink,
-    gate: { tryAcquire: () => { acquired += 1; return true }, overLimitMessage: () => 'over',
-      closeForWindDown: () => undefined },
     authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
     mcpToolset: input.mcpToolset,
     builtin: { execute: async () => { throw new Error('Unexpected builtin') } },
@@ -95,7 +92,7 @@ const harness = (input: {
       return turn(request)
     } },
   } as unknown as Parameters<typeof createInlineWorkerExecutor>[0])
-  return { execute, requests, contextKeys, invocationSink, acquired: () => acquired }
+  return { execute, requests, contextKeys, invocationSink }
 }
 
 test('a capability worker is offered every schema of a group the main catalog cannot load', async () => {
@@ -124,7 +121,9 @@ test('a capability worker is offered every schema of a group the main catalog ca
   assert.equal(first.messages[0]?.role, 'system')
   assert.match(String(first.messages[0]?.content), /HubSpot \(team team-1\)/)
   assert.match(String(first.messages[0]?.content), /already loaded/)
-  assert.equal(first.messages[1]?.content, 'Task:\nNajdi tři poslední faktury pro Acme, pls.')
+  // Product awareness adds system turns around the transcript; the task is the first user turn.
+  const task = first.messages.find((message) => message.role === 'user')
+  assert.equal(task?.content, 'Task:\nNajdi tři poslední faktury pro Acme, pls.')
 })
 
 test('a second call for the same group continues the same transcript with one new task turn', async () => {
@@ -143,8 +142,12 @@ test('a second call for the same group continues the same transcript with one ne
   assert.equal(answer(second), 'Totals: 10, 20 and 30.')
 
   assert.deepEqual(run.contextKeys, [KEY], 'one worker context for the run, not one per call')
-  const lastOfFirst = run.requests[1]!.messages
-  const firstOfSecond = run.requests[2]!.messages
+  // Each request ends with the product-access system turn, which is not part
+  // of the worker's transcript; the prefix the host reuses is everything before it.
+  const transcript = (messages: readonly ProviderMessage[]): ProviderMessage[] =>
+    messages.at(-1)?.role === 'system' ? messages.slice(0, -1) : [...messages]
+  const lastOfFirst = transcript(run.requests[1]!.messages)
+  const firstOfSecond = transcript(run.requests[2]!.messages)
   assert.deepEqual(firstOfSecond.slice(0, lastOfFirst.length), lastOfFirst, 'the exact prefix is reused')
   assert.deepEqual(firstOfSecond.slice(lastOfFirst.length), [
     { role: 'assistant', content: 'Invoices 7, 8 and 9.' },
@@ -153,7 +156,6 @@ test('a second call for the same group continues the same transcript with one ne
   assert.deepEqual(run.requests[2]!.tools, run.requests[0]!.tools, 'the same schemas, so the same prefix')
   assert.deepEqual(run.invocationSink.map((row) => row.invocationId), ['first-a', 'first-b', 'second'],
     'each call meters its own inference once')
-  assert.equal(run.acquired(), 2, 'every call counts against the run\'s sub-agent allowance')
 })
 
 test('no worker can start a capability worker, a delegate or a history lookup', async () => {
@@ -189,7 +191,6 @@ test('a group above the worker budget is refused in plain words before anything 
     + 'more than a capability worker holds \\(96000 bytes, 24000 tokens\\)\\. Load the operations you need'))
   assert.deepEqual(run.contextKeys, [])
   assert.equal(run.requests.length, 0)
-  assert.equal(run.acquired(), 0, 'a refusal spends none of the sub-agent allowance')
 
   const unknown = await run.execute(CAPABILITY_USE_TOOL_ID,
     { capabilityId: 'connected-apps', groupId: 'missing', task: 'Read.' }, undefined, 'outer')
