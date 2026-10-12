@@ -131,9 +131,10 @@ test('an interactive run tells the person waiting that Ledger credits are exhaus
       agentId: ID.agent,
       content:
         'credits_exhausted',
+      // The failure notice records its run, so the thought process reopens from it.
       metadata: { agentFailureNotice: { key: 'credits_exhausted' }, orchestrationNotice: {
         kind: 'credits_exhausted', triggerMessageId: '00000000-0000-4000-8000-000000000008',
-      } },
+      }, postedByRunId: ID.run },
       role: 'assistant',
       threadId: ID.thread,
     },
@@ -248,7 +249,7 @@ test('a direct peer failure posts one top-level result and redelivery leaves it 
   assert.deepEqual(messages, [{
     agentId: ID.agent,
     content: 'credentials_missing',
-    metadata: { agentFailureNotice: { key: 'credentials_missing' } },
+    metadata: { agentFailureNotice: { key: 'credentials_missing' }, postedByRunId: ID.run },
     role: 'assistant',
     rootMessageId: null,
     threadId: ID.thread,

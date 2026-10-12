@@ -17,6 +17,7 @@ import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
 import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
+import { postedRunOf, type PostedRun } from './posted-run'
 import type { ThreadParticipant } from './thread-panel/thread-replies'
 import { isAgentCardResponseMessage, isResearchRunRefMessage } from '@nessie/schemas'
 
@@ -70,6 +71,8 @@ interface ChannelMessageRowProps {
   onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
   onOpenThread?: (rootMessageId: string) => void
   onOpenAttachment?: (attachment: AttachmentRecord) => void
+  /** The thought process of the run that posted a message, where the feed owns that dialog. */
+  onOpenThoughtProcess?: (run: PostedRun) => void
   onSelectAgent?: (agent: ChannelAgentParticipant) => void
   onSelectUser?: (user: MessageUserIdentity) => void
   resolveReactorName: ResolveReactorName
@@ -91,7 +94,7 @@ export const ChannelMessageRow = ({
   isExternalAgentConversation, renderContent, editingMessageId, editingContent,
   updatePending, onStartEdit, shareRestrictedMessage, onChangeEditingContent,
   onSubmitEdit, onCancelEdit, onAddReaction, onConfirmDelete, onOpenThread,
-  onOpenAttachment, onSelectAgent, onSelectUser, resolveReactorName,
+  onOpenAttachment, onOpenThoughtProcess, onSelectAgent, onSelectUser, resolveReactorName,
   resolveThreadParticipant, getPresence, activeActionMessageId,
   setActiveActionMessageId,
 }: ChannelMessageRowProps) => {
@@ -141,6 +144,12 @@ export const ChannelMessageRow = ({
     assistantFallbackName,
     assistantPresenceName,
   )
+  // The run's thought process stays reachable from what it posted once the
+  // run has ended: the person's rows in it say who directed the agent.
+  const postedRun = onOpenThoughtProcess ? postedRunOf(message, readOnly) : null
+  const thoughtProcess = postedRun && onOpenThoughtProcess
+    ? { label: t('thinking.viewProcess', { name: displayName }), onOpen: () => onOpenThoughtProcess(postedRun) }
+    : undefined
   const canManageOwnMessage = !readOnly && message.role === 'user' && message.userId === meUserId
     && (!channelAdminOnlyPosting || viewerCanConfigureAnnouncements === true)
   // A research card is the server's pointer, not the person's words: editing
@@ -273,6 +282,7 @@ export const ChannelMessageRow = ({
           resolveThreadParticipant={resolveThreadParticipant}
           renderContent={renderContent}
           shareRestrictedMessage={shareRestrictedMessage}
+          thoughtProcess={thoughtProcess}
           token={token}
           touchActionsOpen={touchActionsOpen}
           updatePending={updatePending}

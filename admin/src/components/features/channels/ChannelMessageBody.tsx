@@ -10,7 +10,7 @@ import type { ThreadMessageRecord } from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { MessageAttachments, useMessageAttachments } from '../../shared/MessageAttachments'
 import { SpecialistTeamMessage } from './SpecialistTeamMessage'
-import { ChannelMessageActions } from './ChannelMessageActions'
+import { ChannelMessageActions, type MessageThoughtProcessAction } from './ChannelMessageActions'
 import { AgentCardMessage } from './AgentCardMessage'
 import { OutcomeJobMessage, readOutcomeJobId } from './OutcomeJobMessage'
 import { AgentHandoffDoorway } from './AgentHandoffDoorway'
@@ -57,6 +57,8 @@ interface ChannelMessageBodyProps {
   canEdit: boolean
   meUserId: string
   viewerCanConfigureAnnouncements?: boolean
+  /** The row's "View Fin's thought process" action, on a message a run posted. */
+  thoughtProcess?: MessageThoughtProcessAction
   token: string | null
   touchActionsOpen?: boolean
   isExternalAgentConversation: boolean
@@ -92,6 +94,7 @@ export const ChannelMessageBody = ({
   canEdit,
   meUserId,
   viewerCanConfigureAnnouncements,
+  thoughtProcess,
   token,
   touchActionsOpen,
   isExternalAgentConversation,
@@ -290,6 +293,7 @@ export const ChannelMessageBody = ({
           requiresConfirmation={message.requiresConfirmation}
           reactions={message.reactions ?? []}
           resolveReactorName={resolveReactorName}
+          thoughtProcess={thoughtProcess}
           touchActionsOpen={touchActionsOpen}
           onAddReaction={onAddReaction}
           onConfirmDelete={onConfirmDelete}

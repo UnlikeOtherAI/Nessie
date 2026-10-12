@@ -253,5 +253,16 @@
       "save": "Uložit a vybrat agenty",
       "saving": "Ukládání…"
     }
+  },
+  "sharing": {
+    "private": "Soukromý",
+    "team": "Tým",
+    "label": "Kdo může používat {{name}}",
+    "privateHint": "Tento počítač můžete používat jen vy a lidé nebo projekty, které vyberete.",
+    "teamHint": "Tento počítač může používat každý v týmu {{team}}. Správci týmu ho mohou spravovat.",
+    "loading": "Načítání přístupu…",
+    "loadFailed": "Přístup se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "saveFailed": "Přístup se nepodařilo uložit. Zkuste to znovu."
   }
 }

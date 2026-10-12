@@ -250,5 +250,16 @@
       "save": "Save and choose agents",
       "saving": "Saving…"
     }
+  },
+  "sharing": {
+    "private": "Private",
+    "team": "Team",
+    "label": "Who can use {{name}}",
+    "privateHint": "Only you and the people or projects you choose can use this computer.",
+    "teamHint": "Everyone in {{team}} can use this computer. Team administrators can manage it.",
+    "loading": "Loading access…",
+    "loadFailed": "Access could not be loaded.",
+    "retry": "Try again",
+    "saveFailed": "Access could not be saved. Try again."
   }
 }

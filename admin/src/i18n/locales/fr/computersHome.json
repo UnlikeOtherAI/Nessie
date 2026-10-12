@@ -250,5 +250,16 @@
       "save": "Enregistrer et choisir les agents",
       "saving": "Enregistrement…"
     }
+  },
+  "sharing": {
+    "private": "Privé",
+    "team": "Équipe",
+    "label": "Qui peut utiliser {{name}}",
+    "privateHint": "Seuls vous et les personnes ou projets que vous choisissez pouvez utiliser cet ordinateur.",
+    "teamHint": "Tous les membres de {{team}} peuvent utiliser cet ordinateur. Les administrateurs de l’équipe peuvent le gérer.",
+    "loading": "Chargement de l’accès…",
+    "loadFailed": "Impossible de charger l’accès.",
+    "retry": "Réessayer",
+    "saveFailed": "Impossible d’enregistrer l’accès. Réessayez."
   }
 }
