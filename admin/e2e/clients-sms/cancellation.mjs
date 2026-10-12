@@ -16,7 +16,7 @@ export const verifyApplicationCancellation = async ({ page, origin, artifacts, c
     assert.equal(await page.getByRole('button', { name: 'Cancel application', exact: true }).count(), 0)
     assert.equal(await page.getByRole('menuitem', { name: 'Cancel application', exact: true }).count(), 0)
     await page.goto(origin + '/admin/phone-numbers/applications/' + pending + '?step=review')
-    await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+    await page.getByText('The provider review is pending.', { exact: false }).waitFor()
     const direct = page.getByRole('button', { name: 'Cancel application', exact: true })
     if (await direct.count()) await direct.first().click()
     else {
@@ -24,7 +24,7 @@ export const verifyApplicationCancellation = async ({ page, origin, artifacts, c
       await page.getByRole('menuitem', { name: 'Cancel application', exact: true }).click()
     }
     const dialog = page.getByRole('dialog', { name: 'Cancel application', exact: true })
-    await dialog.getByText('Twilio’s review can’t be withdrawn and will still finish', { exact: false }).waitFor()
+    await dialog.getByText('The provider review can’t be withdrawn and will still finish', { exact: false }).waitFor()
     await page.screenshot({ path: join(artifacts, `cancel-confirm-${width}.png`), fullPage: true })
     await dialog.getByRole('button', { name: 'Cancel application', exact: true }).click()
     await page.getByRole('heading', { name: 'Application cancelled', exact: true }).waitFor()
@@ -67,7 +67,7 @@ export const verifyApplicationCancellation = async ({ page, origin, artifacts, c
     await pendingRow.getByRole('button', { name: 'Application actions', exact: true }).click()
     await page.getByRole('menuitem', { name: 'Cancel application', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Cancel application', exact: true })
-    await dialog.getByText('Twilio’s review can’t be withdrawn and will still finish', { exact: false }).waitFor()
+    await dialog.getByText('The provider review can’t be withdrawn and will still finish', { exact: false }).waitFor()
     assert.equal(new URL(page.url()).pathname, '/admin/phone-numbers', 'The row menu never opens the row')
     await page.screenshot({ path: join(artifacts, `cancel-row-menu-${width}.png`), fullPage: true })
     await dialog.getByRole('button', { name: 'Cancel application', exact: true }).click()
