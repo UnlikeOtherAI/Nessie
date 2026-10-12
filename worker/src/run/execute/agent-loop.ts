@@ -35,6 +35,7 @@ import { createExecutorToolExecution } from './executor-tool-execution.js'
 import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
 import { createToolProgressDescriber } from './tool-progress.js'
+import { noteWorkActivity } from '../work-idle.js'
 import { createToolEffectLedger, externalDispatchPredicate } from './tool-effect-ledger.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
@@ -110,7 +111,11 @@ export const runExecutionAgentLoop = async (
   // keeps its one line in the thought process current instead of adding a
   // line per read. Effort guidance never shortens the observation.
   const executeExecutorTool = createExecutorToolExecution(deps, context, input.executorToolset, {
-    onProgress: (toolName, line) => input.thinkingRecorder.replaceToolLine(toolName, line),
+    // The wait's own update line is its sign of life for the idle limit.
+    onProgress: (toolName, line) => {
+      noteWorkActivity()
+      return input.thinkingRecorder.replaceToolLine(toolName, line)
+    },
     runWindDownAt: undefined,
     ...(input.drainSignal ? { signal: input.drainSignal } : {}),
   })
@@ -411,6 +416,7 @@ export const runExecutionAgentLoop = async (
     budget: input.budget,
     cacheReadWeight: input.cacheReadWeight,
     ...(input.drainSignal ? { drainSignal: input.drainSignal } : {}),
+    ...(input.runSignal ? { runSignal: input.runSignal } : {}),
     ...(input.resumeState ? { resume: input.resumeState } : {}),
     checkBudgetBlocked: input.checkBudgetBlocked,
     ...(input.windDownInstruction

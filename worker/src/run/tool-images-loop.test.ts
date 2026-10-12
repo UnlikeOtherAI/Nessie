@@ -33,7 +33,7 @@ const IMAGE_REF = { attachmentId: ATTACHMENT_ID, byteLength: SCREENSHOT.length, 
 const HIGH = 1_000_000
 const budget: BudgetLimits = {
   maxCostCents: HIGH, maxIterations: HIGH, maxTokens: HIGH,
-  maxToolCalls: HIGH, maxWallclockMs: HIGH, toolTimeoutMs: HIGH,
+  maxToolCalls: HIGH, maxWallclockMs: HIGH, toolIdleLimitMs: HIGH,
 }
 
 const callbacks = (checkpoints: string[]) => ({

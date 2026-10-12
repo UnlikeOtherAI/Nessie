@@ -76,8 +76,9 @@ Mechanics beyond those invariants:
   `InferenceAbortedError` converted in `executeStage` where the signal is still
   in scope (lower layers re-wrap the error so only its message survives, and
   `callInferenceWithRetry` would otherwise *re-run the whole generation*).
-  `document-cancel-poll.ts` watches `cancelRequestedAt` on its own timer only
-  while a session is open, so ordinary runs pay nothing. The save claims its
+  The run's one Stop/Pause watch (`worker/src/run/execute/run-control.ts`)
+  aborts every model call of the loop, a document's included, within its
+  one-second poll; the loop then ends the run as stopped. The save claims its
   session with a conditional `streaming → saving` update, so cancel and save
   always have one winner.
 - **Every worker-side session write rides the session's own claim.**

@@ -13,7 +13,7 @@ const response = (outputText: string, toolCalls: InferenceResult['toolCalls'] = 
 const base = () => ({
   budget: {
     maxIterations: 100, maxToolCalls: 100, maxWallclockMs: 100_000,
-    maxTokens: 100_000, maxCostCents: 100_000, toolTimeoutMs: 1_000,
+    maxTokens: 100_000, maxCostCents: 100_000, toolIdleLimitMs: 1_000,
   },
   callbacks: {
     onIterationStart: async () => {}, onTextDelta: async () => {}, onBudgetExhausted: async () => {},

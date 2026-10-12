@@ -89,10 +89,20 @@ local-device lane identifier; it does not select the executor transport.
 - Attempts and receipts are bounded, encrypted at rest, deadline- and
   epoch-fenced, idempotent across retries and deleted after the documented
   retention window. Frames are never stored.
-  The request's absolute deadline is the admitted finite root inference allowance,
-  capped by the five-minute transport limit; discovery and queue waiting consume
-  that same allowance. A claim, its exact replay, acceptance and new results
-  lock the owning run before the attempt and require a running, uncancelled run
+  A request has a five-minute **pickup** deadline the worker keeps: a computer
+  that has not taken it up by then is nobody being there, and the attempt ends
+  (`local_pickup_deadline`). Once a host has taken it, there is no generation
+  limit: it lives while the host shows signs of life — its acceptance, then
+  every frame, the first token's included, which a large model may need minutes
+  for — and the worker withdraws it only after `WORK_IDLE_LIMIT_MS` with none
+  (`work_idle`, [tech-and-run-budgets.md](tech-and-run-budgets.md) → "Idle,
+  never total"). The deadline signed into the request, at which the host aborts
+  its model call and the API refuses its frames and results, is a day-long
+  backstop (`LOCAL_ATTEMPT_BACKSTOP_MS`): the protocol has no way to extend it,
+  so anything shorter would cut a working model off. A person's Stop or Pause
+  withdraws the attempt at once (`cancelled`), so the host stops generating;
+  nothing waits for it to confirm. A claim, its exact replay, acceptance and new
+  results lock the owning run before the attempt and require a running, uncancelled run
   plus a live deadline and delivery lease. Terminal or parked runs cannot disclose
   new work or accept late generations. A completed exact receipt remains replayable
   after its deadline or run completion. Server timeout/cancellation fences delivery
@@ -198,7 +208,7 @@ local-device lane identifier; it does not select the executor transport.
   does not. A lease that expires before acceptance says the computer did not
   confirm receipt; after acceptance it says the computer stopped confirming the
   request. Neither claims the model ran for five minutes. Deadline messages name
-  the request's deadline without claiming the five-minute maximum was available.
+  the request's deadline without claiming any maximum was available.
   Historical expiry rows are distinguished by their terminal, lease and deadline
   timestamps. Delivery fencing and physical-capacity settlement remain unchanged.
 - Usage is recorded as `local_device` with stable invocation identity and no

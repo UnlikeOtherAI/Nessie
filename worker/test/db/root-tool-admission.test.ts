@@ -5,6 +5,7 @@ import { GoalBudgetError, initialGoalBudget, reserveRootInference, settleRootInf
 import { runDatabaseTest } from './support.js'
 import { runRootBudgetedTool } from '../../src/run/execute/root-tool-admission.js'
 import { reserveChildInferenceAfterSibling } from '../../src/run/execute/root-budget-retry.js'
+import { RunInterruption } from '../../src/run/execute/run-control.js'
 
 runDatabaseTest('tool active time is settled once, replay cannot execute and abort retains liability', async () => {
   const prisma = new PrismaClient()
@@ -91,6 +92,45 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     assert(siblingState.reservations.every(row => row.state === 'confirmed'))
     assert.equal(siblingState.reservations.reduce((sum, row) => sum + row.toolCalls, 0), 3)
     assert.equal(siblingState.reservations.reduce((sum, row) => sum + row.tokens, 0), 75)
+  } finally {
+    try {
+      if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })
+    } finally { await prisma.$disconnect() }
+  }
+})
+
+runDatabaseTest('a call the person stopped or paused closes its time, so the Continue can still spend', async () => {
+  const prisma = new PrismaClient()
+  let organizationId: string | null = null
+  try {
+    const org = await prisma.organization.create({ data: { name: `tool-interrupt-${randomUUID()}` } })
+    organizationId = org.id
+    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'interrupt' } })
+    const team = await prisma.team.create({ data: { projectId: project.id, name: 'interrupt' } })
+    const channel = await prisma.channel.create({ data: { organizationId: org.id, projectId: project.id,
+      teamId: team.id, label: 'interrupt', slug: randomUUID() } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await prisma.agent.create({ data: { organizationId: org.id, name: 'interrupt' } })
+    const root = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
+      status: 'running', goalBudgetState: initialGoalBudget() } })
+    for (const kind of ['pause', 'stop'] as const) {
+      const control = new AbortController()
+      const hung = runRootBudgetedTool(prisma, { rootRunId: root.id, runId: root.id, toolCallId: `hung-${kind}`,
+        signal: control.signal }, () => new Promise<never>(() => undefined))
+      await new Promise(resolve => setTimeout(resolve, 20))
+      const interruption = new RunInterruption(kind)
+      control.abort(interruption)
+      await assert.rejects(hung, error => error === interruption)
+    }
+    const state = (await prisma.run.findUniqueOrThrow({ where: { id: root.id } })).goalBudgetState as unknown as {
+      reservations: Array<{ state: string }>
+    }
+    assert.deepEqual(state.reservations.map(row => row.state), ['confirmed', 'confirmed'],
+      'an interruption is a known end, not an unknown outcome that refuses all later spending')
+    assert.equal(await runRootBudgetedTool(prisma, { rootRunId: root.id, runId: root.id, toolCallId: 'continued' },
+      async () => 'continued'), 'continued')
+    await reserveRootInference(prisma, { rootRunId: root.id, invocationId: randomUUID(), inputTokens: 1,
+      maxOutputTokens: 10 })
   } finally {
     try {
       if (organizationId) await prisma.organization.delete({ where: { id: organizationId } })
