@@ -62,6 +62,11 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
   assert.equal((await f.prisma.taskSetItem.findUniqueOrThrow({ where: { id: second.id } })).status, 'pending')
   await executeTaskSet(f.deps, f.set.id)
   assert.equal(server.stats().requests, 2)
+  for (const request of requests) {
+    assert.ok(request.messages.some(message => message.content.includes('Nessie basics:')))
+    assert.match(request.messages.at(-1)?.content ?? '', /projects=no; channels=no; docs=no; files=no/)
+    assert.match(request.messages.at(-1)?.content ?? '', /conversation=/)
+  }
   const input = JSON.parse(requests[1]!.messages.find((message) => message.role === 'user')!.content) as {
     dependencies: Array<{ id: string; result: string }>;
   }

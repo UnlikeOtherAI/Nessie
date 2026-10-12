@@ -21,6 +21,7 @@ import {
   persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
 } from '../run/execute/subscription-binding.js'
 import { coverProviderInputComponent } from '../run/execute/provenanced-provider-input.js'
+import { withProductAwareness } from '../run/execute/product-awareness.js'
 import { persistInvocationLedgerEvents } from '../run/inference.js'
 import type { ExecutionDependencies, RunContext } from '../run/execute/types.js'
 import { TaskSetBlocked, TaskSetWait } from './state.js'
@@ -71,6 +72,7 @@ export const buildTaskSetRunContext = async (deps: ExecutionDependencies, claim:
   return {
     agent: {
       id: agent.id, name: agent.name, agentKind: agent.agentKind, effort: agent.effort,
+      visibility: agent.visibility, systemManaged: agent.systemManaged,
       model: processor.model, provider: processor.provider,
       ownerUserId: processor.localInferenceBindingId ? agent.ownerUserId : set.ownerUserId,
       localInferenceBindingId: processor.localInferenceBindingId ?? null,
@@ -238,12 +240,13 @@ export const processTaskSetItem = async (
       disclosureSources: context.consumedSources.privateConversationSources(),
     })
     const snapshot = catalog.snapshot()
-    assertTaskSetContextFits(messages, snapshot.descriptors, contextTokens, outputTokens)
+    const informed = withProductAwareness(messages, { agent: context.agent, conversation: context.channel, catalog })
+    assertTaskSetContextFits(informed, snapshot.descriptors, contextTokens, outputTokens)
     const result = await taskSetJournalStep({
-      prisma: deps.prisma, claim, fence, sequence: step++, request: { messages, tools: snapshot.descriptors },
+      prisma: deps.prisma, claim, fence, sequence: step++, request: { messages: informed, tools: snapshot.descriptors },
       recoverable: local.kind === 'local', execute: async () => {
         await checkTaskSetBudget(deps, claim, local.kind !== 'local' && subscription.kind === 'ledger')
-        return inference.runMain(messages, snapshot.descriptors, {
+        return inference.runMain(informed, snapshot.descriptors, {
           maxOutputTokens: outputTokens, stream: false,
           signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(300_000)]) : AbortSignal.timeout(300_000),
         })

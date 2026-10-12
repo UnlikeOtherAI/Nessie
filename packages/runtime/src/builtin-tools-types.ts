@@ -1,4 +1,4 @@
-import type { ToolCategoryId } from '@nessie/schemas'
+import type { GoogleCapabilityId, ToolCategoryId } from '@nessie/schemas'
 import type { ZodTypeAny } from 'zod'
 
 export type BuiltinToolDefinition = {
@@ -13,6 +13,8 @@ export type BuiltinToolDefinition = {
    * A new tool now has to say where it lives, or it does not compile.
    */
   category: ToolCategoryId
+  /** Provider capability checked by the Google credential selector before this operation. */
+  googleCapability?: GoogleCapabilityId
   parameters: {
     type: 'object'
     properties: Record<string, unknown>

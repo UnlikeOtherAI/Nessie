@@ -45,6 +45,8 @@ type CapabilitySession = {
 /** Every disposable worker path shares the same admission and schema boundary; helpers inherit cancellation. */
 export const createInlineWorkerExecutor = (input: {
   agent: ProductAgentIdentity
+  conversation?: DelegateExecuteContext['conversation']
+  refreshProductAccess?: DelegateExecuteContext['refreshProductAccess']
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
@@ -77,6 +79,8 @@ export const createInlineWorkerExecutor = (input: {
     workerContext: IsolatedWorkerContext, signal: AbortSignal | undefined, outerCallId: string,
   ): DelegateExecuteContext & { workerContext: IsolatedWorkerContext } => ({
     agent: input.agent,
+    conversation: input.conversation,
+    refreshProductAccess: input.refreshProductAccess,
     selectedOperationIds: input.selectedOperationIds,
     workerContext,
     contextWindowTokens: input.contextWindowTokens,
@@ -180,6 +184,7 @@ export const createInlineWorkerExecutor = (input: {
     return settle(args, () => workerContext.invocationSink, () => name === HISTORY_LOOKUP_TOOL_ID
       ? runHistoryLookup(args, {
         agent: input.agent,
+        conversation: input.conversation,
         workerContext,
         contextWindowTokens: input.contextWindowTokens,
         outputReserveTokens: input.outputReserveTokens,

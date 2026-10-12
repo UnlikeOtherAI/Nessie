@@ -42,6 +42,7 @@ import {
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { persistCurrentRunBasis } from './agent-message.js'
 import { PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness } from './product-awareness.js'
+import { createProductAccessRefresh } from './product-access-context.js'
 
 export const runExecutionAgentLoop = async (
   deps: ExecutionDependencies,
@@ -54,6 +55,7 @@ export const runExecutionAgentLoop = async (
   // this loop can write a thought, a tool record, or any model-derived state.
   await persistCurrentRunBasis(deps.prisma, context)
   const workingContext = await createRunContextController(deps, payload, context)
+  const refreshProductAccess = createProductAccessRefresh(deps.prisma, context, payload.actorContext, input)
   const allowedBuiltinDefinitions = BUILTIN_TOOL_DEFINITIONS.filter((definition) =>
     input.resolvedToolIds.has(definition.id),
   )
@@ -252,6 +254,8 @@ export const runExecutionAgentLoop = async (
 
   const executeInlineWorker = createInlineWorkerExecutor({
     agent: context.agent,
+    conversation: context.channel,
+    refreshProductAccess,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
     contextWindowTokens: context.run.modelContextWindowTokens,
@@ -451,9 +455,11 @@ export const runExecutionAgentLoop = async (
         contextWindowTokens: context.run.modelContextWindowTokens,
         outputReserveTokens: context.run.modelMaxOutputTokens,
           toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+      const access = await refreshProductAccess({ agent: context.agent, conversation: context.channel,
+        catalog, mcpToolset: input.mcpToolset, executorToolset: input.executorToolset,
+        selectedOperationIds: input.selectedOperationIds })
       return toolImages.infer((prepareMessages) => input.inference.runMain(
-        withProductAwareness(messages, { agent: context.agent, catalog, mcpToolset: input.mcpToolset,
-          executorToolset: input.executorToolset, selectedOperationIds: input.selectedOperationIds }),
+        withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
         { prepareMessages },
       ))
