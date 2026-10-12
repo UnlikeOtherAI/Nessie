@@ -37,8 +37,8 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
   const arrivals: unknown[] = []
   const sent: Array<{ scopes: unknown; data: unknown }> = []
   const deps = { prisma, onArrival: async (_tx: unknown, input: unknown) => { arrivals.push(input) },
-    realtimeTransport: { publishWs: async (scopes: unknown, _event: unknown, data: unknown) => {
-    sent.push({ scopes, data })
+    realtimeTransport: { publishWs: async (scopes: unknown, input: { data: unknown }) => {
+    sent.push({ scopes, data: input.data })
   } } }
   const first = { messagesVisible: 1, uidNext: 2, uidValidity: 1 }
   await recordMailboxStatus(deps, mailbox, claimId, first)
