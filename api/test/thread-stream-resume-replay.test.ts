@@ -144,6 +144,11 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
       const status = await hub.publishSse(seed.threadId, 'stream.thinking.status', {
         chunkId: '4244', content: 'checking_completion', runId,
       })
+      // A message the run read: published and replayed through the same
+      // parse as every other row, and live-only like the other thought lines.
+      const readMessage = await hub.publishSse(seed.threadId, 'stream.thinking.message', {
+        chunkId: '4245', messageId: randomUUID(), runId,
+      })
       const delta = await hub.publishSse(seed.threadId, 'stream.delta', {
         content: 'the team has a handful of channels', runId,
       })
@@ -184,6 +189,7 @@ dbTest('a resumed thread stream replays every durable event above its watermark,
         ['stream.reasoning', reasoning],
         ['stream.thinking.tool', toolLine],
         ['stream.thinking.status', status],
+        ['stream.thinking.message', readMessage],
         ['stream.delta', delta],
       ] as const) {
         assert.ok(

@@ -1234,6 +1234,10 @@ runDatabaseTest('an active run reports what it is doing, and withholds it when i
     await prisma.runThinkingChunk.create({
       data: { content: 'reading the   pricing sheet', kind: 'reasoning', runId: running.id },
     })
+    // A message the run read is a person's words: never a conversation row's line.
+    await prisma.runThinkingChunk.create({
+      data: { content: 'skip the Makita receipt', kind: 'message', runId: running.id },
+    })
 
     const visible = await loadConversationForUser(prisma, {
       organizationId: s.organizationId,
