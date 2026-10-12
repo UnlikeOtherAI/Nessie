@@ -1,12 +1,12 @@
+import type { AgentFailureNoticeKey } from '@nessie/schemas'
 import {
-  CREDITS_EXHAUSTED_USER_MESSAGE,
   isCreditsExhaustedError,
   isRequesterIdentityRefusal,
   providerFailureDetails,
 } from '@nessie/runtime'
 import { exponentialBackoffMs } from '@nessie/runtime/scheduling'
 import { GoalBudgetError } from '@nessie/team-admin'
-import { isRootAllowanceExhausted, ROOT_ALLOWANCE_NOTICE, ROOT_INPUT_ALLOWANCE_NOTICE } from './root-allowance-stop.js'
+import { isRootAllowanceExhausted } from './root-allowance-stop.js'
 import { GlobalAgentPlacementError } from './execute/global-agent-placement.js'
 import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 import { PrivateAgentPlacementError } from './execute/private-agent-placement.js'
@@ -50,72 +50,18 @@ export type RecoveryStrategy =
   | { action: 'retry'; delayMs: number }
   | { action: 'compact_and_retry' }
   | { action: 'fail_run' }
-  | { action: 'surface_error'; userMessage: string }
+  | { action: 'surface_error' }
   | { action: 'abort' }
 
-export const userMessageForFailureReason = (
+export const failureNoticeKeyForReason = (
   reason: FailoverReason,
-  context?: { provider?: string; model?: string; rootInputAllowanceDenied?: boolean; localInferenceNotice?: string },
-): string => {
-  switch (reason) {
-    case 'local_inference':
-      return context?.localInferenceNotice ?? new LocalInferenceDispatchError('local_inference').notice
-    case 'credentials_missing':
-      return 'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.'
-    case 'credentials_scope':
-      return 'The team AI service credential is not permitted to use the configured model. Ask a team owner or admin to update its allowed model scope, then try again.'
-    case 'auth_permanent':
-      return 'The model provider rejected its API key. Ask a team owner or admin to update the provider credential, then try again.'
-    case 'auth':
-      return 'The model provider could not authenticate this request. Ask a team owner or admin to verify the provider credential, then try again.'
-    case 'provider_forbidden':
-      return 'The model provider refused this request: the deployment\'s credential is not permitted to use the configured model. Ask a team owner or admin to check the configured model against what the credential allows, then try again.'
-    case 'provider_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner or admin to check the model configuration.`
-    case 'image_rejected':
-      return `The model provider${context?.provider ? ` (${context.provider})` : ''} rejected the images in this request for the configured model${context?.model ? ` \`${context.model}\`` : ''}. Ask a team owner or admin to check the model configuration.`
-    case 'rate_limit':
-      return 'The model provider is rate limited. Please try again shortly.'
-    case 'credits_exhausted':
-      return CREDITS_EXHAUSTED_USER_MESSAGE
-    case 'root_allowance_exhausted':
-      return context?.rootInputAllowanceDenied ? ROOT_INPUT_ALLOWANCE_NOTICE : ROOT_ALLOWANCE_NOTICE
-    case 'root_usage_unknown':
-      return 'Execution usage for this work could not be confirmed. Further work is blocked until that usage is reconciled.'
-    case 'requester_identity':
-      return 'I can\'t act for you right now because your sign-in has changed. Sign in again, then ask me again.'
-    case 'identity_authority_unavailable':
-      return 'I couldn\'t confirm your access right now. Please try again shortly.'
-    case 'billing':
-      return 'The model provider reported a billing or quota problem. Ask a team owner or admin to review the provider account, then try again.'
-    case 'billing_configuration':
-      return 'The AI service cannot authorize usage because its billing configuration needs repair. Ask the service administrator to repair it, then try again.'
-    case 'provider_connection_unavailable':
-      return 'The configured model service has no usable provider connection. Ask a service administrator to check the provider connection and account, then try again.'
-    case 'context_overflow':
-      return 'This conversation is too long for the configured model. Start a new conversation or ask a shorter follow-up.'
-    case 'timeout':
-    case 'transient':
-      return 'The model provider is temporarily unavailable. Please try again shortly.'
-    case 'overloaded':
-      return 'The model provider is overloaded. Please try again in a few minutes.'
-    case 'model_not_found':
-      return 'The configured model was not found. Ask a team owner or admin to check the model configuration.'
-    case 'content_filter':
-      return 'The model provider blocked this request under its content policy. Try rephrasing it.'
-    case 'private_agent_placement':
-      return 'This private agent can only run in its private home conversation.'
-    case 'global_agent_placement':
-      return 'This built-in agent can only run in your private conversation with it.'
-    case 'format':
-      return 'The model provider returned an invalid response. Please try again.'
-    case 'empty_response':
-      return 'The model provider returned no final answer. Please try again.'
-    case 'provider_output_limit':
-      return 'The model provider reached its response limit before finishing. Please try again with a narrower request.'
-    case 'unknown':
-      return 'I could not complete that request because the assistant service encountered an unexpected error. Please try again; if it keeps happening, ask a team owner or admin to check the worker logs.'
-  }
+  context?: {
+    rootInputAllowanceDenied?: boolean; localInferenceNotice?: AgentFailureNoticeKey;
+  },
+): AgentFailureNoticeKey => {
+  if (reason === 'local_inference') return context?.localInferenceNotice ?? 'local_inference'
+  if (reason === 'root_allowance_exhausted' && context?.rootInputAllowanceDenied) return 'root_input_allowance'
+  return reason
 }
 
 const IMAGE_CONTENT = /\bimages?\b|image_url|vision|multimodal|multi-modal/
@@ -315,35 +261,35 @@ export const resolveRecovery = (
   }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
-    return { action: 'surface_error', userMessage: 'Too many retries. Please try again later.' }
+    return { action: 'surface_error' }
   }
 
   switch (reason) {
     case 'rate_limit':
       return attemptCount < 3
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 1000, capMs: 30_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'overloaded':
       return attemptCount < 3
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 5000, capMs: 60_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'transient':
     case 'timeout':
       return attemptCount < 2
         ? { action: 'retry', delayMs: exponentialBackoffMs({ attempt: attemptCount, baseMs: 2000, capMs: 30_000 }) }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'empty_response':
     case 'provider_output_limit':
     case 'local_inference':
-      return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+      return { action: 'surface_error' }
 
     case 'format':
       return attemptCount < 1
         ? { action: 'retry', delayMs: 500 }
-        : { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+        : { action: 'surface_error' }
 
     case 'context_overflow':
       return { action: 'compact_and_retry' }
@@ -361,7 +307,7 @@ export const resolveRecovery = (
     case 'content_filter':
     case 'private_agent_placement':
     case 'global_agent_placement':
-      return { action: 'surface_error', userMessage: userMessageForFailureReason(reason) }
+      return { action: 'surface_error' }
 
     default:
       return { action: 'abort' }

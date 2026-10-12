@@ -7,6 +7,7 @@ import {
   LocalInferenceResultSchema,
   type LocalInferenceAttemptRequest,
   type LocalInferenceReasoningEffort,
+  type AgentFailureNoticeKey,
 } from '@nessie/schemas'
 import {
   inspectLocalInferenceAttemptLifecycle, lockLocalInferenceRun, notifyLocalInferenceAttempt, openLocalInferenceAttempt,
@@ -22,61 +23,61 @@ import { watchLocalInferenceAttempt, type LocalInferenceAttemptWatch } from './l
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { RunDrainedError } from '../loop-resume.js'
 
-const LOCAL_NOTICE = 'The local model on your computer could not answer this request. Try again; if it keeps '
-  + 'happening, open that computer under Computers and check the AI that runs on it.'
-const CONFIGURATION_NOTICE = 'The local model\'s configuration on your computer changed. Select the model again '
-  + 'in this agent\'s Model and limits.'
-
-/** The host's closed failure codes (`local-inference-failure.ts`), each with the sentence a person needs. */
-const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: string; retryable: boolean }>> = {
-  endpoint_unavailable: { retryable: true, notice: 'The local model server on your computer did not answer. '
-    + 'Check that it is running, then try again.' },
-  endpoint_protocol_error: { retryable: false, notice: 'The local model server on your computer answered in a '
-    + 'form Nessie could not read. Try again; if it keeps happening, check that server\'s version.' },
-  endpoint_response_too_large: { retryable: false, notice: 'The local model server on your computer answered '
-    + 'with more than Nessie reads. Try a narrower request.' },
-  endpoint_model_changed: { retryable: false, notice: CONFIGURATION_NOTICE },
-  endpoint_configuration_missing: { retryable: false, notice: CONFIGURATION_NOTICE },
-  endpoint_configuration_invalid: { retryable: false, notice: CONFIGURATION_NOTICE },
-  endpoint_context_exceeds_served: { retryable: false, notice: CONFIGURATION_NOTICE },
-  model_missing: { retryable: false, notice: CONFIGURATION_NOTICE },
-  context_too_large: { retryable: false, notice: 'This conversation is longer than the local model on your '
-    + 'computer serves. Start a new conversation or ask a shorter follow-up.' },
-  unsupported_capability: { retryable: false, notice: CONFIGURATION_NOTICE },
-  local_inference_delivery_failed: { retryable: true, notice: LOCAL_NOTICE },
-  local_inference_receipt_failed: { retryable: true, notice: LOCAL_NOTICE },
-  local_inference_host_failed: { retryable: true, notice: LOCAL_NOTICE },
+/** Closed host failures map to stable keys, never provider prose. */
+const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
+  endpoint_unavailable: { retryable: true, notice: 'local_endpoint_unavailable' },
+  endpoint_protocol_error: { retryable: false, notice: 'local_endpoint_protocol' },
+  endpoint_response_too_large: { retryable: false, notice: 'local_response_too_large' },
+  endpoint_model_changed: { retryable: false, notice: 'local_configuration' },
+  endpoint_configuration_missing: { retryable: false, notice: 'local_configuration' },
+  endpoint_configuration_invalid: { retryable: false, notice: 'local_configuration' },
+  endpoint_context_exceeds_served: { retryable: false, notice: 'local_configuration' },
+  model_missing: { retryable: false, notice: 'local_configuration' },
+  context_too_large: { retryable: false, notice: 'local_context_overflow' },
+  unsupported_capability: { retryable: false, notice: 'local_configuration' },
+  local_inference_delivery_failed: { retryable: true, notice: 'local_inference' },
+  local_inference_receipt_failed: { retryable: true, notice: 'local_inference' },
+  local_inference_host_failed: { retryable: true, notice: 'local_inference' },
 }
 
 /**
- * A local-lane failure the person can act on: `notice` is the sentence shown
+ * A local-lane failure the person can act on: `notice` is the stable key rendered
  * in the conversation, `retryable` whether another immediate attempt could
  * reasonably succeed (a server that was restarting) or only repeat the refusal.
  */
 export class LocalInferenceDispatchError extends Error {
   override readonly name = 'LocalInferenceDispatchError'
-  readonly notice: string
+  readonly notice: AgentFailureNoticeKey
   readonly retryable: boolean
 
-  constructor(message: string, options: { notice?: string; retryable?: boolean } = {}) {
+  constructor(message: string, options: {
+    notice?: AgentFailureNoticeKey; retryable?: boolean;
+  } = {}) {
     super(message)
     const known = HOST_FAILURE_NOTICES[message]
-    this.notice = options.notice ?? known?.notice ?? LOCAL_NOTICE
+    this.notice = options.notice ?? known?.notice ?? 'local_inference'
     this.retryable = options.retryable ?? known?.retryable ?? false
   }
 }
 
 const FIVE_MINUTES = 5 * 60_000
 
-/** Which five minutes ran out: the host never took the request, or it took it and did not finish. */
-const timedOut = (admitted: boolean): LocalInferenceDispatchError => new LocalInferenceDispatchError(
-  'The local inference attempt timed out.',
-  { notice: admitted
-    ? 'The local model on your computer did not finish within five minutes. Try a shorter request, or lower '
-      + 'this agent\'s effort.'
-    : 'Your computer did not pick up this request within five minutes. Check that Nessie Computer is running '
-      + 'there and that its AI shows as online under Computers, then try again.' },
-)
+/** Capacity reservation is not acceptance; a delivery lease is not the model's deadline. */
+export const localInferenceExpiryError = (attempt: {
+  acceptedAt: Date | null; deadlineAt: Date; leaseExpiresAt: Date | null;
+  terminalAt: Date | null; failureReason: string | null;
+} | null): LocalInferenceDispatchError => {
+  // Older rows labelled both expiry causes deadline_exceeded. Their recorded
+  // terminal time still proves when only the delivery lease had expired.
+  const leaseExpired = attempt?.failureReason === 'lease_expired' || Boolean(attempt?.terminalAt
+    && attempt.leaseExpiresAt && attempt.leaseExpiresAt <= attempt.terminalAt
+    && attempt.terminalAt < attempt.deadlineAt)
+  const accepted = Boolean(attempt?.acceptedAt)
+  const notice: AgentFailureNoticeKey = leaseExpired
+    ? accepted ? 'local_connection_lost' : 'local_receipt_missing'
+    : accepted ? 'local_generation_deadline' : 'local_pickup_deadline'
+  return new LocalInferenceDispatchError('The local inference attempt timed out.', { notice })
+}
 
 const canonicalJson = (value: unknown): string => {
   if (value === null || typeof value !== 'object') return JSON.stringify(value)
@@ -438,7 +439,7 @@ const awaitLocalInferenceReceipt = async (input: {
           if (textTail) await input.onTextDelta?.(textTail)
           return result
         }
-        if (state === 'expired') throw timedOut(row?.resourceAdmissionId !== null)
+        if (state === 'expired') throw localInferenceExpiryError(row)
         if (state !== 'active') {
           throw new LocalInferenceDispatchError(row?.failureReason ?? 'The local inference run is no longer active.')
         }
@@ -462,7 +463,7 @@ const awaitLocalInferenceReceipt = async (input: {
   }
   await endAttempt(input, 'expired')
   const expired = await input.deps.prisma.localInferenceAttempt.findUnique({
-    where: { id: input.attemptId }, select: { resourceAdmissionId: true },
+    where: { id: input.attemptId },
   })
-  throw timedOut(expired?.resourceAdmissionId !== null && expired?.resourceAdmissionId !== undefined)
+  throw localInferenceExpiryError(expired)
 }

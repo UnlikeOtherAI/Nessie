@@ -408,6 +408,7 @@ const executeBuiltinToolUncorrected = async (
     case 'schedule_task':
       return wrapTool(inputSummary, () =>
         runScheduleTaskTool(context, {
+          id: args.id,
           instructions: args.instructions,
           name: args.name,
           schedule: args.schedule,
@@ -415,7 +416,7 @@ const executeBuiltinToolUncorrected = async (
         }),
       )
     case 'list_scheduled_tasks':
-      return wrapTool(inputSummary, () => runListScheduledTasksTool(context))
+      return wrapTool(inputSummary, () => runListScheduledTasksTool(context, { id: args.id }))
     case 'cancel_scheduled_task':
       return wrapTool(inputSummary, () =>
         runCancelScheduledTaskTool(context, { id: args.id, name: args.name }),

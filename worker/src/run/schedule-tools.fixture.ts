@@ -8,6 +8,7 @@ type FakePrisma = {
     findFirst: (args: unknown) => Promise<unknown>
     findMany: (args: unknown) => Promise<unknown[]>
     update: (args: unknown) => Promise<unknown>
+    updateMany: (args: unknown) => Promise<{ count: number }>
   }
   channel: {
     findFirst: (args: unknown) => Promise<unknown>
@@ -24,6 +25,7 @@ export const makeFakePrisma = (overrides: {
   findFirstTrigger?: unknown
   findManyTriggers?: unknown[]
   activeCount?: number
+  updateCount?: number
 } = {}): FakePrisma => {
   const calls: Record<string, unknown[]> = {}
   const record = (key: string, value: unknown) => {
@@ -52,6 +54,10 @@ export const makeFakePrisma = (overrides: {
       update: async (args) => {
         record('agentTrigger.update', args)
         return {}
+      },
+      updateMany: async (args) => {
+        record('agentTrigger.updateMany', args)
+        return { count: overrides.updateCount ?? 1 }
       },
     },
     channel: {

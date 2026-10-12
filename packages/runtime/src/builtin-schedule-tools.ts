@@ -5,7 +5,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: 'schedule_task',
   category: 'scheduling',
-  summary: 'Schedule this agent to run a task once or repeatedly.',
+  summary: 'Create or amend this agent\'s scheduled task.',
   label: 'Schedule Task',
   description:
     'Schedule yourself to run a task later — once, on a recurring cron schedule, ' +
@@ -17,10 +17,20 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
     'your long-term memory automatically. Defaults to the current conversation if ' +
     'no target is given. Examples: every weekday 9am → cron "0 9 * * 1-5"; ' +
     'hourly → cron "0 * * * *"; once at a specific time → kind "once" with an ISO ' +
-    '`at`; every 30 minutes → kind "interval" with every_minutes 30.',
+    '`at`; every 30 minutes → kind "interval" with every_minutes 30. ' +
+    'For an amendment, inspect list_scheduled_tasks and pass the existing task id ' +
+    'with the complete replacement instructions. Omit schedule to preserve its cadence ' +
+    'and next run; omit name to preserve its label. The destination and authorizer stay ' +
+    'the same; omit target. Do not create a duplicate. If also asked to start now, ' +
+    'save the amendment and perform the task in this turn. Confirm the saved tool result ' +
+    'before claiming future runs changed.',
   parameters: {
     type: 'object',
     properties: {
+      id: {
+        type: 'string',
+        description: 'Existing task id from list_scheduled_tasks to amend. Omit only to create a new task.',
+      },
       instructions: {
         type: 'string',
         description:
@@ -29,7 +39,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
       },
       schedule: {
         type: 'object',
-        description: 'When to run the task.',
+        description: 'Required for a new task. Omit when amending to keep its timing unchanged.',
         properties: {
           kind: {
             type: 'string',
@@ -77,7 +87,7 @@ export const SCHEDULE_TASK_TOOL_DEFINITION: BuiltinToolDefinition = {
         description: 'Optional short label for the scheduled task.',
       },
     },
-    required: ['instructions', 'schedule'],
+    required: ['instructions'],
   },
   safe: false,
 }
@@ -89,10 +99,11 @@ export const LIST_SCHEDULED_TASKS_TOOL_DEFINITION: BuiltinToolDefinition = {
   label: 'List Scheduled Tasks',
   description:
     'List the scheduled tasks you have created for the current user, including ' +
-    'their schedule, target, next run time, and whether they are active.',
+    'their schedule, target conversation, next run time, and whether they are active. ' +
+    'Pass an id to read that task\'s complete saved instructions before amending it.',
   parameters: {
     type: 'object',
-    properties: {},
+    properties: { id: { type: 'string', description: 'Optional exact task id to inspect before an amendment.' } },
   },
   safe: true,
 }

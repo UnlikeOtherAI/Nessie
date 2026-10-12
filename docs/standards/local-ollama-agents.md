@@ -174,9 +174,17 @@ local-device lane identifier; it does not select the executor transport.
   call, or a `tool_calls` finish with no call, is the server's protocol error.
 - A local failure is surfaced with the sentence that names what to check on
   that computer, never as "an unexpected error": the computer never picked the
-  request up within five minutes, it took it and did not finish, its server
+  request up before its deadline, it took it and did not finish, its server
   answered in a form Nessie could not read, or its configuration changed. Only
   a server that may have been restarting is retried as transient.
+  Delivery-lease expiry is recorded as `lease_expired`, separately from
+  `deadline_exceeded`. `acceptedAt` proves receipt; reserving physical capacity
+  does not. A lease that expires before acceptance says the computer did not
+  confirm receipt; after acceptance it says the computer stopped confirming the
+  request. Neither claims the model ran for five minutes. Deadline messages name
+  the request's deadline without claiming the five-minute maximum was available.
+  Historical expiry rows are distinguished by their terminal, lease and deadline
+  timestamps. Delivery fencing and physical-capacity settlement remain unchanged.
 - Usage is recorded as `local_device` with stable invocation identity and no
   currency cost. Token, tool, time and paid-tool gates still apply.
 

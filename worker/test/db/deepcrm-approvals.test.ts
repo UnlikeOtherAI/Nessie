@@ -181,7 +181,7 @@ runDatabaseTest('the role DeepCRM names is the card\'s, and the run parks on a c
       approvalId,
       checkpointId: 'checkpoint-1',
       invocations: [],
-      notice: result.pendingApproval?.notice ?? '',
+      notice: result.pendingApproval!.notice,
       responseText: '',
       toolName: 'crm_record_delete',
     })
@@ -190,6 +190,7 @@ runDatabaseTest('the role DeepCRM names is the card\'s, and the run parks on a c
     })
     assert.deepEqual((card?.metadata as { approvalGate?: unknown } | null)?.approvalGate, {
       action: 'deepcrm.tool.continue',
+      notice: result.pendingApproval!.notice,
       approvalId,
       checkpointId: 'checkpoint-1',
       runId: seed.runId,
@@ -325,7 +326,9 @@ runDatabaseTest('a second input_required is a fresh request; an unreachable Deep
     assert.ok(result.pendingApproval)
     assert.notEqual(result.pendingApproval.approvalId, approvalId)
     assert.match(result.output, /^The earlier approval did not apply to this change; DeepCRM asked again\. /)
-    const fresh = await seed.prisma.approvalRequest.findUniqueOrThrow({ where: { id: result.pendingApproval.approvalId } })
+    const fresh = await seed.prisma.approvalRequest.findUniqueOrThrow({
+      where: { id: result.pendingApproval.approvalId },
+    })
     assert.equal(fresh.runId, decided.runId)
   })
   await withSeed(async (seed) => {
@@ -338,6 +341,7 @@ runDatabaseTest('a second input_required is a fresh request; an unreachable Deep
     const result = await toolset.dispatch('mcp_crm_record_delete', { id: 'rec_1' },
       deepCrmContinuationToolCallId(approvalId))
     assert.equal(sent.length, 1)
-    assert.match(result.output, /^DeepCRM did not answer; the approval by Adela Admin stands for 2[34] hours — ask again/)
+    assert.match(result.output,
+      /^DeepCRM did not answer; the approval by Adela Admin stands for 2[34] hours — ask again/)
   })
 })

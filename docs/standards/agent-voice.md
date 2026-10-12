@@ -86,6 +86,11 @@ This resembles Codex's optional Stop-hook continuation, not a guarantee that
 model judgement is infallible. Verify follow-through with a real model; an
 assertion against prompt text alone cannot establish that work is finished.
 
+Amending recurring work needs a confirmed saved schedule change. Performing the
+new task once does not amend future runs. The shared prompt, Jev's completion
+question and generative completion review all state this distinction; the
+scheduling tool accepts an existing task ID and preserves omitted timing.
+
 Readiness and completion describe the requested work, including its required
 inputs, preparation and approvals. Saving its plan does not finish that work.
 This replaces the shared status-reporting sentence; it does not add a second
@@ -220,3 +225,13 @@ Shared agent guidance asks for explicit human consent before payments and
 chargeable purchases, with concrete payment details through existing cards.
 See [financial guidance](financial-guidance.md) for scope, prior consent and
 retry handling. This is guidance, not a new runtime financial gate.
+
+## Server-authored run notices
+
+Failure, pause, cancel, budget, approval and exact access-wait message notices
+are structural keys and parameters, translated by the frontend for the current
+viewer. Fixed English text never becomes an assistant's model output. Mixed
+messages preserve the model's partial answer and review reason as data; the
+versioned notice suffix is appended only at display/copy time. Historical
+messages without that explicit marker remain unchanged. See
+[localization](localization.md) and [conversation verification](../testing/conversation-actions.md).

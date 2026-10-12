@@ -194,6 +194,9 @@ freeze a tool count or copy historical passes into a new run.
 - [ ] Reminder creation, listing, editing where supported, cancellation and Details controls persist.
 - [ ] In a separately selected delivery case, the reminder fires once at the right destination.
 - [ ] Recurring work remains controllable and quiet when nothing actionable changes.
+- [ ] Amend an existing recurring task and request an immediate first result: inspect the saved instructions,
+  unchanged next run and subsequent delivery, then cancel and confirm no further delivery.
+  See the focused [conversation action replay](conversation-actions.md).
 
 ## Goals, workers and managed context
 
