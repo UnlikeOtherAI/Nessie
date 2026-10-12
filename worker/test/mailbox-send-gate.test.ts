@@ -59,6 +59,7 @@ const makePrisma = (
   options: { liveApprover?: boolean } = {},
 ): PrismaClient =>
   ({
+    agent: { findFirst: async () => ({ systemManaged: false }) },
     mailboxConnection: { findMany: async () => connections },
     organizationMember: { count: async () => (options.liveApprover === false ? 0 : 1) },
   }) as unknown as PrismaClient

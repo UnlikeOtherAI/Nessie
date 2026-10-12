@@ -205,6 +205,13 @@ Two separate switches, and an agent needs both:
    Each agent's row there shows its mailbox tools as they stand, so the two
    switches are read side by side and neither turns the other on.
 
+For your own private mailbox, **Agents with access** also lists your **Personal
+Assistant**. Turn its switch on to let it use that account while acting as you.
+Its mailbox tools are already enabled. The account grant is still explicit;
+it grants no other person's private mail and no team mailbox to the assistant.
+You can turn it off on this same page. Its ordinary send requests still ask
+for approval.
+
 The second exists because the first cannot name a mailbox — tool permissions are
 per tool, so without a per-mailbox decision, connecting a second shared mailbox
 would silently hand it to every agent that already had the tools.
