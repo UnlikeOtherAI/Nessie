@@ -8,6 +8,12 @@ import {
   ProviderHttpError,
   ProviderInvocationError,
 } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 test('an OpenAI-compatible Ledger 402 budget_exceeded response survives as typed invocation data', async () => {
   const originalFetch = globalThis.fetch

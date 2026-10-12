@@ -3,6 +3,12 @@ import test from 'node:test'
 
 import { createKimiConnector } from '../src/inference/connectors/kimi.js'
 import type { ProviderInvocationRequest, ProviderMessage } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 const continuation = 'Continue the unfinished disk check. Call disk_probe once, then report its result.'
 const tool = { type: 'tool_use', id: 'probe-1', name: 'disk_probe', input: {} }

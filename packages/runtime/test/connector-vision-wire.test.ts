@@ -3,6 +3,12 @@ import test from 'node:test'
 
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ModelProviderName, ProviderMessage } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 /**
  * The per-provider gate, checked on the wire rather than in the mapper: a
