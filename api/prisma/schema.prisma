@@ -4500,6 +4500,18 @@ model Run {
   // executor that resumes it can claim it cleanly.
   executorToken                       String?                         @map("executor_token") @db.Uuid
   executorHeartbeatAt                 DateTime?                       @map("executor_heartbeat_at")
+  /// When a Stop ends this run regardless of its heartbeat (I7): `cancelRequestedAt`
+  /// plus `RUN_STOP_DEADLINE_MS` (`packages/db/src/run-recovery.ts`) on the database
+  /// clock. The `run_cancel_deadline` trigger fills it for any writer that sets
+  /// `cancel_requested_at` on an active run without it.
+  cancelDeadlineAt                    DateTime?                       @map("cancel_deadline_at") @db.Timestamptz(6)
+  /// The typed continuation a suspended run waits on (D3 of
+  /// docs/plans/2026-10-12-run-liveness-and-ownership.md): one of `RUN_WAIT_KINDS`
+  /// (checked text, `runs_wait_kind_check`), its reference and its deadline. Null
+  /// for every run that is not suspended, and for runs suspended before the column.
+  waitKind                            String?                         @map("wait_kind")
+  waitRef                             String?                         @map("wait_ref")
+  waitExpiresAt                       DateTime?                       @map("wait_expires_at") @db.Timestamptz(6)
   // Admission records whether this run had core sources. A resume must never
   // rebuild a deleted snapshot from whichever version happens to be current.
   coreDocumentsAdmittedAt             DateTime?                       @map("core_documents_admitted_at")
@@ -4530,6 +4542,8 @@ model Run {
   proposedOutcomeJobSetups              OutcomeJobSetupRevision[]        @relation("OutcomeJobSetupProposalRun")
   checkpoint                          RunCheckpoint?
   toolEffects                         RunToolEffect[]
+  invocations                         RunInvocation[]                 @relation("RunInvocationRun")
+  rootInvocations                     RunInvocation[]                 @relation("RunInvocationRoot")
   tasks                               Task[]
   toolCalls                           ToolCall[]
   plans                               Plan[]
@@ -4575,6 +4589,12 @@ model Run {
   @@index([delegationRootRunId])
   @@index([delegationInvocationId])
   @@index([localInferenceBindingId])
+  /// Partial indexes the run-liveness recovery reads, managed in raw SQL because
+  /// Prisma cannot express a predicate (20261012170300..20261012170500):
+  /// `runs_active_created_at_idx` (created_at) over the four active statuses,
+  /// `runs_cancel_deadline_at_idx` (cancel_deadline_at) over active runs with a
+  /// deadline, and `runs_wait_expires_at_idx` (wait_expires_at) over suspended runs
+  /// with one. Prisma may report them as drift; they are not missing.
   @@map("runs")
 }
 
@@ -4930,6 +4950,46 @@ model RunToolEffect {
 
   @@unique([runId, toolCallId])
   @@map("run_tool_effects")
+}
+
+/// One physical inference or tool invocation charged to a root budget, owned by
+/// the executor epoch that reserved it (D5 and I6 of
+/// docs/plans/2026-10-12-run-liveness-and-ownership.md). The root's aggregate
+/// allowance stays in `Run.goalBudgetState`. `state`, `kind` and `evidenceKind`
+/// are checked text; their unions and the row type are `RunInvocationRow` in
+/// `packages/db/src/run-invocations.ts`. Null reserved amounts mean unbounded work.
+model RunInvocation {
+  /// The existing reservation id: `inference:<runId>:<invocationId>` or `tool:<runId>:<toolCallId>`.
+  id                String    @id
+  rootRunId         String    @map("root_run_id") @db.Uuid
+  runId             String    @map("run_id") @db.Uuid
+  executorToken     String?   @map("executor_token") @db.Uuid
+  kind              String
+  state             String    @default("reserved")
+  reservedTokens    BigInt?   @map("reserved_tokens")
+  reservedCalls     Int       @default(0) @map("reserved_calls")
+  reservedToolCalls Int       @default(0) @map("reserved_tool_calls")
+  reservedActiveMs  BigInt?   @map("reserved_active_ms")
+  orchestration     Boolean   @default(false)
+  evidenceKind      String?   @map("evidence_kind")
+  evidenceKey       String?   @map("evidence_key")
+  reconcileAfter    DateTime? @map("reconcile_after") @db.Timestamptz(6)
+  actualTokens      BigInt?   @map("actual_tokens")
+  actualCalls       Int?      @map("actual_calls")
+  actualToolCalls   Int?      @map("actual_tool_calls")
+  actualActiveMs    BigInt?   @map("actual_active_ms")
+  closedReason      String?   @map("closed_reason")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  settledAt         DateTime? @map("settled_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  rootRun           Run       @relation("RunInvocationRoot", fields: [rootRunId], references: [id], onDelete: Cascade)
+  run               Run       @relation("RunInvocationRun", fields: [runId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([rootRunId])
+  /// Partial `run_invocations_unsettled_idx` on (reconcile_after, run_id) WHERE
+  /// state = 'reserved' exists in raw SQL (20261012170800_run_invocations).
+  @@map("run_invocations")
 }
 
 // Durable thought log for a run — the retrievable record behind the live
@@ -6840,6 +6900,16 @@ model QueueJob {
   startedAt       DateTime?        @map("started_at") @db.Timestamptz(6)
   completedAt     DateTime?        @map("completed_at") @db.Timestamptz(6)
   errorMessage    String?          @map("error_message")
+  /// The run a `run.execute` job executes, filled by the `queue_job_run_link`
+  /// BEFORE INSERT trigger from `payload->>'runId'` so every writer (including a
+  /// release that predates the column) links its jobs. Null for other topics and
+  /// for history rows not yet backfilled. Read through the partial
+  /// `queue_jobs_run_id_idx` (run_id) WHERE run_id IS NOT NULL, raw SQL only.
+  runId           String?          @map("run_id") @db.Uuid
+  /// The absolute deadline of a deferred job (D4 of
+  /// docs/plans/2026-10-12-run-liveness-and-ownership.md): set on its first
+  /// deferral, never extended by later ones of the same reason.
+  deferExpiresAt  DateTime?        @map("defer_expires_at") @db.Timestamptz(6)
   executorCommand ExecutorCommand?
 
   @@unique([idempotencyKey])
