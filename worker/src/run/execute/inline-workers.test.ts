@@ -18,7 +18,6 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
     const input = {
       channelId: 'channel', definitions: BUILTIN_TOOL_DEFINITIONS,
       selectedOperationIds: null, invocationSink: [],
-      gate: { tryAcquire: () => true },
       authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
       mcpToolset: { entries: [], descriptors: [], dispatch: async () => { throw new Error('Unexpected MCP') } },
       createWorkerContext: async (key: string) => {

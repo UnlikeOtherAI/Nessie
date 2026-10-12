@@ -118,12 +118,12 @@ after queueing, including dependent results and coordinator returns. Revocation
 closes parked runs, their tasks and their waiting cards. A saved relationship
 never opens unrelated DM history.
 
-The root lock bounds concurrent fan-out, cycle checks and return claims. A job
-permits at most eight active assignments, 32 total assignments, four delegation
-levels and 16 coordinator continuations. The root budget governs the family,
-including temporary workers and inline utility inference. Durable per-call
-metering prevents a new branch from treating previous spend as free. As with
-ordinary run metering, already in-flight calls may finish across a threshold.
+The root lock protects concurrent fan-out, cycle checks and return claims. A job
+permits at most eight active assignments and four delegation levels; these are
+concurrency/topology rules, not lifetime effort budgets. Total assignments and
+coordinator returns have no numeric exhaustion gate. The root shares durable
+usage and advisory effort targets across temporary workers and inline utilities;
+crossing a target cannot refuse or cancel an assignment.
 
 ## One diagram projection
 

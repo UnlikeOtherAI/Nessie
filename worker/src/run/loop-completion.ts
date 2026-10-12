@@ -7,34 +7,25 @@ import {
 } from './output-finalization.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import { redactMessageContent } from './message-redaction.js'
-import { CompletionReviewFormatError, FOLLOW_UP_LIMIT_MESSAGE, type FollowUpDecision } from './follow-up-review.js'
-import { meterSpend, stopAfterInference, stopBeforeInference, stopBeforeIteration,
-  type BudgetExhaustionReason, type BudgetLimits } from './loop-budget.js'
+import { CompletionReviewFormatError, type FollowUpDecision } from './follow-up-review.js'
 
 type CompletionOutcome =
   | { kind: 'tools' | 'continue' }
-  | { kind: 'budget'; reason: BudgetExhaustionReason }
   | { kind: 'cancelled' }
   | { kind: 'finish'; text: string; incompleteReason?: LoopResult['incompleteReason'] }
 
-/** The stop boundary: provider recovery first, then bounded semantic completion review. */
+/** The completion boundary: provider recovery first, then semantic completion review. */
 export const resolveLoopCompletion = async (input: {
   allInvocations: InvocationRecord[]
-  budget: BudgetLimits
-  cacheReadWeight: number
   cancelled: () => Promise<boolean>
   deliveredToConversation: boolean
-  elapsed: () => number
   followUp: { attempts: number }
   lastAssistantText: string
   messages: ProviderMessage[]
   outputFinalization: OutputFinalizationState
-  projectedInputTokens: number
-  requestedOutputTokens?: number
   result: InferenceResult
   reviewCompletion?: AgenticLoopInput['reviewCompletion']
   safeOutputText: string
-  woundDown: boolean
 }): Promise<CompletionOutcome> => {
   const { messages, outputFinalization, result, safeOutputText } = input
   const appendAnswer = (): void => {
@@ -64,20 +55,12 @@ export const resolveLoopCompletion = async (input: {
   }
   if (result.toolCalls.length > 0) return { kind: 'tools' }
   outputFinalization.pending = false
-  if (input.reviewCompletion && safeOutputText && !input.woundDown && !input.deliveredToConversation
+  if (input.reviewCompletion && safeOutputText && !input.deliveredToConversation
     && !(outputFinalization.used && outputFinalization.noTools)) {
     let malformedOutput: string | undefined
-    // One protocol repair, with the same budget and cancellation gates as the
+    // One protocol repair, with the same usage accounting and cancellation as the
     // first review. Invalid output is never a semantic completion decision.
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const spend = meterSpend(input.allInvocations, input.cacheReadWeight)
-      const before = stopBeforeIteration(input.budget, { elapsedMs: input.elapsed(), iterations: 0 })
-        ?? stopBeforeInference(input.budget, {
-          effectiveTokensUsed: spend.effectiveTokensUsed,
-          projectedCallTokens: input.projectedInputTokens,
-          projectedOutputTokens: input.requestedOutputTokens,
-        })
-      if (before) return { kind: 'budget', reason: before }
       if (await input.cancelled()) return { kind: 'cancelled' }
       let review: FollowUpDecision | undefined
       let malformed: CompletionReviewFormatError | undefined
@@ -88,9 +71,6 @@ export const resolveLoopCompletion = async (input: {
         if (!(error instanceof CompletionReviewFormatError)) throw error
         malformed = error
       }
-      const after = stopAfterInference(input.budget, meterSpend(input.allInvocations, input.cacheReadWeight))
-        ?? stopBeforeIteration(input.budget, { elapsedMs: input.elapsed(), iterations: 0 })
-      if (after) return { kind: 'budget', reason: after }
       if (await input.cancelled()) return { kind: 'cancelled' }
       if (malformed) {
         if (attempt === 1) throw malformed
@@ -99,9 +79,6 @@ export const resolveLoopCompletion = async (input: {
       }
       if (!review) throw new Error('Completion review returned no decision')
       if (review.needsFollowUp) {
-        if (input.followUp.attempts >= 2) {
-          return { kind: 'finish', text: FOLLOW_UP_LIMIT_MESSAGE, incompleteReason: 'follow_up_limit' }
-        }
         input.followUp.attempts += 1
         appendAnswer()
         instruction('The completion review says needsFollowUp=true. Continue only the authorized unfinished '

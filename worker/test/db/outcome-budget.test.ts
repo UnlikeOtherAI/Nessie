@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
-import { assertDelegationBudget, assertOutcomeJobInferencePrice,
-  delegationBudgetState } from '../../src/run/delegation/budget.js'
+import { assertDelegationBudget, delegationBudgetState } from '../../src/run/delegation/budget.js'
 import { specialistFixture } from './specialist-fixture.js'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
-runDatabaseTest('approved outcome budget sums later roots and permits zero-cost work under a zero USD cap', async () => {
+runDatabaseTest('approved outcome effort targets permit work beyond later-root usage', async () => {
   const prisma = new PrismaClient()
   await assertGlobalQueuesQuiet(prisma)
   const fixture = await specialistFixture(prisma)
@@ -35,15 +34,15 @@ runDatabaseTest('approved outcome budget sums later roots and permits zero-cost 
     } })
     assert.equal((await delegationBudgetState(prisma, fixture.team.runId)).reason, null)
     await assert.doesNotReject(assertDelegationBudget(prisma, fixture.team.runId),
-      'a solo job with zero spend can begin under a zero USD ceiling')
+      'a solo job can begin with a zero USD effort target')
     await prisma.tokenLedgerEvent.create({ data: {
       runId: second.id, organizationId: fixture.team.organizationId,
       actorId: fixture.team.ownerId, actorType: 'user', requestId: randomUUID(),
       provider: 'local', model: 'free', operationType: 'chat', occurredAt: new Date(),
       inputTokens: 101, outputTokens: 0, providerCostAmount: 0, providerCostCurrency: 'USD',
     } })
-    assert.match((await delegationBudgetState(prisma, fixture.team.runId)).reason ?? '', /total token limit/)
-    await assert.rejects(assertDelegationBudget(prisma, fixture.team.runId), /total token limit/)
+    assert.equal((await delegationBudgetState(prisma, fixture.team.runId)).reason, null)
+    await assert.doesNotReject(assertDelegationBudget(prisma, fixture.team.runId))
   } finally { await fixture.cleanup(); await prisma.$disconnect() }
 })
 
@@ -61,9 +60,5 @@ runDatabaseTest('planning access wait retains run limits before any setup is app
     await prisma.run.update({ where: { id: fixture.team.runId }, data: { outcomeJobId: job.id } })
     assert.equal((await delegationBudgetState(prisma, fixture.team.runId)).reason, null)
     await assert.doesNotReject(assertDelegationBudget(prisma, fixture.team.runId))
-    await assert.doesNotReject(assertOutcomeJobInferencePrice(prisma, {
-      outcomeJobId: job.id, organizationId: fixture.team.organizationId,
-      local: false, provider: null, model: null,
-    }), 'planning must not demand an approved monetary budget')
   } finally { await fixture.cleanup(); await prisma.$disconnect() }
 })

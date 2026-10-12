@@ -65,7 +65,7 @@ for (const stage of ['dependency', 'coordinator'] as const) {
 }
 
 for (const refusal of ['revocation', 'budget'] as const) {
-  runDatabaseTest(`automatic ${refusal} closes a parked specialist's card and task`, async () => {
+  runDatabaseTest(`parked specialist respects ${refusal === 'revocation' ? 'revocation' : 'advisory effort targets'}`, async () => {
     const prisma = new PrismaClient()
     await assertGlobalQueuesQuiet(prisma)
     const f = await specialistFixture(prisma)
@@ -83,6 +83,7 @@ for (const refusal of ['revocation', 'budget'] as const) {
         messageId: message.id, agentId: specialist.id, runId: child.run.id, waitRunId: child.run.id,
         spec: { blocks: [] }, respondentUserIds: [f.team.ownerId],
       } })
+      const priorTask = await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })
       if (refusal === 'revocation') await prisma.agentSpecialist.update({
         where: { id: assignment.relationshipId! }, data: { enabled: false },
       })
@@ -95,9 +96,12 @@ for (const refusal of ['revocation', 'budget'] as const) {
         } })
       }
       await sweepAgentDelegations(prisma)
-      assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: child.run.id } })).status, 'cancelled')
-      assert.equal((await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })).status, 'cancelled')
-      assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })).status, 'cancelled')
+      assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: child.run.id } })).status,
+        refusal === 'revocation' ? 'cancelled' : 'waiting_input')
+      assert.equal((await prisma.task.findFirstOrThrow({ where: { runId: child.run.id } })).status,
+        refusal === 'revocation' ? 'cancelled' : priorTask.status)
+      assert.equal((await prisma.agentCard.findUniqueOrThrow({ where: { id: card.id } })).status,
+        refusal === 'revocation' ? 'cancelled' : card.status)
     } finally { await f.cleanup(); await prisma.$disconnect() }
   })
 }
