@@ -258,9 +258,12 @@ Docs updated in the same changes: `docs/standards/horizontal-scaling/work-durabi
 `docs/standards/tech-and-run-budgets.md`, `docs/standards/agent-voice.md`; this plan moves to
 `docs/done/` when shipped.
 
-## Production repair for the two runs stuck today
+## Acceptance: recovery on deploy, no manual step
 
-Until the tranches ship, run `cc7bb41b` costs one claim every ~2 s and the "Hey" conversation stays
-parked behind run `8390d254`. A one-off repair is a production database write and needs the owner's
-approval; after deployment the reaper ends both without one (Stop was requested on the first, so it
-is cancelled; the second is failed with a notice and its thread drains).
+No stuck run is repaired by hand; the deploy itself is the recovery test. Run `cc7bb41b`
+(left `running` by a worker killed mid tool call on 2026-10-12, its reservation still
+`reserved`, Stop requested at 11:53:46, retrying every ~2 s since) must end `cancelled`
+automatically once the tranches are deployed, with its thread released and no further claims
+in the worker log. Run `8390d254` (incident 2) was cancelled through the API before this rule
+was set, so incident 2's recovery is proven by verification item 3 and by the first
+production occurrence after deploy, not by a live leftover.
