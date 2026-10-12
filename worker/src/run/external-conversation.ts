@@ -362,6 +362,9 @@ export const runExternalConversation = async (
       // proxied verbatim and never threads under the trigger.
       rootMessageId: null,
       runId: parseRunId(context.run.id),
+      // The external product answers the turn; this run takes nothing mid-run,
+      // and its claim stored null.
+      steeringRequesterUserId: null,
       threadId: parseThreadId(context.run.threadId),
     })
 

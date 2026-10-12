@@ -2,6 +2,7 @@ import type { UserAlertRecord } from '../../facades/alerts/hooks'
 import { teamInvitationLabel } from '../../lib/team-invitation-label'
 import { useTranslation } from 'react-i18next'
 import { formatRelativeTime } from '../../i18n/formatters'
+import { smsCountryName } from '../../facades/sms/display'
 
 // Shared inner content of one alert row (unread dot, mention text, relative
 // timestamp). The wrapping container differs per surface: the top-bar bell
@@ -18,8 +19,16 @@ type AlertRowProps = {
 const describeAlert = (
   alert: UserAlertRecord,
   translate: (key: string, options?: Record<string, string>) => string,
+  locale?: string,
 ): string => {
   const actor = alert.actorDisplayName ?? translate('alertRow.someone')
+  if (alert.kind === 'sms_application_decision') {
+    const decision = alert.smsApplicationDecision
+    return decision
+      ? translate(`alertRow.smsApplicationDecision.${decision.status}`, {
+        country: smsCountryName(decision.country, locale) })
+      : translate('alertRow.smsApplicationDecision.unknown')
+  }
   if (alert.kind === 'billing_attention') {
     return translate(`alertRow.billingAttention.${alert.billingAttention ?? 'unknown'}`)
   }
@@ -173,7 +182,7 @@ export const AlertRow = ({
   const { t, i18n } = useTranslation('inbox')
   const unread = alert.readAt === null
   const invite = alert.kind === 'team_invitation' ? alert.metadata : null
-  const description = describeAlert(alert, t)
+  const description = describeAlert(alert, t, i18n.resolvedLanguage ?? i18n.language)
 
   return (
     <div className={['flex w-full flex-wrap items-center gap-2', className ?? ''].join(' ')}>

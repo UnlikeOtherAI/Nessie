@@ -133,6 +133,19 @@ worker). Find the id with
 An invalid value logs one warning and names no operator. The registration
 authority is answered the same way, from the business's registered country.
 
+**Review sweep.** Every ten minutes one worker replica (under the
+`sms-application-review-sweep` lock) asks the provider about up to twenty
+applications still under review (`pending`, `reviewing` or `provisional`, with
+a bundle, not cancelled) that nobody checked in the last ten minutes, oldest
+check first (`sweepSmsApplicationReviews` in `@nessie/team-admin`). Each is the
+same sync as the application page's Check status (`syncSmsApplicationStatus`):
+it records the provider's status, validity and check time and, for anything but
+an approval, fences the application's numbers. One that fails is logged with its
+id and the pass goes on. It runs only where the SMS provider is configured; the
+application page keeps its own once-a-minute check while it is open. A decision it records (approved,
+rejected or expired) puts one alert in the submitter's bell, as Check status and
+the provider's callback do ([user alerts](../standards/user-alerts.md#sms-application-decisions)).
+
 **Business registers.** While a person fills in a number application, the
 admin asks `GET /api/sms/registers/:country/:number` (organisation owners and
 admins, like every SMS administration read) once typing pauses. The one adapter

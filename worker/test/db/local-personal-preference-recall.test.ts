@@ -73,7 +73,12 @@ dbTest('keyed preference recall excludes background, foreign/sibling-team, deleg
     { options: { holdsProjectWriteTools: true } },
     { options: { privateTodoScope: { principalUserId: f.user.id, homeChannelId: f.channel.id } } },
   ]) assert.deepEqual((await recall(f, prisma, pool, input)).memories, [], JSON.stringify(input))
+  // The database refuses a second member of a shared-agent DM, so reach the
+  // state a room from before that rule can be in: join while it has no key.
+  const { dmKey } = await prisma.channel.findUniqueOrThrow({ where: { id: f.channel.id }, select: { dmKey: true } })
+  await prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey: null } })
   await prisma.channelMember.create({ data: { channelId: f.channel.id, userId: f.other.id } })
+  await prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey } })
   assert.deepEqual((await recall(f, prisma, pool)).memories, [], 'another member invalidates the owner-only home')
   await prisma.channelMember.deleteMany({ where: { channelId: f.channel.id, userId: f.other.id } })
   await prisma.channel.update({ where: { id: f.channel.id }, data: { dmKey: null, type: 'standard' } })

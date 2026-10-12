@@ -209,8 +209,9 @@ Facts not restated there:
   an unattended run's room history never produce one on their own (see
   "Assembled context never restricts a reply").
 - **A sole reader's own scope, team and projects are implied by their room.**
-  A person's Personal Assistant DM, a global agent's home and a private
-  agent's home can be read by that one person and nobody else, and the agent
+  A person's Personal Assistant DM, a global agent's home, a private
+  agent's home and a person's DM with a shared agent can be read by that one
+  person and nobody else, and the agent
   reads as that person — it sees what they see. So their own `user` scope and
   the team the run works in, with the projects they hold there, restrict
   nothing there: a Gmail,
@@ -232,17 +233,21 @@ Facts not restated there:
   leave the team.
   `soleReaderOfChannel` (`@nessie/runtime`) decides it on two proofs: the
   room's key names the person (`soleReaderCandidateOf`: `pa:{org}:{user}:{team}`
-  or `gagent:{slug}:{org}:{user}:{team}` on a delegated system DM, or
-  `agent:{org}:{owner}:{agent}` on a private agent's home), and its live
-  membership is that person alone. Only a room nobody can join qualifies.
+  or `gagent:{slug}:{org}:{user}:{team}` on a delegated system DM,
+  `agent:{org}:{owner}:{agent}` on a private agent's home, or
+  `{org}:{team}:{user}:agent:{agent}` on a person's DM with a shared agent),
+  and its live membership is that person alone. Only a room nobody can join qualifies.
   Nothing adds a member to a system channel: `canModifyChannel` refuses every
   one, and `createUserForOrganization` (`POST /api/users`) places a new member
   in standard rooms only — it used to take any requested channel, and without
   a request the organisation's oldest channel of any kind, which could be
-  somebody's assistant DM. A private agent's home is held to exactly its owner
-  by the database (`channel_members_private_agent_home_owner_trg`). A private
-  room, an ordinary DM or a DM with a shared agent with one member today can
-  gain a second tomorrow. A run loads both once with its context
+  somebody's assistant DM. A private agent's home and a person's DM with a
+  shared agent are held to exactly the person their key names by the database
+  (`channel_members_private_agent_home_owner_trg`); the shared-agent DM joined
+  it because a one-on-one with an executor-running shared agent showed every
+  machine answer as "sources that aren't available to everyone" with a Share
+  button that reached nobody. A private room or a person-to-person DM with one
+  member today can gain a second tomorrow. A run loads both once with its context
   (`RunContext.soleReaderUserId`, `RunContext.soleReaderScopes`), because the
   stream gate is synchronous; a tool post and a DeepWater origin build their
   chain through `disclosureDestinationOf`, which carries no reach and so keeps

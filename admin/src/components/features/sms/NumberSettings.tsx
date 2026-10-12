@@ -1,6 +1,6 @@
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { smsCountryName } from '../../../facades/sms/display'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FormField } from '../../shared/FormField'
@@ -54,7 +54,7 @@ export const NumberSettings = ({ number, teams }: {
           <option value="">{t('unassigned')}</option>
           {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
         </Select></FormField>}
-        <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+        <SmsError error={smsErrorMessage(action.error)} />
         <div><button className="admin-button admin-button-primary" disabled={!number.canManage || busy || number.status === 'unacquired'}
           type="submit">{t('saveChanges')}</button></div>
       </form>
@@ -114,7 +114,7 @@ export const MessagingSettings = ({ number }: { number: SmsNumber }) => {
         <FormField label={t('validityPeriod')} help={t('validityExplanation')}><Input type="number" min={1} max={36000}
           value={validityPeriod} disabled={!number.canManage}
           onChange={(event) => setValidityPeriod(Number(event.target.value))} /></FormField>
-        <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+        <SmsError error={smsErrorMessage(action.error)} />
         <div><button type="submit" className="admin-button admin-button-primary"
           disabled={busy || !number.canManage}>{t('saveService')}</button></div>
       </form>

@@ -46,8 +46,13 @@ type ThreadSlot = { agentId: string; principalUserId?: string; threadId: string 
  * run that takes nothing mid-run: automation and delegated work, a DeepWater
  * hand-off, and a run reading or answering a reply thread, which a top-level
  * message is not part of.
+ *
+ * Decided once per claim: `run-job.ts` stores the answer on the run row
+ * (`Run.steeringRequesterUserId`) in the claim that marks it `running`,
+ * publishes it on `stream.start` and hands it to `createRunSteering`, so
+ * nothing decides it twice.
  */
-const steeringRequesterOf = (
+export const steeringRequesterOf = (
   payload: RunExecuteJobPayload,
   context: RunContext,
   isHandoffTurn: boolean,
@@ -56,7 +61,7 @@ const steeringRequesterOf = (
   if (isHandoffTurn || payload.interactive !== true || actor.actorType !== 'user') return null
   if (purposeDrainsAlone(actionContext.purpose)) return null
   if (context.run.delegationInvocationId || context.run.delegationRootRunId) return null
-  if (context.replyRootMessageId !== undefined || context.conversationRootMessageId !== undefined) return null
+  if (context.replyRootMessageId !== undefined) return null
   return actor.actorId
 }
 
@@ -191,14 +196,14 @@ const deliver = async (
  * The loop's `deliverSteering`, or undefined for a run that takes nothing
  * mid-run. A failure is insurance failing, never the run: whatever was not
  * taken stays waiting and drains into a run of its own when this one ends.
+ * `requesterUserId` is the run's stored `steeringRequesterOf` answer.
  */
 export const createRunSteering = (
   deps: ExecutionDependencies,
-  payload: RunExecuteJobPayload,
   context: RunContext,
-  input: { crashCheckpoint: CrashCheckpointWriter; isHandoffTurn: boolean },
+  input: { crashCheckpoint: CrashCheckpointWriter; requesterUserId: string | null },
 ): AgenticLoopInput['deliverSteering'] => {
-  const requesterUserId = steeringRequesterOf(payload, context, input.isHandoffTurn)
+  const { requesterUserId } = input
   if (!requesterUserId) return undefined
   const slot: ThreadSlot = {
     agentId: context.agent.id,

@@ -1,4 +1,4 @@
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useTranslation } from 'react-i18next'
 import { Section } from '../../shared/PageBody'
 import { useSmsAction } from '../../../facades/sms/hooks'
@@ -47,6 +47,6 @@ export const IdentityVerification = ({ application }: { application: SmsApplicat
         {t('checkStatus')}
       </button>
     </div>}
-    <SmsError error={action.error ? formErrorMessage(action.error, action.error.message) : undefined} />
+    <SmsError error={smsErrorMessage(action.error)} />
   </Section>
 }

@@ -2,11 +2,12 @@ import type { FastifyInstance, FastifyReply } from 'fastify'
 import { z } from 'zod'
 import {
   readSmsDirectory, smsMobileCountries, smsMobileInventory, smsCustomerQuotes, smsRegulations,
-  smsRegulatoryRequirements, readUoaOrganizationTeam, withUoaOrgRosterSubjectAssertion, SmsDomainError,
+  smsRegulatoryRequirements, readUoaOrganizationTeam, SmsDigits, withUoaOrgRosterSubjectAssertion, SmsDomainError,
   resolveSelectedTeamManagement,
 } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createSmsActor } from '../services/comms/sms-authority.js'
+import { UoaBillingError } from '../services/uoa-billing-client.js'
 import type { SmsAdministrationContext } from './sms-administration-context.js'
 
 export const registerSmsAdministrationReads = (app: FastifyInstance, context: SmsAdministrationContext) => {
@@ -117,22 +118,31 @@ export const registerSmsAdministrationReads = (app: FastifyInstance, context: Sm
   app.get('/api/sms/applications/:id/inventory', async (request, reply) => {
     const actor = await admit(request, reply), params = parseInput(z.object({ id: z.string().uuid() }),
       request.params, reply, 'params')
-    if (!actor || !params) return reply
+    // Optional digits the number should contain, for a memorable one; without them, a random sample.
+    const query = parseInput(z.object({ digits: SmsDigits.optional() }).strict(), request.query, reply, 'query')
+    if (!actor || !params || !query) return reply
     return operation(reply, async (runtime) => {
       const application = await runtime.prisma.smsApplication.findFirst({ where: {
         id: params.id, business: { organizationId: actor.organizationId },
       } })
       if (!application) throw new SmsDomainError('NOT_FOUND', 404)
-      const numbers = await smsMobileInventory(runtime.provider, application.country)
+      const numbers = await smsMobileInventory(runtime.provider, application.country, query.digits)
       let quotes: Awaited<ReturnType<typeof smsCustomerQuotes>> = []
+      let quotationIssue: 'BILLING_REGION_REQUIRED' | null = null
       if (actor.billing) {
         try { quotes = await smsCustomerQuotes({ provider: runtime.provider,
           authority: (await actor.billing()).authority,
           organizationId: actor.organizationId, country: application.country })
-        } catch { /* Honest quotation unavailable. */ }
+        } catch (error) {
+          // Honest quotation unavailable; a missing billing region is the one reason the person can fix here.
+          if (error instanceof UoaBillingError && error.code === 'BILLING_REGION_REQUIRED') {
+            quotationIssue = 'BILLING_REGION_REQUIRED'
+          }
+        }
       }
       return { numbers, monthlyQuote: quotes.find((quote) => quote.direction === 'monthly') ?? null,
-        messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'), quotation: quotes.length ? 'available' : 'unavailable' }
+        messageQuotes: quotes.filter((quote) => quote.direction !== 'monthly'),
+        quotation: quotes.length ? 'available' : 'unavailable', quotationIssue }
     })
   })
 }

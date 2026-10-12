@@ -48,6 +48,8 @@ export type RunExecutionAgentLoopInput = {
     inference: RunInference
     /** DeepWater turns retain their own recovery matrix and never suspend. */
     isHandoffTurn: boolean
+    /** The run's stored `Run.steeringRequesterUserId` (`run-steering.ts`); null takes nothing mid-run. */
+    steeringRequesterUserId: string | null
     // Caller-owned accumulator: every main-loop, sub-agent AND compaction
     // invocation is pushed here live, so the run's spend is attributable even if
     // the loop throws before returning (see run-job's failure path).
