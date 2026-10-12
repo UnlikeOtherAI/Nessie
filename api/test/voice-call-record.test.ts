@@ -113,7 +113,7 @@ test('the declared tools match the registry, so the model cannot be told about o
   }
 })
 
-test('the instruction names the exact toolset, because the model confabulates without it', () => {
+test('the instruction distinguishes loaded tools from discoverable capabilities without inventing access', () => {
   // On the first real call it claimed "real-time search results" while holding
   // only the hand-off tool.
   const instruction = buildVoiceSystemInstruction({
@@ -123,8 +123,9 @@ test('the instruction names the exact toolset, because the model confabulates wi
     userDisplayName: 'Ondrej',
   })
   assert.match(instruction, /tool_catalog/u)
-  assert.match(instruction, /That is the complete list/u)
-  assert.match(instruction, /Never claim a capability you cannot name there/u)
+  assert.match(instruction, /The tools currently loaded on this call are: system_tool_feedback, tool_catalog/u)
+  assert.match(instruction, /discover available operations through tool_catalog/u)
+  assert.match(instruction, /Never invent capabilities/u)
   assert.ok(instruction.includes(createVoiceToolCatalog().snapshot().instructions))
   assert.match(instruction, /longer-work/u)
   assert.match(instruction, /live-research/u)
