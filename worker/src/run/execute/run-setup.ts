@@ -81,6 +81,8 @@ export const prepareRunExecution = async (
     // no routing block and no checkpoint injection.
     isHandoffTurn: boolean
     prompt: string
+    /** The message the run was asked in, whose thread labels an appended prompt. */
+    trigger: { id: string; rootMessageId: string | null }
   },
 ): Promise<RunExecutionSetup> => {
   await prepareContinuationBrowserSessions(deps.cloudBrowser, context.run.continuationOfRunId)
@@ -101,7 +103,7 @@ export const prepareRunExecution = async (
     consumedSources: context.consumedSources,
     files: fileServiceFor(deps.prisma),
     organizationId: context.channel.organizationId,
-    rootMessageId: context.conversationRootMessageId,
+    exchangeRootMessageId: context.replyRootMessageId,
     threadId: context.run.threadId,
     ...(admission.ticketWorkRun ? { ticketWorkAgentId: context.agent.id } : {}),
     ...(readsRoomHistoryAsRoom(runDelegationFacts(context), liveRequester)
@@ -241,6 +243,7 @@ export const prepareRunExecution = async (
     executorToolset,
     initialMessages: buildModelPrompt(conversation, context, input.prompt, memoryContext, {
       explicitGoalIntent,
+      trigger: input.trigger,
       approvalInstruction,
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,

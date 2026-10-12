@@ -61,7 +61,7 @@ export const steeringRequesterOf = (
   if (isHandoffTurn || payload.interactive !== true || actor.actorType !== 'user') return null
   if (purposeDrainsAlone(actionContext.purpose)) return null
   if (context.run.delegationInvocationId || context.run.delegationRootRunId) return null
-  if (context.replyRootMessageId !== undefined || context.conversationRootMessageId !== undefined) return null
+  if (context.replyRootMessageId !== undefined) return null
   return actor.actorId
 }
 
