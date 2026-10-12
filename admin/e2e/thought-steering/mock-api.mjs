@@ -261,8 +261,10 @@ export const createMockApi = () => {
       if (reason !== 'paused') return
       const notice = { continuable: false, key: 'paused', partial: false, version: 1 }
       const { rootMessageId } = target.run
-      const posted = message({ content: 'paused', createdAt: at(58), messageId: ids.pauseNotice, postedByRunId: runId,
-        rootMessageId, runStop: { continuable: false, notice, runId, stopReason: 'paused' }, threadId: target.threadId })
+      const posted = message({
+        content: 'paused', createdAt: at(58), messageId: ids.pauseNotice, postedByRunId: runId, rootMessageId,
+        runStop: { continuable: false, notice, runId, stopReason: 'paused' }, threadId: target.threadId,
+      })
       if (rootMessageId) (replies[rootMessageId] ??= []).push(posted)
       else (main[target.threadId] ??= []).push(posted)
     },
