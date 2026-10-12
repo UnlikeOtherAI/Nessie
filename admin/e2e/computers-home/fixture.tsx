@@ -35,11 +35,15 @@ import '../../src/styles.css'
  *        &connect=waiting|slow|online|cancelled&how=1&code=bad
  *   page=computer&tab=overview|agents|people|sessions|activity&access=yours|team
  *   theme=<id>            a built-in theme; the product default, nessie, when absent
+ *   sharing=1             read/write the per-computer access controls through mocked API routes
+ *   team=other            a second team for access-control isolation checks
+ *   sidebar=wide          the 35vw sidebar that leaves a narrow desktop content pane
  */
 
 const NOW = Date.parse('2026-10-06T12:00:00.000Z')
 const minutesAgo = (minutes: number): string => new Date(NOW - minutes * 60_000).toISOString()
 const TEAM = 'Product'
+const TEAM_ID = 'bbbbbbbb-0000-4000-8000-000000000001'
 const PEOPLE = ['Marek Novák', 'Jana Dvořáková', 'Tom Hale', 'Petra Černá']
 const USERS: UserRecord[] = PEOPLE.map((name, index) => ({
   channelIds: [],
@@ -179,6 +183,7 @@ const Fixture = () => {
     ? { kind: 'desktop', os: 'windows' }
     : { kind: 'web', ...(os ? { visitorOs: os } : {}) }
   const drafts = Number(params.get('drafts') ?? 0)
+  const teamId = params.get('team') === 'other' ? 'bbbbbbbb-0000-4000-8000-000000000002' : TEAM_ID
   const computers = first ? team : [...yours, ...sharedWithYou, ...team]
   const data: ComputersHomeData = {
     computers, firstTime: first, total: computers.length,
@@ -197,7 +202,8 @@ const Fixture = () => {
   const computer = params.get('access') === 'team' ? teamMachine : studioMac
   return (
     <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
-      <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch">
+      <div className="hidden w-64 shrink-0 md:block md:min-h-screen md:self-stretch"
+        style={params.get('sidebar') === 'wide' ? { width: '35vw' } : undefined}>
         <AdminSidebarNav canManageOrganization={false} isAdmin={false} isOwner={false} isSuperAdmin={false} isUoaSession
           pathname="/admin/computers" />
       </div>
@@ -220,6 +226,7 @@ const Fixture = () => {
             sessionsHref="/admin/computers/sessions"
             shell={shell}
             teamName={TEAM}
+            {...(params.get('sharing') === '1' ? { teamId } : {})}
             title="Computers"
           />
         )}
