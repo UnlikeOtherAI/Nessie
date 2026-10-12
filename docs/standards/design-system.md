@@ -414,7 +414,9 @@ and browser verification follow [specialist team diagrams](../testing/specialist
   The opened editor must sit above Send before a draft screenshot is accepted.
   A run's thought-process dialog uses it `bare`: the editor and Send only — no
   toolbar, no dictation — so focus never unfolds anything and the growing
-  editor keeps Send's measured clearance (`.admin-compose-bare`).
+  editor keeps Send's measured clearance (`.admin-compose-bare`). It takes
+  words only: a pasted file is refused where it lands, with the reason, and an
+  oversized paste is offered trimming, never "Send as file".
   The toolbar is a size container (`compose-bar`), so anything that is more than a
   glyph decides its form from the room the toolbar actually has, never the
   window: the holder's executor lease chip ("Minis · local apps · until 21:40 ·
@@ -740,6 +742,44 @@ The fold animates only when it happens on screen or is toggled; history that
 loads already answered renders folded, and reduced motion skips the
 transition. Cards and attachments never fold. `pnpm --filter @nessie/admin
 test:e2e:collapsible-messages` pins it.
+
+### Steering a working run
+
+Where a person writes to a working agent is drawn from one predicate
+(`steering-reach.ts`, `useFeedSteering`; the rule is in
+[tech-and-run-budgets.md](tech-and-run-budgets.md) → "A message reaches a
+working run"), and every piece reuses a part that already exists:
+
+- **The bubble's third media control.** Before Pause and Stop the thinking
+  bubble carries a reply control in the same `.admin-run-stop-button` frame —
+  lucide's `Reply` glyph at 12px in the 22px frame, 26px under a mouse and
+  44px under a finger. Its name says where it goes: "Reply to Fin's thread"
+  under a compact marker, "Message Fin" for a run answering where the composer
+  is. It is drawn only where the surface has a composer the viewer may send
+  from.
+- **The line under the viewer's own message is message meta.** "Fin reads this
+  at its next step" or "Fin will see this after it finishes" sits under the
+  body of the viewer's own newest message in the exchange, in the row's muted
+  `text-xs` meta colour (`ChannelMessageRow`'s `steeringNote`), and goes when
+  the run's 👀 lands on the row or the run ends. It is never under somebody
+  else's message and leaves nothing behind.
+- **A link above the composer, not in its placeholder.** When the main chat's
+  composer says the agent is answering in a thread, the thread's link is a
+  slim accent row above the composer, like the reply panel's "Also send to"
+  row, because a placeholder vanishes on the first keystroke.
+- **A person in the thought process.** A message the run read is a person's
+  row in the dialog's timeline (`ThoughtPersonRow`): their `UserAvatar` at
+  24px, their name, their words, on the `--panel-soft` tint with a `--sep`
+  border, so it never reads as the agent's own thinking; a chat message's row
+  carries "Jump to message" at the end of its name line. A thought steer not
+  read yet is the same row with a dashed `--border-strong` frame, its state
+  under the words — the bubble's dots and "Fin reads this at its next step",
+  or the reason the run ended first with one secondary compact "Send to the
+  chat", which becomes "Sent to the chat".
+- **Who can read it, beside the composer.** In a room anyone else can open,
+  the dialog's footer status row carries "Everyone who can open Fin's thought
+  process can read this" at its end, wrapping under the status at phone width
+  rather than truncating, for as long as the composer is there.
 
 ## The help rail
 

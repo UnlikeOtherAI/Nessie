@@ -299,11 +299,23 @@ They run locally on request, never in GitHub Actions; the rules are in
   the agent page's tool execution log, the original in the attachment viewer
   (over the dialog in the blocking layer), at 1280 and 390 px. The rules are in
   [`docs/standards/executor-local-mcp.md`](../standards/executor-local-mcp.md).
-- **Thought-process steering:** run
+- **Steering a working run:** run
   `pnpm --filter @nessie/admin test:e2e:thought-steering`. A pure fixture suite
-  on the dev server: the run's thought-process dialog carries the bare
-  composer (editor and Send) while it works, Send and Enter post one ordinary
-  top-level message, and the run's end removes it, at 1280 and 390 px. The
+  on the dev server: the real feed, thinking bubble, reply panel,
+  thought-process dialog and composers over the real API client, with
+  `admin/e2e/thought-steering/mock-api.mjs` answering `/api/**` and the runs
+  driven as the thread stream drives them. At 1280 and 390 px it pins the
+  composer shapes (the next step in a one-on-one room's main chat and in the
+  viewer's own run's thread, "answering in a thread" with its link, the plain
+  room placeholder in a shared room); a thought steer's waiting row, then its
+  row where the run read it and nothing in the feed; a chat steer's feed row,
+  the line under it until 👀 lands, the bubble under it and its dialog row whose
+  jump finds it; a steer the run ended before reading — its reason, "Send to
+  the chat" posting once with the steer's key, the row still there after a
+  reload; the readers' line in a shared room and not in a DM; and the bubble's
+  reply control putting the caret in the composer that reaches the run, with
+  no sideways scroll. `NESSIE_THOUGHT_STEERING_SCREENS` moves its screenshots.
+  It proves presentation; the worker and route suites prove consumption. The
   rule is in [`docs/standards/tech-and-run-budgets.md`](../standards/tech-and-run-budgets.md)
   → "A message reaches a working run".
 - **Agent Store real-stack coverage:** run
