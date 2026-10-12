@@ -6,6 +6,7 @@ import type {
   CommsEndpointAgents,
 } from '@nessie/schemas'
 
+import { authorizeCommsEndpointReader } from './comms-endpoint-monitor.js'
 import { authorizeCommsMailboxAgent } from './comms-mailbox-agent-authority.js'
 import { isChannelBindableAgent } from './agent-record.js'
 import { commsAgentRoleAuthorized, COMMS_RESPONDER_MODES, isCommsResponderMode } from './comms-channel-responder.js'
@@ -103,6 +104,12 @@ export const setCommsEndpointAgentAccess = async (
     beforeEndpointLock?: (tx: Prisma.TransactionClient) => Promise<void>
   },
 ): Promise<{ agentId: string; mode: CommsAgentMode | null }> => {
+  const channel = await prisma.commsEndpoint.findFirst({ where: { id: input.endpointId,
+    organizationId: input.organizationId }, select: { provider: true, mailboxConnectionId: true } })
+  if (channel?.provider === 'email' && channel.mailboxConnectionId
+    && await authorizeCommsEndpointReader(prisma, input.endpointId, input.actorUserId) !== 'allowed') {
+    throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
+  }
   try {
     return await prisma.$transaction(async (tx) => {
       await input.beforeEndpointLock?.(tx)
@@ -116,7 +123,11 @@ export const setCommsEndpointAgentAccess = async (
         },
       })
       if (!endpoint) throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
-      if (input.authorize && !await input.authorize(tx, endpoint)) {
+      const emailManager = endpoint.provider === 'email' ? await tx.commsEndpointGrant.findUnique({
+        where: { endpointId_userId: { endpointId: endpoint.id, userId: input.actorUserId } }, select: { role: true },
+      }) : null
+      if ((endpoint.provider === 'email' && endpoint.mailboxConnection && emailManager?.role !== 'manager')
+        || (input.authorize && !await input.authorize(tx, endpoint))) {
         throw new CommsEndpointAgentError('NOT_FOUND', 'Endpoint not found')
       }
       if (endpoint.provider === 'sms' && input.replaceResponder) {
