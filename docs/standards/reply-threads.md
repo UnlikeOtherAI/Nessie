@@ -83,7 +83,11 @@ itself, so a rename made meanwhile wins. A conversation started *with* its
 first message (the home's suggestions, `POST …/conversations` with `message`)
 was named at creation and enqueues the same job when that message lands.
 With no model, no session identity where Ledger signs, or an answer that is
-not a title, the interim title stays. Every title change — the model's and a
+not a title, the interim title stays. So does a conversation with an agent on
+a model on somebody's own computer — its own pin, or a built-in's private
+choice for the person who started it (`agentAnswersOnLocalModel`): the shared
+model is a cloud one, which would move that conversation off the computer and
+spend credits on work that is otherwise free. Every title change — the model's and a
 rename — publishes the content-free `conversation.updated` on the room's
 channel scope (`publishConversationUpdated`), so an open header and the agent's
 lists refetch it through their own entitled reads. After that only the person

@@ -83,6 +83,12 @@ local-device lane identifier; it does not select the executor transport.
 - A local binding is a fail-closed third inference lane. Main generations and
   generative utility calls stay on the exact run pin. Offline, revoked,
   overloaded or failed local inference never falls back to a cloud model.
+- Local inference is free: its ledger rows are `billingSource = local_device`
+  with no cost, and the organisation's credit budget neither admits nor pauses
+  the run — `admitRunFunding` decides `organizationPays` once and both the
+  admission gate and the mid-run probe read it. Work the platform does around
+  such a conversation stays off the cloud model too: its title keeps the
+  interim first line ([reply threads](reply-threads.md)).
 - Every provider-input component carries closed provenance. An unclassified
   component prevents attempt persistence and delivery. Recipient entitlement
   is re-read at dispatch; an empty disclosure basis is not sufficient proof.

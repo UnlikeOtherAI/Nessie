@@ -84,8 +84,11 @@ export const admitRunFunding = async (
     context.run.modelContextWindowTokens = subscriptionBinding.contextWindowTokens ?? null
   }
 
+  // A model on somebody's own computer costs no credits and a personal plan
+  // is its owner's: neither is the organisation's spend, at the door or mid-run.
+  const organizationPays = subscriptionBinding === null && localLane.kind !== 'local'
   const budgetGate = await applyBudgetGate(deps, context, payload, {
-    subscriptionPinned: subscriptionBinding !== null || localLane.kind === 'local',
+    organizationPays,
     outcomeRoutePinned: Boolean(context.run.outcomeProfileRevisionId || context.workerModelSnapshot
       || context.run.outcomeModelProvider && context.run.outcomeModel),
     ...(handoffLocator
@@ -110,7 +113,7 @@ export const admitRunFunding = async (
     return null
   }
 
-  return { localLane, subscriptionBinding, budgetGate }
+  return { localLane, subscriptionBinding, budgetGate, organizationPays }
 }
 
 export type AdmittedRunFunding = NonNullable<Awaited<ReturnType<typeof admitRunFunding>>>
