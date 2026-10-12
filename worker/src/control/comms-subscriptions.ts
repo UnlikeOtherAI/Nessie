@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { needsReauthorization, resolveConnector, type CommsProviderId } from '@nessie/comms-connect'
-import { authorizeMailEvents, commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { enqueueQueueJob } from '@nessie/db'
 import { COMMS_SYNC_INCREMENTAL_TOPIC } from '@nessie/schemas'
 import type { CommsSubscriptionsRenewJobPayload } from '@nessie/schemas'
@@ -28,9 +29,7 @@ export const renewCommsSubscriptions = async (
   })
   for (const connection of connections) {
     if (!commsMailSyncEnabled(connection)) continue
-    const authority = await authorizeMailEvents(deps.prisma, { organizationId: connection.organizationId,
-      userId: connection.ownerUserId, teamId: connection.teamId }, deps.resolveEntitlements)
-    if (authority !== 'allowed') continue
+    if (!await authorizeCurrentCommsSync(deps, connection)) continue
     const claimId = await claimCommsSync(deps.prisma, connection.id)
     if (!claimId) continue
     try {
@@ -38,14 +37,15 @@ export const renewCommsSubscriptions = async (
       const context = await loadCommsSyncCredential(deps.prisma, {
         connectionId: connection.id, encryptionSecret: deps.encryptionSecret,
       })
+      await renewCommsSyncClaim(deps.prisma, connection.id, claimId)
+      if (!await authorizeCurrentCommsSync(deps, connection)) continue
       const descriptors = await connector.renewSubscriptions({ ...context,
         subscriptions: connection.subscriptions.map((row) => ({
           externalSubscriptionId: row.externalSubscriptionId,
           expiresAt: row.expiresAt.toISOString(), ...(row.clientState ? { clientState: row.clientState } : {}),
         })),
       })
-      if (await authorizeMailEvents(deps.prisma, { organizationId: connection.organizationId,
-        userId: connection.ownerUserId, teamId: connection.teamId }, deps.resolveEntitlements) !== 'allowed') continue
+      if (!await authorizeCurrentCommsSync(deps, connection)) continue
       await renewCommsSyncClaim(deps.prisma, connection.id, claimId)
       await recordSubscriptions(deps.prisma, connection, descriptors)
       if (descriptors.length > 0 && connection.subscriptions.length === 0) await enqueueQueueJob(deps.prisma, {
