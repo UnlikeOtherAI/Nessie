@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
+import { smsKeys } from '../../../facades/sms/keys'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
@@ -80,6 +83,10 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
   const [submitting, setSubmitting] = useState(false)
   const [failure, setFailure] = useState<Failure | null>(null)
   const action = useSmsAction()
+  const cache = useQueryClient()
+  const content = useTeamContentContext()
+  // The payments this session began, and what their purchase answered, so the payment step starts from it.
+  const [begun, setBegun] = useState<ReadonlySet<string>>(() => new Set())
   const monthly = inventory.data?.monthlyQuote ?? null
   const available = inventory.data?.numbers ?? []
   const ticked = smsTickedNumbers(numbers, available)
@@ -125,7 +132,10 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       try {
         const result = await action.mutateAsync({ path: 'applications/' + application.id + '/purchase',
           body: { ...body, idempotencyKey: key } })
-        if (result.operationId && result.paymentState) operations.push(result.operationId)
+        if (result.operationId && result.paymentState) {
+          operations.push(result.operationId)
+          cache.setQueryData(smsKeys.payment(content.generation, result.operationId), result)
+        }
         else if (result.id) { added.push(result.id); addedNumbers.push(row.number) }
       } catch (error) {
         failed = { number: row.number, detail: smsErrorMessage(error) }
@@ -135,6 +145,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       }
     }
     setSubmitting(false); setFailure(failed)
+    if (operations.length) setBegun((current) => new Set([...current, ...operations]))
     if (operations.length) setParams((current) => {
       const updated = new URLSearchParams(current)
       updated.set('operation', operations.join(','))
@@ -156,7 +167,7 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
   // A purchase refused before any payment began is told on the step it was pressed on, even when its claim left
   // an operation for the payment step to continue later.
   const paying = paymentOperations.length > 0 && !(failure && !operationParam.length)
-  if (paying) return <NumberPayments operationIds={paymentOperations} active={active}
+  if (paying) return <NumberPayments operationIds={paymentOperations} active={active} begun={begun}
     notice={failureNotice} onNumber={(id) => { void navigate('/admin/phone-numbers/' + id) }}
     onAll={() => { recovery.clear(); void navigate('/admin/phone-numbers') }} onCancelled={() => {
       recovery.clear(); setFailure(null); action.reset()
