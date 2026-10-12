@@ -109,7 +109,8 @@ export const NumberPurchase = ({ application, business, onBack, step, onStep, ac
       sent[row.number] = body.name
       const prior = currentDraft.current.attempts[row.number]
       const key = prior?.signature === signature ? prior.key : crypto.randomUUID()
-      recovery.setDraft((current) => ({ ...current, attempts: { ...current.attempts, [row.number]: { signature, key } } }))
+      recovery.setDraft((current) => ({ ...current,
+        attempts: { ...current.attempts, [row.number]: { signature, key } } }))
       await recovery.flush()
       try {
         const result = await action.mutateAsync({ path: 'applications/' + application.id + '/purchase',
