@@ -7,6 +7,8 @@ export const smsKeys = {
   candidates: (teamId: string, numberId: string) => ['sms', 'candidates', teamId, numberId] as const,
   inventory: (applicationId: string) => ['sms', 'inventory', applicationId] as const,
   payment: (generation: string, operationId: string) => ['sms', 'payment', generation, operationId] as const,
+  /** Outside `all`: a register's answer does not change when Nessie's SMS state does. */
+  register: (country: string, number: string) => ['sms-register', country, number] as const,
   prepaid: (generation: string, teamId: string, numberId: string) =>
     ['sms', 'prepaid', generation, teamId, numberId] as const,
 }

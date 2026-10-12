@@ -3,11 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import type { LocalInferenceAttemptRequest, LocalInferenceResult, LocalInferenceSignedEnvelope } from '@nessie/schemas'
+import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 
 import { LocalInferenceCoordinator } from '../../src/local-inference-coordinator.js'
 import { EncryptedLocalInferenceReceiptJournal } from '../../src/local-inference-receipts.js'
-import type { LocalInferenceDaemonApi } from '../../src/local-inference-api.js'
+import type { LocalInferenceHostTransport } from '../../src/local-inference-api.js'
 import type { OllamaFetch } from '../../src/ollama-client.js'
 
 export const HOST_ID = '11111111-1111-4111-8111-111111111111'
@@ -119,48 +119,37 @@ export const receiptJournal = () => {
 }
 
 export type ApiCalls = {
-  frames: Array<Parameters<LocalInferenceDaemonApi['submitFrame']>[0]>
-  heartbeats: Array<{
-    envelope: LocalInferenceSignedEnvelope
-    heartbeat: { inventory: unknown[]; paused: boolean }
-  }>
-  results: Array<{
-    envelope: LocalInferenceSignedEnvelope
-    receipt: { result: LocalInferenceResult }
-  }>
+  frames: Array<{ frame: Parameters<LocalInferenceHostTransport['frame']>[0] }>
+  heartbeats: Array<{ heartbeat: { inventory: unknown[]; paused: boolean } }>
+  results: Array<{ receipt: { result: LocalInferenceResult } }>
+  accepts: Array<{ attemptId: string; dispatchFence: number }>
 }
 
+/** A fake socket transport: records what the host sent, answers like Nessie would. */
 export const apiFor = (
   lease: LocalInferenceAttemptRequest | null,
   dispatchFence = 1,
-): { api: LocalInferenceDaemonApi; calls: ApiCalls } => {
-  const calls: ApiCalls = { frames: [], heartbeats: [], results: [] }
+): { api: LocalInferenceHostTransport; calls: ApiCalls } => {
+  const calls: ApiCalls = { accepts: [], frames: [], heartbeats: [], results: [] }
   return {
     api: {
       attachResource: async () => ({
         capacity: 1, controlRevision: 1, paused: false, resourceId: RESOURCE_ID, healthReason: null,
       }),
-      terminateAttempt: async () => ({ acknowledged: true }),
-      claim: async () => ({ connectionEpoch: '2', serverTime: new Date().toISOString() }),
-      issueChallenge: async () => ({ challenge: 'a'.repeat(43), expiresAt: new Date().toISOString() }),
-      heartbeat: async (input) => {
-        calls.heartbeats.push(input)
-        return { serverTime: new Date().toISOString() }
-      },
-      poll: async () => ({
+      accept: async (control) => { calls.accepts.push(control); return { state: 'active' } },
+      claim: async () => ({
         admission: lease ? ADMISSION : null, attempt: lease, dispatchFence: lease === null ? null : dispatchFence,
       }),
-      control: async () => ({ state: 'active' }),
-      submitFrame: async (input) => {
-        calls.frames.push(input)
+      frame: (frame) => { calls.frames.push({ frame }) },
+      heartbeat: async (heartbeat) => {
+        calls.heartbeats.push({ heartbeat })
+        return { serverTime: new Date().toISOString() }
+      },
+      result: async (receipt) => {
+        calls.results.push({ receipt })
         return { acknowledged: true }
       },
-      submitResult: async (input) => {
-        calls.results.push(input)
-        return { acknowledged: true }
-      },
-      goodbye: async () => ({ acknowledged: true }),
-      consentDisplay: async () => { throw new Error('Consent is outside this inference fixture.') },
+      terminate: async () => ({ acknowledged: true }),
     },
     calls,
   }

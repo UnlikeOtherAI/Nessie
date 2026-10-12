@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
+import { readAgentMessageNotice, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { InvocationRecord } from '@nessie/runtime'
 
 import { persistInvocationLedgerEvents } from '../inference.js'
@@ -113,7 +113,7 @@ export const postSuspensionNotice = async (
     : undefined
   const restricted = message.basis.length > 0
   await publishMessageCreated(deps.realtimeTransport, context, {
-    content: message.content,
+    content: readAgentMessageNotice(input.metadata) ? '' : message.content,
     messageId: message.id,
     role: message.role,
     ...(restricted ? { restricted: true } : {}),
@@ -122,6 +122,7 @@ export const postSuspensionNotice = async (
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.done', {
     agentId: parseAgentId(context.agent.id),
     content: restricted ? '' : message.content,
+    ...(!restricted && input.metadata ? { metadata: input.metadata } : {}),
     createdAt: message.createdAt.toISOString(),
     messageId: message.id,
     runId: parseRunId(context.run.id),

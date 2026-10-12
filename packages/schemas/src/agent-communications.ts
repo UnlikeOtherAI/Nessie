@@ -1,3 +1,4 @@
+import { AgentMessageNoticeSchema } from './agent-run-notice.js'
 import { z } from 'zod'
 import { AgentIdSchema, ChannelIdSchema, ThreadIdSchema } from './ids.js'
 import { TimestampSchema } from './schema-primitives.js'
@@ -15,6 +16,7 @@ export const AgentCommunicationSummarySchema = z.object({
   lastActivityAt: TimestampSchema,
   participants: z.array(AgentCommunicationParticipantSchema),
   lastMessagePreview: z.string(),
+  lastMessageNotice: AgentMessageNoticeSchema.optional(),
   threadId: ThreadIdSchema,
   channel: z.object({ id: ChannelIdSchema, label: z.string() }),
 })
@@ -25,6 +27,7 @@ export const AgentCommunicationMessageSchema = z.object({
   agentId: AgentIdSchema,
   threadId: ThreadIdSchema,
   content: z.string(),
+  notice: AgentMessageNoticeSchema.optional(),
   createdAt: TimestampSchema,
 })
 export const AgentCommunicationDetailSchema = AgentCommunicationSummarySchema.extend({

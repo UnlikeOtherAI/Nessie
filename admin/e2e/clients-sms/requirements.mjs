@@ -49,8 +49,8 @@ export const requirements = (country) => {
   ]
   if (country === 'DE') return [text('business_name', 'Business Name'),
     text('business_registration_number', 'Business Registration Number'),
-    choice('business_entity_type', 'Business Entity Type',
-      'Choose one of the following values: [SOLE_TRADER, PARTNERSHIP, COMPANY]', ['SOLE_TRADER', 'PARTNERSHIP', 'COMPANY']),
+    // Twilio states the values only in the description; the server makes them the choice and drops that sentence.
+    choice('business_entity_type', 'Business Entity Type', '', ['SOLE_TRADER', 'PARTNERSHIP', 'COMPANY']),
     text('business_tax_id', 'Business Tax ID', 'Steuernummer or USt-IdNr. exactly as printed on the official evidence.'),
     text('email', 'Contact Email', '', 'email'),
     evidence('business_registration_info', 'German Business Evidence', 'Commercial-register excerpt, trade licence or tax notification.',

@@ -1,0 +1,55 @@
+import { readAgentMessageNoticeForMessage, type AgentRunNotice } from '@nessie/schemas'
+import i18n from './i18n'
+
+/** Authored/model text is data; only a structural server notice is translated. */
+export const agentMessageDisplayText = (message: {
+  content: string; metadata?: unknown; role?: string;
+}): string => {
+  const notice = readAgentMessageNoticeForMessage({ ...message, role: message.role ?? 'assistant' })
+  if (notice && 'version' in notice) {
+    const text = runNoticeText(notice)
+    return notice.partial ? `${message.content}\n\n_${text}_` : text
+  }
+  if (notice) return i18n.t(`agentFailure.${notice.key}`, {
+    ns: 'channels',
+    providerDetail: notice.provider ? ` (${notice.provider})` : '',
+    modelDetail: notice.model ? ` \`${notice.model}\`` : '',
+  })
+  return message.content
+}
+
+const runNoticeText = (notice: AgentRunNotice): string => {
+  const t = (key: string, parameters: Record<string, string | number> = {}) =>
+    i18n.t(`runNotice.${key}`, { ns: 'channels', ...parameters })
+  const number = (value: number) => value.toLocaleString(i18n.resolvedLanguage ?? i18n.language)
+  switch (notice.key) {
+    case 'cancelled': return t(notice.partial ? 'cancelPartial' : 'cancelEmpty')
+    case 'paused': return t(notice.partial ? 'pausePartial' : 'pauseEmpty', {
+      continuation: t(notice.continuable ? 'pauseContinue' : 'pauseRestart'),
+    })
+    case 'approval_tool': return t('approvalTool', { toolName: notice.toolName })
+    case 'approval_review': return t('approvalReview', { toolName: notice.toolName, reason: notice.reason })
+    case 'approval_review_unavailable': return t('approvalReviewUnavailable', { toolName: notice.toolName })
+    case 'approval_review_unreliable': return t('approvalReviewUnreliable', { toolName: notice.toolName })
+    case 'approval_ticket': return t('approvalTicket')
+    case 'deepcrm_approval': return t('deepcrmApproval', { toolName: notice.toolName })
+    case 'deepcrm_confirm': return t('deepcrmConfirm', { toolName: notice.toolName })
+    case 'access': return t('access', { resourceRef: notice.resourceRef, operation: notice.operation })
+    case 'budget': {
+      if (notice.reason === 'root_allowance') return `⚠️ ${i18n.t(
+        `agentFailure.${notice.rootInputAllowanceDenied ? 'root_input_allowance' : 'root_allowance_exhausted'}`,
+        { ns: 'channels' },
+      )}`
+      const continuation = notice.continuation === 'auto'
+        ? t('continueAuto', { part: number(notice.part ?? 1) })
+        : t(notice.continuation === 'reply' ? 'continueReply' : notice.partial ? 'continuePartial' : 'continueEmpty')
+      if (notice.reason === 'org_budget_blocked') return t(notice.partial ? 'orgPartial' : 'orgEmpty', { continuation })
+      const count = notice.reason === 'iteration_limit' ? notice.iterations
+        : notice.reason === 'tool_call_limit' ? notice.toolCalls
+          : notice.reason === 'time_limit' ? notice.seconds : notice.tokens
+      return t(notice.partial ? 'budgetPartial' : 'budgetEmpty', {
+        continuation, limit: t(notice.reason, { count: number(count) }),
+      })
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import type { AgentRunNotice } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
 import { STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
 import {
@@ -22,7 +23,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export type ApprovalSuspendPlan = {
   approvalId: string
   checkpointId: string
-  notice: string
+  notice: AgentRunNotice
   toolName: string
 }
 
@@ -35,7 +36,7 @@ export const prepareApprovalSuspend = async (
   deps: ExecutionDependencies,
   context: RunContext,
   input: {
-    approval: { id: string; notice: string; toolName: string }
+    approval: { id: string; notice: AgentRunNotice; toolName: string }
     goal: string
     inference: RunInference
     invocationSink: InvocationRecord[]
@@ -137,8 +138,8 @@ export const suspendRunForApproval = async (
   }
 
   const content = input.responseText.trim()
-    ? `${input.responseText}\n\n${input.notice}`
-    : input.notice
+    ? input.responseText
+    : input.notice.key
   const action = await requestAction(deps, input.approvalId)
   await postSuspensionNotice(deps, context, {
     content,
@@ -148,6 +149,7 @@ export const suspendRunForApproval = async (
         // one — the request row's, so a DeepCRM request draws DeepCRM's card;
         // the three run-gate-only fields stay optional beside it.
         action,
+        notice: { ...input.notice, partial: input.responseText.trim().length > 0 },
         approvalId: input.approvalId,
         checkpointId: input.checkpointId,
         runId: context.run.id,
@@ -178,7 +180,7 @@ export const suspendRunForApproval = async (
       action,
       agentId: parseAgentId(context.agent.id),
       approvalId: input.approvalId,
-      reason: input.notice,
+      reason: input.notice.key === 'approval_review' ? input.notice.reason : input.notice.key,
       taskId: context.task.id,
     },
     event: 'approval.needed',

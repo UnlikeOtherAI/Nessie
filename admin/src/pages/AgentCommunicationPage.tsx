@@ -26,6 +26,7 @@ export const AgentCommunicationPage = () => {
   const detail = query.isError ? undefined : query.data
   const messages = useMemo<ThreadMessageRecord[]>(() => detail?.messages.map((message) => ({
     ...message, role: 'assistant', attachmentCount: 0,
+    ...(message.notice ? { metadata: { agentPresentationNotice: message.notice } } : {}),
   })) ?? [], [detail])
   const identities = useMemo(() => new Map(detail?.participants.map((person) => [person.id, person]) ?? []), [detail])
   const fallback = communicationHistoryPath(agentId ?? '')

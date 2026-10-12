@@ -102,6 +102,12 @@ test('a closed value set stated only in the provider description becomes a choic
   assert.equal(field?.type, 'select')
   assert.deepEqual(field?.options.map((option) => option.value), ['CORPORATION', 'PARTNERSHIP', 'SOLE_PROPRIETOR'])
   assert.equal(field?.internal, false)
+  assert.equal(field?.hint, '', 'The value list is the choice, never repeated as a hint')
+  const listed = smsRegulatoryRequirements({ ...other, requirements: { ...other.requirements, end_user: [{ fields: keys,
+    detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
+      description: 'The legal form. Choose one of the following values: [SOLE_TRADER, COMPANY]. As registered.' }] }] } })
+    .requirements[0]
+  assert.equal(listed?.hint, 'The legal form. As registered.')
   const prose = smsRegulatoryRequirements({ ...other, requirements: { ...other.requirements, end_user: [{ fields: keys,
     detailed_fields: [{ machine_name: 'business_type', friendly_name: 'Business Type',
       description: 'Describe the following values of your company: size and sector' }] }] } }).requirements[0]

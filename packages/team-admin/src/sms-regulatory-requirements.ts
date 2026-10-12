@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { SmsProviderError, smsSid } from './sms-provider-request.js'
 import type { SmsRegulation } from './sms-provider-regulatory.js'
-import { smsDescribedOptions, smsOptionalField, smsResolveField, type SmsApplicant } from './sms-applicant-fields.js'
+import { smsDescribedHint, smsDescribedOptions, smsOptionalField, smsResolveField, type SmsApplicant } from './sms-applicant-fields.js'
 
 const field = z.object({ machine_name: z.string().min(1), friendly_name: z.string().min(1), description: z.string() })
 const entity = z.object({ fields: z.array(z.string()), detailed_fields: z.array(field) })
@@ -76,7 +76,7 @@ export const smsRegulatoryRequirements = (regulation: SmsRegulation, applicant?:
       const options = internal ? [] : smsDescribedOptions(details.description)
       result.push({ key, label: details.friendly_name, required: !smsOptionalField(key),
         type: key === 'email' ? 'email' : options.length ? 'select' : 'text',
-        hint: internal ? '' : details.description, alternatives: [],
+        hint: internal ? '' : smsDescribedHint(details.description), alternatives: [],
         options: options.map((option) => ({ value: option, label: option })), documentTypes: [],
         internal, value })
     }

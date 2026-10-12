@@ -433,5 +433,37 @@
     "memberCount_other": "{{count}} members",
     "memberCount": "{{count}} members",
     "memberCount_few": "{{count}} members"
+  },
+  "runTiming": {
+    "title": "Timing",
+    "loading": "Loading timing…",
+    "loadFailed": "Could not load the timing.",
+    "unavailable": "No timing has been recorded for this run yet. It is recorded when the run ends.",
+    "total": "{{total}} from the message to the reply",
+    "stage": {
+      "pickedUp": "Waiting for the message to be picked up",
+      "deciding": "Deciding who answers",
+      "queued": "Waiting to start the reply",
+      "setup": "Getting ready: conversation, tools and permissions",
+      "delivering": "Saving and sending the reply"
+    },
+    "call": {
+      "main": "Model call for the answer, {{lane}}",
+      "utility": "Helper model call, {{lane}}",
+      "reviewer": "Model call checking an action, {{lane}}",
+      "follow_up_review": "Model call checking the answer is complete, {{lane}}",
+      "worker": "Model call by a worker, {{lane}}",
+      "unfinished": "Model call that did not finish, {{lane}}"
+    },
+    "lane": {
+      "local": "on the computer",
+      "cloud": "in the cloud",
+      "subscription": "on a personal AI plan"
+    },
+    "startedAt": "started {{at}} after the message",
+    "computerTook": "the computer picked it up after {{wait}}",
+    "firstOutput": "first output {{wait}} later",
+    "modelTime": "the model worked for {{time}}",
+    "promptTokens": "about {{tokens}} prompt tokens"
   }
 }

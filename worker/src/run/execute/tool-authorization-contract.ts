@@ -1,3 +1,4 @@
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { McpToolEntry } from '../mcp-toolset.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
@@ -19,7 +20,7 @@ export type ToolAuthorizationDecision =
       toolActorContext: ToolActorContext
     }
   | { decision: 'deny'; result: AgenticToolResult }
-  | { decision: 'suspend'; approval: { id: string; notice: string; toolName: string } }
+  | { decision: 'suspend'; approval: { id: string; notice: AgentRunNotice; toolName: string } }
 
 export type ToolAuthorizationContext = {
   agentKind: RunContext['agent']['agentKind']
