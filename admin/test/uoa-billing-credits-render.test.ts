@@ -168,6 +168,36 @@ test('manager view leads with remaining credits and exposes UOA entry points', (
   assert.ok(!markup.includes(manager.funding_policy.offers[0]?.action.label ?? ''))
 })
 
+const valued = (currency: 'EUR' | 'USD', symbol: string) => ({
+  ...manager,
+  credit_balance: { ...manager.credit_balance, value: { amount: '29.77', amount_minor: '2977', currency,
+    display: `${symbol}29.77`, label: `${symbol}29.77 left` } },
+  recent_entries: manager.recent_entries.map((entry, index) => ({ ...entry,
+    value: { amount: String(index + 4), amount_minor: `${index + 4}00`, currency, display: `${symbol}${index + 4}.00` } })),
+  region_rate: { currency, usd_per_unit: currency === 'EUR' ? '1.1464' : '1', credits_per_unit: currency === 'EUR'
+    ? '1146.4' : '1000', source: 'purchase' as const, as_of: '2026-10-12T12:00:00.000Z',
+  display: `1 ${currency} ≈ ${currency === 'EUR' ? '1,146' : '1,000'} credits` },
+}) as unknown as BillingCreditsManagerV1
+
+/** What the markup reads as, without its tags and React's text separators. */
+const readText = (markup: string) => markup.replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+test('a Europe organisation sees its balance, entries and next credits\' rate in euros, as UOA values them', () => {
+  const markup = renderCredits(valued('EUR', '€'))
+  const text = readText(markup)
+  assert.match(markup, /data-testid="remaining-credits-value"/)
+  assert.ok(text.includes('€29.77 left'), text)
+  assert.ok(text.includes('−5,000 credits · −€4.00'), text)
+  assert.ok(text.includes('+20,000 credits · +€5.00'), text)
+  assert.ok(text.includes('Usage and balances retain microcredit precision. · 1 EUR ≈ 1,146 credits'), text)
+})
+
+test('a USD organisation gets no new lines, whatever UOA values its credits at', () => {
+  const markup = renderCredits(valued('USD', 'US$'))
+  assert.doesNotMatch(markup, /remaining-credits-value|billing-region-rate/)
+  assert.doesNotMatch(readText(markup), /US\$29\.77 left|1 USD ≈|· [+−]US\$4\.00/)
+})
+
 test('member view preserves team transparency without names or money actions', () => {
   const markup = renderCredits(member)
   const otherUser = manager.credit_summary.consumed_breakdown
