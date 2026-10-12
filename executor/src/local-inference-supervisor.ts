@@ -34,7 +34,9 @@ export const startExecutorLocalInferenceSupervisor = async (
   // answers 429 the next ones wait, or the loop itself keeps the bucket empty.
   let claimNotBefore = 0
   const diagnose = (stage: 'connect' | 'heartbeat' | 'socket', error: unknown): void => {
-    if (error instanceof LocalInferenceApiError && error.status === 429) claimNotBefore = Date.now() + RATE_LIMIT_BACKOFF_MS
+    if (error instanceof LocalInferenceApiError && error.status === 429) {
+      claimNotBefore = Date.now() + RATE_LIMIT_BACKOFF_MS
+    }
     const reason = error instanceof Error ? error.message : String(error)
     if (reason === lastFailure) return
     lastFailure = reason
