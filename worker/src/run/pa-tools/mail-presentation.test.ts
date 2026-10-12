@@ -11,7 +11,7 @@ import {
   mailPresentationReference,
 } from './mail-presentation-reference.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { createMailboxReachDelegates } from '../../../test/support/mailbox-reach.fixture.js'
+import { createMailboxReachDelegates } from './mailbox-reach.fixture.js'
 
 const IDS = {
   account: '00000000-0000-4000-8000-000000000001',

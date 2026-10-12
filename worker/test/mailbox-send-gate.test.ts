@@ -9,7 +9,7 @@ import {
   evaluateMailboxSendGate,
 } from '../src/run/execute/mailbox-send-gate.js'
 import type { RunContext } from '../src/run/execute/types.js'
-import { createMailboxReachDelegates } from './support/mailbox-reach.fixture.js'
+import { createMailboxReachDelegates } from '../src/run/pa-tools/mailbox-reach.fixture.js'
 
 const ORG = '00000000-0000-4000-8000-000000000101'
 const PROJECT = '00000000-0000-4000-8000-000000000102'
