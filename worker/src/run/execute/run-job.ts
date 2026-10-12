@@ -62,7 +62,8 @@ import {
   PersonalAssistantPresencePlacementError,
 } from './personal-assistant-presence-placement.js'
 import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
-import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
+import { admitDelegationRun } from '../delegation/admission.js'
+import { failRunThatNeverLoaded } from './unloaded-run.js'
 
 const cancelRunBeforeExecution = async (
   deps: ExecutionDependencies,
@@ -124,10 +125,10 @@ const runJobUnderFence = async (
   }
   if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
     && !await admitDelegationRun(deps.prisma, payload.runId, payload)) return
+  // The last attempt settles a run that could not load, or it stays `pending`
+  // and holds its thread for good (unloaded-run.ts).
   const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
-    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
-      await failDelegationSetup(deps.prisma, payload.runId)
-    }
+    if (queueAttempt.attempt >= queueAttempt.maxAttempts) await failRunThatNeverLoaded(deps.prisma, payload.runId)
     throw error
   })
   if (!context) {

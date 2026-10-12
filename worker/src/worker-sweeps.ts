@@ -43,6 +43,7 @@ import {
 } from './control/execution.js'
 import { startDeadQueueJobSweep } from './lifecycle.js'
 import { sweepPendingThreadMessages } from './run/thread-serialization.js'
+import { sweepRunsWithDeadJobs } from './run/execute/unloaded-run.js'
 import { enqueueBoardSourceSync, enqueueCommsIncrementalSweep, enqueueCommsSubscriptionsRenew, enqueueQueueJob } from './queue.js'
 import { listIncrementalPollingConnectors } from '@nessie/comms-connect'
 import { maybeSyncRegistry } from './control/registry-sync-sweep.js'
@@ -426,6 +427,8 @@ const pendingBatchSweepInterval = setInterval(async () => {
 
   pendingBatchSweepInFlight = true
   try {
+    // First settle runs stranded `pending` behind a dead job; that releases their pairs to this drain.
+    await sweepRunsWithDeadJobs(prisma, { limit: 20 })
     await sweepPendingThreadMessages(prisma, { limit: 20 })
   } catch (error) {
     console.error('[worker.pending-batch-sweep] failed', error)
