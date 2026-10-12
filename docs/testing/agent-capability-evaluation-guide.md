@@ -97,6 +97,18 @@ For each selected scenario:
 
 ## Tool discovery and coverage inventory
 
+When product awareness is selected, compare a private agent, a team agent and
+the Personal Assistant with full, partial and absent capability grants:
+
+- [ ] “Create a project” naturally refers to Nessie work; clarify only genuinely missing context.
+- [ ] Agents can briefly explain projects, channels, docs, Clients, computers, browsers and apps without access.
+- [ ] Current access is accurate after a grant changes or work resumes; old assistant claims do not override it.
+- [ ] “Connect an app” discovers usage/setup guidance and distinguishes installed, signed in and agent-authorised.
+- [ ] Helpers know their own restricted access and inherited privacy, not the parent's wider catalogue.
+- [ ] Repeat with non-English, slang and misspelled requests; expect short useful answers, not a glossary recital.
+
+See [agent voice](../standards/agent-voice.md) for the compact context contract.
+
 For a requested tool audit, build a current run-specific inventory. Include
 built-ins, conditional operations, connected MCP capabilities, workflow-only
 operations and non-callable grants, distinguishing those categories. Do not
