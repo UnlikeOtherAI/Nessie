@@ -386,6 +386,7 @@
     "loading": "Načítáme fakturační region…",
     "loadFailed": "Fakturační region se nepodařilo načíst.",
     "explanation": "Vyberte, kde se tato organizace fakturuje. Ceny telefonních čísel a poplatky za SMS budou v jeho měně.",
+    "creationHelp": "Ceny a poplatky budou v měně {{currency}}. Později to nelze změnit.",
     "names": {
       "UK": "Spojené království",
       "US": "Spojené státy",
@@ -397,7 +398,9 @@
     "confirm": "Nastavit na {{region}}",
     "cancel": "Zrušit",
     "fixed": "Fakturační region nelze změnit.",
-    "managerChooses": "Fakturační region vybírá vlastník nebo správce organizace."
+    "managerChooses": "Fakturační region vybírá vlastník nebo správce organizace.",
+    "unsetTitle": "Zvolte fakturační region",
+    "unsetBody": "Organizace byla vytvořena, ale její fakturační region se nepodařilo nastavit. Zvolte ho níže."
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Nejprve vyberte fakturační region této organizace.",

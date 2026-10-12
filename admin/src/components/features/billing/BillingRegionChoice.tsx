@@ -5,24 +5,49 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { QueryState } from '../../shared/QueryState'
 import { billingActionErrorMessage } from '../../../facades/billing/action-errors'
 import {
-  BILLING_REGIONS, useBillingRegion, useSetBillingRegion, type BillingRegionV1,
+  BILLING_REGIONS, useBillingRegion, useDetectedBillingRegion, useSetBillingRegion, type BillingRegionV1,
 } from '../../../facades/billing/region'
 
-/**
- * The organisation's billing region, from UOA's display model: chosen once by an owner or admin, never changed.
- * The same choice serves Credits and billing and, when a number price waits for it, the Add number step.
- */
-export const BillingRegionChoice = ({ onSet }: {
-  /** Called once the region is set, so a waiting step can read its prices again. */
-  onSet?: () => void
+type Props =
+  /** An organisation that exists: UOA's view of it, chosen here once by an owner or admin. */
+  | { context?: 'organisation'; /** Called once the region is set, so a waiting step can read its prices again. */
+    onSet?: () => void }
+  /** An organisation still being created: a field of its form, set once UOA has created it. */
+  | { context: 'creation'; value: BillingRegionV1; onChange: (region: BillingRegionV1) => void; disabled?: boolean }
+
+const currencyOf = (region: BillingRegionV1) => BILLING_REGIONS.find((row) => row.region === region)!.currency
+
+const RegionOptions = ({ value, onChange, disabled = false, labelHidden }: {
+  value: BillingRegionV1; onChange: (region: BillingRegionV1) => void; disabled?: boolean; labelHidden: boolean
 }) => {
+  const { t } = useTranslation('billing')
+  return <ChoiceGroup variant="card" label={t('region.title')} labelHidden={labelHidden} value={value}
+    onChange={onChange} options={BILLING_REGIONS.map((row) => ({ value: row.region, disabled,
+      label: `${t(`region.names.${row.region}`)} · ${row.currency}` }))} />
+}
+
+/**
+ * The organisation's billing region, chosen once and never changed. One choice wherever it is asked: the form
+ * that creates an organisation, Credits and billing, and the Add number step whose price waits for it. Each
+ * prefills the region detected for the person (`detectBillingRegion`).
+ */
+export const BillingRegionChoice = (props: Props) => {
+  const { t } = useTranslation('billing')
+  if (props.context !== 'creation') return <OrganisationRegion onSet={props.onSet} />
+  return <div className="grid gap-1.5">
+    <RegionOptions value={props.value} onChange={props.onChange} disabled={props.disabled} labelHidden={false} />
+    <p className="text-xs text-[color:var(--tx3)]">{t('region.creationHelp', { currency: currencyOf(props.value) })}</p>
+  </div>
+}
+
+const OrganisationRegion = ({ onSet }: { onSet?: () => void }) => {
   const { t } = useTranslation('billing')
   const region = useBillingRegion()
   const save = useSetBillingRegion()
+  const detected = useDetectedBillingRegion(region.data?.suggested_region)
   const [chosen, setChosen] = useState<BillingRegionV1 | null>(null)
   const [confirming, setConfirming] = useState(false)
   const label = (value: BillingRegionV1) => t(`region.names.${value}`)
-  const currency = (value: BillingRegionV1) => BILLING_REGIONS.find((row) => row.region === value)!.currency
   const error = billingActionErrorMessage(save.error)
   return <QueryState query={region} errorLabel={t('region.loadFailed')} loadingLabel={t('region.loading')}>{() => {
     const view = region.data!
@@ -31,18 +56,15 @@ export const BillingRegionChoice = ({ onSet }: {
       <p className="text-sm text-[color:var(--tx2)]">{t('region.fixed')}</p>
     </div>
     if (!view.can_set) return <p className="text-sm text-[color:var(--tx2)]">{t('region.managerChooses')}</p>
-    const selected = chosen ?? view.suggested_region
+    const selected = chosen ?? detected
     return <div className="grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">{t('region.explanation')}</p>
-      <ChoiceGroup variant="card" label={t('region.title')} labelHidden value={selected}
-        onChange={(value) => { save.reset(); setChosen(value) }}
-        options={BILLING_REGIONS.map((row) => ({ value: row.region,
-          label: `${label(row.region)} · ${row.currency}` }))} />
+      <RegionOptions value={selected} labelHidden onChange={(value) => { save.reset(); setChosen(value) }} />
       {error && <p role="alert" className="text-sm text-[color:var(--danger-text)]">{error}</p>}
       <div><button type="button" className="admin-button admin-button-primary" disabled={save.isPending}
         onClick={() => setConfirming(true)}>{t('region.save')}</button></div>
       <ConfirmDialog open={confirming} title={t('region.confirmTitle')} pending={save.isPending}
-        body={<p>{t('region.confirmBody', { currency: currency(selected) })}</p>}
+        body={<p>{t('region.confirmBody', { currency: currencyOf(selected) })}</p>}
         confirmLabel={t('region.confirm', { region: label(selected) })} cancelLabel={t('region.cancel')}
         onCancel={() => setConfirming(false)}
         onConfirm={() => save.mutate(selected, { onSuccess: () => { setConfirming(false); onSet?.() },

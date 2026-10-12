@@ -385,6 +385,7 @@
     "loading": "Caricamento della regione di fatturazione…",
     "loadFailed": "Non è stato possibile caricare la regione di fatturazione.",
     "explanation": "Scegli dove viene fatturata questa organizzazione. I prezzi dei numeri di telefono e degli SMS sono nella sua valuta.",
+    "creationHelp": "Prezzi e addebiti saranno in {{currency}}. Non sarà possibile modificarlo in seguito.",
     "names": {
       "UK": "Regno Unito",
       "US": "Stati Uniti",
@@ -396,7 +397,9 @@
     "confirm": "Imposta su {{region}}",
     "cancel": "Annulla",
     "fixed": "La regione di fatturazione non può essere modificata.",
-    "managerChooses": "La regione di fatturazione la sceglie un proprietario o un amministratore dell’organizzazione."
+    "managerChooses": "La regione di fatturazione la sceglie un proprietario o un amministratore dell’organizzazione.",
+    "unsetTitle": "Scegli la regione di fatturazione",
+    "unsetBody": "L’organizzazione è stata creata, ma non è stato possibile impostarne la regione di fatturazione. Sceglila qui sotto."
   },
   "errors": {
     "BILLING_REGION_REQUIRED": "Scegli prima la regione di fatturazione di questa organizzazione.",

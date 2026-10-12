@@ -72,6 +72,7 @@ export const teamSwitchDestination = ({
   currentHostServesApp,
   currentPath,
   inNativeShell,
+  landingPath = TEAM_LANDING_PATH,
   teamUrl,
 }: {
   /** The product's own origin (`signInOrigin`), used only where this host cannot show the app. */
@@ -88,27 +89,29 @@ export const teamSwitchDestination = ({
   /** Preserve a cold link only on the validated same-host team address. */
   currentPath?: string
   inNativeShell: boolean
+  /** Where in the team to land; the team landing unless the caller has somewhere it must go. */
+  landingPath?: string
   /** The team's own address from `/api/hosts/address`, or null. */
   teamUrl: string | null
 }): TeamSwitchDestination => {
   const team = inNativeShell ? null : parseHost(teamUrl)
   if (team) {
     if (team.host !== currentHost) {
-      return { kind: 'document', href: new URL(TEAM_LANDING_PATH, team.origin).href }
+      return { kind: 'document', href: new URL(landingPath, team.origin).href }
     }
     // Already at the team's own address: the URL is right, so routing is.
-    if (currentHostServesApp) return { kind: 'in-app', path: TEAM_LANDING_PATH }
+    if (currentHostServesApp) return { kind: 'in-app', path: landingPath }
     // The portal can be the fallback for a failed host/team read. The
     // authoritative address lookup now says this host opens the picked team;
     // reload it so the gate resolves again and verifies the session here.
-    const resumed = new URL(currentPath ?? TEAM_LANDING_PATH, team.origin)
+    const resumed = new URL(currentPath ?? landingPath, team.origin)
     return { kind: 'document', href: resumed.origin === team.origin
-      ? resumed.href : new URL(TEAM_LANDING_PATH, team.origin).href }
+      ? resumed.href : new URL(landingPath, team.origin).href }
   }
   // The product's own origin serves every team, including the ones with no
   // address, so there is nothing to leave for.
   if (currentHostServesApp && !currentHostIsTenant) {
-    return { kind: 'in-app', path: TEAM_LANDING_PATH }
+    return { kind: 'in-app', path: landingPath }
   }
 
   // Browser storage belongs to an origin: a successful switch here cannot
@@ -119,11 +122,11 @@ export const teamSwitchDestination = ({
 
   const canonical = parseHost(canonicalOrigin)
   if (canonical && canonical.host !== currentHost) {
-    return { kind: 'document', href: new URL(TEAM_LANDING_PATH, canonical.origin).href }
+    return { kind: 'document', href: new URL(landingPath, canonical.origin).href }
   }
   // A tenant host with nowhere better to go. Staying is wrong, but a blank
   // screen is worse than a stale address bar, so the app still opens.
-  if (currentHostServesApp) return { kind: 'in-app', path: TEAM_LANDING_PATH }
+  if (currentHostServesApp) return { kind: 'in-app', path: landingPath }
   return { kind: 'none' }
 }
 
@@ -143,6 +146,7 @@ export const resolveTeamSwitchDestination = async ({
   currentPath?: string
   fetchTeamUrl: () => Promise<string | null>
   inNativeShell: boolean
+  landingPath?: string
 }): Promise<TeamSwitchDestination> =>
   teamSwitchDestination({
     ...facts,
