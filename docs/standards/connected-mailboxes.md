@@ -44,7 +44,56 @@ Plan and as-built deltas:
 
 ## As built
 
+### A private owner's Personal Assistant grant
+
+The existing account page's **Agents with access** includes the organisation's
+system Personal Assistant only for the private mailbox's owner. That row starts
+disallowed and changes the same per-mailbox access table as ordinary agent grants.
+Only a system-managed `personal_assistant` with `act_as_requesting_user`
+delegation is eligible. Other system agents, another person's owned assistant
+and shared-team mailboxes are excluded. Discovery requires the current effective
+user to own the private connection and to have issued that exact access row;
+the resulting read basis is that person's private scope. A stale grant issued
+by another person cannot make the assistant's row allowed or grant runtime access.
+Grant writes lock the mailbox row and reread its owner, serializing with ownership
+transfer. The assistant's intrinsic builtins remain a separate decision, and
+ordinary `mailbox_send` still needs approval.
+
 ### Shared mailbox enrollment in Clients
+
+An enrolled email channel offers the existing **Agents** control in
+**Clients → Channels → channel details**. A manager can give an eligible
+same-team shared agent **Helps when asked**, **Drafts for approval**, or
+**Replies automatically**. One agent may be the responder. Email sending
+still requires the separate channel activation and an active shared mailbox.
+The agent acts as itself, with no effective human identity: its delegation
+requires the granting manager and named monitor's current team entitlement.
+`clients_reply` uses the existing customer-wake, disclosure and reply-limit
+approval gate. Ordinary `mailbox_send` retains its existing approval gate.
+
+A new eligible incoming message and its Clients responder wake commit in one
+transaction. Eligibility uses the provider's IMAP `INTERNALDATE`, never the
+sender-controlled RFC Date, and begins after enrollment, sender activation
+and the responder grant. Explicit history import, duplicate messages, the
+mailbox's own outgoing mail and structural automatic/bulk/delivery-status
+messages cannot wake the responder. Automatic replies carry
+`Auto-Submitted: auto-replied`; suppressed incoming messages remain visible
+and require no automatic reply. A forwarded copy also requires no reply when
+its To/Cc names another enrolled email channel of the same responder in the
+same team, and this receiving channel is absent from To/Cc. The explicitly
+addressed channel sends the reply from its own mailbox, independent of sync
+order; Bcc/alias mail remains eligible when no other channel of that responder
+is explicitly addressed. Missing trusted arrival time or RFC reply
+reference cannot trigger an automatic send. A completed live scan also marks
+the history baseline complete for an empty or short mailbox; reaching the
+last page never replays already stored history.
+
+Human and agent Clients email replies share `sendCommsMailboxReply`, the
+durable stream claim and SMTP dispatch admission. Dispatch rechecks the
+current agent role, same team, manager grant, live monitor, paused/taken-over
+conversation and send fence. Ambiguous SMTP delivery retains its claim and
+is never automatically retried.
+
 
 An administrator who belongs to the mailbox's team may enroll a team-owned
 `MailboxConnection` as a `CommsEndpoint`. Enrollment starts read-only and stores

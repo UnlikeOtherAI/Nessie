@@ -4,6 +4,7 @@ import type { PrismaClient } from '@prisma/client'
 import { CommsMessageAttachmentSchema, type CommsConversationState } from '@nessie/schemas'
 import {
   COMMS_ATTACHMENT_LABELS,
+  authorizeCommsMailboxAgent,
   commsReplyWindow,
   listAgentClientChannels,
   type AgentClientChannel,
@@ -32,7 +33,7 @@ export const CLIENTS_CUSTOMER_TEXT_NOTICE = 'Text between the markers was writte
 
 const AttachmentsSchema = z.array(CommsMessageAttachmentSchema)
 
-const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS' } as const
+const PROVIDER_NAMES = { facebook: 'Facebook', instagram: 'Instagram', sms: 'SMS', email: 'Email' } as const
 
 const STATE_WORDS: Readonly<Record<CommsConversationState, string>> = {
   needs_reply: 'needs a reply',
@@ -54,10 +55,16 @@ const customerName = (
 
 /** The agent's connected channels, or the refusal that says it has none. */
 export const agentClientChannels = async (context: BuiltinToolRuntimeContext): Promise<AgentClientChannel[]> => {
-  const channels = await listAgentClientChannels(context.prisma, {
+  const candidates = await listAgentClientChannels(context.prisma, {
     organizationId: context.channel.organizationId,
     agentId: context.agentId,
   })
+  const channels: AgentClientChannel[] = []
+  for (const channel of candidates) {
+    if (channel.provider !== 'email' || await authorizeCommsMailboxAgent(context.prisma, {
+      endpointId: channel.endpointId, agentId: context.agentId,
+    })) channels.push(channel)
+  }
   if (channels.length === 0) throw new Error(CLIENTS_NO_CHANNEL)
   return channels
 }
@@ -111,6 +118,7 @@ export const stampClientsRead = (
 /** The agent's window — 24 hours — as words. An agent never gets the 7-day one. */
 const windowWords = (provider: AgentClientChannel['provider'], lastInboundAt: Date | null, now: Date): string => {
   const window = commsReplyWindow({ provider, lastInboundAt, author: 'agent', humanAgentTag: false, now })
+  if (window.state === 'none') return 'no provider reply deadline'
   return window.state === 'open' && window.closesAt
     ? `a reply is possible until ${window.closesAt}`
     : 'the reply window has closed; nothing can be sent until the customer writes again'
@@ -213,7 +221,8 @@ export const renderClientsConversation = async (
     }),
     prisma.commsMessage.count({ where: { conversationId: conversation.id } }),
     prisma.commsMessage.findFirst({
-      where: { conversationId: conversation.id, kind: 'inbound' },
+      where: { conversationId: conversation.id, kind: 'inbound',
+        ...(channel.provider === 'email' ? { noReplyNeededAt: null, importedAt: null } : {}) },
       orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
       select: { id: true, streamId: true, occurredAt: true },
     }),

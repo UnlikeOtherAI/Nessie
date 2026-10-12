@@ -26,7 +26,10 @@ details have `/comms/accounts/<endpointId>` addresses.
 - Under **People**, add the intended colleagues as **Responder** or **Manager**.
   For shared email, select whose mailbox access Nessie
   monitors with. A read-only email channel needs its activation flow before
-  people can reply.
+  people or agents can reply. Email offers the same **Agents** roles as
+  Facebook and Instagram; only shared agents in the mailbox's selected team
+  are eligible. Automatic replies start with new arrivals after activation,
+  not the imported mailbox history.
 - On a channel that offers **Agents**, choose an eligible agent and its role:
   **Helps when asked**, **Drafts for approval**, or **Replies automatically**.
   Role changes take effect when chosen. Only one agent can draft or reply

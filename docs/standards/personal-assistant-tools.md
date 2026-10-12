@@ -67,7 +67,8 @@ file is the rule**.
   explicit-grant builtin still waits for an explicit per-agent allow there
   (`isWithheldFromPersonalAssistantPresence`) — a sub-agent's limits, and the
   second decision a resource keeps for itself (a connected mailbox's access
-  row, which `setMailboxAgentAccess` refuses a system agent). To-dos are enabled in the requester's exact private home. Instances,
+  row, explicitly granted by the private owner to their Personal Assistant;
+  other system agents and shared-team mailbox grants remain excluded). To-dos are enabled in the requester's exact private home. Instances,
   templates, prompt facts and realtime delivery carry that trusted principal;
   another member or administrator cannot read or mutate them. Shared-room PA
   presence receives no private to-do tools. Task-owned Checklist follows ticket access. Personal templates save active without

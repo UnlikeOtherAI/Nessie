@@ -166,6 +166,7 @@ export type BuiltinToolRuntimeContext = {
    * in a recording client, or null for a deployment without Meta.
    */
   commsMetaClient?: MetaGraphClient | null
+  commsMailboxSend?: import('@nessie/team-admin').ConnectedMailDeps['sendMailbox']
   commsSmsRuntime?: import('@nessie/team-admin').CommsSmsRuntime | null
   ledgerIdentity: LedgerIdentityService | null
   // MCP credential plumbing for the connector management tools: the store

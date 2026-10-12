@@ -286,9 +286,9 @@ describe('IMAP client', () => {
               continue
             }
             if (/BODYSTRUCTURE/i.test(line)) {
-              const headers = 'Subject: Ping\r\nFrom: a@b.test\r\n\r\n'
+              const headers = 'Subject: Ping\r\nFrom: a@b.test\r\nDate: Fri, 1 Jan 1999 00:00:00 +0000\r\nAuto-Submitted: auto-replied\r\n\r\n'
               socket.write(
-                `* 1 FETCH (UID 13 BODY[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] {${Buffer.byteLength(headers)}}\r\n${headers} BODYSTRUCTURE ${structure})\r\n`
+                `* 1 FETCH (UID 13 INTERNALDATE "12-Oct-2026 21:30:00 +0000" BODY[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] {${Buffer.byteLength(headers)}}\r\n${headers} BODYSTRUCTURE ${structure})\r\n`
                 + `${tag} OK FETCH completed\r\n`,
               )
               continue
@@ -359,6 +359,21 @@ describe('IMAP client', () => {
     // the reader been line-based rather than length-prefixed.
     assert.ok(body?.toString('utf8').includes('Body with )'))
     assert.ok(body?.toString('utf8').includes('and more'))
+  })
+
+  test('reads trusted arrival and loop headers through bounded IMAP metadata fetch', async () => {
+    const { port, seen } = await imapServer()
+    const session = await ImapSession.handshake(await openSocket(port), endpoint('tls'),
+      { password: 'x', username: 'agent@example.com' }, { timeoutMs: 2_000 })
+    const rows = await session.fetchMessages([13])
+    session.close()
+    assert.equal(rows[0]?.internalDate, '2026-10-12T21:30:00.000Z')
+    assert.match(rows[0]!.raw.toString(), /Auto-Submitted: auto-replied/)
+    const command = seen.find((line) => /UID FETCH/.test(line)) ?? ''
+    assert.match(command, /INTERNALDATE/)
+    assert.match(command, /AUTO-SUBMITTED/)
+    assert.match(command, /LIST-ID/)
+    assert.ok(!/BODY\.PEEK\[\]/.test(command), 'classification never downloads the full message')
   })
 
   test('uses SELECT EXISTS metadata for a huge mailbox without requesting its UID list', async () => {
