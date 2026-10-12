@@ -10,7 +10,7 @@ export const authorizeCommsMailboxAgent = async (
 ): Promise<boolean> => {
   const [endpoint, role, agent] = await Promise.all([
     prisma.commsEndpoint.findUnique({ where: { id: input.endpointId },
-      select: { provider: true, organizationId: true, teamId: true, monitorUserId: true, status: true } }),
+      select: { id: true, provider: true, organizationId: true, teamId: true, monitorUserId: true, status: true } }),
     findAgentChannelRole(prisma, input),
     prisma.agent.findUnique({ where: { id: input.agentId }, select: {
       organizationId: true, teamId: true, visibility: true, agentKind: true,
