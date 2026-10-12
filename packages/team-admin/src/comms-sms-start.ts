@@ -1,0 +1,62 @@
+import type { PrismaClient } from '@prisma/client'
+import { sendCommsSmsReply, type CommsSmsReplyDeps, type CommsSmsReplyInput } from './comms-sms-reply.js'
+import { SmsDomainError } from './sms-domain.js'
+import { SmsE164 } from './sms-provider-request.js'
+
+export type CommsSmsStartInput = Omit<CommsSmsReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
+  | 'expectedRevision' | 'expectedSendFenceRevision'> & {
+  /** The team's SMS channel the text goes out from. */
+  endpointId: string
+  /** The customer's number, international form. */
+  to: string
+}
+
+/** "+44 7700 900123" and "+44 (0)7700-900123" are the same number; anything without a country code is refused. */
+export const smsStartAddress = (raw: string): string | null => {
+  const compact = raw.trim().replace(/\(0\)/gu, '').replace(/[\s().-]/gu, '')
+  const parsed = SmsE164.safeParse(compact)
+  return parsed.success ? parsed.data : null
+}
+
+/**
+ * Text a customer first, through the same send as a reply: its claim, fences, limits, prepaid hold, destination
+ * check and provider call. The conversation is opened for the number on the channel, as an inbound text would
+ * open it, held by the person who starts it; a number that already has a conversation on the channel is not
+ * started again — the caller opens that one instead. A replayed key reports the first attempt.
+ */
+export const startCommsSmsConversation = async (
+  prisma: PrismaClient, input: CommsSmsStartInput, deps: CommsSmsReplyDeps,
+) => {
+  const to = smsStartAddress(input.to)
+  if (!to) throw new SmsDomainError('ADDRESS_INVALID', 400)
+  const previous = await prisma.commsMessage.findUnique({ where: { clientRequestId: input.idempotencyKey },
+    select: { conversationId: true, streamId: true } })
+  const opened = previous?.streamId
+    ? { conversationId: previous.conversationId, streamId: previous.streamId, existing: false }
+    : await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${input.endpointId}))`
+      const endpoint = await tx.commsEndpoint.findFirst({ where: { id: input.endpointId,
+        organizationId: input.organizationId, provider: 'sms', status: 'active' }, select: { id: true } })
+      if (!endpoint) throw new SmsDomainError('REPLY_UNAVAILABLE')
+      const existing = await tx.commsStream.findUnique({ where: { endpointId_externalStreamId: {
+        endpointId: endpoint.id, externalStreamId: to } }, include: { conversations: { take: 1 } } })
+      const linked = existing?.conversations[0]?.conversationId
+      if (existing && linked) return { conversationId: linked, streamId: existing.id, existing: true }
+      const stream = await tx.commsStream.create({ data: { endpointId: endpoint.id, externalStreamId: to,
+        customerAddress: to, conversations: { create: { conversation: { create: {
+          organizationId: input.organizationId, topic: to, state: 'waiting_on_customer',
+          ...(input.author.kind === 'person' ? { assignedUserId: input.author.userId } : {}),
+        } } } } }, include: { conversations: { take: 1 } } })
+      return { conversationId: stream.conversations[0]!.conversationId, streamId: stream.id, existing: false }
+    })
+  if (opened.existing) return { ...opened, messageId: null, deliveryState: null }
+  const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: opened.conversationId },
+    select: { revision: true, sendFenceRevision: true } })
+  const sent = await sendCommsSmsReply(prisma, { organizationId: input.organizationId,
+    idempotencyKey: input.idempotencyKey, body: input.body, author: input.author, authorize: input.authorize,
+    ...(input.prepaid ? { prepaid: input.prepaid } : {}), ...(input.limits ? { limits: input.limits } : {}),
+    conversationId: opened.conversationId,
+    streamId: opened.streamId, inReplyToMessageId: null, expectedRevision: conversation.revision,
+    expectedSendFenceRevision: conversation.sendFenceRevision }, deps)
+  return { ...opened, ...sent }
+}

@@ -1,4 +1,5 @@
 import type {
+  CatalogOperation,
   InferenceResult,
   InvocationRecord,
   ProviderMessage,
@@ -8,6 +9,8 @@ import type {
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
+import type { BudgetLimits } from './loop-budget.js'
+import type { LoopResumeState } from './loop-resume.js'
 import { DELEGATE_BUDGET } from './run-budget.js'
 import { INLINE_WORKER_DENIED_TOOL_IDS, inlineWorkerSignal } from './inline-worker-policy.js'
 import { isConnectorGuidePage } from './mcp-disclosure.js'
@@ -20,16 +23,22 @@ import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
+import {
+  PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness, type ProductAgentIdentity,
+} from './execute/product-awareness.js'
 
-const SUB_AGENT_SYSTEM_PROMPT = `You are a focused sub-agent dispatched by another agent to complete a single task using external tools (MCP).
+/** The rules every disposable worker follows, `delegate` and capability workers alike. */
+export const SUB_AGENT_RULES = [
+  'Use the available tools to gather facts. Do not invent results.',
+  'Be concise. Return a short, direct answer the parent can paste into a conversation.',
+  'If a tool fails, try at most one alternative; otherwise report the failure plainly.',
+  'Do not ask follow-up questions. Make the best decision with the information you have.',
+  AGENT_SECRET_SAFETY_INSTRUCTION,
+  'You cannot delegate further. Stop when you have an answer or when no progress is possible.',
+].map((rule) => `- ${rule}`).join('\n')
 
-Rules:
-- Use the available tools to gather facts. Do not invent results.
-- Be concise. Return a short, direct answer the parent can paste into a conversation.
-- If a tool fails, try at most one alternative; otherwise report the failure plainly.
-- Do not ask follow-up questions. Make the best decision with the information you have.
-- ${AGENT_SECRET_SAFETY_INSTRUCTION}
-- You cannot delegate further. Stop when you have an answer or when no progress is possible.`
+const SUB_AGENT_SYSTEM_PROMPT = 'You are a focused sub-agent dispatched by another agent to complete a single task '
+  + `using external tools (MCP).\n\nRules:\n${SUB_AGENT_RULES}`
 
 export type DelegateToolResultCapture = {
   output: string
@@ -44,6 +53,8 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  agent?: ProductAgentIdentity
+  selectedOperationIds?: ReadonlySet<string> | null
   workerContext?: IsolatedWorkerContext
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -119,6 +130,19 @@ const buildInitialMessages = (task: string, hint: string | undefined): ProviderM
   return messages
 }
 
+/** A refusal before any inference: nothing ran, nothing was spent. */
+export const refusedWorker = (inputSummary: string, output: string, correctable?: true): DelegateResult => ({
+  inputSummary, output, success: false, ...(correctable ? { correctable } : {}),
+  invocations: [], iterations: 0, toolCallsUsed: 0, exhaustedBudget: null,
+})
+
+/** The operation through which an isolated worker inspects its own retained evidence. */
+export const workerContextOperation = (descriptor: ToolSchemaDescriptor): CatalogOperation => ({
+  capabilityId: 'working-context', capabilityLabel: 'Working context',
+  capabilityBrief: 'Inspect and maintain this isolated worker context.', descriptor,
+  summary: descriptor.description,
+})
+
 export const runDelegate = async (
   args: Record<string, unknown>,
   ctx: DelegateExecuteContext,
@@ -129,38 +153,37 @@ export const runDelegate = async (
   const inputSummary = summarizeToolInput({ task: task.slice(0, 160), hint })
 
   if (!task.trim() || task.length > 8_000 || (hint?.length ?? 0) > 8_000) {
-    return {
-      inputSummary,
-      output: 'delegate failed: "task" is required.',
-      success: false,
-      invocations: [],
-      iterations: 0,
-      toolCallsUsed: 0,
-      exhaustedBudget: null,
-    }
+    return refusedWorker(inputSummary, 'delegate failed: "task" is required.')
   }
-
-  const signal = inlineWorkerSignal(DELEGATE_BUDGET.maxWallclockMs, ctx.signal)
-  ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
   if (ctx.workerContext) {
     const descriptor = ctx.workerContext.toolDescriptor
-    ctx.catalog.addOperations([{ capabilityId: 'working-context', capabilityLabel: 'Working context',
-      capabilityBrief: 'Inspect and maintain this isolated worker context.', descriptor,
-      summary: descriptor.description }])
+    ctx.catalog.addOperations([workerContextOperation(descriptor)])
     ctx.catalog.execute({ action: 'load', operationIds: [descriptor.toolName] })
   }
+  return runInlineWorkerLoop(ctx, { toolName: 'delegate', budget: DELEGATE_BUDGET, inputSummary,
+    initialMessages: buildInitialMessages(task, hint), resume: ctx.workerContext?.resume ?? null })
+}
+
+/**
+ * The disposable worker core: one bounded loop over the context's catalog,
+ * every nested call through the same gate. `delegate` and capability workers
+ * differ only in their catalog, messages, budget and whether they resume.
+ */
+export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
+  /** The outer tool, as the worker's own failure text names it. */
+  toolName: string
+  budget: BudgetLimits & { maxWallclockMs: number }
+  inputSummary: string
+  initialMessages: ProviderMessage[]
+  resume: LoopResumeState | null
+}): Promise<DelegateResult> => {
+  const { inputSummary } = run
+  const signal = inlineWorkerSignal(run.budget.maxWallclockMs, ctx.signal)
+  ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
-    return {
-      inputSummary,
-      output: 'delegate failed: no MCP or builtin tools available to the sub-agent.',
-      success: false,
-      invocations: [],
-      iterations: 0,
-      toolCallsUsed: 0,
-      exhaustedBudget: null,
-    }
+    return refusedWorker(inputSummary, `${run.toolName} failed: no MCP or builtin tools available to the sub-agent.`)
   }
 
   const mcpExposedNames = new Set(ctx.mcpToolset.entries.map((entry) => entry.exposedName))
@@ -198,17 +221,19 @@ export const runDelegate = async (
         if (loaded) await ctx.recordMcpLoadedSources?.(loaded)
         return { inputSummary: summarizeToolInput(toolArgs), ...result }
       }
-      if (toolName !== TOOL_CATALOG_NAME
-        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
-        return { inputSummary: summarizeToolInput(toolArgs),
-          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
-      }
+      // Before the catalog check: a denied tool is never in a worker's catalog,
+      // and "load it first" would send the worker looking for it.
       if (INLINE_WORKER_DENIED_TOOL_IDS.has(toolName)) {
         return {
           inputSummary: summarizeToolInput(toolArgs),
           output: 'Nested delegation is not allowed inside a sub-agent.',
           success: false,
         }
+      }
+      if (toolName !== TOOL_CATALOG_NAME
+        && (!ctx.catalog.hasOperation(toolName) || !ctx.catalog.isActive(toolName))) {
+        return { inputSummary: summarizeToolInput(toolArgs),
+          output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
       }
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
@@ -253,10 +278,10 @@ export const runDelegate = async (
   }
 
   const loopResult = await runAgenticLoop({
-    budget: DELEGATE_BUDGET,
+    budget: run.budget,
     ...(ctx.workerContext ? { contextController: ctx.workerContext.controller,
-      invocationSink: ctx.workerContext.invocationSink,
-      ...(ctx.workerContext.resume ? { resume: ctx.workerContext.resume } : {}) } : {}),
+      invocationSink: ctx.workerContext.invocationSink } : {}),
+    ...(run.resume ? { resume: run.resume } : {}),
     checkCancelled: async () => signal.aborted,
     callbacks: {
       onIterationStart: async () => undefined,
@@ -275,16 +300,20 @@ export const runDelegate = async (
         ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
-    initialMessages: buildInitialMessages(task, hint),
+    initialMessages: run.initialMessages,
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       contextWindowTokens: ctx.contextWindowTokens,
       outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
     runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
+      const informed = withProductAwareness(messages, { agent: ctx.agent, catalog: ctx.catalog,
+        mcpToolset: ctx.mcpToolset, executorToolset: ctx.executorToolset,
+        selectedOperationIds: ctx.selectedOperationIds })
       return ctx.runInference(
-        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
+        await ctx.workerContext?.admitProviderContext(informed) ?? informed,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,
@@ -311,7 +340,7 @@ export const runDelegate = async (
 
   const output = finalText.length > 0
     ? finalText
-    : `delegate exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
+    : `${run.toolName} exhausted budget (${loopResult.exhaustedBudget ?? 'unknown'}) without producing an answer.`
 
   const evidence = await ctx.workerContext?.evidenceReceipt?.()
   return {

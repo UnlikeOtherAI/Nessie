@@ -257,11 +257,13 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const origin = await readInheritedContextEvidenceEnvelope({ prisma: deps.prisma, runId: context.run.id,
       contextKey, scope, evidenceId: parentEvidenceId,
       authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
-    const parent = z.object({ toolCallId: z.string(), workerEvidence: z.object({ runId: z.string(),
+    const parent = z.object({ toolCallId: z.string(), workerKey: z.string().optional(),
+      workerEvidence: z.object({ runId: z.string(),
       contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
       .parse(origin.evidence)
     if (parent.workerEvidence.runId !== origin.runId
-      || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.toolCallId)}`) {
+      // A capability worker's key is the server-recorded one its outer call retained.
+      || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.workerKey ?? parent.toolCallId)}`) {
       throw new ContextDurabilityError('Evidence was not returned by this inline worker')
     }
     return { runId: origin.runId, contextKey: parent.workerEvidence.contextKey }

@@ -6,6 +6,9 @@ import { connectionAllowsComments } from '@nessie/team-admin'
 export const commsEndpointRecordInclude = (viewerUserId: string) => ({
   mailboxConnection: { select: { status: true } },
   metaPageConnection: { select: { status: true, lastVerifiedAt: true, grantedScopes: true } },
+  smsAllocations: { where: { endedAt: null }, select: { number: {
+    select: { status: true, routingReady: true, registrationReady: true },
+  } } },
   grants: { where: { userId: viewerUserId } },
 }) satisfies Prisma.CommsEndpointInclude
 
@@ -14,6 +17,7 @@ export type CommsEndpointRecordRow = Prisma.CommsEndpointGetPayload<{
   include: {
     mailboxConnection: { select: { status: true } }
     metaPageConnection: { select: { status: true; lastVerifiedAt: true; grantedScopes: true } }
+    smsAllocations: { select: { number: { select: { status: true; routingReady: true; registrationReady: true } } } }
     grants: true
   }
 }>
@@ -33,9 +37,13 @@ export const commsEndpointRecord = (
 ): CommsEndpoint => {
   const role = endpoint.grants[0]?.role ?? null
   const meta = endpoint.provider === 'facebook' || endpoint.provider === 'instagram'
+  // An SMS endpoint's sender is its current number, ready to send exactly when a conversation's reply is.
+  const number = endpoint.smsAllocations[0]?.number
   const senderActive = meta
     ? endpoint.metaPageConnection?.status === 'active'
-    : endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active'
+    : endpoint.provider === 'sms'
+      ? number?.status === 'active' && number.routingReady && number.registrationReady
+      : endpoint.provider === 'email' && endpoint.mailboxConnection?.status === 'active'
   const manages = role === 'manager' && viewer.isAdmin
   return {
     id: endpoint.id,

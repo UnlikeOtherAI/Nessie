@@ -1,24 +1,34 @@
-const MAX_FRAME_BYTES = 16 * 1024
+import { LOCAL_INFERENCE_MAX_FRAME_BYTES } from '@nessie/schemas'
 
 export type LocalInferenceStreamFrameType = 'output_text.delta' | 'reasoning_text.delta'
 
 const payload = (type: LocalInferenceStreamFrameType, text: string): string => JSON.stringify({ type, text })
+const encoded = (type: LocalInferenceStreamFrameType, text: string): string => (
+  Buffer.from(payload(type, text), 'utf8').toString('base64url')
+)
 
-/** Split at Unicode code points and cap the encoded wire payload, not just its text. */
-export const encodeLocalInferenceFrames = (type: LocalInferenceStreamFrameType, text: string): string[] => {
+/**
+ * Split at Unicode code points and cap the encoded wire payload, not just its
+ * text. The stream's final frame is always sent, even with no text left, so a
+ * watching worker learns where the stream ended.
+ */
+export const encodeLocalInferenceFrames = (
+  type: LocalInferenceStreamFrameType,
+  text: string,
+  final = false,
+): string[] => {
   const frames: string[] = []
   let current = ''
-  const append = () => { frames.push(Buffer.from(payload(type, current), 'utf8').toString('base64url')) }
   for (const codePoint of text) {
     const candidate = current + codePoint
-    if (Buffer.byteLength(payload(type, candidate), 'utf8') <= MAX_FRAME_BYTES) {
+    if (Buffer.byteLength(payload(type, candidate), 'utf8') <= LOCAL_INFERENCE_MAX_FRAME_BYTES) {
       current = candidate
       continue
     }
     if (!current) throw new Error('A local inference output character exceeds the frame limit.')
-    append()
+    frames.push(encoded(type, current))
     current = codePoint
   }
-  if (current) append()
+  if (current || final && frames.length === 0) frames.push(encoded(type, current))
   return frames
 }

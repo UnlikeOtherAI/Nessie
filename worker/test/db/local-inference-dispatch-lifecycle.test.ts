@@ -47,10 +47,6 @@ const fixture = async (t: TestContext) => {
   const context = await loadRunContext(prisma, seeded.payload)
   assert(context)
   t.after(async () => {
-    const attempts = await prisma.localInferenceAttempt.findMany({
-      where: { runId: seeded.runId }, select: { id: true },
-    })
-    await prisma.localInferenceFrame.deleteMany({ where: { attemptId: { in: attempts.map(row => row.id) } } })
     await prisma.localInferenceAttempt.deleteMany({ where: { runId: seeded.runId } })
     await prisma.agentLocalInferenceBinding.delete({ where: { id: stored.id } })
     await prisma.localInferenceHost.delete({ where: { id: host.id } })

@@ -399,6 +399,26 @@ jobs:
             ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
               'cd /srv/nessie && bash infrastructure/compose/set-deepwater-events-secret.sh'
 
+      - name: Configure Companies House API key
+        # Optional, like the DeepWater key above: Nessie reads the UK company
+        # register with it to prefill a number application's legal name and
+        # registered office (docs/deployment/configuration.md, "Business
+        # registers"). With the secret set it is installed; without it the host
+        # key is removed and UK registration numbers are simply not looked up.
+        # An absent secret never fails the deploy; a malformed one does, in the
+        # validator. A verified tree older than the lookup has no installer, and
+        # the step says so.
+        env:
+          NESSIE_COMPANIES_HOUSE_API_KEY: ${{ secrets.NESSIE_COMPANIES_HOUSE_API_KEY }}
+        run: |
+          if [ ! -f infrastructure/compose/set-companies-house-api-key.sh ]; then
+            echo "::notice::This tree predates the business register lookup; no Companies House key to install."
+            exit 0
+          fi
+          bash "$RUNNER_TEMP/ssh-retry.sh" --stdin-var NESSIE_COMPANIES_HOUSE_API_KEY -- \
+            ssh -i ~/.ssh/id_ed25519 "$DEPLOY_USER@$DEPLOY_HOST" \
+              'cd /srv/nessie && bash infrastructure/compose/set-companies-house-api-key.sh'
+
       - name: Deploy prebuilt images
         env:
           # Short-lived, repo-scoped, and valid only for this job: the host

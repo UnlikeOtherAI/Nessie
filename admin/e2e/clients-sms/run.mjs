@@ -155,7 +155,7 @@ try {
   await page.getByRole('button', { name: 'Check status', exact: true }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
-  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   pass('J17: QR / same-device handoff, provider return and separate pending application')
 
   await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', status: 'rejected' })
@@ -213,6 +213,25 @@ try {
   await page.getByTestId('sms-segments').filter({ hasText: 'Estimated SMS segments: 1' }).waitFor()
   await shot('09-existing-clients-sms')
   pass('J12: SMS opens in the existing Clients conversation and composer')
+
+  // Texting a customer first: the number with its country code and the words, then their conversation opens.
+  await open('/comms/inbox')
+  await page.getByRole('button', { name: 'New text message', exact: true }).click()
+  const textDialog = page.getByRole('dialog', { name: 'Text a customer', exact: true })
+  await textDialog.getByLabel(/^Mobile number/).fill('07700 900321')
+  await textDialog.getByLabel(/^Message/).fill('Hello, your order is ready to collect.')
+  await textDialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await textDialog.getByText('Enter the number with its country code', { exact: false }).waitFor()
+  assert.equal(await textDialog.getByLabel(/^Message/).inputValue(), 'Hello, your order is ready to collect.')
+  await textDialog.getByLabel(/^Mobile number/).fill('+44 7700 900321')
+  // The refusal described what was sent; once the number is edited it goes, and it was never also a toast.
+  assert.equal(await textDialog.getByText('Enter the number with its country code', { exact: false }).count(), 0)
+  assert.equal(await page.getByText('Something went wrong', { exact: false }).count(), 0)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await shot('09-new-text-message')
+  await textDialog.getByRole('button', { name: 'Send', exact: true }).click()
+  await page.waitForURL('**/comms/conversations/' + smsConversationId + '*')
+  pass('A person texts a customer first from the inbox; a number without its country code is refused in place')
 
   for (const width of [390, 800, 1280]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })

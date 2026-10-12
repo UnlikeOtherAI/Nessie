@@ -643,6 +643,14 @@ the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
 model's arguments — is what records a connected app's source scope for
 disclosure.
 
+A main agent's catalogue also holds `capability_use`, always active beside
+`tool_catalog` and never releasable. The gateway text, each group doorway in an
+opened capability and a schema-budget refusal point work across a large group
+at it: a capability worker holding that group's operations does the task and
+returns only its result ([generic workers](generic-workers.md#capability-workers)).
+`load` of single operations stays for small, repeated calls. Inline and task
+workers never hold the door, and their gateway text never mentions it.
+
 Catalogue selection and schema-budget refusals are correctable tool results:
 the model can open the guide, choose available operations, or release schemas
 and try again. They do not count as service failures in the tool circuit
