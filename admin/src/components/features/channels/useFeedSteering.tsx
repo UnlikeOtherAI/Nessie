@@ -91,7 +91,7 @@ export const useFeedSteering = (input: FeedSteeringInput) => {
 
   const threadLink = runThread && input.canPost ? (
     <button
-      className="flex items-center gap-1.5 self-start px-5 pb-1 font-semibold text-[var(--accent)] hover:underline"
+      className="flex items-center gap-1.5 self-start px-5 pb-1 font-semibold text-[var(--accent)] hover:underline pointer-coarse:min-h-11 pointer-coarse:pb-0"
       data-testid="steering-thread-link"
       onClick={() => openThread(runThread, { focusComposer: true })}
       type="button"
