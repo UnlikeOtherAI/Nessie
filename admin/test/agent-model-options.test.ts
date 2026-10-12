@@ -190,19 +190,19 @@ test('a search typed over the selected model reads as the search alone', () => {
   assert.equal(readTypedQuery('', 'grok'), 'grok')
 })
 
-test('an effort edit preserves the active local approval without trying to activate it again', () => {
+test('an effort edit preserves the active local binding without trying to activate it again', () => {
   const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
   const update = { effort: 'low', ...modelSelectionUpdate(local, 'active-binding', 'active-binding') }
   assert.deepEqual(update, { effort: 'low' })
 })
 
-test('a newly approved local selection submits its exact binding for activation', () => {
+test('a newly prepared local selection submits its exact binding for activation', () => {
   const local = option({ source: 'local', provider: 'local/ollama', model: 'qwen' })
-  assert.deepEqual(modelSelectionUpdate(local, 'new-consent', 'active-binding'), {
-    localInferenceBindingId: 'new-consent',
+  assert.deepEqual(modelSelectionUpdate(local, 'new-binding', 'active-binding'), {
+    localInferenceBindingId: 'new-binding',
   })
-  assert.deepEqual(modelSelectionUpdate(local, 'first-consent', undefined), {
-    localInferenceBindingId: 'first-consent',
+  assert.deepEqual(modelSelectionUpdate(local, 'first-binding', undefined), {
+    localInferenceBindingId: 'first-binding',
   })
 })
 
