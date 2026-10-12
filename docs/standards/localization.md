@@ -214,3 +214,8 @@ helpers resolve the shared i18n language when called, not when imported, so an
 open screen follows a language change. Number and currency formatting uses the
 same active locale; estimated USD remains USD. Budget identifiers, enforcement,
 periods and stored amounts are unchanged.
+
+Automated-review transport and format failures carry structural fallback reason
+keys. Conversation notices translate those application-authored reasons; genuine
+model-review reasons remain authored text. Approval-request card reasons are a
+separate presentation contract recorded in the conversation notice audit.
