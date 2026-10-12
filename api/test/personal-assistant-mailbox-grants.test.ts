@@ -101,6 +101,11 @@ databaseTest('private assistant grants exclude team mail, other owners and other
   h.as('member')
   assert.equal((await grants(h, h.ids.mailboxPersonal)).agents.find((row) => row.agentId === assistant.id)?.allowed,
     false, 'the account does not report another person’s stale grant as owner permission')
+  assert.equal((await allow(h, h.ids.mailboxPersonal, assistant.id, true)).statusCode, 200)
+  assert.deepEqual((await listReachableMailboxes(prisma, {
+    agentId: assistant.id, effectiveUserId: h.ids.users.member, organizationId: h.ids.organizationId,
+  })).map((entry) => entry.connection.id), [h.ids.mailboxPersonal],
+  'the owner’s explicit choice replaces a stale issuer without granting the shared mailbox')
 })
 
 databaseTest('a grant racing ownership transfer rereads the owner under the same mailbox lock', async (t) => {

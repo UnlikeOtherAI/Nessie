@@ -50,7 +50,7 @@ export const setMailboxAgentAccess = async (
       agentId: input.agentId, connectionId: input.connectionId,
       grantedByUserId: input.grantedByUserId, organizationId: input.organizationId,
     },
-    update: {},
+    update: connection.ownerUserId ? { grantedByUserId: input.grantedByUserId } : {},
     where: { connectionId_agentId: { agentId: input.agentId, connectionId: input.connectionId } },
   })
 })
