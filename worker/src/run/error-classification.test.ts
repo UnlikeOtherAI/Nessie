@@ -1,10 +1,10 @@
+import { userMessageForFailureReason } from './failure-notice-test-copy.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
   classifyError,
   resolveRecovery,
-  userMessageForFailureReason,
 } from './error-classification.js'
 import { ProviderInvocationError } from '@nessie/runtime'
 import { GoalBudgetError } from '@nessie/team-admin'
@@ -27,7 +27,6 @@ test('an exhausted empty-provider recovery is terminal', () => {
   assert.equal(classifyError(error), 'empty_response')
   assert.deepEqual(resolveRecovery('empty_response', 0, { remaining: 6, total: 6 }), {
     action: 'surface_error',
-    userMessage: userMessageForFailureReason('empty_response'),
   })
 })
 
@@ -35,7 +34,7 @@ test('a repeated provider output limit remains distinct from an empty response',
   const error = new ProviderOutputLimitError()
   assert.equal(classifyError(error), 'provider_output_limit')
   assert.deepEqual(resolveRecovery('provider_output_limit', 0, { remaining: 6, total: 6 }), {
-    action: 'surface_error', userMessage: userMessageForFailureReason('provider_output_limit'),
+    action: 'surface_error',
   })
 })
 
@@ -60,8 +59,6 @@ test('missing model credentials tell the user how to resolve the problem', () =>
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage:
-        'No API key is configured for the model provider. Ask a team owner or admin to add the provider credential, then try again.',
     },
   )
 })
@@ -131,8 +128,6 @@ test('an unsafe provider scope tells the user which configuration must change', 
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage:
-        'The team AI service credential is not permitted to use the configured model. Ask a team owner or admin to update its allowed model scope, then try again.',
     },
   )
 })
@@ -219,7 +214,6 @@ test('a Ledger 403 is a permission refusal, not an unexpected error', () => {
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage: userMessageForFailureReason('provider_forbidden'),
     },
   )
 })
@@ -269,7 +263,6 @@ test('a provider 404 is a model-availability failure, not an unexpected error', 
     resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 }),
     {
       action: 'surface_error',
-      userMessage: userMessageForFailureReason('model_not_found'),
     },
   )
 })
@@ -309,7 +302,6 @@ test('a provider 400 is a terminal request rejection, not an unexpected error', 
 
   const recovery = resolveRecovery(classifyError(error), 0, { remaining: 6, total: 6 })
   assert.equal(recovery.action, 'surface_error')
-  assert.match(recovery.userMessage, /model configuration/)
 })
 
 test('a 400 that explains context length still classifies as context_overflow', () => {
@@ -443,14 +435,14 @@ test('a local host\'s failure is surfaced with the sentence naming that computer
   const stuck = new LocalInferenceDispatchError('endpoint_protocol_error')
   assert.equal(classifyError(stuck), 'local_inference')
   assert.deepEqual(resolveRecovery('local_inference', 0, { remaining: 6, total: 6 }), {
-    action: 'surface_error', userMessage: userMessageForFailureReason('local_inference'),
+    action: 'surface_error',
   })
-  assert.match(stuck.notice, /local model server on your computer/)
+  assert.equal(stuck.notice, 'local_endpoint_protocol')
   assert.match(userMessageForFailureReason('local_inference', { localInferenceNotice: stuck.notice }), /could not read/)
   assert.match(userMessageForFailureReason('local_inference'), /local model on your computer/)
   const restarting = new LocalInferenceDispatchError('endpoint_unavailable')
   assert.equal(classifyError(restarting), 'transient')
   assert.equal(resolveRecovery('transient', 0, { remaining: 6, total: 6 }).action, 'retry')
-  assert.match(new LocalInferenceDispatchError('endpoint_model_changed').notice, /Select the model again/)
-  assert.match(new LocalInferenceDispatchError('something_else').notice, /local model on your computer/)
+  assert.equal(new LocalInferenceDispatchError('endpoint_model_changed').notice, 'local_configuration')
+  assert.equal(new LocalInferenceDispatchError('something_else').notice, 'local_inference')
 })

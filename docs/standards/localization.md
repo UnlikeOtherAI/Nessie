@@ -113,11 +113,17 @@ labels; model-written conversation text and suggested questions remain data.
 Conversation records mark an absent stored title with `titleIsDefault`; the
 client translates that generated label while preserving every authored title,
 including one that happens to match the English default.
-Local-model expiry messages carry a server-authored `localInferenceExpiry.code`.
-The shared conversation row translates the four known causes for the viewer;
-the persisted plain-text notice remains available to models and other clients.
-The code describes receipt, confirmation or deadline evidence, never language or
-interpreted message text. Existing push-message content remains unchanged.
+Server-generated run failures persist a stable key as content and an
+`agentFailureNotice` metadata record; optional provider/model identifiers remain
+structured data. No English notice is stored beside the key. The shared message
+row resolves the viewer's current catalog at display time, as do copy actions,
+message-reference excerpts and conversation-list previews. `stream.done` carries
+the same metadata so the immediate reply does not expose the key while waiting
+for a refetch. Conversation records carry `lastMessageNotice` independently of
+plain authored previews. Unknown notice keys show the localized generic failure;
+model and human content remain unchanged. Failure pushes use the existing generic
+reply notification, keeping keys out of OS notifications. Locale remains client/
+UOA-owned; no locale mirror is introduced by notice persistence.
 
 All user-visible application text belongs in catalogs: navigation, forms,
 validation, empty/loading/error states, dialogs, notifications and accessible
