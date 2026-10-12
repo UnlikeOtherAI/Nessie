@@ -1211,6 +1211,8 @@
     "approvalTicket": "I need your approval before posting this comment and its screenshots.",
     "access": "Waiting for access to {{resourceRef}} before {{operation}}. The job retains this unfinished step and will resume only after the live grant is verified.",
     "deepcrmApproval": "⚠️ DeepCRM needs an approval before I can run {{toolName}}.",
-    "deepcrmConfirm": "⚠️ DeepCRM needs the person who requested this to confirm {{toolName}} before I can continue."
+    "deepcrmConfirm": "⚠️ DeepCRM needs the person who requested this to confirm {{toolName}} before I can continue.",
+    "approvalReviewUnavailable": "The automated reviewer was unavailable. I need your approval before I can run {{toolName}}.",
+    "approvalReviewUnreliable": "The automated reviewer could not produce a reliable decision. I need your approval before I can run {{toolName}}."
   }
 }

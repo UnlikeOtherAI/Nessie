@@ -29,6 +29,8 @@ const runNoticeText = (notice: AgentRunNotice): string => {
     })
     case 'approval_tool': return t('approvalTool', { toolName: notice.toolName })
     case 'approval_review': return t('approvalReview', { toolName: notice.toolName, reason: notice.reason })
+    case 'approval_review_unavailable': return t('approvalReviewUnavailable', { toolName: notice.toolName })
+    case 'approval_review_unreliable': return t('approvalReviewUnreliable', { toolName: notice.toolName })
     case 'approval_ticket': return t('approvalTicket')
     case 'deepcrm_approval': return t('deepcrmApproval', { toolName: notice.toolName })
     case 'deepcrm_confirm': return t('deepcrmConfirm', { toolName: notice.toolName })
