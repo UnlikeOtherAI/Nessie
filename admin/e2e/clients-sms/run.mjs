@@ -155,7 +155,7 @@ try {
   await page.getByRole('button', { name: 'Check status', exact: true }).click()
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByRole('button', { name: 'Submit sample application', exact: true }).click()
-  await page.getByText('Twilio review is pending.', { exact: false }).waitFor()
+  await page.getByText('The provider review is pending.', { exact: false }).waitFor()
   pass('J17: QR / same-device handoff, provider return and separate pending application')
 
   await control({ applicationId: 'b4360372-a950-4de6-8d08-f0e2763777d6', status: 'rejected' })
