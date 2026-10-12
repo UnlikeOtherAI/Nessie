@@ -769,5 +769,20 @@
       "notNow": "Pas maintenant",
       "addToClients": "Ajouter à Clients"
     }
+  },
+  "mailboxTransfer": {
+    "open": "Transférer la boîte mail",
+    "title": "Transférer {{address}}",
+    "description": "Choisissez une personne de cette équipe comme propriétaire de cette boîte mail privée.",
+    "loading": "Chargement des personnes…",
+    "rosterError": "L’annuaire de l’équipe n’a pas pu être chargé. Réessayez.",
+    "empty": "Il n’y a pas d’autre membre de l’équipe à qui transférer cette boîte mail.",
+    "to": "À",
+    "search": "Rechercher des personnes",
+    "consequence": "{{name}} deviendra immédiatement propriétaire de la boîte mail. Vous perdrez l’accès et les autorisations actuelles des agents seront supprimées.",
+    "cancel": "Annuler",
+    "transfer": "Transférer",
+    "transferring": "Transfert…",
+    "failed": "La boîte mail n’a pas pu être transférée. Vérifiez que cette personne appartient toujours à l’équipe et réessayez."
   }
 }
