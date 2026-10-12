@@ -99,3 +99,14 @@ test('phone number checkout destinations cannot redirect a payer to another auth
     checkout_url }))
   assert.equal((await billing.beginNumber('resource-1', 'quote-1', '+447700900123')).checkout_url, checkout_url)
 })
+
+test('a quote in the organisation\'s region currency keeps it; a currency outside the protocol is refused', async () => {
+  for (const currency of ['GBP', 'EUR', 'USD']) {
+    const { billing } = setup((_path, body) => ({ ...finalQuote(body.direction as 'monthly' | 'inbound'), currency }))
+    const quotes = await billing.authority.quote({ organizationId: localOrg, country: 'GB' })
+    assert.equal(quotes[0]?.currency, currency)
+    assert.equal(quotes[0]?.amount, '0.0000987654321')
+  }
+  await assert.rejects(setup(() => ({ ...finalQuote(), currency: 'JPY' })).billing.quote('GB', 'monthly'),
+    { code: 'UOA_BILLING_RESPONSE_INVALID' })
+})
