@@ -54,6 +54,7 @@ const run = async () => {
         'the existing email channel section did not save automatic responder mode')
       await h.shot('email-channel', 'automatic-support', { scrollTo: section })
       await section.getByRole('combobox', { name: 'Role for Support' }).selectOption('draft')
+      await section.getByText('Drafts a reply to every new message. A person approves each one.').first().waitFor()
       assert(agents[0]?.mode === 'draft', 'email role edit did not use the same endpoint route')
       await h.close()
       process.stdout.write(`${viewport} enrolled-email agent flow passed\n`)
