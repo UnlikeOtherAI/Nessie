@@ -21,6 +21,7 @@ import type { AgenticToolResult } from '../tools.js'
 import type { createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import type { IsolatedWorkerContext } from './isolated-worker-context.js'
 import type { RunInference } from './run-inference.js'
+import type { ProductAgentIdentity } from './product-awareness.js'
 
 const INLINE_WORKER_TOOL_IDS: ReadonlySet<string> = new Set([
   'delegate', HISTORY_LOOKUP_TOOL_ID, CAPABILITY_USE_TOOL_ID,
@@ -43,6 +44,7 @@ type CapabilitySession = {
 
 /** Every disposable worker path shares the same admission and schema boundary; helpers inherit cancellation. */
 export const createInlineWorkerExecutor = (input: {
+  agent: ProductAgentIdentity
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
@@ -74,6 +76,8 @@ export const createInlineWorkerExecutor = (input: {
     catalog: DelegateExecuteContext['catalog'], localPrograms: DelegateExecuteContext['localPrograms'],
     workerContext: IsolatedWorkerContext, signal: AbortSignal | undefined,
   ): DelegateExecuteContext & { workerContext: IsolatedWorkerContext } => ({
+    agent: input.agent,
+    selectedOperationIds: input.selectedOperationIds,
     workerContext,
     contextWindowTokens: input.contextWindowTokens,
     outputReserveTokens: input.outputReserveTokens,
@@ -175,6 +179,7 @@ export const createInlineWorkerExecutor = (input: {
     }) : undefined
     return settle(args, () => workerContext.invocationSink, () => name === HISTORY_LOOKUP_TOOL_ID
       ? runHistoryLookup(args, {
+        agent: input.agent,
         workerContext,
         contextWindowTokens: input.contextWindowTokens,
         outputReserveTokens: input.outputReserveTokens,

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import {
   CommsMarkSeenInputSchema, CommsMarkSeenResponseSchema, CommsReplyInputSchema, CommsTypingInputSchema,
+  SmsConversationStartInputSchema, SmsConversationStartResultSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -8,6 +9,7 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { loadCommsConversationAccess } from '../services/comms/access.js'
 import { authorizeReplier, CommsReplyFailure, sendHumanCommsReply } from '../services/comms/reply.js'
 import { sendCommsTypingSignal } from '../services/comms/typing.js'
+import { CommsSmsSendFailure, startHumanSmsConversation } from '../services/comms/sms-send.js'
 import type { CommsMetaRuntime } from './comms/meta-runtime.js'
 import { markCommsMetaSeen, type CommsSmsRuntime } from '@nessie/team-admin'
 import { requireMailMutationRequest } from './connected-mail.js'
@@ -44,6 +46,22 @@ export const registerCustomerCommsReplyRoutes = (
       if (error instanceof CommsReplyFailure) {
         return sendApiError(reply, error.status, error.code, error.message)
       }
+      throw error
+    }
+  })
+
+  // Text a customer first from the selected team's SMS channel: the reply's own send, opening the conversation.
+  app.post('/api/comms/sms/conversations', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    if (!requireMailMutationRequest(request, reply, deps)) return reply
+    const input = parseInput(SmsConversationStartInputSchema, request.body, reply)
+    if (!input) return reply
+    try {
+      return createApiResponse(SmsConversationStartResultSchema.parse(
+        await startHumanSmsConversation({ prisma: deps.prisma, sms }, actor, input)))
+    } catch (error) {
+      if (error instanceof CommsSmsSendFailure) return sendApiError(reply, error.status, error.code, error.message)
       throw error
     }
   })

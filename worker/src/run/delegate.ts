@@ -23,6 +23,9 @@ import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
 import { coverProviderInputComponent } from './execute/provenanced-provider-input.js'
 import type { IsolatedWorkerContext } from './execute/isolated-worker-context.js'
+import {
+  PRODUCT_AWARENESS_TOKEN_RESERVE, withProductAwareness, type ProductAgentIdentity,
+} from './execute/product-awareness.js'
 
 /** The rules every disposable worker follows, `delegate` and capability workers alike. */
 export const SUB_AGENT_RULES = [
@@ -50,6 +53,8 @@ export type DelegateRunner = (
 ) => Promise<InferenceResult>
 
 export type DelegateExecuteContext = {
+  agent?: ProductAgentIdentity
+  selectedOperationIds?: ReadonlySet<string> | null
   workerContext?: IsolatedWorkerContext
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
@@ -297,14 +302,18 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
     },
     initialMessages: run.initialMessages,
     contextPlanForTools: (schemaTokens) => buildContextPlan({ model: null,
+      reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       contextWindowTokens: ctx.contextWindowTokens,
       outputReserveTokens: ctx.outputReserveTokens,
       toolSchemaTokens: schemaTokens }),
     getToolSnapshot: () => ctx.catalog.snapshot(),
     runInference: async (messages, captured, _options, snapshot) => {
       signal.throwIfAborted()
+      const informed = withProductAwareness(messages, { agent: ctx.agent, catalog: ctx.catalog,
+        mcpToolset: ctx.mcpToolset, executorToolset: ctx.executorToolset,
+        selectedOperationIds: ctx.selectedOperationIds })
       return ctx.runInference(
-        await ctx.workerContext?.admitProviderContext(messages) ?? messages,
+        await ctx.workerContext?.admitProviderContext(informed) ?? informed,
         (snapshot ?? ctx.catalog.snapshot()).descriptors,
         {
           signal,

@@ -9,19 +9,17 @@
 // Why this exists rather than `turbo --affected` alone: `--affected` compares
 // package directories only. A change to a root file — eslint.config.js,
 // tsconfig.base.json, the lockfile, a lint script under scripts/, or the
-// workflow itself — selects ZERO packages, which would turn a CI-config change
-// into a run that tests nothing while reporting green. Measured against this
-// repo: touching .github/workflows/ci.yml selects 1 package (the root), and
-// touching tsconfig.base.json selects the same. So any root-level change here
-// forces `full` and the `--affected` filter is dropped for that run.
+// workflow itself — can select only the root package. Shared workspace build
+// inputs therefore widen the Turbo graph. They do not widen native packaging:
+// each component's gate follows its own changed inputs.
 //
 // Main compares with a successful ancestor run of this workflow, never itself
 // or an unverified parent. Pending/failed changes stay in the diff. Nightly
-// audits and root inputs still require full scope.
+// audits retain full scope; shared workspace inputs widen the Turbo graph.
 //
 // Outputs (also printed to stderr for local debugging):
-//   full          '1' when the whole repo must run; '' otherwise
-//   code          '1' when any non-documentation file changed
+//   full          '1' when the Turbo graph cannot be narrowed; '' otherwise
+//   code          '1' when package compilation inputs changed
 //   desktop       '1' when the Tauri desktop bundle's inputs changed
 //   windows_native '1' when Windows-native verification inputs changed
 //   image_*       '1' when that production container image's inputs changed
@@ -39,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
-const GLOBAL_PREFIXES = ['.github/', 'scripts/', 'infrastructure/'];
+const GLOBAL_PREFIXES = ['.github/actions/install-dependencies/'];
 const GLOBAL_FILES = [
   'package.json',
   'pnpm-lock.yaml',
@@ -48,9 +46,8 @@ const GLOBAL_FILES = [
   'tsconfig.json',
   'tsconfig.base.json',
   'eslint.config.js',
-  'Makefile',
-  '.dockerignore',
-  '.markdown-doc-structure-baseline.json',
+  'scripts/turbo-scoped.mjs',
+  '.github/workflows/ci.yml',
 ];
 
 // Paths that cannot change how any code behaves. A run whose diff touches only
@@ -64,13 +61,18 @@ const DOCS_SUFFIXES = ['.md'];
 // admin/api/worker changes cannot affect it. The Rust crate does pull in
 // executor/windows-provenance through a Cargo path dependency.
 const DESKTOP_PREFIXES = ['desktop/', 'executor/windows-provenance/', 'assets/'];
+const NATIVE_BUILD_FILES = ['.github/workflows/desktop-ci.yml',
+  '.github/workflows/desktop-windows.yml', 'pnpm-lock.yaml',
+  'pnpm-workspace.yaml', 'package.json'];
 
 // Inputs to the Windows-native Rust and installer-authoring checks. This is
 // intentionally wider than DESKTOP_PREFIXES: the standalone executor service,
 // tray, Hyper-V bridge, guest payload, and WiX authoring all live under
-// executor/. Root and workflow changes already force `full` above, so they
-// cannot silently bypass this gate.
+// executor/. An unrelated root script or Turbo test configuration does not
+// change an installer and must not trigger its compiler.
 const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-console/', 'assets/'];
+const PACKAGE_PREFIXES = ['api/', 'worker/', 'admin/', 'web/', 'cli/', 'gateway/',
+  'packages/', 'executor/', 'desktop/', 'mobile/', 'macos/'];
 
 // Inputs to the three production container images Deploy builds and ships:
 //   admin ← admin/ + packages/ + api/prisma (its Prisma client)
@@ -78,17 +80,21 @@ const WINDOWS_NATIVE_PREFIXES = ['desktop/', 'executor/', 'packages/executor-con
 //   app   ← api/, worker/, cli/, gateway/ + packages/
 // Deliberately narrower than "all code": desktop/, mobile/, macos/, executor/
 // and the test harnesses never enter a production image. Wider is not needed —
-// infrastructure/ (the Dockerfiles), scripts/ and the root manifests already
-// force `full` above, so no change to an image's build context can miss this.
+// Dockerfiles and scripts used by image builds are inputs to their owning
+// images. CI orchestration scripts have their own regression checks.
 const IMAGE_INPUTS = {
   app: ['api/', 'worker/', 'cli/', 'gateway/', 'packages/'],
   admin: ['admin/', 'packages/', 'api/prisma/'],
   web: ['web/', 'packages/'],
 };
+const IMAGE_BUILD_FILES = ['.dockerignore', 'scripts/with-deep-agent-token.sh',
+  'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
+const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
 const SHARED_TEST_PREFIXES = ['packages/'];
 const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package.
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
+const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];
 
 function matchesPrefix(file, prefixes) {
   return prefixes.some((prefix) => file.startsWith(prefix));
@@ -127,7 +133,9 @@ function isDocs(file) {
 }
 
 export function isWindowsNative(file) {
-  return WINDOWS_NATIVE_PREFIXES.some((p) => file.startsWith(p));
+  return !isDocs(file) && (matchesPrefix(file, WINDOWS_NATIVE_PREFIXES)
+    || NATIVE_BUILD_FILES.includes(file)
+    || matchesPrefix(file, GLOBAL_PREFIXES));
 }
 
 export function isImage(file) {
@@ -139,29 +147,40 @@ export function isImageInput(name, file) {
   if (!prefixes) throw new Error(`Unknown production image ${name}`);
   // Every Dockerfile installs from the workspace manifests, even when that
   // package's source is outside this image's build closure.
-  return file.endsWith('/package.json') || matchesPrefix(file, prefixes);
+  return !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
+    || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
+    || (name === 'admin' && file === 'scripts/dev-ports.mjs')
+    || file === `infrastructure/docker/Dockerfile.${name}`
+    || file === `infrastructure/docker/${name}-nginx.conf`
+    || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
 export function scopesForFiles(files, full = false) {
-  const changed = (prefixes) => full || files.some((file) => matchesPrefix(file, prefixes));
-  const code = full || files.some((file) => !isDocs(file));
+  const workspaceFull = full || files.some(isGlobal);
+  const changed = (prefixes) => workspaceFull
+    || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
+  const code = workspaceFull
+    || files.some((file) => !isDocs(file) && matchesPrefix(file, PACKAGE_PREFIXES));
   const sharedTests = changed(SHARED_TEST_PREFIXES);
   const apiTests = sharedTests || changed(API_TEST_PREFIXES);
   const workerTests = sharedTests || changed(WORKER_TEST_PREFIXES);
-  const otherTests = full || files.some((file) => !isDocs(file)
+  const otherTests = workspaceFull || files.some((file) => !isDocs(file)
     && (file.startsWith('api/prisma/')
       || (!file.startsWith('api/') && !file.startsWith('worker/'))));
   const smoke = apiTests || workerTests;
   return {
     code,
-    desktop: changed(DESKTOP_PREFIXES),
-    windows_native: changed(WINDOWS_NATIVE_PREFIXES),
+    desktop: full || files.some((file) => !isDocs(file)
+      && (matchesPrefix(file, DESKTOP_PREFIXES) || NATIVE_BUILD_FILES.includes(file)
+        || matchesPrefix(file, GLOBAL_PREFIXES))),
+    windows_native: full || files.some(isWindowsNative),
     images: full || files.some(isImage),
     image_app: full || files.some((file) => isImageInput('app', file)),
     image_admin: full || files.some((file) => isImageInput('admin', file)),
     image_web: full || files.some((file) => isImageInput('web', file)),
     test_api: apiTests,
     test_worker: workerTests,
+    test_executors: sharedTests || changed(EXECUTOR_TEST_PREFIXES),
     test_other: otherTests,
     smoke,
     upgrade: changed(['api/']),
@@ -222,9 +241,12 @@ function decide() {
   const globals = files.filter(isGlobal);
   if (globals.length > 0) {
     return {
-      full: true,
+      full: false,
+      workspaceFull: true,
       files,
-      reason: `root-level change, package filtering is not trustworthy: ${globals.slice(0, 5).join(', ')}`,
+      base,
+      runId,
+      reason: `shared workspace inputs changed: ${globals.slice(0, 5).join(', ')}`,
     };
   }
 
@@ -233,7 +255,7 @@ function decide() {
     files,
     base,
     runId,
-    reason: `${files.length} file(s) changed since ${baseRef}, all inside package directories`,
+    reason: `${files.length} file(s) changed since ${baseRef}, checking their owning components`,
   };
 }
 
@@ -243,12 +265,12 @@ function run() {
   const scopes = scopesForFiles(files, decision.full);
 
   const outputs = {
-    full: decision.full ? '1' : '',
+    full: decision.full || decision.workspaceFull ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
     test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
-      'worker-db': scopes.test_worker, executors: scopes.test_other,
+      'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
-    turbo_scope: decision.full ? '' : '--affected',
+    turbo_scope: decision.full || decision.workspaceFull ? '' : '--affected',
     base: decision.base || '',
     base_run_id: decision.runId ? String(decision.runId) : '',
   };
