@@ -58,6 +58,8 @@ const startProxy = async (target: string, onRequest: (body: string) => void, onM
       const body = Buffer.concat(chunks)
       const text = body.toString('utf8')
       const forward = (): void => {
+        // A run that gave up on a held request (Stop or Pause) is not answered.
+        if (incoming.socket.destroyed) return
         const proxied = httpRequest({
           headers: incoming.headers,
           host: upstream.hostname,
