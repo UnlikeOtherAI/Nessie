@@ -459,6 +459,80 @@ in the main chat steers neither unless its agent is answering in the main
 chat. This is PR #1180's reach rule stated from the person's side; the
 thought steer adds the one case where there is no reach question at all.
 
+## Part D — Stop and Pause reach the work in flight; slow work is never cut short
+
+### What exists
+
+Found on a live run on 2026-10-12: Maxis started a connected-app call at
+12:36, the call never answered, and the run stayed `running` for over an hour
+with Stop and then Pause pressed; a refresh changed nothing. Three facts in the
+code make that possible:
+
+- Stop and Pause are read only at loop boundaries — between iterations and
+  after a tool batch settles (`checkCancelled` / `checkPaused`,
+  `run-loop-lifecycle.ts`).
+- A tool call's `AbortController` is aborted only by its own timeout
+  (`runPrepared`, `tool-batch.ts`), and an ordinary run's tool timeout is
+  `undefined` (`TOOL_TIMEOUT_MS`, `run-budget.ts`): a call that never answers
+  holds the run, Stop and Pause forever.
+- Streamed cloud inference runs without the one-second cancellation poll
+  unless a document is being written (`run-inference.ts`, the `controller`
+  condition), and a local model's attempt has a hard five-minute *total*
+  deadline covering pickup and generation (`FIVE_MINUTES`,
+  `local-inference-dispatch.ts`) — a slow first token on a large local model
+  fails the run while the model is working.
+
+### Rule
+
+**Stop and Pause take effect on the work in flight within about a second, and
+nothing that is still producing data is ever cut off by a clock.**
+
+- **One control watch per executing run.** While a run executes, one poll
+  (the existing one-second `startCancellationPoll`, extended to read
+  `cancelRequestedAt` and `pauseRequestedAt` in one query, always on) feeds one
+  run-scoped `AbortSignal`. Every tool call's controller and every inference
+  call — cloud streamed or not, local — listens to it. It is the same flag the
+  loop already reads at its boundaries, so the boundary checks stay as they
+  are and simply find the run already stopping.
+- **An interrupted tool call says so.** Its result is *"Stopped by the person
+  before it finished."* (Stop) or *"Paused by the person before it finished;
+  it did not complete — call it again if it is still wanted."* (Pause), never
+  a timeout or an error, and it does not count toward the circuit breaker. A
+  Pause checkpoint records the call as not completed, so Continue re-decides
+  instead of assuming a result. Aborting reaches the far side where a
+  cancellation exists: an executor command is told to stop (the executor
+  protocol's own cancel, if it has one — otherwise the command runs to its
+  executor deadline on the machine while the run is already free), an MCP call
+  sends the protocol's cancellation notification and closes its request, a
+  local-inference attempt is withdrawn so the host stops generating. Stop is
+  never blocked on the far side acknowledging.
+- **No total timeouts on work that is moving — one idle limit instead.** A
+  call is cut off only after **thirty minutes with no sign of life**, and the
+  thirty minutes start again at every sign: any streamed inference data (text,
+  reasoning, tool-call arguments, a local host's frames — including the time
+  to the first token, which a large local model may need minutes for), any
+  streamed tool output or progress (executor command output, an MCP progress
+  notification, a watching tool's own update line). The limit is one constant,
+  `WORK_IDLE_LIMIT_MS`, overridable by `NESSIE_WORK_IDLE_LIMIT_MS` for a
+  deployment that needs more; there is no lower default anywhere. The tool
+  timeout of an ordinary run becomes this idle limit instead of `undefined`.
+- **What keeps its own clock.** A deadline that is a tool's own published
+  contract stays (the coding-session wait's 10.5 minutes, an executor command's
+  TTL, the run's wall-clock backstop and budgets). A local attempt keeps a
+  bounded **pickup** deadline — five minutes for a host to accept it, because
+  that is "nobody is there", not slowness — and loses its total generation
+  deadline: once a host has accepted, the attempt lives while frames arrive
+  and ends only at the idle limit. If the host enforces the attempt's
+  `deadlineAt` itself, the worker extends it through the protocol's renewal
+  (or the agent reports that none exists and what adding one costs) rather
+  than letting a working model be cut off.
+- **What the person sees.** The bubble's Stop and Pause end as soon as the run
+  ends — the pressed state already clears when the bubble goes — so "Stopping…"
+  lasts about a second, not until a call happens to return. An idle limit
+  reached is a failure notice that names it: *"{{agent}} stopped waiting:
+  {{tool}} showed no sign of life for 30 minutes."*, a typed key like the other
+  run failure notices.
+
 ## Decisions made
 
 - **A top-level message in a one-on-one room does not steer a thread-anchored
@@ -492,6 +566,11 @@ thought steer adds the one case where there is no reach question at all.
   chat**, never drained and never folded into a continuation: a follow-up run
   would answer in the chat something nobody said in the chat.
 - **No "Stop and send".** A hard interrupt stays Stop; a soft one is sending.
+- **Stop means now.** Stop and Pause abort the call or inference in flight
+  through one run-scoped signal; the loop boundaries stay as the second line.
+- **Idle, never total.** Work that is producing data is never cut off; the one
+  limit is thirty minutes without any sign of life, reset by every streamed
+  byte, and a local model's first token is waited for under the same rule.
 - **No permanent mark on a chat steer in the feed.** History reads as a
   conversation; the thought process holds the timing.
 - **Other senders' chat messages still drain**, as PR #1180 decides, when the
@@ -499,7 +578,7 @@ thought steer adds the one case where there is no reach question at all.
 
 ## Delivery
 
-Five slices, each shippable alone with its tests and docs; 2 must be live
+Seven slices, each shippable alone with its tests and docs; 2 must be live
 before 3 writes:
 
 1. **The window (Part A).** Worker only. Lands first and independently of
@@ -522,6 +601,11 @@ before 3 writes:
 5. **Reach and the shapes (Part B).** After PR #1180's reach lands:
    `steeringReach`, the three placeholders, the bubble's reply control, the
    feed sub-line.
+7. **Stop now, idle never total (Part D).** Independent of every other slice;
+   ships first if it is ready first. The control watch and run-scoped signal,
+   the interrupted-call results, far-side cancellation, `WORK_IDLE_LIMIT_MS`
+   with reset-on-data for tools and inference, the local pickup/generation
+   split, the failure notice. It lands before slice 6 touches `tool-batch.ts`.
 6. **Live extension (Part A, "While the run works").** After PR #1180's
    boundaries and slice 3: the watermark in the checkpoint, the per-boundary
    read, the `conversation_update` provenance and the review's blindness to
@@ -571,6 +655,16 @@ Every user-visible string above lands in all seven locales under
   newest request; it carries no 👀; a resumed run does not append it twice;
   the run's own mid-run post is not appended; a withheld arrival is the
   placeholder; the `loop_instruction` is pushed only when something arrived.
+- Part D, worker: a tool call that never resolves is aborted within about a
+  second of Stop and of Pause and answers with its interruption text; it does
+  not count toward the breaker; a Pause checkpoint marks it not completed;
+  streamed cloud inference and a local attempt are aborted by Stop; a tool
+  that streams output every 29 minutes for two hours is never cut off; a call
+  silent for the idle limit is cut off with the named failure notice; a local
+  attempt with no host acceptance still ends at pickup; one whose host is
+  streaming frames is not ended at five minutes; time to the first token counts
+  under the idle rule. Run with fake timers; prove the abort test red by
+  removing the run-scoped signal from the tool controller.
 - `packages/db/test/thread-steering.test.ts` (Postgres): candidates of both
   kinds in one arrival order; an input of another run or another person is
   not a candidate; `steeringRequesterUserId` written at claim and null for
@@ -610,6 +704,9 @@ Every user-visible string above lands in all seven locales under
   PR #1180's additions; PR #1242's "Two doorways, one message" paragraph
   (`tech-and-run-budgets.md` → steering) becomes "Two doorways, two kinds of
   message".
+- `docs/standards/tech-and-run-budgets.md` → "the active-run lifecycle
+  controls": Stop and Pause reach the work in flight; the idle limit, its
+  signs of life and its override; what keeps its own clock.
 - `docs/standards/design-system.md`: the reply control as the third media
   control on the bubble; the sub-line as message meta; the person's row and
   the dropped row in the thought process; the footer helper line.
