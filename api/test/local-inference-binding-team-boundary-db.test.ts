@@ -6,15 +6,15 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { parseOrganizationId, parseTeamId, type AuthorizedActionContext } from '@nessie/schemas'
 
-import { registerLocalInferenceConsentRoutes } from '../src/routes/local-inference-consent-routes.js'
+import { registerLocalInferenceBindingRoutes } from '../src/routes/local-inference-binding-routes.js'
 
 /**
  * The team is the data boundary (docs/standards/team-model.md) for preparing
  * a local model for an agent, through the real routes and database. An
- * organisation admin standing in Team B prepares nothing for a Team A agent
- * and reads none of its approvals: each answer is the one an unknown agent
- * gets. Standing in Team A, the same request reaches the binding service,
- * which refuses it only because local models are switched off here.
+ * organisation admin standing in Team B prepares nothing for a Team A agent:
+ * the answer is the one an unknown agent gets. Standing in Team A, the same
+ * request reaches the binding service, which refuses it because only the
+ * computer's owner may choose a model on it.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -83,7 +83,6 @@ const seed = async (prisma: PrismaClient) => {
 type Fixture = Awaited<ReturnType<typeof seed>>
 
 const cleanup = async (prisma: PrismaClient, fixture: Fixture) => {
-  await prisma.localInferenceChallenge.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.localInferenceHost.deleteMany({ where: { organizationId: fixture.organizationId } })
   await prisma.agent.deleteMany({ where: { organizationId: fixture.organizationId } })
@@ -97,12 +96,12 @@ const adminIn = (fixture: Fixture, teamId: string): AuthorizedActionContext => (
   tenant: { organizationId: parseOrganizationId(fixture.organizationId), teamId: parseTeamId(teamId) },
 })
 
-dbTest('an organisation admin standing in another team prepares and reads no local model for a team\'s agent', async () => {
+dbTest('an organisation admin standing in another team prepares no local model for a team\'s agent', async () => {
   const prisma = new PrismaClient()
   const fixture = await seed(prisma)
   const app = Fastify({ logger: false })
   const state = { actor: adminIn(fixture, fixture.b.team.id) }
-  registerLocalInferenceConsentRoutes(app, {
+  registerLocalInferenceBindingRoutes(app, {
     prisma,
     requireActorContext: () => state.actor,
     requireUserActor: () => true,
@@ -111,10 +110,6 @@ dbTest('an organisation admin standing in another team prepares and reads no loc
     method: 'POST',
     payload: { hostId: fixture.host.id, manifestDigest: 'a'.repeat(64), modelName: 'local-model' },
     url: `/api/agents/${agentId}/local-inference/prepare`,
-  })
-  const status = (agentId: string) => app.inject({
-    method: 'GET',
-    url: `/api/agents/${agentId}/local-inference/bindings/${fixture.binding.id}/status`,
   })
   try {
     const missingPrepare = await prepare(randomUUID())
@@ -127,23 +122,13 @@ dbTest('an organisation admin standing in another team prepares and reads no loc
       1,
       'no binding was prepared beside the existing one',
     )
-    assert.equal(await prisma.localInferenceChallenge.count({ where: { organizationId: fixture.organizationId } }), 0)
-
-    const missingStatus = await status(randomUUID())
-    assert.equal(missingStatus.statusCode, 404, missingStatus.body)
-    const refusedStatus = await status(fixture.agent.id)
-    assert.equal(refusedStatus.statusCode, 404, `read from Team B: ${refusedStatus.statusCode} ${refusedStatus.body}`)
-    assert.deepEqual(refusedStatus.json(), missingStatus.json())
 
     // In the agent's own team the same admin reaches the binding service, which
-    // refuses only because local models are not switched on for this work.
+    // refuses because the computer is the steward's, not the admin's.
     state.actor = adminIn(fixture, fixture.a.team.id)
     const prepared = await prepare(fixture.agent.id)
     assert.equal(prepared.statusCode, 403, prepared.body)
-    assert.equal(prepared.json().error.code, 'POLICY_DENIED')
-    const read = await status(fixture.agent.id)
-    assert.equal(read.statusCode, 200, read.body)
-    assert.deepEqual(read.json().data, { bindingId: fixture.binding.id, status: 'pending' })
+    assert.equal(prepared.json().error.code, 'OWNER_CUSTODIAN_MISMATCH')
   } finally {
     await app.close()
     await cleanup(prisma, fixture)

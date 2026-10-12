@@ -131,7 +131,6 @@ export const AgentModelFields = ({ agentId, form, includeModel = true, readOnly 
       error={form.modelOptionsError}
       loading={form.modelsLoading}
       model={form.state.model}
-      onLocalBindingChange={form.setLocalBindingId}
       onSelect={form.onModelSelect}
       options={form.modelOptions}
       profiles={form.modelProfiles}

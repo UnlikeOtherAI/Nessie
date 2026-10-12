@@ -31,8 +31,6 @@ export type DirectLocalInferenceConfig = {
   receiptJournalKey: string
 }
 
-export type DirectLocalInferenceConsentRequest = DirectLocalInferenceConfig & { challengeId: string }
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 const validConfig = (value: unknown): value is DirectLocalInferenceConfig => {
@@ -67,36 +65,6 @@ const readConfigAndKeepLiveness = async (): Promise<DirectLocalInferenceConfig> 
   try { parsed = JSON.parse(line) } catch { throw new Error('Desktop local inference IPC is malformed.') }
   if (!validConfig(parsed)) throw new Error('Desktop local inference IPC is malformed.')
   return parsed
-}
-
-export const readDirectLocalInferenceConsentRequest = async (): Promise<DirectLocalInferenceConsentRequest> => {
-  const chunks: Buffer[] = []
-  let size = 0
-  for await (const chunk of process.stdin) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    size += bytes.byteLength
-    if (size > 8_192) throw new Error('Desktop local inference IPC is too large.')
-    chunks.push(bytes)
-  }
-  let parsed: unknown
-  try { parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { throw new Error('Desktop local inference IPC is malformed.') }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Desktop local inference IPC is malformed.')
-  const input = parsed as Record<string, unknown>
-  if (Object.keys(input).length !== 7 || typeof input.challengeId !== 'string') {
-    throw new Error('Desktop local inference IPC is malformed.')
-  }
-  const config = input as unknown as DirectLocalInferenceConsentRequest
-  if (!validConfig({
-    apiBaseUrl: config.apiBaseUrl,
-    connectionEpoch: config.connectionEpoch,
-    hostId: config.hostId,
-    machinePrivateKey: config.machinePrivateKey,
-    organizationId: config.organizationId,
-    receiptJournalKey: config.receiptJournalKey,
-  }) || !UUID.test(config.challengeId)) {
-    throw new Error('Desktop local inference IPC is malformed.')
-  }
-  return config
 }
 
 const receiptStorage = async (directory: string) => {
@@ -236,24 +204,4 @@ export const serveDirectLocalInference = async (): Promise<void> => {
     },
     machinePrivateKey: config.machinePrivateKey,
   }), goodbye }).catch(() => undefined)
-}
-
-/** A one-shot machine-signed fetch for text shown by the native dialog. */
-export const fetchDirectLocalInferenceConsentDisplay = async (
-  input: DirectLocalInferenceConsentRequest,
-): Promise<Awaited<ReturnType<ReturnType<typeof createLocalInferenceDaemonApi>['consentDisplay']>>> => {
-  if (!validConfig(input) || !UUID.test(input.challengeId)) {
-    throw new Error('Desktop local inference consent request is malformed.')
-  }
-  const api = createLocalInferenceDaemonApi({ apiBaseUrl: input.apiBaseUrl })
-  const body = { challengeId: input.challengeId }
-  const envelope = signLocalInferenceEnvelope({
-    body,
-    header: {
-      connectionEpoch: input.connectionEpoch, hostId: input.hostId, organizationId: input.organizationId,
-      protocolVersion: LOCAL_INFERENCE_PROTOCOL_VERSION, purpose: 'consent_display', sentAt: new Date().toISOString(), sequence: 1,
-    },
-    machinePrivateKey: input.machinePrivateKey,
-  })
-  return api.consentDisplay({ ...body, envelope })
 }

@@ -46,7 +46,8 @@ export const projectAgentLocalInferenceAvailability = async (
   if (!host) return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
   if (binding.status === 'needs_rebinding') return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
   if (binding.status === 'revoked' || host.revokedAt) return projection('offline', 'revoked', binding.healthRevision, now)
-  if (binding.status !== 'active') return projection('offline', 'pending_consent', binding.healthRevision, now)
+  // Save activates the binding it selects, so anything else needs choosing again.
+  if (binding.status !== 'active') return projection('offline', 'needs_reauthorization', binding.healthRevision, now)
   if (host.pausedAt) return projection('offline', 'paused', binding.healthRevision, now)
   if (!host.lastSeenAt || host.lastSeenAt.getTime() + 60_000 <= now.getTime()) {
     return projection('offline', 'offline', binding.healthRevision, now)
