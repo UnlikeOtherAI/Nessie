@@ -1,0 +1,188 @@
+import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
+import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { resolveDeepWaterHandoffMarker, type DeepWaterHandoffMarker } from '../deepwater-handoff-metadata.js'
+import type { QueueAttempt } from '../tool-execution-errors.js'
+import { admitDelegationRun, failDelegationSetup } from '../delegation/admission.js'
+import { loadRunContext, updateRunStatus, updateTaskStatus } from './lifecycle.js'
+import { publishRunUpdated, publishTaskUpdated } from './realtime.js'
+import {
+  persistResolvedReplyAnchor,
+  resolveConversationRootMessageId,
+  resolveReplyRootMessageId,
+} from './reply-placement.js'
+import { earlierThreadRoot, readOneOnOnePlan } from './one-on-one-plan.js'
+import { buildScopes } from './scopes.js'
+import {
+  assertPersonalAssistantPresenceRunPlacement,
+  PersonalAssistantPresencePlacementError,
+} from './personal-assistant-presence-placement.js'
+import { revalidateQueuedRunAdmission } from './queued-run-admission.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+
+// Everything a run job decides before it may claim its run: whether there is
+// still a run to execute at all, and where its reply will land. Nothing here
+// holds an executor claim, so every status written here is written unfenced.
+
+const cancelRunBeforeExecution = async (
+  deps: ExecutionDependencies,
+  context: RunContext,
+): Promise<void> => {
+  await updateRunStatus(deps.prisma, context.run.id, 'cancelled', deps.realtimeTransport)
+  await updateTaskStatus(deps.prisma, context.task.id, 'cancelled')
+  await publishRunUpdated(deps.realtimeTransport, context, 'cancelled')
+  await publishTaskUpdated(
+    deps.realtimeTransport,
+    buildScopes(context),
+    context.task.id,
+    'cancelled',
+  )
+}
+
+const loadTriggerMessage = (deps: ExecutionDependencies, messageId: string) =>
+  deps.prisma.message.findUnique({
+    where: { id: messageId },
+    select: {
+      agentId: true,
+      channelDecision: true,
+      basisScopes: { select: { scopeType: true, scopeId: true } },
+      content: true,
+      // The origin every `run.stages` offset is measured from.
+      createdAt: true,
+      disclosureSources: {
+        select: { sourceAuthorUserId: true, sourceChannelId: true },
+      },
+      metadata: true,
+      onBehalfOfUserId: true,
+      role: true,
+      rootMessageId: true,
+      thread: { select: { channel: { select: { id: true, visibility: true } } } },
+      userId: true,
+    },
+  })
+
+/** The message that started the run, as the run job reads it. */
+export type RunJobTriggerMessage = NonNullable<Awaited<ReturnType<typeof loadTriggerMessage>>>
+
+/** A job that still has a run to execute, with the message it answers. */
+export type AdmittedRunJob = {
+  context: RunContext
+  message: RunJobTriggerMessage
+}
+
+/**
+ * Decide whether this job still has a run to execute. `null` means the job is
+ * finished without executing anything: the run is terminal, its delegation was
+ * refused, its context or trigger message is gone, or it was quietly cancelled
+ * because its agent was deleted, its PA owner left, or its queued admission no
+ * longer holds.
+ */
+export const admitRunJob = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  queueAttempt: QueueAttempt,
+): Promise<AdmittedRunJob | null> => {
+  // Terminal runs need no work. A running run must still reach the fenced
+  // claim below: only a stale executor heartbeat permits crash recovery.
+  const existingRun = await deps.prisma.run.findUnique({
+    where: { id: payload.runId },
+    select: { status: true, finishedAt: true, delegationRootRunId: true, continuationOfRunId: true },
+  })
+  if (
+    existingRun
+    && (existingRun.status === 'completed'
+      || existingRun.status === 'failed'
+      || existingRun.status === 'cancelled')
+  ) {
+    console.log(`[worker] Skipping already-${existingRun.status} run ${payload.runId}`)
+    return null
+  }
+  if ((existingRun?.delegationRootRunId || existingRun?.continuationOfRunId)
+    && !await admitDelegationRun(deps.prisma, payload.runId, payload)) return null
+  const context = await loadRunContext(deps.prisma, payload).catch(async (error: unknown) => {
+    if (existingRun?.delegationRootRunId && queueAttempt.attempt >= queueAttempt.maxAttempts) {
+      await failDelegationSetup(deps.prisma, payload.runId)
+    }
+    throw error
+  })
+  if (!context) {
+    return null
+  }
+  // Run admission for a soft-deleted agent. `DELETE /api/agents/:agentId`
+  // cancels everything queued and asks every running loop to stop, but a job
+  // already in flight in the queue can still arrive here afterwards — and the
+  // agent row deliberately still exists, so nothing else refuses it.
+  //
+  // Quiet cancellation, like the presence guard below and for the same reason:
+  // posting a failure notice would be the deleted agent speaking.
+  if (context.agent.deletedAt) {
+    await cancelRunBeforeExecution(deps, context)
+    return null
+  }
+  // A queued PA presence run must not act after its owner leaves the room or
+  // is deactivated. This is deliberately a quiet cancellation, not the normal
+  // failure path: posting a failure would itself be an unauthorized PA action.
+  try {
+    await assertPersonalAssistantPresenceRunPlacement(deps.prisma, context)
+  } catch (error) {
+    if (!(error instanceof PersonalAssistantPresencePlacementError)) throw error
+    await cancelRunBeforeExecution(deps, context)
+    return null
+  }
+
+  if (await revalidateQueuedRunAdmission(deps.prisma, context, payload) === 'cancelled') {
+    await cancelRunBeforeExecution(deps, context)
+    return null
+  }
+
+  const message = await loadTriggerMessage(deps, payload.messageId)
+  if (!message) {
+    return null
+  }
+  return { context, message }
+}
+
+/** Where an admitted run's reply lands, and the DeepWater handoff it may carry. */
+export type RunJobPlacement = {
+  handoffLocator: DeepWaterHandoffRunLocator | null
+  handoffMarker: DeepWaterHandoffMarker
+}
+
+/**
+ * Resolve the reply anchor (and the DeepWater handoff it may serve) onto the
+ * run context and persist it, before any recorder exists: the live thinking
+ * surface anchors to it from the first token.
+ */
+export const resolveRunJobPlacement = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  { context, message }: AdmittedRunJob,
+): Promise<RunJobPlacement> => {
+  const handoffMarker = resolveDeepWaterHandoffMarker(message.metadata)
+  const handoffTeamId =
+    payload.actorContext.tenant.teamId ?? payload.actorContext.actionContext.teamId ?? null
+  let handoffLocator: DeepWaterHandoffRunLocator | null = null
+  if (handoffMarker.kind === 'found' && handoffTeamId) {
+    handoffLocator = {
+      messageId: payload.messageId,
+      organizationId: context.channel.organizationId,
+      runId: handoffMarker.runId,
+      teamId: handoffTeamId,
+      threadId: context.run.threadId,
+    }
+  }
+
+  context.oneOnOnePlan = readOneOnOnePlan(message.channelDecision, {
+    agentId: context.agent.id, principalUserId: context.run.principalUserId,
+  })
+  context.replyRootMessageId = resolveReplyRootMessageId(
+    { id: payload.messageId, rootMessageId: message.rootMessageId },
+    handoffLocator,
+    context.run.replyPlacement,
+    earlierThreadRoot(context.oneOnOnePlan),
+  )
+  context.conversationRootMessageId = resolveConversationRootMessageId({
+    rootMessageId: message.rootMessageId,
+  })
+  await persistResolvedReplyAnchor(deps.prisma, context.run.id, context.replyRootMessageId)
+  return { handoffLocator, handoffMarker }
+}
