@@ -24,6 +24,13 @@ fi
 # configuration, so a bad host .env fails before migrations or the rollout.
 bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose/.env
 
+# The standalone worker holds one WebSocket to every API replica and presents
+# NESSIE_INTERNAL_SERVICE_SECRET on it; without the value it refuses to start.
+# The first deploy that required it (2026-10-12) left nessie-worker restarting
+# behind a green deploy, because only the API's health was gated. Generate the
+# secret here once, on the host, so both containers read the same value.
+bash infrastructure/compose/ensure-internal-service-secret.sh infrastructure/compose/.env
+
 # Image source. With NESSIE_IMAGE_TAG set (the Deploy workflow always sets it)
 # the images were built on GitHub runners and are pulled here; the host
 # compiles nothing. Unset, the script falls back to building locally, which is
@@ -373,6 +380,31 @@ done
 echo "==> Recreating worker + reconciling remaining services"
 $COMPOSE up -d --no-deps nessie-worker
 $COMPOSE up -d --no-recreate
+
+# The worker has no HTTP surface, so its gate is its process: a worker that
+# refuses its configuration exits at once and Docker restarts it forever, which
+# `docker ps` shows as "Restarting" while the API answers health checks. A
+# deploy that leaves the worker in that loop has stopped every agent run and
+# must fail loudly, with the worker's own reason.
+verify_worker_running() {
+  local container="nessie-worker"
+  local settle_seconds=30
+  local started_restarts restarts status
+  started_restarts="$(docker inspect -f '{{.RestartCount}}' "$container" 2>/dev/null || echo missing)"
+  sleep "$settle_seconds"
+  status="$(docker inspect -f '{{.State.Status}}' "$container" 2>/dev/null || echo missing)"
+  restarts="$(docker inspect -f '{{.RestartCount}}' "$container" 2>/dev/null || echo missing)"
+  if [ "$status" = "running" ] && [ "$restarts" = "$started_restarts" ]; then
+    echo "    OK $container running for ${settle_seconds}s without a restart"
+    return 0
+  fi
+  echo "    FAILED $container is '$status' (restarts ${started_restarts} -> ${restarts}); its last lines:" >&2
+  docker logs --tail 20 "$container" >&2 2>&1 || true
+  return 1
+}
+
+echo "==> Verifying the worker stays up"
+verify_worker_running
 
 # Final gate: prove the whole path (Caddy -> new containers) actually serves.
 # Without this a deploy could go green while the site is down — the exact
