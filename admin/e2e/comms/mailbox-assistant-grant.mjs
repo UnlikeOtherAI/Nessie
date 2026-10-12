@@ -36,6 +36,7 @@ const run = async () => {
       await h.context.route('**/api/**', (route, request) => {
         const path = decodeURIComponent(new URL(request.url()).pathname)
         const json = (data) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data }) })
+        if (path === '/api/comms/providers') return h.fixture.shell.respond(route, request)
         if (path === '/api/accounts') return json({ accounts: [account] })
         if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
         if (path === '/api/mailbox-connections') return json({ connections: [] })
