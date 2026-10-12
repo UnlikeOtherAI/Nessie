@@ -51,9 +51,11 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
     await prisma.executorHostSession.createMany({ data: [
       { executorId: world.executorId, sessionId: sessionA }, { executorId: siblingId, sessionId: sessionB },
     ].map((entry) => ({ ...entry, ownerKey: 'sha256:' + 'a'.repeat(64), title: 'Owned session',
-      agent: 'codex', root: 'work', status: 'working', reportedAt: new Date(), requestedUntil: new Date(0) })) })
+      agent: 'codex', root: 'work', status: 'working', reportedAt: new Date(),
+      requestedUntil: new Date(0) })) })
     const switched = { ...world.adminContext, tenant: { ...world.adminContext.tenant, teamId: teamB.id } }
-    const ids = async (actor = world.adminContext) => (await listVisibleExecutors(prisma, actor)).map((entry) => entry.id)
+    const ids = async (actor = world.adminContext) =>
+      (await listVisibleExecutors(prisma, actor)).map((entry) => entry.id)
     assert.deepEqual(await ids(), [world.executorId])
     assert.deepEqual(await ids(switched), [siblingId], 'team switch selects the other owned pairing')
     for (const ownership of [undefined, 'mine', 'shared'] as const) {
@@ -70,8 +72,10 @@ dbTest('ownership, sharing, counts, sessions and availability stay inside the se
       organizationId: world.organizationId, userId: world.adminId, teamId: teamA }), false)
     assert.equal(await canReadExecutorStatus(prisma, { executorId: siblingId,
       organizationId: world.organizationId, userId: world.adminId, teamId: teamB.id }), true)
-    assert.deepEqual((await listExecutorHostSessions(prisma, world.adminContext)).data.map((entry) => entry.sessionId), [sessionA])
-    assert.deepEqual((await listExecutorHostSessions(prisma, switched)).data.map((entry) => entry.sessionId), [sessionB])
+    const sessions = async (actor = world.adminContext) =>
+      (await listExecutorHostSessions(prisma, actor)).data.map((entry) => entry.sessionId)
+    assert.deepEqual(await sessions(), [sessionA])
+    assert.deepEqual(await sessions(switched), [sessionB])
     assert.equal((await listExecutorHostSessions(prisma, world.adminContext, siblingId)).meta.total, 0)
     await assert.rejects(readExecutorSessionView(prisma, 'test-secret', world.adminContext,
       { executorId: siblingId, sessionId: sessionB }), { code: 'EXECUTOR_NOT_FOUND' })
