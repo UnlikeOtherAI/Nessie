@@ -25,7 +25,7 @@ const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type MailFixture = ClientsFixture & {
   endpointId: string; mailboxId: string; teamId: string; address: string
-  sync: (messages: ConnectedMailMessage[], history?: boolean) => ReturnType<typeof syncCommsMailboxEndpoint>
+  sync: (messages: ConnectedMailMessage[], history?: boolean, endpointId?: string) => ReturnType<typeof syncCommsMailboxEndpoint>
   activate: () => Promise<void>
 }
 
@@ -51,8 +51,8 @@ const withEmail = (run: (fixture: MailFixture) => Promise<void>) => withClients(
     ...base, endpointId: endpoint.id, mailboxId: mailbox.id, teamId, address: mailbox.address,
     activate: async () => { await prisma.commsEndpoint.update({ where: { id: endpoint.id },
       data: { status: 'active', senderActivatedAt: new Date() } }) },
-    sync: (messages, history = false) => syncCommsMailboxEndpoint(prisma, {
-      endpointId: endpoint.id, organizationId, actorUserId: memberId, history, monitorOnly: true,
+    sync: (messages, history = false, selectedEndpointId = endpoint.id) => syncCommsMailboxEndpoint(prisma, {
+      endpointId: selectedEndpointId, organizationId, actorUserId: memberId, history, monitorOnly: true,
     }, {
       encryptionSecret: META_WORKER_ENCRYPTION, authorizeRead: async () => 'allowed',
       listThreads: async () => ({ items: messages.length ? [{ id: 'mail-thread', subject: 'Support request',
@@ -253,5 +253,37 @@ databaseTest('ambiguous SMTP delivery keeps the claim and a replay never dispatc
     const outbound = await fixture.prisma.commsMessage.findFirstOrThrow({ where: { conversationId: conversation.id,
       kind: 'outbound' } })
     assert.equal(outbound.deliveryState, 'delivery_unknown')
+  })
+})
+
+
+databaseTest('forwarded copy imported first does not wake; explicitly addressed channel sends the only correct From', async () => {
+  await withEmail(async (fixture) => {
+    const { prisma, organizationId, teamId, memberId, agentId } = fixture
+    const copy = await prisma.mailboxConnection.create({ data: { organizationId, teamId, label: 'Forwarded support',
+      address: `forwarded-${randomUUID()}@example.test`, username: 'copy@example.test',
+      imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465, status: 'active' } })
+    const copiedEndpoint = await prisma.commsEndpoint.create({ data: { organizationId, teamId,
+      provider: 'email', mailboxConnectionId: copy.id, externalAccountId: copy.id, address: copy.address,
+      label: 'Forwarded support', status: 'active', senderActivatedAt: new Date(), monitorUserId: memberId,
+      grants: { create: { userId: memberId, role: 'manager', grantedByUserId: memberId } } } })
+    await fixture.grant('auto', fixture.endpointId)
+    await fixture.grant('auto', copiedEndpoint.id)
+    await fixture.activate()
+    const incoming = message({ to: [fixture.address] })
+    await fixture.sync([incoming], false, copiedEndpoint.id)
+    assert.equal(await prisma.run.count({ where: { agentId } }), 0, 'forwarded copy does not choose the sender')
+    const copied = await prisma.commsMessage.findFirstOrThrow({ where: { stream: { endpointId: copiedEndpoint.id } } })
+    assert.ok(copied.noReplyNeededAt)
+    await fixture.sync([incoming])
+    assert.equal(await prisma.run.count({ where: { agentId } }), 1)
+    const original = await conversationOf(fixture)
+    const context = fixture.toolContext({ conversationId: original.id })
+    await withSmtp(async (send, received) => {
+      context.commsMailboxSend = send
+      await runClientsReplyTool(context, { replyToken: await replyToken(context), text: "Hello, I'm a good helper." })
+      assert.equal(received.length, 1)
+      assert.ok(received[0]!.includes(`From: ${fixture.address}`))
+    })
   })
 })

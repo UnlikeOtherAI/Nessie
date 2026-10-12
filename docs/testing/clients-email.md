@@ -21,7 +21,8 @@ reply settlement. It proves duplicate delivery/replay, empty/short baseline
 completion, sender-controlled old/future Date headers, imported history,
 own sends, automatic mail, missing arrival/thread references, same-team/private
 agent exclusion, read-only channels, grant revocation, human takeover and
-ambiguous SMTP recovery. Fixture rows and wakes are removed by their own IDs.
+ambiguous SMTP recovery, and a forwarded-copy-first intake that sends only
+from the explicitly addressed mailbox. Fixture rows and wakes are removed by their own IDs.
 The protocol tests prove bounded IMAP `INTERNALDATE` and loop-header fetches.
 
 Run the rendered doorway/role journey locally and headless:

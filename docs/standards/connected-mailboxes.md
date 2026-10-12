@@ -63,7 +63,12 @@ and the responder grant. Explicit history import, duplicate messages, the
 mailbox's own outgoing mail and structural automatic/bulk/delivery-status
 messages cannot wake the responder. Automatic replies carry
 `Auto-Submitted: auto-replied`; suppressed incoming messages remain visible
-and require no automatic reply. Missing trusted arrival time or RFC reply
+and require no automatic reply. A forwarded copy also requires no reply when
+its To/Cc names another enrolled email channel of the same responder in the
+same team, and this receiving channel is absent from To/Cc. The explicitly
+addressed channel sends the reply from its own mailbox, independent of sync
+order; Bcc/alias mail remains eligible when no other channel of that responder
+is explicitly addressed. Missing trusted arrival time or RFC reply
 reference cannot trigger an automatic send. A completed live scan also marks
 the history baseline complete for an empty or short mailbox; reaching the
 last page never replays already stored history.
