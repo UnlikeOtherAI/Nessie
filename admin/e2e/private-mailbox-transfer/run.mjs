@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
 import { createTransferFixture } from './fixtures.mjs'
 
 const artifacts = resolve(process.env.NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_DIR
-  || '../../../evidence/private-mailbox-transfer', new Date().toISOString().replace(/[:.]/g, '-'))
+  || resolve(homedir(), '.cache/nessie-test-evidence/private-mailbox-transfer'),
+new Date().toISOString().replace(/[:.]/g, '-'))
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true,
