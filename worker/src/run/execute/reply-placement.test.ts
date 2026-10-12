@@ -8,11 +8,8 @@ import { finalizeCancelledRun } from './cancel-stop.js'
 import { completeRunExecution } from './completion.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { loadConversation } from './prompt.js'
-import {
-  persistResolvedReplyAnchor,
-  resolveConversationRootMessageId,
-  resolveReplyRootMessageId,
-} from './reply-placement.js'
+import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
+import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
@@ -492,69 +489,88 @@ test('handleRunExecutionFailure attaches rootMessageId and emits reply events', 
   assert.equal(wsEvents(ws, 'message.reply.meta').length, 1)
 })
 
-test('loadConversation scopes to the reply thread when rootMessageId is set', async () => {
-  const wheres: unknown[] = []
-  const counted: unknown[] = []
-  const takes: unknown[] = []
-  const prisma = {
-    message: {
-      count: async (args: { where: unknown }) => {
-        counted.push(args.where)
-        return 47
-      },
-      findMany: async (args: { take: unknown; where: unknown }) => {
-        wheres.push(args.where)
-        takes.push(args.take)
-        return []
-      },
-    },
-  } as unknown as Parameters<typeof loadConversation>[0]
-
-  const viewer = { kind: 'autonomous' } as const
-
-  await loadConversation(prisma, {
+// Two windows, one transcript (docs/standards/reply-threads.md → "Reply threads
+// (#233)"): every run reads its room, and a run answering in a reply thread
+// reads that whole exchange besides.
+const ROOM_WHERE = { threadId: THREAD_ID, deletedAt: null, role: { not: 'system' } }
+const exchangeWhere = (rootMessageId: string) => {
+  const replyThread = [{ id: rootMessageId }, { rootMessageId }]
+  // The thread itself, and a main-chat message that answered one of its cards.
+  return { ...ROOM_WHERE, OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }] }
+}
+const readWindows = (prisma: Parameters<typeof loadConversation>[0], exchangeRootMessageId?: string) =>
+  loadConversation(prisma, {
     consumedSources: createConsumedSourceSink(),
     organizationId: ORGANIZATION_ID,
-    rootMessageId: ROOT_MESSAGE_ID,
+    ...(exchangeRootMessageId ? { exchangeRootMessageId } : {}),
     threadId: THREAD_ID,
-    viewer,
+    viewer: { kind: 'autonomous' },
   })
-  const replyThread = [{ id: ROOT_MESSAGE_ID }, { rootMessageId: ROOT_MESSAGE_ID }]
-  assert.deepEqual(wheres[0], {
-    threadId: THREAD_ID,
-    deletedAt: null,
-    role: { not: 'system' },
-    // The thread itself, and a main-chat message that answered one of its cards.
-    OR: [...replyThread, { agentCardResponses: { some: { message: { OR: replyThread } } } }],
-  })
+const isExchange = (where: object): boolean => 'OR' in where
 
-  await loadConversation(prisma, {
-    consumedSources: createConsumedSourceSink(),
-    organizationId: ORGANIZATION_ID,
-    threadId: THREAD_ID,
-    viewer,
-  })
-  assert.deepEqual(wheres[1], { threadId: THREAD_ID, deletedAt: null, role: { not: 'system' } })
-  // The window is sized from a count of the same messages it then reads.
-  assert.deepEqual(counted, wheres)
-  assert.deepEqual(takes, [27, 27])
+test('the room window is the container thread whether or not the run answers in a reply thread', async () => {
+  const room = [...mainChatTurns(46, 0), windowTurn({ at: 46, content: 'a reply', id: REPLY_MESSAGE_ID,
+    rootMessageId: 'chat-3' })]
+  const topLevel = fakeWindowPrisma(room)
+  await readWindows(topLevel.prisma)
+  assert.deepEqual(topLevel.read, [{ take: 27, where: ROOM_WHERE }])
+
+  const threaded = fakeWindowPrisma(room)
+  await readWindows(threaded.prisma, 'chat-3')
+  assert.deepEqual(threaded.read.filter((read) => !isExchange(read.where)), [{ take: 27, where: ROOM_WHERE }])
 })
 
-test('a run inside an existing reply thread reads that thread', () => {
-  assert.equal(
-    resolveConversationRootMessageId({ rootMessageId: ROOT_MESSAGE_ID }),
-    ROOT_MESSAGE_ID,
-  )
+test('a threaded run also reads its exchange window, sized by its own count', async () => {
+  // 67 turns in the room, 45 of them the exchange: a root and 44 replies.
+  const exchange = [
+    windowTurn({ at: 0, content: 'root', id: ROOT_MESSAGE_ID }),
+    ...Array.from({ length: 44 }, (_, index) => windowTurn({
+      at: 1 + index, content: `reply ${index}`, id: `reply-${index}`, rootMessageId: ROOT_MESSAGE_ID,
+    })),
+  ]
+  const { counted, prisma, read } = fakeWindowPrisma([...exchange, ...mainChatTurns(22, 45)])
+  await readWindows(prisma, ROOT_MESSAGE_ID)
+  assert.deepEqual(read.find((window) => isExchange(window.where)), { take: 25, where: exchangeWhere(ROOT_MESSAGE_ID) })
+  assert.deepEqual(read.find((window) => !isExchange(window.where)), { take: 27, where: ROOM_WHERE })
+  // Each window is sized from a count of the same messages it then reads.
+  const shapes = (wheres: object[]) => wheres.map((where) => JSON.stringify(where)).sort()
+  assert.deepEqual(shapes(counted), shapes(read.map((window) => window.where)))
+  assert.equal(read.length, 2)
 })
 
-test('a run triggered by a top-level message reads the channel, not itself', () => {
-  // It replies *under* the trigger, but scoping its reading there too would
-  // leave it a one-message window — no history, and no earlier photo in sight.
-  assert.equal(resolveConversationRootMessageId({ rootMessageId: null }), undefined)
-  assert.equal(
-    resolveReplyRootMessageId({ id: TRIGGER_MESSAGE_ID, rootMessageId: null }, null, null),
-    TRIGGER_MESSAGE_ID,
-  )
+test('the two windows are one transcript, deduplicated and in time order', async () => {
+  const turns = [
+    windowTurn({ at: 0, content: 'root', id: ROOT_MESSAGE_ID }),
+    windowTurn({ at: 1, content: 'main chat', id: TRIGGER_MESSAGE_ID }),
+    windowTurn({ at: 2, content: 'reply', id: REPLY_MESSAGE_ID, rootMessageId: ROOT_MESSAGE_ID }),
+  ]
+  const { prisma, read } = fakeWindowPrisma(turns)
+  const window = await readWindows(prisma, ROOT_MESSAGE_ID)
+  // Both windows hold the root and its reply; each is read once.
+  assert.equal(read.length, 2)
+  assert.deepEqual(window.map((turn) => turn.id), [ROOT_MESSAGE_ID, TRIGGER_MESSAGE_ID, REPLY_MESSAGE_ID])
+})
+
+test('a reply under a root sixty messages back reads the root and its replies', async () => {
+  const root = windowTurn({ at: 0, content: 'Here are the receipts.', id: ROOT_MESSAGE_ID })
+  const earlyReply = windowTurn({ at: 1, content: 'Which month?', id: 'early-reply', rootMessageId: ROOT_MESSAGE_ID })
+  const trigger = windowTurn({
+    at: 60, content: 'Sort them now.', id: REPLY_MESSAGE_ID, rootMessageId: ROOT_MESSAGE_ID,
+  })
+  const { prisma } = fakeWindowPrisma([root, earlyReply, ...mainChatTurns(58, 2), trigger])
+  const window = await readWindows(prisma, ROOT_MESSAGE_ID)
+  // The room holds 61 messages, so its window is the newest 21: the trigger and
+  // the 20 main-chat messages before it. The exchange adds the root and its
+  // first reply, which the room window has long passed.
+  assert.deepEqual(window.slice(0, 2).map((turn) => turn.content), [root.content, earlyReply.content])
+  assert.deepEqual(window.slice(2, -1).map((turn) => turn.content),
+    Array.from({ length: 20 }, (_, index) => `chat ${38 + index}`))
+  assert.equal(window.at(-1)?.content, trigger.content)
+  assert.equal(window.length, 23)
+
+  // Without the root, the same run would be blind to the exchange it answers.
+  const roomOnly = await readWindows(fakeWindowPrisma([root, earlyReply, ...mainChatTurns(58, 2), trigger]).prisma)
+  assert.ok(!roomOnly.some((turn) => turn.content === root.content))
 })
 
 for (const restricted of [false, true]) {

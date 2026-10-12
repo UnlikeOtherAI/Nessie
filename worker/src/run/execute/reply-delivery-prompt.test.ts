@@ -4,6 +4,7 @@ import { buildModelPrompt } from './prompt.js'
 import type { RunContext } from './types.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { providerInputAdapterOf } from './provenanced-provider-input.js'
+import { replyDeliveryInstruction } from './reply-delivery.js'
 
 const makeContext = (name: string, id: string = '00000000-0000-0000-0000-00000000000a'): RunContext => ({
   agent: {
@@ -36,17 +37,43 @@ const makeContext = (name: string, id: string = '00000000-0000-0000-0000-0000000
   task: { id: 'task' },
 })
 
+const ROOT_ID = 'a3f9c1d2-0000-4000-8000-000000000001'
+const TRIGGER_ID = 'b7e2d4f6-0000-4000-8000-000000000002'
+const destinationOf = (instruction: string): string => instruction.split('\n')[1] ?? ''
+
+// The destination sentence names the thread by the token every transcript turn
+// carries (docs/standards/reply-threads.md → "Reply threads (#233)").
+test('the delivery fact names the answer\'s thread by its token', () => {
+  assert.equal(destinationOf(replyDeliveryInstruction(ROOT_ID, TRIGGER_ID)),
+    'Your answer is posted inside thread #a3f9c1 of this conversation.')
+  // A new thread opening under a top-level trigger is named by the trigger's own token.
+  assert.equal(destinationOf(replyDeliveryInstruction(TRIGGER_ID, TRIGGER_ID)),
+    'Your answer is posted inside the thread #b7e2d4 that opens under the message you were asked in.')
+  assert.equal(destinationOf(replyDeliveryInstruction(undefined, TRIGGER_ID)),
+    'Your answer is posted as a new top-level message in the current conversation\'s main chat.')
+
+  // The prompt wires the run's reply root and its trigger to the same sentences.
+  const opening = buildModelPrompt([], { ...makeContext('Aria'), replyRootMessageId: TRIGGER_ID }, 'Hi.', null, {
+    trigger: { id: TRIGGER_ID, rootMessageId: null },
+  })
+  assert.ok(opening.some((message) => message.content?.includes('the thread #b7e2d4 that opens under the message')))
+  const inThread = buildModelPrompt([], { ...makeContext('Aria'), replyRootMessageId: ROOT_ID }, 'Hi.', null, {
+    trigger: { id: TRIGGER_ID, rootMessageId: ROOT_ID },
+  })
+  assert.ok(inThread.some((message) => message.content?.includes('inside thread #a3f9c1 of this conversation.')))
+})
+
 
 test('delivery location is platform context and never requires a sending tool', () => {
   const channel = makeContext('Morning Joke')
-  const reply = { ...channel, replyRootMessageId: 'reply-root' }
+  const reply = { ...channel, replyRootMessageId: ROOT_ID }
   const mainMessages = buildModelPrompt([], channel, 'Post here.', null)
   const replyMessages = buildModelPrompt([], reply, 'Reply here.', null)
   const text = mainMessages.map((message) => message.content).join('\n')
   assert.match(text, /Writing the requested content as your answer is how you post it there/)
   assert.match(text, /new top-level/)
   assert.match(text, /No message-sending tool is needed/)
-  assert.match(replyMessages.map((message) => message.content).join('\n'), /current message.reply thread/)
+  assert.match(replyMessages.map((message) => message.content).join('\n'), /inside thread #a3f9c1 of this conversation/)
   assert.equal(mainMessages[0]?.content, replyMessages[0]?.content, 'delivery context does not split the cache anchor')
 })
 

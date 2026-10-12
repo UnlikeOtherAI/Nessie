@@ -27,6 +27,8 @@ export const executeClaimedRun = async (
     handoffLocator: DeepWaterHandoffRunLocator | null
     deepWaterHandoffGuard: DeepWaterHandoffGuard
     prompt: string
+    /** The message the run was asked in (`prepareRunExecution`). */
+    trigger: { id: string; rootMessageId: string | null }
     planContext: RunPlanContext
     claimToken: string
     resumeState: Awaited<ReturnType<typeof loadCrashCheckpoint>>
@@ -46,6 +48,7 @@ export const executeClaimedRun = async (
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
     prompt,
+    trigger: input.trigger,
   })
 
   // A global agent's authority is generated, never written: the design
