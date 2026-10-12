@@ -27,6 +27,12 @@ JSX and presentation attributes. The dynamic exception and server-message paths
 above need a separate audit; passing the literal scan does not prove that all
 displayed text is localized.
 
+Message search now translates returned notice data, but its existing query
+sanitizer in `packages/runtime/src/fts.ts` strips non-ASCII letters. This is a
+separate multilingual search limitation: display translation does not make
+matching locale-aware. The notice regression uses a searchable word already
+present in the original authored text and does not change search ranking.
+
 ## Identity authority finding
 
 `worker/src/run/deepcrm-mrtr.ts` currently persists `requesterName` in
