@@ -9,8 +9,11 @@ export const platformSkillReferences = (document: { path: string; body: string }
     if (token.type !== 'link_open') continue
     const href = token.attrGet('href')
     if (!href || /^[a-z][a-z0-9+.-]*:/iu.test(href) || href.startsWith('//') || href.startsWith('#')) continue
-    const target = href.split('#')[0]!
-    if (!target.endsWith('.md')) continue
+    let target: string
+    try { target = decodeURIComponent(href.split('#')[0]!) } catch {
+      throw new DocumentStructureError('Invalid encoded skill reference')
+    }
+    if (!target.split('?')[0]!.endsWith('.md')) continue
     assertBundlePath(target)
     const path = posix.join(posix.dirname(document.path), target)
     assertBundlePath(path)

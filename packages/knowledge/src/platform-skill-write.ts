@@ -116,7 +116,7 @@ const updatePageInTransaction = async (
     }
   }
   if (input.status === 'archived' && page.kind === 'folder') {
-    await tx.platformSkillPage.updateMany({ where: { skillId, path: { startsWith: `${page.path}/` } },
+    await tx.platformSkillPage.updateMany({ where: { skillId, path: { startsWith: `${path}/` } },
       data: { status: 'archived', revision: { increment: 1 } } })
   }
   const updated = await tx.platformSkillPage.update({ where: { id: pageId }, data: {
