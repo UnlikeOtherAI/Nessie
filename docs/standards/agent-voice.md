@@ -44,28 +44,50 @@ and schedules. Concepts remain present with no access. Apps point to the
 existing catalogue's usage and setup guides, with Apps/Personal Assistant as
 the setup doorway when this agent cannot install or connect a service.
 
-`worker/src/run/execute/product-awareness.ts` adds a separate current access
+`packages/runtime/src/product-awareness.ts` owns the glossary and access
+formatter. The worker adapter adds a separate current access
 line at each task-inference boundary: **yes** means the area's builtin
 operations are available, **partial** a subset of operations/resources, and
 **no** no available operations here. Connected services and bound computers
 remain partial because their catalogues cannot prove unrestricted access.
-CRM, support, app use and app setup have independent states. These are tool
+CRM, support, files, computer use/management, and app use/setup have independent states. These are tool
 availability facts, never new authorization: selected-team, target/action,
 source disclosure, connection and per-call checks remain authoritative.
-App use includes native mail, calendar, social and call integrations, whose
-usage guides are separate from the connected-app catalogue.
+Native app use checks the existing Google credential selector, mailbox access
+resolver and social reach evaluator, restricted to admitted operations and
+the selected team. A Gmail schema alone does not mean a connected account.
+Browser availability reuses dispatch's live grant evaluator at each inference;
+revocation and regrant change the summary without expanding the run catalogue.
+Individual target permissions and connection health are still checked on use.
 Only final authorised catalogue membership counts, including loadable tools;
 merely listing a guide or knowing a concept gives no access.
 
 The glossary is stable beside the existing cache anchor; access rides after
 conversation history. This projection is rebuilt after recovery/compaction
 and is not added to conversational history. Disposable delegates and history
-helpers get their own narrowed catalogues and inherited private/team identity;
-durable workers use the normal task runner. External-product chat proxies do
-not run a Nessie model and retain their external product's prompt contract.
-The focused non-DB regression is `DATABASE_URL=… pnpm exec turbo run
-test:product-awareness --filter=@nessie/worker --concurrency=2`; then rebuild
-the worker. It checks injected context, not live-model interpretation.
+helpers get their own narrowed catalogues and inherited ownership and conversation
+privacy. A team or built-in agent in a DM is still in a private conversation;
+agent ownership grants no blanket access. Durable workers use the normal task
+runner. Task-set processors inject the same context into the capacity check,
+request journal and inference. Voice uses its own loadable catalogue, explains
+its direct access and the `pa_send` doorway to separately authorized typed work.
+Utility-only compaction/formatting calls retain their specialized instructions.
+
+External-product chat proxies run outside Nessie's inference boundary. Their
+contract accepts a user message, not a host system prompt; all-agent awareness
+there requires upstream product support. Nessie preserves the original user
+message rather than inserting instructions into it or claiming coverage.
+
+The focused regression is `DATABASE_URL=… TZ=UTC pnpm exec turbo run
+test:product-awareness --filter=@nessie/worker --filter=@nessie/runtime
+--filter=@nessie/api --concurrency=2`, on a dedicated migrated database; then
+rebuild the worker. It covers live access projection, voice, task processors,
+provider serialization and the unchanged external proxy contract. Deterministic
+coverage proves supplied context, not live-model interpretation.
+The opt-in `eval:product-awareness` worker task prints six synthetic dialogues
+against a loopback model for human assessment (English, Czech and informal
+requests); it never executes product actions or runs in CI. Set
+`PRODUCT_AWARENESS_MODEL_URL` for a different loopback provider endpoint.
 
 For action requests, the shared prompt explicitly explains that a text-only
 reply ends the turn: a promise does not schedule execution. Agents must use

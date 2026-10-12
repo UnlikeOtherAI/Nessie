@@ -314,7 +314,7 @@ when one changes, the same turn updates it, not this section.
   Read [`docs/standards/agent-voice.md`](docs/standards/agent-voice.md)
   before writing code here.
   Compact product concepts and per-conversation access use the same standard;
-  the focused Turbo gate is `test:product-awareness` on `@nessie/worker`.
+  the focused Turbo gate is `test:product-awareness` on `@nessie/worker`, `@nessie/runtime` and `@nessie/api`.
 - **Jev channel decisions.** A room's Details (How agents respond) and the
   Personal Assistant share the enum policy; configured work carries its authorizer through queued runs.
   A room without a policy asks Jev first and the generative orchestrator only

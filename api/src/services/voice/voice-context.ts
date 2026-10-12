@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import { buildProductAccess, NESSIE_CONCEPTS } from '@nessie/runtime'
 import {
   buildSpeakingStyleBlock,
   DEFAULT_VOICE_NAME,
@@ -85,6 +86,8 @@ export const buildVoiceSystemInstruction = (input: {
   toolNames: string[]
   userDisplayName: string | null
 }): string => {
+  const catalog = input.toolNames.includes('tool_catalog') ? createVoiceToolCatalog()
+    : { hasOperation: (name: string) => input.toolNames.includes(name) }
   const lines = [
     SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
     'Effort guidance is advisory. Continue the authorized conversation and tools until the request is complete; '
@@ -103,8 +106,14 @@ export const buildVoiceSystemInstruction = (input: {
     // Without this the model invents a plausible-sounding toolset when asked
     // what it can do — it did exactly that on the first real call, claiming
     // real-time search before it had any.
-    `The tools you actually have on this call are: ${input.toolNames.join(', ')}. That is the complete list.`,
-    'If you are asked what you can do, answer from that list and nothing else. Never claim a capability you cannot name there.',
+    `The tools currently loaded on this call are: ${input.toolNames.join(', ')}.`,
+    'Use the loaded tools or discover available operations through tool_catalog. Never invent capabilities.',
+    NESSIE_CONCEPTS,
+    buildProductAccess({ agent: { agentKind: 'personal_assistant' }, conversation: { type: 'dm' }, catalog }),
+    ...(catalog.hasOperation('pa_send') ? [
+      'These flags describe direct access on this call. Use pa_send for work in your typed conversation; '
+        + 'that run checks its own access. Report completion only after its result.',
+    ] : []),
   ]
   if (input.toolNames.includes('tool_catalog')) {
     lines.push('', createVoiceToolCatalog().snapshot().instructions)
