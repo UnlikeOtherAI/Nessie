@@ -66,7 +66,8 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   await prisma.agentBinding.create({ data: { agentId, channelId: channel.id } })
   await prisma.executor.create({
     data: {
-      id: executorId, organizationId, pairingOwnerUserId: userId, label: 'Minis', scopeKind: 'organization',
+      id: executorId,
+      pairingTeamId: team.id, organizationId, pairingOwnerUserId: userId, label: 'Minis', scopeKind: 'organization',
       status: 'online', lastSeenAt: new Date(), profiles: ['workspace_sandbox'],
     },
   })

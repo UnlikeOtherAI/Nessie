@@ -15,7 +15,7 @@ export const listExecutorHostSessions = async (
   const backward = query.direction === 'backward'
   const comparison = backward ? 'gt' : 'lt'
   const where: Prisma.ExecutorHostSessionWhereInput = {
-    AND: [sessionAccessWhere(actor), ...(executorId ? [{ executorId }] : [])],
+    AND: [await sessionAccessWhere(prisma, actor), ...(executorId ? [{ executorId }] : [])],
   }
   const boundary: Prisma.ExecutorHostSessionWhereInput = hasCursor && cursor ? { OR: [
     { reportedAt: { [comparison]: cursor.createdAt } },

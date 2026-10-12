@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { writeAuditEntryInTransaction } from '@nessie/db'
+import { selectedTeamIdOf, writeAuditEntryInTransaction } from '@nessie/db'
 import type { AuthorizedActionContext, ExecutorSharingChange, ExecutorSharingView } from '@nessie/schemas'
 import {
   lockExecutorMutation, requireManagedExecutor, setPrivateAssignmentInTransaction,
@@ -17,6 +17,7 @@ const requireSharingTeam = async (
   prisma: Client, actor: AuthorizedActionContext, executorId: string, teamId: string,
 ) => {
   await requireManagedExecutor(prisma, actor, executorId)
+  if (teamId !== selectedTeamIdOf(actor.tenant)) throw refused()
   const [team, executor] = await Promise.all([
     prisma.team.findFirst({ where: {
       id: teamId, systemManaged: false, project: { organizationId: actor.tenant.organizationId },

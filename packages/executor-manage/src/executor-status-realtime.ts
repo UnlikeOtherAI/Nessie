@@ -3,17 +3,19 @@ import type { PgRealtimeTransport } from '@nessie/runtime'
 import { parseOrganizationId } from '@nessie/schemas'
 import { canViewExecutor, resolveExecutorHumanAccess } from './executor-access.js'
 import { executorHeartbeatCutoff, expireStaleExecutorHeartbeats } from './executor-liveness.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 type StatusTransport = Pick<PgRealtimeTransport, 'publishWs'>
 
 /** Same live entitlement as the inventory, including private assignments. */
 export const canReadExecutorStatus = async (
   prisma: PrismaClient,
-  input: { executorId: string; organizationId: string; userId: string },
+  input: { executorId: string; organizationId: string; teamId?: string; userId: string },
 ): Promise<boolean> => {
   // A final removal notice may reach people who could see the retained row.
   const executor = await prisma.executor.findFirst({
-    where: { id: input.executorId, organizationId: input.organizationId },
+    where: { id: input.executorId, organizationId: input.organizationId,
+      AND: [await executorInSelectedTeamWhere(prisma, input)] },
     select: { id: true, projectId: true, scopeKind: true },
   })
   return executor !== null && canViewExecutor(executor, await resolveExecutorHumanAccess(

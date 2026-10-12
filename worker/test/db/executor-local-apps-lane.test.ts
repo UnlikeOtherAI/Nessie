@@ -40,6 +40,7 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
   const userId = randomUUID()
   const agentId = randomUUID()
   const executorId = randomUUID()
+  const teamId = randomUUID()
   const ids: { channelId?: string; projectId?: string; runId?: string; teamId?: string; threadId?: string } = {}
   // Forty padded tools against an 8 KiB budget make the daemon page the catalog.
   const sessions = createExecutorMcpSessionManager([{
@@ -49,7 +50,7 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
   }], { maxResultBytes: 8_192 }, { log: () => undefined, startTimeoutMs: 15_000 })
   let daemon: ReturnType<typeof startStandInDaemon> | undefined
   const actor = AuthorizedActionContextSchema.parse({
-    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId },
+    actor: { actorType: 'user', actorId: userId }, tenant: { organizationId, teamId },
     actionContext: { requestId: randomUUID() },
   })
   try {
@@ -58,12 +59,12 @@ runDatabaseTest('a launched local-apps run lists a paged catalog once and shapes
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
-    await seedLocalAppsExecutor(prisma, actor, { agentId, executorId, mcpServers: ['kelpie'], organizationId, userId })
-
     const project = await prisma.project.create({ data: { name: 'p', organizationId } })
     ids.projectId = project.id
-    const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+    const team = await prisma.team.create({ data: { id: teamId, name: 't', projectId: project.id } })
     ids.teamId = team.id
+    await seedLocalAppsExecutor(prisma, actor, { agentId, executorId, mcpServers: ['kelpie'], organizationId, userId })
+
     const channel = await prisma.channel.create({ data: {
       label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id,
     } })

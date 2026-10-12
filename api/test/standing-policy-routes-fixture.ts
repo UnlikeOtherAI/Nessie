@@ -73,6 +73,7 @@ export const seedStandingPolicyRoutes = async (prisma: PrismaClient, suffix: str
           },
         },
         label, lastSeenAt: new Date(), organizationId, pairingOwnerUserId: author!.id,
+        pairingTeamId: team.id,
         privateAssignments: { create: { principalKind: 'user', role: 'admin', userId: author!.id } },
         profiles: ['workspace_sandbox'], scopeKind: 'private', status: 'online',
       },

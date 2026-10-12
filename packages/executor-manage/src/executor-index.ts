@@ -6,6 +6,7 @@ import { recordFromRow } from './executor-inventory-record.js'
 import { executorViewerAccess, executorViewerAccessInclude } from './executor-viewer-access.js'
 import { isOrganizationManager, requireHumanActor } from './executor-access.js'
 import { expireStaleExecutorHeartbeats } from './executor-liveness.js'
+import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 
 const readExecutors = async (
   prisma: PrismaClient,
@@ -30,8 +31,10 @@ const readExecutors = async (
   await expireStaleExecutorHeartbeats(prisma, { organizationId }, now)
   const visibleSharedScope = isOrganizationManager(membership.role)
   const projectIds = projectMemberships.map((entry) => entry.projectId)
+  const teamScope = await executorInSelectedTeamWhere(prisma, actorContext.tenant)
   const where: Prisma.ExecutorWhereInput = {
       organizationId,
+      AND: [teamScope],
       removedAt: null,
       OR: [
         executorSharingVisibility(userId),
@@ -46,9 +49,8 @@ const readExecutors = async (
         },
       ],
     }
-  if (query?.ownership) where.AND = query.ownership === 'mine'
-    ? [{ pairingOwnerUserId: userId }]
-    : [{ pairingOwnerUserId: { not: userId } }]
+  if (query?.ownership) where.AND = [teamScope,
+    query.ownership === 'mine' ? { pairingOwnerUserId: userId } : { pairingOwnerUserId: { not: userId } }]
   const cursor = decodeKeysetCursor(query?.cursor)
   const backward = query?.direction === 'backward'
   const boundary: Prisma.ExecutorWhereInput = cursor ? { OR: [
