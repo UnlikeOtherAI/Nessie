@@ -32,7 +32,8 @@ export const createClientsFixture = (smsApi) => {
       activity: null, canResume: Boolean(conversation.assignedUserId),
     } : conversation.automation,
   })
-  return { base, async respond(route, request, selectedTeam) {
+  const startedTexts = []
+  return { base, startedTexts, async respond(route, request, selectedTeam) {
     const url = new URL(request.url())
     const path = url.pathname
     const number = smsApi.state.numbers.find((row) => row.id === 'fabd48a1-edf1-4c02-8d96-149f39809735')
@@ -40,6 +41,20 @@ export const createClientsFixture = (smsApi) => {
     const canSend = accessible && number?.teamId === teamId && number.status === 'active'
     const refuse = () => route.fulfill({ status: 404, contentType: 'application/json',
       body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Conversation unavailable.' } }) })
+    // A first text: the mock knows one customer's number, whose conversation it opens, and refuses a number
+    // written without its country code as the server does.
+    if (path === '/api/comms/sms/conversations' && request.method() === 'POST') {
+      const body = JSON.parse(request.postData() ?? '{}')
+      startedTexts.push(body)
+      const json = (status, payload) => route.fulfill({ status, contentType: 'application/json',
+        body: JSON.stringify(payload) })
+      if (!canSend) return json(409, { error: { code: 'REPLY_UNAVAILABLE', message: 'Sending is unavailable.' } })
+      if (!String(body.to).trim().startsWith('+')) {
+        return json(400, { error: { code: 'ADDRESS_INVALID', message: 'Phone number operation unavailable' } })
+      }
+      return json(200, { data: { conversationId: smsConversationId,
+        existing: String(body.to).replace(/\s/gu, '') === '+447700900321', messageId: null, deliveryState: null } })
+    }
     if (path.includes(smsConversationId)) {
       if (!accessible) return refuse()
       if (request.method() === 'POST' && (path.endsWith('/replies') || path.endsWith('/automation/resume')) && !canSend) {

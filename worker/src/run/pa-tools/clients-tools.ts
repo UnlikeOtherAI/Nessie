@@ -121,7 +121,7 @@ export const runClientsReadTool = async (
 }
 
 /** The role still stands: the row is there, and whoever set it still manages the channel. */
-const roleStillAuthorized = async (
+export const roleStillAuthorized = async (
   context: BuiltinToolRuntimeContext,
   channel: AgentClientChannel,
 ): Promise<boolean> => {
