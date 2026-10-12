@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { adminUrl, startAdmin } from '../connected-mail/servers.mjs'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { createTransferFixture } from './fixtures.mjs'
 
 const artifacts = resolve(process.env.NESSIE_PRIVATE_MAILBOX_TRANSFER_ARTIFACTS_DIR
-  || '../../../evidence/private-mailbox-transfer', new Date().toISOString().replace(/[:.]/g, '-'))
+  || resolve(homedir(), '.cache/nessie-test-evidence/private-mailbox-transfer'),
+  new Date().toISOString().replace(/[:.]/g, '-'))
 await mkdir(artifacts, { recursive: true })
 const server = await startAdmin()
 const browser = await chromium.launch({ headless: true,
@@ -33,16 +36,20 @@ try {
     await page.getByRole('button', { name: 'Transfer mailbox', exact: true }).click({ timeout: 120000 })
     const dialog = page.getByRole('dialog', { name: 'Transfer jakub@example.test' })
     await dialog.getByPlaceholder('Search people').fill('external@example.test')
-    assert.equal(await dialog.getByRole('option').count(), 0, 'arbitrary email cannot be selected')
+    assert.equal(await dialog.getByRole('button', { name: /Jakub Example/ }).count(), 0,
+      'arbitrary email cannot select a roster person')
+    assert.equal(await dialog.getByRole('button', { name: 'Transfer', exact: true }).isDisabled(), true)
     await dialog.getByPlaceholder('Search people').fill('Jakub')
-    await dialog.getByRole('option', { name: /Jakub Example/ }).click()
+    await dialog.getByRole('button', { name: /Jakub Example/ }).waitFor()
+    await page.screenshot({ path: resolve(artifacts, `${width}-picker.png`), fullPage: true })
+    await dialog.getByRole('button', { name: /Jakub Example/ }).click()
     await dialog.getByText(/Jakub Example will own this mailbox immediately/).waitFor()
     await page.screenshot({ path: resolve(artifacts, `${width}-selected.png`), fullPage: true })
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     assert.equal(fixture.requests.length, 0, 'cancel sends nothing')
     await page.getByRole('button', { name: 'Transfer mailbox', exact: true }).click()
     await dialog.getByPlaceholder('Search people').fill('Jakub')
-    await dialog.getByRole('option', { name: /Jakub Example/ }).click()
+    await dialog.getByRole('button', { name: /Jakub Example/ }).click()
     fixture.reject(true)
     await dialog.getByRole('button', { name: 'Transfer', exact: true }).click()
     await dialog.getByRole('alert').waitFor()
@@ -50,8 +57,14 @@ try {
     fixture.reject(false)
     await dialog.getByRole('button', { name: 'Transfer', exact: true }).click()
     await dialog.waitFor({ state: 'detached' })
-    await page.waitForURL(/\/settings\/accounts\?tab=mail/)
-    assert.deepEqual(fixture.requests, [{ recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId }])
+    await page.waitForURL((url) => url.pathname === '/settings/accounts'
+      && (!url.searchParams.has('tab') || url.searchParams.get('tab') === 'mail'))
+    if (width === 390) await waitForStackSettled(page)
+    await page.getByRole('heading', { name: 'Connected accounts', exact: true }).waitFor()
+    await page.screenshot({ path: resolve(artifacts, `${width}-transferred.png`), fullPage: true })
+    assert.deepEqual(fixture.requests, [
+      { recipientUserId: fixture.recipientId }, { recipientUserId: fixture.recipientId },
+    ])
     assert.deepEqual(errors, [])
     await context.close()
     console.log(`PASS ${width}px transfer, cancel, refusal and direct recipient payload`)

@@ -55,7 +55,9 @@ const fixture = async (t: TestContext) => {
 
 dbTest('private transfer moves ownership, seals stay unchanged, prior access fails and audit is atomic', async (t) => {
   const f = await fixture(t)
-  const credential = await f.prisma.mailboxConnectionCredential.findUniqueOrThrow({ where: { connectionId: f.connection.id } })
+  const credential = await f.prisma.mailboxConnectionCredential.findUniqueOrThrow({
+    where: { connectionId: f.connection.id },
+  })
   await transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true })
   const row = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })
   assert.equal(row.ownerUserId, f.recipient.id)
@@ -66,7 +68,9 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   assert.equal(row.mailStatus, null)
   assert.equal(row.lastMailReconciledAt, null)
   assert.equal(row.createdByUserId, f.owner.id, 'installer attribution is historical')
-  assert.deepEqual(await f.prisma.mailboxConnectionCredential.findUnique({ where: { connectionId: row.id } }), credential)
+  assert.deepEqual(await f.prisma.mailboxConnectionCredential.findUnique({
+    where: { connectionId: row.id },
+  }), credential)
   assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: row.id } }), 0)
   await assert.rejects(mailboxForActor(f.prisma, { organizationId: f.organization.id, userId: f.owner.id,
     teamId: f.team.id }, row.id), { code: 'NOT_FOUND' })
@@ -75,7 +79,9 @@ dbTest('private transfer moves ownership, seals stay unchanged, prior access fai
   await assert.rejects(resolveMailboxForToolCall(f.prisma, { organizationId: f.organization.id,
     agentId: f.agent.id, effectiveUserId: f.recipient.id, connectionId: row.id }), { code: 'NO_MAILBOX' })
   const audit = await f.prisma.auditLog.findFirstOrThrow({ where: { resourceId: row.id, action: 'mailbox.connection.transferred' } })
-  assert.deepEqual(audit.metadata, { previousOwnerUserId: f.owner.id, ownerUserId: f.recipient.id, ownershipRevision: 1 })
+  assert.deepEqual(audit.metadata, {
+    previousOwnerUserId: f.owner.id, ownerUserId: f.recipient.id, ownershipRevision: 1,
+  })
   assert.ok(audit.entryHash)
 })
 
@@ -92,7 +98,8 @@ dbTest('another owner or admin, other tenants, self and non-team recipients cann
   await assert.rejects(transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => false }), {
     refusal: 'not_permitted',
   })
-  assert.equal((await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })).ownerUserId, f.owner.id)
+  const current = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })
+  assert.equal(current.ownerUserId, f.owner.id)
   assert.equal(await f.prisma.auditLog.count({ where: { resourceId: f.connection.id } }), 0)
 })
 
@@ -102,7 +109,9 @@ dbTest('shared mailbox and revoked local team membership are refused', async (t)
   await assert.rejects(transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true }), {
     refusal: 'not_permitted',
   })
-  await f.prisma.mailboxConnection.update({ where: { id: f.connection.id }, data: { ownerUserId: null, teamId: f.team.id } })
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.connection.id }, data: { ownerUserId: null, teamId: f.team.id },
+  })
   await assert.rejects(transferPrivateMailbox(f.prisma, f.input, { authorizeRecipient: async () => true }), {
     refusal: 'connection_not_found',
   })
@@ -119,7 +128,8 @@ dbTest('concurrent owner transfers commit only once; captured ownership never su
     authorizeRecipient: async () => true,
   })
   assert.equal(await isPrivateMailboxOwnershipCurrent(f.prisma, f.connection), false)
-  assert.equal((await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })).ownershipRevision, 2)
+  const current = await f.prisma.mailboxConnection.findUniqueOrThrow({ where: { id: f.connection.id } })
+  assert.equal(current.ownershipRevision, 2)
 })
 
 dbTest('a prepared old-owner send cannot dial SMTP after transfer', async (t) => {

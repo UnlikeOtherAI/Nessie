@@ -103,11 +103,22 @@ test('an SMTP failure is delivery_unknown and the same idempotency key never dia
   const sends: unknown[] = []
   const connection = {
     id: CONNECTION_ID, organizationId: ORGANIZATION_ID, ownerUserId: USER_ID, status: 'active',
+    ownershipRevision: 0, teamId: null,
     address: 'owner@example.test', imapHost: '127.0.0.1', imapPort: 1, imapSecurity: 'tls',
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'owner@example.test',
   }
   const prisma = {
     mailboxConnection: { findFirst: async () => connection },
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
+      $queryRaw: async () => [{ id: connection.id }],
+      mailboxConnection: { findFirst: async (input: { where: unknown }) => {
+        assert.deepEqual(input.where, {
+          id: CONNECTION_ID, organizationId: ORGANIZATION_ID, teamId: null, status: 'active',
+          ownerUserId: USER_ID, ownershipRevision: 0,
+        })
+        return { id: connection.id }
+      } },
+    }),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
       findUnique: async () => ({ secretCiphertext: sealSecret('test-secret', 'password', 'mailbox.credential') }),
