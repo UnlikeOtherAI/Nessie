@@ -15,6 +15,7 @@ import { AgentModelField } from '../../src/components/features/agents/designer/A
 import { LocalInferenceEnablement } from '../../src/components/features/local-inference/LocalInferenceEnablement'
 import { LocalInferenceHostStatus } from '../../src/components/features/local-inference/LocalInferenceHostStatus'
 import { LocalOllamaSection } from '../../src/pages/settings/connections/LocalOllamaSection'
+import { usePrepareLocalInferenceBinding } from '../../src/facades/local-inference/hooks'
 import type { AgentModelOption } from '../../src/lib/api-client'
 import '../../src/styles.css'
 
@@ -56,7 +57,7 @@ const hosts: Host[] = [
 ]
 
 const localOption: AgentModelOption = {
-  description: 'Reported by this computer. It stays selected only after this exact computer approves it.',
+  description: 'Runs on your paired executor.',
   displayName: 'Gemma 4 12B',
   localInferenceHostId: HOST_EXECUTOR,
   localManifestDigest: 'b'.repeat(64),
@@ -74,7 +75,6 @@ const openAiOption: AgentModelOption = {
   providerDisplayName: 'OpenAI API',
 }
 
-const statusReads = new Map<string, number>()
 let teamEnabled = false
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 type AvailabilityMode = 'online' | 'offline' | 'unknown' | 'expired' | 'short-lived' | 'unavailable'
@@ -101,12 +101,6 @@ const client = {
       if (availabilityMode === 'unavailable') throw new Error('Fixture authority unavailable')
       return availability(path.split('/')[3] ?? '')
     }
-    if (path.includes('/local-inference/bindings/')) {
-      const reads = (statusReads.get(path) ?? 0) + 1
-      statusReads.set(path, reads)
-      return { bindingId: path.includes('binding-openai') ? 'binding-openai' : 'binding-exact',
-        status: reads > 1 ? 'consented_pending_activation' : 'pending' }
-    }
     if (path.startsWith('/api/settings/scoped?')) {
       const params = new URLSearchParams(path.split('?')[1])
       const scope = params.get('scope')
@@ -122,8 +116,7 @@ const client = {
     calls.push({ body, method: 'POST', path })
     if (path.endsWith('/local-inference/prepare')) {
       const model = body && typeof body === 'object' && 'modelName' in body ? body.modelName : null
-      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact',
-        challengeId: 'challenge-exact', expiresAt: '2026-09-20T11:00:00.000Z' }
+      return { bindingId: model === openAiOption.model ? 'binding-openai' : 'binding-exact' }
     }
     const host = hosts.find((candidate) => path.includes(candidate.id))
     if (host && /\/(pause|resume|revoke)$/.test(path)) return undefined
@@ -143,9 +136,19 @@ declare global {
 }
 window.localOllamaFixtureCalls = calls
 
+/** The Model section and its Save: Save prepares the binding for the chosen model, then pins it. */
 const Designer = () => {
-  const [bindingId, setBindingId] = useState<string | null>(null)
+  const [savedBinding, setSavedBinding] = useState<string | null>(null)
   const [selected, setSelected] = useState<AgentModelOption>(localOption)
+  const prepare = usePrepareLocalInferenceBinding()
+  const save = async () => {
+    const prepared = await prepare.mutateAsync({
+      agentId: 'agent-exact', hostId: selected.localInferenceHostId ?? '',
+      manifestDigest: selected.localManifestDigest ?? '', modelName: selected.model,
+    })
+    await client.patch('/api/agents/agent-exact', { localInferenceBindingId: prepared.bindingId })
+    setSavedBinding(prepared.bindingId)
+  }
   return (
     <section className="grid gap-3 rounded-xl border border-[color:var(--sep)] p-4" data-testid="designer">
       <h2 className="text-lg font-semibold">Agent Designer · Model</h2>
@@ -155,16 +158,16 @@ const Designer = () => {
         error={undefined}
         loading={false}
         model={selected.model}
-        onLocalBindingChange={setBindingId}
-        onSelect={(option) => { setBindingId(null); setSelected(option) }}
+        onSelect={(option) => { setSavedBinding(null); setSelected(option) }}
         options={[localOption, openAiOption]}
         provider={selected.provider}
         selected={selected}
         streaming={false}
       />
-      <button className="admin-button admin-button-primary w-fit" disabled={!bindingId} type="button">
+      <button className="admin-button admin-button-primary w-fit" onClick={() => void save()} type="button">
         Save agent
       </button>
+      {savedBinding ? <p>Saved on {savedBinding}</p> : null}
     </section>
   )
 }

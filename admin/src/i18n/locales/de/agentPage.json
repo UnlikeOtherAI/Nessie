@@ -136,7 +136,6 @@
     "toolsDescription": "Integrierte Tools sind eingeschaltet, sofern Sie sie nicht ausschalten. Verbundene Apps und geschützte Tools starten."
   },
   "errors": {
-    "approveLocalModel": "Genehmigen Sie dieses lokale Modell vor dem Speichern.",
     "createFailed": "Der Agent konnte nicht erstellt werden.",
     "modelsLoadFailed": "KI-Modelle konnten nicht geladen werden.",
     "modelsUnconfigured": "Auf diesem Nessie sind noch keine KI-Modelle eingerichtet. Ein Administrator verbindet sie.",

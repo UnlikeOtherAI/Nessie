@@ -442,7 +442,7 @@
     },
     "host": {
       "revoked": "Revoked — connect it again before an agent can use it.",
-      "needsRebinding": "Needs reconsent before it can run an agent.",
+      "needsRebinding": "Choose the model again in the agent's settings before this computer can run it.",
       "terminationUncertain": "Confirm on this computer that the previous Ollama request has stopped before resuming local models.",
       "paused": "Paused — resume when this computer is ready to accept an agent request.",
       "unknown": "Unknown — Nessie cannot currently verify this connection.",
@@ -468,20 +468,8 @@
       "disconnectTitle": "Disconnect local models?"
     },
     "binding": {
-      "createWithHostedModel": "Create this agent with a hosted model first. Then reopen its Model section to approve a model on your own computer.",
-      "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again.",
-      "confirmFailed": "Nessie could not confirm that this local model approval is ready to save.",
-      "prepareFailed": "Local model approval could not be prepared.",
-      "approved": "This computer approved the selected local model. Save the agent to activate it.",
-      "approveBeforeSave": "The selected model stays on your own computer. Approve this exact agent and model before Save can activate it.",
-      "preparing": "Preparing approval…",
-      "approve": "Approve local model",
-      "openDesktop": "Open Nessie Desktop on the computer that runs Ollama to approve this binding; a browser cannot use its key.",
-      "approveInExecutor": "Approve this binding from the paired executor, then return here to allow the final Designer Save.",
-      "openExecutorControls": "Open executor controls",
-      "checking": "Checking approval…",
-      "check": "Check executor approval",
-      "waiting": "Nessie is still waiting for this executor’s signed approval."
+      "createWithHostedModel": "Create this agent with a hosted model first. Then reopen its Model section to choose a model on your own computer.",
+      "modelUnavailable": "This local model is no longer available. Refresh Connected accounts and choose it again."
     }
   },
   "accountsPresentation": {

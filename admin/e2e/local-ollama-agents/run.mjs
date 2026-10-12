@@ -47,42 +47,37 @@ try {
   assert.ok(callsAfterPause.some((call) => call.path.endsWith('/hosts/00000000-0000-4000-8000-0000000000e1/pause')))
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'executor-shared-controls.png') })
 
-  // Native/executor consent is an approval of an exact binding. It is not an
-  // activation: Designer Save remains disabled until its server status moves.
+  // Choosing a model on the person's own computer needs nothing from that
+  // computer: Save prepares the exact binding and pins it in one press.
   const designer = page.getByTestId('designer')
   const save = designer.getByRole('button', { name: 'Save agent', exact: true })
-  assert.equal(await save.isDisabled(), true)
-  await designer.getByRole('button', { name: 'Approve local model', exact: true }).click()
-  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).waitFor()
-  assert.equal(await save.isDisabled(), true)
-  const prepareCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
-  const prepare = prepareCalls.find((call) => call.path.endsWith('/agents/agent-exact/local-inference/prepare'))
+  assert.equal(await save.isDisabled(), false)
+  assert.equal(await designer.getByRole('button', { name: /Approve|Check executor approval/i }).count(), 0)
+  assert.equal(await designer.getByText(/approve|local-inference-confirm|signed approval/i).count(), 0)
+  await save.click()
+  await designer.getByText('Saved on binding-exact', { exact: true }).waitFor()
+  const savedCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
+  const prepare = savedCalls.find((call) => call.path.endsWith('/agents/agent-exact/local-inference/prepare'))
   assert.deepEqual(prepare?.body, {
     hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'b'.repeat(64), modelName: 'gemma4:12b',
   })
-  assert.equal(await designer.getByRole('button', { name: /Activate|Connect now/i }).count(), 0)
-  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).click()
-  await designer.getByText('This computer approved the selected local model. Save the agent to activate it.').waitFor()
-  assert.equal(await save.isDisabled(), false)
-  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-gated.png') })
+  assert.deepEqual(savedCalls.filter((call) => call.method === 'PATCH').at(-1)?.body,
+    { localInferenceBindingId: 'binding-exact' })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'binding-save-direct.png') })
 
-  // Generic OpenAI-compatible models use the same exact-host consent doorway.
-  // Selecting another manifest cannot reuse the previous model's approval.
+  // An owner-configured OpenAI-compatible model on the same computer saves the
+  // same way, with a fresh binding for its own manifest.
   await designer.getByRole('combobox').fill('Qwen')
   await page.getByRole('option', { name: /Qwen Flash-Next IQ3_S/ }).click()
-  assert.equal(await save.isDisabled(), true)
-  await designer.getByRole('button', { name: 'Approve local model', exact: true }).click()
-  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).waitFor()
-  assert.equal(await save.isDisabled(), true)
+  assert.equal(await designer.getByText(/approve/i).count(), 0)
+  await save.click()
+  await designer.getByText('Saved on binding-openai', { exact: true }).waitFor()
   const openAiCalls = await page.evaluate(() => window.localOllamaFixtureCalls)
   assert.deepEqual(openAiCalls.filter((call) => call.path.endsWith('/local-inference/prepare')).at(-1)?.body, {
     hostId: '00000000-0000-4000-8000-0000000000e1', manifestDigest: 'c'.repeat(64),
     modelName: 'qwen3.8-flash-next-gsq-rco-iq3_s',
   })
-  await designer.getByRole('button', { name: 'Check executor approval', exact: true }).click()
-  await designer.getByText('This computer approved the selected local model. Save the agent to activate it.').waitFor()
-  assert.equal(await save.isDisabled(), false)
-  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-gated.png') })
+  await page.screenshot({ fullPage: true, path: resolve(screenshots, 'openai-binding-save-direct.png') })
 
   // Availability is server-derived, distinct from human presence, and uses
   // the same component in the list and the agent detail.

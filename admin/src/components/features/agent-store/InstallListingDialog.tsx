@@ -107,7 +107,6 @@ const InstallForm = ({ onClose, options, optionsLoading, plan, profiles, slug, t
           disabled={false}
           loading={optionsLoading}
           model={state.model?.model ?? ''}
-          onLocalBindingChange={() => undefined}
           onSelect={(model) => patch({ model })}
           options={options}
           profiles={profiles}
