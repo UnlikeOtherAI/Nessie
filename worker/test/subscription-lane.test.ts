@@ -3,9 +3,8 @@ import { test } from 'node:test'
 import { createInMemorySubscriptionSecretStore, requireSubscriptionAdapter } from '@nessie/model-subscriptions'
 import { ProviderHttpError } from '@nessie/runtime'
 import { noteSubscriptionFailure } from '../src/run/execute/subscription-health.js'
-import type { PrismaClient } from '@prisma/client'
 import { resolveStageProviderConfig } from '../src/run/inference-provider.js'
-import { applyBudgetGate } from '../src/run/execute/budget-gate.js'
+import { applyBudgetGate, createBudgetBlockedProbe } from '../src/run/execute/budget-gate.js'
 import { resolveRunSubscriptionBinding, subscriptionUnavailableNotice } from '../src/run/execute/subscription-binding.js'
 import type { ExecutionDependencies, RunContext } from '../src/run/execute/types.js'
 
@@ -177,11 +176,33 @@ test('the organization budget does not gate a run the organization is not paying
     deps,
     baseContext({ provider: 'subscription/glm' }),
     { actorContext: { tenant: { organizationId: 'org-1' } } } as never,
-    { subscriptionPinned: true },
+    { organizationPays: false },
   )
   assert.deepEqual(verdict, { blocked: false, modelOverride: null })
 })
 
+
+test('the mid-run budget probe never pauses a run the organization is not paying for', async (t) => {
+  // Any read of the store would be the probe consulting the organisation's
+  // budget; the probe swallows that error, so the touch itself is the signal.
+  const touched: string[] = []
+  const prisma = new Proxy({}, {
+    get: (_target, key) => {
+      touched.push(String(key))
+      throw new Error('budget evaluation must not run for a run the organization does not pay for')
+    },
+  })
+  t.mock.timers.enable({ apis: ['Date'] })
+  const probe = createBudgetBlockedProbe(
+    { prisma } as unknown as ExecutionDependencies,
+    baseContext({ provider: 'local/ollama' }),
+    { actorContext: { tenant: { organizationId: 'org-1' } } } as never,
+    { organizationPays: false },
+  )
+  t.mock.timers.tick(31_000)
+  assert.equal(await probe(), false)
+  assert.deepEqual(touched, [])
+})
 
 test('Kimi admission pins confirmed capacity, conservatively bounds unknown capacity and never grows a resumed pin', async () => {
   const id = '11111111-1111-4111-8111-111111111111'

@@ -44,7 +44,8 @@ export const executeClaimedRun = async (
     onSetupDone: () => void
   },
 ) => {
-  const { funding: { localLane, subscriptionBinding, budgetGate }, handoffLocator, deepWaterHandoffGuard,
+  const { funding: { localLane, subscriptionBinding, budgetGate, organizationPays }, handoffLocator,
+    deepWaterHandoffGuard,
     prompt, planContext, claimToken, resumeState, recoverDurableView, signal, invocations, streamStarted, onLoopResult,
     documentStream, executionDeps, thinkingRecorder, onSetupDone, steeringRequesterUserId } = input
   const setup = await prepareRunExecution(deps, payload, context, {
@@ -107,9 +108,7 @@ export const executeClaimedRun = async (
     utilityModel,
   })
 
-  const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, {
-    subscriptionPinned: subscriptionBinding !== null,
-  })
+  const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, { organizationPays })
 
   onSetupDone()
   let reacted = false
