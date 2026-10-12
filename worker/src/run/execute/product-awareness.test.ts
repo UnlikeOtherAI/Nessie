@@ -32,7 +32,7 @@ test('every concept remains present without access; short questions retain their
     assert.equal(finalizeProvenancedProviderInput(messages).kind, 'ready', 'local inference provenance remains valid')
   }
   assert.ok(NESSIE_CONCEPTS.split(/\s+/).length <= 170, 'keep the shared concept budget small')
-  assert.match(NESSIE_CONCEPTS, /connected-apps\/native-service guides for usage or apps for discovery\/setup/)
+  assert.match(NESSIE_CONCEPTS, /Use tool_catalog to find usage and setup guides/)
   assert.doesNotMatch(NESSIE_CONCEPTS, /project_create|channel_list|browser_open/)
 })
 

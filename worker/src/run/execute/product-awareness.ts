@@ -14,8 +14,7 @@ export const NESSIE_CONCEPTS = [
   'Clients = CRM (people/companies/deals in DeepCRM) + customer support/communication inboxes. '
     + 'Computers/machines = paired executors for permitted commands/local apps. '
     + 'Browsers interact with websites, locally or in the cloud; web search finds information.',
-  'Apps = connected external services. In tool_catalog, open connected-apps/native-service guides for usage '
-    + 'or apps for discovery/setup; '
+  'Apps = connected external services. Use tool_catalog to find usage and setup guides; '
     + 'reuse connections and follow install/sign-in guidance. Without setup access, direct the person to Apps '
     + 'or their Personal Assistant. Installed, signed in and agent-authorised are separate.',
   'Private agents serve their owner only; team agents work in permitted shared rooms. Neither gets blanket access. '
