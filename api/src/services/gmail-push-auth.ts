@@ -36,7 +36,11 @@ export const createGmailPushVerifier = (deps: Deps) => {
       const header = JSON.parse(Buffer.from(head, 'base64url').toString()) as { alg?: string; kid?: string }
       if (header.alg !== 'RS256' || typeof header.kid !== 'string') return false
       const now = (deps.now ?? Date.now)()
-      if (now >= expiresAt && now - lastFetchedAt >= 60_000) await fetchKeys()
+      if (now >= expiresAt) {
+        if (fetching) await fetching
+        else if (now - lastFetchedAt >= 60_000) await fetchKeys()
+        else return false
+      }
       let key = keys.find((value) => value.kid === header.kid)
       if (!key && now - lastFetchedAt >= 60_000) {
         await fetchKeys(); key = keys.find((value) => value.kid === header.kid)

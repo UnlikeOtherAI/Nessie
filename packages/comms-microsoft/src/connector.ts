@@ -175,6 +175,7 @@ export const createMicrosoftConnector = (
     // Microsoft v2 does not expose a delegated OAuth revocation endpoint. The
     // caller deletes local credentials; the person can revoke app consent from
     // Microsoft. Claiming a remote revoke here would be misleading.
-    disconnect: (connection: ConnectorConnectionContext): Promise<void> => stopMicrosoftMailSubscriptions(deps.fetch, connection),
+    disconnect: (connection: ConnectorConnectionContext): Promise<void> =>
+      stopMicrosoftMailSubscriptions(deps.fetch, connection),
   }
 }

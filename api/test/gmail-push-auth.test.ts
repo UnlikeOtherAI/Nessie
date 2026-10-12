@@ -38,4 +38,8 @@ test('unknown keys and failed JWKS responses cannot force repeated outbound fetc
   assert.equal(await verify(token()), true)
   for (let i = 0; i < 8; i += 1) assert.equal(await verify(token('unknown')), false)
   assert.equal(calls, 2)
+  now += 5 * 60_000; fail = true
+  assert.equal(await verify(token()), false)
+  assert.equal(await verify(token()), false, 'expired signing keys cannot be reused during upstream backoff')
+  assert.equal(calls, 3)
 })

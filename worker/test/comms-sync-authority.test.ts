@@ -8,7 +8,7 @@ test('native provider I/O rechecks captured account identity, mail consent and l
   const captured = { id: 'account', organizationId: 'org', ownerUserId: 'owner', teamId: 'team',
     provider: 'google', externalUserId: 'owner@example.test', externalTenantId: 'example.test' }
   let current = { ...captured, status: 'active', grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-    locallyDisabledScopes: [] } as unknown as CommsConnection
+    disabledCapabilities: [] } as unknown as CommsConnection
   let checks = 0
   const prisma = { commsConnection: { findUnique: async () => current } } as unknown as PrismaClient
   type Resolver = typeof resolveLiveEntitlementDecision
@@ -20,7 +20,7 @@ test('native provider I/O rechecks captured account identity, mail consent and l
   const deps = { prisma, resolveEntitlements: resolve }
   assert.equal(await authorizeCurrentCommsSync(deps, captured), true)
   for (const patch of [{ status: 'disconnected' }, { ownerUserId: 'other' }, { teamId: 'other' },
-    { externalUserId: 'other@example.test' }, { grantedScopes: [] }, { locallyDisabledScopes: ['gmail.read'] }]) {
+    { externalUserId: 'other@example.test' }, { grantedScopes: [] }, { disabledCapabilities: ['gmail.read'] }]) {
     const before = current
     current = { ...current, ...patch } as CommsConnection
     assert.equal(await authorizeCurrentCommsSync(deps, captured), false)
