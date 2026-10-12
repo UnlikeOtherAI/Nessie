@@ -8,7 +8,7 @@ import { resolveDevPorts } from '../../../scripts/dev-ports.mjs'
 import { teamId, otherTeamId } from './seed.mjs'
 import { smsConversationId } from './comms.mjs'
 import { verifyRegionalPrices, verifyQuoteConsent } from './pricing.mjs'
-import { verifyNumberPayments } from './payments.mjs'
+import { verifyNumberPayments, verifySeveralNumbers } from './payments.mjs'
 import { verifyTeamPrepaid } from './prepaid.mjs'
 import { verifyLegalDocuments } from './legal.mjs'
 import { verifyMetadataRecovery } from './metadata-recovery.mjs'
@@ -101,6 +101,8 @@ try {
   pass('Changed quotes clear consent; expired and missing quotes block purchase without showing stale amounts')
   await verifyNumberPayments({ page, origin, artifacts, control })
   pass('Paid number journey: durable unpaid checkout, processing, verified payment and one explicit acquisition')
+  await verifySeveralNumbers({ page, origin, artifacts, control })
+  pass('Several numbers: one purchase and one payment each, one Done once every payment has settled')
   await verifyTeamPrepaid({ page, origin, artifacts, control })
   pass('Team prepaid credits: add credit reservation, reload and retry lost response without reserving twice')
   if (!process.argv.includes('--billing-only')) {

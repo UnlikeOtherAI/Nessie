@@ -897,11 +897,25 @@ as `application.requirements`, and nothing special-cases a country.
   and the worker's review sweep checks every one under review every ten
   minutes whether or not anybody has it open;
   an approval inside the wizard moves on to Choose number.
-- **Choose number** is a radio list with the first number chosen, the name
-  "<Country> SMS" (editable), one monthly final price and "SMS is charged per
-  message", the first matching ready address, and the primary button carrying
-  the price. Without quotation the screen says so and offers nothing else; an
-  expired or missing price offers Refresh prices first.
+- **Choose number** is a list of tick boxes, each just the number, with the
+  first ticked for the person, "Show other numbers" above it on the right (the
+  provider offers a different sample on every read; a spinner stands in for
+  the list while it reads; ticks survive for numbers still offered, and when
+  none are, the first new number is ticked), one monthly final price per
+  number, "SMS is charged per message", the first matching ready address, and
+  Next. The list is never re-read behind the person's back: only "Show other
+  numbers", Refresh prices or a taken number read it again.
+- **Name your numbers** lists each ticked number with one optional name
+  (placeholder: the number; left empty, the number is its name) and the
+  primary button carrying the count and total, "Add 3 numbers · GBP
+  3.45/month". It buys the numbers one after another, each with its own
+  idempotency key kept in the draft, so a retry replays rather than buys
+  twice; a number refused on the way is named in the alert and the others'
+  purchases stay. Without quotation the screen says so and offers nothing
+  else; an expired or missing price offers Refresh prices first.
+- **Payment** for several numbers is one payment row per number, each with
+  its own Pay, and one Done once every row has settled (Phone numbers);
+  a single number keeps the one payment screen and opens its page.
 - **Payment** polls while shown and completes itself once paid (PAY-04).
 - **After acquisition** a new number of an organisation with exactly one team
   is assigned to it through the same settings route, then Set up messaging runs
@@ -938,7 +952,8 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-02 | Open a GB application for a new business | No registration authority, classification, sub-assignment or "Comments (Optional)" field; Registered in is asked; no provider hint, requirement name or "Add a new" wording |
 | SEAM-03 | Open a draft whose business already holds ready evidence | Every document requirement shows its document as one row with Replace and no upload form; the selection autosaves |
 | SEAM-04 | Open a country with an unknown closed field and an unknown text field | Radios (or the shared dropdown on a narrow screen) for the closed field, a machine-key label and the provider hint for the text field |
-| SEAM-05 | Open Choose number | First number chosen, default name, one monthly price, the priced primary button, no consent checkbox and no description |
+| SEAM-05 | Open Choose number, then Next | First number ticked, no name field, "Show other numbers" above the list, one monthly price and Next; then one optional name per ticked number and the priced primary button with the count, no consent checkbox and no description |
+| SEAM-11 | Tick two numbers and buy them | Two purchases and two payment rows, one Done once both have settled; Done opens Phone numbers |
 | SEAM-06 | Pay on another device while the payment screen is open | Processing and confirmation appear by themselves; the number is added once and its page opens |
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
@@ -946,7 +961,7 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-10 | Choose a number that is taken before Add number is pressed | A full-width alert at the top of the step, in view and focused: "That number has just been taken. Choose another one." with "Code: NUMBER_UNAVAILABLE"; the list is read again without it |
 
 `admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09, SEAM-10),
-`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
+`payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent, SEAM-11) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.
 

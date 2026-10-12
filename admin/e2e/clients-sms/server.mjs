@@ -102,7 +102,7 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
       }] : [])
       if (path.startsWith('/api/agents/') && path.endsWith('/avatar')) return route.fulfill({ status: 204 })
       if (path.startsWith('/api/sms/')) return json(await sms.handle({
-        path, method: req.method, body, ...session, origin: publicOrigin,
+        path, method: req.method, body, ...session, origin: publicOrigin, query: url.searchParams,
       }))
       if (path === '/api/teams') return json(sms.state.teams.map((team) => ({ ...team,
         projectId: clients.base.ids.mailbox, callProvider: 'jitsi', createdAt: now })))
