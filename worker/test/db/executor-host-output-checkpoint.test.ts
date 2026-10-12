@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema, parseOrganizationId, parseUserId } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 
 import { createExecutorMcpSessionManager } from '../../../executor/src/mcp-session-manager.js'
 import { runReplyBasis } from '../../src/run/execute/agent-message.js'
@@ -71,9 +71,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     await prisma.organizationMember.create({ data: { organizationId, role: 'owner', userId: ownerId } })
     const toolPolicy = await localAppsToolPolicy(prisma, organizationId)
     await prisma.agent.create({ data: { id: agentId, name: 'CTO', organizationId, toolPolicy } })
-    await seedLocalAppsExecutor(prisma, actor, {
-      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
-    })
+
 
     const homeFor = async (name: string) => {
       const project = await prisma.project.create({ data: { name: `${name}-${suffix}`, organizationId } })
@@ -90,6 +88,10 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       return { id: channel.id, projectId: home.projectId, teamId: home.teamId }
     }
     const product = await homeFor('product')
+    actor.tenant.teamId = parseTeamId(product.teamId)
+    await seedLocalAppsExecutor(prisma, actor, {
+      agentId, executorId, mcpServers: ['kelpie'], organizationId, userId: ownerId,
+    })
     const elsewhere = await homeFor('elsewhere')
     // One team holds both projects: across teams the project guard, not the
     // disclosure gate, would answer first.
@@ -151,7 +153,7 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
       actorContext: {
         actionContext: { effectiveUserId: parseUserId(ownerId), requestId: randomUUID() },
         actor: { actorId: parseUserId(ownerId), actorType: 'user', roles: ['owner'] },
-        tenant: { organizationId: parseOrganizationId(organizationId) },
+        tenant: { organizationId: parseOrganizationId(organizationId), teamId: parseTeamId(product.teamId) },
       },
       agentId,
       // An organisation owner's assistant may reach any project, so it is the

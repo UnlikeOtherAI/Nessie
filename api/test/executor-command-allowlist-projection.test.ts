@@ -119,6 +119,7 @@ const seed = async (prisma: PrismaClient) => {
       machinePublicKey,
       organizationId: orgId,
       pairingOwnerUserId: ownerUserId,
+      pairingTeamId: teamId,
       profiles: ['workspace_sandbox'],
       scopeKind: 'organization',
       status: 'online',
