@@ -111,21 +111,23 @@ export const localInferenceFrameEvent = (
   const parsed = event !== null && typeof event === 'object' && !Array.isArray(event)
     ? event as Record<string, unknown>
     : null
-  const text = parsed?.type === 'output_text.delta' && typeof parsed.text === 'string'
-    ? parsed.text
-    : undefined
+  // A delta may be empty: the host always sends the stream's final frame,
+  // with whatever text is left, so a watcher learns where the stream ended
+  // (executor local-inference-frames.ts). An empty one is a no-op here, not an
+  // invalid frame; rejecting it failed every local run the moment it finished.
+  const isText = parsed?.type === 'output_text.delta' && typeof parsed.text === 'string'
   // The host's own thinking frames, in the same vocabulary every cloud
   // connector emits, so the thought log needs no local special case.
-  const reasoning = parsed?.type === 'reasoning_text.delta' && typeof parsed.text === 'string'
-    ? parsed.text
-    : undefined
+  const isReasoning = parsed?.type === 'reasoning_text.delta' && typeof parsed.text === 'string'
   const error = parsed?.type === 'response.error' && typeof parsed.message === 'string'
     && parsed.message.length > 0 && parsed.message.length <= 200
     ? parsed.message
     : undefined
-  if (!text && !reasoning && !error) {
+  if (!isText && !isReasoning && !error) {
     throw new LocalInferenceDispatchError('The local inference stream frame was invalid.')
   }
+  const text = isText ? String(parsed.text) : ''
+  const reasoning = isReasoning ? String(parsed.text) : ''
   return {
     ...(text ? { text } : {}),
     ...(reasoning ? { reasoning } : {}),
