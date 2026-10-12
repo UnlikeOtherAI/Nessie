@@ -40,6 +40,7 @@ dbTest('platform management denies every draft/history doorway without the live 
     const root = `/api/platform-skills/${skillId}`, pageUrl = `${root}/pages/${page.id}`
     const doorways = [
       { method: 'GET', url: '/api/platform-skills' }, { method: 'GET', url: root },
+      { method: 'GET', url: '/api/platform-skills/categories' },
       { method: 'GET', url: `${root}/pages` }, { method: 'GET', url: pageUrl },
       { method: 'GET', url: `${pageUrl}/versions` },
       { method: 'POST', url: '/api/platform-skills', payload: { slug: 'denied', name: 'No', description: 'No' } },
@@ -63,6 +64,12 @@ dbTest('platform management denies every draft/history doorway without the live 
       tenant: { organizationId: randomUUID(), projectId: randomUUID() },
       actionContext: { requestId: 'operator' } } as AuthorizedActionContext
     assert.equal((await app.inject({ url: `${root}/pages` })).statusCode, 200)
+    const categoryPage = await app.inject({ url: '/api/platform-skills/categories?limit=1' })
+    assert.equal(categoryPage.statusCode, 200); assert.ok(Array.isArray(categoryPage.json().data))
+    const filtered = await app.inject({ url: '/api/platform-skills?category=Browser&limit=50' })
+    assert.equal(filtered.statusCode, 200)
+    assert.ok(filtered.json().data.every((skill: { category: string }) => skill.category === 'Browser'))
+    assert.equal((await app.inject({ url: '/api/platform-skills/categories?limit=51' })).statusCode, 400)
     assert.equal((await app.inject({ method: 'POST', url: `${root}/pages`,
       payload: { kind: 'folder', title: 'folder', body: 'Folder content forbidden' } })).statusCode, 400)
     assert.equal((await app.inject({ method: 'POST', url: `${root}/pages`,

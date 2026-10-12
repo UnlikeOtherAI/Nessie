@@ -12,9 +12,9 @@ import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 test('ordinary agents receive policy-aware instructional reads without extra management capabilities', () => {
   const enabled = new Set(['skills_list', 'skill_read'])
   const tools = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, null, null, 'shared')
-  assert.deepEqual([...tools.allowedIds].sort(), ['skill_read', 'skills_list'])
+  assert.deepEqual([...tools.allowedIds].sort(), ['skill_read', 'skills_list', 'system_tool_feedback'])
   const restricted = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { skill_read: false }, null, 'shared')
-  assert.deepEqual([...restricted.allowedIds], ['skills_list'])
+  assert.deepEqual([...restricted.allowedIds].sort(), ['skills_list', 'system_tool_feedback'])
   const catalogueFor = (allowed: Set<string>) => createRunToolCatalog({
     builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => allowed.has(tool.id)),
     mcpToolset: { entries: [] } as never, executorDescriptors: [], capabilityIds: new Set(['knowledge']),

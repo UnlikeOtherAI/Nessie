@@ -2,7 +2,8 @@ import { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import {
   DocumentStructureError, PlatformSkillError, createPlatformSkill, createPlatformSkillPage, getPlatformSkill,
-  getPlatformSkillPage, listPlatformSkillPages, listPlatformSkillVersions, listPlatformSkills,
+  getPlatformSkillPage, listPlatformSkillCategories, listPlatformSkillPages,
+  listPlatformSkillVersions, listPlatformSkills,
   publishPlatformSkill, restorePlatformSkillVersion, unpublishPlatformSkill,
   updatePlatformSkill, updatePlatformSkillPage,
 } from '@nessie/knowledge'
@@ -10,7 +11,7 @@ import {
   CreatePlatformSkillPageSchema, CreatePlatformSkillSchema, PlatformSkillIdParamsSchema,
   PlatformSkillListQuerySchema, PlatformSkillPageParamsSchema, PublishPlatformSkillSchema,
   RestorePlatformSkillVersionSchema, UpdatePlatformSkillPageSchema, UpdatePlatformSkillSchema,
-  PlatformSkillVersionListQuerySchema,
+  PlatformSkillVersionListQuerySchema, PlatformSkillManagementListQuerySchema, PlatformSkillCategoryListQuerySchema,
 } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
@@ -41,7 +42,7 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
     }
   }
   app.get('/api/platform-skills', async (request, reply) => {
-    const query = parseInput(PlatformSkillListQuerySchema, request.query, reply, 'query')
+    const query = parseInput(PlatformSkillManagementListQuerySchema, request.query, reply, 'query')
     if (!query) return reply
     const result = await listPlatformSkills(deps.prisma, query)
     return createApiResponse(result.data, result.meta)
@@ -51,6 +52,12 @@ export const registerPlatformSkillRoutes = (app: FastifyInstance, deps: Platform
     const author = actorId(request, reply)
     if (!body || !author) return reply
     return attempt(reply, () => createPlatformSkill(deps.prisma, author, body))
+  })
+  app.get('/api/platform-skills/categories', async (request, reply) => {
+    const query = parseInput(PlatformSkillCategoryListQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    const result = await listPlatformSkillCategories(deps.prisma, query)
+    return createApiResponse(result.data, result.meta)
   })
   app.get('/api/platform-skills/:skillId', async (request, reply) => {
     const params = parseInput(PlatformSkillIdParamsSchema, request.params, reply, 'params')
