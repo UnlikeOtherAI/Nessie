@@ -58,7 +58,9 @@ export const sendCommsMailboxReply = async (
   const stream = await prisma.commsStream.findFirst({
     where: { id: input.streamId, conversations: { some: { conversationId: input.conversationId } },
       endpoint: { organizationId: input.organizationId, provider: 'email' } },
-    include: { endpoint: { include: { mailboxConnection: true } } },
+    include: { endpoint: { include: { mailboxConnection: true } },
+      conversations: { where: { conversationId: input.conversationId },
+        select: { conversation: { select: { topic: true } } } } },
   })
   const endpoint = stream?.endpoint
   const connection = endpoint?.mailboxConnection
@@ -101,7 +103,7 @@ export const sendCommsMailboxReply = async (
   try {
     result = await dispatchMailboxSendAction(prisma, {
       clientRequestId: input.idempotencyKey, connection, organizationId: input.organizationId, ownerUserId,
-      mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject ?? '',
+      mail: { idempotencyKey: input.idempotencyKey, to: [stream.customerAddress], subject: stream.subject || stream.conversations[0]?.conversation.topic || '',
         body: input.body, inReplyTo: replyingTo.rfcMessageId },
       commsDispatch: { conversationId: input.conversationId, streamId: input.streamId,
         sendFenceRevision: input.expectedSendFenceRevision, author: input.author,

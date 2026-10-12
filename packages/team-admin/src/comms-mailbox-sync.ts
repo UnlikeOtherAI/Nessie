@@ -343,8 +343,8 @@ export const syncCommsMailboxEndpoint = async (
             })
             await queueCommsAttachmentSync(tx, { messageId: storedMessage.id, reason: 'arrival' })
           }
+          if (kind === 'inbound' && !imported && !message.automated) addedEligibleInbound += 1
           if (kind === 'inbound' && !imported && !message.automated && message.messageId) {
-            addedEligibleInbound += 1
             latestEligibleId = (await tx.commsMessage.findUniqueOrThrow({
               where: { streamId_providerMessageId: { streamId: stream.id, providerMessageId: message.id } },
               select: { id: true },
@@ -438,7 +438,7 @@ export const syncCommsMailboxEndpoint = async (
     return {
       importedThreads: pages.reduce((total, current) => total + current.items.length, 0),
       importedMessages,
-      historyComplete: complete || endpoint.historyCompleteAt !== null,
+      historyComplete: !historyTruncated && (complete || endpoint.historyCompleteAt !== null),
       historyTruncated,
       nextCursor: input.history ? page.nextCursor : liveCursor,
       continuationNeeded: !input.history && Boolean(liveCursor),

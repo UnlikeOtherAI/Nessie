@@ -47,7 +47,7 @@ const mailDeps = (threads: Array<{ id: string; from: string }>, origin?: { userI
       messages: [{
         id: `${thread.id}-1`, messageId: `${thread.id}@example.test`, threadId: thread.id,
         from: thread.from, to: ['help@example.test'], cc: [], subject: 'Hello',
-        receivedAt: new Date().toISOString(), body: 'Hello', bodyFormat: 'text' as const,
+        receivedAt: new Date().toISOString(), arrivedAt: new Date().toISOString(), body: 'Hello', bodyFormat: 'text' as const,
         blockedRemoteContent: false, attachments: [], inReplyTo: null,
       }],
     }

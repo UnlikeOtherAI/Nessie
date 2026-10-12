@@ -1,0 +1,40 @@
+# Clients shared email responder verification
+
+The owning surface is **Clients → Channels → email channel → Agents**.
+The Channels row and the connected mailbox's Clients enrollment doorway both
+reach the same channel details. Configure a same-team shared agent, choose
+**Replies automatically**, keep a live manager monitor and activate replies.
+Ordinary personal mail and `mailbox_send` keep their existing consent flow.
+
+Run the focused database and protocol gate through Turbo, with a migrated
+exclusive database and the hosted test encryption ring exported:
+
+```sh
+pnpm exec turbo run test:clients-email --filter=@nessie/worker \
+  --filter=@nessie/team-admin --filter=@nessie/agent-mail --concurrency=2
+```
+
+`worker/test/db/clients-email.test.ts` exercises trusted fresh arrival through
+transactional intake, a durable agent wake, `clients_read` token issuance,
+Clients structural send approval, actual SMTP framing on a local socket and
+reply settlement. It proves duplicate delivery/replay, empty/short baseline
+completion, sender-controlled old/future Date headers, imported history,
+own sends, automatic mail, missing arrival/thread references, same-team/private
+agent exclusion, read-only channels, grant revocation, human takeover and
+ambiguous SMTP recovery. Fixture rows and wakes are removed by their own IDs.
+The protocol tests prove bounded IMAP `INTERNALDATE` and loop-header fetches.
+
+Run the rendered doorway/role journey locally and headless:
+
+```sh
+pnpm --filter @nessie/admin test:e2e:clients-email
+```
+
+It reaches email details from Channels, assigns Support, selects automatic
+replies, changes to drafts for approval and screenshots 1280 px and 390 px.
+It uses the existing shared channel component and mock server contract; this
+is browser proof, not proof of production delivery. Browser tests stay out of CI.
+For live acceptance, send a fresh uniquely identified mail from an external
+address after activation, then verify the received reply and Nessie's durable
+agent-authored message plus settled inbound obligation. Keep credentials and
+message contents out of the acceptance record.
