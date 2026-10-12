@@ -127,14 +127,14 @@ export const VersionHistory = ({
           </div>
           {page.kind !== 'file' ? (
             <div className="min-h-0 overflow-auto p-4">
-              <div className="grid min-w-[520px] grid-cols-2 overflow-hidden rounded border border-[color:var(--sep)]">
-                <div className="border-b border-r border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+              <div className="grid grid-cols-1 overflow-hidden rounded border border-[color:var(--sep)] sm:grid-cols-2">
+                <div className="border-b border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)] sm:border-r">
                   {t('selected')}
                 </div>
-                <div className="border-b border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)]">
+                <div className="row-start-3 border-b border-t border-[color:var(--sep)] px-3 py-2 text-xs text-[color:var(--tx3)] sm:row-start-auto sm:border-t-0">
                   {t('current')}
                 </div>
-                <div className="border-r border-[color:var(--sep)]">
+                <div className="sm:border-r sm:border-[color:var(--sep)]">
                   {renderSide(diff, 'old')}
                 </div>
                 {renderSide(diff, 'current')}
