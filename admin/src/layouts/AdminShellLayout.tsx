@@ -367,6 +367,7 @@ const AuthenticatedAdminShellLayout = () => {
                 <SkipToContentLink />
                 <div className={frameClassName} data-navigation={navigationLayout}>
                   {nativeShell || desktopApp ? <NativeChromeThemeBridge /> : null}
+                  <AnnouncementStrip />
                   {hideTopBar ? null : (
                     <TopBar
                       hideSearch={nativeIPadApp}
@@ -374,7 +375,6 @@ const AuthenticatedAdminShellLayout = () => {
                       showAccountMenu={mobileLayout}
                     />
                   )}
-                  <AnnouncementStrip />
 
                   <div className="admin-shell">
                     {!mobileLayout && (
