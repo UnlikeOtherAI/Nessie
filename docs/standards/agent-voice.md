@@ -37,8 +37,33 @@ Successful document composition settles its final filename and authorized target
 in the same claim-fenced update as the saved page/version. Partial streaming
 metadata can only update a streaming session; completion remains content-free
 and the existing authorized detail read hydrates the final state.
-Machine-reach facts define executors as connected computers with command and
-local-app tools, so an agent never has to infer that meaning from the name.
+Every Nessie reasoning agent receives the same compact product glossary,
+including private/team agents, projects, channels/threads, docs/attachments,
+Clients (CRM and customer communication), computers/executors, browsers, apps
+and schedules. Concepts remain present with no access. Apps point to the
+existing catalogue's usage and setup guides, with Apps/Personal Assistant as
+the setup doorway when this agent cannot install or connect a service.
+
+`worker/src/run/execute/product-awareness.ts` adds a separate current access
+line at each task-inference boundary: **yes** means the area's builtin
+operations are available, **partial** a subset of operations/resources, and
+**no** no available operations here. Connected services and bound computers
+remain partial because their catalogues cannot prove unrestricted access.
+CRM, support, app use and app setup have independent states. These are tool
+availability facts, never new authorization: selected-team, target/action,
+source disclosure, connection and per-call checks remain authoritative.
+Only final authorised catalogue membership counts, including loadable tools;
+merely listing a guide or knowing a concept gives no access.
+
+The glossary is stable beside the existing cache anchor; access rides after
+conversation history. This projection is rebuilt after recovery/compaction
+and is not added to conversational history. Disposable delegates and history
+helpers get their own narrowed catalogues and inherited private/team identity;
+durable workers use the normal task runner. External-product chat proxies do
+not run a Nessie model and retain their external product's prompt contract.
+The focused non-DB regression is `DATABASE_URL=… pnpm exec turbo run
+test:product-awareness --filter=@nessie/worker --concurrency=2`; then rebuild
+the worker. It checks injected context, not live-model interpretation.
 
 For action requests, the shared prompt explicitly explains that a text-only
 reply ends the turn: a promise does not schedule execution. Agents must use
