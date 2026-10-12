@@ -80,6 +80,15 @@ const openPage = async (context) => {
 const go = (page, path) => page.goto(`${ADMIN_URL}${path}`, { waitUntil: 'domcontentloaded' })
 const shot = (page, name) => page.screenshot({ path: resolve(SCREENSHOTS, `${name}.png`) })
 const rows = (page) => page.getByTestId('agent-session-sidebar-row')
+
+/**
+ * A green dot is the agent's own "its local model is online"; no conversation
+ * row wears one, a running one included (the fixture's first CTO conversation).
+ */
+const assertNoRowDot = async (page, testId) => {
+  const dots = await page.locator(`[data-testid="${testId}"] [class*="--success"]`).count()
+  assert.equal(dots, 0, `no ${testId} carries a dot`)
+}
 const rowCount = (page, count) => page.waitForFunction(
   (expected) => document.querySelectorAll('[data-testid="agent-session-sidebar-row"]').length === expected,
   count,
@@ -194,6 +203,7 @@ const treeConversations = (browser) => scenario(browser, {
   assert.equal(await page.getByTestId('agent-conversations-column').count(), 0, 'the page has no conversations column')
   assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and no Conversations section')
   assert.match(await page.getByTestId('agent-session-home').innerText(), /in the menu/u, 'its home points at the menu')
+  await assertNoRowDot(page, 'agent-session-sidebar-row')
   await shot(page, 'tree-dm-desktop')
 
   // Load more shows ten more than are shown, in place. Six and ten reach past
@@ -254,6 +264,7 @@ const classicConversations = (browser, viewport) => scenario(browser, {
       TOTAL,
     )
     assert.match(await home.innerText(), /on the left/u, 'the home points at the column')
+    await assertNoRowDot(page, 'agent-conversation-column-row')
     assert.equal(await page.getByTestId('channel-tab-conversations').count(), 0, 'and there is no section beside it')
   } else {
     // No room for a column: the list is the DM's first section.
