@@ -52,23 +52,25 @@ test('the transport\'s clocks are the idle limit, overridable and never lower by
 })
 
 test('a slow answer is waited for as long as the limit allows, and a silent one ends at it', async (t) => {
-  const slow = await slowProvider({ gapMs: 300, headersAfterMs: 300 })
+  // Undici checks these clocks on a coarse timer (about half a second), so the
+  // silences here are seconds long and the short clocks half a second.
+  const slow = await slowProvider({ gapMs: 2_500, headersAfterMs: 2_500 })
   t.after(slow.close)
-  // Generous clocks: headers after 300 ms and a 300 ms pause in the body are fine.
-  const patient = new undici.Agent(inferenceDispatcherTimeouts(2_000))
+  // Generous clocks: headers after 2.5 s and a 2.5 s pause in the body are fine.
+  const patient = new undici.Agent(inferenceDispatcherTimeouts(10_000))
   t.after(() => patient.close())
   const answered = await undici.fetch(slow.url, { dispatcher: patient })
   assert.equal(await answered.text(), 'thinking… done')
 
-  // The same request against clocks shorter than its silences.
-  const headers = new undici.Agent(inferenceDispatcherTimeouts(100))
+  // The same silences against clocks shorter than them.
+  const headers = new undici.Agent(inferenceDispatcherTimeouts(500))
   t.after(() => headers.close())
   await assert.rejects(undici.fetch(slow.url, { dispatcher: headers }), (error: Error) =>
     (error.cause as { code?: string } | undefined)?.code === 'UND_ERR_HEADERS_TIMEOUT')
 
-  const quick = await slowProvider({ gapMs: 300, headersAfterMs: 0 })
+  const quick = await slowProvider({ gapMs: 2_500, headersAfterMs: 0 })
   t.after(quick.close)
-  const body = new undici.Agent(inferenceDispatcherTimeouts(100))
+  const body = new undici.Agent(inferenceDispatcherTimeouts(500))
   t.after(() => body.close())
   const started = await undici.fetch(quick.url, { dispatcher: body })
   await assert.rejects(started.text(), (error: Error) =>
