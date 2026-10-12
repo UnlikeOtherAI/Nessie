@@ -5,6 +5,7 @@ import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
 import { resolveAgentTools } from './tool-policy.js'
+import { createRunToolCatalog } from './tool-catalog-adapter.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { createConsumedSourceSink } from './execute/disclosure-basis.js'
 
@@ -14,6 +15,19 @@ test('ordinary agents receive policy-aware instructional reads without extra man
   assert.deepEqual([...tools.allowedIds].sort(), ['skill_read', 'skills_list'])
   const restricted = resolveAgentTools(enabled, BUILTIN_TOOL_DEFINITIONS, { skill_read: false }, null, 'shared')
   assert.deepEqual([...restricted.allowedIds], ['skills_list'])
+  const catalogueFor = (allowed: Set<string>) => createRunToolCatalog({
+    builtins: BUILTIN_TOOL_DEFINITIONS.filter((tool) => allowed.has(tool.id)),
+    mcpToolset: { entries: [] } as never, executorDescriptors: [], capabilityIds: new Set(['knowledge']),
+  })
+  const catalogue = catalogueFor(tools.allowedIds)
+  assert.deepEqual(catalogue.snapshot().descriptors.map((tool) => tool.toolName), ['tool_catalog'])
+  const page = JSON.parse(catalogue.execute({ action: 'open', capabilityId: 'knowledge' }).output)
+  for (const id of enabled) assert.ok(page.operations.some((operation: { id: string }) => operation.id === id))
+  assert.equal(catalogue.execute({ action: 'load', operationIds: [...enabled] }).success, true)
+  assert.deepEqual(catalogue.snapshot().activeIds, ['skill_read', 'skills_list'])
+  const deniedCatalogue = catalogueFor(restricted.allowedIds)
+  assert.equal(deniedCatalogue.hasOperation('skill_read'), false)
+  assert.equal(deniedCatalogue.execute({ action: 'load', operationIds: ['skill_read'] }).success, false)
   for (const id of enabled) {
     const definition = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === id)!
     assert.equal(definition.safe, true); assert.equal(definition.personalAssistantOnly, undefined)

@@ -48,6 +48,9 @@ same release ID but receives its own version ID. Tool paths are bundle-relative;
 Markdown links resolve relative to their containing document. Traversal and
 cross-bundle paths cannot escape this scope. External citations are ordinary
 links, never an instruction to fetch them through the skill reader.
+Local Markdown hrefs decode once before validation, so spaces and Unicode
+filenames link normally. Decoded traversal, absolute paths and reserved path
+characters remain invalid. Tool paths themselves stay literal and unencoded.
 
 The read result starts with a complete JSON receipt header, then a blank line
 and the raw Markdown chunk. This avoids escaped text consuming the output
