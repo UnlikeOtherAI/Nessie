@@ -18,7 +18,8 @@ always-present system prompt. They import no scripts or executable assets.
 ## Provenance and licence
 
 The corpus was authored for Nessie, with product claims checked against Git
-revision `367d268d5` on 2026-10-12. It uses the repository's
+revision `1e389a88c` on 2026-10-12, including the dynamically authorised
+DeepCRM operation catalog. It uses the repository's
 [FSL-1.1-ALv2 licence](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
 from installed skills, hidden prompts or third-party skill packages is
 redistributed here.
@@ -45,8 +46,15 @@ own licence and preserve the required notice and attribution.
 | Product navigation and named links | [Navigation guide](../navigation/overview.md), [rail homes](../../admin/src/navigation/nav-items.tsx), [Clients registry](../../admin/src/navigation/clients-surfaces.ts), [navigation tools](../../packages/runtime/src/builtin-navigation-tools.ts) |
 | Customer conversation tools and permissions | [Clients tools](../../packages/runtime/src/builtin-clients-tools.ts), [Meta user guide](../clients-facebook-instagram.md), [channel details](../../admin/src/pages/comms/ChannelDetail.tsx), [channel agent roles](../../admin/src/pages/comms/ChannelAgentsSection.tsx) |
 | Contacts, records and imports | [Contacts](../../admin/src/pages/comms/CommsContactsPage.tsx), [import guide](../client-import.md), [source selection](../../admin/src/components/features/comms/import/ImportSourceStep.tsx), [import evaluation](../testing/client-import-e2e.md) |
+| Dynamic DeepCRM records and decisions | [Catalog adapter](../../worker/src/run/tool-catalog-adapter.ts), [catalog gateway](../../packages/runtime/src/tool-catalog.ts), [run toolset](../../worker/src/run/deepcrm-toolset.ts), [signed calls](../../worker/src/run/deepcrm-call.ts), [decision and refusal results](../../worker/src/run/deepcrm-refusal-copy.ts) |
 | Setup channels and records | [Add channel](../../admin/src/components/features/comms/AddChannelDialog.tsx), [setup guide](../../admin/src/components/features/comms/setup/ClientsSetupGuide.tsx), [record settings](../../admin/src/pages/comms/CommsCrmSettingsPage.tsx), [record labels](../../admin/src/i18n/locales/en-GB/commsCrm.json) |
 | Plain agent writing | [Agent voice](../standards/agent-voice.md) |
+
+CRM guidance prefers the authorised `deep-crm` operation catalog and its
+current schemas. The customer-support `clients_*` tools and the spreadsheet
+import UI remain separate workflows. Browser guidance names its cloud
+interface explicitly; [local Kelpie definitions](../../packages/runtime/src/builtin-kelpie-tools.ts)
+use a different device/tab interface.
 
 Source code and the navigation registry take precedence over older guide
 doorways: Client tools configuration now belongs to Admin even when its
