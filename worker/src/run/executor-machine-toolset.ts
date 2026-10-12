@@ -70,9 +70,9 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
           ? toolset.codingSessions.execute(name, args, callId, hooks) : failure
       },
     } : null,
-    dispatch: async (name, { executorId, ...args }, callId) => {
+    dispatch: async (name, { executorId, ...args }, callId, options) => {
       const toolset = select(executorId, callId)
-      return toolset?.handledNames.has(name) ? toolset.dispatch(name, args, callId) : failure
+      return toolset?.handledNames.has(name) ? toolset.dispatch(name, args, callId, options) : failure
     },
     mcpCatalog: async (server, callId, executorId) => {
       const toolset = select(executorId, callId)

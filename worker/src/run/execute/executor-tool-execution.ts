@@ -1,8 +1,14 @@
+import type { BrowserImage } from '@unlikeotherai/kelpie-shared/browser-control'
 import { IMPLEMENTED_EXECUTOR_OPERATION_KEYS, type AuthorizedActionContext } from '@nessie/schemas'
 
 import { collectToolOriginalOutputs } from '../tool-original-output.js'
 import { isCodingSessionToolName } from '../coding-session-tools.js'
 import type { CodingSessionHooks } from '../executor-coding-sessions.js'
+import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
+import { commonBrowserRequest, commonBrowserWrites } from '../browser-control-actions.js'
+import { presentBrowserImage } from '../browser-images.js'
+import { reserveRunToolImageAttachment } from '../tool-image-attachments.js'
+import { untrustedBrowserData } from '../browser-cloud/browser-tool-access.js'
 import { executorToolName, type ExecutorToolset } from '../executor-toolset.js'
 import {
   presentExecutorResultForModel,
@@ -41,10 +47,12 @@ export const createExecutorToolExecution = (
     return toolset.codingSessions.execute(toolName, args, toolCallId, hooks)
   }
   const result = await toolset.dispatch(toolName, args, toolCallId, { signal, expiresBy })
-  if (toolName === executorToolName('browser.act') || toolName === executorToolName('command.run')) {
-    const metadata = toolName === executorToolName('browser.act')
+  const common = toolName.endsWith(EXECUTOR_BROWSER_CONTROL_TOOL_NAME) ? commonBrowserRequest(args) : null
+  const browserAction = toolName === executorToolName('browser.act') || common && commonBrowserWrites(args)
+  if (browserAction || toolName === executorToolName('command.run')) {
+    const metadata = browserAction
       ? {
-          action: typeof args.action === 'string' ? args.action : 'unknown',
+          action: common?.method ?? (typeof args.action === 'string' ? args.action : 'unknown'),
           ...(typeof args.nodeId === 'number' ? { nodeId: args.nodeId } : {}),
           runId: context.run.id,
           toolCallId,
@@ -55,7 +63,7 @@ export const createExecutorToolExecution = (
           toolCallId,
         }
     await emitWorkerAuditEvent(deps.prisma, toolActorContext, {
-      action: toolName === executorToolName('browser.act')
+      action: browserAction
         ? 'executor.browser.action.dispatched'
         : 'executor.command.run.dispatched',
       metadata,
@@ -64,6 +72,19 @@ export const createExecutorToolExecution = (
       resourceType: 'executor_command',
     })
   }
+  if (result.success && common?.method === 'tab.screenshot') {
+    if (!toolCallId) throw new Error('A browser screenshot needs a durable tool invocation.')
+    const response = JSON.parse(result.output) as { value: BrowserImage }
+    const presented = await presentBrowserImage(deps.prisma, toolActorContext, response.value, {
+      admit: reserveRunToolImageAttachment({
+        organizationId: toolActorContext.tenant.organizationId,
+        runId: context.run.id,
+        toolCallId,
+      }),
+    })
+    return { ...result, ...presented, output: untrustedBrowserData(presented.output) }
+  }
+  if (common) return { ...result, output: untrustedBrowserData(result.output) }
   const operationKey = operationKeyOf(toolName)
   // The images a local program returned, as the attachments that hold them.
   const images = operationKey === 'mcp.call'

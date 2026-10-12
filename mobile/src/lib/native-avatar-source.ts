@@ -1,4 +1,5 @@
-import { CustomThemeLogoDataUriSchema } from '@nessie/schemas'
+// The barrel also evaluates Kelpie's ESM-only shared package export in mobile's CJS tests.
+import { CustomThemeLogoDataUriSchema } from '@nessie/schemas/custom-theme'
 
 /**
  * Loads the pictures the native chrome draws itself (the team mark and the

@@ -9,9 +9,13 @@ export const authorizeKelpieDispatch = async (prisma: PrismaClient, jobId: strin
   policyAllows: KelpieToolPolicyGate): Promise<boolean> => {
   const job = await prisma.kelpieJob.findUnique({ where: { id: jobId }, include: {
     agent: { select: { toolPolicy: true } }, run: { select: { cancelRequestedAt: true, status: true } },
+    device: { select: { capabilities: true } },
   } })
   if (!job || job.run.cancelRequestedAt || ['cancelled', 'failed'].includes(job.run.status)
     || !policyAllows(job.agent.toolPolicy, job.operation as KelpieOperation)) return false
+  const capability = job.operation === 'control' ? 'browser.control.v1'
+    : job.operation === 'extract' ? 'page.extract' : 'browser.control'
+  if (!job.device.capabilities.includes(capability)) return false
   const active = await prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
     SELECT r.id FROM runs r WHERE r.id = ${job.runId}::uuid AND NOT ${kelpieRunBlockedSql()}`)
   if (!active.length) return false

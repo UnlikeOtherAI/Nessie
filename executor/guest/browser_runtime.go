@@ -30,6 +30,7 @@ type browserObserver func(includeScreenshot bool) (browserObservation, error)
 type browserActor func(browserAction) (browserActionResult, error)
 
 type browserObservation struct {
+	SnapshotVersion   int                `json:"snapshotVersion,omitempty"`
 	AccessibilityTree []browserAXNode    `json:"accessibilityTree"`
 	Screenshot        *browserScreenshot `json:"screenshot,omitempty"`
 	Targets           []browserTarget    `json:"targets"`
@@ -42,10 +43,12 @@ type browserTarget struct {
 }
 
 type browserAXNode struct {
-	Name   string `json:"name"`
-	NodeID int    `json:"nodeId"`
-	Role   string `json:"role"`
-	Value  string `json:"value,omitempty"`
+	SnapshotExcluded bool    `json:"snapshotExcluded,omitempty"`
+	SnapshotName     *string `json:"snapshotName,omitempty"`
+	Name             string  `json:"name"`
+	NodeID           int     `json:"nodeId"`
+	Role             string  `json:"role"`
+	Value            string  `json:"value,omitempty"`
 }
 
 type browserScreenshot struct {
