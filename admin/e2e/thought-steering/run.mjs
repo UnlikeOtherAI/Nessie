@@ -191,6 +191,13 @@ const oneOnOne = async (browser, options, width) => {
   await dialog.waitFor({ state: 'detached' })
   await page.locator(`article.admin-msg-highlight[data-message-id="${posted.id}"]`).waitFor()
 
+  // Another exchange of the one-on-one room: Maxis reads it once this run ends.
+  await row(ids.earlyAsk).getByTestId('reply-summary').click()
+  await at(page).panel.waitFor()
+  await at(page).panelEditor.waitFor()
+  assert.equal(await placeholder(at(page).panelEditor), 'Message Maxis — it will see this after it finishes')
+  await shot(page, '08-dm-other-thread', width)
+
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -211,18 +218,18 @@ const endedFirst = async (browser, options, width) => {
   const unread = dialog.getByTestId('thought-person-row').filter({ hasText: words })
   await unread.getByText('Maxis was paused before reading this').waitFor()
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'nothing to write to once it ended')
-  await shot(page, '08-dm-paused-row', width)
+  await shot(page, '09-dm-paused-row', width)
 
   await unread.getByRole('button', { name: 'Send to the chat' }).click()
   await unread.getByTestId('thought-steer-sent').waitFor()
   assert.deepEqual(api.state.messagePosts, [{ clientMessageId: sent.id, content: words }], 'posted once, with its key')
-  await shot(page, '09-dm-sent-to-chat', width)
+  await shot(page, '10-dm-sent-to-chat', width)
 
   // Reloaded: the record, opened again, still says why.
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
   const again = page.getByTestId('thought-person-row').filter({ hasText: words })
   await again.getByText('Maxis was paused before reading this').waitFor()
-  await shot(page, '10-dm-reopened', width)
+  await shot(page, '11-dm-reopened', width)
   await again.getByRole('button', { name: 'Send to the chat' }).click()
   await again.getByTestId('thought-steer-sent').waitFor()
   assert.equal(api.state.messagePosts.at(-1).clientMessageId, sent.id, 'the same key')
@@ -242,7 +249,7 @@ const answeringInThread = async (browser, options, width) => {
   const link = page.getByTestId('steering-thread-link')
   assert.equal(await link.textContent(), 'Reply in Maxis’s thread')
   assert.equal(await bubble.getAttribute('data-variant'), 'compact')
-  await shot(page, '11-dm-thread-composer', width)
+  await shot(page, '12-dm-thread-composer', width)
 
   const later = 'Also flag anything over 500 EUR.'
   await editor.click()
@@ -251,14 +258,14 @@ const answeringInThread = async (browser, options, width) => {
   const posted = page.locator('[data-message-feed] article', { hasText: later })
   await posted.waitFor()
   assert.equal(await posted.getByTestId('steering-sub-line').textContent(), 'Maxis will see this after it finishes')
-  await shot(page, '12-dm-thread-sub-line', width)
+  await shot(page, '13-dm-thread-sub-line', width)
 
   await link.click()
   await panel.waitFor()
   await page.waitForFunction(() => Boolean(document.activeElement?.closest('aside.thread-panel form.admin-compose')))
   assert.equal(await placeholder(panelEditor), 'Message Maxis — it reads this at its next step')
   assert.equal(await panel.getByTestId('run-reply-button').getAttribute('aria-label'), 'Message Maxis')
-  await shot(page, '13-dm-thread-panel', width)
+  await shot(page, '14-dm-thread-panel', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -273,19 +280,19 @@ const sharedRoom = async (browser, options, width) => {
   assert.equal(await placeholder(editor), 'Message #sales or @mention an agent')
   assert.equal(await page.getByTestId('steering-sub-line').count(), 0)
   assert.ok(await before(at(page).row(ids.sharedAsk), bubble), 'the compact bubble under its root')
-  await shot(page, '14-shared-room', width)
+  await shot(page, '15-shared-room', width)
 
   await openDialog(page, bubble)
   assert.equal(await dialog.getByTestId('thought-process-audience').textContent(),
     'Everyone who can open Maxis’s thought process can read this')
-  await shot(page, '15-shared-dialog', width)
+  await shot(page, '16-shared-dialog', width)
   await closeDialog(page)
 
   await bubble.getByRole('button', { name: 'Reply to Maxis’s thread' }).click()
   await panel.waitFor()
   await page.waitForFunction(() => Boolean(document.activeElement?.closest('aside.thread-panel form.admin-compose')))
   assert.equal(await placeholder(panelEditor), 'Message Maxis — it reads this at its next step')
-  await shot(page, '16-shared-thread-focused', width)
+  await shot(page, '17-shared-thread-focused', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()

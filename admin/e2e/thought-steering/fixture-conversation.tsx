@@ -138,7 +138,8 @@ export const Conversation = ({ fixture, reopened }: { fixture: FixtureCase; reop
       </section>
       {thread.openRootMessageId ? (
         <ThreadReplyPanel
-          activeChannel={channel} agentMap={agentMap} channelUsers={users} hasRespondingAgent
+          activeChannel={channel} agentMap={agentMap} channelUsers={users} conversationPendingMessages={pending}
+          hasRespondingAgent
           isExternalAgentConversation={false} isPersonalAssistantConversation={false}
           key={`${thread.activeThreadId}:${thread.openRootMessageId}`} meAvatar={{}} meDisplayName={meName}
           meUserId={ME} mentionEntities={[]} pendingMessages={selectPendingForRoot(pending, thread.openRootMessageId)}

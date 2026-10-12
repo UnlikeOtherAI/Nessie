@@ -63,8 +63,9 @@ const thinkingEntries = (count) => [
 export const createMockApi = () => {
   const main = {
     [ids.dmThread]: [
-      message({ content: 'Can you sort the September receipts into folders?', createdAt: at(1),
+      { ...message({ content: 'Can you sort the September receipts into folders?', createdAt: at(1),
         messageId: ids.earlyAsk, threadId: ids.dmThread, userId: ids.me }),
+      lastReplyAt: at(3), replyCount: 1, replyParticipantIds: [ids.agent] },
       message({ content: 'Done — they are in ~/Receipts/2026-09, one folder per supplier.', createdAt: at(5),
         messageId: ids.earlyReply, threadId: ids.dmThread }),
       message({ content: 'Now total the September receipts by supplier, please.', createdAt: at(50),
