@@ -145,8 +145,8 @@ with the menu's Executors rows and is not a command to run; a replacement
 belongs with the Computers surfaces. Database tests cover private-assignment
 and membership boundaries; `executor-team-boundary.test.ts` covers same-owner
 sibling-team inventory, counts, detail, management, availability and sessions.
-The focused API `test:executor-sessions` Turbo gate covers the executor routes
-and fan-out tests for selected-team isolation and revocation on both live lanes.
+The focused API `test:executor-sessions` Turbo gate covers the executor routes,
+historical policies, confirmation cards, pagination and fan-out tests for selected-team isolation and revocation on both live lanes.
 The same task on the worker covers local-app launches, coding-session ownership,
 review cards, ticket-work session wakes and host-output disclosure. On team-admin
 it covers standing-policy preparation, confirmation and binding. Run these tasks through Turbo with
