@@ -30,6 +30,7 @@ try {
   for (const { name, width } of cases) {
     const fixture = createCommsFixtures()
     let revision = 'first-publication'
+    let linkUrl = '/comms/accounts'
     const context = await browser.newContext({
       hasTouch: name === 'phone', viewport: { height: 844, width },
     })
@@ -56,7 +57,7 @@ try {
         if (new URL(request.url()).pathname === '/api/announcements/banner') {
           return route.fulfill({
             body: JSON.stringify({ data: {
-              active: true, linkUrl: '/comms/accounts', revision, text: 'Scheduled maintenance',
+              active: true, linkUrl, revision, text: 'Scheduled maintenance',
             } }),
             contentType: 'application/json',
           })
@@ -82,8 +83,19 @@ try {
       if (name !== 'phone') {
         const topbar = await page.locator('.admin-topbar').boundingBox()
         const banner = await strip.boundingBox()
-        assert.ok(banner.y >= topbar.y + topbar.height,
-          `${name}: the strip is below the title bar`)
+        const frame = await page.locator('.admin-frame').boundingBox()
+        assert.equal(banner.y, frame.y, `${name}: the strip keeps its original top position`)
+        assert.ok(topbar.y >= banner.y + banner.height,
+          `${name}: the global top bar stays below the strip`)
+      }
+      if (name === 'windows' || name === 'linux') {
+        const closeWindow = page.getByRole('button', { name: 'Close window', exact: true })
+        assert.equal(await closeWindow.evaluate((button) => {
+          const bounds = button.getBoundingClientRect()
+          return button.contains(document.elementFromPoint(
+            bounds.x + bounds.width / 2, bounds.y + bounds.height / 2,
+          ))
+        }), true, `${name}: the banner does not intercept the window controls`)
       }
       if (name === 'phone') await dismiss.tap()
       else await dismiss.click()
@@ -103,6 +115,20 @@ try {
       await page.keyboard.press('Enter')
       await strip.waitFor({ state: 'detached' })
       assert.equal(await page.evaluate((key) => localStorage.getItem(key), dismissedKey), revision)
+
+      revision = 'plain-text-publication'
+      linkUrl = null
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await strip.waitFor()
+      if (name === 'windows' || name === 'linux') {
+        assert.equal(await strip.evaluate((banner) => {
+          const bounds = banner.getBoundingClientRect()
+          return document.elementFromPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+            ?.hasAttribute('data-tauri-drag-region')
+        }), true, `${name}: a plain-text banner keeps the window draggable`)
+      }
+      await dismiss.click()
+      await strip.waitFor({ state: 'detached' })
       assert.deepEqual(errors, [], `${name}: no uncaught browser errors`)
       console.log(`announcement strip: ${name} pointer, reload, revision, link and keyboard passed`)
     } catch (error) {

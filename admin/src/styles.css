@@ -1810,6 +1810,13 @@ html[data-desktop-platform='linux'] #root {
   height: var(--topbar-h);
 }
 
+/* The authenticated shell owns explicit drag regions in its top row. Keep
+   that whole stacking context above the route-independent frame drag layer
+   so the frame cannot swallow the announcement's link or close button. */
+.desktop-window-frame .admin-frame {
+  z-index: calc(var(--layer-stack) + 1);
+}
+
 .desktop-window-frame-controls {
   position: absolute;
   z-index: var(--layer-card);
