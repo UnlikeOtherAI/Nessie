@@ -11,7 +11,7 @@ agent a message reaches and when; and what they wrote is kept — in the chat
 when it was said there, and always in the agent's thought process, at the
 point it was read or with the reason it was not.
 
-This plan sits beside two pieces of work in flight and does not repeat them:
+This plan sits beside two pieces of work and does not repeat them:
 
 - [PR #1180](https://github.com/UnlikeOtherAI/Nessie/pull/1180),
   `docs/plans/2026-10-09-steering-reach-boundaries-and-visibility.md`: a
@@ -21,11 +21,19 @@ This plan sits beside two pieces of work in flight and does not repeat them:
   plan assumes it, replaces its `taking_message` status with the persisted
   chunk of Part C, and replaces its `requesterUserId` on `stream.start` with
   the stored `Run.steeringRequesterUserId` of Part B.
-- Branch `claude/nessie-thinking-message-input-9fbb7a`: the thought-process
-  dialog carries a composer at its foot while the run streams
-  (`ThoughtProcessComposer`). **That composer is built there, and this plan
-  changes its contract:** what it sends is not a chat message but a thought
-  steer (Part C), posted to the run itself and kept only in its thought log.
+- [PR #1242](https://github.com/UnlikeOtherAI/Nessie/pull/1242), merged
+  2026-10-12: the thought-process dialog carries a composer at its foot while
+  the run streams (`ThoughtProcessComposer`, drawn by `steerableRunAgent`
+  only for the one-person, one-agent DM's main-chat run). Today it is one
+  `useChannelComposer` instance (draft key `draft:steer:<runId>`, secret
+  capture, oversize paste, idempotent `clientMessageId` retry) whose
+  `sendText` posts an ordinary top-level message — a *chat steer* in this
+  plan's words, which the worker's existing steering takes. **This plan
+  changes that contract in slice 4:** the composer keeps `useChannelComposer`
+  for everything but the send, which goes to the run's own route as a
+  *thought steer* (Part C), kept only in the thought log; its
+  `clientMessageId` becomes the input's `id`. Until slice 4 lands the merged
+  behaviour is correct and simply narrower.
 
 Nothing here reads what a message says. Every rule below is structural: which
 container thread, which reply root, which run, whose message.
@@ -458,9 +466,9 @@ thought steer adds the one case where there is no reach question at all.
   it steer would split the exchange: the answer lands in the thread while the
   message sits top-level. Pointing beats guessing — and the bubble takes a
   thought steer when the person does not care where the answer goes.
-- **A thought steer is not a chat message.** This reverses the sibling
-  branch's "same ordinary message" contract: the dialog's composer posts to
-  the run, not to the thread. The person asked for a place to talk to the
+- **A thought steer is not a chat message.** This reverses PR #1242's "same
+  ordinary message" contract: the dialog's composer posts to the run, not to
+  the thread. The person asked for a place to talk to the
   thinking without it becoming part of the conversation.
 - **A threaded run reads its exchange in full and the room besides.** Two
   windows, not one: the room alone loses the thread; the thread alone is
@@ -508,7 +516,9 @@ before 3 writes:
 4. **The thought steer.** The route, the candidate union, the gate bypass,
    cleanup marking, the bootstrap's and full log's inputs, the dialog's
    waiting and dropped rows with "Send to the chat", the footer helper line,
-   and the sibling branch's composer repointed at the route.
+   and PR #1242's `ThoughtProcessComposer` send repointed at the route
+   (`useChannelComposer` kept; `steerableRunAgent` replaced by the stored
+   requester test of Part B).
 5. **Reach and the shapes (Part B).** After PR #1180's reach lands:
    `steeringReach`, the three placeholders, the bubble's reply control, the
    feed sub-line.
@@ -575,7 +585,7 @@ Every user-visible string above lands in all seven locales under
   with `runRoot` when the run answers in a thread; null for a non-requester in
   a shared room's thread, for a shared room's main chat, and for a DM with two
   agents.
-- Browser, headless and local: the sibling branch's `thought-steering` suite
+- Browser, headless and local: PR #1242's `test:e2e:thought-steering` suite
   gains four cases — a thought steer shows the waiting row, then the durable
   row where it was read, and nothing in the feed; a chat message sent under
   the bubble keeps its row in the feed, the bubble under it, 👀, and the same
@@ -597,8 +607,9 @@ Every user-visible string above lands in all seven locales under
   never replaced — the two kinds of steer, the stored requester, the `message` chunk and
   its ordering, the route and the input row with its outcomes, the three
   composer shapes, the feed sub-line and the bubble's reply control, beside
-  PR #1180's additions; the sibling branch's "Two doorways, one message"
-  paragraph becomes "Two doorways, two kinds of message".
+  PR #1180's additions; PR #1242's "Two doorways, one message" paragraph
+  (`tech-and-run-budgets.md` → steering) becomes "Two doorways, two kinds of
+  message".
 - `docs/standards/design-system.md`: the reply control as the third media
   control on the bubble; the sub-line as message meta; the person's row and
   the dropped row in the thought process; the footer helper line.
