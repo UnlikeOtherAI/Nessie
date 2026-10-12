@@ -305,14 +305,20 @@ export class ImapSession {
   /** Fetch headers and MIME metadata only; message bodies use bounded sections. */
   async fetchMessages(
     uids: number[],
-  ): Promise<{ uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[] }[]> {
+  ): Promise<Array<{
+    uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+  }>> {
     if (uids.length === 0) return []
-    const item = 'BODY.PEEK[HEADER.FIELDS (FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES)] BODYSTRUCTURE'
+    const headers = 'FROM TO CC SUBJECT DATE MESSAGE-ID IN-REPLY-TO REFERENCES AUTO-SUBMITTED PRECEDENCE '
+      + 'LIST-ID LIST-UNSUBSCRIBE RETURN-PATH CONTENT-TYPE X-AUTO-RESPONSE-SUPPRESS X-AUTOREPLY X-AUTORESPOND'
+    const item = `BODY.PEEK[HEADER.FIELDS (${headers})] BODYSTRUCTURE`
     // UIDs are integers we produced from SEARCH output, never model text.
     const set = uids.join(',')
-    const result = await this.run([`UID FETCH ${set} (UID FLAGS ${item})`])
+    const result = await this.run([`UID FETCH ${set} (UID FLAGS INTERNALDATE ${item})`])
 
-    const messages: { uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[] }[] = []
+    const messages: Array<{
+      uid: number; raw: Buffer; flags: string[]; bodyStructure: ImapBodyPart[]; internalDate: string | null
+    }> = []
     for (const response of result.untagged) {
       if (!/\bFETCH\b/i.test(response.text)) continue
       const uidMatch = /\bUID\s+(\d+)/i.exec(response.text)
@@ -320,7 +326,10 @@ export class ImapSession {
       if (!uidMatch || !raw) continue
       const flags = /\bFLAGS\s*\(([^)]*)\)/i.exec(response.text)?.[1]
         ?.split(/\s+/).filter(Boolean) ?? []
+      const internal = /\bINTERNALDATE\s+"([^"]+)"/i.exec(response.text)?.[1]
+      const date = internal ? new Date(internal) : null
       messages.push({
+        internalDate: date && Number.isFinite(date.getTime()) ? date.toISOString() : null,
         bodyStructure: parseImapBodyStructure(response.text),
         flags,
         raw,

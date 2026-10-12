@@ -11,6 +11,8 @@ import {
 } from '@nessie/schemas'
 import {
   authorizeCommsEndpointMonitor,
+  commsMailboxAgentAuthority,
+  findChannelResponder,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
@@ -18,6 +20,8 @@ import {
   ConnectedMailError,
   syncCommsMailboxEndpoint,
 } from '@nessie/team-admin'
+
+import { queueClientsReplyRun } from './clients-reply-run.js'
 
 type SyncDeps = {
   prisma: PrismaClient
@@ -81,6 +85,7 @@ export const syncEnrolledCommsEndpoint = async (
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
+  let authorizedResponder: { agentId: string; grantorUserId: string } | null = null
   try {
     const result = await (deps.syncMailbox ?? syncCommsMailboxEndpoint)(deps.prisma, {
       endpointId: endpoint.id,
@@ -90,11 +95,26 @@ export const syncEnrolledCommsEndpoint = async (
       monitorOnly: true,
       reconcile: payload.reconcile,
     }, {
+      onEligibleInbound: async (tx, arrival) => {
+        const current = await findChannelResponder(tx, endpoint.id)
+        if (current && authorizedResponder && current.agentId === authorizedResponder.agentId
+          && current.grantorUserId === authorizedResponder.grantorUserId) await queueClientsReplyRun(tx, arrival)
+      },
       encryptionSecret: deps.encryptionSecret,
       threadTokenSecret: deps.threadTokenSecret,
-      authorizeRead: () => authorizeCommsEndpointMonitor(
-        deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
-      ),
+      authorizeRead: async () => {
+        const monitor = await authorizeCommsEndpointMonitor(
+          deps.prisma, endpoint.id, monitorUserId, deps.resolveEntitlements,
+        )
+        if (monitor !== 'allowed') return monitor
+        const responder = await findChannelResponder(deps.prisma, endpoint.id)
+        const authority = responder ? await commsMailboxAgentAuthority(deps.prisma, {
+          endpointId: endpoint.id, agentId: responder.agentId, sending: true,
+        }) : 'denied'
+        authorizedResponder = authority === 'allowed' ? responder : null
+        // Keep the receipt job retryable if the delegation authority could not be read.
+        return authority === 'unavailable' ? 'unavailable' : 'allowed'
+      },
     })
     if (result.continuationNeeded && result.nextCursor) {
       const cursorDigest = createHash('sha256').update(result.nextCursor).digest('hex')
