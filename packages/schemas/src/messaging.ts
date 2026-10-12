@@ -47,6 +47,24 @@ export const isPersonAuthoredMessageMetadata = (metadata: unknown): boolean =>
   && (metadata as Record<string, unknown>).authorship === PERSON_MESSAGE_AUTHORSHIP
 
 /**
+ * `metadata.postedByRunId` on a message a run wrote into its own conversation:
+ * the run that posted it, so the run's thought process stays reachable from
+ * the message after the run has ended. Only the worker's message chokepoint
+ * writes it (`createAgentMessage`), and only for a post into the run's own
+ * thread, because the thought log is read through that thread
+ * (`GET /api/threads/:threadId/runs/:runId/thinking`). A message no run wrote,
+ * one written before the key existed and a run's post into another
+ * conversation never carry it; an older reader ignores it as an unknown key.
+ */
+export const POSTED_BY_RUN_METADATA_KEY = 'postedByRunId' as const
+
+export const readPostedByRunId = (metadata: unknown): string | null => {
+  if (typeof metadata !== 'object' || metadata === null || Array.isArray(metadata)) return null
+  const value = (metadata as Record<string, unknown>)[POSTED_BY_RUN_METADATA_KEY]
+  return typeof value === 'string' && value.length > 0 ? value : null
+}
+
+/**
  * The identity selected by an agent @mention in a composer.
  *
  * Ordinary agents are addressed by `agentId`. A Personal Assistant presence

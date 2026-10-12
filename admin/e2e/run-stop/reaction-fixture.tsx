@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { ReactionPills } from '../../src/components/features/channels/ReactionPills'
-import { useThoughtProcessDialog } from '../../src/components/features/channels/ThoughtProcessDialog'
+import { useThoughtProcessDialog } from '../../src/components/features/channels/useThoughtProcessDialog'
 import { ChannelLiveStreamTail } from '../../src/components/features/channels/ChannelLiveStreamTail'
 import { useThreadMessage, useThreadMessages, useThreadReplies, useThreadStream } from '../../src/facades/threads/hooks'
 import { threadKeys } from '../../src/facades/threads/keys'

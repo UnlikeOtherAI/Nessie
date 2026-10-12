@@ -221,4 +221,7 @@ drains into a run of its own, with a budget of its own.
   (finished, stopped, paused, waiting for an approval) with one "Send to the
   chat", which posts it with the steer's id as the message's key. In a room
   anyone else can open, the footer says the thought process is theirs to read
-  too.
+  too. The record stays readable after the run, from what it posted: the
+  reply and any stop, pause or failure notice record the run
+  (`metadata.postedByRunId`, [reply-threads.md](reply-threads.md)) and reopen
+  its thought process, the people's rows and any unread steer included.

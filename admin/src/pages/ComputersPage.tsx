@@ -94,6 +94,7 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
         sessionsHref={COMPUTER_SESSIONS_PATH}
         shell={shell}
         teamName={teamName}
+        teamId={me?.context.teamId}
         title={personal ? t('titlePersonal') : t('title')}
       />
 
