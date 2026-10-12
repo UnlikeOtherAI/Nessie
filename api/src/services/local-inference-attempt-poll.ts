@@ -1,10 +1,14 @@
 import type { Prisma } from '@prisma/client'
 import {
   claimLocalInferenceAttemptAdmission, inspectLocalInferenceAttemptLifecycle,
-  openLocalInferenceAttempt, type EncryptionKeyRingInput,
+  notifyLocalInferenceAttempt, openLocalInferenceAttempt, type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
-/** Lost-poll replay retains its exact settlement identity but never revives expired work. */
+/**
+ * A host's claim for work under its poll token. Lost-answer replay retains its
+ * exact settlement identity but never revives expired work; a new lease is
+ * stamped and announced in the transaction that grants it.
+ */
 export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, input: {
   hostId: string; requestId: string; encryptionKeyRing: EncryptionKeyRingInput
 }) => {
@@ -42,11 +46,17 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
       attemptId: attempt.id, resourceId: active.inferenceResourceId, runId: attempt.runId,
     })
     if (admission.kind !== 'admitted') continue
+    const now = new Date()
     const leased = await tx.localInferenceAttempt.updateMany({
-      where: { id: attempt.id, deadlineAt: { gt: new Date() }, state: { in: ['queued', 'leased'] } },
-      data: { leaseExpiresAt: new Date(Date.now() + 60_000), pollRequestId: input.requestId, state: 'leased' },
+      where: { id: attempt.id, deadlineAt: { gt: now }, state: { in: ['queued', 'leased'] } },
+      data: {
+        leaseExpiresAt: new Date(now.getTime() + 60_000), leasedAt: now, pollRequestId: input.requestId, state: 'leased',
+      },
     })
     if (leased.count !== 1) throw new Error('Inference attempt changed while its resource was locked.')
+    await notifyLocalInferenceAttempt(tx, {
+      attemptId: attempt.id, event: 'leased', hostId: input.hostId, resourceId: active.inferenceResourceId,
+    })
     return {
       admission: admission.admission, dispatchFence: attempt.dispatchFence,
       request: openLocalInferenceAttempt<Record<string, unknown>>(input.encryptionKeyRing, attempt.encryptedRequest),

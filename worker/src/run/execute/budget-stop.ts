@@ -1,4 +1,4 @@
-import { ROOT_ALLOWANCE_NOTICE, ROOT_INPUT_ALLOWANCE_NOTICE } from '../root-allowance-stop.js'
+import type { AgentRunNotice } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { BudgetExhaustionReason } from '../agentic-loop.js'
 
@@ -80,79 +80,20 @@ export const classifyBudgetStop = (reason: BudgetExhaustionReason): RunStopReaso
 // Member-visible copy carries units of work only — never a currency figure.
 // Local cost telemetry belongs in the TaskEvent payload and /admin/usage, not in
 // a chat thread where members can read it.
-const stopPhrase = (stop: RunStopReason, stats: BudgetStopStats): string => {
-  switch (stop) {
-    case 'iteration_limit':
-      return `its reasoning-step limit (${stats.iterations} steps)`
-    case 'tool_call_limit':
-      return `its tool-call limit (${stats.toolCallsUsed} tool calls)`
-    case 'time_limit':
-      return `its time limit (${Math.round(stats.wallclockMs / 1000)}s)`
-    case 'token_limit':
-      return `its token limit (${meteredTokens(stats).toLocaleString('en-US')} tokens)`
-    case 'cost_limit':
-      return 'its configured cost limit'
-    case 'org_budget_blocked':
-      return 'the organization\'s budget'
-    case 'repeated_tool_calls':
-      return 'the loop-detection guard (a repeated tool-call loop)'
-    case 'root_allowance':
-      return 'the shared execution allowance for this work'
-  }
-}
-
-const continuationSentence = (
-  continuation: StopContinuation,
-  hadPartialText: boolean,
-): string => {
-  switch (continuation.kind) {
-    case 'auto':
-      return `Continuing automatically from a saved checkpoint (part ${continuation.part}).`
-    case 'reply':
-      return 'Reply to continue from the saved checkpoint.'
-    case 'none':
-      return hadPartialText
-        ? 'Reply to have me continue.'
-        : 'Reply to have me try again, ideally with a narrower request.'
-  }
-}
-
-// Human-readable notice appended to (or standing in for) the run's reply so the
-// user always knows the run stopped at a limit and why. `hadPartialText`
-// switches between "the answer above is incomplete" and "no answer was
-// produced" framing.
 export const buildBudgetStopNotice = (
   reason: BudgetExhaustionReason,
   stats: BudgetStopStats,
   hadPartialText: boolean,
   continuation: StopContinuation = { kind: 'none' },
-): string => {
-  const stop = classifyBudgetStop(reason)
-  const next = continuationSentence(continuation, hadPartialText)
+): AgentRunNotice => ({
+  version: 1, key: 'budget', partial: hadPartialText, reason: classifyBudgetStop(reason),
+  iterations: stats.iterations, toolCalls: stats.toolCallsUsed,
+  seconds: Math.round(stats.wallclockMs / 1000), tokens: meteredTokens(stats),
+  rootInputAllowanceDenied: stats.rootInputAllowanceDenied === true,
+  continuation: continuation.kind,
+  ...(continuation.kind === 'auto' ? { part: continuation.part } : {}),
+})
 
-  if (stop === 'root_allowance') {
-    const notice = `⚠️ ${stats.rootInputAllowanceDenied ? ROOT_INPUT_ALLOWANCE_NOTICE : ROOT_ALLOWANCE_NOTICE}`
-    return hadPartialText ? `_${notice}_` : notice
-  }
-
-  if (stop === 'org_budget_blocked') {
-    return hadPartialText
-      ? '_⚠️ I stopped here: this run was paused by the organization\'s budget — owners '
-        + `have been notified. The answer above may be incomplete. ${next}_`
-      : '⚠️ This run was paused by the organization\'s budget — owners have been '
-        + `notified. ${next}`
-  }
-
-  return hadPartialText
-    ? `_⚠️ I stopped here because this run reached ${stopPhrase(stop, stats)}. `
-      + `The answer above may be incomplete. ${next}_`
-    : `⚠️ This run stopped before I could finish: it reached ${stopPhrase(stop, stats)} `
-      + `without producing an answer. ${next}`
-}
-
-// Structured, queryable record of the classified stop reason on the run's task.
-// The Run row has no metadata/error column, so the outcome is recorded as a
-// TaskEvent (mirroring the `run.failed` event the failure path writes).
 export const recordBudgetStopEvent = async (
   prisma: PrismaClient,
   taskId: string,

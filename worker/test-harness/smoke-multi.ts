@@ -112,8 +112,12 @@ const main = async (): Promise<void> => {
   // would put four claimants on run.execute and make the chaos step meaningless.
   const shared = {
     ...uoaFixture.environment,
+    // Standalone workers hold one internal channel to every API replica for
+    // local-model reply frames; both APIs are named, as every replica must be.
+    NESSIE_API_INTERNAL_ORIGINS: API_PORTS.map((port) => `http://127.0.0.1:${port}`).join(','),
     NESSIE_AUTH_SECRET: AUTH_SECRET,
     NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ENCRYPTION_KEY_VERSION,
+    NESSIE_INTERNAL_SERVICE_SECRET: 'multi-instance-smoke-internal-channel-secret',
     NESSIE_ENCRYPTION_KEY_RING: ENCRYPTION_KEY_RING,
     NESSIE_MODE: 'selfHosted',
     NESSIE_MODEL_API_KEY: 'multi-instance-smoke',

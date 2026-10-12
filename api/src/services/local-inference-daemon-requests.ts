@@ -1,0 +1,123 @@
+import type { PrismaClient } from '@prisma/client'
+import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import {
+  LocalInferenceAttemptControlSchema, LocalInferenceAttemptPollSchema, LocalInferenceAttemptResultReceiptSchema,
+  LocalInferenceResourceSyncSchema, LocalInferenceTerminationSchema, type LocalInferenceSocketRequestKind,
+} from '@nessie/schemas'
+
+import { LocalInferenceHeartbeatSchema } from '../contracts/local-inference.js'
+import { controlLocalInferenceAttempt } from './local-inference-attempt-control.js'
+import { pollLocalInferenceAttempt } from './local-inference-attempt-poll.js'
+import { preflightLocalInferenceResult, recordLocalInferenceResult } from './local-inference-attempt-result.js'
+import {
+  executorLocalInferenceDaemonStillAuthorized, type LocalInferenceDaemonAuthorization,
+} from './local-inference-daemon-auth.js'
+import { recordLocalInferenceHeartbeat, settleLocalInferenceTermination } from './local-inference-daemon-messages.js'
+import { attachLocalInferenceResource } from './local-inference-resource.js'
+
+/** What one verified request on a host socket may read and change. */
+export type LocalInferenceDaemonRequestContext = {
+  authorization: LocalInferenceDaemonAuthorization
+  encryptionKeyRing: EncryptionKeyRingInput
+  prisma: PrismaClient
+  resourceId: () => string | null
+  setResourceId: (resourceId: string) => void
+  /** The attempt is now live on this connection: frames for it may be relayed. */
+  track: (attempt: { attemptId: string; deadlineAt: string; dispatchFence: number }) => void
+  /** The attempt is no longer live: its frames are dropped from here on. */
+  untrack: (attemptId: string) => void
+}
+
+export type LocalInferenceDaemonAnswer =
+  | { data: unknown }
+  | { code: string; status: number; close?: true }
+
+const refused = (code: string, status: number): LocalInferenceDaemonAnswer => ({ code, status })
+const INVALID = refused('VALIDATION_ERROR', 400)
+const FENCED = refused('LOCAL_ATTEMPT_FENCED', 409)
+
+/**
+ * Every write a host makes over its socket, each in its own transaction that
+ * rechecks the executor fence. The signature and sequence were verified in
+ * memory before this runs; only the heartbeat keeps a durable sequence.
+ */
+export const answerLocalInferenceDaemonRequest = async (
+  context: LocalInferenceDaemonRequestContext,
+  kind: LocalInferenceSocketRequestKind,
+  body: unknown,
+  sequence: number,
+): Promise<LocalInferenceDaemonAnswer> => {
+  const { authorization, prisma } = context
+  const hostId = authorization.host.id
+  const stillAuthorized = (tx: Parameters<typeof executorLocalInferenceDaemonStillAuthorized>[0]) => (
+    executorLocalInferenceDaemonStillAuthorized(tx, authorization)
+  )
+  if (kind === 'claim') {
+    const poll = LocalInferenceAttemptPollSchema.safeParse(body)
+    if (!poll.success) return INVALID
+    const attempt = await prisma.$transaction(async (tx) => {
+      if (!await stillAuthorized(tx)) return null
+      return pollLocalInferenceAttempt(tx, {
+        encryptionKeyRing: context.encryptionKeyRing, hostId, requestId: poll.data.requestId,
+      })
+    })
+    const request = attempt?.request as { attemptId?: unknown; deadlineAt?: unknown } | undefined
+    if (attempt?.dispatchFence && typeof request?.attemptId === 'string' && typeof request.deadlineAt === 'string') {
+      context.track({
+        attemptId: request.attemptId, deadlineAt: request.deadlineAt, dispatchFence: attempt.dispatchFence,
+      })
+    }
+    return { data: {
+      admission: attempt?.admission ?? null, attempt: attempt?.request ?? null,
+      dispatchFence: attempt?.dispatchFence ?? null,
+    } }
+  }
+  if (kind === 'accept') {
+    const control = LocalInferenceAttemptControlSchema.safeParse(body)
+    if (!control.success) return INVALID
+    const state = await prisma.$transaction((tx) => controlLocalInferenceAttempt({
+      attemptId: control.data.attemptId, dispatchFence: control.data.dispatchFence, hostId,
+      stillAuthorized: () => stillAuthorized(tx), tx,
+    }))
+    if (state !== 'active') context.untrack(control.data.attemptId)
+    return { data: { state } }
+  }
+  if (kind === 'result') {
+    const receipt = LocalInferenceAttemptResultReceiptSchema.safeParse(body)
+    if (!receipt.success) return INVALID
+    const preflight = preflightLocalInferenceResult(receipt.data)
+    if (preflight === 'remote') return refused('LOCAL_MODEL_REMOTE', 409)
+    if (preflight === 'too_large') return refused('LOCAL_RESULT_TOO_LARGE', 400)
+    const accepted = await prisma.$transaction((tx) => recordLocalInferenceResult(tx, {
+      encryptionKeyRing: context.encryptionKeyRing, hostId, receipt: receipt.data,
+      resourceId: context.resourceId(), stillAuthorized: () => stillAuthorized(tx),
+    }))
+    context.untrack(receipt.data.attemptId)
+    return accepted ? { data: { acknowledged: true } } : FENCED
+  }
+  if (kind === 'termination') {
+    const termination = LocalInferenceTerminationSchema.safeParse(body)
+    if (!termination.success) return INVALID
+    const settled = await prisma.$transaction(async (tx) => await stillAuthorized(tx)
+      && settleLocalInferenceTermination(tx, { hostId, termination: termination.data }))
+    return settled ? { data: { acknowledged: true } } : refused('LOCAL_RESOURCE_FENCED', 409)
+  }
+  if (kind === 'heartbeat') {
+    const heartbeat = LocalInferenceHeartbeatSchema.safeParse(body)
+    if (!heartbeat.success) return INVALID
+    const recorded = await recordLocalInferenceHeartbeat(prisma, { authorization, heartbeat: heartbeat.data, sequence })
+    if (recorded === 'replay') return refused('LOCAL_HOST_REPLAY', 409)
+    // A host whose authority lapsed keeps nothing on this socket: it reconnects or is repaired.
+    if (recorded === 'fenced') return { close: true, code: 'LOCAL_HOST_UNAVAILABLE', status: 404 }
+    return { data: { serverTime: new Date().toISOString() } }
+  }
+  const resource = LocalInferenceResourceSyncSchema.safeParse(body)
+  if (!resource.success) return INVALID
+  const control = await prisma.$transaction(async (tx) => {
+    if (!await stillAuthorized(tx)) return null
+    return attachLocalInferenceResource(tx, { ...resource.data, host: authorization.host })
+  })
+  if (!control) return refused('LOCAL_RESOURCE_UNAVAILABLE', 409)
+  context.setResourceId(control.resourceId)
+  return { data: control }
+}

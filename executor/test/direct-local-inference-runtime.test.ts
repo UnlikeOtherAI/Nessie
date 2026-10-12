@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { LocalInferenceApiError } from '../src/local-inference-api.js'
 import { superviseDirectLocalInference } from '../src/direct-local-inference-runtime.js'
 
 const pause = (milliseconds: number): Promise<void> => new Promise((resolve) => {
   setTimeout(resolve, milliseconds)
 })
 
-const waitUntil = async (
-  satisfied: () => boolean,
-  timeoutMs = 2_000,
-): Promise<void> => {
+const waitUntil = async (satisfied: () => boolean, timeoutMs = 2_000): Promise<void> => {
   const deadline = Date.now() + timeoutMs
   while (!satisfied() && Date.now() < deadline) await pause(1)
 }
+
+const never = new Promise<void>(() => undefined)
 
 test('direct Desktop supervision keeps fresh inventory heartbeats non-overlapping', async () => {
   let release: (() => void) | null = null
@@ -21,7 +21,7 @@ test('direct Desktop supervision keeps fresh inventory heartbeats non-overlappin
   let heartbeats = 0
   let concurrentHeartbeats = 0
   let maxConcurrentHeartbeats = 0
-  const loop = {
+  const session = {
     heartbeat: async () => {
       heartbeats += 1
       concurrentHeartbeats += 1
@@ -29,23 +29,12 @@ test('direct Desktop supervision keeps fresh inventory heartbeats non-overlappin
       await pause(12)
       concurrentHeartbeats -= 1
     },
-    pollOnce: async () => {
-      await pause(1)
-      return { kind: 'idle' as const }
-    },
-    stop: () => undefined,
+    refused: never,
+    stop: async () => undefined,
   }
-  const supervised = superviseDirectLocalInference({
-    heartbeatIntervalMs: 4,
-    loop,
-    pollIntervalMs: 1,
-    stopped,
-  })
-  // Waiting a fixed 35ms for two 12ms heartbeats assumed the scheduler
-  // would keep up: on a loaded CI runner it did not, and a required check
-  // failed on a change that touches nothing here. Wait for the condition the
-  // test is actually about, with a deadline generous enough that only a real
-  // stall trips it.
+  const supervised = superviseDirectLocalInference({ heartbeatIntervalMs: 4, session, stopped })
+  // Wait for the condition the test is about, with a deadline generous
+  // enough that only a real stall trips it.
   await waitUntil(() => heartbeats >= 2)
   release?.()
   await supervised
@@ -53,25 +42,19 @@ test('direct Desktop supervision keeps fresh inventory heartbeats non-overlappin
   assert.equal(maxConcurrentHeartbeats, 1)
 })
 
-test('direct Desktop supervision aborts polling when a heartbeat loses authority', async () => {
-  let release: (() => void) | null = null
-  const stopped = new Promise<void>((resolve) => { release = resolve })
-  let stoppedLoops = 0
-  const releasePolls: Array<() => void> = []
-  const loop = {
-    heartbeat: async () => { throw new Error('LOCAL_HOST_UNAVAILABLE') },
-    pollOnce: async () => new Promise<{ kind: 'idle' }>((resolve) => { releasePolls.push(() => resolve({ kind: 'idle' })) }),
-    stop: () => { stoppedLoops += 1; for (const releasePoll of releasePolls) releasePoll() },
+test('direct Desktop supervision ends the host when Nessie refuses it, not when the socket drops', async () => {
+  let failure: Error = new LocalInferenceApiError('LOCAL_INFERENCE_API_UNREACHABLE')
+  let heartbeats = 0
+  let stops = 0
+  const session = {
+    heartbeat: async () => { heartbeats += 1; throw failure },
+    refused: never,
+    stop: async () => { stops += 1 },
   }
-  await assert.rejects(
-    superviseDirectLocalInference({
-      heartbeatIntervalMs: 1,
-      loop,
-      pollIntervalMs: 1,
-      stopped,
-    }),
-    /LOCAL_HOST_UNAVAILABLE/,
-  )
-  release?.()
-  assert.equal(stoppedLoops, 1)
+  const supervised = superviseDirectLocalInference({ heartbeatIntervalMs: 1, session, stopped: never })
+  await waitUntil(() => heartbeats >= 3)
+  assert.equal(stops, 0, 'A dropped socket reconnects on its own.')
+  failure = new LocalInferenceApiError('LOCAL_HOST_UNAVAILABLE', 404)
+  await assert.rejects(supervised, /LOCAL_HOST_UNAVAILABLE/)
+  assert.equal(stops, 1)
 })

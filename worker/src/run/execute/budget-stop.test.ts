@@ -34,55 +34,17 @@ test('classifyBudgetStop maps every raw loop reason to a classified stop', () =>
   }
 })
 
-test('buildBudgetStopNotice is always non-empty and names the limit + detail', () => {
-  for (const [raw, , detail] of CASES) {
-    for (const hadPartialText of [true, false]) {
-      const notice = buildBudgetStopNotice(raw, STATS, hadPartialText)
-      assert.ok(notice.trim().length > 0, `empty notice for ${raw}`)
-      assert.ok(notice.includes(detail), `missing detail for ${raw}: ${notice}`)
+test('stop delivery carries the actual limit, metered work and continuation without private cost', () => {
+  for (const [raw, reason] of CASES) {
+    for (const partial of [true, false]) {
+      const notice = buildBudgetStopNotice(raw, STATS, partial, { kind: 'auto', part: 3 })
+      assert.deepEqual(notice, {
+        version: 1, key: 'budget', partial, reason, iterations: 12, toolCalls: 20,
+        seconds: 90, tokens: 50_000, rootInputAllowanceDenied: false, continuation: 'auto', part: 3,
+      })
+      assert.equal('totalCostCents' in notice, false)
     }
   }
-})
-
-// Local cost telemetry must never reach a member-visible chat message; it
-// stays in the TaskEvent payload and /admin/usage.
-test('buildBudgetStopNotice never exposes a currency figure', () => {
-  for (const [raw] of CASES) {
-    for (const hadPartialText of [true, false]) {
-      for (const continuation of [
-        { kind: 'none' } as const,
-        { kind: 'reply' } as const,
-        { kind: 'auto', part: 2 } as const,
-      ]) {
-        const notice = buildBudgetStopNotice(raw, STATS, hadPartialText, continuation)
-        assert.doesNotMatch(notice, /[$€£]|\busd\b/i, `currency leaked for ${raw}: ${notice}`)
-      }
-    }
-  }
-})
-
-test('buildBudgetStopNotice frames partial vs no-answer differently', () => {
-  const partial = buildBudgetStopNotice('iterations', STATS, true)
-  const empty = buildBudgetStopNotice('iterations', STATS, false)
-
-  assert.ok(partial.includes('may be incomplete'))
-  assert.ok(empty.includes('without producing an answer'))
-  assert.notEqual(partial, empty)
-})
-
-test('buildBudgetStopNotice surfaces the continuation affordance', () => {
-  assert.match(
-    buildBudgetStopNotice('tokens', STATS, true, { kind: 'reply' }),
-    /Reply to continue from the saved checkpoint\./,
-  )
-  assert.match(
-    buildBudgetStopNotice('tokens', STATS, true, { kind: 'auto', part: 3 }),
-    /Continuing automatically from a saved checkpoint \(part 3\)\./,
-  )
-  assert.match(
-    buildBudgetStopNotice('org_budget_blocked', STATS, false),
-    /paused by the organization's budget — owners have been notified/,
-  )
 })
 
 test('recordBudgetStopEvent writes a classified run.budget_exhausted task event', async () => {
@@ -138,8 +100,7 @@ test('a cache-heavy stop reports the metered number, and the raw one beside it',
 
   // The member-visible notice quotes the metered number, never the raw one.
   const notice = buildBudgetStopNotice('tokens', cacheHeavy, true)
-  assert.match(notice, /182,961 tokens/)
-  assert.doesNotMatch(notice, /507,825/)
+  assert.equal(notice.key === 'budget' && notice.tokens, 182_961)
 })
 
 test('a stop with no separate metering falls back to the raw total', async () => {
@@ -163,8 +124,7 @@ test('a stop with no separate metering falls back to the raw total', async () =>
 
 test('a next-input refusal names remaining allowance without leaking private bounds', () => {
   const notice = buildBudgetStopNotice('root_allowance', { ...STATS, rootInputAllowanceDenied: true }, false)
-  assert.match(notice, /next request cannot fit within this task's remaining token allowance/)
-  assert.match(notice, /Retrying will not increase/)
-  assert.doesNotMatch(notice, /361895|500000|138105|rootRun|invocation/)
-  assert.doesNotMatch(notice, /Reply to|Continuing automatically/)
+  assert.equal(notice.key, 'budget')
+  assert.ok(notice.key === 'budget' && notice.rootInputAllowanceDenied)
+  assert.equal('remainingTokens' in notice, false)
 })

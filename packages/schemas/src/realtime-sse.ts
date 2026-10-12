@@ -71,6 +71,7 @@ export type SseEventMap = {
     messageId?: string
     agentId?: AgentId
     content?: string
+    metadata?: Record<string, unknown>
     createdAt?: string
     rootMessageId?: string
     // Set when the finished message is disclosure-restricted: content is
@@ -191,6 +192,7 @@ export type ThinkingStatus = z.infer<typeof ThinkingStatusSchema>
 export const StreamThinkingStatusEventSchema = StreamThinkingToolEventSchema.extend({ content: ThinkingStatusSchema })
 export type StreamThinkingStatusEvent = z.infer<typeof StreamThinkingStatusEventSchema>
 export const StreamDoneEventSchema = z.object({
+  metadata: z.record(z.unknown()).optional(),
   agentId: AgentIdSchema.optional(),
   content: z.string().optional(),
   createdAt: TimestampSchema.optional(),

@@ -13,16 +13,14 @@ import { createInterface } from 'node:readline'
 import { LOCAL_INFERENCE_PROTOCOL_VERSION } from '@nessie/schemas'
 import { signLocalInferenceEnvelope } from '@nessie/local-inference-host'
 
-import { createLocalInferenceDaemonApi } from './local-inference-api.js'
-import { LocalInferenceHostLoop } from './local-inference-host.js'
+import { createLocalInferenceDaemonApi, LocalInferenceApiError } from './local-inference-api.js'
+import { startLocalInferenceHostSession, type LocalInferenceHostSession } from './local-inference-host-session.js'
 import { LocalInferenceCoordinator } from './local-inference-coordinator.js'
-import { LocalInferencePollPump } from './local-inference-poll-pump.js'
 import { EncryptedLocalInferenceReceiptJournal } from './local-inference-receipts.js'
 import { discoverOllamaInventory } from './ollama-observed.js'
 
 const RECEIPT_FILE = 'direct-local-inference-receipts.json'
 const DIRECT_HEARTBEAT_INTERVAL_MS = 20_000
-const DIRECT_POLL_INTERVAL_MS = 1_000
 
 export type DirectLocalInferenceConfig = {
   apiBaseUrl: string
@@ -127,66 +125,53 @@ const directReceiptDirectory = (): string => {
   return value
 }
 
-type DirectHostLoop = Pick<LocalInferenceHostLoop, 'heartbeat' | 'pollOnce' | 'stop'>
-
-const wait = (milliseconds: number): Promise<void> => new Promise((resolve) => {
-  setTimeout(resolve, milliseconds)
-})
+type DirectHostSession = Pick<LocalInferenceHostSession, 'heartbeat' | 'refused' | 'stop'>
 
 /**
  * Keep a direct Desktop host visible while a long local generation is running.
- * A heartbeat failure is an authority failure, not a reason to keep polling
- * with a stale epoch: abort the literal-loopback request and let Desktop start
- * a fresh claimed process after the person repairs/re-pairs it.
+ * Its socket claims work as Nessie pushes it and reconnects on its own; the
+ * inventory heartbeat is the only timer. A refused authority is not a reason
+ * to keep going under a stale epoch: stop the literal-loopback request and let
+ * Desktop start a fresh claimed process after the person repairs/re-pairs it.
  */
 export const superviseDirectLocalInference = async (input: {
   heartbeatIntervalMs?: number
-  loop: DirectHostLoop
-  pollIntervalMs?: number
+  session: DirectHostSession
   stopped: Promise<void>
 }): Promise<void> => {
   const heartbeatIntervalMs = input.heartbeatIntervalMs ?? DIRECT_HEARTBEAT_INTERVAL_MS
-  const pollIntervalMs = input.pollIntervalMs ?? DIRECT_POLL_INTERVAL_MS
   let stopping = false
   let heartbeat: Promise<void> | null = null
-  let heartbeatFailure: unknown = null
-  let loopStopped = false
+  let failure: unknown = null
   let resolveFailure: (() => void) | null = null
   const failed = new Promise<void>((resolve) => { resolveFailure = resolve })
-  const pump = new LocalInferencePollPump(input.loop)
-  const stopLoop = (): void => {
-    if (loopStopped) return
-    loopStopped = true
-    void pump.stop()
-  }
+  const fail = (error: unknown): void => { failure ??= error; resolveFailure?.() }
+  void input.session.refused.then(() => fail(new Error('LOCAL_HOST_UNAVAILABLE')))
   const heartbeatTick = (): void => {
     if (stopping || heartbeat !== null) return
-    heartbeat = input.loop.heartbeat().catch((error: unknown) => {
-      heartbeatFailure = error
-      stopLoop()
-      resolveFailure?.()
+    heartbeat = input.session.heartbeat().catch((error: unknown) => {
+      // Nessie refusing the host ends this process; a dropped socket does not.
+      if (error instanceof LocalInferenceApiError && error.status !== undefined) fail(error)
     }).finally(() => { heartbeat = null })
   }
-  const poller = (async () => {
-    while (!stopping) {
-      pump.tick()
-      if (!stopping) await wait(pollIntervalMs)
-    }
-  })()
   const timer = setInterval(heartbeatTick, heartbeatIntervalMs)
   try {
     await Promise.race([input.stopped, failed])
   } finally {
     stopping = true
     clearInterval(timer)
-    stopLoop()
-    await Promise.allSettled([
-      poller,
-      pump.stop(),
-      ...(heartbeat === null ? [] : [heartbeat]),
-    ])
+    await Promise.allSettled([input.session.stop(), ...(heartbeat === null ? [] : [heartbeat])])
   }
-  if (heartbeatFailure !== null) throw heartbeatFailure
+  if (failure !== null) throw failure
+}
+
+/** Desktop's readiness: the socket is up and a fresh inventory reached the server. */
+const firstHeartbeat = async (session: LocalInferenceHostSession): Promise<void> => {
+  await Promise.race([
+    session.connected,
+    session.refused.then(() => { throw new Error('LOCAL_HOST_UNAVAILABLE') }),
+  ])
+  await session.heartbeat()
 }
 
 /** Starts the direct host after native code has proven the origin and supplied
@@ -214,8 +199,8 @@ export const serveDirectLocalInference = async (): Promise<void> => {
     await receiptStorage(directReceiptDirectory()),
     Buffer.from(config.receiptJournalKey, 'base64url'),
   )
-  const loop = new LocalInferenceHostLoop({
-    api,
+  const session = startLocalInferenceHostSession({
+    apiBaseUrl: config.apiBaseUrl,
     coordinator: await LocalInferenceCoordinator.open(),
     identity: {
       connectionEpoch: connection.connectionEpoch,
@@ -228,8 +213,8 @@ export const serveDirectLocalInference = async (): Promise<void> => {
     origin: inventory.origin,
   })
   // Desktop treats this one line as readiness. Do not expose a claimed epoch
-  // until the first fresh inventory heartbeat reached the server.
-  await loop.heartbeat()
+  // until the socket is up and the first fresh inventory heartbeat reached the server.
+  await firstHeartbeat(session)
   process.stdout.write(`${JSON.stringify({ connectionEpoch: connection.connectionEpoch })}\n`)
   let resolveStopped: (() => void) | null = null
   const stopped = new Promise<void>((resolve) => { resolveStopped = resolve })
@@ -238,7 +223,7 @@ export const serveDirectLocalInference = async (): Promise<void> => {
   process.once('SIGTERM', stop)
   process.stdin.once('close', stop)
   process.stdin.once('end', stop)
-  await superviseDirectLocalInference({ loop, stopped })
+  await superviseDirectLocalInference({ session, stopped })
   // A typed signed goodbye cannot be mistaken for a heartbeat. The server may
   // be unavailable during quit, in which case its short lease remains the
   // conservative fallback.
