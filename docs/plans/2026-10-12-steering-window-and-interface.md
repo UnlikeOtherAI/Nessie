@@ -7,7 +7,7 @@ agent knows what is going on in the whole conversation, including every reply
 thread in it; the person can tell, before and after sending, which working
 agent a message reaches and when; and what they wrote is kept — in the chat
 when it was said there, and always in the agent's thought process, at the
-point it was read.
+point it was read or with the reason it was not.
 
 This plan sits beside two pieces of work in flight and does not repeat them:
 
@@ -16,8 +16,9 @@ This plan sits beside two pieces of work in flight and does not repeat them:
   working run takes its requester's chat message in the run's own exchange
   (its reply thread, or the main chat of a one-on-one room), at every
   structural boundary. **Reach of a chat message** is decided there; this
-  plan assumes it, and replaces its `taking_message` status with the
-  persisted chunk of Part C.
+  plan assumes it, replaces its `taking_message` status with the persisted
+  chunk of Part C, and replaces its `requesterUserId` on `stream.start` with
+  the stored `Run.steeringRequesterUserId` of Part B.
 - Branch `claude/nessie-thinking-message-input-9fbb7a`: the thought-process
   dialog carries a composer at its foot while the run streams
   (`ThoughtProcessComposer`). **That composer is built there, and this plan
@@ -37,7 +38,7 @@ container thread, which reply root, which run, whose message.
 - **Decision each element drives:** the composer's placeholder decides *where
   to type*; the bubble's reply control takes the person there; the message
   sub-line answers *was it read, or will it be*; the thought-process row
-  answers *what changed the plan, and when*.
+  answers *what changed the plan, and when* — or *why it never reached it*.
 
 ## Part A — the run reads the whole conversation, threads included
 
@@ -56,26 +57,39 @@ a thread's discussion from the main chat.
 
 ### Rule
 
-**Every run reads the whole conversation it is in: the container thread's
-main chat and every reply thread, chronologically, with each turn naming the
-thread it belongs to; the run's own exchange is named in the delivery
-instruction.** The reply root stays what it is — *where* the answer lands
-(`resolveReplyRootMessageId`) — and no longer narrows *what is read*.
+**Every run reads the whole conversation it is in — the container thread's
+main chat and every reply thread, chronologically, each turn labelled with
+the thread it belongs to — and a run answering inside a reply thread always
+reads that whole exchange as well, however old it is.** The reply root stays
+what it is — *where* the answer lands (`resolveReplyRootMessageId`) — and no
+longer narrows *what is read*.
 
-- The window `where` is the container-thread predicate for every run:
-  `threadId`, not deleted, not `system`, plus the ticket-work conjunct when the
-  run is ticket work (`ticketWorkConversationWhere`). The reply-thread `OR`
-  and the `agentCardResponses` carve-out go: the main-chat card answer that
-  carve-out existed to reach is in the main chat, which is now read.
+- **Two windows, one transcript.** The *room window* is the existing step rule
+  (`conversationWindowSize`) over the container-thread predicate: `threadId`,
+  not deleted, not `system`, plus the ticket-work conjunct when the run is
+  ticket work (`ticketWorkConversationWhere`). For a run whose
+  `replyRootMessageId` is set, the *exchange window* is the same step rule
+  over that root and its replies. The transcript is their union, deduplicated
+  by id, in `createdAt` order. The room window alone would silently drop a
+  threaded run's own exchange in any busy room — the newest 20–39 messages of
+  a room rarely include a thread that is being returned to — and the exchange
+  window alone is today's blindness. Each window advances by its own count, so
+  each keeps its own prompt-cache prefix; the union's bytes change only when
+  one of them does.
+- The `agentCardResponses` carve-out goes: the main-chat answer to a thread's
+  card is in the main chat, which is now read.
 - `resolveConversationRootMessageId` and `RunContext.conversationRootMessageId`
-  are removed. Their last reader, `steeringRequesterOf`
-  (`run-steering.ts`), keeps its `replyRootMessageId` clause alone; a reply
-  trigger always resolves a reply root (the in-thread rule outranks every
-  placement), so the dropped clause refused nothing on its own. PR #1180
-  relaxes that clause afterwards.
-- The window's size is the existing step rule over the count of the same
-  predicate (`conversationWindowSize`): a busy room's replies count, exactly as
-  they already do for a top-level run today.
+  are removed, with every reader: `run-setup.ts:104` (the window call, which
+  now takes `exchangeRootMessageId: context.replyRootMessageId`),
+  `run-steering.ts:59` (`steeringRequesterOf` keeps its `replyRootMessageId`
+  clause alone — a reply trigger always resolves a reply root unless the run
+  is a DeepWater hand-off, which `isHandoffTurn` already excludes — and PR
+  #1180 relaxes that clause afterwards), `run-job.ts:45,233`, `types.ts:319`,
+  `reply-placement.ts:44–46`, its unit tests in `reply-placement.test.ts`,
+  the database test `worker/test/db/agent-card-chat-answer-window.test.ts`
+  (its card-answer assertions are kept under the widened window), and the
+  references in `docs/standards/reply-threads.md` and
+  `docs/plans/2026-08-07-images-in-agent-context.md`.
 
 ### Rendering the structure
 
@@ -83,47 +97,52 @@ instruction.** The reply root stays what it is — *where* the answer lands
   `threadLabel?: string`, kept beside `content` like `attachmentNote`, so the
   prompt builder's "is the trigger already the last turn?" comparison of raw
   content is untouched.
-- Threads are numbered in order of first appearance in the window —
-  `thread 1`, `thread 2` — by distinct `rootMessageId`. A reply renders with
-  the prefix `[in thread N]`; a top-level message that is a root of replies
-  inside the window renders with `[opens thread N]`; the main chat carries no
-  prefix. A root that has scrolled out of the window is not fetched: its
-  replies say `[in thread N]` and carry their own context, and nothing of a
-  message the window did not admit is shown. Numbers are per window, so they
-  are stable across a run's iterations and a resumed checkpoint, and two runs
-  over the same window agree on them.
+- **A thread is named by a stable, content-free token: `#` and the first six
+  hex characters of its root message's id.** Every top-level turn carries
+  `[#a3f9c1]` as its own token, and every reply carries `[in #a3f9c1]`. There
+  is no numbering pass: the label is a function of the message alone, so it is
+  identical in every run, every window, a resumed checkpoint, a compacted
+  transcript and a continuation, and it is valid when the root has scrolled
+  out of the room window or was never in it (Jev's earlier root, a reply
+  trigger under an old root). The cost is one short token on every top-level
+  turn; the alternative — a per-window number, with `[opens thread N]` on the
+  root — renumbers after every window advance and rewrites a cached root turn
+  the moment its first reply lands. A withheld turn keeps its placeholder and
+  carries no label; a visible reply under a withheld root still says `[in
+  #a3f9c1]`, which names a thread the reply already proves exists and nothing
+  of what the root said.
 - `toPersonTurn` and `toProviderConversationMessage` (`prompt.ts`) put the
   label on the first line of the turn, before the author prefix of another
-  agent's turn; a withheld turn keeps its placeholder and no label.
-- `replyDeliveryInstruction` (`reply-delivery.ts`) takes the run's thread
-  number when it answers in a thread: *"Your answer is posted inside thread N
-  of this conversation."* instead of the current unnumbered sentence; the
-  top-level sentence is unchanged. A run that opens a new thread under a
-  top-level trigger (the shared-room default) answers in a thread whose root
-  is the trigger: the label says so — *"…inside the thread that opens under
-  the message you were asked in"* — because the trigger has no replies in the
-  window yet and so no number.
+  agent's turn.
+- `replyDeliveryInstruction` (`reply-delivery.ts`) names the token: *"Your
+  answer is posted inside thread #a3f9c1 of this conversation."* for a run
+  with a reply root; the top-level sentence is unchanged. A run that opens a
+  new thread under its top-level trigger (the shared-room default) is told
+  *"…inside the thread #a3f9c1 that opens under the message you were asked
+  in"*, the trigger's own token.
 - `buildOneOnOnePlanBlock`'s `thread` reference sentence is unchanged; the
-  numbered label on the earlier message's replies is what tells the model
-  which discussion that is.
+  token on the earlier message and its replies is what tells the model which
+  discussion that is.
 
 ### Disclosure
 
-Unchanged in kind. A top-level run already admits every reply in its room
-through `partitionByDisclosure`, the room-shared pass and
-`addedReplyRestriction`, and unions each admitted turn's lineage into the
-run's sink; a threaded run now walks the same path over the same set. Every
-turn is in the run's own channel, which its destination already implies, so
-widening a threaded run's window adds no source a top-level run's reply does
-not already carry. Thread labels carry no content, so a label never discloses
-a withheld root.
-
-### Removed
-
-- The reply-thread `OR` and card carve-out in `loadConversation`, and the test
-  `loadConversation scopes to the reply thread when rootMessageId is set`
-  (`reply-placement.test.ts`), replaced by the tests in §Tests.
-- `resolveConversationRootMessageId`, its test, and the context field.
+Unchanged in kind, and the effect is stated rather than assumed. Every
+admitted turn's lineage joins the run's sink (`conversationTurnLineage`,
+`prompt-conversation.ts`), so a run answering in thread B that admits a
+restricted turn from thread A writes an answer that carries A's restriction —
+and a top-level run already does exactly this over every reply in the room.
+That is the disclosure standard working as intended, not a leak: a reply
+derived from a restricted turn is restricted
+([disclosure-boundaries.md](../standards/disclosure-boundaries.md)). The
+room-reading guard (`addedReplyRestriction`, applied only when
+`readsRoomHistoryAsRoom`) withholds such turns from an unattended run so its
+room post stays the room's; a live requester's run reads what the requester
+may read and inherits it. The thought log keeps both of its gates: the thread
+visibility check and `canUserReadRunBasis` (`api/src/routes/threads.ts`,
+`api/src/services/run-thinking.ts`), so a viewer who would be withheld the
+answer is withheld the thinking that produced it. Thread tokens carry no
+content and are assigned from the message, not from the window, so there is
+no numbering gap for a withheld thread to leave.
 
 ## Part B — where a person types
 
@@ -140,6 +159,20 @@ There are two kinds of steer, and the place a person types decides which:
   that one run, so it has no reach question at all: whichever room and
   whichever exchange, it goes to the run whose bubble it was typed into.
 
+### The server says who may steer a run
+
+The worker decides at claim time whether a run takes anything mid-run and for
+whom (`steeringRequesterOf`, `run-steering.ts`: interactive, a person as the
+actor, not a drain-alone purpose, not delegated work, not a DeepWater
+hand-off). Today that answer lives only in the job payload. It becomes a
+column: **`Run.steeringRequesterUserId`**, nullable, written in the claim
+where it is decided and null for every run that takes nothing. It is the one
+fact the route (Part C), the thinking bootstrap and `stream.start` read —
+replacing PR #1180's `requesterUserId`, which was the trigger's author and
+drifts (`triggerMessageId` is `SetNull`, and a continuation acts as the
+continuing person). No surface re-derives eligibility from room shape or
+authorship; it compares the column with the viewer.
+
 ### One predicate, three shapes — for the chat composers
 
 `working-agent-composer.ts` becomes `steering-reach.ts`, exporting one
@@ -147,45 +180,52 @@ function the feed and thread composers and the message sub-line (Part C) call:
 
 ```
 steeringReach({ channel, users, agents, currentUserId, pending, rootMessageId })
-  → { agent, reach: 'next_step' } | { agent, reach: 'after_finish', runRoot } | null
+  → { agent, reach: 'next_step' }
+  | { agent, reach: 'after_finish', runRoot: string | null }
+  | null
 ```
 
-- **`next_step`** — a live run of this agent, whose requester is the viewer
-  (`requesterUserId` on `stream.start` and the thinking bootstrap, as PR #1180
-  specifies), is anchored on the exchange the composer writes to
+- **`next_step`** — a live run of this agent whose `steeringRequesterUserId`
+  is the viewer is anchored on the exchange the composer writes to
   (`run.rootMessageId === rootMessageId`), and the room is one the server
   steers in for that exchange: any room for a thread; a one-on-one room for
   the main chat. Placeholder: *"Message Fin — it reads this at its next step."*
-- **`after_finish`** — this agent has a live run in the conversation that the
-  message will not reach mid-run: another exchange, or another requester.
-  Placeholder: *"Message Fin — it will see this after it finishes."* When the
-  run's exchange is a thread and the composer is the main chat of a one-on-one
-  room, the placeholder names the doorway instead: *"Fin is answering in a
-  thread. Reply there to change what it is doing"*, with the thread as a link
-  that opens the panel.
-- **null** — no live run of a steerable agent here. The idle placeholder.
+- **`after_finish`** — only in a one-on-one agent room (`isOneOnOneAgentRoom`:
+  one person, one agent), where every message is structurally the agent's and
+  the engagement model is never asked: this agent has a live run in the
+  conversation on another exchange. Placeholder: *"Message Fin — it will see
+  this after it finishes."* `runRoot` is the run's reply root when it has one,
+  and the main-chat composer then says *"Fin is answering in a thread. Reply
+  there to change what it is doing"* with the thread as a link; the caller
+  renders the link from the field and never re-derives the room rule.
+- **null** — everywhere else: no live run of a steerable agent on this
+  exchange, or a shared room where whether a message reaches the agent at all
+  is the engagement model's decision. The idle placeholder. A client never
+  predicts engagement (`useAgentLivenessHint` refuses to for the same reason).
 
-The thought-process composer needs none of this: it is drawn only for the
-run's requester (`steerableRunAgent` in the sibling branch becomes "the viewer
-is this run's requester and the run is live", in any room), and its
-placeholder is always *"Steer Fin — it reads this at its next step"*.
+The thought-process composer uses none of this: it is drawn iff the run's
+`steeringRequesterUserId` is the viewer and the run is `running`, in any
+room, and its placeholder is *"Steer Fin — it reads this at its next step"*.
 
 ### The doorway on the bubble
 
 The thinking bubble (`ThinkingBubble.tsx`) gains a reply control beside Pause
 and Stop: a small reply icon in the same media-control frame
 (`.admin-run-stop-button`). On the compact bubble under a root row it opens
-the thread panel on that root with the composer focused; on a phone
-(`single`) it pushes the thread route; for a main-chat run it focuses the
-feed's composer. It is the one-click path from "I see it working" to "I say
-something in its exchange". Opening the bubble itself is the path to the
-thought steer.
+the thread panel on that root with the composer focused, through the
+navigation framework as `useReplyThread` opens threads today; on a phone
+(`single`) that is the pushed thread route, with Back returning to the feed;
+for a main-chat run it focuses the feed's composer. It is a web control in the
+web bubble; no native screen-bar control is added
+([native shell](../navigation/native-shell.md)). It is the one-click path
+from "I see it working" to "I say something in its exchange". Opening the
+bubble itself is the path to the thought steer.
 
 ### The journeys
 
 1. **Change of mind in a DM.** Fin is working in my DM. The composer says it
-   reads this at its next step. I send; 👀 lands on my message within seconds,
-   the bubble sits under my message and its ticker reads "Reading your new
+   reads this at its next step. I send; at Fin's next step 👀 lands on my
+   message, the bubble sits under it and its ticker reads "Reading your new
    message…"; Fin's one reply, after my message, covers both things I said.
 2. **A quiet nudge.** Same, but I open the bubble and type into the thought
    process instead. Nothing appears in the chat. The dialog shows my line at
@@ -194,9 +234,10 @@ thought steer.
 3. **Adding to an agent's work in a shared room.** Under Anna's message a
    compact bubble says Fin is working. I press its reply control; the thread
    opens with the composer focused. If I asked Fin, the placeholder promises
-   the next step and the message is taken; if Anna asked, it says Fin will see
-   it after it finishes, and my reply drains into Fin's follow-up. Fin's other
-   run, in the thread under Bob's message, is untouched.
+   the next step and the message is taken. If Anna asked, the placeholder is
+   the plain one: whether Fin answers my reply is for the room's engagement
+   decision when Fin's run ends. Max's run in the thread under Bob's message
+   is untouched either way.
 4. **Typing in the room instead of the thread.** Same room. The feed's
    composer says "Message #sales" and nothing more, because a main-chat message
    in a shared room never reaches a run mid-flight. The bubble's reply control
@@ -209,7 +250,13 @@ thought steer.
    Under my chat message a quiet line says Fin reads this at its next step;
    in the dialog my thought steer waits at the foot. Both stay until Fin
    reads them or the run ends.
-7. **Later, what changed the plan?** I open Fin's thought process. Between two
+7. **I steered, then the run stopped before reading it.** I pressed Pause, or
+   Fin reached an approval, or it finished. My thought steer's row in the
+   dialog now says *"Fin was paused before reading this"* (or stopped, or
+   finished) with one button, *"Send to the chat"*; it is still there when I
+   reopen the dialog tomorrow. A chat steer needs nothing: it is in the chat,
+   and the run that continues reads it at its first step.
+8. **Later, what changed the plan?** I open Fin's thought process. Between two
    tool lines is what I wrote — the chat message with a jump to it in the
    feed, or the thought steer with no jump because it lives only here.
 
@@ -220,28 +267,47 @@ thought steer.
 A fourth `RunThinkingChunkKind`, `message`. `content` is the person's text
 exactly as the run took it; `RunThinkingChunk.messageId` — a nullable
 app-enforced pointer like `toolCallId` — names the chat message it was, and
-is null for a thought steer. Its author is the run's requester
-(`Run.requestedByUserId`), the only person either kind may come from, so the
-row needs no author column. `deliver` (`run-steering.ts`) writes one
-`message` chunk per taken steer, in arrival order, inside the same claim
-transaction that removes the waiting rows and writes `run.steered`, so the
-log and the claim agree even when the worker dies between them. One
-migration: the enum value and the column. The chunk replaces PR #1180's
-`taking_message` status — one event, one row — and renders on the ticker as
-*"Reading your new message…"* the way a status renders today; on the SSE
-stream it is `stream.thinking.message`, published with `scopes: []` first
-(a new realtime kind must be inert for a blue-green deploy) and scoped in
-the following release.
+is null for a thought steer, whose own row (below) points at the chunk
+instead. Its author is the run's `steeringRequesterUserId`, the only person
+either kind can come from.
+
+- **Written in the claim, in order, or not at all.** `ThinkingRecorder` today
+  writes through the root Prisma client, publishes each chunk on its own
+  pooled connection and swallows failures; it also keeps a per-run queue so
+  chunk ids are emission order, with reasoning buffered up to 250 ms. The
+  recorder gains `appendMessage(tx, content, ref)`: it goes through the same
+  queue, flushes buffered reasoning first (as `appendStatus` does), inserts
+  with the caller's transaction and lets a failure propagate. `deliver`
+  (`run-steering.ts`) calls it inside the claim transaction that removes the
+  waiting rows and writes `run.steered` and the checkpoint, so a chunk never
+  outlives a rolled-back claim and never sorts before the thought it
+  interrupted; the SSE publish (`stream.thinking.message`, chunk id and the
+  fixed line, never the text) happens after the claim commits, through the
+  recorder's publisher, like every other chunk. One chunk per taken steer,
+  in arrival order across both kinds.
+- **Readers before writers.** The old API's `RunThinkingEntrySchema`
+  (`api/src/contracts/messaging.ts`) and `run-thinking.ts` accept only
+  `reasoning`, `tool` and `status`; a `message` row in the shared table would
+  fail their parse during a blue-green overlap whatever the SSE scopes say.
+  So the enum value, the column, the reader schemas (API, admin types,
+  `RunThinkingLogSchema`) and the inert `stream.thinking.message` kind
+  (`scopes: []`) ship in one release, and the first write in the next; the
+  stream kind is scoped in the release after it writes.
+- **Never in the feed.** A `message` chunk is a ticker boundary like a
+  `status` and renders as the fixed line *"Reading your new message…"*
+  everywhere but the dialog — under the root row, in the panel, in the
+  compact marker (`thinking.ts` boundary rule, `ThinkingBubble.tsx`). Only
+  the dialog shows the text.
 
 A copy, not only a pointer, because the thought process is the record of
 what the run read: a thought steer has no other home, and a chat message
 later edited or deleted still shows in the log as the run saw it, with the
 pointer leading to the live row or its tombstone. It discloses nothing the
-thread's visibility gate does not already allow — a chat steer whose lineage
-would restrict the reply is never taken (PR #1180), and a thought steer is
-the requester's own words to their own run. `MessageRefChip`'s no-copy rule
+log's two gates do not already allow — a chat steer whose lineage would
+restrict the reply is never taken (PR #1180), and a thought steer is the
+requester's own words to their own run. `MessageRefChip`'s no-copy rule
 governs a *reply* carrying another message's text into a new audience; this
-is the run's own transcript, read through the thinking routes' thread gate.
+is the run's own transcript.
 
 ### A chat steer
 
@@ -257,56 +323,74 @@ is the run's own transcript, read through the thinking routes' thread gate.
   marker is the state (it arrives as the working-marker reaction the feed
   already paints); `after_finish`, *"Fin will see this after it finishes"*
   until the run ends and its follow-up's bubble appears. Client-derived like
-  the liveness hint (`useAgentLivenessHint`); never on a message the viewer
-  did not write. No permanent mark afterwards: the feed records what was
-  said, the thought process records when it was read.
+  the liveness hint; never on a message the viewer did not write. No
+  permanent mark afterwards: the feed records what was said, the thought
+  process records when it was read.
 - **In the thought process:** the `message` chunk with its pointer, rendered
   as a message row — avatar (`IdentityTile`), name, text — with a jump to the
   message in the feed or the thread panel.
 
 ### A thought steer
 
+- **Durable from the first byte.** `RunSteeringInput`: `id` (a client-made
+  UUID, the retry key, unique), `runId`, `userId`, `content`, `createdAt`,
+  and its outcome — `takenAt` with `chunkId`, or `droppedAt` with
+  `dropReason` (`finished`, `stopped`, `paused`, `suspended`). Rows are never
+  deleted: the outcome is the record, and "consumed" is never confused with
+  "discarded" because both leave the row. The thought-steer twin of
+  `RunThreadPendingMessage`, which pends a `Message` and so cannot hold one.
 - **Sent from the dialog's composer** to `POST /api/runs/:runId/steer`
-  `{ content }`, beside `cancel` and `pause` in `api/src/routes/runs.ts`:
-  allowed only for the run's requester while the run is live (`pending`,
-  `running`, `waiting_approval`, `waiting_input`), non-empty, capped at the
-  composer's ordinary length. It writes a `RunSteeringInput` row — `seq`,
-  `runId`, `userId`, `content`, `createdAt` — the thought-steer twin of
-  `RunThreadPendingMessage`, and nothing in any chat table.
+  `{ id, content }` in a new `api/src/routes/run-steering.ts` (`runs.ts` and
+  `threads.ts` are at the 500-line cap): allowed iff the run is `running` and
+  its `steeringRequesterUserId` is the caller, inside the caller's selected
+  team; non-empty, capped at the composer's ordinary length; refused with the
+  same answer the message route gives when `detectSecrets` finds a credential
+  in it; a repeat of the same `id` returns the existing row. `running` only:
+  a `pending` run has no bubble, and a suspended run is terminal — its
+  continuation is a new run — so there is nothing to address.
 - **Taken** at the same boundaries as a chat steer, by the same `deliver`:
   `findSteeringCandidates` returns both kinds in one arrival order, each a
   `steering_message` turn under its own provenance; a chat steer admits its
   lineage, files and card state as today, a thought steer admits nothing (it
   has no lineage) and is rendered as a bare person turn. The one
-  `loop_instruction` PR #1180 frames the taken turns with covers both. The
-  claim removes the input row as it removes a pending message row, and the
-  `message` chunk is written in its place.
+  `loop_instruction` PR #1180 frames the taken turns with covers both. A
+  thought steer skips the one-on-one room gate that a main-chat message
+  needs: the gate exists because a main-chat message in a shared room is not
+  structurally the agent's, and a thought steer is addressed to the run. The
+  claim sets `takenAt` and `chunkId` as it deletes a pending message row.
 - **While it waits:** the dialog draws it at the foot of the timeline as the
-  person's row with *"Fin reads this at its next step"*, from the durable
-  input row — the bootstrap route (`GET /api/threads/:id/thinking`) returns a
-  live run's waiting inputs to its requester, so a second device or a reopened
-  dialog shows it too — and drops that row when the `message` chunk naming
-  the same `seq` arrives. One row in the end, where the message was read.
-- **If the run ends first,** the input is not taken: the run's terminal
-  cleanup deletes the row, and the dialog that sent it says *"Fin finished
-  before reading this"* under the person's row, with a one-press *"Send to
-  the chat"* that posts the text as an ordinary message. A thought steer
-  never drains into a follow-up run — it was addressed to a run, and that run
-  is over.
+  person's row with *"Fin reads this at its next step"*. The thinking
+  bootstrap and full-log routes return the run's inputs to their author with
+  their state, so a reopened dialog or a second device shows the same row;
+  when the `message` chunk with its `chunkId` arrives, the waiting row is
+  dropped and the durable row stands where the message was read. One row in
+  the end, in the honest place. A run that takes the steer at its last
+  boundary and then ends leaves `takenAt`, never both outcomes.
+- **If the run ends first,** terminal cleanup (`terminal-cleanup.ts`) marks
+  every waiting input `droppedAt` with the reason; nothing is deleted. The
+  dialog — open now or reopened later, by the author — shows the row with
+  *"Fin was paused before reading this"* (or stopped, finished, or waiting
+  for an approval) and one button, *"Send to the chat"*, which posts the
+  text as an ordinary message with the composer's own retry key. A thought
+  steer never drains into a follow-up run and is not folded into a paused
+  run's continuation: it was addressed to a run, and that run is over; the
+  row says so, and the chat is one press away.
 - **Visible to whoever may read the thought process.** Internal to the run is
   not private to the person: the thinking routes are gated by thread
-  visibility, so in a shared room the room can read what the requester
-  steered. The composer's placeholder says *"Steer Fin — it reads this at
-  its next step; the room can read it in Fin's thought process"* in a room
-  with other people, and the shorter form in a one-on-one room.
+  visibility and run basis, so in a shared room the room can read what the
+  requester steered. The dialog's footer status row carries a persistent
+  helper line in a room with other people — *"Everyone who can open Fin's
+  thought process can read this"* — beside the composer, not in a placeholder
+  that vanishes on the first keystroke and truncates at phone width.
 
 ### Isolation
 
 A chat steer reaches only the run answering in its exchange; a thought steer
-reaches only the run whose bubble it was typed into. Two of Fin's runs in two
-threads of one room are steered separately, and a message in the main chat
-steers neither unless Fin is answering in the main chat. This is not a new
-rule; it is PR #1180's reach rule stated from the person's side, and the
+reaches only the run whose bubble it was typed into. Runs serialize per
+agent, person and container thread (`thread-run-claim.ts`), so two different
+agents' runs in two threads of one room are steered separately, and a message
+in the main chat steers neither unless its agent is answering in the main
+chat. This is PR #1180's reach rule stated from the person's side; the
 thought steer adds the one case where there is no reach question at all.
 
 ## Decisions made
@@ -320,91 +404,129 @@ thought steer adds the one case where there is no reach question at all.
   branch's "same ordinary message" contract: the dialog's composer posts to
   the run, not to the thread. The person asked for a place to talk to the
   thinking without it becoming part of the conversation.
-- **An untaken thought steer is dropped and offered to the chat**, not
-  drained: a follow-up run would answer in the chat something nobody said in
-  the chat.
-- **Threads are numbered, not excerpted.** A number is content-free, so a
-  label never discloses a root the window withheld, and it is stable for a
-  provider's prompt cache across a run's iterations.
+- **A threaded run reads its exchange in full and the room besides.** Two
+  windows, not one: the room alone loses the thread; the thread alone is
+  today's blindness.
+- **Threads are named by a token of their root id, not numbered and not
+  excerpted.** Content-free, computed from the message, identical in every
+  window and continuation, and valid for a root the window never held.
+- **Steerability is a stored fact, not a client inference.**
+  `Run.steeringRequesterUserId` is written where the worker decides it; every
+  surface compares it with the viewer. The chat composers add only the
+  exchange test; the thought composer adds nothing.
+- **No promise outside a one-on-one room.** `after_finish` is honest only
+  where a message is structurally the agent's; elsewhere engagement is the
+  model's decision and the placeholder stays plain.
+- **An untaken thought steer is kept with its reason and offered to the
+  chat**, never drained and never folded into a continuation: a follow-up run
+  would answer in the chat something nobody said in the chat.
 - **No "Stop and send".** A hard interrupt stays Stop; a soft one is sending.
 - **No permanent mark on a chat steer in the feed.** History reads as a
   conversation; the thought process holds the timing.
-- **Other senders' chat messages still drain**, as PR #1180 decides. Their
-  placeholder and sub-line say "after it finishes".
+- **Other senders' chat messages still drain**, as PR #1180 decides, when the
+  engagement decision gives them to the agent at all.
 
 ## Delivery
 
-Four slices, each shippable alone with its tests and docs:
+Five slices, each shippable alone with its tests and docs; 2 must be live
+before 3 writes:
 
 1. **The window (Part A).** Worker only. Lands first and independently of
-   PR #1180; a threaded run immediately knows its room.
-2. **The persisted steer (Part C, log).** The `message` chunk kind,
-   `RunThinkingChunk.messageId`, the write inside the claim, the stream
-   event, the ticker line, the dialog's durable row. Replaces PR #1180's
-   status; lands with or right after its slice 1.
-3. **The thought steer (Part C).** `RunSteeringInput`, the route, the
-   candidate union in `findSteeringCandidates`, the bootstrap's waiting
-   inputs, the dialog's waiting row and the finished-first offer, and the
-   sibling branch's composer repointed at the route.
-4. **Reach and the shapes (Part B).** After PR #1180's reach lands:
+   PR #1180; a threaded run immediately knows its room and keeps its thread.
+2. **Readers and the stored requester.** Migrations (immutable, new folders:
+   `RunThinkingChunkKind.message`, `RunThinkingChunk.messageId`,
+   `Run.steeringRequesterUserId`, `RunSteeringInput`), the claim writing the
+   requester, the reader schemas on the API and the admin, `stream.start` and
+   the bootstrap carrying the requester, the inert `stream.thinking.message`
+   kind. No writer of the new chunk yet.
+3. **The persisted steer.** `appendMessage`, the write inside the claim, the
+   publish after commit, the ticker boundary rule, the dialog's durable row.
+   Supersedes PR #1180's status.
+4. **The thought steer.** The route, the candidate union, the gate bypass,
+   cleanup marking, the bootstrap's and full log's inputs, the dialog's
+   waiting and dropped rows with "Send to the chat", the footer helper line,
+   and the sibling branch's composer repointed at the route.
+5. **Reach and the shapes (Part B).** After PR #1180's reach lands:
    `steeringReach`, the three placeholders, the bubble's reply control, the
    feed sub-line.
 
+Every user-visible string above lands in all seven locales under
+`pnpm lint:translations`.
+
 ## Tests
 
-- `reply-placement.test.ts`: the window `where` is the container-thread
-  predicate whether or not the trigger is a reply; the count and the read share
-  it; `take` follows the step rule. The reply-scoped test is removed.
+- `reply-placement.test.ts`: the room window `where` is the container-thread
+  predicate whether or not the trigger is a reply; a run with a reply root
+  also reads the exchange window over that root and its replies; both counts
+  drive their own `take`; the union is deduplicated and chronological. The
+  reply-scoped test and `resolveConversationRootMessageId`'s tests are
+  removed; `worker/test/db/agent-card-chat-answer-window.test.ts` keeps its
+  card-answer assertions under the two windows. A new case: a reply under a
+  root sixty messages back reads the root and its replies.
 - A new `prompt-conversation-threads.test.ts` (fake Prisma, as the existing
-  window tests): replies under two roots inside the window get `[in thread 1]`
-  and `[in thread 2]` in order of first appearance; the roots get `[opens
-  thread N]`; main-chat turns get no label; a reply whose root is outside the
-  window is labelled and the root is not fetched; a withheld reply keeps its
-  placeholder and no label; the ticket-work conjunct is kept.
-- `reply-delivery.test.ts`: the numbered sentence for a threaded run, the
-  opening-thread sentence for a top-level trigger, the top-level sentence
-  unchanged.
+  window tests): a top-level turn carries its own token, a reply carries `[in
+  #…]` of its root, a withheld turn has no label, a visible reply under a
+  withheld root keeps its token, the ticket-work conjunct is kept, and the
+  label is a pure function of the message id.
+- `reply-delivery-prompt.test.ts`: the token sentence for a run with a reply
+  root, the opening-thread sentence for a top-level trigger, the top-level
+  sentence unchanged.
 - `prompt-history.test.ts`: the label precedes the author prefix on another
-  agent's turn and precedes the attachment note on a person's turn; the raw
-  `content` comparison for the trigger still matches.
-- `thinking-recorder.test.ts`: a `message` chunk carries the text and the
-  pointer (or none) and renders on the ticker as the reading line; the
-  bootstrap and full-log routes return the kind, the pointer and, for the
-  requester of a live run, its waiting inputs.
-- `run-steering` tests: the chunk is written inside the claim transaction,
-  one per taken steer in arrival order across both kinds, none when the claim
-  does not commit; a thought steer admits no lineage and gets no marker; a
-  chat steer still gets 👀; terminal cleanup deletes untaken inputs.
+  agent's turn and the attachment note on a person's turn; the raw `content`
+  comparison for the trigger still matches.
+- `thinking-recorder.test.ts`: `appendMessage` flushes buffered reasoning
+  first so the chunk's id follows it; inserts with the caller's transaction
+  and propagates a failure; publishes only after the caller commits; a
+  rolled-back claim publishes nothing. `thinking.test.ts` (admin): a
+  `message` entry is a boundary and renders the fixed line, never its text,
+  outside the dialog.
+- `run-steering` tests: one chunk per taken steer in arrival order across
+  both kinds, inside the claim, none when the claim does not commit; a
+  thought steer admits no lineage, gets no marker and skips the room gate; a
+  chat steer still gets 👀; a steer taken at the last boundary of a run that
+  then ends has `takenAt` and no `droppedAt`; terminal cleanup marks waiting
+  inputs with the right reason for finished, stopped, paused and suspended.
 - `packages/db/test/thread-steering.test.ts` (Postgres): candidates of both
   kinds in one arrival order; an input of another run or another person is
-  not a candidate.
-- `api` route tests: `steer` refuses a non-requester, a finished run, an
-  empty body; writes exactly one row.
-- `admin/test/steering-reach.test.ts`: the three shapes for the feed and the
-  thread panel; a requester in a shared room's thread gets `next_step`;
-  another person gets `after_finish`; the one-on-one main chat with a
-  thread-anchored run gets `after_finish` with the run's root.
+  not a candidate; `steeringRequesterUserId` written at claim and null for
+  delegated, drain-alone and hand-off runs.
+- `api` route tests: `steer` refuses a caller who is not the stored
+  requester, a run that is not `running`, another team, an empty body and a
+  credential; a repeated `id` returns the same row; the bootstrap and full log
+  return inputs with their state to their author only; the old reader schema
+  rejects a `message` row (the reason slice 2 ships first).
+- `admin/test/steering-reach.test.ts`: `next_step` for the requester on the
+  run's exchange in any room; `after_finish` only in a one-on-one agent room,
+  with `runRoot` when the run answers in a thread; null for a non-requester in
+  a shared room's thread, for a shared room's main chat, and for a DM with two
+  agents.
 - Browser, headless and local: the sibling branch's `thought-steering` suite
-  gains three cases — a thought steer shows the waiting row, then the durable
+  gains four cases — a thought steer shows the waiting row, then the durable
   row where it was read, and nothing in the feed; a chat message sent under
   the bubble keeps its row in the feed, the bubble under it, 👀, and the same
-  durable row in the dialog with a working jump; a run ending before reading a
-  thought steer shows the finished-first offer and the offer posts to the
-  chat. A shared-room thread case once PR #1180's reach lands.
+  durable row in the dialog with a working jump; Pause after a steer shows
+  the paused row and "Send to the chat" posts it, and the row is still there
+  after a reload; the footer helper line appears in a shared room and not in
+  a DM. A shared-room thread case once PR #1180's reach lands. The suite
+  mocks `/api/**`, so it proves presentation; the worker and route tests
+  above prove consumption.
 
 ## Documentation
 
 - `docs/standards/reply-threads.md` → "Reply threads (#233)": replace the
   sentence "Where a run replies and what it reads are separate questions…"
-  with the whole-conversation rule and the numbered labels; the reply root
-  decides where, never what.
+  with the two-window rule and the thread tokens; the reply root decides
+  where, and the exchange it names is always read.
 - `docs/standards/tech-and-run-budgets.md` → "A message reaches a working
-  run": the two kinds of steer, the `message` chunk, the route and the input
-  row, the three composer shapes, the feed sub-line and the bubble's reply
-  control, beside PR #1180's additions; the sibling branch's "Two doorways,
-  one message" paragraph becomes "Two doorways, two kinds of message".
+  run": the two kinds of steer, the stored requester, the `message` chunk and
+  its ordering, the route and the input row with its outcomes, the three
+  composer shapes, the feed sub-line and the bubble's reply control, beside
+  PR #1180's additions; the sibling branch's "Two doorways, one message"
+  paragraph becomes "Two doorways, two kinds of message".
 - `docs/standards/design-system.md`: the reply control as the third media
-  control on the bubble; the sub-line as message meta; the person's row in
-  the thought process.
+  control on the bubble; the sub-line as message meta; the person's row and
+  the dropped row in the thought process; the footer helper line.
+- `docs/standards/horizontal-scaling/overview.md`: the reader-before-writer
+  rule for a new chunk kind, beside the inert realtime kind rule.
 - `docs/plans/2026-10-09-steering-reach-boundaries-and-visibility.md`: §3's
-  `taking_message` status points here and is superseded by the chunk.
+  `taking_message` status and `requesterUserId` point here and are superseded.
