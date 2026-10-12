@@ -371,7 +371,8 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
-      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0; billingRegion = null; regionRequired = false
+      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
+      billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'
       if (scenario === 'one-team') state.teams = state.teams.slice(0, 1)
       configured = scenario !== 'unconfigured'
