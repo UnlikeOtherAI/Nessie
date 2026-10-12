@@ -98,7 +98,9 @@
     "options": "Automatic top-up options",
     "selected": "Selected",
     "refillPrice": "Refill price",
-    "refillCredits": "Credits added"
+    "refillCredits": "Credits added",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Close",
