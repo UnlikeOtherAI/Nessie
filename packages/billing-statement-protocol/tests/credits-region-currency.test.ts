@@ -48,3 +48,57 @@ describe('credits bought in the billing region currency (credits protocol 2.1.0)
     expect(validateCredits(withOffer({ ...eurOffer, ...change }))).toBe(false);
   });
 });
+
+describe('reload options in the billing region currency (credits protocol 2.2.0)', () => {
+  const automatic = fixture.automatic_top_up;
+  const [option] = automatic.options;
+  const eur = (minor: string, display: string) => ({ amount: (Number(minor) / 100).toString(), amount_minor: minor,
+    currency: 'EUR', display });
+
+  it('accepts a EUR option and a EUR consented reload with their threshold values', () => {
+    const eurOption = { ...option, threshold_value: eur('500', '€5.00'), refill_payment_amount: eur('2500', '€25.00'),
+      monthly_cap: eur('10000', '€100.00'), credit_rate: eurOffer.credit_rate };
+    expect(validateCredits({ ...fixture, automatic_top_up: { ...automatic, threshold_value: eur('500', '€5.00'),
+      monthly_cap: eur('10000', '€100.00'), charged_this_month: eur('0', '€0.00'),
+      remaining_monthly_cap: eur('10000', '€100.00'), options: [eurOption] } }),
+    JSON.stringify(validateCredits.errors)).toBe(true);
+  });
+
+  it('rejects a reload in a currency credits are not sold in', () => {
+    expect(validateCredits({ ...fixture, automatic_top_up: { ...automatic,
+      options: [{ ...option, monthly_cap: { ...option.monthly_cap, currency: 'CHF' } }] } })).toBe(false);
+  });
+});
+
+
+describe('credits valued in the billing region currency (credits protocol 2.3.0)', () => {
+  const regionRate = { currency: 'EUR', usd_per_unit: '1.16123', credits_per_unit: '1161.23', source: 'purchase',
+    as_of: '2026-10-12T12:00:00.000Z', display: '1 EUR ≈ 1,161 credits' };
+  const value = { amount: '42.18', amount_minor: '4218', currency: 'EUR', display: '€42.18' };
+  const [entry] = fixture.recent_entries;
+
+  it('accepts the balance value, the price rate and entry values', () => {
+    expect(validateCredits({ ...fixture, region_rate: regionRate,
+      credit_balance: { ...fixture.credit_balance, value: { ...value, label: '€42.18 left' } },
+      recent_entries: [{ ...entry, value }] }), JSON.stringify(validateCredits.errors)).toBe(true);
+  });
+
+  it('accepts a debt valued below zero, and values not known yet', () => {
+    expect(validateCredits({ ...fixture, region_rate: null,
+      credit_balance: { ...fixture.credit_balance, value: { amount: '-1.2', amount_minor: '-120', currency: 'EUR',
+        display: '-€1.20', label: '€1.20 owed' } },
+      recent_entries: [{ ...entry, value: null }] }), JSON.stringify(validateCredits.errors)).toBe(true);
+    expect(validateCredits({ ...fixture, credit_balance: { ...fixture.credit_balance, value: null } })).toBe(true);
+  });
+
+  it.each([
+    ['a balance value without its label', { credit_balance: { ...fixture.credit_balance, value } }],
+    ['an unknown rate source', { region_rate: { ...regionRate, source: 'stripe' } }],
+    ['a rate without credits per unit', { region_rate: { ...regionRate, credits_per_unit: undefined } }],
+    ['a negative entry value', { recent_entries: [{ ...entry, value: { ...value, amount: '-1', amount_minor: '-100' } }] }],
+    ['a value in a currency credits are not sold in', { recent_entries: [{ ...entry, value: { ...value,
+      currency: 'CHF' } }] }],
+  ])('rejects %s', (_label, change) => {
+    expect(validateCredits(JSON.parse(JSON.stringify({ ...fixture, ...change })))).toBe(false);
+  });
+});

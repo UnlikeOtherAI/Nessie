@@ -99,7 +99,9 @@
     "options": "Možnosti automatického dobíjení",
     "selected": "Vybráno",
     "refillPrice": "Cena dobití",
-    "refillCredits": "Přidané kredity"
+    "refillCredits": "Přidané kredity",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Zavřít",

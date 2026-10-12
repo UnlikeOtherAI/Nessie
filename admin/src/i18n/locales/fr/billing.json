@@ -98,7 +98,9 @@
     "options": "Options de recharge automatique",
     "selected": "Sélectionné",
     "refillPrice": "Prix de la recharge",
-    "refillCredits": "Crédits ajoutés"
+    "refillCredits": "Crédits ajoutés",
+    "regionThreshold": "{{value}} (≈{{credits}})",
+    "regionCredits": "≈{{credits}}"
   },
   "cancellation": {
     "close": "Fermer",

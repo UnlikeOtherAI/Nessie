@@ -307,6 +307,47 @@ test('a closed buy-credits dialog renders nothing', () => {
   )
 })
 
+test('a region-currency reload option shows UOA\'s threshold value, its currency amounts and the rate', () => {
+  const usd = manager.automatic_top_up.options[0]
+  assert.ok(usd)
+  const rate = 'At today’s rate, 1 EUR = 1.1464 USD. Your credits are fixed when each reload is paid.'
+  const eur = {
+    ...usd, selected: true, label: 'EUR 50 below EUR 10; EUR 200 monthly cap',
+    threshold: { credits: '11464', display: '11,464 credits',
+      usd_equivalent: { amount: '11.464', currency: 'USD' as const, display: 'US$11.46' } },
+    threshold_value: { amount: '10', amount_minor: '1000', currency: 'EUR' as const, display: '€10.00' },
+    refill_payment_amount: { amount: '50', amount_minor: '5000', currency: 'EUR' as const, display: '€50.00' },
+    refill_credits_received: { credits: '57320', display: '57,320 credits',
+      usd_equivalent: { amount: '57.32', currency: 'USD' as const, display: 'US$57.32' } },
+    credit_rate: { currency: 'EUR' as const, usd_per_unit: '1.1464', source: 'stripe' as const,
+      as_of: '2026-10-12T12:00:00.000Z', display: rate },
+    monthly_cap: { amount: '200', amount_minor: '20000', currency: 'EUR' as const, display: '€200.00' },
+  }
+  const markup = withProviders(createElement(UoaBillingAutoTopUpDialog, {
+    credits: { ...manager, automatic_top_up: { ...manager.automatic_top_up,
+      options: [{ ...usd, selected: false }, eur] } },
+    onClose: () => undefined,
+    open: true,
+  }))
+
+  assert.ok(markup.includes('€10.00 (≈11,464 credits)'))
+  assert.ok(markup.includes('≈57,320 credits'))
+  assert.ok(markup.includes('€50.00'))
+  assert.ok(markup.includes('€200.00'))
+  assert.ok(markup.includes(rate))
+})
+
+test('a USD reload option reads exactly as before, with no rate line', () => {
+  const markup = withProviders(createElement(UoaBillingAutoTopUpDialog, {
+    credits: manager, onClose: () => undefined, open: true,
+  }))
+  const option = manager.automatic_top_up.options.find((entry) => entry.selected) ?? manager.automatic_top_up.options[0]
+  assert.ok(option)
+  assert.ok(markup.includes(option.threshold.display))
+  assert.ok(markup.includes(option.refill_credits_received.display))
+  assert.doesNotMatch(markup, /≈|today’s rate/)
+})
+
 test('the automatic top-up dialog, opened, exposes the real options and actions', () => {
   const markup = withProviders(
     createElement(UoaBillingAutoTopUpDialog, {

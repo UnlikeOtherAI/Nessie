@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { creditOfferRate, creditOfferTerms } from '../src/facades/billing/credit-offers.js'
+import { creditOfferRate, creditOfferTerms, reloadOptionTerms } from '../src/facades/billing/credit-offers.js'
 
 const usd = {
   payment_amount: { amount: '20', amount_minor: '2000', currency: 'USD' as const, display: 'US$20.00' },
@@ -27,4 +27,25 @@ test('a region-currency offer reads as about what the payment buys, from UOA\'s 
   assert.deepEqual(creditOfferTerms(eur),
     { key: 'buy.regionOfferTerms', values: { price: '€50.00', credits: '57,320 credits', usd: 'US$57.32' } })
   assert.equal(creditOfferRate([usd, eur]), rate.display)
+})
+
+const translate = (key: string, values: Record<string, string>) =>
+  key === 'autoTopUp.regionThreshold' ? `${values.value} (≈${values.credits})` : `≈${values.credits}`
+
+test('a USD reload option reads in exact credits, with no rate', () => {
+  assert.deepEqual(reloadOptionTerms({
+    threshold: { credits: '5000', display: '5,000 credits',
+      usd_equivalent: { amount: '5', currency: 'USD', display: 'US$5.00' } },
+    refill_credits_received: usd.credits_received,
+  }, translate), { threshold: '5,000 credits', credits: '20,000 credits', rate: null })
+})
+
+test('a region-currency reload reads its threshold as UOA\'s value, its credits as about, from UOA\'s figures', () => {
+  assert.deepEqual(reloadOptionTerms({
+    threshold: { credits: '11464', display: '11,464 credits',
+      usd_equivalent: { amount: '11.464', currency: 'USD', display: 'US$11.46' } },
+    threshold_value: { amount: '10', amount_minor: '1000', currency: 'EUR', display: '€10.00' },
+    refill_credits_received: eur.credits_received,
+    credit_rate: rate,
+  }, translate), { threshold: '€10.00 (≈11,464 credits)', credits: '≈57,320 credits', rate: rate.display })
 })
