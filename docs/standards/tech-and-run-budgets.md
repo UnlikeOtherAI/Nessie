@@ -598,19 +598,69 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   any live status — `pending`, `running`, `waiting_approval`,
   `waiting_input` — so a suspended run's Stop is the agent header's; a
   suspended run names no active tool. The
-  press holds "Stopping…" until that surface drops the run, because the flag
-  is read between iterations, after a tool batch settles, and before each of
-  a batch's in-order executor calls is sent (`stopRequested` in
-  `executeToolBatch`; an unsent one answers "Not run: the person stopped this
-  run…"). A call already sent runs to its end, so the wait is at most one
-  executor call's TTL plus margin (130 s for `mcp.call`) or a model or other
-  tool's own timeout. Stop never adds a line to the composer.
+  press holds "Stopping…" until that surface drops the run, which takes about a
+  second: Stop and Pause reach the work in flight (below). Stop never adds
+  a line to the composer.
   `pnpm --filter @nessie/admin test:e2e:run-stop` pins the button, the pending
   state and the request. The organisation-wide activity page and its
   `RunLifecyclePanel` no longer exist,
   so the org-wide active-run list and the restart control have no admin surface
   (the `GET /api/runs/active` and `POST /api/runs/:id/restart` endpoints remain,
   API-only).
+- **Stop and Pause reach the work in flight** (`worker/src/run/execute/run-control.ts`).
+  One watch per execution reads `cancelRequestedAt` and `pauseRequestedAt` in
+  one query every second while the loop runs and aborts one run-scoped signal
+  with a typed `RunInterruption`; the boundary probes above stay and find the
+  run already stopping, and Stop wins over a Pause pressed as well. Every tool
+  call races that signal (`worker/src/run/tool-call-guard.ts`): an interrupted
+  call answers "Stopped by the person before it finished." or "Paused by the
+  person before it finished; it did not complete — call it again if it is
+  still wanted." — never an error or a timeout — is not counted by the circuit
+  breaker, and ends the executor's own ToolCall row. A result that arrives
+  after the call was cut short is neither recorded in the crash checkpoint nor
+  retained as evidence, so a Pause's checkpoint holds the call as not completed
+  and Continue re-decides it. A call the run has not sent when it stops is never
+  sent (an in-order executor call behind a Stop still answers "Not run: the
+  person stopped this run…"). Every model call of the loop — streamed or not,
+  cloud, Jev or local — listens to the same signal, and the loop turns an
+  interrupted call into the same cancelled or paused exit its boundary checks
+  take, never a failure. The far side is told where it can be: an MCP request's
+  abort sends the protocol's `notifications/cancelled`, a local attempt is
+  withdrawn (`cancelled`, so the host stops generating), a sub-agent stops at
+  its next boundary. The executor protocol has no cancel for a dispatched
+  command, so an executor command runs on to its TTL on the machine while the
+  run is already free. Nothing waits for the far side to acknowledge. An
+  interrupted call's root reservation closes at exactly what was admitted for
+  it (`confirmed`, never `unknown`, which would refuse all later spending), so
+  the Continue after a Pause can still spend. The watch is disposed when the
+  loop returns, so a paused run's own handover is never cut short.
+- **Idle, never total.** Nothing that is still producing data is cut off by a
+  clock. One limit, `WORK_IDLE_LIMIT_MS` (thirty minutes,
+  `worker/src/run/run-budget.ts`; a deployment that needs longer sets
+  `NESSIE_WORK_IDLE_LIMIT_MS`, and there is no lower default), ends a tool call
+  without a deadline of its own, a streamed cloud model call, or a local
+  model's generation only after that long with no sign of life, and every sign
+  restarts it: any streamed delta (text, reasoning, a tool call's arguments), a
+  local host's acceptance and every frame — so the minutes a large model needs
+  for its first token count under the rule, not against it — a watching tool's
+  own update line, a nested call starting or ending, and a sub-agent's model
+  call finishing inside a delegate call (`noteWorkActivity`,
+  `worker/src/run/work-idle.ts`). A tool that surfaces nothing runs from its
+  start. Reaching the limit fails the run with the typed `work_idle` notice,
+  "{{agent}} stopped waiting: {{subject}} showed no sign of life for {{count}}
+  minutes.", naming the tool or the model. A non-streamed model call carries no
+  idle limit; Stop and Pause still reach it.
+- **What keeps its own clock.** A deadline that is a tool's own published
+  contract wins over the idle limit: an executor command's TTL plus margin
+  (130 s for `mcp.call`), the coding-session wait's 10.5 minutes, a connector's
+  own request timeout (an MCP request's 30 s, DeepCRM's and DeepWater's own),
+  Jev's ten-second decision window, and the run's wall-clock backstop and
+  budgets. A local attempt keeps a five-minute pickup deadline, because a
+  computer that never takes the request up is nobody being there, not slowness
+  ([local-ollama-agents.md](local-ollama-agents.md) → "Execution and storage").
+  Node's `fetch`, which carries cloud provider requests, still ends a response
+  that sends nothing for five minutes (undici's `bodyTimeout`), before the idle
+  limit would.
 - **A message reaches a working run** (`worker/src/run/execute/run-steering.ts`,
   `packages/db/src/thread-steering.ts`). In a one-on-one room — the
   orchestrator's own predicate, `isOneOnOneAgentRoom`: a DM whose only member
