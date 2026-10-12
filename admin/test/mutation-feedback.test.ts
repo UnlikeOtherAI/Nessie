@@ -39,9 +39,12 @@ const stripComments = (source: string): string =>
     .join('\n')
 
 const MUTATE_CALL = /\.mutate(?:Async)?\(/
-// Any of the four reads the rejection: an inline `onError`, a `try`/`catch`
-// or `.catch(`, or either of the two shared helpers in facades/forms/form-errors.ts.
-const READS_ITS_OWN_ERROR = /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b/
+// Any of these reads the rejection: an inline `onError`, a `try`/`catch`
+// or `.catch(`, either of the two shared helpers in facades/forms/form-errors.ts,
+// the billing helper, or the SMS one (facades/sms/error-message.ts), which
+// renders a refusal's code as a sentence beside the action.
+const READS_ITS_OWN_ERROR =
+  /\bonError\b|\bcatch\b|\btoFormErrors\b|\bformErrorMessage\b|\bbillingActionErrorMessage\b|\bsmsErrorMessage\b/
 
 /**
  * Files that call a mutation with no local `onError`/`catch`/`toFormErrors`/

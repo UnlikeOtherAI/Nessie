@@ -906,6 +906,10 @@ as `application.requirements`, and nothing special-cases a country.
   retries. With several teams the number page first asks "Which team will use
   this number?". The team's number page offers its only candidate agent
   already chosen; Save is still the person's.
+- **A refused action** shows one alert block at the top of the step (or
+  beside the control outside the wizard): a translated sentence saying what
+  happened and what to do (`smsErrorMessage`, `sms.json` `errors.<CODE>`), the
+  server's code under it, scrolled into view and focused.
 - No SMS screen asks anyone to paste a command, SID, URL or key; the
   unconfigured state names server settings without inputs.
 - Customer-facing copy says "the phone-number provider" and "the provider
@@ -933,8 +937,9 @@ as `application.requirements`, and nothing special-cases a country.
 | SEAM-07 | Acquire with one team, then with two | One team: assigned and set up once each, automatically. Two: "Which team will use this number?" first, then automatic setup |
 | SEAM-08 | Every SMS route at 390, 800 and 1280 px | No horizontal page overflow |
 | SEAM-09 | Registered in Czechia, type a number the register does not know, then IČO 00006947 | Nothing beside the unknown number; for the known one a tick, the legal name "Ministerstvo financí" and the business address form showing "Letenská 525/15", "118 00" |
+| SEAM-10 | Choose a number that is taken before Add number is pressed | A full-width alert at the top of the step, in view and focused: "That number has just been taken. Choose another one." with "Code: NUMBER_UNAVAILABLE"; the list is read again without it |
 
-`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09),
+`admin/e2e/clients-sms/wizard.mjs` (SEAM-01 to SEAM-05, SEAM-07 for two teams, SEAM-09, SEAM-10),
 `payments.mjs` (SEAM-06, SEAM-07 for one team and the preselected agent) and the
 J16 loop in `run.mjs` (SEAM-08) run these in `test:e2e:clients-sms`, with the
 mock's realistic GB, CZ and DE metadata in `requirements.mjs`.

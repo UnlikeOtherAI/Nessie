@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Input, Select } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { useSmsAction, useSmsDirectory } from '../../../facades/sms/hooks'
-import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { smsErrorMessage } from '../../../facades/sms/error-message'
 import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts'
 import { smsDocumentContent, smsDocumentMatches } from '../../../facades/sms/documents'
 import { smsReviewEnabled } from '../../../lib/sms-review'
@@ -151,6 +151,6 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         disabled={!complete || Boolean(error) || reading || upload.isPending} onClick={() => void save()}>
         {t(file ? 'uploadDocument' : 'saveDocument')}</button></div>
     </>}
-    <SmsError error={error ?? (upload.error ? formErrorMessage(upload.error, upload.error.message) : undefined)} />
+    <SmsError error={error ?? (smsErrorMessage(upload.error))} />
   </div>
 }
