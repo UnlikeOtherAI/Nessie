@@ -133,6 +133,8 @@ const fakePrisma = (): FakePrisma => {
     ...admission,
     // The run's trigger answered no card, so it has no prepared call to run.
     agentCard: { findUnique: async () => null },
+    // Every iteration top reads what arrived in the conversation; nothing does here.
+    message: { findMany: async () => [] },
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn({
       ...admission,
       $executeRaw: async () => 1,
@@ -462,6 +464,13 @@ export const runLoop = async (input: {
       },
       isHandoffTurn: false,
       steeringRequesterUserId: null,
+      conversation: {
+        reader: {
+          agentId: AGENT_ID, consumedSources: context.consumedSources, organizationId: ORG_ID,
+          principalUserId: null, threadId: context.run.threadId, viewer: { kind: 'autonomous' },
+        },
+        watermark: null,
+      },
       invocationSink,
       mcpToolset,
       resolvedToolIds: input.resolvedBuiltinToolIds ?? new Set([builtinName, 'delegate']),

@@ -3,11 +3,17 @@ import test, { type TestContext } from 'node:test'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { InferenceAbortedError } from '../inference-abort.js'
-import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
+import { WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import { WorkIdleError } from '../work-idle.js'
 import { RunInterruption } from './run-control.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { routeInferenceTo } from '../inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(routeInferenceTo(() => globalThis.fetch))
 
 // A streamed cloud model call listens to the run's Stop and Pause, and lives
 // while it streams: every delta restarts the idle limit, the first token's

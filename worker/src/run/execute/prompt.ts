@@ -77,11 +77,14 @@ const coreInstructionBlock = (context: RunContext): string => {
  * author's name so the model can tell "someone else said this" from "I said
  * this" — the acting agent's own turns stay unprefixed. Human turns pass through
  * unchanged (they are already the distinct `user` role). Every turn's first
- * line opens with its thread label, ahead of an author's name.
+ * line opens with its thread label, ahead of an author's name. `adapter` is
+ * `conversation_update` for a message read while the run works
+ * (`conversation-arrivals.ts`), the window's own `conversation` otherwise.
  */
-const toProviderConversationMessage = (
+export const toProviderConversationMessage = (
   message: StoredConversationMessage,
   actingAgentId: string,
+  adapter: 'conversation' | 'conversation_update' = 'conversation',
 ): ProviderMessage => {
   const content = withThreadLabel(message.threadLabel, withMessageNotes(message))
   const isOtherAgent =
@@ -90,7 +93,7 @@ const toProviderConversationMessage = (
     && message.authorAgentId !== actingAgentId
 
   if (message.role === 'user') {
-    return toPersonTurn(message, 'conversation')
+    return toPersonTurn(message, adapter)
   }
 
   if (!isOtherAgent) {
@@ -98,13 +101,13 @@ const toProviderConversationMessage = (
       ...(message.role === 'assistant' ? {
         historicalContext: message.applicationNotice ? 'application_notice' as const : 'assistant' as const,
       } : {}),
-    }, 'conversation', message.contextSourceReceipts)
+    }, adapter, message.contextSourceReceipts)
   }
 
   const authorName = message.authorAgentName?.trim() || 'Another agent'
   const authored = withThreadLabel(message.threadLabel, `${authorName}: ${withMessageNotes(message)}`)
   return coverProviderInputComponent({ content: authored, role: 'assistant',
-    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, 'conversation',
+    historicalContext: message.applicationNotice ? 'application_notice' : 'assistant' }, adapter,
     message.contextSourceReceipts)
 }
 

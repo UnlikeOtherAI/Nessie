@@ -507,7 +507,7 @@ const readWindows = (prisma: Parameters<typeof loadConversation>[0], exchangeRoo
     ...(exchangeRootMessageId ? { exchangeRootMessageId } : {}),
     threadId: THREAD_ID,
     viewer: { kind: 'autonomous' },
-  })
+  }).then((window) => window.turns)
 const isExchange = (where: object): boolean => 'OR' in where
 
 test('the room window is the container thread whether or not the run answers in a reply thread', async () => {

@@ -446,7 +446,8 @@ export const runExecutionAgentLoop = async (
     getLocalProgramSources: () => [...localPrograms.sources],
     ...createRunLoopLifecycle(deps, payload, context, {
       crashCheckpoint: input.crashCheckpoint, describeTool, inference: input.inference,
-      invocationSink: input.invocationSink, steeringRequesterUserId: input.steeringRequesterUserId,
+      conversation: input.conversation, invocationSink: input.invocationSink,
+      steeringRequesterUserId: input.steeringRequesterUserId,
       thinkingRecorder: input.thinkingRecorder, normalizeToolName,
     }),
     executeTool: retainedEffects.executeTool,

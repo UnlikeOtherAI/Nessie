@@ -95,9 +95,10 @@ export const codingSessionsOffer = async (
  * Why a wait stopped, as the loop detector reads it: an ended turn or a
  * session that failed or closed needs the model, which a second wait would
  * only report again — unless background tasks the agent left running may
- * start a turn of their own, which is worth waiting for; the person writing,
- * stopping the run or the run's time running low ends the turn; anything else
- * was still watching.
+ * start a turn of their own, which is worth waiting for; the person writing a
+ * message that waits for the run, stopping it or its time running low ends the
+ * turn; anything else — a steer the run reads next among it — was still
+ * watching, and waiting again after reading the steer is the tool working.
  */
 const watchStateOf = (outcome: CodingWaitOutcome, last: Record<string, unknown>): WatchState => {
   if (outcome === 'attention') {
@@ -135,6 +136,8 @@ export const createExecutorCodingSessions = (input: {
     toolName: CodingSessionToolName, args: Record<string, unknown>, body: Record<string, unknown>,
   ) => Promise<void>
   personWrote: () => Promise<boolean>
+  /** Whether a steer this run takes is waiting; absent for a run that takes none (`CodingWaitInput`). */
+  steeringWaiting?: () => Promise<boolean>
   stopRequested: () => Promise<boolean>
   /** A `ticket.work` run's answers: after a start or a send it ends its turn, and is woken. */
   ticket?: boolean
@@ -221,6 +224,7 @@ export const createExecutorCodingSessions = (input: {
           ? { onProgress: (body, activity) => hooks.onProgress!(toolName, codingProgressLine(body, activity)) }
           : {}),
         personWrote: input.personWrote,
+        ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
         poll: async (index, expiresBy) => {
           const pollStartedAt = Date.now()
           const outcome = index === 0

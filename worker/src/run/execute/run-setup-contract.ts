@@ -2,12 +2,19 @@ import type { ProviderMessage } from '@nessie/runtime'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import type { LoadedRunCheckpoint } from './checkpoint.js'
+import type { ConversationReader } from './conversation-arrivals.js'
+import type { ConversationWatermark } from './conversation-watermark.js'
 import type { RetrievedMemory } from './types.js'
 
 export type RunExecutionSetup = {
   allowedToolIds: Set<string>
   /** The checkpoint this run claimed, if any — its generation seeds the next. */
   checkpoint: LoadedRunCheckpoint | null
+  /**
+   * How the run reads its conversation while it works, admitted as its window
+   * was, and how far the window read (`conversation-arrivals.ts`).
+   */
+  conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
   /**
    * `personalAssistantOnly` tool ids this run's global-agent blueprint may
    * exercise (D3). Empty for every ordinary run, including the PA's — it passes

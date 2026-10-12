@@ -16,6 +16,7 @@ import { watchRunControl, type RunControlWatch } from './run-control.js'
 import { handleRunLoopOutcome } from './run-outcome.js'
 import type { RunRecorders } from './run-recorders.js'
 import { prepareRunExecution, runArmToolIds } from './run-setup.js'
+import { steeringProbeOf } from './run-steering.js'
 import { WIND_DOWN_INSTRUCTION } from './run-stop.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { resolveUtilityModel } from './utility-model.js'
@@ -52,6 +53,7 @@ export const executeClaimedRun = async (
     deepWaterHandoffGuard,
     isHandoffTurn: handoffLocator !== null,
     prompt,
+    steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
   })
 
@@ -169,6 +171,13 @@ export const executeClaimedRun = async (
     resolvedToolIds: setup.resolvedToolIds,
     selectedOperationIds: setup.selectedOperationIds,
     steeringRequesterUserId,
+    // Where the run's reading of its conversation stands: a resumed run's own
+    // checkpoint says, unless an older worker wrote it; otherwise the window.
+    conversation: {
+      reader: setup.conversation.reader,
+      watermark: resumeState && 'conversationWatermark' in resumeState
+        ? resumeState.conversationWatermark ?? null : setup.conversation.watermark,
+    },
     thinkingRecorder,
     toolPolicy: setup.toolPolicy,
     // Wind-down (spec §3a): interactive, non-handoff runs get told to finish

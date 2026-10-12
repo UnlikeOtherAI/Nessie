@@ -24,6 +24,11 @@ fetches or assertions that any rejection occurred.
 Current callers: MCP OAuth exchange/refresh/discovery/registration, the MCP
 SDK HTTP+SSE transports, FCM `token_uri`, `web_fetch` and `http_fetch`.
 Inference provider `baseUrl` is validated at write time as well as use time.
+A chat request to Ledger or a fixed vendor host travels on `inferenceTransport`
+(`packages/runtime/src/inference/inference-transport.ts`): undici's own fetch
+on one shared dispatcher whose header and body clocks are the run's idle limit
+(criterion (b) below, but not global `fetch`); a personal key's pinned request
+passes the same clocks through `safeFetch`'s `dispatcherTimeouts`.
 
 The gate is mechanical: the egress block in the root `eslint.config.js` bans
 global `fetch` (call, value, `globalThis`/`window`, `typeof fetch`) and raw

@@ -46,6 +46,8 @@ const waiting = (prisma: PrismaClient, room: OneOnOneRoom) =>
 const working = (prisma: PrismaClient, room: OneOnOneRoom, messageId: string) =>
   prisma.messageReaction.count({ where: { agentId: room.agentId, emoji: '👀', messageId } })
 
+const occurrences = (haystack: string, needle: string): number => haystack.split(needle).length - 1
+
 const answers = (prisma: PrismaClient, room: OneOnOneRoom) =>
   prisma.message.findMany({ where: { role: 'assistant', threadId: room.threadId } })
 
@@ -133,13 +135,17 @@ runDatabaseTest('T2: a worker killed between taking the message and checkpointin
   assert.ok(crashState, 'the successor has a checkpoint to resume from')
   assert.ok(!JSON.stringify(crashState.messages).includes(STEER))
 
-  // A successor takes the run over in place and takes the message at its own
-  // next boundary.
+  // A successor takes the run over in place: it answers the re-entered batch
+  // from its record and takes the message at the iteration top that follows,
+  // before its first request. From there the message is in its transcript, so
+  // every request holds it exactly once — taken once, never offered twice.
+  const before = h.requests.length
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 2, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
-  assert.equal(h.requests.filter((request) => request.includes(STEER)).length, 1, 'offered to the model once')
-  assert.ok(h.requests.at(-1)!.includes(STEER))
+  const successor = h.requests.slice(before)
+  assert.ok(successor.length >= 2, 'the successor asked the model more than once')
+  for (const request of successor) assert.equal(occurrences(request, STEER), 1, 'offered once in every request')
   assert.deepEqual((await answers(h.prisma, room)).map((message) => message.content), ['Reconciled, without step four.'])
   assert.deepEqual(await waiting(h.prisma, room), [])
   assert.equal((await steeredEvents(h.prisma, started.taskId)).length, 1)
@@ -210,7 +216,7 @@ runDatabaseTest('T2: a drained worker resumes its claimed message after the in-f
   assert.equal((await runsIn(h.prisma, room)).length, 1)
 })
 
-runDatabaseTest('T3: a room with a second person — the message waits and drains as it always has', async (t) => {
+runDatabaseTest('T3: a room with a second person — the message is read, waits and drains as it always has', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t, 2)
   const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
@@ -225,7 +231,9 @@ runDatabaseTest('T3: a room with a second person — the message waits and drain
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal(h.requests.length, 2)
-  assert.ok(h.requests.every((request) => !request.includes(STEER)), 'the working run is not handed it')
+  // The working run reads it as context, as everything arriving in its
+  // conversation is read; it does not take it, mark it or answer it.
+  assert.ok(h.requests[1]!.includes(STEER), 'read while the run worked')
   assert.deepEqual((await waiting(h.prisma, room)).map((row) => row.messageId), [steerId])
   assert.deepEqual(await steeredEvents(h.prisma, started.taskId), [])
   assert.equal(await working(h.prisma, room, steerId), 0)

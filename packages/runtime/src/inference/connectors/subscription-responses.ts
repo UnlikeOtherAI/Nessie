@@ -1,5 +1,6 @@
 import { serializeProviderWire } from './provider-wire.js'
 import { safeFetch } from '../../url-safety.js'
+import { inferenceDispatcherTimeouts } from '../inference-transport.js'
 import type {
   ModelCapabilitySnapshot,
   ModelProviderConfig,
@@ -100,7 +101,7 @@ export const createSubscriptionResponsesConnector = (
       headers: { ...requestHeaders, ...headers },
       method: 'POST',
       ...(signal ? { signal } : {}),
-    }, { credentialsPresent: true, maxRedirects: 0 })
+    }, { credentialsPresent: true, dispatcherTimeouts: inferenceDispatcherTimeouts(), maxRedirects: 0 })
     if (!response.ok) {
       throw await providerHttpError({
         ledgerRouted: false,

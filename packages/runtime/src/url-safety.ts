@@ -192,9 +192,17 @@ const pinnedLookup =
     callback(null, first, isIP(first) === 6 ? 6 : 4)
   }
 
+/**
+ * Undici's own clocks for one dispatcher: `headersTimeout`, the wait for a
+ * response's headers, and `bodyTimeout`, the wait between two of its chunks.
+ * Absent keeps undici's five-minute defaults; a provider's inference request
+ * passes the idle limit (`inferenceDispatcherTimeouts`).
+ */
+export type DispatcherTimeouts = { bodyTimeout: number; headersTimeout: number }
+
 // An undici dispatcher that connects only to the vetted addresses.
-export const createPinnedFetchAgent = (addresses: string[]): Agent =>
-  new Agent({ connect: { lookup: pinnedLookup(addresses) } })
+export const createPinnedFetchAgent = (addresses: string[], timeouts?: DispatcherTimeouts): Agent =>
+  new Agent({ connect: { lookup: pinnedLookup(addresses) }, ...timeouts })
 
 // A fresh Agent per call would discard the connection pool, costing a TCP+TLS
 // handshake on every request — unacceptable on the streaming inference path.
@@ -204,8 +212,9 @@ export const createPinnedFetchAgent = (addresses: string[]): Agent =>
 const MAX_CACHED_AGENTS = 64
 const pinnedAgentCache = new Map<string, Agent>()
 
-const cachedPinnedAgent = (addresses: string[]): Agent => {
+const cachedPinnedAgent = (addresses: string[], timeouts?: DispatcherTimeouts): Agent => {
   const key = [...addresses].sort().join(',')
+    + (timeouts ? `|${timeouts.headersTimeout}:${timeouts.bodyTimeout}` : '')
   const existing = pinnedAgentCache.get(key)
   if (existing) {
     // Refresh recency so the eviction below drops genuinely cold entries.
@@ -213,7 +222,7 @@ const cachedPinnedAgent = (addresses: string[]): Agent => {
     pinnedAgentCache.set(key, existing)
     return existing
   }
-  const agent = createPinnedFetchAgent(addresses)
+  const agent = createPinnedFetchAgent(addresses, timeouts)
   pinnedAgentCache.set(key, agent)
   if (pinnedAgentCache.size > MAX_CACHED_AGENTS) {
     const oldestKey = pinnedAgentCache.keys().next().value
@@ -236,6 +245,8 @@ export type PinnedFetch = (url: URL, init: DispatcherRequestInit) => Promise<Res
 
 export type SafeFetchOptions =
   AssertSafeUrlOptions & RedirectPolicyOptions & {
+    /** The dispatcher's own clocks; undici's defaults when absent (`DispatcherTimeouts`). */
+    dispatcherTimeouts?: DispatcherTimeouts
     fetchImpl?: PinnedFetch
   }
 
@@ -276,7 +287,7 @@ export const pinnedFetch = async (
     ...init,
     headers: [...headers],
     redirect: 'manual',
-    dispatcher: cachedPinnedAgent(addresses),
+    dispatcher: cachedPinnedAgent(addresses, options?.dispatcherTimeouts),
   })
 }
 
