@@ -147,6 +147,19 @@ export {
   type RunTerminalTransition,
   type RunTerminalTransitionInput,
 } from './run-terminal.js'
+export {
+  readRunInvocationEvidence,
+  RUN_INVOCATION_KINDS,
+  RUN_INVOCATION_STATES,
+  runInvocationEvidenceKey,
+  type RunInvocationEvidence,
+  type RunInvocationEvidenceKind,
+  type RunInvocationKind,
+  type RunInvocationRow,
+  type RunInvocationSettledState,
+  type RunInvocationState,
+  type RunInvocationUsage,
+} from './run-invocations.js'
 
 // Single source of truth for the Prisma connection across api/, worker/, and the
 // seed CLI. A module-scoped singleton means that when the worker runs embedded in
