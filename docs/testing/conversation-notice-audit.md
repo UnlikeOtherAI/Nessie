@@ -19,11 +19,40 @@ not a claim that these unrelated screens were exercised in a browser.
 | Connected-account errors | `AiPlanAccountControls`, `ModelSubscriptionSection`, `ProjectToolConnections`, `TicketsAccountControls` and `CommsAccountSections` display exception messages directly. | Map structured server error codes to catalog copy. Use the localized operation-specific fallback for unknown exceptions; do not treat raw exception prose as translated text. |
 | Settings mutations | `StatusesPage` and `appearance/ColoursPanel` use raw exception messages ahead of their localized fallback. | Use the shared error-code translation path and preserve diagnostic detail only in safe logs. |
 | Executor review dialogs | `ExecutorReviewDialogs` displays mutation exception messages in its error state. | Resolve known codes to actionable catalog text and use localized fallback text for unknown failures. |
+| Reaction push notifications | `worker/src/run/execute/completion-followup.ts` queues the fixed English sentence "An agent reacted to your message." as the push snippet. | Carry the reaction event as a structured push-copy key and resolve it through the existing per-recipient push catalog. Preserve the distinction between a reaction and a new reply. |
+| Approval-card reasons and headings | `worker/src/run/execute/tool-approval-requests.ts` persists fixed English reasons for mailbox sends, customer replies and generic tool approval. `ApprovalGate.tsx` displays `headline ?? reason` and passes the reason to the confirmation dialog. | Separate authored review reasons from application reason keys in the approval request contract. Translate the card and confirmation dialog, including structured headings and audience labels. Translating the conversation notice alone does not translate this separate card. |
 
 The raw-UI-string audit passed on 2026-10-12, but that checker inspects literal
 JSX and presentation attributes. The dynamic exception and server-message paths
 above need a separate audit; passing the literal scan does not prove that all
 displayed text is localized.
+
+## Identity authority finding
+
+`worker/src/run/deepcrm-mrtr.ts` currently persists `requesterName` in
+`ApprovalRequest.context.deepCrm`; `DeepCrmApprovalContextSchema` requires it
+and the approval card reads that stored name. For UOA-bound organisations, this
+copies a human profile field into a second durable store. New confirmation
+notices identify the requesting person by role and rely on the existing approval
+reference, without adding another name copy.
+
+The existing approval context needs a coordinated refactor and migration:
+
+1. Keep the stable requester reference in stored approval data. Resolve the
+   current profile through the UOA API on authorized reads, using only a bounded
+   in-memory cache where needed. Do not introduce another credential or profile
+   authority. Apply the same review to the stored UOA-owned team display name.
+2. Separate the persisted approval contract from its hydrated display response;
+   the card can show a name returned by the authorized read without requiring
+   that name in the database. Preserve confirmation ownership and permission
+   checks against stable references.
+3. Migrate existing approval contexts to remove copied UOA-owned profile fields,
+   and remove the old schema requirements in the same rollout. Verify pending
+   and resolved approval reads, renamed identities, membership revocation and
+   confirmation resumption. Do not retain the copied fields as a fallback.
+
+This migration is a separate identity-authority repair; it has not been applied
+by the conversation-notice change.
 
 ## Verification boundaries
 
