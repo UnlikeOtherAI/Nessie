@@ -104,11 +104,13 @@ test('a call\'s thought-log line is linked to the ToolCall it was recorded as', 
 test('the thought process says what each step does: catalog steps, connector calls and a sub-agent\'s calls', async () => {
   const lines: string[] = []
   const thinkingRecorder: ThinkingRecorder = {
+    appendMessage: async () => 1n,
     appendReasoning: async () => undefined,
     appendStatus: async () => undefined,
     appendToolLine: async (_toolName, _callId, line) => { lines.push(line ?? '(no line)') },
     close: async () => undefined,
     linkToolCall: async () => undefined,
+    publishMessage: async () => undefined,
     replaceToolLine: async () => undefined,
   }
   const mcpTools = { create_issue: { inputSummary: 'create', output: 'created', success: true } }

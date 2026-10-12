@@ -257,13 +257,27 @@ export const startOneOnOneHarness = async () => {
     /** A fresh room for one test, removed with it: one person by default, then whoever else is in it. */
     seedRoom: (t: Cleanable, memberCount = 1) => seedRoom(prisma, t, memberCount),
 
-    /** A person's message and the run the orchestrator claims for it, answered in the main chat. */
-    startRun: async (room: OneOnOneRoom, content: string): Promise<{
+    /**
+     * A person's message and the run the orchestrator claims for it, answered
+     * in the main chat — or, with `replyPlacement: 'thread'`, in the thread that
+     * opens under it, and with `rootMessageId`, in that root's thread, which the
+     * message is a reply in.
+     */
+    startRun: async (room: OneOnOneRoom, content: string, options: {
+      replyPlacement?: 'channel' | 'thread'; rootMessageId?: string
+    } = {}): Promise<{
       messageId: string; payload: RunExecuteJobPayload; runId: string; taskId: string
     }> => {
-      const asked = await message(room, { content, userId: room.people[0]! })
+      const asked = await message(room, {
+        content, userId: room.people[0]!, ...(options.rootMessageId ? { rootMessageId: options.rootMessageId } : {}),
+      })
       const run = await prisma.run.create({
-        data: { agentId: room.agentId, replyPlacement: 'channel', threadId: room.threadId, triggerMessageId: asked.id },
+        data: {
+          agentId: room.agentId,
+          replyPlacement: options.replyPlacement ?? 'channel',
+          threadId: room.threadId,
+          triggerMessageId: asked.id,
+        },
       })
       const task = await prisma.task.create({
         data: {
@@ -317,6 +331,25 @@ export const startOneOnOneHarness = async () => {
       return sent.id
     },
 
+    /** A message nobody pends behind the run: the root of another thread, say. */
+    post: async (room: OneOnOneRoom, input: { content: string; rootMessageId?: string; userId?: string }) =>
+      (await message(room, { ...input, userId: input.userId ?? room.people[0]! })).id,
+
+    /**
+     * What a person types into a run's thought process, as the run's steer
+     * route stores it: addressed to that run, never a chat message.
+     */
+    thoughtSteer: async (runId: string, input: { content: string; createdAt?: Date; userId: string }) =>
+      (await prisma.runSteeringInput.create({
+        data: {
+          content: input.content,
+          id: randomUUID(),
+          runId,
+          userId: input.userId,
+          ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+        },
+      })).id,
+
     /** A successful run's outbox job, delivered as the queue consumer would (it also drains). */
     deliver: async (runId: string) => {
       const { executeRunCompletionFollowup } = await import('../../src/run/execute/completion-followup.js')
@@ -335,3 +368,36 @@ export const startOneOnOneHarness = async () => {
 }
 
 export type OneOnOneHarness = Awaited<ReturnType<typeof startOneOnOneHarness>>
+
+/**
+ * A worker killed between taking what was waiting and checkpointing it: the
+ * checkpoint's write inside the steering claim fails, and `kill` (the job's
+ * drain signal) fires at the same instant. The claim's transaction rolls back.
+ */
+export const killedAtTheCheckpoint = (prisma: PrismaClient, kill: () => void): PrismaClient => {
+  const crashingTx = (tx: object): object => new Proxy(tx, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target) as unknown
+      if (typeof value !== 'function') return value
+      if (property !== '$executeRaw') return value.bind(target)
+      return (query: unknown, ...values: unknown[]) => {
+        if (Array.isArray(query) && query.join('').includes('INSERT INTO run_checkpoints')) {
+          kill()
+          throw new Error('worker died between taking the messages and checkpointing them')
+        }
+        return (value as (...args: unknown[]) => unknown).call(target, query, ...values)
+      }
+    },
+  })
+  return new Proxy(prisma, {
+    get(target, property) {
+      const value = Reflect.get(target, property, target) as unknown
+      if (property === '$transaction') {
+        return (work: unknown, options?: unknown) => typeof work === 'function'
+          ? target.$transaction((tx) => (work as (tx: object) => Promise<unknown>)(crashingTx(tx)), options as never)
+          : target.$transaction(work as never, options as never)
+      }
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}

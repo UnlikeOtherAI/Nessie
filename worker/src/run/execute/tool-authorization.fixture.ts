@@ -467,6 +467,7 @@ export const runLoop = async (input: {
       resolvedToolIds: input.resolvedBuiltinToolIds ?? new Set([builtinName, 'delegate']),
       selectedOperationIds: null,
       thinkingRecorder: input.thinkingRecorder ?? {
+        appendMessage: async () => 1n,
         appendReasoning: async () => undefined,
         appendStatus: async () => undefined,
         appendToolLine: async () => undefined,
@@ -474,6 +475,7 @@ export const runLoop = async (input: {
         linkToolCall: async (callId: string, toolCallId: string) => {
           linkedToolLines.push([callId, toolCallId])
         },
+        publishMessage: async () => undefined,
         replaceToolLine: async () => undefined,
       },
       toolPolicy: null,
