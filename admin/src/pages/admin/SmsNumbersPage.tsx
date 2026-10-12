@@ -1,4 +1,4 @@
-import { smsCountryName } from '../../facades/sms/display'
+import { smsCountryName, smsNumberListed } from '../../facades/sms/display'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../components/shared/DataTable'
@@ -28,7 +28,7 @@ export const SmsNumbersPage = () => {
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
       <SmsQuery query={directory}>{() => tab === 'numbers'
       ? <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rowKey={(row) => row.id}
-        rows={directory.data?.numbers.filter((row) => row.status !== 'released') ?? []} empty={t('noNumbers')}
+        rows={directory.data?.numbers.filter(smsNumberListed) ?? []} empty={t('noNumbers')}
         rowActionLabel={(row) => row.name}
         onRowClick={(row) => void navigate('/admin/phone-numbers/' + row.id)} columns={[
           { key: 'number', header: t('number'), render: (row) => <div className="font-medium"><span>{row.name}</span>
