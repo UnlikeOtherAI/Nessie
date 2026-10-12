@@ -149,7 +149,9 @@ The focused API `test:executor-sessions` Turbo gate covers the executor routes
 and fan-out tests for selected-team isolation and revocation on both live lanes.
 The same task on the worker covers local-app launches, coding-session ownership,
 review cards and host-output disclosure. Run these tasks through Turbo with
-`DATABASE_URL` exported and an exclusive migrated test database.
+`DATABASE_URL` exported and an exclusive migrated test database; export the
+hosted test encryption ring described in [testing](../standards/testing.md).
+Turbo also builds the local-inference runtime imported by the bridge fixture.
 
 ### Existing-session heartbeat receipt
 
