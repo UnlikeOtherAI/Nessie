@@ -41,7 +41,7 @@ const run = async () => {
         if (path === '/api/accounts/access-check-capability') return json({ allowed: false })
         if (path === '/api/mailbox-connections') return json({ connections: [] })
         if (path === `/api/accounts/${accountId}`) return json({ account,
-          usedIn: { agents: [], automations: [], browsers: [], projects: [], hiddenCount: 0 } })
+          usedIn: { agents: allowed ? [{ id: assistant, name: 'Personal Assistant', reason: 'may_use' }] : [], automations: [], browsers: [], projects: [], hiddenCount: 0 } })
         if (path === `/api/accounts/${accountId}/agents`) return json(grants())
         if (path === `/api/accounts/${accountId}/agents/${assistant}` && request.method() === 'PUT') {
           allowed = JSON.parse(request.postData()).allowed

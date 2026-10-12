@@ -55,6 +55,7 @@ and shared-team mailboxes are excluded. Discovery requires the current effective
 user to own the private connection and to have issued that exact access row;
 the resulting read basis is that person's private scope. A stale grant issued
 by another person cannot make the assistant's row allowed or grant runtime access.
+The account’s **Used in** names that eligible assistant after the grant.
 Grant writes lock the mailbox row and reread its owner, serializing with ownership
 transfer. The assistant's intrinsic builtins remain a separate decision, and
 ordinary `mailbox_send` still needs approval.

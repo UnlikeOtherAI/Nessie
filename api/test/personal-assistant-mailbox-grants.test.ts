@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { AccountAgentGrantsSchema } from '@nessie/schemas'
+import { AccountAgentGrantsSchema, AccountDetailSchema } from '@nessie/schemas'
 import {
   listReachableMailboxes,
   MailboxConnectionError,
@@ -46,6 +46,10 @@ databaseTest('the owner can allow and revoke their assistant on the existing acc
     where: { connectionId_agentId: { connectionId: h.ids.mailboxPersonal, agentId: assistant.id } },
   })
   assert.equal(row.grantedByUserId, h.ids.users.member)
+  const detail = await h.app.inject({ method: 'GET', url: `/api/accounts/mailbox:${h.ids.mailboxPersonal}` })
+  assert.deepEqual(AccountDetailSchema.parse(JSON.parse(detail.body).data).usedIn.agents,
+    [{ id: assistant.id, name: 'Personal Assistant', reason: 'may_use' }],
+    'Used in names the private owner’s assistant beside its existing access switch')
   const mine = await reach(h.ids.users.member)
   assert.deepEqual(mine.map((entry) => [entry.connection.id, entry.basis]), [[h.ids.mailboxPersonal,
     { scopeType: 'user', scopeId: h.ids.users.member }]])
