@@ -77,11 +77,15 @@ const harness = (input: {
   const requests: Request[] = []
   const contextKeys: string[] = []
   const invocationSink: InvocationRecord[] = []
+  const builtinCalls: string[] = []
   const execute = createInlineWorkerExecutor({
-    channelId: 'channel', definitions: input.definitions ?? [], selectedOperationIds: null, invocationSink,
+    channelId: 'channel', definitions: input.definitions ?? BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id === 'system_tool_feedback'), selectedOperationIds: null, invocationSink,
     authorize: () => async () => ({ decision: 'allow', toolActorContext: {} }),
     mcpToolset: input.mcpToolset,
-    builtin: { execute: async () => { throw new Error('Unexpected builtin') } },
+    builtin: { execute: async (tool: string, _args: unknown, _actor: unknown, id: string) => {
+      assert.equal(tool, 'system_tool_feedback'); builtinCalls.push(id)
+      return { output: 'Reported.', success: true }
+    } },
     wrapToolCall: async (_tool: string, _args: unknown, work: () => Promise<unknown>) => work(),
     createWorkerContext: async (key: string) => { contextKeys.push(key); return fakeWorkerContext() },
     inference: { runWorker: async (messages: ProviderMessage[], tools: ToolSchemaDescriptor[]) => {
@@ -92,7 +96,7 @@ const harness = (input: {
       return turn(request)
     } },
   } as unknown as Parameters<typeof createInlineWorkerExecutor>[0])
-  return { execute, requests, contextKeys, invocationSink }
+  return { execute, requests, contextKeys, invocationSink, builtinCalls }
 }
 
 test('a capability worker is offered every schema of a group the main catalog cannot load', async () => {
@@ -117,10 +121,11 @@ test('a capability worker is offered every schema of a group the main catalog ca
     assert.deepEqual(offered?.inputSchema, item.inputSchema, `${item.exposedName} arrives with its exact schema`)
   }
   assert.deepEqual(first.tools.map((tool) => tool.toolName).filter((name) => !name.startsWith('mcp_')).sort(),
-    ['context_view', 'tool_catalog'])
+    ['context_view', 'system_tool_feedback', 'tool_catalog'])
   assert.equal(first.messages[0]?.role, 'system')
   assert.match(String(first.messages[0]?.content), /HubSpot \(team team-1\)/)
   assert.match(String(first.messages[0]?.content), /already loaded/)
+  assert.match(String(first.messages[0]?.content), /system_tool_feedback/)
   // Product awareness adds system turns around the transcript; the task is the first user turn.
   const task = first.messages.find((message) => message.role === 'user')
   assert.equal(task?.content, 'Task:\nNajdi tři poslední faktury pro Acme, pls.')
@@ -187,7 +192,7 @@ test('a group above the worker budget is refused in plain words before anything 
   assert.equal(result?.success, false)
   assert.equal(result?.correctable, true)
   assert.match(result?.output ?? '', new RegExp('^capability_use refused: HubSpot \\(team team-1\\) \\(group '
-    + `${GROUP} of connected-apps\\) has 70 operations whose schemas take \\d+ bytes \\(about \\d+ tokens\\), `
+    + `${GROUP} of connected-apps\\) has 71 operations whose schemas take \\d+ bytes \\(about \\d+ tokens\\), `
     + 'more than a capability worker holds \\(96000 bytes, 24000 tokens\\)\\. Load the operations you need'))
   assert.deepEqual(run.contextKeys, [])
   assert.equal(run.requests.length, 0)
@@ -196,4 +201,24 @@ test('a group above the worker budget is refused in plain words before anything 
     { capabilityId: 'connected-apps', groupId: 'missing', task: 'Read.' }, undefined, 'outer')
   assert.match(unknown?.output ?? '', /has no available group missing/)
   assert.equal(unknown?.correctable, true)
+})
+
+test('capability feedback calls retain each outer call identity in a reused session', async () => {
+  const report = () => reply({ toolCalls: [{ toolCallId: 'call-1', toolName: 'system_tool_feedback', arguments: {} }] })
+  const run = harness({ mcpToolset: toolset(1), turns: [report, () => reply({outputText: 'Done.'}),
+    report, () => reply({outputText: 'Done again.'})] })
+  const args = {capabilityId: 'connected-apps', groupId: GROUP, task: 'Inspect the procedure.'}
+  await run.execute(CAPABILITY_USE_TOOL_ID, args, undefined, 'outer-1')
+  await run.execute(CAPABILITY_USE_TOOL_ID, args, undefined, 'outer-2')
+  assert.deepEqual(run.builtinCalls, ['outer-1:call-1', 'outer-2:call-1'])
+})
+
+test('conversation capability includes the intrinsic feedback schema exactly once', async () => {
+  const run = harness({mcpToolset: toolset(0), turns: [(request) => {
+    assert.equal(request.tools.filter(tool => tool.toolName === 'system_tool_feedback').length, 1)
+    return reply({outputText: 'Done.'})
+  }]})
+  const result = await run.execute(CAPABILITY_USE_TOOL_ID, {capabilityId: 'conversation', task: 'Report procedure.'},
+    undefined, 'outer')
+  assert.equal(result?.success, true)
 })

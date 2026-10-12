@@ -104,9 +104,9 @@ export const planCapabilityWorker = (
   use: CapabilityUse,
 ): CapabilityWorkerPlan | DelegateResult => {
   const { capabilityId, groupId } = use
-  const operations = members.operations.filter((operation) => operation.capabilityId === capabilityId
+  const selected = members.operations.filter((operation) => operation.capabilityId === capabilityId
     && (!groupId || operation.groupId === groupId))
-  const first = operations[0]
+  const first = selected[0]
   if (!first) {
     return refusedWorker(use.inputSummary, groupId
       ? `${CAPABILITY_USE_TOOL_ID} failed: ${capabilityId} has no available group ${groupId}. `
@@ -114,6 +114,9 @@ export const planCapabilityWorker = (
       : `${CAPABILITY_USE_TOOL_ID} failed: ${capabilityId} is not an available capability with operations. `
         + 'List capabilities with tool_catalog.', true)
   }
+  const operations = [...selected, ...members.operations.filter(operation =>
+    operation.descriptor.toolName === 'system_tool_feedback'
+      && !selected.some(selectedOperation => selectedOperation.descriptor.toolName === 'system_tool_feedback'))]
   // The worker's own context tool rides beside the group; the agent-managed
   // descriptor is its larger form, so the measure holds for either strategy.
   const contextTool = contextViewDescriptor(true)

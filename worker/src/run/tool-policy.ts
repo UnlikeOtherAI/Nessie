@@ -152,6 +152,8 @@ export const authorizeToolCall = (
   options: ToolAuthorizationOptions = {},
 ): ToolAuthorizationDecision => {
   const definition = allToolDefinitions.find((tool) => tool.id === toolId)
+  // Intrinsic product feedback, independent of registry switches or agent grants.
+  if (definition && toolId === 'system_tool_feedback') return { allowed: true }
   if (!definition) {
     return { allowed: false, reason: 'unknown_tool' }
   }

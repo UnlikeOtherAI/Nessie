@@ -35,7 +35,7 @@ test('a comment\'s wake holds the social tools and knowledge reads, and never do
     const tool = definitions.get(id)
     return tool?.category !== 'social' && !(tool?.category === 'knowledge' && tool.safe)
   })
-  assert.deepEqual(outside, [])
+  assert.deepEqual(outside, ['system_tool_feedback'])
   for (const id of SOCIAL_TOOL_IDS) assert.ok(held.includes(id), id)
   assert.ok(held.includes('kb_search'))
   assert.equal(held.includes('document_read'), false, 'excluded by name though its category is admitted')
@@ -47,7 +47,7 @@ test('a comment\'s wake is refused anything else by name', () => {
   for (const name of ['document_read', 'clients_reply', 'mailbox_send', 'ticket_create', 'send_message', 'web_search']) {
     assert.match(internalEventRunRefusal(name, wake) ?? '', /holds only the tools that event allows/, name)
   }
-  for (const name of [...SOCIAL_TOOL_IDS, 'kb_search', TOOL_CATALOG_NAME]) {
+  for (const name of [...SOCIAL_TOOL_IDS, 'kb_search', 'system_tool_feedback', TOOL_CATALOG_NAME]) {
     assert.equal(internalEventRunRefusal(name, wake), null, name)
   }
 })

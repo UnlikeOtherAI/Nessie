@@ -17,7 +17,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 // A sample key for the injected transport; no live register is ever called from a test.
 const sampleKey = 'sample-register-key'
 
-const aresSubject = { ico: '00006947', obchodniJmeno: 'Ministerstvo financí',
+const aresSubject = { ico: '00006947', obchodniJmeno: 'Ministerstvo financí', pravniForma: '325',
   sidlo: { kodStatu: 'CZ', nazevObce: 'Praha', nazevKraje: 'Hlavní město Praha', nazevUlice: 'Letenská', cisloDomovni: 525, cisloOrientacni: 15,
     psc: 11800, textovaAdresa: 'Letenská 525/15, Malá Strana, 11800 Praha 1' } }
 
@@ -27,7 +27,7 @@ test('ARES answers a Czech IČO, zero-padded, without a key', async () => {
   assert.equal(calls[0]?.url, 'https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty/00006947')
   assert.equal(calls[0]?.authorization, null)
   assert.equal(calls[0]?.redirectPolicy, 'none')
-  assert.deepEqual(match, { legalName: 'Ministerstvo financí', registrationNumber: '00006947',
+  assert.deepEqual(match, { legalName: 'Ministerstvo financí', registrationNumber: '00006947', legalForm: null,
     address: { street: 'Letenská 525/15', city: 'Praha', region: 'Hlavní město Praha', postalCode: '118 00',
       country: 'CZ' } })
 })
@@ -46,7 +46,7 @@ test('ARES is quiet for no match, a dissolved subject, an IČO that is not one a
   assert.equal(await smsBusinessRegisters(other).lookup('CZ', '00006947'), null)
 })
 
-const company = { company_name: 'EXAMPLE TRADING LTD', company_number: '01234567', company_status: 'active',
+const company = { company_name: 'EXAMPLE TRADING LTD', company_number: '01234567', company_status: 'active', type: 'ltd',
   registered_office_address: { premises: '1', address_line_1: 'High Street', locality: 'London', region: 'Greater London',
     postal_code: 'EC1A 1AA', country: 'England' } }
 
@@ -56,7 +56,7 @@ test('Companies House answers an active UK company with the key as the Basic use
   assert.equal(calls[0]?.url, 'https://api.company-information.service.gov.uk/company/01234567')
   assert.equal(calls[0]?.authorization, 'Basic ' + Buffer.from(`${sampleKey}:`).toString('base64'))
   assert.equal(calls[0]?.redirectPolicy, 'none')
-  assert.deepEqual(match, { legalName: 'EXAMPLE TRADING LTD', registrationNumber: '01234567',
+  assert.deepEqual(match, { legalName: 'EXAMPLE TRADING LTD', registrationNumber: '01234567', legalForm: 'company',
     address: { street: '1, High Street', city: 'London', region: 'Greater London', postalCode: 'EC1A 1AA',
       country: 'GB' } })
   const scottish = transport(() => json({ ...company, company_number: 'SC123456' }))
@@ -85,4 +85,17 @@ test('a country without a register looks nothing up', async () => {
   assert.equal(await registers.lookup('constructor', '1'), null)
   assert.equal(await registers.lookup('CZ', '   '), null)
   assert.equal(calls.length, 0)
+})
+
+test('the legal form is coarsened to what an application asks, and another form names none', async () => {
+  const form = async (country: string, body: unknown) => (await smsBusinessRegisters({ ...transport(() => json(body)),
+    companiesHouseApiKey: sampleKey }).lookup(country, country === 'CZ' ? '00006947' : '01234567'))?.legalForm
+  assert.equal(await form('CZ', { ...aresSubject, pravniForma: '112' }), 'company')
+  assert.equal(await form('CZ', { ...aresSubject, pravniForma: '121' }), 'company')
+  assert.equal(await form('CZ', { ...aresSubject, pravniForma: '111' }), 'partnership')
+  assert.equal(await form('CZ', { ...aresSubject, pravniForma: '101' }), 'sole_trader')
+  assert.equal(await form('CZ', { ...aresSubject, pravniForma: '205' }), null)
+  assert.equal(await form('GB', { ...company, type: 'llp' }), 'partnership')
+  assert.equal(await form('GB', { ...company, type: 'plc' }), 'company')
+  assert.equal(await form('GB', { ...company, type: 'charitable-incorporated-organisation' }), null)
 })

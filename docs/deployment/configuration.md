@@ -142,7 +142,9 @@ Kingdom reads Companies House when `NESSIE_COMPANIES_HOUSE_API_KEY` is set (600
 requests per five minutes per key; the production key is restricted to the
 production host's IP, so a local or CI server never has a working one). Only an
 active company that answers for exactly the number asked counts as a match; its
-legal name and registered office prefill the application, both editable. No
+legal name, legal form (company, partnership or sole trader, from ARES
+`pravniForma` or the Companies House company type) and registered office prefill
+the application, all editable. No
 match, a country without an adapter, an unset key and any failure answer
 `{ match: null }`, and the admin shows nothing. Nothing from a register is
 stored except what the person then saves, and no officer or personal data is

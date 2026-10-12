@@ -7,6 +7,7 @@ import type {
   ToolCatalog,
 } from '@nessie/runtime'
 import { TOOL_CATALOG_NAME } from '@nessie/runtime'
+import { SYSTEM_TOOL_FEEDBACK_INSTRUCTION } from '@nessie/schemas'
 import { runAgenticLoop } from './agentic-loop.js'
 import { buildContextPlan } from './context-window.js'
 import type { BudgetLimits } from './loop-budget.js'
@@ -29,6 +30,7 @@ import {
 
 /** The rules every disposable worker follows, `delegate` and capability workers alike. */
 export const SUB_AGENT_RULES = [
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
   'Use the available tools to gather facts. Do not invent results.',
   'Be concise. Return a short, direct answer the parent can paste into a conversation.',
   'If a tool fails, try at most one alternative; otherwise report the failure plainly.',
@@ -180,6 +182,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
   const { inputSummary } = run
   const signal = inlineWorkerSignal(run.budget.maxWallclockMs, ctx.signal)
   ctx.catalog.dropOperations([...INLINE_WORKER_DENIED_TOOL_IDS])
+  ctx.catalog.execute({ action: 'load', operationIds: ['system_tool_feedback'] })
   const tools = ctx.catalog.snapshot().descriptors
 
   if (tools.length === 0) {
