@@ -22,7 +22,8 @@ export const authorizeMailEvents = async (
   }
   if (input.requireManager) {
     const member = await prisma.organizationMember.findFirst({
-      where: { organizationId: input.organizationId, userId: input.userId, deactivatedAt: null }, select: { role: true },
+      where: { organizationId: input.organizationId, userId: input.userId, deactivatedAt: null },
+      select: { role: true },
     })
     if (!member || !isAdminRole(member.role)) return 'denied'
   }
