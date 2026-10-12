@@ -255,6 +255,8 @@
   "numberAddress": "Adresse de ce numéro",
   "selectAddress": "Sélectionner une adresse professionnelle vérifiée",
   "addBusinessAddress": "Ajouter une adresse professionnelle",
+  "registerChecking": "Vérification dans le registre officiel des entreprises",
+  "registerFound": "Trouvée dans le registre officiel des entreprises",
   "saveAddress": "Enregistrer l’adresse",
   "operationReady": "La configuration a été interrompue. Reprenez à la dernière étape enregistrée.",
   "operationPending": "Le fournisseur n’a pas encore confirmé le résultat. Vérifiez son statut avant de réessayer.",

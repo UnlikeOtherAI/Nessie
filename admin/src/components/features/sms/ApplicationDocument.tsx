@@ -8,7 +8,7 @@ import type { SmsApplication, SmsBusiness } from '../../../facades/sms/contracts
 import { smsDocumentContent, smsDocumentMatches } from '../../../facades/sms/documents'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { SmsError, SmsStatus } from './SmsPage'
-import { BusinessAddress } from './BusinessAddress'
+import { BusinessAddress, type SmsAddressSuggestion } from './BusinessAddress'
 import { draftKey, useDraft } from '../../../navigation/useDraft'
 import { z } from 'zod'
 import type { SmsApplicationDraft } from './application-draft'
@@ -22,11 +22,14 @@ const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string
  * A document the application needs. A ready document of an accepted type is used without asking and shows as
  * one row; the upload form appears only when nothing matches, or after Replace.
  */
-export const ApplicationDocument = ({ application, business, requirement, value, onChange, run, fields }: {
+export const ApplicationDocument = ({ application, business, requirement, value, onChange, run, fields,
+  suggestedAddress }: {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
   /** The application's current answers; a document attribute the application also asks is taken from them. */
   fields: Record<string, string>
+  /** The registered office an official register returned, offered when an address must be added. */
+  suggestedAddress?: SmsAddressSuggestion
 }) => {
   const { t, i18n } = useTranslation('sms')
   const upload = useSmsAction()
@@ -132,7 +135,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     {type?.fields.filter((field) => field.type === 'address' || !answered(field.key))
       .map((field) => field.type === 'address'
       ? <BusinessAddress key={field.key} application={application} business={business}
-        label={smsRequirementLabel(field, t)}
+        label={smsRequirementLabel(field, t)} suggestion={suggestedAddress}
         value={attributes[field.key] ?? ''} onChange={(id) => setAttributes({ ...attributes, [field.key]: id })} />
       : <FormField key={field.key} label={smsRequirementLabel(field, t)}
         help={smsRequirementHint(field, t) || undefined}>

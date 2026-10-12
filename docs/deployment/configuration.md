@@ -72,6 +72,7 @@ production settings:
 | Clients SMS: webhook token | `TWILIO_AUTH_TOKEN` | Secret account Auth Token used only to verify Twilio webhook signatures. An API-key secret cannot substitute for it. |
 | Clients SMS: callback origin | `NESSIE_SMS_PUBLIC_ORIGIN` | Exact public HTTPS API origin, for example `https://api.nessie.works`, with no path, query, fragment or embedded credentials. API and worker must agree. |
 | Clients SMS: operator organisation | `NESSIE_SMS_OPERATOR_ORGANIZATION_ID` | Optional; the Nessie organisation id (`organizations.id`) of the organisation that owns the Twilio account. Number applications from that organisation answer Twilio's business classification and sub-assignment questions as a direct customer; every other organisation applies as the operator's customer. Unset, every organisation is a customer. Not a secret. See [Clients SMS runtime](#clients-sms-runtime). |
+| Clients SMS: business registers | `NESSIE_COMPANIES_HOUSE_API_KEY` (secret) | Optional; the Companies House REST API key (HTTP Basic, the key as username and an empty password, `https://api.company-information.service.gov.uk`) with which a UK registration number on a number application is looked up. Czechia's ARES needs no key. Installed into the production host `.env` for API and worker from the GitHub Actions secret of the same name by `infrastructure/compose/set-companies-house-api-key.sh`, which removes it when the secret is unset; an absent secret never fails the deploy. Unset, UK numbers are simply not looked up. See [Clients SMS runtime](#clients-sms-runtime). |
 | Clients SMS: UOA prices and payment | `UOA_SMS_ENTITLEMENT_APP_KEY_NESSIE`, `UOA_SMS_CUSTOMER_LIFECYCLE_APP_KEY_NESSIE` (secrets) | Optional; dedicated `uoa_app_` keys for UOA's SMS billing routes, used with the commercial billing boundary above. The entitlement key signs final quotes, quote verification, a number's payment status and prepaid reservations; the customer-lifecycle key starts a number's subscription, the standing incoming hold and an agent's sending grant. Without them the SMS action that needs one refuses with `UOA_BILLING_UNCONFIGURED`, naming the missing key. |
 | Clients SMS: UOA billing recovery | `UOA_SMS_RUNTIME_APP_KEY_NESSIE` (secret) | Optional; the machine key API and worker use, with no person present, to attach or end a number's billing, read and retire standing holds and grants, and claim, settle or release text charges. Without it buying a number refuses with `BILLING_UNAVAILABLE` and the prepaid controls report billing as unavailable. |
 | Jitsi call domain | `NESSIE_JITSI_DOMAIN` | optional; hostname (and optional port) used for server-minted Jitsi links. Defaults to `meet.jit.si`; do not include a scheme or path |
@@ -128,6 +129,22 @@ worker). Find the id with
 `SELECT id FROM organizations WHERE external_org_id = '<UOA organisation id>'`.
 An invalid value logs one warning and names no operator. The registration
 authority is answered the same way, from the business's registered country.
+
+**Business registers.** While a person fills in a number application, the
+admin asks `GET /api/sms/registers/:country/:number` (organisation owners and
+admins, like every SMS administration read) once typing pauses. The one adapter
+per country lives in `@nessie/team-admin` `sms-business-registers.ts` and dials
+out through `safeFetch` with redirects refused: Czechia reads ARES
+(`ares.gov.cz`, public, no key, about 500 requests a minute), and the United
+Kingdom reads Companies House when `NESSIE_COMPANIES_HOUSE_API_KEY` is set (600
+requests per five minutes per key; the production key is restricted to the
+production host's IP, so a local or CI server never has a working one). Only an
+active company that answers for exactly the number asked counts as a match; its
+legal name and registered office prefill the application, both editable. No
+match, a country without an adapter, an unset key and any failure answer
+`{ match: null }`, and the admin shows nothing. Nothing from a register is
+stored except what the person then saves, and no officer or personal data is
+read. Tests inject the transport and never call either register.
 
 The exact signed callback paths are `/api/comms/webhooks/sms/inbound` (immutable
 allocation query), `/api/comms/webhooks/sms/status` (persisted send query), and
