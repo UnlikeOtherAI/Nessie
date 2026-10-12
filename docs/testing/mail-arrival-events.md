@@ -37,6 +37,12 @@ exact-team entitlement before new use and renewal; unavailable authority fails
 closed. IMAP sockets keep the existing TLS/address protections and expiring DB
 ownership. Servers without IDLE use the recovery poll.
 
+An IMAP arrival adapter receives only the account, captured owner/team, receipt
+identifier and allocated UID range (`uidFrom` inclusive, `uidUntil` exclusive,
+`uidValidity`). Initial baselines, UIDVALIDITY resets and count-only changes do
+not emit arrivals. Adapters must separately authorize their private destination;
+the listener never chooses an assistant or grants mailbox access.
+
 ## Focused checks
 
 Use an exclusive migrated database and export `DATABASE_URL`; run on Fedora or

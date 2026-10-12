@@ -49,27 +49,35 @@ databaseTest('mail signals are leased, deduplicated, scoped, revocable, and inde
   ])
   assert.equal(sent.length, 1)
   assert.equal(arrivals.length, 1)
+  assert.ok(arrivals[0] && typeof arrivals[0] === 'object')
+  assert.deepEqual(Object.fromEntries(Object.entries(arrivals[0]).filter(([key]) => key.startsWith('uid'))),
+    { uidFrom: 2, uidUntil: 3, uidValidity: 1 })
   assert.deepEqual(sent[0]?.scopes, [{ kind: 'user', organizationId: org.id, userId: user.id }])
   assert.deepEqual(sent[0]?.data, { accountId: mailbox.id, source: 'mailbox' })
   assert.equal((await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } }))
     .lastMailReconciledAt?.getTime(), reconciled.getTime(), 'an event cannot postpone the backup poll')
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: { startsWith: keys[0] } } }), 0)
-  await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { ownerUserId: null, teamId: team.id } })
+  const shared = await prisma.mailboxConnection.update({
+    where: { id: mailbox.id }, data: { ownerUserId: null, teamId: team.id },
+  })
   const endpoint = await prisma.commsEndpoint.create({ data: {
     organizationId: org.id, teamId: team.id, provider: 'email', externalAccountId: mailbox.id,
-    mailboxConnectionId: mailbox.id, label: 'Support', status: 'read_only', monitorUserId: user.id,
+    mailboxConnectionId: mailbox.id, address: mailbox.address, label: 'Support',
+    status: 'read_only', monitorUserId: user.id,
   } })
   await recordMailboxStatus(deps, mailbox, claimId, { ...next, uidNext: 4 }, true)
+  assert.equal(sent.length, 1, 'a captured private listener cannot publish after ownership changes')
+  await recordMailboxStatus(deps, shared, claimId, { ...next, uidNext: 4 }, true)
   assert.deepEqual(sent[1]?.scopes, [{ kind: 'team', organizationId: org.id, teamId: team.id }])
   const queued = await prisma.queueJob.findFirstOrThrow({ where: { idempotencyKey: { startsWith: keys[0] } } })
   assert.deepEqual(queued.payload, { endpointId: endpoint.id })
   await prisma.mailboxConnection.update({ where: { id: mailbox.id }, data: { eventClaimId: randomUUID() } })
-  await recordMailboxStatus(deps, mailbox, claimId, { ...next, uidNext: 5 })
+  await recordMailboxStatus(deps, shared, claimId, { ...next, uidNext: 5 })
   assert.equal(sent.length, 2, 'stale lease cannot publish')
   assert.equal(arrivals.length, 2)
   const currentClaim = (await prisma.mailboxConnection.findUniqueOrThrow({ where: { id: mailbox.id } })).eventClaimId!
-  await recordMailboxStatus(deps, mailbox, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 0 })
-  await recordMailboxStatus(deps, mailbox, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 1 })
+  await recordMailboxStatus(deps, shared, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 0 })
+  await recordMailboxStatus(deps, shared, currentClaim, { uidValidity: 2, uidNext: 1, messagesVisible: 1 })
   assert.equal(arrivals.length, 2, 'UIDVALIDITY reset/count changes are not arrivals')
 
   const native = await prisma.commsConnection.create({ data: {

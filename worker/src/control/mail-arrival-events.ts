@@ -25,7 +25,8 @@ type Deps = {
   watch?: typeof watchMailboxChanges
   readStatus?: typeof readMailboxStatus
   onArrival?: (tx: Prisma.TransactionClient, input: { organizationId: string; accountId: string;
-    source: 'mailbox'; userId: string; teamId: string | null; receiptId: string }) => Promise<void>
+    source: 'mailbox'; userId: string; teamId: string | null; receiptId: string;
+    uidFrom: number; uidUntil: number; uidValidity: number }) => Promise<void>
   resolveEntitlements?: typeof import('@nessie/runtime').resolveLiveEntitlementDecision
 }
 
@@ -58,12 +59,16 @@ export const recordMailboxStatus = async (
   const current = await deps.prisma.mailboxConnection.findFirst({
     where: { id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
   })
-  if (!current || await authorize(deps, current) !== 'allowed') return
+  if (!current || listenerIdentity(current) !== listenerIdentity(connection)
+    || await authorize(deps, current) !== 'allowed') return
   const eventId = randomUUID()
   const changed = await deps.prisma.$transaction(async (tx) => {
     const written = await tx.mailboxConnection.updateMany({
       where: {
         id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now },
+        ownerUserId: current.ownerUserId, teamId: current.teamId, lastVerifiedAt: current.lastVerifiedAt,
+        username: current.username, imapHost: current.imapHost, imapPort: current.imapPort,
+        imapSecurity: current.imapSecurity, pollIntervalMinutes: current.pollIntervalMinutes,
         mailStatus: current.mailStatus, ...mailboxEventEligibility,
       },
       data: { mailStatus: fingerprint, lastMailCheckAt: now, ...(reconcile ? { lastMailReconciledAt: now } : {}) },
@@ -71,10 +76,11 @@ export const recordMailboxStatus = async (
     if (written.count !== 1 || current.mailStatus === null || current.mailStatus === fingerprint) return false
     const previous = JSON.parse(current.mailStatus) as MailboxStatus
     const userId = current.ownerUserId ?? current.createdByUserId
-    if (deps.onArrival && userId && previous.uidValidity === status.uidValidity
+    if (deps.onArrival && userId && status.uidValidity !== null && previous.uidValidity === status.uidValidity
       && previous.uidNext !== null && status.uidNext !== null && status.uidNext > previous.uidNext) {
       await deps.onArrival(tx, { organizationId: current.organizationId, accountId: current.id,
-        source: 'mailbox', userId, teamId: current.teamId, receiptId: eventId })
+        source: 'mailbox', userId, teamId: current.teamId, receiptId: eventId,
+        uidFrom: previous.uidNext, uidUntil: status.uidNext, uidValidity: status.uidValidity })
     }
     const endpoint = await tx.commsEndpoint.findFirst({
       where: {
@@ -104,7 +110,15 @@ export const recordMailboxStatus = async (
 
 /** Each process owns only DB-leased sockets; another replica recovers a crashed holder. */
 export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: () => Promise<void> } => {
-  const listeners = new Map<string, { claimId: string; controller: AbortController; row: MailboxConnectionRow }>()
+  const listeners = new Map<string, { claimId: string; controller: AbortController; row: MailboxConnectionRow;
+    leaseTimer: ReturnType<typeof setTimeout> }>()
+  const readAuthority = async (row: MailboxConnectionRow, claimId: string) => {
+    const current = await deps.prisma.mailboxConnection.findFirst({
+      where: { id: row.id, eventClaimId: claimId, eventLeaseUntil: { gt: new Date() }, ...mailboxEventEligibility },
+    })
+    if (!current || listenerIdentity(current) !== listenerIdentity(row)
+      || await authorize(deps, current) !== 'allowed') throw new Error('Mailbox read authority ended')
+  }
   let busy = false
   let stopped = false
   const release = async (id: string, claimId: string, retryAt: Date) => {
@@ -115,7 +129,10 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
   }
   const launch = (row: MailboxConnectionRow, claimId: string) => {
     const controller = new AbortController()
-    listeners.set(row.id, { claimId, controller, row })
+    const leaseTimer = setTimeout(() => controller.abort(),
+      Math.max(0, (row.eventLeaseUntil?.getTime() ?? Date.now()) - Date.now()))
+    leaseTimer.unref()
+    listeners.set(row.id, { claimId, controller, row, leaseTimer })
     void (async () => {
       let retryMs = 60_000
       try {
@@ -124,6 +141,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         let firstStatus = true
         await (deps.watch ?? watchMailboxChanges)(endpoints, mailboxDialOptions(), {
           signal: controller.signal,
+          beforeRead: () => readAuthority(row, claimId),
           onStatus: async (status) => {
             await recordMailboxStatus(deps, row, claimId, status, firstStatus)
             firstStatus = false
@@ -143,6 +161,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         // Provider responses and credentials are never logged. The poll remains
         // available after a network failure, and reconnects retry independently.
       } finally {
+        clearTimeout(listeners.get(row.id)?.leaseTimer)
         listeners.delete(row.id)
         await release(row.id, claimId, new Date(Date.now() + retryMs))
       }
@@ -169,6 +188,9 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           data: { eventLeaseUntil: new Date(now.getTime() + LEASE_MS) },
         })
         if (renewed.count !== 1) { listener.controller.abort(); continue }
+        clearTimeout(listener.leaseTimer)
+        listener.leaseTimer = setTimeout(() => listener.controller.abort(), LEASE_MS)
+        listener.leaseTimer.unref()
         const refreshed = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
         if (refreshed) listener.row = refreshed
         if (current.lastMailReconciledAt
@@ -176,7 +198,9 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
             < mailPollIntervalMs(current.pollIntervalMinutes)) continue
         try {
           const endpoints = await mailboxEndpointsFor(deps.prisma, current, deps.encryptionKeyRing)
-          const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions())
+          const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions(), {
+            signal: listener.controller.signal, beforeRead: () => readAuthority(current, listener.claimId),
+          })
           await recordMailboxStatus(deps, current, listener.claimId, status, true)
           const checked = await deps.prisma.mailboxConnection.findUnique({ where: { id } })
           if (checked) listener.row = checked

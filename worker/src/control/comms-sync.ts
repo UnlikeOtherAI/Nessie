@@ -1,4 +1,5 @@
-import { authorizeMailEvents, commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { commsMailSyncEnabled, loadCommsSyncCredential } from '@nessie/team-admin'
+import { authorizeCurrentCommsSync } from './comms-sync-authority.js'
 import { claimCommsSync, releaseCommsSync, renewCommsSyncClaim } from './comms-sync-claim.js'
 import type { PgRealtimeTransport } from '@nessie/runtime'
 import { parseOrganizationId, parseUserId } from '@nessie/schemas'
@@ -90,24 +91,6 @@ const loadConnection = (prisma: PrismaClient, connectionId: string) =>
   })
 
 /**
- * A connection whose owner is no longer an active member of its organisation
- * must stop syncing immediately. This is the same "is the user still active"
- * gate the per-request API auth (`api/src/lib/server-context.ts`) and the
- * scheduled-trigger poller (`assertTriggerExecutionOriginTenant`) already
- * enforce; without it, a deactivated or removed maintainer's Slack/Gmail would
- * keep importing into Nessie long after their access was revoked.
- */
-const isConnectionOwnerActive = async (
-  deps: CommsSyncDeps,
-  connection: { organizationId: string; ownerUserId: string; teamId: string },
-): Promise<boolean> => {
-  const decision = await authorizeMailEvents(deps.prisma, { organizationId: connection.organizationId,
-    userId: connection.ownerUserId, teamId: connection.teamId }, deps.resolveEntitlements)
-  if (decision === 'unavailable') throw new Error('Live mail authority unavailable')
-  return decision === 'allowed'
-}
-
-/**
  * Resume the newest non-terminal sync job for this (connection, resource,
  * phase), or start a fresh one. A completed history back-fill is left alone; an
  * incremental job always continues from the newest job's cursor.
@@ -185,7 +168,7 @@ const runSyncPhase = async (
     console.warn(`[comms-sync] connection ${connection.id} is disconnected — skipping`)
     return
   }
-  if (!(await isConnectionOwnerActive(deps, connection))) {
+  if (!(await authorizeCurrentCommsSync(deps, connection))) {
     console.warn(
       `[comms-sync] connection ${connection.id} owner is deactivated — skipping`,
     )
@@ -235,13 +218,14 @@ const runSyncPhase = async (
     let completed = false
     for (let page = 0; page < MAX_PAGES_PER_RUN; page += 1) {
       await renewCommsSyncClaim(prisma, connection.id, claimId)
+      if (!await authorizeCurrentCommsSync(deps, connection)) throw new Error('Communications owner access ended')
       const result =
         phase === 'history'
           ? await connector.runInitialSync(context, checkpoint)
           : await connector.runIncrementalSync(context, checkpoint)
 
       await renewCommsSyncClaim(prisma, connection.id, claimId)
-      if (!(await isConnectionOwnerActive(deps, connection))) throw new Error('Communications owner access ended')
+      if (!await authorizeCurrentCommsSync(deps, connection)) throw new Error('Communications owner access ended')
       const persisted = await persistNormalizedEvents(
         prisma,
         { connectionId: connection.id, organizationId: connection.organizationId },
