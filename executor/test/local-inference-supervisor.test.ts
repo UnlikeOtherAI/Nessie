@@ -4,9 +4,13 @@ import test from 'node:test'
 import { LocalInferenceApiError } from '../src/local-inference-api.js'
 import { startExecutorLocalInferenceSupervisor } from '../src/local-inference-supervisor.js'
 
-const session = (heartbeat: () => Promise<void>, refused = new Promise<void>(() => undefined)) => {
+const session = (
+  heartbeat: () => Promise<void>,
+  refused = new Promise<void>(() => undefined),
+  connected = Promise.resolve(),
+) => {
   let stops = 0
-  return { session: { heartbeat, refused, stop: async () => { stops += 1 } }, stops: () => stops }
+  return { session: { connected, heartbeat, refused, stop: async () => { stops += 1 } }, stops: () => stops }
 }
 
 test('local inference registration failure leaves the executor live and reconnects later', async () => {
@@ -78,4 +82,49 @@ test('a claim refused for rate waits five minutes before the next claim, then re
   t.mock.timers.tick(60_000)
   await local.supervisor.heartbeat()
   assert.equal(connects, 2, 'after the wait the host is claimed again')
+})
+
+test('a heartbeat right after a fresh claim waits for the socket to open and never closes it', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const state = { executorId: 'executor-1' } as never
+  let connects = 0
+  let heartbeats = 0
+  let markConnected: () => void = () => undefined
+  const opening = new Promise<void>((resolve) => { markConnected = resolve })
+  const live = session(async () => { heartbeats += 1 }, undefined, opening)
+  const connect = async () => {
+    connects += 1
+    if (connects === 1) throw new Error('LOCAL_HOST_UNAVAILABLE')
+    return { session: live.session, state }
+  }
+  const local = await startExecutorLocalInferenceSupervisor('state-dir', state, connect as never)
+  // Reconnected inside the heartbeat: the socket is still opening.
+  const first = local.supervisor.heartbeat()
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(connects, 2)
+  t.mock.timers.tick(15_000)
+  await first
+  assert.equal(heartbeats, 0, 'no heartbeat was sent into a socket that had not opened')
+  assert.equal(live.stops(), 0, 'the socket was left to open on its own, not closed')
+  markConnected()
+  await local.supervisor.heartbeat()
+  assert.equal(heartbeats, 1, 'the next heartbeat found the socket open and used it')
+  assert.equal(connects, 2, 'nothing claimed afresh')
+})
+
+test('a socket that opens within the wait is heartbeated in the same call', async () => {
+  const state = { executorId: 'executor-1' } as never
+  let connects = 0
+  let heartbeats = 0
+  const live = session(async () => { heartbeats += 1 })
+  const connect = async () => {
+    connects += 1
+    if (connects === 1) throw new Error('LOCAL_HOST_UNAVAILABLE')
+    return { session: live.session, state }
+  }
+  const local = await startExecutorLocalInferenceSupervisor('state-dir', state, connect as never)
+  await local.supervisor.heartbeat()
+  assert.equal(connects, 2)
+  assert.equal(heartbeats, 1)
+  assert.equal(live.stops(), 0)
 })
