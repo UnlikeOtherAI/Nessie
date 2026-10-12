@@ -125,8 +125,7 @@ export const useAccessCheck = (accountId: string, agentId: string | null, contex
     queryFn: () => client.get(
       `${path(accountId)}/access-check?agentId=${encodeURIComponent(agentId ?? '')}`
         + `&context=${encodeURIComponent(context)}`,
-      MailSyncSettingsSchema,
-  AccessCheckResultSchema,
+      AccessCheckResultSchema,
     ),
     queryKey: accountKeys.check(accountId, agentId ?? 'none', context),
     retry: false,

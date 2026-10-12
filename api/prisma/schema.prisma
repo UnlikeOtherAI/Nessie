@@ -11250,6 +11250,8 @@ model MailboxConnection {
   organizationId  String                   @map("organization_id") @db.Uuid
   /// Exactly one of these is set; the CHECK constraint is the scope.
   ownerUserId     String?                  @map("owner_user_id") @db.Uuid
+  /// Incremented on owner transfer to fence captured provider work and event leases.
+  ownershipRevision Int                     @default(0) @map("ownership_revision")
   teamId          String?                  @map("team_id") @db.Uuid
   label           String
   /// The mailbox's own address, lowercased. Also the SMTP envelope sender: an

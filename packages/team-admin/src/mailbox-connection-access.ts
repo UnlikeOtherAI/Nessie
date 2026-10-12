@@ -176,12 +176,15 @@ export const openMailboxEndpoints = async (
 export const markMailboxNeedsReauthorization = async (
   prisma: PrismaClient,
   connectionId: string,
+  capturedOwner?: { ownerUserId: string | null; ownershipRevision: number },
 ): Promise<void> => {
   await prisma.mailboxConnection.updateMany({
     data: {
       status: 'needs_reauthorization',
       statusReason: mailboxConnectionFailureMessage('credential_rejected'),
     },
-    where: { id: connectionId, status: 'active' },
+    where: { id: connectionId, status: 'active', ...(capturedOwner ? {
+      ownerUserId: capturedOwner.ownerUserId, ownershipRevision: capturedOwner.ownershipRevision,
+    } : {}) },
   })
 }

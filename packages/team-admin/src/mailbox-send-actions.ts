@@ -26,6 +26,7 @@ import {
 import { findAgentChannelRole } from './comms-channel-responder.js'
 import type { CommsReplyAuthor } from './comms-reply-admission.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
+import { isPrivateMailboxOwnershipCurrent } from './private-mailbox-transfer.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
 
 /** The words, and — only when there are any — each attached file's name, type and bytes. */
@@ -219,6 +220,7 @@ export const dispatchMailboxSendAction = async (
   input: MailboxSendActionInput,
   deps: ConnectedMailDeps,
 ): Promise<MailboxSendActionResult> => {
+  if (!await isPrivateMailboxOwnershipCurrent(prisma, input.connection)) throw new ConnectedMailError('NOT_FOUND')
   await requireCommsDispatchClaim(prisma, input)
   const mail = prepareMailboxSend(input.mail)
   const fingerprint = mailboxSendFingerprint(mail, input.attachments)
@@ -263,7 +265,7 @@ export const dispatchMailboxSendAction = async (
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
       })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
+      await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     throw error
@@ -272,6 +274,14 @@ export const dispatchMailboxSendAction = async (
   // arrived message may advance the fence while credentials are resolving.
   try {
     await requireCommsDispatchClaim(prisma, input, true)
+    if (input.connection.ownerUserId) await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${input.connection.id}::uuid FOR UPDATE`
+      const current = await tx.mailboxConnection.findFirst({ where: {
+        id: input.connection.id, organizationId: input.organizationId, teamId: null, status: 'active',
+        ownerUserId: input.ownerUserId, ownershipRevision: input.connection.ownershipRevision,
+      }, select: { id: true } })
+      if (!current) throw new ConnectedMailError('NOT_FOUND')
+    })
   } catch (error) {
     await prisma.mailboxSendAction.updateMany({
       where: { id: action.id, state: 'dispatching' },
@@ -292,7 +302,7 @@ export const dispatchMailboxSendAction = async (
       await prisma.mailboxSendAction.updateMany({
         where: { id: action.id, state: 'dispatching' }, data: { state: 'ready', claimedAt: null },
       })
-      await markMailboxNeedsReauthorization(prisma, input.connection.id)
+      await markMailboxNeedsReauthorization(prisma, input.connection.id, input.connection)
       throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
     }
     if (isDeterministicPreDataRejection(error)) {
