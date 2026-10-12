@@ -4,6 +4,12 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import { createStageInferenceService, resolveProviderOutputCapacity, resolveRunOutputCapacity, resolveStageOutputTokens } from './inference-output-capacity.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { inferenceOnGlobalFetch } from './inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(inferenceOnGlobalFetch)
 
 const config = { apiKey: 'fixture', baseUrl: 'https://ledger.unlikeotherai.com/v1/deepseek',
   model: 'deepseek-v4-flash', providerKey: 'deepseek' }

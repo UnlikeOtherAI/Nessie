@@ -5,6 +5,12 @@ import { syncBuiltinESMExports } from 'node:module'
 import { test } from 'node:test'
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ProviderStreamEvent } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 test('Grok streams Responses reasoning and text and replays tool results with its own bearer', async (t) => {
   mockPinnedFetch(t)

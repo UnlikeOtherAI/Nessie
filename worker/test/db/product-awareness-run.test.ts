@@ -1,5 +1,11 @@
 import assert from 'node:assert/strict'
 import { runDatabaseTest } from './support.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { inferenceOnGlobalFetch } from '../../src/run/inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(inferenceOnGlobalFetch)
 
 runDatabaseTest('the real conversation runner supplies concepts and conversation-scoped access to the provider', async () => {
   const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')

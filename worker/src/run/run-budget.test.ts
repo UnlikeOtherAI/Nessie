@@ -11,9 +11,8 @@ import {
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
   RUN_BACKSTOP_DEFAULTS,
-  resolveWorkIdleLimitMs,
-  WORK_IDLE_LIMIT_MS,
 } from './run-budget.js'
+import { resolveWorkIdleLimitMs, WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 
 test('an agent with no configured limits has no technical execution caps', () => {
   const budget = resolveEffectiveRunBudget(null, {})

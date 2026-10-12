@@ -14,6 +14,12 @@ import type {
   ProviderMessage,
   ProviderStreamEvent,
 } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 /**
  * The thinking switch, the output-cap field and the reasoning replay are

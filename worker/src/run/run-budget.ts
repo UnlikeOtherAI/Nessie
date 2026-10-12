@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { findActivePricingProfile } from '@nessie/runtime'
+import { findActivePricingProfile, resolveWorkIdleLimitMs } from '@nessie/runtime'
 import { AgentRunLimitsSchema, type AgentRunLimits } from '@nessie/schemas'
 import { DEFAULT_CACHE_READ_WEIGHT, type BudgetLimits } from './loop-budget.js'
 
@@ -16,25 +16,6 @@ type Env = Record<string, string | undefined>
 // Deployment and agent values supply advice only. Neither refuses dispatch;
 // the smaller configured target drives the prompt reminder. See
 // docs/standards/tech-and-run-budgets.md.
-
-/**
- * The one limit on work that shows no sign of life: a tool call without a
- * deadline of its own, a streamed model call, a local model's generation. Every
- * sign of life restarts it and nothing that is still producing data is cut off
- * (tech-and-run-budgets.md → active-run lifecycle controls). A deployment that
- * needs longer sets `NESSIE_WORK_IDLE_LIMIT_MS`; there is no lower default.
- */
-export const WORK_IDLE_LIMIT_MS = 30 * 60_000
-
-export const resolveWorkIdleLimitMs = (env: Env = process.env): number => {
-  const raw = env['NESSIE_WORK_IDLE_LIMIT_MS']
-  if (raw === undefined || raw.trim() === '') return WORK_IDLE_LIMIT_MS
-  const value = Number(raw)
-  if (!Number.isSafeInteger(value) || value <= 0) {
-    throw new Error('NESSIE_WORK_IDLE_LIMIT_MS must be a positive whole number of milliseconds')
-  }
-  return value
-}
 
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 

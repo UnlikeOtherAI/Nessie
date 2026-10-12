@@ -6,6 +6,7 @@ import {
   sealLocalInferenceAttempt,
   type PgListener,
   type PgListenerSubscribeOptions,
+  WORK_IDLE_LIMIT_MS,
 } from '@nessie/runtime'
 import type { LocalInferenceResult } from '@nessie/schemas'
 
@@ -15,7 +16,6 @@ import { RunInterruption } from './run-control.js'
 import { WorkIdleError } from '../work-idle.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from './provenanced-provider-input.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
-import { WORK_IDLE_LIMIT_MS } from '../run-budget.js'
 
 // The dispatch's wait, with the database, the listener and the API replicas
 // faked: frames stream through the relay and never become rows; the attempt

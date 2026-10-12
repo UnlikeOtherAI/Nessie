@@ -4,6 +4,12 @@ import { QueueRetryAfterError } from '@nessie/runtime'
 import type { GoalBudgetState } from '@nessie/team-admin'
 
 import { runDatabaseTest } from './support.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { inferenceOnGlobalFetch } from '../../src/run/inference-transport.fixture.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(inferenceOnGlobalFetch)
 
 // Crash checkpoints and in-place resume, end to end (horizontal scaling, 3.1).
 //

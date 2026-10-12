@@ -6,6 +6,12 @@ import test from 'node:test'
 
 import { createConnectorRegistry } from '../src/inference/connectors/registry.js'
 import type { ModelProviderConfig, ProviderMessage } from '../src/inference/types.js'
+import { beforeEach as beforeInferenceTest } from 'node:test'
+import { mockInferenceTransport } from './mock-inference-transport.js'
+
+// Provider requests travel on the inference transport; this file stands its
+// fake provider in for `globalThis.fetch`.
+beforeInferenceTest(mockInferenceTransport)
 
 const correction = 'Continue the authorized unfinished work. Do not repeat completed actions.'
 const messages: ProviderMessage[] = [

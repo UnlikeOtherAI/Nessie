@@ -2,15 +2,14 @@ import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { TestContext } from 'node:test'
-import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL,
-  notifyLocalInferenceAttempt, openLocalInferenceAttempt, sealLocalInferenceAttempt } from '@nessie/runtime'
+import { createPgListener, LOCAL_INFERENCE_WAKE_CHANNEL, notifyLocalInferenceAttempt,
+  openLocalInferenceAttempt, sealLocalInferenceAttempt, WORK_IDLE_LIMIT_MS } from '@nessie/runtime'
 import type { LocalInferenceAttemptRequest, LocalInferenceResult } from '@nessie/schemas'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { dispatchLocalInference, LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch.js'
 import { loadRunContext } from '../../src/run/execute/lifecycle.js'
 import { RunDrainedError } from '../../src/run/loop-resume.js'
 import { RunInterruption } from '../../src/run/execute/run-control.js'
-import { WORK_IDLE_LIMIT_MS } from '../../src/run/run-budget.js'
 import { coverProviderInputComponent, finalizeProvenancedProviderInput } from '../../src/run/execute/provenanced-provider-input.js'
 import { runDatabaseTest } from './support.js'
 

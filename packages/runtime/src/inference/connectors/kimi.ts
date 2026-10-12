@@ -25,6 +25,7 @@ import {
 import { toAnthropicPayload } from './kimi-messages.js'
 import { createBaseSnapshot } from './model-capabilities.js'
 import { isLedgerEndpoint } from '../../ledger-identity.js'
+import { inferenceTransport } from '../inference-transport.js'
 
 const DEFAULT_KIMI_MODEL = 'kimi-for-coding'
 const DEFAULT_KIMI_BASE_URL = 'https://api.kimi.com/coding'
@@ -96,7 +97,8 @@ export const createKimiConnector = (
     invocation?: ProviderInvocationRequest,
   ): Promise<Response> => {
     const path = ledgerRouted ? '/messages' : '/v1/messages'
-    const response = await fetch(`${baseUrl}${path}`, {
+    // The idle-limit transport: a slow model is cut off only by the run's idle limit.
+    const response = await inferenceTransport.fetch(`${baseUrl}${path}`, {
       body: invocation ? serializeProviderWire(invocation, body, 'messages') : JSON.stringify(body),
       headers: { ...requestHeaders, ...headers },
       method: 'POST',

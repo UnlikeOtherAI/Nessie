@@ -5,7 +5,7 @@ const MAX_TIMER_MS = 2_147_483_647
 
 /**
  * Work that showed no sign of life for the whole idle limit
- * (`WORK_IDLE_LIMIT_MS`, `run-budget.ts`). `subject` is what was waited on —
+ * (`WORK_IDLE_LIMIT_MS`, `@nessie/runtime`). `subject` is what was waited on —
  * the tool's name, or the model's — and the run's failure notice names it.
  */
 export class WorkIdleError extends Error {
