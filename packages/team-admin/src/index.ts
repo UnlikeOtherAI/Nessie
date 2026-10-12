@@ -237,21 +237,24 @@ export {
 export {
   MailboxConnectionError,
   createMailboxConnection,
-  deleteMailboxConnection,
-  isCredentialRejection,
   listMailboxConnectionsForUser,
-  listManageableMailboxConnectionsForUser,
-  loadManageableMailboxConnection,
   mailboxConnectionFailureMessage,
   mailboxConnectionTestFailure,
   mailboxResolutionRefusal,
   presentMailboxConnection,
-  verifyMailboxConnection,
   type ActingMember as MailboxActingMember,
   type CreateMailboxConnectionInput,
   type MailboxConnectionRefusal,
   type MailboxConnectionTestFailure,
 } from './mailbox-connections.js'
+
+export {
+  deleteMailboxConnection,
+  isCredentialRejection,
+  listManageableMailboxConnectionsForUser,
+  loadManageableMailboxConnection,
+  verifyMailboxConnection,
+} from './mailbox-connection-management.js'
 
 export { mailboxPersonalAssistantWhere, setMailboxAgentAccess } from './mailbox-agent-access.js'
 

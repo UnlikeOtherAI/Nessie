@@ -310,7 +310,7 @@ export const registerMailboxConnectionRoutes = (
         connectionId: id,
         organizationId: actorContext.tenant.organizationId,
       })
-      await deleteMailboxConnection(prisma, connection.id)
+      await deleteMailboxConnection(prisma, connection)
       await emitAuditEvent(prisma, {
         action: 'mailbox.connection.deleted',
         actorContext,
