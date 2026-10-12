@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
-import { createMockApi, ids } from './mock-api.mjs'
+import { createMockApi, EARLY_STEER, EARLY_THOUGHT_STEER, ids } from './mock-api.mjs'
 
 /**
  * Steering a working run, on screen (docs/standards/tech-and-run-budgets.md →
@@ -25,7 +25,11 @@ import { createMockApi, ids } from './mock-api.mjs'
  *   under it, and its row in the dialog whose jump finds it in the feed;
  * - a steer the run ended before reading: the reason, "Send to the chat"
  *   posting it once with the steer's own key, and the row still there after a
- *   reload;
+ *   reload, reopened from the pause notice the run left;
+ * - a finished run reopened from its reply: the people's rows where it read
+ *   them, the steer it never read with "Send to the chat", no composer — and
+ *   the doorway only on what a run posted;
+ * - a record the viewer may not read, which says so and nothing else;
  * - who can read a thought process, said in a shared room and not in a DM;
  * - the bubble's reply control focusing the composer that reaches the run.
  */
@@ -110,6 +114,26 @@ const fixture = (page, call, ...args) => page.evaluate(({ call: name, args: valu
 
 const openDialog = async (page, bubble) => {
   await bubble.getByRole('button', { name: 'View Maxis’s thought process' }).click()
+  await page.getByTestId('thought-process-dialog').waitFor()
+}
+
+// A press is a tap under a finger and a click under a mouse.
+const press = (width, target) => (width === 'phone' ? target.tap() : target.click())
+
+// A message's actions show under a hovering mouse, and after a tap on the
+// message under a finger — on its words, clear of the name and the picture.
+const revealActions = async (page, width, messageId, words) => {
+  const row = at(page).row(messageId)
+  if (width === 'phone') await row.getByText(words).tap({ position: { x: 2, y: 2 } })
+  else await row.hover()
+  const action = row.getByTestId('message-thought-process')
+  await action.waitFor()
+  assert.equal(await action.getAttribute('aria-label'), 'View Maxis’s thought process')
+  return action
+}
+
+const openFromMessage = async (page, width, messageId, words) => {
+  await press(width, await revealActions(page, width, messageId, words))
   await page.getByTestId('thought-process-dialog').waitFor()
 }
 
@@ -236,8 +260,10 @@ const endedFirst = async (browser, options, width) => {
   const words = 'Use the EUR totals, not CZK.'
   await steer(page, words)
   const [sent] = api.state.steers
+  // Paused: the bubble goes, and the run's notice lands in the chat.
   api.endRun(ids.runMain, 'paused')
   await fixture(page, 'endRun', ids.runMain)
+  await fixture(page, 'refresh')
   const unread = dialog.getByTestId('thought-person-row').filter({ hasText: words })
   await unread.getByText('Maxis was paused before reading this').waitFor()
   assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'nothing to write to once it ended')
@@ -248,10 +274,14 @@ const endedFirst = async (browser, options, width) => {
   assert.deepEqual(api.state.messagePosts, [{ clientMessageId: sent.id, content: words }], 'posted once, with its key')
   await shot(page, '10-dm-sent-to-chat', width)
 
-  // Reloaded: the record, opened again, still says why.
+  // Reloaded, with no run working: the pause notice the run left reopens its
+  // record, which still says why.
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
+  await page.locator('[data-message-feed]').waitFor()
+  await openFromMessage(page, width, ids.pauseNotice, 'paused before it produced an answer')
   const again = page.getByTestId('thought-person-row').filter({ hasText: words })
   await again.getByText('Maxis was paused before reading this').waitFor()
+  assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'no composer on a finished record')
   await shot(page, '11-dm-reopened', width)
   await again.getByRole('button', { name: 'Send to the chat' }).click()
   await again.getByTestId('thought-steer-sent').waitFor()
@@ -324,12 +354,85 @@ const sharedRoom = async (browser, options, width) => {
   await context.close()
 }
 
+// A run that finished long ago, reopened from the reply it posted: who
+// directed it and where, the steer it never read, and nothing to write into.
+const reopenedFromReply = async (browser, options, width) => {
+  const api = createMockApi()
+  const { context, errors, page } = await open(browser, options, api, 'dm-ended')
+  const { dialog, row } = at(page)
+  const doorway = (messageId) => row(messageId).getByTestId('message-thought-process')
+  // Only what a run posted reopens it; the person's own words do not.
+  assert.equal(await doorway(ids.earlyAsk).count(), 0)
+  assert.equal(await doorway(ids.earlySteer).count(), 0)
+  assert.equal(await doorway(ids.earlyReply).count(), 1)
+  assert.equal(await page.getByTestId('thinking-bubble').count(), 0, 'nothing is working')
+
+  await revealActions(page, width, ids.earlyReply, 'Done — they are in ~/Receipts/2026-09')
+  await shot(page, '18-reply-doorway', width)
+  await press(width, doorway(ids.earlyReply))
+  await dialog.waitFor()
+  await dialog.getByText('No longer updating — this is the complete record.').waitFor()
+  assert.equal(await dialog.locator('form.admin-compose-bare').count(), 0, 'nothing to write to: the run is over')
+
+  // The person's chat message, where the run read it, with their picture and name.
+  const read = dialog.getByTestId('thought-person-row').filter({ hasText: EARLY_STEER })
+  await read.waitFor()
+  assert.ok(await read.getByText('Ondřej Rafaj').isVisible())
+  assert.equal(await read.getAttribute('data-pending'), null)
+  const tools = dialog.getByTestId('thought-process-tool')
+  assert.equal(await tools.count(), 2)
+  assert.ok(await before(tools.first(), read), 'after the line it interrupted')
+  assert.ok(await before(read, dialog.getByText('Alza goes under Electronics, as asked')), 'before what it turned')
+  // The thought steer the run ended before reading: why, and the chat one press away.
+  const unread = dialog.getByTestId('thought-person-row').filter({ hasText: EARLY_THOUGHT_STEER })
+  assert.equal(await unread.getByTestId('thought-steer-unread').textContent(), 'Maxis finished before reading this')
+  assert.equal(await unread.getAttribute('data-pending'), 'true')
+  assert.ok(await before(dialog.getByText('Alza goes under Electronics, as asked'), unread), 'at the foot')
+  await shot(page, '19-reopened-from-reply', width)
+
+  await press(width, unread.getByRole('button', { name: 'Send to the chat' }))
+  await unread.getByTestId('thought-steer-sent').waitFor()
+  assert.deepEqual(api.state.messagePosts,
+    [{ clientMessageId: ids.earlyThoughtSteer, content: EARLY_THOUGHT_STEER }], 'posted once, with its key')
+  await shot(page, '20-reopened-sent-to-chat', width)
+
+  // The record leads back to what the person wrote in the chat.
+  await press(width, read.getByTestId('thought-person-jump'))
+  await dialog.waitFor({ state: 'detached' })
+  await page.locator(`article.admin-msg-highlight[data-message-id="${ids.earlySteer}"]`).waitFor()
+  assert.deepEqual(api.state.unexpected, [])
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
+// Anna's answer in the shared room drew on her own mail: the room reads the
+// answer, and a reader the thinking is withheld from is told so and no more.
+const withheldRecord = async (browser, options, width) => {
+  const api = createMockApi()
+  const { context, errors, page } = await open(browser, options, api, 'shared')
+  const { dialog } = at(page)
+  await openFromMessage(page, width, ids.annaReply, 'Q3 sales so far')
+  const withheld = dialog.getByTestId('thought-process-withheld')
+  await withheld.waitFor()
+  assert.equal(await withheld.textContent(), 'This thought process isn’t available to you.')
+  assert.equal(await dialog.getByTestId('thought-person-row').count(), 0)
+  assert.equal(await dialog.getByTestId('thought-process-tool').count(), 0)
+  assert.equal(await dialog.locator('footer').count(), 0, 'nothing else: no status, no composer')
+  assert.equal(api.state.requests.filter((entry) => entry.endsWith(`/runs/${ids.runAnna}/thinking`)).length, 1,
+    'a 404 is final: asked once')
+  await shot(page, '21-withheld', width)
+  await closeDialog(page)
+  assert.deepEqual(api.state.unexpected, [])
+  assert.deepEqual(errors, [])
+  await context.close()
+}
+
 const admin = await startAdmin({ reuseExisting: false })
 const browser = await launchBrowser()
 try {
   await mkdir(screenshots, { recursive: true })
   for (const [width, options] of WIDTHS) {
-    for (const proof of [oneOnOne, endedFirst, answeringInThread, sharedRoom]) {
+    for (const proof of [oneOnOne, endedFirst, answeringInThread, sharedRoom, reopenedFromReply, withheldRecord]) {
       try {
         await proof(browser, options, width)
       } catch (error) {

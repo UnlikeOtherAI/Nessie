@@ -825,8 +825,12 @@
       "closeThought": "Close thought process",
       "truncated": "Earlier thinking was trimmed from this log.",
       "stillThinking": "Still thinking — this updates live.",
-      "replyPosted": "Reply posted. This is the complete record for that run.",
-      "noThought": "No thought process recorded yet."
+      "complete": "No longer updating — this is the complete record.",
+      "noThought": "No thought process recorded yet.",
+      "noThoughtEnded": "No thought process was recorded.",
+      "loading": "Loading the thought process…",
+      "loadFailed": "Could not load the thought process.",
+      "withheld": "This thought process isn’t available to you."
     },
     "voice": {
       "statusConnecting": "Connecting…",
