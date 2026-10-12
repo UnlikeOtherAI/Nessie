@@ -255,6 +255,8 @@
   "numberAddress": "Adresa pro toto číslo",
   "selectAddress": "Vyberte ověřenou firemní adresu",
   "addBusinessAddress": "Přidat firemní adresu",
+  "registerChecking": "Ověřujeme v oficiálním rejstříku firem",
+  "registerFound": "Nalezeno v oficiálním rejstříku firem",
   "saveAddress": "Uložit adresu",
   "operationReady": "Nastavení bylo přerušeno. Pokračujte od posledního uloženého kroku.",
   "operationPending": "Poskytovatel zatím nepotvrdil výsledek. Před dalším pokusem zkontrolujte stav.",

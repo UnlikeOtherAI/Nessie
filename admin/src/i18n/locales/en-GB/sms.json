@@ -255,6 +255,8 @@
   "numberAddress": "Address for this number",
   "selectAddress": "Select a verified business address",
   "addBusinessAddress": "Add a business address",
+  "registerChecking": "Checking the official business register",
+  "registerFound": "Found in the official business register",
   "saveAddress": "Save address",
   "operationReady": "Setup was interrupted. Continue from the last saved step.",
   "operationPending": "The provider has not confirmed the result yet. Check its status before trying again.",
