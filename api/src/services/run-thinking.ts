@@ -77,7 +77,7 @@ const loadSteeringAnnotations = async (
     }),
     chatMessageIds.length > 0
       ? prisma.message.findMany({ where: { id: { in: chatMessageIds } }, select: { id: true, userId: true } })
-      : Promise.resolve([]),
+      : Promise.resolve<Array<{ id: string; userId: string | null }>>([]),
   ])
 
   const senders = new Map(messages.map((message) => [message.id, message.userId]))
