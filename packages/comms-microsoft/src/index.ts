@@ -24,3 +24,5 @@ export {
 } from './normalize.js'
 export { decodeMicrosoftDeltaCursor } from './sync.js'
 export type { FetchLike, FetchResponse } from './http.js'
+
+export { decodeMicrosoftMailNotifications, microsoftClientStateMatches } from './subscriptions.js'

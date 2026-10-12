@@ -17,7 +17,7 @@ const pushEnvelope = (inner: unknown): unknown => ({
 test('decodes a Gmail Pub/Sub push into { emailAddress, historyId }', () => {
   const request = {
     headers: {},
-    body: pushEnvelope({ emailAddress: 'me@example.com', historyId: 987654 }),
+    body: pushEnvelope({ emailAddress: 'me@example.com', historyId: '987654' }),
   }
   const decoded = decodePubSubNotification(request)
   assert.equal(decoded.emailAddress, 'me@example.com')

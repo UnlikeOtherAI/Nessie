@@ -287,6 +287,7 @@ Select only relevant families; add new families as the product grows.
 
 - [ ] Projects, boards, tickets and clients: entitled discovery, useful reads, test-owned writes and reopen/update.
 - [ ] Mail, calendar and communications: correct account, private scope, drafts and review before authorized sends.
+- [ ] Mail arrivals: provider events, duplicate suppression, live owner/team revocation, and an independent recovery poll; see [focused verification](mail-arrival-events.md).
 - [ ] Computers/browser: approved machine or session, permitted operations and usable saved output.
 - [ ] Agent Store: discover, prepare, install and reach an agent with the intended settings and access.
 - [ ] Workflows: reachable configuration, correct branching, progress, result and failure/cancel controls.

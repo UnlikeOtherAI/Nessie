@@ -41,6 +41,7 @@ const seed = async (t: TestContext) => {
       teamId: team.id,
       ownerUserId: owner.id,
       provider: 'google',
+      initialSyncCompletedAt: new Date(),
       externalTenantId: owner.email,
       externalUserId: owner.email,
       grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
@@ -133,6 +134,14 @@ runDatabaseTest('Gmail sync announces only newly inserted incremental mail', asy
   fixture.setEvents([fixture.mail('new', 'A new question')])
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1)
+  const receipts = await fixture.prisma.commsEvent.findMany({ where: { connectionId: fixture.connection.id } })
+  for (const receipt of receipts) {
+    assert.equal(receipt.contentText, null)
+    assert.equal(receipt.contentHtml, null)
+    assert.equal(receipt.subject, null)
+    assert.equal(receipt.senderEmail, null)
+    assert.deepEqual(receipt.attachments, [])
+  }
   await fixture.incremental()
   assert.equal((await fixture.jobs()).length, 1, 'replay does not announce the same message')
   fixture.setEvents([fixture.mail('new', 'Updated content')])
@@ -151,7 +160,7 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
     imapHost: 'mail.example.test', imapPort: 993, smtpHost: 'mail.example.test', smtpPort: 465,
   } })
   const arrival = { organizationId: fixture.org.id, accountId: mailbox.id, source: 'mailbox' as const,
-    userId: fixture.owner.id, teamId: null, receiptId: randomUUID() }
+    userId: fixture.owner.id, teamId: null, receiptId: randomUUID(), uidFrom: 15, uidUntil: 18, uidValidity: 1 }
   await fixture.prisma.$transaction((tx) => dispatchPrivateMailboxArrival(tx, arrival))
   const queued = () => fixture.prisma.$queryRaw<Array<{ payload: unknown }>>(Prisma.sql`
     SELECT payload FROM queue_jobs WHERE topic = 'trigger.event.dispatch'
@@ -168,7 +177,8 @@ runDatabaseTest('private IMAP arrivals notify only explicit owner watchers in th
   assert.equal(rows.length, 1, 'same receipt and captured team coalesce')
   const job = TriggerEventDispatchJobPayloadSchema.parse(rows[0]!.payload)
   assert.equal(job.actorContext.tenant.teamId, fixture.team.id)
-  assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId })
+  assert.deepEqual(job.payload, { connectionId: mailbox.id, source: 'mailbox', receiptId: arrival.receiptId,
+    uidFrom: 15, uidUntil: 18, uidValidity: 1 })
   await dispatchEventTriggers(fixture.prisma, job)
   const deliveries = await fixture.prisma.agentTriggerDelivery.findMany({
     where: { triggerId: { in: [own.trigger.id, foreign.trigger.id, shared.trigger.id] } },

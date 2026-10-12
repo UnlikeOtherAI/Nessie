@@ -77,11 +77,11 @@ const connection = (
   ...overrides,
 })
 
-test('opts into bounded polling only when Gmail Pub/Sub is not configured', () => {
+test('keeps ten-minute recovery polling even when Gmail Pub/Sub is configured', () => {
   const withWatch = createGoogleConnector(baseDeps(makeFetch(() => {
     throw new Error('not called')
   })))
-  assert.equal(withWatch.incrementalPollingIntervalMs, undefined)
+  assert.equal(withWatch.incrementalPollingIntervalMs, 10 * 60 * 1000)
 
   const withoutWatch = createGoogleConnector({
     ...baseDeps(makeFetch(() => {
@@ -89,7 +89,7 @@ test('opts into bounded polling only when Gmail Pub/Sub is not configured', () =
     })),
     pubsubTopic: '',
   })
-  assert.equal(withoutWatch.incrementalPollingIntervalMs, 5 * 60 * 1000)
+  assert.equal(withoutWatch.incrementalPollingIntervalMs, 10 * 60 * 1000)
 })
 
 test('connect exchanges the code and resolves the mailbox identity', async () => {
