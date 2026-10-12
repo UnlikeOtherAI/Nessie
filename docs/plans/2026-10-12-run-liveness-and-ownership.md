@@ -1,269 +1,276 @@
-# Run liveness: every active run has an owner, every wait has a bound
+# Run liveness: every active run can always end, every wait has a deadline
 
-Status: plan, 2026-10-12, revision 2 (after an adversarial review of revision 1 by Opus;
-Codex Sol's review is folded in when it lands). Contract for the tranches below.
-Supersedes two patch attempts (#1241 and the `claude/resume-after-interrupted-call`
-branch), rejected by Codex Sol and Opus independently as patches that leave the cause.
+Status: plan, 2026-10-12, revision 3. Folds in two independent adversarial reviews of
+revision 1 (Codex Sol and Opus), whose findings converged. Contract for the tranches below.
+Supersedes two rejected patch attempts (#1241 and the `claude/resume-after-interrupted-call`
+branch).
 
 ## What happened
 
-Two production incidents on 2026-10-12, same class: an agent showed online, a person
-wrote, nothing ever answered, and Stop did nothing.
+Two production incidents on 2026-10-12, same class: an agent showed online, a person wrote,
+nothing ever answered, and Stop did nothing.
 
-1. **A run stuck `running` forever.** A deploy recreated the worker while a run was inside
-   an executor tool call. The call's root-budget reservation stayed `reserved`. Every later
-   claim took the run over, `assertPhysicalRunResumeSettled` refused to resume while a
-   same-run reservation was unsettled (`GOAL_CAPACITY_HELD`), `rethrowRootBudgetAdmission`
-   turned that into `QueueRetryAfterError(1 s)`, and a retry-after nack raises the job's own
-   `max_attempts`. 577 attempts in twenty minutes, forever. Stop wrote
-   `cancel_requested_at`, which only a live loop reads; the resume never reached it.
-2. **A run stuck `pending` forever.** `loadRunContext` threw on all three attempts; the job
-   went `dead`; the run stayed `pending`, an active thread status, so every later message in
-   that (agent, thread) was parked behind a run that would never execute. Ten hours.
+1. **A run stuck `running` forever.** A deploy recreated the worker while a run was inside an
+   executor tool call; the call's root-budget reservation stayed `reserved`. Every later claim
+   took the run over, `assertPhysicalRunResumeSettled` refused to resume while a same-run
+   reservation was unsettled (`GOAL_CAPACITY_HELD`), `rethrowRootBudgetAdmission` turned that
+   into `QueueRetryAfterError(1 s)`, and a retry-after nack raises the job's own `max_attempts`:
+   577 attempts in twenty minutes, forever. Stop wrote `cancel_requested_at`, which only a live
+   loop reads.
+2. **A run stuck `pending` forever.** `loadRunContext` threw on all three attempts; the job went
+   `dead`; the run stayed `pending`, an active thread status, so every later message in that
+   (agent, thread) was parked behind a run that would never execute.
 
 ## Root causes
 
-- **R1 No ownership invariant.** Nothing guarantees an active run (`pending`, `running`,
-  `waiting_approval`, `waiting_input`) has something that can advance or end it; each exit
-  path must remember, and several do not (context-load failure; `loadRunContext → null` and
-  a missing trigger message acked while the run stays `pending`; a failure path that throws
-  before its terminal write; final-attempt worker death; lost queue lock; a drain that
-  abandons the job). The only check is an advisory smoke assertion.
-- **R2 Unbounded retry.** `PgQueue.nack` with `retryAfterMs > 0` increments `max_attempts`.
-  Commit 17f65c84f reused the transient contention code `GOAL_CAPACITY_HELD` for "wait for
-  the predecessor's receipt", which is permanent when the predecessor process is gone.
-- **R3 Reservations have no owner.** No executor token, timestamp, bound or evidence
-  reference; settles are not fenced. A takeover cannot tell a predecessor still finishing
-  in-process (the drain gives an in-flight call 5 s, then abandons it while it keeps running)
-  from a dead one. `unknown` has no exit and blocks its whole root (a delegation tree, an
-  Outcome Job) for good; every provider error response settles as `unknown` today.
-- **R4 Drain consumes failure attempts.** A drain hand-back nacks with no delay, so each
-  deploy that catches a run spends one of its three attempts.
-- **R5 Stop is cooperative only.** The API writes a flag for a `running` run and relies on a
-  live loop to read it.
-- **R6 Terminal writes are scattered.** `updateRunStatus` + `cleanupTerminalRun` are bypassed
-  by direct status writes: API cancel of `pending`/`waiting_*`, `failDelegationSetup`, the
-  `admitDelegationRun` catch, card and approval expiry, task sets.
+- **R1 No recovery invariant.** Nothing guarantees an active run has a path to a terminal state;
+  each exit path must remember, and several do not (context-load failure; `loadRunContext → null`
+  and a missing trigger message acked while the run stays `pending`; a failure path that throws
+  before its terminal write; final-attempt worker death; lost queue lock).
+- **R2 Unbounded retry.** `PgQueue.nack` with `retryAfterMs > 0` raises `max_attempts`; one
+  `QueueRetryAfterError` type stands for contention, uncertain-commit verification and receipt
+  waits alike, with no deadline. Commit 17f65c84f reused the contention code `GOAL_CAPACITY_HELD`
+  for "wait for the predecessor's receipt", which is permanent once the predecessor is dead.
+- **R3 Invocations have no owner or receipt state of their own.** A root-budget reservation lives
+  in the strict `goal_budget_state` JSON with no executor epoch, deadline or evidence reference;
+  settles are unfenced; `unknown` blocks the whole root (a delegation tree, an Outcome Job) for
+  good; every provider error response settles as `unknown`.
+- **R4 A planned drain spends a failure attempt.** A drain hand-back nacks with no delay, so each
+  deploy that catches a run consumes one of its three attempts. (The other drain finding in
+  `work-durability.md` — signalling only at the deadline — is already fixed in
+  `queue-subscription.ts`; mark it resolved there.)
+- **R5 Stop is cooperative only**, and has no deadline: a call that ignores abort keeps a fresh
+  heartbeat for ever.
+- **R6 Terminal writes are scattered**, each remembering a different subset of cleanup: API cancel
+  of `pending`/`waiting_*`, card and approval expiry, continuation (`run-resume-core.ts`),
+  delegation admission and cancellation (`agent-delegation-cancel.ts`), agent deletion
+  (`agent-delete.ts`), goal stop (`goal-service.ts`), Outcome Job lifecycle
+  (`outcome-job-lifecycle.ts`), task sets. Several are coupled multi-row transactions that must
+  stay atomic.
 - **R7 Pre-loop failures are silent**, and a persistent cause fails every later run silently.
-- **R8 The claim is not a compare-and-set.** `claimRunForExecution`
-  (`worker/src/run/execute/lifecycle.ts`) decides on `prior.*` from a CTE snapshot; when it
-  waits on the row lock, Postgres re-checks only `runs.id = prior.id`, so a run cancelled or
-  claimed meanwhile is claimed again. Today a Stop on a queued run can be overwritten by a
-  concurrent claim.
-- **R9 Liveness is a timer, not progress.** The executor heartbeat runs independently of the
-  loop; a run wedged on an await that never settles holds a fresh claim for ever and never
-  reads Stop.
-- **R10 Pre-claim code writes terminal state unfenced.** `run-job.ts` admission steps run
-  before the claim; their failures and quiet cancellations write status without a fence and
-  without clearing `executor_token`, so a redelivered job can fail a run a live executor still
-  holds, which that executor then completes.
+- **R8 The claim is not a compare-and-set.** `claimRunForExecution` decides on `prior.*` from a
+  CTE snapshot; after waiting on the row lock Postgres re-checks only `runs.id = prior.id`, so a
+  run cancelled or claimed meanwhile is claimed again.
+- **R9 Liveness is a timer, not progress.** The executor heartbeat runs independently of the loop.
+- **R10 Pre-claim code writes terminal state unfenced**, so a redelivered job can fail a run a
+  live executor still holds, which that executor then completes.
 
 ## Invariants
 
-- **I1 Ownership.** Every active run has at least one live owner of a registered kind:
-  - an executor claim: heartbeat inside the takeover window, and no cancel request older than
-    the Stop bound;
-  - a live job of its execution topic linked by `queue_jobs.run_id` (`run.execute`:
-    `pending`, `processing`, `budget_held`; a task set's current attempt);
-  - for `waiting_*`, the typed wait its suspension recorded (`runs.wait_kind`, `wait_ref`,
-    `wait_expires_at`), still open and unexpired.
-  Owner kinds are an enumerated registry. A run whose kind the reaper does not know is
-  reported, never reaped.
-- **I2 One terminal commit.** A run reaches a terminal status only through
-  `commitRunTerminal(tx, runId, { outcome, notice, guard })` in `@nessie/db`: one conditional
-  statement guarded by the caller's executor token or by the shared no-live-owner predicate.
-  It nulls `executor_token`, closes the run's open cards, approvals and waits, and enqueues the
-  keyed `run.terminal.followup:<runId>` in the same transaction. Completion's existing commit
-  becomes its success arm. A lint ratchet enforces it now; a `runs` trigger rejecting terminal
-  transitions outside it lands once every writer has migrated.
-- **I3 Every wait is bounded.** No queue requeue or takeover wait repeats without an absolute
-  bound recorded durably; past it the job dead-letters with a typed class and I1 ends the run.
-- **I4 Infrastructure requeues do not spend failure attempts**; they are bounded by lack of
-  progress, not by count.
-- **I5 Reservations are owned and reconcilable.** Each reservation records the reserving
-  executor token (captured at reserve time), `reservedAt`, and an evidence reference set at
-  dispatch. Settling a `reserved` row requires that token; a late settle from any other token is
-  recorded as evidence only. Reconciliation touches only this run's own reservations
-  (`inference:<runId>:`, `tool:<runId>:`), never a sibling's on a shared root.
-- **I6 Stop ends the run within T_stop** (drain grace + 30 s). With a live owner, the heartbeat
-  carries the cancel flag to the executor, which aborts in-process; past T_stop, or with no live
-  owner, Stop commits the terminal itself and fences any executor.
-- **I7 Failures are visible by policy.** Every terminal commit names its notice: a key (posted
-  under the run's access-basis restrictions) or `quiet` with a reason (deleted agent, PA
-  presence, deactivated private owner, DeepWater handoff). A persistent configuration cause
-  raises the owner's capability-health state once per transition, with a named surface and an
-  explicit recovery action.
+- **I1 Every active run has its state's recovery path** (not "an owner": a healthy running run has
+  both a processing job and an executor epoch):
+
+  | Status | Must have |
+  | --- | --- |
+  | `pending` | a live or reclaimable linked `run.execute` job (`queue_jobs.run_id`), or a registered non-queue starter (task-set attempt) |
+  | `running` | one executor epoch (token + heartbeat), and a linked job that is `processing` with a valid lock or reclaimable within its failure budget |
+  | `waiting_approval`, `waiting_input` | the typed open continuation its suspension recorded (`wait_kind`, `wait_ref`, `wait_expires_at`) |
+
+  A "live" job excludes `dead`/`done` and a `processing` row whose lock expired at its last
+  failure. `budget_held` counts as live only while its preparation is live; a held budget that
+  needs re-authorization has its own deadline and surface. A run whose kind is not registered is
+  reported, never repaired.
+- **I2 One transactional terminal primitive.** Every terminal transition goes through
+  `transitionRunTerminal(tx, input)` in `@nessie/db`, inside the caller's own transaction: one
+  conditional status CAS plus the transaction-local coupled writes (approval/card/continuation
+  closure, `executor_token = NULL`), and a keyed `run.terminal.followup:<runId>` outbox row for
+  everything that may happen after commit (notice, crash-state invocations, invocation settlement,
+  `cleanupTerminalRun`'s obligations, realtime, browser cleanup, thread drain). Completion keeps
+  its answer transaction and calls the primitive. No executor-token transfer, no asynchronous
+  status change. A lint ratchet now; a `runs` trigger once every writer has moved.
+- **I3 Outcome precedence is fixed** in that primitive: `completed` beats a late Stop, expiry or
+  reaper; an explicit Stop beats failure; among failures the first committed wins.
+- **I4 Every wait has a database-clock deadline**: a deferred queue job carries the handler's
+  reason and `expires_at`; a cancel carries `cancel_deadline_at`; an ownerless invocation carries
+  `reconcile_after`. Past a deadline the state's recovery path fires.
+- **I5 Planned drains are free; crashes are failures.** A planned drain release spends no failure
+  attempt and has no release counter; a lock that expires because a worker died counts as a
+  failure, as today.
+- **I6 Invocations are owned, receipted and never replayed.** Each physical invocation is a row
+  with its executor epoch, evidence key and state (`reserved`, `confirmed`, `unused`,
+  `closed_unknown`). Settling `reserved` requires its epoch; a late settle from a fenced epoch
+  enriches evidence only and never resumes, replays or changes a terminal outcome.
+  `closed_unknown` keeps conservative liability, forbids replay, and does not block unrelated runs.
+- **I7 Stop ends the run by its deadline.** Stop writes `cancel_requested_at` and
+  `cancel_deadline_at` (drain grace + 30 s, database clock). A live executor learns it through the
+  heartbeat and aborts in-process; at the deadline a watchdog CAS fences the executor epoch and
+  terminalizes even with a fresh heartbeat; outstanding invocations become `closed_unknown`.
+- **I8 Failures are visible by policy.** Interactive runs owed a reply post a notice in their
+  thread; unattended runs record a delivery outcome and do not post repeating apologies
+  (`failure.ts`); a persistent, actionable configuration cause raises the owner's capability-health
+  state once per transition (`docs/standards/capability-health-alerts.md`). Quiet endings (deleted
+  agent, PA presence, deactivated private owner, DeepWater handoff) say so explicitly.
 
 ## Design
 
-### D0 The claim becomes a true compare-and-set (R8)
+### D0 Compare-and-set claim and the shared predicates (R8)
 
-`claimRunForExecution` locks the row (`FOR UPDATE` in the `prior` CTE, or conditions on
-`runs.*`). It and `commitRunTerminal`'s no-live-owner guard share one SQL predicate module.
-A claim that finds `cancel_requested_at` commits the run `cancelled` instead of executing it.
-Proven by a two-session barrier test (`docs/standards/testing.md`).
+One predicate module in `@nessie/db` (`run-recovery.ts`) holds the state table above as SQL, the
+claim CAS (conditions evaluated on the locked `runs` row: `FOR UPDATE` in the CTE, or conditions on
+`runs.*`), and the terminal primitive's guards. A claim that finds `cancel_requested_at` commits
+`cancelled` through the primitive instead of executing. Two-session barrier test.
 
-### D1 Typed run ↔ job link (R1, scale)
+### D1 Typed run ↔ job link (R1)
 
-- `queue_jobs.run_id uuid NULL`, filled by a `BEFORE INSERT` trigger for
-  `topic = 'run.execute'` from `payload->>'runId'` (same pattern as the `run.execute` trigger in
-  `20261007220000_context_policy_evolution`), so every writer of every deployed version is
-  covered. Order: add column (with `lock_timeout`) → trigger → backfill live rows in the
-  migration → batched backfill of history rows outside it.
-- Index `(run_id) WHERE run_id IS NOT NULL`, `CREATE INDEX CONCURRENTLY` in its own migration
-  (precedent `20260911140000_agent_message_history_keyset_index`).
-- Readers (`worker/src/control/run-credit-budget.ts`, `api/src/services/held-run-credit-budgets.ts`,
-  `packages/team-admin/src/goal-assignment.ts`) switch to the column after the history backfill.
+- `queue_jobs.run_id uuid NULL`, filled by a `BEFORE INSERT` trigger for `topic = 'run.execute'`
+  from `payload->>'runId'` (pattern: `20261007220000_context_policy_evolution`), so the previous
+  API generation, still serving while migrations run, is covered.
+- Migrations: add column (with `lock_timeout`) → trigger → backfill live rows; history rows in a
+  batched backfill outside the migration; `(run_id) WHERE run_id IS NOT NULL` with
+  `CREATE INDEX CONCURRENTLY` in its own migration.
+- New readers keep a `payload->>'runId'` fallback for one release; the three existing readers
+  (`run-credit-budget.ts`, `held-run-credit-budgets.ts`, `goal-assignment.ts`) switch after the
+  history backfill.
 
-### D2 One terminal commit with a durable follow-up (R6, R10, I2, I7)
+### D2 The terminal primitive and its follow-up (R6, R10, I2, I3, I8)
 
-- `commitRunTerminal` (I2) is the only terminal write. The API (Stop, card and approval
-  expiry), the reaper, delegation admission, task sets, the worker failure and cancel paths and
-  the pre-claim region of `run-job.ts` all call it inside their own transactions. No caller
-  enqueues work that must run before the status is terminal. It mirrors the existing completion
-  commit (`completion-commit.ts`, `run-completion-followup:<runId>`).
-- The worker's `run.terminal.followup` handler, keyed and idempotent: notice (keyed message),
-  invocation persistence from the crash state, reservation settlement (D5), every obligation of
-  `cleanupTerminalRun`, realtime, then the thread drain. If it dies the run is still terminal;
-  leftovers are retried by the reaper's follow-up arm.
-- Nothing writes status before the claim except `commitRunTerminal` with the no-live-owner guard.
+- `transitionRunTerminal(tx, { runId, outcome, notice, guard })` with `guard` = the caller's
+  executor epoch, or a named recovery predicate from D0, or the expected waiting status for
+  continuation/expiry. Returns whether it won; a loser writes nothing.
+- Every site in R6, the worker failure/cancel paths and the pre-claim region of `run-job.ts` move
+  to it, keeping their coupled writes in the same transaction.
+- `run.terminal.followup` handler: keyed, idempotent, everything post-commit. If it dies the run is
+  already terminal; the backstop sweep retries outstanding follow-ups.
+- Nothing writes status before the claim except this primitive with a recovery guard.
 
-### D3 Ownership reaper and handler dispositions (R1, I1)
+### D3 Event-driven recovery with a bounded backstop (R1, I1)
 
-- Reads `runs` through `CREATE INDEX CONCURRENTLY … ON runs (created_at) WHERE status IN
-  ('pending','running','waiting_approval','waiting_input')` (there is no `runs.updated_at`).
-  Selects runs older than the takeover window with no live owner of any registered kind and
-  commits the terminal via `commitRunTerminal`: `cancelled` if Stop was requested, else
-  `failed` with the typed failure class persisted at dead-letter time. Once a minute, under
-  `withSweepLock`, per-row isolation, separate from the pending-message drain sweep.
-- Suspension: `applySuspendedState` (the single suspension chokepoint) persists the typed wait
-  (`wait_kind`, `wait_ref`, `wait_expires_at`). Registered kinds: approval, card, Kelpie wait,
-  outcome access block, pending input, app connection, generic worker, task-set attempt.
-- The run-job handler never acknowledges while its run is active. A claim refused by a
-  live-looking holder defers to `executor_heartbeat_at + takeover window` (bounded by no
-  progress). Every non-terminal exit after a claim hands the claim back in `finally`.
-- Reaper enabled only after the D1 trigger has existed for one full deploy and the backfill is
-  complete, so a backlog enqueued by the previous generation is never mistaken for ownerless.
+- Prompt repair from transitions: dead-lettering a `run.execute`, a continuation expiry and a
+  passed `cancel_deadline_at` each insert a keyed reconciliation row in the same transaction; a
+  worker handler applies the state table and calls the primitive.
+- Backstop sweep: bounded batches selected with `FOR UPDATE SKIP LOCKED` (not `withSweepLock`, which
+  is for indivisible walks) over state-specific partial indexes (active runs by `created_at`;
+  `cancel_deadline_at`; `wait_expires_at`); batch size, time budget, empty-scan backoff and metrics
+  specified; no broad `NOT EXISTS` over history (it reads the indexed `run_id` link).
+- Suspension: `applySuspendedState` persists the typed wait. Registered kinds: approval, card,
+  Kelpie wait, outcome access block, pending input, app connection, generic worker; task-set
+  attempts as a pending starter.
+- The run-job handler never acknowledges while its run is active and its state's recovery path
+  depends on this job; a claim refused by a live-looking holder defers to the holder's
+  heartbeat + takeover window. Every non-terminal exit after a claim hands the claim back in
+  `finally`.
+- Recovery is enabled only after the D1 trigger has existed for one deploy and the backfill is done.
 
-### D4 Bounded requeues and attempt accounting (R2, R4, I3, I4)
+### D4 Queue dispositions (R2, R4, I4, I5)
 
-- Keep `attempt`/`max_attempts` and today's "add a slot" semantics for non-failure requeues, so
-  old and new code agree during a rollout. Add `queue_jobs.requeue_until timestamptz`, set on the
-  first non-failure requeue to a per-topic bound covering each topic's existing window
-  (DeepWater brief actions 30 min).
-- `nack` takes `kind: 'failure' | 'release' | 'defer'`. `release` is used by `RunDrainedError`,
-  `abandon()` and lock loss; `defer` by `QueueRetryAfterError`. Past `requeue_until`, or after
-  releases with no checkpoint progress, the job dead-letters with a typed class.
-- `enqueued_at` remains the availability time.
+- `nack(claim, { kind, reason, deferUntil?, expiresAt? })`, `kind` = `failure | release | defer`.
+  `attempt` stays the monotonic claim fence; `max_attempts` keeps today's add-a-slot semantics for
+  `release` and `defer`, so old and new workers agree during a rollout.
+- `release` (planned drain, `abandon()`): free, no counter. A lock that expires because the worker
+  died is a `failure` (unchanged).
+- `defer`: the handler states the reason and an absolute `expiresAt` (`queue_jobs.defer_expires_at`,
+  set on first deferral and never extended by later ones of the same reason). Past it the job
+  dead-letters with a typed class. `QueueRetryAfterError` gains `reason` and `expiresAt`; every
+  producer (`completion-commit.ts`, `lifecycle.ts`, `root-budget-retry.ts`,
+  `deepwater-brief-action.ts`, `agent-store-prepare.ts`) names its own deadline.
+- A takeover never waits on a predecessor through `defer` (D5 makes the wait unnecessary).
 
-### D5 Reservation ownership and takeover settlement (R3, I5)
+### D5 Invocation receipts (R3, I6)
 
-- The draining executor settles the reservations it abandons in the same fenced statement as its
-  hand-back. A takeover settles this run's remaining `reserved` rows immediately (the
-  predecessor's claim is already proven stale); it never waits.
-- Settlement from evidence: local-inference attempt receipt by its recorded reference →
-  `confirmed`; an effect-ledger row → the tool answers from it as today. With no evidence → a new
-  terminal, non-blocking state `abandoned` carrying the reserved tokens plus elapsed time.
-  `confirmed` means a receipt.
-- A still-live local-inference attempt of this run is adopted by `(run_id, live state)` and its
-  reservation rekeyed; otherwise it is cancelled before re-dispatch, so the person's local slot is
-  never held twice.
-- Provider error responses settle `unused` or with the reported usage; `unknown` only for a
-  transport loss after sending. `reserveRoot*` reconciles `unknown` rows inline under the root
-  lock, so no root is blocked without a running reconciliation.
-- Expand then contract: release N's `Reservation`/`Budget` schema (`.strict()` today) accepts the
-  new optional fields; release N+1 writes them.
-- The run then resumes in place, as `work-durability.md` promises.
+- New table `run_invocations`: `id` (the existing reservation/invocation id), `root_run_id`,
+  `run_id`, `executor_token`, `kind` (`inference` | `tool`), `state`, reserved amounts (nullable for
+  unbounded work), `evidence_key` (cloud provider invocation id, local deterministic attempt id, or
+  tool-effect row), `reconcile_after`, actual usage, timestamps. Partial index on unsettled rows.
+  A new table leaves the strict `goal_budget_state` JSON readable by the previous release;
+  aggregates stay in the JSON (or move later), per-invocation state moves to the table.
+- Reserve writes the row with the current epoch and evidence key; settle requires `reserved` and
+  the epoch.
+- Drain hand-back: the draining executor marks the invocations it abandons `reconcile_after = now()`
+  in the same fenced statement. Takeover (claim with `priorStatus = 'running'`): for this run's own
+  unsettled rows (never a sibling's on a shared root), settle from evidence — local attempt receipt
+  or provider ledger → `confirmed`; effect-ledger row → the tool answers from it; a still-live local
+  attempt of this run is adopted by `(run_id, live state)` or cancelled before re-dispatch — else
+  `closed_unknown` and the tool's existing unknown-outcome result is given to the model. Then the run
+  resumes in place. No wait, no retry.
+- Provider error responses settle `unused` or with reported usage; `closed_unknown` only for a
+  transport loss after sending. Unknown liability is reported, not a root-wide block.
+- Legacy policy, applied by the code (no command): reservations in the JSON without an epoch
+  (written before this ships) are migrated on first touch; an unsettled legacy reservation of a run
+  being taken over becomes `closed_unknown`.
 
-### D6 Stop (R5, R9, I6)
+### D6 Stop (R5, R9, I7)
 
-- The heartbeat `UPDATE` returns `cancel_requested_at`; on a flag the executor aborts the run's
-  controller (no new polling). The API cancel tries `commitRunTerminal` with the no-live-owner
-  guard and otherwise sets the flag; a cancel older than T_stop is committed by the reaper
-  regardless of heartbeat.
-- `pending` and `waiting_*` cancels use the same commit, replacing the direct writes.
+- API Stop: `transitionRunTerminal` with the recovery guard when the run has no live executor epoch;
+  otherwise set `cancel_requested_at` and `cancel_deadline_at`. The heartbeat `UPDATE` returns the
+  flag and the executor aborts its controller. The D3 deadline path terminalizes at
+  `cancel_deadline_at` regardless of heartbeat.
+- `pending` and `waiting_*` cancels use the same primitive, replacing the direct writes.
 
-### D7 Pre-loop failures (R7, I7)
+### D7 Pre-loop failures (R7, I8)
 
-- A context-load failure is classified: transient (database, network) → `defer` within bound;
-  permanent (core instruction home unreadable, missing task or message) → `commitRunTerminal`
-  with a notice on the first attempt.
-- The persistent cause raises the agent owner's capability-health state
-  (`docs/standards/capability-health-alerts.md`) on the agent page with a "Check again" recovery
-  action; no automatic clearing.
+Context-load failures are classified: transient → `defer` with a deadline; permanent (core
+instruction home unreadable, missing task or message) → `transitionRunTerminal` on the first
+attempt with the I8 notice policy, and the persistent cause raises the agent owner's
+capability-health state on the agent page with a "Check again" recovery action.
 
 ## Tranches
 
-0. **Contract (orchestrator, before any branch starts):** the shared ownership and
-   compare-and-set SQL; `commitRunTerminal` and the follow-up payload plus the notice policy; the
-   `nack` kinds and handler-visible attempt fields; Reservation v2 and the settle signature; the
-   owner-kind registry and wait columns; every migration, in order; the split of `run-job.ts`
-   (on the max-lines allowlist at 508) into admission, claim and dispositions modules; the list
-   of tests whose contract changes.
-1. **Queue** — D1, D4: migrations and trigger, `run_id` readers, `nack` kinds, `requeue_until`,
-   typed dead-letter class. Owns `packages/runtime/src/queue*.ts`, `packages/db/src/queue.ts`,
-   the migrations, the three readers.
-2. **Lifecycle** — D0, D2, D3, D6, D7: compare-and-set claim, `commitRunTerminal`, follow-up
-   handler, reaper, dispositions, wait columns at `applySuspendedState`, API Stop, cancel via
-   heartbeat, pre-loop classification and health state, lint ratchet, every direct terminal write
-   replaced. Starts after tranche 1's API and migrations merge.
-3. **Budget** — D5: Reservation v2 (tolerant reader first), owner token at reserve, fenced
-   settle, `abandoned`, provider-error settlement, inline `unknown` reconciliation, local attempt
-   adoption. Starts in parallel on `goal-budget.ts`, `run-inference.ts`, `root-tool-admission.ts`;
-   its takeover and hand-back hooks land after tranche 2.
+1. **Foundation** (first, one agent, merged before the rest start): D0 predicates and claim CAS,
+   `transitionRunTerminal` signature with precedence and the follow-up outbox (no call sites moved
+   yet), `nack` disposition types and `QueueRetryAfterError` reason/deadline types, the
+   `run_invocations` schema and state types, the wait columns and `run_id`/`defer_expires_at`/
+   `cancel_deadline_at` columns, every migration in deploy order, and the split of `run-job.ts`
+   (allowlisted at 508 lines) into admission, claim and dispositions modules.
+2. **Queue** (after 1): D1 readers and fallback, D4 dispositions in `packages/runtime/src/queue*.ts`
+   and every `QueueRetryAfterError` producer.
+3. **Budget** (after 1, parallel with 2): D5 in `packages/team-admin/src/goal-budget.ts`,
+   `run-inference.ts`, `root-tool-admission.ts`, the tool-effect ledger and local-inference dispatch.
+4. **Lifecycle integration** (after 2 and 3): D2 call-site migration, D3 recovery, D6, D7, the
+   hand-back and takeover hooks, the lint ratchet. Its agent also owns the final cross-tranche race
+   audit, followed by an adversarial review of the shipped code.
 
-Deploy order: expand migrations and trigger → tolerant reservation reader → lifecycle →
-reservation writers → reaper enabled → `runs` terminal-write trigger.
+Deploy order: expand migrations and trigger → foundation code → queue and budget → lifecycle →
+recovery enabled (trigger present for one deploy, backfill done) → contract the payload fallback
+and add the `runs` terminal-write trigger.
 
 ## Verification
 
 Through the real `PgQueueProvider` and `executeRunJob`, against Postgres:
 
 1. Kill a worker mid tool call and mid local inference with no receipt ever arriving: the run
-   resumes in place or ends within N claims and bounded time; queue attempts stay bounded; Stop
-   pressed meanwhile ends it.
+   resumes in place with a `closed_unknown` result or ends; queue attempts stay bounded; Stop
+   pressed meanwhile ends it by its deadline.
 2. A drain whose predecessor delivers a late receipt: one effect, one provider call, resume in
-   place. Contracts that change and must be rewritten deliberately:
-   `worker/test/db/run-crash-resume.test.ts` (no `QueueRetryAfterError`; the hand-back settles
-   liability; unknown no longer fails the run), `worker/src/run/execute/root-technical-admission.test.ts`,
+   place; the late settle after `closed_unknown` enriches evidence only. Contracts that change and
+   must be rewritten deliberately: `worker/test/db/run-crash-resume.test.ts`,
+   `worker/src/run/execute/root-technical-admission.test.ts`,
    `packages/runtime/test/queue-settle-fence.test.ts`, `worker/test/db/worker-drain.test.ts`,
-   `api/test/run-lifecycle.test.ts`.
-3. Context load failing on every attempt: the run ends with a notice, the owner's health state is
-   raised once, the next message starts a run.
-4. Three drains of one run: the job is not dead-lettered.
+   `api/test/run-lifecycle.test.ts`, `packages/team-admin/test/goal-budget.test.ts`.
+3. Context load failing on every attempt: the run ends, an interactive one with a notice, the
+   owner's health state is raised once, the next message starts a run.
+4. Repeated healthy drains of one long run: never dead-lettered.
 5. An injected failure inside the failure path: the run still ends.
-6. A `running` run whose final job dead-letters: the reaper ends it; Stop on it ends it.
-7. Two reapers on two Prisma clients racing a fresh enqueue: one terminal commit, the live job
-   untouched.
-8. A claim and a Stop/terminal commit held at the row lock: exactly one wins.
-9. A pre-migration-style insert without `run_id` and a backlog older than the takeover window:
-   never reaped.
-10. Task-set runs and every wait kind: never reaped while their owner is live.
-11. A wedged executor with a live heartbeat: Stop ends the run within T_stop.
-12. A redelivered job whose pre-claim admission fails while a live executor holds the run: the run
-    is not terminalized.
-13. `EXPLAIN (ANALYZE, BUFFERS)` of the reaper and of reconciliation at realistic volume, attached
-    to the PR. A deterministic database test of the ownership invariant replaces relying on the
-    advisory smoke check.
+6. A `running` run whose final job dead-letters: recovery ends it; Stop on it ends it.
+7. Races held at the row lock with barriers: claim vs Stop; Stop deadline vs heartbeat; completion
+   vs reaper; continuation, approval and card expiry vs Stop; two recovery workers vs a fresh enqueue.
+8. An old-writer insert without `run_id` and a backlog older than the takeover window: never repaired.
+9. Task-set runs and every wait kind: never repaired while their path is live.
+10. A wedged executor with a live heartbeat: Stop ends the run at `cancel_deadline_at`.
+11. A redelivered job whose pre-claim admission fails while a live executor holds the run: untouched.
+12. Follow-up replay: running `run.terminal.followup` twice changes nothing the second time.
+13. `EXPLAIN (ANALYZE, BUFFERS)` of the recovery queries at realistic volume, attached to the PR, and
+    a deterministic database test of the I1 table.
 
 ## Database load
 
-The reaper scans only the active-run partial index once a minute under `withSweepLock`. Cancel
-delivery rides the existing heartbeat; nothing polls per run. Reconciliation reads only at
-takeover. `queue_jobs` has no retention, so every new index grows for ever: a retention for
-`done`/`dead` jobs follows once the readers that treat it as history move off it
-(`goal-assignment.ts`, `agent-communications.ts`, `held-run-credit-budgets.ts`).
+Recovery is event-driven; the backstop reads state-specific partial indexes in bounded
+`SKIP LOCKED` batches with backoff when empty. Cancel delivery rides the existing heartbeat; nothing
+polls per run. Invocation reconciliation reads only at takeover, through a partial index on unsettled
+rows, and stops rewriting the whole budget JSON on every call. `queue_jobs` has no retention, so a
+retention for `done`/`dead` rows follows once its history readers move (`goal-assignment.ts`,
+`agent-communications.ts`, `held-run-credit-budgets.ts`).
 
-Docs updated in the same changes: `docs/standards/horizontal-scaling/work-durability.md`,
-`docs/standards/tech-and-run-budgets.md`, `docs/standards/agent-voice.md`; this plan moves to
-`docs/done/` when shipped.
+Docs updated in the same changes: `docs/standards/horizontal-scaling/work-durability.md` (including
+marking the drain-signalling finding resolved), `docs/standards/tech-and-run-budgets.md`,
+`docs/standards/agent-voice.md`; this plan moves to `docs/done/` when shipped.
 
 ## Acceptance: recovery on deploy, no manual step
 
-No stuck run is repaired by hand; the deploy itself is the recovery test. Run `cc7bb41b`
-(left `running` by a worker killed mid tool call on 2026-10-12, its reservation still
-`reserved`, Stop requested at 11:53:46, retrying every ~2 s since) must end `cancelled`
-automatically once the tranches are deployed, with its thread released and no further claims
-in the worker log. Run `8390d254` (incident 2) was cancelled through the API before this rule
-was set, so incident 2's recovery is proven by verification item 3 and by the first
-production occurrence after deploy, not by a live leftover.
+No stuck run is repaired by hand; the deploy itself is the recovery test. Run `cc7bb41b` (left
+`running` by a worker killed mid tool call on 2026-10-12, its legacy reservation still `reserved`,
+Stop requested at 11:53:46, retrying every ~2 s since) must end `cancelled` automatically once
+recovery is enabled: its `cancel_deadline_at` is long past (D6 backfills the deadline for existing
+cancel requests), the legacy reservation becomes `closed_unknown`, its thread is released, and the
+worker log shows no further claims. Run `8390d254` (incident 2) was cancelled through the API before
+this rule was set; incident 2's recovery is proven by verification item 3 and by the first
+production occurrence after deploy.
