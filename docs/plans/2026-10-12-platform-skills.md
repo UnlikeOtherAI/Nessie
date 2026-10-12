@@ -90,3 +90,8 @@ Architecture and ownership agreed. Three Sol tranches are in progress. The UI
 design skill requires a rendered preview and Ondrej's approval before production
 route/data wiring; the preview is being prepared while independent storage and
 content work proceeds. This is not yet a shipped capability.
+
+The orchestrator has added a compact, conditional discovery doorway in
+`worker/src/run/execute/prompt.ts`. It is emitted only when both `skills_list`
+and `skill_read` survive the run's resolved tool policy. It adds no guide bodies
+or catalogue content. Integrated worker verification is still pending.
