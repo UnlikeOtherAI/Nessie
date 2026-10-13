@@ -3,8 +3,16 @@ import type { Surface } from './page-types'
 /** Clients shares one stack for contact identities, CRM records, fields and conversations. */
 export const createClientsSurfaces = (commsRoot: string, adminRoot: string): Surface[] => [
   {
+    fillsViewport: true, depth: 3,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity\/threads\/([^/]+)\/replies\/([^/]+)$/,
+    identityOf: (match) => `comms-activity:${match[1]}`, keyScope: () => 'comms-activity',
+    root: commsRoot, section: 'comms', type: 'nested', splitInline: true,
+    parentOf: (match) => ({ label: 'Back to Agent Activity',
+      pathname: `/comms/accounts/${match[1]}/activity/threads/${match[2]}` }),
+  },
+  {
     fillsViewport: true, depth: 2,
-    pattern: /^\/comms\/accounts\/([^/]+)\/activity(?:\/threads\/([^/]+)(?:\/replies\/([^/]+))?)?$/,
+    pattern: /^\/comms\/accounts\/([^/]+)\/activity(?:\/threads\/([^/]+))?$/,
     identityOf: (match) => `comms-activity:${match[1]}`, keyScope: () => 'comms-activity',
     root: commsRoot, section: 'comms', type: 'detail', parent: 'origin',
     parentOf: (match) => ({ label: 'Back to Account', pathname: `/comms/accounts/${match[1]}` }),
